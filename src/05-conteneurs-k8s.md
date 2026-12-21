@@ -2,23 +2,37 @@
 
 > **Objectifs**
 >
-> - Construire et maintenir des images minimales, non-root, reproductibles et signées, référencées par digest.
-> - Appliquer les Pod Security Standards, un RBAC minimal, le chiffrement des secrets et des politiques réseau par défaut.
-> - Mettre en œuvre l'admission : politiques de configuration, vérification des signatures et de la provenance, absence de tags mobiles.
-> - Sécuriser la chaîne GitOps (Argo CD/Flux) et la posture du plan de contrôle.
-> - Détecter les comportements anormaux à l'exécution (Falco/Tetragon) et savoir quoi faire.
+> - Construire des images minimales, non-root, reproductibles, sans secrets, référencées par digest et signées.
+> - Expliquer le modèle de sécurité Kubernetes : API server, ServiceAccounts, RBAC, Secrets, PSS, NetworkPolicy.
+> - Mettre en œuvre l'admission : PSS `restricted`, politiques de configuration, vérification des signatures et de la provenance, refus des tags mobiles.
+> - Sécuriser la chaîne GitOps (Argo CD/Flux) et la posture du plan de contrôle et des nœuds.
+> - Détecter les comportements anormaux à l'exécution (Falco/Tetragon), corréler au contexte Kubernetes et savoir quoi faire.
+> - Appliquer ces contrôles dans un cluster local et **prouver chaque refus**.
 
-**Durée** : 3 h · **Prérequis** : Modules 4-5 · **TP associé** : TP 6.
+**Durée** : 4 h · **Prérequis** : Modules 4-5 · **TP associé** : TP 6.
 
-## 6.1 Image : réduire la surface et prouver l'intégrité
+## 6.1 Le modèle de menace d'un cluster
 
-Une image conteneur est un artefact logiciel complet : système de base, paquets, bibliothèques, binaire applicatif, configuration. Chaque couche ajoute des CVE potentielles. Les principes :
+Un cluster Kubernetes est un système distribué avec plusieurs couches de confiance : le plan de contrôle (API server, etcd, scheduler, contrôleurs), les nœuds (kubelet, runtime de conteneurs, OS), les charges (Pods, ServiceAccounts, volumes) et la chaîne de déploiement (GitOps, admission, registre). Un attaquant qui obtient l'exécution dans un Pod cherche généralement à :
+
+1. **s'échapper du conteneur** vers le nœud (conteneur privilégié, socket Docker/containerd, `hostPath`, `hostPID`, `hostNetwork`, noyau vulnérable, montage de `/proc`) ;
+2. **voler le jeton du ServiceAccount** et interroger l'API server pour découvrir d'autres charges, secrets et droits ;
+3. **rebondir vers le cloud** via les identités de charge de travail (IRSA, Workload Identity, Azure Workload Identity) ou les secrets montés ;
+4. **latéraliser** vers d'autres services (absence de NetworkPolicy, maillage mal configuré, DNS non protégé) ;
+5. **persister** par un DaemonSet, un webhook d'admission, une ressource de webhook, un CronJob, un ServiceAccount ou une clé de déploiement ;
+6. **exfiltrer** secrets, données et jetons via le réseau de sortie.
+
+Les contrôles de ce module suivent cette chaîne : réduire la surface de l'image, limiter les identités et les permissions, bloquer les configurations dangereuses à l'admission sur la supply chain, refuser le réseau par défaut, observer l'exécution, et durcir le plan de contrôle et les nœuds. Aucune couche ne suffit seule : une image propre exécutée avec un ServiceAccount `cluster-admin` reste compromise ; un RBAC parfait dans un cluster dont l'API server est exposé anonymement ne protège rien.
+
+## 6.2 Image : réduire la surface et prouver l'intégrité
+
+Une image conteneur est un artefact logiciel complet : système de base, paquets, bibliothèques, binaire applicatif, configuration. Chaque couche ajoute des CVE potentielles et des outils utilisables par un attaquant (shell, `curl`, gestionnaire de paquets, compilateur). Les principes :
 
 - **Multi-stage** : compiler dans une image de build, copier uniquement le binaire et ses dépendances d'exécution dans une image finale minimale.
-- **Bases minimales** : `distroless`, images Chainguard, UBI micro, ou une base scratch pour un binaire statique. Alpine n'est pas magique : musl peut poser des problèmes de compatibilité, et l'image reste plus fournie qu'une distroless.
+- **Bases minimales** : `distroless`, images Chainguard, UBI micro, ou `scratch` pour un binaire statique. Alpine n'est pas magique : musl peut poser des problèmes de compatibilité, et l'image reste plus fournie qu'une distroless.
 - **Non-root** : utilisateur numérique dédié (UID fixe, pas de dépendance à `/etc/passwd`), `USER 10001:10001`, pas de `sudo`, pas de shell si inutile.
 - **Système de fichiers en lecture seule** au runtime, avec des volumes éphémères ciblés pour `/tmp` et les caches.
-- **Pas de secrets dans les couches** : ni `ARG`/`ENV` sensibles, ni `.env`, ni clé SSH. Utilisez des montages de secrets au runtime ou des identités de workload.
+- **Pas de secrets dans les couches** : ni `ARG`/`ENV` sensibles, ni `.env`, ni clé SSH. Utilisez des montages de secrets au runtime, des identités de workload, ou `RUN --mount=type=secret` pour un accès éphémère au moment du build.
 - **Pas de gestionnaire de paquets ni d'outils de compilation** dans l'image finale.
 - **Métadonnées OCI** : labels de provenance (`org.opencontainers.image.source`, révision, version), et SBOM attaché par attestation.
 - **Digest, pas de tag mobile** en production : `image: ghcr.io/acme/app@sha256:...`.
@@ -42,14 +56,41 @@ EXPOSE 8080
 ENTRYPOINT ["/app"]
 ```
 
-> **Piège**
-> `COPY . .` sans `.dockerignore` copie `.git`, `.env`, clés et fichiers de build dans l'image. Ajoutez un `.dockerignore` agressif, vérifiez avec `docker history`/`type=image` et scannez les secrets de l'image (`trivy image --scanners secret`). Un secret dans une couche reste dans l'historique de l'image même s'il est supprimé par une couche ultérieure.
+**Secret de build sans persistance** : un `RUN --mount=type=secret` monte le secret le temps de la commande, sans l'inscrire dans une couche. Le secret n'est pas dans l'image, mais il peut rester dans le cache BuildKit : protégez le cache de build comme une donnée sensible, ou nettoyez-le.
 
-## 6.2 Kubernetes : le socle de sécurité
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim AS build
+WORKDIR /src
+COPY requirements.txt .
+RUN --mount=type=secret,id=pip_token \
+    pip install --no-cache-dir --require-hashes \
+      --index-url "https://__token__:$(cat /run/secrets/pip_token)@registry.acme.internal/simple" \
+      -r requirements.txt
+```
+
+```bash
+DOCKER_BUILDKIT=1 docker build --secret id=pip_token,src="$PIP_TOKEN_FILE" -t app:build .
+```
+
+> **Piège**
+> `COPY . .` sans `.dockerignore` copie `.git`, `.env`, clés et fichiers de build dans l'image. Ajoutez un `.dockerignore` agressif, vérifiez avec `docker history` et scannez les secrets de l'image (`trivy image --scanners secret`). Un secret dans une couche reste dans l'historique de l'image même s'il est supprimé par une couche ultérieure : une image est un empilement de couches, pas un système de fichiers nettoyé.
+
+**Vérifier l'image produite** :
+
+```bash
+docker history --no-trunc localhost:5000/app:v1
+docker run --rm -it --entrypoint /bin/sh localhost:5000/app:v1 -c 'id; ls -la /'  # uniquement si un shell est présent
+trivy image --scanners vuln,secret,misconfig --severity HIGH,CRITICAL localhost:5000/app:v1
+```
+
+Sur une image distroless, il n'y a pas de shell : c'est un avantage, car un attaquant ne peut pas facilement lancer d'outils. Attention toutefois : l'absence de shell ne remplace pas l'isolation ; un binaire compromis peut faire des appels système directs.
+
+## 6.3 Kubernetes : le socle de sécurité
 
 ### Pod Security Standards (PSS)
 
-Kubernetes propose trois profils intégrés : `privileged`, `baseline`, `restricted`. Le profil `restricted` exige notamment : `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, pas de `hostPath`, `hostNetwork`, ni `hostPID`. Appliquez-le via les labels du namespace :
+Kubernetes propose trois profils intégrés : `privileged`, `baseline`, `restricted`. Le profil `restricted` exige notamment : `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, pas de `hostPath`, `hostNetwork`, `hostPID`, ni de volumes de type `hostPath` ; il interdit aussi l'ajout de capacités autre que `NET_BIND_SERVICE`. Appliquez-le via les labels du namespace :
 
 ```yaml
 apiVersion: v1
@@ -62,6 +103,8 @@ metadata:
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
 ```
+
+Le label `enforce-version` épingle la version du profil (par exemple `v1.32`) : évitez `latest` en production, car une mise à jour de Kubernetes peut durcir les règles et casser des charges sans préavis. En migration, utilisez `audit`/`warn` d'abord, corrigez, puis passez en `enforce`.
 
 **Exemple de Pod conforme `restricted`.**
 
@@ -103,9 +146,9 @@ spec:
 ### Identités et RBAC
 
 - **ServiceAccount dédié par workload**, `automountServiceAccountToken: false` par défaut ; montez un jeton projeté à audience et durée courtes uniquement si l'application doit appeler l'API Kubernetes ou s'authentifier auprès d'un cloud (auquel cas préférez l'identité de charge de travail cloud ou SPIFFE).
-- **RBAC minimal** : pas de `cluster-admin` pour les applications ni pour les pipelines ; rôles namespace-scoped, `resourceNames` quand c'est possible, pas de wildcard sur les verbes et ressources. Auditez régulièrement les sujets ayant `create pods`, `get secrets`, `impersonate`, `escalate`, `bind`, `create rolebindings`, ou l'accès aux `nodes/proxy`.
-- **Comptes humains** : fédération SSO/OIDC vers l'API server, groupes, pas de certificats clients de longue durée, `system:masters` réservé au bris de glace.
-- **Chiffrement au repos** : activer le chiffrement des `Secret` dans etcd avec un fournisseur KMS (`encryptionConfiguration`, KMS v2) ; limiter l'accès à etcd et à ses sauvegardes.
+- **RBAC minimal** : pas de `cluster-admin` pour les applications ni pour les pipelines ; rôles namespace-scoped, `resourceNames` quand c'est possible, pas de wildcard sur les verbes et ressources.
+
+**Les permissions Kubernetes qui valent un privilège de cluster** : un ServiceAccount avec `create pods` peut monter n'importe quel ServiceAccount du namespace ; avec `get secrets`, il lit tous les secrets ; avec `create serviceaccounts/token`, il fabrique un jeton pour un autre SA ; avec `impersonate`, `escalate`, `bind`, il contourne le RBAC ; avec `nodes/proxy`, il peut atteindre le kubelet ; avec `create csr` + approbation, il peut obtenir un certificat. Auditez régulièrement ces droits. `kubectl auth can-i --list --as=system:serviceaccount:app:app -n app` et `kubectl auth reconcile` sont vos alliés.
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -117,6 +160,7 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "list", "watch", "update", "patch"]
+    resourceNames: ["app"]
   - apiGroups: [""]
     resources: ["pods", "pods/log"]
     verbs: ["get", "list", "watch"]
@@ -128,6 +172,23 @@ metadata:
   namespace: app
 automountServiceAccountToken: false
 ```
+
+**Jetons projetés** : le montage automatique d'un jeton de ServiceAccount dans chaque Pod est un défaut historique. Depuis Kubernetes 1.24, les jetons sont des jetons projetés à durée limitée, liés à l'audience et au Pod ; mais un jeton volé reste utilisable pendant sa durée de vie. Désactivez le montage automatique, et si l'application a besoin de l'API, montez un jeton projeté explicite avec une audience et une expiration courtes :
+
+```yaml
+volumes:
+  - name: kube-api-access
+    projected:
+      defaultMode: 0400
+      sources:
+        - serviceAccountToken:
+            audience: https://kubernetes.default.svc
+            expirationSeconds: 600
+            path: token
+```
+
+- **Comptes humains** : fédération SSO/OIDC vers l'API server, groupes, pas de certificats clients de longue durée, `system:masters` réservé au bris de glace.
+- **Chiffrement au repos** : activer le chiffrement des `Secret` dans etcd avec un fournisseur KMS (`encryptionConfiguration`, KMS v2) ; limiter l'accès à etcd et à ses sauvegardes. Sans chiffrement KMS, un accès à etcd ou à une sauvegarde donne tous les secrets du cluster.
 
 ### Réseau : refus par défaut
 
@@ -166,18 +227,51 @@ spec:
           port: 53
 ```
 
-Cilium (avec ou sans service mesh) apporte des politiques de couche 7 (HTTP, DNS, identité), l'observabilité réseau et le mTLS via SPIFFE. Un maillage de services (Istio, Linkerd, Cilium) apporte le mTLS, l'autorisation par identité de charge de travail, et des politiques d'accès entre services. Ce sont des investissements justifiés par le besoin de **zero trust** interne ; ne les déployez pas sans compétence d'exploitation.
+> **Piège**
+> Les `NetworkPolicy` ne sont appliquées que par le CNI. Le CNI par défaut de `kind` (kindnet) ne les applique pas dans de nombreuses configurations ; installez Calico, Cilium ou un autre CNI compatible (par exemple `minikube --cni=calico`), ou vérifiez explicitement votre CNI par un test réel avant de croire qu'un `default-deny` protège quoi que ce soit. Un cluster où les politiques sont « appliquées » mais non « enforced » donne une fausse assurance.
 
-## 6.3 Admission : exécuter les politiques
+Cilium (avec ou sans service mesh) apporte des politiques de couche 7 (HTTP, DNS, identité), l'observabilité réseau et le mTLS via SPIFFE. Un maillage de services (Istio, Linkerd, Cilium) apporte le mTLS, l'autorisation par identité de charge de travail et des politiques d'accès entre services. Ce sont des investissements justifiés par le besoin de **zero trust** interne ; ne les déployez pas sans compétence d'exploitation.
+
+## 6.4 Admission : exécuter les politiques
 
 Les politiques d'admission sont le point d'application qui transforme « nous avons des règles » en « le cluster refuse ce qui ne respecte pas les règles ». Options en 2026 :
 
 - **Pod Security Admission** : intégré, simple, couvre le socle `restricted`. À activer partout où c'est possible.
-- **Kyverno** : politiques YAML natives de Kubernetes, validation, mutation, génération, suppression de ressources, et **vérification d'images signées** (`verifyImages`).
-- **OPA Gatekeeper** : politiques Rego, très expressif, adapté aux organisations qui maîtrisent déjà OPA/Conftest.
+- **Kyverno** : politiques YAML natives de Kubernetes, validation, mutation, génération, suppression de ressources, et **vérification d'images signées** (`verifyImages`, ou `ImageValidatingPolicy` selon la version). Vérifiez la syntaxe contre la version installée.
+- **OPA Gatekeeper** : politiques Rego, très expressives, adaptées aux organisations qui maîtrisent déjà OPA/Conftest.
 - **ValidatingAdmissionPolicy / CEL** : politiques déclaratives intégrées à Kubernetes, sans contrôleur tiers, utiles pour des règles simples à coût d'exploitation nul.
 
-**Exemple Kyverno : exiger un digest et une signature keyless.**
+### Exemple de ValidatingAdmissionPolicy (CEL)
+
+```yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: images-par-digest
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, c.image.contains('@sha256:') && !c.image.matches(':latest$'))"
+      message: "Les images doivent être référencées par digest et ne peuvent pas utiliser le tag :latest."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: images-par-digest-binding
+spec:
+  policyName: images-par-digest
+  validationActions: [Deny]
+```
+
+Cette politique est déclarative, sans webhook tiers, et bloquante (`validationActions: [Deny]`). Elle ne vérifie pas la signature : pour cela, il faut une politique Kyverno/Gatekeeper ou un webhook de vérification (Sigstore policy-controller) qui interroge le registre et vérifie le certificat et les attestations.
+
+### Exemple Kyverno : exiger un digest et une signature
 
 ```yaml
 apiVersion: kyverno.io/v1
@@ -215,58 +309,459 @@ spec:
                     issuer: "https://token.actions.githubusercontent.com"
 ```
 
+Pour un TP hors ligne ou un registre privé, remplacez `keyless` par une clé publique (`keys.publicKeys`) ou une autorité de certification privée. En production, préférez `keyless` avec une identité de workflow précise, et ajoutez la vérification d'une **attestation de provenance** (dépôt, workflow, builder) pour ne pas accepter une image signée par un autre pipeline.
+
 > **Piège**
-> Les politiques `verifyImages` en mode `Audit` ne bloquent rien : vérifiez que `validationFailureAction` (ou l'équivalent selon la version de Kyverno) est en `Enforce`, testez avec une image non signée, et contrôlez que la politique ne s'applique pas par erreur aux namespaces système (`kube-system`, opérateurs) au risque de casser le cluster. Les CRD et la syntaxe évoluent : validez la politique contre la version installée (`kubectl explain`, `kyverno test`).
+> Les politiques `verifyImages` en mode `Audit` ne bloquent rien : vérifiez que `validationFailureAction` (ou l'équivalent selon la version de Kyverno) est en `Enforce`, testez avec une image non signée, et contrôlez que la politique ne s'applique pas par erreur aux namespaces système (`kube-system`, opérateurs) au risque de casser le cluster. Un webhook d'admission mal configuré (`failurePolicy: Fail` et backend indisponible) peut aussi bloquer tout le cluster : surveillez les webhooks et prévoyez une procédure de secours.
 
-**Autres garde-fous d'admission utiles** : interdiction des `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés, montée du socket Docker, ajout de capacités, images provenant de registres non autorisés, absence de `limits`/`requests`, namespaces réservés, Ingress wildcard, `LoadBalancer` non approuvé, création de ClusterRoleBinding par des tenants. Pour les charges par lot, appliquez aussi des quotas (ResourceQuota, LimitRange) pour éviter l'épuisement de ressources.
+**Autres garde-fous d'admission utiles** : interdiction des `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés, montée du socket Docker/containerd, ajout de capacités, images provenant de registres non autorisés, absence de `limits`/`requests`, namespaces réservés, Ingress wildcard, `LoadBalancer` non approuvé, création de ClusterRoleBinding par des tenants, montage des jetons de ServiceAccount. Pour les charges par lot, appliquez aussi des quotas (`ResourceQuota`, `LimitRange`) pour éviter l'épuisement de ressources.
 
-## 6.4 GitOps : sécuriser la chaîne de déploiement
+### Vérification à la création du Pod
+
+Le contrôleur d'admission reçoit le Pod **après** que le kubelet l'a planifié et **avant** son exécution. Pour la signature, le webhook récupère l'image (ou ses référents OCI) depuis le registre et vérifie la signature, le certificat, l'identité et éventuellement les attestations. Points d'attention :
+
+- **Le webhook doit avoir accès au registre** (réseau, authentification, TLS). Un registre privé inaccessible transforme chaque création de Pod en échec si `failurePolicy: Fail` ; isolez les namespaces système.
+- **Vérifiez le digest, pas le tag** : l'image peut être résolue par tag au moment de la vérification puis changer avant le pull. Le policy-controller/Kyverno doit résoudre le digest et l'épingler, ou exiger un digest dans le manifeste.
+- **Les images système** (`kube-system`, CNI, CSI, opérateurs) doivent avoir une politique dédiée, sinon vous ne pourrez plus faire tourner le cluster.
+
+## 6.5 GitOps : sécuriser la chaîne de déploiement
 
 Argo CD et Flux appliquent l'état déclaré du dépôt Git dans le cluster. Ils deviennent donc une cible de premier ordre : qui contrôle le dépôt (ou la clé du cluster) contrôle la production.
 
 - **Séparer les dépôts** : dépôt applicatif ≠ dépôt de configuration/manifests ≠ dépôt de politiques. Credentials et accès distincts par environnement.
-- **Argo CD** : SSO et RBAC granulaires, `admin.enabled: false`, suppression des comptes par défaut, `AppProject` avec sources, destinations et namespaces autorisés, restriction des `clusterResourceWhitelist`, désactivation des ressources `ApplicationsSet`/`ApplicationSet` non contrôlées, mises à jour régulières (les versions d'Argo CD ont eu des CVE critiques, notamment des contournements de permissions).
+- **Argo CD** : SSO et RBAC granulaires, `admin.enabled: false`, suppression des comptes par défaut, `AppProject` avec sources, destinations et namespaces autorisés, restriction des `clusterResourceWhitelist`, désactivation des ressources `ApplicationSet` non contrôlées, mises à jour régulières (les versions d'Argo CD ont eu des CVE critiques, notamment des contournements de permissions).
 - **Flux** : `Kustomization` et `HelmRelease` limités en sources et namespaces, `decryption` SOPS avec clés bien gérées, contrôle RBAC du contrôleur.
 - **Signature de Git** : commits signés et revue obligatoire ; à terme, vérification cryptographique des sources (par exemple avec gittuf ou des politiques de vérification de signatures) avant réconciliation.
 - **Secrets** : pas de secret en clair dans Git. Utilisez SOPS+age, Sealed Secrets ou External Secrets avec le coffre central.
 - **Dérive** : activez la détection de dérive et alertez, ou l'auto-réparation si votre modèle opérationnel le permet ; une dérive non détectée est souvent le signe d'une action manuelle non tracée.
 - **Images** : les manifests référencent des **digests** signés ; un contrôleur d'admission vérifie la signature au moment de la création du Pod. Un tag `latest` ou un tag mutable dans Git annule de fait la politique.
 
-## 6.5 Posture du plan de contrôle et du nœud
+**Exemple d'AppProject Argo CD minimisant la surface** :
 
-- **API server** : exposition restreinte (pas d'IP publique, ou réseau autorisé et authentification forte), audit logs envoyés hors du cluster, chiffrement des secrets avec KMS, désactivation des anonymes, admission plugins à jour.
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: app-prod
+  namespace: argocd
+spec:
+  description: "Applications de production"
+  sourceRepos:
+    - "https://github.com/acme/deploy-prod.git"
+  destinations:
+    - namespace: app
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: Secret
+  roles:
+    - name: read-only
+      policies:
+        - p, proj:app-prod:read-only, applications, get, app-prod/*, allow
+```
+
+## 6.6 Posture du plan de contrôle et du nœud
+
+- **API server** : exposition restreinte (pas d'IP publique, ou réseau autorisé et authentification forte), audit logs envoyés hors du cluster, chiffrement des secrets avec KMS, désactivation des anonymes (`--anonymous-auth=false` sur le kubelet et l'API server selon la distribution), admission plugins à jour.
 - **CIS Benchmarks** : `kube-bench` pour le plan de contrôle et les nœuds ; `kubescape` ou `trivy k8s` pour une vue posture et des risques.
 - **Nœuds** : systèmes d'exploitation immuables et minimaux si possible (Talos, Bottlerocket, Flatcar), mises à jour planifiées, SSH restreint ou désactivé, kubelet configuré avec rotation des certificats et autorisation RBAC (`--authorization-mode=Webhook`), conteneur runtime durci.
-- **etcd** : accès client TLS, sauvegardes chiffrées et testées, pas d'exposition réseau.
-- **Secrets** : chiffrés au repos, RBAC restreint, jamais dans les ConfigMaps, rotation, ballast des identités de charge de travail.
+- **etcd** : accès client TLS, sauvegardes chiffrées et testées, pas d'exposition réseau. Testez la restauration, pas seulement la sauvegarde.
+- **Secrets** : chiffrés au repos, RBAC restreint, jamais dans les ConfigMaps, rotation, préférence pour les identités de charge de travail à la place des secrets statiques.
 - **Multi-tenancy** : namespaces par équipe, quotas, politiques réseau, admission, pas de clusters partagés entre tenants de confiance très différente sans isolation forte (nœuds dédiés, politiques strictes, RuntimeClass, sandboxes).
 
-## 6.6 Détection à l'exécution : Falco, Tetragon, eBPF
+**Exemple de politique réseau par application** (à compléter) : autoriser l'ingress uniquement depuis l'ingress controller vers le port 8080, autoriser l'egress uniquement vers le DNS et la base de données, refuser tout le reste.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-allow
+  namespace: app
+spec:
+  podSelector:
+    matchLabels: {app: app}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ingress-nginx}
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels: {app: postgres}
+      ports:
+        - protocol: TCP
+          port: 5432
+```
+
+## 6.7 Détection à l'exécution : Falco, Tetragon, eBPF
 
 Les contrôles de configuration et l'admission ne suffisent pas : une image conforme peut exécuter un binaire inattendu ou faire une connexion sortante malveillante. La sécurité runtime observe les comportements (appels système, réseau, processus) via eBPF ou modules noyau et produit des événements exploitables.
 
-- **Falco** : règles comportementales (shell dans un conteneur, écriture dans `/etc`, lecture de `/proc/*/environ`, connexion vers une IP non autorisée, montage, `setuid`, etc.). Déployez-le en DaemonSet, routez les alertes vers le SIEM, ajustez les règles pour réduire le bruit, écrivez des règles par application.
-- **Tetragon** (Cilium) : observation et application de politiques eBPF, blocage en ligne de kill de processus ou d'accès réseau, traçabilité des accès fichiers/réseau, adapté aux environnements à haute exigence.
+- **Falco** : règles comportementales (shell dans un conteneur, écriture dans `/etc`, lecture de `/proc/*/environ`, connexion vers une IP non autorisée, montage, `setuid`, accès au jeton de ServiceAccount, etc.). Déployez-le en DaemonSet, routez les alertes vers le SIEM, ajustez les règles pour réduire le bruit, écrivez des règles par application.
+- **Tetragon** (Cilium) : observation et application de politiques eBPF, blocage en ligne (`kill` d'un processus, refus d'accès réseau), traçabilité des accès fichiers/réseau, adapté aux environnements à haute exigence.
 - **Intégration** : les événements runtime ont une valeur maximale quand ils sont corrélés aux métadonnées Kubernetes (namespace, workload, image, digest, identité). Sans contexte, une alerte « shell détecté » est inexploitable.
 
+### Exemple de règles Falco
+
+```yaml
+- rule: Terminal shell in container
+  desc: Un shell interactif a été lancé dans un conteneur
+  condition: spawned_process and container and proc.name in (bash, sh, dash) and proc.tty != 0
+  output: >-
+    Shell interactif dans un conteneur
+    (user=%user.name container=%container.name image=%container.image.repository
+     digest=%container.image.digest namespace=%k8s.ns.name pod=%k8s.pod.name
+     cmd=%proc.cmdline parent=%proc.pname)
+  priority: Notice
+  tags: [container, shell]
+
+- rule: Lecture du jeton de ServiceAccount
+  desc: Un processus lit le jeton monté du ServiceAccount
+  condition: open_read and container and fd.name startswith /var/run/secrets/kubernetes.io/serviceaccount
+  output: >-
+    Jeton de ServiceAccount lu
+    (user=%user.name proc=%proc.name cmd=%proc.cmdline container=%container.name
+     namespace=%k8s.ns.name pod=%k8s.pod.name image=%container.image.repository)
+  priority: Warning
+  tags: [container, kubernetes, credential-access]
+```
+
+**Lecture d'une alerte** : `Shell interactif dans un conteneur (user=root container=app image=... digest=sha256:... namespace=app pod=app-... cmd=sh parent=containerd-shim)` indique un shell lancé dans un conteneur. Est-ce un `kubectl exec` légitime de débogage, un job de maintenance, ou une intrusion ? L'alerte seule ne le dit pas : corrélez avec les journaux d'audit Kubernetes (`pods/exec`), l'identité qui a exécuté la commande, et le comportement qui suit (lecture de secrets, connexions sortantes, téléchargement). Une règle « shell » en `Notice` est un signal ; le passage à l'action dépend de la politique de l'organisation.
+
 > **Risque 2026 — un scanneur dans le cluster**
-> Les charges malveillantes modernes ciblent la CI (vol de jetons, exfiltration de secrets) et les développeurs (scripts d'installation). Côté Kubernetes, les événements à surveiller en priorité sont : processus inattendus dans un conteneur, accès aux secrets et aux variables d'environnement, appels à l'API server depuis un Pod applicatif, résolution DNS anormale, connexions sortantes vers des destinations inconnues, montages de volumes sensibles, création de Pods depuis un ServiceAccount applicatif.
+> Les charges malveillantes modernes ciblent la CI (vol de jetons, exfiltration de secrets) et les développeurs (scripts d'installation). Côté Kubernetes, les événements à surveiller en priorité sont : processus inattendus dans un conteneur, accès aux secrets et aux variables d'environnement, appels à l'API server depuis un Pod applicatif, résolution DNS anormale, connexions sortantes vers des destinations inconnues, montages de volumes sensibles, création de Pods depuis un ServiceAccount applicatif. Pour une réponse structurée, voir le Module 8.
 
-## 6.7 TP 6 — Cluster durci de bout en bout
+## 6.8 TP 6 — Cluster durci de bout en bout
 
-**Objectif** : appliquer les contrôles de bout en bout sur un cluster local et vérifier chaque refus.
+**Objectif** : appliquer les contrôles de bout en bout sur un cluster local et vérifier chaque refus (admission, réseau, RBAC, jeton, runtime).
 
-**Étapes** :
+**Prérequis** : `minikube` (driver Docker), `kubectl`, `helm`, `cosign` et l'image signée du TP 5 (ou une image équivalente). Le CNI doit appliquer les NetworkPolicy : `minikube --cni=calico` est utilisé ici. Avec `kind`, le CNI par défaut n'applique pas les NetworkPolicy ; installez Calico/Cilium ou sautez l'étape réseau.
 
-1. Créez un cluster `kind` (ou `k3d`) et un namespace `app` avec les labels PSS `restricted` en `enforce`. Déployez un Pod « mauvais » (image `:latest`, root, capabilities par défaut) et constatez le refus. Déployez le Pod conforme de la section 6.2 et constatez l'admission.
-2. Installez Kyverno (version épinglée). Appliquez la politique `supply-chain-app` adaptée à votre registre et à votre identité de signature. Vérifiez qu'une image signée par votre workflow de test passe et qu'une image non signée ou un tag `:latest` est refusé. Testez avec `kyverno test` ou en créant des Pods de test.
-3. Appliquez `default-deny` + autorisation DNS dans `app`. Déployez deux Pods et montrez que la communication entre eux échoue sans politique autorisant explicitement le flux.
-4. Créez un ServiceAccount applicatif sans montage automatique de jeton. Vérifiez avec `kubectl exec` que le jeton n'est pas présent. Ajoutez un volume projeté à expiration courte si nécessaire et comparez.
-5. Exécutez un job `kube-bench` et listez 5 écarts. Lancez `trivy k8s --report summary cluster` ou `kubescape scan` et priorisez 3 corrections.
-6. Déployez Falco (ou Tetragon en mode observation) et déclenchez une règle avec un Pod de test (`kubectl exec ... -- sh`). Routez l'alerte vers un fichier ou un webhook. Rédigez la première étape de réponse pour cette alerte.
-7. Optionnel : installez Argo CD, créez un `AppProject` limité au namespace `app`, désactivez l'admin local, configurez SSO ou un compte RBAC en lecture seule, et vérifiez qu'un manifeste hors périmètre est refusé.
+### Étape 1 — Cluster et namespace (15 min)
+
+```bash
+minikube start --cni=calico --driver=docker \
+  --insecure-registry="host.minikube.internal:5000"
+kubectl create namespace app
+kubectl label namespace app \
+  pod-security.kubernetes.io/enforce=restricted \
+  pod-security.kubernetes.io/enforce-version=latest \
+  pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/warn=restricted
+```
+
+Si vous réutilisez le registre local du TP 5, vérifiez que `host.minikube.internal:5000` répond depuis minikube (`minikube ssh -- 'wget -qO- http://host.minikube.internal:5000/v2/'`). Sinon, construisez une image minimale, poussez-la sur le registre et récupérez le digest.
+
+```bash
+mkdir -p tp6 && cd tp6
+cat > Dockerfile <<'EOF'
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+EOF
+docker build -t localhost:5000/app:v1 .
+DIGEST=$(docker push localhost:5000/app:v1 | awk '/digest:/ {print $3}')
+echo "$DIGEST"
+# Pour Kyverno, signez cette image (clé du TP 5 ou keyless) :
+# cosign sign --yes --key ../tp5/cosign.key --tlog-upload=false --allow-insecure-registry "localhost:5000/app@${DIGEST}"
+```
+
+### Étape 2 — Prouver le refus PSS (20 min)
+
+```bash
+kubectl apply -n app -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad
+spec:
+  containers:
+    - name: bad
+      image: nginx:latest
+      securityContext:
+        privileged: true
+EOF
+```
+
+**Résultat attendu** : `Error from server (Forbidden): error when creating ... pods "bad" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "bad" must set securityContext.allowPrivilegeEscalation=false), ... privileged (container "bad" must not set securityContext.privileged=true), runAsNonRoot != true ...`. Le Pod n'est pas créé. Créez maintenant le Pod conforme avec l'image par digest, le ServiceAccount `app` et le système de fichiers en lecture seule :
+
+```bash
+REG=host.minikube.internal:5000
+cat > app-pod.yaml <<'EOF'
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app
+  namespace: app
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+  namespace: app
+  labels: {app: app}
+spec:
+  serviceAccountName: app
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: __IMAGE__
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+        limits: {cpu: 500m, memory: 256Mi}
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}
+EOF
+sed -i "s|__IMAGE__|${REG}/app@${DIGEST}|" app-pod.yaml
+kubectl apply -f app-pod.yaml
+kubectl wait --for=condition=Ready pod/app -n app --timeout=90s
+kubectl get pod app -n app -o jsonpath='{.spec.containers[0].image}{"\n"}'
+# host.minikube.internal:5000/app@sha256:...
+```
+
+**Résultat attendu** : le Pod devient `Ready`. S'il reste en `ImagePullBackOff`, le registre n'est pas joignable depuis minikube ou l'insecure-registry n'est pas pris en compte : voir le dépannage.
+
+### Étape 3 — Vérifier le jeton et le RBAC (15 min)
+
+```bash
+kubectl exec -n app app -- sh -c 'ls -la /var/run/secrets/kubernetes.io/serviceaccount 2>&1 || true'
+# ls: /var/run/secrets/kubernetes.io/serviceaccount: No such file or directory
+
+kubectl auth can-i list secrets --as=system:serviceaccount:app:app -n app
+# no
+
+kubectl auth can-i create pods --as=system:serviceaccount:app:app -n app
+# no
+
+kubectl auth can-i --list --as=system:serviceaccount:app:app -n app
+# Ressources: aucune (ou uniquement des droits non sensibles si vous en avez ajouté)
+```
+
+Ajoutez ensuite un `Role`/`RoleBinding` de lecture des Pods à ce SA et montrez que `can-i list pods` devient `yes`, tandis que `get secrets` reste `no`. Comprenez pourquoi `create pods` est presque équivalent à `cluster-admin` dans un namespace : un Pod créé peut monter n'importe quel ServiceAccount du namespace, y compris un SA plus privilégié.
+
+### Étape 4 — Réseau : refus par défaut et autorisation explicite (20 min)
+
+```bash
+kubectl apply -n app -f - <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+EOF
+
+kubectl run client -n app --image=nicolaka/netshoot:v0.13 --restart=Never --command -- sleep 3600
+kubectl wait --for=condition=Ready pod/client -n app --timeout=90s
+IP=$(kubectl get pod app -n app -o jsonpath='{.status.podIP}')
+kubectl exec -n app client -- curl -sS --max-time 3 "http://${IP}:8080" >/dev/null; echo "exit=$?"
+# exit=28 (timeout) : le trafic Pod -> Pod est bloqué par default-deny
+
+kubectl apply -n app -f - <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-client-to-app
+  namespace: app
+spec:
+  podSelector:
+    matchLabels: {app: app}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {access: client}
+      ports:
+        - protocol: TCP
+          port: 8080
+EOF
+kubectl label pod client -n app access=client
+kubectl exec -n app client -- curl -sS --max-time 3 -o /dev/null -w '%{http_code}\n' "http://${IP}:8080"
+# 200  (ou 403/404 selon l'image, mais la connexion aboutit)
+```
+
+**Résultat attendu** : timeout sans autorisation, code HTTP sans erreur de connexion après autorisation. Si le premier `curl` réussit avant toute politique, votre CNI n'applique pas les NetworkPolicy : vérifiez Calico/Cilium.
+
+### Étape 5 — Admission Kyverno : digest et signature (30 min)
+
+Installez Kyverno (version épinglée, par exemple via Helm) puis appliquez la politique. Pour le TP, utilisez la clé publique du TP 5 ; en production, remplacez par `keyless` avec l'identité de votre workflow de release.
+
+```bash
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo update
+helm install kyverno kyverno/kyverno -n kyverno --create-namespace --version <version-epinglee>
+kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=admission-controller -n kyverno --timeout=180s
+```
+
+```yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verifier-image-app
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: verifier-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [app]
+      verifyImages:
+        - imageReferences:
+            - "host.minikube.internal:5000/app*"
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      <contenu de cosign.pub>
+                      -----END PUBLIC KEY-----
+```
+
+Testez :
+
+1. Le Pod `app` conforme (image signée) doit être admis.
+2. Reconstruisez une image modifiée, poussez-la sous un nouveau digest **sans la signer**, créez un Pod qui l'utilise : il doit être refusé par Kyverno.
+3. Créez un Pod avec un tag mobile (`host.minikube.internal:5000/app:v1`) : la politique de digest (section 6.4) ou Kyverno doit le refuser.
+
+**Résultat attendu (refus)** : `admission webhook "validate.kyverno.svc-fail" denied the request: ... image signature verification failed` ou un message de politique `L'image doit être référencée par un digest sha256`. Vérifiez les logs Kyverno en cas d'erreur de clé ou d'accès au registre.
+
+### Étape 6 — Posture et runtime (35 min)
+
+**kube-bench** (exécuté comme Job, version épinglée) :
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/<tag-epingle>/job.yaml
+kubectl wait --for=condition=complete job/kube-bench --timeout=180s
+kubectl logs job/kube-bench | grep -E '^\[(FAIL|WARN)\]' | head -20
+```
+
+**Résultat attendu** : des `[WARN]` et `[FAIL]` liés à la configuration du plan de contrôle et des nœuds (fichiers de configuration, permissions, options de l'API server, kubelet, etc.). Listez 5 écarts, expliquez le risque et la correction pour chacun. `trivy k8s --report summary cluster` complète par une vue orientée risques (images vulnérables, secrets, RBAC).
+
+**Falco** : déployez-le avec Helm et ajoutez les règles de la section 6.7 via un fichier de valeurs :
+
+```yaml
+# values-falco.yaml
+customRules:
+  custom_rules.yaml: |-
+    - rule: Terminal shell in container
+      desc: Un shell interactif a été lancé dans un conteneur
+      condition: spawned_process and container and proc.name in (bash, sh, dash) and proc.tty != 0
+      output: >-
+        Shell interactif (user=%user.name container=%container.name image=%container.image.repository
+        namespace=%k8s.ns.name pod=%k8s.pod.name cmd=%proc.cmdline parent=%proc.pname)
+      priority: Notice
+      tags: [container, shell]
+```
+
+```bash
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo update
+helm upgrade --install falco falcosecurity/falco -n falco --create-namespace \
+  -f values-falco.yaml --set driver.kind=modern_ebpf --set tty=true
+# Déclencher un shell interactif
+kubectl exec -n app -it app -- sh
+# (quitter avec exit)
+kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=50 | grep -i 'Shell interactif'
+```
+
+**Résultat attendu** : une ligne d'alerte contenant `Shell interactif`, le namespace `app`, le pod `app`, l'image et le digest, la commande `sh` et le processus parent. Si aucun événement n'apparaît, vérifiez que le driver Falco fonctionne (`kubectl logs` du pod Falco), que l'image du conteneur est bien celle de `app` et que vous avez utilisé `-it` (TTY). Rédigez la première étape de réponse : corréler avec l'audit Kubernetes `pods/exec` pour savoir qui a lancé le shell et depuis quelle identité.
+
+### Étape 7 — Optionnel : GitOps (20 min)
+
+Installez Argo CD (version épinglée), désactivez l'admin local, configurez SSO ou un compte RBAC en lecture seule, créez un `AppProject` limité au namespace `app` et vérifiez qu'un manifeste qui cible `kube-system` ou une ressource hors périmètre est refusé à la synchronisation. Vérifiez aussi que les manifests référencent des digests et que la politique d'admission s'applique aux Pods créés par Argo CD (même chemin d'admission que les Pods manuels).
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| Pod en `ImagePullBackOff` depuis le registre local | `insecure-registry` non pris en compte, registre non exposé ou alias `host.minikube.internal` | Recréer minikube avec `--insecure-registry`, vérifier `curl http://host.minikube.internal:5000/v2/` depuis minikube, vérifier le pare-feu de l'hôte |
+| Pod conforme en `CrashLoopBackOff` avec `readOnlyRootFilesystem` | L'application écrit dans le rootfs (cache, pid, logs) | Ajouter un `emptyDir` ciblé ou configurer l'application pour écrire dans `/tmp` |
+| Kyverno refuse l'image signée | Clé publique mal collée, mauvais digest, signature absente du registre, image pas encore poussée | Vérifier `cosign verify` depuis l'hôte, `cosign tree`, les logs Kyverno, l'indentation de la clé PEM |
+| La politique Kyverno bloque les Pods système | `match` trop large | Ajouter `namespaces` ou `exclude` pour `kube-system`, `kyverno`, `falco` ; tester avant `Enforce` |
+| `curl` Pod-à-Pod réussit malgré `default-deny` | CNI sans support NetworkPolicy | Utiliser minikube `--cni=calico` ou installer Calico/Cilium/Cilium ; vérifier les politiques avec `kubectl get netpol` |
+| Falco ne remonte rien | Driver eBPF non chargé, règle non chargée, shell non interactif | Consulter les logs Falco, essayer `driver.kind=ebpf` ou `modern_ebpf` selon le noyau, utiliser `kubectl exec -it` |
+| `kubectl exec` échoue | PSS restreint ou RBAC, ou conteneur sans shell (distroless) | C'est parfois le comportement attendu ; utiliser un Pod de debug avec un shell et un ServiceAccount sans privilèges |
+| La politique CEL refuse tout | Expression trop stricte ou champ absent (initContainers non couverts) | Tester avec `kubectl --dry-run=server`, couvrir `containers` et `initContainers`, vérifier la version Kubernetes |
 
 **Critères de réussite** : les refus sont observables (admission, réseau, RBAC, jeton) ; la politique de signature est en `Enforce` et testée positivement et négativement ; les images de production sont par digest ; un événement runtime est corrélé à un workload précis ; aucune correction n'a cassé les namespaces système.
+
+## 6.9 Vérifiez votre compréhension
+
+1. Pourquoi une image `distroless` réduit-elle la surface d'attaque, et quelles limites cela ne lève-t-il pas ?
+2. Quelles sont les différences entre `privileged`, `baseline` et `restricted` dans les Pod Security Standards ?
+3. Pourquoi un ServiceAccount avec `create pods` est-il presque aussi puissant qu'un administrateur dans un namespace ?
+4. Pourquoi `automountServiceAccountToken: false` ne suffit-il pas à supprimer le risque lié au jeton ?
+5. Que faut-il vérifier pour qu'une politique `verifyImages` soit réellement efficace ?
+6. Pourquoi un `default-deny` NetworkPolicy peut-il être appliqué sans être respecté ?
+7. Quels sont les avantages et les limites d'une règle Falco « shell dans un conteneur » ?
+8. Pourquoi le chiffrement des Secrets dans etcd est-il critique, et pourquoi les sauvegardes etcd doivent-elles être protégées ?
+
+**Éléments de réponse**
+
+1. Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation. Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.
+2. `privileged` n'impose aucune restriction ; `baseline` interdit les capacités dangereuses, `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés et quelques champs ; `restricted` ajoute `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, etc.
+3. Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques ; c'est une escalade horizontale et verticale.
+4. Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants ; et un SA sans droits reste utile pour découvrir l'API si le montage est activé. Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.
+5. Le mode `Enforce`, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.
+6. Parce que l'application des NetworkPolicy dépend du CNI ; certains CNI ignorent ces objets. Il faut un CNI qui les supporte et vérifier par un test réel.
+7. Avantage : signal simple et à faible bruit pour détecter un shell interactif. Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (`sh -c`), un `exec` sans TTY ; les équipes utilisent `kubectl exec` en exploitation, d'où le bruit ; il faut corréler avec l'audit et le comportement.
+8. Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair. Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.
 
 > **À retenir**
 > - **Image minimale, non-root, en lecture seule, par digest, signée** : le socle.
