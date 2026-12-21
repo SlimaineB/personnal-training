@@ -1,0 +1,716 @@
+# Module 2 — Identités, secrets et accès : le socle
+
+> **Objectifs**
+>
+> - Différencier identité humaine, identité de charge de travail et secret, et appliquer la bonne solution à chaque cas.
+> - Expliquer le fonctionnement d'OIDC, savoir écrire une politique de confiance sûre et connaître les pièges 2026 (claims immuables, `pull_request`, `sub` trop large).
+> - Remplacer les clés cloud statiques par de la fédération OIDC ou des identités de charge de travail.
+> - Concevoir une gestion de secrets qui ne stocke presque rien : Vault, secrets dynamiques, SOPS, External Secrets.
+> - Détecter et traiter une fuite de secret dans Git, y compris dans l'historique, en suivant un ordre d'actions correct.
+> - Durcir les accès au fournisseur SCM et les workflows au regard des risques 2026 (jetons OIDC, actions tierces, cache CI).
+
+**Durée** : 3 h 30 · **Prérequis** : Module 1 · **TP associé** : TP 2.
+
+## 2.1 Pourquoi les identités sont le vrai périmètre
+
+Ouvrez n'importe quel rapport d'incident de supply chain 2025-2026 : LiteLLM (octobre 2026), TanStack (mai 2026), tj-actions (mars 2025), Codecov (2021). Le point commun n'est presque jamais une faille cryptographique sophistiquée. C'est **un identifiant qui a servi au bon endroit à un moment où son propriétaire ne le voulait pas** : un jeton de mainteneur, un jeton de publication, un jeton OIDC lu dans la mémoire d'un runner, un PAT oublié dans un script.
+
+Un identifiant volé permet à l'attaquant de se comporter comme un acteur légitime : signer un commit, publier une version, modifier un workflow, créer une clé. Les scanners ne voient rien, car aucune vulnérabilité n'est exploitée. D'où la règle de conception : **le facteur limitant d'un incident doit être la portée et la durée de vie de l'identité, pas la rapidité de votre équipe à réagir un dimanche soir.**
+
+### Trois notions à ne pas confondre
+
+| Notion | Définition | Exemple | Bonne réponse de conception |
+|---|---|---|---|
+| **Identité** | Une entité authentifiable à qui on peut accorder des droits | Un développeur, un job de CI, un Pod, un agent | Identité distincte, nommée, avec propriétaire et durée de vie maîtrisée |
+| **Secret** | Une donnée qui prouve l'identité ou donne accès à une ressource | Mot de passe, clé API, jeton, certificat, clé SSH | Réduire le nombre de secrets, les faire tourner, les stocker dans un coffre |
+| **Autorisation (privilège)** | Ce que l'identité peut faire | `s3:PutObject` sur un préfixe, merge sur `main` | Moindre privilège, conditions, séparation par environnement |
+
+La meilleure façon de réduire le risque de fuite de secret est de **réduire le nombre de secrets** et leur **durée de vie**. Trois mécanismes le permettent :
+
+1. **Identité de charge de travail** : la plateforme d'exécution (cloud, Kubernetes, CI) attribue au workload une identité cryptographique vérifiable (rôle IAM, service account, SVID SPIFFE) et lui délivre des identifiants éphémères.
+2. **Fédération OIDC** : le système tiers (GitHub Actions, GitLab CI, Argo CD, Kubernetes) émet un jeton signé décrivant le contexte, et le cloud ou Vault l'échange contre un identifiant à courte durée de vie, **sans secret stocké**.
+3. **Secrets dynamiques** : une base de données ou un service d'accès génère un compte à durée limitée à la demande, avec révocation automatique en fin de bail.
+
+La gestion de secrets (Vault, SOPS, cloud secret manager) reste nécessaire pour les données que la plateforme ne sait pas générer : clés d'API tierces sans OIDC, certificats internes, clés de signature, mots de passe d'amorçage. Mais elle doit être **l'exception, pas la règle**.
+
+> **À retenir**
+> Objectif mesurable : d'ici 12 à 18 mois, **zéro clé cloud statique** dans les dépôts, les variables CI et les images ; les seules clés de longue durée restantes sont dans un HSM/KMS ou un coffre, documentées, avec un propriétaire et une procédure de rotation. Chaque identité non humaine doit pouvoir répondre à quatre questions : *qui est propriétaire ? quels droits ? combien de temps ? comment prouve-t-on qu'elle est encore utile ?*
+
+## 2.2 Comment fonctionne OIDC : le mécanisme expliqué
+
+### Un JWT, trois parties, une signature
+
+Un jeton OIDC est un **JWT** (*JSON Web Token*) : `en-tête.payload.signature`. L'en-tête indique l'algorithme et l'identifiant de clé ; la charge utile est un ensemble de *claims* (revendications) en JSON ; la signature est produite par la plateforme émettrice (GitHub, GitLab, Google, Azure) avec sa clé privée. Le consommateur (AWS, GCP, Azure, Vault) télécharge les clés publiques de l'émetteur (JWKS), vérifie la signature, puis examine les claims. Rien n'est chiffré : le jeton est lisible par quiconque le possède — **ne le loguez pas, ne le passez pas à un modèle, ne le stockez pas**.
+
+Exemple de charge utile GitHub Actions (valeurs simplifiées) :
+
+```json
+{
+  "iss": "https://token.actions.githubusercontent.com",
+  "aud": "sts.amazonaws.com",
+  "sub": "repo:acme/app:environment:production",
+  "repository": "acme/app",
+  "repository_id": "1234567",
+  "repository_owner": "acme",
+  "ref": "refs/tags/v2.4.0",
+  "sha": "9f1c...",
+  "workflow_ref": "acme/app/.github/workflows/deploy.yml@refs/tags/v2.4.0",
+  "environment": "production",
+  "event_name": "push",
+  "actor": "octocat",
+  "exp": 1799999999
+}
+```
+
+### Le déroulement d'une fédération vers AWS
+
+1. Le workflow déclare `permissions: id-token: write` **pour le job de déploiement uniquement**. Le runner obtient de GitHub un jeton d'identité signé, valable quelques minutes.
+2. Le job appelle `sts:AssumeRoleWithWebIdentity` sur un rôle IAM (via `configure-aws-credentials` ou directement). AWS vérifie la signature contre l'émetteur OIDC configuré dans le compte, l'audience et les conditions de la *trust policy*.
+3. Si tout correspond, AWS retourne des identifiants temporaires (`AccessKeyId`, `SecretAccessKey`, `SessionToken`) valides pour la durée choisie (souvent 15 à 60 minutes, maximum configurable sur le rôle).
+4. L'appelant utilise ces identifiants pour l'action nécessaire (pousser une image ECR, déployer une stack), puis ils expirent. Il n'y a **aucun secret stocké** dans le dépôt ni dans les secrets GitHub.
+
+Le service d'identité n'émet pas un jeton pour « GitHub » en général : il émet un jeton **pour ce dépôt, cette branche, cet environnement, ce workflow, cet événement**. La politique de confiance est donc l'endroit exact où se joue la sécurité. Une politique qui autorise `repo:acme/*` ou `StringLike` sur `sub` revient à donner les clés à toute l'organisation ; une politique qui autorise `repo:acme/app:*` sans condition de branche ou d'environnement permet à une PR de demander le rôle.
+
+### Politique de confiance AWS : exemple et contre-exemple
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:acme/app:environment:production"
+        }
+      }
+    }
+  ]
+}
+```
+
+Ce qu'il faut regarder :
+
+- **`aud`** : l'audience doit être exactement celle du service (`sts.amazonaws.com` pour AWS), pas une valeur générique.
+- **`sub`** : utiliser `StringEquals`. `StringLike` avec des jokers (`repo:acme/*`, `*:pull_request`) est presque toujours une erreur. Pour les tags, préférez une condition sur l'environnement protégé (plus robuste qu'un motif sur `ref`).
+- **`environment`** : le claim n'existe que si le job référence un environnement (`environment: production`). Sans environnement, le claim est absent et la condition ne peut pas être respectée : c'est une bonne façon de forcer l'approbation d'un relecteur et la restriction de branche/tag sur l'environnement.
+- **Claims immuables (événement 2026)** : depuis le 15 juillet 2026, les dépôts GitHub créés utilisent par défaut un claim `sub` immuable incluant les identifiants d'organisation et de dépôt, par exemple `repo:acme@123456/app@456789:environment:production`. Les dépôts plus anciens peuvent activer ce format. Si vous migrez les dépôts ou les politiques, faites-le **de façon coordonnée** : une politique qui attend l'ancien format ne reconnaît plus le nouveau, et inversement. Un `sub` immuable protège contre la réutilisation du nom d'un dépôt supprimé puis recréé par un autre acteur.
+- **Alignement** : le nom du rôle, l'environnement, le workflow et la branche doivent être cohérents. Un rôle `gha-app-production` assumable par un workflow de branche `main` d'un dépôt de test est un incident en attente.
+
+> **Piège — le jeton OIDC n'est pas magique**
+> Un travailleur malveillant qui exécute du code dans le runner (dépendance compromise, action détournée) peut lire le jeton OIDC dans les variables d'environnement ou la mémoire du processus, comme l'a montré Mini Shai-Hulud en mai 2026 via `/proc/<pid>/mem`. OIDC supprime le secret stocké, **pas le vol de jeton à chaud**. Limitez la durée de session, l'audience, les permissions du rôle, isolez les jobs qui exécutent du code tiers et ne donnez jamais `id-token: write` à un job qui exécute du code de PR.
+
+### Mise en place complète côté AWS
+
+Les commandes ci-dessous supposent une CLI AWS authentifiée sur un compte sandbox et le provider OIDC déjà créé (ou à créer). Notez les valeurs retournées.
+
+```bash
+# 1. Créer le fournisseur OIDC (une seule fois par compte)
+aws iam create-open-id-connect-provider \
+  --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+
+# 2. Écrire la trust policy (fichier trust.json ci-dessus) puis créer le rôle
+aws iam create-role \
+  --role-name gha-app-production \
+  --assume-role-policy-document file://trust.json \
+  --max-session-duration 3600
+
+# 3. Rattacher une politique minimale (exemple : pousser une image dans un dépôt ECR)
+aws iam put-role-policy \
+  --role-name gha-app-production \
+  --policy-name push-app-image \
+  --policy-document file://ecr-push.json
+
+# 4. Vérifier
+aws iam get-role --role-name gha-app-production --query 'Role.AssumeRolePolicyDocument'
+```
+
+Workflow correspondant :
+
+```yaml
+name: deploy
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}            # rien par défaut sur le workflow
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read       # pas de id-token : ce job ne peut pas obtenir de jeton
+    steps:
+      - uses: actions/checkout@<sha-epingle>
+        with:
+          persist-credentials: false
+      - run: ./scripts/test.sh
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    environment: production   # relecteur requis, tags/branches restreints dans l'environnement
+    permissions:
+      contents: read
+      id-token: write        # uniquement ce job peut demander un JWT
+    steps:
+      - uses: actions/checkout@<sha-epingle>
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@<sha-epingle>
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/gha-app-production
+          aws-region: eu-west-1
+          role-session-name: gha-${{ github.run_id }}
+      - run: aws sts get-caller-identity
+      - run: ./scripts/deploy.sh
+```
+
+Sortie attendue de `aws sts get-caller-identity` :
+
+```json
+{
+  "UserId": "AROAXXXXXXXXXXXX:gha-1234567890",
+  "Account": "123456789012",
+  "Arn": "arn:aws:sts::123456789012:assumed-role/gha-app-production/gha-1234567890"
+}
+```
+
+Si vous voyez `Not authorized to perform sts:AssumeRoleWithWebIdentity`, vérifiez dans l'ordre : `id-token: write` présent sur le job, `environment` déclaré quand la condition l'exige, format du `sub` (ancien ou immuable), audience, et que le fournisseur OIDC du compte correspond bien à `token.actions.githubusercontent.com`.
+
+### Les autres plateformes en un coup d'œil
+
+- **GCP** : Workload Identity Federation ; conditions sur `assertion.repository`, `assertion.ref`, `assertion.environment` ; pas de clé de compte de service.
+- **Azure** : identité fédérée (*federated identity credential*) avec sujet `repo:acme/app:environment:production` (ou format immuable) ; pas de secret client.
+- **GitLab CI** : jetons d'identité OIDC (`id_tokens:` dans le job), variables protégées/masquées, `CI_JOB_TOKEN` restreint par liste d'autorisation, environnements protégés. Exemple minimal :
+
+```yaml
+deploy:
+  stage: deploy
+  environment: production
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: vault
+  script:
+    - vault write auth/jwt/login role=gha-deploy jwt="$VAULT_ID_TOKEN"
+```
+
+- **Vault** : méthode d'authentification `jwt` avec `bound_issuer`, `bound_audiences`, `bound_claims` ; ou auth Kubernetes avec `bound_service_account_names` et `bound_service_account_namespaces`. Exemple de configuration et de rôle :
+
+```bash
+vault auth enable jwt
+vault write auth/jwt/config \
+  oidc_discovery_url="https://token.actions.githubusercontent.com" \
+  bound_issuer="https://token.actions.githubusercontent.com"
+
+vault policy write app-deploy - <<'EOF'
+path "secret/data/app/production/*" {
+  capabilities = ["read"]
+}
+EOF
+
+vault write auth/jwt/role/gha-deploy \
+  role_type="jwt" \
+  user_claim="sub" \
+  bound_audiences="vault" \
+  bound_claims='{"repository":"acme/app","environment":"production"}' \
+  token_policies="app-deploy" \
+  token_ttl="15m" \
+  token_max_ttl="30m"
+```
+
+Dans un job GitHub avec `id-token: write`, on peut alors obtenir le jeton et le présenter à Vault sans aucun secret préalable :
+
+```bash
+ID_TOKEN=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+  "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=vault" | jq -r .value)
+
+VAULT_TOKEN=$(vault write -field=token auth/jwt/login role=gha-deploy jwt="${ID_TOKEN}")
+```
+
+- **Kubernetes** : *projected service account tokens* (audience et expiration courtes), `automountServiceAccountToken: false` par défaut, fédération vers le cloud (IRSA sur EKS, Workload Identity sur GKE, Azure Workload Identity). **SPIFFE/SPIRE** fournit une identité de workload uniforme, multi-cloud, utilisée pour le mTLS et l'accès aux services, indépendante des identifiants cloud.
+
+> **À retenir**
+> OIDC remplace un secret longue durée par un **jeton signé à courte durée lié au contexte**. La sécurité réside dans la politique de confiance : audience exacte, sujet précis, environnement protégé, permissions minimales, et jamais de jeton pour du code non fiable.
+
+## 2.3 Identités humaines : le minimum vital en 2026
+
+Un attaquant qui prend le contrôle d'un compte de mainteneur contourne toute la sécurité de la CI. Les attestations d'identité et de revue ne servent à rien si le compte qui approuve est usurpé. Les contrôles suivants ne sont pas négociables pour les mainteneurs de dépôts critiques.
+
+### Authentification résistante au phishing
+
+- **Passkeys / FIDO2 / clés de sécurité matérielles** pour les administrateurs, les mainteneurs et l'accès aux secrets de production. Ces facteurs sont liés au domaine : un site de phishing `gihub.com` ne peut pas obtenir la signature. La MFA par SMS ou application push reste un minimum, pas une cible : elle est vulnérable au phishing en temps réel et au vol de session.
+- **Résistance au vol de session** : durée de session courte pour les opérations sensibles, ré-authentification (« sudo mode »), jetons de session liés à l'appareil, révocation des sessions à la demande. Un cookie de session volé contourne la MFA si aucune protection n'existe côté plateforme.
+- **Conditional access / politiques d'appareil** : exiger un poste géré et conforme pour les actions d'administration, bloquer les pays ou réseaux impossibles, alerter sur les nouveaux appareils.
+- **SSO + SCIM** : cycle de vie centralisé ; le départ d'un employé révoque ses accès dans tous les outils. Auditez les jetons personnels et les clés SSH orphelines.
+
+### Gouvernance des accès humains
+
+- **Comptes nommés** : aucun compte partagé ni identité générique pour les actions humaines. Pour les accès d'urgence, un compte *break-glass* scellé, surveillé, avec double contrôle et bris de glace procéduré.
+- **Accès juste-à-temps** : l'élévation de privilèges (production, cloud, coffre) est temporaire, demandée, approuvée et journalisée (PAM ou workflows d'accès). Liez l'approbation à une justification et à une durée.
+- **Revues d'accès périodiques** : trimestrielles pour les accès critiques, avec attestation par le propriétaire de la ressource. Les revues qui consistent à cliquer « tout est bon » ne valent rien : échantillonnez et vérifiez les preuves.
+- **Signaux de revue** : règles de branche/rulesets sur les branches de release, revue obligatoire par des propriétaires de code (`CODEOWNERS`), historique des approbations, alerte sur les modifications de workflows et de règles de protection. Exemple de `CODEOWNERS` :
+
+```text
+/.github/workflows/   @acme/platform @acme/security
+/infra/               @acme/platform
+/security/            @acme/security
+```
+
+- **Signature des commits** : utile pour l'attribution et l'intégrité (GPG, SSH, ou Sigstore `gitsign` sans gestion de clés), mais **pas un substitut** à une identité forte et à une revue obligatoire. Un commit signé par un compte compromis reste un commit hostile.
+
+### Inventaire des accès au SCM
+
+Les portes d'entrée oubliées sont souvent plus nombreuses que les comptes :
+
+- **PAT** (*personal access tokens*) : préférer les jetons *fine-grained* avec expiration courte, interdire les jetons classiques, inventorier et révoquer ceux qui ne servent plus.
+- **Clés SSH et deploy keys** : une deploy key d'écriture sur un dépôt est un jeton de publication déguisé ; préférez les GitHub Apps avec permissions ciblées et jetons d'installation à durée courte.
+- **GitHub Apps / OAuth Apps** : limiter l'installation aux dépôts nécessaires, restreindre les scopes, revoir les applications autorisées par l'organisation, auditer les applications tierces qui demandent « accès à tous les dépôts ».
+- **Webhooks** : un webhook compromis peut injecter des événements ; signez et vérifiez les charges utiles, restreignez les URL sortantes.
+- **Clés d'organisation et politiques** : activer les règles d'organisation (interdiction des PAT classiques, exigence de MFA, restriction des applications OAuth), la protection push des secrets et les politiques de workflow (« Require lockfile », permissions par défaut en lecture seule).
+
+> **Piège**
+> Activer la MFA sur les humains sans verrouiller les **identités non humaines** laisse la porte ouverte : un PAT à portée illimitée dans un script, une clé IAM créée pour un « test » en 2022, un jeton de publication npm orphelin. Inventoriez les PAT, clés SSH, deploy keys, GitHub Apps, OAuth Apps et comptes de service de votre organisation au moins deux fois par an.
+
+## 2.4 Identités non humaines : la taxonomie OWASP NHI 2025
+
+L'OWASP a publié en 2025 un Top 10 dédié aux **identités non humaines (NHI)**. Il est devenu la grille de lecture de référence pour les équipes plateforme, car il couvre tout le cycle de vie : création, utilisation, fuite, rotation, suppression.
+
+| ID | Risque | Traduction opérationnelle | Détection / remède |
+|---|---|---|---|
+| NHI1 | Départ mal géré (*Improper Offboarding*) | Comptes de service et clés jamais supprimés après le départ d'un projet ou d'un fournisseur | Inventaire avec propriétaire ; revue de fin de projet ; désactivation automatique après inactivité |
+| NHI2 | Fuite de secret | Clé dans Git, dans un log, dans une variable d'environnement lisible | Scan de secrets, protection push, rotation, suppression des logs sensibles |
+| NHI3 | NHI tierce vulnérable | Extension IDE, SaaS ou action compromise capable de voler les jetons présents | Inventaire des tiers, isolation des exécutions, jetons courts, egress contrôlé |
+| NHI4 | Authentification faible | Clés API sans expiration, mots de passe partagés, algorithmes obsolètes | OIDC/workload identity, MFA pour les admins, refus des clés longues |
+| NHI5 | NHI sur-privilégiée | Rôle `AdministratorAccess` pour un job qui pousse une image | IAM minimal, conditions, revue d'accès des rôles de service |
+| NHI6 | Configuration cloud/CI dangereuse | Identifiants statiques dans la CI ; conditions OIDC trop larges (`repo:*`, branche `*`) | Analyse de politiques IAM/OIDC, tests de confiance négatifs |
+| NHI7 | Secrets de longue durée | Jeton valable 10 ans, clé sans rotation | Politique de rotation, TTL maximaux, alerte sur les clés anciennes |
+| NHI8 | Absence d'isolation d'environnement | Même identité en dev, staging et prod | Une identité par environnement et par workload |
+| NHI9 | Réutilisation | Une même clé partagée par 15 microservices | Clés par service, corrélation des journaux par identité |
+| NHI10 | Usage humain d'une NHI | Un ingénieur se connecte avec le compte de service pour « débloquer » la prod | Interdiction d'usage interactif, accès humain via JIT/PAM |
+
+### Cycle de vie d'une identité non humaine
+
+Une NHI se gère comme un actif, pas comme une ligne de configuration :
+
+1. **Demande et création** : propriétaire nommé, cas d'usage, environnement, durée de vie prévue, permissions demandées. Pour un agent IA, ajoutez la liste des outils accessibles (Module 9).
+2. **Inventaire** : registre avec identifiant, type, propriétaire, système, dernier usage, date d'expiration, dépendances. Découvrez automatiquement : IAM Access Analyzer, journaux d'audit (SCM, cloud, Vault), comptes de service Kubernetes, registre des applications.
+3. **Moindre privilège** : permissions par action et par ressource, conditions (`aws:SourceAccount`, `sub` OIDC, labels Kubernetes), pas d'accès console, pas de politique `*`.
+4. **Durée de vie** : jetons OIDC de quelques minutes, secrets dynamiques d'une heure, certificats courts ; pas de clé « définitive ».
+5. **Surveillance** : dernier usage, anomalies (nouvelle IP, nouveau pays, appel d'API jamais vu), alertes sur élévation de privilèges et sur création de nouvelles clés.
+6. **Rotation et révocation** : automatisées, testées ; la révocation doit être possible en minutes, avec un runbook.
+7. **Décommissionnement** : suppression des clés, des rôles et des entrées d'inventaire ; sinon vous retombez sur NHI1.
+
+**Exemple de registre (champs)** : `id | nom | type (OIDC/role/SA/pat/clé API) | propriétaire | dépôt/service | environnement | permissions | TTL max | dernière utilisation | expiration | source d'inventaire | statut`.
+
+> **Piège**
+> Les NHI ne se voient pas dans les revues d'accès « utilisateurs ». C'est précisément pour cela qu'elles survivent aux départs, aux migrations et aux audits. Programmez une découverte trimestrielle et comparez-la à votre registre : tout écart est un ticket.
+
+## 2.5 Gestion des secrets : comparer les options
+
+| Solution | Modèle | Points forts | Limites / pièges |
+|---|---|---|---|
+| **Vault (HashiCorp) / OpenBao** | Coffre central, moteurs de secrets | Secrets dynamiques (BDD, PKI, cloud), baux, révocation, audit, chiffrement transit | Composant critique à exploiter ; scellement/descellement, sauvegardes ; ne pas utiliser le mode dev en production |
+| **Cloud secret manager** (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault) | Coffre managé | Intégration IAM native, rotation managée, journalisation | Dispersion multi-cloud ; coût par secret ; attention aux politiques IAM trop larges |
+| **SOPS + age/KMS** | Chiffrement de fichiers dans Git | GitOps simple, revue des diffs chiffrés, pas de serveur | Pas de rotation dynamique ; gestion des clés ; chiffrer aussi les métadonnées si nécessaire |
+| **Sealed Secrets** | Chiffrement lié au cluster | Adapté à GitOps Kubernetes sans dépendance externe | La clé de contrôleur est critique ; migration/restauration de cluster à préparer |
+| **External Secrets Operator** | Synchronisation vers des `Secret` Kubernetes | Centralise Vault/cloud, rotation par resynchronisation, périmètre par `ClusterSecretStore` | Les `Secret` existent dans etcd : activer le chiffrement au repos, restreindre RBAC, préférer les volumes montés éphémères |
+| **Secrets GitHub/GitLab** | Variables chiffrées de la plateforme CI | Simple, intégré, environnements protégés | Pas d'audit fin, pas de rotation : à réserver aux secrets non délégables (ex. jeton d'un service sans OIDC) |
+
+### Comment fonctionne Vault
+
+Vault est un coffre central avec quatre mécanismes principaux :
+
+- **Sceau / descellement** : au démarrage, Vault est scellé ; la clé maîtresse est reconstituée à partir de parts (Shamir) ou via un KMS (auto-unseal). Sans descellement, aucun secret n'est lisible. En production : auto-unseal KMS, haute disponibilité, sauvegardes chiffrées **et test de restauration**.
+- **Méthodes d'authentification** : comment une identité obtient un jeton Vault (OIDC/JWT pour la CI, Kubernetes pour les Pods, AppRole pour les machines, LDAP/SSO pour les humains).
+- **Moteurs de secrets** : comment Vault produit ou stocke des secrets (`kv` pour les valeurs statiques, `database` pour des comptes BDD dynamiques, `pki` pour des certificats, `aws`/`gcp` pour des identifiants cloud fédérés).
+- **Baux et politiques** : chaque secret dynamique a un bail (`lease_id`, `lease_duration`) ; chaque jeton a des politiques HCL qui limitent les chemins et les actions. Les journaux d'audit enregistrent chaque accès (sans le secret lui-même).
+
+**Politique HCL minimale** :
+
+```hcl
+# L'application peut lire ses secrets et obtenir des identifiants BDD,
+# mais ne peut ni lister tout le coffre, ni écrire, ni supprimer.
+path "secret/data/app/production/*" {
+  capabilities = ["read"]
+}
+
+path "database/creds/app-ro" {
+  capabilities = ["read"]
+}
+```
+
+**Secrets dynamiques PostgreSQL (exemple complet)** :
+
+```bash
+export VAULT_ADDR=http://127.0.0.1:8200
+export VAULT_TOKEN=root   # mode dev uniquement
+
+vault secrets enable database
+
+vault write database/config/app-db \
+  plugin_name=postgresql-database-plugin \
+  allowed_roles="app-ro" \
+  connection_url="postgresql://{{username}}:{{password}}@localhost:5432/app?sslmode=disable" \
+  username="vault_admin" password="$VAULT_DB_ADMIN_PASSWORD"
+
+vault write database/roles/app-ro \
+  db_name=app-db \
+  creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT USAGE ON SCHEMA public TO \"{{name}}\"; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \"{{name}}\";" \
+  default_ttl="1h" max_ttl="24h"
+
+vault read database/creds/app-ro
+```
+
+Sortie attendue (les valeurs sont générées à chaque appel) :
+
+```text
+Key                Value
+---                -----
+lease_id           database/creds/app-ro/AbCdEf...
+lease_duration     1h
+lease_renewable    true
+password           A1b2C3d4E5f6...
+username           v-token-app-ro-x7Yz9...
+```
+
+L'application ne connaît plus de mot de passe de base de données : elle obtient un couple utilisateur/mot de passe à durée limitée, idéalement via son identité Kubernetes (auth `kubernetes`) ou via un agent Vault injecté. En cas de compromission, la révocation est immédiate et l'impact est borné par le bail :
+
+```bash
+vault lease revoke -prefix database/creds/app-ro
+vault token revoke -mode path auth/jwt
+```
+
+> **Piège**
+> Kubernetes `Secret` n'est **pas** un coffre : c'est du base64 dans etcd. Activez le chiffrement au repos avec une clé KMS (`encryptionConfiguration`), verrouillez les droits `get/list/watch` sur les secrets (RBAC), évitez de les injecter en variables d'environnement quand un montage de fichier suffit, et ne les loguez jamais. Les *projected service account tokens* et les volumes CSI (Secrets Store CSI Driver) permettent de réduire la persistance.
+
+**Exemple de configuration de chiffrement etcd** (à appliquer avec précaution, en suivant la documentation de votre distribution) :
+
+```yaml
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: ["secrets"]
+    providers:
+      - kms:
+          apiVersion: v2
+          name: kms-provider
+          endpoint: unix:///var/run/kmsplugin/socket.sock
+      - identity: {}
+```
+
+Le `provider` KMS garantit que la clé de chiffrement n'est pas stockée dans la configuration du cluster ; `identity` doit rester en dernier recours pour la migration. Testez toujours la rotation et la restauration avant de généraliser.
+
+## 2.6 Fuite de secret : prévention, détection, réponse
+
+### Prévention : réduire puis bloquer
+
+En prévention : jamais de secret dans le code, ni dans les fichiers `.env` versionnés, ni dans les images Docker (`COPY . .` est un piège classique), ni dans les paramètres d'URL. Utilisez des crochets `pre-commit` et une protection push côté plateforme.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: <version-epinglee>
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+```
+
+Le hook `pre-commit` est un confort, pas une barrière : il peut être contourné par `git commit --no-verify` ou désactivé sur le poste. La protection push de GitHub/GitLab bloque côté serveur (sur les patterns connus) ; la CI et l'analyse périodique de l'historique restent nécessaires.
+
+**Gitleaks** combine des expressions régulières (motifs de clés AWS, jetons GitHub, clés privées, etc.) et de l'entropie (chaînes aléatoires longues). Il possède des modes utiles :
+
+- `gitleaks git --redact` : analyse l'historique complet (pas seulement le dernier commit) ;
+- `--report-format sarif --report-path gitleaks.sarif` : rapport exploitable par le SCM/SIEM ;
+- `--baseline-path baseline.json` : masque les résultats déjà connus et acceptés, à condition de versionner la baseline et de la revoir ;
+- `--log-opts="--since=..."` : scan incrémental.
+
+Configuration personnalisée :
+
+```toml
+# .gitleaks.toml
+title = "gitleaks config"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "acme-internal-token"
+description = "Jeton interne ACME"
+regex = '''acme_(live|test)_[0-9a-zA-Z]{32}'''
+entropy = 3.5
+tags = ["acme", "token"]
+
+[allowlist]
+description = "Faux positifs documentés uniquement"
+regexes = ['''acme_test_[0]+''']
+paths = ['''^fixtures/''']
+```
+
+Les exclusions et les baselines sont des **fichiers sensibles** : un attaquant pourrait y ajouter ses propres secrets pour les masquer. Faites-les revoir par CODEOWNERS et auditez les changements.
+
+**TruffleHog** (`trufflehog git file://. --only-verified`) tente de vérifier si le secret trouvé est vivant (il appelle le service). C'est utile pour trier, mais attention : la vérification elle-même peut déclencher des alertes côté fournisseur et ne couvre pas tous les types de secrets. Ne l'utilisez pas comme seule barrière.
+
+### Réponse : l'ordre des actions compte
+
+Quand un secret a fuité, même brièvement (dans un commit, un log, un artefact, une capture d'écran) :
+
+1. **Révoquer et faire tourner** le secret immédiatement — seul remède efficace. Ne perdez pas de temps à nettoyer l'historique d'abord. Exemples de commandes :
+   ```bash
+   # AWS : désactiver puis supprimer une clé d'accès
+   aws iam update-access-key --access-key-id AKIA... --status Inactive --user-name deploy
+   aws iam delete-access-key --access-key-id AKIA... --user-name deploy
+   # GCP : supprimer une clé de compte de service
+   gcloud iam service-accounts keys delete KEY_ID --iam-account sa@projet.iam.gserviceaccount.com
+   # Vault : révoquer tous les baux d'une branche
+   vault lease revoke -prefix database/creds/app-ro
+   ```
+   Pour un jeton de publication, révoquez-le dans le registre/la plateforme et vérifiez les versions publiées depuis la fuite.
+2. **Évaluer l'usage** : journaux d'audit du fournisseur, appels API, créations de ressources, accès aux secrets voisins, nouvelles clés, nouveaux rôles, nouvelles versions publiées. Définissez une fenêtre : de la création du secret (pas seulement de la fuite) à sa révocation.
+3. **Chercher la propagation** : le secret donne-t-il accès à d'autres identités, coffres, registres, dépôts ? Un jeton cloud peut créer des clés persistantes ; un jeton de registre peut modifier des paquets ; un PAT GitHub peut ajouter un workflow ou un webhook.
+4. **Nettoyer l'historique** (`git filter-repo`, `bfg`) si le secret était réellement sensible et que la suppression est nécessaire ; considérez que toute copie (forks, caches CI, artefacts, clones, journaux de build) peut persister. Coordonnez la réécriture avec l'équipe : elle casse les clones et les références. Exemple avec `git filter-repo` (outil à installer séparément) :
+   ```bash
+   # Dans une copie fraîche du dépôt, avec un fichier de remplacement
+   printf 'regex:AKIA[0-9A-Z]{16}==>REDACTED\n' > replacements.txt
+   git filter-repo --replace-text replacements.txt
+   git push --force --all && git push --force --tags
+   ```
+   Prévenez les forks et demandez leur suppression ; forcez la rotation de tout ce qui a été exposé, même si le nettoyage semble avoir réussi.
+5. **Ajouter une détection** pour ce type de secret, documenter la cause racine et mettre à jour le playbook (le secret est-il venu d'un poste, d'un `.env` copié, d'un template de CI ?).
+
+### Playbook express (15 premières minutes)
+
+| Minute | Action | Responsable |
+|---|---|---|
+| 0-2 | Confirmer le secret, identifier le système et le propriétaire | Astreinte sécurité |
+| 2-5 | Révoquer / désactiver / faire tourner le secret | Propriétaire du système |
+| 5-10 | Ouvrir l'incident, consigner l'heure, la source, le secret (référence uniquement, jamais la valeur) | Astreinte |
+| 10-15 | Lancer la recherche d'usage dans les journaux d'audit ; décider de l'escalade | Sécurité + propriétaire |
+| Ensuite | Préserver les preuves, chercher la propagation, tourner les secrets voisins, nettoyer, notifier si nécessaire | Équipe d'incident |
+
+> **À retenir**
+> - Un secret n'est jamais « un peu » fuité : on le révoque, puis on enquête.
+> - OIDC et secrets dynamiques suppriment la majeure partie du risque ; ils ne suppriment pas le risque de **vol de jeton en mémoire** sur un runner compromis (voir Module 4).
+> - Les identités non humaines ont un propriétaire, une date d'expiration et une revue ; sinon elles finissent en NHI1/NHI7.
+
+## 2.7 TP 2 — De la clé statique à l'identité éphémère
+
+**Objectif** : transformer un workflow « classique » en workflow sans secret cloud, mettre en place la détection de secrets et manipuler des secrets dynamiques. Ce TP peut être fait intégralement en local avec Vault et PostgreSQL ; les parties AWS/GCP sont optionnelles si vous avez un compte sandbox.
+
+**Point de départ** : un dépôt de test contenant (fictivement) `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY` dans les secrets d'organisation, utilisés par un workflow `deploy.yml` sur `push` vers `main`. Un fichier `.env.example` et un fichier `config/credentials.json` contiennent des valeurs factices.
+
+**Prérequis** : `git`, `gitleaks`, `vault` (ou OpenBao), `docker`, `curl`, `jq`, un compte GitHub de test avec un dépôt. Vérifiez que vous n'utilisez aucun secret réel : toutes les valeurs de ce TP sont factices.
+
+### Partie A — Détecter et bloquer un secret (30 min)
+
+1. Créez un dépôt de test et installez le hook :
+
+```bash
+mkdir tp2-secrets && cd tp2-secrets
+git init -b main
+mkdir -p config scripts .github/workflows
+cat > .pre-commit-config.yaml <<'EOF'
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: <version-epinglee>
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+EOF
+pre-commit install
+```
+
+2. Ajoutez volontairement un faux secret (une clé AWS factice au format reconnu) dans `config/credentials.json`, ajoutez le fichier et tentez un commit :
+
+```bash
+printf '{"aws_access_key_id":"AKIAIOSFODNN7EXAMPLE","secret":"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"}\n' > config/credentials.json
+git add config/credentials.json
+git commit -m "test secret"
+```
+
+**Résultat attendu** : le commit est refusé par gitleaks, qui affiche la règle déclenchée (`aws-access-token` ou équivalent) et la ligne masquée. Consignez le message.
+
+3. Contournez le hook (`git commit --no-verify -m "test secret"`), puis scannez l'historique comme le ferait la CI :
+
+```bash
+gitleaks git --redact --report-format sarif --report-path gitleaks.sarif
+jq '.runs[0].results | length' gitleaks.sarif
+```
+
+**Résultat attendu** : un résultat au minimum, avec la règle et l'emplacement. Ouvrez le rapport pour voir ce que la CI exporterait.
+
+4. Supprimez le secret du fichier (remplacez par un exemple clairement factice, par exemple `AKIAEXAMPLE000000000` ou mieux, aucune clé), ajoutez une configuration `.gitleaks.toml` avec une règle personnalisée et une allowlist commentée, et vérifiez que le scan ne remonte plus rien. **Nettoyez ensuite une copie jetable de l'historique** avec `git filter-repo` (ne faites pas de `push --force` sur votre dépôt de test si vous voulez garder l'historique pour le débriefing).
+
+5. Dans la CI GitHub Actions, ajoutez un job qui exécute gitleaks sur l'historique (`fetch-depth: 0`) et publie le SARIF ; expliquez pourquoi `fetch-depth: 0` est nécessaire (sans lui, seul le dernier commit est présent).
+
+### Partie B — OIDC minimal avec Vault local (45 min)
+
+1. Lancez PostgreSQL et Vault en mode développement :
+
+```bash
+docker run --name tp2-pg -d \
+  -e POSTGRES_USER=vault_admin -e POSTGRES_PASSWORD=adminpass -e POSTGRES_DB=app \
+  -p 5432:5432 postgres:17
+
+vault server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200 > /tmp/vault.log 2>&1 &
+export VAULT_ADDR=http://127.0.0.1:8200
+export VAULT_TOKEN=root
+vault status
+```
+
+**Résultat attendu** : `Seal Type shamir`, `Sealed false`, `Version` récente. Le mode dev est **uniquement** pour le TP : stockage en mémoire, jeton root connu, pas de persistance.
+
+2. Configurez le moteur `database`, le rôle et la politique :
+
+```bash
+vault secrets enable database
+vault write database/config/app-db \
+  plugin_name=postgresql-database-plugin \
+  allowed_roles="app-ro" \
+  connection_url="postgresql://{{username}}:{{password}}@localhost:5432/app?sslmode=disable" \
+  username="vault_admin" password="adminpass"
+
+vault write database/roles/app-ro \
+  db_name=app-db \
+  creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT USAGE ON SCHEMA public TO \"{{name}}\"; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \"{{name}}\";" \
+  default_ttl="5m" max_ttl="1h"
+
+vault policy write app-read - <<'EOF'
+path "database/creds/app-ro" { capabilities = ["read"] }
+EOF
+```
+
+3. Activez l'authentification JWT et créez un rôle lié à l'émetteur GitHub. Pour un test local sans GitHub, vous pouvez valider le principe avec un émetteur JWT de test (par exemple un jeton signé par un petit script) ; l'essentiel est de vérifier `bound_audiences`, `bound_claims` et `bound_issuer`. Avec GitHub, la configuration est :
+
+```bash
+vault auth enable jwt
+vault write auth/jwt/config \
+  oidc_discovery_url="https://token.actions.githubusercontent.com" \
+  bound_issuer="https://token.actions.githubusercontent.com"
+
+vault write auth/jwt/role/gha-deploy \
+  role_type="jwt" \
+  user_claim="sub" \
+  bound_audiences="vault" \
+  bound_claims='{"repository":"VOTRE_COMPTE/tp2-secrets","environment":"production"}' \
+  token_policies="app-read" \
+  token_ttl="10m" token_max_ttl="15m"
+```
+
+Si Vault ne parvient pas à récupérer la découverte OIDC dans votre environnement, remplacez `oidc_discovery_url` par les clés publiques (`jwt_validation_pubkeys` ou `jwks_url`) récupérées sur `https://token.actions.githubusercontent.com/.well-known/jwks`. Indiquez dans votre compte rendu la méthode utilisée.
+
+4. Dans le dépôt GitHub de test, créez l'environnement `production` (Settings → Environments) avec un relecteur requis et des restrictions de branche/tag. Ajoutez un workflow avec deux jobs : `test` sans `id-token: write`, `deploy` avec `environment: production` et `id-token: write`, qui récupère le jeton OIDC et se connecte à Vault. Exemple de job :
+
+```yaml
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@<sha-epingle>
+        with:
+          persist-credentials: false
+      - name: Lire un secret dynamique via OIDC
+        env:
+          VAULT_ADDR: ${{ vars.VAULT_ADDR }}
+        run: |
+          ID_TOKEN=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=vault" | jq -r .value)
+          VAULT_TOKEN=$(vault write -field=token auth/jwt/login role=gha-deploy jwt="${ID_TOKEN}")
+          vault read -format=json database/creds/app-ro | jq '.data | {username, lease_duration}'
+```
+
+**Résultat attendu** : le job `deploy` obtient un jeton Vault de 10 minutes et lit des identifiants PostgreSQL dynamiques ; le job `test` ne peut pas obtenir de jeton (pas de permission `id-token: write`). Testez aussi un cas négatif : retirez `environment: production` du job `deploy` et vérifiez que la connexion Vault échoue (condition `bound_claims` non satisfaite).
+
+5. Testez les identifiants PostgreSQL :
+
+```bash
+vault read -format=json database/creds/app-ro | jq -r '.data | [.username, .password] | @tsv'
+# puis, avec les valeurs affichées :
+docker exec -e PGPASSWORD='<mot_de_passe>' tp2-pg psql -U '<utilisateur>' -d app -c 'select current_user, now();'
+```
+
+Révocation :
+
+```bash
+vault lease revoke -prefix database/creds/app-ro
+# Relancez la connexion psql avec les anciens identifiants : l'authentification doit échouer.
+```
+
+6. (Optionnel cloud) Si vous avez un compte AWS sandbox, créez le fournisseur OIDC et le rôle avec la trust policy `repo:VOTRE_COMPTE/tp2-secrets:environment:production`, remplacez dans le workflow le job `deploy` par `aws-actions/configure-aws-credentials` épinglé, et exécutez `aws sts get-caller-identity`. Vérifiez qu'une branche non protégée ou un environnement non approuvé ne peut pas assumer le rôle.
+
+### Partie C — Protéger le dépôt et le workflow (15 min)
+
+1. Créez un ruleset ou une protection de branche sur `main` : PR obligatoire, une approbation minimum, revue par CODEOWNERS, historique linéaire, interdiction de force-push, suppression de branche interdite.
+2. Ajoutez un fichier `CODEOWNERS` et vérifiez qu'une modification de `.github/workflows/**` requiert l'approbation de l'équipe plateforme.
+3. Activez la protection push des secrets et la politique d'organisation interdisant les PAT classiques ; vérifiez que les secrets de production ne sont pas accessibles aux environnements de test.
+
+### Partie D — Playbook de fuite (15 min)
+
+Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un playbook d'une page avec les sections : déclencheur, rôles, actions ordonnées (révoquer, enquêter, propager, nettoyer, détecter, communiquer), journaux à consulter, critères de notification, critères de clôture. Testez-le à deux : une personne joue l'astreinte, l'autre l'incident commander, chronomètre en main.
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| `pre-commit` ne bloque pas | Hook non installé, binaire absent, commit avec `--no-verify` | `pre-commit install`, vérifier `gitleaks version`, tester sans `--no-verify` |
+| `gitleaks` ne trouve que le dernier commit en CI | Checkout superficiel | `fetch-depth: 0` sur `actions/checkout` |
+| Vault : `permission denied` sur `database/creds/app-ro` | Politique non attachée au rôle JWT ou jeton expiré | Vérifier `token_policies` du rôle et le TTL |
+| Vault : `invalid audience` / `claim not found` | `bound_audiences` ou `bound_claims` ne correspondent pas au jeton | Décoder le JWT et vérifier `aud`, `repository`, `environment` |
+| GitHub : `id-token` indisponible | `id-token: write` absent du job, ou job exécuté sur un événement de fork | Ajouter la permission au bon job, ne jamais exécuter de code non fiable dans ce job |
+| PostgreSQL refuse la connexion après `vault write` | Plugin database non initialisé, mot de passe admin erroné, réseau Docker | Tester `docker exec ... psql` avec le compte admin, vérifier `connection_url` |
+
+### Débriefing et critères de réussite
+
+- Aucun secret statique dans le workflow final ; conditions OIDC non génériques (`sub`/`claims` précis, audience exacte, environnement requis) ; `permissions` minimales ; protection de branche active.
+- La CI scanne l'historique (`fetch-depth: 0`) et gitleaks bloque un secret ; une règle personnalisée et une allowlist sont testées.
+- Un secret dynamique est obtenu, utilisé, puis révoqué ; la révocation est vérifiée par un échec d'authentification.
+- Le playbook de fuite tient sur une page, a été testé en binôme et mentionne la rotation **avant** le nettoyage de l'historique.
+
+**Questions de débriefing** :
+
+1. Pourquoi la condition `environment: production` est-elle plus forte qu'une condition sur la branche `main` ?
+2. Quels sont les trois endroits où le jeton OIDC était exposé pendant le job, et comment réduire cette exposition ?
+3. Pourquoi `git filter-repo` ne suffit-il pas à effacer un secret ?
+4. Quels événements d'audit chercheriez-vous dans Vault et dans GitHub après une fuite supposée ?
+5. Pourquoi un secret statique peut-il rester légitime malgré l'objectif « zéro clé » ?
+
+## 2.8 Vérifiez votre compréhension
+
+1. Que contient un JWT OIDC et pourquoi ne faut-il jamais le journaliser ?
+2. Pourquoi `StringLike` avec `repo:acme/*` est-il dangereux dans une trust policy ?
+3. Expliquez le rôle des claims immuables `sub` et le risque d'une migration non coordonnée.
+4. Pourquoi OIDC ne protège-t-il pas contre un paquet npm malveillant exécuté dans le job de déploiement ?
+5. Qu'est-ce que le *least agency* appliqué aux identités non humaines ?
+6. Quelle différence entre un `Secret` Kubernetes, un secret Vault et un secret dynamique de base de données ?
+7. Un développeur a poussé une clé AWS sur une branche. Listez les cinq premières actions dans l'ordre.
+8. Pourquoi une revocation de bail Vault est-elle plus rapide qu'une rotation de mot de passe dans une base de données ?
+
+**Éléments de réponse**
+
+1. Un en-tête (algorithme, clé), une charge utile de *claims* (émetteur, audience, sujet, contexte, expiration) et une signature. Le contenu est lisible par quiconque détient le jeton ; le journaliser ou l'exposer équivaut à le donner à l'attaquant.
+2. Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle. Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.
+3. Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance. Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).
+4. Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration. La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.
+5. Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité ; ne jamais donner un rôle « administrateur de service » par confort.
+6. Un `Secret` Kubernetes est stocké (base64) dans etcd et projeté dans le cluster ; un secret Vault `kv` est stocké dans le coffre et lu via une authentification et une politique ; un secret dynamique est **généré à la demande** pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.
+7. Révoquer/désactiver la clé (rotation) ; ouvrir l'incident et consigner la référence ; examiner les journaux d'audit cloud pour détecter un usage depuis la création ; chercher la propagation (nouvelles clés, rôles, ressources, données) ; nettoyer l'historique et ajouter une détection en dernier.
+8. Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.
+
+> **À retenir**
+> - **SSO, MFA résistante au phishing, moindre privilège, JIT, revue d'accès** pour les humains ; **identités éphémères, OIDC, secrets dynamiques, inventaire** pour les machines.
+> - Le principal risque résiduel est le **poste développeur** et le **runner CI** : n'y laissez jamais traîner de jeton à portée large.
