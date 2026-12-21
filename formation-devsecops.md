@@ -40,12 +40,13 @@
   - [4.6 TP 4 — Durcir un pipeline compromettable](#46-tp-4-durcir-un-pipeline-compromettable)
   - [4.7 Vérifiez votre compréhension](#47-verifiez-votre-comprehension)
 - [Module 5 — Supply chain : SBOM, VEX, provenance et signature](#module-5-supply-chain-sbom-vex-provenance-et-signature)
-  - [5.1 Carte mentale des artefacts de confiance](#51-carte-mentale-des-artefacts-de-confiance)
-  - [5.2 SBOM : formats, génération, qualité](#52-sbom-formats-generation-qualite)
+  - [5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction](#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction)
+  - [5.2 SBOM : formats, génération, qualité, exploitation](#52-sbom-formats-generation-qualite-exploitation)
   - [5.3 VEX : parler le langage de l'exploitabilité](#53-vex-parler-le-langage-de-lexploitabilite)
   - [5.4 SLSA v1.2 : ce que garantissent les niveaux](#54-slsa-v12-ce-que-garantissent-les-niveaux)
   - [5.5 Signer et vérifier avec Sigstore](#55-signer-et-verifier-avec-sigstore)
   - [5.6 TP 5 — De l'image au consommateur qui vérifie](#56-tp-5-de-limage-au-consommateur-qui-verifie)
+  - [5.7 Vérifiez votre compréhension](#57-verifiez-votre-comprehension)
 - [Module 6 — Conteneurs et Kubernetes : de l'image à l'exécution](#module-6-conteneurs-et-kubernetes-de-limage-a-lexecution)
   - [6.1 Image : réduire la surface et prouver l'intégrité](#61-image-reduire-la-surface-et-prouver-lintegrite)
   - [6.2 Kubernetes : le socle de sécurité](#62-kubernetes-le-socle-de-securite)
@@ -2355,38 +2356,60 @@ Rédigez cinq règles d'alerte (voir section 4.4) avec pour chacune : source (jo
 
 > **Objectifs**
 >
-> - Choisir un format et une stratégie SBOM adaptés (CycloneDX, SPDX), et distinguer SBOM, VEX, provenance, signature et attestation.
-> - Générer, stocker, signer et interroger des SBOM à l'échelle ; les rendre utiles en cas de nouvelle CVE.
-> - Comprendre SLSA v1.2 (Build Track et Source Track) et savoir ce qu'un niveau garantit — et ne garantit pas.
-> - Mettre en œuvre Sigstore/cosign en mode keyless, avec des politiques de vérification strictes côté consommateur.
-> - Produire et exploiter des VEX sans fabriquer de fausse assurance.
+> - Choisir un format et une stratégie SBOM adaptés (CycloneDX 1.7, SPDX 3.0.1) et produire des SBOM de qualité, reliés aux artefacts réellement livrés.
+> - Distinguer SBOM, VEX, provenance, signature, attestation et niveaux SLSA, et savoir ce que chacun prouve — ou ne prouve pas.
+> - Exploiter un SBOM en cas de nouvelle CVE : inventaire, priorisation, décision, preuve.
+> - Comprendre SLSA v1.2 (Build Track et Source Track) et produire des attestations vérifiables.
+> - Mettre en œuvre Sigstore/cosign en keyless et avec clé, avec des politiques de vérification strictes côté consommateur.
+> - Rédiger et signer des VEX défendables, et les intégrer à la politique d'admission.
 
-**Durée** : 3 h · **Prérequis** : Module 4 · **TP associé** : TP 5.
+**Durée** : 4 h · **Prérequis** : Module 4 · **TP associé** : TP 5.
 
-## 5.1 Carte mentale des artefacts de confiance
+## 5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction
 
-| Artefact | Question à laquelle il répond | Exemple | Qui le produit |
-|---|---|---|---|
-| **SBOM** | De quoi est composé l'artefact ? | Liste de composants + relations, CycloneDX/SPDX | Générateur dans le build ou sur l'image |
-| **AI-BOM / CBOM / HBOM** | Quels modèles/données, algorithmes crypto, composants matériels ? | CycloneDX ML-BOM, CBOM (1.7), HBOM | Build, inventaire crypto, fournisseur |
-| **Provenance** | Qui a construit cet artefact, à partir de quel commit, avec quel workflow/builder ? | Attestation in-toto SLSA | Plateforme de build ou workflow |
-| **Signature** | Qui a approuvé/émis cet artefact ou cette attestation ? | Signature cosign, certificat Fulcio, signature de paquet | Humain, job de release, plateforme |
-| **Attestation** | Une déclaration signée et vérifiable | Provenance, SBOM attesté, VEX, résultat de scan | Build, sécurité, mainteneur |
-| **VEX** | Cette vulnérabilité affecte-t-elle réellement ce produit ? | `not_affected`, `affected`, `fixed`, `under_investigation` | Éditeur / équipe produit |
-| **SLSA** | Quel niveau de garantie sur la source et le build ? | Build L2-L3, Source L2-L4 | Évalué par la plateforme et vérifiable |
+En 2026, la question n'est plus « avons-nous un SBOM ? » mais « pouvons-nous répondre en moins d'une heure à : cette image déployée chez un client contient-elle le composant X, en quelle version, construite par quel pipeline, et cette vulnérabilité l'affecte-t-elle vraiment ? ». Trois évolutions convergent.
+
+D'abord, **les attaques par la chaîne d'approvisionnement sont industrialisées** : SolarWinds (2020), xz-utils (2024), TeamPCP sur Trivy (mars 2026), Mini Shai-Hulud sur TanStack et AntV (mai 2026), AsyncAPI avec une provenance valide et une charge utile IPFS (juillet 2026), LiteLLM 1.107.0 (octobre 2026). Les attaquants ne cherchent plus seulement une faille dans votre code : ils visent le maillon qui produit et distribue ce code.
+
+Ensuite, **le cadre réglementaire impose la traçabilité et la réaction** : le CRA, en vigueur depuis le 10 décembre 2024, avec l'obligation de signalement à partir du 11 septembre 2026 (24 h pour l'alerte précoce, 72 h pour la notification, 14 jours ou 1 mois pour le rapport final) et l'application complète au 11 décembre 2027 ; NIS2 et DORA pour les entités concernées ; et l'**EO 14412** américain qui demande un **CBOM** (inventaire des algorithmes et actifs cryptographiques) au plus tard le **19 mars 2027**. Un inventaire logiciel fiable n'est plus une option.
+
+Enfin, **la provenance est devenue facile à produire, donc facile à surestimer**. GitHub Actions, npm, PyPI, Sigstore et les registres OCI fournissent des attestations en quelques lignes de YAML. Mais une provenance valide atteste seulement qu'un artefact a été construit par un workflow donné avec certaines entrées. Si le workflow exécute du code non fiable, si le cache est empoisonné ou si un jeton de publication est volé, l'attestation est valide et l'artefact malveillant. La maturité consiste à savoir **ce que chaque preuve garantit** et à **vérifier** ce qui compte.
+
+### Les quatre questions de la confiance
+
+| Question | Preuve ou outil | Limites |
+|---|---|---|
+| **De quoi est composé l'artefact ?** | SBOM (CycloneDX, SPDX), AI-BOM, CBOM | Dépend de la qualité du générateur et de l'exhaustivité des couches |
+| **Qui l'a produit, à partir de quoi, comment ?** | Provenance SLSA / in-toto, attestations GitHub, `cosign attest` | Ne garantit pas que le code ou le workflow est sain |
+| **Qui l'a approuvé ou signé ?** | Signature cosign, certificat Fulcio, clé KMS/HSM | Une signature valide d'une mauvaise identité ne vaut rien |
+| **Est-il réellement vulnérable ?** | VEX, analyse d'atteignabilité, priorisation | Une décision fausse crée une fausse assurance |
 
 > **À retenir**
 > SBOM ≠ sécurité. Un SBOM sans gestion continue des vulnérabilités, sans signature/vérification et sans décision de risque n'est qu'un fichier JSON de plus. La valeur vient de la boucle : **inventaire → détection → priorisation → décision (VEX) → remédiation → preuve**.
 
-## 5.2 SBOM : formats, génération, qualité
+### Carte des artefacts de confiance
+
+| Artefact | Question à laquelle il répond | Exemple | Qui le produit |
+|---|---|---|---|
+| **SBOM** | De quoi est composé l'artefact ? | Composants + relations, CycloneDX/SPDX | Générateur dans le build ou sur l'image |
+| **AI-BOM / CBOM / HBOM** | Quels modèles, algorithmes crypto, composants matériels ? | CycloneDX ML-BOM, CBOM 1.7, HBOM | Build, inventaire crypto, fournisseur |
+| **Provenance** | Qui a construit l'artefact, depuis quel commit, avec quel builder ? | Attestation in-toto SLSA | Plateforme de build ou workflow |
+| **Signature** | Qui a approuvé ou émis cet artefact ou cette attestation ? | cosign keyless (Fulcio/Rekor), clé KMS | Humain, job de release, plateforme |
+| **Attestation** | Une déclaration signée et vérifiable | Provenance, SBOM attesté, VEX, résultat de scan | Build, sécurité, mainteneur |
+| **VEX** | Cette vulnérabilité affecte-t-elle réellement ce produit ? | `not_affected`, `affected`, `fixed`, `under_investigation` | Éditeur / équipe produit |
+| **SLSA** | Quel niveau de garantie sur la source et le build ? | Build L0-L3, Source L1-L4 | Évalué par la plateforme, vérifiable via attestations |
+
+## 5.2 SBOM : formats, génération, qualité, exploitation
 
 ### Formats en 2026
 
-- **CycloneDX** : OWASP, normalisé **ECMA-424** (2ᵉ édition, décembre 2025 pour la version 1.7). La version stable **1.7** (octobre 2025) ajoute notamment la transparence cryptographique (CBOM), les citations, les brevets, les contraintes de distribution (TLP) et les composants externes. La version **2.0** a été annoncée le 5 août 2026 pour une sortie à l'automne 2026 avec ratification Ecma attendue en décembre : elle doit apporter des modèles de menace, des profils de confidentialité, le suivi de migration post-quantique par actif crypto, le comportement déclaré des agents de code et une échelle d'exploitabilité VEX à 8 niveaux. **À la date d'écriture (décembre 2026), 2.0 est encore en cours de finalisation** : construisez sur 1.7 et préparez la migration.
-- **SPDX** : Linux Foundation, **3.0.1** (décembre 2024) comme version stable ; **3.1 RC1** publiée en janvier 2026 ; SPDX 3.0 est normalisée ISO/IEC 5962:2026. De nombreux outils (Syft, Trivy, BuildKit) écrivent encore du SPDX 2.3, ce qui est un piège d'interopérabilité. SPDX 3.0 n'est pas rétrocompatible avec 2.3 ; les profils (logiciel, sécurité, build, IA, données) sont plus riches.
-- **Recommandation pratique** : choisissez un format principal selon votre écosystème et vos clients. Si vous vendez dans l'UE, le CRA n'impose pas de format nommé : un « format couramment utilisé et lisible par machine, couvrant au moins les dépendances de premier niveau ». Le BSI allemand (TR-03183-2 v2.1.0) accepte CycloneDX ≥ 1.6 ou SPDX ≥ 3.0.1 en JSON/XML. Un contrat client peut être plus strict : vérifiez la version demandée, car les convertisseurs perdent parfois des relations ou des champs.
+**CycloneDX** (OWASP) est normalisé **ECMA-424**. La version stable **1.7** (octobre 2025) ajoute notamment la transparence cryptographique (CBOM), les citations, les brevets, les contraintes de distribution (TLP) et les composants externes. Une version **2.0** a été annoncée le 5 août 2026 pour une sortie à l'automne 2026, avec ratification Ecma attendue en décembre (modèles de menace, profils de confidentialité, suivi de migration post-quantique par actif crypto, comportement déclaré des agents de code, échelle d'exploitabilité VEX à 8 niveaux). **À la date d'écriture (décembre 2026), 2.0 est encore en cours de finalisation** : construisez sur 1.7 et préparez la migration.
 
-### Génération
+**SPDX** (Linux Foundation) a pour version stable **3.0.1** (décembre 2024) ; une **3.1 RC1** a été publiée en janvier 2026 ; SPDX 3.0 est normalisée ISO/IEC 5962:2026. De nombreux outils (Syft, Trivy, BuildKit) écrivent encore du SPDX 2.3, ce qui est un piège d'interopérabilité. SPDX 3.0 n'est pas rétrocompatible avec 2.3 ; ses profils (logiciel, sécurité, build, IA, données) sont plus riches.
+
+**Recommandation pratique** : choisissez un format principal selon votre écosystème et vos clients. Dans l'UE, le CRA n'impose pas de format nommé : il demande un « format couramment utilisé et lisible par machine, couvrant au moins les dépendances de premier niveau ». Le BSI allemand (TR-03183-2 v2.1.0) accepte CycloneDX ≥ 1.6 ou SPDX ≥ 3.0.1 en JSON/XML. Un contrat client peut être plus strict : vérifiez la version exacte demandée, car les convertisseurs perdent parfois des relations ou des champs.
+
+### Générer un SBOM qui décrit ce qui est livré
 
 ```bash
 # SBOM d'un système de fichiers / dépôt (CycloneDX JSON)
@@ -2395,32 +2418,87 @@ syft scan dir:. -o cyclonedx-json=sbom.cdx.json
 # SBOM d'une image référencée par digest (ce qui est réellement publié)
 syft scan "registry:ghcr.io/acme/app@${DIGEST}" -o cyclonedx-json=sbom.cdx.json
 
+# Variante hors ligne : image exportée depuis le démon Docker
+docker save ghcr.io/acme/app@${DIGEST} -o image.tar
+syft scan docker-archive:image.tar -o cyclonedx-json=sbom.cdx.json
+
 # Scan de vulnérabilités à partir du SBOM (sans re-scanner l'image)
-grype "sbom:sbom.cdx.json" --fail-on high
+grype "sbom:sbom.cdx.json" -o table
 
 # Trivy peut aussi produire un SBOM et scanner une image
 trivy image --format cyclonedx --output sbom.cdx.json "ghcr.io/acme/app@${DIGEST}"
+```
+
+Un extrait typique de CycloneDX 1.7 :
+
+```json
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T10:00:00Z",
+    "tools": [{ "name": "syft", "version": "1.x" }],
+    "component": {
+      "type": "container",
+      "name": "ghcr.io/acme/app",
+      "version": "sha256:0123456789abcdef"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/express@4.21.2",
+      "name": "express",
+      "version": "4.21.2",
+      "purl": "pkg:npm/express@4.21.2",
+      "licenses": [{ "license": { "id": "MIT" } }]
+    }
+  ],
+  "dependencies": [
+    { "ref": "pkg:npm/express@4.21.2", "dependsOn": ["pkg:npm/body-parser@1.20.3"] }
+  ]
+}
 ```
 
 **Règles de qualité** (inspirées des minimums CISA 2026 / NTIA et du guide ENISA d'octobre 2026) :
 
 - **Périmètre** : le SBOM décrit l'artefact **livré** (image, binaire, paquet), pas seulement le dépôt Git. Il inclut les dépendances transitives et les composants ajoutés par l'image de base.
 - **Identifiants** : `purl` au minimum, `CPE` quand c'est pertinent, noms et versions exacts, fournisseur.
-- **Relations** : graphe de dépendances (qui dépend de qui), pas une simple liste à plat.
+- **Relations** : graphe de dépendances (qui dépend de qui), pas une liste à plat.
 - **Intégrité** : hashes des composants lorsque disponibles, horodatage, outil et version du générateur.
 - **Licences** : déclarées et, quand c'est possible, conclues.
-- **Signature** : le SBOM est lui-même un artefact à signer/attester (attestation cosign, attestation GitHub, referrer OCI).
+- **Signature** : le SBOM est lui-même un artefact à signer ou attester (attestation cosign, attestation GitHub, référent OCI).
 - **Stockage et rétention** : conserver les SBOM au moins aussi longtemps que les versions supportées (CRA : période de support définie par le fabricant) ; les stocker dans un dépôt interrogeable avec l'identité de l'artefact.
+- **Reproductibilité** : générer le SBOM dans le pipeline, à partir du digest, avec une version d'outil épinglée. Un SBOM généré à la main n'a pas de valeur d'audit.
 
 ### Exploiter un SBOM dans la vraie vie
 
-1. **Une nouvelle CVE tombe.** Vous interrogez votre inventaire (Dependency-Track, GUAC, entrepôt interne, SIEM) : quels produits, versions, environnements et clients sont concernés ? Vous obtenez la liste en minutes, pas en jours.
-2. **Prioriser** avec l'exposition réelle : l'artefact est-il déployé ? le composant est-il joignable ? la fonction vulnérable est-elle appelée ? (voir Module 1)
+**Scénario** : à 9 h 12, une nouvelle CVE critique est publiée dans une bibliothèque de compression. À 9 h 20, l'équipe sécurité doit savoir quels services sont exposés.
+
+1. **Retrouver** : l'inventaire (Dependency-Track, GUAC, entrepôt interne, SIEM) indexe les SBOM par digest d'image, par environnement et par client. Requête : « toutes les images déployées contenant `pkg:generic/zlib@<version affectée>` ». En ligne de commande, sur un SBOM isolé :
+
+```bash
+jq -r '.components[] | select(.name == "zlib") | "\(.name) \(.version) \(.purl // "")"' sbom.cdx.json
+# zlib 1.3.1 pkg:apk/alpine/zlib@1.3.1?arch=x86_64&distro=alpine-3.20
+```
+
+2. **Prioriser** avec l'exposition réelle : l'artefact est-il déployé ? le composant est-il joignable ? la fonction vulnérable est-elle appelée ? (Module 1 : CVSS + EPSS + KEV + SSVC).
 3. **Décider** : corriger, atténuer, ou documenter un VEX `not_affected` avec justification (composant absent du runtime, fonction non appelée, mitigation).
 4. **Prouver** : conserver le SBOM, le VEX signé, le ticket et la preuve de remédiation. C'est ce qu'un client ou un régulateur demandera dans le cadre du CRA, de NIS2 ou de DORA.
 
+Pour cela, il faut **relier le SBOM au déploiement**. Un SBOM stocké dans un bucket sans table de correspondance digest → environnement est inutilisable en incident. Les solutions matures ingèrent les SBOM au moment de la publication et les recoupent avec l'inventaire d'exécution (images réellement tirées, clusters, VM, dépôts de paquets).
+
 > **Piège**
 > Stocker des SBOM sans les relier aux artefacts déployés crée un cimetière de fichiers. Le minimum viable est : identifiant de l'image par digest, SBOM signé attaché dans le registre, indexation dans un outil qui surveille les nouvelles vulnérabilités et alerte les propriétaires.
+
+### CBOM : le SBOM de la cryptographie
+
+L'EO 14412 demande, au plus tard le **19 mars 2027**, une visibilité sur les algorithmes et actifs cryptographiques (CBOM). CycloneDX 1.7 supporte un modèle de composants cryptographiques (algorithmes, clés, certificats, protocoles, bibliothèques). En pratique :
+
+- Inventoriez d'abord les usages **à fort impact** : terminaisons TLS, signatures de code, autorités de certification internes, gestion de clés, données chiffrées au repos, protocoles de machine.
+- Reliez chaque actif à un propriétaire, une version, un algorithme et une **date de fin de support** (RSA/ECC vs post-quantique : NIST IR 8547 prévoit la dépréciation des algorithmes vulnérables au quantique en 2030 et l'interdiction en 2035 ; CNSA 2.0 et les calendriers ANSSI/NCSC sont plus agressifs).
+- Automatisez la collecte quand c'est possible (scan TLS, inventaire de certificats, analyse de dépendances crypto) et **ne bloquez pas** sur un inventaire parfait : un CBOM partiel mais à jour vaut mieux qu'un projet reporté.
 
 ## 5.3 VEX : parler le langage de l'exploitabilité
 
@@ -2449,11 +2527,13 @@ VEX (*Vulnerability Exploitability eXchange*) documente le statut d'une vulnéra
 
 **Bonnes pratiques VEX** :
 
-- Un VEX est une **déclaration de responsabilité** : il doit être signé (cosign attestation, signature OpenVEX) et traçable jusqu'à l'analyse qui le fonde.
+- Un VEX est une **déclaration de responsabilité** : il doit être signé (attestation cosign, signature OpenVEX) et traçable jusqu'à l'analyse qui le fonde.
 - Ne déclarez `not_affected` que sur la base d'une preuve : analyse d'atteignabilité, configuration, absence du composant, test reproductible. Les scanners peuvent générer des VEX automatiques pour les faux positifs, mais leur sortie doit être revue avant diffusion.
 - Liez le VEX au **digest** de l'artefact et à la version du produit ; un correctif ou un changement de configuration invalide l'analyse.
-- En interne, le VEX sert surtout à **réduire le bruit** et à concentrer les SLA sur ce qui est réellement exploitable. En externe (clients, CRA), il démontre une gestion mature des vulnérabilités.
-- Attention : un VEX `not_affected` ne protège pas juridiquement si l'analyse est fausse. Documentez la méthode, la date, l'auteur et la portée.
+- En interne, le VEX sert surtout à **réduire le bruit** et à concentrer les SLA sur ce qui est réellement exploitable. Certains scanners l'ingèrent pour filtrer les résultats (par exemple `trivy image --vex vex.json ...`), ce qui n'est acceptable que si le VEX est signé et produit par une source de confiance.
+- En externe (clients, CRA, DORA), le VEX démontre une gestion mature des vulnérabilités. Attention : un VEX `not_affected` ne protège pas juridiquement si l'analyse est fausse. Documentez la méthode, la date, l'auteur et la portée.
+
+**Cycle de vie d'un VEX** : créer à la publication d'une CVE ou lors du scan ; réviser quand la configuration, le code ou la version change ; invalider au plus tard à la prochaine release ; archiver avec le SBOM. Un VEX qui n'est jamais révisé est un risque, pas une preuve.
 
 ## 5.4 SLSA v1.2 : ce que garantissent les niveaux
 
@@ -2464,8 +2544,8 @@ SLSA (*Supply-chain Levels for Software Artifacts*) est un référentiel de gara
 | Niveau | Exigence | Ce que cela protège | Ce que cela ne protège pas |
 |---|---|---|---|
 | **Build L0** | Aucune garantie | — | Tout |
-| **L1** | La provenance existe et décrit le build | Erreurs de documentation, traçabilité | Falsification de la provenance, code malveillant |
-| **L2** | Provenance **signée** par une plateforme de build hébergée | Altération de la provenance **après** le build | Compromission du build lui-même, fork malveillant exécuté dans le workflow |
+| **L1** | La provenance existe et décrit le build | Documentation, traçabilité | Falsification de la provenance, code malveillant |
+| **L2** | Provenance **signée** par une plateforme de build hébergée | Altération de la provenance **après** le build | Compromission du build lui-même, code de fork exécuté dans le workflow |
 | **L3** | Plateforme de build **durcie**, isolation forte entre builds, clé de signature inaccessible aux étapes de build | Altération **pendant** le build, insider, autres tenants, vol de la clé de provenance | Code source malveillant, dépendance compromise exécutée pendant le build, workflow autorisant du code de fork |
 
 ### Source Track (L1-L4)
@@ -2483,16 +2563,45 @@ SLSA (*Supply-chain Levels for Software Artifacts*) est un référentiel de gara
 - Atteindre Source L4 exige une vraie gouvernance : branches protégées, revue par deux personnes distinctes, continuité des contrôles, historique non réécrit, tags protégés. C'est un objectif de maturité, pas un interrupteur.
 - SLSA n'est pas une certification de sécurité du code : il répond à « puis-je faire confiance à l'origine et à l'intégrité de cet artefact ? ».
 
+### Anatomie d'une attestation in-toto
+
+Une attestation de provenance est un document signé qui relie un **sujet** (l'artefact, par digest) à un **prédicat** (les faits du build) dans une enveloppe DSSE (signature détachée). Forme simplifiée :
+
+```json
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [{ "name": "ghcr.io/acme/app", "digest": { "sha256": "0123...cdef" } }],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+      "externalParameters": { "workflow": { "ref": "refs/tags/v1.4.2", "repository": "https://github.com/acme/app" } }
+    },
+    "runDetails": {
+      "builder": { "id": "https://github.com/actions/runner/github-hosted" },
+      "metadata": { "invocationId": "https://github.com/acme/app/actions/runs/123456" }
+    }
+  }
+}
+```
+
+Le consommateur ne se contente pas de lire ce JSON : il vérifie la signature, l'identité du signataire, le sujet (digest) et les champs de politique (`buildType`, dépôt, branche/tag, builder). `gh attestation verify` et `cosign verify-attestation` font ce travail ; une vérification maison doit contrôler au minimum la signature, le sujet et les paramètres du build.
+
 > **Piège — provenance et build sain**
-> TanStack (mai 2026), AsyncAPI (juillet 2026) et LiteLLM (octobre 2026) ont montré que des paquets publiés avec une provenance **valide** peuvent contenir du code malveillant : le workflow de release lui-même a été détourné (PR privilégiée, cache empoisonné, jeton d'un mainteneur, dépôt factice). SLSA L2 prouve la signature de la provenance, pas la propreté du build. Pour s'en rapprocher, il faut l'isolation L3, des workflows verrouillés, l'absence de code non fiable dans le contexte de release, et la vérification par le consommateur.
+> TanStack (mai 2026), AsyncAPI (juillet 2026) et LiteLLM (octobre 2026) ont montré que des paquets publiés avec une provenance **valide** peuvent contenir du code malveillant : le workflow de release lui-même a été détourné (PR privilégiée, cache empoisonné, jeton d'un mainteneur, dépôt factice), ou la charge utile est téléchargée à l'exécution (IPFS). SLSA L2 prouve la signature de la provenance, pas la propreté du build. Pour s'en rapprocher, il faut l'isolation L3, des workflows verrouillés, l'absence de code non fiable dans le contexte de release, et la vérification par le consommateur.
 
 ## 5.5 Signer et vérifier avec Sigstore
 
-**Sigstore** fournit une infrastructure de signature sans gestion de clés de longue durée : le client obtient un certificat éphémère lié à une identité OIDC via **Fulcio**, enregistre la signature dans un journal de transparence (**Rekor**), et peut horodater via une autorité de timestamp. Le *trust root* est distribué via TUF. Pour un usage privé, une instance Sigstore privée ou une signature avec clé gérée dans KMS/HSM reste possible.
+**Sigstore** fournit une infrastructure de signature sans gestion de clés de longue durée. Le client génère une paire de clés éphémère, s'authentifie auprès d'un fournisseur OIDC, obtient un certificat X.509 de courte durée lié à son identité via **Fulcio**, signe l'artefact, enregistre la signature dans un journal de transparence (**Rekor**) et peut horodater via une autorité de timestamp. Le *trust root* est distribué via TUF. Pour un usage privé, une instance Sigstore privée ou une signature avec clé gérée dans KMS/HSM reste possible.
+
+**Déroulé keyless dans un workflow** : le job demande `id-token: write` ; GitHub émet un jeton OIDC ; cosign échange ce jeton contre un certificat Fulcio dont l'identité est `https://github.com/<owner>/<repo>/.github/workflows/<fichier>@<ref>` ; cosign signe le digest de l'image ; la signature et le certificat sont publiés dans le registre et dans Rekor. Le vérificateur n'a besoin que de l'identité attendue, de l'émetteur et du trust root Sigstore public.
 
 ```bash
 # Signature keyless d'une image par digest (dans un job avec id-token: write)
 cosign sign --yes "ghcr.io/acme/app@${DIGEST}"
+
+# Signature avec clé gérée (KMS/HSM) ou clé locale pour un TP hors ligne
+cosign sign --yes --key awskms:///arn:aws:kms:eu-west-1:123456789012:key/... "ghcr.io/acme/app@${DIGEST}"
 
 # Vérification stricte : identité du workflow + émetteur OIDC, pas de ".*"
 cosign verify "ghcr.io/acme/app@${DIGEST}" \
@@ -2509,7 +2618,7 @@ cosign verify-attestation "ghcr.io/acme/app@${DIGEST}" \
   --certificate-identity-regexp '^https://github\.com/acme/app/\.github/workflows/release\.ya?ml@refs/tags/v.+$'
 
 # Attestation GitHub : vérification côté consommateur
-gh attestation verify oci://ghcr.io/acme/app:${VERSION} --repo acme/app
+gh attestation verify oci://ghcr.io/acme/app@${DIGEST} --repo acme/app
 ```
 
 **Politique de vérification : les cinq contrôles** :
@@ -2523,24 +2632,220 @@ gh attestation verify oci://ghcr.io/acme/app:${VERSION} --repo acme/app
 > **Piège**
 > Vérifier uniquement `cosign verify` sans `--certificate-identity` ni `--certificate-oidc-issuer` revient à accepter la signature de n'importe quelle identité Sigstore publique. De même, `--certificate-identity-regexp '.*'` annule la garantie d'identité. Écrivez la politique comme un test et faites-la relire.
 
-**Intégrité des mises à jour** : au-delà des artefacts, pensez **TUF** (The Update Framework) pour la distribution des mises à jour logicielles (résistance à la substitution de clés et au rollback), et aux mécanismes de mise à jour sécurisée de vos agents, opérateurs Kubernetes et images système.
+**Vérification à l'admission** : dans Kubernetes, un contrôleur d'admission (Kyverno, Sigstore policy-controller, Gatekeeper) doit vérifier, pour chaque image, que le digest est signé par l'identité attendue, que l'attestation de provenance référence le bon dépôt et le bon workflow, et que le SBOM/scan ne contient pas de vulnérabilité critique non couverte par un VEX signé. Le Module 6 donne un exemple de politique Kyverno.
+
+**Intégrité des mises à jour** : au-delà des artefacts, pensez **TUF** (The Update Framework) pour la distribution des mises à jour (résistance à la substitution de clés et au rollback), et aux mécanismes de mise à jour sécurisée de vos agents, opérateurs Kubernetes et images système.
 
 ## 5.6 TP 5 — De l'image au consommateur qui vérifie
 
 **Objectif** : produire une chaîne complète SBOM → signature → attestation → vérification → décision, et constater l'échec d'une vérification en cas de substitution.
 
-**Prérequis** : un registre local (par exemple `registry:2` sur `localhost:5000`) ou GHCR avec un dépôt de test, `syft`, `grype`, `cosign`, `crane` (optionnel), `kind`/`k3d` pour l'étape d'admission.
+**Prérequis** : Docker, un registre local (`registry:2` sur `localhost:5000`), `syft`, `grype`, `cosign`, `jq`, `crane` (optionnel). Aucune connexion à un registre public n'est nécessaire ; le keyless est traité en variante.
 
-**Étapes** :
+### Étape 1 — Construire et pousser une image (15 min)
 
-1. Construisez une petite image applicative. Générez son SBOM avec Syft au format CycloneDX 1.7 JSON et scannez-le avec Grype.
-2. Poussez l'image, puis signez et attestez par **digest** (en local, `cosign sign --yes --key cosign.key` ou keyless sur un dépôt de test GitHub). Vérifiez avec les contraintes d'identité adaptées.
-3. Choisissez une vulnérabilité non exploitable dans votre image (ou simulez-en une avec une dépendance de test). Rédigez un VEX OpenVEX `not_affected` justifié, signez-le (`cosign attest --predicate vex.json --type openvex`), et vérifiez l'attestation.
-4. **Test négatif** : modifiez un octet de l'image ou reconstruisez une image avec le même tag et un contenu différent. Montrez que la vérification par digest/signature échoue, alors qu'un déploiement par tag mobile aurait accepté le contenu modifié.
-5. Rédigez une politique de vérification (en français ou en Rego/YAML) : identité autorisée, builder, dépôt, présence du SBOM, aucune vulnérabilité critique KEV non couverte par un VEX. Vous la mettrez en œuvre dans Kyverno au Module 6.
-6. Documentez la boucle de gestion : quand une nouvelle CVE est publiée, comment retrouvez-vous les images affectées et en combien de temps ?
+```bash
+mkdir -p tp5 && cd tp5
+cat > Dockerfile <<'EOF'
+FROM alpine:3.20
+RUN apk add --no-cache curl
+EOF
 
-**Critères de réussite** : signature sur digest uniquement ; vérification avec identité et émetteur explicites ; SBOM et VEX attachés et signés ; test négatif concluant ; politique écrite et testable ; procédure de recherche d'impact en cas de CVE.
+docker run -d -p 5000:5000 --name registry registry:2
+docker build -t localhost:5000/app:v1 .
+DIGEST=$(docker push localhost:5000/app:v1 | awk '/digest:/ {print $3}')
+echo "$DIGEST" | tee digest.txt
+# sha256:... (64 caractères hexadécimaux)
+```
+
+### Étape 2 — SBOM et scan à partir du SBOM (20 min)
+
+```bash
+docker save localhost:5000/app:v1 -o image.tar
+syft scan docker-archive:image.tar -o cyclonedx-json=sbom.cdx.json
+
+jq -r '.specVersion, (.components | length)' sbom.cdx.json
+# 1.7
+# 12   (le nombre dépend de l'image et de la date)
+
+jq -r '.components[] | select(.name == "musl" or .name == "curl") | "\(.name) \(.version) \(.purl)"' sbom.cdx.json
+# musl 1.2.5 pkg:apk/alpine/musl@1.2.5?arch=x86_64&distro=alpine-3.20
+# curl 8.12.1 pkg:apk/alpine/curl@8.12.1?arch=x86_64&distro=alpine-3.20
+
+grype "sbom:sbom.cdx.json" -o table
+```
+
+**Résultat attendu** : Grype affiche le tableau des vulnérabilités (colonnes NAME, INSTALLED, FIXED-IN, TYPE, VULNERABILITY, SEVERITY). Les nombres varient avec la date de la base ; l'important est de vérifier que le SBOM contient bien les paquets OS de l'image, pas seulement le `Dockerfile`. Si Grype ne remonte rien, vérifiez que la base a bien été téléchargée et que le SBOM n'est pas vide.
+
+### Étape 3 — Signer et attester par digest (20 min)
+
+Pour un TP hors ligne, générez une paire de clés de test. En production, utilisez une clé KMS/HSM ou le keyless.
+
+```bash
+# Clé de test (mot de passe vide pour le TP ; jamais en production)
+COSIGN_PASSWORD="" cosign generate-key-pair
+
+cosign sign --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry "localhost:5000/app@${DIGEST}"
+
+cosign verify --key cosign.pub --allow-insecure-registry \
+  "localhost:5000/app@${DIGEST}" | jq .
+
+cosign attest --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry \
+  --predicate sbom.cdx.json --type cyclonedx "localhost:5000/app@${DIGEST}"
+
+cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type cyclonedx "localhost:5000/app@${DIGEST}" | jq .
+```
+
+**Résultat attendu** : `verify` retourne un JSON avec `critical.identity.docker-reference` et `optional` (signature, digest) ; `verify-attestation` retourne un payload encodé en base64 contenant le SBOM. Décodez-le pour vérifier le contenu :
+
+```bash
+cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type cyclonedx "localhost:5000/app@${DIGEST}" \
+  | jq -r '.payload' | base64 -d | jq '.predicate.components | length'
+```
+
+**Variante keyless (sur GHCR avec un dépôt de test)** : poussez l'image, exécutez `cosign sign --yes "ghcr.io/<owner>/<repo>@${DIGEST}"` depuis un workflow avec `id-token: write`, puis vérifiez avec `--certificate-identity-regexp` et `--certificate-oidc-issuer`. C'est ce contrôle d'identité qui n'existe pas avec une clé locale : avec une clé, la confiance vient de la distribution de la clé publique.
+
+### Étape 4 — Rédiger, signer et tester un VEX (20 min)
+
+Choisissez une vulnérabilité remontée par Grype qui n'affecte pas réellement l'exécution (par exemple un binaire absent de l'image ou une fonction jamais appelée), ou simulez une CVE fictive pour l'exercice. Rédigez `vex.json` :
+
+```json
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://acme.example/vex/tp5/001",
+  "author": "TP5",
+  "timestamp": "2026-12-01T10:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2026-00000" },
+      "products": [
+        { "@id": "pkg:oci/app@sha256:0123456789abcdef?repository_url=localhost:5000/app" }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Composant présent uniquement dans une couche de build non livrée ; vérifié par inspection de l'image."
+    }
+  ]
+}
+```
+
+Remplacez le digest par le vôtre, signez le VEX et vérifiez l'attestation :
+
+```bash
+cosign attest --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry \
+  --predicate vex.json --type openvex "localhost:5000/app@${DIGEST}"
+
+cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type openvex "localhost:5000/app@${DIGEST}" | jq .
+```
+
+Si votre version de cosign ne reconnaît pas `--type openvex`, utilisez le type personnalisé `--type https://openvex.dev/ns/v0.2.0` à l'attestation et à la vérification. Vérifiez aussi que le VEX est **lié au digest** : modifiez le digest dans le VEX et constatez que la politique ne doit plus l'appliquer.
+
+### Étape 5 — Test négatif : tag mobile contre digest (20 min)
+
+```bash
+# Reconstruire une image différente et écraser le tag v1
+cat > Dockerfile <<'EOF'
+FROM alpine:3.20
+RUN apk add --no-cache curl bash
+EOF
+docker build -t localhost:5000/app:v1 .
+NEW_DIGEST=$(docker push localhost:5000/app:v1 | awk '/digest:/ {print $3}')
+echo "ancien=$DIGEST nouveau=$NEW_DIGEST"
+
+# Vérification par tag : le tag pointe maintenant vers un digest non signé
+cosign verify --key cosign.pub --allow-insecure-registry localhost:5000/app:v1; echo "exit=$?"
+
+# Vérification par digest : l'ancien artefact reste vérifiable
+cosign verify --key cosign.pub --allow-insecure-registry "localhost:5000/app@${DIGEST}" >/dev/null && echo "ancien digest OK"
+```
+
+**Résultat attendu** : `cosign verify` sur le tag échoue (code de sortie non nul, « no matching signatures ») car le nouveau digest n'a pas de signature ; la vérification de l'ancien digest réussit. C'est la démonstration que **le tag est mobile et que le digest est l'identité**. Un déploiement qui référence `app:v1` aurait accepté l'image substituée.
+
+### Étape 6 — Politique de vérification et conclusion (20 min)
+
+Rédigez une politique testable, par exemple sous forme de tableau puis de YAML Kyverno (le Module 6 la met en œuvre) :
+
+| Contrôle | Règle | Résultat attendu |
+|---|---|---|
+| Signature | Image signée par `cosign.pub` (ou identité keyless du workflow de release) | Refus si non signée |
+| Sujet | Vérification sur le digest | Refus si tag mobile |
+| Provenance | Attestation de type `https://slsa.dev/provenance/v1` avec dépôt et workflow attendus | Refus si mauvais dépôt/workflow |
+| SBOM | Attestation CycloneDX présente | Avertissement ou refus selon criticité |
+| Vulnérabilités | Aucune CVE critique KEV non couverte par un VEX signé | Refus ou alerte selon politique |
+
+Puis répondez : « Une nouvelle CVE critique est publiée. En combien de temps pouvez-vous lister les images concernées ? Quelles commandes utilisez-vous ? Qui décide du VEX ? Où est-il stocké ? » Documentez la boucle complète dans un fichier `SUPPLY-CHAIN.md`.
+
+### Étape 7 — Aller plus loin : admission Kubernetes (optionnel, 20 min)
+
+Avec un cluster `kind`, installez Kyverno et une politique qui vérifie la signature de l'image par clé publique. Le cluster doit pouvoir tirer l'image depuis le registre local (attention à la résolution réseau `localhost:5000` depuis les nœuds). Une politique typique :
+
+```yaml
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signature
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: verify-cosign
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      verifyImages:
+        - imageReferences: ["localhost:5000/app:*"]
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      <cosign.pub>
+                      -----END PUBLIC KEY-----
+```
+
+Testez : un pod avec l'image signée passe, un pod avec l'image non signée est refusé. En production, préférez l'identité keyless et la vérification d'attestations plutôt qu'une clé publique statique.
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| `cosign sign` échoue sur `localhost:5000` | Registre HTTP non TLS | Ajouter `--allow-insecure-registry` (uniquement en TP) |
+| `cosign verify` ne trouve aucune signature | Vérification par tag après substitution, ou mauvais digest | Utiliser le digest exact et vérifier que la signature a été poussée |
+| `verify-attestation` ne retourne rien | Type de prédicat incorrect ou attestation non poussée | Vérifier `--type cyclonedx`/`openvex`, consulter le registre (`crane config`/`cosign tree`) |
+| Syft ne voit pas les paquets OS | Image exportée ou source mal ciblée | Utiliser `docker-archive:image.tar` ou `registry:<digest>` et vérifier `jq '.components | length'` |
+| Grype échoue avec `--fail-on high` | Vulnérabilités trouvées | C'est le comportement attendu ; corriger, accepter ou documenter un VEX |
+| La politique Kyverno refuse tout | Clé publique mal collée ou digest non résolu | Vérifier les indentations YAML, la clé PEM et les logs du contrôleur |
+
+**Critères de réussite** : signature sur digest uniquement ; vérification avec identité et émetteur explicites (ou clé publique pour le TP local) ; SBOM et VEX attachés et signés ; test négatif concluant ; politique écrite et testable ; procédure de recherche d'impact en cas de CVE.
+
+## 5.7 Vérifiez votre compréhension
+
+1. Quelles sont les différences entre SBOM, provenance, signature, attestation et VEX ?
+2. Pourquoi un SBOM d'image est-il plus utile qu'un SBOM de dépôt pour répondre à une alerte CVE ?
+3. Que signifie `not_affected` dans un VEX, et quelles preuves faut-il pour l'utiliser ?
+4. Quelle est la différence entre SLSA Build L2 et Build L3 ? Que ne garantit pas L3 ?
+5. Pourquoi une attestation de provenance valide peut-elle accompagner un paquet malveillant ? Donnez deux mécanismes.
+6. Pourquoi `cosign verify` sans contrainte d'identité est-il dangereux ? Quelle est la bonne pratique ?
+7. Pourquoi vérifier une image par tag est-il insuffisant, et que doit-on utiliser à la place ?
+8. Que demande l'EO 14412 sur le CBOM, et pourquoi un inventaire crypto partiel mais vivant vaut-il mieux qu'un projet parfait ?
+
+**Éléments de réponse**
+
+1. Le SBOM décrit la composition ; la provenance décrit l'origine et le processus de construction ; la signature prouve l'émission/approbation par une identité ; l'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan ; le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.
+2. Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.
+3. Que la vulnérabilité n'affecte pas le produit. Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible ; il faut lier le VEX au digest, documenter la méthode et le maintenir.
+4. L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build. L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build. L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.
+5. Parce que l'attestation prouve le processus, pas la propreté du code. Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné ; aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).
+6. Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée. Il faut fixer `--certificate-identity` (ou une regex précise) et `--certificate-oidc-issuer`, ou vérifier une clé publique explicitement approuvée.
+7. Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé. On vérifie et déploie par digest (`image@sha256:...`), ce qui lie la vérification et l'exécution au même artefact.
+8. L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027. Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes ; attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.
 
 > **À retenir**
 > - **SBOM = inventaire** ; **VEX = décision d'exploitabilité** ; **provenance = origine et processus** ; **signature = authenticité** ; **SLSA = niveau de garantie vérifiable**.
