@@ -481,7 +481,7 @@ Acknowledgments: https://acme.example/security/thanks
 
 ### TP 10 — Conformité et politique de vulnérabilités
 
-Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.
+Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client ; test à froid de la CVD avec chronométrage (accusé de réception, dossier, réponse technique, décision de notification) et améliorations datées. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.
 
 ## G.2 Corrigé de l'examen final
 

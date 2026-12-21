@@ -1,7 +1,7 @@
 - [Avant-propos — mode d'emploi](#avant-propos-mode-demploi)
   - [Comment utiliser ce support](#comment-utiliser-ce-support)
   - [Le paysage a bougé : ce qui est nouveau et ce que cela change](#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change)
-  - [Parcours proposé sur trois jours](#parcours-propose-sur-trois-jours)
+  - [Parcours proposé sur six jours](#parcours-propose-sur-six-jours)
   - [Les dix principes directeurs](#les-dix-principes-directeurs)
   - [Préparer son environnement de TP](#preparer-son-environnement-de-tp)
 - [Module 1 — Stratégie, risque et fondations DevSecOps](#module-1-strategie-risque-et-fondations-devsecops)
@@ -149,7 +149,7 @@ Le fil rouge est volontairement **la chaîne d'approvisionnement logicielle** (*
 > - Sécuriser l'usage de l'IA (assistants de code, LLM, agents, MCP) et poser des garde-fous alignés sur les Top 10 OWASP LLM et Agentic.
 > - Piloter la conformité (CRA, NIS2, DORA, AI Act, RGPD) et la maturité avec des métriques et une feuille de route réalistes.
 
-**Durée** : environ 24 heures de contenu structuré (3 jours en présentiel) + les travaux pratiques. **Niveau** : avancé. **Dernière mise à jour éditoriale** : décembre 2026.
+**Durée** : environ 46 heures de contenu structuré, TP inclus (6 jours intensifs en présentiel), plus 1 h 30 d'examen final. **Niveau** : avancé. **Dernière mise à jour éditoriale** : décembre 2026.
 
 ## Comment utiliser ce support
 
@@ -162,7 +162,7 @@ Chaque module suit la même structure : objectifs, mise en situation, mécanisme
 - **Conformité** : le lien avec les textes, normes et échéances.
 - **Risque 2026** : un cas réel récent et ce qu'il change dans la pratique.
 
-Les TP sont conçus pour un **cluster local éphémère** (`kind` ou `k3d`, Docker/Podman) et une machine de 16 Go de RAM. Utilisez un compte GitHub ou GitLab de test, jamais un compte de production. Les commandes d'installation ne sont pas fournies : supposez que vous savez installer et épingler un binaire, et **vérifiez toujours la version et la signature** de l'outil que vous téléchargez. Pour les exemples de workflows, les versions d'actions sont représentées par `<sha-epingle>` : remplacez-les par un commit complet vérifié, ou utilisez un fichier de verrouillage de dépendances (`actions.lock`) lorsqu'il est disponible sur votre plateforme.
+Les TP sont conçus pour un **cluster local éphémère** (`kind`, `k3d` ou `minikube`, Docker/Podman) et une machine de 16 Go de RAM. Utilisez un compte GitHub ou GitLab de test, jamais un compte de production. Les commandes d'installation ne sont pas fournies : supposez que vous savez installer et épingler un binaire, et **vérifiez toujours la version et la signature** de l'outil que vous téléchargez. Pour les exemples de workflows, les versions d'actions sont représentées par `<sha-epingle>` : remplacez-les par un commit complet vérifié, ou utilisez un fichier de verrouillage de dépendances (`actions.lock`) lorsqu'il est disponible sur votre plateforme.
 
 Chaque TP comporte des **commandes et des sorties attendues**. Les sorties sont indicatives : les versions d'outils évoluent et les noms de règles ou de chemins peuvent différer. Ce qui compte n'est pas de reproduire exactement l'affichage, mais de comprendre ce que vous vérifiez et pourquoi. Les corrigés et éléments de réponse commencent en annexe G.
 
@@ -183,15 +183,20 @@ Ce support est daté de décembre 2026. Voici les évolutions qui ont le plus d'
 > **Piège**
 > Un support « à jour » n'est jamais un manuel de vérité permanente. Avant de citer une version, une échéance ou une exigence en comité ou en audit, vérifiez la source primaire (texte de loi, spécification, avis de l'éditeur). Les références sont regroupées en annexe.
 
-## Parcours proposé sur trois jours
+## Parcours proposé sur six jours
+
+Les durées indiquées par module incluent le TP associé. Comptez 7 à 8 heures de travail effectif par jour, pauses non comprises.
 
 | Jour | Matin | Après-midi |
 |---|---|---|
-| **J1 — Socle et code** | Module 1 : stratégie, risque, menace 2026, threat modeling · Module 2 : identités, secrets, accès | Module 2 (suite et TP) · Module 3 : code sécurisé, SAST/SCA, dépendances · TP3 |
-| **J2 — Pipeline et artefacts** | Module 4 : CI/CD et build security · TP4 (pipeline durci) | Module 5 : SBOM, VEX, SLSA, Sigstore · TP5 · Module 6 : conteneurs et Kubernetes (début) |
-| **J3 — Exécution, IA, gouvernance** | Module 6 (suite et TP6) · Module 7 : cloud, IaC, post-quantique · TP7 | Module 8 : runtime, détection, réponse à incident · Module 9 : IA et agents · Module 10 : gouvernance et conformité · Module 11 : métriques et feuille de route · Examen final |
+| **J1 — Socle, identités et code** | Module 1 : stratégie, risque, menace 2026, threat modeling, TP 1 (3 h 30) | Module 2 : identités, secrets, NHI, OIDC, TP 2 (3 h 30) |
+| **J2 — Code et pipeline** | Module 3 : code sécurisé, SAST/SCA, dépendances, TP 3 (4 h) | Module 4 : CI/CD, build security, release durcie, TP 4 (4 h) |
+| **J3 — Artefacts et plateformes** | Module 5 : SBOM, VEX, SLSA, Sigstore, TP 5 (4 h) | Module 6 : conteneurs, Kubernetes, politiques d'admission, TP 6 (4 h) |
+| **J4 — Cloud et réponse** | Module 7 : cloud, IaC, politiques, post-quantique, TP 7 (4 h) | Module 8 : runtime, détection, réponse à incident, TP 8 (4 h) |
+| **J5 — IA, gouvernance et conformité** | Module 9 : IA, LLM, agents, MCP, TP 9 (4 h) | Module 10 : gouvernance, CRA/NIS2/DORA, résilience, TP 10 (4 h) |
+| **J6 — Pilotage et examen** | Module 11 : métriques, maturité, feuille de route (3 h) | Révision et examen final (1 h 30) |
 
-En format auto-rythmé, comptez 30 à 40 heures pour lire, faire les TP et préparer l'examen. Les corrigés et éléments de réponse commencent en annexe G.
+En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et préparer l'examen. Les corrigés et éléments de réponse commencent en annexe G.
 
 ## Les dix principes directeurs
 
@@ -5966,7 +5971,7 @@ Acknowledgments: https://acme.example/security/thanks
 
 ### TP 10 — Conformité et politique de vulnérabilités
 
-Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.
+Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client ; test à froid de la CVD avec chronométrage (accusé de réception, dossier, réponse technique, décision de notification) et améliorations datées. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.
 
 ## G.2 Corrigé de l'examen final
 

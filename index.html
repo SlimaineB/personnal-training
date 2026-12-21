@@ -295,7 +295,7 @@ body.drawer-open{overflow:hidden}
 <ul class="toc-sub">
 <li><a href="#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
 <li><a href="#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
-<li><a href="#parcours-propose-sur-trois-jours">Parcours proposé sur trois jours</a></li>
+<li><a href="#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
 <li><a href="#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
 <li><a href="#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
 </ul>
@@ -502,7 +502,7 @@ body.drawer-open{overflow:hidden}
 <li>Piloter la conformité (CRA, NIS2, DORA, AI Act, RGPD) et la maturité avec des métriques et une feuille de route réalistes.</li>
 </ul>
 </blockquote>
-<p><strong>Durée</strong> : environ 24 heures de contenu structuré (3 jours en présentiel) + les travaux pratiques. <strong>Niveau</strong> : avancé. <strong>Dernière mise à jour éditoriale</strong> : décembre 2026.</p>
+<p><strong>Durée</strong> : environ 46 heures de contenu structuré, TP inclus (6 jours intensifs en présentiel), plus 1 h 30 d'examen final. <strong>Niveau</strong> : avancé. <strong>Dernière mise à jour éditoriale</strong> : décembre 2026.</p>
 <h2 id="comment-utiliser-ce-support">Comment utiliser ce support</h2>
 <p>Chaque module suit la même structure : objectifs, mise en situation, mécanismes expliqués en profondeur, exemples de configuration, pièges, points clés, travail pratique guidé (TP) et questions de compréhension. Les encadrés sont repérables à leur étiquette en tête :</p>
 <ul>
@@ -513,7 +513,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>Conformité</strong> : le lien avec les textes, normes et échéances.</li>
 <li><strong>Risque 2026</strong> : un cas réel récent et ce qu'il change dans la pratique.</li>
 </ul>
-<p>Les TP sont conçus pour un <strong>cluster local éphémère</strong> (<code>kind</code> ou <code>k3d</code>, Docker/Podman) et une machine de 16 Go de RAM. Utilisez un compte GitHub ou GitLab de test, jamais un compte de production. Les commandes d'installation ne sont pas fournies : supposez que vous savez installer et épingler un binaire, et <strong>vérifiez toujours la version et la signature</strong> de l'outil que vous téléchargez. Pour les exemples de workflows, les versions d'actions sont représentées par <code>&lt;sha-epingle&gt;</code> : remplacez-les par un commit complet vérifié, ou utilisez un fichier de verrouillage de dépendances (<code>actions.lock</code>) lorsqu'il est disponible sur votre plateforme.</p>
+<p>Les TP sont conçus pour un <strong>cluster local éphémère</strong> (<code>kind</code>, <code>k3d</code> ou <code>minikube</code>, Docker/Podman) et une machine de 16 Go de RAM. Utilisez un compte GitHub ou GitLab de test, jamais un compte de production. Les commandes d'installation ne sont pas fournies : supposez que vous savez installer et épingler un binaire, et <strong>vérifiez toujours la version et la signature</strong> de l'outil que vous téléchargez. Pour les exemples de workflows, les versions d'actions sont représentées par <code>&lt;sha-epingle&gt;</code> : remplacez-les par un commit complet vérifié, ou utilisez un fichier de verrouillage de dépendances (<code>actions.lock</code>) lorsqu'il est disponible sur votre plateforme.</p>
 <p>Chaque TP comporte des <strong>commandes et des sorties attendues</strong>. Les sorties sont indicatives : les versions d'outils évoluent et les noms de règles ou de chemins peuvent différer. Ce qui compte n'est pas de reproduire exactement l'affichage, mais de comprendre ce que vous vérifiez et pourquoi. Les corrigés et éléments de réponse commencent en annexe G.</p>
 <h2 id="le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</h2>
 <p>Ce support est daté de décembre 2026. Voici les évolutions qui ont le plus d'impact sur les pratiques, et qui sont intégrées dans les chapitres.</p>
@@ -567,7 +567,8 @@ body.drawer-open{overflow:hidden}
 <p><strong>Piège</strong>
 Un support « à jour » n'est jamais un manuel de vérité permanente. Avant de citer une version, une échéance ou une exigence en comité ou en audit, vérifiez la source primaire (texte de loi, spécification, avis de l'éditeur). Les références sont regroupées en annexe.</p>
 </blockquote>
-<h2 id="parcours-propose-sur-trois-jours">Parcours proposé sur trois jours</h2>
+<h2 id="parcours-propose-sur-six-jours">Parcours proposé sur six jours</h2>
+<p>Les durées indiquées par module incluent le TP associé. Comptez 7 à 8 heures de travail effectif par jour, pauses non comprises.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -578,23 +579,38 @@ Un support « à jour » n'est jamais un manuel de vérité permanente. Avant de
 </thead>
 <tbody>
 <tr>
-<td><strong>J1 — Socle et code</strong></td>
-<td>Module 1 : stratégie, risque, menace 2026, threat modeling · Module 2 : identités, secrets, accès</td>
-<td>Module 2 (suite et TP) · Module 3 : code sécurisé, SAST/SCA, dépendances · TP3</td>
+<td><strong>J1 — Socle, identités et code</strong></td>
+<td>Module 1 : stratégie, risque, menace 2026, threat modeling, TP 1 (3 h 30)</td>
+<td>Module 2 : identités, secrets, NHI, OIDC, TP 2 (3 h 30)</td>
 </tr>
 <tr>
-<td><strong>J2 — Pipeline et artefacts</strong></td>
-<td>Module 4 : CI/CD et build security · TP4 (pipeline durci)</td>
-<td>Module 5 : SBOM, VEX, SLSA, Sigstore · TP5 · Module 6 : conteneurs et Kubernetes (début)</td>
+<td><strong>J2 — Code et pipeline</strong></td>
+<td>Module 3 : code sécurisé, SAST/SCA, dépendances, TP 3 (4 h)</td>
+<td>Module 4 : CI/CD, build security, release durcie, TP 4 (4 h)</td>
 </tr>
 <tr>
-<td><strong>J3 — Exécution, IA, gouvernance</strong></td>
-<td>Module 6 (suite et TP6) · Module 7 : cloud, IaC, post-quantique · TP7</td>
-<td>Module 8 : runtime, détection, réponse à incident · Module 9 : IA et agents · Module 10 : gouvernance et conformité · Module 11 : métriques et feuille de route · Examen final</td>
+<td><strong>J3 — Artefacts et plateformes</strong></td>
+<td>Module 5 : SBOM, VEX, SLSA, Sigstore, TP 5 (4 h)</td>
+<td>Module 6 : conteneurs, Kubernetes, politiques d'admission, TP 6 (4 h)</td>
+</tr>
+<tr>
+<td><strong>J4 — Cloud et réponse</strong></td>
+<td>Module 7 : cloud, IaC, politiques, post-quantique, TP 7 (4 h)</td>
+<td>Module 8 : runtime, détection, réponse à incident, TP 8 (4 h)</td>
+</tr>
+<tr>
+<td><strong>J5 — IA, gouvernance et conformité</strong></td>
+<td>Module 9 : IA, LLM, agents, MCP, TP 9 (4 h)</td>
+<td>Module 10 : gouvernance, CRA/NIS2/DORA, résilience, TP 10 (4 h)</td>
+</tr>
+<tr>
+<td><strong>J6 — Pilotage et examen</strong></td>
+<td>Module 11 : métriques, maturité, feuille de route (3 h)</td>
+<td>Révision et examen final (1 h 30)</td>
 </tr>
 </tbody>
 </table></div>
-<p>En format auto-rythmé, comptez 30 à 40 heures pour lire, faire les TP et préparer l'examen. Les corrigés et éléments de réponse commencent en annexe G.</p>
+<p>En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et préparer l'examen. Les corrigés et éléments de réponse commencent en annexe G.</p>
 <h2 id="les-dix-principes-directeurs">Les dix principes directeurs</h2>
 <ol>
 <li><strong>La sécurité est une propriété de la chaîne, pas d'un outil.</strong> Un scanner ne compense jamais une identité sur-privilégiée ou un workflow exécutant du code de fork.</li>
@@ -8375,7 +8391,7 @@ Les URL et versions évoluent. Avant de citer une référence en audit ou dans u
 <h3 id="tp-9-garde-fous-dun-agent-de-code">TP 9 — Garde-fous d'un agent de code</h3>
 <p>Éléments attendus : cartographie et trois scénarios d'injection indirecte (dépôt, RAG, sortie MCP) ; matrice outils/risques ; politique d'exécution par code (pas par prompt) : lecture dépôt et PR autorisées, merge interdit, secrets inaccessibles, réseau restreint, écriture ticket avec approbation ; identité propre de l'agent, jetons courts et par outil, aucun PAT d'écriture organisationnelle ni clé d'incidents dans l'agent ; bac à sable éphémère non-root, lecture seule, sans secrets, egress allowlist ; inventaire AI-BOM et contrôles de provenance des modèles/MCP ; 8 tests d'attaque avec critères d'échec. Les réponses qui reposent uniquement sur un « meilleur prompt » ou un filtre de mots-clés sont insuffisantes.</p>
 <h3 id="tp-10-conformite-et-politique-de-vulnerabilites">TP 10 — Conformité et politique de vulnérabilités</h3>
-<p>Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.</p>
+<p>Éléments attendus : matrice de 12 exigences avec preuve précise, source, fréquence, propriétaire et écart ; politique de vulnérabilités avec priorisation KEV/EPSS/atteignabilité, SLA cohérents, exceptions datées et approuvées, CVD avec contact et délais, procédure de signalement CRA (qui décide, qui transmet, 24 h/72 h) ; modèles de registre d'exceptions et de fiche tiers ; avis de sécurité client ; test à froid de la CVD avec chronométrage (accusé de réception, dossier, réponse technique, décision de notification) et améliorations datées. Vérifier la cohérence : une vulnérabilité KEV ne peut pas avoir un SLA de 90 jours ; la procédure 24 h doit être testable un week-end.</p>
 <h2 id="g2-corrige-de-lexamen-final">G.2 Corrigé de l'examen final</h2>
 <h3 id="qcm">QCM</h3>
 <div class="table-wrap"><table>
