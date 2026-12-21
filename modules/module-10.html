@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 10 — Gouvernance, conformité et résilience — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 10 — Gouvernance, conformité et résilience — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 10 — Gouvernance, conformité et résilience</span></p>
+<h1 id="module-10-gouvernance-conformite-et-resilience">Module 10 — Gouvernance, conformité et résilience</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Naviguer dans le paysage réglementaire européen 2026-2028 : CRA, NIS2, DORA, AI Act, RGPD, et les référentiels volontaires.</li>
+<li>Traduire chaque exigence en contrôle d'ingénierie et en <strong>preuve collectée automatiquement</strong>, sans créer un second programme parallèle.</li>
+<li>Construire une politique de gestion des vulnérabilités et une politique de divulgation coordonnée (CVD) réellement opérationnelles.</li>
+<li>Organiser la due diligence des tiers, la résilience (sauvegardes, PCA, crise, exercices) et la notification réglementaire.</li>
+<li>Préparer un audit en relisant des données existantes plutôt qu'en reconstituant des preuves à la main.</li>
+<li>Produire dans le TP une matrice contrôle → preuve, une politique de vulnérabilités, un registre d'exceptions et une fiche tiers.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-9 · <strong>TP associé</strong> : TP 10.</p>
+<h2 id="101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l'ingénierie</h2>
+<p>Une organisation conforme par accident (parce qu'un audit annuel a coûté cher) n'est pas résiliente. L'objectif est que chaque exigence réglementaire soit satisfaite par un <strong>contrôle technique</strong> ou un <strong>processus documenté</strong>, dont la <strong>preuve</strong> est produite en continu par la chaîne d'outils. Le même travail sert alors plusieurs cadres : une politique de vulnérabilités alimente le CRA, NIS2, ISO 27001, SOC 2 et les questionnaires clients.</p>
+<p>Le piège classique est de créer un <strong>programme conformité parallèle</strong> : des tableurs remplis à la main, des captures d'écran, des preuves reconstituées la veille de l'audit. Ce programme double le travail, vieillit mal et ne résiste pas à un incident. La bonne approche consiste à :</p>
+<ol>
+<li><strong>partir des contrôles</strong> que vous savez déjà opérer (revue, CI, scans, SBOM, IAM, journalisation) ;</li>
+<li><strong>identifier la preuve native</strong> de chaque contrôle (rapport SARIF, attestation, journal d'audit, registre d'exceptions) ;</li>
+<li><strong>l'exporter et la conserver</strong> avec un identifiant, une date, un propriétaire et une durée de rétention ;</li>
+<li><strong>mapper</strong> cette preuve aux exigences de plusieurs cadres (une seule source, plusieurs correspondances).</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cadre</th>
+<th>Nature</th>
+<th>Ce qu'il exige en pratique pour une équipe DevSecOps</th>
+<th>Échéances / état fin 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CRA</strong> (Règlement UE 2024/2847)</td>
+<td>Produits avec éléments numériques mis sur le marché UE</td>
+<td>Sécurité dès la conception, SBOM, gestion des vulnérabilités, mises à jour de sécurité, période de support, signalement des vulnérabilités exploitées et incidents graves, marquage CE</td>
+<td>En vigueur depuis le 10 déc. 2024 ; <strong>signalement applicable depuis le 11 sept. 2026</strong> ; application complète le <strong>11 déc. 2027</strong> ; organismes d'évaluation notifiés au 11 juin 2026</td>
+</tr>
+<tr>
+<td><strong>NIS2</strong> (Directive UE 2022/2555)</td>
+<td>Entités essentielles et importantes (secteurs critiques, taille)</td>
+<td>Gouvernance et responsabilité de la direction, gestion des risques (dont supply chain), signalement d'incidents, continuité, audits</td>
+<td>Transposition nationale en retard : <strong>24 États membres sur 27</strong> avec une loi en vigueur à la mi-décembre 2026 ; paquet de simplification proposé le 20 janv. 2026</td>
+</tr>
+<tr>
+<td><strong>DORA</strong> (Règlement UE 2022/2554)</td>
+<td>Entités financières et prestataires TIC critiques</td>
+<td>Gestion du risque TIC, registre des tiers, signalement d'incidents majeurs, tests de résilience (TLPT), surveillance des prestataires critiques</td>
+<td>Applicable depuis le 17 janv. 2025 ; RTS sur le signalement (<strong>Règlement délégué (UE) 2025/301</strong>) applicables depuis le 12 mars 2025</td>
+</tr>
+<tr>
+<td><strong>AI Act</strong> (Règlement UE 2024/1689, modifié par 2026/1744)</td>
+<td>Fournisseurs et déployeurs de systèmes d'IA dans l'UE</td>
+<td>Gouvernance, documentation, transparence, gestion des risques, cybersécurité des systèmes à haut risque</td>
+<td>GPAI depuis le 2 août 2025 ; application générale et transparence depuis le 2 août 2026 ; AI Omnibus en vigueur le 27 juil. 2026 ; haut risque annexe III au 2 déc. 2027, annexe I au 2 août 2028 ; marquage synthétique au 2 déc. 2026</td>
+</tr>
+<tr>
+<td><strong>RGPD</strong></td>
+<td>Traitements de données personnelles</td>
+<td>Minimisation, sécurité, AIPD, notification des violations (72 h), droits</td>
+<td>En vigueur</td>
+</tr>
+<tr>
+<td><strong>ISO/IEC 27001:2022</strong></td>
+<td>Certification de système de management</td>
+<td>Contrôles annexe A (organisationnels, personnes, physiques, technologiques), amélioration continue</td>
+<td>Volontaire, souvent exigé par les clients</td>
+</tr>
+<tr>
+<td><strong>ISO/IEC 27017, 27018, 42001</strong></td>
+<td>Extensions cloud / données personnelles cloud / management de l'IA</td>
+<td>Contrôles spécifiques</td>
+<td>Volontaire</td>
+</tr>
+<tr>
+<td><strong>SOC 2</strong> (AICPA)</td>
+<td>Rapport d'attestation (sécurité, disponibilité, confidentialité, intégrité, vie privée)</td>
+<td>Contrôles continus, preuves, audits</td>
+<td>Souvent exigé par les clients SaaS</td>
+</tr>
+<tr>
+<td><strong>PCI DSS 4.0.1</strong></td>
+<td>Données de cartes</td>
+<td>Toutes les exigences, y compris les exigences futures-datées applicables depuis le 31 mars 2025</td>
+<td>Selon le périmètre</td>
+</tr>
+<tr>
+<td><strong>NIST CSF 2.0 / SSDF SP 800-218 et 218A / SP 800-61r3</strong></td>
+<td>Référentiels volontaires</td>
+<td>Gouvernance (fonction <em>Govern</em>), identification, protection, détection, réponse, rétablissement ; pratiques de développement sécurisé ; réponse à incident</td>
+<td>Volontaire, souvent contractualisé</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ce qui converge</strong> : quel que soit le cadre, on retrouve les mêmes capacités : <strong>inventaire</strong> (produits, composants, tiers, données, IA), <strong>gestion des vulnérabilités</strong> (détection, priorisation, remédiation, exceptions), <strong>preuves</strong> (SBOM, provenance, journaux, tests), <strong>notification</strong> (incidents et vulnérabilités), <strong>résilience</strong> (sauvegardes, continuité, exercices) et <strong>gouvernance</strong> (rôles, politiques, indicateurs). C'est exactement ce que les modules précédents ont construit.</p>
+<h2 id="102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</h2>
+<p>Le CRA s'applique aux produits matériels et logiciels mis sur le marché de l'Union et connectés directement ou indirectement à un réseau, y compris les composants placés séparément. Les logiciels libres ne sont pas exclus par principe, mais le règlement distingue les projets open source hors activité commerciale et les « stewards » open source, avec des obligations allégées (notamment le signalement à partir du 11 décembre 2027). Les produits déjà mis sur le marché avant le 11 décembre 2027 ne sont concernés que s'ils subissent une modification substantielle, mais les obligations de signalement s'appliquent déjà à tout produit disponible sur le marché.</p>
+<p><strong>Obligations clés des fabricants</strong> (art. 13 et annexe I) :</p>
+<ol>
+<li><strong>Évaluation des risques de cybersécurité</strong> documentée et proportionnée, couvrant la conception, le développement, la production, la livraison et la maintenance.</li>
+<li><strong>Sécurité dès la conception et par défaut</strong> : surface d'attaque minimale, pas de mots de passe par défaut faibles ou uniques, protection de la confidentialité, de l'intégrité et de la disponibilité, mécanismes de limitation de l'impact, journalisation et surveillance de sécurité, minimisation des données, mise à jour sécurisée.</li>
+<li><strong>Gestion des vulnérabilités</strong> pendant la période de support : identification, correction, mises à jour de sécurité, divulgation coordonnée, SBOM « dans un format couramment utilisé et lisible par machine couvrant au moins les dépendances de premier niveau » (le SBOM n'a pas à être publié), politique de vulnérabilités.</li>
+<li><strong>Période de support</strong> déterminée et communiquée, avec date de fin claire.</li>
+<li><strong>Signalement</strong> : vulnérabilités activement exploitées et incidents graves ayant un impact sur la sécurité du produit, via la plateforme unique d'ENISA, au CSIRT de l'État membre d'établissement principal et à ENISA : alerte précoce sous <strong>24 h</strong>, notification sous <strong>72 h</strong>, rapport final sous <strong>14 jours</strong> après la mise à disposition d'un correctif ou d'une mesure d'atténuation pour une vulnérabilité exploitée, ou sous <strong>1 mois</strong> pour un incident grave.</li>
+<li><strong>Évaluation de conformité et marquage CE</strong> ; documentation technique conservée à disposition des autorités. Certains produits critiques relèvent d'une évaluation plus stricte.</li>
+</ol>
+<blockquote>
+<p><strong>Conformité — par où commencer pour le CRA</strong>
+1. Inventorier les produits et composants vendus dans l'UE, identifier le fabricant et la période de support.
+2. Formaliser la politique de vulnérabilités (SBOM par release, CVD, SLA, mises à jour, PSIRT) et la procédure de signalement 24 h/72 h.
+3. Vérifier la sécurité dès la conception et par défaut (revue de conception, PSS/cloud, mots de passe, mises à jour signées).
+4. Préparer la documentation technique et les preuves : SBOM, VEX, résultats de tests, attestations, journaux de remédiation.
+5. S'entraîner au signalement (gabarits, astreinte, contacts CSIRT/ENISA) avant qu'un incident ne survienne.</p>
+</blockquote>
+<p><strong>Exemple de preuve CRA : le dossier de release</strong>. Pour chaque version d'un produit, constituez un dossier immuable :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Source</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SBOM CycloneDX 1.7</td>
+<td>Syft/Trivy au build</td>
+<td><code>sbom.cdx.json</code> signé, attaché au digest</td>
+</tr>
+<tr>
+<td>Provenance du build</td>
+<td>SLSA/in-toto, attestation GitHub/cosign</td>
+<td>Lien vers le workflow, commit, builder</td>
+</tr>
+<tr>
+<td>Résultats de tests et scans</td>
+<td>CI</td>
+<td>SARIF, rapports, décisions d'exception</td>
+</tr>
+<tr>
+<td>VEX</td>
+<td>PSIRT</td>
+<td><code>not_affected</code> justifié par atteignabilité</td>
+</tr>
+<tr>
+<td>Version supportée et date de fin de support</td>
+<td>Fiche produit</td>
+<td>« 2.x : support jusqu'au 31/12/2029 »</td>
+</tr>
+<tr>
+<td>Politique de vulnérabilités et CVD</td>
+<td>Site public</td>
+<td>URL stable + <code>security.txt</code></td>
+</tr>
+<tr>
+<td>Journal de la release</td>
+<td>Gestion de changement</td>
+<td>Approbations, changelog, correctifs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ce dossier n'est pas produit pour l'audit : il est produit par le pipeline. L'audit ne fait que le lire.</p>
+<h2 id="103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</h2>
+<p><strong>NIS2</strong> renforce quatre dimensions utiles à DevSecOps :</p>
+<ul>
+<li><strong>Responsabilité de la direction</strong> : approbation et supervision des mesures de gestion des risques, formation, sanctions possibles. Traduisez cela en indicateurs de risque visibles au comité et en décisions tracées : pas seulement un comité sécurité, mais des décisions sur les risques acceptés, les exceptions, les tiers critiques et les résultats d'exercices.</li>
+<li><strong>Gestion des risques</strong> : analyse des risques, sécurité de la chaîne d'approvisionnement, gestion des incidents, continuité (sauvegardes, gestion de crise), sécurité des RH, MFA, communications chiffrées, gestion des vulnérabilités et des identités. Les mesures sont proportionnées et fondées sur une approche « tout danger ».</li>
+<li><strong>Signalement</strong> : alerte précoce sous 24 h, notification sous 72 h, rapport final sous 1 mois (et rapports intermédiaires sur demande) pour les incidents significatifs ; les entités doivent aussi signaler les vulnérabilités activement exploitées dans certains cas. Les autorités nationales précisent les modalités. Vérifiez la transposition de votre État membre (langue, canal, formulaire, seuils) car 3 États n'avaient pas encore transposé fin 2026.</li>
+<li><strong>Sanctions</strong> : jusqu'à 10 M€ ou 2 % du chiffre d'affaires mondial pour les entités essentielles, 7 M€ ou 1,4 % pour les entités importantes, selon la transposition.</li>
+</ul>
+<p><strong>DORA</strong> ajoute une discipline spécifique au secteur financier :</p>
+<ul>
+<li><strong>Registre des informations</strong> sur les contrats TIC (tiers), tenu à jour, avec hiérarchie des fonctions critiques ou importantes. Le registre est un artefact de supervision : il doit être exact, complet, tenu à jour et auditable.</li>
+<li><strong>Gestion du risque tiers</strong> : due diligence, clauses contractuelles (accès, audit, réversibilité, sortie), surveillance, concentration. Un fournisseur critique doit pouvoir fournir SBOM, attestations, journaux pertinents, engagements de délai et plan de sortie.</li>
+<li><strong>Signalement d'incidents majeurs</strong> : notification initiale dans les <strong>4 h suivant la classification</strong> et au plus tard <strong>24 h après la connaissance</strong> ; rapport intermédiaire sous <strong>72 h</strong> après la notification initiale ; rapport final sous <strong>1 mois</strong> après le rapport intermédiaire.</li>
+<li><strong>Tests de résilience</strong> : tests annuels, TLPT pour les entités désignées, scénarios incluant la supply chain et les prestataires critiques.</li>
+<li><strong>Surveillance des prestataires TIC critiques</strong> par les autorités européennes (désignation, recommandations, inspections).</li>
+</ul>
+<p><strong>Comment un DevOps senior contribue concrètement</strong> : fournir au registre des tiers les faits techniques (où sont hébergées les données, quels sous-traitants, quels accès, quelle réversibilité, quelles preuves de sécurité), intégrer les clauses de notification et d'audit dans les contrats, documenter les dépendances critiques (CI, registre, DNS, fournisseur d'identité, cloud) et tester la sortie d'un fournisseur (export des données, reconstruction des builds sans lui, restauration des artefacts).</p>
+<blockquote>
+<p><strong>Piège</strong>
+Le registre des tiers et les questionnaires fournisseurs ne doivent pas être remplis par l'équipe sécurité seule. Les équipes qui exploitent les services (DevOps, plateforme) détiennent les faits : versions, SBOM, dépendances, accès, réversibilité, journalisation. Prévoyez un flux de collecte automatisé (SBOM, attestations, rapports de scans) plutôt qu'un tableur annuel.</p>
+</blockquote>
+<h2 id="104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</h2>
+<p><strong>Structure d'une politique (1 à 3 pages)</strong> :</p>
+<ol>
+<li><strong>Périmètre</strong> : produits, versions supportées, environnements, assets exposés, dépendances, images, infrastructure.</li>
+<li><strong>Rôles</strong> : propriétaire de la politique, PSIRT/équipe sécurité, propriétaires de produits, astreinte, communication, juridique.</li>
+<li><strong>Détection</strong> : sources (scanners, SBOM, veille CVE/OSV/GHSA, KEV, EPSS, chercheurs, clients, fournisseurs), fréquence, couverture.</li>
+<li><strong>Qualification et priorisation</strong> : critères (KEV, EPSS, atteignabilité, exposition, criticité du produit), matrice de sévérité et SLA (voir Module 1).</li>
+<li><strong>Remédiation et atténuation</strong> : correctifs, mises à jour, mitigations compensatoires (WAF, désactivation de fonctionnalité, segmentation), VEX.</li>
+<li><strong>Exceptions</strong> : formulaire, justification, risque résiduel, approbation nommée, échéance, réexamen. Registre central, visible en comité.</li>
+<li><strong>Divulgation coordonnée (CVD)</strong> : point de contact (<code>security.txt</code>, page dédiée), accusé de réception, délais de réponse, engagement de non-poursuite, coordination des avis, crédit aux chercheurs, publication d'avis de sécurité (CSAF/JSON ou page).</li>
+<li><strong>Communication</strong> : avis clients, notifications réglementaires, mises à jour de statut.</li>
+<li><strong>Métriques</strong> : délai de correction par sévérité, délai de divulgation, couverture, exceptions expirées, incidents.</li>
+<li><strong>Revue</strong> : annuelle et après chaque incident majeur.</li>
+</ol>
+<h3 id="exemple-de-sla-et-de-criteres-de-priorisation">Exemple de SLA et de critères de priorisation</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Critères typiques</th>
+<th>Délai cible de remédiation</th>
+<th>Exemple d'atténuation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Critique</strong></td>
+<td>CVE dans KEV, exploit public, composant exposé sur Internet, atteignable</td>
+<td>24-72 h (ou mitigation immédiate)</td>
+<td>Désactivation de la fonctionnalité, WAF, blocage réseau, correctif vendor</td>
+</tr>
+<tr>
+<td><strong>Élevé</strong></td>
+<td>CVSS ≥ 7, EPSS significatif, chemin d'accès identifié, donnée sensible</td>
+<td>7-14 jours</td>
+<td>Correctif planifié, segmentation, surveillance renforcée</td>
+</tr>
+<tr>
+<td><strong>Moyen</strong></td>
+<td>Exploitabilité limitée, authentification requise, impact partiel</td>
+<td>30 jours</td>
+<td>Inclus dans la prochaine release</td>
+</tr>
+<tr>
+<td><strong>Faible</strong></td>
+<td>Impact mineur, pas de chemin d'exploitation connu</td>
+<td>90 jours ou prochaine release majeure</td>
+<td>Revue de risque documentée</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les seuils doivent être adaptés à votre organisation et à vos obligations (CRA, NIS2, DORA). Ce qui compte : <strong>le SLA est mesuré</strong>, les exceptions sont explicites et expirantes, et la priorisation tient compte de l'exposition réelle (atteignabilité, déploiement, données). Un tableau de bord qui ne montre que le nombre de CVE ne pilote rien.</p>
+<h3 id="divulgation-coordonnee-cvd">Divulgation coordonnée (CVD)</h3>
+<p><strong>Standards CVD</strong> : ISO/IEC 29147 (divulgation de vulnérabilités) et ISO/IEC 30111 (traitement des vulnérabilités), guide ENISA sur la divulgation coordonnée. Publiez un fichier <code>/.well-known/security.txt</code> (RFC 9116) avec un contact, une politique et une date d'expiration.</p>
+<p>Exemple minimal :</p>
+<pre><code class="language-text">Contact: mailto:security@acme.example
+Expires: 2026-06-30T00:00:00Z
+Preferred-Languages: fr, en
+Canonical: https://acme.example/.well-known/security.txt
+Policy: https://acme.example/security/politique-de-divulgation
+Hiring: https://acme.example/carrieres
+</code></pre>
+<p><strong>Processus CVD</strong> : accusé de réception sous 2 jours ouvrés ; numéro de suivi ; évaluation et échange avec le chercheur ; délai de correction négocié et transparent ; coordination de la publication ; crédit ; avis public avec version corrigée, versions affectées, mitigation et CVE. Prévoyez un canal chiffré (clé PGP publiée) et un canal de repli si le chercheur ne peut pas utiliser l'e-mail. Testez le canal une fois par an (envoi simulé, mesure du délai de réponse).</p>
+<p><strong>Avis de sécurité</strong> : structurez-les (identifiant, sévérité, produits/versions affectés, description, impact, remédiation, mitigation, crédit, dates). Publiez-les en JSON/CSAF si vous avez des clients qui automatisent, sinon en HTML lisible. Un avis sans version corrigée ni date est inutilisable pour un client.</p>
+<h2 id="105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</h2>
+<p>Pensez chaque pipeline comme un producteur de preuves :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Exigence / contrôle</th>
+<th>Preuve automatisée</th>
+<th>Où la conserver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revue de code obligatoire</td>
+<td>Règles de branche, historique des PR et approbations</td>
+<td>Journal d'audit SCM exporté</td>
+</tr>
+<tr>
+<td>Build isolé et traçable</td>
+<td>Attestation de provenance SLSA/in-toto</td>
+<td>Registre + journal de transparence</td>
+</tr>
+<tr>
+<td>Composition logicielle</td>
+<td>SBOM signé par release, indexé</td>
+<td>Entrepôt SBOM + attestation OCI</td>
+</tr>
+<tr>
+<td>Absence de vulnérabilités critiques non traitées</td>
+<td>Rapports de scans, VEX, tickets, SLA respectés</td>
+<td>Tableau de bord + registre VEX</td>
+</tr>
+<tr>
+<td>Secrets absents du code</td>
+<td>Résultats gitleaks, protection push activée</td>
+<td>SIEM/entrepôt, capture de configuration</td>
+</tr>
+<tr>
+<td>Identités à privilèges minimaux</td>
+<td>Exports IAM/Kubernetes, revues d'accès, analyseurs</td>
+<td>CIEM / revue d'accès signée</td>
+</tr>
+<tr>
+<td>Configuration durcie</td>
+<td>Rapports CIS/kube-bench, politiques d'admission en <code>Enforce</code></td>
+<td>Posture continue, journal des refus</td>
+</tr>
+<tr>
+<td>Signalement d'incidents</td>
+<td>Journal d'incident, horodatage des notifications</td>
+<td>Outil de gestion d'incident avec pièces jointes</td>
+</tr>
+<tr>
+<td>Sensibilisation et rôles</td>
+<td>Registre de formation, attestations</td>
+<td>RH/GRC</td>
+</tr>
+<tr>
+<td>Gestion des tiers</td>
+<td>Registre des contrats, SBOM fournisseurs, attestations</td>
+<td>Outil TPRM/GRC</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple de matrice contrôle → preuve</strong> (à compléter dans le TP) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cadre / exigence</th>
+<th>Contrôle</th>
+<th>Preuve</th>
+<th>Source / outil</th>
+<th>Fréquence</th>
+<th>Propriétaire</th>
+<th>Maturité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CRA-1</td>
+<td>CRA annexe I : SBOM</td>
+<td>SBOM par release et par image</td>
+<td><code>sbom.cdx.json</code> signé, digest, lien registre</td>
+<td>Syft + cosign + entrepôt</td>
+<td>Chaque release</td>
+<td>Plateforme</td>
+<td>3</td>
+</tr>
+<tr>
+<td>CRA-2</td>
+<td>CRA art. 13 : gestion des vulnérabilités</td>
+<td>Politique, SLA, VEX</td>
+<td>Tableau de bord, registre VEX, tickets</td>
+<td>OSV/Trivy, Jira</td>
+<td>Continu</td>
+<td>PSIRT</td>
+<td>2</td>
+</tr>
+<tr>
+<td>NIS2-1</td>
+<td>NIS2 art. 21 : MFA</td>
+<td>MFA pour tous les accès critiques</td>
+<td>Export IdP, couverture MFA, exceptions</td>
+<td>IdP/SSO</td>
+<td>Mensuel</td>
+<td>IAM</td>
+<td>3</td>
+</tr>
+<tr>
+<td>DORA-1</td>
+<td>DORA art. 28 : registre des tiers</td>
+<td>Registre TIC</td>
+<td>Export registre + preuves fournisseurs</td>
+<td>GRC/TPRM</td>
+<td>Trimestriel</td>
+<td>Risques</td>
+<td>2</td>
+</tr>
+<tr>
+<td>AI-1</td>
+<td>AI Act : inventaire des systèmes</td>
+<td>Registre des systèmes d'IA</td>
+<td>Fiche AI-BOM, évaluation</td>
+<td>AI registry</td>
+<td>À chaque mise en service</td>
+<td>Produit/IA</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Intégrité des preuves</strong> : un rapport PDF stocké sur un partage accessible en écriture ne vaut rien face à un auditeur. Conservez les preuves dans un système à accès restreint, avec horodatage, journal des accès, rétention conforme et, quand c'est possible, objet WORM ou hash ancré. Les preuves doivent être <strong>produites au moment du contrôle</strong>, pas reconstituées après coup.</p>
+<p><strong>OSCAL</strong> (NIST) permet de représenter formellement contrôles, profils d'évaluation et résultats pour automatiser la conformité. Peu d'organisations l'utilisent de bout en bout, mais l'idée est essentielle : <strong>un identifiant de contrôle, une source de preuve, une fréquence, un propriétaire</strong>. Un tableur de mapping suffit pour commencer, à condition qu'il pointe vers des preuves réelles et datées.</p>
+<blockquote>
+<p><strong>Risque 2026 — la conformité sans sécurité</strong>
+Un fabricant qui publie un SBOM incomplet ou un VEX <code>not_affected</code> non étayé pour respecter une échéance CRA s'expose à une double peine : l'incident de sécurité et la perte de confiance des clients et des autorités. La conformité doit être <strong>le sous-produit</strong> d'une ingénierie saine, pas un habillage.</p>
+</blockquote>
+<h2 id="106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</h2>
+<ul>
+<li><strong>Sauvegardes</strong> : chiffrées, immuables (WORM) ou dans un compte isolé, avec une clé de récupération protégée ; <strong>restauration testée</strong> au moins une fois par trimestre. Une sauvegarde non testée n'existe pas. Testez aussi la restauration de l'état Terraform, des secrets, des images, des dépôts Git et des bases.</li>
+<li><strong>Plan de continuité et de reprise</strong> : RTO/RPO par service, dépendances critiques (registre, CI, cloud, fournisseur d'identité, DNS, fournisseur de certificats), procédures manuelles de secours. Le CRA exige des mécanismes de limitation de l'impact ; NIS2 et DORA exigent continuité et reprise.</li>
+<li><strong>Crise</strong> : cellules de crise, rôles, canaux de communication hors bande (ne pas dépendre du service compromis), porte-parole, modèles de communication, critères d'escalade. Testez au moins une fois par an par un exercice de crise.</li>
+<li><strong>Rançongiciel et destruction</strong> : segmentation, comptes d'administration séparés, sauvegardes hors ligne, procédure de reconstruction de la CI et des clusters (infrastructure as code, images de base, dépôts, secrets), délai de restauration testé. Après une compromission, ne restaurez pas depuis un snapshot potentiellement infecté.</li>
+<li><strong>Post-incident</strong> : retour d'expérience, mise à jour des contrôles, des détections, des politiques et des exercices. Les actions sont suivies dans un registre avec propriétaire et échéance.</li>
+</ul>
+<p><strong>Exemple de plan simple contre la perte de la chaîne CI</strong> : si le fournisseur SCM/CI est indisponible ou compromis, pouvez-vous encore produire une release ? Où sont les dépôts miroirs, les images de base, les runners de secours, les signatures, les registres miroirs, les identités ? Documentez et testez un scénario « CI compromising ou indisponible pendant 48 h ». C'est un exercice de résilience qui parle directement aux exigences NIS2/DORA et au CRA.</p>
+<h2 id="107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</h2>
+<p><strong>Objectif</strong> : produire un dossier de conformité réutilisable, avec des preuves exactes, une politique de vulnérabilités opérationnelle et des modèles prêts à l'emploi.</p>
+<h3 id="partie-1-matrice-controle-preuve-45-min">Partie 1 — Matrice contrôle → preuve (45 min)</h3>
+<p>Choisissez 12 exigences réparties entre CRA, NIS2 et un référentiel volontaire (ISO 27001 ou SOC 2), et au moins une exigence DORA ou AI Act. Pour chacune, remplissez : identifiant, énoncé reformulé, contrôle technique ou processus, outil/source, preuve produite, fréquence, propriétaire, niveau de maturité (0-3), écart et action.</p>
+<p>Exemples : « SBOM par release » → Syft + attestation cosign → référencé par digest ; « revue de code obligatoire » → règles de branche + export d'audit ; « signalement 24 h » → playbook + gabarit + contact CSIRT + exercice. Visez des preuves <strong>exactes</strong> (nom d'un rapport, d'un export, d'un journal), pas des intentions. Pour chaque ligne, ajoutez une colonne « lien vers la preuve » (URL ou chemin dans l'entrepôt).</p>
+<p><strong>Test de qualité</strong> : un auditeur doit pouvoir, à partir de votre matrice, retrouver la preuve en moins de 5 minutes et vérifier sa date. Si ce n'est pas le cas, la ligne n'est pas terminée.</p>
+<h3 id="partie-2-politique-de-gestion-des-vulnerabilites-45-min">Partie 2 — Politique de gestion des vulnérabilités (45 min)</h3>
+<p>Rédigez une politique d'une à deux pages pour une entreprise SaaS fictive vendant en UE. Incluez le périmètre, les rôles, les sources de détection, la priorisation (KEV/EPSS/atteignabilité), les SLA, les exceptions, la CVD, la communication et les métriques. Ajoutez une procédure de signalement CRA (qui décide, qui rédige, qui transmet, dans quel délai) et un modèle d'avis de sécurité client.</p>
+<p><strong>Procédure de signalement CRA attendue</strong> :</p>
+<pre><code class="language-markdown"># Procédure de signalement CRA
+1. Détection : qui reçoit l'information (PSIRT, astreinte, chercheur, client) et comment elle est qualifiée.
+2. Décision (dans l'heure) : vulnérabilité activement exploitée ou incident grave affectant la sécurité du produit ?
+   - Si oui : ouvrir un dossier, désigner un responsable, activer le PSIRT et le juridique.
+   - Si non : documenter et suivre dans le processus de vulnérabilités.
+3. Alerte précoce (&lt; 24 h) : qui rédige, qui valide, sur quelle plateforme ENISA / quel CSIRT, quels champs.
+4. Notification (&lt; 72 h) : correctifs, mitigations, produits concernés, impact transfrontalier éventuel.
+5. Rapport final (14 jours après correctif/mitigation pour une vulnérabilité exploitée ; 1 mois pour un incident grave).
+6. Conservation : dossier, preuves, horodatage des envois.
+</code></pre>
+<p><strong>Modèle d'avis de sécurité client</strong> : identifiant (CVE ou avis), sévérité, produits/versions concernés, versions corrigées, description, impact, mitigation, échéance, crédit, contact.</p>
+<h3 id="partie-3-registre-des-exceptions-et-due-diligence-tiers-30-min">Partie 3 — Registre des exceptions et due diligence tiers (30 min)</h3>
+<p>Créez un modèle de registre d'exceptions avec les colonnes suivantes : <code>ID</code>, <code>Vulnérabilité</code>, <code>Actif</code>, <code>Justification</code>, <code>Mitigation</code>, <code>Risque résiduel</code>, <code>Approbateur</code>, <code>Date d'expiration</code>, <code>Statut</code>. Remplissez deux exemples réalistes : (1) CVE élevée non corrigeable avant 30 jours car le correctif amont n'existe pas, mitigation WAF et désactivation de fonctionnalité ; (2) dépendance transitive vulnérable mais fonction non appelée, VEX <code>not_affected</code> avec preuve d'atteignabilité.</p>
+<p>Créez un modèle de fiche tiers avec les colonnes : <code>Service</code>, <code>Criticité</code>, <code>Données traitées</code>, <code>Accès</code>, <code>SBOM/attestations</code>, <code>Clauses</code>, <code>Réversibilité</code>, <code>Contact incident</code>, <code>Date de revue</code>. Remplissez une fiche pour un fournisseur critique (par exemple votre fournisseur CI ou cloud) : identifiez les données, les accès, les preuves disponibles, les clauses de notification et le plan de sortie. Décidez si des informations manquent pour le registre DORA ou pour votre due diligence NIS2.</p>
+<h3 id="partie-4-test-a-froid-de-la-cvd-et-de-la-notification-20-min">Partie 4 — Test à froid de la CVD et de la notification (20 min)</h3>
+<p>Simulez une divulgation : un chercheur envoie un e-mail à <code>security@acme.example</code> signalant une vulnérabilité critique dans une API. Chronométrez : accusé de réception, création du dossier, attribution d'un identifiant, première réponse technique, décision de notification CRA/NIS2. Rédigez ensuite un avis de sécurité client pour cet exemple (sans détails exploitables avant la publication du correctif).</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La matrice contrôle → preuve reste abstraite</td>
+<td>Preuves décrites par des intentions</td>
+<td>Nommer le fichier, l'export, le journal, l'URL et la date ; vérifier qu'ils existent</td>
+</tr>
+<tr>
+<td>Les preuves sont introuvables ou non datées</td>
+<td>Stockage dispersé, pas de rétention</td>
+<td>Centraliser dans un entrepôt en lecture seule avec index par contrôle et par date</td>
+</tr>
+<tr>
+<td>Les SLA ne sont jamais tenus</td>
+<td>Pas de mesure du délai ou trop de vulnérabilités non priorisées</td>
+<td>Suivre le délai par ticket, prioriser KEV/EPSS/atteignabilité, automatiser les relances</td>
+</tr>
+<tr>
+<td>Une exception reste ouverte indéfiniment</td>
+<td>Pas de date d'expiration ni de réexamen</td>
+<td>Rendre l'expiration obligatoire, alerter le propriétaire, revoir en comité</td>
+</tr>
+<tr>
+<td>Le canal CVD ne répond pas</td>
+<td>Boîte non surveillée ou absence d'astreinte</td>
+<td>Alerter en continu, tester le canal chaque année, publier <code>security.txt</code> avec une expiration surveillée</td>
+</tr>
+<tr>
+<td>Le registre des tiers est incomplet</td>
+<td>Collecte manuelle, périmètre flou</td>
+<td>Associer chaque service critique à un propriétaire, collecter SBOM/attestations automatiquement, revoir trimestriellement</td>
+</tr>
+<tr>
+<td>Le signalement réglementaire arrive en retard</td>
+<td>Rôles et horloges non préparés</td>
+<td>Mettre en place un playbook avec horloges (Module 8), un gabarit, des contacts et un exercice à froid</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critères de réussite</strong> : chaque exigence a une preuve identifiée et un propriétaire ; les SLA sont cohérents avec les obligations de signalement ; la CVD est publiée et testable ; les modèles sont directement réutilisables ; les écarts ont une action datée ; le test à froid a mesuré les délais et identifié au moins trois améliorations.</p>
+<h2 id="108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi une approche « conformité d'abord » produit-elle souvent moins de sécurité qu'une approche « ingénierie d'abord » ?</li>
+<li>Quelles sont les obligations de signalement du CRA, et à partir de quand s'appliquent-elles ?</li>
+<li>Quelles sont les différences de délais entre NIS2, CRA et DORA pour un incident ?</li>
+<li>Qu'est-ce qu'une preuve « native » et pourquoi doit-elle être produite au moment du contrôle ?</li>
+<li>Pourquoi une politique de vulnérabilités doit-elle contenir un processus d'exception avec expiration ?</li>
+<li>Quels éléments doivent figurer dans un fichier <code>security.txt</code>, et à quoi sert la CVD ?</li>
+<li>Pourquoi le registre des tiers DORA ne peut-il pas être rempli par la seule équipe sécurité ?</li>
+<li>Pourquoi une sauvegarde non testée ne compte-t-elle pas comme une mesure de résilience ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident. L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.</li>
+<li>Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave ; signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.</li>
+<li>NIS2 : 24 h / 72 h / 1 mois (rapport final). CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave). DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.</li>
+<li>Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API). Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.</li>
+<li>Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.</li>
+<li>Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi). La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.</li>
+<li>Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services. Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.</li>
+<li>Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis. Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- CRA, NIS2, DORA et AI Act convergent vers : <strong>inventaire, gestion des vulnérabilités, preuves, notification, résilience</strong>.
+- La <strong>politique de vulnérabilités</strong> et la <strong>CVD</strong> sont des documents opérationnels, testés par des exercices, pas des annexes juridiques.
+- Collectez les preuves <strong>automatiquement</strong> dans le flux de livraison ; l'audit doit être une lecture de données existantes.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-09.html"><small>Chapitre précédent</small>← Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a><a class="next" href="module-11.html"><small>Chapitre suivant</small>Module 11 — Métriques, maturité et feuille de route →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

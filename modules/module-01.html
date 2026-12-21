@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 1 — Stratégie, risque et fondations DevSecOps — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 1 — Stratégie, risque et fondations DevSecOps — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 1 — Stratégie, risque et fondations DevSecOps</span></p>
+<h1 id="module-1-strategie-risque-et-fondations-devsecops">Module 1 — Stratégie, risque et fondations DevSecOps</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Relier DevSecOps aux objectifs de livraison et de résilience de l'organisation.</li>
+<li>Expliquer comment les grandes attaques de chaîne d'approvisionnement ont fonctionné et ce qu'elles changent pour vous.</li>
+<li>Construire un modèle de menace de chaîne CI/CD et l'utiliser pour prioriser.</li>
+<li>Choisir les bons référentiels (SSDF, ASVS, SLSA, SAMM, DSOMM, OWASP Top 10) sans les empiler.</li>
+<li>Définir des seuils de remédiation fondés sur l'exploitabilité réelle, pas uniquement sur le score CVSS.</li>
+<li>Organiser la fonction sécurité autour de <em>guardrails</em>, de <em>security champions</em> et de preuves automatisées.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : expérience de la CI/CD en production · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</h2>
+<p>Avant de parler d'outils, prenons le temps de comprendre <strong>comment</strong> les attaquants ont réellement gagné ces dernières années. Tout le programme de la formation découle de ces modes opératoires.</p>
+<h3 id="solarwinds-2020-quand-le-build-lui-meme-est-compromis">SolarWinds (2020) — quand le build lui-même est compromis</h3>
+<p>Des opérateurs liés à un service de renseignement russe ont compromis la chaîne de construction de la plateforme Orion de SolarWinds. L'attaque n'a pas commencé par une faille dans le code d'Orion : l'attaquant a d'abord pénétré le réseau de SolarWinds, puis il a utilisé les droits et les outils du <strong>build</strong> pour injecter une porte dérobée (SUNBURST) dans une mise à jour légitime. Environ 18 000 clients ont téléchargé et installé la mise à jour ; une poignée d'entre eux, dont des agences gouvernementales américaines, a ensuite été ciblée. La leçon tient en une phrase : <strong>si l'attaquant contrôle le build, toutes les revues de code, tous les tests et toutes les signatures apposées après coup perdent leur valeur</strong>. Le code source était propre ; le binaire ne l'était pas.</p>
+<h3 id="xz-utils-2024-la-confiance-sociale-comme-surface-dattaque">xz-utils (2024) — la confiance sociale comme surface d'attaque</h3>
+<p>Pendant plus de deux ans, un attaquant a cultivé une réputation de contributeur utile sur le projet open source <code>xz</code>, jusqu'à devenir le mainteneur de fait de certaines parties. Il a ensuite poussé une modification dans les scripts de construction (liblzma 5.6.0 et 5.6.1) qui, lors de la fabrication de paquets, reprogrammait <code>sshd</code> sur les distributions Linux utilisant systemd. La porte dérobée a été découverte par hasard, peu avant la sortie de Debian unstable et Fedora rawhide, grâce au comportement anormal d'indicateurs de performance. Leçons : <strong>les mainteneurs sont des identités critiques</strong>, les attaques de type <em>social engineering</em> de longue durée sont réalistes, et une modification anodine du code de build peut être la charge utile.</p>
+<h3 id="tj-actionschanged-files-mars-2025-laction-qui-execute-du-code-hostile">tj-actions/changed-files (mars 2025) — l'action qui exécute du code hostile</h3>
+<p>Un jeton compromis (via un <code>pull_request_target</code> mal configuré dans un dépôt lié) a permis à l'attaquant de réécrire des tags d'une GitHub Action très populaire, <code>tj-actions/changed-files</code>, pour qu'ils pointent vers un commit malveillant. Pendant des heures, les workflows qui référençaient <code>@v12</code> ont exécuté du code qui affichait dans les logs des secrets d'environnement. Leçons : <strong>un tag est mutable</strong>, une action tierce est une dépendance exécutée avec vos secrets, et les workflows de PR privilégiés sont une voie d'entrée.</p>
+<h3 id="teampcp-mini-shai-hulud-asyncapi-2026-lere-de-la-propagation-automatisee">TeamPCP, Mini Shai-Hulud, AsyncAPI (2026) — l'ère de la propagation automatisée</h3>
+<p>En mars 2026, la campagne <strong>TeamPCP</strong> a compromis un compte de service lié à l'éditeur de l'outil de scan Trivy (Aqua). Des dizaines de tags d'actions GitHub ont été réécrits, des images Docker Hub malveillantes poussées, puis les identifiants récoltés ont été réutilisés contre Checkmarx KICS, LiteLLM et le SDK Telnyx en quelques jours (CVE-2026-33634, CVSS 9.4). En mai 2026, <strong>Mini Shai-Hulud</strong> a touché TanStack (84 versions malveillantes sur 42 paquets), UiPath, Mistral et d'autres : les paquets volaient les jetons via le conteneur de CI (lecture de la mémoire du runner dans <code>/proc/&lt;pid&gt;/mem</code> pour y trouver des jetons OIDC), exploitaient l'empoisonnement de cache et se propageaient via les identités <code>npm</code> compromises, y compris avec des publications légitimes par <em>trusted publishing</em>. En juillet 2026, le paquet AsyncAPI a été publié avec une <strong>provenance valide</strong> — le workflow lui-même avait été détourné et chargeait sa charge utile à l'import depuis IPFS. En octobre 2026, LiteLLM a de nouveau été frappé (version 1.107.0) via un compte mainteneur détourné.</p>
+<p>La leçon centrale de ces incidents : <strong>une provenance valide prouve que l'artefact a été construit par le pipeline, pas que le pipeline exécutait du code sain</strong>. La confiance doit être gagnée à chaque étape : source, build, registre, déploiement, exécution.</p>
+<blockquote>
+<p><strong>Risque 2026 — ce que TeamPCP a changé</strong>
+Les outils de sécurité eux-mêmes (scanners, actions, images d'analyse, SDK) sont devenus des vecteurs d'entrée. Un outil de sécurité « connu » n'a pas le droit à moins de rigueur qu'une dépendance métier : version épinglée, provenance vérifiée, identité bornée, exécution isolée. Et un runner qui exécute du code tiers ne doit jamais accéder, même temporairement, à des identifiants qui permettent de publier ou de déployer.</p>
+</blockquote>
+<h2 id="12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</h2>
+<p>La plupart des programmes DevSecOps échouent pour trois raisons qui n'ont rien à voir avec la technique.</p>
+<h3 id="raison-1-la-securite-arrive-comme-une-porte-pas-comme-un-service">Raison 1 — La sécurité arrive comme une porte, pas comme un service</h3>
+<p>Les scanners bloquent la pipeline sans contexte. Les équipes apprennent à contourner : exceptions permanentes, désactivation, <code>continue-on-error: true</code>, jobs « non bloquants » que personne ne lit, ou pire, saut de la CI pour livrer plus vite. Le problème n'est pas que les équipes ne veulent pas de sécurité : c'est que le contrôle arrive <strong>trop tard, sans priorisation et sans voie de sortie</strong>. Un scanner qui remonte 400 résultats bloquants la veille d'une démo ne produit pas de la sécurité ; il produit du mépris pour la sécurité.</p>
+<p>Comparez les deux approches. Dans un programme « gates », la sécurité dit <em>non</em> au moment où l'équipe a le plus d'investissement dans sa livraison. Dans un programme « guardrails », la sécurité rend le chemin par défaut <strong>sûr</strong>, fournit un moyen simple de corriger, et n'utilise le blocage que pour un petit ensemble de risques maîtrisés (secret détecté, vulnérabilité critique exploitable, image non signée en production).</p>
+<h3 id="raison-2-on-mesure-lactivite-pas-le-risque">Raison 2 — On mesure l'activité, pas le risque</h3>
+<p>Le nombre de vulnérabilités trouvées, de scans exécutés ou de formations suivies ne dit rien sur la réduction du risque. Un scanner peut produire 10 000 alertes que personne ne traite : le chiffre est impressionnant et le risque inchangé. Les métriques utiles mesurent le <strong>temps jusqu'à la remédiation des risques exploitables</strong>, la <strong>couverture de la provenance et de la vérification</strong>, le <strong>temps de détection et de confinement</strong>, et la <strong>réduction de la surface d'identités sur-privilégiées</strong>. Nous détaillons ces métriques au Module 11.</p>
+<h3 id="raison-3-on-securise-le-code-pas-la-chaine-qui-le-transforme-en-production">Raison 3 — On sécurise le code, pas la chaîne qui le transforme en production</h3>
+<p>Une application sans faille construite par un pipeline compromis reste compromise. Les attaques de 2024-2026 (xz, tj-actions, Shai-Hulud, TeamPCP, TanStack, AsyncAPI) ont toutes exploité le build, les mainteneurs, les actions, les caches ou les registres — pas une ligne de logique métier.</p>
+<p>Le DevSecOps mature ne supprime pas les contrôles : il les <strong>déplace au bon endroit</strong>. La bonne question n'est pas « où mettre le scanner ? » mais : <strong>quelle propriété de sécurité doit être garantie, à quel endroit, avec quelle preuve, pour quel coût de faux positif ?</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Endroit</th>
+<th>Propriété visée</th>
+<th>Feedback attendu</th>
+<th>Exemple de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDE et poste</td>
+<td>Prévenir avant le commit</td>
+<td>Immédiat (secondes)</td>
+<td>Extension SAST, secrets absents du poste, lockfiles, <code>pre-commit</code></td>
+</tr>
+<tr>
+<td>Revue de code (PR)</td>
+<td>Conception et logique</td>
+<td>Minutes à heures</td>
+<td>Modèle de menace, checklist, revue par CODEOWNERS, analyse de diff</td>
+</tr>
+<tr>
+<td>Build</td>
+<td>Intégrité et composition</td>
+<td>Minutes</td>
+<td>Runner isolé, dépendances verrouillées, SBOM, provenance, scan bloquant ciblé</td>
+</tr>
+<tr>
+<td>Artefact</td>
+<td>Non-répudiation et identité</td>
+<td>Secondes</td>
+<td>Signature, attestation, digest, registre immuable</td>
+</tr>
+<tr>
+<td>Déploiement</td>
+<td>Politique et conformité</td>
+<td>Secondes à minutes</td>
+<td>Admission, vérification d'identité et de provenance, approbations</td>
+</tr>
+<tr>
+<td>Exécution</td>
+<td>Détection et réponse</td>
+<td>Secondes à minutes</td>
+<td>Falco/Tetragon, journaux corrélés, playbooks, rotation d'identités</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir</strong>
+DevSecOps = <strong>sécurité systémique</strong> (identités, intégrité, isolation, provenance) + <strong>automatisation avec contexte</strong> + <strong>feedback rapide</strong> + <strong>preuves exploitables</strong>. La sécurité n'est pas une étape dans le pipeline ; c'est une propriété de la chaîne entière.</p>
+</blockquote>
+<h2 id="13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d'une chaîne de valeur logicielle</h2>
+<p>La chaîne de valeur logicielle moderne comporte au moins six zones de confiance distinctes. Une erreur de conception courante consiste à les traiter comme un seul domaine.</p>
+<pre><code class="language-text">  [1] Poste / IDE
+        │  git push, PR
+        ▼
+  [2] SCM (GitHub/GitLab) ──── webhooks / événements ────┐
+        │  déclenche workflow                             │
+        ▼                                                ▼
+  [3] CI/CD (runners, caches, artefacts) ◄────────► [4] Registres (images, paquets, SBOM)
+        │  build, scan, sign, publie par digest          │
+        └──────────────────────┬──────────────────────────┘
+                               ▼
+  [5] Déploiement &amp; runtime (K8s, cloud, secrets, admission)
+                               │
+                               ▼
+  [6] Tiers &amp; open source (dépendances, actions, modèles, SaaS)
+</code></pre>
+<p>Chaque flèche est une <strong>frontière de confiance</strong>. La question de sécurité la plus utile est : <strong>quel code ou quelle identité traverse cette flèche, et avec quels privilèges ?</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Actifs sensibles</th>
+<th>Menaces typiques</th>
+<th>Contrôles structurants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Poste développeur / IDE</strong></td>
+<td>Code, jetons de dépôt, secrets locaux, extensions</td>
+<td>Extension malveillante, dépôt piégé, <code>npm install</code> d'un paquet compromis, assistant IA qui exfiltre</td>
+<td>Poste durci, moindre privilège, secrets absents du poste, scan des extensions, sandbox d'exécution</td>
+</tr>
+<tr>
+<td><strong>2. Dépôt source et SCM</strong></td>
+<td>Historique, branches protégées, identités, workflows</td>
+<td>Compromission de compte mainteneur, PR malveillante, <code>pull_request_target</code>, prise de contrôle de CI</td>
+<td>MFA/passkeys, règles de branche, revues par CODEOWNERS, protection des workflows, politiques d'organisation</td>
+</tr>
+<tr>
+<td><strong>3. CI/CD et runners</strong></td>
+<td>Jetons de publication, secrets, cache, artefacts</td>
+<td>Empoisonnement de pipeline, empoisonnement de cache, vol de jetons OIDC, action tierce compromise</td>
+<td>Permissions minimales, épinglage/verrouillage, runners éphémères isolés, séparation build/release</td>
+</tr>
+<tr>
+<td><strong>4. Registres et artefacts</strong></td>
+<td>Images, paquets, SBOM, signatures</td>
+<td>Typosquatting, confusion de dépendances, substitution d'artefact, réécriture de tag</td>
+<td>Registres privés, immutabilité, digests, signatures et vérification, quarantaine</td>
+</tr>
+<tr>
+<td><strong>5. Déploiement et runtime</strong></td>
+<td>Clés cloud, secrets applicatifs, données</td>
+<td>Élévation de privilèges, mouvement latéral, admission laxiste, images non durcies</td>
+<td>Identités de charge de travail, admission, politiques réseau, moindre privilège, eBPF/Falco</td>
+</tr>
+<tr>
+<td><strong>6. Tiers et open source</strong></td>
+<td>Dépendances, modèles, actions, fournisseurs SaaS</td>
+<td>Compromission de mainteneur, compte abandonné, dépendance transitive</td>
+<td>Inventaire (SBOM/AI-BOM), curation, délai d'adoption, provenance, due diligence</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="les-acteurs-a-considerer">Les acteurs à considérer</h3>
+<p>Le modèle de menace moderne ne se limite pas à « l'attaquant externe ». Il faut considérer :</p>
+<ul>
+<li><strong>l'attaquant externe</strong> qui cherche une faille exploitable ou un identifiant volé ;</li>
+<li><strong>l'insider malveillant ou négligent</strong> qui a déjà des accès légitimes (le poste développeur, un mainteneur) ;</li>
+<li><strong>le mainteneur open source compromis</strong> (xz, tj-actions, LiteLLM) ;</li>
+<li><strong>le fournisseur SaaS compromis</strong> ou un sous-traitant ;</li>
+<li><strong>le bot ou l'automatisation qui dépasse son mandat</strong> (un workflow qui dispose de plus de droits que nécessaire) ;</li>
+<li><strong>l'agent IA</strong> qui exécute des outils avec les privilèges de son identité, et dont les instructions peuvent être détournées par du contenu (Module 9).</li>
+</ul>
+<h3 id="pourquoi-les-privileges-traversent-les-frontieres">Pourquoi les privilèges traversent les frontières</h3>
+<p>La quasi-totalité des incidents majeurs suit le même schéma : <strong>un code non fiable s'exécute dans un contexte qui possède des privilèges</strong>. Exemples concrets :</p>
+<ol>
+<li>Une PR de fork exécute <code>npm test</code> dans un job <code>pull_request_target</code> qui a accès à un jeton d'écriture et aux secrets du dépôt.</li>
+<li>Une action tierce référencée par tag est réécrite par son mainteneur compromis ; elle s'exécute avec le <code>GITHUB_TOKEN</code> du job et l'OIDC du job.</li>
+<li>Un paquet npm malveillant exécute son installateur dans un runner avec des jetons cloud éphémères et des secrets de publication.</li>
+<li>Une image non vérifiée arrive au cluster et utilise le compte de service monté par défaut.</li>
+<li>Un outil de scan compromis (TeamPCP) lit les identifiants présents dans l'environnement du runner et les relaie.</li>
+</ol>
+<p>Chaque fois, la contre-mesure est la même : <strong>réduire les privilèges au niveau du job, isoler l'exécution, vérifier ce qui entre et ce qui sort, et détecter ce qui se passe</strong>. Les modules suivants déclinent ce principe dans chaque zone.</p>
+<h2 id="14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</h2>
+<h3 id="pourquoi-un-modele-de-menace">Pourquoi un modèle de menace ?</h3>
+<p>Un modèle de menace n'a de valeur que s'il <strong>aide à décider</strong> : quels contrôles mettre en place, dans quel ordre, avec quel propriétaire, et comment vérifier qu'ils fonctionnent. Un document de 40 pages que personne ne relit n'est pas un modèle de menace. Un diagramme, dix risques et trois décisions datées en sont un.</p>
+<h3 id="stride-applique-a-une-pipeline">STRIDE appliqué à une pipeline</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Catégorie</th>
+<th>Question</th>
+<th>Exemple CI/CD</th>
+<th>Contre-mesure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S</strong>poofing</td>
+<td>Peut-on usurper une identité ?</td>
+<td>Vol d'un jeton de publication ; PR signée par un compte compromis</td>
+<td>OIDC, signatures, MFA, revue à deux personnes</td>
+</tr>
+<tr>
+<td><strong>T</strong>ampering</td>
+<td>Peut-on altérer une donnée ou un artefact ?</td>
+<td>Réécriture d'un tag d'action ; empoisonnement du cache ; image modifiée après build</td>
+<td>Pins SHA/lockfiles, cache isolé, digests, signatures, registre immuable</td>
+</tr>
+<tr>
+<td><strong>R</strong>epudiation</td>
+<td>Peut-on agir sans trace ?</td>
+<td>Modification des règles de branche hors revue ; secrets exfiltrés sans journal</td>
+<td>Journal d'audit SCM, journalisation centralisée, alertes sur changements de configuration</td>
+</tr>
+<tr>
+<td><strong>I</strong>nformation disclosure</td>
+<td>Quelles données fuient ?</td>
+<td>Jeton dans les logs, secrets dans un artefact, variables d'environnement lisibles par un job voisin</td>
+<td>Masquage, permissions par job, isolation des runners, secrets à durée courte</td>
+</tr>
+<tr>
+<td><strong>D</strong>enial of service</td>
+<td>Peut-on bloquer la chaîne ?</td>
+<td>Suppression de paquets, saturation de runners, révocation massive de jetons</td>
+<td>Miroirs/registres privés, quotas, plan de continuité</td>
+</tr>
+<tr>
+<td><strong>E</strong>levation of privilege</td>
+<td>Peut-on gagner plus de droits ?</td>
+<td><code>GITHUB_TOKEN</code> en écriture sur un job de PR ; <code>pull_request_target</code> avec checkout du fork ; rôle cloud trop large</td>
+<td>Permissions par défaut vides, séparation des workflows, conditions OIDC strictes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="les-cinq-questions-du-threat-modeling-utile">Les cinq questions du threat modeling utile</h3>
+<ol>
+<li><strong>Qu'est-ce qu'on construit et qu'est-ce qui compte ?</strong> (actifs : code source, identités, jetons de publication, images, données clients)</li>
+<li><strong>Par où un attaquant peut-il entrer ?</strong> (PR, dépendance, action, cache, runner, registre, fournisseur)</li>
+<li><strong>Quelle frontière de confiance est franchie ?</strong> (code non fiable exécuté avec des secrets ? artefact non vérifié promu en production ?)</li>
+<li><strong>Quel est le pire cas réaliste et son coût ?</strong> (exfiltration de secrets cloud, publication d'une version malveillante, rançongiciel)</li>
+<li><strong>Quel contrôle, quel propriétaire, quelle preuve ?</strong> (une ligne de contrôle = une preuve vérifiable + une date de revue)</li>
+</ol>
+<h3 id="exemple-travaille">Exemple travaillé</h3>
+<p>Reprenons le contexte du TP 1 : SaaS sur GitHub + Actions + GHCR + Argo CD + Kubernetes, trois workflows <code>pull_request_target</code> avec checkout du fork, actions référencées par tag, clés cloud statiques dans les secrets GitHub, pas de SBOM ni de signature. Voici ce que pourrait produire un atelier de 90 minutes.</p>
+<pre><code class="language-text">   Développeur ─PR─► Dépôt GitHub ─workflow PR─► Runner (pull_request_target)
+                         │                              │
+                         │                              ├─ checkout du fork (code non fiable)
+                         │                              └─ accès secrets + GITHUB_TOKEN (écriture)
+                         │
+                         └─ tag v* ─► workflow release ─► Runner (secrets cloud statiques)
+                                                          │
+                                                          ▼
+                                                  GHCR (tag mutable)
+                                                          │
+                                                          ▼
+                                            Argo CD ─► Cluster K8s ─► Cloud (clés statiques)
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risque</th>
+<th>Frontière</th>
+<th>Vraisemblance</th>
+<th>Impact</th>
+<th>Contrôle cible</th>
+<th>Décision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>PR de fork exécutée dans <code>pull_request_target</code> avec checkout → vol de secrets/jeton</td>
+<td>PR → Runner privilégié</td>
+<td>Élevée</td>
+<td>Critique</td>
+<td>Supprimer le checkout du fork dans le contexte privilégié ; runner sans secrets pour la PR ; <code>permissions: {}</code></td>
+<td><strong>Agir (30 j)</strong></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Réécriture d'un tag d'action → exécution de code arbitraire dans la release</td>
+<td>Tiers → Runner release</td>
+<td>Moyenne</td>
+<td>Critique</td>
+<td>Épingler au SHA complet, verrouiller les dépendances de workflow, vérifier les mainteneurs</td>
+<td><strong>Agir (30 j)</strong></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Clés cloud statiques dans les secrets GitHub → exfiltration et persistance</td>
+<td>Runner → Cloud</td>
+<td>Moyenne</td>
+<td>Critique</td>
+<td>OIDC avec politique de confiance stricte, rôle minimal, suppression des clés</td>
+<td><strong>Agir (30 j)</strong></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Image promue par tag mutable, non signée</td>
+<td>Registre → Cluster</td>
+<td>Moyenne</td>
+<td>Élevé</td>
+<td>Digest, signature, provenance, vérification à l'admission</td>
+<td><strong>Planifier (90 j)</strong></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Agent IA de revue exposé à une prompt injection via un dépôt piégé</td>
+<td>Dépôt → Agent → Outils</td>
+<td>Moyenne</td>
+<td>Élevé</td>
+<td>Moindre agence, pas de secrets, approbation avant fusion (Module 9)</td>
+<td><strong>Planifier (90 j)</strong></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Cache CI empoisonné par une PR</td>
+<td>PR → Cache partagé → Branche principale</td>
+<td>Faible/Moyenne</td>
+<td>Élevé</td>
+<td>Cloisonner les caches, pas d'écriture depuis les PR non fiables</td>
+<td><strong>Planifier (90 j)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Un bon atelier dure 90 minutes, réunit 4 à 6 personnes (dev, plateforme, sécurité, produit), produit un diagramme de flux et une liste de <strong>10 risques maximum</strong> avec propriétaire et échéance. Les modèles lourds (EBIOS RM, PASTA) sont utiles pour les systèmes critiques ou régulés ; pour une pipeline, un STRIDE ciblé + une revue de configuration suffisent souvent. Consignez le résultat dans le dépôt (<code>docs/threat-model.md</code>) et mettez-le à jour à chaque changement d'architecture (nouveau workflow, nouveau registre, nouvel agent).</p>
+<blockquote>
+<p><strong>Piège</strong>
+Un modèle de menace qui ne mentionne ni les identités, ni les privilèges, ni les preuves se transforme en liste de souhaits. Pour chaque risque, demandez : <strong>qui peut déclencher ce scénario aujourd'hui, avec quel droit, et quel journal permettrait de le constater ?</strong> Si vous ne pouvez pas répondre, le risque n'est pas encore compris.</p>
+</blockquote>
+<h2 id="15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</h2>
+<h3 id="comment-lire-un-referentiel-sans-se-noyer">Comment lire un référentiel sans se noyer</h3>
+<p>Un référentiel est une <strong>grille de lecture</strong>, pas une destination. Il répond à trois questions différentes : <em>que faire ?</em> (pratiques), <em>comment le prouver ?</em> (exigences vérifiables), <em>où en sommes-nous ?</em> (maturité). Classez chaque référentiel dans l'une de ces catégories avant de l'utiliser.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Référentiel</th>
+<th>Ce qu'il apporte</th>
+<th>Ce qu'il ne fait pas</th>
+<th>Usage recommandé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NIST SSDF (SP 800-218)</strong></td>
+<td>Pratiques de développement sécurisé organisées par tâches (PO, PS, PW, RV)</td>
+<td>Pas de niveaux de maturité ni de preuve toute faite</td>
+<td>Colonne vertébrale du programme ; langage commun avec l'audit ; profil IA (SP 800-218A)</td>
+</tr>
+<tr>
+<td><strong>OWASP ASVS 5.0</strong></td>
+<td>Exigences de vérification applicative (~350 exigences, 17 chapitres, 3 niveaux)</td>
+<td>Ne couvre pas la chaîne CI/CD ni l'infrastructure</td>
+<td>Cahier des charges de sécurité applicative et tests de recette</td>
+</tr>
+<tr>
+<td><strong>OWASP Top 10 2025</strong></td>
+<td>Sensibilisation aux risques applicatifs majeurs</td>
+<td>N'est pas une liste de contrôle exhaustive</td>
+<td>Priorisation, formation, revue de conception ; A03 pour la supply chain</td>
+</tr>
+<tr>
+<td><strong>SLSA v1.2</strong></td>
+<td>Niveaux de garantie sur le build (L1-L3) et la source (L1-L4)</td>
+<td>Ne garantit pas que le code est sûr ; ne couvre pas le runtime</td>
+<td>Feuille de route d'intégrité et de provenance</td>
+</tr>
+<tr>
+<td><strong>OWASP SAMM 2</strong></td>
+<td>Modèle de maturité organisationnel (5 fonctions, 15 pratiques)</td>
+<td>N'est pas prescriptif sur les outils</td>
+<td>Diagnostic de programme, plan de gouvernance</td>
+</tr>
+<tr>
+<td><strong>OWASP DSOMM</strong></td>
+<td>Maturité orientée pratiques DevSecOps (dimensions, niveaux)</td>
+<td>Référentiel communautaire, pas une certification</td>
+<td>Auto-évaluation d'équipe et suivi de progression</td>
+</tr>
+<tr>
+<td><strong>OpenSSF Scorecard</strong></td>
+<td>Signaux automatisables sur un dépôt open source</td>
+<td>Ne remplace pas un audit du code</td>
+<td>Curation des dépendances et suivi des projets critiques</td>
+</tr>
+<tr>
+<td><strong>CIS Benchmarks</strong></td>
+<td>Configuration durcie de systèmes, Kubernetes, conteneurs, clouds</td>
+<td>Pas d'adaptation au contexte applicatif</td>
+<td>Socle d'infrastructure, scanné avec <code>kube-bench</code>, <code>trivy config</code>, etc.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="exemple-une-seule-mesure-quatre-referentiels">Exemple : une seule mesure, quatre référentiels</h3>
+<p>Prenons une mesure concrète : « les actions tierces sont épinglées à un commit et verrouillées ». Elle satisfait simultanément :</p>
+<ul>
+<li><strong>SSDF</strong> : PW.4 (réutilisation de logiciels tiers de confiance), PS.3 (intégrité des composants) ;</li>
+<li><strong>SLSA</strong> : exigence de base de la piste Build (dépendances de build entièrement déclarées et verrouillées) ;</li>
+<li><strong>OpenSSF Scorecard</strong> : <em>Pinned-Dependencies</em> ;</li>
+<li><strong>CRA</strong> : gestion des risques et des composants dans la documentation technique et le SBOM.</li>
+</ul>
+<p>C'est le signe d'un bon contrôle : <strong>il sert plusieurs cadres sans effort supplémentaire</strong>. Si un contrôle ne satisfait qu'une case d'un tableur, demandez-vous quel risque réel il réduit.</p>
+<h3 id="comment-choisir">Comment choisir</h3>
+<ul>
+<li><strong>Colonne vertébrale</strong> : SSDF (organisation) ou ASVS (produit applicatif).</li>
+<li><strong>Maturité</strong> : SAMM ou DSOMM, un seul, avec un rythme de réévaluation (trimestriel ou semestriel).</li>
+<li><strong>Preuve technique</strong> : SLSA + SBOM + attestations, mesurés par des données de pipeline.</li>
+<li><strong>Sensibilisation</strong> : OWASP Top 10 2025, Top 10 LLM, Top 10 Agentic, NHI Top 10 selon les surfaces.</li>
+<li><strong>Infrastructure</strong> : CIS Benchmarks comme socle, adaptés par des politiques d'admission.</li>
+</ul>
+<blockquote>
+<p><strong>Piège</strong>
+Vouloir « être conforme à tout » produit un inventaire de contrôles sans priorités. Un programme mature sait dire : <em>voici les cinq contrôles qui réduisent le plus notre risque cette année, voici les référentiels qu'ils satisfont, voici les preuves collectées, voici le prochain palier.</em></p>
+</blockquote>
+<h2 id="16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</h2>
+<h3 id="ce-que-mesure-et-ne-mesure-pas-chaque-indicateur">Ce que mesure (et ne mesure pas) chaque indicateur</h3>
+<p>Le score <strong>CVSS</strong> mesure la gravité intrinsèque d'une vulnérabilité, pas le risque qu'elle soit exploitée <strong>dans votre contexte</strong>. Un CVSS 9.8 dans une bibliothèque jamais appelée et non exposée peut attendre ; un CVSS 6.5 exploité activement sur votre ingress public est une urgence.</p>
+<ul>
+<li><strong>CVSS 4.0</strong> : vecteur de base (exploitabilité, impact), vecteur de menace (état d'exploitation, niveau de maturité de l'exploit), vecteur environnemental (exigences de sécurité, facteurs atténuants). Utile pour la communication et la comparaison, insuffisant pour décider seul.</li>
+<li><strong>EPSS</strong> : probabilité d'exploitation dans les 30 jours (score 0-1, avec percentile). Utile pour hiérarchiser, à croiser avec l'exposition réelle.</li>
+<li><strong>CISA KEV</strong> (ou équivalents locaux) : exploitation active connue. Une vulnérabilité KEV est traitée comme une urgence, surtout si elle est joignable.</li>
+<li><strong>SSVC</strong> (Stakeholder-Specific Vulnerability Categorization, CISA) : arbre de décision en quatre points — exploitation, automatisable, impact technique, impact sur la mission — qui produit <em>Act / Attend / Track / Track*</em>.</li>
+<li><strong>Atteignabilité et exposition</strong> : la fonction vulnérable est-elle appelée ? le service est-il exposé ? l'exécution de code à distance est-elle réellement possible ? Les analyseurs d'atteignabilité et le contexte de déploiement répondent à ces questions.</li>
+<li><strong>VEX</strong> : statut <em>not affected</em>, <em>affected</em>, <em>fixed</em>, <em>under investigation</em> — pour éviter de courir après des CVE non exploitables et documenter la décision.</li>
+</ul>
+<h3 id="mettre-en-uvre-ssvc-en-dix-minutes">Mettre en œuvre SSVC en dix minutes</h3>
+<p>SSVC n'exige pas d'outil. Pour chaque vulnérabilité, répondez dans l'ordre :</p>
+<ol>
+<li><strong>Exploitation</strong> : <em>active</em> (KEV, exploitation observée), <em>PoC</em> (preuve de concept publique), <em>none</em> (aucune preuve publique).</li>
+<li><strong>Technique automatisable</strong> : <em>yes</em> (exploit automatisable/versatile, verrouillage), <em>no</em>.</li>
+<li><strong>Impact technique</strong> : <em>high</em> (contrôle total, données sensibles), <em>medium</em> (dégradation partielle), <em>low</em>.</li>
+<li><strong>Mission et bien-être</strong> : <em>high</em> (arrêt de service, sécurité des personnes), <em>medium</em>, <em>low</em>.</li>
+</ol>
+<p>La combinaison donne une décision : <strong>Act</strong> (traiter immédiatement), <strong>Attend</strong> (traiter si un autre événement survient), <strong>Track</strong> (surveiller), <strong>Track*</strong> (surveiller avec attention). L'important n'est pas la théorie exacte de l'arbre, mais la <strong>discipline</strong> : des critères explicites, appliqués de la même manière par toute l'équipe, avec une trace de la décision.</p>
+<h3 id="exemple-de-triage">Exemple de triage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>CVE</th>
+<th>Contexte</th>
+<th>CVSS</th>
+<th>EPSS</th>
+<th>KEV</th>
+<th>Atteignable ?</th>
+<th>Décision</th>
+<th>Délai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CVE-A</td>
+<td>Bibliothèque de parsing d'images sur l'API publique</td>
+<td>9.8</td>
+<td>0,72</td>
+<td>Oui</td>
+<td>Oui</td>
+<td>Act — urgence</td>
+<td>24-72 h</td>
+</tr>
+<tr>
+<td>CVE-B</td>
+<td>Bibliothèque de test unitaire, non déployée</td>
+<td>9.8</td>
+<td>0,10</td>
+<td>Non</td>
+<td>Non</td>
+<td>Track — mettre à jour au prochain cycle</td>
+<td>30 jours</td>
+</tr>
+<tr>
+<td>CVE-C</td>
+<td>Composant de rendu PDF, exploit PoC public, fonction non appelée</td>
+<td>8.1</td>
+<td>0,35</td>
+<td>Non</td>
+<td>Non (VEX documenté)</td>
+<td>Track* — surveillance, réévaluation si exposition change</td>
+<td>90 jours / revue</td>
+</tr>
+<tr>
+<td>CVE-D</td>
+<td>Composant interne, KEV, mais service non exposé et accès authentifié</td>
+<td>7.5</td>
+<td>0,60</td>
+<td>Oui</td>
+<td>Difficilement</td>
+<td>Act — mitigation compensatoire + correctif</td>
+<td>72 h</td>
+</tr>
+<tr>
+<td>CVE-E</td>
+<td>Bibliothèque utilitaire, CVSS 5.3, non exploitable (fallback)</td>
+<td>5.3</td>
+<td>0,02</td>
+<td>Non</td>
+<td>Non</td>
+<td>Prochaine fenêtre de maintenance</td>
+<td>180 jours</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="politique-de-sla-et-exceptions">Politique de SLA et exceptions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Exemple de politique SLA (à calibrer par l'organisation)</th>
+<th>Délai cible de remédiation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critique, KEV ou EPSS ≥ 0,5, joignable</td>
+<td>24 à 72 h (ou mitigation compensatoire immédiate)</td>
+</tr>
+<tr>
+<td>Critique non KEV</td>
+<td>7 jours</td>
+</tr>
+<tr>
+<td>Élevée</td>
+<td>15 à 30 jours</td>
+</tr>
+<tr>
+<td>Moyenne</td>
+<td>90 jours</td>
+</tr>
+<tr>
+<td>Faible</td>
+<td>180 jours ou prochaine fenêtre de maintenance</td>
+</tr>
+<tr>
+<td>CVE non affectée (VEX documenté)</td>
+<td>Pas de remédiation ; revue à chaque changement majeur</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les exceptions doivent être <strong>explicites, datées, limitées dans le temps, justifiées par un risque résiduel et approuvées par un propriétaire nommé</strong>. Une exception qui n'expire jamais est une dette de sécurité déguisée. Le registre des exceptions est un objet de pilotage : on y regarde le nombre, l'âge, les motifs récurrents (qui indiquent un problème de conception ou de priorisation) et les exceptions expirées.</p>
+<blockquote>
+<p><strong>À retenir</strong>
+Prioriser, c'est <strong>décider et tracer</strong>. Un triage sans contexte, c'est du bruit sophistiqué ; un triage fondé sur KEV, EPSS, l'exposition et l'atteignabilité, c'est du risque maîtrisé.</p>
+</blockquote>
+<h2 id="17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</h2>
+<p>Le DevSecOps à l'échelle est un problème de <strong>produit interne</strong>. Le modèle qui fonctionne le mieux combine :</p>
+<ul>
+<li><strong>Une équipe plateforme</strong> propriétaire du chemin par défaut : modèles de dépôts, workflows réutilisables, politique d'organisation, registre, identités, portail développeur. Elle fournit des <strong>golden paths</strong> : si sécuriser un dépôt correctement est un <code>git clone</code> d'un modèle et un fichier de configuration de dix lignes, les équipes le font. Si c'est un ticket vers la sécurité et trois semaines d'attente, elles contournent.</li>
+<li><strong>Des politiques versionnées (<em>policy as code</em>)</strong> : règles de branche, politiques d'admission, règles OPA/Kyverno, contrôles SCM, configurables via PR et testées. Une politique non testée est une panne en puissance ; une politique modifiable sans revue est une faille.</li>
+<li><strong>Des security champions</strong> dans les équipes produit : relais de pratique, revue de conception, détection des faux positifs, remontée des frictions. Comptez 1 champion pour 8 à 12 développeurs, avec du temps budgété et une reconnaissance formelle. Le champion n'est pas « le responsable sécurité de l'équipe » ; c'est un développeur qui a une compétence et un mandat.</li>
+<li><strong>Un flux de preuves continu</strong> : SBOM par release, attestations de provenance, journaux d'audit, résultats de scans exportés en SARIF/OSCAL ou dans un entrepôt, VEX, registre des exceptions. L'audit ne doit pas être un projet à part : il consomme ce que la pipeline produit déjà.</li>
+<li><strong>Une boucle de feedback</strong> : mesures exposées aux équipes (pas seulement au comité), rétrospectives sans blâme après incident, ajustement des seuils et des politiques.</li>
+</ul>
+<h3 id="repartition-des-responsabilites-exemple">Répartition des responsabilités (exemple)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Activité</th>
+<th>Plateforme</th>
+<th>Équipe produit</th>
+<th>Sécurité</th>
+<th>Direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Golden path CI/CD</td>
+<td>Responsable</td>
+<td>Consommatrice</td>
+<td>Revue</td>
+<td>Finance</td>
+</tr>
+<tr>
+<td>Politique de vulnérabilités</td>
+<td>Outillage</td>
+<td>Remédiation</td>
+<td>Propriétaire</td>
+<td>Approuve les SLA</td>
+</tr>
+<tr>
+<td>Modèle de menace</td>
+<td>Outillage</td>
+<td>Animateur</td>
+<td>Facilitation</td>
+<td>Valide les risques acceptés</td>
+</tr>
+<tr>
+<td>Réponse à incident</td>
+<td>Soutien technique</td>
+<td>Première ligne selon astreinte</td>
+<td>Coordination, notification</td>
+<td>Communication de crise</td>
+</tr>
+<tr>
+<td>Preuves de conformité</td>
+<td>Collecte</td>
+<td>Fournit les preuves produit</td>
+<td>Mise en correspondance</td>
+<td>Signe les déclarations</td>
+</tr>
+<tr>
+<td>Formation et champions</td>
+<td>Programme</td>
+<td>Participation</td>
+<td>Contenu</td>
+<td>Budget</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="comment-demarrer-30-60-90-jours">Comment démarrer : 30 / 60 / 90 jours</h3>
+<ul>
+<li><strong>30 jours</strong> : inventaire des dépôts, workflows, identités et secrets critiques ; corriger les risques immédiats (MFA, permissions, <code>pull_request_target</code>, secrets exposés, actions non épinglées) ; choisir deux ou trois équipes pilotes ; mesurer l'état initial (provenance, vulnérabilités KEV, couverture des contrôles).</li>
+<li><strong>60 jours</strong> : golden path disponible avec CI sécurisée, SBOM et provenance ; premier tableau de bord par équipe ; premier exercice de réponse à incident sur table ; registre d'exceptions en place.</li>
+<li><strong>90 jours</strong> : généralisation aux dépôts critiques ; vérification à l'admission en production ; revue de menace de la plateforme ; rapport à la direction avec trois indicateurs et une décision demandée.</li>
+</ul>
+<blockquote>
+<p><strong>Piège — la sécurité sans budget de temps</strong>
+Un programme qui exige des équipes un nouvel outil chaque mois sans réduire leur charge produit du contournement. Chaque nouveau contrôle doit être livré avec : un golden path, une explication de ce qu'il détecte, une procédure de faux positifs, et si possible une automatisation qui <strong>réduit</strong> le travail manuel.</p>
+</blockquote>
+<h2 id="18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d'une plateforme CI/CD</h2>
+<p><strong>Objectif</strong> : produire un modèle de menace exploitable en 60 à 90 minutes.</p>
+<p><strong>Contexte</strong> : une application SaaS (API + front + base PostgreSQL) hébergée sur un cloud majeur, 40 développeurs, GitHub Enterprise, GitHub Actions, images poussées vers GHCR, déploiement Kubernetes via Argo CD. Trois environnements (dev, staging, prod). Les releases sont déclenchées par des tags <code>v*</code>. Une équipe sécurité de 3 personnes. Un scanner SAST et un scanner d'images sont déjà dans la CI. Aucune signature d'image, aucun SBOM, secrets cloud stockés en secrets GitHub, workflows de PR avec <code>pull_request_target</code> pour les commentaires de preview.</p>
+<h3 id="etape-1-dessiner-le-flux-et-les-frontieres-15-min">Étape 1 — Dessiner le flux et les frontières (15 min)</h3>
+<p>Sur un tableau blanc ou un fichier texte, placez : développeur → dépôt → PR → workflow → runner → registre → Argo CD → cluster → cloud. Pour chaque flèche, notez :</p>
+<ul>
+<li>ce qui traverse (code, jeton, image, événement) ;</li>
+<li>qui contrôle le contenu ;</li>
+<li>quels privilèges sont disponibles côté destinataire ;</li>
+<li>quel journal garde la trace.</li>
+</ul>
+<p>Livrable attendu : un diagramme comme celui de la section 1.4, avec au moins quatre frontières identifiées : <em>fork → runner privilégié</em>, <em>action tierce → runner</em>, <em>registre → cluster</em>, <em>cluster → cloud</em>.</p>
+<h3 id="etape-2-identifier-actifs-et-acteurs-10-min">Étape 2 — Identifier actifs et acteurs (10 min)</h3>
+<p>Listez les actifs dans un tableau : code source, jetons de publication, secrets cloud, images, SBOM, credentials de base de données, comptes Argo CD. Ajoutez les acteurs du contexte : développeurs, plateforme, sécurité, fournisseur cloud, mainteneur d'action, mainteneur npm, agent IA de revue de code.</p>
+<h3 id="etape-3-appliquer-stride-et-prioriser-30-min">Étape 3 — Appliquer STRIDE et prioriser (30 min)</h3>
+<p>Pour chaque frontière, posez les six questions STRIDE. Limitez-vous à <strong>10 risques maximum</strong> en fusionnant les doublons. Pour chaque risque, remplissez :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Contenu attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ID</td>
+<td>R1, R2…</td>
+</tr>
+<tr>
+<td>Scénario</td>
+<td>« Une PR de fork … permet à l'attaquant de … »</td>
+</tr>
+<tr>
+<td>Frontière</td>
+<td>La flèche traversée</td>
+</tr>
+<tr>
+<td>Vraisemblance</td>
+<td>Faible / Moyenne / Élevée</td>
+</tr>
+<tr>
+<td>Impact</td>
+<td>Faible / Moyen / Élevé / Critique</td>
+</tr>
+<tr>
+<td>Contrôle existant</td>
+<td>Ce qui existe déjà et son efficacité réelle</td>
+</tr>
+<tr>
+<td>Contrôle cible</td>
+<td>Ce qu'il faut ajouter, avec propriétaire</td>
+</tr>
+<tr>
+<td>Preuve</td>
+<td>Comment on vérifie que le contrôle fonctionne</td>
+</tr>
+<tr>
+<td>Effort</td>
+<td>S / M / L</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td>Agir (30 j) / Planifier (90 j) / Surveiller</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="etape-4-choisir-les-trois-actions-a-30-jours-10-min">Étape 4 — Choisir les trois actions à 30 jours (10 min)</h3>
+<p>Votre rendu est recevable si :</p>
+<ul>
+<li>au moins un risque lie une <strong>PR non fiable</strong> à un <strong>secret ou un jeton d'écriture</strong> ;</li>
+<li>une action cible concerne le <strong>pinning/verrouillage des actions</strong> ;</li>
+<li>une action cible concerne la <strong>suppression des jetons cloud statiques</strong> au profit d'OIDC ;</li>
+<li>une action cible concerne la <strong>provenance et la signature des images</strong> avec vérification à l'admission ;</li>
+<li>chaque action a un propriétaire, un effort, une preuve et une date.</li>
+</ul>
+<h3 id="etape-5-debriefing-10-min">Étape 5 — Débriefing (10 min)</h3>
+<p>Répondez à l'oral :</p>
+<ol>
+<li>Quel risque a le meilleur rapport réduction/effort ? Lequel est le plus souvent oublié par les équipes ?</li>
+<li>Si vous ne pouviez financer qu'une seule action, laquelle choisiriez-vous et pourquoi ?</li>
+<li>Quel indicateur suivrez-vous pour savoir si l'action a fonctionné ?</li>
+<li>Qui doit être alerté si le contrôle échoue et comment le saura-t-on ?</li>
+</ol>
+<blockquote>
+<p><strong>Piège</strong>
+Un modèle de menace qui tient sur 12 pages ne sera pas relu. Tenez-le sur une page (diagramme + tableau + trois décisions) et archivez-le dans le dépôt, avec une date de revue à six mois.</p>
+</blockquote>
+<h2 id="19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi la compromission du système de build de SolarWinds rend-elle inutiles les revues de code effectuées après l'incident ?</li>
+<li>Qu'est-ce qui distingue une attaque de type xz d'une simple vulnérabilité dans un paquet npm ?</li>
+<li>Pourquoi un tag d'action GitHub est-il une frontière de confiance dangereuse ?</li>
+<li>Quelle propriété de sécurité SLSA ne garantit-elle pas, même à Build L3 ?</li>
+<li>Expliquez la différence entre CVSS, EPSS et KEV, avec un exemple où les trois donnent des réponses différentes.</li>
+<li>Pourquoi une exception de vulnérabilité doit-elle avoir une date d'expiration et un approbateur nommé ?</li>
+<li>Quels sont les avantages et les limites d'un security champion par rapport à une équipe sécurité centrale ?</li>
+<li>Dans le contexte du TP 1, pourquoi la vérification à l'admission est-elle indispensable même si l'image est signée à la publication ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu. La revue vérifie le code, pas l'intégrité de la transformation code → artefact.</li>
+<li>Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance. Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.</li>
+<li>Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version. Le SHA complet est immuable.</li>
+<li>SLSA garantit des propriétés sur le processus de build et la provenance ; il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.</li>
+<li>CVSS mesure la gravité théorique ; EPSS la probabilité d'exploitation à 30 jours ; KEV l'exploitation active observée. Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée ; CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.</li>
+<li>Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.</li>
+<li>Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs. Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.</li>
+<li>Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster. La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- La surface d'attaque prioritaire est la <strong>chaîne</strong> : SCM, CI, registre, déploiement.
+- Un modèle de menace sert à <strong>décider</strong> et à <strong>tracer</strong> des arbitrages, pas à produire un document décoratif.
+- Priorisez avec <strong>KEV, EPSS, exposition et atteignabilité</strong>, pas avec le seul CVSS.
+- La sécurité à l'échelle est un <strong>produit interne</strong> : chemin par défaut, champions, politiques et preuves.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Identités, secrets et accès : le socle →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

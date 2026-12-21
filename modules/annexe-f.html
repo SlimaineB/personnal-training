@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe F — Bibliographie et liens — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Annexe F — Bibliographie et liens — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Annexe F — Bibliographie et liens</span></p>
+<h1 id="annexe-f-bibliographie-et-liens">Annexe F — Bibliographie et liens</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="#outils-cites">Outils cités</a></li></ul></details>
+<h2 id="reglementation-et-institutions">Réglementation et institutions</h2>
+<ul>
+<li>CRA — Règlement (UE) 2024/2847 : https://eur-lex.europa.eu/eli/reg/2024/2847/oj</li>
+<li>NIS2 — Directive (UE) 2022/2555 : https://eur-lex.europa.eu/eli/dir/2022/2555/oj</li>
+<li>DORA — Règlement (UE) 2022/2554 : https://eur-lex.europa.eu/eli/reg/2022/2554/oj ; Règlement délégué (UE) 2025/301 : https://eur-lex.europa.eu/eli/reg_del/2025/301/oj</li>
+<li>AI Act — Règlement (UE) 2024/1689 : https://eur-lex.europa.eu/eli/reg/2024/1689/oj ; AI Omnibus — Règlement (UE) 2026/1744 : https://eur-lex.europa.eu/eli/reg/2026/1744/oj</li>
+<li>ENISA — Cyber Resilience Act : https://www.enisa.europa.eu/topics/cyber-resilience-act</li>
+<li>Commission européenne — CRA et politique de cybersécurité : https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act</li>
+<li>CNIL — RGPD, sécurité et violations : https://www.cnil.fr/</li>
+<li>CISA — Known Exploited Vulnerabilities : https://www.cisa.gov/known-exploited-vulnerabilities-catalog</li>
+<li>FIRST — EPSS : https://www.first.org/epss/</li>
+<li>PCI Security Standards Council : https://www.pcisecuritystandards.org/</li>
+</ul>
+<h2 id="referentiels-et-specifications">Référentiels et spécifications</h2>
+<ul>
+<li>OWASP Top 10 (2025) : https://owasp.org/Top10/</li>
+<li>OWASP ASVS : https://owasp.org/www-project-application-security-verification-standard/</li>
+<li>OWASP Top 10 for LLM Applications : https://genai.owasp.org/</li>
+<li>OWASP SAMM : https://owasp.org/www-project-samm/</li>
+<li>OWASP DSOMM : https://owasp.org/www-project-devsecops-maturity-model/</li>
+<li>SLSA v1.2 : https://slsa.dev/spec/v1.2/</li>
+<li>CycloneDX : https://cyclonedx.org/</li>
+<li>SPDX : https://spdx.dev/</li>
+<li>OpenVEX : https://www.openvex.org/ ; CSAF : https://csaf.io/</li>
+<li>Sigstore / cosign : https://docs.sigstore.dev/ ; in-toto : https://in-toto.io/</li>
+<li>NIST SP 800-218 (SSDF) : https://csrc.nist.gov/pubs/sp/800/218/final ; SP 800-218A : https://csrc.nist.gov/pubs/sp/800/218/a/final</li>
+<li>NIST Cybersecurity Framework 2.0 : https://www.nist.gov/cyberframework</li>
+<li>NIST SP 800-61r3 : https://csrc.nist.gov/pubs/sp/800/61/r3/final</li>
+<li>NIST AI Risk Management Framework : https://www.nist.gov/itl/ai-risk-management-framework ; profil génératif : https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence</li>
+<li>NIST IR 8547 (transition post-quantique) : https://csrc.nist.gov/pubs/ir/8547/final</li>
+<li>FIPS 203 : https://csrc.nist.gov/pubs/fips/203/final ; FIPS 204 : https://csrc.nist.gov/pubs/fips/204/final ; FIPS 205 : https://csrc.nist.gov/pubs/fips/205/final</li>
+<li>MITRE ATLAS : https://atlas.mitre.org/</li>
+<li>OpenSSF Scorecard : https://github.com/ossf/scorecard</li>
+<li>CIS Benchmarks : https://www.cisecurity.org/cis-benchmarks</li>
+<li>RFC 9116 (<code>security.txt</code>) : https://www.rfc-editor.org/rfc/rfc9116.html</li>
+<li>Model Context Protocol : https://modelcontextprotocol.io/</li>
+<li>ISO/IEC 27001:2022, ISO/IEC 27017, ISO/IEC 27018, ISO/IEC 42001, ISO/IEC 29147, ISO/IEC 30111 : https://www.iso.org/</li>
+</ul>
+<h2 id="outils-cites">Outils cités</h2>
+<ul>
+<li>Trivy : https://trivy.dev/ ; Syft : https://github.com/anchore/syft ; Grype : https://github.com/anchore/grype</li>
+<li>Semgrep : https://semgrep.dev/ ; Gitleaks : https://gitleaks.io/</li>
+<li>Kyverno : https://kyverno.io/ ; OPA : https://www.openpolicyagent.org/</li>
+<li>Falco : https://falco.org/ ; Tetragon : https://tetragon.io/</li>
+<li>Kubernetes Pod Security Admission : https://kubernetes.io/docs/concepts/security/pod-security-admission/</li>
+<li>GitHub Actions — durcissement : https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions</li>
+<li>GitHub — attestations d'artefacts : https://docs.github.com/en/actions/concepts/security/artifact-attestations</li>
+<li>HashiCorp Vault : https://developer.hashicorp.com/vault ; OpenBao : https://openbao.org/</li>
+<li>SPIFFE/SPIRE : https://spiffe.io/</li>
+</ul>
+<blockquote>
+<p><strong>Piège</strong>
+Les URL et versions évoluent. Avant de citer une référence en audit ou dans un document contractuel, vérifiez la source primaire (Journal officiel de l'UE, site officiel de l'organisme, avis de l'éditeur) et notez la date de consultation.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-e.html"><small>Chapitre précédent</small>← Annexe E — Modèles prêts à l&#x27;emploi</a><a class="next" href="annexe-g.html"><small>Chapitre suivant</small>Annexe G — Corrigés →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

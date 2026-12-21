@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble les chapitres Markdown et génère la formation HTML imprimable + le .md complet."""
 from pathlib import Path
+from html import escape
 import re
 import markdown
 
@@ -9,6 +10,7 @@ SRC = ROOT / "src"
 OUT_HTML = ROOT / "formation-devsecops.html"
 OUT_INDEX = ROOT / "index.html"
 OUT_MD = ROOT / "formation-devsecops.md"
+OUT_DIR = ROOT / "modules"
 
 CSS = r"""
 :root{
@@ -251,6 +253,54 @@ body.drawer-open{overflow:hidden}
 }
 """
 
+MULTI_CSS = r"""
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+"""
+
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -267,6 +317,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <div class="topbar-brand">DevSecOps en pratique <small>édition 2026</small></div>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="modules/index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
@@ -294,14 +345,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </div>
     <div class="cover-bottom">
       <div><strong>Public</strong>DevOps, SRE, platform &amp; security engineers seniors, tech leads, architectes</div>
-      <div><strong>Format</strong>Auto-rythmé ou 3 jours en présentiel &middot; ~24 h</div>
+      <div><strong>Format</strong>Auto-rythmé ou 6 jours en présentiel &middot; ~46 h</div>
       <div><strong>Prérequis</strong>Git, CI/CD, conteneurs, Linux et notions cloud</div>
     </div>
   </header>
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox).</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       __TOC__
@@ -315,7 +366,13 @@ __BODY__
   <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Les outils, versions et échéances réglementaires évoluent vite : chaque chapitre indique les sources de référence à vérifier avant une utilisation en production ou en audit. Ce document est un support pédagogique, pas un avis juridique.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
-<script>
+__SCRIPT__
+</body>
+</html>
+"""
+
+
+SCRIPT = """<script>
 (function () {
   var doc = document.documentElement;
   var bar = document.getElementById('progress');
@@ -338,7 +395,7 @@ __BODY__
   var closeBtn = document.getElementById('closeDrawer');
   var target = document.getElementById('drawerToc');
   var src = document.querySelector('.toc-box .toc-list');
-  if (src && target) target.appendChild(src.cloneNode(true));
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
 
   function openDrawer() {
     if (!drawer) return;
@@ -369,7 +426,104 @@ __BODY__
     if (window.innerWidth > 900) closeDrawer();
   });
 })();
-</script>
+</script>"""
+
+
+MULTI_TEMPLATE = """<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="__DESCRIPTION__">
+<title>__TITLE__</title>
+<style>__CSS__</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc">__DRAWER_TOC__</div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+__BODY__
+__PAGER__
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+__SCRIPT__
+</body>
+</html>
+"""
+
+
+MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Formation DevSecOps pour ingénieurs seniors — édition décembre 2026 : sommaire par chapitre (supply chain, CI/CD, Kubernetes, cloud, IA, conformité).">
+<title>Formation DevSecOps Senior — Sommaire par chapitre</title>
+<style>__CSS__</style>
+</head>
+<body id="top" class="multi">
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète (une page)</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc">__DRAWER_TOC__</div>
+</aside>
+<div class="page">
+  <header class="cover home-hero">
+    <div>
+      <span class="eyebrow">Formation technique &middot; Niveau senior</span>
+      <h1 class="cover-title">DevSecOps<br><span>en pratique</span></h1>
+      <p class="cover-sub">Sécuriser la chaîne de valeur logicielle, du commit à la production &mdash; et au-delà. Choisissez un chapitre ci-dessous ou parcourez la version complète en une seule page.</p>
+      <div class="cover-chips">
+        <span class="chip">11 modules</span>
+        <span class="chip">10 travaux pratiques</span>
+        <span class="chip">Examen final</span>
+        <span class="chip">Annexes A-G</span>
+        <span class="chip">Édition décembre 2026</span>
+      </div>
+    </div>
+    <div class="cover-bottom">
+      <div><strong>Public</strong>DevOps, SRE, platform &amp; security engineers seniors, tech leads, architectes</div>
+      <div><strong>Format</strong>6 jours en présentiel ou auto-rythmé &middot; ~46 h</div>
+      <div><strong>Version complète</strong><a href="../formation-devsecops.html" style="color:#8fe4ec">Une seule page, imprimable A4</a></div>
+    </div>
+  </header>
+  <section>
+    <p class="small" style="margin-top:20px">Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
+    __CARDS__
+  </section>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+__SCRIPT__
 </body>
 </html>
 """
@@ -404,13 +558,8 @@ def render_toc_md(tokens):
     return "\n".join(out)
 
 
-def main():
-    parts = []
-    for path in sorted(SRC.glob("*.md")):
-        parts.append(path.read_text(encoding="utf-8").strip())
-    assembled = "\n\n".join(parts) + "\n"
-
-    md = markdown.Markdown(
+def make_markdown():
+    return markdown.Markdown(
         extensions=[
             "extra",
             "toc",
@@ -421,20 +570,214 @@ def main():
         },
         output_format="html5",
     )
-    body = md.convert(assembled).replace("<!-- TOC -->", "", 1)
-    body = re.sub(
+
+
+def wrap_tables(body):
+    return re.sub(
         r"<table>(.*?)</table>",
         r'<div class="table-wrap"><table>\1</table></div>',
         body,
         flags=re.S,
     )
+
+
+def split_h1_chunks():
+    chunks = []
+    for path in sorted(SRC.glob("*.md")):
+        lines = [
+            line for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() != "<!-- TOC -->"
+        ]
+        current = []
+        in_fence = False
+        for line in lines:
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+            if not in_fence and line.startswith("# "):
+                if current:
+                    text = "\n".join(current).strip()
+                    if text:
+                        chunks.append(text)
+                current = [line]
+            else:
+                current.append(line)
+        if current:
+            text = "\n".join(current).strip()
+            if text:
+                chunks.append(text)
+    return chunks
+
+
+def slug_for_title(title):
+    if title.startswith("Avant-propos"):
+        return "avant-propos", "front"
+    m = re.match(r"Module\s+(\d+)", title)
+    if m:
+        return f"module-{int(m.group(1)):02d}", "module"
+    m = re.match(r"Annexe\s+([A-Z])", title)
+    if m:
+        return f"annexe-{m.group(1).lower()}", "annexe"
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return slug or "chapitre", "module"
+
+
+def render_chunk(chunk_md):
+    md = make_markdown()
+    body = wrap_tables(md.convert(chunk_md))
+    tokens = md.toc_tokens
+    title = tokens[0]["name"] if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
+    children = [c for c in (tokens[0].get("children", []) if tokens else []) if c["level"] == 2]
+    slug, category = slug_for_title(title)
+    return {
+        "title": title,
+        "slug": slug,
+        "category": category,
+        "body": body,
+        "children": children,
+    }
+
+
+def render_global_toc(chunks, current_slug=None):
+    out = ['<ol class="toc-list">']
+    for ch in chunks:
+        href = "#top" if current_slug == ch["slug"] else f'{ch["slug"]}.html'
+        out.append(f'<li><a href="{href}">{escape(ch["title"])}</a>')
+        if ch["children"]:
+            out.append('<ul class="toc-sub">')
+            for c in ch["children"]:
+                anchor = f'#{c["id"]}' if current_slug == ch["slug"] else f'{ch["slug"]}.html#{c["id"]}'
+                out.append(f'<li><a href="{anchor}">{escape(c["name"])}</a></li>')
+            out.append('</ul>')
+        out.append('</li>')
+    out.append('</ol>')
+    return "\n".join(out)
+
+
+def render_page_toc(children):
+    if not children:
+        return ""
+    items = "\n".join(
+        f'<li><a href="#{c["id"]}">{escape(c["name"])}</a></li>'
+        for c in children
+    )
+    return (
+        '<details class="toc-box chapter-toc" open>'
+        '<summary>Dans ce chapitre</summary>'
+        f'<ul class="chapter-toc-list">{items}</ul>'
+        '</details>'
+    )
+
+
+def render_pager(chunks, index):
+    prev_link = '<a class="prev" href="index.html"><small>Sommaire</small>← Tous les chapitres</a>'
+    next_link = '<a class="next" href="index.html"><small>Fin du cours</small>Retour au sommaire</a>'
+    if index > 0:
+        prev = chunks[index - 1]
+        prev_link = (
+            f'<a class="prev" href="{prev["slug"]}.html"><small>Chapitre précédent</small>'
+            f'← {escape(prev["title"])}</a>'
+        )
+    if index < len(chunks) - 1:
+        nxt = chunks[index + 1]
+        next_link = (
+            f'<a class="next" href="{nxt["slug"]}.html"><small>Chapitre suivant</small>'
+            f'{escape(nxt["title"])} →</a>'
+        )
+    return f'<nav class="pager no-print" aria-label="Navigation entre chapitres">{prev_link}{next_link}</nav>'
+
+
+def split_card_title(title):
+    if " — " in title:
+        kicker, rest = title.split(" — ", 1)
+        rest = rest[:1].upper() + rest[1:]
+    else:
+        kicker, rest = "Chapitre", title
+    return kicker, rest
+
+
+def render_cards(chunks):
+    def card(ch):
+        kicker, rest = split_card_title(ch["title"])
+        count = len(ch["children"])
+        meta = f'{count} sections' if count else "1 page"
+        return (
+            f'<a class="chapter-card" href="{ch["slug"]}.html">'
+            f'<span class="card-kicker">{escape(kicker)}</span>'
+            f'<strong>{escape(rest)}</strong>'
+            f'<span class="card-meta">{meta}</span></a>'
+        )
+    front_modules = [c for c in chunks if c["category"] in ("front", "module")]
+    annexes = [c for c in chunks if c["category"] == "annexe"]
+    out = []
+    if front_modules:
+        out.append('<h2>Avant-propos et modules</h2>')
+        out.append('<div class="chapter-grid">')
+        out.extend(card(c) for c in front_modules)
+        out.append('</div>')
+    if annexes:
+        out.append('<h2>Annexes</h2>')
+        out.append('<div class="chapter-grid">')
+        out.extend(card(c) for c in annexes)
+        out.append('</div>')
+    return "\n".join(out)
+
+
+def build_multipage():
+    chunks = [render_chunk(text) for text in split_h1_chunks()]
+    OUT_DIR.mkdir(exist_ok=True)
+    for old in OUT_DIR.glob("*.html"):
+        old.unlink()
+
+    for index, ch in enumerate(chunks):
+        toc = render_page_toc(ch["children"])
+        body = ch["body"]
+        if toc:
+            m = re.search(r"</h1>", body)
+            if m:
+                body = body[:m.end()] + "\n" + toc + body[m.end():]
+            else:
+                body = toc + "\n" + body
+        breadcrumb = (
+            f'<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> '
+            f'&rsaquo; <span>{escape(ch["title"])}</span></p>'
+        )
+        page_body = breadcrumb + "\n" + body
+        html = (MULTI_TEMPLATE
+                .replace("__CSS__", CSS + MULTI_CSS)
+                .replace("__DESCRIPTION__", escape(f'{ch["title"]} — Formation DevSecOps Senior, édition décembre 2026.'))
+                .replace("__TITLE__", escape(f'{ch["title"]} — Formation DevSecOps'))
+                .replace("__DRAWER_TOC__", render_global_toc(chunks, ch["slug"]))
+                .replace("__BODY__", page_body)
+                .replace("__PAGER__", render_pager(chunks, index))
+                .replace("__SCRIPT__", SCRIPT))
+        (OUT_DIR / f'{ch["slug"]}.html').write_text(html, encoding="utf-8")
+
+    landing = (MULTI_LANDING_TEMPLATE
+               .replace("__CSS__", CSS + MULTI_CSS)
+               .replace("__DRAWER_TOC__", render_global_toc(chunks))
+               .replace("__CARDS__", render_cards(chunks))
+               .replace("__SCRIPT__", SCRIPT))
+    (OUT_DIR / "index.html").write_text(landing, encoding="utf-8")
+    return chunks
+
+
+def main():
+    parts = []
+    for path in sorted(SRC.glob("*.md")):
+        parts.append(path.read_text(encoding="utf-8").strip())
+    assembled = "\n\n".join(parts) + "\n"
+
+    md = make_markdown()
+    body = md.convert(assembled).replace("<!-- TOC -->", "", 1)
+    body = wrap_tables(body)
     toc_html = render_toc_html(md.toc_tokens)
     toc_md = render_toc_md(md.toc_tokens)
 
     html = (HTML_TEMPLATE
             .replace("__CSS__", CSS)
             .replace("__TOC__", toc_html)
-            .replace("__BODY__", body))
+            .replace("__BODY__", body)
+            .replace("__SCRIPT__", SCRIPT))
     OUT_HTML.write_text(html, encoding="utf-8")
     OUT_INDEX.write_text(html, encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
@@ -442,6 +785,9 @@ def main():
     md_toc_marker = "<!-- TOC -->"
     md_out = assembled.replace(md_toc_marker, toc_md, 1)
     OUT_MD.write_text(md_out, encoding="utf-8")
+
+    chunks = build_multipage()
+    print(f"PAGES: {OUT_DIR}/ ({len(chunks)} chapitres + index)")
 
     # Métriques simples
     text_only = re.sub(r"<[^>]+>", " ", body)

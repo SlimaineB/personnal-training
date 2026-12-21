@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 5 — Supply chain : SBOM, VEX, provenance et signature — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 5 — Supply chain : SBOM, VEX, provenance et signature — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 5 — Supply chain : SBOM, VEX, provenance et signature</span></p>
+<h1 id="module-5-supply-chain-sbom-vex-provenance-et-signature">Module 5 — Supply chain : SBOM, VEX, provenance et signature</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Choisir un format et une stratégie SBOM adaptés (CycloneDX 1.7, SPDX 3.0.1) et produire des SBOM de qualité, reliés aux artefacts réellement livrés.</li>
+<li>Distinguer SBOM, VEX, provenance, signature, attestation et niveaux SLSA, et savoir ce que chacun prouve — ou ne prouve pas.</li>
+<li>Exploiter un SBOM en cas de nouvelle CVE : inventaire, priorisation, décision, preuve.</li>
+<li>Comprendre SLSA v1.2 (Build Track et Source Track) et produire des attestations vérifiables.</li>
+<li>Mettre en œuvre Sigstore/cosign en keyless et avec clé, avec des politiques de vérification strictes côté consommateur.</li>
+<li>Rédiger et signer des VEX défendables, et les intégrer à la politique d'admission.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 4 · <strong>TP associé</strong> : TP 5.</p>
+<h2 id="51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction</h2>
+<p>En 2026, la question n'est plus « avons-nous un SBOM ? » mais « pouvons-nous répondre en moins d'une heure à : cette image déployée chez un client contient-elle le composant X, en quelle version, construite par quel pipeline, et cette vulnérabilité l'affecte-t-elle vraiment ? ». Trois évolutions convergent.</p>
+<p>D'abord, <strong>les attaques par la chaîne d'approvisionnement sont industrialisées</strong> : SolarWinds (2020), xz-utils (2024), TeamPCP sur Trivy (mars 2026), Mini Shai-Hulud sur TanStack et AntV (mai 2026), AsyncAPI avec une provenance valide et une charge utile IPFS (juillet 2026), LiteLLM 1.107.0 (octobre 2026). Les attaquants ne cherchent plus seulement une faille dans votre code : ils visent le maillon qui produit et distribue ce code.</p>
+<p>Ensuite, <strong>le cadre réglementaire impose la traçabilité et la réaction</strong> : le CRA, en vigueur depuis le 10 décembre 2024, avec l'obligation de signalement à partir du 11 septembre 2026 (24 h pour l'alerte précoce, 72 h pour la notification, 14 jours ou 1 mois pour le rapport final) et l'application complète au 11 décembre 2027 ; NIS2 et DORA pour les entités concernées ; et l'<strong>EO 14412</strong> américain qui demande un <strong>CBOM</strong> (inventaire des algorithmes et actifs cryptographiques) au plus tard le <strong>19 mars 2027</strong>. Un inventaire logiciel fiable n'est plus une option.</p>
+<p>Enfin, <strong>la provenance est devenue facile à produire, donc facile à surestimer</strong>. GitHub Actions, npm, PyPI, Sigstore et les registres OCI fournissent des attestations en quelques lignes de YAML. Mais une provenance valide atteste seulement qu'un artefact a été construit par un workflow donné avec certaines entrées. Si le workflow exécute du code non fiable, si le cache est empoisonné ou si un jeton de publication est volé, l'attestation est valide et l'artefact malveillant. La maturité consiste à savoir <strong>ce que chaque preuve garantit</strong> et à <strong>vérifier</strong> ce qui compte.</p>
+<h3 id="les-quatre-questions-de-la-confiance">Les quatre questions de la confiance</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Preuve ou outil</th>
+<th>Limites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>De quoi est composé l'artefact ?</strong></td>
+<td>SBOM (CycloneDX, SPDX), AI-BOM, CBOM</td>
+<td>Dépend de la qualité du générateur et de l'exhaustivité des couches</td>
+</tr>
+<tr>
+<td><strong>Qui l'a produit, à partir de quoi, comment ?</strong></td>
+<td>Provenance SLSA / in-toto, attestations GitHub, <code>cosign attest</code></td>
+<td>Ne garantit pas que le code ou le workflow est sain</td>
+</tr>
+<tr>
+<td><strong>Qui l'a approuvé ou signé ?</strong></td>
+<td>Signature cosign, certificat Fulcio, clé KMS/HSM</td>
+<td>Une signature valide d'une mauvaise identité ne vaut rien</td>
+</tr>
+<tr>
+<td><strong>Est-il réellement vulnérable ?</strong></td>
+<td>VEX, analyse d'atteignabilité, priorisation</td>
+<td>Une décision fausse crée une fausse assurance</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir</strong>
+SBOM ≠ sécurité. Un SBOM sans gestion continue des vulnérabilités, sans signature/vérification et sans décision de risque n'est qu'un fichier JSON de plus. La valeur vient de la boucle : <strong>inventaire → détection → priorisation → décision (VEX) → remédiation → preuve</strong>.</p>
+</blockquote>
+<h3 id="carte-des-artefacts-de-confiance">Carte des artefacts de confiance</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Artefact</th>
+<th>Question à laquelle il répond</th>
+<th>Exemple</th>
+<th>Qui le produit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SBOM</strong></td>
+<td>De quoi est composé l'artefact ?</td>
+<td>Composants + relations, CycloneDX/SPDX</td>
+<td>Générateur dans le build ou sur l'image</td>
+</tr>
+<tr>
+<td><strong>AI-BOM / CBOM / HBOM</strong></td>
+<td>Quels modèles, algorithmes crypto, composants matériels ?</td>
+<td>CycloneDX ML-BOM, CBOM 1.7, HBOM</td>
+<td>Build, inventaire crypto, fournisseur</td>
+</tr>
+<tr>
+<td><strong>Provenance</strong></td>
+<td>Qui a construit l'artefact, depuis quel commit, avec quel builder ?</td>
+<td>Attestation in-toto SLSA</td>
+<td>Plateforme de build ou workflow</td>
+</tr>
+<tr>
+<td><strong>Signature</strong></td>
+<td>Qui a approuvé ou émis cet artefact ou cette attestation ?</td>
+<td>cosign keyless (Fulcio/Rekor), clé KMS</td>
+<td>Humain, job de release, plateforme</td>
+</tr>
+<tr>
+<td><strong>Attestation</strong></td>
+<td>Une déclaration signée et vérifiable</td>
+<td>Provenance, SBOM attesté, VEX, résultat de scan</td>
+<td>Build, sécurité, mainteneur</td>
+</tr>
+<tr>
+<td><strong>VEX</strong></td>
+<td>Cette vulnérabilité affecte-t-elle réellement ce produit ?</td>
+<td><code>not_affected</code>, <code>affected</code>, <code>fixed</code>, <code>under_investigation</code></td>
+<td>Éditeur / équipe produit</td>
+</tr>
+<tr>
+<td><strong>SLSA</strong></td>
+<td>Quel niveau de garantie sur la source et le build ?</td>
+<td>Build L0-L3, Source L1-L4</td>
+<td>Évalué par la plateforme, vérifiable via attestations</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</h2>
+<h3 id="formats-en-2026">Formats en 2026</h3>
+<p><strong>CycloneDX</strong> (OWASP) est normalisé <strong>ECMA-424</strong>. La version stable <strong>1.7</strong> (octobre 2025) ajoute notamment la transparence cryptographique (CBOM), les citations, les brevets, les contraintes de distribution (TLP) et les composants externes. Une version <strong>2.0</strong> a été annoncée le 5 août 2026 pour une sortie à l'automne 2026, avec ratification Ecma attendue en décembre (modèles de menace, profils de confidentialité, suivi de migration post-quantique par actif crypto, comportement déclaré des agents de code, échelle d'exploitabilité VEX à 8 niveaux). <strong>À la date d'écriture (décembre 2026), 2.0 est encore en cours de finalisation</strong> : construisez sur 1.7 et préparez la migration.</p>
+<p><strong>SPDX</strong> (Linux Foundation) a pour version stable <strong>3.0.1</strong> (décembre 2024) ; une <strong>3.1 RC1</strong> a été publiée en janvier 2026 ; SPDX 3.0 est normalisée ISO/IEC 5962:2026. De nombreux outils (Syft, Trivy, BuildKit) écrivent encore du SPDX 2.3, ce qui est un piège d'interopérabilité. SPDX 3.0 n'est pas rétrocompatible avec 2.3 ; ses profils (logiciel, sécurité, build, IA, données) sont plus riches.</p>
+<p><strong>Recommandation pratique</strong> : choisissez un format principal selon votre écosystème et vos clients. Dans l'UE, le CRA n'impose pas de format nommé : il demande un « format couramment utilisé et lisible par machine, couvrant au moins les dépendances de premier niveau ». Le BSI allemand (TR-03183-2 v2.1.0) accepte CycloneDX ≥ 1.6 ou SPDX ≥ 3.0.1 en JSON/XML. Un contrat client peut être plus strict : vérifiez la version exacte demandée, car les convertisseurs perdent parfois des relations ou des champs.</p>
+<h3 id="generer-un-sbom-qui-decrit-ce-qui-est-livre">Générer un SBOM qui décrit ce qui est livré</h3>
+<pre><code class="language-bash"># SBOM d'un système de fichiers / dépôt (CycloneDX JSON)
+syft scan dir:. -o cyclonedx-json=sbom.cdx.json
+
+# SBOM d'une image référencée par digest (ce qui est réellement publié)
+syft scan &quot;registry:ghcr.io/acme/app@${DIGEST}&quot; -o cyclonedx-json=sbom.cdx.json
+
+# Variante hors ligne : image exportée depuis le démon Docker
+docker save ghcr.io/acme/app@${DIGEST} -o image.tar
+syft scan docker-archive:image.tar -o cyclonedx-json=sbom.cdx.json
+
+# Scan de vulnérabilités à partir du SBOM (sans re-scanner l'image)
+grype &quot;sbom:sbom.cdx.json&quot; -o table
+
+# Trivy peut aussi produire un SBOM et scanner une image
+trivy image --format cyclonedx --output sbom.cdx.json &quot;ghcr.io/acme/app@${DIGEST}&quot;
+</code></pre>
+<p>Un extrait typique de CycloneDX 1.7 :</p>
+<pre><code class="language-json">{
+  &quot;bomFormat&quot;: &quot;CycloneDX&quot;,
+  &quot;specVersion&quot;: &quot;1.7&quot;,
+  &quot;version&quot;: 1,
+  &quot;metadata&quot;: {
+    &quot;timestamp&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+    &quot;tools&quot;: [{ &quot;name&quot;: &quot;syft&quot;, &quot;version&quot;: &quot;1.x&quot; }],
+    &quot;component&quot;: {
+      &quot;type&quot;: &quot;container&quot;,
+      &quot;name&quot;: &quot;ghcr.io/acme/app&quot;,
+      &quot;version&quot;: &quot;sha256:0123456789abcdef&quot;
+    }
+  },
+  &quot;components&quot;: [
+    {
+      &quot;type&quot;: &quot;library&quot;,
+      &quot;bom-ref&quot;: &quot;pkg:npm/express@4.21.2&quot;,
+      &quot;name&quot;: &quot;express&quot;,
+      &quot;version&quot;: &quot;4.21.2&quot;,
+      &quot;purl&quot;: &quot;pkg:npm/express@4.21.2&quot;,
+      &quot;licenses&quot;: [{ &quot;license&quot;: { &quot;id&quot;: &quot;MIT&quot; } }]
+    }
+  ],
+  &quot;dependencies&quot;: [
+    { &quot;ref&quot;: &quot;pkg:npm/express@4.21.2&quot;, &quot;dependsOn&quot;: [&quot;pkg:npm/body-parser@1.20.3&quot;] }
+  ]
+}
+</code></pre>
+<p><strong>Règles de qualité</strong> (inspirées des minimums CISA 2026 / NTIA et du guide ENISA d'octobre 2026) :</p>
+<ul>
+<li><strong>Périmètre</strong> : le SBOM décrit l'artefact <strong>livré</strong> (image, binaire, paquet), pas seulement le dépôt Git. Il inclut les dépendances transitives et les composants ajoutés par l'image de base.</li>
+<li><strong>Identifiants</strong> : <code>purl</code> au minimum, <code>CPE</code> quand c'est pertinent, noms et versions exacts, fournisseur.</li>
+<li><strong>Relations</strong> : graphe de dépendances (qui dépend de qui), pas une liste à plat.</li>
+<li><strong>Intégrité</strong> : hashes des composants lorsque disponibles, horodatage, outil et version du générateur.</li>
+<li><strong>Licences</strong> : déclarées et, quand c'est possible, conclues.</li>
+<li><strong>Signature</strong> : le SBOM est lui-même un artefact à signer ou attester (attestation cosign, attestation GitHub, référent OCI).</li>
+<li><strong>Stockage et rétention</strong> : conserver les SBOM au moins aussi longtemps que les versions supportées (CRA : période de support définie par le fabricant) ; les stocker dans un dépôt interrogeable avec l'identité de l'artefact.</li>
+<li><strong>Reproductibilité</strong> : générer le SBOM dans le pipeline, à partir du digest, avec une version d'outil épinglée. Un SBOM généré à la main n'a pas de valeur d'audit.</li>
+</ul>
+<h3 id="exploiter-un-sbom-dans-la-vraie-vie">Exploiter un SBOM dans la vraie vie</h3>
+<p><strong>Scénario</strong> : à 9 h 12, une nouvelle CVE critique est publiée dans une bibliothèque de compression. À 9 h 20, l'équipe sécurité doit savoir quels services sont exposés.</p>
+<ol>
+<li><strong>Retrouver</strong> : l'inventaire (Dependency-Track, GUAC, entrepôt interne, SIEM) indexe les SBOM par digest d'image, par environnement et par client. Requête : « toutes les images déployées contenant <code>pkg:generic/zlib@&lt;version affectée&gt;</code> ». En ligne de commande, sur un SBOM isolé :</li>
+</ol>
+<pre><code class="language-bash">jq -r '.components[] | select(.name == &quot;zlib&quot;) | &quot;\(.name) \(.version) \(.purl // &quot;&quot;)&quot;' sbom.cdx.json
+# zlib 1.3.1 pkg:apk/alpine/zlib@1.3.1?arch=x86_64&amp;distro=alpine-3.20
+</code></pre>
+<ol start="2">
+<li><strong>Prioriser</strong> avec l'exposition réelle : l'artefact est-il déployé ? le composant est-il joignable ? la fonction vulnérable est-elle appelée ? (Module 1 : CVSS + EPSS + KEV + SSVC).</li>
+<li><strong>Décider</strong> : corriger, atténuer, ou documenter un VEX <code>not_affected</code> avec justification (composant absent du runtime, fonction non appelée, mitigation).</li>
+<li><strong>Prouver</strong> : conserver le SBOM, le VEX signé, le ticket et la preuve de remédiation. C'est ce qu'un client ou un régulateur demandera dans le cadre du CRA, de NIS2 ou de DORA.</li>
+</ol>
+<p>Pour cela, il faut <strong>relier le SBOM au déploiement</strong>. Un SBOM stocké dans un bucket sans table de correspondance digest → environnement est inutilisable en incident. Les solutions matures ingèrent les SBOM au moment de la publication et les recoupent avec l'inventaire d'exécution (images réellement tirées, clusters, VM, dépôts de paquets).</p>
+<blockquote>
+<p><strong>Piège</strong>
+Stocker des SBOM sans les relier aux artefacts déployés crée un cimetière de fichiers. Le minimum viable est : identifiant de l'image par digest, SBOM signé attaché dans le registre, indexation dans un outil qui surveille les nouvelles vulnérabilités et alerte les propriétaires.</p>
+</blockquote>
+<h3 id="cbom-le-sbom-de-la-cryptographie">CBOM : le SBOM de la cryptographie</h3>
+<p>L'EO 14412 demande, au plus tard le <strong>19 mars 2027</strong>, une visibilité sur les algorithmes et actifs cryptographiques (CBOM). CycloneDX 1.7 supporte un modèle de composants cryptographiques (algorithmes, clés, certificats, protocoles, bibliothèques). En pratique :</p>
+<ul>
+<li>Inventoriez d'abord les usages <strong>à fort impact</strong> : terminaisons TLS, signatures de code, autorités de certification internes, gestion de clés, données chiffrées au repos, protocoles de machine.</li>
+<li>Reliez chaque actif à un propriétaire, une version, un algorithme et une <strong>date de fin de support</strong> (RSA/ECC vs post-quantique : NIST IR 8547 prévoit la dépréciation des algorithmes vulnérables au quantique en 2030 et l'interdiction en 2035 ; CNSA 2.0 et les calendriers ANSSI/NCSC sont plus agressifs).</li>
+<li>Automatisez la collecte quand c'est possible (scan TLS, inventaire de certificats, analyse de dépendances crypto) et <strong>ne bloquez pas</strong> sur un inventaire parfait : un CBOM partiel mais à jour vaut mieux qu'un projet reporté.</li>
+</ul>
+<h2 id="53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l'exploitabilité</h2>
+<p>VEX (<em>Vulnerability Exploitability eXchange</em>) documente le statut d'une vulnérabilité pour un produit donné. Les statuts usuels (OpenVEX, CycloneDX VEX, CSAF VEX) sont <code>not_affected</code>, <code>affected</code>, <code>fixed</code>, <code>under_investigation</code>. Les justifications <code>not_affected</code> normalisées incluent : composant absent, code vulnérable non présent, configuration non exploitable, fonction vulnérable non appelée, etc. (selon le profil choisi).</p>
+<pre><code class="language-json">{
+  &quot;@context&quot;: &quot;https://openvex.dev/ns/v0.2.0&quot;,
+  &quot;@id&quot;: &quot;https://acme.example/vex/2026/001&quot;,
+  &quot;author&quot;: &quot;Acme PSIRT&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+  &quot;version&quot;: 1,
+  &quot;statements&quot;: [
+    {
+      &quot;vulnerability&quot;: { &quot;name&quot;: &quot;CVE-2026-00000&quot; },
+      &quot;products&quot;: [
+        { &quot;@id&quot;: &quot;pkg:oci/app@sha256:0123456789abcdef?repository_url=ghcr.io/acme/app&quot; }
+      ],
+      &quot;status&quot;: &quot;not_affected&quot;,
+      &quot;justification&quot;: &quot;vulnerable_code_not_in_execute_path&quot;,
+      &quot;impact_statement&quot;: &quot;La fonction vulnérable (parser legacy) n'est pas compilée dans l'image distroless ; vérifié par analyse d'atteignabilité le 2026-11-28.&quot;
+    }
+  ]
+}
+</code></pre>
+<p><strong>Bonnes pratiques VEX</strong> :</p>
+<ul>
+<li>Un VEX est une <strong>déclaration de responsabilité</strong> : il doit être signé (attestation cosign, signature OpenVEX) et traçable jusqu'à l'analyse qui le fonde.</li>
+<li>Ne déclarez <code>not_affected</code> que sur la base d'une preuve : analyse d'atteignabilité, configuration, absence du composant, test reproductible. Les scanners peuvent générer des VEX automatiques pour les faux positifs, mais leur sortie doit être revue avant diffusion.</li>
+<li>Liez le VEX au <strong>digest</strong> de l'artefact et à la version du produit ; un correctif ou un changement de configuration invalide l'analyse.</li>
+<li>En interne, le VEX sert surtout à <strong>réduire le bruit</strong> et à concentrer les SLA sur ce qui est réellement exploitable. Certains scanners l'ingèrent pour filtrer les résultats (par exemple <code>trivy image --vex vex.json ...</code>), ce qui n'est acceptable que si le VEX est signé et produit par une source de confiance.</li>
+<li>En externe (clients, CRA, DORA), le VEX démontre une gestion mature des vulnérabilités. Attention : un VEX <code>not_affected</code> ne protège pas juridiquement si l'analyse est fausse. Documentez la méthode, la date, l'auteur et la portée.</li>
+</ul>
+<p><strong>Cycle de vie d'un VEX</strong> : créer à la publication d'une CVE ou lors du scan ; réviser quand la configuration, le code ou la version change ; invalider au plus tard à la prochaine release ; archiver avec le SBOM. Un VEX qui n'est jamais révisé est un risque, pas une preuve.</p>
+<h2 id="54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</h2>
+<p>SLSA (<em>Supply-chain Levels for Software Artifacts</em>) est un référentiel de garanties sur la <strong>source</strong> et le <strong>build</strong>. La version <strong>v1.2</strong> (novembre 2025) est courante ; elle est rétrocompatible avec v1.1 et introduit le <strong>Source Track</strong> aux côtés du <strong>Build Track</strong>. Les travaux continuent sur un <em>Build Environment Track</em> et un <em>Dependency Track</em>, non encore intégrés à la spécification.</p>
+<h3 id="build-track-l0-l3">Build Track (L0-L3)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Exigence</th>
+<th>Ce que cela protège</th>
+<th>Ce que cela ne protège pas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Build L0</strong></td>
+<td>Aucune garantie</td>
+<td>—</td>
+<td>Tout</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>La provenance existe et décrit le build</td>
+<td>Documentation, traçabilité</td>
+<td>Falsification de la provenance, code malveillant</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>Provenance <strong>signée</strong> par une plateforme de build hébergée</td>
+<td>Altération de la provenance <strong>après</strong> le build</td>
+<td>Compromission du build lui-même, code de fork exécuté dans le workflow</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>Plateforme de build <strong>durcie</strong>, isolation forte entre builds, clé de signature inaccessible aux étapes de build</td>
+<td>Altération <strong>pendant</strong> le build, insider, autres tenants, vol de la clé de provenance</td>
+<td>Code source malveillant, dépendance compromise exécutée pendant le build, workflow autorisant du code de fork</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="source-track-l1-l4">Source Track (L1-L4)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Exigence</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Source L1</strong></td>
+<td>Système de contrôle de version moderne</td>
+<td>Révisions discrètes et identifiables</td>
+</tr>
+<tr>
+<td><strong>Source L2</strong></td>
+<td>Historique préservé, immuable, attestations de provenance de source</td>
+<td>Traçabilité de qui a changé quoi, contrôles d'accès de base</td>
+</tr>
+<tr>
+<td><strong>Source L3</strong></td>
+<td>Contrôles techniques de l'organisation <strong>appliqués en continu</strong> sur les références protégées</td>
+<td>Preuve vérifiable des contrôles (revue, tests, protection de branches) sur chaque révision</td>
+</tr>
+<tr>
+<td><strong>Source L4</strong></td>
+<td><strong>Revue à deux personnes</strong> sur les branches protégées</td>
+<td>Résistance accrue aux changements unilatéraux (insider, compte compromis)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lecture pratique</strong> :</p>
+<ul>
+<li>GitHub artifact attestations, sans configuration supplémentaire, correspondent à <strong>SLSA Build L2</strong> (provenance signée par la plateforme). Un reusable workflow centralisé et isolé permet d'atteindre <strong>Build L3</strong> selon GitHub.</li>
+<li>Atteindre Source L4 exige une vraie gouvernance : branches protégées, revue par deux personnes distinctes, continuité des contrôles, historique non réécrit, tags protégés. C'est un objectif de maturité, pas un interrupteur.</li>
+<li>SLSA n'est pas une certification de sécurité du code : il répond à « puis-je faire confiance à l'origine et à l'intégrité de cet artefact ? ».</li>
+</ul>
+<h3 id="anatomie-dune-attestation-in-toto">Anatomie d'une attestation in-toto</h3>
+<p>Une attestation de provenance est un document signé qui relie un <strong>sujet</strong> (l'artefact, par digest) à un <strong>prédicat</strong> (les faits du build) dans une enveloppe DSSE (signature détachée). Forme simplifiée :</p>
+<pre><code class="language-json">{
+  &quot;_type&quot;: &quot;https://in-toto.io/Statement/v1&quot;,
+  &quot;subject&quot;: [{ &quot;name&quot;: &quot;ghcr.io/acme/app&quot;, &quot;digest&quot;: { &quot;sha256&quot;: &quot;0123...cdef&quot; } }],
+  &quot;predicateType&quot;: &quot;https://slsa.dev/provenance/v1&quot;,
+  &quot;predicate&quot;: {
+    &quot;buildDefinition&quot;: {
+      &quot;buildType&quot;: &quot;https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1&quot;,
+      &quot;externalParameters&quot;: { &quot;workflow&quot;: { &quot;ref&quot;: &quot;refs/tags/v1.4.2&quot;, &quot;repository&quot;: &quot;https://github.com/acme/app&quot; } }
+    },
+    &quot;runDetails&quot;: {
+      &quot;builder&quot;: { &quot;id&quot;: &quot;https://github.com/actions/runner/github-hosted&quot; },
+      &quot;metadata&quot;: { &quot;invocationId&quot;: &quot;https://github.com/acme/app/actions/runs/123456&quot; }
+    }
+  }
+}
+</code></pre>
+<p>Le consommateur ne se contente pas de lire ce JSON : il vérifie la signature, l'identité du signataire, le sujet (digest) et les champs de politique (<code>buildType</code>, dépôt, branche/tag, builder). <code>gh attestation verify</code> et <code>cosign verify-attestation</code> font ce travail ; une vérification maison doit contrôler au minimum la signature, le sujet et les paramètres du build.</p>
+<blockquote>
+<p><strong>Piège — provenance et build sain</strong>
+TanStack (mai 2026), AsyncAPI (juillet 2026) et LiteLLM (octobre 2026) ont montré que des paquets publiés avec une provenance <strong>valide</strong> peuvent contenir du code malveillant : le workflow de release lui-même a été détourné (PR privilégiée, cache empoisonné, jeton d'un mainteneur, dépôt factice), ou la charge utile est téléchargée à l'exécution (IPFS). SLSA L2 prouve la signature de la provenance, pas la propreté du build. Pour s'en rapprocher, il faut l'isolation L3, des workflows verrouillés, l'absence de code non fiable dans le contexte de release, et la vérification par le consommateur.</p>
+</blockquote>
+<h2 id="55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</h2>
+<p><strong>Sigstore</strong> fournit une infrastructure de signature sans gestion de clés de longue durée. Le client génère une paire de clés éphémère, s'authentifie auprès d'un fournisseur OIDC, obtient un certificat X.509 de courte durée lié à son identité via <strong>Fulcio</strong>, signe l'artefact, enregistre la signature dans un journal de transparence (<strong>Rekor</strong>) et peut horodater via une autorité de timestamp. Le <em>trust root</em> est distribué via TUF. Pour un usage privé, une instance Sigstore privée ou une signature avec clé gérée dans KMS/HSM reste possible.</p>
+<p><strong>Déroulé keyless dans un workflow</strong> : le job demande <code>id-token: write</code> ; GitHub émet un jeton OIDC ; cosign échange ce jeton contre un certificat Fulcio dont l'identité est <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/.github/workflows/&lt;fichier&gt;@&lt;ref&gt;</code> ; cosign signe le digest de l'image ; la signature et le certificat sont publiés dans le registre et dans Rekor. Le vérificateur n'a besoin que de l'identité attendue, de l'émetteur et du trust root Sigstore public.</p>
+<pre><code class="language-bash"># Signature keyless d'une image par digest (dans un job avec id-token: write)
+cosign sign --yes &quot;ghcr.io/acme/app@${DIGEST}&quot;
+
+# Signature avec clé gérée (KMS/HSM) ou clé locale pour un TP hors ligne
+cosign sign --yes --key awskms:///arn:aws:kms:eu-west-1:123456789012:key/... &quot;ghcr.io/acme/app@${DIGEST}&quot;
+
+# Vérification stricte : identité du workflow + émetteur OIDC, pas de &quot;.*&quot;
+cosign verify &quot;ghcr.io/acme/app@${DIGEST}&quot; \
+  --certificate-oidc-issuer &quot;https://token.actions.githubusercontent.com&quot; \
+  --certificate-identity-regexp '^https://github\.com/acme/app/\.github/workflows/release\.ya?ml@refs/tags/v.+$'
+
+# Attacher un SBOM comme attestation in-toto
+cosign attest --yes --predicate sbom.cdx.json --type cyclonedx &quot;ghcr.io/acme/app@${DIGEST}&quot;
+
+# Vérifier l'attestation (et récupérer le SBOM)
+cosign verify-attestation &quot;ghcr.io/acme/app@${DIGEST}&quot; \
+  --type cyclonedx \
+  --certificate-oidc-issuer &quot;https://token.actions.githubusercontent.com&quot; \
+  --certificate-identity-regexp '^https://github\.com/acme/app/\.github/workflows/release\.ya?ml@refs/tags/v.+$'
+
+# Attestation GitHub : vérification côté consommateur
+gh attestation verify oci://ghcr.io/acme/app@${DIGEST} --repo acme/app
+</code></pre>
+<p><strong>Politique de vérification : les cinq contrôles</strong> :</p>
+<ol>
+<li><strong>Identité</strong> : le certificat ou la clé correspond à une identité attendue (workflow, dépôt, branche/tag, environnement), via une expression précise et l'émetteur OIDC correct.</li>
+<li><strong>Artefact</strong> : la vérification porte sur le <strong>digest</strong>, pas sur un tag mobile.</li>
+<li><strong>Provenance</strong> : le builder, le dépôt source et la référence correspondent à ce qui est autorisé ; pas seulement « une signature existe ».</li>
+<li><strong>Contenu</strong> : le SBOM est présent, la politique de vulnérabilités est respectée, le VEX éventuel est valide.</li>
+<li><strong>Application</strong> : la vérification est <strong>imposée</strong> au déploiement (admission Kubernetes, politique de registre, contrôle avant <code>docker pull</code>/<code>helm install</code>), pas seulement affichée dans un tableau de bord.</li>
+</ol>
+<blockquote>
+<p><strong>Piège</strong>
+Vérifier uniquement <code>cosign verify</code> sans <code>--certificate-identity</code> ni <code>--certificate-oidc-issuer</code> revient à accepter la signature de n'importe quelle identité Sigstore publique. De même, <code>--certificate-identity-regexp '.*'</code> annule la garantie d'identité. Écrivez la politique comme un test et faites-la relire.</p>
+</blockquote>
+<p><strong>Vérification à l'admission</strong> : dans Kubernetes, un contrôleur d'admission (Kyverno, Sigstore policy-controller, Gatekeeper) doit vérifier, pour chaque image, que le digest est signé par l'identité attendue, que l'attestation de provenance référence le bon dépôt et le bon workflow, et que le SBOM/scan ne contient pas de vulnérabilité critique non couverte par un VEX signé. Le Module 6 donne un exemple de politique Kyverno.</p>
+<p><strong>Intégrité des mises à jour</strong> : au-delà des artefacts, pensez <strong>TUF</strong> (The Update Framework) pour la distribution des mises à jour (résistance à la substitution de clés et au rollback), et aux mécanismes de mise à jour sécurisée de vos agents, opérateurs Kubernetes et images système.</p>
+<h2 id="56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l'image au consommateur qui vérifie</h2>
+<p><strong>Objectif</strong> : produire une chaîne complète SBOM → signature → attestation → vérification → décision, et constater l'échec d'une vérification en cas de substitution.</p>
+<p><strong>Prérequis</strong> : Docker, un registre local (<code>registry:2</code> sur <code>localhost:5000</code>), <code>syft</code>, <code>grype</code>, <code>cosign</code>, <code>jq</code>, <code>crane</code> (optionnel). Aucune connexion à un registre public n'est nécessaire ; le keyless est traité en variante.</p>
+<h3 id="etape-1-construire-et-pousser-une-image-15-min">Étape 1 — Construire et pousser une image (15 min)</h3>
+<pre><code class="language-bash">mkdir -p tp5 &amp;&amp; cd tp5
+cat &gt; Dockerfile &lt;&lt;'EOF'
+FROM alpine:3.20
+RUN apk add --no-cache curl
+EOF
+
+docker run -d -p 5000:5000 --name registry registry:2
+docker build -t localhost:5000/app:v1 .
+DIGEST=$(docker push localhost:5000/app:v1 | awk '/digest:/ {print $3}')
+echo &quot;$DIGEST&quot; | tee digest.txt
+# sha256:... (64 caractères hexadécimaux)
+</code></pre>
+<h3 id="etape-2-sbom-et-scan-a-partir-du-sbom-20-min">Étape 2 — SBOM et scan à partir du SBOM (20 min)</h3>
+<pre><code class="language-bash">docker save localhost:5000/app:v1 -o image.tar
+syft scan docker-archive:image.tar -o cyclonedx-json=sbom.cdx.json
+
+jq -r '.specVersion, (.components | length)' sbom.cdx.json
+# 1.7
+# 12   (le nombre dépend de l'image et de la date)
+
+jq -r '.components[] | select(.name == &quot;musl&quot; or .name == &quot;curl&quot;) | &quot;\(.name) \(.version) \(.purl)&quot;' sbom.cdx.json
+# musl 1.2.5 pkg:apk/alpine/musl@1.2.5?arch=x86_64&amp;distro=alpine-3.20
+# curl 8.12.1 pkg:apk/alpine/curl@8.12.1?arch=x86_64&amp;distro=alpine-3.20
+
+grype &quot;sbom:sbom.cdx.json&quot; -o table
+</code></pre>
+<p><strong>Résultat attendu</strong> : Grype affiche le tableau des vulnérabilités (colonnes NAME, INSTALLED, FIXED-IN, TYPE, VULNERABILITY, SEVERITY). Les nombres varient avec la date de la base ; l'important est de vérifier que le SBOM contient bien les paquets OS de l'image, pas seulement le <code>Dockerfile</code>. Si Grype ne remonte rien, vérifiez que la base a bien été téléchargée et que le SBOM n'est pas vide.</p>
+<h3 id="etape-3-signer-et-attester-par-digest-20-min">Étape 3 — Signer et attester par digest (20 min)</h3>
+<p>Pour un TP hors ligne, générez une paire de clés de test. En production, utilisez une clé KMS/HSM ou le keyless.</p>
+<pre><code class="language-bash"># Clé de test (mot de passe vide pour le TP ; jamais en production)
+COSIGN_PASSWORD=&quot;&quot; cosign generate-key-pair
+
+cosign sign --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry &quot;localhost:5000/app@${DIGEST}&quot;
+
+cosign verify --key cosign.pub --allow-insecure-registry \
+  &quot;localhost:5000/app@${DIGEST}&quot; | jq .
+
+cosign attest --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry \
+  --predicate sbom.cdx.json --type cyclonedx &quot;localhost:5000/app@${DIGEST}&quot;
+
+cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type cyclonedx &quot;localhost:5000/app@${DIGEST}&quot; | jq .
+</code></pre>
+<p><strong>Résultat attendu</strong> : <code>verify</code> retourne un JSON avec <code>critical.identity.docker-reference</code> et <code>optional</code> (signature, digest) ; <code>verify-attestation</code> retourne un payload encodé en base64 contenant le SBOM. Décodez-le pour vérifier le contenu :</p>
+<pre><code class="language-bash">cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type cyclonedx &quot;localhost:5000/app@${DIGEST}&quot; \
+  | jq -r '.payload' | base64 -d | jq '.predicate.components | length'
+</code></pre>
+<p><strong>Variante keyless (sur GHCR avec un dépôt de test)</strong> : poussez l'image, exécutez <code>cosign sign --yes "ghcr.io/&lt;owner&gt;/&lt;repo&gt;@${DIGEST}"</code> depuis un workflow avec <code>id-token: write</code>, puis vérifiez avec <code>--certificate-identity-regexp</code> et <code>--certificate-oidc-issuer</code>. C'est ce contrôle d'identité qui n'existe pas avec une clé locale : avec une clé, la confiance vient de la distribution de la clé publique.</p>
+<h3 id="etape-4-rediger-signer-et-tester-un-vex-20-min">Étape 4 — Rédiger, signer et tester un VEX (20 min)</h3>
+<p>Choisissez une vulnérabilité remontée par Grype qui n'affecte pas réellement l'exécution (par exemple un binaire absent de l'image ou une fonction jamais appelée), ou simulez une CVE fictive pour l'exercice. Rédigez <code>vex.json</code> :</p>
+<pre><code class="language-json">{
+  &quot;@context&quot;: &quot;https://openvex.dev/ns/v0.2.0&quot;,
+  &quot;@id&quot;: &quot;https://acme.example/vex/tp5/001&quot;,
+  &quot;author&quot;: &quot;TP5&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+  &quot;version&quot;: 1,
+  &quot;statements&quot;: [
+    {
+      &quot;vulnerability&quot;: { &quot;name&quot;: &quot;CVE-2026-00000&quot; },
+      &quot;products&quot;: [
+        { &quot;@id&quot;: &quot;pkg:oci/app@sha256:0123456789abcdef?repository_url=localhost:5000/app&quot; }
+      ],
+      &quot;status&quot;: &quot;not_affected&quot;,
+      &quot;justification&quot;: &quot;vulnerable_code_not_in_execute_path&quot;,
+      &quot;impact_statement&quot;: &quot;Composant présent uniquement dans une couche de build non livrée ; vérifié par inspection de l'image.&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Remplacez le digest par le vôtre, signez le VEX et vérifiez l'attestation :</p>
+<pre><code class="language-bash">cosign attest --yes --key cosign.key --tlog-upload=false \
+  --allow-insecure-registry \
+  --predicate vex.json --type openvex &quot;localhost:5000/app@${DIGEST}&quot;
+
+cosign verify-attestation --key cosign.pub --allow-insecure-registry \
+  --type openvex &quot;localhost:5000/app@${DIGEST}&quot; | jq .
+</code></pre>
+<p>Si votre version de cosign ne reconnaît pas <code>--type openvex</code>, utilisez le type personnalisé <code>--type https://openvex.dev/ns/v0.2.0</code> à l'attestation et à la vérification. Vérifiez aussi que le VEX est <strong>lié au digest</strong> : modifiez le digest dans le VEX et constatez que la politique ne doit plus l'appliquer.</p>
+<h3 id="etape-5-test-negatif-tag-mobile-contre-digest-20-min">Étape 5 — Test négatif : tag mobile contre digest (20 min)</h3>
+<pre><code class="language-bash"># Reconstruire une image différente et écraser le tag v1
+cat &gt; Dockerfile &lt;&lt;'EOF'
+FROM alpine:3.20
+RUN apk add --no-cache curl bash
+EOF
+docker build -t localhost:5000/app:v1 .
+NEW_DIGEST=$(docker push localhost:5000/app:v1 | awk '/digest:/ {print $3}')
+echo &quot;ancien=$DIGEST nouveau=$NEW_DIGEST&quot;
+
+# Vérification par tag : le tag pointe maintenant vers un digest non signé
+cosign verify --key cosign.pub --allow-insecure-registry localhost:5000/app:v1; echo &quot;exit=$?&quot;
+
+# Vérification par digest : l'ancien artefact reste vérifiable
+cosign verify --key cosign.pub --allow-insecure-registry &quot;localhost:5000/app@${DIGEST}&quot; &gt;/dev/null &amp;&amp; echo &quot;ancien digest OK&quot;
+</code></pre>
+<p><strong>Résultat attendu</strong> : <code>cosign verify</code> sur le tag échoue (code de sortie non nul, « no matching signatures ») car le nouveau digest n'a pas de signature ; la vérification de l'ancien digest réussit. C'est la démonstration que <strong>le tag est mobile et que le digest est l'identité</strong>. Un déploiement qui référence <code>app:v1</code> aurait accepté l'image substituée.</p>
+<h3 id="etape-6-politique-de-verification-et-conclusion-20-min">Étape 6 — Politique de vérification et conclusion (20 min)</h3>
+<p>Rédigez une politique testable, par exemple sous forme de tableau puis de YAML Kyverno (le Module 6 la met en œuvre) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Règle</th>
+<th>Résultat attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signature</td>
+<td>Image signée par <code>cosign.pub</code> (ou identité keyless du workflow de release)</td>
+<td>Refus si non signée</td>
+</tr>
+<tr>
+<td>Sujet</td>
+<td>Vérification sur le digest</td>
+<td>Refus si tag mobile</td>
+</tr>
+<tr>
+<td>Provenance</td>
+<td>Attestation de type <code>https://slsa.dev/provenance/v1</code> avec dépôt et workflow attendus</td>
+<td>Refus si mauvais dépôt/workflow</td>
+</tr>
+<tr>
+<td>SBOM</td>
+<td>Attestation CycloneDX présente</td>
+<td>Avertissement ou refus selon criticité</td>
+</tr>
+<tr>
+<td>Vulnérabilités</td>
+<td>Aucune CVE critique KEV non couverte par un VEX signé</td>
+<td>Refus ou alerte selon politique</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puis répondez : « Une nouvelle CVE critique est publiée. En combien de temps pouvez-vous lister les images concernées ? Quelles commandes utilisez-vous ? Qui décide du VEX ? Où est-il stocké ? » Documentez la boucle complète dans un fichier <code>SUPPLY-CHAIN.md</code>.</p>
+<h3 id="etape-7-aller-plus-loin-admission-kubernetes-optionnel-20-min">Étape 7 — Aller plus loin : admission Kubernetes (optionnel, 20 min)</h3>
+<p>Avec un cluster <code>kind</code>, installez Kyverno et une politique qui vérifie la signature de l'image par clé publique. Le cluster doit pouvoir tirer l'image depuis le registre local (attention à la résolution réseau <code>localhost:5000</code> depuis les nœuds). Une politique typique :</p>
+<pre><code class="language-yaml">apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signature
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: verify-cosign
+      match:
+        any:
+          - resources:
+              kinds: [&quot;Pod&quot;]
+      verifyImages:
+        - imageReferences: [&quot;localhost:5000/app:*&quot;]
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      &lt;cosign.pub&gt;
+                      -----END PUBLIC KEY-----
+</code></pre>
+<p>Testez : un pod avec l'image signée passe, un pod avec l'image non signée est refusé. En production, préférez l'identité keyless et la vérification d'attestations plutôt qu'une clé publique statique.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cosign sign</code> échoue sur <code>localhost:5000</code></td>
+<td>Registre HTTP non TLS</td>
+<td>Ajouter <code>--allow-insecure-registry</code> (uniquement en TP)</td>
+</tr>
+<tr>
+<td><code>cosign verify</code> ne trouve aucune signature</td>
+<td>Vérification par tag après substitution, ou mauvais digest</td>
+<td>Utiliser le digest exact et vérifier que la signature a été poussée</td>
+</tr>
+<tr>
+<td><code>verify-attestation</code> ne retourne rien</td>
+<td>Type de prédicat incorrect ou attestation non poussée</td>
+<td>Vérifier <code>--type cyclonedx</code>/<code>openvex</code>, consulter le registre (<code>crane config</code>/<code>cosign tree</code>)</td>
+</tr>
+<tr>
+<td>Syft ne voit pas les paquets OS</td>
+<td>Image exportée ou source mal ciblée</td>
+<td>Utiliser <code>docker-archive:image.tar</code> ou <code>registry:&lt;digest&gt;</code> et vérifier <code>jq '.components | length'</code></td>
+</tr>
+<tr>
+<td>Grype échoue avec <code>--fail-on high</code></td>
+<td>Vulnérabilités trouvées</td>
+<td>C'est le comportement attendu ; corriger, accepter ou documenter un VEX</td>
+</tr>
+<tr>
+<td>La politique Kyverno refuse tout</td>
+<td>Clé publique mal collée ou digest non résolu</td>
+<td>Vérifier les indentations YAML, la clé PEM et les logs du contrôleur</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critères de réussite</strong> : signature sur digest uniquement ; vérification avec identité et émetteur explicites (ou clé publique pour le TP local) ; SBOM et VEX attachés et signés ; test négatif concluant ; politique écrite et testable ; procédure de recherche d'impact en cas de CVE.</p>
+<h2 id="57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</h2>
+<ol>
+<li>Quelles sont les différences entre SBOM, provenance, signature, attestation et VEX ?</li>
+<li>Pourquoi un SBOM d'image est-il plus utile qu'un SBOM de dépôt pour répondre à une alerte CVE ?</li>
+<li>Que signifie <code>not_affected</code> dans un VEX, et quelles preuves faut-il pour l'utiliser ?</li>
+<li>Quelle est la différence entre SLSA Build L2 et Build L3 ? Que ne garantit pas L3 ?</li>
+<li>Pourquoi une attestation de provenance valide peut-elle accompagner un paquet malveillant ? Donnez deux mécanismes.</li>
+<li>Pourquoi <code>cosign verify</code> sans contrainte d'identité est-il dangereux ? Quelle est la bonne pratique ?</li>
+<li>Pourquoi vérifier une image par tag est-il insuffisant, et que doit-on utiliser à la place ?</li>
+<li>Que demande l'EO 14412 sur le CBOM, et pourquoi un inventaire crypto partiel mais vivant vaut-il mieux qu'un projet parfait ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Le SBOM décrit la composition ; la provenance décrit l'origine et le processus de construction ; la signature prouve l'émission/approbation par une identité ; l'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan ; le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.</li>
+<li>Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.</li>
+<li>Que la vulnérabilité n'affecte pas le produit. Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible ; il faut lier le VEX au digest, documenter la méthode et le maintenir.</li>
+<li>L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build. L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build. L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.</li>
+<li>Parce que l'attestation prouve le processus, pas la propreté du code. Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné ; aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).</li>
+<li>Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée. Il faut fixer <code>--certificate-identity</code> (ou une regex précise) et <code>--certificate-oidc-issuer</code>, ou vérifier une clé publique explicitement approuvée.</li>
+<li>Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé. On vérifie et déploie par digest (<code>image@sha256:...</code>), ce qui lie la vérification et l'exécution au même artefact.</li>
+<li>L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027. Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes ; attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>SBOM = inventaire</strong> ; <strong>VEX = décision d'exploitabilité</strong> ; <strong>provenance = origine et processus</strong> ; <strong>signature = authenticité</strong> ; <strong>SLSA = niveau de garantie vérifiable</strong>.
+- Signez et vérifiez <strong>par digest</strong>, avec une politique d'identité stricte, et <strong>imposez la vérification</strong> à l'admission.
+- Une provenance valide ne prouve pas un build sain : la sécurité du workflow et l'isolation du build restent la priorité.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 — Sécurité de la CI/CD et du build</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

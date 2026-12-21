@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</span></p>
+<h1 id="module-7-infrastructure-cloud-et-iac-la-securite-par-la-configuration">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Traiter l'IaC comme du code de production : revue, état protégé, analyse statique, politiques exécutables, dérive.</li>
+<li>Écrire des garde-fous Rego (Conftest/OPA) testés positivement et négativement, et les intégrer à la CI.</li>
+<li>Appliquer un socle cloud : landing zone, refus des clés longue durée, journalisation, segmentation, posture continue, bris de glace.</li>
+<li>Comprendre zero trust, mTLS, SPIFFE/SPIRE et les appliquer là où ils ont du sens, sans théâtre d'architecture.</li>
+<li>Préparer la migration post-quantique : inventaire cryptographique (CBOM), agilité, plan 2027-2035.</li>
+<li>Mettre en place dans le TP une chaîne plan → politiques → correction → preuve, et un inventaire crypto priorisé.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 4-6 · <strong>TP associé</strong> : TP 7.</p>
+<h2 id="71-liac-est-une-surface-dattaque">7.1 L'IaC est une surface d'attaque</h2>
+<p>Terraform/OpenTofu, Pulumi, Helm, Kustomize, Argo CD/Flux : toute l'infrastructure est décrite par du code qui finit par être exécuté avec des privilèges élevés. Un changement de trois lignes dans un module peut ouvrir un bucket au public, créer un rôle d'administration ou désactiver la journalisation. Le modèle de menace couvre six zones.</p>
+<h3 id="1-letat-state-est-un-secret-de-production">1. L'état (state) est un secret de production</h3>
+<p>Le fichier d'état contient l'inventaire complet des ressources, leurs attributs, les sorties, et parfois des mots de passe générés, des clés privées, des chaînes de connexion. Il doit être stocké dans un backend distant <strong>chiffré, verrouillé, à accès restreint, sauvegardé et journalisé</strong>, jamais dans Git. Une altération de l'état (ajout d'une ressource, modification d'un attribut hors code) peut conduire à des actions destructrices ou à l'import d'une ressource malveillante lors du prochain apply. Le verrouillage évite deux applies concurrents de corrompre l'état.</p>
+<pre><code class="language-hcl">terraform {
+  required_version = &quot;&gt;= 1.10&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 5.0&quot;
+    }
+  }
+  backend &quot;s3&quot; {
+    bucket       = &quot;acme-tfstate-prod&quot;
+    key          = &quot;app/prod/terraform.tfstate&quot;
+    region       = &quot;eu-west-1&quot;
+    encrypt      = true
+    kms_key_id   = &quot;arn:aws:kms:eu-west-1:123456789012:key/&lt;uuid&gt;&quot;
+    use_lockfile = true   # verrouillage natif S3 depuis Terraform 1.10 ; sinon table DynamoDB
+  }
+}
+</code></pre>
+<p>L'état doit être dans un <strong>compte séparé</strong> ou un chemin auquel le pipeline d'apply a accès mais que les humains et les PR ne peuvent pas modifier. Le bucket d'état : versionnement activé, <code>block_public_acls</code>, chiffrement KMS, politique de bucket limitant les rôles autorisés, journalisation des accès, et suppression interdite. Testez la restauration de l'état comme une sauvegarde de production.</p>
+<h3 id="2-modules-et-providers-du-code-tiers-privilegie">2. Modules et providers : du code tiers privilégié</h3>
+<p>Un provider ou un module exécute du code avec les droits du pipeline. Réglez <code>~&gt;</code> sur une version mineure (pour absorber les correctifs), engagez le fichier <code>.terraform.lock.hcl</code> dans Git et vérifiez le diff en revue (checksums <code>h1:</code> des providers). Pour les modules internes, utilisez un registre privé avec revue et signature ; pour les modules communautaires, épinglez un commit ou une version, lisez le code, évitez les modules qui créent des rôles larges ou désactivent les garde-fous. Le risque de <em>dependency confusion</em> existe sur les registres Terraform comme sur npm : un module au nom proche d'un module interne peut être publié sur le registre public.</p>
+<h3 id="3-plan-revue-apply-plan-relu">3. Plan = revue, apply = plan relu</h3>
+<p>Le plan doit être produit dans un contexte de confiance, stocké comme artefact, relu, puis <strong>appliqué sans être régénéré</strong> : sinon, ce n'est pas le plan relu qui est appliqué (fenêtre de type TOCTOU entre plan et apply). En pratique :</p>
+<ul>
+<li>un job <code>plan</code> sur la PR, sans droit d'écriture cloud, exporte <code>tfplan</code> et le plan lisible ; les politiques s'exécutent sur le JSON du plan ;</li>
+<li>un job <code>apply</code> sur la branche principale ou un environnement protégé, avec approbation, télécharge exactement l'artefact <code>tfplan</code>, vérifie son intégrité et ses politiques, puis lance <code>terraform apply tfplan</code> ;</li>
+<li>le plan lui-même peut contenir des secrets (valeurs générées, attributs sensibles) : chiffrez-le ou restreignez sa rétention.</li>
+</ul>
+<h3 id="4-derive-le-code-nest-pas-la-realite">4. Dérive : le code n'est pas la réalité</h3>
+<p>Une modification manuelle en console, un script oublié, un incident de production corrigé « en urgence » crée un écart entre code et réalité. Le prochain apply peut alors écraser la correction ou réintroduire un état dangereux. Activez une détection planifiée (<code>terraform plan -detailed-exitcode</code>, <code>tofu plan -detailed-exitcode</code>) et alertez sur la dérive, ou lisez les journaux d'audit cloud pour détecter les changements hors pipeline. Réconciliez dans le code ou importez le changement, mais ne laissez pas la dérive s'accumuler.</p>
+<h3 id="5-secrets-dans-liac">5. Secrets dans l'IaC</h3>
+<p>Référencez un coffre (Vault, AWS Secrets Manager, GCP Secret Manager, Azure Key Vault) et des identités de workload. Pas de valeurs en dur, pas de <code>terraform.tfvars</code> secret versionné, pas de <code>sensitive = true</code> comme mécanisme de protection : marquer une variable <code>sensitive</code> empêche seulement son affichage, pas son stockage. Les <code>output</code> sensibles doivent être traités comme tels, et les fichiers d'état protégés en conséquence.</p>
+<h3 id="6-pipelines-dapply">6. Pipelines d'apply</h3>
+<p>Environnements protégés et approuvés, OIDC à privilège minimal, séparation plan/apply, aucun droit d'apply depuis une PR de fork, restrictions de branches, et journalisation des identités qui approuvent. Le rôle utilisé pour le plan n'a pas besoin d'écrire ; le rôle d'apply est limité au périmètre du stack (pas <code>OrganizationAccountAccessRole</code> ni <code>AdministratorAccess</code>). Pour les stacks critiques, exigez deux approbations ou une fenêtre de changement.</p>
+<h3 id="analyse-statique-et-politiques-couverture-et-decisions">Analyse statique et politiques : couverture et décisions</h3>
+<p>Les scanners IaC (Checkov, Trivy config, KICS) attrapent les mauvaises configurations connues. Les politiques OPA/Conftest, Sentinel ou CEL expriment les règles <strong>de votre organisation</strong>. Utilisez les deux : le scanner pour la couverture, la politique pour les décisions internes (régions autorisées, chiffrement avec votre KMS, tags obligatoires, tailles maximales, exposition publique interdite).</p>
+<pre><code class="language-bash"># Analyse statique
+checkov -d . --framework terraform --output sarif --output-file checkov.sarif
+trivy config --severity HIGH,CRITICAL --format sarif --output trivy-config.sarif .
+
+# Plan Terraform/OpenTofu : produire, relire, évaluer
+terraform plan -out=tfplan
+terraform show -json tfplan &gt; plan.json
+conftest test plan.json --policy policy/
+</code></pre>
+<p><strong>Exemple de politique Rego (Rego v1).</strong></p>
+<pre><code class="language-rego">package terraform.authz
+
+deny contains msg if {
+  some rc in input.resource_changes
+  rc.type == &quot;aws_s3_bucket_acl&quot;
+  rc.change.after.acl in {&quot;public-read&quot;, &quot;public-read-write&quot;, &quot;authenticated-read&quot;}
+  msg := sprintf(&quot;ACL publique interdite sur %s&quot;, [rc.address])
+}
+
+deny contains msg if {
+  some rc in input.resource_changes
+  rc.type == &quot;aws_s3_bucket_public_access_block&quot;
+  rc.change.after.block_public_acls != true
+  msg := sprintf(&quot;block_public_acls doit être true sur %s&quot;, [rc.address])
+}
+
+deny contains msg if {
+  some rc in input.resource_changes
+  rc.type == &quot;aws_ebs_volume&quot;
+  rc.change.after.encrypted != true
+  msg := sprintf(&quot;Le volume EBS doit être chiffré : %s&quot;, [rc.address])
+}
+
+deny contains msg if {
+  some rc in input.resource_changes
+  rc.type == &quot;aws_db_instance&quot;
+  rc.change.after.publicly_accessible == true
+  msg := sprintf(&quot;La base RDS ne doit pas être publiquement accessible : %s&quot;, [rc.address])
+}
+</code></pre>
+<p><strong>Tester les politiques</strong> : une politique non testée est une politique qui bloquera en production pour une mauvaise raison, ou acceptera silencieusement. Écrivez au minimum un test positif (ressource conforme acceptée), un test négatif (ressource non conforme refusée) et un test de cas limite (attribut absent, ressource en création ou en mise à jour). Exemple de test Rego exécuté par <code>conftest verify</code> ou <code>opa test</code> :</p>
+<pre><code class="language-rego">package terraform.authz_test
+
+import data.terraform.authz
+
+test_acl_publique_refusee if {
+  count(terraform.authz.deny) == 1 with input as {&quot;resource_changes&quot;: [{
+    &quot;address&quot;: &quot;aws_s3_bucket_acl.public&quot;,
+    &quot;type&quot;: &quot;aws_s3_bucket_acl&quot;,
+    &quot;change&quot;: {&quot;after&quot;: {&quot;acl&quot;: &quot;public-read&quot;}}
+  }]}
+}
+
+test_bucket_prive_accepte if {
+  count(terraform.authz.deny) == 0 with input as {&quot;resource_changes&quot;: [{
+    &quot;address&quot;: &quot;aws_s3_bucket_acl.private&quot;,
+    &quot;type&quot;: &quot;aws_s3_bucket_acl&quot;,
+    &quot;change&quot;: {&quot;after&quot;: {&quot;acl&quot;: &quot;private&quot;}}
+  }]}
+}
+</code></pre>
+<pre><code class="language-bash">conftest verify --policy policy/
+# PASS - policy/terraform/authz_test.rego
+# 2 tests, 2 passed
+</code></pre>
+<p><strong>Bonnes pratiques de politique</strong> :</p>
+<ul>
+<li><strong>Message actionnable</strong> : indiquer la ressource, le champ, la valeur attendue et, si possible, le remède.</li>
+<li><strong>Exception explicite</strong> : un mécanisme d'exception revu (annotation de ressource approuvée en revue, liste d'exceptions avec propriétaire, justification, date d'expiration) plutôt qu'une variable globale qui désactive la règle.</li>
+<li><strong>Pas de faux positifs silencieux</strong> : les ressources créées par un module ou un <code>dynamic</code> block doivent être couvertes ; testez sur le plan réel, pas seulement sur des exemples.</li>
+<li><strong>Propriétaire par règle</strong> : qui maintient la règle, qui décide de l'exception, qui la retire.</li>
+</ul>
+<blockquote>
+<p><strong>Piège</strong>
+Une politique qui bloque tout sans message clair ni test conduit à la contourner. Chaque règle doit avoir un message actionnable, un test positif et un test négatif (<code>conftest test</code> sur des fixtures), un propriétaire, et un chemin d'exception explicite (par exemple via une annotation de ressource approuvée en revue, jamais une variable globale qui désactive la règle).</p>
+</blockquote>
+<h2 id="72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Bonnes pratiques 2026</th>
+<th>Erreurs fréquentes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Organisation et comptes</strong></td>
+<td>Multi-comptes/projets par domaine (prod, non-prod, sécurité/logs, réseau, sandbox) ; politiques d'organisation (SCP, Azure Policy, Org Policy) ; facturation et quotas surveillés</td>
+<td>Un compte fourre-tout, production et dev mélangés, compte racine utilisé au quotidien</td>
+</tr>
+<tr>
+<td><strong>Identités humaines</strong></td>
+<td>Fédération SSO vers les rôles cloud, MFA résistante au phishing, accès JIT, revues d'accès ; suppression des clés d'accès utilisateur</td>
+<td>Clés d'accès IAM longue durée, utilisateurs IAM locaux, rôles <code>Owner</code>/<code>Administrator</code> par défaut</td>
+</tr>
+<tr>
+<td><strong>Identités de workload</strong></td>
+<td>Rôles IAM/identités managées/OIDC, permissions par service et par environnement, conditions (<code>aws:SourceAccount</code>, <code>sub</code> OIDC), <em>permission boundaries</em></td>
+<td>Rôle unique partagé par tous les workloads, confiance OIDC sur <code>repo:*</code>, clés dans des variables CI</td>
+</tr>
+<tr>
+<td><strong>Stockage et bases</strong></td>
+<td>Chiffrement avec clés gérées (KMS), blocage public au niveau compte/ressource, versionnement, sauvegardes chiffrées, accès par identité</td>
+<td>Bucket public, chiffrement désactivé, sauvegardes non testées, snapshots partagés publiquement</td>
+</tr>
+<tr>
+<td><strong>Réseau</strong></td>
+<td>Segmentation par VPC/VNet et sous-réseaux, points d'accès privés (PrivateLink, Private Service Connect), pas de sortie Internet par défaut, pare-feux et DNS contrôlés, inspection de sortie</td>
+<td><code>0.0.0.0/0</code> sur SSH/RDP, bases exposées publiquement, roaming réseau entre prod et dev</td>
+</tr>
+<tr>
+<td><strong>Journalisation et détection</strong></td>
+<td>Journal d'audit organisationnel (CloudTrail, Cloud Audit Logs, Activity Logs) vers un compte de logs immuable, GuardDuty/Security Hub, SCC, Defender for Cloud, Config/Azure Policy</td>
+<td>Journaux par compte non agrégés, rétention courte, aucun propriétaire des alertes</td>
+</tr>
+<tr>
+<td><strong>Posture (CSPM/CIEM)</strong></td>
+<td>Inventaire continu, détection des chemins d'élévation, remédiation automatique sur low-risk, scan des images et des workloads</td>
+<td>Tableau de bord sans workflow de remédiation, alertes non triées</td>
+</tr>
+<tr>
+<td><strong>Gestion des clés</strong></td>
+<td>KMS/HSM, clés par usage et par environnement, rotation, politiques de clés strictes, accès journalisé, y compris pour les signatures de code</td>
+<td>Une clé maîtresse pour tout, accès <code>kms:*</code> large, clés exportées dans des fichiers</td>
+</tr>
+<tr>
+<td><strong>Résilience</strong></td>
+<td>Sauvegardes immuables/WORM, restauration testée, plans de reprise, isolation du compte de sauvegarde</td>
+<td>Sauvegarde dans le même compte compromis, jamais restaurée</td>
+</tr>
+<tr>
+<td><strong>Bris de glace</strong></td>
+<td>Compte d'urgence scellé, alertes à chaque usage, procédure à deux personnes, testé</td>
+<td>Compte admin partagé, mot de passe dans un gestionnaire sans double contrôle</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="organisation-les-garde-fous-qui-ne-se-contournent-pas">Organisation : les garde-fous qui ne se contournent pas</h3>
+<p>Les politiques d'organisation (AWS Organizations SCP, Azure Policy, GCP Organization Policy) s'appliquent aux comptes/projets membres et <strong>priment sur les politiques IAM locales</strong>. Utilisez-les pour rendre dangereuses ou impossibles les actions critiques :</p>
+<ul>
+<li>empêcher la sortie de l'organisation (<code>organizations:LeaveOrganization</code>) et la suppression du journal d'audit ;</li>
+<li>interdire la création de clés d'accès IAM utilisateur (ou les restreindre à un rôle de bris de glace) ;</li>
+<li>restreindre les régions autorisées et les types de ressources ;</li>
+<li>bloquer la désactivation de la journalisation, de la protection des menaces ou des politiques de garde ;</li>
+<li>imposer le chiffrement et l'usage de clés KMS d'entreprise pour les stockages sensibles.</li>
+</ul>
+<pre><code class="language-json">{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Sid&quot;: &quot;DenyLeaveOrg&quot;,
+      &quot;Effect&quot;: &quot;Deny&quot;,
+      &quot;Action&quot;: [&quot;organizations:LeaveOrganization&quot;],
+      &quot;Resource&quot;: &quot;*&quot;
+    },
+    {
+      &quot;Sid&quot;: &quot;ProtectAudit&quot;,
+      &quot;Effect&quot;: &quot;Deny&quot;,
+      &quot;Action&quot;: [
+        &quot;cloudtrail:StopLogging&quot;,
+        &quot;cloudtrail:DeleteTrail&quot;,
+        &quot;config:StopConfigurationRecorder&quot;,
+        &quot;guardduty:DeleteDetector&quot;
+      ],
+      &quot;Resource&quot;: &quot;*&quot;
+    }
+  ]
+}
+</code></pre>
+<p><strong>Limites</strong> : les SCP ne s'appliquent pas au compte de gestion ni aux rôles de service liés, et un refus trop large casse des services (par exemple CloudTrail doit pouvoir écrire dans le bucket de logs). Testez les SCP dans une OU de sandbox avant de les déployer, et documentez les exceptions. Les garde-fous de sécurité ne se délèguent pas aux équipes produit : un refus d'écriture sur le journal d'audit doit être <strong>impossible à lever</strong> par un administrateur de compte membre.</p>
+<h3 id="identites-de-workload-oidc-plutot-que-cles">Identités de workload : OIDC plutôt que clés</h3>
+<p>Le pattern de référence : le workload ou le pipeline obtient un jeton court par OIDC du fournisseur cloud, avec une politique de confiance qui vérifie l'émetteur, l'audience, le sujet et, si possible, le workflow. Côté AWS, une politique de confiance typique pour un rôle de release (à adapter au format <code>sub</code> immuable vu au Module 4) :</p>
+<pre><code class="language-json">{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: {
+        &quot;Federated&quot;: &quot;arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com&quot;
+      },
+      &quot;Action&quot;: &quot;sts:AssumeRoleWithWebIdentity&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringEquals&quot;: {
+          &quot;token.actions.githubusercontent.com:aud&quot;: &quot;sts.amazonaws.com&quot;,
+          &quot;token.actions.githubusercontent.com:sub&quot;: &quot;repo:acme@123456/app@456789:environment:production&quot;
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>En GCP et Azure, le principe est le même : identité de charge de travail liée à un ServiceAccount/Kubernetes SA, ou fédération OIDC avec conditions sur le dépôt, la branche et l'environnement. Ajoutez des <strong>permission boundaries</strong> ou des rôles prédéfinis à privilège limité, et supprimez les clés longue durée : une clé qui existe est une clé qui fuit tôt ou tard (dépôt, log, variable CI, poste développeur).</p>
+<h3 id="journalisation-et-detection">Journalisation et détection</h3>
+<ul>
+<li><strong>Journal d'audit organisationnel</strong> : CloudTrail d'organisation (toutes régions, tous comptes), Cloud Audit Logs, Activity Logs, envoyé vers un compte de logs dédié, avec une politique de bucket qui interdit la suppression/modification, une rétention conforme et un accès en lecture restreint.</li>
+<li><strong>Détection managée</strong> : GuardDuty, Security Hub, Security Command Center, Defender for Cloud ; activez les régions où vous opérez et vérifiez que les alertes arrivent dans un SIEM ou un canal avec propriétaire et runbook.</li>
+<li><strong>Configuration</strong> : AWS Config, Azure Policy, GCP Security Health Analytics pour détecter la dérive des ressources et des politiques ; les règles d'audit cloud sont complémentaires de l'IaC.</li>
+<li><strong>Compte de logs et compte de sauvegarde</strong> : séparés des comptes de production, accès humain limité, alertes sur toute modification.</li>
+</ul>
+<p><strong>Détection des privilèges</strong> : activez les analyseurs d'accès (IAM Access Analyzer, Policy Analyzer GCP, Entra Permissions Management si applicable), cherchez les chemins vers <code>AdministratorAccess</code>, les rôles de service surexposés, les clés non utilisées depuis 90 jours, les confiances inter-comptes inconnues. Le CIEM complète le CSPM : il ne s'agit pas seulement de « la ressource est-elle publique ? » mais de « qui peut atteindre quoi, par quel chemin ? ».</p>
+<h3 id="zero-trust-mtls-et-identite-de-charge-de-travail">Zero trust, mTLS et identité de charge de travail</h3>
+<p>Le zero trust opérationnel repose sur : identité forte pour chaque utilisateur et workload, autorisation par requête/ressource, segmentation, chiffrement, journalisation continue. En pratique :</p>
+<ul>
+<li><strong>Accès humains aux services internes</strong> : identity-aware proxy (IAP, Teleport, Boundary, ZTNA) plutôt que VPN plan-plan ; MFA au niveau du proxy ; sessions enregistrées pour les accès privilégiés.</li>
+<li><strong>Service à service</strong> : mTLS avec identités X.509 ou JWT à courte durée de vie, via SPIFFE/SPIRE ou un maillage (Istio ambient, Linkerd, Cilium). L'autorisation se fait sur l'identité de la charge de travail, pas sur l'IP.</li>
+<li><strong>Sortie</strong> : filtrage DNS et egress (passerelle, proxy, allowlist par domaine), inspection TLS lorsque c'est justifié et légal, détection des exfiltrations (volume, destinations rares, DNS tunneling).</li>
+<li><strong>Attestation</strong> : l'identité d'un workload est liée à ce qu'il exécute (image, service account, nœud), pas à un secret statique.</li>
+</ul>
+<p><strong>SPIFFE/SPIRE en deux minutes</strong> : SPIFFE définit un identifiant URI (<code>spiffe://acme.internal/ns/prod/sa/payments</code>) et un format de certificat de charge de travail (SVID). SPIRE est l'implémentation de référence : un agent sur chaque nœud atteste le processus (binaire, conteneur, ServiceAccount Kubernetes, sélecteurs) et délivre un SVID X.509 de courte durée, renouvelé automatiquement. Les services s'authentifient mutuellement avec mTLS et prennent leurs décisions d'autorisation sur l'identité SPIFFE (par exemple « seul <code>payments</code> peut appeler <code>ledger:8443</code> »). Avantages : plus de secrets statiques entre services, identités liées au workload et non à l'IP. Limites : SPIRE est une infrastructure critique (sécurisez le serveur, les agents, la base de données d'enregistrement, les clés de confiance) ; l'attestation doit être correctement configurée (un sélecteur trop large, comme <code>unix:uid:0</code>, attribue l'identité à tout processus root) ; et mTLS ne remplace ni l'autorisation applicative ni la validation des entrées.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Déployer un maillage de services ou SPIRE « pour cocher zero trust » sans politique d'autorisation par défaut ni inventaire des flux crée une fausse assurance : le trafic est chiffré, mais tout le monde peut parler à tout le monde. Définissez d'abord les flux légitimes (qui appelle qui, sur quel port, avec quelle identité), puis appliquez une politique de refus par défaut.</p>
+</blockquote>
+<h2 id="73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu'un senior DevOps doit préparer maintenant</h2>
+<p>Un ordinateur quantique cryptographiquement pertinent (CRQC) menacerait RSA, ECDSA, EdDSA et les échanges de clés classiques. La menace <strong>« harvest now, decrypt later »</strong> justifie de protéger dès maintenant les données à longue durée de vie (santé, secrets d'État, propriété intellectuelle, journaux, sauvegardes). Les dates directrices :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Jalon</th>
+<th>Source / portée</th>
+<th>Ce que cela implique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2024</strong></td>
+<td>FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA)</td>
+<td>Algorithmes standardisés prêts à être déployés</td>
+</tr>
+<tr>
+<td><strong>2026-2027</strong></td>
+<td>OMB M-26-15 (juin 2026) : plan de migration fédéral américain, objectif 2030 pour les systèmes prioritaires ; éléments minimaux CBOM attendus de CISA/NIST (EO 14412, mars 2027)</td>
+<td>Les appels d'offres publics et grands comptes vont exiger plans et inventaires cryptographiques</td>
+</tr>
+<tr>
+<td><strong>2027</strong></td>
+<td>ANSSI : objectif d'exigences PQC pour l'entrée en qualification de produits ; CNSA 2.0 : nouveaux logiciels/firmwares (systèmes de sécurité nationale US)</td>
+<td>Anticiper dans les feuilles de route produits et achats</td>
+</tr>
+<tr>
+<td><strong>2030</strong></td>
+<td>NIST IR 8547 : dépréciation des algorithmes asymétriques classiques ; CNSA 2.0 : systèmes NSS ; ANSSI : pas d'achat de produits sans PQC raisonnable après 2030</td>
+<td>Ne pas lancer de nouveaux systèmes dépendant uniquement de RSA/ECC au-delà de cette échéance</td>
+</tr>
+<tr>
+<td><strong>2033</strong></td>
+<td>CNSA 2.0 : exclusivité PQC pour les systèmes NSS</td>
+<td>Les systèmes de sécurité nationale américains doivent avoir achevé leur migration</td>
+</tr>
+<tr>
+<td><strong>2035</strong></td>
+<td>NIST IR 8547 : interdiction des classiques ; objectif global US et UK</td>
+<td>Migration complète attendue</td>
+</tr>
+<tr>
+<td><strong>2028 / 2031 / 2035</strong></td>
+<td>NCSC (UK) : découverte et plan / premières migrations prioritaires / migration complète</td>
+<td>Jalons de planification utiles pour toute organisation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Plan de migration en cinq étapes</strong> :</p>
+<ol>
+<li><strong>Inventorier</strong> : cartographier les usages cryptographiques (TLS, signatures, certificats, coffres, disques, sauvegardes, code, firmware, tokens). Produire un <strong>CBOM</strong> (CycloneDX 1.7, complété par les champs de migration PQC à venir en 2.0) et le maintenir dans le temps. Outils : inventaire des certificats, scanners réseau, analyse de code, SCA, cdxgen/CBOMkit selon la maturité.</li>
+<li><strong>Prioriser</strong> : données à longue durée de vie et secrets d'affaires d'abord ; matériel et firmware avec cycle de vie long ; dépendances externes (fournisseurs, HSM, PKI, CDN).</li>
+<li><strong>Agilité crypto</strong> : abstraire les algorithmes dans la configuration, éviter les tailles et algorithmes codés en dur, s'assurer que bibliothèques et terminaux supportent la mise à jour, préférer TLS 1.3 et les modes hybrides pour les échanges de clés.</li>
+<li><strong>Migrer par vagues</strong> : échanges de clés hybrides (par exemple <code>X25519MLKEM768</code>, combinaison X25519 + ML-KEM-768) là où c'est supporté ; signatures PQC pour la signature de code et de firmware (ML-DSA, LMS/XMSS selon les contraintes) ; PKI et certificats prêts pour les nouveaux algorithmes.</li>
+<li><strong>Vérifier et documenter</strong> : tests de performance, compatibilité, plan de repli, preuves pour les clients et régulateurs.</li>
+</ol>
+<p><strong>Exemple de ligne d'inventaire crypto (CBOM simplifié)</strong> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Système</th>
+<th>Usage</th>
+<th>Algorithme actuel</th>
+<th>Durée des données</th>
+<th>Cible</th>
+<th>Échéance</th>
+<th>Propriétaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API paiements</td>
+<td>TLS entrant</td>
+<td>TLS 1.2, ECDHE-P256, RSA-2048</td>
+<td>7 ans</td>
+<td>TLS 1.3 hybride X25519MLKEM768 + ML-DSA</td>
+<td>2028</td>
+<td>Équipe paiements</td>
+</tr>
+<tr>
+<td>Signature des binaires</td>
+<td>Signature de code</td>
+<td>RSA-3072 / SHA-256</td>
+<td>10 ans</td>
+<td>ML-DSA-65 (ou hybride)</td>
+<td>2027</td>
+<td>Plateforme</td>
+</tr>
+<tr>
+<td>Sauvegardes clients</td>
+<td>Chiffrement au repos</td>
+<td>AES-256-GCM (clé KMS)</td>
+<td>10 ans+</td>
+<td>Conservé (symétrique), clé KMS PQC-ready</td>
+<td>2030</td>
+<td>Infra</td>
+</tr>
+<tr>
+<td>VPN partenaires</td>
+<td>Échange de clés</td>
+<td>IKEv2, ECDH P-256</td>
+<td>5 ans</td>
+<td>ML-KEM hybride</td>
+<td>2029</td>
+<td>Réseau</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le CBOM CycloneDX 1.7 permet de décrire des actifs cryptographiques dans un format lisible par machine. Exemple minimal d'un composant de type <code>cryptographic-asset</code> :</p>
+<pre><code class="language-json">{
+  &quot;bomFormat&quot;: &quot;CycloneDX&quot;,
+  &quot;specVersion&quot;: &quot;1.7&quot;,
+  &quot;components&quot;: [
+    {
+      &quot;type&quot;: &quot;cryptographic-asset&quot;,
+      &quot;bom-ref&quot;: &quot;crypto/tls-legacy&quot;,
+      &quot;name&quot;: &quot;TLS 1.2 - ECDHE-RSA-AES128-GCM-SHA256&quot;,
+      &quot;cryptoProperties&quot;: {
+        &quot;assetType&quot;: &quot;protocol&quot;,
+        &quot;protocolProperties&quot;: {
+          &quot;type&quot;: &quot;tls&quot;,
+          &quot;version&quot;: &quot;1.2&quot;,
+          &quot;cipherSuites&quot;: [
+            { &quot;name&quot;: &quot;TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256&quot; }
+          ]
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>Les champs exacts dépendent du profil et de la version ; l'important est de relier chaque actif à un <strong>propriétaire</strong>, un <strong>usage</strong>, une <strong>durée de vie des données</strong>, un <strong>algorithme</strong> et une <strong>échéance</strong>. L'EO 14412 fixe au <strong>19 mars 2027</strong> l'échéance pour les éléments CBOM minimaux ; mieux vaut un inventaire partiel, automatisé et mis à jour qu'un projet exhaustif reporté.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Penser que « c'est pour 2035 ». Les échéances de migration des signatures et des systèmes à longue durée de vie sont déjà là (2027-2030 pour les marchés publics et certains secteurs), et un inventaire crypto complet prend souvent 12 à 18 mois dans une grande organisation. Commencez par le CBOM et l'agilité.</p>
+</blockquote>
+<h2 id="74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</h2>
+<p><strong>Objectif</strong> : écrire, tester et intégrer des politiques d'infrastructure sur un plan Terraform, corriger l'IaC, prouver la gate CI, puis amorcer un inventaire cryptographique.</p>
+<p><strong>Prérequis</strong> : <code>terraform</code> ou <code>tofu</code> (OpenTofu), <code>conftest</code>, <code>checkov</code> et/ou <code>trivy</code>, <code>jq</code>, <code>git</code>. Aucun compte cloud n'est nécessaire : le provider AWS est configuré avec des identifiants factices et des validations désactivées pour permettre le plan hors ligne (après téléchargement du provider par <code>init</code>).</p>
+<h3 id="etape-1-creer-un-depot-terraform-volontairement-mauvais-20-min">Étape 1 — Créer un dépôt Terraform volontairement mauvais (20 min)</h3>
+<pre><code class="language-bash">mkdir -p tp7/policy &amp;&amp; cd tp7
+cat &gt; versions.tf &lt;&lt;'EOF'
+terraform {
+  required_version = &quot;&gt;= 1.8&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 5.0&quot;
+    }
+  }
+}
+
+provider &quot;aws&quot; {
+  region                      = &quot;eu-west-1&quot;
+  access_key                  = &quot;test&quot;
+  secret_key                  = &quot;test&quot;
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+}
+EOF
+
+cat &gt; main.tf &lt;&lt;'EOF'
+resource &quot;aws_s3_bucket&quot; &quot;public&quot; {
+  bucket = &quot;acme-tp7-public-12345&quot;
+}
+
+resource &quot;aws_s3_bucket_acl&quot; &quot;public&quot; {
+  bucket = aws_s3_bucket.public.id
+  acl    = &quot;public-read&quot;
+}
+
+resource &quot;aws_s3_bucket_public_access_block&quot; &quot;public&quot; {
+  bucket                  = aws_s3_bucket.public.id
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
+}
+
+resource &quot;aws_ebs_volume&quot; &quot;data&quot; {
+  availability_zone = &quot;eu-west-1a&quot;
+  size              = 10
+  encrypted         = false
+}
+
+resource &quot;aws_db_instance&quot; &quot;main&quot; {
+  identifier          = &quot;tp7-db&quot;
+  engine              = &quot;postgres&quot;
+  instance_class      = &quot;db.t3.micro&quot;
+  allocated_storage   = 20
+  username            = &quot;app&quot;
+  password            = &quot;exemple-non-secret&quot;
+  skip_final_snapshot = true
+  publicly_accessible = true
+}
+EOF
+
+git init -b main &amp;&amp; git add . &amp;&amp; git commit -m &quot;infrastructure initiale (non conforme)&quot;
+terraform init -input=false
+terraform plan -input=false -out=tfplan
+terraform show -json tfplan &gt; plan.json
+jq '.resource_changes | length' plan.json
+# 5  (les 5 ressources du plan)
+</code></pre>
+<p>Si <code>terraform init</code> échoue faute de réseau, utilisez un miroir de providers ou un environnement avec accès au registre. Si <code>plan</code> échoue sur des données de provider, vérifiez que les options <code>skip_*</code> sont présentes et qu'aucune ressource ne dépend d'un data source AWS.</p>
+<h3 id="etape-2-analyse-statique-et-constats-20-min">Étape 2 — Analyse statique et constats (20 min)</h3>
+<pre><code class="language-bash">checkov -d . --framework terraform --output sarif --output-file checkov.sarif || true
+trivy config --severity HIGH,CRITICAL --format sarif --output trivy-config.sarif . || true
+
+jq -r '.runs[].results[] | &quot;\(.ruleId)\t\(.level // .properties.severity)\t\(.message.text)&quot;' checkov.sarif | head -20
+jq -r '.runs[].results[] | &quot;\(.ruleId)\t\(.level)\t\(.message.text)&quot;' trivy-config.sarif | head -20
+</code></pre>
+<p><strong>Résultats attendus (indicatifs)</strong> : Checkov remonte des constats du type <code>CKV_AWS_20</code> (bucket S3 avec ACL publique), <code>CKV_AWS_19</code>/<code>CKV_AWS_21</code> (chiffrement/versionnement du bucket), <code>CKV_AWS_3</code> (chiffrement EBS), <code>CKV_AWS_17</code> (RDS publiquement accessible), <code>CKV_AWS_23</code> (security group) ; Trivy remonte des règles <code>AVD-AWS-*</code> équivalentes. Les identifiants exacts évoluent avec les versions : notez pour chaque constat la ressource concernée et le risque. Sélectionnez les 5 plus graves et justifiez.</p>
+<h3 id="etape-3-ecrire-et-tester-les-politiques-rego-30-min">Étape 3 — Écrire et tester les politiques Rego (30 min)</h3>
+<p>Créez <code>policy/terraform/authz.rego</code> avec les règles de la section 7.1 (S3 ACL publique, public access block, EBS non chiffré, RDS publique) et <code>policy/terraform/authz_test.rego</code> avec au moins deux tests (positif et négatif). Puis :</p>
+<pre><code class="language-bash">conftest test plan.json --policy policy/
+</code></pre>
+<p><strong>Résultat attendu</strong> :</p>
+<pre><code class="language-text">FAIL - plan.json - terraform.authz - ACL publique interdite sur aws_s3_bucket_acl.public
+FAIL - plan.json - terraform.authz - block_public_acls doit être true sur aws_s3_bucket_public_access_block.public
+FAIL - plan.json - terraform.authz - Le volume EBS doit être chiffré : aws_ebs_volume.data
+FAIL - plan.json - terraform.authz - La base RDS ne doit pas être publiquement accessible : aws_db_instance.main
+
+4 tests, 0 passed, 0 warnings, 4 failures, 0 exceptions
+</code></pre>
+<p>Testez aussi les fixtures et les tests unitaires :</p>
+<pre><code class="language-bash">conftest verify --policy policy/
+# PASS - policy/terraform/authz_test.rego
+# 2 tests, 2 passed
+</code></pre>
+<p>Ajoutez une règle supplémentaire de votre choix (par exemple interdire les security groups avec ingress <code>0.0.0.0/0</code> sur le port 22, ou imposer <code>storage_encrypted = true</code> sur RDS). Pour la tester, créez un fichier JSON minimal avec <code>resource_changes</code> et vérifiez le refus, puis corrigez la fixture et vérifiez le succès. N'oubliez pas : une règle qui ne s'applique jamais (typologie de ressource mal orthographiée, attribut imbriqué mal lu) ne protège rien.</p>
+<h3 id="etape-4-corriger-liac-et-prouver-le-plan-conforme-25-min">Étape 4 — Corriger l'IaC et prouver le plan conforme (25 min)</h3>
+<p>Corrigez <code>main.tf</code> : supprimez l'ACL publique (ou mettez <code>private</code>), passez les quatre options du public access block à <code>true</code>, <code>encrypted = true</code> sur l'EBS, <code>publicly_accessible = false</code> et <code>storage_encrypted = true</code> sur RDS. Relancez :</p>
+<pre><code class="language-bash">terraform plan -input=false -out=tfplan
+terraform show -json tfplan &gt; plan.json
+conftest test plan.json --policy policy/
+# 4 tests, 4 passed, 0 warnings, 0 failures, 0 exceptions
+</code></pre>
+<p>Si un constat Checkov/Trivy subsiste, décidez : corriger, ou documenter une exception (propriétaire, justification, expiration) dans un fichier versionné. Attention : <code>storage_encrypted = true</code> et <code>encrypted = true</code> suffisent pour les politiques de test, mais en production la politique doit aussi exiger votre <strong>clé KMS</strong> (<code>kms_key_id</code>) et l'absence d'exception.</p>
+<h3 id="etape-5-integrer-la-gate-a-la-ci-20-min">Étape 5 — Intégrer la gate à la CI (20 min)</h3>
+<p>Ajoutez <code>.github/workflows/iac.yml</code> (permissions en lecture seule, actions épinglées, pas de secret cloud pour le plan hors ligne) :</p>
+<pre><code class="language-yaml">name: iac-policy
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  plan-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@&lt;sha-epingle&gt;
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@&lt;sha-epingle&gt;
+        with:
+          tofu_version: &quot;1.10.0&quot;       # épinglez la version utilisée en production
+      - name: Initialiser et planifier
+        run: |
+          set -euo pipefail
+          tofu init -input=false -backend=false
+          tofu plan -input=false -out=tfplan
+          tofu show -json tfplan &gt; plan.json
+      - name: Installer conftest (version épinglée)
+        run: |
+          set -euo pipefail
+          curl -sSL -o conftest.tgz &quot;https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz&quot;
+          echo &quot;&lt;sha256-verifie&gt;  conftest.tgz&quot; | sha256sum -c -
+          tar -xzf conftest.tgz conftest
+          sudo install -m 0755 conftest /usr/local/bin/conftest
+      - name: Politiques
+        run: conftest test plan.json --policy policy/
+</code></pre>
+<p><strong>Résultat attendu</strong> : le job échoue sur une PR qui réintroduit une ressource non conforme, avec le message Rego dans les logs. Faites le test négatif : modifiez une valeur (par exemple remettez <code>publicly_accessible = true</code>), poussez sur une branche de test et vérifiez que la CI échoue. Puis corrigez et vérifiez que la CI passe. En production, le job d'apply téléchargera l'artefact <code>tfplan</code> produit par le job de plan, et non un plan régénéré.</p>
+<h3 id="etape-6-inventaire-crypto-et-plan-pqc-25-min">Étape 6 — Inventaire crypto et plan PQC (25 min)</h3>
+<p>Créez <code>cbom-inventaire.md</code> (ou <code>.csv</code>) avec 10 systèmes ou flux utilisant TLS, certificats ou signatures dans un scénario fictif (votre entreprise ou un cas réaliste : API publique, VPN, signature de code, sauvegardes, identité OIDC, messagerie, base de données, CDN, certificats internes, firmware). Pour chacun, renseignez : système, usage, algorithme actuel, durée de vie des données, criticité, cible, échéance, propriétaire.</p>
+<p>Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plus urgents ou à plus longue durée de vie). Justifiez l'ordre : données à longue durée de vie d'abord, matériel/firmware au cycle de vie long, dépendances externes, puis le reste. Optionnel : générez un fichier CycloneDX 1.7 de démonstration contenant au moins un composant <code>cryptographic-asset</code> et validez-le avec <code>jq '.specVersion, .components[0].type' cbom.json</code>.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terraform init</code> ne télécharge pas le provider</td>
+<td>Pas de réseau ou registre bloqué</td>
+<td>Utiliser un miroir de providers, ou exécuter dans un environnement avec accès registre</td>
+</tr>
+<tr>
+<td><code>terraform plan</code> échoue avec des identifiants AWS invalides</td>
+<td>Options <code>skip_*</code> manquantes ou data source</td>
+<td>Ajouter les options dans le provider ; éviter les data sources pour le TP</td>
+</tr>
+<tr>
+<td><code>terraform plan</code> demande un backend</td>
+<td>Backend S3 configuré ou variables d'environnement</td>
+<td>Pour le TP, garder le backend local ; pour la production, utiliser le backend distant prévu</td>
+</tr>
+<tr>
+<td><code>conftest test</code> ne remonte rien</td>
+<td>Politique dans un mauvais package ou <code>plan.json</code> vide</td>
+<td>Vérifier <code>package terraform.authz</code>, <code>jq '.resource_changes | length' plan.json</code>, chemin <code>--policy policy/</code></td>
+</tr>
+<tr>
+<td><code>conftest verify</code> échoue</td>
+<td>Tests Rego mal formés ou import incorrect</td>
+<td>Vérifier <code>import data.terraform.authz</code> et la structure <code>input</code> attendue ; lancer <code>opa test policy/</code> pour le détail</td>
+</tr>
+<tr>
+<td>La CI échoue à <code>tofu plan</code></td>
+<td>Credentials AWS absents ou backend non désactivé</td>
+<td>Pour le TP, conserver les identifiants factices et <code>-backend=false</code> ; en production, utiliser OIDC et un backend configuré</td>
+</tr>
+<tr>
+<td><code>checkov</code> ne scanne pas Terraform</td>
+<td>Framework non détecté ou chemin incorrect</td>
+<td>Préciser <code>--framework terraform</code> et <code>-d .</code>, vérifier la version</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critères de réussite</strong> : politiques Rego testées positivement et négativement ; gate CI efficace (test négatif observé) ; plan corrigé conforme ; état Terraform distant chiffré et verrouillé dans l'architecture cible ; inventaire crypto priorisé avec échéances et propriétaires.</p>
+<h2 id="75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi le fichier d'état Terraform doit-il être protégé comme un secret, même s'il ne contient « que » des identifiants de ressources ?</li>
+<li>Pourquoi faut-il appliquer le plan relu et non régénérer un plan au moment de l'apply ?</li>
+<li>Quelle est la différence entre un scanner IaC (Checkov/Trivy) et une politique Rego/Conftest ? Pourquoi faut-il les deux ?</li>
+<li>Pourquoi les SCP/Azure Policy/Org Policy sont-ils plus robustes qu'une politique IAM locale pour protéger le journal d'audit ?</li>
+<li>Qu'est-ce qu'une permission boundary et quel problème résout-elle ?</li>
+<li>Expliquez le principe de SPIFFE/SPIRE et un risque d'une attestation mal configurée.</li>
+<li>Pourquoi la menace « harvest now, decrypt later » concerne-t-elle des données chiffrées aujourd'hui, et quels systèmes prioriser ?</li>
+<li>Que doit contenir minimalement un CBOM, et pourquoi l'échéance de mars 2027 (EO 14412) est-elle un sujet d'ingénierie et pas seulement de conformité ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés ; une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies. Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.</li>
+<li>Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées). L'artefact de plan relu et évalué par les politiques doit être celui appliqué.</li>
+<li>Le scanner couvre un large catalogue de mauvaises configurations connues ; la politique exprime les règles et exceptions propres à l'organisation. Le scanner apporte la couverture, la politique la décision et la traçabilité.</li>
+<li>Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion). Protéger l'audit par IAM locale ne résiste pas à un admin compromis.</li>
+<li>Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques. Elle ne remplace pas le moindre privilège.</li>
+<li>SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud. Risque : un sélecteur trop large (par exemple <code>unix:uid:0</code>) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources ; l'attestation doit être spécifique et testée.</li>
+<li>Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique. Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.</li>
+<li>Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie. L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- L'IaC concentre des privilèges : <strong>état protégé, plan relu, apply isolé, dérive surveillée</strong>.
+- <strong>Scanners pour la couverture, politiques maison pour vos règles</strong>, avec tests et messages actionnables.
+- Le socle cloud tient en peu de principes : <strong>identités fortes et éphémères, refus de l'exposition publique, chiffrement, journalisation, segmentation, sauvegardes testées</strong>.
+- Le post-quantique est un programme de gouvernance et d'ingénierie : <strong>inventaire (CBOM), agilité, migration par vagues, preuves</strong>.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 — Runtime, détection et réponse à incident →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

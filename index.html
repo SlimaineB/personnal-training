@@ -253,6 +253,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-brand">DevSecOps en pratique <small>édition 2026</small></div>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="modules/index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
 </nav>
@@ -280,14 +281,14 @@ body.drawer-open{overflow:hidden}
     </div>
     <div class="cover-bottom">
       <div><strong>Public</strong>DevOps, SRE, platform &amp; security engineers seniors, tech leads, architectes</div>
-      <div><strong>Format</strong>Auto-rythmé ou 3 jours en présentiel &middot; ~24 h</div>
+      <div><strong>Format</strong>Auto-rythmé ou 6 jours en présentiel &middot; ~46 h</div>
       <div><strong>Prérequis</strong>Git, CI/CD, conteneurs, Linux et notions cloud</div>
     </div>
   </header>
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox).</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -8573,7 +8574,7 @@ Les URL et versions évoluent. Avant de citer une référence en audit ou dans u
   var closeBtn = document.getElementById('closeDrawer');
   var target = document.getElementById('drawerToc');
   var src = document.querySelector('.toc-box .toc-list');
-  if (src && target) target.appendChild(src.cloneNode(true));
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
 
   function openDrawer() {
     if (!drawer) return;

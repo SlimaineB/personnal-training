@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 8 — Runtime, détection et réponse à incident — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 8 — Runtime, détection et réponse à incident — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 8 — Runtime, détection et réponse à incident</span></p>
+<h1 id="module-8-runtime-detection-et-reponse-a-incident">Module 8 — Runtime, détection et réponse à incident</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Concevoir une télémétrie de sécurité exploitable : sources, normalisation, corrélation, conservation, intégrité.</li>
+<li>Écrire des détections à faible bruit (Falco, Sigma, requêtes SIEM) et les relier à des procédures.</li>
+<li>Conduire la réponse à incident sur les scénarios de supply chain et de runtime : jeton CI volé, paquet malveillant, image compromise, secret fuité, compte cloud ou cluster compromis.</li>
+<li>Maîtriser les obligations de notification (NIS2, CRA, DORA, RGPD, AI Act) et les intégrer dans un playbook avec des horloges.</li>
+<li>Organiser des exercices sur table, des exercices purple team et une boucle d'amélioration continue.</li>
+<li>Produire dans le TP un playbook d'une page, animer un exercice sur table et écrire une détection testable.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 2, 4, 6 · <strong>TP associé</strong> : TP 8.</p>
+<h2 id="81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</h2>
+<p>Les contrôles préventifs échouent toujours quelque part : une image signée saine exécute une charge compromise, un jeton volé est utilisé depuis un pays inattendu, un mainteneur légitime publie une version malveillante, une PR de fork empoisonne un cache. La sécurité à l'exécution consiste à répondre à trois questions : <strong>qu'est-ce qui est anormal ?</strong>, <strong>est-ce que je peux le prouver ?</strong>, <strong>que fait-on dans les 15 minutes ?</strong></p>
+<p>Un incident de supply chain moderne ne laisse pas un seul log spectaculaire. Il laisse une <strong>traînée</strong> répartie entre le SCM, la CI, le registre, le cloud et le runtime :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Temps</th>
+<th>Signal</th>
+<th>Source</th>
+<th>Ce qu'il faut avoir pour le voir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J-3</td>
+<td>PR de fork avec un titre ou un fichier suspect</td>
+<td>SCM (audit, events, logs de workflow)</td>
+<td>Journalisation des métadonnées de PR et des modifications de fichiers</td>
+</tr>
+<tr>
+<td>J-3</td>
+<td>Workflow <code>pull_request_target</code> déclenché, cache écrit</td>
+<td>CI (logs de job, audit des actions, métriques de cache)</td>
+<td>Logs de workflow exportés, inventaire des caches, alerte sur <code>pull_request_target</code></td>
+</tr>
+<tr>
+<td>J</td>
+<td>Job de release restaure un cache inattendu</td>
+<td>CI</td>
+<td>Logs de restauration de cache et comparaison des clés</td>
+</tr>
+<tr>
+<td>J</td>
+<td>Processus lit <code>/proc/&lt;pid&gt;/mem</code> ou <code>/proc/self/environ</code></td>
+<td>Runtime (Falco, eBPF)</td>
+<td>Règle d'accès aux environnements/mémoire de processus</td>
+</tr>
+<tr>
+<td>J</td>
+<td>Jeton OIDC demandé et utilisé pour publier</td>
+<td>SCM/registre</td>
+<td>Audit des demandes OIDC, journaux de publication</td>
+</tr>
+<tr>
+<td>J</td>
+<td>Version publiée par le workflow légitime avec provenance valide</td>
+<td>Registre</td>
+<td>Comparaison au diff attendu, métadonnées de version, alertes sur publication inattendue</td>
+</tr>
+<tr>
+<td>J+</td>
+<td>Consommateurs installent la version malveillante</td>
+<td>Endpoint, CI des consommateurs</td>
+<td>Télémétrie des postes/runners, logs d'installation, sondes réseau</td>
+</tr>
+</tbody>
+</table></div>
+<p>La détection consiste à <strong>relier ces signaux</strong> et à les transformer en alertes avec un propriétaire et une procédure. Sans corrélation, chaque signal est un événement isolé que personne ne regarde.</p>
+<h3 id="sources-de-telemetrie-a-couvrir">Sources de télémétrie à couvrir</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Événements clés</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fournisseur SCM (GitHub/GitLab)</td>
+<td>Changements de workflows, de règles de branche, d'environnements, d'accès, de webhooks, nouvelles clés/PAT, exports d'audit</td>
+<td>Journal d'audit exporté en continu vers le SIEM, alertes sur événements critiques</td>
+</tr>
+<tr>
+<td>CI/CD</td>
+<td>Débuts/fins de jobs, acteurs, ref, permissions demandées, secrets lus, publications, artefacts, échecs d'OIDC, restaurations de cache</td>
+<td>Les logs de jobs peuvent contenir des données sensibles : accès restreint et masquage</td>
+</tr>
+<tr>
+<td>Registres</td>
+<td>Pousses d'images/paquets, dépassement de tags, suppression, changements de propriétaires, provenance</td>
+<td>Alertes sur pousses inattendues, tags réécrits, paquets hors pipeline</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Journaux d'audit du plan de contrôle, événements de sécurité (GuardDuty/SCC/Defender), flux réseau, changements IAM</td>
+<td>Agrégés dans un compte de logs isolé, immuables</td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td>Audit API server, événements, logs de contrôleurs, télémétrie réseau (Cilium), runtime (Falco/Tetragon), admission</td>
+<td>Corréler avec les métadonnées de workload et le digest d'image</td>
+</tr>
+<tr>
+<td>Identités</td>
+<td>Connexions SSO, MFA, échecs, création de jetons, usage de bris de glace</td>
+<td>Détection des voyages impossibles et des nouveaux appareils</td>
+</tr>
+<tr>
+<td>Applicatif</td>
+<td>Événements d'authentification, autorisation, erreurs, accès aux données, WAF</td>
+<td>Format structuré, sans secrets ni PII inutiles</td>
+</tr>
+<tr>
+<td>Endpoint / poste développeur</td>
+<td>Processus, extensions IDE, accès fichiers sensibles, installations de paquets</td>
+<td>Souvent le maillon faible ; EDR et allowlist d'extensions</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="principes-de-conception">Principes de conception</h3>
+<ul>
+<li><strong>Centraliser et corréler</strong> : un SIEM ou un lac de données de sécurité, avec un modèle de temps commun (NTP fiable, UTC, identifiants de corrélation comme <code>run_id</code>, <code>workflow_ref</code>, <code>digest</code>, <code>pod_uid</code>, <code>repository_id</code>). Sans corrélation entre SCM, CI, registre et cloud, une attaque de supply chain est un ensemble d'événements isolés.</li>
+<li><strong>Intégrité et rétention</strong> : journaux envoyés en quasi-temps réel vers un compte/système non modifiable par l'attaquant (écriture seule, verrouillage d'objet, rétention conforme). Conservez le journal d'audit du SCM et de la CI au moins plusieurs mois (souvent 12 mois ou plus selon les obligations). Un attaquant qui obtient un accès administrateur cherchera d'abord à effacer les journaux : le compte de logs ne doit pas être dans le même périmètre d'identité que la production.</li>
+<li><strong>Minimisation</strong> : ne journalisez pas de secrets, de jetons ni de données personnelles inutiles. Un journal compromis ne doit pas devenir une fuite supplémentaire. Masquez les champs sensibles à l'ingestion, pas seulement à l'affichage.</li>
+<li><strong>Détection as code</strong> : règles versionnées, testées, revues, déployées par pipeline (Sigma, Falco, requêtes SIEM). Chaque détection a un propriétaire, un cas d'usage, un niveau de sévérité et une procédure.</li>
+<li><strong>Qualité avant quantité</strong> : une règle qui produit 200 alertes par jour sera ignorée. Mesurez le taux de faux positifs, le temps de triage et le taux d'alertes ayant conduit à une action. Coupez ou ajustez les règles qui ne servent pas.</li>
+</ul>
+<h3 id="exemple-de-regle-falco">Exemple de règle Falco</h3>
+<pre><code class="language-yaml">- rule: Shell interactif dans un conteneur applicatif
+  desc: Détecte le lancement d'un shell avec TTY dans un conteneur
+  condition: spawned_process and container and proc.name in (bash, sh, dash, zsh) and proc.tty != 0
+  output: &gt;-
+    Shell dans un conteneur (user=%user.name pod=%k8s.pod.name ns=%k8s.ns.name
+    image=%container.image.repository digest=%container.image.digest
+    proc=%proc.name cmdline=%proc.cmdline parent=%proc.pname)
+  priority: WARNING
+  tags: [container, shell]
+</code></pre>
+<p>Les règles par défaut de Falco couvrent déjà de nombreux comportements (shell, écriture de binaires, accès à <code>/etc</code>, <code>setuid</code>, montage, etc.). L'essentiel du travail consiste à <strong>réduire le bruit</strong> (règles par namespace/application, exceptions justifiées), <strong>enrichir le contexte</strong> (digest d'image, identité, propriétaire) et <strong>router</strong> chaque alerte vers une procédure. Une alerte qui n'a pas de runbook est une alerte qui sera ignorée.</p>
+<h3 id="exemple-de-regle-sigma-publication-hors-workflow-de-release">Exemple de règle Sigma : publication hors workflow de release</h3>
+<p>Sigma est un format de règle indépendant du SIEM, convertible vers Splunk, Elastic, Sentinel/KQL, etc. Exemple pour une publication de paquet interne hors du workflow de release attendu :</p>
+<pre><code class="language-yaml">title: Publication de paquet interne hors workflow de release
+id: 3f1c2a9e-7b6d-4e2f-9a11-5c0d8e7b4a21
+status: experimental
+description: Une publication sur le registre interne n'est pas attribuée au workflow de release attendu.
+logsource:
+  product: acme_registry      # logsource personnalisée, à mapper sur vos champs SIEM
+  service: publish
+detection:
+  selection:
+    action: package_publish
+    package.name|startswith: &quot;@acme/&quot;
+  filter_release:
+    actor.type: &quot;github-actions&quot;
+    actor.workflow: &quot;release.yml&quot;
+    actor.ref|startswith: &quot;refs/tags/v&quot;
+  condition: selection and not filter_release
+falsepositives:
+  - Publication manuelle de secours annoncée et approuvée
+level: high
+tags:
+  - attack.t1195.002
+  - attack.defense_evasion
+</code></pre>
+<p>Testez la logique sur quatre cas : publication par le workflow de release sur tag <code>v1.4.2</code> (ne doit pas alerter), publication par un humain (alerte), publication par un job de PR (alerte), publication d'un paquet hors namespace <code>@acme/</code> (ne doit pas alerter). Ajoutez une règle pour les modifications de protection de branche et les ajouts de mainteneurs :</p>
+<pre><code class="language-yaml">title: Modification d'une protection de branche
+id: 9b2e4d77-1c3a-4f0e-8d55-6a7b9c0d1e2f
+status: experimental
+description: Un acteur a modifié ou contourné une règle de protection de branche.
+logsource:
+  product: github
+  service: audit
+detection:
+  selection:
+    action|startswith: &quot;protected_branch.&quot;
+  condition: selection
+level: high
+falsepositives:
+  - Changement de gouvernance planifié et documenté
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+Les journaux d'audit ne sont complets que si vous collectez les bons champs. Un audit GitHub sans <code>actor</code>, <code>repository</code>, <code>workflow_ref</code>, <code>run_id</code> et <code>ref</code> ne permet pas de répondre à « qui a fait quoi, dans quel workflow, sur quelle référence ? ». Définissez votre schéma d'événements avant de choisir l'outil, et testez la collecte par des requêtes réelles (temps de latence, champs manquants, doublons).</p>
+</blockquote>
+<h2 id="82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</h2>
+<p>Un playbook est un document court, testé, avec des rôles, des actions ordonnées, des critères de décision et des preuves. Il ne remplace pas le jugement, mais il évite de chercher un numéro de téléphone à 3 h du matin. Structure type : <strong>déclencheur, rôles, 10 premières actions (0-15 min, 15-60 min, 1-4 h), preuves, escalade, notifications, critères de fin, contacts</strong>.</p>
+<h3 id="scenario-a-jeton-cirunner-compromis">Scénario A — Jeton CI/runner compromis</h3>
+<p><strong>Symptômes</strong> : activité inattendue depuis un runner (appels cloud, pousses de paquets, accès secrets), jeton OIDC utilisé hors fenêtre de job, nouveau processus ou connexion sortante inconnue dans un job, publication déclenchée par un job de PR.</p>
+<p><strong>Horloge 0-15 min — isoler et préserver</strong> :</p>
+<ol>
+<li>Désactiver les workflows concernés ou suspendre le runner (<code>gh api -X PUT repos/acme/app/actions/workflows/release.yml/disable</code> ; sur un runner auto-hébergé, le retirer du service sans l'éteindre si possible pour préserver la mémoire).</li>
+<li>Révoquer les identités dérivées : sessions cloud issues du jeton OIDC (attacher une politique de révocation ou modifier la politique de confiance du rôle pour invalider les sessions), jetons de publication, PAT, secrets présents dans le job. Un jeton OIDC éphémère ne suffit pas : la session cloud qu'il a permis d'obtenir peut durer des heures.</li>
+<li>Préserver : snapshot disque/mémoire du runner si possible, journaux du job, journaux cloud/SCM/registre, artefacts produits, liste des secrets exposés à ce job (variables d'environnement, volumes montés, fichiers de credentials).</li>
+</ol>
+<pre><code class="language-bash"># Exemple : invalider les sessions d'un rôle AWS via la politique gérée de révocation
+aws iam attach-role-policy --role-name gha-app-release \
+  --policy-arn arn:aws:iam::aws:policy/AWSRevokeOlderSessions
+# Exemple : désactiver une clé d'accès (si des clés statiques existent encore)
+aws iam update-access-key --user-name ci-deploy --access-key-id AKIA... --status Inactive
+</code></pre>
+<p><strong>Horloge 15-60 min — évaluer la propagation</strong> :</p>
+<ul>
+<li>Quels registres, dépôts, rôles cloud, coffres et clusters étaient accessibles depuis ce runner ? Lister les permissions du jeton et des identités cloud associées.</li>
+<li>Chercher des pousses ou modifications non autorisées : nouvelles versions de paquets, tags d'images, releases, modifications de workflows, webhooks, clés SSH, PAT, membres ajoutés, rôles IAM créés.</li>
+<li>Comparer les artefacts publiés aux builds attendus : digests, SBOM, diff de contenu, provenance. Une provenance valide ne prouve pas l'absence de compromission (Module 5).</li>
+</ul>
+<p><strong>Horloge 1-4 h — contenir la publication</strong> :</p>
+<ul>
+<li>Geler les publications du dépôt et des registres concernés ; contacter les mainteneurs et les registres si des versions malveillantes ont été publiées ; préparer un avis de sécurité et une version corrigée.</li>
+<li>Identifier les consommateurs des versions suspectes via les SBOM et les journaux d'installation ; prioriser les organisations exposées.</li>
+</ul>
+<h3 id="scenario-b-version-malveillante-publiee-dependance-ou-paquet-interne">Scénario B — Version malveillante publiée (dépendance ou paquet interne)</h3>
+<p><strong>Symptômes</strong> : alerte d'un registre ou d'un chercheur, comportement anormal à l'installation, publication inattendue depuis votre pipeline, script d'installation modifié.</p>
+<ol>
+<li><strong>Identifier l'ampleur</strong> : versions et écosystèmes concernés, fenêtre temporelle, consommateurs (SBOM, journaux d'installation, registres internes), mécanisme d'exécution (script d'installation, import, binaire, charge utile distante).</li>
+<li><strong>Bloquer</strong> : quarantaine dans le registre privé/proxy, blocage de version dans les lockfiles, révocation des jetons de publication, désactivation du trusted publishing si le workflow est suspect. Publier un avis de sécurité et, dans la mesure du possible, déprécier/yanker les versions fautives. Attention : supprimer une version ne supprime pas l'infection chez les consommateurs déjà touchés.</li>
+<li><strong>Éradiquer côté consommateurs</strong> : les runners et postes touchés ont probablement exposé leurs secrets (variables d'environnement, fichiers de credentials, jetons). Faire tourner <strong>tous</strong> les secrets présents pendant l'exécution : npm, PyPI, cloud, Vault, SSH, Kubernetes, variables CI. Rechercher la persistance (hooks, workflows modifiés, clés ajoutées, packages installés).</li>
+<li><strong>Revoir la chaîne</strong> : le workflow de publication a-t-il exécuté du code non fiable ? Le cache a-t-il été empoisonné ? Les jetons étaient-ils trop larges ? Le délai d'adoption a-t-il été respecté ? Le registre interne a-t-il appliqué une quarantaine ?</li>
+<li><strong>Publier et prouver</strong> : version corrigée signée, attestation de provenance, SBOM; communication aux clients et aux autorités si le CRA s'applique.</li>
+</ol>
+<h3 id="scenario-c-image-compromise-ou-charge-malveillante-en-production">Scénario C — Image compromise ou charge malveillante en production</h3>
+<p><strong>Symptômes</strong> : alerte d'admission contournée, signature invalide, alerte Falco (shell, minage, connexion sortante), pic d'erreurs, comportement cryptographique anormal, tentative d'accès à l'API Kubernetes.</p>
+<ol>
+<li><strong>Confirmer</strong> : identifier le workload, le digest, le nœud, l'identité, l'heure de démarrage, les signaux réseau. Vérifier que l'image correspond au digest attendu et que la signature/provenance est valide ; si l'admission a été contournée, chercher la faille dans le webhook ou dans un compte administrateur.</li>
+<li><strong>Contenir</strong> : cordonner le nœud concerné (<code>kubectl cordon &lt;node&gt;</code>), isoler le Pod par une politique réseau de quarantaine (ou supprimer le Pod s'il est stateless, après capture), révoquer les identifiants de charge de travail (jetons projetés, credentials cloud), bloquer la sortie réseau du namespace.</li>
+<li><strong>Préserver</strong> : logs du Pod (y compris logs précédents), événements Kubernetes, journaux d'audit, capture réseau si nécessaire, image et SBOM, état du nœud (snapshot disque, mémoire si possible). Ne détruisez pas le Pod avant d'avoir collecté les preuves.</li>
+<li><strong>Analyser</strong> : comment l'image est-elle arrivée là ? Signature non vérifiée ? Registre compromis ? Pipeline détourné ? Vulnérabilité applicative exploitée ? Identité de workload trop permissive ? Le Pod a-t-il appelé l'API Kubernetes ou le cloud ?</li>
+<li><strong>Reconstruire</strong> : redéployer à partir d'un digest vérifié, rotation des secrets, surveillance renforcée, revue des politiques d'admission et de réseau.</li>
+</ol>
+<pre><code class="language-bash"># Contention et préservation (exemple ; adapter les noms)
+kubectl cordon node-worker-2
+kubectl label pod app-7f9c8d -n app quarantine=true --overwrite
+kubectl apply -n app -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: quarantaine
+  namespace: app
+spec:
+  podSelector:
+    matchLabels: {quarantine: &quot;true&quot;}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress: []
+EOF
+kubectl logs -n app app-7f9c8d --previous &gt; pod-app-previous.log
+kubectl get events -n app --sort-by=.lastTimestamp &gt; events-app.txt
+kubectl get pod -n app app-7f9c8d -o yaml &gt; pod-app.yaml
+</code></pre>
+<p><code>kubectl drain</code> peut supprimer des Pods et des données éphémères : ne l'utilisez qu'après avoir décidé ce que vous voulez préserver, et jamais comme première action réflexe sur un nœud suspect.</p>
+<h3 id="scenario-d-fuite-de-secret-ou-didentite">Scénario D — Fuite de secret ou d'identité</h3>
+<p>Voir Module 2 : <strong>révoquer d'abord, enquêter ensuite, nettoyer l'historique en dernier</strong>. Ajoutez la recherche d'usage dans les journaux d'audit (dates, IP, user-agent, opérations), la notification aux propriétaires des systèmes concernés, et la rotation de tous les secrets qui partageaient le même périmètre de confiance (un secret peut en entraîner d'autres : clés de déploiement, webhooks, connexions de base, jetons cloud). Documentez l'incident et la rotation dans un registre.</p>
+<h3 id="scenario-e-compromission-de-compte-cloud-ou-de-cluster">Scénario E — Compromission de compte cloud ou de cluster</h3>
+<ol>
+<li><strong>Isoler</strong> : révoquer les sessions, désactiver les clés, bloquer l'identité compromise, restreindre la politique réseau du compte/cluster, préserver l'accès de l'équipe d'incident via un chemin de bris de glace.</li>
+<li><strong>Cartographier</strong> : quelles ressources ont été créées, modifiées, exfiltrées ? Nouveaux rôles, clés, utilisateurs, règles de pare-feu, buckets, snapshots, webhooks, DaemonSets, CronJobs, admission webhooks ?</li>
+<li><strong>Éradiquer</strong> : supprimer la persistance (clés, rôles, webhooks, workloads, DaemonSets, admission webhooks, CronJobs), faire tourner les secrets.</li>
+<li><strong>Restaurer</strong> : depuis des sauvegardes saines vérifiées, pas depuis des snapshots potentiellement compromis. Testez la restauration avant de basculer la production.</li>
+<li><strong>Notifier</strong> : selon la matrice réglementaire (section 8.3).</li>
+</ol>
+<blockquote>
+<p><strong>Règle d'or</strong>
+Pendant les 30 premières minutes, privilégiez <strong>isoler, révoquer, préserver</strong>. Les analyses profondes viennent après. Un incident de supply chain se propage par les identifiants : chaque minute sans rotation est une minute où l'attaquant peut pousser une nouvelle version malveillante.</p>
+</blockquote>
+<h2 id="83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</h2>
+<p>Les délais courent à partir de la <strong>connaissance</strong> de l'incident ou de sa <strong>classification</strong>. Préparez les modèles, les contacts et les rôles <strong>avant</strong> l'incident. Trois règles pratiques : une personne d'astreinte <strong>qualifie</strong> l'incident dans les 30 premières minutes ; une personne chargée de la <strong>rédaction</strong> prépare l'alerte initiale pendant que les techniciens contiennent ; un <strong>responsable conformité</strong> valide le canal et le contenu juridique.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cadre</th>
+<th>Qui est concerné</th>
+<th>Première échéance</th>
+<th>Suite</th>
+<th>Canal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NIS2</strong> (entités essentielles/importantes)</td>
+<td>Selon transposition nationale ; 24 des 27 États membres avaient transposé en décembre 2026 ; paquet simplification du 20 janvier 2026 à surveiller</td>
+<td><strong>Alerte précoce sous 24 h</strong></td>
+<td>Notification d'incident sous <strong>72 h</strong>, rapport final sous <strong>1 mois</strong> (et rapport intermédiaire sur demande)</td>
+<td>CSIRT national / autorité compétente</td>
+</tr>
+<tr>
+<td><strong>CRA</strong> (fabricants de produits avec éléments numériques)</td>
+<td>Vulnérabilités activement exploitées et incidents graves ; en vigueur depuis le 10 décembre 2024, signalement depuis le <strong>11 septembre 2026</strong>, application complète le <strong>11 décembre 2027</strong></td>
+<td><strong>Alerte précoce sous 24 h</strong></td>
+<td>Notification sous <strong>72 h</strong> ; rapport final <strong>14 jours</strong> après correctif/mitigation disponible pour une vulnérabilité exploitée, <strong>1 mois</strong> pour un incident grave</td>
+<td>Plateforme unique de signalement d'ENISA (transmise au CSIRT)</td>
+</tr>
+<tr>
+<td><strong>DORA</strong> (entités financières et prestataires TIC critiques)</td>
+<td>Incidents TIC majeurs ; applicable depuis le 17 janvier 2025 ; RTS signalement : Règlement délégué (UE) 2025/301, applicable le 12 mars 2025</td>
+<td>Notification initiale <strong>dans les 4 h suivant la classification</strong> et au plus tard <strong>24 h après la connaissance</strong></td>
+<td>Rapport intermédiaire sous <strong>72 h</strong> après la notification initiale ; rapport final sous <strong>1 mois</strong> après le rapport intermédiaire</td>
+<td>Autorité compétente</td>
+</tr>
+<tr>
+<td><strong>RGPD</strong></td>
+<td>Violation de données personnelles</td>
+<td><strong>72 h</strong> pour notifier l'autorité de contrôle (sauf risque improbable)</td>
+<td>Notification aux personnes concernées si risque élevé ; documentation interne dans tous les cas (registre des violations)</td>
+<td>CNIL ou autorité nationale</td>
+</tr>
+<tr>
+<td><strong>AI Act</strong></td>
+<td>Selon les rôles et les obligations applicables ; GPAI depuis le 2 août 2025 ; application générale/transparence art. 50 et pouvoirs d'exécution au 2 août 2026 ; AI Omnibus (UE) 2026/1744 en vigueur le 27 juillet 2026 ; annexe III au 2 décembre 2027 ; annexe I au 2 août 2028 ; marquage synthétique au 2 décembre 2026</td>
+<td>Selon les dispositions applicables et l'échéancier en vigueur (voir Module 10)</td>
+<td>—</td>
+<td>Autorités nationales / Bureau IA</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sanctions à connaître pour dimensionner la gouvernance</strong> : NIS2 prévoit jusqu'à <strong>10 M€ ou 2 % du chiffre d'affaires mondial</strong> pour les entités essentielles et <strong>7 M€ ou 1,4 %</strong> pour les entités importantes ; le RGPD jusqu'à 4 % du chiffre d'affaires mondial ou 20 M€ ; le CRA et DORA ont leurs propres régimes de sanctions. Ces montants expliquent pourquoi les playbooks et les preuves ne sont pas optionnels.</p>
+<p><strong>Exemple d'horloge DORA</strong> : détection à 10 h 05, classification « incident TIC majeur » à 11 h 20 → notification initiale au plus tard à <strong>15 h 20</strong> (4 h après classification) et de toute façon avant <strong>10 h 05 le lendemain</strong> (24 h après connaissance). Rapport intermédiaire à 15 h 20 + 72 h, rapport final un mois après. Préparez le formulaire, les identifiants de l'entité et les contacts à l'avance.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Les délais réglementaires ne sont pas un plan d'incident. Ils supposent que vous savez <strong>qualifier</strong> l'incident (grave ? majeur ? significatif ?), que vous avez un contact et un mandataire, et que vous pouvez rédiger un premier rapport en quelques heures. Organisez la qualification et la rédaction comme une compétence d'astreinte, pas comme une improvisation juridique au milieu de la nuit. Un incident technique peut déclencher plusieurs cadres à la fois : cartographiez vos obligations par entité et par produit <strong>avant</strong> l'incident.</p>
+</blockquote>
+<h2 id="84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</h2>
+<ul>
+<li><strong>Exercices sur table (tabletop)</strong> : 90 minutes, scénario réaliste, participants techniques + juridique + communication + direction. On teste les décisions, les rôles et les délais, pas les outils. Exemple : « un paquet npm interne auquel toutes les équipes sont abonnées publie une version qui exfiltre les jetons vers un VPS ; le mainteneur dit que son compte a été compromis ». Faites-le au moins deux fois par an, et faites tourner les rôles.</li>
+<li><strong>Red team / purple team</strong> : des attaques scénarisées contre la chaîne (PR malveillante, compromission de runner, usurpation d'identité, injection de dépendance, empoisonnement de cache) permettent de vérifier la détection et la réponse. Les résultats alimentent les règles de détection et les contrôles préventifs. Un exercice purple team réussi produit des détections nouvelles ou améliorées, pas seulement un rapport.</li>
+<li><strong>TLPT</strong> (pour les entités concernées par DORA) : tests d'intrusion pilotés par la menace, avec un périmètre incluant souvent la production, réalisés par des testeurs qualifiés et encadrés par les autorités.</li>
+<li><strong>Post-mortem sans blâme</strong> : chronologie, cause racine, contrôles qui ont manqué ou fonctionné, actions avec propriétaire et échéance, mise à jour des playbooks et des détections. Un incident sans mise à jour des détections se reproduira.</li>
+<li><strong>Métriques de réponse</strong> : temps de détection (MTTD), temps de containment, temps de rotation des secrets, temps de publication d'un avis, délai de notification, pourcentage d'alertes ayant conduit à une action, couverture des scénarios testés. Suivez aussi le <strong>temps de restauration</strong> et le taux de playbooks à jour.</li>
+</ul>
+<p><strong>Exemple de compte rendu de tabletop</strong> : scénario, participants et rôles, chronologie des décisions (avec horodatage), injections et réactions, écarts constatés (par exemple « la révocation des sessions cloud a pris 45 minutes car personne ne connaissait la commande »), actions SMART (5 à 10 maximum), date de re-test. Un tabletop sans actions datées est un théâtre.</p>
+<h2 id="85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</h2>
+<p><strong>Objectif</strong> : produire un playbook testable, animer un exercice de 60 à 90 minutes, et écrire des détections vérifiées sur des cas positifs et négatifs.</p>
+<h3 id="partie-1-playbook-jeton-de-publication-vole-30-min-en-binome">Partie 1 — Playbook « jeton de publication volé » (30 min, en binôme)</h3>
+<p>Rédigez un playbook d'une page pour le scénario suivant : votre CI publie un paquet interne sur un registre ; une alerte de sécurité indique qu'une version inconnue a été publiée un samedi à 3 h du matin. Le journal du workflow montre qu'un job de PR a utilisé un jeton de publication.</p>
+<p>Le playbook doit tenir sur une page et contenir :</p>
+<pre><code class="language-markdown"># Playbook — Publication non autorisée d'un paquet interne
+Déclencheur :
+Rôles : incident commander / astreinte technique / communication / juridique-conformité / registre-mainteneur
+Critères de gravité (P1/P2/P3) :
+
+## 0-15 min — Isoler, révoquer, préserver
+1. ... (commande ou action, responsable, durée cible)
+...
+## 15-60 min — Évaluer la propagation
+...
+## 1-4 h — Contenir, corriger, notifier
+...
+## Preuves à collecter
+...
+## Escalade et notifications (interne, clients, registre, autorité)
+...
+## Critères de fin d'incident
+...
+</code></pre>
+<p>Contraintes : toute action doit être réalisable en moins de 15 minutes par la personne d'astreinte (commandes prêtes ou liens vers les procédures) ; les actions sont ordonnées par priorité ; les preuves sont nommées précisément ; les notifications sont décidées avec le juridique/conformité (NIS2/CRA/DORA/RGPD selon le cas).</p>
+<h3 id="partie-2-exercice-sur-table-60-min">Partie 2 — Exercice sur table (60 min)</h3>
+<p><strong>Mise en situation (5 min)</strong> : lisez le scénario à voix haute. Un participant joue l'incident commander, un autre l'astreinte technique, un autre la communication, un autre le juridique/conformité. Un observateur note les décisions et les délais.</p>
+<p><strong>Injections (40 min)</strong> : l'animateur ajoute un événement toutes les 5 minutes. Exemples :</p>
+<ul>
+<li>« Un client signale que le paquet a exécuté un script sur ses runners. »</li>
+<li>« Le journal d'audit du registre montre 3 versions publiées, dont une avec une provenance valide. »</li>
+<li>« Le job de PR avait <code>id-token: write</code> et a restauré un cache de release. »</li>
+<li>« La direction demande si le RGPD s'applique et si le CRA impose une notification sous 24 h. »</li>
+<li>« Le compte de messagerie du mainteneur a été utilisé pour modifier le dépôt. »</li>
+<li>« Un journal montre une connexion sortante vers une IP inconnue depuis un runner. »</li>
+<li>« Un second paquet, publié par le même mainteneur, a été téléchargé 500 fois. »</li>
+</ul>
+<p>Questions à trancher pendant l'exercice : qui qualifie l'incident, avec quels critères et en combien de temps ? qui révoque les jetons et comment ? quelles preuves sont conservées et par qui ? qui rédige les notifications et sous quelle horloge ? comment gère-t-on la communication client ? quand arrête-t-on l'incident ?</p>
+<p><strong>Débriefing (15 min)</strong> : ce qui a fonctionné, ce qui a manqué, actions. Notez en particulier les délais de décision, la qualité des preuves, la connaissance des commandes de révocation et la coordination technique/juridique. Produisez au moins <strong>5 actions datées</strong> avec propriétaire.</p>
+<h3 id="partie-3-detection-et-tests-optionnel-30-min">Partie 3 — Détection et tests (optionnel, 30 min)</h3>
+<p>Créez <code>rules/package_publish_outside_release.yml</code> (section 8.1) et <code>rules/branch_protection_change.yml</code>. Validez la syntaxe et convertissez-les :</p>
+<pre><code class="language-bash">uv tool install sigma-cli    # ou pipx install sigma-cli
+sigma check rules/
+sigma convert -t splunk rules/package_publish_outside_release.yml | head -30
+sigma convert -t sentinel rules/package_publish_outside_release.yml | head -30
+</code></pre>
+<p><strong>Résultat attendu</strong> : <code>sigma check</code> ne signale pas d'erreur de syntaxe (des avertissements sur la logsource personnalisée sont possibles) ; la conversion produit une requête avec la sélection <code>action=package_publish</code>, le préfixe <code>@acme/</code> et l'exclusion du workflow <code>release.yml</code> sur un tag <code>v*</code>.</p>
+<p>Testez ensuite la logique sur des journaux d'exemple. Pour chaque cas, indiquez « alerte » ou « pas d'alerte » et justifiez :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cas</th>
+<th><code>actor.type</code></th>
+<th><code>actor.workflow</code></th>
+<th><code>actor.ref</code></th>
+<th><code>package.name</code></th>
+<th>Attendu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>github-actions</code></td>
+<td><code>release.yml</code></td>
+<td><code>refs/tags/v1.4.2</code></td>
+<td><code>@acme/app</code></td>
+<td>Pas d'alerte</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>human</code></td>
+<td>—</td>
+<td>—</td>
+<td><code>@acme/app</code></td>
+<td>Alerte</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>github-actions</code></td>
+<td><code>pr.yml</code></td>
+<td><code>refs/pull/42/merge</code></td>
+<td><code>@acme/app</code></td>
+<td>Alerte</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>github-actions</code></td>
+<td><code>release.yml</code></td>
+<td><code>refs/heads/main</code></td>
+<td><code>@acme/app</code></td>
+<td>Alerte</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>human</code></td>
+<td>—</td>
+<td>—</td>
+<td><code>left-pad</code></td>
+<td>Pas d'alerte</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ajoutez un test pour un faux positif probable (publication manuelle approuvée) et décidez : exception temporaire avec expiration, demande d'approbation, ou changement du processus de release ? Documentez votre choix.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sigma check</code> signale une logsource inconnue</td>
+<td>Logsource personnalisée non standard</td>
+<td>Conserver la règle comme détection interne, mapper les champs dans le SIEM, ou utiliser une logsource du catalogue si disponible</td>
+</tr>
+<tr>
+<td>La conversion Sigma échoue</td>
+<td>Plugin de backend manquant</td>
+<td>Installer le plugin (<code>sigma plugin install splunk</code> ou équivalent) ou tester avec un backend disponible</td>
+</tr>
+<tr>
+<td>Falco ne déclenche pas sur le shell</td>
+<td>TTY absent (<code>kubectl exec</code> sans <code>-it</code>), règle non chargée, ou driver eBPF</td>
+<td>Utiliser <code>-it</code>, vérifier les logs Falco et les règles chargées</td>
+</tr>
+<tr>
+<td>Les logs de workflow ne sont pas dans le SIEM</td>
+<td>Export non configuré ou rétention trop courte</td>
+<td>Mettre en place le streaming d'audit et l'export des logs de jobs ; vérifier les champs <code>run_id</code>, <code>workflow_ref</code>, <code>actor</code></td>
+</tr>
+<tr>
+<td>L'horloge de l'exercice dérive</td>
+<td>Rôles non attribués ou qualification non définie</td>
+<td>Désigner un incident commander et un décideur de qualification ; afficher les horloges réglementaires</td>
+</tr>
+<tr>
+<td>Les preuves sont écrasées par la rotation des logs</td>
+<td>Rétention trop courte, absence de copie</td>
+<td>Exporter avant rotation, activer l'immutabilité (WORM) sur le compte de logs</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critères de réussite</strong> : playbook d'une page, rôles nommés, actions ordonnées par priorité et réalisables en moins de 15 minutes, preuves définies, points de notification identifiés avec horloges, débriefing avec au moins 5 actions datées, règles de détection testées sur cas positifs et négatifs.</p>
+<h2 id="86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi la corrélation entre SCM, CI, registre et runtime est-elle indispensable pour détecter une attaque de supply chain ?</li>
+<li>Pourquoi les journaux de sécurité doivent-ils être stockés dans un compte ou un système que l'attaquant ne peut pas modifier ?</li>
+<li>Quelles sont les trois premières actions face à une compromission de runner, et pourquoi dans cet ordre ?</li>
+<li>Pourquoi un jeton OIDC éphémère ne suffit-il pas à limiter l'impact après une compromission ?</li>
+<li>En quoi un playbook diffère-t-il d'un plan de continuité ou d'un document juridique ? Que doit-il contenir ?</li>
+<li>Expliquez l'horloge DORA : quand court le délai de 4 h et quand court celui de 24 h ?</li>
+<li>Quels sont les deux délais de rapport au CRA après une vulnérabilité activement exploitée ou un incident grave ?</li>
+<li>Pourquoi un tabletop doit-il produire des actions datées, et pourquoi les règles de détection doivent-elles être testées sur des cas négatifs ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) ; chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même <code>run_id</code>, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.</li>
+<li>Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces. Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.</li>
+<li>Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts). On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.</li>
+<li>Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée ; l'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration. Il faut révoquer les sessions dérivées et les secrets exposés.</li>
+<li>Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications. Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.</li>
+<li>Le délai de 4 h court à partir de la <strong>classification</strong> de l'incident comme majeur ; le délai de 24 h court à partir de la <strong>connaissance</strong> de l'incident. La notification initiale doit intervenir au plus tard au premier des deux termes.</li>
+<li>Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.</li>
+<li>Parce qu'un tabletop sans actions datées ne change rien ; les actions transforment les constats en améliorations mesurables. Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- Détecter suppose de <strong>corréler</strong> SCM, CI, registre, cloud et runtime, avec des journaux intègres et conservés.
+- Chaque alerte critique a un <strong>propriétaire et un runbook</strong> ; chaque playbook est <strong>testé</strong>.
+- En incident de supply chain : <strong>isoler, révoquer, préserver, propager la rotation, geler les publications</strong>.
+- Les obligations <strong>NIS2, CRA, DORA, RGPD</strong> se préparent à froid : rôles, modèles, contacts et qualification.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-07.html"><small>Chapitre précédent</small>← Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a><a class="next" href="module-09.html"><small>Chapitre suivant</small>Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

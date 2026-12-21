@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 2 — Identités, secrets et accès : le socle — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 2 — Identités, secrets et accès : le socle — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="module-03.html#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="module-03.html#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="module-03.html#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="module-03.html#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="module-03.html#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 2 — Identités, secrets et accès : le socle</span></p>
+<h1 id="module-2-identites-secrets-et-acces-le-socle">Module 2 — Identités, secrets et accès : le socle</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Différencier identité humaine, identité de charge de travail et secret, et appliquer la bonne solution à chaque cas.</li>
+<li>Expliquer le fonctionnement d'OIDC, savoir écrire une politique de confiance sûre et connaître les pièges 2026 (claims immuables, <code>pull_request</code>, <code>sub</code> trop large).</li>
+<li>Remplacer les clés cloud statiques par de la fédération OIDC ou des identités de charge de travail.</li>
+<li>Concevoir une gestion de secrets qui ne stocke presque rien : Vault, secrets dynamiques, SOPS, External Secrets.</li>
+<li>Détecter et traiter une fuite de secret dans Git, y compris dans l'historique, en suivant un ordre d'actions correct.</li>
+<li>Durcir les accès au fournisseur SCM et les workflows au regard des risques 2026 (jetons OIDC, actions tierces, cache CI).</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</h2>
+<p>Ouvrez n'importe quel rapport d'incident de supply chain 2025-2026 : LiteLLM (octobre 2026), TanStack (mai 2026), tj-actions (mars 2025), Codecov (2021). Le point commun n'est presque jamais une faille cryptographique sophistiquée. C'est <strong>un identifiant qui a servi au bon endroit à un moment où son propriétaire ne le voulait pas</strong> : un jeton de mainteneur, un jeton de publication, un jeton OIDC lu dans la mémoire d'un runner, un PAT oublié dans un script.</p>
+<p>Un identifiant volé permet à l'attaquant de se comporter comme un acteur légitime : signer un commit, publier une version, modifier un workflow, créer une clé. Les scanners ne voient rien, car aucune vulnérabilité n'est exploitée. D'où la règle de conception : <strong>le facteur limitant d'un incident doit être la portée et la durée de vie de l'identité, pas la rapidité de votre équipe à réagir un dimanche soir.</strong></p>
+<h3 id="trois-notions-a-ne-pas-confondre">Trois notions à ne pas confondre</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Définition</th>
+<th>Exemple</th>
+<th>Bonne réponse de conception</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identité</strong></td>
+<td>Une entité authentifiable à qui on peut accorder des droits</td>
+<td>Un développeur, un job de CI, un Pod, un agent</td>
+<td>Identité distincte, nommée, avec propriétaire et durée de vie maîtrisée</td>
+</tr>
+<tr>
+<td><strong>Secret</strong></td>
+<td>Une donnée qui prouve l'identité ou donne accès à une ressource</td>
+<td>Mot de passe, clé API, jeton, certificat, clé SSH</td>
+<td>Réduire le nombre de secrets, les faire tourner, les stocker dans un coffre</td>
+</tr>
+<tr>
+<td><strong>Autorisation (privilège)</strong></td>
+<td>Ce que l'identité peut faire</td>
+<td><code>s3:PutObject</code> sur un préfixe, merge sur <code>main</code></td>
+<td>Moindre privilège, conditions, séparation par environnement</td>
+</tr>
+</tbody>
+</table></div>
+<p>La meilleure façon de réduire le risque de fuite de secret est de <strong>réduire le nombre de secrets</strong> et leur <strong>durée de vie</strong>. Trois mécanismes le permettent :</p>
+<ol>
+<li><strong>Identité de charge de travail</strong> : la plateforme d'exécution (cloud, Kubernetes, CI) attribue au workload une identité cryptographique vérifiable (rôle IAM, service account, SVID SPIFFE) et lui délivre des identifiants éphémères.</li>
+<li><strong>Fédération OIDC</strong> : le système tiers (GitHub Actions, GitLab CI, Argo CD, Kubernetes) émet un jeton signé décrivant le contexte, et le cloud ou Vault l'échange contre un identifiant à courte durée de vie, <strong>sans secret stocké</strong>.</li>
+<li><strong>Secrets dynamiques</strong> : une base de données ou un service d'accès génère un compte à durée limitée à la demande, avec révocation automatique en fin de bail.</li>
+</ol>
+<p>La gestion de secrets (Vault, SOPS, cloud secret manager) reste nécessaire pour les données que la plateforme ne sait pas générer : clés d'API tierces sans OIDC, certificats internes, clés de signature, mots de passe d'amorçage. Mais elle doit être <strong>l'exception, pas la règle</strong>.</p>
+<blockquote>
+<p><strong>À retenir</strong>
+Objectif mesurable : d'ici 12 à 18 mois, <strong>zéro clé cloud statique</strong> dans les dépôts, les variables CI et les images ; les seules clés de longue durée restantes sont dans un HSM/KMS ou un coffre, documentées, avec un propriétaire et une procédure de rotation. Chaque identité non humaine doit pouvoir répondre à quatre questions : <em>qui est propriétaire ? quels droits ? combien de temps ? comment prouve-t-on qu'elle est encore utile ?</em></p>
+</blockquote>
+<h2 id="22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</h2>
+<h3 id="un-jwt-trois-parties-une-signature">Un JWT, trois parties, une signature</h3>
+<p>Un jeton OIDC est un <strong>JWT</strong> (<em>JSON Web Token</em>) : <code>en-tête.payload.signature</code>. L'en-tête indique l'algorithme et l'identifiant de clé ; la charge utile est un ensemble de <em>claims</em> (revendications) en JSON ; la signature est produite par la plateforme émettrice (GitHub, GitLab, Google, Azure) avec sa clé privée. Le consommateur (AWS, GCP, Azure, Vault) télécharge les clés publiques de l'émetteur (JWKS), vérifie la signature, puis examine les claims. Rien n'est chiffré : le jeton est lisible par quiconque le possède — <strong>ne le loguez pas, ne le passez pas à un modèle, ne le stockez pas</strong>.</p>
+<p>Exemple de charge utile GitHub Actions (valeurs simplifiées) :</p>
+<pre><code class="language-json">{
+  &quot;iss&quot;: &quot;https://token.actions.githubusercontent.com&quot;,
+  &quot;aud&quot;: &quot;sts.amazonaws.com&quot;,
+  &quot;sub&quot;: &quot;repo:acme/app:environment:production&quot;,
+  &quot;repository&quot;: &quot;acme/app&quot;,
+  &quot;repository_id&quot;: &quot;1234567&quot;,
+  &quot;repository_owner&quot;: &quot;acme&quot;,
+  &quot;ref&quot;: &quot;refs/tags/v2.4.0&quot;,
+  &quot;sha&quot;: &quot;9f1c...&quot;,
+  &quot;workflow_ref&quot;: &quot;acme/app/.github/workflows/deploy.yml@refs/tags/v2.4.0&quot;,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;event_name&quot;: &quot;push&quot;,
+  &quot;actor&quot;: &quot;octocat&quot;,
+  &quot;exp&quot;: 1799999999
+}
+</code></pre>
+<h3 id="le-deroulement-dune-federation-vers-aws">Le déroulement d'une fédération vers AWS</h3>
+<ol>
+<li>Le workflow déclare <code>permissions: id-token: write</code> <strong>pour le job de déploiement uniquement</strong>. Le runner obtient de GitHub un jeton d'identité signé, valable quelques minutes.</li>
+<li>Le job appelle <code>sts:AssumeRoleWithWebIdentity</code> sur un rôle IAM (via <code>configure-aws-credentials</code> ou directement). AWS vérifie la signature contre l'émetteur OIDC configuré dans le compte, l'audience et les conditions de la <em>trust policy</em>.</li>
+<li>Si tout correspond, AWS retourne des identifiants temporaires (<code>AccessKeyId</code>, <code>SecretAccessKey</code>, <code>SessionToken</code>) valides pour la durée choisie (souvent 15 à 60 minutes, maximum configurable sur le rôle).</li>
+<li>L'appelant utilise ces identifiants pour l'action nécessaire (pousser une image ECR, déployer une stack), puis ils expirent. Il n'y a <strong>aucun secret stocké</strong> dans le dépôt ni dans les secrets GitHub.</li>
+</ol>
+<p>Le service d'identité n'émet pas un jeton pour « GitHub » en général : il émet un jeton <strong>pour ce dépôt, cette branche, cet environnement, ce workflow, cet événement</strong>. La politique de confiance est donc l'endroit exact où se joue la sécurité. Une politique qui autorise <code>repo:acme/*</code> ou <code>StringLike</code> sur <code>sub</code> revient à donner les clés à toute l'organisation ; une politique qui autorise <code>repo:acme/app:*</code> sans condition de branche ou d'environnement permet à une PR de demander le rôle.</p>
+<h3 id="politique-de-confiance-aws-exemple-et-contre-exemple">Politique de confiance AWS : exemple et contre-exemple</h3>
+<pre><code class="language-json">{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Principal&quot;: {
+        &quot;Federated&quot;: &quot;arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com&quot;
+      },
+      &quot;Action&quot;: &quot;sts:AssumeRoleWithWebIdentity&quot;,
+      &quot;Condition&quot;: {
+        &quot;StringEquals&quot;: {
+          &quot;token.actions.githubusercontent.com:aud&quot;: &quot;sts.amazonaws.com&quot;,
+          &quot;token.actions.githubusercontent.com:sub&quot;: &quot;repo:acme/app:environment:production&quot;
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>Ce qu'il faut regarder :</p>
+<ul>
+<li><strong><code>aud</code></strong> : l'audience doit être exactement celle du service (<code>sts.amazonaws.com</code> pour AWS), pas une valeur générique.</li>
+<li><strong><code>sub</code></strong> : utiliser <code>StringEquals</code>. <code>StringLike</code> avec des jokers (<code>repo:acme/*</code>, <code>*:pull_request</code>) est presque toujours une erreur. Pour les tags, préférez une condition sur l'environnement protégé (plus robuste qu'un motif sur <code>ref</code>).</li>
+<li><strong><code>environment</code></strong> : le claim n'existe que si le job référence un environnement (<code>environment: production</code>). Sans environnement, le claim est absent et la condition ne peut pas être respectée : c'est une bonne façon de forcer l'approbation d'un relecteur et la restriction de branche/tag sur l'environnement.</li>
+<li><strong>Claims immuables (événement 2026)</strong> : depuis le 15 juillet 2026, les dépôts GitHub créés utilisent par défaut un claim <code>sub</code> immuable incluant les identifiants d'organisation et de dépôt, par exemple <code>repo:acme@123456/app@456789:environment:production</code>. Les dépôts plus anciens peuvent activer ce format. Si vous migrez les dépôts ou les politiques, faites-le <strong>de façon coordonnée</strong> : une politique qui attend l'ancien format ne reconnaît plus le nouveau, et inversement. Un <code>sub</code> immuable protège contre la réutilisation du nom d'un dépôt supprimé puis recréé par un autre acteur.</li>
+<li><strong>Alignement</strong> : le nom du rôle, l'environnement, le workflow et la branche doivent être cohérents. Un rôle <code>gha-app-production</code> assumable par un workflow de branche <code>main</code> d'un dépôt de test est un incident en attente.</li>
+</ul>
+<blockquote>
+<p><strong>Piège — le jeton OIDC n'est pas magique</strong>
+Un travailleur malveillant qui exécute du code dans le runner (dépendance compromise, action détournée) peut lire le jeton OIDC dans les variables d'environnement ou la mémoire du processus, comme l'a montré Mini Shai-Hulud en mai 2026 via <code>/proc/&lt;pid&gt;/mem</code>. OIDC supprime le secret stocké, <strong>pas le vol de jeton à chaud</strong>. Limitez la durée de session, l'audience, les permissions du rôle, isolez les jobs qui exécutent du code tiers et ne donnez jamais <code>id-token: write</code> à un job qui exécute du code de PR.</p>
+</blockquote>
+<h3 id="mise-en-place-complete-cote-aws">Mise en place complète côté AWS</h3>
+<p>Les commandes ci-dessous supposent une CLI AWS authentifiée sur un compte sandbox et le provider OIDC déjà créé (ou à créer). Notez les valeurs retournées.</p>
+<pre><code class="language-bash"># 1. Créer le fournisseur OIDC (une seule fois par compte)
+aws iam create-open-id-connect-provider \
+  --url https://token.actions.githubusercontent.com \
+  --client-id-list sts.amazonaws.com
+
+# 2. Écrire la trust policy (fichier trust.json ci-dessus) puis créer le rôle
+aws iam create-role \
+  --role-name gha-app-production \
+  --assume-role-policy-document file://trust.json \
+  --max-session-duration 3600
+
+# 3. Rattacher une politique minimale (exemple : pousser une image dans un dépôt ECR)
+aws iam put-role-policy \
+  --role-name gha-app-production \
+  --policy-name push-app-image \
+  --policy-document file://ecr-push.json
+
+# 4. Vérifier
+aws iam get-role --role-name gha-app-production --query 'Role.AssumeRolePolicyDocument'
+</code></pre>
+<p>Workflow correspondant :</p>
+<pre><code class="language-yaml">name: deploy
+on:
+  push:
+    tags: [&quot;v*&quot;]
+
+permissions: {}            # rien par défaut sur le workflow
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read       # pas de id-token : ce job ne peut pas obtenir de jeton
+    steps:
+      - uses: actions/checkout@&lt;sha-epingle&gt;
+        with:
+          persist-credentials: false
+      - run: ./scripts/test.sh
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    environment: production   # relecteur requis, tags/branches restreints dans l'environnement
+    permissions:
+      contents: read
+      id-token: write        # uniquement ce job peut demander un JWT
+    steps:
+      - uses: actions/checkout@&lt;sha-epingle&gt;
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@&lt;sha-epingle&gt;
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/gha-app-production
+          aws-region: eu-west-1
+          role-session-name: gha-${{ github.run_id }}
+      - run: aws sts get-caller-identity
+      - run: ./scripts/deploy.sh
+</code></pre>
+<p>Sortie attendue de <code>aws sts get-caller-identity</code> :</p>
+<pre><code class="language-json">{
+  &quot;UserId&quot;: &quot;AROAXXXXXXXXXXXX:gha-1234567890&quot;,
+  &quot;Account&quot;: &quot;123456789012&quot;,
+  &quot;Arn&quot;: &quot;arn:aws:sts::123456789012:assumed-role/gha-app-production/gha-1234567890&quot;
+}
+</code></pre>
+<p>Si vous voyez <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>, vérifiez dans l'ordre : <code>id-token: write</code> présent sur le job, <code>environment</code> déclaré quand la condition l'exige, format du <code>sub</code> (ancien ou immuable), audience, et que le fournisseur OIDC du compte correspond bien à <code>token.actions.githubusercontent.com</code>.</p>
+<h3 id="les-autres-plateformes-en-un-coup-dil">Les autres plateformes en un coup d'œil</h3>
+<ul>
+<li><strong>GCP</strong> : Workload Identity Federation ; conditions sur <code>assertion.repository</code>, <code>assertion.ref</code>, <code>assertion.environment</code> ; pas de clé de compte de service.</li>
+<li><strong>Azure</strong> : identité fédérée (<em>federated identity credential</em>) avec sujet <code>repo:acme/app:environment:production</code> (ou format immuable) ; pas de secret client.</li>
+<li><strong>GitLab CI</strong> : jetons d'identité OIDC (<code>id_tokens:</code> dans le job), variables protégées/masquées, <code>CI_JOB_TOKEN</code> restreint par liste d'autorisation, environnements protégés. Exemple minimal :</li>
+</ul>
+<pre><code class="language-yaml">deploy:
+  stage: deploy
+  environment: production
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: vault
+  script:
+    - vault write auth/jwt/login role=gha-deploy jwt=&quot;$VAULT_ID_TOKEN&quot;
+</code></pre>
+<ul>
+<li><strong>Vault</strong> : méthode d'authentification <code>jwt</code> avec <code>bound_issuer</code>, <code>bound_audiences</code>, <code>bound_claims</code> ; ou auth Kubernetes avec <code>bound_service_account_names</code> et <code>bound_service_account_namespaces</code>. Exemple de configuration et de rôle :</li>
+</ul>
+<pre><code class="language-bash">vault auth enable jwt
+vault write auth/jwt/config \
+  oidc_discovery_url=&quot;https://token.actions.githubusercontent.com&quot; \
+  bound_issuer=&quot;https://token.actions.githubusercontent.com&quot;
+
+vault policy write app-deploy - &lt;&lt;'EOF'
+path &quot;secret/data/app/production/*&quot; {
+  capabilities = [&quot;read&quot;]
+}
+EOF
+
+vault write auth/jwt/role/gha-deploy \
+  role_type=&quot;jwt&quot; \
+  user_claim=&quot;sub&quot; \
+  bound_audiences=&quot;vault&quot; \
+  bound_claims='{&quot;repository&quot;:&quot;acme/app&quot;,&quot;environment&quot;:&quot;production&quot;}' \
+  token_policies=&quot;app-deploy&quot; \
+  token_ttl=&quot;15m&quot; \
+  token_max_ttl=&quot;30m&quot;
+</code></pre>
+<p>Dans un job GitHub avec <code>id-token: write</code>, on peut alors obtenir le jeton et le présenter à Vault sans aucun secret préalable :</p>
+<pre><code class="language-bash">ID_TOKEN=$(curl -sS -H &quot;Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}&quot; \
+  &quot;${ACTIONS_ID_TOKEN_REQUEST_URL}&amp;audience=vault&quot; | jq -r .value)
+
+VAULT_TOKEN=$(vault write -field=token auth/jwt/login role=gha-deploy jwt=&quot;${ID_TOKEN}&quot;)
+</code></pre>
+<ul>
+<li><strong>Kubernetes</strong> : <em>projected service account tokens</em> (audience et expiration courtes), <code>automountServiceAccountToken: false</code> par défaut, fédération vers le cloud (IRSA sur EKS, Workload Identity sur GKE, Azure Workload Identity). <strong>SPIFFE/SPIRE</strong> fournit une identité de workload uniforme, multi-cloud, utilisée pour le mTLS et l'accès aux services, indépendante des identifiants cloud.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong>
+OIDC remplace un secret longue durée par un <strong>jeton signé à courte durée lié au contexte</strong>. La sécurité réside dans la politique de confiance : audience exacte, sujet précis, environnement protégé, permissions minimales, et jamais de jeton pour du code non fiable.</p>
+</blockquote>
+<h2 id="23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</h2>
+<p>Un attaquant qui prend le contrôle d'un compte de mainteneur contourne toute la sécurité de la CI. Les attestations d'identité et de revue ne servent à rien si le compte qui approuve est usurpé. Les contrôles suivants ne sont pas négociables pour les mainteneurs de dépôts critiques.</p>
+<h3 id="authentification-resistante-au-phishing">Authentification résistante au phishing</h3>
+<ul>
+<li><strong>Passkeys / FIDO2 / clés de sécurité matérielles</strong> pour les administrateurs, les mainteneurs et l'accès aux secrets de production. Ces facteurs sont liés au domaine : un site de phishing <code>gihub.com</code> ne peut pas obtenir la signature. La MFA par SMS ou application push reste un minimum, pas une cible : elle est vulnérable au phishing en temps réel et au vol de session.</li>
+<li><strong>Résistance au vol de session</strong> : durée de session courte pour les opérations sensibles, ré-authentification (« sudo mode »), jetons de session liés à l'appareil, révocation des sessions à la demande. Un cookie de session volé contourne la MFA si aucune protection n'existe côté plateforme.</li>
+<li><strong>Conditional access / politiques d'appareil</strong> : exiger un poste géré et conforme pour les actions d'administration, bloquer les pays ou réseaux impossibles, alerter sur les nouveaux appareils.</li>
+<li><strong>SSO + SCIM</strong> : cycle de vie centralisé ; le départ d'un employé révoque ses accès dans tous les outils. Auditez les jetons personnels et les clés SSH orphelines.</li>
+</ul>
+<h3 id="gouvernance-des-acces-humains">Gouvernance des accès humains</h3>
+<ul>
+<li><strong>Comptes nommés</strong> : aucun compte partagé ni identité générique pour les actions humaines. Pour les accès d'urgence, un compte <em>break-glass</em> scellé, surveillé, avec double contrôle et bris de glace procéduré.</li>
+<li><strong>Accès juste-à-temps</strong> : l'élévation de privilèges (production, cloud, coffre) est temporaire, demandée, approuvée et journalisée (PAM ou workflows d'accès). Liez l'approbation à une justification et à une durée.</li>
+<li><strong>Revues d'accès périodiques</strong> : trimestrielles pour les accès critiques, avec attestation par le propriétaire de la ressource. Les revues qui consistent à cliquer « tout est bon » ne valent rien : échantillonnez et vérifiez les preuves.</li>
+<li><strong>Signaux de revue</strong> : règles de branche/rulesets sur les branches de release, revue obligatoire par des propriétaires de code (<code>CODEOWNERS</code>), historique des approbations, alerte sur les modifications de workflows et de règles de protection. Exemple de <code>CODEOWNERS</code> :</li>
+</ul>
+<pre><code class="language-text">/.github/workflows/   @acme/platform @acme/security
+/infra/               @acme/platform
+/security/            @acme/security
+</code></pre>
+<ul>
+<li><strong>Signature des commits</strong> : utile pour l'attribution et l'intégrité (GPG, SSH, ou Sigstore <code>gitsign</code> sans gestion de clés), mais <strong>pas un substitut</strong> à une identité forte et à une revue obligatoire. Un commit signé par un compte compromis reste un commit hostile.</li>
+</ul>
+<h3 id="inventaire-des-acces-au-scm">Inventaire des accès au SCM</h3>
+<p>Les portes d'entrée oubliées sont souvent plus nombreuses que les comptes :</p>
+<ul>
+<li><strong>PAT</strong> (<em>personal access tokens</em>) : préférer les jetons <em>fine-grained</em> avec expiration courte, interdire les jetons classiques, inventorier et révoquer ceux qui ne servent plus.</li>
+<li><strong>Clés SSH et deploy keys</strong> : une deploy key d'écriture sur un dépôt est un jeton de publication déguisé ; préférez les GitHub Apps avec permissions ciblées et jetons d'installation à durée courte.</li>
+<li><strong>GitHub Apps / OAuth Apps</strong> : limiter l'installation aux dépôts nécessaires, restreindre les scopes, revoir les applications autorisées par l'organisation, auditer les applications tierces qui demandent « accès à tous les dépôts ».</li>
+<li><strong>Webhooks</strong> : un webhook compromis peut injecter des événements ; signez et vérifiez les charges utiles, restreignez les URL sortantes.</li>
+<li><strong>Clés d'organisation et politiques</strong> : activer les règles d'organisation (interdiction des PAT classiques, exigence de MFA, restriction des applications OAuth), la protection push des secrets et les politiques de workflow (« Require lockfile », permissions par défaut en lecture seule).</li>
+</ul>
+<blockquote>
+<p><strong>Piège</strong>
+Activer la MFA sur les humains sans verrouiller les <strong>identités non humaines</strong> laisse la porte ouverte : un PAT à portée illimitée dans un script, une clé IAM créée pour un « test » en 2022, un jeton de publication npm orphelin. Inventoriez les PAT, clés SSH, deploy keys, GitHub Apps, OAuth Apps et comptes de service de votre organisation au moins deux fois par an.</p>
+</blockquote>
+<h2 id="24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</h2>
+<p>L'OWASP a publié en 2025 un Top 10 dédié aux <strong>identités non humaines (NHI)</strong>. Il est devenu la grille de lecture de référence pour les équipes plateforme, car il couvre tout le cycle de vie : création, utilisation, fuite, rotation, suppression.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risque</th>
+<th>Traduction opérationnelle</th>
+<th>Détection / remède</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NHI1</td>
+<td>Départ mal géré (<em>Improper Offboarding</em>)</td>
+<td>Comptes de service et clés jamais supprimés après le départ d'un projet ou d'un fournisseur</td>
+<td>Inventaire avec propriétaire ; revue de fin de projet ; désactivation automatique après inactivité</td>
+</tr>
+<tr>
+<td>NHI2</td>
+<td>Fuite de secret</td>
+<td>Clé dans Git, dans un log, dans une variable d'environnement lisible</td>
+<td>Scan de secrets, protection push, rotation, suppression des logs sensibles</td>
+</tr>
+<tr>
+<td>NHI3</td>
+<td>NHI tierce vulnérable</td>
+<td>Extension IDE, SaaS ou action compromise capable de voler les jetons présents</td>
+<td>Inventaire des tiers, isolation des exécutions, jetons courts, egress contrôlé</td>
+</tr>
+<tr>
+<td>NHI4</td>
+<td>Authentification faible</td>
+<td>Clés API sans expiration, mots de passe partagés, algorithmes obsolètes</td>
+<td>OIDC/workload identity, MFA pour les admins, refus des clés longues</td>
+</tr>
+<tr>
+<td>NHI5</td>
+<td>NHI sur-privilégiée</td>
+<td>Rôle <code>AdministratorAccess</code> pour un job qui pousse une image</td>
+<td>IAM minimal, conditions, revue d'accès des rôles de service</td>
+</tr>
+<tr>
+<td>NHI6</td>
+<td>Configuration cloud/CI dangereuse</td>
+<td>Identifiants statiques dans la CI ; conditions OIDC trop larges (<code>repo:*</code>, branche <code>*</code>)</td>
+<td>Analyse de politiques IAM/OIDC, tests de confiance négatifs</td>
+</tr>
+<tr>
+<td>NHI7</td>
+<td>Secrets de longue durée</td>
+<td>Jeton valable 10 ans, clé sans rotation</td>
+<td>Politique de rotation, TTL maximaux, alerte sur les clés anciennes</td>
+</tr>
+<tr>
+<td>NHI8</td>
+<td>Absence d'isolation d'environnement</td>
+<td>Même identité en dev, staging et prod</td>
+<td>Une identité par environnement et par workload</td>
+</tr>
+<tr>
+<td>NHI9</td>
+<td>Réutilisation</td>
+<td>Une même clé partagée par 15 microservices</td>
+<td>Clés par service, corrélation des journaux par identité</td>
+</tr>
+<tr>
+<td>NHI10</td>
+<td>Usage humain d'une NHI</td>
+<td>Un ingénieur se connecte avec le compte de service pour « débloquer » la prod</td>
+<td>Interdiction d'usage interactif, accès humain via JIT/PAM</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cycle-de-vie-dune-identite-non-humaine">Cycle de vie d'une identité non humaine</h3>
+<p>Une NHI se gère comme un actif, pas comme une ligne de configuration :</p>
+<ol>
+<li><strong>Demande et création</strong> : propriétaire nommé, cas d'usage, environnement, durée de vie prévue, permissions demandées. Pour un agent IA, ajoutez la liste des outils accessibles (Module 9).</li>
+<li><strong>Inventaire</strong> : registre avec identifiant, type, propriétaire, système, dernier usage, date d'expiration, dépendances. Découvrez automatiquement : IAM Access Analyzer, journaux d'audit (SCM, cloud, Vault), comptes de service Kubernetes, registre des applications.</li>
+<li><strong>Moindre privilège</strong> : permissions par action et par ressource, conditions (<code>aws:SourceAccount</code>, <code>sub</code> OIDC, labels Kubernetes), pas d'accès console, pas de politique <code>*</code>.</li>
+<li><strong>Durée de vie</strong> : jetons OIDC de quelques minutes, secrets dynamiques d'une heure, certificats courts ; pas de clé « définitive ».</li>
+<li><strong>Surveillance</strong> : dernier usage, anomalies (nouvelle IP, nouveau pays, appel d'API jamais vu), alertes sur élévation de privilèges et sur création de nouvelles clés.</li>
+<li><strong>Rotation et révocation</strong> : automatisées, testées ; la révocation doit être possible en minutes, avec un runbook.</li>
+<li><strong>Décommissionnement</strong> : suppression des clés, des rôles et des entrées d'inventaire ; sinon vous retombez sur NHI1.</li>
+</ol>
+<p><strong>Exemple de registre (champs)</strong> : <code>id | nom | type (OIDC/role/SA/pat/clé API) | propriétaire | dépôt/service | environnement | permissions | TTL max | dernière utilisation | expiration | source d'inventaire | statut</code>.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Les NHI ne se voient pas dans les revues d'accès « utilisateurs ». C'est précisément pour cela qu'elles survivent aux départs, aux migrations et aux audits. Programmez une découverte trimestrielle et comparez-la à votre registre : tout écart est un ticket.</p>
+</blockquote>
+<h2 id="25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Solution</th>
+<th>Modèle</th>
+<th>Points forts</th>
+<th>Limites / pièges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vault (HashiCorp) / OpenBao</strong></td>
+<td>Coffre central, moteurs de secrets</td>
+<td>Secrets dynamiques (BDD, PKI, cloud), baux, révocation, audit, chiffrement transit</td>
+<td>Composant critique à exploiter ; scellement/descellement, sauvegardes ; ne pas utiliser le mode dev en production</td>
+</tr>
+<tr>
+<td><strong>Cloud secret manager</strong> (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault)</td>
+<td>Coffre managé</td>
+<td>Intégration IAM native, rotation managée, journalisation</td>
+<td>Dispersion multi-cloud ; coût par secret ; attention aux politiques IAM trop larges</td>
+</tr>
+<tr>
+<td><strong>SOPS + age/KMS</strong></td>
+<td>Chiffrement de fichiers dans Git</td>
+<td>GitOps simple, revue des diffs chiffrés, pas de serveur</td>
+<td>Pas de rotation dynamique ; gestion des clés ; chiffrer aussi les métadonnées si nécessaire</td>
+</tr>
+<tr>
+<td><strong>Sealed Secrets</strong></td>
+<td>Chiffrement lié au cluster</td>
+<td>Adapté à GitOps Kubernetes sans dépendance externe</td>
+<td>La clé de contrôleur est critique ; migration/restauration de cluster à préparer</td>
+</tr>
+<tr>
+<td><strong>External Secrets Operator</strong></td>
+<td>Synchronisation vers des <code>Secret</code> Kubernetes</td>
+<td>Centralise Vault/cloud, rotation par resynchronisation, périmètre par <code>ClusterSecretStore</code></td>
+<td>Les <code>Secret</code> existent dans etcd : activer le chiffrement au repos, restreindre RBAC, préférer les volumes montés éphémères</td>
+</tr>
+<tr>
+<td><strong>Secrets GitHub/GitLab</strong></td>
+<td>Variables chiffrées de la plateforme CI</td>
+<td>Simple, intégré, environnements protégés</td>
+<td>Pas d'audit fin, pas de rotation : à réserver aux secrets non délégables (ex. jeton d'un service sans OIDC)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="comment-fonctionne-vault">Comment fonctionne Vault</h3>
+<p>Vault est un coffre central avec quatre mécanismes principaux :</p>
+<ul>
+<li><strong>Sceau / descellement</strong> : au démarrage, Vault est scellé ; la clé maîtresse est reconstituée à partir de parts (Shamir) ou via un KMS (auto-unseal). Sans descellement, aucun secret n'est lisible. En production : auto-unseal KMS, haute disponibilité, sauvegardes chiffrées <strong>et test de restauration</strong>.</li>
+<li><strong>Méthodes d'authentification</strong> : comment une identité obtient un jeton Vault (OIDC/JWT pour la CI, Kubernetes pour les Pods, AppRole pour les machines, LDAP/SSO pour les humains).</li>
+<li><strong>Moteurs de secrets</strong> : comment Vault produit ou stocke des secrets (<code>kv</code> pour les valeurs statiques, <code>database</code> pour des comptes BDD dynamiques, <code>pki</code> pour des certificats, <code>aws</code>/<code>gcp</code> pour des identifiants cloud fédérés).</li>
+<li><strong>Baux et politiques</strong> : chaque secret dynamique a un bail (<code>lease_id</code>, <code>lease_duration</code>) ; chaque jeton a des politiques HCL qui limitent les chemins et les actions. Les journaux d'audit enregistrent chaque accès (sans le secret lui-même).</li>
+</ul>
+<p><strong>Politique HCL minimale</strong> :</p>
+<pre><code class="language-hcl"># L'application peut lire ses secrets et obtenir des identifiants BDD,
+# mais ne peut ni lister tout le coffre, ni écrire, ni supprimer.
+path &quot;secret/data/app/production/*&quot; {
+  capabilities = [&quot;read&quot;]
+}
+
+path &quot;database/creds/app-ro&quot; {
+  capabilities = [&quot;read&quot;]
+}
+</code></pre>
+<p><strong>Secrets dynamiques PostgreSQL (exemple complet)</strong> :</p>
+<pre><code class="language-bash">export VAULT_ADDR=http://127.0.0.1:8200
+export VAULT_TOKEN=root   # mode dev uniquement
+
+vault secrets enable database
+
+vault write database/config/app-db \
+  plugin_name=postgresql-database-plugin \
+  allowed_roles=&quot;app-ro&quot; \
+  connection_url=&quot;postgresql://{{username}}:{{password}}@localhost:5432/app?sslmode=disable&quot; \
+  username=&quot;vault_admin&quot; password=&quot;$VAULT_DB_ADMIN_PASSWORD&quot;
+
+vault write database/roles/app-ro \
+  db_name=app-db \
+  creation_statements=&quot;CREATE ROLE \&quot;{{name}}\&quot; WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT USAGE ON SCHEMA public TO \&quot;{{name}}\&quot;; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \&quot;{{name}}\&quot;;&quot; \
+  default_ttl=&quot;1h&quot; max_ttl=&quot;24h&quot;
+
+vault read database/creds/app-ro
+</code></pre>
+<p>Sortie attendue (les valeurs sont générées à chaque appel) :</p>
+<pre><code class="language-text">Key                Value
+---                -----
+lease_id           database/creds/app-ro/AbCdEf...
+lease_duration     1h
+lease_renewable    true
+password           A1b2C3d4E5f6...
+username           v-token-app-ro-x7Yz9...
+</code></pre>
+<p>L'application ne connaît plus de mot de passe de base de données : elle obtient un couple utilisateur/mot de passe à durée limitée, idéalement via son identité Kubernetes (auth <code>kubernetes</code>) ou via un agent Vault injecté. En cas de compromission, la révocation est immédiate et l'impact est borné par le bail :</p>
+<pre><code class="language-bash">vault lease revoke -prefix database/creds/app-ro
+vault token revoke -mode path auth/jwt
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+Kubernetes <code>Secret</code> n'est <strong>pas</strong> un coffre : c'est du base64 dans etcd. Activez le chiffrement au repos avec une clé KMS (<code>encryptionConfiguration</code>), verrouillez les droits <code>get/list/watch</code> sur les secrets (RBAC), évitez de les injecter en variables d'environnement quand un montage de fichier suffit, et ne les loguez jamais. Les <em>projected service account tokens</em> et les volumes CSI (Secrets Store CSI Driver) permettent de réduire la persistance.</p>
+</blockquote>
+<p><strong>Exemple de configuration de chiffrement etcd</strong> (à appliquer avec précaution, en suivant la documentation de votre distribution) :</p>
+<pre><code class="language-yaml">apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources: [&quot;secrets&quot;]
+    providers:
+      - kms:
+          apiVersion: v2
+          name: kms-provider
+          endpoint: unix:///var/run/kmsplugin/socket.sock
+      - identity: {}
+</code></pre>
+<p>Le <code>provider</code> KMS garantit que la clé de chiffrement n'est pas stockée dans la configuration du cluster ; <code>identity</code> doit rester en dernier recours pour la migration. Testez toujours la rotation et la restauration avant de généraliser.</p>
+<h2 id="26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</h2>
+<h3 id="prevention-reduire-puis-bloquer">Prévention : réduire puis bloquer</h3>
+<p>En prévention : jamais de secret dans le code, ni dans les fichiers <code>.env</code> versionnés, ni dans les images Docker (<code>COPY . .</code> est un piège classique), ni dans les paramètres d'URL. Utilisez des crochets <code>pre-commit</code> et une protection push côté plateforme.</p>
+<pre><code class="language-yaml"># .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: &lt;version-epinglee&gt;
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+</code></pre>
+<p>Le hook <code>pre-commit</code> est un confort, pas une barrière : il peut être contourné par <code>git commit --no-verify</code> ou désactivé sur le poste. La protection push de GitHub/GitLab bloque côté serveur (sur les patterns connus) ; la CI et l'analyse périodique de l'historique restent nécessaires.</p>
+<p><strong>Gitleaks</strong> combine des expressions régulières (motifs de clés AWS, jetons GitHub, clés privées, etc.) et de l'entropie (chaînes aléatoires longues). Il possède des modes utiles :</p>
+<ul>
+<li><code>gitleaks git --redact</code> : analyse l'historique complet (pas seulement le dernier commit) ;</li>
+<li><code>--report-format sarif --report-path gitleaks.sarif</code> : rapport exploitable par le SCM/SIEM ;</li>
+<li><code>--baseline-path baseline.json</code> : masque les résultats déjà connus et acceptés, à condition de versionner la baseline et de la revoir ;</li>
+<li><code>--log-opts="--since=..."</code> : scan incrémental.</li>
+</ul>
+<p>Configuration personnalisée :</p>
+<pre><code class="language-toml"># .gitleaks.toml
+title = &quot;gitleaks config&quot;
+[extend]
+useDefault = true
+
+[[rules]]
+id = &quot;acme-internal-token&quot;
+description = &quot;Jeton interne ACME&quot;
+regex = '''acme_(live|test)_[0-9a-zA-Z]{32}'''
+entropy = 3.5
+tags = [&quot;acme&quot;, &quot;token&quot;]
+
+[allowlist]
+description = &quot;Faux positifs documentés uniquement&quot;
+regexes = ['''acme_test_[0]+''']
+paths = ['''^fixtures/''']
+</code></pre>
+<p>Les exclusions et les baselines sont des <strong>fichiers sensibles</strong> : un attaquant pourrait y ajouter ses propres secrets pour les masquer. Faites-les revoir par CODEOWNERS et auditez les changements.</p>
+<p><strong>TruffleHog</strong> (<code>trufflehog git file://. --only-verified</code>) tente de vérifier si le secret trouvé est vivant (il appelle le service). C'est utile pour trier, mais attention : la vérification elle-même peut déclencher des alertes côté fournisseur et ne couvre pas tous les types de secrets. Ne l'utilisez pas comme seule barrière.</p>
+<h3 id="reponse-lordre-des-actions-compte">Réponse : l'ordre des actions compte</h3>
+<p>Quand un secret a fuité, même brièvement (dans un commit, un log, un artefact, une capture d'écran) :</p>
+<ol>
+<li><strong>Révoquer et faire tourner</strong> le secret immédiatement — seul remède efficace. Ne perdez pas de temps à nettoyer l'historique d'abord. Exemples de commandes :
+   <code>bash
+   # AWS : désactiver puis supprimer une clé d'accès
+   aws iam update-access-key --access-key-id AKIA... --status Inactive --user-name deploy
+   aws iam delete-access-key --access-key-id AKIA... --user-name deploy
+   # GCP : supprimer une clé de compte de service
+   gcloud iam service-accounts keys delete KEY_ID --iam-account sa@projet.iam.gserviceaccount.com
+   # Vault : révoquer tous les baux d'une branche
+   vault lease revoke -prefix database/creds/app-ro</code>
+   Pour un jeton de publication, révoquez-le dans le registre/la plateforme et vérifiez les versions publiées depuis la fuite.</li>
+<li><strong>Évaluer l'usage</strong> : journaux d'audit du fournisseur, appels API, créations de ressources, accès aux secrets voisins, nouvelles clés, nouveaux rôles, nouvelles versions publiées. Définissez une fenêtre : de la création du secret (pas seulement de la fuite) à sa révocation.</li>
+<li><strong>Chercher la propagation</strong> : le secret donne-t-il accès à d'autres identités, coffres, registres, dépôts ? Un jeton cloud peut créer des clés persistantes ; un jeton de registre peut modifier des paquets ; un PAT GitHub peut ajouter un workflow ou un webhook.</li>
+<li><strong>Nettoyer l'historique</strong> (<code>git filter-repo</code>, <code>bfg</code>) si le secret était réellement sensible et que la suppression est nécessaire ; considérez que toute copie (forks, caches CI, artefacts, clones, journaux de build) peut persister. Coordonnez la réécriture avec l'équipe : elle casse les clones et les références. Exemple avec <code>git filter-repo</code> (outil à installer séparément) :
+   <code>bash
+   # Dans une copie fraîche du dépôt, avec un fichier de remplacement
+   printf 'regex:AKIA[0-9A-Z]{16}==&gt;REDACTED\n' &gt; replacements.txt
+   git filter-repo --replace-text replacements.txt
+   git push --force --all &amp;&amp; git push --force --tags</code>
+   Prévenez les forks et demandez leur suppression ; forcez la rotation de tout ce qui a été exposé, même si le nettoyage semble avoir réussi.</li>
+<li><strong>Ajouter une détection</strong> pour ce type de secret, documenter la cause racine et mettre à jour le playbook (le secret est-il venu d'un poste, d'un <code>.env</code> copié, d'un template de CI ?).</li>
+</ol>
+<h3 id="playbook-express-15-premieres-minutes">Playbook express (15 premières minutes)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Minute</th>
+<th>Action</th>
+<th>Responsable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-2</td>
+<td>Confirmer le secret, identifier le système et le propriétaire</td>
+<td>Astreinte sécurité</td>
+</tr>
+<tr>
+<td>2-5</td>
+<td>Révoquer / désactiver / faire tourner le secret</td>
+<td>Propriétaire du système</td>
+</tr>
+<tr>
+<td>5-10</td>
+<td>Ouvrir l'incident, consigner l'heure, la source, le secret (référence uniquement, jamais la valeur)</td>
+<td>Astreinte</td>
+</tr>
+<tr>
+<td>10-15</td>
+<td>Lancer la recherche d'usage dans les journaux d'audit ; décider de l'escalade</td>
+<td>Sécurité + propriétaire</td>
+</tr>
+<tr>
+<td>Ensuite</td>
+<td>Préserver les preuves, chercher la propagation, tourner les secrets voisins, nettoyer, notifier si nécessaire</td>
+<td>Équipe d'incident</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir</strong>
+- Un secret n'est jamais « un peu » fuité : on le révoque, puis on enquête.
+- OIDC et secrets dynamiques suppriment la majeure partie du risque ; ils ne suppriment pas le risque de <strong>vol de jeton en mémoire</strong> sur un runner compromis (voir Module 4).
+- Les identités non humaines ont un propriétaire, une date d'expiration et une revue ; sinon elles finissent en NHI1/NHI7.</p>
+</blockquote>
+<h2 id="27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l'identité éphémère</h2>
+<p><strong>Objectif</strong> : transformer un workflow « classique » en workflow sans secret cloud, mettre en place la détection de secrets et manipuler des secrets dynamiques. Ce TP peut être fait intégralement en local avec Vault et PostgreSQL ; les parties AWS/GCP sont optionnelles si vous avez un compte sandbox.</p>
+<p><strong>Point de départ</strong> : un dépôt de test contenant (fictivement) <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code> dans les secrets d'organisation, utilisés par un workflow <code>deploy.yml</code> sur <code>push</code> vers <code>main</code>. Un fichier <code>.env.example</code> et un fichier <code>config/credentials.json</code> contiennent des valeurs factices.</p>
+<p><strong>Prérequis</strong> : <code>git</code>, <code>gitleaks</code>, <code>vault</code> (ou OpenBao), <code>docker</code>, <code>curl</code>, <code>jq</code>, un compte GitHub de test avec un dépôt. Vérifiez que vous n'utilisez aucun secret réel : toutes les valeurs de ce TP sont factices.</p>
+<h3 id="partie-a-detecter-et-bloquer-un-secret-30-min">Partie A — Détecter et bloquer un secret (30 min)</h3>
+<ol>
+<li>Créez un dépôt de test et installez le hook :</li>
+</ol>
+<pre><code class="language-bash">mkdir tp2-secrets &amp;&amp; cd tp2-secrets
+git init -b main
+mkdir -p config scripts .github/workflows
+cat &gt; .pre-commit-config.yaml &lt;&lt;'EOF'
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: &lt;version-epinglee&gt;
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact
+        language: system
+        pass_filenames: false
+EOF
+pre-commit install
+</code></pre>
+<ol start="2">
+<li>Ajoutez volontairement un faux secret (une clé AWS factice au format reconnu) dans <code>config/credentials.json</code>, ajoutez le fichier et tentez un commit :</li>
+</ol>
+<pre><code class="language-bash">printf '{&quot;aws_access_key_id&quot;:&quot;AKIAIOSFODNN7EXAMPLE&quot;,&quot;secret&quot;:&quot;wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY&quot;}\n' &gt; config/credentials.json
+git add config/credentials.json
+git commit -m &quot;test secret&quot;
+</code></pre>
+<p><strong>Résultat attendu</strong> : le commit est refusé par gitleaks, qui affiche la règle déclenchée (<code>aws-access-token</code> ou équivalent) et la ligne masquée. Consignez le message.</p>
+<ol start="3">
+<li>Contournez le hook (<code>git commit --no-verify -m "test secret"</code>), puis scannez l'historique comme le ferait la CI :</li>
+</ol>
+<pre><code class="language-bash">gitleaks git --redact --report-format sarif --report-path gitleaks.sarif
+jq '.runs[0].results | length' gitleaks.sarif
+</code></pre>
+<p><strong>Résultat attendu</strong> : un résultat au minimum, avec la règle et l'emplacement. Ouvrez le rapport pour voir ce que la CI exporterait.</p>
+<ol start="4">
+<li>
+<p>Supprimez le secret du fichier (remplacez par un exemple clairement factice, par exemple <code>AKIAEXAMPLE000000000</code> ou mieux, aucune clé), ajoutez une configuration <code>.gitleaks.toml</code> avec une règle personnalisée et une allowlist commentée, et vérifiez que le scan ne remonte plus rien. <strong>Nettoyez ensuite une copie jetable de l'historique</strong> avec <code>git filter-repo</code> (ne faites pas de <code>push --force</code> sur votre dépôt de test si vous voulez garder l'historique pour le débriefing).</p>
+</li>
+<li>
+<p>Dans la CI GitHub Actions, ajoutez un job qui exécute gitleaks sur l'historique (<code>fetch-depth: 0</code>) et publie le SARIF ; expliquez pourquoi <code>fetch-depth: 0</code> est nécessaire (sans lui, seul le dernier commit est présent).</p>
+</li>
+</ol>
+<h3 id="partie-b-oidc-minimal-avec-vault-local-45-min">Partie B — OIDC minimal avec Vault local (45 min)</h3>
+<ol>
+<li>Lancez PostgreSQL et Vault en mode développement :</li>
+</ol>
+<pre><code class="language-bash">docker run --name tp2-pg -d \
+  -e POSTGRES_USER=vault_admin -e POSTGRES_PASSWORD=adminpass -e POSTGRES_DB=app \
+  -p 5432:5432 postgres:17
+
+vault server -dev -dev-root-token-id=root -dev-listen-address=0.0.0.0:8200 &gt; /tmp/vault.log 2&gt;&amp;1 &amp;
+export VAULT_ADDR=http://127.0.0.1:8200
+export VAULT_TOKEN=root
+vault status
+</code></pre>
+<p><strong>Résultat attendu</strong> : <code>Seal Type shamir</code>, <code>Sealed false</code>, <code>Version</code> récente. Le mode dev est <strong>uniquement</strong> pour le TP : stockage en mémoire, jeton root connu, pas de persistance.</p>
+<ol start="2">
+<li>Configurez le moteur <code>database</code>, le rôle et la politique :</li>
+</ol>
+<pre><code class="language-bash">vault secrets enable database
+vault write database/config/app-db \
+  plugin_name=postgresql-database-plugin \
+  allowed_roles=&quot;app-ro&quot; \
+  connection_url=&quot;postgresql://{{username}}:{{password}}@localhost:5432/app?sslmode=disable&quot; \
+  username=&quot;vault_admin&quot; password=&quot;adminpass&quot;
+
+vault write database/roles/app-ro \
+  db_name=app-db \
+  creation_statements=&quot;CREATE ROLE \&quot;{{name}}\&quot; WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT USAGE ON SCHEMA public TO \&quot;{{name}}\&quot;; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \&quot;{{name}}\&quot;;&quot; \
+  default_ttl=&quot;5m&quot; max_ttl=&quot;1h&quot;
+
+vault policy write app-read - &lt;&lt;'EOF'
+path &quot;database/creds/app-ro&quot; { capabilities = [&quot;read&quot;] }
+EOF
+</code></pre>
+<ol start="3">
+<li>Activez l'authentification JWT et créez un rôle lié à l'émetteur GitHub. Pour un test local sans GitHub, vous pouvez valider le principe avec un émetteur JWT de test (par exemple un jeton signé par un petit script) ; l'essentiel est de vérifier <code>bound_audiences</code>, <code>bound_claims</code> et <code>bound_issuer</code>. Avec GitHub, la configuration est :</li>
+</ol>
+<pre><code class="language-bash">vault auth enable jwt
+vault write auth/jwt/config \
+  oidc_discovery_url=&quot;https://token.actions.githubusercontent.com&quot; \
+  bound_issuer=&quot;https://token.actions.githubusercontent.com&quot;
+
+vault write auth/jwt/role/gha-deploy \
+  role_type=&quot;jwt&quot; \
+  user_claim=&quot;sub&quot; \
+  bound_audiences=&quot;vault&quot; \
+  bound_claims='{&quot;repository&quot;:&quot;VOTRE_COMPTE/tp2-secrets&quot;,&quot;environment&quot;:&quot;production&quot;}' \
+  token_policies=&quot;app-read&quot; \
+  token_ttl=&quot;10m&quot; token_max_ttl=&quot;15m&quot;
+</code></pre>
+<p>Si Vault ne parvient pas à récupérer la découverte OIDC dans votre environnement, remplacez <code>oidc_discovery_url</code> par les clés publiques (<code>jwt_validation_pubkeys</code> ou <code>jwks_url</code>) récupérées sur <code>https://token.actions.githubusercontent.com/.well-known/jwks</code>. Indiquez dans votre compte rendu la méthode utilisée.</p>
+<ol start="4">
+<li>Dans le dépôt GitHub de test, créez l'environnement <code>production</code> (Settings → Environments) avec un relecteur requis et des restrictions de branche/tag. Ajoutez un workflow avec deux jobs : <code>test</code> sans <code>id-token: write</code>, <code>deploy</code> avec <code>environment: production</code> et <code>id-token: write</code>, qui récupère le jeton OIDC et se connecte à Vault. Exemple de job :</li>
+</ol>
+<pre><code class="language-yaml">  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@&lt;sha-epingle&gt;
+        with:
+          persist-credentials: false
+      - name: Lire un secret dynamique via OIDC
+        env:
+          VAULT_ADDR: ${{ vars.VAULT_ADDR }}
+        run: |
+          ID_TOKEN=$(curl -sS -H &quot;Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}&quot; \
+            &quot;${ACTIONS_ID_TOKEN_REQUEST_URL}&amp;audience=vault&quot; | jq -r .value)
+          VAULT_TOKEN=$(vault write -field=token auth/jwt/login role=gha-deploy jwt=&quot;${ID_TOKEN}&quot;)
+          vault read -format=json database/creds/app-ro | jq '.data | {username, lease_duration}'
+</code></pre>
+<p><strong>Résultat attendu</strong> : le job <code>deploy</code> obtient un jeton Vault de 10 minutes et lit des identifiants PostgreSQL dynamiques ; le job <code>test</code> ne peut pas obtenir de jeton (pas de permission <code>id-token: write</code>). Testez aussi un cas négatif : retirez <code>environment: production</code> du job <code>deploy</code> et vérifiez que la connexion Vault échoue (condition <code>bound_claims</code> non satisfaite).</p>
+<ol start="5">
+<li>Testez les identifiants PostgreSQL :</li>
+</ol>
+<pre><code class="language-bash">vault read -format=json database/creds/app-ro | jq -r '.data | [.username, .password] | @tsv'
+# puis, avec les valeurs affichées :
+docker exec -e PGPASSWORD='&lt;mot_de_passe&gt;' tp2-pg psql -U '&lt;utilisateur&gt;' -d app -c 'select current_user, now();'
+</code></pre>
+<p>Révocation :</p>
+<pre><code class="language-bash">vault lease revoke -prefix database/creds/app-ro
+# Relancez la connexion psql avec les anciens identifiants : l'authentification doit échouer.
+</code></pre>
+<ol start="6">
+<li>(Optionnel cloud) Si vous avez un compte AWS sandbox, créez le fournisseur OIDC et le rôle avec la trust policy <code>repo:VOTRE_COMPTE/tp2-secrets:environment:production</code>, remplacez dans le workflow le job <code>deploy</code> par <code>aws-actions/configure-aws-credentials</code> épinglé, et exécutez <code>aws sts get-caller-identity</code>. Vérifiez qu'une branche non protégée ou un environnement non approuvé ne peut pas assumer le rôle.</li>
+</ol>
+<h3 id="partie-c-proteger-le-depot-et-le-workflow-15-min">Partie C — Protéger le dépôt et le workflow (15 min)</h3>
+<ol>
+<li>Créez un ruleset ou une protection de branche sur <code>main</code> : PR obligatoire, une approbation minimum, revue par CODEOWNERS, historique linéaire, interdiction de force-push, suppression de branche interdite.</li>
+<li>Ajoutez un fichier <code>CODEOWNERS</code> et vérifiez qu'une modification de <code>.github/workflows/**</code> requiert l'approbation de l'équipe plateforme.</li>
+<li>Activez la protection push des secrets et la politique d'organisation interdisant les PAT classiques ; vérifiez que les secrets de production ne sont pas accessibles aux environnements de test.</li>
+</ol>
+<h3 id="partie-d-playbook-de-fuite-15-min">Partie D — Playbook de fuite (15 min)</h3>
+<p>Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un playbook d'une page avec les sections : déclencheur, rôles, actions ordonnées (révoquer, enquêter, propager, nettoyer, détecter, communiquer), journaux à consulter, critères de notification, critères de clôture. Testez-le à deux : une personne joue l'astreinte, l'autre l'incident commander, chronomètre en main.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pre-commit</code> ne bloque pas</td>
+<td>Hook non installé, binaire absent, commit avec <code>--no-verify</code></td>
+<td><code>pre-commit install</code>, vérifier <code>gitleaks version</code>, tester sans <code>--no-verify</code></td>
+</tr>
+<tr>
+<td><code>gitleaks</code> ne trouve que le dernier commit en CI</td>
+<td>Checkout superficiel</td>
+<td><code>fetch-depth: 0</code> sur <code>actions/checkout</code></td>
+</tr>
+<tr>
+<td>Vault : <code>permission denied</code> sur <code>database/creds/app-ro</code></td>
+<td>Politique non attachée au rôle JWT ou jeton expiré</td>
+<td>Vérifier <code>token_policies</code> du rôle et le TTL</td>
+</tr>
+<tr>
+<td>Vault : <code>invalid audience</code> / <code>claim not found</code></td>
+<td><code>bound_audiences</code> ou <code>bound_claims</code> ne correspondent pas au jeton</td>
+<td>Décoder le JWT et vérifier <code>aud</code>, <code>repository</code>, <code>environment</code></td>
+</tr>
+<tr>
+<td>GitHub : <code>id-token</code> indisponible</td>
+<td><code>id-token: write</code> absent du job, ou job exécuté sur un événement de fork</td>
+<td>Ajouter la permission au bon job, ne jamais exécuter de code non fiable dans ce job</td>
+</tr>
+<tr>
+<td>PostgreSQL refuse la connexion après <code>vault write</code></td>
+<td>Plugin database non initialisé, mot de passe admin erroné, réseau Docker</td>
+<td>Tester <code>docker exec ... psql</code> avec le compte admin, vérifier <code>connection_url</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="debriefing-et-criteres-de-reussite">Débriefing et critères de réussite</h3>
+<ul>
+<li>Aucun secret statique dans le workflow final ; conditions OIDC non génériques (<code>sub</code>/<code>claims</code> précis, audience exacte, environnement requis) ; <code>permissions</code> minimales ; protection de branche active.</li>
+<li>La CI scanne l'historique (<code>fetch-depth: 0</code>) et gitleaks bloque un secret ; une règle personnalisée et une allowlist sont testées.</li>
+<li>Un secret dynamique est obtenu, utilisé, puis révoqué ; la révocation est vérifiée par un échec d'authentification.</li>
+<li>Le playbook de fuite tient sur une page, a été testé en binôme et mentionne la rotation <strong>avant</strong> le nettoyage de l'historique.</li>
+</ul>
+<p><strong>Questions de débriefing</strong> :</p>
+<ol>
+<li>Pourquoi la condition <code>environment: production</code> est-elle plus forte qu'une condition sur la branche <code>main</code> ?</li>
+<li>Quels sont les trois endroits où le jeton OIDC était exposé pendant le job, et comment réduire cette exposition ?</li>
+<li>Pourquoi <code>git filter-repo</code> ne suffit-il pas à effacer un secret ?</li>
+<li>Quels événements d'audit chercheriez-vous dans Vault et dans GitHub après une fuite supposée ?</li>
+<li>Pourquoi un secret statique peut-il rester légitime malgré l'objectif « zéro clé » ?</li>
+</ol>
+<h2 id="28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</h2>
+<ol>
+<li>Que contient un JWT OIDC et pourquoi ne faut-il jamais le journaliser ?</li>
+<li>Pourquoi <code>StringLike</code> avec <code>repo:acme/*</code> est-il dangereux dans une trust policy ?</li>
+<li>Expliquez le rôle des claims immuables <code>sub</code> et le risque d'une migration non coordonnée.</li>
+<li>Pourquoi OIDC ne protège-t-il pas contre un paquet npm malveillant exécuté dans le job de déploiement ?</li>
+<li>Qu'est-ce que le <em>least agency</em> appliqué aux identités non humaines ?</li>
+<li>Quelle différence entre un <code>Secret</code> Kubernetes, un secret Vault et un secret dynamique de base de données ?</li>
+<li>Un développeur a poussé une clé AWS sur une branche. Listez les cinq premières actions dans l'ordre.</li>
+<li>Pourquoi une revocation de bail Vault est-elle plus rapide qu'une rotation de mot de passe dans une base de données ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Un en-tête (algorithme, clé), une charge utile de <em>claims</em> (émetteur, audience, sujet, contexte, expiration) et une signature. Le contenu est lisible par quiconque détient le jeton ; le journaliser ou l'exposer équivaut à le donner à l'attaquant.</li>
+<li>Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle. Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.</li>
+<li>Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance. Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).</li>
+<li>Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration. La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.</li>
+<li>Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité ; ne jamais donner un rôle « administrateur de service » par confort.</li>
+<li>Un <code>Secret</code> Kubernetes est stocké (base64) dans etcd et projeté dans le cluster ; un secret Vault <code>kv</code> est stocké dans le coffre et lu via une authentification et une politique ; un secret dynamique est <strong>généré à la demande</strong> pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.</li>
+<li>Révoquer/désactiver la clé (rotation) ; ouvrir l'incident et consigner la référence ; examiner les journaux d'audit cloud pour détecter un usage depuis la création ; chercher la propagation (nouvelles clés, rôles, ressources, données) ; nettoyer l'historique et ajouter une détection en dernier.</li>
+<li>Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>SSO, MFA résistante au phishing, moindre privilège, JIT, revue d'accès</strong> pour les humains ; <strong>identités éphémères, OIDC, secrets dynamiques, inventaire</strong> pour les machines.
+- Le principal risque résiduel est le <strong>poste développeur</strong> et le <strong>runner CI</strong> : n'y laissez jamais traîner de jeton à portée large.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 — Stratégie, risque et fondations DevSecOps</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 — Code sécurisé, dépendances et revue →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

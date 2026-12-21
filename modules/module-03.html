@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 3 — Code sécurisé, dépendances et revue — Formation DevSecOps Senior, édition décembre 2026.">
+<title>Module 3 — Code sécurisé, dépendances et revue — Formation DevSecOps</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../formation-devsecops.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#le-paysage-a-bouge-ce-qui-est-nouveau-et-ce-que-cela-change">Le paysage a bougé : ce qui est nouveau et ce que cela change</a></li>
+<li><a href="avant-propos.html#parcours-propose-sur-six-jours">Parcours proposé sur six jours</a></li>
+<li><a href="avant-propos.html#les-dix-principes-directeurs">Les dix principes directeurs</a></li>
+<li><a href="avant-propos.html#preparer-son-environnement-de-tp">Préparer son environnement de TP</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Stratégie, risque et fondations DevSecOps</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons">1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons</a></li>
+<li><a href="module-01.html#12-pourquoi-devsecops-echoue-souvent">1.2 Pourquoi DevSecOps échoue souvent</a></li>
+<li><a href="module-01.html#13-anatomie-dune-chaine-de-valeur-logicielle">1.3 Anatomie d&#x27;une chaîne de valeur logicielle</a></li>
+<li><a href="module-01.html#14-atelier-de-threat-modeling-stride-en-pratique">1.4 Atelier de threat modeling : STRIDE en pratique</a></li>
+<li><a href="module-01.html#15-referentiels-choisir-pas-empiler">1.5 Référentiels : choisir, pas empiler</a></li>
+<li><a href="module-01.html#16-prioriser-les-vulnerabilites-au-dela-du-cvss">1.6 Prioriser les vulnérabilités : au-delà du CVSS</a></li>
+<li><a href="module-01.html#17-le-modele-operatoire-plateforme-champions-preuves">1.7 Le modèle opératoire : plateforme, champions, preuves</a></li>
+<li><a href="module-01.html#18-tp-1-modele-de-menace-dune-plateforme-cicd">1.8 TP 1 — Modèle de menace d&#x27;une plateforme CI/CD</a></li>
+<li><a href="module-01.html#19-verifiez-votre-comprehension">1.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Identités, secrets et accès : le socle</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-pourquoi-les-identites-sont-le-vrai-perimetre">2.1 Pourquoi les identités sont le vrai périmètre</a></li>
+<li><a href="module-02.html#22-comment-fonctionne-oidc-le-mecanisme-explique">2.2 Comment fonctionne OIDC : le mécanisme expliqué</a></li>
+<li><a href="module-02.html#23-identites-humaines-le-minimum-vital-en-2026">2.3 Identités humaines : le minimum vital en 2026</a></li>
+<li><a href="module-02.html#24-identites-non-humaines-la-taxonomie-owasp-nhi-2025">2.4 Identités non humaines : la taxonomie OWASP NHI 2025</a></li>
+<li><a href="module-02.html#25-gestion-des-secrets-comparer-les-options">2.5 Gestion des secrets : comparer les options</a></li>
+<li><a href="module-02.html#26-fuite-de-secret-prevention-detection-reponse">2.6 Fuite de secret : prévention, détection, réponse</a></li>
+<li><a href="module-02.html#27-tp-2-de-la-cle-statique-a-lidentite-ephemere">2.7 TP 2 — De la clé statique à l&#x27;identité éphémère</a></li>
+<li><a href="module-02.html#28-verifiez-votre-comprehension">2.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Code sécurisé, dépendances et revue</a>
+<ul class="toc-sub">
+<li><a href="#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité de la CI/CD et du build</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-cicd-est-devenue-la-cible-principale">4.1 Pourquoi la CI/CD est devenue la cible principale</a></li>
+<li><a href="module-04.html#42-le-modele-dexecution-de-github-actions">4.2 Le modèle d&#x27;exécution de GitHub Actions</a></li>
+<li><a href="module-04.html#43-owasp-top-10-cicd-grille-de-lecture">4.3 OWASP Top 10 CI/CD : grille de lecture</a></li>
+<li><a href="module-04.html#44-anatomie-dun-workflow-durci">4.4 Anatomie d&#x27;un workflow durci</a></li>
+<li><a href="module-04.html#45-audit-express-dun-workflow-15-minutes">4.5 Audit express d&#x27;un workflow (15 minutes)</a></li>
+<li><a href="module-04.html#46-tp-4-durcir-un-pipeline-compromettable">4.6 TP 4 — Durcir un pipeline compromettable</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Supply chain : SBOM, VEX, provenance et signature</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction">5.1 Pourquoi la confiance dans la chaîne d&#x27;approvisionnement est devenue un sujet de direction</a></li>
+<li><a href="module-05.html#52-sbom-formats-generation-qualite-exploitation">5.2 SBOM : formats, génération, qualité, exploitation</a></li>
+<li><a href="module-05.html#53-vex-parler-le-langage-de-lexploitabilite">5.3 VEX : parler le langage de l&#x27;exploitabilité</a></li>
+<li><a href="module-05.html#54-slsa-v12-ce-que-garantissent-les-niveaux">5.4 SLSA v1.2 : ce que garantissent les niveaux</a></li>
+<li><a href="module-05.html#55-signer-et-verifier-avec-sigstore">5.5 Signer et vérifier avec Sigstore</a></li>
+<li><a href="module-05.html#56-tp-5-de-limage-au-consommateur-qui-verifie">5.6 TP 5 — De l&#x27;image au consommateur qui vérifie</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Conteneurs et Kubernetes : de l&#x27;image à l&#x27;exécution</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-le-modele-de-menace-dun-cluster">6.1 Le modèle de menace d&#x27;un cluster</a></li>
+<li><a href="module-06.html#62-image-reduire-la-surface-et-prouver-lintegrite">6.2 Image : réduire la surface et prouver l&#x27;intégrité</a></li>
+<li><a href="module-06.html#63-kubernetes-le-socle-de-securite">6.3 Kubernetes : le socle de sécurité</a></li>
+<li><a href="module-06.html#64-admission-executer-les-politiques">6.4 Admission : exécuter les politiques</a></li>
+<li><a href="module-06.html#65-gitops-securiser-la-chaine-de-deploiement">6.5 GitOps : sécuriser la chaîne de déploiement</a></li>
+<li><a href="module-06.html#66-posture-du-plan-de-controle-et-du-nud">6.6 Posture du plan de contrôle et du nœud</a></li>
+<li><a href="module-06.html#67-detection-a-lexecution-falco-tetragon-ebpf">6.7 Détection à l&#x27;exécution : Falco, Tetragon, eBPF</a></li>
+<li><a href="module-06.html#68-tp-6-cluster-durci-de-bout-en-bout">6.8 TP 6 — Cluster durci de bout en bout</a></li>
+<li><a href="module-06.html#69-verifiez-votre-comprehension">6.9 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-liac-est-une-surface-dattaque">7.1 L&#x27;IaC est une surface d&#x27;attaque</a></li>
+<li><a href="module-07.html#72-socle-cloud-les-controles-qui-comptent">7.2 Socle cloud : les contrôles qui comptent</a></li>
+<li><a href="module-07.html#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant">7.3 Post-quantique : ce qu&#x27;un senior DevOps doit préparer maintenant</a></li>
+<li><a href="module-07.html#74-tp-7-garde-fous-iac-et-inventaire-crypto">7.4 TP 7 — Garde-fous IaC et inventaire crypto</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Runtime, détection et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-shift-right-detecter-ce-qui-passe-les-controles">8.1 « Shift right » : détecter ce qui passe les contrôles</a></li>
+<li><a href="module-08.html#82-playbooks-les-cinq-scenarios-qui-comptent">8.2 Playbooks : les cinq scénarios qui comptent</a></li>
+<li><a href="module-08.html#83-notifications-reglementaires-la-matrice-a-connaitre">8.3 Notifications réglementaires : la matrice à connaître</a></li>
+<li><a href="module-08.html#84-exercices-purple-team-et-amelioration-continue">8.4 Exercices, purple team et amélioration continue</a></li>
+<li><a href="module-08.html#85-tp-8-playbook-exercice-sur-table-et-detection">8.5 TP 8 — Playbook, exercice sur table et détection</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-deux-problemes-distincts-a-ne-pas-confondre">9.1 Deux problèmes distincts, à ne pas confondre</a></li>
+<li><a href="module-09.html#92-owasp-top-10-for-llm-applications-2025">9.2 OWASP Top 10 for LLM Applications 2025</a></li>
+<li><a href="module-09.html#93-owasp-agentic-top-10-2026">9.3 OWASP Agentic Top 10 (2026)</a></li>
+<li><a href="module-09.html#94-securiser-la-chaine-dapprovisionnement-ia">9.4 Sécuriser la chaîne d&#x27;approvisionnement IA</a></li>
+<li><a href="module-09.html#95-ia-dans-le-sdlc-risques-et-regles-dusage">9.5 IA dans le SDLC : risques et règles d&#x27;usage</a></li>
+<li><a href="module-09.html#96-cadre-reglementaire-ia-en-decembre-2026">9.6 Cadre réglementaire IA en décembre 2026</a></li>
+<li><a href="module-09.html#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code">9.7 TP 9 — Modèle de menace et garde-fous d&#x27;un agent de code</a></li>
+<li><a href="module-09.html#98-verifiez-votre-comprehension">9.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, conformité et résilience</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-la-conformite-comme-consequence-de-lingenierie">10.1 La conformité comme conséquence de l&#x27;ingénierie</a></li>
+<li><a href="module-10.html#102-cra-ce-que-produit-avec-elements-numeriques-implique">10.2 CRA : ce que « produit avec éléments numériques » implique</a></li>
+<li><a href="module-10.html#103-nis2-et-dora-gouvernance-tiers-et-resilience">10.3 NIS2 et DORA : gouvernance, tiers et résilience</a></li>
+<li><a href="module-10.html#104-politique-de-gestion-des-vulnerabilites-et-cvd">10.4 Politique de gestion des vulnérabilités et CVD</a></li>
+<li><a href="module-10.html#105-preuves-le-pipeline-audit-ready">10.5 Preuves : le pipeline « audit-ready »</a></li>
+<li><a href="module-10.html#106-resilience-et-gestion-de-crise">10.6 Résilience et gestion de crise</a></li>
+<li><a href="module-10.html#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites">10.7 TP 10 — Dossier de conformité et politique de vulnérabilités</a></li>
+<li><a href="module-10.html#108-verifiez-votre-comprehension">10.8 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-11.html">Module 11 — Métriques, maturité et feuille de route</a>
+<ul class="toc-sub">
+<li><a href="module-11.html#111-mesurer-ce-qui-compte">11.1 Mesurer ce qui compte</a></li>
+<li><a href="module-11.html#112-evaluer-la-maturite">11.2 Évaluer la maturité</a></li>
+<li><a href="module-11.html#113-feuille-de-route-en-trois-horizons">11.3 Feuille de route en trois horizons</a></li>
+<li><a href="module-11.html#114-anti-patterns-a-bannir">11.4 Anti-patterns à bannir</a></li>
+<li><a href="module-11.html#115-conduire-le-changement">11.5 Conduire le changement</a></li>
+<li><a href="module-11.html#116-verifiez-votre-comprehension">11.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-11.html#117-examen-final">11.7 Examen final</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Échéances 2026-2028 et veille</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-echeances-reglementaires-et-normatives">B.1 Échéances réglementaires et normatives</a></li>
+<li><a href="annexe-b.html#b2-jalons-cryptographiques-post-quantique">B.2 Jalons cryptographiques (post-quantique)</a></li>
+<li><a href="annexe-b.html#b3-sources-de-veille-a-suivre">B.3 Sources de veille à suivre</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Checklist d&#x27;audit en 60 points</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#identites-et-secrets-1-8">Identités et secrets (1-8)</a></li>
+<li><a href="annexe-c.html#code-et-dependances-9-16">Code et dépendances (9-16)</a></li>
+<li><a href="annexe-c.html#cicd-et-build-17-24">CI/CD et build (17-24)</a></li>
+<li><a href="annexe-c.html#supply-chain-et-artefacts-25-30">Supply chain et artefacts (25-30)</a></li>
+<li><a href="annexe-c.html#conteneurs-et-kubernetes-31-38">Conteneurs et Kubernetes (31-38)</a></li>
+<li><a href="annexe-c.html#cloud-et-iac-39-44">Cloud et IaC (39-44)</a></li>
+<li><a href="annexe-c.html#runtime-detection-et-reponse-45-50">Runtime, détection et réponse (45-50)</a></li>
+<li><a href="annexe-c.html#ia-et-agents-51-54">IA et agents (51-54)</a></li>
+<li><a href="annexe-c.html#gouvernance-conformite-et-resilience-55-60">Gouvernance, conformité et résilience (55-60)</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Snippets réutilisables</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-workflow-de-build-durci-github-actions">D.1 Workflow de build durci (GitHub Actions)</a></li>
+<li><a href="annexe-d.html#d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d&#x27;image keyless</a></li>
+<li><a href="annexe-d.html#d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</a></li>
+<li><a href="annexe-d.html#d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</a></li>
+<li><a href="annexe-d.html#d5-fichier-securitytxt-rfc-9116">D.5 Fichier security.txt (RFC 9116)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Modèles prêts à l&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-canvas-de-modele-de-menace-1-page">E.1 Canvas de modèle de menace (1 page)</a></li>
+<li><a href="annexe-e.html#e2-registre-des-exceptions">E.2 Registre des exceptions</a></li>
+<li><a href="annexe-e.html#e3-post-mortem-sans-blame-structure">E.3 Post-mortem sans blâme (structure)</a></li>
+<li><a href="annexe-e.html#e4-politique-de-divulgation-coordonnee-resume-publiable">E.4 Politique de divulgation coordonnée (résumé publiable)</a></li>
+<li><a href="annexe-e.html#e5-matrice-de-notification-dincident-a-remplir-avant-incident">E.5 Matrice de notification d&#x27;incident (à remplir avant incident)</a></li>
+<li><a href="annexe-e.html#e6-fiche-agent-ia-ai-bom">E.6 Fiche agent IA / AI-BOM</a></li>
+</ul>
+</li>
+<li><a href="annexe-f.html">Annexe F — Bibliographie et liens</a>
+<ul class="toc-sub">
+<li><a href="annexe-f.html#reglementation-et-institutions">Réglementation et institutions</a></li>
+<li><a href="annexe-f.html#referentiels-et-specifications">Référentiels et spécifications</a></li>
+<li><a href="annexe-f.html#outils-cites">Outils cités</a></li>
+</ul>
+</li>
+<li><a href="annexe-g.html">Annexe G — Corrigés</a>
+<ul class="toc-sub">
+<li><a href="annexe-g.html#g1-corriges-des-travaux-pratiques">G.1 Corrigés des travaux pratiques</a></li>
+<li><a href="annexe-g.html#g2-corrige-de-lexamen-final">G.2 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="index.html">Sommaire</a> &rsaquo; <span>Module 3 — Code sécurisé, dépendances et revue</span></p>
+<h1 id="module-3-code-securise-dependances-et-revue">Module 3 — Code sécurisé, dépendances et revue</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</a></li>
+<li><a href="#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</a></li>
+<li><a href="#33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d&#x27;analyse</a></li>
+<li><a href="#34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l&#x27;installation</a></li>
+<li><a href="#35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et definition of done sécurisée</a></li>
+<li><a href="#36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d&#x27;analyse avec bruit maîtrisé</a></li>
+<li><a href="#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Utiliser l'ASVS 5.0 et l'OWASP Top 10 2025 comme outils de conception et de revue, pas comme des listes décoratives.</li>
+<li>Expliquer comment fonctionnent SAST, SCA, secrets, DAST et fuzzing, et ce qu'ils ne peuvent pas voir.</li>
+<li>Mettre en place une chaîne d'analyse avec un bruit maîtrisé et des gates proportionnées.</li>
+<li>Durcir la consommation des dépendances (lockfiles, scripts d'installation, confusion, curation, délai d'adoption).</li>
+<li>Conduire une revue de code orientée sécurité et gérer la dette et les faux positifs de façon traçable.</li>
+<li>Intégrer les risques liés aux assistants de code et agents IA dans le développement quotidien.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
+<h2 id="31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface">3.1 Pourquoi le code et les dépendances restent la première surface</h2>
+<p>En 2026, une application typique contient <strong>beaucoup plus de code tiers que de code écrit par l'équipe</strong>. Une API de quelques milliers de lignes embarque des centaines de paquets directs et transitifs, des images de base, des actions de CI et des générateurs. Le risque ne se limite donc pas aux erreurs de vos développeurs : il inclut <strong>tout code exécuté à votre place</strong>, y compris pendant l'installation et la construction.</p>
+<p>Deux modes opératoires dominent :</p>
+<ol>
+<li><strong>La faille classique dans votre code</strong> : contrôle d'accès incomplet, injection, cryptographie faible, désérialisation, SSRF, logique métier abusive. Ces défauts sont trouvés par la revue, le SAST, le DAST et les tests. Ils restent fréquents car ils naissent de compromis de conception, pas seulement d'erreurs de syntaxe.</li>
+<li><strong>L'exécution de code tiers</strong> : un paquet npm exécute <code>postinstall</code> dans votre runner, une source Python exécute <code>setup.py</code>, une action GitHub fait <code>curl | bash</code>, un générateur de code lance un script. L'attaquant n'a pas besoin de trouver une faille dans votre logique : il lui suffit que vous installiez sa version.</li>
+</ol>
+<p>Le « shift left » mal compris consiste à ajouter toujours plus de scanners en espérant couvrir les deux. Un scanner SAST ne voit pas un <code>postinstall</code> malveillant ; un scanner de dépendances ne voit pas une autorisation manquante ; un scanner de secrets ne voit pas une clé générée à l'exécution. Il faut donc <strong>des contrôles différents pour des risques différents</strong>, reliés par des invariants et des tests.</p>
+<h3 id="les-invariants-du-code-securise">Les invariants du code sécurisé</h3>
+<p>Le code sécurisé n'est pas une propriété binaire ni la chasse aux injections. C'est l'application systématique de quelques invariants :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Invariant</th>
+<th>Pratique concrète</th>
+<th>Piège courant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Valider aux frontières, faire confiance à l'intérieur</strong></td>
+<td>Schémas stricts (JSON Schema, Pydantic, Zod, Bean Validation), normalisation, refus des champs inconnus</td>
+<td>Validation dispersée dans les contrôleurs, désaccords entre services</td>
+</tr>
+<tr>
+<td><strong>Contrôle d'accès centralisé et refus par défaut</strong></td>
+<td>Autorisation par ressource (objet) dans une couche unique, politiques testées, <em>deny by default</em></td>
+<td>Vérifier « connecté » mais pas « propriétaire » (BOLA, n°1 de l'API Top 10)</td>
+</tr>
+<tr>
+<td><strong>Requêtes paramétrées et encodage contextuel</strong></td>
+<td>ORM/requêtes préparées, templates avec échappement par défaut, encodage selon le contexte HTML/JS/URL/CSS</td>
+<td>Concaténation SQL, <code>innerHTML</code>, templates « auto »</td>
+</tr>
+<tr>
+<td><strong>Cryptographie éprouvée</strong></td>
+<td>TLS 1.3/1.2 bien configuré, AES-GCM, Argon2id, KMS/HSM, bibliothèques matures</td>
+<td>Crypto maison, IV réutilisé, clés en dur, MD5/SHA-1 pour les mots de passe</td>
+</tr>
+<tr>
+<td><strong>Échec fermé et erreurs maîtrisées</strong></td>
+<td>Refus par défaut, timeouts, limite de taille, codes d'erreur génériques, journalisation sans données sensibles</td>
+<td>Stack traces exposées, bascule en mode permissif, exception avalée</td>
+</tr>
+<tr>
+<td><strong>Journalisation et alertes utiles</strong></td>
+<td>Événements de sécurité structurés, corrélation, alertes sur les échecs d'autorisation et pics</td>
+<td>Logs sans contexte, pas d'alerte, logs contenant jetons et PII</td>
+</tr>
+<tr>
+<td><strong>Surface minimale</strong></td>
+<td>Désactiver les fonctionnalités inutiles, supprimer les endpoints et dépendances mortes, durcissement des en-têtes</td>
+<td>Dépendances de démo en production, endpoints de debug</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="voir-la-difference-sur-du-code-reel">Voir la différence sur du code réel</h3>
+<p><strong>Contrôle d'accès (BOLA/IDOR)</strong>. La version vulnérable vérifie que l'utilisateur est connecté, mais pas que la facture lui appartient :</p>
+<pre><code class="language-python"># Vulnérable : l'identifiant de l'objet vient du client, aucune vérification de propriétaire
+@app.get(&quot;/invoices/&lt;int:invoice_id&gt;&quot;)
+def get_invoice(invoice_id: int, user=Depends(current_user)):
+    return db.get_invoice(invoice_id)
+</code></pre>
+<pre><code class="language-python"># Corrigé : la requête est scopée par l'identité ; l'absence de résultat renvoie 404
+@app.get(&quot;/invoices/&lt;int:invoice_id&gt;&quot;)
+def get_invoice(invoice_id: int, user=Depends(current_user)):
+    invoice = db.get_invoice_for_user(invoice_id, user.id)
+    if invoice is None:
+        raise HTTPException(status_code=404)
+    return invoice
+</code></pre>
+<p>Le second exemple n'est pas seulement « plus sûr » : il rend l'oubli difficile, car la fonction de dépôt ne permet pas de lire une facture sans identité. C'est l'idée d'un <strong>invariant</strong> : la sécurité est portée par l'API interne, pas par la discipline de chaque contrôleur.</p>
+<p><strong>Injection SQL et commande</strong>. Concaténer une entrée dans une requête ou une commande est toujours une erreur, même avec un « nettoyage » :</p>
+<pre><code class="language-python"># Vulnérable
+cur.execute(&quot;SELECT * FROM users WHERE email = '&quot; + email + &quot;'&quot;)
+
+# Corrigé (paramètres liés)
+cur.execute(&quot;SELECT * FROM users WHERE email = %s&quot;, (email,))
+
+# Vulnérable (shell)
+os.system(&quot;convert &quot; + filename + &quot; out.png&quot;)
+
+# Corrigé (pas de shell, arguments séparés, validation du chemin)
+subprocess.run([&quot;convert&quot;, safe_path, &quot;out.png&quot;], check=True, timeout=30)
+</code></pre>
+<p><strong>Désérialisation et crypto</strong>. Ne désérialisez jamais de données non fiables avec <code>pickle</code>, <code>yaml.load</code> (sans <code>SafeLoader</code>), <code>ObjectInputStream</code> ou équivalent. Pour les mots de passe, utilisez Argon2id ou bcrypt avec un coût calibré ; pour le chiffrement, AES-GCM avec un nonce aléatoire unique par message et des clés gérées par un KMS/coffre, jamais dans le code.</p>
+<h2 id="32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai">3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai</h2>
+<h3 id="lire-lowasp-top-10-2025">Lire l'OWASP Top 10 2025</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Catégorie 2025</th>
+<th>Ce que cela recouvre</th>
+<th>Questions à poser en revue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Broken Access Control</td>
+<td>Absence de contrôle par objet, élévation horizontale/verticale, CORS trop large</td>
+<td>« Qui a le droit d'accéder à <strong>cet</strong> objet ? Comment le test le prouve-t-il ? »</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Security Misconfiguration</td>
+<td>Valeurs par défaut, debug, comptes anonymes, en-têtes manquants, stockage public</td>
+<td>« Que voit un attaquant qui connaît le framework ? »</td>
+</tr>
+<tr>
+<td>A03</td>
+<td><strong>Software Supply Chain Failures</strong></td>
+<td>Dépendances directes et transitives, builds, outils, IDE, pipelines, registres</td>
+<td>« D'où vient ce composant, qui l'a construit, et l'avons-nous vérifié ? »</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Cryptographic Failures</td>
+<td>Données en clair, algorithmes faibles, clés mal gérées, TLS mal configuré</td>
+<td>« Où sont les clés, qui y accède, et comment les fait-on tourner ? »</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Injection</td>
+<td>SQL, commande, template, LDAP, NoSQL, en-têtes</td>
+<td>« Cette entrée est-elle interprétée ou seulement transportée ? »</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Insecure Design</td>
+<td>Abus de logique métier, limites de confiance, quotas absents</td>
+<td>« Quel scénario d'abus n'a pas de contre-mesure ? »</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Authentication Failures</td>
+<td>MFA absente, bourrage d'identifiants, sessions faibles, réinitialisation</td>
+<td>« Que se passe-t-il après le vol d'un cookie de session ? »</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Software or Data Integrity Failures</td>
+<td>Mises à jour non signées, désérialisation, artefacts non vérifiés</td>
+<td>« Comment sait-on que ce binaire/cet artefact est celui attendu ? »</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Security Logging &amp; Alerting Failures</td>
+<td>Pas de journalisation, pas d'alerte, conservation insuffisante</td>
+<td>« Si ce contrôle échoue, qui le sait et en combien de temps ? »</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Mishandling of Exceptional Conditions</td>
+<td>Erreurs non gérées, états incohérents, épuisement de ressources</td>
+<td>« Que se passe-t-il si l'étape 2 échoue après l'étape 1, ou si le service appelé ne répond jamais ? »</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque catégorie est une <strong>source de tests</strong>. Pour A01, un test d'autorisation négatif (utilisateur B qui demande la facture de A) ; pour A05, un test qui injecte une apostrophe ou une commande ; pour A10, un test qui coupe la dépendance pendant la transaction. L'OWASP Top 10 sert à prioriser les conversations ; il ne remplace pas une checklist exhaustive.</p>
+<h3 id="asvs-50-en-pratique">ASVS 5.0 en pratique</h3>
+<p><strong>ASVS 5.0 (mai 2025)</strong> remplace la version 4.0.3 : environ 350 exigences réparties en 17 chapitres, toujours trois niveaux (L1 socle, L2 standard, L3 haute assurance). Les identifiants ont changé pour la grande majorité des exigences (mapping 4.x → 5.0 fourni par l'OWASP). Pour un senior, l'usage le plus rentable est :</p>
+<ol>
+<li><strong>Choisir le niveau cible par type d'application et par fonction</strong> : L2 pour une API exposée, L3 pour l'authentification et les fonctions d'administration. Le niveau se décide par le risque, pas par habitude.</li>
+<li><strong>Transformer les exigences pertinentes en critères d'acceptation testables</strong> dans les user stories. Exemple : « Les cookies de session sont <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code> ou <code>Strict</code>, avec une durée de vie bornée et une rotation après authentification. » Le test associé vérifie les attributs du cookie et le scénario de fixation de session.</li>
+<li><strong>Utiliser les chapitres comme grille de revue de conception</strong> : authentification, sessions, contrôle d'accès, validation, cryptographie, gestion des erreurs, journalisation, protection des données, communications, API, fichiers, configuration, dépendances, etc.</li>
+<li><strong>Documenter les décisions de sécurité</strong> (<em>security decisions</em>) comme le demande ASVS 5 : c'est ce qui rend l'audit défendable. Une décision, c'est un choix + sa justification + la preuve + le propriétaire.</li>
+</ol>
+<p>L'<strong>API Security Top 10:2023</strong> reste l'édition courante en 2026 : BOLA (API1), Broken Authentication (API2), BOPLA (API3, exposition de propriétés sensibles en masse), consommation non bornée (API4), BFLA (API5, autorisation au niveau fonction), flux métier sensibles (API6), SSRF (API7), mauvaise configuration (API8), inventaire incomplet (API9), consommation non sûre d'API tierces (API10). Les APIs sont aussi des surfaces d'IA : voyez le Module 9.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Copier les 350 exigences ASVS dans un tableur sans les relier à des tests et à des propriétaires produit un « théâtre de conformité ». Choisissez 15 à 25 exigences critiques pour votre produit, écrivez les tests qui échouent si le contrôle disparaît, et ajoutez le reste au fil de l'eau.</p>
+</blockquote>
+<h2 id="33-comment-fonctionnent-reellement-les-outils-danalyse">3.3 Comment fonctionnent réellement les outils d'analyse</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Où</th>
+<th>Force</th>
+<th>Limites</th>
+<th>Outils représentatifs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Secrets</strong></td>
+<td>pre-commit, push, CI, historique</td>
+<td>Bloque la fuite avant le dépôt</td>
+<td>Faux positifs, secrets encodés/obfusqués</td>
+<td>gitleaks, TruffleHog, protection push GitHub/GitLab, GitGuardian</td>
+</tr>
+<tr>
+<td><strong>SAST</strong></td>
+<td>IDE, pré-commit, PR, CI</td>
+<td>Détecte les motifs dangereux dans le code et les flux simples</td>
+<td>Beaucoup de bruit, peu de compréhension du contexte métier</td>
+<td>Semgrep, CodeQL, SonarQube, Snyk Code</td>
+</tr>
+<tr>
+<td><strong>SCA / dépendances</strong></td>
+<td>PR, CI, registre</td>
+<td>Identifie les CVE des dépendances directes et transitives</td>
+<td>Ne dit pas si la fonction vulnérable est atteinte ou exposée</td>
+<td>Trivy, Grype, OSV-Scanner, Dependabot, Renovate</td>
+</tr>
+<tr>
+<td><strong>IaC</strong></td>
+<td>PR, CI</td>
+<td>Corrige les mauvaises configurations avant déploiement</td>
+<td>Couverture partielle, dérive entre code et réalité</td>
+<td>Checkov, Trivy config, KICS, Conftest/OPA</td>
+</tr>
+<tr>
+<td><strong>DAST</strong></td>
+<td>CI sur staging, pré-release</td>
+<td>Trouve des failles d'exécution (auth, config, injections)</td>
+<td>Lent, couverture limitée, nécessite un environnement représentatif</td>
+<td>OWASP ZAP, Nuclei (templates ciblés), Schemathesis (API)</td>
+</tr>
+<tr>
+<td><strong>Fuzzing / tests de propriété</strong></td>
+<td>CI planifiée</td>
+<td>Trouve les crashs et cas limites profonds</td>
+<td>Nécessite du temps et un corpus</td>
+<td>OSS-Fuzz/ClusterFuzzLite, Atheris, Jazzer, cargo-fuzz, <code>go test -fuzz</code></td>
+</tr>
+<tr>
+<td><strong>Revue humaine</strong></td>
+<td>PR, conception</td>
+<td>Contexte, logique métier, autorisations, secrets d'architecture</td>
+<td>Ne passe pas à l'échelle sans outillage ni compétence</td>
+<td>Code owners, checklists, pair review</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sast-analyse-de-motifs-et-analyse-de-flux">SAST : analyse de motifs et analyse de flux</h3>
+<p>Un SAST comme <strong>Semgrep</strong> analyse l'AST (arbre syntaxique abstrait) et cherche des <strong>motifs</strong> : appels de fonction, arguments, chaînes de caractères, combinaisons. C'est rapide, explicable, et facile à étendre par des règles maison. Un SAST comme <strong>CodeQL</strong> construit en plus une base de données sémantique du code pour suivre les <strong>flux de données</strong> de sources (entrées HTTP, paramètres) vers des sinks (requêtes SQL, <code>eval</code>, <code>exec</code>) en passant par des sanitizeurs.</p>
+<p>Cette différence explique les comportements observés :</p>
+<ul>
+<li>Un analyseur de motifs détecte <code>verify=False</code> ou <code>subprocess.run(..., shell=True)</code> avec une entrée utilisateur, mais rate une injection répartie sur trois fonctions.</li>
+<li>Un analyseur de flux suit la donnée à travers les fonctions et les classes, mais avec des limites : réflexion, injection de dépendances, code généré, appels dynamiques. Il produit parfois des faux positifs (le sanitizeur n'est pas reconnu) et des faux négatifs (le flux sort de son périmètre).</li>
+</ul>
+<p>Écrire une règle Semgrep maison est un excellent exercice de compréhension. Exemple de règle TLS :</p>
+<pre><code class="language-yaml">rules:
+  - id: python-tls-verify-disabled
+    languages: [python]
+    severity: ERROR
+    message: &quot;Vérification TLS désactivée : utilisez verify=True ou un bundle CA explicite.&quot;
+    metadata:
+      category: security
+      cwe: [&quot;CWE-295&quot;]
+    patterns:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+</code></pre>
+<p>Exemple de règle plus précise sur <code>eval</code> avec une source HTTP (motif et métavariable) :</p>
+<pre><code class="language-yaml">rules:
+  - id: python-eval-request-data
+    languages: [python]
+    severity: ERROR
+    message: &quot;Ne passez pas de données de requête à eval().&quot;
+    patterns:
+      - pattern: eval($X)
+      - pattern-inside: |
+          def $F(request, ...):
+            ...
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern: request.$ATTR
+</code></pre>
+<p><strong>Règles de conception de la chaîne</strong> :</p>
+<ul>
+<li><strong>Diff-aware</strong> : l'analyse de PR cible le diff, l'analyse complète tourne sur la branche principale selon un planning. On évite de bloquer une PR sur une dette ancienne qui n'a rien à voir.</li>
+<li><strong>SARIF</strong> : normalisez les résultats pour les injecter dans le code scanning, le SIEM ou le tableau de bord. Chaque résultat a un identifiant stable, un propriétaire, un statut (ouvert, accepté, faux positif, corrigé).</li>
+<li><strong>Bruit maîtrisé</strong> : toute règle doit avoir un propriétaire. Un scanner avec 80 % de faux positifs est désactivé par les équipes. Utilisez les baselines, les annotations <code>nosemgrep</code> justifiées, les exclusions de répertoires de test, et revoyez ces exclusions en PR.</li>
+<li><strong>Gates graduées</strong> : pré-commit en avertissement, PR bloquante pour les nouveaux secrets et les règles haute confiance, nightly pour le reste, SLA pour la dette. La gate bloquante est réservée à ce qui est <strong>certain et actionnable</strong>.</li>
+</ul>
+<pre><code class="language-bash"># Pipeline : SAST + secrets + dépendances (à adapter à votre plateforme)
+semgrep scan --config p/ci --config ./semgrep-rules --sarif --output semgrep.sarif --error
+gitleaks git --redact --report-format sarif --report-path gitleaks.sarif
+trivy fs --scanners vuln,secret,misconfig --format sarif --output trivy.sarif .
+</code></pre>
+<h3 id="sca-pourquoi-les-scanners-ne-sont-pas-daccord">SCA : pourquoi les scanners ne sont pas d'accord</h3>
+<p>Un scanner SCA lit vos manifestes et surtout votre <strong>lockfile</strong>, résout le graphe des dépendances et compare les versions aux bases de vulnérabilités (OSV, GHSA, NVD, avis éditeurs). Trois raisons expliquent les divergences entre outils :</p>
+<ol>
+<li><strong>Périmètre</strong> : l'un scanne le système de fichiers (y compris les paquets OS de l'image), l'autre seulement le lockfile applicatif ; l'un inclut les dépendances de développement, l'autre non.</li>
+<li><strong>Sources de vulnérabilités</strong> : OSV agrège plusieurs bases avec des délais de synchronisation différents ; certains outils ajoutent des règles propres ou des correctifs rétroportés par la distribution.</li>
+<li><strong>Graphe</strong> : les versions résolues dépendent du gestionnaire, des <em>peer dependencies</em>, des résolutions forcées et des paquets optionnels.</li>
+</ol>
+<p>Ne cherchez pas « le bon scanner » : choisissez une source de vérité (souvent OSV + avis éditeurs), documentez le périmètre, et <strong>dédupliquez par identifiant de vulnérabilité et par composant réellement présent dans l'artefact</strong> (le SBOM du Module 5).</p>
+<h3 id="dast-fuzzing-et-tests-de-propriete">DAST, fuzzing et tests de propriété</h3>
+<p>Le DAST (OWASP ZAP, Nuclei avec templates ciblés) teste l'application qui tourne : authentification, sessions, contrôle d'accès, en-têtes, injections visibles. Il nécessite un environnement représentatif et des comptes de test ; un DAST non authentifié ne voit qu'une fraction de la surface. Le fuzzing (Atheris, Jazzer, <code>go test -fuzz</code>, cargo-fuzz) et les tests basés sur les propriétés (« pour toute entrée, la sortie ne doit jamais contenir… ») trouvent des crashs et des cas limites que ni le SAST ni les tests d'exemple ne voient. Réservez-les aux parseurs, protocoles et fonctions critiques, avec du temps CPU planifié.</p>
+<blockquote>
+<p><strong>Piège</strong>
+Le <code>fail-on</code> trop agressif sur des scanners bruyants pousse les équipes à ajouter <code>continue-on-error: true</code> ou <code>--exit-code 0</code> partout. Vous perdez alors toute détection. Préférez des seuils explicites (ex. échec sur <code>HIGH</code>/<code>CRITICAL</code> exploitables et vérifiés, ou sur les règles personnalisées haute confiance), un rapport visible et un suivi de dette.</p>
+</blockquote>
+<h2 id="34-dependances-le-risque-est-dans-linstallation">3.4 Dépendances : le risque est dans l'installation</h2>
+<p>Une dépendance n'est pas seulement du code lu à l'exécution : c'est <strong>du code exécuté pendant l'installation</strong> (scripts <code>postinstall</code>/<code>prepare</code>, <code>.pth</code> Python, hooks de build) et <strong>du code exécuté dans votre CI</strong> avec vos jetons. Les attaques Shai-Hulud et Mini Shai-Hulud (npm, 2025-2026) ont utilisé des scripts d'installation et des hooks de publication pour voler des identifiants et se propager.</p>
+<h3 id="comprendre-les-scripts-dinstallation">Comprendre les scripts d'installation</h3>
+<p>Avec npm, <code>npm install</code> exécute pour chaque paquet les scripts de cycle de vie définis dans son <code>package.json</code> : <code>preinstall</code>, <code>install</code>, <code>postinstall</code>, <code>prepare</code> (et pour certains paquets <code>prepublishOnly</code>). Un paquet malveillant n'a donc pas besoin d'être importé par votre code : il suffit qu'il soit installé. Le script s'exécute avec les droits de l'utilisateur qui installe et voit <strong>toutes les variables d'environnement</strong> du processus : jetons de publication, jetons OIDC, chemins de coffres, fichiers <code>~/.npmrc</code>, clés SSH.</p>
+<p>En Python, un paquet source (<code>.tar.gz</code> sans wheel) exécute son <code>setup.py</code> ; les wheels sont préférables. Les index privés et les noms internes ajoutent le risque de <strong>dependency confusion</strong> : si votre paquet interne <code>acme-auth</code> n'est pas réservé sur le registre public, un attaquant peut publier <code>acme-auth</code> sur npm/PyPI avec une version supérieure, et un gestionnaire mal configuré préférera la version publique.</p>
+<h3 id="mesures-techniques-minimales">Mesures techniques minimales</h3>
+<ul>
+<li><strong>Lockfile obligatoire et vérifié</strong> : <code>npm ci</code>, <code>pnpm install --frozen-lockfile</code>, <code>yarn install --immutable</code>, <code>uv sync --locked</code>/<code>pip install --require-hashes</code>. Refusez les installations qui résolvent des versions à la volée.</li>
+<li><strong>Intégrité</strong> : les lockfiles récents contiennent des hashes d'intégrité. Vérifiez qu'ils ne sont pas désactivés ni régénérés sans revue. Un <code>git diff</code> de lockfile dans une PR est un signal de sécurité : de nouveaux paquets, des sources inattendues (Git, tarball, registre non standard) ou un changement massif de versions doivent être revus.</li>
+<li><strong>Scripts d'installation</strong> : désactivez-les par défaut (<code>npm</code> : <code>.npmrc</code> avec <code>ignore-scripts=true</code> ; <code>pnpm</code> 10+ : <code>onlyBuiltDependencies</code> explicite ; Bun : <code>trustedDependencies</code> ; Python : privilégier les wheels et bloquer les builds de sdists non approuvées). Réactivez uniquement les paquets qui en ont besoin, listés et revus.</li>
+</ul>
+<pre><code class="language-ini"># .npmrc versionné dans le dépôt
+ignore-scripts=true
+audit=true
+fund=false
+</code></pre>
+<pre><code class="language-yaml"># pnpm-workspace.yaml (pnpm 10+) : autoriser uniquement les scripts nécessaires
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+</code></pre>
+<ul>
+<li><strong>Inspecter avant d'adopter</strong> : téléchargez l'archive et lisez le <code>package.json</code> (scripts) et les fichiers d'installation. Exemple :</li>
+</ul>
+<pre><code class="language-bash">mkdir inspect-pkg &amp;&amp; cd inspect-pkg
+npm pack some-package@1.2.3 --ignore-scripts
+tar -xOf some-package-1.2.3.tgz package/package.json | jq '{name,version,scripts}'
+</code></pre>
+<ul>
+<li><strong>Délai d'adoption (<em>cooldown</em>)</strong> : n'adoptez pas une version publiée il y a quelques minutes. Renovate (<code>minimumReleaseAge</code>) et Dependabot (<code>cooldown</code>) permettent de laisser à la communauté et aux registres le temps de détecter un paquet malveillant. Les mises à jour de sécurité critiques peuvent contourner le délai.</li>
+<li><strong>Registre privé et curation</strong> : proxy/miroir (Artifactory, Nexus, registre OCI, proxy npm), allowlist d'organisations/paquets pour les dépendances critiques, blocage des paquets récemment publiés ou sans provenance, quarantaine. Vérifiez les noms (typosquatting, <em>slopsquatting</em>) et les mainteneurs.</li>
+<li><strong>Dépendances inutiles</strong> : supprimez-les. Le paquet le plus sûr est celui qui n'est pas installé. Préférez les bibliothèques standard pour les usages simples.</li>
+<li><strong>Trusted publishing</strong> : pour les registres publics, le <em>trusted publishing</em> (npm, PyPI) réduit le risque de vol de jeton de publication — mais ne protège pas contre un workflow compromis qui publie lui-même le paquet malveillant (voir Module 4).</li>
+</ul>
+<pre><code class="language-yaml"># .github/dependabot.yml — exemple avec délai de refroidissement
+version: 2
+updates:
+  - package-ecosystem: &quot;npm&quot;
+    directory: &quot;/&quot;
+    schedule:
+      interval: &quot;daily&quot;
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 2
+    groups:
+      dev-dependencies:
+        dependency-type: &quot;development&quot;
+</code></pre>
+<pre><code class="language-json">// renovate.json — exemple minimal
+{
+  &quot;extends&quot;: [&quot;config:recommended&quot;],
+  &quot;minimumReleaseAge&quot;: &quot;3 days&quot;,
+  &quot;osvVulnerabilityAlerts&quot;: true,
+  &quot;pinDigests&quot;: true,
+  &quot;packageRules&quot;: [
+    { &quot;matchUpdateTypes&quot;: [&quot;major&quot;], &quot;minimumReleaseAge&quot;: &quot;14 days&quot; }
+  ]
+}
+</code></pre>
+<h3 id="attaques-2026-ce-que-mini-shai-hulud-a-change">Attaques 2026 : ce que Mini Shai-Hulud a changé</h3>
+<p>En mai 2026, la vague <strong>Mini Shai-Hulud</strong> a compromis des dizaines de paquets npm (dont l'écosystème TanStack : 84 versions malveillantes sur 42 paquets, CVE-2026-45321) et des paquets PyPI, puis a touché UiPath, Mistral, guardrails-ai et d'autres, avant une seconde vague liée à AntV (639 versions, 323 paquets). Le vecteur combinait :</p>
+<ol>
+<li>une exécution de code non fiable via <code>pull_request_target</code> (une PR malveillante exécutée dans le contexte privilégié) ;</li>
+<li>un <strong>empoisonnement du cache</strong> GitHub Actions : le cache écrit par le job de PR est restauré par le workflow de release ;</li>
+<li>l'extraction de <strong>jetons OIDC depuis la mémoire du runner</strong> (<code>/proc/&lt;pid&gt;/mem</code>) — le jeton est éphémère, mais l'attaquant le lit pendant qu'il est valide ;</li>
+<li>une publication via le <strong>trusted publishing légitime</strong> du projet, ce qui rend la version malveillante « officielle » et signée.</li>
+</ol>
+<p>Conséquences pratiques : isolez les workflows de PR (pas de cache partagé, pas de secrets, pas d'écriture), traitez les caches comme des <strong>artefacts non fiables</strong> entre contextes de confiance, ne donnez pas <code>id-token: write</code> à un job qui exécute des dépendances non vérifiées, et surveillez les publications inattendues (version, heure, mainteneur, diff) même lorsqu'elles proviennent du pipeline officiel. Une dépendance « de confiance » peut devenir malveillante <strong>à l'intérieur même de votre chaîne de publication</strong>.</p>
+<h3 id="dependances-transitives-et-sbom">Dépendances transitives et SBOM</h3>
+<p>Un paquet que vous déclarez peut entraîner des dizaines de dépendances transitives que vous n'avez jamais relues. Le SBOM (Module 5) est le seul moyen fiable de savoir ce qui est réellement dans votre artefact. Combinez-le avec l'analyse de vulnérabilités (OSV, GHSA, NVD) et, quand vous le pouvez, avec l'<strong>atteignabilité</strong> (l'outil indique si le code vulnérable est appelé) et le <strong>VEX</strong>.</p>
+<h2 id="35-revue-de-code-et-definition-of-done-securisee">3.5 Revue de code et <em>definition of done</em> sécurisée</h2>
+<p>La revue humaine reste le meilleur endroit pour attraper les défauts de logique d'autorisation, les secrets d'architecture et les contournements de conception. Une revue efficace tient en quelques questions ciblées. <strong>Checklist de revue (10 points)</strong> :</p>
+<ol>
+<li><strong>Autorisation</strong> : la nouvelle route/fonction vérifie-t-elle l'accès <strong>à l'objet</strong> et pas seulement l'authentification ? Les tests couvrent-ils un utilisateur d'un autre tenant/rôle ?</li>
+<li><strong>Données sensibles</strong> : le diff ajoute-t-il des logs, des messages d'erreur ou des réponses exposant jetons, PII, chemins internes ou secrets de configuration ?</li>
+<li><strong>Entrées</strong> : les nouvelles entrées sont-elles validées par un schéma, bornées (taille, profondeur, temps) et refusées par défaut ?</li>
+<li><strong>Secrets</strong> : aucun secret, aucune clé, aucun <code>.env</code> réel ; les variables sont-elles injectées par la plateforme et jamais loguées ?</li>
+<li><strong>Cryptographie</strong> : s'appuie-t-elle sur une bibliothèque éprouvée et des paramètres à jour ? Pas de IV/nonce réutilisé, pas de comparaison non constante pour les secrets ?</li>
+<li><strong>Ordre des opérations et échecs</strong> : que se passe-t-il si une étape échoue, est rejouée ou exécutée en parallèle (idempotence, transaction, <em>fail closed</em>) ?</li>
+<li><strong>Dépendances et scripts</strong> : le lockfile change-t-il de façon inattendue ? un nouveau paquet ajoute-t-il des scripts d'installation ou une source non approuvée ?</li>
+<li><strong>CI et permissions</strong> : le workflow modifié élargit-il les permissions, utilise-t-il des expressions <code>${{ github.event.* }}</code> dans <code>run:</code> ou exécute-t-il du code de fork avec des secrets ?</li>
+<li><strong>Configuration</strong> : les valeurs par défaut sont-elles sûres (CORS, cookies, TLS, debug, en-têtes) ?</li>
+<li><strong>Tests</strong> : existe-t-il un test qui échoue si le contrôle est retiré ? (test d'autorisation négatif, test de rejet d'entrée, test de non-régression de sécurité)</li>
+</ol>
+<p><strong>Comment lire un diff en pratique</strong> : ouvrez d'abord les fichiers de configuration, de dépendances et de CI (ils changent rarement et ont un fort impact) ; puis les contrôleurs et les routes (autorisation, validation) ; puis la logique de service et de dépôt (requêtes, transactions) ; enfin les tests (cherchez le test négatif manquant). Un commentaire de revue utile est précis et propose une correction : « Ici, <code>invoice_id</code> est chargé sans filtre sur <code>user.id</code> : un utilisateur B peut lire la facture de A. Peux-tu passer par <code>get_invoice_for_user</code> et ajouter un test 404 croisé ? »</p>
+<p><strong>Definition of Done sécurisée (exemple)</strong> : tests unitaires/intégration verts ; SAST et secrets sans nouveau constat bloquant ; dépendances sans vulnérabilité critique/élevée joignable non acceptée ; revue par code owner ; données de test non réelles ; documentation de la décision de sécurité mise à jour ; télémétrie de sécurité ajoutée si le comportement change.</p>
+<h3 id="code-genere-par-ia-le-nouveau-canal">Code généré par IA : le nouveau canal</h3>
+<p>Les assistants de code et agents autonomes sont désormais dans la boucle de développement. Trois risques concrets :</p>
+<ul>
+<li><strong>Code vulnérable plausible</strong> : les modèles produisent du code qui compile et « marche », mais avec des défauts d'autorisation, de validation ou de crypto. La revue humaine ne doit pas être déléguée.</li>
+<li><strong>Exfiltration de contexte</strong> : un dépôt, un fichier <code>AGENTS.md</code> ou une dépendance peut contenir des instructions injectées (<em>prompt injection</em>) ; un agent qui a accès au shell, aux secrets ou au réseau peut les exfiltrer.</li>
+<li><strong>Provenance et licence</strong> : code généré sans traçabilité, dépendances inventées (<em>hallucinated packages</em>) qui peuvent être enregistrées par un attaquant (typosquatting assisté par IA, ou <em>slopsquatting</em>).</li>
+</ul>
+<p>Contrôles : aucun secret dans l'environnement de l'agent ; sandbox et politique réseau en sortie ; approbation humaine pour les actions d'écriture (push, publication, changement d'infrastructure) ; revue de code inchangée ; journalisation des appels d'outils ; inventaire des assistants et extensions autorisés ; vérification que chaque dépendance suggérée existe réellement, est maintenue et provient du bon auteur. Le Module 9 détaille ce point.</p>
+<h2 id="36-tp-3-pipeline-danalyse-avec-bruit-maitrise">3.6 TP 3 — Pipeline d'analyse avec bruit maîtrisé</h2>
+<p><strong>Objectif</strong> : monter une chaîne SAST/SCA/secrets sur un dépôt d'entraînement, trier les résultats, corriger, et transformer un constat en règle ou en décision traçable.</p>
+<p><strong>Prérequis</strong> : <code>git</code>, <code>gitleaks</code>, <code>semgrep</code>, <code>trivy</code>, <code>grype</code> (ou <code>osv-scanner</code>), <code>jq</code>. Aucun secret réel : toutes les valeurs sont factices et destinées à être détectées.</p>
+<h3 id="etape-1-creer-le-depot-vulnerable-15-min">Étape 1 — Créer le dépôt vulnérable (15 min)</h3>
+<pre><code class="language-bash">mkdir tp3-code &amp;&amp; cd tp3-code
+git init -b main
+mkdir -p app semgrep-rules .github/workflows
+
+cat &gt; app/app.py &lt;&lt;'EOF'
+from flask import Flask, request
+import requests, sqlite3, subprocess
+
+app = Flask(__name__)
+
+@app.get(&quot;/fetch&quot;)
+def fetch():
+    url = request.args.get(&quot;url&quot;)
+    # Vulnérable : SSRF + TLS désactivé
+    return requests.get(url, verify=False, timeout=5).text
+
+@app.get(&quot;/user&quot;)
+def user():
+    email = request.args.get(&quot;email&quot;, &quot;&quot;)
+    con = sqlite3.connect(&quot;app.db&quot;)
+    # Vulnérable : injection SQL par concaténation
+    row = con.execute(&quot;SELECT id, email FROM users WHERE email = '&quot; + email + &quot;'&quot;).fetchone()
+    return {&quot;user&quot;: row}
+
+@app.get(&quot;/ping&quot;)
+def ping():
+    host = request.args.get(&quot;host&quot;, &quot;localhost&quot;)
+    # Vulnérable : injection de commande via shell
+    return subprocess.run(&quot;ping -c 1 &quot; + host, shell=True, capture_output=True, text=True).stdout
+
+@app.get(&quot;/invoices/&lt;int:invoice_id&gt;&quot;)
+def invoice(invoice_id):
+    # Vulnérable : pas de vérification du propriétaire
+    con = sqlite3.connect(&quot;app.db&quot;)
+    row = con.execute(&quot;SELECT * FROM invoices WHERE id = ?&quot;, (invoice_id,)).fetchone()
+    return {&quot;invoice&quot;: row}
+EOF
+
+cat &gt; requirements.txt &lt;&lt;'EOF'
+flask==2.2.2
+requests==2.19.0
+EOF
+
+cat &gt; config/settings.py &lt;&lt;'EOF'
+# Fichier de test : secret factice volontairement présent
+AWS_ACCESS_KEY_ID = &quot;AKIAIOSFODNN7EXAMPLE&quot;
+STRIPE_API_KEY = &quot;9f2c7a1e4b8d6035c9e1f7a2b4d6083c&quot;
+EOF
+
+cat &gt; .gitleaks.toml &lt;&lt;'EOF'
+title = &quot;gitleaks config&quot;
+[extend]
+useDefault = true
+EOF
+
+git add . &amp;&amp; git commit -m &quot;application initiale (vulnérabilités volontaires)&quot;
+</code></pre>
+<h3 id="etape-2-lancer-les-analyseurs-et-exporter-en-sarif-20-min">Étape 2 — Lancer les analyseurs et exporter en SARIF (20 min)</h3>
+<pre><code class="language-bash">gitleaks git --redact --report-format sarif --report-path gitleaks.sarif || true
+semgrep scan --config auto --config ./semgrep-rules --sarif --output semgrep.sarif app || true
+trivy fs --scanners vuln,secret,misconfig --format sarif --output trivy.sarif . || true
+grype dir:. -o sarif &gt; grype.sarif || true
+
+for f in *.sarif; do echo &quot;== $f&quot;; jq '[.runs[].results[]] | length' &quot;$f&quot; 2&gt;/dev/null || jq '[.results[]] | length' &quot;$f&quot;; done
+</code></pre>
+<p><strong>Résultats attendus (indicatifs)</strong> : gitleaks remonte la clé AWS factice (et éventuellement la valeur Stripe de test via la règle générique <code>generic-api-key</code> selon la version) ; Semgrep remonte l'injection SQL (concaténation), l'injection de commande (<code>shell=True</code>), le TLS désactivé et signale éventuellement la route Flask sans authentification ; Trivy remonte les CVE de <code>flask==2.2.2</code> et <code>requests==2.19.0</code> (des dizaines, dont des critiques/élevées), ainsi que les secrets ; Grype remonte les CVE des dépendances. Les nombres exacts dépendent des bases à jour — ce qui compte est de savoir lire et trier.</p>
+<h3 id="etape-3-trier-chaque-resultat-20-min">Étape 3 — Trier chaque résultat (20 min)</h3>
+<p>Remplissez un tableau :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Résultat</th>
+<th>Outil</th>
+<th>Classe</th>
+<th>Décision</th>
+<th>Action / justification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clé AWS factice</td>
+<td>gitleaks / Trivy</td>
+<td>Secret</td>
+<td>Vrai positif</td>
+<td>Supprimer le fichier, rotation simulée, ajouter détection</td>
+</tr>
+<tr>
+<td><code>verify=False</code></td>
+<td>Semgrep</td>
+<td>TLS</td>
+<td>Vrai positif</td>
+<td>Corriger, ajouter règle bloquante</td>
+</tr>
+<tr>
+<td><code>shell=True</code> + entrée</td>
+<td>Semgrep</td>
+<td>Injection de commande</td>
+<td>Vrai positif</td>
+<td>Remplacer par une allowlist et <code>subprocess.run([...])</code></td>
+</tr>
+<tr>
+<td>Injection SQL</td>
+<td>Semgrep</td>
+<td>Injection</td>
+<td>Vrai positif</td>
+<td>Requête paramétrée</td>
+</tr>
+<tr>
+<td><code>flask==2.2.2</code> CVE-X</td>
+<td>Trivy</td>
+<td>Dépendance</td>
+<td>Vrai positif si joignable</td>
+<td>Mettre à jour ou documenter l'atteignabilité ; VEX si non affecté</td>
+</tr>
+<tr>
+<td><code>requests==2.19.0</code> CRITICAL</td>
+<td>Trivy</td>
+<td>Dépendance</td>
+<td>Vrai positif</td>
+<td>Mettre à jour via lockfile, cooldown respecté</td>
+</tr>
+<tr>
+<td>Route sans authentification</td>
+<td>Semgrep (info)</td>
+<td>Conception</td>
+<td>À confirmer</td>
+<td>Vérifier si c'est un endpoint public assumé</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour un faux positif, écrivez la justification (2 lignes maximum) et la façon de l'exclure (baseline, annotation ciblée, règle ajustée). N'ajoutez jamais une exclusion globale de type <code>--exclude app/</code> sans revue.</p>
+<h3 id="etape-4-corriger-et-prouver-par-un-test-25-min">Étape 4 — Corriger et prouver par un test (25 min)</h3>
+<ol>
+<li>Supprimez <code>config/settings.py</code> (ou remplacez les valeurs par un exemple non détectable) ; simulez la rotation en indiquant dans un fichier <code>SECURITY.md</code> « clé factice révoquée, rotation effectuée ».</li>
+<li>Corrigez <code>app.py</code> : <code>requests.get(url, verify=True, timeout=5)</code> avec validation de schéma/hôte ; requêtes SQL paramétrées ; <code>subprocess.run(["ping", "-c", "1", host], shell=False)</code> avec validation de <code>host</code> par regex ; contrôle d'accès par propriétaire.</li>
+<li>Mettez à jour les dépendances dans un vrai lockfile (par exemple <code>pip-compile</code> ou <code>uv lock</code>) et relancez les scans.</li>
+<li>Ajoutez un test qui échoue si le contrôle d'autorisation disparaît. Exemple conceptuel : un test avec deux utilisateurs A et B qui vérifie que B reçoit 404 sur la facture de A. Même sans base réelle, écrivez le test et faites-le échouer en réintroduisant volontairement le bug.</li>
+<li>Ajoutez une règle Semgrep personnalisée bloquante (TLS ou <code>eval</code>) et vérifiez qu'elle échoue sur le code vulnérable puis passe sur le code corrigé :</li>
+</ol>
+<pre><code class="language-yaml"># semgrep-rules/acme-rules.yml
+rules:
+  - id: acme-python-tls-verify-disabled
+    languages: [python]
+    severity: ERROR
+    message: &quot;Vérification TLS désactivée (CWE-295).&quot;
+    metadata:
+      category: security
+      cwe: [&quot;CWE-295&quot;]
+    patterns:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+</code></pre>
+<pre><code class="language-bash">semgrep scan --config ./semgrep-rules --error app
+</code></pre>
+<h3 id="etape-5-hook-pre-commit-et-ci-minimale-20-min">Étape 5 — Hook pre-commit et CI minimale (20 min)</h3>
+<p>Ajoutez <code>.pre-commit-config.yaml</code> (gitleaks + Semgrep), installez-le, testez un échec. Puis créez un workflow de PR avec les permissions minimales :</p>
+<pre><code class="language-yaml">name: security-checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secrets-sast:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@&lt;sha-epingle&gt;
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (historique)
+        run: gitleaks git --redact --report-format sarif --report-path gitleaks.sarif
+      - name: Semgrep
+        run: semgrep scan --config ./semgrep-rules --error app
+      - uses: actions/upload-artifact@&lt;sha-epingle&gt;
+        if: always()
+        with:
+          name: security-reports
+          path: &quot;*.sarif&quot;
+</code></pre>
+<p>Si vous publiez le SARIF dans GitHub Code scanning, ajoutez <code>security-events: write</code> au seul job concerné et justifiez-le. Vérifiez qu'une PR de fork n'obtient ni écriture ni secrets.</p>
+<h3 id="etape-6-decision-de-securite-10-min">Étape 6 — Décision de sécurité (10 min)</h3>
+<p>Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), règles bloquantes (secrets, règles Semgrep maison haute confiance, CVE critiques exploitables), délai de correction pour le reste (aligné sur la politique du Module 1), propriétaire des règles et procédure de revue des exclusions.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semgrep ne remonte rien</td>
+<td>Mauvais chemin ou configuration <code>auto</code> sans réseau</td>
+<td>Cibler explicitement <code>app</code>, vérifier <code>semgrep --version</code>, utiliser les règles locales</td>
+</tr>
+<tr>
+<td><code>gitleaks</code> échoue avec code 1</td>
+<td>Secrets trouvés (comportement normal)</td>
+<td>Lire le SARIF, corriger les secrets, adapter la CI avec <code>continue-on-error</code> seulement pour le reporting non bloquant</td>
+</tr>
+<tr>
+<td>Trivy remonte des CVE sur les paquets OS</td>
+<td>L'image de base ou le système scanné est inclus</td>
+<td>Cibler le lockfile ou l'image finale ; dédupliquer par composant présent dans l'artefact</td>
+</tr>
+<tr>
+<td>Le test d'autorisation ne compile pas</td>
+<td>Dépendances non installées ou base absente</td>
+<td>Utiliser une base de test ou un mock du dépôt ; l'objectif est de tester le contrôle, pas l'infrastructure</td>
+</tr>
+<tr>
+<td>Le SARIF n'est pas lisible</td>
+<td>Format multi-runs (Trivy/Grype)</td>
+<td>Utilisez <code>jq '.runs[]?'</code> ou l'outil prévu pour fusionner les rapports</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Critères de réussite</strong> : les résultats exportés sont exploitables par un tiers ; aucune exclusion non justifiée ; la gate bloque sur un secret et sur une régression TLS ; le test d'autorisation échoue si on retire le contrôle ; le workflow de PR n'a pas de permission en écriture ; la décision de sécurité tient en un paragraphe avec propriétaire.</p>
+<h2 id="37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi un scanner SAST ne peut-il pas remplacer un contrôle sur les scripts d'installation ?</li>
+<li>Quelle est la différence entre analyse de motifs et analyse de flux, et quel type de faux positif produit chacune ?</li>
+<li>Pourquoi le lockfile est-il un objet de revue de sécurité ? Donnez trois signaux suspects dans son diff.</li>
+<li>Expliquez la différence entre typosquatting et <em>slopsquatting</em>.</li>
+<li>Pourquoi <code>npm ci --ignore-scripts</code> peut-il casser une application, et comment gérer les paquets qui ont réellement besoin d'un script ?</li>
+<li>Qu'est-ce qu'une gate « graduée » et pourquoi réduit-elle les contournements ?</li>
+<li>Pourquoi un test d'autorisation négatif est-il plus utile qu'un test qui vérifie seulement le cas nominal ?</li>
+<li>Pourquoi une provenance valide ne protège-t-elle pas d'une version npm publiée par un pipeline détourné ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application ; il peut être obfusqué, charger du code à distance ou lire l'environnement. Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
+<li>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) ; l'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
+<li>Parce qu'il fixe exactement l'arbre résolu. Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
+<li>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) ; le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
+<li>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction. On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
+<li>Une gate où seuls les constats certains, nouveaux et actionnables bloquent ; le reste est averti et suivi avec un SLA. Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
+<li>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue. Un test nominal passe même quand l'autorisation est absente.</li>
+<li>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante. Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- Le code sécurisé s'obtient par des <strong>invariants</strong> et des tests, pas par une liste d'outils.
+- Le risque majeur des dépendances est <strong>l'exécution de code</strong> (scripts d'installation, publication) autant que les CVE connues.
+- Une chaîne d'analyse durable a <strong>peu de gates bloquantes, beaucoup de contexte et un propriétaire pour chaque règle</strong>.
+- Les assistants IA amplifient les erreurs classiques : la revue humaine et les garde-fous d'exécution restent indispensables.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 — Identités, secrets et accès : le socle</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 — Sécurité de la CI/CD et du build →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Support pédagogique, pas un avis juridique. Vérifiez les sources primaires avant toute utilisation en production ou en audit.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>
