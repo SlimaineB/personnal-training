@@ -3,16 +3,25 @@
 > **Objectifs**
 >
 > - Choisir des métriques qui mesurent le **risque réduit** et la **capacité de réponse**, pas l'activité.
-> - Évaluer la maturité avec SAMM, DSOMM et les signaux SLSA/Scorecard, et construire un plan crédible.
-> - Bâtir une feuille de route en trois horizons (90 jours, 12 mois, 2027-2030) incluant la préparation post-quantique.
-> - Éviter les anti-patterns qui discréditent les programmes DevSecOps.
+> - Lire un tableau de bord sans se tromper : distinguer indicateurs avancés et retardés, mesurer par équipe, publier avec du contexte.
+> - Évaluer la maturité avec SAMM, DSOMM et les signaux SLSA/Scorecard, et construire un plan crédible à partir de preuves.
+> - Bâtir une feuille de route en trois horizons (90 jours, 12 mois, 2027-2030) incluant la préparation post-quantique et la gouvernance IA.
+> - Éviter les anti-patterns qui discréditent les programmes DevSecOps et conduire le changement sans devenir une police.
 > - Valider ses acquis avec l'examen final.
 
-**Durée** : 1 h 30 + examen · **Prérequis** : l'ensemble des modules.
+**Durée** : 3 h + examen · **Prérequis** : l'ensemble des modules.
 
 ## 11.1 Mesurer ce qui compte
 
-Un tableau de bord DevSecOps utile répond à trois questions : **allons-nous plus vite ou plus lentement ?**, **la surface d'attaque diminue-t-elle ?**, **sommes-nous capables de détecter et de réagir ?**. Séparez les indicateurs **de résultat** (lagging : incidents, temps de correction) des indicateurs **avancés** (leading : couverture de provenance, délai d'adoption des mises à jour, pourcentage de builds vérifiés).
+Un tableau de bord DevSecOps utile répond à trois questions : **allons-nous plus vite ou plus lentement ?**, **la surface d'attaque diminue-t-elle ?**, **sommes-nous capables de détecter et de réagir ?**. Le reste est du bruit.
+
+La plupart des programmes échouent sur la mesure pour trois raisons :
+
+1. **Ils mesurent l'activité** (nombre de scans, nombre de formations, nombre de tickets fermés) au lieu du risque. Un scanner installé sur 300 dépôts qui produit 10 000 alertes non triées ne réduit aucun risque : il augmente le bruit.
+2. **Ils mesurent au mauvais niveau** : un chiffre global d'entreprise ne dit pas à une équipe quel dépôt corriger. La métrique doit vivre au niveau du dépôt, du service ou de l'équipe, et être agrégée ensuite.
+3. **Ils publient sans contexte** : un « 85 % de couverture » ne signifie rien sans le périmètre, le volume, la tendance et la qualité de la preuve.
+
+Séparez les indicateurs **de résultat** (lagging : incidents, temps de correction, pertes) des indicateurs **avancés** (leading : couverture de provenance, délai d'adoption des mises à jour, pourcentage de builds vérifiés). Les premiers disent si vous avez réussi ; les seconds permettent d'agir avant l'incident.
 
 ### Les deux familles de métriques
 
@@ -20,7 +29,7 @@ Un tableau de bord DevSecOps utile répond à trois questions : **allons-nous pl
 
 - **Fréquence de déploiement** et **délai de livraison** (lead time for changes) : la sécurité ralentit-elle le flux ?
 - **Taux d'échec des changements** et **temps de restauration** (MTTR de service) : la qualité et la résilience s'améliorent-elles ?
-- **Temps d'attente en revue** et en file de CI : où sont les goulots ?
+- **Temps d'attente en revue** et en file de CI : où sont les goulots ? Un contrôle de sécurité qui ajoute 30 minutes d'attente est souvent moins efficace qu'un contrôle asynchrone qui n'ajoute rien au chemin critique.
 
 **Sécurité de la chaîne** (à publier par équipe et par propriétaire) :
 
@@ -38,64 +47,126 @@ Un tableau de bord DevSecOps utile répond à trois questions : **allons-nous pl
 | Exceptions | Nombre, âge, % expirées | Aucune expirée ; réexamen mensuel |
 | Dépendance à l'humain | % de dérogations manuelles, temps de traitement des demandes | En baisse |
 
+**Exemple de lecture d'un tableau de bord** : « 96 % des builds sont attestés, mais 40 % des déploiements de production n'ont pas de vérification à l'admission » ne veut pas dire que la provenance est inutile ; cela veut dire que la chaîne s'arrête avant le déploiement. L'action est claire : activer l'admission en mode audit, puis `Enforce`. Une bonne métrique pointe une action, pas seulement un chiffre.
+
+**Construire un indicateur actionnable** : pour chaque métrique, écrivez sur une ligne : `nom`, `définition précise`, `source de données`, `fréquence`, `propriétaire`, `seuil d'alerte`, `action déclenchée`. Par exemple : `CVE critiques ouvertes > 72 h`, source = tickets + KEV, quotidien, propriétaire = responsable plateforme, seuil = 1, action = escalade au comité sécurité et plan de mitigation sous 24 h. Sans cette ligne, la métrique reste décorative.
+
 > **Piège — la loi de Goodhart**
 > Dès qu'une métrique devient un objectif, elle est optimisée au détriment du but. « Nombre de vulnérabilités fermées » pousse à fermer les faux positifs sans corriger ; « couverture des scanners » pousse à installer des scanners inutiles ; « % de dépôts verrouillés » pousse à verrouiller sans vérifier. Publiez toujours une métrique **avec son contexte** (volume, périmètre, tendance) et complétez par des échantillons qualitatifs (revue de dossiers, exercices, incidents).
 
-**Règle de présentation** : au comité de direction, trois indicateurs de risque (KEV ouverts, couverture provenance/admission, maturité conformité) et une décision demandée. Aux équipes, des tableaux de bord actionnables au niveau du dépôt/service, accessibles sans demander à la sécurité.
+**Règle de présentation** : au comité de direction, trois indicateurs de risque (KEV ouverts, couverture provenance/admission, maturité conformité) et une décision demandée. Aux équipes, des tableaux de bord actionnables au niveau du dépôt/service, accessibles sans demander à la sécurité. Un tableau de bord qui nécessite un e-mail à l'équipe sécurité pour être compris ne sera pas utilisé.
 
 ## 11.2 Évaluer la maturité
 
-- **OWASP SAMM 2** : 5 fonctions (Gouvernance, Conception, Implémentation, Vérification, Opérations), 15 pratiques, niveaux 0 à 3. Idéal pour un diagnostic organisationnel en demi-journée par domaine, avec preuves.
-- **OWASP DSOMM** : orienté pratiques DevSecOps, utile pour un auto-diagnostic d'équipe et un suivi trimestriel.
+La maturité n'est pas un concours de score. C'est un outil de dialogue pour décider **où investir ensuite**. Trois approches se complètent :
+
+- **OWASP SAMM 2** : 5 fonctions (Gouvernance, Conception, Implémentation, Vérification, Opérations), 15 pratiques, niveaux 0 à 3. Idéal pour un diagnostic organisationnel en demi-journée par domaine, avec preuves. Chaque pratique est évaluée par un niveau atteint et une preuve ; le résultat se présente en radar et en plan d'action, pas en note globale.
+- **OWASP DSOMM** : orienté pratiques DevSecOps, utile pour un auto-diagnostic d'équipe et un suivi trimestriel. Il décrit des activités concrètes (revue de code, tests de sécurité, gestion des secrets, surveillance) réparties par dimension et par niveau ; il aide une équipe à voir le prochain pas sans passer par un cabinet.
 - **Signaux techniques** : OpenSSF Scorecard pour les dépendances et dépôts open source ; niveaux **SLSA** pour le build et la source ; couverture SBOM/attestations ; politiques d'admission en mode `Enforce`.
-- **Score de maturité interne** : construisez votre propre grille (0 = ad hoc, 1 = défini, 2 = automatisé et mesuré, 3 = optimisé et démontré par des exercices) sur 10 à 15 domaines : identités, gestion des secrets, sécurité du code, CI/CD, supply chain, conteneurs, Kubernetes, cloud/IaC, runtime/détection, réponse à incident, IA/agents, gouvernance, résilience. Chaque niveau exige une **preuve**, pas une déclaration.
+
+**Score de maturité interne** : construisez votre propre grille (0 = ad hoc, 1 = défini, 2 = automatisé et mesuré, 3 = optimisé et démontré par des exercices) sur 10 à 15 domaines : identités, gestion des secrets, sécurité du code, CI/CD, supply chain, conteneurs, Kubernetes, cloud/IaC, runtime/détection, réponse à incident, IA/agents, gouvernance, résilience. Chaque niveau exige une **preuve**, pas une déclaration.
+
+| Niveau | Signification | Exemple pour la supply chain |
+|---|---|---|
+| 0 — Ad hoc | Pratique absente ou dépend de la mémoire d'une personne | Pas de SBOM ; images construites localement et poussées avec `latest` |
+| 1 — Défini | Pratique documentée, appliquée manuellement ou partiellement | SBOM généré à la demande pour un audit ; signature manuelle occasionnelle |
+| 2 — Automatisé et mesuré | Pratique intégrée au pipeline, mesurée, avec propriétaire | SBOM signé à chaque release ; vérification à l'admission en audit ; tableau de bord |
+| 3 — Optimisé et démontré | Pratique testée par exercice, améliorée en continu, étendue | Admission en `Enforce` ; exercice de compromission du registre ; provenance exploitée par les clients |
+
+**Conduire un diagnostic en deux semaines** : (1) choisir le périmètre (un produit, une plateforme, une business unit) ; (2) collecter les preuves existantes (SBOM, journaux, politiques, exports, résultats de scans) ; (3) tenir 3 à 5 entretiens avec des rôles différents (dev, plateforme, sécurité, ops, produit) ; (4) noter chaque domaine avec sa preuve et son écart ; (5) restituer une page : trois forces, trois écarts critiques, plan à 90 jours avec propriétaires. Un diagnostic qui produit 80 pages n'est pas lu ; un diagnostic qui identifie trois actions crédibles change l'organisation.
 
 Un diagnostic utile produit : un score par domaine, deux ou trois écarts critiques, et un plan à 90 jours. Évitez le rapport de 80 pages : personne ne le lit, et le score devient une fin en soi.
 
+**Prioriser les écarts** : croisez l'impact (données, exposition, criticité réglementaire), la probabilité (menaces observées, incidents du secteur) et l'effort (personnes, dépendances, changement culturel). Traitez d'abord les risques qui peuvent provoquer un incident majeur en quelques jours (identités sur-privilégiées, secrets statiques, workflows dangereux, absence de sauvegarde testée), puis les fondations qui réduisent la classe de risque suivante (provenance, admission, détection), puis l'optimisation (métriques fines, automatisation de la remédiation).
+
 ## 11.3 Feuille de route en trois horizons
+
+Une feuille de route DevSecOps crédible n'est pas une liste de souhaits d'outils. Chaque horizon a un **objectif de risque**, des **livrables vérifiables**, des **propriétaires** et des **indicateurs de sortie**. Les horizons se chevauchent : on ne finit pas tout le premier avant de commencer le deuxième, mais on ne lance pas la provenance L3 si les secrets cloud sont encore statiques.
 
 ### 0-90 jours — réduire les risques d'exploitation immédiate
 
-- MFA/passkeys sur le SCM, le cloud et le registre ; suppression des PAT longue durée ; revue des admins et des applications OAuth.
-- Règles de branche et protection des environnements ; `permissions: {}` par défaut dans les workflows ; suppression de `pull_request_target` avec checkout de fork ; audit des workflows et des webhooks.
+**Objectif** : empêcher les scénarios d'attaque qui ne demandent qu'une opportunité (jeton volé, workflow piégé, dépendance compromise).
+
+- MFA/passkeys sur le SCM, le cloud et le registre ; suppression des PAT longue durée ; revue des admins et des applications OAuth. Inventaire des identités non humaines et de leurs permissions ; suppression de celles qui ne sont pas utilisées.
+- Règles de branche et protection des environnements ; `permissions: {}` par défaut dans les workflows ; suppression de `pull_request_target` avec checkout de fork ; audit des workflows et des webhooks (permissions, déclencheurs, caches, artefacts).
 - Épinglage des actions et verrouillage des dépendances (`actions.lock`, lockfiles) ; délai d'adoption (cooldown) sur les paquets ; suppression des secrets des postes et des pipelines au profit d'OIDC.
-- Détection des secrets (gitleaks, protection push) et réponse à incident sur les secrets exposés.
+- Détection des secrets (gitleaks, protection push) et réponse à incident sur les secrets exposés : révocation d'abord, rotation ensuite, enquête sur l'utilisation.
 - Build **une fois**, promotion par **digest**, registre privé immuable ; activer la vérification de signature/provenance en mode audit puis `Enforce` en production.
-- Sauvegardes immuables et **test de restauration** ; inventaire des actifs et des tiers critiques.
-- Pour les produits UE : appliquer la procédure de signalement CRA (24 h/72 h) à blanc ; désigner PSIRT/astreinte.
+- Sauvegardes immuables et **test de restauration** ; inventaire des actifs et des tiers critiques ; première version de la matrice contrôle → preuve.
+- Pour les produits UE : appliquer la procédure de signalement CRA (24 h/72 h) à blanc ; désigner PSIRT/astreinte ; publier `security.txt` et la politique de divulgation.
+- **Indicateurs de sortie** : 100 % des dépôts critiques avec MFA et règles de branche ; zéro secret statique cloud dans les pipelines critiques ; zéro `pull_request_target` non justifié ; 100 % des actions épinglées ; un test de restauration réussi et documenté ; un test à froid de notification CRA réalisé.
 
 ### 3-12 mois — industrialiser et prouver
 
+**Objectif** : transformer les contrôles manuels en propriétés de la plateforme, et produire des preuves en continu.
+
 - Provenance SLSA Build L2/L3 sur les produits critiques ; source protégée avec revue à deux personnes (chemin vers SLSA Source L4).
-- SBOM par release, VEX intégré au processus de vulnérabilités, politique SLA outillée ; KEV/EPSS dans le triage.
+- SBOM par release, VEX intégré au processus de vulnérabilités, politique SLA outillée ; KEV/EPSS dans le triage ; registre d'exceptions avec expiration.
 - Base d'images durcie, signature et vérification à l'admission (Kyverno/OPA), politiques réseau, secrets dynamiques (Vault/OpenBao, SPIFFE), durcissement CIS.
 - Détection runtime (Falco/Tetragon) et journaux corrélés SCM/CI/cloud/K8s dans un SIEM ; playbooks testés ; premier exercice sur table ; MTTD/MTTC mesurés.
-- Registre d'exceptions, tableau de bord par équipe, security champions formés ; budget dédié.
-- Gouvernance IA : inventaire des assistants/agents, politique d'usage, garde-fous pour les agents de code, AI-BOM des systèmes déployés.
-- Conformité : matrice contrôle → preuve, politique de vulnérabilités publiée, CVD en place, documentation technique CRA, registre DORA/NIS2.
+- Registre d'exceptions, tableau de bord par équipe, security champions formés ; budget dédié ; golden path documenté (templates de dépôt, workflows réutilisables, images de base, politiques prêtes à l'emploi).
+- Gouvernance IA : inventaire des assistants/agents, politique d'usage, garde-fous pour les agents de code, AI-BOM des systèmes déployés ; évaluation des fournisseurs et des modèles.
+- Conformité : matrice contrôle → preuve, politique de vulnérabilités publiée, CVD en place, documentation technique CRA, registre DORA/NIS2, revue des tiers critiques.
+- **Indicateurs de sortie** : 100 % des releases critiques avec SBOM signé et provenance vérifiable ; 100 % des déploiements de production vérifiés à l'admission ; SLA de remédiation mesurés et respectés pour les critiques ; un exercice sur table et un test de restauration par semestre ; premier rapport de maturité par domaine.
 
 ### 12-24 mois — anticiper 2027-2030
 
-- **SLSA Build L3** généralisé et **SLSA Source L4** ; provenance et SBOM consommés par les clients (transparence).
-- Préparation **post-quantique** : inventaire cryptographique (CBOM), agilité crypto, évaluation des bibliothèques, pilote hybride **X25519 + ML-KEM-768** sur un flux exposé, plan de migration aligné sur NIST IR 8547 (dépréciation 2030, interdiction 2035), CNSA 2.0 (échéances 2027/2030/2033 pour les systèmes concernés) et ANSSI (2027/2030).
-- Gouvernance IA alignée sur l'AI Act pour les systèmes à haut risque (échéances 2027/2028) ; évaluations adversariales régulières des agents ; gestion des identités d'agents (NHI).
-- Tests de résilience avancés (purple team continu, TLPT si concerné), exercices de crise avec la direction.
-- Optimisation : réduire la dette d'exceptions, automatiser la remédiation (mises à jour, bots de correctifs), mesurer le coût du risque évité.
+**Objectif** : rendre l'organisation résiliente aux menaces émergentes et aux échéances réglementaires, sans ajouter une couche de bureaucratie.
+
+- **SLSA Build L3** généralisé et **SLSA Source L4** ; provenance et SBOM consommés par les clients (transparence) ; politique de vérification à l'admission basée sur l'identité du builder, pas seulement sur la signature.
+- Préparation **post-quantique** : inventaire cryptographique (CBOM), agilité crypto, évaluation des bibliothèques, pilote hybride **X25519 + ML-KEM-768** sur un flux exposé, plan de migration aligné sur NIST IR 8547 (dépréciation 2030, interdiction 2035), CNSA 2.0 (échéances 2027/2030/2033 pour les systèmes concernés) et ANSSI (2027/2030). Le CBOM doit être un artefact continu, pas un fichier oublié.
+- Gouvernance IA alignée sur l'AI Act pour les systèmes à haut risque (échéances 2027/2028) ; évaluations adversariales régulières des agents ; gestion des identités d'agents (NHI) ; journalisation des actions d'agents et des décisions humaines.
+- Tests de résilience avancés (purple team continu, TLPT si concerné), exercices de crise avec la direction, scénarios de compromission de la supply chain et de perte de la CI.
+- Optimisation : réduire la dette d'exceptions, automatiser la remédiation (mises à jour, bots de correctifs), mesurer le coût du risque évité, et réévaluer la feuille de route après chaque incident majeur ou changement réglementaire.
+- **Indicateurs de sortie** : plan PQC approuvé et pilote réalisé ; évaluation de conformité AI Act pour les systèmes concernés ; exercice de crise annuel avec la direction ; dette d'exceptions en baisse ; temps de remédiation critique sous la cible.
 
 ## 11.4 Anti-patterns à bannir
 
-1. **Le scanner comme stratégie** : empiler les outils sans modèle de menace ni propriétaire de remédiation.
-2. **La porte bloquante sans contexte** : un `exit 1` sans diff, sans priorisation ni voie d'exception crée du contournement.
-3. **Les exceptions permanentes** : une dérogation sans date d'expiration est un contrôle supprimé.
-4. **Le secret partagé** : un jeton statique « temporaire » qui survit à l'équipe qui l'a créé.
-5. **Le « on verra plus tard » sur les identités** : la CI est la cible privilégiée ; un runner sur-privilégié annule tous les scans du monde.
-6. **La sécurité qui bloque sans livrer** : sans golden path, les équipes réinventent (mal) la sécurité.
-7. **Le tableau de bord théâtral** : métriques d'activité sans lien avec le risque, présentées hors contexte.
-8. **La conformité comme projet annuel** : preuves reconstituées à la main avant l'audit, déconnectées de la réalité.
-9. **La confiance dans l'IA** : croire qu'un agent ou un scan LLM remplace la revue humaine, le moindre privilège ou les tests.
-10. **La sécurité comme police** : sans champions, sans feedback, sans reconnaissance, le programme s'éteint.
+1. **Le scanner comme stratégie** : empiler les outils sans modèle de menace ni propriétaire de remédiation. Symptôme : des milliers d'alertes, personne ne sait laquelle est urgente. Remède : couverture limitée aux actifs critiques, priorisation par le risque, propriétaire unique par alerte.
+2. **La porte bloquante sans contexte** : un `exit 1` sans diff, sans priorisation ni voie d'exception crée du contournement. Remède : bloquer sur un petit ensemble à fort signal, fournir un chemin de correction et une exception temporaire tracée.
+3. **Les exceptions permanentes** : une dérogation sans date d'expiration est un contrôle supprimé. Remède : expiration obligatoire, réexamen, visibilité comité.
+4. **Le secret partagé** : un jeton statique « temporaire » qui survit à l'équipe qui l'a créé. Remède : inventaire des NHI, préférence pour les identités fédérées à durée courte, rotation automatisée.
+5. **Le « on verra plus tard » sur les identités** : la CI est la cible privilégiée ; un runner sur-privilégié annule tous les scans du monde. Remède : commencer par les permissions de la CI et du cloud, pas par le dernier outil à la mode.
+6. **La sécurité qui bloque sans livrer** : sans golden path, les équipes réinventent (mal) la sécurité. Remède : templates, workflows réutilisables, politiques par défaut, support aux équipes.
+7. **Le tableau de bord théâtral** : métriques d'activité sans lien avec le risque, présentées hors contexte. Remède : trois indicateurs de risque, une décision demandée, des tableaux par équipe.
+8. **La conformité comme projet annuel** : preuves reconstituées à la main avant l'audit, déconnectées de la réalité. Remède : preuves collectées en continu, matrice contrôle → preuve, revue trimestrielle.
+9. **La confiance dans l'IA** : croire qu'un agent ou un scan LLM remplace la revue humaine, le moindre privilège ou les tests. Remède : l'IA comme copilote avec garde-fous, sorties vérifiées, actions sensibles approuvées.
+10. **La sécurité comme police** : sans champions, sans feedback, sans reconnaissance, le programme s'éteint. Remède : security champions, boucles de feedback, reconnaissance des équipes qui améliorent la posture, formation continue.
 
-## 11.5 Examen final
+## 11.5 Conduire le changement
+
+La feuille de route échoue rarement pour des raisons techniques. Elle échoue parce que personne ne l'a adoptée. Quelques principes :
+
+- **Commencer par les équipes volontaires** : un pilote visible sur un produit critique, avec des résultats mesurés, convainc mieux qu'un mandat global.
+- **Réduire le coût de la conformité** : si bien faire prend 10 minutes et mal faire prend 2 heures, les gens feront bien. Les templates et les workflows réutilisables sont des contrôles de sécurité.
+- **Rendre les preuves visibles** : les équipes doivent voir leur tableau de bord, leurs exceptions et leur progression. La sécurité fournit la plateforme et le conseil, pas seulement le ticket de blocage.
+- **Célébrer les détections et les corrections**, pas seulement les audits réussis : un secret détecté avant fuite, une mitigation rapide, un exercice réussi sont des signaux positifs.
+- **Escalader les risques, pas les personnes** : le comité arbitre les risques acceptés et les budgets ; il ne sert pas à punir une équipe qui a signalé un problème.
+- **Former les dirigeants** : NIS2 et DORA exigent une responsabilité de la direction ; un comité qui comprend KEV, provenance et RTO prend de meilleures décisions qu'un comité qui valide des slides.
+
+## 11.6 Vérifiez votre compréhension
+
+1. Donnez un exemple d'indicateur *leading* et un exemple d'indicateur *lagging* pour la supply chain, et expliquez ce que chacun permet de décider.
+2. Pourquoi un tableau de bord global au niveau entreprise est-il insuffisant pour piloter la sécurité au quotidien ?
+3. Comment la loi de Goodhart peut-elle transformer une bonne métrique en mauvais comportement ? Donnez un exemple vécu ou réaliste.
+4. Quelle est la différence entre évaluer la maturité avec SAMM et avec un Scorecard ou SLSA ?
+5. Quels éléments doivent figurer dans un plan à 90 jours pour être crédible ?
+6. Pourquoi la préparation post-quantique doit-elle commencer par un inventaire cryptographique (CBOM) plutôt que par un changement massif de bibliothèques ?
+7. Quels signaux montrent qu'un programme DevSecOps devient une « police » plutôt qu'un partenaire ?
+8. Pourquoi les échéances réglementaires 2026-2027 (CRA, NIS2, DORA, AI Act) doivent-elles être intégrées à la feuille de route plutôt que traitées séparément ?
+
+**Éléments de réponse**
+
+1. *Leading* : pourcentage de builds attestés ou délai d'adoption d'un correctif ; cela permet d'agir avant l'incident. *Lagging* : temps de correction moyen après incident ou coût des incidents ; cela valide les résultats mais ne se pilote pas au quotidien.
+2. Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe. Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre. On agrège après avoir mesuré au bon niveau.
+3. En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture. Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.
+4. SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux ; Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build. Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.
+5. Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite. Par exemple : MFA partout, zéro secret statique critique, zéro `pull_request_target` dangereux, un test de restauration réussi, un test à froid de notification.
+6. Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données. Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.
+7. Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse. À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.
+8. Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience). Les traiter à part crée un programme parallèle coûteux ; les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.
+
+## 11.7 Examen final
 
 **Consignes** : 1 h 30, sans documents pour les QCM, notes autorisées pour les deux études de cas. QCM : une seule bonne réponse par question (2 points). Études de cas : 25 points chacune. Total 100 points ; seuil de réussite indicatif : 70/100. Les corrigés détaillés sont en **annexe G**.
 
