@@ -68,7 +68,8 @@
   - [8.2 Playbooks : les cinq scénarios qui comptent](#82-playbooks-les-cinq-scenarios-qui-comptent)
   - [8.3 Notifications réglementaires : la matrice à connaître](#83-notifications-reglementaires-la-matrice-a-connaitre)
   - [8.4 Exercices, purple team et amélioration continue](#84-exercices-purple-team-et-amelioration-continue)
-  - [8.5 TP 8 — Playbook et exercice sur table](#85-tp-8-playbook-et-exercice-sur-table)
+  - [8.5 TP 8 — Playbook, exercice sur table et détection](#85-tp-8-playbook-exercice-sur-table-et-detection)
+  - [8.6 Vérifiez votre compréhension](#86-verifiez-votre-comprehension)
 - [Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne](#module-9-ia-llm-et-agents-securiser-la-nouvelle-chaine)
   - [9.1 Deux problèmes distincts, à ne pas confondre](#91-deux-problemes-distincts-a-ne-pas-confondre)
   - [9.2 OWASP Top 10 for LLM Applications 2025](#92-owasp-top-10-for-llm-applications-2025)
@@ -4169,96 +4170,208 @@ Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plu
 
 > **Objectifs**
 >
-> - Concevoir une télémétrie de sécurité exploitable : sources, normalisation, conservation, intégrité.
-> - Écrire des détections à faible bruit (Falco, Sigma, règles SIEM) et les relier à des procédures.
-> - Conduire la réponse à incident sur des scénarios de supply chain et de runtime : secret fuité, jeton CI volé, paquet malveillant, image compromise, cluster attaqué.
-> - Maîtriser les obligations de notification (NIS2, CRA, DORA, RGPD) et les intégrer dans un playbook.
-> - Organiser des exercices sur table et des boucles d'amélioration continue.
+> - Concevoir une télémétrie de sécurité exploitable : sources, normalisation, corrélation, conservation, intégrité.
+> - Écrire des détections à faible bruit (Falco, Sigma, requêtes SIEM) et les relier à des procédures.
+> - Conduire la réponse à incident sur les scénarios de supply chain et de runtime : jeton CI volé, paquet malveillant, image compromise, secret fuité, compte cloud ou cluster compromis.
+> - Maîtriser les obligations de notification (NIS2, CRA, DORA, RGPD, AI Act) et les intégrer dans un playbook avec des horloges.
+> - Organiser des exercices sur table, des exercices purple team et une boucle d'amélioration continue.
+> - Produire dans le TP un playbook d'une page, animer un exercice sur table et écrire une détection testable.
 
-**Durée** : 2 h 30 · **Prérequis** : Modules 2, 4, 6 · **TP associé** : TP 8.
+**Durée** : 4 h · **Prérequis** : Modules 2, 4, 6 · **TP associé** : TP 8.
 
 ## 8.1 « Shift right » : détecter ce qui passe les contrôles
 
-Les contrôles préventifs échouent toujours quelque part : une image signée saine exécute une charge compromise, un jeton volé est utilisé depuis un pays inattendu, un mainteneur légitime publie une version malveillante. La sécurité à l'exécution consiste à répondre à trois questions : **qu'est-ce qui est anormal ?**, **est-ce que je peux le prouver ?**, **que fait-on dans les 15 minutes ?**
+Les contrôles préventifs échouent toujours quelque part : une image signée saine exécute une charge compromise, un jeton volé est utilisé depuis un pays inattendu, un mainteneur légitime publie une version malveillante, une PR de fork empoisonne un cache. La sécurité à l'exécution consiste à répondre à trois questions : **qu'est-ce qui est anormal ?**, **est-ce que je peux le prouver ?**, **que fait-on dans les 15 minutes ?**
+
+Un incident de supply chain moderne ne laisse pas un seul log spectaculaire. Il laisse une **traînée** répartie entre le SCM, la CI, le registre, le cloud et le runtime :
+
+| Temps | Signal | Source | Ce qu'il faut avoir pour le voir |
+|---|---|---|---|
+| J-3 | PR de fork avec un titre ou un fichier suspect | SCM (audit, events, logs de workflow) | Journalisation des métadonnées de PR et des modifications de fichiers |
+| J-3 | Workflow `pull_request_target` déclenché, cache écrit | CI (logs de job, audit des actions, métriques de cache) | Logs de workflow exportés, inventaire des caches, alerte sur `pull_request_target` |
+| J | Job de release restaure un cache inattendu | CI | Logs de restauration de cache et comparaison des clés |
+| J | Processus lit `/proc/<pid>/mem` ou `/proc/self/environ` | Runtime (Falco, eBPF) | Règle d'accès aux environnements/mémoire de processus |
+| J | Jeton OIDC demandé et utilisé pour publier | SCM/registre | Audit des demandes OIDC, journaux de publication |
+| J | Version publiée par le workflow légitime avec provenance valide | Registre | Comparaison au diff attendu, métadonnées de version, alertes sur publication inattendue |
+| J+ | Consommateurs installent la version malveillante | Endpoint, CI des consommateurs | Télémétrie des postes/runners, logs d'installation, sondes réseau |
+
+La détection consiste à **relier ces signaux** et à les transformer en alertes avec un propriétaire et une procédure. Sans corrélation, chaque signal est un événement isolé que personne ne regarde.
 
 ### Sources de télémétrie à couvrir
 
 | Source | Événements clés | Remarques |
 |---|---|---|
-| Fournisseur SCM (GitHub/GitLab) | Changements de workflows, de règles de branche, d'environnements, d'accès, de webhooks, nouvelles clés/pat, exports d'audit | Journal d'audit exporté en continu vers le SIEM, alertes sur événements critiques |
-| CI/CD | Débuts/fins de jobs, acteurs, ref, permissions demandées, secrets lus, publications, artefacts, échecs d'OIDC | Les logs de jobs peuvent contenir des données sensibles : accès restreint et masquage |
-| Registres | Pousses d'images/paquets, dépassement de tags, suppression, changements de propriétaires | Alertes sur pousses inattendues, tags réécrits, paquets hors pipeline |
+| Fournisseur SCM (GitHub/GitLab) | Changements de workflows, de règles de branche, d'environnements, d'accès, de webhooks, nouvelles clés/PAT, exports d'audit | Journal d'audit exporté en continu vers le SIEM, alertes sur événements critiques |
+| CI/CD | Débuts/fins de jobs, acteurs, ref, permissions demandées, secrets lus, publications, artefacts, échecs d'OIDC, restaurations de cache | Les logs de jobs peuvent contenir des données sensibles : accès restreint et masquage |
+| Registres | Pousses d'images/paquets, dépassement de tags, suppression, changements de propriétaires, provenance | Alertes sur pousses inattendues, tags réécrits, paquets hors pipeline |
 | Cloud | Journaux d'audit du plan de contrôle, événements de sécurité (GuardDuty/SCC/Defender), flux réseau, changements IAM | Agrégés dans un compte de logs isolé, immuables |
 | Kubernetes | Audit API server, événements, logs de contrôleurs, télémétrie réseau (Cilium), runtime (Falco/Tetragon), admission | Corréler avec les métadonnées de workload et le digest d'image |
 | Identités | Connexions SSO, MFA, échecs, création de jetons, usage de bris de glace | Détection des voyages impossibles et des nouveaux appareils |
-|Applicatif | Événements d'authentification, autorisation, erreurs, accès aux données, WAF | Format structuré, sans secrets ni PII inutiles |
+| Applicatif | Événements d'authentification, autorisation, erreurs, accès aux données, WAF | Format structuré, sans secrets ni PII inutiles |
 | Endpoint / poste développeur | Processus, extensions IDE, accès fichiers sensibles, installations de paquets | Souvent le maillon faible ; EDR et allowlist d'extensions |
 
-**Principes de conception** :
+### Principes de conception
 
-- **Centraliser et corréler** : un SIEM ou un lac de données de sécurité, avec un modèle de temps commun. Sans corrélation entre SCM, CI, registre et cloud, une attaque de supply chain est un ensemble d'événements isolés.
-- **Intégrité et rétention** : journaux envoyés en quasi-temps réel vers un compte/système non modifiable par l'attaquant (écriture seule, verrouillage d'objet, rétention conforme). Conservez le journal d'audit du SCM et de la CI au moins plusieurs mois (souvent 12 mois ou plus selon les obligations).
-- **Minimisation** : ne journalisez pas de secrets, de jetons ni de données personnelles inutiles. Un journal compromis ne doit pas devenir une fuite supplémentaire.
+- **Centraliser et corréler** : un SIEM ou un lac de données de sécurité, avec un modèle de temps commun (NTP fiable, UTC, identifiants de corrélation comme `run_id`, `workflow_ref`, `digest`, `pod_uid`, `repository_id`). Sans corrélation entre SCM, CI, registre et cloud, une attaque de supply chain est un ensemble d'événements isolés.
+- **Intégrité et rétention** : journaux envoyés en quasi-temps réel vers un compte/système non modifiable par l'attaquant (écriture seule, verrouillage d'objet, rétention conforme). Conservez le journal d'audit du SCM et de la CI au moins plusieurs mois (souvent 12 mois ou plus selon les obligations). Un attaquant qui obtient un accès administrateur cherchera d'abord à effacer les journaux : le compte de logs ne doit pas être dans le même périmètre d'identité que la production.
+- **Minimisation** : ne journalisez pas de secrets, de jetons ni de données personnelles inutiles. Un journal compromis ne doit pas devenir une fuite supplémentaire. Masquez les champs sensibles à l'ingestion, pas seulement à l'affichage.
 - **Détection as code** : règles versionnées, testées, revues, déployées par pipeline (Sigma, Falco, requêtes SIEM). Chaque détection a un propriétaire, un cas d'usage, un niveau de sévérité et une procédure.
+- **Qualité avant quantité** : une règle qui produit 200 alertes par jour sera ignorée. Mesurez le taux de faux positifs, le temps de triage et le taux d'alertes ayant conduit à une action. Coupez ou ajustez les règles qui ne servent pas.
 
-### Exemple de règle comportementale Falco
+### Exemple de règle Falco
 
 ```yaml
 - rule: Shell interactif dans un conteneur applicatif
   desc: Détecte le lancement d'un shell avec TTY dans un conteneur
-  condition: spawned_process and container and shell_procs and proc.tty != 0
+  condition: spawned_process and container and proc.name in (bash, sh, dash, zsh) and proc.tty != 0
   output: >-
     Shell dans un conteneur (user=%user.name pod=%k8s.pod.name ns=%k8s.ns.name
-    image=%container.image.repository proc=%proc.name cmdline=%proc.cmdline)
+    image=%container.image.repository digest=%container.image.digest
+    proc=%proc.name cmdline=%proc.cmdline parent=%proc.pname)
   priority: WARNING
   tags: [container, shell]
 ```
 
 Les règles par défaut de Falco couvrent déjà de nombreux comportements (shell, écriture de binaires, accès à `/etc`, `setuid`, montage, etc.). L'essentiel du travail consiste à **réduire le bruit** (règles par namespace/application, exceptions justifiées), **enrichir le contexte** (digest d'image, identité, propriétaire) et **router** chaque alerte vers une procédure. Une alerte qui n'a pas de runbook est une alerte qui sera ignorée.
 
+### Exemple de règle Sigma : publication hors workflow de release
+
+Sigma est un format de règle indépendant du SIEM, convertible vers Splunk, Elastic, Sentinel/KQL, etc. Exemple pour une publication de paquet interne hors du workflow de release attendu :
+
+```yaml
+title: Publication de paquet interne hors workflow de release
+id: 3f1c2a9e-7b6d-4e2f-9a11-5c0d8e7b4a21
+status: experimental
+description: Une publication sur le registre interne n'est pas attribuée au workflow de release attendu.
+logsource:
+  product: acme_registry      # logsource personnalisée, à mapper sur vos champs SIEM
+  service: publish
+detection:
+  selection:
+    action: package_publish
+    package.name|startswith: "@acme/"
+  filter_release:
+    actor.type: "github-actions"
+    actor.workflow: "release.yml"
+    actor.ref|startswith: "refs/tags/v"
+  condition: selection and not filter_release
+falsepositives:
+  - Publication manuelle de secours annoncée et approuvée
+level: high
+tags:
+  - attack.t1195.002
+  - attack.defense_evasion
+```
+
+Testez la logique sur quatre cas : publication par le workflow de release sur tag `v1.4.2` (ne doit pas alerter), publication par un humain (alerte), publication par un job de PR (alerte), publication d'un paquet hors namespace `@acme/` (ne doit pas alerter). Ajoutez une règle pour les modifications de protection de branche et les ajouts de mainteneurs :
+
+```yaml
+title: Modification d'une protection de branche
+id: 9b2e4d77-1c3a-4f0e-8d55-6a7b9c0d1e2f
+status: experimental
+description: Un acteur a modifié ou contourné une règle de protection de branche.
+logsource:
+  product: github
+  service: audit
+detection:
+  selection:
+    action|startswith: "protected_branch."
+  condition: selection
+level: high
+falsepositives:
+  - Changement de gouvernance planifié et documenté
+```
+
+> **Piège**
+> Les journaux d'audit ne sont complets que si vous collectez les bons champs. Un audit GitHub sans `actor`, `repository`, `workflow_ref`, `run_id` et `ref` ne permet pas de répondre à « qui a fait quoi, dans quel workflow, sur quelle référence ? ». Définissez votre schéma d'événements avant de choisir l'outil, et testez la collecte par des requêtes réelles (temps de latence, champs manquants, doublons).
+
 ## 8.2 Playbooks : les cinq scénarios qui comptent
+
+Un playbook est un document court, testé, avec des rôles, des actions ordonnées, des critères de décision et des preuves. Il ne remplace pas le jugement, mais il évite de chercher un numéro de téléphone à 3 h du matin. Structure type : **déclencheur, rôles, 10 premières actions (0-15 min, 15-60 min, 1-4 h), preuves, escalade, notifications, critères de fin, contacts**.
 
 ### Scénario A — Jeton CI/runner compromis
 
-**Symptômes** : activité inattendue depuis un runner (appels cloud, pousses de paquets, accès secrets), jeton OIDC utilisé hors fenêtre de job, nouveau processus ou connexion sortante inconnue dans un job.
+**Symptômes** : activité inattendue depuis un runner (appels cloud, pousses de paquets, accès secrets), jeton OIDC utilisé hors fenêtre de job, nouveau processus ou connexion sortante inconnue dans un job, publication déclenchée par un job de PR.
 
-1. **Isoler** : mettre le runner hors service (ou le tuer), bloquer ses identités, suspendre les workflows du dépôt.
-2. **Révoquer** : jetons OIDC (courte durée, mais révoquer les sessions cloud dérivées), PAT, jetons de publication, secrets exposés au job ; faire tourner les secrets voisins lisibles depuis le runner.
-3. **Préserver** : snapshot disque/mémoire si possible, journaux du runner, logs du job, journaux cloud/SCM/registre, artefacts produits.
-4. **Évaluer la propagation** : quels registres, dépôts, rôles cloud, coffres étaient accessibles depuis ce runner ? chercher des pousses ou modifications non autorisées.
-5. **Contenir la publication** : geler les publications, contacter les mainteneurs/registres si des versions malveillantes ont été publiées, préparer un avis de sécurité.
-6. **Reconstruire** : recréer les runners à partir d'une image saine, réappliquer les configurations, vérifier l'absence de persistance (hooks, webhooks, clés ajoutées, workflows modifiés, membres ajoutés).
+**Horloge 0-15 min — isoler et préserver** :
+
+1. Désactiver les workflows concernés ou suspendre le runner (`gh api -X PUT repos/acme/app/actions/workflows/release.yml/disable` ; sur un runner auto-hébergé, le retirer du service sans l'éteindre si possible pour préserver la mémoire).
+2. Révoquer les identités dérivées : sessions cloud issues du jeton OIDC (attacher une politique de révocation ou modifier la politique de confiance du rôle pour invalider les sessions), jetons de publication, PAT, secrets présents dans le job. Un jeton OIDC éphémère ne suffit pas : la session cloud qu'il a permis d'obtenir peut durer des heures.
+3. Préserver : snapshot disque/mémoire du runner si possible, journaux du job, journaux cloud/SCM/registre, artefacts produits, liste des secrets exposés à ce job (variables d'environnement, volumes montés, fichiers de credentials).
+
+```bash
+# Exemple : invalider les sessions d'un rôle AWS via la politique gérée de révocation
+aws iam attach-role-policy --role-name gha-app-release \
+  --policy-arn arn:aws:iam::aws:policy/AWSRevokeOlderSessions
+# Exemple : désactiver une clé d'accès (si des clés statiques existent encore)
+aws iam update-access-key --user-name ci-deploy --access-key-id AKIA... --status Inactive
+```
+
+**Horloge 15-60 min — évaluer la propagation** :
+
+- Quels registres, dépôts, rôles cloud, coffres et clusters étaient accessibles depuis ce runner ? Lister les permissions du jeton et des identités cloud associées.
+- Chercher des pousses ou modifications non autorisées : nouvelles versions de paquets, tags d'images, releases, modifications de workflows, webhooks, clés SSH, PAT, membres ajoutés, rôles IAM créés.
+- Comparer les artefacts publiés aux builds attendus : digests, SBOM, diff de contenu, provenance. Une provenance valide ne prouve pas l'absence de compromission (Module 5).
+
+**Horloge 1-4 h — contenir la publication** :
+
+- Geler les publications du dépôt et des registres concernés ; contacter les mainteneurs et les registres si des versions malveillantes ont été publiées ; préparer un avis de sécurité et une version corrigée.
+- Identifier les consommateurs des versions suspectes via les SBOM et les journaux d'installation ; prioriser les organisations exposées.
 
 ### Scénario B — Version malveillante publiée (dépendance ou paquet interne)
 
 **Symptômes** : alerte d'un registre ou d'un chercheur, comportement anormal à l'installation, publication inattendue depuis votre pipeline, script d'installation modifié.
 
-1. **Identifier l'ampleur** : quelles versions, quels écosystèmes, quels consommateurs (via SBOM et journaux d'installation), quelle fenêtre temporelle.
-2. **Bloquer** : quarantaine dans le registre privé/proxy, blocage de version dans les lockfiles, révocation des jetons de publication.
-3. **Éradiquer côté consommateurs** : nettoyer les runners et postes touchés (le malveillant peut avoir volé des secrets), faire tourner tous les secrets présents pendant l'exécution (npm, PyPI, cloud, Vault, SSH, K8s).
-4. **Publier** : version corrigée, avis de sécurité, YANK/dépréciation des versions fautives, communication aux clients.
-5. **Revoir la chaîne** : le workflow de publication a-t-il exécuté du code non fiable ? le cache a-t-il été empoisonné ? les jetons étaient-ils trop larges ? le délai d'adoption a-t-il été respecté ?
+1. **Identifier l'ampleur** : versions et écosystèmes concernés, fenêtre temporelle, consommateurs (SBOM, journaux d'installation, registres internes), mécanisme d'exécution (script d'installation, import, binaire, charge utile distante).
+2. **Bloquer** : quarantaine dans le registre privé/proxy, blocage de version dans les lockfiles, révocation des jetons de publication, désactivation du trusted publishing si le workflow est suspect. Publier un avis de sécurité et, dans la mesure du possible, déprécier/yanker les versions fautives. Attention : supprimer une version ne supprime pas l'infection chez les consommateurs déjà touchés.
+3. **Éradiquer côté consommateurs** : les runners et postes touchés ont probablement exposé leurs secrets (variables d'environnement, fichiers de credentials, jetons). Faire tourner **tous** les secrets présents pendant l'exécution : npm, PyPI, cloud, Vault, SSH, Kubernetes, variables CI. Rechercher la persistance (hooks, workflows modifiés, clés ajoutées, packages installés).
+4. **Revoir la chaîne** : le workflow de publication a-t-il exécuté du code non fiable ? Le cache a-t-il été empoisonné ? Les jetons étaient-ils trop larges ? Le délai d'adoption a-t-il été respecté ? Le registre interne a-t-il appliqué une quarantaine ?
+5. **Publier et prouver** : version corrigée signée, attestation de provenance, SBOM; communication aux clients et aux autorités si le CRA s'applique.
 
 ### Scénario C — Image compromise ou charge malveillante en production
 
-**Symptômes** : alerte d'admission contournée, signature invalide, alerte Falco (shell, minage, connexion sortante), pic d'erreurs, comportement cryptographique anormal.
+**Symptômes** : alerte d'admission contournée, signature invalide, alerte Falco (shell, minage, connexion sortante), pic d'erreurs, comportement cryptographique anormal, tentative d'accès à l'API Kubernetes.
 
-1. **Confirmer** : identifier le workload, le digest, le nœud, l'identité, l'heure de démarrage, les signaux réseau.
-2. **Contenir** : `cordon` du nœud concerné, suppression du Pod (si stateless), application d'une politique réseau de quarantaine, révocation des identifiants de charge de travail.
-3. **Préserver** : logs du Pod, événements K8s, journaux d'audit, capture réseau si nécessaire, image et SBOM.
-4. **Analyser** : comment l'image est-elle arrivée là ? signature non vérifiée ? registre compromis ? pipeline détourné ? vulnérabilité applicative exploitée ?
-5. **Reconstruire** : redéployer à partir d'un digest vérifié, rotation des secrets, surveillance renforcée.
+1. **Confirmer** : identifier le workload, le digest, le nœud, l'identité, l'heure de démarrage, les signaux réseau. Vérifier que l'image correspond au digest attendu et que la signature/provenance est valide ; si l'admission a été contournée, chercher la faille dans le webhook ou dans un compte administrateur.
+2. **Contenir** : cordonner le nœud concerné (`kubectl cordon <node>`), isoler le Pod par une politique réseau de quarantaine (ou supprimer le Pod s'il est stateless, après capture), révoquer les identifiants de charge de travail (jetons projetés, credentials cloud), bloquer la sortie réseau du namespace.
+3. **Préserver** : logs du Pod (y compris logs précédents), événements Kubernetes, journaux d'audit, capture réseau si nécessaire, image et SBOM, état du nœud (snapshot disque, mémoire si possible). Ne détruisez pas le Pod avant d'avoir collecté les preuves.
+4. **Analyser** : comment l'image est-elle arrivée là ? Signature non vérifiée ? Registre compromis ? Pipeline détourné ? Vulnérabilité applicative exploitée ? Identité de workload trop permissive ? Le Pod a-t-il appelé l'API Kubernetes ou le cloud ?
+5. **Reconstruire** : redéployer à partir d'un digest vérifié, rotation des secrets, surveillance renforcée, revue des politiques d'admission et de réseau.
+
+```bash
+# Contention et préservation (exemple ; adapter les noms)
+kubectl cordon node-worker-2
+kubectl label pod app-7f9c8d -n app quarantine=true --overwrite
+kubectl apply -n app -f - <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: quarantaine
+  namespace: app
+spec:
+  podSelector:
+    matchLabels: {quarantine: "true"}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress: []
+EOF
+kubectl logs -n app app-7f9c8d --previous > pod-app-previous.log
+kubectl get events -n app --sort-by=.lastTimestamp > events-app.txt
+kubectl get pod -n app app-7f9c8d -o yaml > pod-app.yaml
+```
+
+`kubectl drain` peut supprimer des Pods et des données éphémères : ne l'utilisez qu'après avoir décidé ce que vous voulez préserver, et jamais comme première action réflexe sur un nœud suspect.
 
 ### Scénario D — Fuite de secret ou d'identité
 
-Voir Module 2 : révoquer d'abord, enquêter ensuite, nettoyer l'historique en dernier. Ajoutez la recherche d'usage dans les journaux d'audit et la notification aux propriétaires des systèmes concernés.
+Voir Module 2 : **révoquer d'abord, enquêter ensuite, nettoyer l'historique en dernier**. Ajoutez la recherche d'usage dans les journaux d'audit (dates, IP, user-agent, opérations), la notification aux propriétaires des systèmes concernés, et la rotation de tous les secrets qui partageaient le même périmètre de confiance (un secret peut en entraîner d'autres : clés de déploiement, webhooks, connexions de base, jetons cloud). Documentez l'incident et la rotation dans un registre.
 
 ### Scénario E — Compromission de compte cloud ou de cluster
 
 1. **Isoler** : révoquer les sessions, désactiver les clés, bloquer l'identité compromise, restreindre la politique réseau du compte/cluster, préserver l'accès de l'équipe d'incident via un chemin de bris de glace.
-2. **Cartographier** : quelles ressources ont été créées, modifiées, exfiltrées ? nouveaux rôles, clés, utilisateurs, règles de pare-feu, buckets, snapshots ?
+2. **Cartographier** : quelles ressources ont été créées, modifiées, exfiltrées ? Nouveaux rôles, clés, utilisateurs, règles de pare-feu, buckets, snapshots, webhooks, DaemonSets, CronJobs, admission webhooks ?
 3. **Éradiquer** : supprimer la persistance (clés, rôles, webhooks, workloads, DaemonSets, admission webhooks, CronJobs), faire tourner les secrets.
-4. **Restaurer** : depuis des sauvegardes saines vérifiées, pas depuis des snapshots potentiellement compromis.
+4. **Restaurer** : depuis des sauvegardes saines vérifiées, pas depuis des snapshots potentiellement compromis. Testez la restauration avant de basculer la production.
 5. **Notifier** : selon la matrice réglementaire (section 8.3).
 
 > **Règle d'or**
@@ -4266,48 +4379,143 @@ Voir Module 2 : révoquer d'abord, enquêter ensuite, nettoyer l'historique en d
 
 ## 8.3 Notifications réglementaires : la matrice à connaître
 
-Les délais courent à partir de la **connaissance** de l'incident ou de sa **classification**. Préparez les modèles, les contacts et les rôles **avant** l'incident.
+Les délais courent à partir de la **connaissance** de l'incident ou de sa **classification**. Préparez les modèles, les contacts et les rôles **avant** l'incident. Trois règles pratiques : une personne d'astreinte **qualifie** l'incident dans les 30 premières minutes ; une personne chargée de la **rédaction** prépare l'alerte initiale pendant que les techniciens contiennent ; un **responsable conformité** valide le canal et le contenu juridique.
 
 | Cadre | Qui est concerné | Première échéance | Suite | Canal |
 |---|---|---|---|---|
-| **NIS2** (entités essentielles/importantes) | Selon transposition nationale | **Alerte précoce sous 24 h** | Notification d'incident sous **72 h**, rapport final sous **1 mois** (et rapport intermédiaire sur demande) | CSIRT national / autorité compétente |
-| **CRA** (fabricants de produits avec éléments numériques) | Vulnérabilités activement exploitées et incidents graves | **Alerte précoce sous 24 h** | Notification sous **72 h** ; rapport final **14 jours** après correctif/mitigation disponible pour une vulnérabilité exploitée, **1 mois** pour un incident grave | Plateforme unique de signalement d'ENISA (transmise au CSIRT) ; applicable depuis le 11 septembre 2026 |
-| **DORA** (entités financières et prestataires TIC critiques) | Incidents TIC majeurs | Notification initiale **dans les 4 h suivant la classification** et au plus tard **24 h après la connaissance** | Rapport intermédiaire sous **72 h** après la notification initiale ; rapport final sous **1 mois** après le rapport intermédiaire | Autorité compétente (RTS 2025/301) |
-| **RGPD** | Violation de données personnelles | **72 h** pour notifier l'autorité de contrôle (sauf risque improbable) | Notification aux personnes concernées si risque élevé ; documentation interne dans tous les cas | CNIL ou autorité nationale |
-| **AI Act** | Selon les rôles et les obligations applicables | Selon les dispositions applicables et l'échéancier en vigueur (voir Module 10) | — | Autorités nationales / Bureau IA |
+| **NIS2** (entités essentielles/importantes) | Selon transposition nationale ; 24 des 27 États membres avaient transposé en décembre 2026 ; paquet simplification du 20 janvier 2026 à surveiller | **Alerte précoce sous 24 h** | Notification d'incident sous **72 h**, rapport final sous **1 mois** (et rapport intermédiaire sur demande) | CSIRT national / autorité compétente |
+| **CRA** (fabricants de produits avec éléments numériques) | Vulnérabilités activement exploitées et incidents graves ; en vigueur depuis le 10 décembre 2024, signalement depuis le **11 septembre 2026**, application complète le **11 décembre 2027** | **Alerte précoce sous 24 h** | Notification sous **72 h** ; rapport final **14 jours** après correctif/mitigation disponible pour une vulnérabilité exploitée, **1 mois** pour un incident grave | Plateforme unique de signalement d'ENISA (transmise au CSIRT) |
+| **DORA** (entités financières et prestataires TIC critiques) | Incidents TIC majeurs ; applicable depuis le 17 janvier 2025 ; RTS signalement : Règlement délégué (UE) 2025/301, applicable le 12 mars 2025 | Notification initiale **dans les 4 h suivant la classification** et au plus tard **24 h après la connaissance** | Rapport intermédiaire sous **72 h** après la notification initiale ; rapport final sous **1 mois** après le rapport intermédiaire | Autorité compétente |
+| **RGPD** | Violation de données personnelles | **72 h** pour notifier l'autorité de contrôle (sauf risque improbable) | Notification aux personnes concernées si risque élevé ; documentation interne dans tous les cas (registre des violations) | CNIL ou autorité nationale |
+| **AI Act** | Selon les rôles et les obligations applicables ; GPAI depuis le 2 août 2025 ; application générale/transparence art. 50 et pouvoirs d'exécution au 2 août 2026 ; AI Omnibus (UE) 2026/1744 en vigueur le 27 juillet 2026 ; annexe III au 2 décembre 2027 ; annexe I au 2 août 2028 ; marquage synthétique au 2 décembre 2026 | Selon les dispositions applicables et l'échéancier en vigueur (voir Module 10) | — | Autorités nationales / Bureau IA |
+
+**Sanctions à connaître pour dimensionner la gouvernance** : NIS2 prévoit jusqu'à **10 M€ ou 2 % du chiffre d'affaires mondial** pour les entités essentielles et **7 M€ ou 1,4 %** pour les entités importantes ; le RGPD jusqu'à 4 % du chiffre d'affaires mondial ou 20 M€ ; le CRA et DORA ont leurs propres régimes de sanctions. Ces montants expliquent pourquoi les playbooks et les preuves ne sont pas optionnels.
+
+**Exemple d'horloge DORA** : détection à 10 h 05, classification « incident TIC majeur » à 11 h 20 → notification initiale au plus tard à **15 h 20** (4 h après classification) et de toute façon avant **10 h 05 le lendemain** (24 h après connaissance). Rapport intermédiaire à 15 h 20 + 72 h, rapport final un mois après. Préparez le formulaire, les identifiants de l'entité et les contacts à l'avance.
 
 > **Piège**
-> Les délais réglementaires ne sont pas un plan d'incident. Ils supposent que vous savez **qualifier** l'incident (grave ? majeur ? significatif ?), que vous avez un contact et un mandataire, et que vous pouvez rédiger un premier rapport en quelques heures. Organisez la qualification et la rédaction comme une compétence d'astreinte, pas comme une improvisation juridique au milieu de la nuit.
+> Les délais réglementaires ne sont pas un plan d'incident. Ils supposent que vous savez **qualifier** l'incident (grave ? majeur ? significatif ?), que vous avez un contact et un mandataire, et que vous pouvez rédiger un premier rapport en quelques heures. Organisez la qualification et la rédaction comme une compétence d'astreinte, pas comme une improvisation juridique au milieu de la nuit. Un incident technique peut déclencher plusieurs cadres à la fois : cartographiez vos obligations par entité et par produit **avant** l'incident.
 
 ## 8.4 Exercices, purple team et amélioration continue
 
-- **Exercices sur table (tabletop)** : 90 minutes, scénario réaliste, participants techniques + juridique + communication + direction. On teste les décisions, les rôles et les délais, pas les outils. Exemple : « un paquet npm interne auquel toutes les équipes sont abonnées publie une version qui exfiltre les jetons vers un VPS ; le mainteneur dit que son compte a été compromis ». Faites-le au moins deux fois par an.
-- **Red team / purple team** : des attaques scénarisées contre la chaîne (PR malveillante, compromission de runner, usurpation d'identité, injection de dépendance) permettent de vérifier la détection et la réponse. Les résultats alimentent les règles de détection et les contrôles préventifs.
-- **TLPT** (pour les entités concernées par DORA) : tests d'intrusion pilotés par la menace, avec un périmètre incluant souvent la production, réalisés par des testeurs qualifiés.
+- **Exercices sur table (tabletop)** : 90 minutes, scénario réaliste, participants techniques + juridique + communication + direction. On teste les décisions, les rôles et les délais, pas les outils. Exemple : « un paquet npm interne auquel toutes les équipes sont abonnées publie une version qui exfiltre les jetons vers un VPS ; le mainteneur dit que son compte a été compromis ». Faites-le au moins deux fois par an, et faites tourner les rôles.
+- **Red team / purple team** : des attaques scénarisées contre la chaîne (PR malveillante, compromission de runner, usurpation d'identité, injection de dépendance, empoisonnement de cache) permettent de vérifier la détection et la réponse. Les résultats alimentent les règles de détection et les contrôles préventifs. Un exercice purple team réussi produit des détections nouvelles ou améliorées, pas seulement un rapport.
+- **TLPT** (pour les entités concernées par DORA) : tests d'intrusion pilotés par la menace, avec un périmètre incluant souvent la production, réalisés par des testeurs qualifiés et encadrés par les autorités.
 - **Post-mortem sans blâme** : chronologie, cause racine, contrôles qui ont manqué ou fonctionné, actions avec propriétaire et échéance, mise à jour des playbooks et des détections. Un incident sans mise à jour des détections se reproduira.
-- **Métriques de réponse** : temps de détection (MTTD), temps de containement, temps de rotation des secrets, temps de publication d'un avis, délai de notification, pourcentage d'alertes ayant conduit à une action.
+- **Métriques de réponse** : temps de détection (MTTD), temps de containment, temps de rotation des secrets, temps de publication d'un avis, délai de notification, pourcentage d'alertes ayant conduit à une action, couverture des scénarios testés. Suivez aussi le **temps de restauration** et le taux de playbooks à jour.
 
-## 8.5 TP 8 — Playbook et exercice sur table
+**Exemple de compte rendu de tabletop** : scénario, participants et rôles, chronologie des décisions (avec horodatage), injections et réactions, écarts constatés (par exemple « la révocation des sessions cloud a pris 45 minutes car personne ne connaissait la commande »), actions SMART (5 à 10 maximum), date de re-test. Un tabletop sans actions datées est un théâtre.
 
-**Objectif** : produire un playbook testable et animer un exercice de 60 à 90 minutes.
+## 8.5 TP 8 — Playbook, exercice sur table et détection
 
-**Partie 1 — Playbook « jeton de publication volé » (30 minutes, en binôme)**
+**Objectif** : produire un playbook testable, animer un exercice de 60 à 90 minutes, et écrire des détections vérifiées sur des cas positifs et négatifs.
+
+### Partie 1 — Playbook « jeton de publication volé » (30 min, en binôme)
 
 Rédigez un playbook d'une page pour le scénario suivant : votre CI publie un paquet interne sur un registre ; une alerte de sécurité indique qu'une version inconnue a été publiée un samedi à 3 h du matin. Le journal du workflow montre qu'un job de PR a utilisé un jeton de publication.
 
-Incluez : déclencheurs, rôles (incident commander, technique, communication, juridique), 10 premières actions, preuves à collecter, critères de passage à l'échelle, projets de notification (interne, clients, registre, autorité si applicable), critères de fin. Toute action doit être réalisable en moins de 15 minutes par la personne d'astreinte.
+Le playbook doit tenir sur une page et contenir :
 
-**Partie 2 — Exercice sur table (60 minutes)**
+```markdown
+# Playbook — Publication non autorisée d'un paquet interne
+Déclencheur :
+Rôles : incident commander / astreinte technique / communication / juridique-conformité / registre-mainteneur
+Critères de gravité (P1/P2/P3) :
 
-- **Mise en situation (5 min)** : lisez le scénario à voix haute. Un participant joue l'incident commander, un autre la personne d'astreinte technique, un autre la communication, un autre le juridique/conformité.
-- **Injections (40 min)** : l'animateur ajoute des événements toutes les 5 minutes (« un client signale que le paquet a exécuté un script », « le journal d'audit du registre montre 3 versions publiées », « la direction demande si le RGPD s'applique », « le compte de messagerie du mainteneur a été utilisé pour modifier le dépôt »).
-- **Débriefing (15 min)** : ce qui a fonctionné, ce qui a manqué, actions. Notez en particulier les délais de décision et la qualité des preuves.
+## 0-15 min — Isoler, révoquer, préserver
+1. ... (commande ou action, responsable, durée cible)
+...
+## 15-60 min — Évaluer la propagation
+...
+## 1-4 h — Contenir, corriger, notifier
+...
+## Preuves à collecter
+...
+## Escalade et notifications (interne, clients, registre, autorité)
+...
+## Critères de fin d'incident
+...
+```
 
-**Partie 3 — Détection (optionnel)**
+Contraintes : toute action doit être réalisable en moins de 15 minutes par la personne d'astreinte (commandes prêtes ou liens vers les procédures) ; les actions sont ordonnées par priorité ; les preuves sont nommées précisément ; les notifications sont décidées avec le juridique/conformité (NIS2/CRA/DORA/RGPD selon le cas).
 
-Écrivez une règle (Sigma ou requête SIEM) qui alerte sur une publication de paquet hors workflow de release, et une règle qui alerte sur l'ajout d'un nouveau mainteneur ou la modification d'une règle de branche. Testez-les sur des journaux d'exemple.
+### Partie 2 — Exercice sur table (60 min)
 
-**Critères de réussite** : playbook d'une page, rôles nommés, actions ordonnées par priorité, preuves définies, points de notification identifiés, débriefing avec au moins 5 actions datées.
+**Mise en situation (5 min)** : lisez le scénario à voix haute. Un participant joue l'incident commander, un autre l'astreinte technique, un autre la communication, un autre le juridique/conformité. Un observateur note les décisions et les délais.
+
+**Injections (40 min)** : l'animateur ajoute un événement toutes les 5 minutes. Exemples :
+
+- « Un client signale que le paquet a exécuté un script sur ses runners. »
+- « Le journal d'audit du registre montre 3 versions publiées, dont une avec une provenance valide. »
+- « Le job de PR avait `id-token: write` et a restauré un cache de release. »
+- « La direction demande si le RGPD s'applique et si le CRA impose une notification sous 24 h. »
+- « Le compte de messagerie du mainteneur a été utilisé pour modifier le dépôt. »
+- « Un journal montre une connexion sortante vers une IP inconnue depuis un runner. »
+- « Un second paquet, publié par le même mainteneur, a été téléchargé 500 fois. »
+
+Questions à trancher pendant l'exercice : qui qualifie l'incident, avec quels critères et en combien de temps ? qui révoque les jetons et comment ? quelles preuves sont conservées et par qui ? qui rédige les notifications et sous quelle horloge ? comment gère-t-on la communication client ? quand arrête-t-on l'incident ?
+
+**Débriefing (15 min)** : ce qui a fonctionné, ce qui a manqué, actions. Notez en particulier les délais de décision, la qualité des preuves, la connaissance des commandes de révocation et la coordination technique/juridique. Produisez au moins **5 actions datées** avec propriétaire.
+
+### Partie 3 — Détection et tests (optionnel, 30 min)
+
+Créez `rules/package_publish_outside_release.yml` (section 8.1) et `rules/branch_protection_change.yml`. Validez la syntaxe et convertissez-les :
+
+```bash
+uv tool install sigma-cli    # ou pipx install sigma-cli
+sigma check rules/
+sigma convert -t splunk rules/package_publish_outside_release.yml | head -30
+sigma convert -t sentinel rules/package_publish_outside_release.yml | head -30
+```
+
+**Résultat attendu** : `sigma check` ne signale pas d'erreur de syntaxe (des avertissements sur la logsource personnalisée sont possibles) ; la conversion produit une requête avec la sélection `action=package_publish`, le préfixe `@acme/` et l'exclusion du workflow `release.yml` sur un tag `v*`.
+
+Testez ensuite la logique sur des journaux d'exemple. Pour chaque cas, indiquez « alerte » ou « pas d'alerte » et justifiez :
+
+| Cas | `actor.type` | `actor.workflow` | `actor.ref` | `package.name` | Attendu |
+|---|---|---|---|---|---|
+| 1 | `github-actions` | `release.yml` | `refs/tags/v1.4.2` | `@acme/app` | Pas d'alerte |
+| 2 | `human` | — | — | `@acme/app` | Alerte |
+| 3 | `github-actions` | `pr.yml` | `refs/pull/42/merge` | `@acme/app` | Alerte |
+| 4 | `github-actions` | `release.yml` | `refs/heads/main` | `@acme/app` | Alerte |
+| 5 | `human` | — | — | `left-pad` | Pas d'alerte |
+
+Ajoutez un test pour un faux positif probable (publication manuelle approuvée) et décidez : exception temporaire avec expiration, demande d'approbation, ou changement du processus de release ? Documentez votre choix.
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| `sigma check` signale une logsource inconnue | Logsource personnalisée non standard | Conserver la règle comme détection interne, mapper les champs dans le SIEM, ou utiliser une logsource du catalogue si disponible |
+| La conversion Sigma échoue | Plugin de backend manquant | Installer le plugin (`sigma plugin install splunk` ou équivalent) ou tester avec un backend disponible |
+| Falco ne déclenche pas sur le shell | TTY absent (`kubectl exec` sans `-it`), règle non chargée, ou driver eBPF | Utiliser `-it`, vérifier les logs Falco et les règles chargées |
+| Les logs de workflow ne sont pas dans le SIEM | Export non configuré ou rétention trop courte | Mettre en place le streaming d'audit et l'export des logs de jobs ; vérifier les champs `run_id`, `workflow_ref`, `actor` |
+| L'horloge de l'exercice dérive | Rôles non attribués ou qualification non définie | Désigner un incident commander et un décideur de qualification ; afficher les horloges réglementaires |
+| Les preuves sont écrasées par la rotation des logs | Rétention trop courte, absence de copie | Exporter avant rotation, activer l'immutabilité (WORM) sur le compte de logs |
+
+**Critères de réussite** : playbook d'une page, rôles nommés, actions ordonnées par priorité et réalisables en moins de 15 minutes, preuves définies, points de notification identifiés avec horloges, débriefing avec au moins 5 actions datées, règles de détection testées sur cas positifs et négatifs.
+
+## 8.6 Vérifiez votre compréhension
+
+1. Pourquoi la corrélation entre SCM, CI, registre et runtime est-elle indispensable pour détecter une attaque de supply chain ?
+2. Pourquoi les journaux de sécurité doivent-ils être stockés dans un compte ou un système que l'attaquant ne peut pas modifier ?
+3. Quelles sont les trois premières actions face à une compromission de runner, et pourquoi dans cet ordre ?
+4. Pourquoi un jeton OIDC éphémère ne suffit-il pas à limiter l'impact après une compromission ?
+5. En quoi un playbook diffère-t-il d'un plan de continuité ou d'un document juridique ? Que doit-il contenir ?
+6. Expliquez l'horloge DORA : quand court le délai de 4 h et quand court celui de 24 h ?
+7. Quels sont les deux délais de rapport au CRA après une vulnérabilité activement exploitée ou un incident grave ?
+8. Pourquoi un tabletop doit-il produire des actions datées, et pourquoi les règles de détection doivent-elles être testées sur des cas négatifs ?
+
+**Éléments de réponse**
+
+1. Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) ; chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même `run_id`, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.
+2. Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces. Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.
+3. Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts). On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.
+4. Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée ; l'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration. Il faut révoquer les sessions dérivées et les secrets exposés.
+5. Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications. Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.
+6. Le délai de 4 h court à partir de la **classification** de l'incident comme majeur ; le délai de 24 h court à partir de la **connaissance** de l'incident. La notification initiale doit intervenir au plus tard au premier des deux termes.
+7. Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.
+8. Parce qu'un tabletop sans actions datées ne change rien ; les actions transforment les constats en améliorations mesurables. Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.
 
 > **À retenir**
 > - Détecter suppose de **corréler** SCM, CI, registre, cloud et runtime, avec des journaux intègres et conservés.
