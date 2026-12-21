@@ -2,49 +2,79 @@
 
 > **Objectifs**
 >
-> - Traiter l'IaC comme du code de production : revue, état protégé, analyse statique, politiques, dérive.
-> - Écrire des garde-fous exécutables avec OPA/Conftest, Checkov ou Trivy et les intégrer à la CI.
-> - Appliquer un socle cloud : landing zone, refus des clés longue durée, journalisation, segmentation, posture continue.
-> - Comprendre zero trust, mTLS, SPIFFE/SPIRE et les appliquer là où ils ont du sens.
+> - Traiter l'IaC comme du code de production : revue, état protégé, analyse statique, politiques exécutables, dérive.
+> - Écrire des garde-fous Rego (Conftest/OPA) testés positivement et négativement, et les intégrer à la CI.
+> - Appliquer un socle cloud : landing zone, refus des clés longue durée, journalisation, segmentation, posture continue, bris de glace.
+> - Comprendre zero trust, mTLS, SPIFFE/SPIRE et les appliquer là où ils ont du sens, sans théâtre d'architecture.
 > - Préparer la migration post-quantique : inventaire cryptographique (CBOM), agilité, plan 2027-2035.
+> - Mettre en place dans le TP une chaîne plan → politiques → correction → preuve, et un inventaire crypto priorisé.
 
-**Durée** : 2 h 45 · **Prérequis** : Modules 4-6 · **TP associé** : TP 7.
+**Durée** : 4 h · **Prérequis** : Modules 4-6 · **TP associé** : TP 7.
 
 ## 7.1 L'IaC est une surface d'attaque
 
-Terraform/OpenTofu, Pulumi, Helm, Kustomize, Argo CD/Flux : toute l'infrastructure est décrite par du code qui finit par être exécuté avec des privilèges élevés. Les risques :
+Terraform/OpenTofu, Pulumi, Helm, Kustomize, Argo CD/Flux : toute l'infrastructure est décrite par du code qui finit par être exécuté avec des privilèges élevés. Un changement de trois lignes dans un module peut ouvrir un bucket au public, créer un rôle d'administration ou désactiver la journalisation. Le modèle de menace couvre six zones.
 
-- **État IaC** : le fichier d'état contient l'inventaire complet et parfois des secrets (mots de passe générés, clés, sorties). Il doit être stocké dans un backend distant **chiffré, verrouillé, à accès restreint et journalisé**, jamais dans Git. Sauvegardes et restauration testées.
-- **Modules et providers** : dépendances tierces exécutées avec les droits du pipeline. Épinglez les versions, préférez les sources vérifiées, méfiez-vous des modules communautaires et des *dependency confusion* (namespaces).
-- **Plan = revue** : le plan doit être produit dans un contexte de confiance, stocké comme artefact, relu, puis **appliqué sans être régénéré** (sinon ce n'est pas le plan relu qui est appliqué). Les sorties de plan peuvent contenir des données sensibles : protégez-les.
-- **Drift** : une modification manuelle en console crée un écart entre code et réalité. Détectez-le, alertez, réconciliez ou importez le changement dans le code.
-- **Secrets dans l'IaC** : références à un coffre (Vault, secret manager) et identités de workload, pas de valeurs en dur, pas de `terraform.tfvars` secret versionné.
-- **Pipelines d'apply** : environnements protégés, approbation, OIDC à privilège minimal, séparation plan/apply, pas de droit d'apply depuis une PR.
+### 1. L'état (state) est un secret de production
+
+Le fichier d'état contient l'inventaire complet des ressources, leurs attributs, les sorties, et parfois des mots de passe générés, des clés privées, des chaînes de connexion. Il doit être stocké dans un backend distant **chiffré, verrouillé, à accès restreint, sauvegardé et journalisé**, jamais dans Git. Une altération de l'état (ajout d'une ressource, modification d'un attribut hors code) peut conduire à des actions destructrices ou à l'import d'une ressource malveillante lors du prochain apply. Le verrouillage évite deux applies concurrents de corrompre l'état.
 
 ```hcl
 terraform {
-  required_version = ">= 1.8"
+  required_version = ">= 1.10"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
   backend "s3" {
     bucket       = "acme-tfstate-prod"
     key          = "app/prod/terraform.tfstate"
     region       = "eu-west-1"
     encrypt      = true
     kms_key_id   = "arn:aws:kms:eu-west-1:123456789012:key/<uuid>"
-    use_lockfile = true # Terraform >= 1.10 ; sinon verrouillage équivalent
+    use_lockfile = true   # verrouillage natif S3 depuis Terraform 1.10 ; sinon table DynamoDB
   }
 }
 ```
 
-### Analyse et politiques
+L'état doit être dans un **compte séparé** ou un chemin auquel le pipeline d'apply a accès mais que les humains et les PR ne peuvent pas modifier. Le bucket d'état : versionnement activé, `block_public_acls`, chiffrement KMS, politique de bucket limitant les rôles autorisés, journalisation des accès, et suppression interdite. Testez la restauration de l'état comme une sauvegarde de production.
 
-Les scanners IaC (Checkov, Trivy config, KICS) attrapent les mauvaises configurations connues. Les politiques OPA/Conftest ou Sentinel/CEL expriment les règles **de votre organisation**. Utilisez les deux : le scanner pour la couverture, la politique pour les décisions internes (régions autorisées, chiffrement avec votre KMS, tags obligatoires, tailles maximales, exposition publique interdite).
+### 2. Modules et providers : du code tiers privilégié
+
+Un provider ou un module exécute du code avec les droits du pipeline. Réglez `~>` sur une version mineure (pour absorber les correctifs), engagez le fichier `.terraform.lock.hcl` dans Git et vérifiez le diff en revue (checksums `h1:` des providers). Pour les modules internes, utilisez un registre privé avec revue et signature ; pour les modules communautaires, épinglez un commit ou une version, lisez le code, évitez les modules qui créent des rôles larges ou désactivent les garde-fous. Le risque de *dependency confusion* existe sur les registres Terraform comme sur npm : un module au nom proche d'un module interne peut être publié sur le registre public.
+
+### 3. Plan = revue, apply = plan relu
+
+Le plan doit être produit dans un contexte de confiance, stocké comme artefact, relu, puis **appliqué sans être régénéré** : sinon, ce n'est pas le plan relu qui est appliqué (fenêtre de type TOCTOU entre plan et apply). En pratique :
+
+- un job `plan` sur la PR, sans droit d'écriture cloud, exporte `tfplan` et le plan lisible ; les politiques s'exécutent sur le JSON du plan ;
+- un job `apply` sur la branche principale ou un environnement protégé, avec approbation, télécharge exactement l'artefact `tfplan`, vérifie son intégrité et ses politiques, puis lance `terraform apply tfplan` ;
+- le plan lui-même peut contenir des secrets (valeurs générées, attributs sensibles) : chiffrez-le ou restreignez sa rétention.
+
+### 4. Dérive : le code n'est pas la réalité
+
+Une modification manuelle en console, un script oublié, un incident de production corrigé « en urgence » crée un écart entre code et réalité. Le prochain apply peut alors écraser la correction ou réintroduire un état dangereux. Activez une détection planifiée (`terraform plan -detailed-exitcode`, `tofu plan -detailed-exitcode`) et alertez sur la dérive, ou lisez les journaux d'audit cloud pour détecter les changements hors pipeline. Réconciliez dans le code ou importez le changement, mais ne laissez pas la dérive s'accumuler.
+
+### 5. Secrets dans l'IaC
+
+Référencez un coffre (Vault, AWS Secrets Manager, GCP Secret Manager, Azure Key Vault) et des identités de workload. Pas de valeurs en dur, pas de `terraform.tfvars` secret versionné, pas de `sensitive = true` comme mécanisme de protection : marquer une variable `sensitive` empêche seulement son affichage, pas son stockage. Les `output` sensibles doivent être traités comme tels, et les fichiers d'état protégés en conséquence.
+
+### 6. Pipelines d'apply
+
+Environnements protégés et approuvés, OIDC à privilège minimal, séparation plan/apply, aucun droit d'apply depuis une PR de fork, restrictions de branches, et journalisation des identités qui approuvent. Le rôle utilisé pour le plan n'a pas besoin d'écrire ; le rôle d'apply est limité au périmètre du stack (pas `OrganizationAccountAccessRole` ni `AdministratorAccess`). Pour les stacks critiques, exigez deux approbations ou une fenêtre de changement.
+
+### Analyse statique et politiques : couverture et décisions
+
+Les scanners IaC (Checkov, Trivy config, KICS) attrapent les mauvaises configurations connues. Les politiques OPA/Conftest, Sentinel ou CEL expriment les règles **de votre organisation**. Utilisez les deux : le scanner pour la couverture, la politique pour les décisions internes (régions autorisées, chiffrement avec votre KMS, tags obligatoires, tailles maximales, exposition publique interdite).
 
 ```bash
 # Analyse statique
 checkov -d . --framework terraform --output sarif --output-file checkov.sarif
 trivy config --severity HIGH,CRITICAL --format sarif --output trivy-config.sarif .
 
-# Politiques maison sur le plan Terraform/OpenTofu
+# Plan Terraform/OpenTofu : produire, relire, évaluer
 terraform plan -out=tfplan
 terraform show -json tfplan > plan.json
 conftest test plan.json --policy policy/
@@ -57,7 +87,7 @@ package terraform.authz
 
 deny contains msg if {
   some rc in input.resource_changes
-  rc.type == "aws_s3_bucket"
+  rc.type == "aws_s3_bucket_acl"
   rc.change.after.acl in {"public-read", "public-read-write", "authenticated-read"}
   msg := sprintf("ACL publique interdite sur %s", [rc.address])
 }
@@ -75,7 +105,51 @@ deny contains msg if {
   rc.change.after.encrypted != true
   msg := sprintf("Le volume EBS doit être chiffré : %s", [rc.address])
 }
+
+deny contains msg if {
+  some rc in input.resource_changes
+  rc.type == "aws_db_instance"
+  rc.change.after.publicly_accessible == true
+  msg := sprintf("La base RDS ne doit pas être publiquement accessible : %s", [rc.address])
+}
 ```
+
+**Tester les politiques** : une politique non testée est une politique qui bloquera en production pour une mauvaise raison, ou acceptera silencieusement. Écrivez au minimum un test positif (ressource conforme acceptée), un test négatif (ressource non conforme refusée) et un test de cas limite (attribut absent, ressource en création ou en mise à jour). Exemple de test Rego exécuté par `conftest verify` ou `opa test` :
+
+```rego
+package terraform.authz_test
+
+import data.terraform.authz
+
+test_acl_publique_refusee if {
+  count(terraform.authz.deny) == 1 with input as {"resource_changes": [{
+    "address": "aws_s3_bucket_acl.public",
+    "type": "aws_s3_bucket_acl",
+    "change": {"after": {"acl": "public-read"}}
+  }]}
+}
+
+test_bucket_prive_accepte if {
+  count(terraform.authz.deny) == 0 with input as {"resource_changes": [{
+    "address": "aws_s3_bucket_acl.private",
+    "type": "aws_s3_bucket_acl",
+    "change": {"after": {"acl": "private"}}
+  }]}
+}
+```
+
+```bash
+conftest verify --policy policy/
+# PASS - policy/terraform/authz_test.rego
+# 2 tests, 2 passed
+```
+
+**Bonnes pratiques de politique** :
+
+- **Message actionnable** : indiquer la ressource, le champ, la valeur attendue et, si possible, le remède.
+- **Exception explicite** : un mécanisme d'exception revu (annotation de ressource approuvée en revue, liste d'exceptions avec propriétaire, justification, date d'expiration) plutôt qu'une variable globale qui désactive la règle.
+- **Pas de faux positifs silencieux** : les ressources créées par un module ou un `dynamic` block doivent être couvertes ; testez sur le plan réel, pas seulement sur des exemples.
+- **Propriétaire par règle** : qui maintient la règle, qui décide de l'exception, qui la retire.
 
 > **Piège**
 > Une politique qui bloque tout sans message clair ni test conduit à la contourner. Chaque règle doit avoir un message actionnable, un test positif et un test négatif (`conftest test` sur des fixtures), un propriétaire, et un chemin d'exception explicite (par exemple via une annotation de ressource approuvée en revue, jamais une variable globale qui désactive la règle).
@@ -95,6 +169,77 @@ deny contains msg if {
 | **Résilience** | Sauvegardes immuables/WORM, restauration testée, plans de reprise, isolation du compte de sauvegarde | Sauvegarde dans le même compte compromis, jamais restaurée |
 | **Bris de glace** | Compte d'urgence scellé, alertes à chaque usage, procédure à deux personnes, testé | Compte admin partagé, mot de passe dans un gestionnaire sans double contrôle |
 
+### Organisation : les garde-fous qui ne se contournent pas
+
+Les politiques d'organisation (AWS Organizations SCP, Azure Policy, GCP Organization Policy) s'appliquent aux comptes/projets membres et **priment sur les politiques IAM locales**. Utilisez-les pour rendre dangereuses ou impossibles les actions critiques :
+
+- empêcher la sortie de l'organisation (`organizations:LeaveOrganization`) et la suppression du journal d'audit ;
+- interdire la création de clés d'accès IAM utilisateur (ou les restreindre à un rôle de bris de glace) ;
+- restreindre les régions autorisées et les types de ressources ;
+- bloquer la désactivation de la journalisation, de la protection des menaces ou des politiques de garde ;
+- imposer le chiffrement et l'usage de clés KMS d'entreprise pour les stockages sensibles.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyLeaveOrg",
+      "Effect": "Deny",
+      "Action": ["organizations:LeaveOrganization"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ProtectAudit",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "config:StopConfigurationRecorder",
+        "guardduty:DeleteDetector"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+**Limites** : les SCP ne s'appliquent pas au compte de gestion ni aux rôles de service liés, et un refus trop large casse des services (par exemple CloudTrail doit pouvoir écrire dans le bucket de logs). Testez les SCP dans une OU de sandbox avant de les déployer, et documentez les exceptions. Les garde-fous de sécurité ne se délèguent pas aux équipes produit : un refus d'écriture sur le journal d'audit doit être **impossible à lever** par un administrateur de compte membre.
+
+### Identités de workload : OIDC plutôt que clés
+
+Le pattern de référence : le workload ou le pipeline obtient un jeton court par OIDC du fournisseur cloud, avec une politique de confiance qui vérifie l'émetteur, l'audience, le sujet et, si possible, le workflow. Côté AWS, une politique de confiance typique pour un rôle de release (à adapter au format `sub` immuable vu au Module 4) :
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:acme@123456/app@456789:environment:production"
+        }
+      }
+    }
+  ]
+}
+```
+
+En GCP et Azure, le principe est le même : identité de charge de travail liée à un ServiceAccount/Kubernetes SA, ou fédération OIDC avec conditions sur le dépôt, la branche et l'environnement. Ajoutez des **permission boundaries** ou des rôles prédéfinis à privilège limité, et supprimez les clés longue durée : une clé qui existe est une clé qui fuit tôt ou tard (dépôt, log, variable CI, poste développeur).
+
+### Journalisation et détection
+
+- **Journal d'audit organisationnel** : CloudTrail d'organisation (toutes régions, tous comptes), Cloud Audit Logs, Activity Logs, envoyé vers un compte de logs dédié, avec une politique de bucket qui interdit la suppression/modification, une rétention conforme et un accès en lecture restreint.
+- **Détection managée** : GuardDuty, Security Hub, Security Command Center, Defender for Cloud ; activez les régions où vous opérez et vérifiez que les alertes arrivent dans un SIEM ou un canal avec propriétaire et runbook.
+- **Configuration** : AWS Config, Azure Policy, GCP Security Health Analytics pour détecter la dérive des ressources et des politiques ; les règles d'audit cloud sont complémentaires de l'IaC.
+- **Compte de logs et compte de sauvegarde** : séparés des comptes de production, accès humain limité, alertes sur toute modification.
+
 **Détection des privilèges** : activez les analyseurs d'accès (IAM Access Analyzer, Policy Analyzer GCP, Entra Permissions Management si applicable), cherchez les chemins vers `AdministratorAccess`, les rôles de service surexposés, les clés non utilisées depuis 90 jours, les confiances inter-comptes inconnues. Le CIEM complète le CSPM : il ne s'agit pas seulement de « la ressource est-elle publique ? » mais de « qui peut atteindre quoi, par quel chemin ? ».
 
 ### Zero trust, mTLS et identité de charge de travail
@@ -106,44 +251,285 @@ Le zero trust opérationnel repose sur : identité forte pour chaque utilisateur
 - **Sortie** : filtrage DNS et egress (passerelle, proxy, allowlist par domaine), inspection TLS lorsque c'est justifié et légal, détection des exfiltrations (volume, destinations rares, DNS tunneling).
 - **Attestation** : l'identité d'un workload est liée à ce qu'il exécute (image, service account, nœud), pas à un secret statique.
 
+**SPIFFE/SPIRE en deux minutes** : SPIFFE définit un identifiant URI (`spiffe://acme.internal/ns/prod/sa/payments`) et un format de certificat de charge de travail (SVID). SPIRE est l'implémentation de référence : un agent sur chaque nœud atteste le processus (binaire, conteneur, ServiceAccount Kubernetes, sélecteurs) et délivre un SVID X.509 de courte durée, renouvelé automatiquement. Les services s'authentifient mutuellement avec mTLS et prennent leurs décisions d'autorisation sur l'identité SPIFFE (par exemple « seul `payments` peut appeler `ledger:8443` »). Avantages : plus de secrets statiques entre services, identités liées au workload et non à l'IP. Limites : SPIRE est une infrastructure critique (sécurisez le serveur, les agents, la base de données d'enregistrement, les clés de confiance) ; l'attestation doit être correctement configurée (un sélecteur trop large, comme `unix:uid:0`, attribue l'identité à tout processus root) ; et mTLS ne remplace ni l'autorisation applicative ni la validation des entrées.
+
+> **Piège**
+> Déployer un maillage de services ou SPIRE « pour cocher zero trust » sans politique d'autorisation par défaut ni inventaire des flux crée une fausse assurance : le trafic est chiffré, mais tout le monde peut parler à tout le monde. Définissez d'abord les flux légitimes (qui appelle qui, sur quel port, avec quelle identité), puis appliquez une politique de refus par défaut.
+
 ## 7.3 Post-quantique : ce qu'un senior DevOps doit préparer maintenant
 
 Un ordinateur quantique cryptographiquement pertinent (CRQC) menacerait RSA, ECDSA, EdDSA et les échanges de clés classiques. La menace **« harvest now, decrypt later »** justifie de protéger dès maintenant les données à longue durée de vie (santé, secrets d'État, propriété intellectuelle, journaux, sauvegardes). Les dates directrices :
 
 | Jalon | Source / portée | Ce que cela implique |
 |---|---|---|
-| **2030** | NIST IR 8547 : dépréciation des algorithmes asymétriques classiques ; CNSA 2.0 exclusif pour la signature logicielle/matériel et le réseau traditionnel (systèmes de sécurité nationale US) | Ne pas lancer de nouveaux systèmes dépendant uniquement de RSA/ECC au-delà de cette échéance |
+| **2024** | FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) | Algorithmes standardisés prêts à être déployés |
+| **2026-2027** | OMB M-26-15 (juin 2026) : plan de migration fédéral américain, objectif 2030 pour les systèmes prioritaires ; éléments minimaux CBOM attendus de CISA/NIST (EO 14412, mars 2027) | Les appels d'offres publics et grands comptes vont exiger plans et inventaires cryptographiques |
+| **2027** | ANSSI : objectif d'exigences PQC pour l'entrée en qualification de produits ; CNSA 2.0 : nouveaux logiciels/firmwares (systèmes de sécurité nationale US) | Anticiper dans les feuilles de route produits et achats |
+| **2030** | NIST IR 8547 : dépréciation des algorithmes asymétriques classiques ; CNSA 2.0 : systèmes NSS ; ANSSI : pas d'achat de produits sans PQC raisonnable après 2030 | Ne pas lancer de nouveaux systèmes dépendant uniquement de RSA/ECC au-delà de cette échéance |
+| **2033** | CNSA 2.0 : exclusivité PQC pour les systèmes NSS | Les systèmes de sécurité nationale américains doivent avoir achevé leur migration |
 | **2035** | NIST IR 8547 : interdiction des classiques ; objectif global US et UK | Migration complète attendue |
 | **2028 / 2031 / 2035** | NCSC (UK) : découverte et plan / premières migrations prioritaires / migration complète | Jalons de planification utiles pour toute organisation |
-| **2026-2027** | OMB M-26-15 (juin 2026) : plan de migration fédéral américain, objectif 2030 pour les systèmes prioritaires ; éléments minimaux CBOM attendus de CISA/NIST (EO 14412, mars 2027) | Les appels d'offres publics et grands comptes vont exiger plans et inventaires cryptographiques |
-| **2027** | ANSSI : objectif d'exigences PQC pour l'entrée en qualification de produits ; pas d'achat de produits sans PQC raisonnable après 2030 selon l'agence | Anticiper dans les feuilles de route produits et achats |
-| **2024** | FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) | Algorithmes standardisés prêts à être déployés |
 
 **Plan de migration en cinq étapes** :
 
 1. **Inventorier** : cartographier les usages cryptographiques (TLS, signatures, certificats, coffres, disques, sauvegardes, code, firmware, tokens). Produire un **CBOM** (CycloneDX 1.7, complété par les champs de migration PQC à venir en 2.0) et le maintenir dans le temps. Outils : inventaire des certificats, scanners réseau, analyse de code, SCA, cdxgen/CBOMkit selon la maturité.
 2. **Prioriser** : données à longue durée de vie et secrets d'affaires d'abord ; matériel et firmware avec cycle de vie long ; dépendances externes (fournisseurs, HSM, PKI, CDN).
 3. **Agilité crypto** : abstraire les algorithmes dans la configuration, éviter les tailles et algorithmes codés en dur, s'assurer que bibliothèques et terminaux supportent la mise à jour, préférer TLS 1.3 et les modes hybrides pour les échanges de clés.
-4. **Migrer par vagues** : échanges de clés hybrides (par exemple X25519 + ML-KEM-768) là où c'est supporté ; signatures PQC pour la signature de code et de firmware (ML-DSA, LMS/XMSS selon les contraintes) ; PKI et certificats prêts pour les nouveaux algorithmes.
+4. **Migrer par vagues** : échanges de clés hybrides (par exemple `X25519MLKEM768`, combinaison X25519 + ML-KEM-768) là où c'est supporté ; signatures PQC pour la signature de code et de firmware (ML-DSA, LMS/XMSS selon les contraintes) ; PKI et certificats prêts pour les nouveaux algorithmes.
 5. **Vérifier et documenter** : tests de performance, compatibilité, plan de repli, preuves pour les clients et régulateurs.
+
+**Exemple de ligne d'inventaire crypto (CBOM simplifié)** :
+
+| Système | Usage | Algorithme actuel | Durée des données | Cible | Échéance | Propriétaire |
+|---|---|---|---|---|---|---|
+| API paiements | TLS entrant | TLS 1.2, ECDHE-P256, RSA-2048 | 7 ans | TLS 1.3 hybride X25519MLKEM768 + ML-DSA | 2028 | Équipe paiements |
+| Signature des binaires | Signature de code | RSA-3072 / SHA-256 | 10 ans | ML-DSA-65 (ou hybride) | 2027 | Plateforme |
+| Sauvegardes clients | Chiffrement au repos | AES-256-GCM (clé KMS) | 10 ans+ | Conservé (symétrique), clé KMS PQC-ready | 2030 | Infra |
+| VPN partenaires | Échange de clés | IKEv2, ECDH P-256 | 5 ans | ML-KEM hybride | 2029 | Réseau |
+
+Le CBOM CycloneDX 1.7 permet de décrire des actifs cryptographiques dans un format lisible par machine. Exemple minimal d'un composant de type `cryptographic-asset` :
+
+```json
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/tls-legacy",
+      "name": "TLS 1.2 - ECDHE-RSA-AES128-GCM-SHA256",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cipherSuites": [
+            { "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+Les champs exacts dépendent du profil et de la version ; l'important est de relier chaque actif à un **propriétaire**, un **usage**, une **durée de vie des données**, un **algorithme** et une **échéance**. L'EO 14412 fixe au **19 mars 2027** l'échéance pour les éléments CBOM minimaux ; mieux vaut un inventaire partiel, automatisé et mis à jour qu'un projet exhaustif reporté.
 
 > **Piège**
 > Penser que « c'est pour 2035 ». Les échéances de migration des signatures et des systèmes à longue durée de vie sont déjà là (2027-2030 pour les marchés publics et certains secteurs), et un inventaire crypto complet prend souvent 12 à 18 mois dans une grande organisation. Commencez par le CBOM et l'agilité.
 
 ## 7.4 TP 7 — Garde-fous IaC et inventaire crypto
 
-**Objectif** : écrire, tester et intégrer des politiques d'infrastructure, puis amorcer un inventaire cryptographique.
+**Objectif** : écrire, tester et intégrer des politiques d'infrastructure sur un plan Terraform, corriger l'IaC, prouver la gate CI, puis amorcer un inventaire cryptographique.
 
-**Étapes** :
+**Prérequis** : `terraform` ou `tofu` (OpenTofu), `conftest`, `checkov` et/ou `trivy`, `jq`, `git`. Aucun compte cloud n'est nécessaire : le provider AWS est configuré avec des identifiants factices et des validations désactivées pour permettre le plan hors ligne (après téléchargement du provider par `init`).
 
-1. Créez un dépôt Terraform/OpenTofu minimal avec un bucket S3 public, un volume EBS non chiffré et une base accessible publiquement (valeurs de test, aucun apply réel nécessaire). Générez le plan JSON.
-2. Exécutez Checkov et Trivy config ; exportez en SARIF. Listez les 5 constats les plus graves.
-3. Écrivez les règles Rego de la section 7.1 (et au moins une règle supplémentaire : région autorisée ou chiffrement d'une base). Testez-les avec `conftest test` sur le plan initial (échec attendu) puis sur un plan corrigé (succès attendu).
-4. Corrigez l'IaC pour obtenir un plan conforme : `block_public_access`, chiffrement KMS, base non publique. Relancez plan + politiques.
-5. Ajoutez un job CI (permissions lecture seule) qui exécute plan + Conftest et échoue si une règle est violée. Ajoutez un test négatif pour vérifier que la gate fonctionne.
-6. **Inventaire crypto** : listez 10 systèmes ou flux utilisant TLS/certificats/signatures dans un scénario fictif. Classez-les par durée de vie des données et par criticité. Rédigez les 5 premières lignes d'un plan de migration PQC (système, usage, algorithme actuel, cible, échéance, propriétaire). Si vous avez un outil CBOM disponible, générez un fichier CycloneDX de démonstration et vérifiez qu'il contient les actifs crypto.
+### Étape 1 — Créer un dépôt Terraform volontairement mauvais (20 min)
 
-**Critères de réussite** : politiques Rego testées positivement et négativement ; gate CI efficace ; plan corrigé conforme ; état Terraform distant chiffré et verrouillé ; inventaire crypto priorisé avec échéances.
+```bash
+mkdir -p tp7/policy && cd tp7
+cat > versions.tf <<'EOF'
+terraform {
+  required_version = ">= 1.8"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region                      = "eu-west-1"
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+  skip_region_validation      = true
+}
+EOF
+
+cat > main.tf <<'EOF'
+resource "aws_s3_bucket" "public" {
+  bucket = "acme-tp7-public-12345"
+}
+
+resource "aws_s3_bucket_acl" "public" {
+  bucket = aws_s3_bucket.public.id
+  acl    = "public-read"
+}
+
+resource "aws_s3_bucket_public_access_block" "public" {
+  bucket                  = aws_s3_bucket.public.id
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
+}
+
+resource "aws_ebs_volume" "data" {
+  availability_zone = "eu-west-1a"
+  size              = 10
+  encrypted         = false
+}
+
+resource "aws_db_instance" "main" {
+  identifier          = "tp7-db"
+  engine              = "postgres"
+  instance_class      = "db.t3.micro"
+  allocated_storage   = 20
+  username            = "app"
+  password            = "exemple-non-secret"
+  skip_final_snapshot = true
+  publicly_accessible = true
+}
+EOF
+
+git init -b main && git add . && git commit -m "infrastructure initiale (non conforme)"
+terraform init -input=false
+terraform plan -input=false -out=tfplan
+terraform show -json tfplan > plan.json
+jq '.resource_changes | length' plan.json
+# 5  (les 5 ressources du plan)
+```
+
+Si `terraform init` échoue faute de réseau, utilisez un miroir de providers ou un environnement avec accès au registre. Si `plan` échoue sur des données de provider, vérifiez que les options `skip_*` sont présentes et qu'aucune ressource ne dépend d'un data source AWS.
+
+### Étape 2 — Analyse statique et constats (20 min)
+
+```bash
+checkov -d . --framework terraform --output sarif --output-file checkov.sarif || true
+trivy config --severity HIGH,CRITICAL --format sarif --output trivy-config.sarif . || true
+
+jq -r '.runs[].results[] | "\(.ruleId)\t\(.level // .properties.severity)\t\(.message.text)"' checkov.sarif | head -20
+jq -r '.runs[].results[] | "\(.ruleId)\t\(.level)\t\(.message.text)"' trivy-config.sarif | head -20
+```
+
+**Résultats attendus (indicatifs)** : Checkov remonte des constats du type `CKV_AWS_20` (bucket S3 avec ACL publique), `CKV_AWS_19`/`CKV_AWS_21` (chiffrement/versionnement du bucket), `CKV_AWS_3` (chiffrement EBS), `CKV_AWS_17` (RDS publiquement accessible), `CKV_AWS_23` (security group) ; Trivy remonte des règles `AVD-AWS-*` équivalentes. Les identifiants exacts évoluent avec les versions : notez pour chaque constat la ressource concernée et le risque. Sélectionnez les 5 plus graves et justifiez.
+
+### Étape 3 — Écrire et tester les politiques Rego (30 min)
+
+Créez `policy/terraform/authz.rego` avec les règles de la section 7.1 (S3 ACL publique, public access block, EBS non chiffré, RDS publique) et `policy/terraform/authz_test.rego` avec au moins deux tests (positif et négatif). Puis :
+
+```bash
+conftest test plan.json --policy policy/
+```
+
+**Résultat attendu** :
+
+```text
+FAIL - plan.json - terraform.authz - ACL publique interdite sur aws_s3_bucket_acl.public
+FAIL - plan.json - terraform.authz - block_public_acls doit être true sur aws_s3_bucket_public_access_block.public
+FAIL - plan.json - terraform.authz - Le volume EBS doit être chiffré : aws_ebs_volume.data
+FAIL - plan.json - terraform.authz - La base RDS ne doit pas être publiquement accessible : aws_db_instance.main
+
+4 tests, 0 passed, 0 warnings, 4 failures, 0 exceptions
+```
+
+Testez aussi les fixtures et les tests unitaires :
+
+```bash
+conftest verify --policy policy/
+# PASS - policy/terraform/authz_test.rego
+# 2 tests, 2 passed
+```
+
+Ajoutez une règle supplémentaire de votre choix (par exemple interdire les security groups avec ingress `0.0.0.0/0` sur le port 22, ou imposer `storage_encrypted = true` sur RDS). Pour la tester, créez un fichier JSON minimal avec `resource_changes` et vérifiez le refus, puis corrigez la fixture et vérifiez le succès. N'oubliez pas : une règle qui ne s'applique jamais (typologie de ressource mal orthographiée, attribut imbriqué mal lu) ne protège rien.
+
+### Étape 4 — Corriger l'IaC et prouver le plan conforme (25 min)
+
+Corrigez `main.tf` : supprimez l'ACL publique (ou mettez `private`), passez les quatre options du public access block à `true`, `encrypted = true` sur l'EBS, `publicly_accessible = false` et `storage_encrypted = true` sur RDS. Relancez :
+
+```bash
+terraform plan -input=false -out=tfplan
+terraform show -json tfplan > plan.json
+conftest test plan.json --policy policy/
+# 4 tests, 4 passed, 0 warnings, 0 failures, 0 exceptions
+```
+
+Si un constat Checkov/Trivy subsiste, décidez : corriger, ou documenter une exception (propriétaire, justification, expiration) dans un fichier versionné. Attention : `storage_encrypted = true` et `encrypted = true` suffisent pour les politiques de test, mais en production la politique doit aussi exiger votre **clé KMS** (`kms_key_id`) et l'absence d'exception.
+
+### Étape 5 — Intégrer la gate à la CI (20 min)
+
+Ajoutez `.github/workflows/iac.yml` (permissions en lecture seule, actions épinglées, pas de secret cloud pour le plan hors ligne) :
+
+```yaml
+name: iac-policy
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  plan-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@<sha-epingle>
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@<sha-epingle>
+        with:
+          tofu_version: "1.10.0"       # épinglez la version utilisée en production
+      - name: Initialiser et planifier
+        run: |
+          set -euo pipefail
+          tofu init -input=false -backend=false
+          tofu plan -input=false -out=tfplan
+          tofu show -json tfplan > plan.json
+      - name: Installer conftest (version épinglée)
+        run: |
+          set -euo pipefail
+          curl -sSL -o conftest.tgz "https://github.com/open-policy-agent/conftest/releases/download/v0.56.0/conftest_0.56.0_Linux_x86_64.tar.gz"
+          echo "<sha256-verifie>  conftest.tgz" | sha256sum -c -
+          tar -xzf conftest.tgz conftest
+          sudo install -m 0755 conftest /usr/local/bin/conftest
+      - name: Politiques
+        run: conftest test plan.json --policy policy/
+```
+
+**Résultat attendu** : le job échoue sur une PR qui réintroduit une ressource non conforme, avec le message Rego dans les logs. Faites le test négatif : modifiez une valeur (par exemple remettez `publicly_accessible = true`), poussez sur une branche de test et vérifiez que la CI échoue. Puis corrigez et vérifiez que la CI passe. En production, le job d'apply téléchargera l'artefact `tfplan` produit par le job de plan, et non un plan régénéré.
+
+### Étape 6 — Inventaire crypto et plan PQC (25 min)
+
+Créez `cbom-inventaire.md` (ou `.csv`) avec 10 systèmes ou flux utilisant TLS, certificats ou signatures dans un scénario fictif (votre entreprise ou un cas réaliste : API publique, VPN, signature de code, sauvegardes, identité OIDC, messagerie, base de données, CDN, certificats internes, firmware). Pour chacun, renseignez : système, usage, algorithme actuel, durée de vie des données, criticité, cible, échéance, propriétaire.
+
+Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plus urgents ou à plus longue durée de vie). Justifiez l'ordre : données à longue durée de vie d'abord, matériel/firmware au cycle de vie long, dépendances externes, puis le reste. Optionnel : générez un fichier CycloneDX 1.7 de démonstration contenant au moins un composant `cryptographic-asset` et validez-le avec `jq '.specVersion, .components[0].type' cbom.json`.
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| `terraform init` ne télécharge pas le provider | Pas de réseau ou registre bloqué | Utiliser un miroir de providers, ou exécuter dans un environnement avec accès registre |
+| `terraform plan` échoue avec des identifiants AWS invalides | Options `skip_*` manquantes ou data source | Ajouter les options dans le provider ; éviter les data sources pour le TP |
+| `terraform plan` demande un backend | Backend S3 configuré ou variables d'environnement | Pour le TP, garder le backend local ; pour la production, utiliser le backend distant prévu |
+| `conftest test` ne remonte rien | Politique dans un mauvais package ou `plan.json` vide | Vérifier `package terraform.authz`, `jq '.resource_changes | length' plan.json`, chemin `--policy policy/` |
+| `conftest verify` échoue | Tests Rego mal formés ou import incorrect | Vérifier `import data.terraform.authz` et la structure `input` attendue ; lancer `opa test policy/` pour le détail |
+| La CI échoue à `tofu plan` | Credentials AWS absents ou backend non désactivé | Pour le TP, conserver les identifiants factices et `-backend=false` ; en production, utiliser OIDC et un backend configuré |
+| `checkov` ne scanne pas Terraform | Framework non détecté ou chemin incorrect | Préciser `--framework terraform` et `-d .`, vérifier la version |
+
+**Critères de réussite** : politiques Rego testées positivement et négativement ; gate CI efficace (test négatif observé) ; plan corrigé conforme ; état Terraform distant chiffré et verrouillé dans l'architecture cible ; inventaire crypto priorisé avec échéances et propriétaires.
+
+## 7.5 Vérifiez votre compréhension
+
+1. Pourquoi le fichier d'état Terraform doit-il être protégé comme un secret, même s'il ne contient « que » des identifiants de ressources ?
+2. Pourquoi faut-il appliquer le plan relu et non régénérer un plan au moment de l'apply ?
+3. Quelle est la différence entre un scanner IaC (Checkov/Trivy) et une politique Rego/Conftest ? Pourquoi faut-il les deux ?
+4. Pourquoi les SCP/Azure Policy/Org Policy sont-ils plus robustes qu'une politique IAM locale pour protéger le journal d'audit ?
+5. Qu'est-ce qu'une permission boundary et quel problème résout-elle ?
+6. Expliquez le principe de SPIFFE/SPIRE et un risque d'une attestation mal configurée.
+7. Pourquoi la menace « harvest now, decrypt later » concerne-t-elle des données chiffrées aujourd'hui, et quels systèmes prioriser ?
+8. Que doit contenir minimalement un CBOM, et pourquoi l'échéance de mars 2027 (EO 14412) est-elle un sujet d'ingénierie et pas seulement de conformité ?
+
+**Éléments de réponse**
+
+1. L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés ; une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies. Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.
+2. Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées). L'artefact de plan relu et évalué par les politiques doit être celui appliqué.
+3. Le scanner couvre un large catalogue de mauvaises configurations connues ; la politique exprime les règles et exceptions propres à l'organisation. Le scanner apporte la couverture, la politique la décision et la traçabilité.
+4. Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion). Protéger l'audit par IAM locale ne résiste pas à un admin compromis.
+5. Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques. Elle ne remplace pas le moindre privilège.
+6. SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud. Risque : un sélecteur trop large (par exemple `unix:uid:0`) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources ; l'attestation doit être spécifique et testée.
+7. Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique. Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.
+8. Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie. L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.
 
 > **À retenir**
 > - L'IaC concentre des privilèges : **état protégé, plan relu, apply isolé, dérive surveillée**.
