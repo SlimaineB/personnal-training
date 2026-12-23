@@ -291,12 +291,26 @@ body.drawer-open{overflow:hidden}
   .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
   body.multi h1{break-before:auto;page-break-before:auto}
 }
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
 </style>
 </head>
 <body id="top" class="multi">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">DevSecOps en pratique <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../formation-devsecops.html">Version complète</a>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 6 — Mémoire partagée, tmpfs, shmem et secrets — Mémoire Linux &amp;amp; cgroups en pratique, édition décembre 2026.">
+<title>Module 6 — Mémoire partagée, tmpfs, shmem et secrets — Mémoire Linux &amp;amp; cgroups en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="module-02.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="module-02.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="module-02.html#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Allocateurs, fragmentation et grandes pages</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="module-04.html#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="module-04.html#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="module-04.html#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="module-05.html#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="module-05.html#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="module-05.html#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="module-05.html#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
+<li><a href="#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="module-08.html#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
+<li><a href="module-08.html#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
+<li><a href="module-08.html#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Mémoire Linux &amp;amp; cgroups en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
+<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
+<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
+<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
+<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
+<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
+<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 — Attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 — mmap, page cache et reclaim</a></li>
+<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 — Fragmentation, THP, hugetlbfs</a></li>
+<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 — cgroups v2</a></li>
+<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 — Pression et OOM</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 — Audit et dimensionnement</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 — Mémoire partagée, tmpfs, shmem et secrets</span></p>
+<h1 id="module-6-memoire-partagee-tmpfs-shmem-et-secrets">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
+<li><a href="#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Comprendre la mémoire anonyme partagée : <code>MAP_SHARED|MAP_ANONYMOUS</code>, POSIX shm, <code>memfd</code>, tmpfs, et leur comptabilité (shmem).</li>
+<li>Maîtriser le cycle de vie et la limitation des segments partagés, y compris swap et cgroups.</li>
+<li>Comparer les mécanismes de secrets en mémoire (<code>mlock</code>, <code>memfd_secret</code>, chiffrement, core dumps, swap) et leurs limites.</li>
+<li>Connaître KSM, les pages zéro, la déduplication et leurs risques (côté canal, empreinte, sécurité).</li>
+<li>Diagnostiquer les fuites et les surprises inter-conteneurs (tmpfs partagé, shmem, <code>/dev/shm</code>).</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 1-5.</p>
+<h2 id="61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</h2>
+<p>Plusieurs mécanismes permettent à des processus de partager de la mémoire :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mécanisme</th>
+<th>Allocation</th>
+<th>Comptage</th>
+<th>Persistance</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmap(MAP_SHARED|MAP_ANONYMOUS)</code></td>
+<td>Anonyme, non lié à un fichier</td>
+<td>shmem, cgroup créateur</td>
+<td>Fin au dernier <code>munmap</code>/mort</td>
+<td>Hérité après <code>fork</code>, partagé entre processus via <code>fork</code> uniquement (ou <code>SCM_RIGHTS</code>/pidfd? pas de nom)</td>
+</tr>
+<tr>
+<td>POSIX shm (<code>shm_open</code>)</td>
+<td>Objet dans <code>/dev/shm</code> (tmpfs)</td>
+<td>shmem</td>
+<td>Persiste jusqu'à <code>shm_unlink</code> et dernière fermeture</td>
+<td>Nom global dans le namespace IPC/mount ; fichiers visibles dans <code>/dev/shm</code></td>
+</tr>
+<tr>
+<td><code>memfd_create</code></td>
+<td>Fichier anonyme en mémoire (tmpfs interne)</td>
+<td>shmem</td>
+<td>Tant qu'un fd/ mapping existe</td>
+<td>Peut être scellé (<code>F_SEAL_*</code>), passé via <code>SCM_RIGHTS</code>, utilisé par <code>memfd_secret</code> (secret)</td>
+</tr>
+<tr>
+<td>tmpfs monté</td>
+<td>Fichier dans un tmpfs</td>
+<td>shmem</td>
+<td>Jusqu'à suppression/démontage</td>
+<td><code>size=</code>, <code>nr_inodes=</code> ; <code>/dev/shm</code> est un tmpfs</td>
+</tr>
+<tr>
+<td>Fichier mappé <code>MAP_SHARED</code></td>
+<td>Page cache du fichier</td>
+<td>Page cache (file), pas shmem</td>
+<td>Sur disque</td>
+<td>Peut être <code>mlock</code>é, <code>msync</code> pour la persistance</td>
+</tr>
+<tr>
+<td>KSM</td>
+<td>Déduplication de pages anonymes</td>
+<td>Comptée selon les pages</td>
+<td>-</td>
+<td>Désactivé par défaut sur beaucoup de distributions ; voir 6.4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li>Un <strong>shmem</strong> est un objet de page cache « sans fichier sur disque » : il vit en RAM et peut être <strong>swappé</strong> si le swap est actif et autorisé. Le nom « tmpfs » ne signifie pas « épinglé en RAM ». Un fichier de <code>/dev/shm</code> peut donc être écrit sur disque de swap, ce qui est un problème pour des secrets et une surprise pour le dimensionnement.</li>
+<li><strong>Comptabilité</strong> : les pages shmem sont comptées dans le cgroup qui les alloue/crée (premier écrivain, allocation), pas dans celui qui les mappe simplement ; elles apparaissent aussi dans le RSS des mappeurs. Un segment créé par un processus « plateforme » et mappé par 10 conteneurs est compté chez le créateur ; si le conteneur crée lui-même son <code>/dev/shm</code>, il est compté chez lui.</li>
+<li><strong><code>/dev/shm</code> en conteneur</strong> : chaque conteneur a typiquement son propre montage <code>/dev/shm</code> (taille par défaut 64 Mo dans Docker, réglable via <code>--shm-size</code> ; Kubernetes <code>emptyDir</code> medium Memory, <code>shm</code> size dans les volumes). Un <code>/dev/shm</code> trop petit fait échouer les applications (bases de données, navigateurs, calcul distribué) avec <code>ENOSPC</code> ou <code>SIGBUS</code> ; un <code>/dev/shm</code> trop grand augmente la mémoire du cgroup (les pages écrites sont comptées) et peut déclencher l'OOM. Vérifiez <code>df -h /dev/shm</code> <strong>et</strong> la limite cgroup : le tmpfs peut afficher de l'espace libre alors que le cgroup est proche de <code>memory.max</code>.</li>
+<li><strong>Shm partagé entre conteneurs</strong> : un volume <code>hostPath</code> pointant sur <code>/dev/shm</code> de l'hôte ou un montage tmpfs partagé expose la mémoire de l'hôte et casse l'isolation ; à éviter. <code>emptyDir{medium: Memory}</code> est par pod et limité par la limite mémoire du pod ; un volume <code>emptyDir</code> mémoire consomme de la mémoire du pod (shmem), pas du disque.</li>
+<li><strong><code>shm_unlink</code></strong> : supprime le nom, pas les pages tant que des mappings/fds existent ; un processus peut donc garder des pages « supprimées » visibles via <code>lsof +L1</code>/<code>/proc/*/maps</code>.</li>
+<li><strong><code>memfd_create</code></strong> : crée un fichier mémoire anonyme avec un fd, sans nom dans le système de fichiers (nom de debug seulement). Sceaux : <code>F_SEAL_SHRINK</code>, <code>F_SEAL_GROW</code>, <code>F_SEAL_WRITE</code>, <code>F_SEAL_SEAL</code> ; utiles pour passer un buffer immuable à un autre processus ou au noyau (par exemple pour <code>execve</code>/<code>fexecve</code> d'un exécutable mémoire, ou pour des bibliothèques). Un <code>memfd</code> scellé en écriture ne peut plus être modifié, ce qui protège l'intégrité du contenu, pas sa confidentialité.</li>
+<li><strong><code>memfd_secret</code></strong> (noyau 5.14+, <code>CONFIG_SECRETMEM</code>, x86) : alloue de la mémoire <strong>retirée du direct map du noyau</strong> (« secret memory »), non accessible via les mappings linéaires, pour limiter les fuites par des failles ou des lectures noyau. Elle n'est pas swappable, pas dumpable par défaut (selon configuration) et destinée à des secrets cryptographiques à courte durée de vie. Vérifiez le support (<code>/proc/sys/kernel/io_uring_disabled</code> n'a rien à voir ; regardez <code>memfd_secret</code> dans la doc noyau et <code>grep -i secretmem /proc/kallsyms</code> ou testez l'appel), les restrictions (souvent root/capabilities, noyau configuré) et les limites de taille (<code>RLIMIT_MEMLOCK</code> ou <code>secretmem</code> comptabilité). Tous les processus n'en ont pas besoin ; pour la plupart des applications, <code>mlock</code> + pas de core dump + swap chiffré suffisent, mais <code>memfd_secret</code> apporte une défense en profondeur contre les lectures du direct map.</li>
+</ul>
+<h2 id="62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</h2>
+<p><strong>Fuites de shmem</strong> : un processus crée un segment, le mappe, puis meurt sans <code>shm_unlink</code> (pour POSIX shm) → l'objet reste dans <code>/dev/shm</code> et consomme de la mémoire jusqu'à suppression manuelle ou redémarrage. <code>df -h /dev/shm</code>, <code>ls -lh /dev/shm</code>, <code>lsof +L1</code> et <code>ipcs -m</code> (pour SysV) aident. Les segments SysV (<code>shmget</code>) ont des limites (<code>kernel.shmmni</code>, <code>shmmax</code>, <code>shmall</code>) et ne sont pas automatiquement nettoyés ; <code>ipcs -m</code>, <code>ipcrm</code> sont les outils. Un segment <code>MAP_SHARED|MAP_ANONYMOUS</code> disparaît quand tous les mappeurs le ferment, mais un enfant qui en hérite et reste vivant le maintient.</p>
+<p><strong>Page cache partagé et cgroup</strong> : un fichier lu par un conteneur est compté dans son cgroup ; s'il est partagé par plusieurs, le comptage peut être réattribué selon les lectures/évictions. Ne concluez pas qu'un conteneur « possède » le fichier simplement parce que <code>memory.current</code> a augmenté après une lecture ; regardez <code>memory.stat</code> (<code>file</code>, <code>file_mapped</code>, <code>file_dirty</code>) et le comportement du reclaim.</p>
+<p><strong><code>memory.stat</code> pour shmem</strong> : <code>shmem</code> (pages shmem), <code>shmem_thp</code>, <code>shmem_pmdmapped</code>, <code>shmem_file</code> (selon version) ; <code>inactive_anon</code>/<code>active_anon</code> classent le shmem/anonyme. <code>unevictable</code> indique ce qui ne peut pas être récupéré (mlock, hugetlb, etc.).</p>
+<p><strong>Outils</strong> :</p>
+<pre><code class="language-bash">df -h /dev/shm; ls -lah /dev/shm; find /dev/shm -maxdepth 2 -ls
+ipcs -m; ipcs -l
+lsof +L1 | grep -E 'deleted|shm' | head
+ls -l /proc/&lt;pid&gt;/fd | grep -E 'memfd|shm'
+cat /proc/&lt;pid&gt;/maps | grep -E 'dev/shm|memfd|rw-s'
+grep -E 'Shmem|ShmemHuge|ShmemPmd|AnonHuge' /proc/meminfo
+grep -E 'shmem|unevictable|slab|file|anon' /sys/fs/cgroup/&lt;path&gt;/memory.stat
+</code></pre>
+<h2 id="63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</h2>
+<p>Un secret (clé, mot de passe, jeton, certificat privé) peut fuiter par :</p>
+<ul>
+<li><strong>swap</strong> : pages anonymes ou shmem écrites sur disque ; <code>mlock</code>/<code>mlockall</code> empêchent le swap, mais nécessitent des limites/capabilities et augmentent l'usage mémoire non récupérable (risque d'OOM) ; un swap chiffré réduit la menace disque.</li>
+<li><strong>core dumps</strong> : un crash peut écrire la mémoire du processus dans un fichier core lisible ; <code>prctl(PR_SET_DUMPABLE, 0)</code>, limites <code>RLIMIT_CORE=0</code>, <code>coredump_filter</code>, ou configuration systemd (<code>LimitCORE=0</code>, <code>CoredumpFilter=</code>) ; attention aux outils de crash reporting (sentry, etc.) et aux minidumps.</li>
+<li><strong>ptrace/proc mem</strong> : un processus du même utilisateur (ou root) peut lire <code>/proc/&lt;pid&gt;/mem</code> si <code>ptrace</code> est autorisé ; <code>prctl(PR_SET_DUMPABLE, 0)</code>, <code>prctl(PR_SET_PTRACER, ...)</code>, Yama (<code>kernel.yama.ptrace_scope</code>), et séparation des utilisateurs/namespaces ; <code>memfd_secret</code> retire la mémoire du direct map mais n'empêche pas un processus compromis avec les mêmes privilèges de lire ses propres secrets.</li>
+<li><strong>mémoire non initialisée</strong> : <code>malloc</code> renvoie de la mémoire potentiellement issue d'anciennes pages (ou zéro pour les nouvelles pages anonymes, mais pas garanti pour les réutilisations) ; utilisez <code>calloc</code>/<code>explicit_bzero</code>/<code>memset_s</code> pour les secrets, et attention aux copies temporaires (chaînes, logs, <code>std::string</code>, swap des bibliothèques). <code>mlock</code> + <code>madvise(MADV_DONTDUMP)</code> + <code>MADV_DONTNEED</code>/<code>MADV_FREE</code> à la fin (avec prudence), et effacement explicite).</li>
+<li><strong>fork/COW</strong> : un secret dans une page partagée après <code>fork</code> peut être copié dans le processus enfant, ou rester dans une page COW ; un child qui dump ou fuit la mémoire expose le secret. <code>memfd_secret</code> n'est pas héritable/partageable de la même manière (selon spécifications), vérifiez.</li>
+<li><strong>KSM</strong> : la déduplication peut créer des canaux auxiliaires (timing, <em>dedup</em> attacks) permettant de déduire le contenu de pages secrètes en observant la mémoire ou les temps d'accès ; pour des secrets, désactivez KSM sur les VMA concernées (<code>MADV_UNMERGEABLE</code>, <code>prctl(PR_SET_MDWE, ...)</code> selon version) ou globalement. KSM est désactivé par défaut sur beaucoup de distributions ; s'il est activé, comprenez le risque.</li>
+<li><strong>logs et monitoring</strong> : ne journalisez jamais un secret (même en debug) ; attention aux crash reports, aux traces, aux erreurs qui incluent des buffers, aux <code>env</code>/<code>/proc/&lt;pid&gt;/environ</code> (lisible par le même utilisateur, et parfois par root/agents de monitoring). Les variables d'environnement sont souvent exposées aux sidecars, aux dumps et aux logs ; préférez des fichiers/volumes ou des mécanismes dédiés (HSM, Vault, secrets injectés en mémoire avec fd, etc.).</li>
+<li><strong>cgroups/namespaces</strong> : un conteneur compromise peut lire la mémoire de ses propres processus (normal) et, s'il est privilégié ou partage des IPC/mount namespaces, celle d'autres ; attention aux volumes <code>/dev/shm</code> partagés, aux <code>hostPID</code>/<code>hostIPC</code>, aux sockets et aux bibliothèques partagées.</li>
+<li><strong>hibernation/suspend</strong> : l'image d'hibernation contient la RAM (chiffrée ou non) ; à considérer pour les postes/ordinateurs portables ; sur serveurs, rarement activée.</li>
+</ul>
+<p><strong>Défenses pratiques</strong> : minimiser la durée de vie des secrets en clair, les chiffrer au repos et en mémoire si l'application le permet, éviter les copies, <code>mlock</code> (avec des limites), <code>madvise(MADV_DONTDUMP)</code>, <code>RLIMIT_CORE=0</code>, <code>PR_SET_DUMPABLE=0</code>, swap chiffré ou désactivé, <code>memfd_secret</code> si disponible pour les secrets critiques, désactiver KSM sur les secrets, et limiter les accès (<code>ptrace_scope</code>, utilisateurs dédiés, namespaces). Aucune de ces mesures n'est parfaite : combinez-les et documentez le modèle de menace.</p>
+<h2 id="64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</h2>
+<p><strong>Page zéro</strong> : les pages anonymes neuves sont initialisées à zéro par le noyau ; une lecture d'une page anonyme non touchée peut être servie par la page zéro partagée sans allouer de page physique. <code>perf</code>/<code>smaps</code> peuvent montrer des pages non résidentes ou partagées. Cela économise de la mémoire pour les grandes zones virtuelles peu utilisées, mais ne doit pas être confondu avec un manque d'engagement.</p>
+<p><strong>KSM</strong> (<em>Kernel Samepage Merging</em>) : un thread noyau (<code>ksmd</code>) scanne les pages anonymes marquées <code>MADV_MERGEABLE</code> (ou globalement selon configuration) et fusionne les pages identiques dans une seule page en lecture seule, économisant de la RAM (utile pour les VM, les conteneurs avec des pages identiques, certains workloads). Contreparties : CPU de scan, latence de déduplication, et <strong>risques de sécurité</strong> (canaux auxiliaires, <em>memory dedup attacks</em>), ainsi qu'une augmentation de la latence au premier accès après fusion. <code>/sys/kernel/mm/ksm/</code> expose <code>run</code>, <code>pages_shared</code>, <code>pages_sharing</code>, <code>pages_unshared</code>, <code>pages_volatile</code>, <code>sleep_millisecs</code>, etc. ; <code>MADV_UNMERGEABLE</code> ou <code>PR_SET_MDWE</code> (noyau récent) limite la fusion sur certaines zones. Pour des conteneurs multi-tenant non fiables, KSM est généralement déconseillé ; pour des VM de même modèle, il peut être utile mais doit être évalué.</p>
+<p><strong>Zswap/zram</strong> déduisent/compressent aussi, mais au niveau du swap ; voir Module 2.</p>
+<h2 id="65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi un fichier <code>/dev/shm</code> peut-il être écrit sur disque, et quelles conséquences pour un secret ?</li>
+<li>Dans quel cgroup est comptée une page shmem créée par un processus et mappée par dix autres ?</li>
+<li>Pourquoi <code>df -h /dev/shm</code> peut-il afficher de l'espace alors qu'un conteneur est proche de l'OOM ?</li>
+<li>Qu'apporte <code>memfd_secret</code> par rapport à <code>mlock</code>, et quelles sont ses limites ?</li>
+<li>Pourquoi KSM peut-il être dangereux pour des secrets ou des locataires non fiables ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce que tmpfs/shmem est éligible au swap (comme l'anonyme) si le swap est actif et autorisé dans le cgroup ; un secret peut alors être écrit sur le disque de swap, d'où le besoin de swap chiffré, <code>mlock</code>/<code>memfd_secret</code> ou désactivation du swap.</li>
+<li>Dans le cgroup qui a alloué/créé la page (premier écrivain/allocateur), selon les règles de comptabilité shmem ; elle apparaît aussi dans le RSS des mappeurs, mais n'est pas comptée dix fois dans les cgroups.</li>
+<li>Parce que le tmpfs a sa propre limite (<code>size=</code>, ou valeur par défaut) et que l'espace affiché est celui du montage ; la limite du cgroup (<code>memory.max</code>) s'applique à la somme de la mémoire du conteneur, y compris les pages shmem déjà écrites, qui peuvent avoir été comptées et non encore récupérées.</li>
+<li><code>memfd_secret</code> retire la mémoire du direct map du noyau et la rend non swappable/non dumpable par défaut, ce qui limite les fuites par le noyau ou les dumps ; limites : support noyau/arch/config, privilèges/capabilities, pas de partage facile avec d'autres processus, taille limitée, ne protège pas contre un processus compromis ayant les mêmes droits que le propriétaire du secret.</li>
+<li>Parce que KSM crée des pages partagées entre processus qui peuvent être contrôlés par des locataires différents ; les canaux auxiliaires (timing, accès, écriture) peuvent permettre de déduire la présence ou le contenu de données, et le coût CPU/latence n'est pas nul.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>Shmem = RAM swappable, comptée dans le cgroup créateur</strong> ; <code>/dev/shm</code> n'est pas épinglé.
+- <strong><code>memfd_create</code>/sceaux</strong> pour l'intégrité et le partage de buffers ; <strong><code>memfd_secret</code></strong> pour retirer les secrets du direct map quand disponible.
+- <strong>Secrets</strong> : minimiser la durée de vie, <code>mlock</code>, pas de core dump, pas de logs, swap chiffré, KSM maîtrisé.
+- <strong>Diagnostiquer avec <code>memory.stat</code>, <code>smaps</code>, <code>lsof</code>, <code>ipcs</code>, <code>/dev/shm</code></strong>, pas seulement avec <code>free</code>.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-05.html"><small>Chapitre précédent</small>← Module 5 — Limites mémoire, reclaim, pression et OOM</a><a class="next" href="module-07.html"><small>Chapitre suivant</small>Module 7 — Conteneurs, Kubernetes et isolation mémoire →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

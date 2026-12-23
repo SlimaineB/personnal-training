@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 5 — Mémoire, performance et programmation systèmes — Rust en pratique pour ingénieurs systèmes, édition décembre 2026.">
+<title>Module 5 — Mémoire, performance et programmation systèmes — Rust en pratique pour ingénieurs systèmes</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Rust en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
+<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
+<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
+<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
+<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
+<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
+<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
+<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
+<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
+<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
+<li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
+<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
+<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Mémoire, performance et programmation systèmes</a>
+<ul class="toc-sub">
+<li><a href="#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
+<li><a href="#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
+<li><a href="#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
+<li><a href="#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
+<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
+<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
+<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
+<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
+<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
+<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
+<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé — Audit complet (TP 6, Module 8)</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
+<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
+<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
+<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Rust en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 — Analyse et code (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
+<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
+<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
+<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
+<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
+<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
+<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
+<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
+<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
+<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d&#x27;un projet Rust : grille</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 — Mémoire, performance et programmation systèmes</span></p>
+<h1 id="module-5-memoire-performance-et-programmation-systemes">Module 5 — Mémoire, performance et programmation systèmes</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
+<li><a href="#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
+<li><a href="#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
+<li><a href="#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Comprendre le layout des types Rust, <code>Vec</code>/<code>String</code>/<code>Box</code>/<code>Cow</code>, les allocations et les coûts cachés (clones, collect, formatage).</li>
+<li>Choisir les bonnes structures : slices, itérateurs, small strings, buffers réutilisés, zéro-copie, <code>BufWriter</code>.</li>
+<li>Mesurer : benchmarks reproductibles (Criterion), allocations, profiling (<code>perf</code>, flamegraph, <code>heaptrack</code>), micro-optimisations.</li>
+<li>Utiliser <code>#[no_std]</code>, <code>#[repr]</code>, <code>inline</code>, <code>unsafe</code> contrôlé et <code>mmap</code>/I/O bas niveau avec discernement.</li>
+<li>Réaliser le TP 5 : réduire les allocations et les temps d'un microbenchmark de parsing/traitement.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-4 · <strong>TP associé</strong> : TP 5.</p>
+<h2 id="51-layout-et-cout-des-types">5.1 Layout et coût des types</h2>
+<ul>
+<li><strong><code>#[repr(Rust)]</code></strong> (par défaut) : le compilateur peut réordonner les champs pour réduire le padding ; ne vous en servez pas pour l'ABI/FFI. <strong><code>#[repr(C)]</code></strong> pour l'interopérabilité C, <strong><code>#[repr(transparent)]</code></strong> pour un newtype sans surcoût, <strong><code>#[repr(u8)]</code></strong> etc. pour les enums à discriminant contrôlé.</li>
+<li><strong>Taille</strong> : <code>size_of::&lt;T&gt;()</code>, <code>align_of::&lt;T&gt;()</code> ; les énumérations avec données peuvent être plus grandes qu'attendu (discriminant + payload), les <code>Option&lt;&amp;T&gt;</code>/<code>Option&lt;NonZeroU32&gt;</code> bénéficient de la niche (pas de surcoût), mais pas les <code>Option&lt;u32&gt;</code> ordinaires (sauf niche). <code>enum</code> avec variantes de tailles très différentes → penser à <code>Box</code> pour la grande variante si la taille importe.</li>
+<li><strong><code>Vec&lt;T&gt;</code></strong> : pointeur + capacité + longueur ; <code>push</code> peut réallouer (croissance amortie), <code>with_capacity</code>/<code>reserve</code> évitent les réallocations dans une boucle connue. <code>String</code> est un <code>Vec&lt;u8&gt;</code> UTF-8 ; concaténation dans une boucle → <code>String::with_capacity</code> + <code>push_str</code> ; <code>format!</code> alloue à chaque appel.</li>
+<li><strong>Slices</strong> : <code>&amp;[T]</code>/<code>&amp;mut [T]</code>/<code>&amp;str</code> sont pointeur + longueur (fat pointers), sans propriété ; les utiliser dans les API évite les copies et les génériques inutiles. <code>Vec::drain</code>, <code>retain</code>, <code>split_off</code>, <code>truncate</code> permettent de manipuler sans réallouer quand c'est possible.</li>
+<li><strong><code>Box&lt;T&gt;</code></strong> : allocation tas + pointeur (taille d'un pointeur), utile pour les types récursifs, les gros types déplacés, les traits objets ; chaque <code>Box</code> est une allocation, coûteuse dans un hot path. <code>Box&lt;[T]&gt;</code>/<code>Box&lt;str&gt;</code> pour une taille fixe sans capacité.</li>
+<li><strong><code>Cow&lt;'a, T&gt;</code></strong> : emprunte ou possède ; utile pour les parseurs, les transformations conditionnelles, les API qui évitent les copies. <code>to_mut()</code> clone si nécessaire.</li>
+<li><strong><code>Rc</code>/<code>Arc</code></strong> : comptage de références (atomique pour <code>Arc</code>), allocation + surcoût ; <code>Arc</code> est indispensable pour le partage entre threads, mais chaque clone fait un <code>fetch_add</code> (contention possible). Préférez les références empruntées/indices quand la durée de vie le permet.</li>
+<li><strong>Small vectors/strings</strong> (crates : <code>smallvec</code>, <code>arrayvec</code>, <code>compact_str</code>, <code>smol_str</code>) : stockent les petites valeurs inline pour éviter les allocations ; à utiliser quand les mesures montrent un bénéfice.</li>
+</ul>
+<p><strong>Zéro-copie</strong> : parser des <code>&amp;[u8]</code>/<code>&amp;str</code> en produisant des slices ou des indices au lieu de <code>String</code> ; utiliser <code>memchr</code>, <code>nom</code>, <code>winnow</code>, <code>bytes::Bytes</code> (références comptées sur des buffers réseau), <code>serde</code> avec <code>#[serde(borrow)]</code>/<code>Cow</code> pour désérialiser sans copier quand le format le permet (attention aux échappements et validations). Les API <code>AsRef&lt;[u8]&gt;</code>/<code>BufRead</code> évitent de forcer une allocation.</p>
+<h2 id="52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</h2>
+<p>Les itérateurs sont paresseux et composables (<code>map</code>, <code>filter</code>, <code>fold</code>, <code>find</code>, <code>zip</code>, <code>chunks</code>, <code>windows</code>) ; bien écrits, ils se compilent souvent en boucles efficaces. Pièges : <code>collect()</code> alloue une collection (parfois nécessaire) ; <code>collect::&lt;Vec&lt;_&gt;&gt;()</code> dans une boucle chaude alloue à chaque itération ; <code>format!</code> alloue ; <code>to_string()</code>/<code>clone()</code> sur des chaînes dans un hot path. Préférez :</p>
+<ul>
+<li>écrire dans un buffer réutilisé (<code>String</code>/<code>Vec</code> avec <code>clear()</code> puis <code>push_str</code>/<code>extend</code>) ;</li>
+<li>utiliser <code>std::fmt::Write</code> pour formater dans un <code>String</code> sans <code>format!</code> temporaire ;</li>
+<li>itérer sur des références (<code>iter()</code>), éviter <code>.clone()</code> pour satisfaire le borrow checker ;</li>
+<li>utiliser <code>std::io::BufWriter</code>/<code>BufReader</code> pour les I/O, et des buffers de taille adaptée ; <code>write!</code> sur un <code>BufWriter</code> plutôt que <code>println!</code> dans une boucle ;</li>
+<li>attention à <code>println!</code> qui verrouille stdout à chaque appel et peut être lent/contention ; pour les logs, utilisez une bibliothèque (<code>tracing</code>, <code>log</code>) avec filtrage et échantillonnage.</li>
+</ul>
+<p><strong>Mesurer les allocations</strong> : <code>valgrind --tool=massif</code>, <code>heaptrack</code>, <code>dhat</code>, ou un allocateur global de comptage en test (wrapper autour de <code>System</code> avec <code>AtomicUsize</code> et <code>#[global_allocator]</code>) ; <code>criterion</code> pour les benchmarks, <code>perf stat</code>/<code>perf record</code>, <code>flamegraph</code> (<code>cargo flamegraph</code>). Ne mesurez pas avec <code>println!</code> dans la boucle ; séparez le warm-up, utilisez <code>std::hint::black_box</code> pour éviter les optimisations excessives, et répétez.</p>
+<h2 id="53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : <code>no_std</code>, <code>mmap</code>, I/O, unsafe contrôlé</h2>
+<ul>
+<li><strong><code>#![no_std]</code></strong> : pour l'embarqué, les noyaux, les bibliothèques sans allocation ; nécessite <code>core</code>/<code>alloc</code>, un panic handler, et souvent une cible personnalisée. <code>#[no_main]</code>, <code>#[panic_handler]</code>, <code>global_allocator</code> sont des points d'entrée à connaître. Rust standard reste la norme pour les services ; <code>no_std</code> est un outil pour les contextes contraints.</li>
+<li><strong><code>mmap</code>/<code>io_uring</code></strong> : via crates (<code>memmap2</code>, <code>io-uring</code>, <code>nix</code>, <code>rustix</code>) ou FFI ; attention aux invariants <code>unsafe</code> (mapping valide, fichier non tronqué, alignements, durée de vie, SIGBUS), aux permissions, aux TLB/<code>madvise</code>, et à la portabilité. <code>rustix</code>/<code>nix</code> offrent des wrappers sûrs pour beaucoup d'appels système ; vérifiez la couverture et les versions.</li>
+<li><strong><code>unsafe</code> contrôlé</strong> : accès à des pointeurs/FFI, <code>transmute</code> (à éviter presque toujours), <code>from_raw_parts</code>, <code>get_unchecked</code> (après vérification de borne), <code>ManuallyDrop</code>. Chaque utilisation doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les invariants sont respectés ; testez avec Miri (détecte UB dans le code testé), ASan/UBSan en nightly pour la FFI, et fuzzing.</li>
+<li><strong><code>#[inline]</code></strong> : laissez le compilateur décider ; <code>#[inline(always)]</code> peut augmenter la taille et le temps de compilation ; <code>#[cold]</code> pour les chemins d'erreur, <code>#[inline(never)]</code> pour les mesures. Vérifiez l'assembleur avant de micro-optimiser.</li>
+<li><strong>Panique et <code>panic = "abort"</code></strong> : en <code>no_std</code>/embarqué, ou pour réduire la taille ; en service, <code>panic = "unwind"</code> permet de rattraper (<code>catch_unwind</code>, tâches Tokio) mais ajoute du code et du coût. Ne comptez pas sur <code>catch_unwind</code> pour la logique normale ; documentez le comportement en cas de panique.</li>
+<li><strong>LTO, codegen-units, target-cpu</strong> : <code>lto = "thin"/true</code>, <code>codegen-units = 1</code>, <code>-C target-cpu=native</code> (ou un CPU baseline pour la portabilité) peuvent améliorer les performances ; à mesurer et à documenter dans la CI (binaire non portable si <code>native</code>). Attention à la reproductibilité et à la sécurité du build.</li>
+</ul>
+<h2 id="54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</h2>
+<p><strong>Objectif</strong> : partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en <code>Vec&lt;String&gt;</code>), la mesurer, puis réduire les allocations et le temps.</p>
+<p><strong>Étape 1 — Baseline</strong>. Écrivez la version naïve : lit un fichier ou un buffer, découpe en <code>Vec&lt;String&gt;</code>/<code>Vec&lt;Vec&lt;String&gt;&gt;</code>, calcule une somme/filtre, écrit un résultat. Mesurez avec <code>criterion</code> (ou un harnais simple avec <code>Instant</code> et <code>black_box</code>) sur des entrées de tailles variées, et comptez les allocations avec un allocateur de test ou <code>heaptrack</code>. Notez le temps, la mémoire et le nombre d'allocations.</p>
+<p><strong>Étape 2 — Zéro-copie</strong>. Remplacez les <code>String</code> par des slices empruntant le buffer d'entrée (ou <code>Bytes</code>/<code>&amp;str</code>), utilisez <code>split</code>/<code>split_once</code>/<code>memchr</code>, évitez <code>collect</code> inutile, parsez les nombres directement depuis <code>&amp;str</code> (<code>parse</code> ou parseur manuel), réutilisez les buffers de sortie. Comparez les allocations et le temps. Expliquez les différences.</p>
+<p><strong>Étape 3 — Profiling</strong>. Utilisez <code>perf record</code>/<code>flamegraph</code> pour trouver la fonction chaude, <code>perf annotate</code>/<code>cargo asm</code> pour vérifier les divisions, allocations, branches, bornes (<code>get_unchecked</code> seulement après mesure et preuve de borne). Testez <code>target-cpu=native</code> (sur une machine dédiée) et l'effet des options de compilation. Documentez ce qui a réellement amélioré les performances.</p>
+<p><strong>Étape 4 — Robustesse</strong>. Ajoutez des tests de propriété/fuzzing (<code>proptest</code>, <code>cargo-fuzz</code>) pour comparer la version optimisée à la version naïve sur des entrées aléatoires (mêmes résultats, y compris erreurs). Vérifiez qu'aucune optimisation n'a introduit de panique sur des entrées invalides.</p>
+<p><strong>Critères de réussite</strong> : vous avez une mesure avant/après reproductible, une réduction documentée des allocations, aucune régression de correction (tests/fuzzing), et vous savez expliquer chaque optimisation.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Benchmark trop optimisé/supprimé</td>
+<td>Résultat inutilisé, compilation constante</td>
+<td><code>black_box</code>, résultat imprimé, regarder l'assembleur</td>
+</tr>
+<tr>
+<td>Allocations inattendues</td>
+<td><code>format!</code>, <code>clone</code>, <code>collect</code>, <code>to_string</code> dans une boucle</td>
+<td>Buffers réutilisés, <code>write!</code>, slices, <code>Cow</code></td>
+</tr>
+<tr>
+<td>Version zéro-copie plus lente</td>
+<td>Complexité accrue, branches, manque de vectorisation</td>
+<td>Mesurer sur charges réelles, simplifier, profiler</td>
+</tr>
+<tr>
+<td><code>unsafe</code> provoque Miri/sanitizer</td>
+<td>Invariants violés, aliasing, bornes</td>
+<td>Corriger ou revenir au safe, ajouter tests</td>
+</tr>
+<tr>
+<td>Binaire <code>native</code> non portable</td>
+<td><code>target-cpu=native</code></td>
+<td>CI multi-cibles, baseline documenté, build par architecture</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi <code>Vec::with_capacity</code> peut-il améliorer les performances, et quand est-ce inutile ?</li>
+<li>Pourquoi <code>Cow</code> est-il utile dans un parseur, et quels pièges de durée de vie/échappement ?</li>
+<li>Pourquoi <code>Box&lt;dyn Trait&gt;</code> dans une boucle chaude peut-il coûter cher ?</li>
+<li>À quoi sert <code>black_box</code> dans un benchmark ?</li>
+<li>Pourquoi <code>unsafe</code> doit-il être accompagné de tests Miri/sanitizers, et que ne détectent-ils pas ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce qu'il évite les réallocations multiples pendant la croissance de la collection ; inutile si la capacité par défaut suffit pour peu d'éléments ou si la collection est petite/rare, et une capacité surestimée gaspille la mémoire.</li>
+<li>Parce qu'il permet d'emprunter l'entrée sans copie et de posséder seulement quand une transformation est nécessaire ; pièges : durée de vie liée au buffer d'entrée, échappements (JSON, CSV) qui nécessitent une copie, types qui ne peuvent pas emprunter (données générées), et complexité accrue.</li>
+<li>Parce que chaque appel passe par une vtable (indirection) et empêche souvent l'inlining et les optimisations inter-types ; de plus, allouer un <code>Box</code> par élément ajoute une allocation et une indirection mémoire.</li>
+<li>Pour empêcher le compilateur de supprimer ou de plier le calcul mesuré (participe à la mesure sans que le résultat soit optimisé) ; il force une barrière d'optimisation.</li>
+<li>Parce que Miri détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées, UB dans le code exécuté) et ASan/UBSan détectent des erreurs en FFI/C sur les chemins testés ; ils ne prouvent pas l'absence de bugs, ne couvrent pas tous les chemins et ne détectent pas les courses logiques ou les erreurs de spécification.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>Layout, <code>Vec</code>/<code>String</code>, <code>Cow</code>, slices</strong> : comprenez les coûts avant de micro-optimiser.
+- <strong>Mesurez les allocations et le temps</strong> avec des harnais reproductibles et des profils ; optimisez ce qui domine.
+- <strong>Zéro-copie et buffers réutilisés</strong> sont souvent les plus gros gains dans les parseurs et services.
+- <strong><code>unsafe</code> = invariants + commentaires + tests (Miri, sanitizers, fuzzing)</strong> ; ne l'utilisez que quand c'est justifié.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 — Async, runtimes et I/O</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 — Unsafe, FFI, Pin et interopérabilité →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

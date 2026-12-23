@@ -299,6 +299,20 @@ MULTI_CSS = r"""
   .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
   body.multi h1{break-before:auto;page-break-before:auto}
 }
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
 """
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -314,9 +328,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body id="top">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <div class="topbar-brand">DevSecOps en pratique <small>édition 2026</small></div>
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="index.html">Tous les cours</a>
     <a class="btn" href="modules/index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -442,7 +457,7 @@ MULTI_TEMPLATE = """<!DOCTYPE html>
 <body id="top" class="multi">
 <div class="progress" id="progress" aria-hidden="true"></div>
 <nav class="topbar no-print" aria-label="Navigation du support">
-  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <a class="topbar-brand" href="../index.html">DevSecOps en pratique <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../formation-devsecops.html">Version complète</a>
@@ -527,6 +542,156 @@ __SCRIPT__
 </body>
 </html>
 """
+
+
+PLATFORM_TEMPLATE = """<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Ingénierie en pratique — plateforme de formations techniques pour ingénieurs seniors : CPU et HFT, mémoire Linux et cgroups, Rust, DevSecOps, performance et systèmes.">
+<title>Ingénierie en pratique — Formations techniques senior</title>
+<style>__CSS__</style>
+</head>
+<body id="top" class="multi">
+<nav class="topbar no-print" aria-label="Navigation du site">
+  <a class="topbar-brand" href="index.html">Ingénierie en pratique <small>plateforme de formation</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Cours</button>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire des cours" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Les cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc">
+    <ol class="toc-list">
+      <li><a href="hft-cpu/index.html">CPU &amp; HFT — latence, caches, TLB</a>
+        <ul class="toc-sub">
+          <li><a href="hft-cpu/index.html">Sommaire par chapitre</a></li>
+          <li><a href="hft-cpu/cours-complet.html">Cours complet (une page)</a></li>
+        </ul>
+      </li>
+      <li><a href="memoire-cgroups/index.html">Mémoire Linux &amp; cgroups</a>
+        <ul class="toc-sub">
+          <li><a href="memoire-cgroups/index.html">Sommaire par chapitre</a></li>
+          <li><a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a></li>
+        </ul>
+      </li>
+      <li><a href="rust/index.html">Rust en pratique</a>
+        <ul class="toc-sub">
+          <li><a href="rust/index.html">Sommaire par chapitre</a></li>
+          <li><a href="rust/cours-complet.html">Cours complet (une page)</a></li>
+        </ul>
+      </li>
+      <li><a href="modules/index.html">DevSecOps en pratique</a>
+        <ul class="toc-sub">
+          <li><a href="modules/index.html">Sommaire par chapitre</a></li>
+          <li><a href="formation-devsecops.html">Cours complet (une page)</a></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</aside>
+<div class="page">
+  <header class="cover home-hero">
+    <div>
+      <span class="eyebrow">Plateforme de formation &middot; Niveau senior</span>
+      <h1 class="cover-title">Ingénierie<br><span>en pratique</span></h1>
+      <p class="cover-sub">Des cours approfondis pour ingénieurs seniors : comprendre les mécanismes, mesurer, expérimenter et produire des preuves. Chaque cours est disponible par chapitre ou en une seule page imprimable.</p>
+      <div class="cover-chips">
+        <span class="chip">4 cours</span>
+        <span class="chip">37 modules</span>
+        <span class="chip">28 travaux pratiques</span>
+        <span class="chip">4 examens finaux</span>
+        <span class="chip">Édition décembre 2026</span>
+      </div>
+    </div>
+    <div class="cover-bottom">
+      <div><strong>Public</strong>Ingénieurs seniors, SRE, plateforme, sécurité, performance, quant dev</div>
+      <div><strong>Format</strong>Auto-rythmé ou sessions intensives &middot; par chapitre ou en une page</div>
+      <div><strong>Principe</strong>Mécanismes expliqués, mesures reproductibles, preuves avant l'opinion</div>
+    </div>
+  </header>
+  <section>
+    <h2>Cours disponibles</h2>
+    <div class="course-grid">
+      <article class="course-card">
+        <span class="tag">Systèmes &amp; performance</span>
+        <h3>CPU &amp; HFT en pratique</h3>
+        <p>Latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d'un chemin critique de trading.</p>
+        <div class="course-tags">
+          <span class="course-tag">Avant-propos + 10 modules</span>
+          <span class="course-tag">6 TP guidés</span>
+          <span class="course-tag">Examen final</span>
+        </div>
+        <div class="course-actions">
+          <a class="primary" href="hft-cpu/index.html">Sommaire par chapitre</a>
+          <a href="hft-cpu/cours-complet.html">Cours complet (une page)</a>
+        </div>
+      </article>
+      <article class="course-card">
+        <span class="tag">Systèmes &amp; isolation</span>
+        <h3>Mémoire Linux &amp; cgroups en pratique</h3>
+        <p>Modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.</p>
+        <div class="course-tags">
+          <span class="course-tag">Avant-propos + 8 modules</span>
+          <span class="course-tag">6 TP guidés</span>
+          <span class="course-tag">Examen final</span>
+        </div>
+        <div class="course-actions">
+          <a class="primary" href="memoire-cgroups/index.html">Sommaire par chapitre</a>
+          <a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a>
+        </div>
+      </article>
+      <article class="course-card">
+        <span class="tag">Langages &amp; systèmes</span>
+        <h3>Rust en pratique</h3>
+        <p>Ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et FFI, sécurité de la chaîne d'outils, patterns d'architecture et études de cas.</p>
+        <div class="course-tags">
+          <span class="course-tag">Avant-propos + 8 modules</span>
+          <span class="course-tag">6 TP guidés</span>
+          <span class="course-tag">Examen final</span>
+        </div>
+        <div class="course-actions">
+          <a class="primary" href="rust/index.html">Sommaire par chapitre</a>
+          <a href="rust/cours-complet.html">Cours complet (une page)</a>
+        </div>
+      </article>
+      <article class="course-card">
+        <span class="tag">Sécurité &amp; chaîne logicielle</span>
+        <h3>DevSecOps en pratique</h3>
+        <p>Menace supply chain, identités et secrets, code sécurisé, CI/CD durcie, SBOM/VEX/SLSA/Sigstore, Kubernetes, cloud/IaC, réponse à incident, IA et agents, CRA/NIS2/DORA/AI Act.</p>
+        <div class="course-tags">
+          <span class="course-tag">Avant-propos + 11 modules</span>
+          <span class="course-tag">10 TP guidés</span>
+          <span class="course-tag">Examen final</span>
+        </div>
+        <div class="course-actions">
+          <a class="primary" href="modules/index.html">Sommaire par chapitre</a>
+          <a href="formation-devsecops.html">Cours complet (une page)</a>
+        </div>
+      </article>
+    </div>
+    <p class="course-note">La plateforme est conçue pour accueillir d'autres cours : chaque formation est autonome (sources Markdown, chapitres HTML, page complète imprimable) et partage la même navigation.</p>
+  </section>
+  <p class="print-hint"><strong>Ingénierie en pratique &mdash; édition décembre 2026.</strong> Supports pédagogiques : les versions, mesures et échéances évoluent, vérifiez toujours les sources primaires avant une utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+__SCRIPT__
+</body>
+</html>
+"""
+
+
+def build_platform():
+    html = (PLATFORM_TEMPLATE
+            .replace("__CSS__", CSS + MULTI_CSS)
+            .replace("__SCRIPT__", SCRIPT))
+    OUT_INDEX.write_text(html, encoding="utf-8")
 
 
 def render_toc_html(tokens):
@@ -779,7 +944,6 @@ def main():
             .replace("__BODY__", body)
             .replace("__SCRIPT__", SCRIPT))
     OUT_HTML.write_text(html, encoding="utf-8")
-    OUT_INDEX.write_text(html, encoding="utf-8")
     (ROOT / ".nojekyll").write_text("", encoding="utf-8")
 
     md_toc_marker = "<!-- TOC -->"
@@ -787,13 +951,14 @@ def main():
     OUT_MD.write_text(md_out, encoding="utf-8")
 
     chunks = build_multipage()
+    build_platform()
     print(f"PAGES: {OUT_DIR}/ ({len(chunks)} chapitres + index)")
+    print(f"PLATEFORME: {OUT_INDEX}")
 
     # Métriques simples
     text_only = re.sub(r"<[^>]+>", " ", body)
     words = len(re.findall(r"\b[\wÀ-ÿ'-]+\b", text_only))
     print(f"HTML : {OUT_HTML} ({OUT_HTML.stat().st_size/1024:.0f} Ko)")
-    print(f"INDEX: {OUT_INDEX} (copie pour GitHub Pages)")
     print(f"MD   : {OUT_MD} ({OUT_MD.stat().st_size/1024:.0f} Ko)")
     print(f"Mots (rendu HTML) : ~{words}")
 

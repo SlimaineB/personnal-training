@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 4 — Async, runtimes et I/O — Rust en pratique pour ingénieurs systèmes, édition décembre 2026.">
+<title>Module 4 — Async, runtimes et I/O — Rust en pratique pour ingénieurs systèmes</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Rust en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
+<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
+<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
+<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
+<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
+<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
+<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
+<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
+<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
+<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — Async, runtimes et I/O</a>
+<ul class="toc-sub">
+<li><a href="#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
+<li><a href="#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
+<li><a href="#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
+<li><a href="#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
+<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
+<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
+<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
+<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
+<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
+<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
+<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
+<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
+<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
+<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé — Audit complet (TP 6, Module 8)</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
+<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
+<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
+<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Rust en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 — Analyse et code (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
+<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
+<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
+<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
+<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
+<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
+<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
+<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
+<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
+<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d&#x27;un projet Rust : grille</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 — Async, runtimes et I/O</span></p>
+<h1 id="module-4-async-runtimes-et-io">Module 4 — Async, runtimes et I/O</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
+<li><a href="#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
+<li><a href="#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
+<li><a href="#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Comprendre <code>Future</code>, le polling, les wakers, <code>async</code>/<code>await</code> et le rôle d'un runtime.</li>
+<li>Utiliser Tokio avec discernement : tâches, <code>spawn</code>, <code>select!</code>, timers, timeouts, annulation, <code>spawn_blocking</code>.</li>
+<li>Concevoir des serveurs réseau avec limites, backpressure, gestion de la concurrence et arrêt propre.</li>
+<li>Éviter les pièges : blocage du runtime, futures non pollés, cancellation non sûre, files non bornées, panics.</li>
+<li>Réaliser le TP 4 : un serveur TCP line-based avec limites, timeouts et instrumentation.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
+<h2 id="41-ce-quest-un-future">4.1 Ce qu'est un <code>Future</code></h2>
+<p>Un <code>Future</code> est une valeur qui représente un calcul qui n'est pas encore terminé. Son trait central (simplifié) :</p>
+<pre><code class="language-rust">pub trait Future {
+    type Output;
+    fn poll(self: Pin&lt;&amp;mut Self&gt;, cx: &amp;mut Context&lt;'_&gt;) -&gt; Poll&lt;Self::Output&gt;;
+}
+</code></pre>
+<p><code>Poll::Pending</code> signifie « pas prêt, réveille-moi quand ça peut avancer » ; le <strong>waker</strong> stocké dans <code>Context</code> permet au futur de notifier le runtime. <code>async fn</code> compile en une machine à états qui implémente <code>Future</code> ; chaque <code>.await</code> suspend le futur jusqu'à ce que le futur interne soit prêt. <strong>Rien ne se passe tant que le futur n'est pas pollé</strong> : un <code>async fn</code> appelé sans <code>.await</code> ou sans être confié à un runtime ne s'exécute pas (le compilateur émet un avertissement <code>unused_must_use</code>).</p>
+<p><strong>Runtime</strong> : fournit l'exécuteur (poll les tâches prêtes), le réacteur d'I/O (epoll/kqueue/IOCP), les timers et un pool de threads bloquants. Tokio, async-std, smol, Monoio, Glommio (thread-per-core) sont des runtimes ; leurs futures sont compatibles au niveau du trait, mais les I/O et timers dépendent du runtime. <code>#[tokio::main]</code> crée un runtime multi-thread par défaut ; <code>current_thread</code> exécute tout sur un thread (utile pour certaines charges, tests, <code>spawn_local</code>).</p>
+<p><strong>Pourquoi async</strong> : gérer un grand nombre de connexions concurrentes avec peu de threads, sans bloquer par I/O. Ce n'est pas une baguette magique : le CPU-bound reste à paralléliser avec des threads/Rayon, et une opération bloquante dans une tâche async bloque un worker (et donc toutes les tâches qui y sont planifiées). Utilisez <code>spawn_blocking</code> (Tokio) pour les appels bloquants (fichiers, <code>std::sync</code> long, bibliothèques C) ou un pool dédié.</p>
+<p><strong>Pinning</strong> : un futur peut contenir des références à lui-même (générateurs), donc il doit rester à une adresse stable une fois pollé ; <code>Pin&lt;Box&lt;...&gt;&gt;</code> ou <code>Box::pin</code> pour les futurs dynamiques, <code>tokio::spawn</code> exige <code>Send + 'static</code>. En pratique, avec <code>async</code>/<code>await</code> et Tokio, vous utilisez rarement <code>Pin</code> directement, mais vous le rencontrez dans les API bas niveau (Module 6).</p>
+<h2 id="42-tokio-en-pratique">4.2 Tokio en pratique</h2>
+<pre><code class="language-rust">use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::time::{timeout, Duration};
+
+async fn handle(stream: TcpStream) -&gt; std::io::Result&lt;()&gt; {
+    let (read, mut write) = stream.into_split();
+    let mut lines = BufReader::new(read).lines();
+    while let Some(line) = lines.next_line().await? {
+        let resp = format!(&quot;echo: {line}\n&quot;);
+        timeout(Duration::from_secs(2), write.write_all(resp.as_bytes())).await
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, &quot;write timeout&quot;))??;
+    }
+    Ok(())
+}
+
+#[tokio::main]
+async fn main() -&gt; std::io::Result&lt;()&gt; {
+    let listener = TcpListener::bind(&quot;127.0.0.1:8080&quot;).await?;
+    loop {
+        let (stream, _) = listener.accept().await?;
+        tokio::spawn(async move {
+            if let Err(e) = handle(stream).await { eprintln!(&quot;connection error: {e}&quot;); }
+        });
+    }
+}
+</code></pre>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li><strong><code>tokio::spawn</code></strong> : crée une tâche détachée ; une panique dans la tâche est récupérée par le <code>JoinHandle</code> (si vous l'attendez) ou journalisée par le runtime ; ne laissez pas des tâches errer sans supervision. Pour un serveur, chaque connexion = une tâche avec timeout et limites.</li>
+<li><strong><code>timeout</code></strong> : enveloppe un futur et l'annule (drop) s'il dépasse la durée. <strong>L'annulation en Rust est coopérative</strong> : un futur annulé est simplement drop ; les ressources sont libérées par Drop, mais une opération en cours (écriture partielle, transaction) peut être laissée dans un état intermédiaire. Concevez vos opérations pour être annulables (idempotence, transactions, pas de ressources fuitées) ou utilisez <code>spawn</code> + canal pour les opérations critiques qui doivent se terminer.</li>
+<li><strong><code>select!</code></strong> : attend le premier de plusieurs futurs ; les autres branches sont droppées (annulées) — attention aux futurs non annulables ou qui ont déjà progressé (par exemple <code>read</code> partiel). Utilisez des garde-fous (<code>biased;</code>, conditions, canaux de résultat) et testez l'annulation.</li>
+<li><strong>Canaux</strong> : <code>tokio::sync::mpsc</code> (multi-producteur, un consommateur), <code>oneshot</code> (un message), <code>broadcast</code> (plusieurs consommateurs), <code>watch</code> (dernière valeur). Les versions <code>tokio::sync</code> sont asynchrones ; <code>std::sync::mpsc</code> bloquerait le runtime. Préférez des canaux <strong>bornés</strong> (<code>channel(capacity)</code>) pour la backpressure ; un canal non borné peut faire croître la mémoire sans limite.</li>
+<li><strong><code>spawn_blocking</code></strong> : pour les opérations bloquantes (fichiers, <code>std::sync::Mutex</code> long, appels FFI, calculs longs) ; Tokio les exécute dans un pool de threads dédié. Ne bloquez jamais le runtime avec <code>std::thread::sleep</code> (utilisez <code>tokio::time::sleep</code>) ou une boucle CPU longue (découpez avec <code>yield_now().await</code> ou déportez dans un pool CPU).</li>
+<li><strong>Mutex async</strong> : <code>tokio::sync::Mutex</code> si vous devez tenir le verrou à travers un <code>.await</code> ; sinon <code>std::sync::Mutex</code> est plus rapide et suffit (ne le tenez pas à travers <code>.await</code>). Les verrous std ne sont pas conscients du runtime ; les tenir trop longtemps bloque le worker.</li>
+<li><strong>Arrêt propre</strong> : <code>tokio::signal::ctrl_c()</code> ou signaux Unix, <code>CancellationToken</code> (Tokio util), arrêt du <code>TcpListener</code>, attente des tâches en cours avec un timeout, fermeture des canaux. Un serveur bien élevé répond à SIGTERM, finit les requêtes en cours et libère les ressources.</li>
+</ul>
+<h2 id="43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</h2>
+<p>Un serveur async sans limites peut accepter des milliers de connexions, accumuler des buffers et consommer toute la mémoire. Limitez :</p>
+<ul>
+<li><strong>Connexions simultanées</strong> : <code>Semaphore</code> (Tokio) avec un nombre de permits ; acceptez puis attendez un permit avant de traiter, ou fermez/différez.</li>
+<li><strong>Taille des messages/lignes</strong> : un <code>BufReader::lines()</code> sans limite peut lire une ligne infinie ; utilisez <code>read_until</code> avec une limite ou un codec avec taille max (<code>LengthDelimitedCodec</code> avec <code>max_frame_len</code>).</li>
+<li><strong>Files</strong> : canaux bornés, rejet ou ralentissement en amont, timeouts d'écriture/lecture.</li>
+<li><strong>Temps de traitement</strong> : timeouts par requête, limites de concurrence par client, budget de CPU.</li>
+<li><strong>Tâches</strong> : nombre borné de tâches ou <code>JoinSet</code> avec limites ; ne spawn pas une tâche par message sans contrôle.</li>
+</ul>
+<p><strong>Erreurs</strong> : distinguez les erreurs d'I/O transitoires (réessayer) des erreurs de protocole (fermer la connexion) ; journalisez sans secrets ; ne paniquez pas sur une entrée réseau invalide. Pour les tâches, surveillez les <code>JoinError</code> (panique ou annulation) et comptez-les.</p>
+<p><strong>Tests</strong> : Tokio fournit <code>#[tokio::test]</code>, <code>tokio::time::pause</code>/<code>advance</code> pour les timers (avec <code>test-util</code>), et <code>tokio::io::duplex</code> pour simuler un flux. Testez l'annulation, les timeouts, les messages partiels, les clients lents (backpressure) et l'arrêt. Les tests d'intégration peuvent lancer le serveur sur un port éphémère et utiliser un client.</p>
+<h2 id="44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</h2>
+<p><strong>Objectif</strong> : implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.</p>
+<p><strong>Étape 1</strong>. Implémentez le serveur avec Tokio : <code>TcpListener</code>, une tâche par connexion, <code>BufReader</code> avec <code>read_until(b'\n')</code> limité à 4 Ko, réponse <code>echo</code>, timeout de lecture (par exemple 30 s d'inactivité) et d'écriture (2 s). Comptez les connexions actives avec un <code>AtomicUsize</code> ou un <code>Semaphore</code> de 100 permits ; refusez ou attendez au-delà.</p>
+<p><strong>Étape 2</strong>. Ajoutez des métriques : connexions acceptées/actives/terminées, lignes traitées, erreurs, timeouts, octets ; exposez-les via un endpoint simple ou un log périodique. Utilisez des compteurs par tâche ou agrégés avec peu de contention.</p>
+<p><strong>Étape 3</strong>. Testez la robustesse : client qui envoie une ligne de 1 Mo (doit être rejetée sans exploser la mémoire), client lent qui n'écrit plus (timeout), client qui se ferme brutalement, arrêt SIGTERM (arrêter d'accepter, attendre les connexions en cours avec un délai, sortir). Vérifiez avec <code>ss</code>, <code>perf</code>, <code>/proc/&lt;pid&gt;/status</code> (RSS stable) et un test de charge simple (par exemple un script ou <code>wrk</code>/<code>hey</code> adapté).</p>
+<p><strong>Étape 4</strong>. Comparez une version avec canal non borné (tâches qui poussent vers un writer) et une version à canal borné : que se passe-t-il avec un client très lent ? Où est la backpressure ?</p>
+<p><strong>Critères de réussite</strong> : pas de blocage du runtime, mémoire bornée, timeouts effectifs, arrêt propre, métriques cohérentes, tests couvrant les cas limites.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serveur qui gèle sous charge</td>
+<td>Opération bloquante dans une tâche async</td>
+<td><code>spawn_blocking</code>, canaux, éviter <code>std::thread::sleep</code>, calculs longs</td>
+</tr>
+<tr>
+<td>Mémoire qui explose</td>
+<td>Connexions/files/buffers non bornés, lignes infinies</td>
+<td><code>Semaphore</code>, canaux bornés, limite de taille</td>
+</tr>
+<tr>
+<td>Timeout qui n'annule pas l'opération</td>
+<td>Opération non annulable ou spawnée séparément</td>
+<td>Rendre l'opération annulable, utiliser un canal de résultat, gérer les ressources</td>
+</tr>
+<tr>
+<td><code>select!</code> laisse des messages perdus</td>
+<td>Futur annulé après progrès</td>
+<td>Éviter <code>select!</code> sur des reads partiels non annulables, utiliser des canaux/états</td>
+</tr>
+<tr>
+<td>Tâche paniquée silencieuse</td>
+<td><code>JoinHandle</code> ignoré</td>
+<td>Superviser, journaliser, compter les <code>JoinError</code></td>
+</tr>
+<tr>
+<td>Arrêt qui laisse des connexions</td>
+<td>Aucun signal ni attente</td>
+<td><code>CancellationToken</code>, fermeture listener, drain avec timeout</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi un <code>async fn</code> sans <code>.await</code> ne s'exécute-t-il pas ?</li>
+<li>Pourquoi une opération bloquante dans une tâche Tokio peut-elle bloquer tout le runtime ?</li>
+<li>Comment fonctionne l'annulation d'un futur en Rust, et quels pièges cela crée-t-il ?</li>
+<li>Pourquoi préférer un canal borné pour un serveur ?</li>
+<li>Quand utiliser <code>tokio::sync::Mutex</code> plutôt que <code>std::sync::Mutex</code> ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce qu'un <code>async fn</code> retourne un <code>Future</code> paresseux : il ne fait rien tant qu'un runtime ne le poll pas ; sans <code>.await</code> ou <code>spawn</code>, le futur est simplement droppé sans exécution.</li>
+<li>Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads ; une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser. Il faut <code>spawn_blocking</code> ou un pool dédié.</li>
+<li>L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources ; pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, <code>select!</code> qui annule des branches déjà avancées.</li>
+<li>Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit ; un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.</li>
+<li>Quand le verrou doit être tenu à travers un <code>.await</code> (par exemple pour protéger un état utilisé pendant une I/O asynchrone) ; sinon <code>std::sync::Mutex</code> est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>Future = machine à états paresseuse ; le runtime poll et réveille via wakers.</strong>
+- <strong>Ne bloquez jamais le runtime</strong> : <code>spawn_blocking</code>, timers Tokio, découpage CPU.
+- <strong>Annulation = drop coopératif</strong> : concevez des opérations annulables et testez les timeouts/<code>select!</code>.
+- <strong>Backpressure et limites</strong> (Semaphore, canaux bornés, taille de message, timeouts) sont obligatoires pour un serveur robuste.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 — Concurrence : threads, canaux, verrous et atomiques</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 — Mémoire, performance et programmation systèmes →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

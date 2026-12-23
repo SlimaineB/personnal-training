@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 4 — cgroups v2 : architecture, délégation et contrôleurs — Mémoire Linux &amp;amp; cgroups en pratique, édition décembre 2026.">
+<title>Module 4 — cgroups v2 : architecture, délégation et contrôleurs — Mémoire Linux &amp;amp; cgroups en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Mémoire Linux &amp; cgroups <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l&#x27;adresse virtuelle à la page physique</a></li>
+<li><a href="module-01.html#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d&#x27;un processus</a></li>
+<li><a href="module-01.html#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
+<li><a href="module-01.html#14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Page cache, mmap, writeback et swap</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d&#x27;une page de fichier</a></li>
+<li><a href="module-02.html#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
+<li><a href="module-02.html#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
+<li><a href="module-02.html#24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 — mmap, page cache, madvise et pression</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Allocateurs, fragmentation et grandes pages</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d&#x27;une allocation en espace utilisateur</a></li>
+<li><a href="module-03.html#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
+<li><a href="module-03.html#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
+<li><a href="module-03.html#34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
+<ul class="toc-sub">
+<li><a href="#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
+<li><a href="module-05.html#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
+<li><a href="module-05.html#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
+<li><a href="module-05.html#54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</a></li>
+<li><a href="module-05.html#55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</a></li>
+<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
+<li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
+<li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
+<li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
+<li><a href="module-06.html#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
+<li><a href="module-07.html#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
+<li><a href="module-07.html#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
+<li><a href="module-07.html#74-tp-associe-exercice-de-dimensionnement">7.4 TP associé / exercice de dimensionnement</a></li>
+<li><a href="module-07.html#75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
+<li><a href="module-08.html#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
+<li><a href="module-08.html#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
+<li><a href="module-08.html#84-tp-6-audit-memoire-et-dimensionnement-multi-tenant">8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Mémoire Linux &amp;amp; cgroups en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-audit-memoire-dun-hote">B.1 Audit mémoire d&#x27;un hôte</a></li>
+<li><a href="annexe-b.html#b2-audit-dun-workload-conteneurise">B.2 Audit d&#x27;un workload conteneurisé</a></li>
+<li><a href="annexe-b.html#b3-checklist-de-dimensionnement">B.3 Checklist de dimensionnement</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-dincident-oom">B.4 Modèle de rapport d&#x27;incident OOM</a></li>
+<li><a href="annexe-b.html#b5-modele-de-dimensionnement-multi-tenant">B.5 Modèle de dimensionnement multi-tenant</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-formules-et-ordres-de-grandeur">D.1 Formules et ordres de grandeur</a></li>
+<li><a href="annexe-d.html#d2-aide-memoire-des-commandes">D.2 Aide-mémoire des commandes</a></li>
+<li><a href="annexe-d.html#d3-fichiers-cles">D.3 Fichiers clés</a></li>
+<li><a href="annexe-d.html#d4-regles-de-decision-rapides">D.4 Règles de décision rapides</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-attribuer-la-memoire-dun-processus">E.1 TP 1 — Attribuer la mémoire d&#x27;un processus</a></li>
+<li><a href="annexe-e.html#e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 — mmap, page cache et reclaim</a></li>
+<li><a href="annexe-e.html#e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 — Fragmentation, THP, hugetlbfs</a></li>
+<li><a href="annexe-e.html#e4-tp-4-cgroups-v2">E.4 TP 4 — cgroups v2</a></li>
+<li><a href="annexe-e.html#e5-tp-5-pression-et-oom">E.5 TP 5 — Pression et OOM</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-et-dimensionnement">E.6 TP 6 — Audit et dimensionnement</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 — cgroups v2 : architecture, délégation et contrôleurs</span></p>
+<h1 id="module-4-cgroups-v2-architecture-delegation-et-controleurs">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
+<li><a href="#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
+<li><a href="#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
+<li><a href="#44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</a></li>
+<li><a href="#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Comprendre la hiérarchie cgroups v2, les contrôleurs, les règles d'activation (<code>cgroup.subtree_control</code>, <code>cgroup.controllers</code>, no internal process, threaded).</li>
+<li>Créer, déléguer et nettoyer des cgroups manuellement et via systemd, et connaître les pièges (processus internes, contrôleurs hérités, <code>cgroup.kill</code>).</li>
+<li>Lire les compteurs du contrôleur mémoire : <code>memory.current</code>, <code>memory.max/high/low/min</code>, <code>memory.stat</code>, <code>memory.events</code>, <code>memory.pressure</code>, <code>memory.peak</code>, <code>memory.numa_stat</code>.</li>
+<li>Comprendre la délégation aux conteneurs et runtimes (Docker, containerd, Kubernetes) et les modes <code>cgroupns</code>.</li>
+<li>Réaliser le TP 4 : créer un cgroup v2, déléguer et appliquer des limites mémoire.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
+<h2 id="41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</h2>
+<p>cgroups v2 organise les processus en une <strong>arborescence unique</strong> montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont listés dans <code>cgroup.procs</code> (threads : <code>cgroup.threads</code>), et ses enfants dans les sous-répertoires. Les <strong>contrôleurs</strong> (cpu, memory, io, pids, cpuset, hugetlb, freezer, devices via eBPF, etc.) sont listés dans <code>cgroup.controllers</code> (disponibles) et activés dans les enfants via <code>cgroup.subtree_control</code>.</p>
+<p>Règles fondamentales :</p>
+<ul>
+<li>Un contrôleur doit être activé dans <code>cgroup.subtree_control</code> d'un parent pour être disponible dans ses enfants ; l'activer dans un parent le rend disponible, pas automatiquement actif pour le parent.</li>
+<li><strong>No internal processes</strong> (règle par défaut) : un cgroup qui a des contrôleurs activés dans <code>subtree_control</code> ne peut pas avoir de processus (hors root) dans <code>cgroup.procs</code> ; les processus doivent être dans les feuilles ou dans des cgroups sans contrôleurs distribués. Sinon l'écriture échoue (<code>EBUSY</code>) ou les processus sont répartis selon les règles.</li>
+<li>Le <strong>cgroup racine</strong> contient les processus du système et les contrôleurs ; on n'y met généralement pas de limites directes.</li>
+<li><strong>Threaded mode</strong> : permet des sous-arbres « threaded » où les threads d'un même processus peuvent appartenir à des cgroups différents (utile pour certains runtimes/thread pools) ; les contrôleurs de domaine (memory, cpu, pids, etc.) ne peuvent pas être utilisés dans la partie threaded, seuls les contrôleurs thread (cpu, pids) selon les cas. En pratique, pour la mémoire, on reste en mode domaine.</li>
+<li><strong>Délégation</strong> : donner à un utilisateur/service le droit de gérer un sous-arbre (chown des fichiers <code>cgroup.procs</code>, <code>cgroup.subtree_control</code>, <code>cgroup.controllers</code> et des fichiers de contrôle aux enfants, ou via systemd <code>Delegate=</code>). systemd utilise les cgroups pour chaque service (slice) ; les conteneurs créent leurs propres sous-arbres sous la délégation.</li>
+</ul>
+<p><strong>systemd</strong> : chaque unité a un cgroup <code>/sys/fs/cgroup/system.slice/&lt;unit&gt;</code> (ou <code>user.slice</code>, etc.) ; les directives <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>MemoryLow=</code>, <code>MemoryMin=</code>, <code>MemorySwapMax=</code>, <code>CPUQuota=</code>, <code>TasksMax=</code>, <code>Delegate=</code>, <code>KillMode=</code>, <code>ManagedOOM*=</code> configurent les limites. <code>systemctl set-property &lt;unit&gt; MemoryMax=1G</code> applique à chaud (et persiste dans <code>/etc/systemd/system.control</code>). Les slices permettent de regrouper (par exemple <code>system.slice/kubepods.slice</code>). Les runtimes de conteneurs créent des cgroups enfants (souvent via systemd) pour chaque conteneur et chaque pod.</p>
+<p><strong>Commandes de base</strong> :</p>
+<pre><code class="language-bash">mount | grep cgroup
+ls /sys/fs/cgroup
+cat /sys/fs/cgroup/cgroup.controllers
+cat /sys/fs/cgroup/cgroup.subtree_control
+cat /proc/self/cgroup
+systemd-cgls
+systemd-cgtop
+</code></pre>
+<h2 id="42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</h2>
+<p>Dans un cgroup v2 avec le contrôleur <code>memory</code> activé :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.current</code></td>
+<td>Consommation actuelle (anon, file, shmem, slab comptabilisé, etc., selon les postes de <code>memory.stat</code>)</td>
+</tr>
+<tr>
+<td><code>memory.peak</code></td>
+<td>Pic observé depuis la création (utile pour dimensionner, à remettre à zéro par écriture si supporté)</td>
+</tr>
+<tr>
+<td><code>memory.max</code></td>
+<td>Limite dure : au-delà, reclaim puis OOM dans le cgroup</td>
+</tr>
+<tr>
+<td><code>memory.high</code></td>
+<td>Seuil de throttling : au-delà, reclaim plus agressif et ralentissement des allocations (pas d'OOM direct)</td>
+</tr>
+<tr>
+<td><code>memory.low</code></td>
+<td>Protection « best-effort » contre le reclaim des parents, tant que la pression reste sous le seuil</td>
+</tr>
+<tr>
+<td><code>memory.min</code></td>
+<td>Protection dure : la mémoire du cgroup n'est pas récupérée tant que cette quantité est disponible</td>
+</tr>
+<tr>
+<td><code>memory.swap.max</code></td>
+<td>Limite de swap pour le cgroup (défaut hérité/illimité selon parent)</td>
+</tr>
+<tr>
+<td><code>memory.swap.current</code> / <code>memory.swap.peak</code></td>
+<td>Usage et pic de swap</td>
+</tr>
+<tr>
+<td><code>memory.events</code></td>
+<td>Compteurs d'événements : <code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code></td>
+</tr>
+<tr>
+<td><code>memory.events.local</code></td>
+<td>Événements du cgroup seul (sans les descendants)</td>
+</tr>
+<tr>
+<td><code>memory.stat</code></td>
+<td>Détail : <code>anon</code>, <code>file</code>, <code>kernel</code>, <code>kernel_stack</code>, <code>pagetables</code>, <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, <code>sock</code>, <code>shmem</code>, <code>zswap</code>, <code>zswapped</code>, <code>file_mapped</code>, <code>file_dirty</code>, <code>file_writeback</code>, <code>anon_thp</code>, <code>shmem_thp</code>, <code>inactive_anon</code>, <code>active_anon</code>, <code>inactive_file</code>, <code>active_file</code>, <code>unevictable</code>, <code>workingset_*</code>, <code>pgfault</code>, <code>pgmajfault</code>, <code>pgrefill</code>, <code>pgscan</code>, <code>pgsteal</code>, <code>pgactivate</code>, <code>pgdeactivate</code>, <code>pglazyfree</code>, <code>pglazyfreed</code>, <code>thp_fault_alloc</code>, <code>thp_collapse_alloc</code>, <code>hugetlb</code>, etc.</td>
+</tr>
+<tr>
+<td><code>memory.numa_stat</code></td>
+<td>Répartition par nœud (<code>anon</code>, <code>file</code>, <code>kernel</code>, <code>shmem</code>, <code>unevictable</code>, <code>slab</code>, etc.)</td>
+</tr>
+<tr>
+<td><code>memory.oom.group</code></td>
+<td>Si <code>1</code>, le noyau tue tout le cgroup plutôt qu'un seul processus lors d'un OOM cgroup (utile pour pods)</td>
+</tr>
+<tr>
+<td><code>memory.reclaim</code></td>
+<td>Fichier d'écriture : demander un reclaim proactif d'un nombre d'octets (noyau 6.1+)</td>
+</tr>
+<tr>
+<td><code>memory.pressure</code></td>
+<td>PSI du cgroup (<code>some</code>, <code>full</code>)</td>
+</tr>
+<tr>
+<td><code>memory.zswap.*</code> / <code>memory.swap.high</code></td>
+<td>Selon version : gestion zswap et throttling swap</td>
+</tr>
+<tr>
+<td><code>memory.oom_control</code> (v1)</td>
+<td>N'existe pas en v2 ; utiliser <code>memory.events</code>, <code>memory.oom.group</code>, <code>cgroup.freeze</code>/<code>cgroup.kill</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Comptabilité</strong> : <code>memory.current</code> inclut la mémoire des processus (anon, file mappé, shmem, piles, tables de pages, slab associés, sockets, etc.) selon les règles du noyau. Le page cache est compté dans le cgroup qui a amené la page (ou celui qui l'a allouée), avec des subtilités : un fichier lu par un conteneur peut être compté dans son cgroup puis réattribué/changé lors de l'éviction ou du chargement par un autre. Les pages <code>shmem</code> sont comptées dans le cgroup créateur ; c'est pourquoi un volume <code>/dev/shm</code> partagé ou des <code>tmpfs</code> peuvent créer des surprises entre conteneurs. Le slab et les structures noyau sont partiellement comptés (<code>kernel</code>, <code>slab</code>, <code>sock</code>, <code>pagetables</code>) ; <code>memory.stat</code> détaille.</p>
+<p><strong>Hiérarchie</strong> : les limites d'un enfant s'appliquent en plus de celles du parent ; un parent avec <code>memory.max</code> bas peut déclencher un OOM de ses descendants même si l'enfant a de la marge. <code>memory.low</code>/<code>min</code> protègent contre le reclaim exercé par les <strong>ancêtres</strong> ; ils ne protègent pas contre le dépassement de sa propre <code>memory.max</code>. <code>memory.high</code> est souvent plus utile qu'un <code>max</code> dur pour lisser la pression sans tuer, mais il peut throttler fortement.</p>
+<p><strong>Exemple de création manuelle</strong> (machine de test, root) :</p>
+<pre><code class="language-bash">cd /sys/fs/cgroup
+echo '+memory' &gt; cgroup.subtree_control
+mkdir demo
+echo '200M' &gt; demo/memory.high
+echo '256M' &gt; demo/memory.max
+echo '0' &gt; demo/memory.swap.max
+echo $$ &gt; demo/cgroup.procs
+# vérifier :
+cat /proc/self/cgroup
+cat demo/memory.current demo/memory.stat | head
+</code></pre>
+<p><strong>Attention</strong> : écrire <code>$$</code> dans <code>cgroup.procs</code> déplace le shell courant (et ses futurs enfants) dans <code>demo</code> ; pour un test, utilisez un sous-shell ou <code>systemd-run --scope -p MemoryMax=256M</code> et nettoyez ensuite (<code>rmdir demo</code> après avoir déplacé les processus). <code>systemd-run --user</code> ou <code>--scope</code> simplifie la création et la suppression.</p>
+<p><strong>Nettoyage et <code>cgroup.kill</code></strong> : supprimer un cgroup vide (<code>rmdir</code>), ou écrire <code>1</code> dans <code>cgroup.kill</code> pour tuer tous les processus du sous-arbre (noyau 5.14+) — utile pour un runtime, mais brutal. <code>cgroup.freeze</code> (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).</p>
+<h2 id="43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</h2>
+<p><strong>Délégation</strong> : pour qu'un service non-root puisse créer des cgroups enfants (par exemple un runtime de conteneurs rootless), le parent doit déléguer : <code>chown</code> du répertoire et des fichiers de contrôle à l'utilisateur, et l'utilisateur peut alors écrire <code>cgroup.subtree_control</code> et créer des sous-cgroupes. systemd <code>Delegate=yes</code> configure cela pour une unité ; le service doit avoir les droits sur les fichiers (<code>cgroup.procs</code>, <code>cgroup.threads</code>, <code>cgroup.subtree_control</code>, <code>cgroup.controllers</code> et les fichiers de contrôle des enfants). Les contrôleurs disponibles dans le sous-arbre dépendent de ce que le parent a activé ; la délégation ne donne pas accès à des contrôleurs non activés.</p>
+<p><strong>Docker/containerd</strong> : chaque conteneur a son cgroup (souvent <code>/sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope</code> ou <code>kubepods.slice/...</code>), avec les limites passées (<code>--memory</code>, <code>--memory-swap</code>, <code>--memory-reservation</code>, <code>--oom-kill-disable</code> déconseillé). Le runtime écrit les limites, place le processus dans le cgroup et monte un namespace de cgroup (<code>cgroupns</code>) pour que le conteneur voie son propre sous-arbre. <strong>Attention</strong> : si vous montez <code>/sys/fs/cgroup</code> dans le conteneur avec <code>cgroupns=host</code>, le conteneur voit la hiérarchie de l'hôte et peut tenter de la modifier ; privilégiez les namespaces privés et les droits minimaux.</p>
+<p><strong>Kubernetes</strong> : le kubelet crée des cgroups pour les pods et les conteneurs, configure <code>memory.min/low</code> selon les requests (selon les fonctionnalités et la QoS), <code>memory.max</code> selon les limites, et utilise <code>memory.oom.group=1</code> pour les pods (selon configuration). Le détail est au Module 7.</p>
+<p><strong>Pourquoi cgroups v2</strong> : hiérarchie unique, règles cohérentes, contrôleurs modernes (PSI, <code>memory.high</code>, <code>memory.reclaim</code>, PSI par cgroup, Zoom), meilleure délégation, <code>cgroup.kill</code>, <code>memory.oom.group</code>. Les distributions modernes utilisent v2 par défaut ; en mode hybride, certaines fonctions manquent. Vérifiez <code>stat -fc %T /sys/fs/cgroup</code> (<code>cgroup2fs</code>) et <code>mount</code>.</p>
+<h2 id="44-tp-4-creer-deleguer-et-limiter-un-cgroup-v2">4.4 TP 4 — Créer, déléguer et limiter un cgroup v2</h2>
+<p><strong>Objectif</strong> : manipuler un cgroup v2 en toute sécurité sur une machine de test, lire ses compteurs et comprendre la délégation.</p>
+<p><strong>Étape 1 — Inspection</strong>. Relevez <code>cat /proc/self/cgroup</code>, <code>systemd-cgls</code>, <code>cat /sys/fs/cgroup/cgroup.controllers</code>, <code>cat /sys/fs/cgroup/cgroup.subtree_control</code>, <code>cat /sys/fs/cgroup/cgroup.type</code>. Vérifiez que c'est bien cgroup v2 (<code>stat -fc %T /sys/fs/cgroup</code>).</p>
+<p><strong>Étape 2 — Création simple avec systemd-run</strong> (plus sûr que manipuler le cgroup racine) :</p>
+<pre><code class="language-bash">systemd-run --scope --unit=memdemo -p MemoryMax=256M -p MemoryHigh=200M -p MemorySwapMax=0 \
+  bash -c 'cat /proc/self/cgroup; sleep 60'
+systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapMax
+</code></pre>
+<p>Pendant le <code>sleep</code>, trouvez le cgroup (<code>systemd-cgls</code> ou <code>systemctl show -p ControlGroup</code>) et lisez <code>memory.current</code>, <code>memory.stat</code>, <code>memory.events</code>, <code>memory.pressure</code>. Créez un sous-cgroup si vous le souhaitez (avec <code>Delegate=yes</code> ou en root) et activez <code>+memory</code> dans <code>subtree_control</code>.</p>
+<p><strong>Étape 3 — Limites en action</strong>. Dans un sous-cgroup avec <code>memory.max=256M</code>, lancez un programme qui alloue 128 Mo puis 256 Mo, observez <code>memory.current</code>, <code>memory.events</code> (<code>high</code>/<code>max</code>), <code>memory.pressure</code>, <code>memory.peak</code>. Testez <code>memory.high</code> plus bas que <code>max</code> pour voir le throttling. Testez <code>memory.oom.group=1</code> et plusieurs processus dans le cgroup.</p>
+<p><strong>Étape 4 — Délégation</strong>. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec <code>Delegate=yes</code> (ou <code>chown</code> manuel), vérifiez que l'utilisateur peut créer un enfant et écrire <code>memory.max</code> dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (<code>EACCES</code>, <code>EBUSY</code> si processus internes).</p>
+<p><strong>Étape 5 — Nettoyage</strong>. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (<code>rmdir</code> ou <code>systemctl stop memdemo</code>). Ne laissez pas de limites ou de processus orphelins.</p>
+<p><strong>Critères de réussite</strong> : vous savez créer un cgroup, activer un contrôleur pour ses enfants, déléguer, lire les compteurs et expliquer <code>memory.high</code> vs <code>memory.max</code>.</p>
+<h3 id="depannage">Dépannage</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>echo '+memory' &gt; cgroup.subtree_control</code> échoue</td>
+<td>Contrôleur non disponible ou processus dans le cgroup</td>
+<td>Lire <code>cgroup.controllers</code>, déplacer les processus, vérifier le parent</td>
+</tr>
+<tr>
+<td><code>EBUSY</code> en écrivant <code>cgroup.procs</code></td>
+<td>No internal process : contrôleurs distribués dans le parent</td>
+<td>Déplacer les processus dans un enfant ou retirer le contrôleur du <code>subtree_control</code></td>
+</tr>
+<tr>
+<td>Imposible de créer un cgroup</td>
+<td>cgroup v1/hybride, système de fichiers en lecture seule</td>
+<td>Vérifier <code>mount</code>, <code>stat -fc %T</code>, options de montage</td>
+</tr>
+<tr>
+<td><code>memory.high</code> ne déclenche pas d'OOM</td>
+<td>C'est un seuil de throttling, pas une limite dure</td>
+<td>Utiliser <code>memory.max</code> pour une limite dure, surveiller <code>events</code>/<code>pressure</code></td>
+</tr>
+<tr>
+<td><code>memory.max</code> impossible à écrire</td>
+<td>Contrôleur absent, processus interne, valeur invalide</td>
+<td>Vérifier <code>cgroup.controllers</code>, le type de cgroup et la syntaxe</td>
+</tr>
+<tr>
+<td>Limites sans effet dans un conteneur</td>
+<td>cgroupns host/privé, limites écrites au mauvais niveau</td>
+<td>Lire <code>/proc/self/cgroup</code>, <code>systemd-cgls</code>, vérifier le chemin réel</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi ne peut-on pas mettre de processus dans un cgroup qui distribue des contrôleurs à ses enfants ?</li>
+<li>Quelle différence entre <code>cgroup.controllers</code> et <code>cgroup.subtree_control</code> ?</li>
+<li>Pourquoi <code>memory.high</code> est-il parfois préférable à <code>memory.max</code> pour un service ?</li>
+<li>Comment un processus non-root peut-il gérer ses propres cgroups ?</li>
+<li>Pourquoi <code>memory.current</code> peut-il différer de la somme des RSS des processus du cgroup ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués ; sinon la sémantique de répartition serait ambiguë.</li>
+<li><code>cgroup.controllers</code> liste les contrôleurs disponibles pour ce cgroup (hérités du parent) ; <code>cgroup.subtree_control</code> liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).</li>
+<li>Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus ; mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.</li>
+<li>Par délégation : le parent active les contrôleurs et donne les droits sur les fichiers de contrôle et <code>cgroup.procs</code>/<code>subtree_control</code> de son sous-arbre (ou via systemd <code>Delegate=yes</code>).</li>
+<li>Parce que <code>memory.current</code> inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS ; certains pages partagées sont comptées une seule fois ou dans un autre cgroup.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>Hiérarchie unique, contrôleurs distribués</strong> : comprendre <code>controllers</code>/<code>subtree_control</code> et la règle des processus internes.
+- <strong><code>memory.current/stat/events/peak/pressure</code></strong> sont les yeux du contrôleur mémoire.
+- <strong><code>high</code> throttlé, <code>max</code> tue, <code>low/min</code> protègent, <code>swap.max</code> borne le swap, <code>oom.group</code> tue le groupe.</strong>
+- <strong>Déléguez proprement</strong> ; ne donnez pas accès à la hiérarchie de l'hôte depuis un conteneur non privilégié.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 — Allocateurs, fragmentation et grandes pages</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 — Limites mémoire, reclaim, pression et OOM →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

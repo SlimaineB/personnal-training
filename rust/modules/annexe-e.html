@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP et de l&#x27;examen — Rust en pratique pour ingénieurs systèmes, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP et de l&#x27;examen — Rust en pratique pour ingénieurs systèmes</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Rust en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
+<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
+<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
+<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
+<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
+<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
+<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
+<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
+<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
+<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
+<li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
+<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
+<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
+<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
+<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
+<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
+<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
+<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
+<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
+<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
+<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
+<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
+<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé — Audit complet (TP 6, Module 8)</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
+<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
+<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
+<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Rust en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 — Analyse et code (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
+<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
+<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
+<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
+<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
+<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
+<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
+<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
+<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
+<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d&#x27;un projet Rust : grille</a></li>
+<li><a href="#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP et de l&#x27;examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l'examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d&#x27;un projet Rust : grille</a></li>
+<li><a href="#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li></ul></details>
+<blockquote>
+<p><strong>Avertissement sur les corrigés de TP</strong> : les choix d'API, de types et de crates varient selon le contexte. Les corrigés donnent la <strong>démarche</strong>, les <strong>invariants</strong>, les <strong>tests attendus</strong> et les <strong>pièges</strong> ; un TP est réussi si le code compile sans <code>unsafe</code> injustifié, que les invariants sont explicites et que les tests couvrent les cas limites, pas si la solution ressemble mot pour mot à celle-ci.</p>
+</blockquote>
+<h2 id="e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</h2>
+<p><strong>Attendu</strong> : un parseur qui découpe une entrée (<code>&amp;str</code> ou <code>&amp;[u8]</code>) en tokens empruntant l'entrée, avec positions et erreurs typées.</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq)]
+pub enum Token&lt;'a&gt; {
+    Ident(&amp;'a str),
+    Number(&amp;'a str),
+    Str(&amp;'a str),
+    LParen,
+    RParen,
+    Comma,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Spanned&lt;'a&gt; { pub token: Token&lt;'a&gt;, pub start: usize, pub end: usize }
+
+#[derive(Debug, PartialEq)]
+pub enum ParseError { UnexpectedChar { pos: usize }, UnterminatedString { pos: usize }, Empty }
+
+pub fn tokenize(input: &amp;str) -&gt; Result&lt;Vec&lt;Spanned&lt;'_&gt;&gt;, ParseError&gt; { todo!() }
+</code></pre>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li>La durée de vie de <code>Token&lt;'a&gt;</code> est liée à l'entrée ; aucune <code>String</code> allouée pour les identifiants/nombres. Pour les chaînes avec échappements, soit renvoyer <code>Cow&lt;'a, str&gt;</code> (emprunt sans échappement, possédé avec), soit documenter que les échappements ne sont pas supportés, soit parser dans un buffer fourni. Ne stockez jamais une vue vers un buffer réutilisé.</li>
+<li>Positions en <strong>octets</strong> (<code>&amp;input[start..end]</code>) ou en caractères/<code>char</code> selon le besoin ; documentez l'unité. Pour Unicode, <code>str::char_indices</code> évite de couper un <code>char</code> ; pour les octets, validez l'UTF-8 si le contrat l'exige.</li>
+<li>Erreurs avec position, sans panique : caractère inattendu, chaîne non terminée, entrée vide, nombre invalide (selon le lexer), profondeur/anomalies.</li>
+<li>Tests : cas normaux, entrée vide, token en fin de flux, ponctuation adjacente, Unicode, chaîne avec échappement/NUL, très longue entrée (mémoire stable), propriétés (<code>proptest</code>/fuzzing) : pas de panique, positions croissantes et bornées, concaténation des spans cohérente.</li>
+</ul>
+<p><strong>Pièges</strong> : lifetimes trop restrictives sur les helpers (<code>fn skip_ws(s: &amp;str) -&gt; &amp;str</code> pour renvoyer le reste emprunté) ; utilisation de <code>split_whitespace</code> qui perd la ponctuation ; <code>char</code> vs octet ; allouer <code>String</code> dans une boucle chaude ; parser une chaîne avec <code>trim()</code> qui invalide le span. Comparez avec une version naïve pour valider les résultats.</p>
+<h2 id="e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</h2>
+<p><strong>Attendu</strong> : un automate où les états illégaux ne sont pas représentables, avec transitions explicites et CLI typée (sous-commandes, options validées, erreurs, codes de sortie).</p>
+<pre><code class="language-rust">#[derive(Debug)]
+pub enum State { Idle, Running { attempts: u32 }, Done { ok: u32 }, Failed { reason: String } }
+
+#[derive(Debug)]
+pub enum Event { Start, AttemptOk, AttemptErr(String), Finish }
+
+#[derive(Debug, PartialEq)]
+pub enum TransitionError { Invalid { from: &amp;'static str, event: &amp;'static str }, TooManyAttempts }
+
+impl State {
+    pub fn apply(self, event: Event) -&gt; Result&lt;State, TransitionError&gt; { todo!() }
+}
+</code></pre>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li>Représentez les états avec des données utiles (<code>Running { attempts }</code>) et les transitions comme des méthodes pures <code>self -&gt; Result&lt;State, Error&gt;</code> ; les événements invalides renvoient une erreur typée (ou un type d'état cible qui exclut le cas par construction, par exemple machine typée générique, plus complexe).</li>
+<li>CLI : <code>clap</code> (dérive) ou parseur manuel si zéro dépendance ; options typées (<code>PathBuf</code>, enums de sous-commandes), validation au démarrage, <code>--help</code>, <code>--version</code>, erreurs lisibles, <code>ExitCode</code>/codes différents pour usage (2), erreur métier (1), succès (0). Variez le code de sortie pour les scripts, pas seulement 1.</li>
+<li>Erreurs : <code>thiserror</code> pour une bibliothèque, <code>anyhow</code> avec contexte pour le binaire ; ne perdez pas la cause ; ne journalisez pas les secrets.</li>
+<li>Tests : toutes les transitions valides/invalides, séquences, <code>clap</code> avec arguments manquants/invalides (tests d'intégration ou <code>try_parse_from</code>), entrées/sorties de fichiers, codes de sortie ; propriétés : toute séquence d'événements produit un état valide ou une erreur, pas de panique.</li>
+</ul>
+<p><strong>Pièges</strong> : états incohérents (<code>Running</code> avec <code>attempts=0</code>), transitions partielles, mutations avant validation (laissez <code>self</code> être remplacé atomiquement), <code>unwrap</code> sur les arguments, erreurs qui affichent des valeurs sensibles.</p>
+<h2 id="e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</h2>
+<p><strong>Attendu</strong> : un pool de N workers consommant des tâches d'une file <strong>bornée</strong>, avec métriques, arrêt propre et supervision.</p>
+<pre><code class="language-rust">pub struct Job { pub id: u64, /* payload, réponse via oneshot/canal */ }
+pub struct Pool { tx: std::sync::mpsc::SyncSender&lt;Job&gt;, handles: Vec&lt;std::thread::JoinHandle&lt;()&gt;&gt;, /* counts */ }
+</code></pre>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li>File bornée (<code>sync_channel(cap)</code> ou <code>ArrayQueue</code> + <code>Condvar</code>) : <code>send</code> attend/renvoie <code>Full</code> quand le pool est saturé → backpressure visible par l'appelant. Documentez la politique (bloquer, <code>try_send</code> + rejet, timeout).</li>
+<li>Un <code>Arc</code> pour les métriques (compteurs atomiques) et pour l'état partagé ; pour les résultats, <code>oneshot</code> (Tokio) ou canal dédié par tâche ; éviter un <code>Mutex&lt;Vec&lt;Results&gt;&gt;</code> global non borné.</li>
+<li>Arrêt : fermer la file (drop des producteurs/envoi d'un signal <code>Shutdown</code>), joindre les workers, vider/compter les tâches restantes selon la politique, ne pas perdre silencieusement des tâches ; goutte d'eau (<code>Drop</code>) qui arrête et joint.</li>
+<li>Gestion des paniques : un worker qui panique doit être détecté (compteur <code>JoinHandle</code>/supervision) ; attrapez les paniques au niveau tâche (<code>catch_unwind</code> si le travail est <code>UnwindSafe</code>, ou isolez le worker) et remplacez-le/alertez plutôt que de laisser le pool silencieusement mort. Ne masquez pas les paniques en production sans log.</li>
+<li>Tests : <code>N</code> tâches de durée variable, file pleine (vérifier backpressure), arrêt pendant le traitement, panique d'une tâche, métriques exactes, pas de deadlock ; stress test avec comptage (chaque tâche produit exactement un résultat), Miri/loom pour les primitives maison.</li>
+</ul>
+<p><strong>Pièges</strong> : file non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, <code>Arc&lt;Mutex&lt;Receiver&gt;&gt;</code> (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.</p>
+<h2 id="e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</h2>
+<p><strong>Attendu</strong> : serveur Tokio avec framing ligne limité (4 Ko), <code>Semaphore</code> de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.</p>
+<ul>
+<li><strong>Lecture</strong> : <code>BufReader::read_until(b'\n', &amp;mut buf)</code> avec borne ; ne pas utiliser <code>lines()</code> sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer <code>\r\n</code>/<code>\n</code> proprement ; gérer UTF-8 invalide (octets) selon le protocole.</li>
+<li><strong>Écriture</strong> : <code>write_all</code> sous <code>timeout</code> ; un client qui ne lit pas remplit le buffer TCP puis bloque l'écriture → le timeout libère le worker/la tâche. Limiter le budget par connexion et la taille des réponses.</li>
+<li><strong>Connexions</strong> : <code>Semaphore</code> avec <code>acquire_owned().await</code> avant de traiter ; décider si l'acceptation attend un permis (backpressure) ou ferme ; compter actifs/refusés. <code>JoinSet</code>/liste de handles pour attendre les tâches au shutdown.</li>
+<li><strong>Arrêt</strong> : <code>tokio::signal::ctrl_c()</code>/<code>unix::signal(SignalKind::terminate())</code>, <code>CancellationToken</code> ; arrêter d'accepter, annuler les tâches en cours ou les laisser finir avec un délai (<code>timeout</code>), joindre, journaliser le nombre restant.</li>
+<li><strong>Mesures/tests</strong> : client ligne de 1 Mo (rejet, RSS stable), client muet (timeout), client qui ferme brutalement (pas de panique), 200 connexions (limite tenue), SIGTERM (sortie &lt; délai), charge soutenue (RSS/latence). Tests unitaires du framing (plusieurs lignes dans un read, ligne partielle, limite exacte), test d'intégration TCP sur port éphémère.</li>
+</ul>
+<p><strong>Erreurs fréquentes</strong> : bloquer dans une tâche (<code>std::thread::sleep</code>, traitement CPU long, <code>std::io</code> bloquant) ; spawn sans limite ; pas de timeout d'écriture ; compter les octets mais pas la taille de ligne ; oublier <code>shutdown</code> ; annuler une écriture partielle sans politique de reprise.</p>
+<h2 id="e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</h2>
+<p><strong>Attendu</strong> : mesure reproductible avant/après, réduction documentée des allocations, pas de régression de correction.</p>
+<ul>
+<li><strong>Baseline</strong> : <code>criterion</code> avec tailles d'entrée (par exemple 1 K, 100 K, 1 M lignes), <code>black_box</code> sur l'entrée et le résultat, échauffement, échantillons suffisants ; compteur d'allocations via <code>#[global_allocator]</code> de test ou <code>heaptrack</code>/<code>dhat</code>. Notez temps, allocations, RSS.</li>
+<li><strong>Optimisations typiques</strong> : parser des <code>&amp;str</code>/slices au lieu de <code>String</code>, <code>split_once</code>/<code>memchr</code>, éviter <code>Vec&lt;String&gt;</code> par ligne (réutiliser des buffers ou des indices), <code>write!</code> dans un <code>String</code> réutilisé, <code>BufWriter</code>, <code>with_capacity</code> quand la taille est connue, <code>Cow</code> pour les champs optionnels, ignorer les champs inutiles sans allouer.</li>
+<li><strong>Profiling</strong> : <code>perf record</code>/<code>flamegraph</code>, vérifier les fonctions chaudes, les allocations, les divisions, les bornes ; tester <code>target-cpu=native</code> sur une machine dédiée et documenter la portabilité ; ne pas utiliser <code>get_unchecked</code> sans preuve de borne et test.</li>
+<li><strong>Correction</strong> : tests de propriétés/fuzzing comparant la version optimisée à la version naïve (mêmes résultats/erreurs), gestion des entrées invalides, pas de panique. Un gain sans test de correction n'est pas accepté.</li>
+<li><strong>Rapport</strong> : tableau avant/après (temps, allocations, mémoire), commandes exécutées, limites (machine, charge, bruit), conclusion. Exemple d'attendu : « sur 100 K lignes, allocations divisées par 10, temps -40 %, mêmes résultats sur 10 000 entrées aléatoires + corpus fuzz ».</li>
+</ul>
+<h2 id="e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d'un projet Rust : grille</h2>
+<p><strong>Rendu attendu</strong> : un rapport (modèle en annexe B.3) + preuves exécutables (commandes, tests, PoC) + plan de remédiation priorisé.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Domaine</th>
+<th>Solide</th>
+<th>À améliorer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Périmètre et cartographie</td>
+<td>Flux, frontières de confiance, actifs, zones <code>unsafe</code>/FFI/<code>build.rs</code> identifiés</td>
+<td>Liste de fichiers sans modèle de menace</td>
+</tr>
+<tr>
+<td>Dépendances</td>
+<td><code>Cargo.lock</code>/<code>--locked</code>, <code>cargo audit</code>/<code>deny</code>/<code>tree</code>, revue des crates critiques et des licences, sources épinglées</td>
+<td>Seulement <code>cargo audit</code></td>
+</tr>
+<tr>
+<td>Revue manuelle</td>
+<td>Entrées, authz, crypto/RNG, secrets, erreurs/paniques, concurrence, déploiement</td>
+<td>Surface partielle, pas de preuve</td>
+</tr>
+<tr>
+<td>Dynamique</td>
+<td>Tests + Miri/sanitizers + fuzzing + charge/DoS contrôlés</td>
+<td>Uniquement tests unitaires</td>
+</tr>
+<tr>
+<td>Constats</td>
+<td>Sévérité justifiée, preuve reproductible, impact, correctif, effort</td>
+<td>Liste de symptômes sans priorisation</td>
+</tr>
+<tr>
+<td>Plan</td>
+<td>Quick wins puis refontes, tests de non-régression, propriétaires/échéances, risques acceptés documentés</td>
+<td>Recommandations générales</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemples de constats attendus</strong> : taille de ligne/frame non bornée (DoS mémoire), <code>unwrap</code> sur entrée réseau, <code>Cargo.lock</code> absent ou build CI sans <code>--locked</code>, dépendance critique non maintenue/avec <code>build.rs</code> réseau, secret dans un log ou l'historique git, <code>unsafe</code> sans <code>SAFETY</code>/Miri, tâche Tokio non supervisée, absence de timeout/backpressure, crypto maison ou RNG non cryptographique, désérialisation non bornée, permissions de conteneur excessives, workflow CI <code>pull_request_target</code> avec secrets.</p>
+<p><strong>Ce qui fait échouer l'audit</strong> : rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/<code>unsafe</code>, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.</p>
+<h2 id="e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l'examen — Partie 1</h2>
+<ol>
+<li><strong>Borrow</strong> : <code>w</code> emprunte <code>s</code> (référence immutable) puis <code>s.clear()</code> exige un emprunt mutable alors que <code>w</code> est encore utilisé par <code>println!</code>. Corrections : (a) rendre <code>w</code> possédé (<code>let w = first_word(&amp;s).to_owned();</code>) ou utiliser un index/<code>String</code> ; (b) limiter la portée de <code>w</code>/utiliser <code>w</code> avant <code>clear</code> (<code>let n = first_word(&amp;s).len();</code> puis clear) ou ne pas muter <code>s</code> ; changer la signature en <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> est une bonne pratique mais ne résout pas le conflit d'utilisation.</li>
+<li><strong>Rc/Arc</strong> : <code>Rc</code> incrémente un compteur non atomique, ce qui serait une data race entre threads → <code>!Send</code>/<code>!Sync</code> ; <code>Arc</code> rend le comptage sûr mais <code>Arc&lt;T&gt;</code> ne donne que des références partagées immuables à <code>T</code> ; pour muter, il faut une intériorité mutable (<code>Mutex</code>, <code>RwLock</code>, atomiques) avec ses coûts et règles.</li>
+<li><strong>RwLock</strong> : utile quand lectures concurrentes nombreuses et écritures rares (plusieurs lecteurs simultanés). Pièges : coût des primitives, risque de famine (lecteurs ou écrivain selon politique/OS), poison si un détenteur panique, sous-optimal si écritures fréquentes ou sections courtes ; attention au cache-line bouncing et à l'absence de récursivité.</li>
+<li><strong>Future paresseux</strong> : un <code>async fn</code> construit une machine à états sans l'exécuter ; sans <code>.await</code>/<code>spawn</code>, <code>f</code> est droppé sans progresser. Le compilateur émet un avertissement <code>unused_must_use</code> (le type <code>impl Future</code> est <code>#[must_use]</code>) ; avec <code>let _ = f;</code>, l'avertissement peut disparaître mais rien n'est exécuté.</li>
+<li><strong>Annulation</strong> : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources ; <code>JoinHandle::abort</code> demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans <code>.await</code> continue). Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger ; il faut idempotence, framing, transaction ou terminaison explicite.</li>
+<li><strong>Vec vs futur auto-référencé</strong> : déplacer un <code>Vec</code> ne déplace que le triplet pointeur/capacité/longueur ; le buffer tas reste à la même adresse, donc les éléments ne bougent pas. Un futur <code>async</code> peut contenir des références vers ses propres champs ; le déplacer invaliderait ces références. <code>Pin</code> empêche de déplacer la valeur (pour les types non-<code>Unpin</code>) en n'exposant pas de <code>&amp;mut</code> permettant un move.</li>
+<li><strong>Transmute invalide</strong> : un <code>bool</code> doit valoir 0 ou 1 ; les autres motifs sont des valeurs invalides, et produire une valeur invalide est immédiatement UB même sans la lire. Autres exemples : référence nulle (<code>transmute::&lt;usize, &amp;T&gt;(0)</code>), discriminant d'enum hors variantes, <code>char</code> hors scalaire Unicode (par exemple surrogate <code>0xD800</code>), <code>NonZeroU32</code> à zéro.</li>
+<li><strong><code>build.rs</code></strong> : exécuté à la compilation avec les droits de l'utilisateur/CI, il peut lire des secrets, écrire des fichiers, accéder au réseau, lancer des processus ; une dépendance compromise peut exfiltrer ou altérer le binaire. Mesures : CI éphémère et isolée, pas de secrets exposés aux builds de PR, réseau sortant restreint ou miroir/vendor contrôlé, revue/<code>cargo vet</code> des crates critiques, épinglage, SBOM, absence de <code>pull_request_target</code> dangereux, exécution des builds non fiables dans un conteneur sans privilèges.</li>
+<li><strong>Angles morts de <code>cargo audit</code></strong> : vulnérabilités non encore publiées/inconnues ; bugs logiques, configuration, secrets et permissions ; crates malveillantes ou typosquatting ; <code>unsafe</code>/FFI incorrect ; code soumis à des features non activées ou dépendances de build ; absence de mesures dynamiques (fuzzing, Miri, charge). Il compare aussi un lock à une base, pas le comportement à l'exécution.</li>
+<li><strong>Debug et secrets</strong> : <code>#[derive(Debug)]</code> affiche les champs, qui peuvent finir dans les logs, traces, erreurs ou dumps. Concevez un newtype sans <code>Debug</code> dérivé ou avec une implémentation manuelle redacted (<code>Token(***)</code>), utilisez <code>secrecy</code>/<code>zeroize</code>, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.</li>
+</ol>
+<h2 id="e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l'examen — Partie 2</h2>
+<h3 id="e81-cache-et-borrow-checker">E.8.1 Cache et borrow checker</h3>
+<ul>
+<li>Avec <code>get(&amp;self, key: &amp;str) -&gt; Option&lt;&amp;str&gt;</code> (lifetime élidée liée à <code>&amp;self</code>), le code compile et évite les copies, mais la référence retournée maintient un emprunt partagé de <code>cache</code> ; tant qu'elle est utilisée, impossible d'appeler <code>insert(&amp;mut self, ...)</code>. Avec <code>&amp;mut self</code> sur <code>get</code>, l'emprunt serait exclusif et bloquerait toute autre utilisation du cache.</li>
+<li><strong>Alternative 1 (référence partagée, mutation par cellules séparées)</strong> : <code>get(&amp;self, key: &amp;str) -&gt; Option&lt;&amp;str&gt;</code> et réserver <code>&amp;mut self</code> à <code>insert</code> ; l'appelant clone/convertit s'il doit muter tout en gardant la valeur, ou structure le code en deux phases. Pour permettre get+insert concurrents sans conflit global, utiliser un cache shardé (<code>DashMap</code>, <code>RwLock</code> par shard) ou un design par indices.</li>
+<li><strong>Alternative 2 (valeur possédée partagée)</strong> : stocker <code>Arc&lt;str&gt;</code> (ou <code>Rc&lt;str&gt;</code>) et retourner <code>Option&lt;Arc&lt;str&gt;&gt;</code> cloné (clone = incrément de compteur, pas de copie de chaîne) ; l'appelant possède sa valeur indépendamment du cache, au prix d'une allocation par clé et d'une indirection.</li>
+<li><strong>Alternative 3 (index/handle)</strong> : <code>get</code> retourne un <code>Option&lt;KeyId&gt;</code>/index et une méthode <code>resolve(&amp;self, id) -&gt; &amp;str</code> ; la valeur peut être utilisée après mutation si l'id reste valide (génération pour éviter l'ABA), mais l'API est plus lourde.</li>
+<li><strong>Appelant</strong> : <code>let v = cache.get(k); cache.insert(k2, v2); use(v);</code> échoue car <code>v</code> emprunte <code>cache</code> immuablement jusqu'à sa dernière utilisation (NLL) et <code>insert</code> demande <code>&amp;mut cache</code>. Solutions : utiliser <code>v</code> avant <code>insert</code> ; cloner en <code>String</code>/<code>Arc&lt;str&gt;</code> ; faire retourner une valeur possédée par <code>get</code> ; restructurer en <code>let owned = cache.get(k).map(str::to_owned); drop(v); cache.insert(...); use(owned)</code>. Le clonage n'est évitable que si l'API ou le découpage en shards le permet ; ne rendez pas le cache <code>&amp;mut</code> pour obtenir une référence, cela aggrave le conflit.</li>
+</ul>
+<h3 id="e82-contention-des-metriques">E.8.2 Contention des métriques</h3>
+<ul>
+<li>Sources : (1) un <code>Mutex&lt;HashMap&gt;</code> global sérialise toutes les mises à jour, même sur des clés différentes (contention de verrou, files d'attente, cache line) ; (2) lookup allouant ou hachage coûteux (<code>String</code> par requête si <code>HashMap&lt;String, _&gt;</code> est interrogé avec <code>&amp;str</code> correctement, mais insertion initiale alloue) ; (3) <code>AtomicU64</code> global unique : toutes les mises à jour touchant la même ligne de cache rebondissent entre cœurs (cache-line ping-pong), et le compteur devient un point chaud unique, surtout avec <code>fetch_add</code> ; (4) agrandissements du <code>HashMap</code> et allocations sous verrou ; (5) contention de l'allocateur si des <code>String</code> sont créées.</li>
+<li>Conception : sharder par hash de clé (N <code>Mutex&lt;HashMap&gt;</code> ou <code>DashMap</code>) pour parallélisme ; <strong>compteurs par thread/cœur</strong> (thread-local ou tableau <code>[CachePadded&lt;AtomicU64&gt;; N]</code>) agrégés périodiquement, avec padding pour éviter le false sharing ; sémantique : exacte si chaque incrément est atomique et l'agrégation somme tous les compteurs ; une approche par échantillonnage/HDR donne de l'approximation pour la latence. Mémoire : chaque compteur/échantillon coûte ; bornez le nombre de clés (sinon cardinalité explosive) avec une éviction/limite ou des métriques pré-agrégées.</li>
+<li>Cohérence à l'arrêt : joindre les workers, vider les compteurs locaux/canaux, agréger une dernière fois ; ne pas perdre de tâches en vol (drainer la file ou compter les rejets). Tests : injecter un nombre connu de requêtes par thread, vérifier somme exacte ; stress concurrent avec <code>loom</code> pour les primitives maison ; vérifier la propriété « somme des compteurs == total » à chaque barrière ; tester la cardinalité bornée.</li>
+</ul>
+<h3 id="e83-ffi-parse">E.8.3 FFI <code>parse</code></h3>
+<ul>
+<li>Problèmes : (1) <code>s.as_ptr()</code> n'est pas NUL-terminé même si la fonction C pourrait attendre <code>char*</code> terminé (ici elle prend <code>n</code>, mais le contrat doit être clair ; les octets NUL internes restent autorisés pour <code>len</code>) ; (2) types : <code>c_char</code>/<code>c_int</code>/<code>size_t</code> exacts, alignement et layout de <code>ResultStruct</code> (<code>#[repr(C)]</code>) ; (3) <code>MaybeUninit</code> : <code>assume_init</code> n'est valide que si C initialise entièrement <code>out</code> ; sur <code>rc != 0</code>, ne pas supposer un contenu valide ; sur succès, C peut n'avoir écrit qu'en partie (contrat non documenté) ; (4) <code>s.as_ptr()</code> est valide pendant l'appel seulement (pas de conservation par C) ; (5) <code>len</code> n'est pas borné, <code>s</code> peut être vide (pointeur valide mais longueur 0 : vérifier ce que C accepte) ; (6) <code>unsafe fn</code> sans section <code># Safety</code> ; <code>MaybeUninit::uninit</code> puis passage à C est okay si C écrit tout sur succès, mais <code>ResultStruct</code> doit être FFI-safe ; (7) code d'erreur : <code>i32</code> brut sans mapping ni doc, risque de confusion avec <code>errno</code> ; (8) pas de vérification des pointeurs nuls/alignement côté C, pas de gestion de panique (C ne panique pas, mais wrapper Rust doit éviter de traverser C avec unwind).</li>
+<li>Signature plus sûre :</li>
+</ul>
+<pre><code class="language-rust">#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct ResultStruct { pub len: usize, pub flags: u32 }
+
+#[derive(Debug, PartialEq)]
+pub enum ParseError { InvalidArgument, Ffi(i32) }
+
+/// Wrapper sûr : valide l'entrée, garantit que C ne conserve pas les pointeurs.
+pub fn parse_rs(s: &amp;str) -&gt; Result&lt;ResultStruct, ParseError&gt; {
+    if s.len() &gt; MAX_INPUT { return Err(ParseError::InvalidArgument); }
+    let mut out = MaybeUninit::&lt;ResultStruct&gt;::uninit();
+    // SAFETY: s.as_ptr() est valide pour s.len() octets pendant l'appel ;
+    // out est aligné et assez grand ; le contrat C spécifie que sur rc == 0,
+    // out est entièrement initialisé et ne conserve pas le pointeur.
+    let rc = unsafe { parse(s.as_ptr().cast::&lt;c_char&gt;(), s.len(), out.as_mut_ptr()) };
+    if rc == 0 {
+        // SAFETY: rc == 0 implique selon le contrat que out est initialisé.
+        Ok(unsafe { out.assume_init() })
+    } else {
+        Err(ParseError::Ffi(rc))
+    }
+}
+</code></pre>
+<p>Si C exige une chaîne NUL-terminée, utiliser <code>CString::new(s)</code> (gérer l'erreur d'octet NUL) et passer <code>cstr.as_ptr()</code> avec la longueur appropriée (naissance inclut <code>\0</code>) ; si C peut échouer après avoir partiellement écrit, ne pas lire <code>out</code>. Documenter <code>parse</code> (C ne retient pas <code>s</code>, n'écrit que sur succès, etc.). Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire <code>out</code>), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind ; si le wrapper a de l'<code>unsafe</code> en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.</p>
+<h2 id="e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l'examen — Partie 3</h2>
+<h3 id="e91-service-de-parsing">E.9.1 Service de parsing</h3>
+<p><strong>Problèmes</strong> : (1) lignes non bornées → <code>BufReader::lines</code>/read alloue une ligne de 10 Mo (voire infinie) par connexion × N connexions → OOM ; (2) <code>serde_json::Value</code> alloue une arborescence pour chaque message et sans borne de profondeur/taille ; (3) <code>Arc&lt;Mutex&lt;Vec&lt;Message&gt;&gt;&gt;</code> accumule un historique non borné, et le verrou global sérialise/sert de point de contention, voire tenu pendant la sérialisation HTTP ; (4) endpoint qui renvoie l'historique complet = amplification mémoire/réseau, pas de pagination/streaming ; (5) 5 000 connexions sans <code>Semaphore</code> ni limite de tâches ; (6) clients qui ne lisent pas → écritures bloquantes sans timeout, buffers TCP en growth ; (7) <code>unwrap()</code> sur parsing utilisateur → panique, tâche morte, logs de panique, éventuelle indisponibilité ; (8) <code>JoinHandle</code> Tokio ignoré → paniques/annulations non observées, tâches zombies ; (9) pas de backpressure ni métriques de saturation, arrêt non maîtrisé.</p>
+<p><strong>Architecture/correctifs</strong> : framing avec <code>LinesCodec</code>/<code>LengthDelimitedCodec</code> et taille max (par exemple 64 Ko) → rejet/fermeture ; parser en types métier <code>#[derive(Deserialize)]</code> avec limites, parsing dans un pool CPU si nécessaire, pas de <code>Value</code> dans le hot path ; stockage borné (ring buffer/NDJSON sur disque/base) ou stream direct sans historique, ou limite par client avec rejet ; ne pas stocker sous un unique <code>Mutex</code> : acteur avec canal borné, ou stockage par connexion ; endpoint HTTP paginé/streamé avec taille max ; <code>Semaphore</code> de connexions et de requêtes, timeouts lecture/écriture/idle, <code>JoinSet</code> supervisé, limitation de concurrence par client ; gestion d'erreurs <code>Result</code> sans panique, réponse d'erreur et fermeture propre ; métriques (connexions, octets, refus, latence de parse, taille d'historique, saturation), logs structurés sans contenu sensible ; arrêt propre (SIGTERM, drain, annulation). Invariants : mémoire O(connexions × taille max buffer) + stockage borné ; toute entrée invalide produit une erreur, jamais une panique ; aucune tâche non supervisée.</p>
+<p><strong>Tests/mesures</strong> : tests unitaires du framing (ligne partielle, 10 Mo, limite exacte, plusieurs lignes), parsing (JSON malformé, profond, noms inconnus, UTF-8), propriétés/fuzzing (pas de panique, bornes respectées) ; tests d'intégration Tokio (<code>duplex</code>/port éphémère, client lent, 5 000 connexions en environnement de test avec limite attendue, SIGTERM) ; charge réelle avec mémoire RSS bornée, latence p99, débit, refus ; test d'annulation (<code>select!</code>/timeout/abort) ; vérifier logs/métriques et absence de secrets. Comparer avant/après avec un budget mémoire explicite par connexion.</p>
+<h3 id="e92-crate-fastbuf">E.9.2 Crate <code>fastbuf</code></h3>
+<p><strong>Risques</strong> : (a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer ; (b) <code>into_parts</code> consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction ; (c) panique traversant <code>extern "C"</code> → comportement indéfini/abort (selon version), service interrompu ; (d) <code>from_raw_parts(null, 0)</code> est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison ; (e) <code>build.rs</code> télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.</p>
+<p><strong>Refonte</strong> : préférer un constructeur sûr en Rust (<code>FastBuf::from_vec(Vec&lt;u8&gt;)</code>, <code>from_boxed</code>) et une API FFI explicite :</p>
+<pre><code class="language-rust">#[repr(C)]
+pub struct FastBuf { ptr: NonNull&lt;u8&gt;, len: usize, cap: usize, /* allocateur identifié */ }
+
+impl FastBuf {
+    /// # Safety
+    /// `ptr` doit provenir de `malloc`/`calloc` avec une allocation de `cap` octets encore valide,
+    /// `len &lt;= cap`, et l'appelant transfère la propriété (ne libère plus le pointeur).
+    pub unsafe fn from_malloc(ptr: *mut u8, len: usize, cap: usize) -&gt; Result&lt;Self, Error&gt; {
+        let ptr = NonNull::new(ptr).ok_or(Error::Null)?;
+        if len &gt; cap { return Err(Error::InvalidLen); }
+        Ok(Self { ptr, len, cap })
+    }
+    pub fn as_slice(&amp;self) -&gt; &amp;[u8] {
+        // SAFETY: invariant du type : ptr valide pour len octets initialisés.
+        unsafe { std::slice::from_raw_parts(self.ptr.as_ptr(), self.len) }
+    }
+    pub fn into_raw(self) -&gt; (*mut u8, usize, usize) {
+        let me = std::mem::ManuallyDrop::new(self);
+        (me.ptr.as_ptr(), me.len, me.cap)
+    }
+}
+impl Drop for FastBuf {
+    fn drop(&amp;mut self) {
+        // SAFETY: l'allocation vient de malloc (invariant du constructeur).
+        unsafe { libc::free(self.ptr.as_ptr().cast()) };
+    }
+}
+</code></pre>
+<ul>
+<li>Ne pas utiliser <code>Box::from_raw</code> sur un buffer <code>malloc</code> (allocateur différent) ; <code>into_raw</code> avec <code>ManuallyDrop</code> (ou <code>mem::forget</code>) transfère la propriété à l'appelant C, qui doit appeler <code>fastbuf_free(ptr)</code>/<code>free</code> selon le contrat. Documenter <code>cap</code> et l'allocateur attendu ; si le buffer peut être réalloué par Rust, utiliser l'allocateur Rust et <code>Box</code>/<code>Vec</code>, pas <code>malloc</code> mélangé.</li>
+<li>Exposer <code>extern "C"</code> avec <code>#[no_mangle]</code> et <code>#[repr(C)]</code>, valider pointeurs/longueurs, jamais de panique à travers C : envelopper le corps dans <code>catch_unwind</code> ou utiliser une fonction interne <code>Result</code> et retourner un code ; les callbacks C appelés depuis Rust doivent être protégés de la même manière (ou documenter qu'ils ne paniquent pas). <code>Send</code>/<code>Sync</code> selon l'usage réel (pas de <code>unsafe impl</code> par défaut ; si le buffer est possédé et non partagé, justifier).</li>
+<li><code>build.rs</code> : télécharger depuis une URL HTTPS, vérifier un <strong>hash SHA-256 épinglé</strong> dans le dépôt avant extraction (ou vendoriser l'archive dans le dépôt), échouer si mismatch, épingler la version ; idéalement éviter le téléchargement au build et utiliser une source contrôlée. Documenter la provenance.</li>
+<li>Tests : cas nuls/longueur &gt; capacité (doivent renvoyer erreur, sans <code>from_raw_parts</code>), allocation <code>malloc</code> puis <code>from_malloc</code>/drop sous ASan/LSan/Valgrind, <code>into_raw</code> puis libération C, harnais C avec callbacks qui paniquent (doit être rattrapé/abort contrôlé, pas UB), Miri pour les helpers Rust sans appel C (attention à l'allocateur libc non modélisé), fuzzing des entrées vers <code>parse</code>/constructeurs, test de hash du <code>build.rs</code> (archive altérée → échec). Outils : Miri ne voit pas la FFI C ni <code>malloc</code>/<code>free</code> réels ; ASan/UBSan/Valgrind ne prouvent pas l'absence de bugs logiques, de courses ou de problèmes de spécification ; les tests ne couvrent que les chemins exercés.</li>
+</ul>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Formulaire et aide-mémoire</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

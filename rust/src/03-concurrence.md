@@ -1,0 +1,118 @@
+# Module 3 — Concurrence : threads, canaux, verrous et atomiques
+
+> **Objectifs**
+>
+> - Comprendre `Send` et `Sync`, les data races et pourquoi Rust les empêche en code sûr.
+> - Choisir entre threads OS, scoped threads, Rayon, canaux, `Mutex`/`RwLock`, atomiques et passage de messages.
+> - Concevoir des workers avec files bornées, backpressure, arrêt propre et gestion des paniques.
+> - Mesurer la contention et éviter les pièges : deadlocks, contention de cache, faux partage, verrous tenus trop longtemps.
+> - Réaliser le TP 3 : pool de workers avec file bornée et métriques.
+
+**Durée** : 4 h · **Prérequis** : Modules 1-2 · **TP associé** : TP 3.
+
+## 3.1 `Send`, `Sync` et le modèle de propriété
+
+- **`Send`** : un type peut être transféré entre threads (propriété déplacée). La plupart des types possèdent leurs données sont `Send` ; `Rc<T>`, les raw pointers et certains handles ne le sont pas.
+- **`Sync`** : un type peut être partagé par référence entre threads (`&T` est `Send`). `T` est `Sync` si `&T: Send`. `Mutex<T>` est `Sync` si `T: Send` ; `Cell`/`RefCell` ne sont pas `Sync`.
+- `T: 'static` pour `thread::spawn` : le thread peut vivre plus longtemps que la fonction qui l'a créé, donc il ne doit pas emprunter de données locales. **`thread::scope`** (Rust 1.63+) permet d'emprunter des données locales en garantissant que les threads sont joints avant la fin de la portée.
+
+Rust vérifie `Send`/`Sync` à la compilation pour le code sûr. Si vous implémentez `unsafe impl Send/Sync` (pour un wrapper FFI, un type avec `unsafe`), vous prenez la responsabilité de l'invariant : le type doit réellement être sûr à transférer/partager. Documentez et testez.
+
+**Data races** : deux threads accèdent à la même donnée, au moins un écrit, sans synchronisation. Rust les interdit en code sûr grâce à l'aliasing et aux types de synchronisation ; les courses logiques (ordre des opérations, invariants applicatifs) restent possibles et nécessitent une conception (et des tests comme Loom pour les algorithmes concurrents).
+
+## 3.2 Threads et canaux
+
+```rust
+use std::sync::mpsc;
+use std::thread;
+
+let (tx, rx) = mpsc::channel();
+for id in 0..4 {
+    let tx = tx.clone();
+    thread::spawn(move || {
+        tx.send((id, "done")).unwrap();
+    });
+}
+drop(tx);
+for msg in rx { println!("{msg:?}"); }
+```
+
+`std::sync::mpsc` est multi-producteur, mono-consommateur ; `channel` est non borné (risque de croissance mémoire), `sync_channel(n)` est borné (backpressure : `send` bloque quand le buffer est plein). Depuis Rust 1.67, `mpsc` est basé sur `crossbeam-channel` (performances améliorées). Pour des besoins avancés (MPMC, `select!`, timers, channels sans allocation), `crossbeam-channel`, `flume` ou `tokio::sync::mpsc` sont courants.
+
+**Scoped threads** :
+
+```rust
+let data = vec![1, 2, 3];
+let sum: i32 = std::thread::scope(|s| {
+    let handles: Vec<_> = data.chunks(2).map(|chunk| s.spawn(move || chunk.iter().sum::<i32>())).collect();
+    handles.into_iter().map(|h| h.join().unwrap()).sum()
+});
+```
+
+Les handles renvoyés par `scope` sont joints automatiquement à la fin de la portée (ou vous pouvez `join` explicitement pour récupérer les résultats/erreurs). Une panique dans un thread enfant est propagée par `join` (`Err`), mais ne tue pas les autres threads ; dans un serveur, gérez les paniques par tâche et prévoyez un redémarrage ou une supervision.
+
+**Rayon** : parallélisme de données avec `par_iter`, `par_sort`, `reduce`, `ParallelIterator` ; utilise un pool de threads global (configurable) et vole du travail (*work stealing*). Excellent pour les traitements CPU-bound sur des collections, mais attention aux allocations, à la granularité, aux I/O bloquantes (à éviter dans le pool Rayon) et à la réentrance. Pour des tâches bloquantes (I/O, accès disque), utilisez un pool dédié ou async.
+
+**Choix** : threads OS + canaux pour un contrôle fin et des charges CPU ; Rayon pour le parallélisme de données ; Tokio/async pour les I/O massives ; threads dédiés pour les tâches bloquantes. Ne mélangez pas async et calculs longs sans `spawn_blocking` / pool dédié.
+
+## 3.3 Verrous, atomiques et contention
+
+**`Mutex<T>`** : protège les données (pas seulement le code) ; `lock()` retourne un `MutexGuard` qui déverrouille au drop. Les verrous empoisonnés (poisoning) après panique : `lock()` retourne `Err(PoisonError)` ; décidez si vous récupérez (`into_inner`) ou propagez. **`RwLock<T>`** : plusieurs lecteurs ou un écrivain ; utile si lectures dominantes et longues, mais coûteux si contention ; les implémentations peuvent préférer les écrivains ou les lecteurs (famine possible). Sur Linux, `parking_lot` est souvent plus rapide et plus compact que `std` ; mesurez.
+
+**Atomiques** : `AtomicBool`, `AtomicUsize`, `AtomicU64`, `AtomicPtr`, etc., avec `Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). Un compteur global très sollicité crée de la contention de cache : préférez des compteurs par thread/shard, agrégés périodiquement. Pour un anneau SPSC, voir le Module 8 du cours HFT : indices `head`/`tail` alignés, `release`/`acquire` aux bons endroits.
+
+**Pièges** :
+
+- **Deadlock** : ordre de verrouillage incohérent, verrou non réentrant (un `Mutex` std n'est pas réentrant), attente croisée. Établissez un ordre global, gardez les sections courtes, évitez d'appeler du code inconnu sous verrou, utilisez `try_lock` avec timeout/backoff dans les cas complexes.
+- **Contention** : un verrou global tenu pour chaque message sérialise tout ; découpez par clé/shard ou passez par messages.
+- **Trop de clones/allocations sous verrou** ; préférez calculer hors verrou.
+- **`RwLock` write starvation** possible ; vérifiez la politique de votre implémentation.
+- **Faux partage** : deux atomiques dans la même ligne de cache écrits par deux threads ; `#[repr(align(64))]` ou cache padding.
+- **`SeqCst` partout** : coûteux et souvent inutile ; utilisez les ordres adaptés (Module 8 HFT).
+- **Empoisonnement** : après une panique sous verrou, l'invariant peut être cassé ; ne récupérez pas aveuglément.
+
+## 3.4 TP 3 — Pool de workers avec file bornée
+
+**Objectif** : implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.
+
+**Étape 1**. Définissez un type `Job` (par exemple une closure `Box<dyn FnOnce() + Send + 'static>` ou une énumération de tâches) et un pool avec `sync_channel` (ou `crossbeam`/`flume`) borné. Le producteur envoie des tâches ; les workers les exécutent. Prévoyez un message d'arrêt ou un mécanisme de fermeture (`drop(tx)` + `join`) ; évitez les boucles infinies qui empêchent le `join`.
+
+**Étape 2**. Ajoutez les métriques : nombre de tâches traitées, temps d'attente dans la file, temps d'exécution, tâches en échec, taille courante de la file. Utilisez des `AtomicU64` par worker (ou par thread) et agrègez à la fin pour éviter la contention ; mesurez avec `perf stat`/`perf c2c` si disponible.
+
+**Étape 3**. Provoquez la contention : comparez 1 verrou global autour de l'état partagé vs des shards par worker ; comparez un canal non borné vs borné avec un producteur rapide et des consommateurs lents (backpressure). Que se passe-t-il avec un canal non borné ? Comment le producteur est-il ralenti avec un canal borné ?
+
+**Étape 4**. Testez les cas limites : file pleine, workers qui paniquent (récupérer l'erreur, ne pas bloquer le pool), arrêt pendant que des tâches sont en cours, producteur qui disparaît (`drop(tx)`), tâche très longue. Ajoutez un test de stress avec `loom` si vous écrivez un algorithme concurrent sans verrou (optionnel).
+
+**Critères de réussite** : pas de deadlock, arrêt propre, backpressure effective, métriques cohérentes, et vous savez expliquer où se trouve la contention.
+
+### Dépannage
+
+| Symptôme | Cause probable | Correction |
+|---|---|---|
+| Programme bloqué au `join` | Worker en attente infinie, canal non fermé, tâche bloquante | Fermer les émetteurs, utiliser un signal d'arrêt, `join` avec timeout en test |
+| Deadlock | Verrous pris dans un ordre différent, rappel sous verrou | Ordre global, éviter les rappels/IO sous verrou, `try_lock` |
+| Débit qui n'augmente pas | Contention d'un verrou/compteur, faux partage, une seule file | Sharder, compteurs par thread, mesurer `perf c2c` |
+| Panique dans un worker | `unwrap` sur une tâche, invariant violé | Gérer l'erreur par tâche, superviser, redémarrer proprement |
+| `Rc`/`RefCell` non `Send` | Type non thread-safe utilisé entre threads | `Arc`/`Mutex`/canaux, ou rester sur un seul thread |
+
+## 3.5 Vérifiez votre compréhension
+
+1. Pourquoi `Rc<T>` n'est-il pas `Send`, et pourquoi `Arc<T>` l'est-il si `T: Send + Sync` ?
+2. Quelle différence entre `thread::spawn` et `thread::scope` ?
+3. Pourquoi un canal non borné peut-il être dangereux, et comment le borné applique-t-il la backpressure ?
+4. Pourquoi un `AtomicUsize` global partagé peut-il être plus lent que plusieurs compteurs locaux ?
+5. Pourquoi `Mutex` std peut-il être empoisonné, et que faire après une panique ?
+
+**Éléments de réponse**
+
+1. Parce que `Rc` utilise un compteur de références non atomique, ce qui provoquerait des data races entre threads ; `Arc` utilise des atomiques, et `T` doit être `Send + Sync` pour être partagé/sûr entre threads.
+2. `spawn` exige `'static` car le thread peut survivre à la portée ; `scope` garantit que tous les threads sont joints avant la fin de la portée, permettant d'emprunter des données locales en toute sécurité.
+3. Parce qu'un producteur plus rapide que les consommateurs fait croître la file jusqu'à épuiser la mémoire ; un canal borné bloque (ou échoue selon l'API) quand il est plein, ce qui ralentit le producteur et stabilise la mémoire (backpressure).
+4. Parce que tous les threads écrivent la même ligne de cache et le RMW atomique (lock xadd) sérialise et provoque des invalidations ; des compteurs par thread/shard agrégés plus tard évitent cette contention.
+5. Parce qu'une panique pendant qu'un thread détient le verrou laisse les données potentiellement incohérentes ; `lock()` renvoie alors `Err(PoisonError)`. Décidez explicitement : propager l'erreur/redémarrer, ou récupérer les données après avoir vérifié/restauré l'invariant (pas de récupération aveugle).
+
+> **À retenir**
+> - **`Send`/`Sync` encodent la sûreté au type** ; les data races sont interdites en code sûr, mais les courses logiques restent votre responsabilité.
+> - **Préférez la propriété, les canaux et les données immuables** ; verrous/atomiques pour ce qui doit être partagé.
+> - **Borné = backpressure ; sharding = moins de contention ; sections critiques courtes = moins de blocages.**
+> - **Testez les arrêts, les paniques et la charge**, pas seulement le cas nominal.

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 7 — Fréquence, énergie, BIOS et politiques CPU — CPU &amp;amp; HFT en pratique, édition décembre 2026.">
+<title>Module 7 — Fréquence, énergie, BIOS et politiques CPU — CPU &amp;amp; HFT en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CPU &amp; HFT en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Latence, débit et déterminisme</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
+<li><a href="module-01.html#12-la-chaine-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
+<li><a href="module-01.html#13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
+<li><a href="module-01.html#14-mesurer-des-nanosecondes">1.4 Mesurer des nanosecondes</a></li>
+<li><a href="module-01.html#15-construire-une-baseline-reproductible">1.5 Construire une baseline reproductible</a></li>
+<li><a href="module-01.html#16-tp-1-banc-de-mesure-de-latence-et-dhistogramme">1.6 TP 1 — Banc de mesure de latence et d&#x27;histogramme</a></li>
+<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Microarchitecture et topologie</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-ou-passent-les-cycles">2.1 Où passent les cycles</a></li>
+<li><a href="module-02.html#22-ipc-frequence-et-latence">2.2 IPC, fréquence et latence</a></li>
+<li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
+<li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
+<li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
+<li><a href="module-02.html#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Caches et localité</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
+<li><a href="module-03.html#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
+<li><a href="module-03.html#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
+<li><a href="module-03.html#34-mesurer-les-caches-avec-perf">3.4 Mesurer les caches avec perf</a></li>
+<li><a href="module-03.html#35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="module-03.html#36-verifiez-votre-comprehension">3.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — TLB, pagination et huge pages</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</a></li>
+<li><a href="module-04.html#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
+<li><a href="module-04.html#43-tlb-miss-page-walk-et-shootdowns">4.3 TLB miss, page walk et shootdowns</a></li>
+<li><a href="module-04.html#44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</a></li>
+<li><a href="module-04.html#45-diagnostic-et-mesure">4.5 Diagnostic et mesure</a></li>
+<li><a href="module-04.html#46-tp-3-tlb-4-ko-2-mo-et-1-go">4.6 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — NUMA, allocation et politiques mémoire</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
+<li><a href="module-05.html#52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l&#x27;allocation</a></li>
+<li><a href="module-05.html#53-les-politiques-memoire-linux">5.3 Les politiques mémoire Linux</a></li>
+<li><a href="module-05.html#54-allocateurs-et-pools">5.4 Allocateurs et pools</a></li>
+<li><a href="module-05.html#55-fichiers-mmap-et-page-cache">5.5 Fichiers, mmap et page cache</a></li>
+<li><a href="module-05.html#56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</a></li>
+<li><a href="module-05.html#57-verifiez-votre-comprehension">5.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Ordonnancement, isolation et interruptions</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
+<li><a href="module-06.html#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
+<li><a href="module-06.html#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
+<li><a href="module-06.html#64-interruptions-reseau-et-routage-irq">6.4 Interruptions réseau et routage IRQ</a></li>
+<li><a href="module-06.html#65-mesurer-les-perturbations">6.5 Mesurer les perturbations</a></li>
+<li><a href="module-06.html#66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</a></li>
+<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
+<ul class="toc-sub">
+<li><a href="#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="#72-governors-et-reglages">7.2 Governors et réglages</a></li>
+<li><a href="#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="#74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="#75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
+<li><a href="module-08.html#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
+<li><a href="module-08.html#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
+<li><a href="module-08.html#84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</a></li>
+<li><a href="module-08.html#85-tp-associe-mesurer-un-anneau-spsc">8.5 TP associé — Mesurer un anneau SPSC</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Mesure, profilage et chasse aux latences</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu&#x27;on mesure et comment le mesurer</a></li>
+<li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
+<li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
+<li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
+<li><a href="module-09.html#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</a></li>
+<li><a href="module-10.html#102-architecture-de-reference">10.2 Architecture de référence</a></li>
+<li><a href="module-10.html#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
+<li><a href="module-10.html#104-exploitation-et-suite">10.4 Exploitation et suite</a></li>
+<li><a href="module-10.html#105-verifiez-votre-comprehension">10.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — CPU &amp;amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-daudit-dun-serveur-de-latence">B.1 Checklist d&#x27;audit d&#x27;un serveur de latence</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
+<li><a href="annexe-b.html#b3-runbook-dincident-pics-de-latence">B.3 Runbook d&#x27;incident « pics de latence »</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-modele-de-budget-tick-to-trade">B.5 Modèle de budget tick-to-trade</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#manuels-et-documentation-constructeur">Manuels et documentation constructeur</a></li>
+<li><a href="annexe-c.html#livres">Livres</a></li>
+<li><a href="annexe-c.html#documentation-du-noyau-linux-et-outils">Documentation du noyau Linux et outils</a></li>
+<li><a href="annexe-c.html#modele-memoire-et-langages">Modèle mémoire et langages</a></li>
+<li><a href="annexe-c.html#articles-et-conferences">Articles et conférences</a></li>
+<li><a href="annexe-c.html#normes-securite-et-conformite">Normes, sécurité et conformité</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire, ordres de grandeur et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#d2-formules-utiles">D.2 Formules utiles</a></li>
+<li><a href="annexe-d.html#d3-aide-memoire-des-commandes">D.3 Aide-mémoire des commandes</a></li>
+<li><a href="annexe-d.html#d4-fichiers-et-parametres-cles">D.4 Fichiers et paramètres clés</a></li>
+<li><a href="annexe-d.html#d5-regles-de-decision-rapides">D.5 Règles de décision rapides</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-banc-de-mesure-de-latence-et-histogramme">E.1 TP 1 — Banc de mesure de latence et histogramme</a></li>
+<li><a href="annexe-e.html#e2-tp-2-cache-alignement-et-false-sharing">E.2 TP 2 — Cache, alignement et false sharing</a></li>
+<li><a href="annexe-e.html#e3-tp-3-tlb-4-ko-2-mo-et-1-go">E.3 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go</a></li>
+<li><a href="annexe-e.html#e4-tp-4-numa-first-touch-et-politiques">E.4 TP 4 — NUMA, first-touch et politiques</a></li>
+<li><a href="annexe-e.html#e5-tp-5-isolation-bruit-et-irq">E.5 TP 5 — Isolation, bruit et IRQ</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-et-budget-tick-to-trade">E.6 TP 6 — Audit et budget tick-to-trade</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 — Fréquence, énergie, BIOS et politiques CPU</span></p>
+<h1 id="module-7-frequence-energie-bios-et-politiques-cpu">Module 7 — Fréquence, énergie, BIOS et politiques CPU</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
+<li><a href="#72-governors-et-reglages">7.2 Governors et réglages</a></li>
+<li><a href="#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
+<li><a href="#74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</a></li>
+<li><a href="#75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</a></li>
+<li><a href="#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Comprendre P-states, C-states, turbo, avenants de fréquence et leur impact sur la latence et l'incertitude.</li>
+<li>Choisir un governor et des réglages de fréquence adaptés à un serveur HFT, avec les bons outils.</li>
+<li>Lire et régler les politiques BIOS/UEFI : C-states, turbo, SMT, VT-d/IOMMU, SR-IOV, NPS/SNC, profil énergétique.</li>
+<li>Comprendre les mitigations CPU (Spectre/Meltdown, etc.) et leur coût sur les changements de contexte, appels système et transitions.</li>
+<li>Mesurer le throttling thermique, la fréquence effective et la stabilité avec <code>turbostat</code>, <code>cpupower</code>, <code>perf</code>.</li>
+<li>Intégrer ces réglages dans une politique reproductible et sécurisée.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 2 et 6.</p>
+<h2 id="71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</h2>
+<p><strong>P-state</strong> (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.</p>
+<p><strong>C-state</strong> (idle state) : état de veille d'un cœur ou d'un paquet. C0 = actif ; C1 = halt léger (réveil rapide) ; C2/C3/C6 = sommeil plus profond (réveil plus lent, économies d'énergie). Un cœur en C6 qui doit traiter une IRQ met plus de temps à se réveiller ; en busy-poll, il reste en C0/C1 et le réveil est immédiat, au prix d'une consommation élevée.</p>
+<p><strong>Turbo Boost / Precision Boost</strong> : la fréquence maximale dépend de la charge, de la température et du nombre de cœurs actifs. Un cœur seul peut atteindre une fréquence plus haute que tous les cœurs chargés. En HFT, on cherche la <strong>stabilité</strong> : une fréquence qui change en cours de journée (turbo, throttling thermique, limite de puissance) modifie les cycles par événement et rend les mesures et les budgets incertains. On privilégie souvent une fréquence fixe (turbo désactivé ou plafonné, governor <code>performance</code>, P-state fixe) sur les cœurs critiques, même si le débit maximal théorique est un peu plus bas.</p>
+<p><strong>HWP</strong> (<em>Hardware P-States</em>, Intel Speed Shift) : le matériel gère les transitions de fréquence plus rapidement que le governor logiciel. Avec HWP, <code>intel_pstate</code> en mode actif expose des réglages <code>energy_performance_preference</code> et <code>no_turbo</code>. Selon les plateformes, HWP peut réagir plus vite et être plus efficace ; pour un HFT, on vérifie que la fréquence reste stable et on compare <code>intel_pstate=active</code>/<code>passive</code>/<code>disable</code> avec <code>cpufrequtils</code> si nécessaire.</p>
+<p><strong>Limites de puissance</strong> : <code>PL1</code> (puissance soutenue) et <code>PL2</code> (burst) côté Intel, <code>PPT/TDC/EDC</code> côté AMD. Un pic de charge peut faire baisser la fréquence si la limite de puissance est atteinte. Vérifiez via <code>turbostat</code> ou les fichiers <code>/sys/class/powercap/</code> (interface RAPL), si exposés.</p>
+<h2 id="72-governors-et-reglages">7.2 Governors et réglages</h2>
+<p><strong>Governors <code>cpufreq</code> courants</strong> :</p>
+<ul>
+<li><code>performance</code> : demande la fréquence maximale autorisée ; adapté aux cœurs critiques et aux serveurs à faible variation de charge. Ne garantit pas une fréquence constante si turbo/limites thermiques/puissance entrent en jeu.</li>
+<li><code>powersave</code> : peut rester à la fréquence minimale (attention, le nom prête à confusion : ce n'est pas « adapter intelligemment » sur tous les pilotes) ; à réserver aux cœurs non critiques ou aux portables.</li>
+<li><code>schedutil</code> : pilote la fréquence à partir de la charge CPU et des signaux du scheduler (intégré au noyau récent). Bon compromis pour une charge générale, mais la fréquence peut fluctuer.</li>
+<li><code>ondemand</code>/<code>conservative</code> : historiques, souvent déconseillés sur serveurs modernes (latence de réaction, dépendance au tick).</li>
+</ul>
+<p><strong>Outils</strong> :</p>
+<pre><code class="language-bash">cpupower frequency-info
+cpupower frequency-set -g performance
+cpupower frequency-set -f 3.5GHz        # si le pilote le permet
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
+cat /sys/devices/system/cpu/intel_pstate/no_turbo
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2&gt;/dev/null
+</code></pre>
+<p>Pour fixer de façon persistante : <code>tuned</code> (profil personnalisé ou <code>latency-performance</code>), unités systemd <code>cpupower.service</code>, ou configuration du BIOS. Évitez les scripts ad hoc non versionnés : documentez la configuration dans votre dépôt d'exploitation et vérifiez-la après chaque mise à jour ou redémarrage.</p>
+<p><strong><code>intel_pstate</code></strong> :</p>
+<ul>
+<li>mode <code>active</code> avec HWP : le matériel choisit la fréquence ; <code>energy_performance_preference</code> (<code>performance</code>, <code>balance_performance</code>, <code>balance_power</code>, <code>power</code>) oriente.</li>
+<li>mode <code>passive</code> : <code>intel_pstate</code> expose des governors <code>powersave</code>/<code>performance</code> compatibles <code>cpufreq</code> ; utile si vous voulez un contrôle logiciel.</li>
+<li><code>intel_pstate=disable</code> : utilise <code>acpi-cpufreq</code> (governors <code>ondemand</code>, <code>performance</code>, etc.). Sur les CPU récents, le mode actif/passif est généralement préférable ; le choix se mesure.</li>
+</ul>
+<p><strong>AMD</strong> : <code>amd-pstate</code> (<code>active</code>/<code>passive</code>, EPP) sur les générations récentes ; vérifiez le pilote avec <code>cpupower frequency-info</code> et les réglages BIOS (CPB/Core Performance Boost, PPC, etc.).</p>
+<p><strong>C-states</strong> : pour réduire les latences de réveil, on limite souvent les C-states profonds sur les cœurs critiques :</p>
+<pre><code class="language-text">processor.max_cstate=1 intel_idle.max_cstate=1
+</code></pre>
+<p>ou via BIOS (C6 désactivé / <em>C-state control</em>). Attention : <code>processor.max_cstate</code> peut être ignoré selon le pilote ; <code>intel_idle.max_cstate</code> s'applique au pilote <code>intel_idle</code>. Vérifiez les états résiduels :</p>
+<pre><code class="language-bash">cpupower idle-info
+cat /sys/devices/system/cpu/cpu0/cpuidle/state*/name
+cat /sys/devices/system/cpu/cpu0/cpuidle/state*/usage
+</code></pre>
+<p>En pratique, en busy-poll le cœur n'entre pas en C-state profond ; le réglage C-state importe surtout pour les cœurs qui dorment (attente d'IRQ, autres services).</p>
+<p><strong>Fréquence et latence</strong> : plus de fréquence réduit le temps d'exécution et la latence pour un même nombre de cycles ; mais chaleur et limites de puissance peuvent faire baisser la fréquence soutenue. Un serveur HFT bien refroidi avec une fréquence fixe modérée peut être plus prévisible qu'un serveur qui turbo puis throttle. Mesurez la fréquence effective pendant la charge (<code>turbostat --interval 1</code>, <code>perf stat -e cycles,instructions,ref-cycles,msr/aperf/,msr/mperf/</code> selon accès) et non seulement la fréquence demandée.</p>
+<h2 id="73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</h2>
+<p>Les réglages BIOS varient selon le constructeur ; retenez les familles :</p>
+<ul>
+<li><strong>Profil d'alimentation</strong> : <code>Performance</code>/<code>Maximum Performance</code> vs <code>Balanced</code>/<code>Power Saving</code>. Évite les états d'économie qui augmentent la latence.</li>
+<li><strong>Turbo/Boost</strong> : activé pour le débit, désactivé ou plafonné pour la stabilité (à choisir selon l'usage et la charge réelle). Si activé, vérifiez l'absence de throttling thermique/limite de puissance.</li>
+<li><strong>C-states</strong> : désactiver C6 ou limiter les C-states profonds pour les cœurs critiques ; garder C1 pour permettre un relâchement sans pénalité de réveil.</li>
+<li><strong>SMT/Hyper-Threading</strong> : un thread frère SMT partage L1/L2, les unités d'exécution et le TLB. Pour le HFT, on désactive souvent SMT sur les cœurs critiques (ou globalement) pour éliminer la contention et les attaques par similarité de cache (voir mitigations). Si vous gardez SMT, isolez les <strong>deux</strong> threads frères pour la même charge ou laissez-les pour des tâches non critiques, jamais un thread critique avec un thread quelconque.</li>
+<li><strong>IOMMU/VT-d et SR-IOV</strong> : nécessaires pour le passage direct de périphériques aux VM (VFIO), DPDK, AF_XDP zéro-copie, etc. L'IOMMU ajoute une traduction DMA (coût faible mais non nul) ; il faut vérifier sa configuration (<code>iommu=pt</code> en mode passthrough pour les performances, selon la plateforme et la sécurité). SR-IOV permet des fonctions virtuelles pour séparer les flux réseau.</li>
+<li><strong>NPS/SNC (AMD/Intel)</strong> : la topologie NUMA exposée au système d'exploitation. Un mode plus granulaire (NPS4, SNC2) rapproche cœurs et mémoire mais multiplie les nœuds à gérer. Le choix dépend du nombre de sockets, de la localité de la charge et du logiciel ; documentez-le et mesurez.</li>
+<li><strong>VT-x/AMD-V</strong> : nécessaire pour les VM ; si vous exécutez en VM pour du HFT, acceptez la perte de déterminisme liée à l'hyperviseur (steal time, co-tenants, latence d'interruption virtuelle).</li>
+<li><strong>LLC Dead Line Alloc / Directory/Snoop</strong> : options avancées de gestion LLC et cohérence ; suivre les recommandations du constructeur, ne pas bricoler sans mesures.</li>
+<li><strong>Power/Performance Bias, Energy Efficient Turbo, Hardware P-State</strong> : profil énergétique ; privilégier performance et comportement stable.</li>
+<li><strong>CEC/ErP, Fan control, thermal</strong> : un refroidissement inadéquat provoque du throttling ; configurer les courbes de ventilation pour éviter les baisses de fréquence, ou au moins surveiller.</li>
+<li><strong>Secure Boot, TPM, mesures NVDIMM</strong> : à considérer pour la sécurité et la conformité ; ne désactivez pas les fonctions de sécurité sans décision documentée.</li>
+<li><strong>Mise à jour BIOS/microcode</strong> : les correctifs de sécurité et de stabilité sont importants ; testez avant déploiement. <code>microcode</code> peut être chargé par le BIOS ou par l'OS (<code>intel-ucode</code>/<code>amd-ucode</code>), vérifiez <code>dmesg | grep -i microcode</code> et <code>/sys/devices/system/cpu/vulnerabilities/</code>.</li>
+</ul>
+<p><strong>Attention au BIOS et à l'audit</strong> : modifiez un réglage à la fois, notez la version du BIOS, la configuration et les mesures avant/après. Un serveur HFT est souvent partagé entre plusieurs équipes ; ces changements doivent être approuvés et réversibles.</p>
+<h2 id="74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</h2>
+<p>Les vulnérabilités de type Spectre/Meltdown et leurs variantes ont conduit à des <strong>mitigations</strong> qui réduisent les performances dans certains scénarios : changements de contexte, appels système, transitions utilisateur/noyau (KPTI), prédiction de branchement (IBRS/IBPB, retpoline, eIBRS), échantillonnage (MDS/L1TF), etc. Les coûts varient fortement selon le CPU, le microcode et la charge. Pour un HFT :</p>
+<ul>
+<li>Les <strong>appels système</strong> et les <strong>interruptions</strong> sont plus coûteux avec KPTI ; c'est une raison de plus pour réduire les appels système sur le hot path, utiliser le polling et regrouper les opérations.</li>
+<li><strong>Ne désactivez pas les mitigations</strong> sur un système exposé à du code non fiable ou multi-tenant. Si vous évaluez une désactivation pour un serveur dédié et strictement isolé, c'est une décision de sécurité documentée, avec analyse de risque et validation ; la valeur par défaut doit rester sécurisée.</li>
+<li>Vérifiez l'état :</li>
+</ul>
+<pre><code class="language-bash">cat /sys/devices/system/cpu/vulnerabilities/*
+lscpu | grep -i -E 'bugs|mitigation'
+cat /sys/devices/system/cpu/retbleed  # selon version
+</code></pre>
+<ul>
+<li>Les performances relatives des mitigations dépendent du microcode et du BIOS ; comparez avec et sans sur votre matériel, mais dans un environnement de test isolé.</li>
+<li>Les bibliothèques et le noyau doivent être à jour : une faille non corrigée est un risque plus grave qu'une perte de quelques pourcents de performance.</li>
+</ul>
+<p><strong>Autres aspects sécurité et isolation</strong> : verrouillez le BIOS (mot de passe administrateur), activez le démarrage sécurisé si compatible, désactivez les périphériques inutiles, segmentez le réseau de trading, surveillez les accès physiques et les accès BMC/IPMI (réseau dédié, mots de passe forts, journalisation). Un serveur HFT est une cible : des réglages de performance ne doivent pas ouvrir de brèche (par exemple un BMC exposé sur Internet, un accès root partagé, des logs contenant des données sensibles).</p>
+<h2 id="75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</h2>
+<pre><code class="language-bash">turbostat --interval 1        # fréquences réelles, PkgWatt, températures, C-states (Intel)
+turbostat --quiet --interval 1 --show Core,CPU,Avg_MHz,Busy%,Bzy_MHz,TSC_MHz,PkgWatt,RAMWatt,Temp
+cpupower monitor              # selon plateforme
+cat /proc/cpuinfo | grep -m1 'cpu MHz'
+grep -E 'cpu MHz' /proc/cpuinfo | sort -u | head
+cat /sys/class/thermal/thermal_zone*/temp
+cat /sys/class/hwmon/hwmon*/temp*_input 2&gt;/dev/null
+cat /sys/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count
+cat /sys/devices/system/cpu/cpu*/thermal_throttle/package_throttle_count
+</code></pre>
+<p><code>turbostat</code> nécessite des droits et un support MSR ; en VM, les informations peuvent être absentes ou non fiables. <code>perf stat</code> peut aider à voir la fréquence effective via <code>cycles</code>/<code>ref-cycles</code> (le rapport cycles/ref-cycles donne une indication de la fréquence relative, pas une valeur absolue).</p>
+<p><strong>Test de stabilité</strong> : lancez une charge représentative (pas seulement un idle) pendant plusieurs heures, avec surveillance de la fréquence, de la température, du throttling et des latences. Un système peut être stable à froid et throttler après 20 minutes. Prévoyez des alertes sur température/fréquence/throttling et un plan de remplacement ou de dégagement thermique.</p>
+<h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi la fréquence observée peut-elle différer de la fréquence demandée ? Quels facteurs la font varier ?</li>
+<li>Pourquoi un busy-poll réduit-il l'importance des C-states profonds, sans les rendre inutiles pour les autres cœurs ?</li>
+<li>Pourquoi désactiver SMT peut-il améliorer la latence d'un cœur critique, et que faut-il vérifier si on le garde ?</li>
+<li>Pourquoi faut-il se méfier d'un serveur qui « turbo » au démarrage puis throttle sous charge ?</li>
+<li>Que change <code>iommu=pt</code> et dans quel cas est-il utilisé ?</li>
+<li>Pourquoi les mitigations CPU augmentent-elles le coût des appels système, et quelle est la bonne approche pour un système HFT ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>La fréquence dépend du governor, de HWP, du turbo (nombre de cœurs actifs, température, limites de puissance PL1/PL2/PPT), du throttling thermique et de la qualité du silicium ; un cœur seul peut atteindre une fréquence supérieure à tous les cœurs chargés.</li>
+<li>Un cœur qui poll reste actif en C0/C1 et n'a pas de réveil depuis un sommeil profond ; mais les autres cœurs (IRQ, noyau, autres services) bénéficient toujours des C-states, et un thread non poll qui dort subit leur coût.</li>
+<li>Parce que SMT partage L1/L2, TLB et unités d'exécution entre threads frères ; un thread frère non contrôlé crée de la contention et des fuites de cache. Si SMT est conservé, il faut isoler et contrôler les deux threads frères ou accepter la variabilité.</li>
+<li>Parce que les limites de puissance et la température réduisent la fréquence soutenue ; les mesures à froid ne représentent pas la charge continue, et la latence augmente quand la fréquence baisse.</li>
+<li>Il active l'IOMMU en mode passthrough : les traductions DMA utilisent l'identité pour les périphériques assignés, ce qui réduit le surcoût tout en gardant l'isolation ; utilisé pour VFIO, DPDK, AF_XDP et l'assignation de périphériques, selon la plateforme et la politique de sécurité.</li>
+<li>Parce que KPTI et les autres mitigations ajoutent du travail aux transitions utilisateur/noyau et aux changements de contexte ; la bonne approche est de réduire les appels système sur le hot path, de garder les mitigations activées par défaut, et de n'évaluer une désactivation que sur un système strictement dédié avec analyse de risque documentée.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- <strong>Fréquence stable &gt; fréquence maximale</strong> : préférez un governor <code>performance</code>, un turbo maîtrisé ou une fréquence fixe, et surveillez le throttling.
+- <strong>C-states profonds</strong> = latence de réveil ; busy-poll ou limitation des C-states sur les cœurs critiques.
+- <strong>SMT</strong> partage les ressources : isolez les deux threads frères ou désactivez-le pour le critique.
+- <strong>BIOS/UEFI</strong> fait partie de la configuration de performance et de sécurité : versionnez, mesurez, documentez.
+- <strong>Gardez les mitigations</strong> sauf décision de sécurité explicite et validée ; réduisez plutôt les transitions.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 — Ordonnancement, isolation et interruptions</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 — Cohérence, concurrence et communication inter-cœurs →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CPU &amp; HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+# Module 7 — Sécurité, supply chain et chaîne d'outils
+
+> **Objectifs**
+>
+> - Sécuriser la chaîne de build et les dépendances : Cargo.lock, audit, licences, vulnérabilités, crates malveillantes, build scripts.
+> - Écrire du code Rust résistant : validation des entrées, gestion des secrets, crypto via bibliothèques éprouvées, erreurs sûres, permissions.
+> - Utiliser les outils : `cargo audit`, `cargo deny`, `cargo vet`/`cargo crev`, `cargo fuzz`, Miri, sanitizers, Clippy, `cargo-geiger`.
+> - Organiser la CI/CD : builds reproductibles, tests multi-cibles, SBOM, signatures, déploiement minimal.
+> - Comprendre les menaces spécifiques à Rust et les limites des outils.
+> - Réaliser l'audit de sécurité d'un projet (lien avec le TP 6).
+
+**Durée** : 4 h · **Prérequis** : Modules 1-6.
+
+## 7.1 Menaces sur un projet Rust
+
+Rust élimine de nombreuses classes de bugs (débordements mémoire, UAF, data races en code sûr), mais pas :
+
+- **dépendances compromises** : typosquatting, mainteneur malveillant, compte piraté, `build.rs` exécutant du code à la compilation, proc-macros malveillantes ;
+- **vulnérabilités dans les dépendances** (crates C/C++ via FFI, bibliothèques crypto, parseurs) ;
+- **logique applicative** : validation insuffisante, autorisation, injection, désérialisation, courses logiques, déni de service ;
+- **`unsafe`/FFI** : UB, fuites, contournement des invariants ;
+- **secrets** : dans le code, les logs, les variables d'environnement, les binaires, les core dumps ;
+- **chaîne d'outils** : toolchain compromise, `rustup`/plugins, registre, build non reproductible, artefacts non signés ;
+- **déploiement** : conteneur sur-privilégié, images de base vulnérables, ports exposés, fichiers de config faibles.
+
+Le code sûr réduit la surface mais ne remplace pas la revue de sécurité, les tests et le durcissement.
+
+## 7.2 Dépendances et build
+
+**Cargo.lock** : pour les applications (binaires), committez `Cargo.lock` et utilisez `--locked` en CI pour garantir des versions exactes. Pour les bibliothèques, `Cargo.lock` n'est pas publié/consommé de la même manière, mais l'audit des dépendances reste nécessaire. Épinglez les versions (`=x.y.z` seulement si nécessaire), évitez les dépendances inutiles, préférez les crates maintenues et à surface réduite.
+
+**`cargo audit`** : compare `Cargo.lock` aux avis (RustSec Advisory Database) et signale les vulnérabilités connues ; intégrez-le en CI, avec une politique pour les exceptions (`audit.toml`). Il ne détecte que les avis connus : absence de vulnérabilité signalée ≠ sûreté.
+
+**`cargo deny`** : politique complète : avis (advisories), licences autorisées/interdites, sources autorisées (registre, git), doublons de versions, dépendances inutilisées ; configuration dans `deny.toml`. Utile en CI pour bloquer les régressions de licence/sécurité.
+
+**`cargo vet`/`cargo crev`** : vérification/attestation de revue des dépendances (qui a audité quelle version) ; utile pour les organisations qui doivent justifier leur chaîne de dépendances. Coût de maintenance, à adapter à la criticité du projet.
+
+**Build scripts (`build.rs`) et proc-macros** : ils s'exécutent **à la compilation** avec les droits de l'utilisateur et peuvent lancer du code arbitraire, télécharger des ressources, lire des variables d'environnement. Limitez les dépendances qui en contiennent, lisez-les, préférez `cargo-vet`/revue pour les crates sensibles, et en CI utilisez un environnement isolé/éphémère avec des secrets minimaux. `cargo-geiger` compte les usages d'`unsafe` dans les dépendances (indice, pas verdict).
+
+**Registre et sources** : utilisez le registre officiel (crates.io) et un miroir/vendor contrôlé si nécessaire (`cargo vendor`, `[source]` configuré), surtout pour les builds hors ligne/reproductibles. Vérifiez les noms de crates (typosquatting), les mainteneurs, l'activité et le dépôt source. Les dépendances git doivent être épinglées par révision (`rev`), pas par branche.
+
+**SBOM** : générez un inventaire des composants (`cargo cyclonedx`/`cargo sbom` selon outils, `cargo metadata`) avec les versions, licences et hashes ; stockez-le avec l'artefact pour la réponse aux incidents.
+
+## 7.3 Écrire du code sûr
+
+**Validation aux frontières** : validez toutes les entrées externes (réseau, fichiers, CLI, variables d'environnement, désérialisation) : tailles maximales, encodages, types, plages, nombre d'éléments, profondeur de structures imbriquées (éviter le stack overflow/DoS), timeouts. Utilisez des types qui représentent les invariants (newtypes, enums, `TryFrom`) plutôt que de revalider partout. Ne faites pas confiance aux données même internes si elles viennent d'un autre service.
+
+**Désérialisation** : `serde` est sûr par défaut mais peut être un vecteur de DoS (structures profondes, allocations massives, `deny_unknown_fields` selon les cas, tailles limites, `serde_json` avec `StreamDeserializer`/bounded reader). Pour les formats binaires, validez les longueurs avant d'allouer ; attention aux crates qui allouent selon une taille fournie par l'entrée. `#[serde(deny_unknown_fields)]` peut aider à la validation stricte ; désactivez les features inutiles.
+
+**Crypto** : n'implémentez pas de crypto vous-même ; utilisez des bibliothèques éprouvées (`RustCrypto` pour les primitives, `ring`, `aws-lc-rs`, `rustls` pour TLS, `libsodium`/`sodiumoxide` pour des constructions de haut niveau) avec des API sûres (AEAD, `rand`/`getrandom` pour l'aléa cryptographique, pas `rand` par défaut sans `OsRng`). Vérifiez les versions, les avis, les usages (nonce unique, clés, rotation), et ne réutilisez jamais un nonce. Pour les mots de passe, utilisez Argon2/scrypt/PBKDF2 avec paramètres recommandés, pas un hash rapide.
+
+**Secrets** : ne les journalisez jamais ; utilisez des types qui ne les affichent pas en `Debug`/`Display` (newtype avec `Debug` redacted), chargez-les depuis des sources sûres (variables d'environnement avec prudence, fichiers avec permissions, Vault/KMS/HSM, secrets Kubernetes), limitez leur durée de vie, effacez (au mieux) les buffers (`zeroize` pour les types sensibles), désactivez les core dumps, attention aux swap/KSM/`/proc`. `secrecy`/`zeroize` aident mais ne garantissent pas l'effacement de toutes les copies (mémoire, logs, crates).
+
+**Paniques et déni de service** : une panique dans une tâche Tokio est isolée mais consomme des ressources ; dans un thread FFI, elle peut être catastrophique. `unwrap()` sur une entrée utilisateur, `expect()` non justifié, indexation directe, tranches non vérifiées, récursion non bornée, désérialisation de structures profondes, boucles sur des tailles fournies par l'utilisateur → DoS. Configurez `panic = "abort"` en production si vous préférez un crash propre à un état incohérent, ou gérez les paniques par tâche avec supervision ; dans tous les cas, testez et alertez.
+
+**Permissions et sandbox** : le processus doit tourner avec le minimum de privilèges (utilisateur non root, capabilities supprimées, seccomp/AppArmor/SELinux, système de fichiers en lecture seule, pas de réseau sortant si inutile). Pour les bibliothèques qui exécutent du code ou du WASM, utilisez un sandbox (Wasmtime avec limites de mémoire/CPU, isolation, pas d'accès OS par défaut). Rust n'est pas une sandbox par lui-même.
+
+## 7.4 CI/CD et build reproductible
+
+- **Toolchain épinglée** : `rust-toolchain.toml` (version stable/nightly, composants) ; Dependabot/Renovate pour les mises à jour, avec tests.
+- **CI** : `cargo fmt --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test`, tests d'intégration, `cargo audit`/`cargo deny`, `cargo doc` (si pertinent), tests sur les cibles supportées, `cargo build --release --locked`.
+- **Builds reproductibles** : versions épinglées, `Cargo.lock`, `--locked`, `SOURCE_DATE_EPOCH`, éviter les chemins/artefacts non déterministes, vérifier les hashes ; pour les binaires distribués, signer et publier les attestations (SLSA/provenance, signatures Sigstore/cosign selon l'écosystème).
+- **Mise en cache** : caches CI (cargo registry, target) vérifiés ; ne mettez jamais de secrets dans les caches/artefacts ; attention aux PR non fiables (workflows `pull_request_target` dangereux).
+- **Déploiement** : images minimales/distroless, utilisateur non root, système de fichiers en lecture seule, limites de ressources (mémoire/CPU/pids), journaux sans secrets, santé/readiness, mises à jour de sécurité.
+- **Observabilité sécurité** : journalisation des erreurs d'authentification, des accès refusés, des paniques, des timeouts, avec corrélation et sans données sensibles ; alertes sur anomalies.
+
+## 7.5 TP associé — Audit complet (TP 6, Module 8)
+
+Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, `cargo audit`/`deny`, revue des `unsafe`/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.
+
+## 7.6 Vérifiez votre compréhension
+
+1. Pourquoi `Cargo.lock` est-il important pour les applications, et pourquoi `--locked` en CI ?
+2. Pourquoi un `build.rs` est-il une surface d'attaque, et comment limiter le risque ?
+3. Pourquoi `cargo audit` ne suffit-il pas à garantir la sécurité ?
+4. Pourquoi ne faut-il jamais implémenter sa propre crypto, et que vérifier dans une bibliothèque crypto ?
+5. Pourquoi la désérialisation peut-elle provoquer un déni de service, et comment s'en protéger ?
+
+**Éléments de réponse**
+
+1. Parce qu'il fixe les versions exactes des dépendances transitives, assurant des builds reproductibles et évitant qu'une mise à jour surprenante introduise une régression ou une vulnérabilité ; `--locked` échoue si le lock n'est pas à jour ou si Cargo devrait le modifier, garantissant que la CI teste exactement les versions verrouillées.
+2. Parce qu'il s'exécute à la compilation avec les droits de l'utilisateur/CI et peut exécuter du code arbitraire, lire des secrets, écrire des fichiers, accéder au réseau ; limitez les dépendances qui en contiennent, auditez-les, isolez la CI, minimisez les secrets et utilisez des environnements éphémères.
+3. Parce qu'il ne connaît que les avis publiés dans la base RustSec ; une vulnérabilité non encore signalée, une crate malveillante, un bug logique, un `unsafe` incorrect ou une mauvaise configuration ne sont pas détectés.
+4. Parce que la crypto est facile à mal implémenter (nonces, padding, constant-time, aléa, side-channels) et que les erreurs sont souvent invisibles ; utilisez des bibliothèques éprouvées, vérifiez les versions/avis, l'usage correct des API (AEAD, RNG cryptographique, gestion des nonces/clés), les tests et la documentation.
+5. Parce qu'une entrée peut demander des allocations énormes, une récursion profonde, des structures complexes ou un temps de calcul excessif ; limitez les tailles/profondeur, utilisez des lecteurs bornés, validez avant d'allouer, configurez des timeouts et des limites de ressources, testez avec fuzzing.
+
+> **À retenir**
+> - **La sûreté mémoire de Rust ne protège pas des dépendances, de la logique, des secrets ni de la chaîne de build.**
+> - **`Cargo.lock` + `--locked`, `cargo audit`/`deny`, revue des `build.rs`/proc-macros, SBOM et builds reproductibles.**
+> - **Crypto éprouvée, validation aux frontières, moindre privilège, pas de secrets dans les logs/core.**
+> - **CI : fmt, clippy, tests, audit, fuzzing/Miri/sanitizers pour les zones sensibles, artefacts signés.**

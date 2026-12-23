@@ -1,0 +1,90 @@
+# Module 6 — Unsafe, FFI, Pin et interopérabilité
+
+> **Objectifs**
+>
+> - Comprendre les invariants que Rust garantit en code sûr et les responsabilités que `unsafe` transfère au programmeur.
+> - Écrire et auditer des blocs `unsafe` corrects : pointeurs bruts, `MaybeUninit`, `from_raw_parts`, `ManuallyDrop`, `transmute` (à éviter).
+> - Comprendre `Pin`, `Unpin` et l'auto-référence, et pourquoi les futurs et certains objets FFI les utilisent.
+> - Interopérer avec C : ABI, types, chaînes, callbacks, erreurs, mémoire, build (cc, bindgen), `extern "C"`, `#[no_mangle]`.
+> - Tester et sécuriser : Miri, ASan/UBSan, fuzzing, revue des invariants et frontières de confiance.
+
+**Durée** : 5 h · **Prérequis** : Modules 1-5.
+
+## 6.1 Ce que signifie `unsafe`
+
+En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). `unsafe` permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc `unsafe` peut appeler des fonctions `unsafe`, déréférencer des pointeurs bruts, accéder à des champs `union`, utiliser `transmute`, `from_raw_parts`, `get_unchecked`, implémenter des traits `unsafe` (`Send`, `Sync`), etc.
+
+**Un bloc `unsafe` n'est pas un checked-out magique** : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les **invariants de sûreté** (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire `// SAFETY:` expliquant pourquoi les conditions sont remplies ; une API `unsafe fn` doit documenter ses préconditions dans une section `# Safety` (et Clippy `missing_safety_doc` le rappelle).
+
+**Exemples typiques** :
+
+```rust
+// SAFETY: ptr est non nul, aligné et pointe vers un u32 valide passé par FFI.
+let value = unsafe { *ptr };
+
+// SAFETY: slice est issue d'une allocation valide de len éléments initialisés.
+let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
+```
+
+**`transmute`** : change le type sans conversion ; à éviter presque toujours (tailles, niches, validité des énumérations, ordre des bits). Pour convertir des octets en type, utilisez `from_ne_bytes`/`from_le_bytes`, `bytemuck` (avec ses traits `Pod`/`Zeroable` vérifiés), ou des constructeurs explicites. `transmute` peut créer des valeurs invalides (par exemple un `bool` à 2, une référence nulle, un `enum` hors variante) → UB immédiat, même sans utilisation.
+
+**`MaybeUninit<T>`** : pour les données non initialisées (FFI, buffers, `Vec::set_len` après écriture). Ne lisez jamais une `MaybeUninit` non initialisée (sauf en `&[u8]` de bytes via `assume_init_ref` de `[MaybeUninit<u8>]`), et assurez-vous que le type n'a pas de niche qui rendrait une valeur non initialisée invalide. `Vec::from_raw_parts`/`set_len` exigent que les éléments soient initialisés et que la capacité/allocateur correspondent exactement.
+
+**`ManuallyDrop`** : empêche le drop automatique quand vous transférez la propriété à une API ou que vous gérez la destruction vous-même ; un oubli de drop explicite fuit la ressource, un double drop est UB.
+
+**Pointeurs bruts** : `*const T`, `*mut T` ; peuvent être nuls, non alignés, pendants (déréférencement UB). Créez les références seulement quand les conditions de validité/aliasing/durée de vie sont assurées ; ne créez pas deux `&mut` aliasés, même temporairement. `NonNull<T>` pour un pointeur non nul ; `ptr::addr_of!`/`addr_of_mut!` pour prendre l'adresse d'un champ sans créer de référence (utile pour les unions/structs non initialisées).
+
+## 6.2 `Pin`, `Unpin` et auto-référence
+
+`Pin<P>` garantit que la cible d'un pointeur ne bouge pas (sa veille) tant que le pin existe. Pourquoi ? Certains futurs (`async`) peuvent contenir des références vers leur propre contenu (générateurs auto-référencés) ; déplacer un tel futur invaliderait ces références. `Pin` empêche de déplacer la valeur (via les API immobilières) pour les types qui ne sont pas `Unpin`.
+
+- **`Unpin`** : la plupart des types ordinaires (sans auto-référence) l'implémentent automatiquement ; pour ceux-là, `Pin<&mut T>` ne restreint pas réellement les opérations (`T: Unpin` permet `Pin::into_inner`). Les futurs `async` générés peuvent ne pas être `Unpin` ; `Box::pin(future)` ou `tokio::spawn` gèrent cela.
+- **API** : `Pin::new(&mut x)` exige `P: DerefMut, P::Target: Unpin` ; pour un conteneur `Pin<Box<T>>`, vous pouvez `Box::pin(x)` sans exiger `Unpin`. Utilisez `pin!` (macro) ou `Box::pin`, et `Pin::as_mut()` pour repiner.
+- **`Future::poll`** prend `Pin<&mut Self>` ; une implémentation manuelle doit faire attention à ne pas déplacer les champs auto-référencés. Avec `async`/`await`, le compilateur gère la majeure partie ; vous rencontrez `Pin` en écrivant des futurs/combinators/streams bas niveau ou des structures auto-référencées. Les `unsafe` liés à `Pin` (projection) sont délicats : utilisez des crates (`pin-project`, `pin-project-lite`) plutôt que de réimplémenter la projection.
+
+**FFI et `Pin`** : les objets C peuvent contenir des pointeurs vers eux-mêmes ou être enregistrés après leur création ; si un callback ou un handle conserve l'adresse, la valeur ne doit pas être déplacée (ou doit être allouée sur le tas). Documentez la durée de vie et la stabilité de l'adresse.
+
+## 6.3 Interopérabilité C
+
+**ABI et types** : `extern "C"` pour les fonctions appelées depuis/depuis C ; `#[no_mangle] pub extern "C" fn ...` pour exporter. Les types FFI doivent être `#[repr(C)]` (ou `#[repr(transparent)]`) et ne pas contenir de types Rust non FFI (String, Vec, références avec lifetimes, enums sans repr). Utilisez les types C exacts (`c_int`, `c_char`, `size_t` via `std::ffi`/`core::ffi`, `libc`/`nix`), et vérifiez tailles/alignements sur les plateformes cibles.
+
+**Chaînes** : `CString`/`CStr` pour les chaînes C (NUL-terminées) ; attention à l'UTF-8 et aux octets invalides ; `String` n'est pas NUL-terminé ; `&str` n'est pas compatible tel quel avec `char*` sans conversion et sans garantir la durée de vie. `CString::new` peut échouer si le contenu contient un octet nul ; ne perdez pas le propriétaire avant l'appel.
+
+**Mémoire et propriété** : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par `drop` de Rust, sauf API explicite (par exemple `foo_free`). Si Rust allocates pour C (`Box::into_raw`, `CString::into_raw`), la libération doit correspondre (reprendre le `Box`/`CString` via `from_raw` et drop). Ne mélangez pas les allocateurs (`malloc`/`free` vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.
+
+**Callbacks** : `extern "C" fn` (pas de closure capturante) ; passer un pointeur `void*`/`user_data` et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière `extern "C"` sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans `catch_unwind`, ou utilisez `extern "C-unwind"` seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (`Mutex`) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).
+
+**Erreurs** : conventions C (code de retour, `errno`, pointeur d'erreur) ; ne perdez pas le contexte. `std::io::Error::last_os_error()` pour `errno` ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.
+
+**Outils** :
+
+- `bindgen` : génère les bindings à partir des en-têtes C (build.rs), avec `allowlist_*`, `layout_tests`, `derive_*` ; vérifiez les types générés, en particulier les callbacks et les unions.
+- `cc` : compile du C/C++ dans un build script ; `cxx` pour une interopérabilité C++ plus sûre (types partagés, `UniquePtr`, `CxxString`, ponts explicites).
+- `cbindgen` : génère des en-têtes C pour une bibliothèque Rust exportée (`cdylib`/`staticlib`).
+- `cargo-about`/`cargo-deny` pour les licences/advisories, `cargo-semver-checks` pour l'API.
+
+**Sécurité** : la frontière FFI est une frontière de confiance. Validez les pointeurs, les tailles, les chaînes, les codes de retour ; ne faites pas confiance aux données venant de C (et inversement, C ne fait pas confiance à Rust). Utilisez des wrappers sûrs autour des fonctions `unsafe` (une API Rust qui expose des garanties) et concentrez l'`unsafe` dans un petit module testé.
+
+**Tests** : Miri ne peut pas exécuter les appels FFI/C ; utilisez ASan/UBSan (nightly `-Z sanitizer=address`/`undefined`), Valgrind, fuzzing à la frontière (entrées C et Rust), tests d'intégration avec la bibliothèque réelle et vérification des fuites (Valgrind/ASan/LSan). Testez les cas d'erreur, les pointeurs nuls, les tailles nulles, les chaînes invalides, les callbacks réentrants.
+
+## 6.4 Vérifiez votre compréhension
+
+1. Pourquoi `transmute` est-il particulièrement dangereux, même sans utiliser la valeur obtenue ?
+2. Quelle est la différence entre `ManuallyDrop` et `mem::forget` ?
+3. Pourquoi `Pin` existe-t-il, et pourquoi la plupart des types sont-ils `Unpin` ?
+4. Qui doit libérer un pointeur alloué par une bibliothèque C ? Et un `CString::into_raw` ?
+5. Pourquoi une panique traversant une frontière `extern "C"` est-elle un problème ?
+
+**Éléments de réponse**
+
+1. Parce que `transmute` peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure ; il ignore aussi les tailles et l'alignement.
+2. `mem::forget` consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) ; `ManuallyDrop` enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via `ManuallyDrop::drop` ou `into_inner`. Les deux peuvent fuir si mal utilisés ; `ManuallyDrop` est plus contrôlable dans les structures.
+3. Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs ; déplacer la valeur invaliderait ces pointeurs. `Pin` empêche le déplacement (via les API pertinentes) pour les types non-`Unpin`. La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement `Unpin`.
+4. Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust. Un `CString::into_raw` doit être repris par `CString::from_raw` (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.
+5. Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust ; traverser la frontière peut provoquer un comportement indéfini ou un abort. Il faut rattraper (`catch_unwind`) ou garantir l'absence de panique dans le code appelé depuis C.
+
+> **À retenir**
+> - **`unsafe` = contrat d'invariants** : commentaire `SAFETY`, API `unsafe` documentée, tests ciblés.
+> - **Évitez `transmute` ; utilisez `MaybeUninit`, `ManuallyDrop`, `bytemuck`, conversions explicites.**
+> - **`Pin` pour les données auto-référencées** (futurs, FFI avec adresse stable) ; laissez les macros/crates gérer la projection.
+> - **FFI : ABI claire, propriété de la mémoire sans ambiguïté, callbacks sans panique, frontière validée et testée.**
