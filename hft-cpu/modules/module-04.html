@@ -351,7 +351,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 — Caches et localité</a>
@@ -423,7 +424,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -513,6 +515,7 @@ body.drawer-open{overflow:hidden}
 <h2 id="41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</h2>
 <p>Chaque accès mémoire dans un programme utilise une <strong>adresse virtuelle</strong>. Le CPU doit la traduire en adresse physique (ou en adresse de machine physique) avant de lire le cache ou la DRAM. La traduction se fait grâce aux <strong>tables de pages</strong>, maintenues par le noyau, et accélérée par un cache matériel : le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>).</p>
 <p>Sans TLB, chaque accès mémoire coûterait plusieurs accès mémoire supplémentaires pour lire les tables de pages : c'est prohibitif. Le TLB stocke les traductions récentes ; quand une traduction manque, le <strong>page walker</strong> matériel parcourt les niveaux de tables (4 ou 5 sur x86-64) jusqu'à la feuille, et remplit le TLB (sauf si la page est absente). Un <em>page walk</em> coûte typiquement <strong>plusieurs dizaines de cycles si les tables sont en cache, plusieurs centaines si elles sont en DRAM</strong>. Sur le chemin critique, un TLB miss peut coûter plus cher qu'un accès cache raté.</p>
+<p>Le TLB est organisé lui aussi en niveaux et en ensembles. Sur un cœur moderne, on trouve un L1 dTLB de quelques dizaines d'entrées, plus rapide, et un TLB de second niveau (STLB) de l'ordre de 1 500 à 2 000 entrées, partagé entre les chargements et les stockages. Le L1 dTLB ne couvre que les pages les plus récemment utilisées ; quand il manque, la requête consulte les <em>paging-structure caches</em> qui mémorisent les tables intermédiaires (PML4, PDPTE, PDE) avant de lancer un page walk complet. Ce détail est important : un miss de TLB sur une adresse dont les tables intermédiaires sont déjà en cache peut coûter quelques dizaines de cycles, alors qu'un miss dont les tables sont froides peut coûter plusieurs centaines de cycles, car le page walker doit lui-même lire la mémoire à chaque niveau. Sur un accès aléatoire, ces deux coûts se cumulent : la traduction manque, puis l'accès à la donnée manque aussi dans les caches. C'est pour cela que les pages géantes ont un effet multiplicatif sur les parcours aléatoires : elles réduisent le nombre de traductions nécessaires et, par ricochet, le nombre de page walks. À l'inverse, un accès séquentiel bénéficie du préfetcheur de TLB qui détecte les pages adjacentes et les charge à l'avance, ce qui explique pourquoi un benchmark séquentiel peut sembler insensible aux TLB alors qu'un accès aléatoire sur le même volume souffre fortement. Mesurez donc avec un motif d'accès représentatif, pas seulement avec un balayage linéaire.</p>
 <p>Les pages sont la granularité de gestion mémoire du noyau. La taille standard x86-64 est <strong>4 Ko</strong>. Une page de 4 Ko signifie que 64 lignes de cache y tiennent (64 × 64 octets). Une région de 1 Go représente <strong>262 144 pages de 4 Ko</strong> : le TLB, qui a de l'ordre de 1 500 à 2 000 entrées de second niveau, ne peut pas couvrir plus de quelques Mo à 8-16 Mo dans ce mode. D'où l'intérêt des pages géantes.</p>
 <h2 id="42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</h2>
 <p>Sur x86-64 à 4 niveaux (48 bits d'adresses virtuelles utiles), une adresse virtuelle est découpée en :</p>
@@ -528,6 +531,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>Offset</strong> : 12 bits pour 4 Ko.</li>
 </ul>
 <p>Avec <strong>5 niveaux</strong> (LA57, bits 56..0), un niveau supplémentaire (PML5) est ajouté au-dessus de PML4. Les systèmes modernes peuvent l'activer ("la57") pour dépasser 128 To d'espace virtuel ; cela ajoute un niveau de parcours en cas de TLB miss. Vérifiez <code>lscpu | grep la57</code> et <code>/proc/cpuinfo</code> ; pour les applications HFT, l'espace virtuel est rarement le facteur limitant, mais le coût d'un page walk à 5 niveaux est un argument de plus pour éviter les TLB misses.</p>
+<p>Un exemple de traduction permet de fixer les ordres de grandeur. Soit une adresse virtuelle <code>0x00007f2a3c4d5e6f</code>. En 4 niveaux, l'index PML4 est obtenu par <code>(adresse &gt;&gt; 39) &amp; 0x1ff</code>, l'index PDPT par <code>(adresse &gt;&gt; 30) &amp; 0x1ff</code>, l'index PD par <code>(adresse &gt;&gt; 21) &amp; 0x1ff</code>, l'index PT par <code>(adresse &gt;&gt; 12) &amp; 0x1ff</code>, et l'offset par <code>adresse &amp; 0xfff</code>. Le registre <code>CR3</code> pointe vers la table PML4 du processus ; chaque table contient 512 entrées de 8 octets, soit 4 Ko. Pour une page de 4 Ko, il faut donc lire quatre entrées (PML4, PDPTE, PDE, PTE) avant de connaître l'adresse physique, puis lire la donnée : sans TLB ni caches de tables, un accès peut nécessiter jusqu'à cinq accès mémoire. Une table PML4 de 4 Ko couvre 512 × 512 × 512 × 4 Ko = 512 Go d'espace virtuel avec des pages de 4 Ko. Si une entrée PDE a le bit <code>PS</code> activé pour une page de 2 Mo, le niveau PTE n'est pas lu et l'offset utilise 21 bits ; le page walk s'arrête un niveau plus tôt, et une seule entrée TLB couvre alors 2 Mo. Pour une page de 1 Go, l'entrée PUD (PDPTE) a le bit <code>PS</code> et l'offset utilise 30 bits : le page walk s'arrête au niveau PUD sans lire le PD ni le PT, et la couverture par entrée TLB devient énorme. Le revers est la granularité : allouer une page de 1 Go exige 1 Go de mémoire physique contiguë, ce qui est difficile à obtenir après un démarrage prolongé sans réservation préalable.</p>
 <p><strong>Grandes pages</strong> :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -576,6 +580,7 @@ body.drawer-open{overflow:hidden}
 <li>Attention aux allocations de tas qui appellent <code>mmap</code>/<code>munmap</code> (grandes tailles, changement de seuil) : un allocateur qui rend des pages au système peut déclencher des shootdowns.</li>
 <li>Pour un processus mono-thread ou quand le mm n'est pas partagé, les shootdowns sont moins fréquents ; le noyau utilise des optimisations (<code>lazy TLB</code>, <code>tlb_flush_pending</code>) mais ne comptez pas sur elles sur un serveur multi-threads.</li>
 </ul>
+<p>Le coût d'un shootdown ne se limite pas à l'invalidation elle-même. Le cœur qui modifie le mapping doit envoyer une IPI à chaque cœur qui exécute le même <code>mm</code>, attendre que ces cœurs aient désactivé les interruptions, invalidé l'entrée et acquitté, puis reprendre son travail. Le cœur cible voit son flux interrompu et exécute un gestionnaire court mais non nul ; s'il est en train de traiter un événement critique, la latence de cet événement augmente de quelques centaines de nanosecondes à quelques microsecondes selon la plateforme et la charge. Si les cœurs cibles sont isolés et hors ligne du point de vue de l'ordonnanceur, l'IPI arrive quand même : l'isolation n'empêche pas les interruptions de cohérence. Sur un processus qui alloue et libère de grands buffers en continu, les <code>munmap</code> et les retours de pages au système peuvent déclencher des shootdowns en rafale, produisant des pics corrélés sur tous les threads partageant le <code>mm</code>. Pour éviter cela, pré-mappez les régions, gardez les pools vivants, évitez les <code>madvise(MADV_DONTNEED)</code> sur les buffers critiques et séparez les processus si un composant doit modifier des mappings fréquemment. Vérifiez les shootdowns avec les tracepoints noyau (<code>tlb_flush</code>, <code>ipi_entry</code>, <code>ipi_exit</code> selon le noyau) et les compteurs de <code>perf</code> ; une augmentation soudaine du nombre d'IPI sur un cœur isolé est souvent le symptôme d'une allocation ou d'un <code>fork</code> dans un autre thread du même processus.</p>
 <p><strong>PCID</strong> (<em>Process-Context Identifier</em>) permet de conserver les entrées TLB d'un processus lors d'un basculement de contexte au lieu de tout vider ; <strong>INVPCID</strong> permet des invalidations ciblées. C'est une des raisons pour lesquelles KPTI (isolation des tables noyau/utilisateur) coûte moins sur les CPU modernes. Vérifiez <code>grep -o pcid /proc/cpuinfo | head</code> et l'état des mitigations.</p>
 <h2 id="44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</h2>
 <p>Linux propose deux familles :</p>
@@ -595,6 +600,7 @@ body.drawer-open{overflow:hidden}
 <li>mesurer <code>compact_stall</code>, <code>thp_fault_alloc</code>, <code>thp_collapse_alloc</code> dans <code>/proc/vmstat</code>.</li>
 </ul>
 <p><strong>Pages de 1 Go</strong> (<code>MAP_HUGE_1GB</code>) : réservées via le pool (ou au boot), nécessitent un support CPU (<code>pdpe1gb</code> dans <code>/proc/cpuinfo</code>) et un noyau configuré (<code>CONFIG_HUGETLB_PAGE</code>), et une mémoire physiquement contiguë d'un Go. Elles éliminent quasi entièrement le TLB miss pour un très gros buffer, au prix d'une allocation grossière (1 Go minimum) et d'un pool à dimensionner. Utiles pour les buffers de market data en cache, pas pour de petits objets.</p>
+<p>La différence de comportement entre THP et hugetlbfs vient du moment où l'allocation a lieu et de qui la contrôle. En THP, le défaut de page sur une région marquée est traité par le noyau au fil de l'eau : il cherche un bloc de 2 Mo libre ou tente d'en créer un par compaction (<em>compaction</em> déplace des pages existantes pour former un bloc contigu), ce qui peut prendre du temps et créer une latence imprévisible au moment du premier accès. En parallèle, <code>khugepaged</code> scanne périodiquement les régions éligibles et tente de replier des pages de 4 Ko en une page de 2 Mo ; ce thread de fond peut consommer du CPU et générer des copies, et son activité dépend de la fragmentation et des réglages. Avec hugetlbfs, les pages de 2 Mo sont réservées à l'avance dans le pool global ; un <code>mmap</code> échoue ou réussit immédiatement selon la disponibilité, et le premier accès ne déclenche pas de compaction. En revanche, le pool est statique : s'il est mal dimensionné, l'application manque de mémoire alors que la RAM système est libre, et les pages libérées ne sont pas immédiatement réutilisables pour d'autres tailles. En production, on réserve le pool au démarrage, on le répartit par nœud NUMA et on le surveille (<code>HugePages_Free</code>, <code>nr_overcommit_hugepages</code>). Si vous utilisez THP, restez en mode <code>madvise</code> avec <code>MADV_HUGEPAGE</code> sur les régions réellement bénéficiaires, évitez <code>always</code> sur toute la mémoire et pré-touchez avant la phase critique.</p>
 <p><strong>Huge pages et NUMA</strong> : les pages géantes doivent être allouées sur le bon nœud. Le pool global peut être réparti entre nœuds (<code>/sys/devices/system/node/node*/hugepages/</code>), et les politiques de mémoire (<code>mbind</code>, <code>set_mempolicy</code>, Module 5) s'appliquent à l'allocation. Vérifiez <code>numastat -m</code> pour la répartition des HugePages par nœud : une page géante sur le mauvais nœud coûte plus cher qu'une petite page locale.</p>
 <p><strong>Fork, COW et mlock</strong> : un fork du processus peut transformer des pages privées en copies sur écriture (COW), provoquer des défauts de page et dupliquer les mappings ; en HFT, on évite <code>fork</code> après le démarrage (y compris pour les workers/relais). <code>mlock</code>/<code>mlockall</code> empêchent le swap et le reclaim mais doivent être dimensionnés (<code>RLIMIT_MEMLOCK</code>, <code>systemd</code> <code>LimitMEMLOCK=infinity</code>). Les pages géantes THP peuvent se scinder en 4 Ko lors de modifications (<code>mprotect</code>, <code>munmap</code> partiel) et créer des TLB shootdowns.</p>
 <p><strong><code>MADV_COLLAPSE</code></strong> (Linux 6.1+) : demander explicitement le repliement d'une région en huge page à la place d'attendre <code>khugepaged</code>, avec un coût synchrone. Utile pour « chauffer » les huge pages au démarrage, pas sur le hot path.</p>
@@ -653,6 +659,79 @@ grep -H hugepages /sys/devices/system/node/node*/meminfo
 </code></pre>
 <p><strong>Résultat attendu</strong> : à 4 Ko, la latence par accès augmente fortement avec la taille (TLB et cache), et les <code>dTLB-load-misses</code> explosent. En 2 Mo, la latence est plus basse et plus stable sur les grandes régions ; en 1 Go, pour les très gros buffers, la pagination disparaît pratiquement. En accès distant NUMA, ajoutez la pénalité inter-socket.</p>
 <p><strong>Critères de réussite</strong> : vous avez mesuré les trois tailles de pages, vérifié l'usage réel des huge pages (<code>smaps_rollup</code>, <code>/proc/meminfo</code>), observé les compteurs TLB et identifié le coût d'un accès distant.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Ce programme construit un cycle de permutation sur un tableau d'entrées de 64 octets, touche toutes les pages pour les rendre résidentes, puis mesure les cycles par accès avec <code>rdtscp</code>. Le second argument <code>thp</code> demande des transparent huge pages avec <code>madvise(MADV_HUGEPAGE)</code>.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;x86intrin.h&gt;
+
+typedef struct {
+    size_t next;
+    uint64_t pad[7];
+} Entry;
+
+static uint64_t next_rand(uint64_t *s) {
+    *s = *s * 6364136223846793005ULL + 1;
+    return *s &gt;&gt; 33;
+}
+
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 64;
+    int thp = argc &gt; 2 &amp;&amp; argv[2][0] == 't';
+    size_t bytes = mb &lt;&lt; 20;
+    size_t n = bytes / sizeof(Entry);
+    if (n &lt; 2) n = 2;
+
+    Entry *mem = mmap(NULL, n * sizeof(Entry), PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (mem == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    if (thp &amp;&amp; madvise(mem, n * sizeof(Entry), MADV_HUGEPAGE) != 0)
+        perror(&quot;madvise&quot;);
+
+    size_t *order = malloc(n * sizeof(*order));
+    if (!order) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; n; i++) order[i] = i;
+    uint64_t seed = 42;
+    for (size_t i = n - 1; i &gt; 0; i--) {
+        size_t j = next_rand(&amp;seed) % (i + 1);
+        size_t tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    for (size_t i = 0; i &lt; n; i++)
+        mem[order[i]].next = order[(i + 1) % n];
+
+    for (size_t i = 0; i &lt; n; i += 64) (void)mem[order[i]].next;
+
+    size_t idx = order[0];
+    uint64_t acc = 0;
+    const uint64_t steps = 20000000ULL;
+    unsigned aux;
+    uint64_t t0 = __rdtscp(&amp;aux);
+    for (uint64_t i = 0; i &lt; steps; i++) {
+        idx = mem[idx].next;
+        acc += idx;
+    }
+    uint64_t t1 = __rdtscp(&amp;aux);
+    printf(&quot;taille=%zu Mo mode=%s cycles/acces=%.2f checksum=%llu\n&quot;,
+           mb, thp ? &quot;thp&quot; : &quot;4k&quot;,
+           (double)(t1 - t0) / (double)steps, (unsigned long long)acc);
+    munmap(mem, n * sizeof(Entry));
+    free(order);
+    return 0;
+}
+</code></pre>
+<p>Compilez et comparez les tailles et les modes :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/tlb_bench /tmp/tlb_bench.c
+for mb in 8 64 512; do
+  /tmp/tlb_bench &quot;$mb&quot;
+  /tmp/tlb_bench &quot;$mb&quot; thp
+done
+perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
+  taskset -c 2 /tmp/tlb_bench 512
+</code></pre>
+<p>Sur une machine où THP est disponible, <code>thp</code> réduit généralement les <code>dTLB-load-misses</code> et la latence sur les grands buffers. Vérifiez la résidence réelle dans <code>/proc/&lt;pid&gt;/smaps_rollup</code> (lancez le programme avec un <code>sleep</code> ou une pause si nécessaire) et les compteurs <code>thp_fault_alloc</code> dans <code>/proc/vmstat</code>. Pour tester hugetlbfs explicite, adaptez le <code>mmap</code> avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code> et vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code>.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

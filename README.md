@@ -47,15 +47,15 @@ python3 build.py                        # reconstruit DevSecOps, le portail et c
 Sorties attendues (édition décembre 2026) :
 
 ```text
-hft-cpu: 17 chapitres + index, 35569 mots, 320 Ko (complet)
-memoire-cgroups: 15 chapitres + index, 23914 mots, 233 Ko (complet)
-rust: 15 chapitres + index, 22978 mots, 229 Ko (complet)
-ckne: 12 chapitres + index, 24032 mots, 229 Ko (complet)
-cks: 13 chapitres + index, 34682 mots, 321 Ko (complet)
+hft-cpu: 17 chapitres + index, 51449 mots, 421 Ko (complet)
+memoire-cgroups: 15 chapitres + index, 37387 mots, 330 Ko (complet)
+rust: 15 chapitres + index, 29248 mots, 273 Ko (complet)
+ckne: 12 chapitres + index, 34802 mots, 299 Ko (complet)
+cks: 13 chapitres + index, 44816 mots, 391 Ko (complet)
 PAGES: modules/ (19 chapitres + index)
 PLATEFORME: index.html
-HTML : formation-devsecops.html (598 Ko)
-MD   : formation-devsecops.md (487 Ko)
+HTML : formation-devsecops.html (673 Ko)
+MD   : formation-devsecops.md (559 Ko)
 ```
 
 ## Vérifications

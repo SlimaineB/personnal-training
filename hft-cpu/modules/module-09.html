@@ -351,7 +351,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 — Caches et localité</a>
@@ -423,7 +424,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -496,7 +498,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li></ul></details>
+<li><a href="#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li></ul></details>
 <blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
@@ -527,6 +530,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>Un contrôle des facteurs</strong> : affinité, fréquence, turbo, C-states, SMT, IRQ, autres processus, THP, NUMA. Documentez ce qui est contrôlé et ce qui ne l'est pas.</li>
 <li><strong>Un impact mesuré</strong> : l'instrumentation elle-même ajoute du coût (horodatage, stockage, syscalls, trace). Mesurez le surcoût sur un banc étalon et désactivez l'instrumentation lourde en production, ou utilisez un échantillonnage léger et des compteurs agrégés.</li>
 </ol>
+<p>Un plan de mesure solide ressemble à un protocole expérimental. On formule d'abord une hypothèse quantitative : « le remplacement de la recherche linéaire par une table de hachage doit réduire le p99 de 40 µs à 10 µs sur la charge nominale ». On définit ensuite l'unité expérimentale (un événement de bout en bout, une requête, une rafale), la grandeur mesurée (latence corrigée de la coordinated omission), la population (quelle proportion de la journée ou de la charge) et la procédure (nombre de runs, ordre, durée). Un point souvent oublié est que la métrique globale mélange des régimes : une moyenne sur une journée inclut des heures calmes et des ouvertures de marché où la charge et la latence ne sont pas comparables. Segmentez par régime de charge ou de volatilité, ou mesurez sur une charge synthétique contrôlée qui reproduit chaque régime. Deuxième point : la comparaison de deux moyennes sans estimation de la variabilité conduit à des conclusions fragiles. Si un run A donne un p99 de 12 µs et un run B 10 µs, mais que la variabilité inter-runs du même binaire est de ±4 µs, la différence n'est pas démontrée. Alterner A/B/B/A, répéter au moins cinq fois et rapporter la médiane et l'étendue des runs, ou un intervalle de confiance bootstrap sur les percentiles, est un minimum. Troisième point : changer un seul facteur à la fois. Si vous modifiez à la fois le compilateur, la taille des buffers et le nombre de threads, aucune amélioration ne peut être attribuée à un levier ; vous pouvez seulement dire que la combinaison change le résultat, ce qui est insuffisant pour guider la suite.</p>
 <p><strong>Erreurs classiques</strong> :</p>
 <ul>
 <li><strong>Optimiser une moyenne</strong> : améliorer un chemin moyen en dégradant la queue est souvent une mauvaise affaire.</li>
@@ -547,6 +551,7 @@ taskset -c 4 ./app
 perf stat -e '{cycles,instructions}:S' ...  # mode système si pertinent
 </code></pre>
 <p><strong>Interprétation</strong> : IPC bas, beaucoup de cache misses et branchements imprévisibles → optimiser les données/le contrôle. Beaucoup de branches prises mal prédites → simplifier les chemins, utiliser des tables, réduire les conditions. Beaucoup de context switches → contention CPU, I/O, scheduling. <code>page-faults</code> non nul après le warm-up → allocation paresseuse, <code>mmap</code> non pré-touché, THP. <code>cpu-migrations</code> → affinité insuffisante. Attention aux événements qui ont un coût de multiplexage quand trop nombreux ; vérifiez <code>perf stat -v</code> et le pourcentage de temps mesuré.</p>
+<p>Le mécanisme de multiplexage explique cette dernière mise en garde. Un CPU expose un nombre limité de compteurs matériels programmables simultanément (souvent 4 à 8 selon l'architecture) ; si vous demandez plus d'événements que de compteurs disponibles, le noyau et le matériel font tourner les groupes par tranches de temps et extrapolent. <code>perf stat</code> affiche alors <code>N events not counted</code> ou un pourcentage de temps actif inférieur à 100 %, et les valeurs deviennent des estimations sujettes à erreur, surtout pour des événements rares. Préférez peu d'événements bien choisis, ou regroupez ceux qui doivent être corrélés dans un même groupe (<code>{...}</code>) pour qu'ils soient mesurés ensemble. Un autre piège est la <em>skid</em> : un échantillon d'événement matériel est attribué à l'instruction qui suit de quelques instructions celle qui a réellement causé l'événement, car l'interruption arrive avec un délai ; avec <code>perf record</code>, les adresses chaudes peuvent être décalées de quelques instructions, et la source exacte doit être confirmée par <code>perf annotate</code>. Pour les cache misses et branches, les mécanismes <em>PEBS</em> (Intel) ou IBS (AMD) réduisent cette imprécision en enregistrant l'état au moment de l'événement, mais ils ne sont pas toujours disponibles en VM. Enfin, les événements génériques (<code>cycles</code>, <code>instructions</code>, <code>cache-misses</code>) peuvent avoir une définition différente selon la génération ; les événements natifs (<code>perf list</code>) sont plus précis mais non portables. Documentez toujours les noms exacts des événements, la version de <code>perf</code> et le CPU.</p>
 <h3 id="perf-recordperf-report-et-perf-top"><code>perf record</code>/<code>perf report</code> et <code>perf top</code></h3>
 <p>Le profilage par échantillonnage :</p>
 <pre><code class="language-bash">perf record -F 999 -g --call-graph dwarf -- taskset -c 4 ./app
@@ -555,6 +560,7 @@ perf annotate --symbol=hot_function --stdio
 perf top -C 4
 </code></pre>
 <p><code>-F 999</code> évite les fréquences synchronisées avec des motifs périodiques ; <code>--call-graph dwarf</code> donne des piles complètes mais coûte plus cher que <code>frame-pointer</code> (compilez avec <code>-fno-omit-frame-pointer</code> si acceptable) ou LBR. <code>perf record</code> enregistre des échantillons ; les fonctions courtes et rares peuvent être sous-représentées, et les optimisations (<code>-O2</code>, inlining) brouillent l'attribution. Pour un hot path, combinez <code>perf record</code> avec la lecture du code et les compteurs.</p>
+<p>Le choix de la fréquence d'échantillonnage est un compromis entre résolution et perturbation. À 999 Hz sur un processus qui traite 100 000 événements par seconde, un événement a environ 1 % de chance d'être échantillonné ; une fonction qui prend 5 % du temps sera vue environ 50 fois par seconde, ce qui suffit pour un profil, mais une fonction qui ne s'exécute que pendant une rafale de 10 ms peut être manquée ou surreprésentée selon la phase. Monter à 10 000 Hz augmente la probabilité de capturer les pics mais multiplie le coût des échantillons, des piles et des écritures ; le profil peut alors modifier le comportement mesuré, surtout avec <code>--call-graph dwarf</code> qui collecte beaucoup de données. Utilisez <code>perf record -g -F 999</code> pour un premier diagnostic, puis ciblez une fonction ou un intervalle avec <code>--start</code>/<code>--stop</code>, <code>perf probe</code> ou des tracepoints. Pour les piles, la méthode <code>dwarf</code> déroule la pile à partir des informations de débogage et fonctionne même sans frame pointer, au prix d'un volume important ; <code>fp</code> est plus rapide mais nécessite le frame pointer ; <code>lbr</code> (Last Branch Record) utilise un petit buffer matériel de branches récentes, très léger mais de profondeur limitée. Vérifiez dans <code>perf report</code> que le pourcentage de symboles inconnus n'est pas trop élevé : des symboles manquants signalent des binaires sans symbols, des JIT ou des modules noyau non résolus.</p>
 <p><code>perf annotate</code> permet de voir les instructions et les sources (si compilé avec <code>-g</code>) ; utile pour repérer une division, un accès mémoire non prévu ou une branche mal prédite. Pour les bibliothèques et le noyau, installez les debug symbols (<code>debuginfod</code>, <code>linux-image-*-dbgsym</code>).</p>
 <h3 id="perf-c2c-et-perf-mem"><code>perf c2c</code> et <code>perf mem</code></h3>
 <p><code>perf c2c</code> met en évidence les lignes partagées et les accès <code>HITM</code> (false sharing). <code>perf mem record</code>/<code>perf mem report</code> donne les accès mémoire (charges/stores) par adresse et par symbole, utile pour trouver les accès perdus. Ces outils dépendent du CPU et du noyau.</p>
@@ -566,6 +572,7 @@ perf top -C 4
 <li><strong><code>ltrace</code></strong>, wrappers malloc : pour les appels de bibliothèque et les allocations.</li>
 <li><strong><code>bpftrace</code>/<code>perf trace</code> en production</strong> : limitez la fréquence et la taille des buffers ; préférez les agrégations dans le noyau (histogrammes) plutôt que l'envoi de chaque événement en espace utilisateur.</li>
 </ul>
+<p>Pour choisir entre ces outils, pensez à ce que chacun coûte par événement. <code>strace</code> arrête le processus à chaque appel système (ptrace), copie les arguments et les résultats vers le traceur, puis reprend : un millier d'appels par seconde peut suffire à dégrader un service, et le profil temporel est fortement biaisé vers les syscalls qu'il observe. Il reste irremplaçable pour découvrir <em>quels</em> syscalls un code fait, surtout avec <code>strace -c</code> qui agrège les compteurs et les temps, ou <code>-e trace=...</code> pour filtrer. <code>bpftrace</code> compile un programme eBPF attaché à un tracepoint ou kprobe ; le programme tourne dans le noyau et n'agrandit pas le chemin si l'agrégation se fait dans une map (histogramme, compteur), mais chaque événement attaché a un coût d'exécution et une sonde sur une fonction très chaude (par exemple <code>sched_switch</code> ou une fonction appelée 100 000 fois par seconde) peut introduire des microsecondes. Préférez les tracepoints stables aux kprobes sur des fonctions internes du noyau, qui peuvent changer entre versions. <code>ftrace</code> est très léger quand on active peu d'événements, mais le buffer circulaire par cœur et la conversion en texte au report peuvent produire des volumes importants ; limitez la durée et filtrez par PID ou par CPU. En production, collectez des agrégats (histogrammes, compteurs) plutôt que des traces brutes, et comparez la latence avec et sans instrumentation pour vérifier que le biais reste acceptable.</p>
 <h3 id="outils-de-validation-et-de-desassemblage">Outils de validation et de désassemblage</h3>
 <ul>
 <li><code>objdump -d</code>, <code>perf annotate</code>, <code>llvm-mca</code> (modèle de prédiction de débit sur microarchitecture), Compiler Explorer ; pour vérifier que le code attendu est généré.</li>
@@ -585,6 +592,7 @@ perf top -C 4
 <li><strong>Formuler une hypothèse et tester</strong> : une modification à la fois, A/B/A/B, mesure sur plusieurs runs. Si le résultat n'est pas reproductible, ne concluez pas.</li>
 <li><strong>Documenter et automatiser</strong> : enregistrer la configuration, la version du code, les paramètres, les métriques et la décision. Ajouter un test de non-régression si possible.</li>
 </ol>
+<p>Un exemple d'application de cette méthode éclaire l'importance de l'étape 3. Supposons qu'un service signale un p99.9 de 2 ms alors que la moyenne est de 40 µs et que le CPU n'est pas saturé. Si l'horodatage est pris uniquement à l'entrée et à la sortie du parseur, la latence d'attente dans la file réseau et la latence de réveil sont invisibles ; le p99.9 mesuré peut sembler bon alors que l'expérience utilisateur est mauvaise, ou inversement un pic de 2 ms peut être entièrement dû à l'attente avant l'entrée dans le parseur. En segmentant le chemin avec des horodatages peu coûteux (arrivée dans le buffer RX, début de parsing, fin de parsing, décision, émission), on localise l'étage où la queue apparaît. Si la queue est dans l'étage d'attente, regardez la profondeur de file, le débit d'arrivée, les réveils et les context switches ; si elle est dans le parsing, regardez les cache/TLB misses et le code ; si elle est dans l'émission, regardez les syscalls, les verrous et la NIC. Un compteur agrégé seul (par exemple <code>LLC-load-misses</code>) ne prouve pas la causalité : il faut montrer que le pic de latence coïncide avec une hausse du compteur ou avec un événement de trace sur la même fenêtre temporelle. Pour établir la causalité, modifiez une seule chose (par exemple préchargez le buffer ou déplacez l'IRQ) et vérifiez que le pic disparaît et que le compteur associé baisse. Si les deux changent ensemble mais que le pic persiste, l'hypothèse est incomplète. Enfin, méfiez-vous des moyennes globales sur une fenêtre trop longue : un pic de 2 ms toutes les 10 secondes représente une faible contribution à la moyenne mais domine le p99.9 ; calculez toujours les métriques sur des fenêtres glissantes et gardez le nombre d'événements par fenêtre.</p>
 <p><strong>Cas typiques</strong> :</p>
 <ul>
 <li><strong>Pics périodiques</strong> : timers, <code>khugepaged</code>, <code>kswapd</code>, <code>rcu</code>, cron, sauvegarde, logrotate, GC, rééquilibrage. Corréler les horodatages avec les logs noyau (<code>dmesg -T</code>), <code>ftrace</code>, <code>trace-cmd</code>.</li>
@@ -607,7 +615,38 @@ perf top -C 4
 <li>Formuler et tester une hypothèse (par exemple THP/khugepaged, IRQ non routée, IRQ storm, mauvaise affinité, verrou, allocation) ; une modification à la fois, répétée.</li>
 <li>Documenter la cause racine, le correctif, les mesures avant/après et la prévention (test, alerte, configuration).</li>
 </ol>
-<h2 id="95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</h2>
+<h2 id="95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour <code>perf</code></h2>
+<p>Ce programme effectue des accès aléatoires dans un tableau de 256 MiB, donc largement au-delà des caches. Il produit un profil lisible avec <code>perf record</code> et <code>perf report</code> et montre la différence entre une moyenne et un profil d'échantillonnage.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    size_t n = 256UL &lt;&lt; 20;
+    unsigned char *p = malloc(n);
+    if (!p) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; n; i += 4096) p[i] = (unsigned char)(i &gt;&gt; 12);
+
+    uint64_t x = 1, acc = 0;
+    for (uint64_t i = 0; i &lt; 50000000ULL; i++) {
+        x = x * 6364136223846793005ULL + 1;
+        acc += p[(x &gt;&gt; 20) &amp; (n - 1)];
+    }
+    printf(&quot;checksum=%llu\n&quot;, (unsigned long long)acc);
+    return 0;
+}
+</code></pre>
+<p>Compilez avec symboles et lancez les outils :</p>
+<pre><code class="language-bash">gcc -O2 -g -fno-omit-frame-pointer -Wall -Wextra -o /tmp/cache_thrash /tmp/cache_thrash.c
+taskset -c 2 /tmp/cache_thrash
+perf stat -e cycles,instructions,cache-references,cache-misses,LLC-loads,LLC-load-misses,branches,branch-misses \
+  taskset -c 2 /tmp/cache_thrash
+perf record -F 999 -g --call-graph dwarf -o /tmp/perf.data -- taskset -c 2 /tmp/cache_thrash
+perf report -i /tmp/perf.data --stdio --no-children --percent-limit 1
+perf annotate -i /tmp/perf.data --stdio --symbol=main
+</code></pre>
+<p>Le profil doit concentrer les échantillons sur l'accès <code>acc += p[...]</code> et ses alentours (chargement dépendant de <code>x</code>), avec un taux de misses LLC élevé. Remplacez l'index aléatoire par un parcours séquentiel (<code>p[i &amp; (n - 1)]</code>) et comparez <code>perf stat</code> : les miss LLC et la durée changent, ce qui valide que le symptôme vient bien du motif d'accès. Utilisez <code>perf report --sort=symbol</code> ou <code>--sort=dso</code> selon que vous cherchez une fonction ou une bibliothèque, et <code>perf script</code> pour exporter les échantillons vers un tableur.</p>
+<h2 id="96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi la moyenne de latence est-elle insuffisante pour un système HFT ?</li>
 <li>Qu'est-ce que la coordinated omission et comment la corrige-t-on ?</li>

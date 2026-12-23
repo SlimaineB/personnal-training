@@ -16,6 +16,10 @@ En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data ra
 
 **Un bloc `unsafe` n'est pas un checked-out magique** : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les **invariants de sûreté** (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire `// SAFETY:` expliquant pourquoi les conditions sont remplies ; une API `unsafe fn` doit documenter ses préconditions dans une section `# Safety` (et Clippy `missing_safety_doc` le rappelle).
 
+La bonne façon de raisonner est de distinguer **ce que le compilateur prouve** et **ce que vous devez prouver**. Le compilateur garantit qu'une référence valide ne pointe pas vers un objet détruit, que deux `&mut` ne s'aliassent pas en code sûr, que les accès indexés sont dans les bornes, que les types sont correctement alignés et que les threads ne partagent pas de données non `Sync`. Un pointeur brut (`*const T`, `*mut T`) peut être nul, non aligné, pendant ou pointer vers de la mémoire non initialisée : le compilateur ne sait rien de sa validité, et le déréférencement est `unsafe`. Un bloc `unsafe` est donc une promesse que **vous** faites au compilateur : « les conditions que tu ne peux pas vérifier sont vraies ici ». Si la promesse est fausse, le comportement indéfini peut se manifester bien plus tard, dans du code sûr qui consomme la valeur, ou être « optimisé » de façon surprenante par LLVM. Une bonne API Rust ne demande pas à l'appelant de faire confiance à un pointeur sans contrat : elle encapsule l'`unsafe` dans une petite fonction qui valide ou documente ses préconditions, et expose une interface sûre (`&[T]`, `Result`, itérateur) au reste du programme.
+
+Deux règles pratiques limitent les dégâts. Premièrement, concentrez l'`unsafe` dans un module ou une crate dédiée, avec des tests Miri/sanitizers et une revue explicite ; ne dispersez pas des blocs `unsafe` dans le code métier. Deuxièmement, écrivez les invariants sous forme de commentaires `// SAFETY:` et de tests : par exemple, « `len` est la taille réelle de l'allocation et les `len` éléments sont initialisés », « `ptr` provient de `Box::into_raw` et n'est utilisé qu'une fois », « la callback ne peut pas paniquer et ne rappelle pas le même module ». Si vous ne pouvez pas formuler l'invariant précisément, c'est souvent que l'abstraction est trop basse et qu'il faut utiliser une bibliothèque ou une API sûre à la place. Pour les conversions de types, préférez `from_le_bytes`, `bytemuck`, `TryFrom` ; pour les buffers non initialisés, `MaybeUninit` exige de suivre l'initialisation élément par élément et de ne jamais créer de référence vers des octets non initialisés, même en lecture.
+
 **Exemples typiques** :
 
 ```rust
@@ -55,6 +59,45 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 **Callbacks** : `extern "C" fn` (pas de closure capturante) ; passer un pointeur `void*`/`user_data` et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière `extern "C"` sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans `catch_unwind`, ou utilisez `extern "C-unwind"` seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (`Mutex`) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).
 
 **Erreurs** : conventions C (code de retour, `errno`, pointeur d'erreur) ; ne perdez pas le contexte. `std::io::Error::last_os_error()` pour `errno` ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.
+
+### Exemple complet C et Rust
+
+Plutôt qu'un fragment, voici un exemple minimal compilable qui appelle une fonction C depuis Rust. Créez un répertoire de travail avec les deux fichiers suivants :
+
+```c
+/* petit.c */
+#include <stdint.h>
+
+int32_t addition(int32_t a, int32_t b) {
+    return a + b;
+}
+```
+
+```rust
+// src/main.rs
+#[link(name = "petit")]
+extern "C" {
+    fn addition(a: i32, b: i32) -> i32;
+}
+
+fn main() {
+    // SAFETY: addition est une fonction C pure, sans état ni pointeur,
+    // et les entiers i32 ont la même ABI que int32_t sur la cible.
+    let resultat = unsafe { addition(2, 3) };
+    println!("2 + 3 = {resultat}");
+}
+```
+
+Compilez et exécutez depuis la racine du répertoire :
+
+```bash
+gcc -O2 -fPIC -c petit.c -o petit.o
+ar rcs libpetit.a petit.o
+rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
+./demo_ffi
+```
+
+La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour ce cas précis : la fonction C ne manipule que des entiers par valeur (pas de pointeurs, pas de chaînes, pas de callbacks), la signature Rust correspond exactement à l'ABI C (`i32` ↔ `int32_t`), et aucune ressource n'est allouée ou libérée à travers la frontière. Dès que vous passez des pointeurs, des chaînes ou des callbacks, le contrat devient beaucoup plus délicat : il faut définir qui possède la mémoire, jusqu'à quand un pointeur reste valide, comment une erreur C est renvoyée et comment empêcher une panique Rust de traverser `extern "C"`. En pratique, exposez toujours une petite API Rust sûre au-dessus de la frontière et gardez les appels `unsafe` dans ce module ; pour un projet Cargo, `build.rs` avec la crate `cc` compile `petit.c`, `bindgen` génère les déclarations et `cargo test` exécute les tests d'intégration. Attention à la cible : sur 32 bits ou une architecture différente, `i32`/`int32_t` restent compatibles, mais `usize`, `long` ou les enums peuvent changer de taille ; utilisez `core::ffi::c_int`, `c_char`, `c_void` et vérifiez les tailles avec `std::mem::size_of`.
 
 **Outils** :
 

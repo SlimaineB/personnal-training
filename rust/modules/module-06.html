@@ -477,6 +477,8 @@ body.drawer-open{overflow:hidden}
 <h2 id="61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h2>
 <p>En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). <code>unsafe</code> permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc <code>unsafe</code> peut appeler des fonctions <code>unsafe</code>, déréférencer des pointeurs bruts, accéder à des champs <code>union</code>, utiliser <code>transmute</code>, <code>from_raw_parts</code>, <code>get_unchecked</code>, implémenter des traits <code>unsafe</code> (<code>Send</code>, <code>Sync</code>), etc.</p>
 <p><strong>Un bloc <code>unsafe</code> n'est pas un checked-out magique</strong> : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les <strong>invariants de sûreté</strong> (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les conditions sont remplies ; une API <code>unsafe fn</code> doit documenter ses préconditions dans une section <code># Safety</code> (et Clippy <code>missing_safety_doc</code> le rappelle).</p>
+<p>La bonne façon de raisonner est de distinguer <strong>ce que le compilateur prouve</strong> et <strong>ce que vous devez prouver</strong>. Le compilateur garantit qu'une référence valide ne pointe pas vers un objet détruit, que deux <code>&amp;mut</code> ne s'aliassent pas en code sûr, que les accès indexés sont dans les bornes, que les types sont correctement alignés et que les threads ne partagent pas de données non <code>Sync</code>. Un pointeur brut (<code>*const T</code>, <code>*mut T</code>) peut être nul, non aligné, pendant ou pointer vers de la mémoire non initialisée : le compilateur ne sait rien de sa validité, et le déréférencement est <code>unsafe</code>. Un bloc <code>unsafe</code> est donc une promesse que <strong>vous</strong> faites au compilateur : « les conditions que tu ne peux pas vérifier sont vraies ici ». Si la promesse est fausse, le comportement indéfini peut se manifester bien plus tard, dans du code sûr qui consomme la valeur, ou être « optimisé » de façon surprenante par LLVM. Une bonne API Rust ne demande pas à l'appelant de faire confiance à un pointeur sans contrat : elle encapsule l'<code>unsafe</code> dans une petite fonction qui valide ou documente ses préconditions, et expose une interface sûre (<code>&amp;[T]</code>, <code>Result</code>, itérateur) au reste du programme.</p>
+<p>Deux règles pratiques limitent les dégâts. Premièrement, concentrez l'<code>unsafe</code> dans un module ou une crate dédiée, avec des tests Miri/sanitizers et une revue explicite ; ne dispersez pas des blocs <code>unsafe</code> dans le code métier. Deuxièmement, écrivez les invariants sous forme de commentaires <code>// SAFETY:</code> et de tests : par exemple, « <code>len</code> est la taille réelle de l'allocation et les <code>len</code> éléments sont initialisés », « <code>ptr</code> provient de <code>Box::into_raw</code> et n'est utilisé qu'une fois », « la callback ne peut pas paniquer et ne rappelle pas le même module ». Si vous ne pouvez pas formuler l'invariant précisément, c'est souvent que l'abstraction est trop basse et qu'il faut utiliser une bibliothèque ou une API sûre à la place. Pour les conversions de types, préférez <code>from_le_bytes</code>, <code>bytemuck</code>, <code>TryFrom</code> ; pour les buffers non initialisés, <code>MaybeUninit</code> exige de suivre l'initialisation élément par élément et de ne jamais créer de référence vers des octets non initialisés, même en lecture.</p>
 <p><strong>Exemples typiques</strong> :</p>
 <pre><code class="language-rust">// SAFETY: ptr est non nul, aligné et pointe vers un u32 valide passé par FFI.
 let value = unsafe { *ptr };
@@ -502,6 +504,35 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 <p><strong>Mémoire et propriété</strong> : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par <code>drop</code> de Rust, sauf API explicite (par exemple <code>foo_free</code>). Si Rust allocates pour C (<code>Box::into_raw</code>, <code>CString::into_raw</code>), la libération doit correspondre (reprendre le <code>Box</code>/<code>CString</code> via <code>from_raw</code> et drop). Ne mélangez pas les allocateurs (<code>malloc</code>/<code>free</code> vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.</p>
 <p><strong>Callbacks</strong> : <code>extern "C" fn</code> (pas de closure capturante) ; passer un pointeur <code>void*</code>/<code>user_data</code> et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière <code>extern "C"</code> sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans <code>catch_unwind</code>, ou utilisez <code>extern "C-unwind"</code> seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (<code>Mutex</code>) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).</p>
 <p><strong>Erreurs</strong> : conventions C (code de retour, <code>errno</code>, pointeur d'erreur) ; ne perdez pas le contexte. <code>std::io::Error::last_os_error()</code> pour <code>errno</code> ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.</p>
+<h3 id="exemple-complet-c-et-rust">Exemple complet C et Rust</h3>
+<p>Plutôt qu'un fragment, voici un exemple minimal compilable qui appelle une fonction C depuis Rust. Créez un répertoire de travail avec les deux fichiers suivants :</p>
+<pre><code class="language-c">/* petit.c */
+#include &lt;stdint.h&gt;
+
+int32_t addition(int32_t a, int32_t b) {
+    return a + b;
+}
+</code></pre>
+<pre><code class="language-rust">// src/main.rs
+#[link(name = &quot;petit&quot;)]
+extern &quot;C&quot; {
+    fn addition(a: i32, b: i32) -&gt; i32;
+}
+
+fn main() {
+    // SAFETY: addition est une fonction C pure, sans état ni pointeur,
+    // et les entiers i32 ont la même ABI que int32_t sur la cible.
+    let resultat = unsafe { addition(2, 3) };
+    println!(&quot;2 + 3 = {resultat}&quot;);
+}
+</code></pre>
+<p>Compilez et exécutez depuis la racine du répertoire :</p>
+<pre><code class="language-bash">gcc -O2 -fPIC -c petit.c -o petit.o
+ar rcs libpetit.a petit.o
+rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
+./demo_ffi
+</code></pre>
+<p>La sortie attendue est <code>2 + 3 = 5</code>. Trois points rendent cet exemple sûr pour ce cas précis : la fonction C ne manipule que des entiers par valeur (pas de pointeurs, pas de chaînes, pas de callbacks), la signature Rust correspond exactement à l'ABI C (<code>i32</code> ↔ <code>int32_t</code>), et aucune ressource n'est allouée ou libérée à travers la frontière. Dès que vous passez des pointeurs, des chaînes ou des callbacks, le contrat devient beaucoup plus délicat : il faut définir qui possède la mémoire, jusqu'à quand un pointeur reste valide, comment une erreur C est renvoyée et comment empêcher une panique Rust de traverser <code>extern "C"</code>. En pratique, exposez toujours une petite API Rust sûre au-dessus de la frontière et gardez les appels <code>unsafe</code> dans ce module ; pour un projet Cargo, <code>build.rs</code> avec la crate <code>cc</code> compile <code>petit.c</code>, <code>bindgen</code> génère les déclarations et <code>cargo test</code> exécute les tests d'intégration. Attention à la cible : sur 32 bits ou une architecture différente, <code>i32</code>/<code>int32_t</code> restent compatibles, mais <code>usize</code>, <code>long</code> ou les enums peuvent changer de taille ; utilisez <code>core::ffi::c_int</code>, <code>c_char</code>, <code>c_void</code> et vérifiez les tailles avec <code>std::mem::size_of</code>.</p>
 <p><strong>Outils</strong> :</p>
 <ul>
 <li><code>bindgen</code> : génère les bindings à partir des en-têtes C (build.rs), avec <code>allowlist_*</code>, <code>layout_tests</code>, <code>derive_*</code> ; vérifiez les types générés, en particulier les callbacks et les unions.</li>

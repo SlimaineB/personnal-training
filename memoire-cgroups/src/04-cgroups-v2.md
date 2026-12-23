@@ -24,6 +24,29 @@ Règles fondamentales :
 
 **systemd** : chaque unité a un cgroup `/sys/fs/cgroup/system.slice/<unit>` (ou `user.slice`, etc.) ; les directives `MemoryMax=`, `MemoryHigh=`, `MemoryLow=`, `MemoryMin=`, `MemorySwapMax=`, `CPUQuota=`, `TasksMax=`, `Delegate=`, `KillMode=`, `ManagedOOM*=` configurent les limites. `systemctl set-property <unit> MemoryMax=1G` applique à chaud (et persiste dans `/etc/systemd/system.control`). Les slices permettent de regrouper (par exemple `system.slice/kubepods.slice`). Les runtimes de conteneurs créent des cgroups enfants (souvent via systemd) pour chaque conteneur et chaque pod.
 
+**Sous le capot : kernfs, cgroup et css_set.** Les répertoires de `/sys/fs/cgroup` ne sont pas des répertoires sur disque : ce sont des nœuds **kernfs** générés par le noyau. Chaque cgroup est représenté par un `struct cgroup` ; les tâches sont rattachées via un `css_set` qui contient un `cgroup_subsys_state` par contrôleur actif (mémoire, CPU, io, etc.). Déplacer un processus dans `cgroup.procs` ne change pas son identité : le noyau modifie son `css_set`, puis attache les threads au nouveau cgroup pour chaque contrôleur. Pour un contrôleur comme `memory`, cela a un effet immédiat sur la comptabilité : les pages déjà chargées ne sont pas rétroactivement déplacées vers le nouveau cgroup dans le cas général, mais les allocations suivantes le sont. Pour le CPU ou l'io, les attributs de tâche sont mis à jour au moment de la migration.
+
+La règle **no internal processes** découle du modèle de distribution : un parent qui active `memory` dans `cgroup.subtree_control` ne fait pas de gestion mémoire directe, il répartit la ressource entre ses enfants. Si des processus vivaient à la fois dans le parent et dans un enfant, la part du parent serait ambiguë (le parent et l'enfant se disputeraient la même enveloppe) et les limites hiérarchiques perdraient leur sens. Le noyau refuse donc d'écrire un PID dans le `cgroup.procs` d'un cgroup non racine qui distribue déjà un contrôleur de domaine, avec `EBUSY` ; il faut créer un enfant feuille et y déplacer le processus. Inversement, `memory` (contrôleur de domaine) ne peut pas être activé dans un sous-arbre `threaded` ; seuls des contrôleurs compatibles threads (typiquement `cpu` et `pids`) y fonctionnent.
+
+Voici une hiérarchie minimale et sa lecture :
+
+```text
+/ (racine, cgroup.controllers: cpuset cpu io memory pids)
+  /system.slice (controllers: cpuset cpu io memory pids)
+     subtree_control: +cpu +memory +pids
+    /system.slice/nginx.service (contrôleurs actifs : cpu, memory, pids)
+       cgroup.procs contient les PID de nginx
+    /system.slice/kubepods.slice
+       subtree_control: +memory +pids
+       /system.slice/kubepods.slice/kubepods-burstable.slice
+          /.../kubepods-burstable-pod<uid>.slice
+             /.../cri-containerd-<id>.scope  (memory.max écrit ici)
+```
+
+Les contrôleurs listés dans `cgroup.controllers` d'un cgroup sont **disponibles** parce que son parent les a activés dans son propre `cgroup.subtree_control` ; ceux que ce cgroup active ensuite dans son `cgroup.subtree_control` deviennent disponibles pour ses enfants. Activer `memory` dans `subtree_control` ne signifie pas que le parent est lui-même soumis à une limite : ça signifie qu'il expose le contrôleur à ses enfants. C'est une source fréquente de confusion quand on cherche où lire `memory.max` : la limite se trouve sur le cgroup cible, pas sur le parent qui a distribué le contrôleur.
+
+**Namespaces de cgroup.** Un namespace de cgroup (`cgroupns`) virtuaise la racine visible : un processus dans un namespace privé voit son cgroup de délégation comme `/sys/fs/cgroup` et lit `0::/` dans `/proc/self/cgroup`. Le montage `cgroup2` avec `nsdelegate` empêche un processus dans un namespace de remonter ou de modifier des cgroups situés hors de sa racine visible. Un conteneur qui tourne avec le namespace de l'hôte (`--cgroupns=host`) voit la vraie hiérarchie et, s'il a les droits, peut écrire dans les fichiers de contrôle de l'hôte : c'est une brèche d'isolation, pas un raccourci de diagnostic. Pour vérifier ce que voit un processus, comparez `cat /proc/<pid>/cgroup` et `cat /proc/<pid>/mountinfo | grep cgroup2` sur l'hôte et dans le conteneur.
+
 **Commandes de base** :
 
 ```bash
@@ -62,6 +85,34 @@ Dans un cgroup v2 avec le contrôleur `memory` activé :
 
 **Comptabilité** : `memory.current` inclut la mémoire des processus (anon, file mappé, shmem, piles, tables de pages, slab associés, sockets, etc.) selon les règles du noyau. Le page cache est compté dans le cgroup qui a amené la page (ou celui qui l'a allouée), avec des subtilités : un fichier lu par un conteneur peut être compté dans son cgroup puis réattribué/changé lors de l'éviction ou du chargement par un autre. Les pages `shmem` sont comptées dans le cgroup créateur ; c'est pourquoi un volume `/dev/shm` partagé ou des `tmpfs` peuvent créer des surprises entre conteneurs. Le slab et les structures noyau sont partiellement comptés (`kernel`, `slab`, `sock`, `pagetables`) ; `memory.stat` détaille.
 
+**Lire `memory.stat` sans additionner n'importe quoi.** Un relevé réel ressemble à ceci (octets) :
+
+```text
+anon                 314572800   # 300 Mio anonymes (tas, piles, mmap privés)
+file                 209715200   # 200 Mio de page cache fichier, shmem inclus
+kernel                83886080   # 80 Mio de mémoire noyau comptabilisée
+kernel_stack           2097152   # 2 Mio de piles noyau des threads
+pagetables              4194304   # 4 Mio de tables de pages
+slab                   5242880   # 5 Mio de slab attribué à ce cgroup
+sock                    131072   # 128 Kio de structures/buffers de sockets
+shmem                 104857600   # 100 Mio de tmpfs/shmem, déjà compris dans `file`
+file_mapped             1048576   # 1 Mio de page cache réellement mappé
+file_dirty              262144   # 256 Kio sales à écrire
+file_writeback               0
+inactive_anon        104857600
+active_anon          209715200
+inactive_file        104857600   # candidat idéal au reclaim (propre, froid)
+active_file           52428800
+unevictable                  0
+thp_fault_alloc              0
+```
+
+Trois règles de lecture évitent 90 % des erreurs. D'abord, `shmem` est un **sous-ensemble** de `file` : additionner `anon + file + shmem` double les pages tmpfs. Ensuite, `slab`, `sock`, `pagetables` et `kernel_stack` sont déjà compris dans `kernel` (et `memory.current` agrège anon + file + kernel, aux arrondis et postes près) ; additionner le détail et le total double une partie du noyau. Enfin, `memory.current` ne contient pas le swap : l'usage total d'un cgroup pour l'anonyme est borné par `memory.max` en RAM et par `memory.swap.max` pour la partie swappée ; le swap courant se lit dans `memory.swap.current`. Un cgroup avec `memory.max=200M` et `memory.swap.max=0` ne peut donc pas conserver plus de 200 Mio d'anonyme vivant et tuera un processus dès que l'anonyme approche la limite, alors qu'un `memory.swap.max=200M` lui permet de conserver jusqu'à 200 Mio d'anonyme en RAM et 200 Mio en swap, soit 400 Mio d'anonyme vivant au total, au prix d'I/O de swap.
+
+Le reclaim décide à partir des listes `inactive_file`/`active_file` et `inactive_anon`/`active_anon` ; `workingset_refault_file` et `workingset_refault_anon` comptent les pages récupérées puis rechargées, signe que le working set dépasse la limite ou que le reclaim a évincé des pages encore utiles. `file_dirty` et `file_writeback` exposent le cache en attente d'écriture : s'ils persistent près de la limite, le cgroup peut être bloqué en reclaim et déclencher du PSI ou un OOM alors que la majorité du compteur est classée `file` récupérable. Les compteurs `pgscan`, `pgsteal`, `pgfault`, `pgmajfault` sont cumulatifs depuis la création du cgroup ; lisez-les en delta.
+
+**Événements et propagation hiérarchique.** `memory.events` agrège les événements du cgroup **et de ses descendants** ; `memory.events.local` ne compte que ceux du cgroup lui-même. Si un pod contient plusieurs conteneurs, l'OOM d'un conteneur incrémente `oom`/`oom_kill` dans le cgroup du conteneur, puis remonte dans le pod et dans les ancêtres. C'est souvent la seule trace après redémarrage : un conteneur tué et recréé peut avoir disparu avant votre enquête, mais le cgroup parent et `dmesg` gardent la trace. `memory.peak` suit le maximum atteint depuis la création ; il faut le remettre à zéro (par écriture `0`, si supporté) après une mise en service ou un changement de charge pour éviter qu'un ancien pic ne fausse indéfiniment l'analyse. `memory.events high` comptabilise les épisodes de throttling par `memory.high` : un compteur qui ne cesse d'augmenter en heures creuses signale un seuil mal placé ou une fuite.
+
 **Hiérarchie** : les limites d'un enfant s'appliquent en plus de celles du parent ; un parent avec `memory.max` bas peut déclencher un OOM de ses descendants même si l'enfant a de la marge. `memory.low`/`min` protègent contre le reclaim exercé par les **ancêtres** ; ils ne protègent pas contre le dépassement de sa propre `memory.max`. `memory.high` est souvent plus utile qu'un `max` dur pour lisser la pression sans tuer, mais il peut throttler fortement.
 
 **Exemple de création manuelle** (machine de test, root) :
@@ -86,6 +137,10 @@ cat demo/memory.current demo/memory.stat | head
 ## 4.3 Délégation, runtimes et conteneurs
 
 **Délégation** : pour qu'un service non-root puisse créer des cgroups enfants (par exemple un runtime de conteneurs rootless), le parent doit déléguer : `chown` du répertoire et des fichiers de contrôle à l'utilisateur, et l'utilisateur peut alors écrire `cgroup.subtree_control` et créer des sous-cgroupes. systemd `Delegate=yes` configure cela pour une unité ; le service doit avoir les droits sur les fichiers (`cgroup.procs`, `cgroup.threads`, `cgroup.subtree_control`, `cgroup.controllers` et les fichiers de contrôle des enfants). Les contrôleurs disponibles dans le sous-arbre dépendent de ce que le parent a activé ; la délégation ne donne pas accès à des contrôleurs non activés.
+
+**Portée exacte de la délégation.** Donner les droits sur le répertoire délégué ne donne pas les droits sur le parent ni sur la racine : un service délégaté peut créer des enfants sous son propre cgroup, écrire leurs limites (`memory.max`, `memory.high`, etc.), y déplacer ses processus et utiliser `cgroup.kill` ou `cgroup.freeze` dans ce sous-arbre, mais ne peut pas élargir `cgroup.controllers` au-delà de ce que son parent a activé ni remonter ses tâches. Avec systemd, `Delegate=yes` (ou `Delegate=memory pids` pour restreindre) chown le répertoire de l'unité et les fichiers nécessaires ; sur les versions récentes, `DelegateSubgroup=group` place le processus principal dans un sous-cgroup `group` pour que l'unité elle-même puisse distribuer les contrôleurs sans violer la règle *no internal processes*. Un service qui utilise ce mode doit donc créer ses sous-cgroupes sous `group`, pas directement dans le cgroup de l'unité. Les étapes manuelles équivalentes consistent à créer un cgroup parent, activer les contrôleurs dans son `subtree_control`, puis `chown` récursivement la propriété du répertoire et des fichiers de contrôle à l'utilisateur cible ; vérifiez toujours avec `ls -l` et un test d'écriture réel, car un `chown` incomplet produit des `EACCES` trompeurs.
+
+Les runtimes de conteneurs s'appuient sur ce contrat. Avec le driver systemd de kubelet/containerd, les cgroups sont créés sous forme d'unités/scopes transitoires gérés par systemd (`kubepods.slice`, puis `kubepods-burstable.slice`, puis un scope par pod), ce qui garantit que systemd et le runtime ne se marchent pas dessus et que les limites survivent aux redémarrages du runtime. Avec le driver `cgroupfs`, le runtime crée directement les répertoires sous le cgroup du pod ; cela fonctionne mais se combine mal avec la gestion systemd et complique la délégation, d'où la recommandation d'utiliser `systemd` sur cgroup v2. Dans les deux cas, le runtime écrit les limites dans le cgroup du conteneur, déplace le processus dans `cgroup.procs`, puis un namespace de cgroup permet au processus de voir ce sous-arbre comme sa racine. En rootless, l'utilisateur doit avoir reçu une délégation systemd (`systemd-run --user` ou un scope délégué) et un namespace utilisateur pour que `UID 0` dans le conteneur puisse écrire les fichiers de contrôle sans être root sur l'hôte.
 
 **Docker/containerd** : chaque conteneur a son cgroup (souvent `/sys/fs/cgroup/system.slice/docker-<id>.scope` ou `kubepods.slice/...`), avec les limites passées (`--memory`, `--memory-swap`, `--memory-reservation`, `--oom-kill-disable` déconseillé). Le runtime écrit les limites, place le processus dans le cgroup et monte un namespace de cgroup (`cgroupns`) pour que le conteneur voie son propre sous-arbre. **Attention** : si vous montez `/sys/fs/cgroup` dans le conteneur avec `cgroupns=host`, le conteneur voit la hiérarchie de l'hôte et peut tenter de la modifier ; privilégiez les namespaces privés et les droits minimaux.
 
@@ -116,6 +171,64 @@ Pendant le `sleep`, trouvez le cgroup (`systemd-cgls` ou `systemctl show -p Cont
 **Étape 5 — Nettoyage**. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (`rmdir` ou `systemctl stop memdemo`). Ne laissez pas de limites ou de processus orphelins.
 
 **Critères de réussite** : vous savez créer un cgroup, activer un contrôleur pour ses enfants, déléguer, lire les compteurs et expliquer `memory.high` vs `memory.max`.
+
+### Programme et commandes prêts à copier
+
+Ce programme alloue et touche un nombre configurable de MiB, puis attend. Il sert à peupler un cgroup et à lire ses compteurs pendant qu'il est vivant.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+int main(int argc, char **argv) {
+    size_t mb = argc > 1 ? strtoul(argv[1], NULL, 10) : 128;
+    int hold = argc > 2 ? atoi(argv[2]) : 30;
+    char **chunks = calloc(mb, sizeof(*chunks));
+    if (!chunks) { perror("calloc"); return 1; }
+    for (size_t i = 0; i < mb; i++) {
+        chunks[i] = malloc(1UL << 20);
+        if (!chunks[i]) { perror("malloc"); return 1; }
+        memset(chunks[i], 1, 1UL << 20);
+        if ((i + 1) % 32 == 0) printf("%zu MiB touchés\n", i + 1);
+    }
+    printf("pid=%d maintenu %d s\n", getpid(), hold);
+    fflush(stdout);
+    sleep(hold);
+    return 0;
+}
+```
+
+Compilez, créez un scope systemd limité, puis inspectez le cgroup :
+
+```bash
+gcc -O2 -Wall -Wextra -o /tmp/cgalloc /tmp/cgalloc.c
+sudo systemd-run --unit=cgdemo --collect \
+  -p MemoryHigh=180M -p MemoryMax=256M -p MemorySwapMax=0 \
+  /tmp/cgalloc 220 60
+CG=$(systemctl show -p ControlGroup --value cgdemo.service | sed 's#^/##')
+echo "/sys/fs/cgroup/$CG"
+for f in memory.current memory.peak memory.high memory.max memory.events memory.pressure; do
+  echo "== $f =="
+  cat "/sys/fs/cgroup/$CG/$f"
+done
+grep -E 'anon |file |shmem |slab |inactive_file |active_file' "/sys/fs/cgroup/$CG/memory.stat"
+sudo systemctl stop cgdemo.service
+```
+
+`memory.max=256M` est la limite dure ; `memory.high=180M` déclenche le reclaim et le throttling avant d'atteindre `max`. Le programme demande 220 MiB : il doit ralentir autour de `high`, mais peut encore progresser jusqu'à `max`. Regardez `memory.events` (`high`, `max`) augmenter. Pour tester `memory.oom.group=1`, ajoutez `-p MemoryOOMGroup=yes` et une demande supérieure à `max` (par exemple `300`) : le noyau tue alors tout le cgroup plutôt qu'un seul processus.
+
+Si `systemd-run` n'est pas disponible (conteneur sans systemd), créez le cgroup à la main sur une machine de test :
+
+```bash
+sudo mkdir -p /sys/fs/cgroup/cgdemo
+echo '+memory' | sudo tee /sys/fs/cgroup/cgroup.subtree_control
+echo 256M | sudo tee /sys/fs/cgroup/cgdemo/memory.max
+echo 180M | sudo tee /sys/fs/cgroup/cgdemo/memory.high
+echo 0 | sudo tee /sys/fs/cgroup/cgdemo/memory.swap.max
+sudo sh -c 'echo $$ > /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 220 60'
+```
 
 ### Dépannage
 

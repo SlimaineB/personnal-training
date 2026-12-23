@@ -5,7 +5,11 @@
 
 ## 1.1 Cartographier la surface d'attaque
 
-Avant de durcir, listez ce qui est exposé et à qui.
+Durcir un cluster ne consiste pas à cocher une liste de flags : il faut d'abord comprendre **qui peut parler à quoi, avec quelle identité, et par quel chemin**. Un composant qui n'est pas joignable n'a pas besoin d'être parfaitement configuré ; à l'inverse, un port ouvert avec une authentification faible devient une porte d'entrée même si tout le reste du cluster est verrouillé. La cartographie sert donc à prioriser : on protège d'abord ce qui est exposé au réseau ou qui détient une identité puissante, puis on réduit la surface du reste.
+
+Pensez en **zones de confiance** plutôt qu'en liste de composants. Le plan de contrôle est la zone qui décide ; les nœuds sont la zone qui exécute et qui détient souvent des credentials cloud ; les charges sont la zone la moins fiable, car elles exécutent du code applicatif et peuvent être compromises ; la chaîne logistique est la zone qui alimente toutes les autres. Une compromission se propage rarement par un seul saut : elle combine un accès initial (une image piégée, un Pod exposé), un mouvement latéral (réseau plat, jeton de ServiceAccount trop large) et une persistance (webhook, DaemonSet, Secret modifié). La surface d'attaque est donc le produit de ces chemins, pas seulement la somme des ports ouverts.
+
+La table ci-dessous donne une lecture initiale. Pour chaque ligne, demandez-vous : « si cet élément est compromis, quelles données puis-je lire, quelles actions puis-je faire, et comment puis-je rebondir vers un autre nœud ou vers le cloud ? ». C'est cette question qui guide le choix des contrôles et l'ordre du TP.
 
 | Surface | Composants | Risque principal |
 |---|---|---|
@@ -25,9 +29,17 @@ kubectl get clusterrolebindings,rolebindings -A
 kubectl api-resources | grep -Ei 'networkpolicy|podsecurity|gateway|admission'
 ```
 
+Ces commandes ne sont pas une checklist à copier : elles répondent à trois questions concrètes. `get pods,svc -A -o wide` révèle les Services `NodePort`, `LoadBalancer` et `externalIPs`, les Pods `hostNetwork` et les images réellement déployées. `get clusterrolebindings,rolebindings -A` permet de repérer les identités qui ont reçu des droits de cluster au lieu d'un rôle limité à un namespace. `api-resources` indique quelles API de sécurité sont installées : une NetworkPolicy n'a aucun effet si le CNI ne l'implémente pas, et une `ClusterPolicy` Kyverno n'existe pas si le contrôleur n'est pas déployé. Une ressource acceptée par l'apiserver n'est donc pas une preuve que le contrôle est actif.
+
 ## 1.2 NetworkPolicy : restreindre l'accès au niveau cluster
 
 Les NetworkPolicy opèrent en L3/L4 sur des Pods sélectionnés. Dès qu'une politique sélectionne un Pod pour une direction, tout le reste est refusé dans cette direction. Une politique sans règle `ingress` ou `egress` est donc un **deny** pour cette direction.
+
+Pour comprendre ce comportement, il faut savoir **où** la politique est appliquée. La NetworkPolicy n'est qu'un objet d'API : ce n'est ni le kubelet ni kube-proxy qui filtrent les paquets. L'apiserver stocke l'objet, puis le contrôleur du CNI (Felix pour Calico, l'agent Cilium, Antrea, etc.) le traduit en règles dans le datapath du nœud : eBPF, iptables/nftables, ou les deux selon le mode. Au passage d'un paquet, la règle est évaluée à l'entrée ou à la sortie du Pod, selon que le trafic est en ingress ou en egress. C'est pour cela qu'un CNI qui ignore les NetworkPolicy peut afficher `kubectl get networkpolicy` avec succès alors qu'aucun paquet n'est filtré : l'objet existe, le contrôle n'existe pas. Vérifiez toujours le comportement par un test, et regardez les logs du DaemonSet CNI si le résultat contredit la politique.
+
+Le modèle est **additif et par défaut ouvert tant qu'aucune politique ne sélectionne le Pod dans cette direction**. Dès qu'une politique possède `policyTypes: [Ingress]` et sélectionne `app=web`, tout ingress vers `web` est refusé sauf ce que les règles `ingress` autorisent, et ce pour tous les Pods sélectionnés par cette politique. Une autre politique qui sélectionne aussi `web` n'écrase pas la première : les règles de toutes les politiques applicables s'unionnent. Pour fermer complètement un namespace, il faut donc une politique `podSelector: {}` avec `Ingress` et `Egress` sans règles, puis des politiques séparées qui rouvrent uniquement les flux légitimes. L'ordre de création n'a aucune importance ; seule l'union des règles compte.
+
+Le mot `from`/`to` accepte plusieurs formes : `podSelector`, `namespaceSelector`, `ipBlock` et, depuis les versions récentes, `namespaceSelector` et `podSelector` dans le même élément. Attention à la sémantique booléenne, source d'erreurs classiques : plusieurs éléments dans une liste `from:` sont reliés par **OU**, tandis que `namespaceSelector` et `podSelector` dans un **même** élément sont reliés par **ET**. Ainsi, autoriser le namespace `monitoring` à joindre le port 9090 et autoriser tous les Pods `app=web` à joindre le port 8080 nécessite deux blocs distincts ; mettre les deux sélecteurs dans le même bloc signifierait « un Pod qui est à la fois dans `monitoring` et étiqueté `app=web` ». De même, un `podSelector` vide `{}` dans un élément contenant un `namespaceSelector` sélectionne tous les Pods de ce namespace ; seul, il reste limité au namespace de la politique.
 
 ### Modèle de base
 
@@ -92,6 +104,10 @@ Points d'examen :
 - `hostNetwork: true` contourne le réseau des Pods : une politique ne protège pas un Pod qui utilise directement la pile de l'hôte.
 - Une politique peut ne pas être supportée par le CNI : vérifiez les logs et le comportement, pas seulement la création de l'objet.
 
+Prenons le YAML ci-dessus pour suivre un paquet concret. Un Pod `client` du namespace `app` appelle `http://web:8080`. Le paquet sort du namespace réseau du client, arrive dans le datapath du CNI, traverse le bridge ou le tunnel vers le nœud du Pod `web`, puis entre dans le namespace réseau de `web`. La politique `allow-app-web` est évaluée à l'ingress de `web` : l'IP source appartient au namespace `app` (grâce au label automatique `kubernetes.io/metadata.name`) et le Pod source porte `app=client`, donc la destination et le port correspondent ; le paquet est accepté. Si le client appelle un autre port, même depuis le bon Pod, il est refusé. Si un Pod `app=client` du namespace `front` appelle `web`, le `namespaceSelector` ne correspond pas et le paquet est refusé, même si les étiquettes du Pod sont identiques. C'est cette double dimension — appartenance au namespace et labels du Pod — qui fait la différence entre une isolation par équipe et une isolation par application.
+
+Attention aussi au retour du trafic. Une connexion TCP acceptée en ingress doit pouvoir renvoyer ses paquets vers le client sans qu'une politique egress trop stricte ne coupe la réponse. La plupart des CNI suivent l'état de la connexion et autorisent les paquets de retour d'une connexion établie ; néanmoins, si vous ajoutez un deny egress global, testez le trafic applicatif dans les deux sens, pas seulement le handshake. Les politiques ne remplacent pas un pare-feu L7 : elles ne lisent ni le nom d'hôte, ni le chemin HTTP, ni le contenu TLS. Pour autoriser `api.example.com` mais pas `evil.example.com` derrière la même IP, il faut un composant de niveau supérieur (Cilium FQDN policy, maillage de service, proxy sortant) et non une NetworkPolicy standard.
+
 ### Restreindre le plan de contrôle et les métadonnées
 
 Par défaut, un Pod peut souvent joindre le réseau des nœuds, les ports du kubelet et le service de métadonnées cloud **169.254.169.254**. Bloquez les sorties non nécessaires et les plages sensibles :
@@ -120,6 +136,10 @@ En pratique, adaptez les plages à votre cluster : les CIDR des Pods et des Serv
 
 > **À l'examen**
 > On peut vous demander d'isoler un namespace, d'autoriser un seul Service ou de bloquer l'accès aux métadonnées. Vérifiez avec un Pod client dans un namespace autorisé et un autre dans un namespace interdit ; `kubectl exec` depuis votre poste ne reproduit pas l'IP source du Pod.
+
+Bloquer `169.254.169.254` protège contre un Pod qui appellerait directement le service de métadonnées du fournisseur cloud pour récupérer les credentials du nœud. Cette défense est nécessaire mais pas suffisante : si le Pod tourne avec `hostNetwork: true`, il utilise directement la pile réseau de l'hôte et **contourne la NetworkPolicy** ; il peut aussi joindre le kubelet en `127.0.0.1:10250` ou le socket du runtime. De même, un Pod qui peut créer un autre Pod (par exemple via un ServiceAccount autorisé à créer des Pods) peut lancer ce second Pod avec `hostNetwork` ou dans un namespace non couvert par votre deny. La politique réseau est donc une couche de latéralisation, pas une barrière d'évasion : elle doit être complétée par RBAC, Pod Security et une politique d'admission sur `hostNetwork`/`hostPID`.
+
+Sur les clusters cloud récents, le service de métadonnées peut exiger IMDSv2 (session token) et refuser IMDSv1 ; cela réduit le risque de SSRF simple côté application, mais n'empêche pas un Pod de demander un token s'il peut joindre l'endpoint. En parallèle du blocage réseau, imposez donc IMDSv2, réduisez les permissions de l'instance IAM et, si possible, utilisez un mécanisme d'identité de charge (IRSA, Workload Identity, SPIFFE) qui ne donne pas accès à l'API de métadonnées du nœud. Enfin, n'oubliez pas les autres plages sensibles : le réseau des nœuds, les Services `kubernetes.default.svc`, les ports du kubelet, les dashboards et les interfaces d'administration internes. La bonne pratique est de partir d'un deny egress, puis d'ajouter une règle par destination réellement nécessaire.
 
 ## 1.3 CIS Benchmark et kube-bench
 

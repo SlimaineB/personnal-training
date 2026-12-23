@@ -7,6 +7,8 @@
 
 Les charges d'inférence LLM se distinguent du HTTP classique par plusieurs traits : requêtes longues et **streamées** (SSE, HTTP/2, gRPC), **TTFT** (time to first token) critique pour la perception utilisateur, **TPOT** (time per output token) sensible au débit de sortie, très gros payloads (prompts, embeddings, images), connexions persistantes, et une **mémoire KV cache** coûteuse qui rend le routage « au hasard » sous-optimal.
 
+Pour un ingénieur réseau, la différence tient au découpage temporel d'une requête. Le serveur d'inférence reçoit le prompt, exécute une phase de **prefill** qui traite tous les tokens d'entrée et remplit le KV cache, puis génère les tokens de sortie un par un (phase de **decode**). Le TTFT mesure l'attente jusqu'au premier token : il inclut la file d'attente dans le proxy ou le serveur, le temps de prefill et le trajet réseau initial. Le TPOT mesure le rythme entre deux tokens : il dépend du débit du GPU, de la bande passante mémoire et du réseau si les tokens traversent plusieurs sauts. Une requête peut donc avoir un excellent TTFB et un très mauvais temps total, ou l'inverse. Le streaming (SSE, HTTP/2, gRPC) change aussi la forme du trafic : une réponse de plusieurs minutes reste une seule connexion persistante, et le proxy doit transmettre chaque chunk dès qu'il arrive. Un équilibreur qui raisonne en requêtes HTTP classiques, avec un timeout court ou une mise en tampon, casse ce comportement sans afficher d'erreur explicite. Enfin, la taille des prompts et des réponses rend la MTU, la compression et la mémoire des proxys significatives : un buffer qui retient une réponse entière peut coûter des gigaoctets sur un pool de requêtes concurrentes.
+
 ### Métriques à connaître
 
 | Métrique | Définition | Ce qu'elle influence |
@@ -35,12 +37,16 @@ Client → Gateway/Ingress → Service → Pod vLLM/TGI → GPU
 6. **DNS en amont** : chaque requête vers un backend doit résoudre vite ; cache DNS, `ndots` maîtrisé, NodeLocal DNSCache.
 7. **Équilibrage naïf** : round-robin envoie des requêtes lourdes vers un backend déjà saturé. Préférez les algorithmes sensibles à la charge (least-request, EWMA, puissance de deux choix), les limites de concurrence et le routage conscient du cache.
 
+Le mécanisme du buffering mérite d'être visualisé. Un reverse proxy configuré pour mettre les réponses en mémoire attend souvent que le backend ait envoyé un bloc complet ou fermé la connexion avant de renvoyer le corps au client. Or le serveur LLM émet un petit événement SSE par token, souvent toutes les dizaines de millisecondes : le proxy les accumule, le client ne voit rien pendant plusieurs secondes, puis reçoit tout d'un coup. Le statut HTTP est 200, les journaux du proxy montrent une requête réussie, et pourtant l'expérience utilisateur est celle d'une latence catastrophique. À l'inverse, supprimer le buffering expose le proxy à des écritures petites et fréquentes, et il faut vérifier que le serveur et le proxy gèrent correctement la compression, le gzip sur du streaming pouvant lui-même retarder les chunks. Les timeouts suivent la même logique : un `idle timeout` ou un `read timeout` de 60 secondes est adapté à une page web, pas à une génération de trois minutes. Il faut fixer des seuils supérieurs à la durée légitime la plus longue, tout en gardant un plafond pour libérer les connexions mortes, et aligner les valeurs entre le client, le Gateway, le Service et le serveur. Si les quatre couches ont des timeouts différents, la plus courte coupe et les journaux des autres couches n'affichent qu'une fermeture de connexion.
+
 ### Routage conscient du cache et de la session
 
 - **Affinité de session** : pour un même utilisateur ou une même conversation, envoyer vers le même backend permet de réutiliser le cache KV ou de préfixe. Cela peut se faire par hash de cookie/clé d'API au niveau Gateway/LB ou par un service de routage applicatif.
 - **Routage par préfixe** : si les requêtes partagent un long préfixe système, un routeur qui connaît les blocs de cache (vLLM `--enable-prefix-caching`, routeurs spécialisés) peut maximiser les hits. Ne l'inventez pas en examen : sachez expliquer le compromis entre réutilisation de cache et répartition de charge.
 - **Séparation des modèles** : ne routez pas un petit modèle et un grand modèle vers le même backend ; utilisez des Services/Gateway/HTTPRoute distincts ou des en-têtes, et partitionnez les quotas par modèle.
 - **Files et backpressure** : un backend saturé doit renvoyer 429 ou faire patienter, pas s'effondrer. Les limites de concurrence et l'autoscaling (KEDA, HPA sur métriques personnalisées) sont des contrôles de trafic.
+
+Le KV cache est la raison technique de l'affinité. Lors du prefill, le serveur calcule des tenseurs d'attention pour chaque couche et les stocke en mémoire GPU ; si la requête suivante partage un long préfixe (même consigne système, même document, même historique de conversation), un serveur qui a déjà ce préfixe en cache peut le réutiliser et réduire fortement le prefill, donc le TTFT. Un routeur naïf envoie la requête à un autre backend, qui doit recalculer tout le préfixe. Envoyer toujours le même utilisateur au même backend améliore le cache hit mais concentre la charge et empêche la reprise immédiate si ce backend tombe ; la répartition par hash de clé d'API ou de cookie est un compromis, pas une garantie. Les routeurs spécialisés utilisent des signaux de cache (blocs de préfixe, longueur, charge, modèle) et parfois power-of-two choices : choisir entre deux backends celui qui a le plus de cache ou le moins de file. Pour l'examen, retenez le raisonnement et les métriques (réutilisation de cache, files d'attente, TTFT par backend, débit de tokens) plutôt qu'une implémentation précise. Séparez aussi les modèles : un petit modèle et un grand modèle n'ont ni le même coût de prefill ni la même mémoire, et les mélanger sur un même Service fausse l'équilibrage et les quotas.
 
 ### Gateway API et filtres utiles
 
@@ -66,6 +72,8 @@ spec:
 
 Selon la version des CRD et le contrôleur, des champs de timeouts, retries, limite de taille ou buffering existent ; certains sont des `BackendTLSPolicy`, `BackendTrafficPolicy` (provider-specific) ou des annotations. Vérifiez avec `kubectl explain` et la documentation du contrôleur installé. Pour un backend LLM, testez **le stream** et pas seulement un `curl` complet : un proxy peut répondre 200 et bufferiser.
 
+Le champ `timeouts.request` borne la durée totale vue par le client, tandis que `backendRequest` borne l'attente côté backend ; si le premier est plus court que la génération, le proxy coupe la réponse streamée alors que le backend continue de produire. Essayez toujours la configuration sur un flux réel de plusieurs dizaines de secondes, avec `curl -N`, et observez les événements arriver dans le terminal au rythme des tokens. Les CRD étant jeunes, un champ présent dans un exemple public peut être inconnu de la version installée : `kubectl explain httproute.spec.rules.timeouts` et `kubectl get crd httproute... -o yaml` indiquent ce que le cluster accepte réellement. Un test de charge léger (plusieurs clients concurrents, requêtes longues) révèle aussi les limites de concurrence, les files et les erreurs 429 mieux qu'un benchmark d'une seule requête.
+
 ### Diagnostic LLM
 
 ```bash
@@ -90,6 +98,8 @@ Si le TTFB est bon mais le total mauvais, regardez le débit de tokens, le rése
 
 BGP permet aux nœuds ou aux routeurs de contrôle de **annoncer des préfixes** (IP de Pods, IP de Services LoadBalancer, IP de Gateway) au réseau sous-jacent. On obtient une intégration L3 native : pas de tunnel, ECMP, convergence, intégration avec les routeurs d'entreprise ou le cloud. Inconvénients : la topologie et les politiques de routage deviennent critiques, et une annonce erronée peut attirer du trafic indésirable.
 
+Le fonctionnement concret d'une session BGP tient en quelques étapes. Un pair ouvre une session TCP 179 vers son voisin, échange des messages `OPEN` (AS, hold time, capabilities) puis des `UPDATE` qui contiennent les préfixes annoncés et retirés avec leurs attributs (next-hop, AS path, communautés, MED). Chaque camp applique sa politique d'import/export et choisit une meilleure route selon local-pref, longueur d'AS path, origine, MED, etc. Pour Kubernetes, l'annonce d'un préfixe n'est que la moitié du travail : il faut aussi que le routeur du réseau ait une route de retour vers l'IP source du Pod ou du Service, et que les filtres autorisent ce préfixe. Si le nœud annonce une IP LoadBalancer mais que le routeur n'a pas de route vers le nœud pour le retour, ou si l'annonce est rejetée par un filtre, le service semble « annoncé » dans les logs mais le trafic ne revient pas. L'ECMP permet à plusieurs nœuds d'annoncer le même préfixe avec le même coût ; le routeur répartit alors les flux par hachage (souvent 5-tuple), ce qui donne un équilibrage par flux et non par paquet. Enfin, le next-hop est crucial : en eBGP, il est généralement modifié à chaque saut ; en iBGP, il faut de la récursivité ou de l'ECMP. Vérifiez toujours la route telle que le routeur la voit, pas seulement l'état de la session.
+
 ### Notions indispensables
 
 - **AS** (Autonomous System) : domaine de routage ; chaque pair BGP a un AS local et un AS distant.
@@ -105,6 +115,8 @@ MetalLB fournit des IP LoadBalancer en bare metal via deux modes :
 
 - **L2 (ARP/NDP)** : un nœud « leader » répond aux ARP pour l'IP ; le trafic arrive sur ce nœud. Simple, mais le nœud est un point de passage et le basculement dépend de la détection de panne.
 - **BGP** : les nœuds annoncent les IP LoadBalancer au réseau ; répartition par ECMP possible. Recommandé pour l'intégration réseau.
+
+En L2, MetalLB élit un nœud leader par Service (ou par groupe d'IP) : ce nœud répond aux requêtes ARP/NDP pour l'IP virtuelle et reçoit tout le trafic, puis kube-proxy ou le CNI le dirige vers un Pod, local ou distant. Le basculement se fait par élection et par expiration des annonces ARP ; il peut prendre quelques secondes et dépend de la table ARP des clients, ce qui explique des coupures résiduelles après un changement de leader. En BGP, chaque nœud (speaker) annonce les IP des Services LoadBalancer au routeur pair avec lui-même comme next-hop ; le routeur répartit par ECMP entre les nœuds sains. La panne d'un nœud retire son annonce et la convergence dépend des timers BGP (hold time, BFD éventuel). Dans les deux modes, le nœud qui reçoit le paquet doit pouvoir joindre un Pod : si `externalTrafficPolicy: Local` est activé et qu'aucun Pod n'est local, le paquet est abandonné. Testez donc toujours avec un Service à plusieurs réplicas réparties et vérifiez ce que voit le routeur (`show ip bgp`, `show route`), pas seulement le `kubectl get svc`.
 
 ```yaml
 apiVersion: metallb.io/v1beta1
@@ -146,6 +158,8 @@ kubectl -n metallb-system get ipaddresspools,bgpadvertisements,bgppeers
 kubectl get svc -A | grep LoadBalancer
 ```
 
+Les logs du `speaker` sont souvent les plus parlants : on y cherche l'état de session (`Established`, `Active`, `Connect`), le next-hop, les préfixes annoncés et les erreurs d'authentification ou de hold time. Un contrôleur qui attribue une IP externe mais dont les speakers ne parviennent pas à établir la session laisse le Service en attente ou annoncé nulle part ; un speaker qui voit une session `Active` boucle souvent sur un problème TCP 179 (pare-feu, adresse locale, AS, route). Côté `IPAddressPool`, vérifiez que l'IP demandée appartient au pool et qu'aucun autre Service ne la revendique ; côté routeur, vérifiez que le préfixe appris correspond exactement au pool et que la route est installée dans la table de routage et pas seulement dans la table BGP. Un piège classique est l'annonce d'un pool entier vers un réseau qui n'a pas de route de retour vers les nœuds : le paquet arrive au routeur, mais le retour échoue. Testez avec un client hors cluster et un `traceroute`/`tcpdump` pour confirmer le chemin.
+
 ### Calico BGP
 
 Calico peut annoncer les IP de Pods (IPPool) et/ou les IP de Services (si `--announce-services` / Service advertisement activé). Concepts : `BGPPeer`, `BGPConfiguration` (AS local, communautés, `nodeToNodeMeshEnabled`, `serviceClusterIPs`), `IPPool` (`natOutgoing`, `disabled`, `advertise`). En mode route native, les blocs de Pods sont annoncés et le réseau doit router les préfixes ; en mode overlay, BGP peut n'être utilisé que pour l'exposition ou l'appairage.
@@ -185,6 +199,8 @@ kubectl -n kube-system exec ds/cilium -- cilium bgp routes advertised 2>/dev/nul
 
 Par défaut, le trafic sortant d'un Pod peut suivre des chemins variés : SNAT sur le nœud, sortie via le nœud qui héberge le Pod, IP publique du nœud ou du NAT gateway. Cela pose plusieurs problèmes : les partenaires exigent une **IP source fixe**, on veut **filtrer** et **auditer** les sorties, éviter que des Pods contournent un proxy, ou sortir par un réseau dédié.
 
+Le point clé est que l'IP source vue à l'extérieur dépend du chemin, pas seulement du Pod. Si le Pod est déplacé sur un autre nœud après un redémarrage, son IP de Pod change déjà, et l'IP publique du nœud de sortie peut changer aussi ; un partenaire qui a allowlisté une IP verra soudain des refus. De même, si le cluster a plusieurs nœuds avec des IP publiques différentes ou un autoscaling de nœuds, la sortie varie dans le temps. Une egress gateway résout cela en fixant un point de sortie (ou un petit ensemble de points) et en y concentrant le trafic des Pods désignés. Mais elle ajoute un saut et un point de défaillance : si le nœud egress tombe et que la politique ne prévoit pas de secours, tous les Pods sélectionnés perdent leur connectivité. Il faut donc dimensionner la redondance et tester le basculement. Une passerelle L7 (Envoy/Istio) apporte en plus la terminaison TLS, la journalisation par requête, l'authentification et le filtrage par nom de domaine ; en contrepartie, le Pod doit être forcé à passer par elle (politique réseau, DNS, proxy transparent) sinon il peut sortir directement.
+
 ### Modèles
 
 | Modèle | Mécanisme | Avantages | Limites |
@@ -193,6 +209,8 @@ Par défaut, le trafic sortant d'un Pod peut suivre des chemins variés : SNAT s
 | **Egress gateway CNI (Cilium, Calico)** | Les Paquets des Pods sélectionnés sont dirigés vers un ou des nœuds egress, puis SNAT avec leur IP | Sélectif par namespace/label/Pod, IP stable | Dépend du CNI, dimensionnement/HA du ou des nœuds |
 | **Passerelle L7 (Istio Egress Gateway, Envoy)** | Le trafic est envoyé à un proxy de sortie (souvent via un Service), qui applique TLS origination, politique, logs | Contrôle L7, audit, mTLS | Configuration plus lourde, contournement possible si non imposé |
 | **Service externe + proxy** | Service sans selector vers un proxy/ NAT | Portable | Ne force pas le trafic ; sécurité à assurer |
+
+Le datapath d'une egress gateway CNI se comprend en trois étages. Quand un Pod sélectionné émet un paquet vers une destination couverte par la politique, l'agent du nœud d'origine (ou le programme eBPF) le marque et l'achemine vers le nœud egress désigné, souvent par un tunnel ou une route dédiée, en conservant l'IP du Pod comme source à l'intérieur du transport. Sur le nœud egress, le paquet subit le SNAT vers l'IP de sortie configurée (`interface`, IP du nœud ou IP dédiée), puis sort vers la destination. Le retour arrive sur le nœud egress, dont conntrack reconvertit la destination vers l'IP du Pod et renvoie le paquet vers le nœud d'origine par le même chemin. Cette chaîne explique les pannes : si le nœud d'origine ne sélectionne pas le Pod (label faux, namespace différent), le trafic sort normalement par le nœud local et la politique semble ignorée ; si le nœud egress n'est pas joignable ou n'est pas éligible, le trafic est abandonné ou reprend un autre chemin selon le mode ; si le retour ne revient pas, la connexion TCP échoue au handshake. Le mode egress gateway doit être activé dans le CNI avant de créer la politique : un CRD accepté sans fonctionnalité active peut rester silencieux.
 
 ### Cilium Egress Gateway
 
@@ -225,6 +243,8 @@ kubectl get nodes -l egress.cilium.io=true
 kubectl -n kube-system exec ds/cilium -- cilium status | grep -i egress
 kubectl -n kube-system exec ds/cilium -- cilium bpf egress list 2>/dev/null
 ```
+
+Le `nodeSelector` de la politique désigne les nœuds candidats ; si plusieurs nœuds portent le label, Cilium choisit un nœud egress disponible et peut basculer. Vérifiez que le nœud existe, qu'il est `Ready`, que l'interface indiquée existe et que le CNI a bien activé le mode egress gateway (`egressGateway.enabled=true` dans la ConfigMap ou le chart). La commande `cilium bpf egress list` montre les entrées de politique chargées dans le datapath : une politique absente de cette liste n'est pas appliquée, même si l'objet Kubernetes existe. Pour prouver l'effet, testez depuis le Pod sélectionné et depuis un Pod non sélectionné vers un service externe qui renvoie l'IP source, puis comparez. Si les deux voient la même IP, la politique ne matche pas ou le trafic contourne le datapath (par exemple via un proxy ou une route qui sort avant). Si le Pod sélectionné perd complètement la connectivité, vérifiez le nœud egress et la route de retour avant de modifier la politique.
 
 ### Calico Egress Gateway
 
@@ -268,6 +288,8 @@ spec:
 
 Séparation des environnements, régions, équipes, conformité, résilience, migration, ou besoin de proximité. Le défi : les Pods et Services d'un cluster ne connaissent pas les noms/IP de l'autre. Il faut résoudre **la découverte de Services**, **la connectivité** (souvent des tunnels ou un réseau partagé), **la confiance** (certificats, identités) et **l'équilibrage** (proximité, basculement).
 
+Prenons un appel de `front` dans le cluster A vers un Service `web.demo` hébergé dans le cluster B. Le Pod de A résout `web.demo.svc.clusterset.local` : la réponse doit contenir une IP joignable depuis A, qui peut être une ClusterIP virtuelle du cluster A agrégeant des endpoints locaux et distants, une VIP de passerelle, ou directement les IP de Pods de B selon la solution. Le paquet est ensuite routé vers la passerelle est-ouest ou le tunnel, traverse le lien inter-clusters, délivre au Pod de B ou à son nœud, et la réponse revient. Chaque étape est un point de diagnostic : le nom ne résout pas (contrôleur MCS/DNS), aucune IP n'est renvoyée (Service non exporté ou EndpointSlice distant absent), le nom résout mais la connexion échoue (connectivité, tunnel, politique, CIDR qui se chevauchent), le trafic arrive mais la session casse (identité, certificat, asymétrie). Les modèles diffèrent surtout sur qui fournit le datapath : MCS normalise l'API de découverte, mais il faut un connecteur (Submariner, Cilium, autre) pour transporter les paquets et synchroniser les endpoints. Sans connecteur, un `ServiceExport` ne crée pas magiquement de la connectivité.
+
 ### Modèles
 
 | Approche | Découverte | Connectivité | Remarques |
@@ -292,6 +314,8 @@ metadata:
 
 Une fois exporté, le Service devient visible dans les clusters du cluster set sous le nom DNS `<service>.<namespace>.svc.clusterset.local` (selon configuration DNS). Un `ServiceImport` est créé par le contrôleur ; le connecteur (Submariner, Cilium, etc.) crée les endpoints distants et programmes le datapath.
 
+Le `ServiceImport` décrit le Service agrégé et son type (`ClusterSetIP` ou `Headless`), tandis que le connecteur publie les endpoints distants sous forme d'EndpointSlices (souvent avec une adresse de passerelle ou l'IP du Pod distant) et programme le routage. Un détail compte en examen : `ServiceExport` est créé dans le namespace du Service, et le nom DNS inclut toujours le namespace source (`web.demo.svc.clusterset.local`), ce qui évite les collisions entre namespaces. Si deux clusters exportent le même Service, le `ServiceImport` agrège les deux ensembles d'endpoints ; le comportement de basculement dépend de l'affinité et de la santé des endpoints. Un Service exporté sans cluster B prêt à le consommer n'a aucun effet visible ; à l'inverse, un `ServiceImport` sans `ServiceExport` correspondant ou sans connecteur ne produit pas de trafic. Vérifiez donc les trois couches séparément : l'export, l'import/agrégation, puis les endpoints et la connectivité réelle.
+
 ```bash
 kubectl get serviceexports.multicluster.x-k8s.io -A
 kubectl get serviceimports.multicluster.x-k8s.io -A -o wide
@@ -312,9 +336,13 @@ kubectl get svc -A -o json | jq '.items[] | select(.metadata.annotations["servic
 
 Avec l'affinité de cluster, le trafic reste local tant que des endpoints locaux sont disponibles et bascule vers l'autre cluster sinon. Sans affinité, le trafic peut être réparti entre clusters. Vérifiez le comportement de basculement et les politiques réseau inter-clusters.
 
+Dans Cluster Mesh, chaque agent connaît les endpoints des autres clusters et les identités des Pods distants ; le trafic inter-clusters peut passer par des tunnels entre nœuds ou par le réseau natif si les plages sont routables. L'annotation `service.cilium.io/global: "true"` expose le Service dans tout le mesh, et `service.cilium.io/affinity: "local"` privilégie les backends du cluster du client. Le compromis est explicite : l'affinité locale réduit la latence et le trafic inter-cluster mais peut envoyer tout le trafic vers un cluster dont les backends sont saturés ou qui va tomber ; sans affinité, la répartition est plus large mais chaque requête peut traverser un lien coûteux. Testez les deux modes avec une panne simulée et observez la convergence DNS/Endpoints : un cache DNS ou des connexions persistantes peuvent continuer à pointer vers l'ancien cluster après le basculement. Côté sécurité, les politiques réseau doivent être comprises par les deux clusters, et les identités (labels, certificats) doivent être cohérentes ; un Pod distant n'est pas automatiquement autorisé parce qu'il est dans le mesh.
+
 ### Submariner
 
 Submariner déploie des passerelles (un nœud par cluster en général), établit des tunnels chiffrés entre clusters, et synchronise les Services exportés et les EndpointSlices. Les plages de Pods/Services doivent être disjointes, et la connectivité du plan de contrôle/datapath entre passerelles doit être assurée. Diagnostiquez avec les CRD et les logs des pods `submariner-gateway`, `submariner-route-agent`, `lighthouse`.
+
+Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les tunnels IPsec/WireGuard et le routage inter-clusters ; `submariner-route-agent` programme les routes sur les nœuds pour envoyer les préfixes distants vers la passerelle ; `lighthouse` est le contrôleur DNS/EndpointSlice qui publie les Services exportés dans la zone `clusterset.local`. Une panne typique se manifeste par un nom qui résout (Lighthouse fonctionne) mais un trafic qui n'arrive pas (tunnel ou route défaillant), ou l'inverse. Vérifiez l'état des nœuds passerelles, la connectivité des ports du tunnel et les tables de routage des nœuds. Le chiffrement du tunnel protège le transport mais ne remplace pas l'autorisation applicative ; les politiques réseau doivent être évaluées aussi pour le trafic inter-clusters. Comme toujours, les plages disjointes sont un prérequis : si les CIDR se chevauchent, le trafic peut partir vers le mauvais cluster sans erreur visible.
 
 ### Défis transverses
 

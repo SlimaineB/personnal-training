@@ -383,7 +383,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
 <li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
 <li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
@@ -524,6 +525,56 @@ body.drawer-open{overflow:hidden}
 <li>Rédigez un dimensionnement (requests, limits, sidecar, <code>/dev/shm</code>, marge) pour un service décrit : 250 Mo de working set anon en régime, pics à 400 Mo, 150 Mo de page cache utile, sidecar 60 Mo, un traitement batch qui lit un CSV de 2 Go en streaming.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez distinguer OOM conteneur/pod/nœud, lire les métriques pertinentes, et justifier les valeurs avec des marges et des tests.</p>
+<h3 id="manifeste-pret-a-copier">Manifeste prêt à copier</h3>
+<p>Le manifeste suivant crée un pod qui alloue 64 blocs de 8 MiB, soit 512 MiB, alors que sa limite est de 256 MiB. C'est volontaire : le conteneur doit être tué par l'OOM du cgroup et finir en <code>OOMKilled</code>.</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: mem-oom-demo
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: python:3.12-alpine
+    command:
+    - python
+    - -c
+    - |
+      import time
+      blocks = []
+      for i in range(64):
+          blocks.append(bytearray(8 * 1024 * 1024))
+          print(f&quot;{i + 1} x 8 MiB alloués&quot;, flush=True)
+          time.sleep(0.05)
+    resources:
+      requests:
+        memory: &quot;64Mi&quot;
+      limits:
+        memory: &quot;256Mi&quot;
+</code></pre>
+<p>Enregistrez ce contenu dans <code>mem-oom-demo.yaml</code>, puis exécutez :</p>
+<pre><code class="language-bash">kubectl apply -f mem-oom-demo.yaml
+kubectl get pod mem-oom-demo -w
+</code></pre>
+<p>Dans un autre terminal, pendant ou après l'exécution :</p>
+<pre><code class="language-bash">kubectl describe pod mem-oom-demo
+kubectl get pod mem-oom-demo -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}{&quot;\n&quot;}'
+kubectl get pod mem-oom-demo -o jsonpath='{.status.qosClass}{&quot;\n&quot;}'
+kubectl logs mem-oom-demo --previous
+kubectl delete pod mem-oom-demo
+</code></pre>
+<p>La sortie attendue contient <code>OOMKilled</code>, un code de sortie <code>137</code> et une QoS <code>Burstable</code> (request <code>64Mi</code> différente de la limite <code>256Mi</code>). Pour observer un pod <code>Guaranteed</code>, remplacez <code>requests.memory</code> par <code>"256Mi"</code> et ajoutez <code>requests.cpu</code> et <code>limits.cpu</code> à la même valeur (par exemple <code>100m</code>), puis recréez-le : la QoS n'est <code>Guaranteed</code> que si les requêtes et limites CPU et mémoire sont définies et égales pour tous les conteneurs.</p>
+<p>Pour un volume mémoire explicitement borné, ajoutez ce volume et ce montage dans le conteneur :</p>
+<pre><code class="language-yaml">    volumeMounts:
+    - name: data-memoire
+      mountPath: /data
+  volumes:
+  - name: data-memoire
+    emptyDir:
+      medium: Memory
+      sizeLimit: 64Mi
+</code></pre>
+<p>Puis écrivez dedans avec <code>kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200</code> depuis un conteneur qui reste vivant : les pages écrites sont comptées dans <code>memory.max</code> du conteneur et dans le working set du pod.</p>
 <h2 id="75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi un pod peut-il être tué par OOM alors que son conteneur n'a pas atteint sa limite ?</li>

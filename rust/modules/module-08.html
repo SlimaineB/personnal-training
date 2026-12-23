@@ -490,7 +490,59 @@ body.drawer-open{overflow:hidden}
 </ol>
 <p><strong>Buffer et framing</strong> : pour le TCP, un flux n'est pas une suite de messages : il faut un framing (longueur préfixée, ligne, codec). Tokio <code>Framed</code> + <code>LengthDelimitedCodec</code> ou <code>LinesCodec</code> avec taille max, ou un parseur manuel avec buffer croissant borné. Gérez les messages partiels (attendre plus d'octets), les messages multiples dans un read, les tailles invalides (fermer, journaliser, limiter). Évitez de concaténer des <code>Vec&lt;u8&gt;</code> à chaque read ; utilisez un buffer circulaire ou <code>BytesMut</code> et découpez par <code>split_to</code>.</p>
 <p><strong>Zéro-copie vs simplicité</strong> : commencez par une version claire, mesurez, puis introduisez les vues/Cow là où le profiling montre des allocations dominantes. Un parseur zéro-copie est plus difficile à faire correctement (durées de vie, échappements, erreurs) ; gardez des tests différentiels contre une version naïve et du fuzzing. Ne conservez jamais une <code>&amp;str</code> vers un buffer réutilisé.</p>
-<p><strong>Streaming et mémoire bornée</strong> : traitez les fichiers/ensembles ligne par ligne ou par lots (<code>chunks</code>, <code>BufReader::lines</code> avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.</p>
+<p><strong>Streaming et mémoire bornée</strong> : traitez des fichiers/ensembles ligne par ligne ou par lots (<code>chunks</code>, <code>BufReader::lines</code> avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.</p>
+<h3 id="exemple-complet-parseur-zero-copie-testable">Exemple complet : parseur zéro-copie testable</h3>
+<p>Voici un mini-projet compilable qui applique la séparation domaine/adaptateur et le parsing emprunté. Créez-le avec <code>cargo new demo_parse</code>, puis remplacez <code>src/main.rs</code> par :</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq, Eq)]
+pub struct Commande&lt;'a&gt; {
+    pub nom: &amp;'a str,
+    pub valeur: &amp;'a str,
+}
+
+pub fn parser_ligne(ligne: &amp;str) -&gt; Result&lt;Commande&lt;'_&gt;, &amp;'static str&gt; {
+    let ligne = ligne.trim_end_matches(|c| c == '\r' || c == '\n');
+    let (nom, valeur) = ligne.split_once('=').ok_or(&quot;séparateur '=' manquant&quot;)?;
+    if nom.is_empty() {
+        return Err(&quot;nom vide&quot;);
+    }
+    if valeur.contains('\0') {
+        return Err(&quot;octet nul interdit&quot;);
+    }
+    Ok(Commande { nom, valeur })
+}
+
+fn main() {
+    let ligne = &quot;mode=prod\n&quot;;
+    match parser_ligne(ligne) {
+        Ok(c) =&gt; println!(&quot;nom={} valeur={}&quot;, c.nom, c.valeur),
+        Err(e) =&gt; eprintln!(&quot;erreur: {e}&quot;),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ligne_nominale() {
+        assert_eq!(
+            parser_ligne(&quot;mode=prod\r\n&quot;),
+            Ok(Commande { nom: &quot;mode&quot;, valeur: &quot;prod&quot; })
+        );
+    }
+
+    #[test]
+    fn ligne_invalide() {
+        assert!(parser_ligne(&quot;sans_separateur&quot;).is_err());
+        assert!(parser_ligne(&quot;=valeur&quot;).is_err());
+    }
+}
+</code></pre>
+<p>Exécutez et testez :</p>
+<pre><code class="language-bash">cargo run --quiet
+cargo test --quiet
+</code></pre>
+<p>La sortie de <code>cargo run</code> doit être <code>nom=mode valeur=prod</code>, et les deux tests doivent passer. Ce code n'alloue aucune <code>String</code> pour les champs : <code>Commande&lt;'a&gt;</code> emprunte le buffer d'entrée, et le compilateur refuse de retourner une <code>Commande</code> qui survivrait à la chaîne passée à <code>parser_ligne</code>. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipulate des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec <code>to_owned()</code> ou <code>String</code>. Pour un vrai service, remplacez <code>main</code> par un adaptateur qui lit des lignes avec <code>BufRead</code>, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez <code>parser_ligne</code> sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (<code>proptest</code>) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que <code>parser_ligne(format!("{nom}={valeur}"))</code> restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.</p>
 <h2 id="83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</h2>
 <p><strong>Serveur réseau</strong> : écoute, accept, limite de connexions (<code>Semaphore</code>), une tâche par connexion ou un pool/event-loop selon la charge, timeouts de lecture/écriture/idle, limites de framing, arrêt propre (SIGINT/SIGTERM, drain avec délai, fermeture des canaux). Utilisez TLS via <code>rustls</code> (configuré correctement : versions, suites, certificats, ALPN, mTLS si nécessaire) ou terminez TLS au proxy selon l'architecture ; ne réimplémentez pas la crypto.</p>
 <p><strong>Concurrence</strong> : partagez l'état immuable via <code>Arc</code>/références, utilisez des canaux bornés pour les messages et la backpressure, des <code>Semaphore</code> pour les ressources, des <code>JoinSet</code>/supervision pour les tâches, et des <code>CancellationToken</code> pour l'arrêt. Évitez les verrous tenus à travers <code>.await</code> ; si nécessaire, <code>tokio::sync::Mutex</code> et sections critiques courtes. Pour les opérations bloquantes, <code>spawn_blocking</code> avec un pool borné. Pour les charges CPU, un pool dédié/Rayon ; ne mélangez pas calculs longs et I/O sur les mêmes workers.</p>

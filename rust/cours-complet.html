@@ -569,11 +569,52 @@ Les exemples <code>unsafe</code>, FFI, <code>mmap</code>, <code>io_uring</code>,
 let s2 = s1;          // move : s1 n'est plus utilisable
 // println!(&quot;{s1}&quot;);  // erreur de compilation
 </code></pre>
+<p><strong>Ce qui se passe réellement.</strong> Un <code>String</code> n'est pas le buffer d'octets lui-même : c'est une structure de trois mots <code>(ptr, len, cap)</code> sur la pile (24 octets sur une cible 64 bits) qui décrit une allocation sur le tas. L'affectation <code>let s2 = s1;</code> recopie ce triplet, puis le compilateur marque <code>s1</code> comme déplacé : toute lecture ultérieure est refusée et le drop de <code>s1</code> est supprimé. Sans cette invalidation, les deux variables posséderaient le même buffer et le destructeur appellerait <code>free</code> deux fois. Le move ne déplace donc pas les octets : il déplace la responsabilité de libération. En C++, <code>std::move</code> laisse la source dans un état « valide mais non spécifié » et rien n'interdit de la lire ; Rust rend cet état inutilisable à la compilation, si bien qu'un objet déplacé ne peut pas être utilisé par erreur dans une branche conditionnelle.</p>
+<pre><code class="language-text">error[E0382]: borrow of moved value: `s1`
+ --&gt; src/main.rs:4:20
+  |
+2 |     let s1 = String::from(&quot;hello&quot;);
+  |         -- move occurs because `s1` has type `String`,
+  |            which does not implement the `Copy` trait
+3 |     let s2 = s1;
+  |              -- value moved here
+4 |     println!(&quot;{s1}&quot;);
+  |                ^^ value borrowed here after move
+</code></pre>
+<p>La lecture du diagnostic est instructive : <code>rustc</code> nomme la variable, le type qui rend le move obligatoire, le point exact du déplacement et le point d'utilisation fautif. Les corrections légitimes sont explicites : utiliser <code>&amp;s1</code> si la fonction n'a besoin que de lire, <code>s1.clone()</code> si deux propriétaires indépendants sont réellement nécessaires, ou structurer le code pour que la valeur soit rendue par la fonction qui la consomme. Le réflexe « ajouter un <code>.clone()</code> pour faire taire l'erreur » masque souvent une question de conception : qui doit vraiment posséder cette donnée, et pour combien de temps ?</p>
+<p><strong>Un type ne peut pas être à la fois <code>Copy</code> et <code>Drop</code>.</strong> <code>Copy</code> signifie que l'affectation duplique la valeur bit à bit ; si la valeur possédait une ressource, la copie créerait un second propriétaire du même buffer, donc une double libération. Le compilateur l'interdit par construction : <code>Copy</code> est un trait marqueur (vide) qui exige <code>Clone</code> mais dont le compilateur vérifie que tous les champs sont eux-mêmes <code>Copy</code>, et il refuse <code>Copy</code> sur un type qui implémente <code>Drop</code>. <code>Clone</code> est, lui, une méthode ordinaire que vous écrivez ou dérivez ; elle alloue et copie explicitement les ressources, ce qui rend le coût visible dans le code source. C'est pour cela qu'un <code>u64</code> est copié implicitement alors qu'un <code>String</code> doit être cloné ou emprunté : la copie d'un scalaire ne crée aucune propriété partagée.</p>
 <p><strong>Drop</strong> s'exécute à la fin de la portée, dans l'ordre inverse de déclaration, y compris en cas de retour, de <code>?</code> ou de panique (déroulement). Pour une ressource (fichier, socket, verrou), un type qui implémente <code>Drop</code> libère automatiquement ; c'est la base de RAII. <code>std::mem::drop(v)</code> libère explicitement ; <code>ManuallyDrop</code> et <code>mem::forget</code> permettent de désactiver le drop (à réserver à <code>unsafe</code>/FFI).</p>
+<p><strong>Ce qui se passe réellement au drop.</strong> Quand une valeur sort de portée, le compilateur insère un « drop glue » : il appelle d'abord <code>Drop::drop(&amp;mut self)</code> si le type l'implémente, puis détruit les champs dans leur ordre de déclaration. À l'intérieur de <code>Drop::drop</code>, les champs sont encore valides — c'est le dernier moment où l'on peut lire l'état pour journaliser, fermer un descripteur ou libérer un sous-objet. Sur un retour anticipé (<code>return</code>, <code>?</code>) ou une panique déroulée, le compilateur place des « drop flags » sur la pile pour ne détruire que les variables déjà initialisées ; c'est ce mécanisme qui rend les blocs conditionnels sûrs sans fuite ni double drop. Avec <code>panic = "abort"</code>, le déroulement n'a pas lieu et les destructeurs ne s'exécutent pas : un service qui repose sur <code>Drop</code> pour libérer des ressources partagées doit en tenir compte. <code>mem::drop</code> n'est pas magique : c'est une fonction qui prend son argument par valeur et le laisse sortir de portée à la fin de son propre corps. <code>mem::forget</code> et <code>ManuallyDrop</code> désactivent la libération et peuvent donc fuir des ressources ou casser des invariants ; ils ne sont justifiés que pour transférer une propriété à une API externe (FFI, <code>into_raw</code>).</p>
 <p><strong>Cloner</strong> est explicite (<code>clone()</code>), ce qui rend le coût visible. <code>Copy</code> ne s'applique qu'aux types bon marché ; implémenter <code>Copy</code> sur un type qui possède une ressource (par exemple <code>String</code> ou un handle) serait incorrect.</p>
 <p><strong>Propriété et API</strong> : une fonction qui prend <code>String</code> consomme la valeur (ownership transféré) ; si elle doit seulement lire, elle prend <code>&amp;str</code> ; si elle doit modifier, <code>&amp;mut String</code> ; si elle doit posséder pour stocker, <code>String</code>. Le choix appartient à l'appelant : une API qui clone inutilement impose un coût ; une API qui prend tout par <code>&amp;</code> peut compliquer la vie quand la valeur doit être stockée.</p>
+<p><strong>Choisir le type de paramètre est un contrat d'API.</strong> <code>fn parse_schema(s: &amp;str)</code> accepte un littéral, un <code>String</code> emprunté et une slice d'un buffer réseau sans exiger d'allocation ni de transfert de propriété ; c'est le choix par défaut pour la lecture. <code>fn normalize(s: String) -&gt; String</code> prend la propriété parce qu'elle peut transformer le buffer sur place (par exemple <code>make_ascii_uppercase</code>) et rendre l'original sans copie supplémentaire ; l'appelant sait alors qu'il perd son <code>String</code>. <code>fn store(s: &amp;str)</code> oblige à appeler <code>.to_owned()</code> à l'intérieur si la valeur doit être conservée, ce qui cache l'allocation à l'appelant et empêche de la réutiliser. Enfin, retourner <code>&amp;str</code> depuis une fonction qui a construit un <code>String</code> local est impossible : la référence sortirait avant le buffer. La règle pratique est de refléter dans la signature ce que la fonction fait réellement des données — lire (<code>&amp;str</code>), modifier (<code>&amp;mut str</code>/<code>&amp;mut String</code>), consommer (<code>String</code>), ou produire une vue empruntant une entrée (<code>&amp;'a str</code>).</p>
 <h2 id="12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d'aliasing</h2>
 <p>Un <strong>emprunt partagé</strong> <code>&amp;T</code> permet la lecture sans prendre la propriété ; plusieurs <code>&amp;T</code> coexistent. Un <strong>emprunt mutable</strong> <code>&amp;mut T</code> est exclusif : pendant sa durée de vie, aucun autre emprunt (partagé ou mutable) à la même donnée n'est autorisé, et le propriétaire ne peut pas être utilisé. Le compilateur applique ces règles à la compilation, ce qui élimine les data races en code sûr.</p>
+<p><strong>Ce qui se passe réellement dans le borrow checker.</strong> Une référence <code>&amp;T</code> est représentée par un pointeur non nul, aligné, garanti valide pour toute la région <code>'a</code> ; <code>&amp;mut T</code> ajoute la garantie d'unicité : aucune autre référence vivante ni aucun accès via le propriétaire ne peut coexister avec elle. Le compilateur ne raisonne pas en temps d'exécution mais en <strong>régions</strong> (ensembles de points du programme) : chaque emprunt crée un « loan » qui couvre toutes les utilisations de la référence qui en dépend, et le vérificateur refuse qu'un accès mutable ou un move du propriétaire tombe dans cette région. Depuis l'édition 2018, l'analyse NLL (non-lexical lifetimes) arrête la région à la <strong>dernière utilisation réelle</strong> de la référence, et non à la fin du bloc lexical. Cela explique pourquoi ce code compile :</p>
+<pre><code class="language-rust">let mut v = vec![1, 2, 3];
+let first = &amp;v[0];     // emprunt partagé de `v`
+println!(&quot;{first}&quot;);   // dernière utilisation de `first`
+v.push(4);             // OK : l'emprunt est terminé, `v` redevient libre
+</code></pre>
+<p>Alors que celui-ci est refusé, car <code>first</code> est encore utilisé après le <code>push</code> :</p>
+<pre><code class="language-rust">let mut v = vec![1, 2, 3];
+let first = &amp;v[0];
+v.push(4);             // erreur E0502 : `v` est déjà emprunté
+println!(&quot;{first}&quot;);   // `first` est encore vivant ici
+</code></pre>
+<p>La raison n'est pas arbitraire : <code>push</code> peut réallouer le buffer du <code>Vec</code>, ce qui libérerait l'ancien et laisserait <code>first</code> pointer sur de la mémoire libérée — un use-after-free en C/C++. Comme <code>push</code> prend <code>&amp;mut self</code>, l'unicité de l'emprunt mutable interdit précisément cette combinaison. Le message du compilateur relie les deux emprunts :</p>
+<pre><code class="language-text">error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --&gt; src/main.rs:3:5
+  |
+2 |     let first = &amp;v[0];
+  |                  - immutable borrow occurs here
+3 |     v.push(4);
+  |     ^^^^^^^^^ mutable borrow occurs here
+4 |     println!(&quot;{first}&quot;);
+  |               ------- immutable borrow later used here
+</code></pre>
+<p>Les corrections reflètent le problème réel : copier la valeur (<code>let first = v[0];</code> pour un <code>i32</code>), terminer la lecture avant la mutation, ou utiliser un indice plutôt qu'une référence si l'on doit modifier la collection ensuite. La même règle explique le refus classique de muter une collection pendant qu'on l'itère (<code>for x in &amp;v { v.push(*x); }</code> échoue avec E0502) : l'itérateur détient un emprunt partagé pendant toute la boucle. Pour muter des éléments sans conflit, on utilise <code>iter_mut</code>, et pour obtenir deux sous-tranches mutables disjointes, <code>split_at_mut</code>. L'exclusivité de <code>&amp;mut</code> autorise aussi <code>rustc</code> et LLVM à marquer la référence <code>noalias</code> : le compilateur peut optimiser des lectures et des écritures en supposant qu'aucune autre référence ne touche la donnée, ce qui serait invalide avec des pointeurs C aliasés.</p>
+<p>Un point souvent mal compris est qu'un <code>&amp;mut T</code> n'est pas « un pointeur mutable » au sens C : c'est une <strong>capacité temporaire exclusive</strong> sur une donnée. On peut le déplacer, le réemprunter (<code>&amp;mut *r</code> ou passage direct à une fonction, qui crée un nouveau loan de durée plus courte), le convertir en <code>&amp;T</code>, mais on ne peut pas le dupliquer. Le réemprunt explique qu'une méthode prenant <code>&amp;mut self</code> puisse appeler une autre méthode <code>&amp;mut self</code> : le compilateur crée un emprunt imbriqué dont la portée est l'appel.</p>
 <p>Conséquences pratiques :</p>
 <ul>
 <li>On peut avoir <strong>plusieurs lecteurs</strong> ou <strong>un seul écrivain</strong>, jamais les deux en même temps.</li>
@@ -588,6 +629,16 @@ let s2 = s1;          // move : s1 n'est plus utilisable
 <li><strong><code>'static</code></strong> : une référence valable pour toute la durée du programme (littéraux, <code>Box::leak</code>, données statiques) ; ne signifie pas « éternel » au sens de la mémoire infinie, mais une durée de vie qui ne dépend pas d'une frame. <code>T: 'static</code> pour un type signifie qu'il ne contient pas de références empruntées à des données de durée de vie plus courte ; c'est souvent requis par les threads et les runtimes async.</li>
 <li><strong><code>Cow&lt;'a, str&gt;</code></strong> : emprunte si possible, possède si une modification est nécessaire (<code>Cow::Borrowed</code>/<code>Cow::Owned</code>). Utile pour les parseurs, la normalisation et les API qui veulent éviter les copies.</li>
 </ul>
+<p><strong>Slices et fat pointers.</strong> <code>&amp;[T]</code> et <code>&amp;str</code> ne sont pas de simples pointeurs : ce sont des <strong>pointeurs épais</strong> (fat pointers) composés d'une adresse et d'une longueur (deux mots sur 64 bits). La longueur est ce qui permet de connaître les bornes sans terme sentinelle et de vérifier les accès ; elle explique aussi pourquoi <code>size_of::&lt;&amp;str&gt;() == 16</code> et pourquoi passer <code>&amp;[T]</code> par valeur ne copie que l'adresse et la longueur, pas les éléments. Une <code>&amp;str</code> est en outre un <code>&amp;[u8]</code> dont le contenu est garanti être de l'UTF-8 valide : cette invariant est maintenu par les API <code>str</code>/<code>String</code> et c'est pourquoi découper une <code>&amp;str</code> sur une frontière de caractère valide reste sans copie, tandis qu'un <code>&amp;[u8]</code> arbitraire doit être validé avec <code>std::str::from_utf8</code> avant de devenir une <code>&amp;str</code>.</p>
+<p><strong>Lifetimes : ce qu'elles font et ne font pas.</strong> Une annotation <code>'a</code> n'allonge ni ne raccourcit rien à l'exécution ; elle déclare une contrainte que le compilateur vérifie : « cette référence est valable pendant au moins <code>'a</code> ». Les trois règles d'élision sont mécaniques : chaque référence en entrée reçoit une lifetime distincte ; s'il n'y a qu'une référence en entrée, la sortie prend la sienne ; s'il y a <code>&amp;self</code> ou <code>&amp;mut self</code>, la sortie prend la lifetime de <code>self</code>, ce qui permet à une méthode de retourner une vue sur un champ stocké. Quand aucune règle ne s'applique (plusieurs entrées, sortie référencée), il faut écrire la relation explicite : <code>fn pick&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code> indique que la sortie peut venir de l'une ou l'autre et vivra aussi longtemps que la plus courte des deux.</p>
+<p><strong>Pourquoi on ne peut pas retourner une référence vers un local.</strong> Le code ci-dessous ne compile pas, pour une raison de fond et non de syntaxe :</p>
+<pre><code class="language-rust">fn bad() -&gt; &amp;String {
+    let s = String::from(&quot;local&quot;);
+    &amp;s // error[E0515]: cannot return reference to local variable `s`
+}
+</code></pre>
+<p>Le buffer <code>s</code> est libéré à la fin de <code>bad</code> ; toute référence retournée pointerait sur de la mémoire libérée. Une lifetime explicite ne peut pas « sauver » ce code : elle ne fait que décrire une durée de vie qui n'existe pas. Les solutions sont de retourner la valeur possédée (<code>String</code>), de faire emprunter un buffer fourni par l'appelant (<code>fn parse&lt;'a&gt;(input: &amp;'a str) -&gt; Token&lt;'a&gt;</code>), ou de retourner un indice/slice calculé sur une entrée qui vit plus longtemps. C'est exactement le contrat d'un lexer zéro-copie : la lifetime des tokens est liée à celle du buffer d'entrée, et le compilateur refuse de laisser les tokens survivre au buffer. Pour <code>T: 'static</code>, retenez qu'il s'agit d'une borne sur les <strong>références contenues</strong> dans <code>T</code> : un <code>String</code> ou un <code>Vec&lt;u8&gt;</code> est <code>'static</code> même s'il est alloué dynamiquement, car il ne contient aucune référence empruntée ; en revanche <code>&amp;'a str</code> n'est <code>'static</code> que si <code>'a</code> l'est.</p>
+<p><strong>Structs emprunteuses et collections.</strong> Une struct <code>Token&lt;'a&gt; { text: &amp;'a str }</code> ne peut pas être stockée dans une structure qui survit au buffer emprunté, et un <code>Vec&lt;Token&lt;'a&gt;&gt;</code> hérite de la même contrainte. C'est le compilateur qui propage la lifetime à travers champs, génériques et collections : un <code>Vec&lt;&amp;'a str&gt;</code> est lié à <code>'a</code> parce que son paramètre de type contient <code>'a</code>. Si l'on veut détacher les tokens du buffer, il faut soit copier les données (<code>String</code>), soit partager la propriété du buffer avec un type à comptage de références (<code>Bytes</code>, <code>Arc&lt;str&gt;</code>, <code>Rc&lt;str&gt;</code>) : la slice empruntée devient alors une vue sur un buffer dont la durée de vie est gérée par le compteur, ce qui supprime la contrainte de lifetime au prix d'un comptage atomique ou non et d'une allocation partagée.</p>
 <p><strong>Éviter les pièges</strong> : <code>RefCell</code>/<code>Cell</code> déplacent les vérifications à l'exécution (panique si emprunt mutable concurrent dans le même thread) ; <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> est souvent un signe d'architecture à revoir (cycles, runtime borrow panics). Pour les graphes, préférez des indices dans un <code>Vec</code> ou un arena. Pour partager entre threads, <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> est correct mais peut créer de la contention ; les canaux et la propriété unique sont souvent mieux.</p>
 <h2 id="13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</h2>
 <p>Les conflits du borrow checker viennent souvent de vouloir stocker des références à l'intérieur d'une structure qu'on modifie ensuite. Solutions :</p>
@@ -599,6 +650,24 @@ let s2 = s1;          // move : s1 n'est plus utilisable
 <li><strong>Interior mutability</strong> (<code>Cell</code>, <code>RefCell</code>, <code>Mutex</code>) seulement quand la sémantique l'exige, en documentant les coûts et les risques.</li>
 <li><strong><code>Option::take</code>/<code>mem::replace</code></strong> pour sortir une valeur d'un champ mutable sans violer l'aliasing.</li>
 </ol>
+<p><strong>Emprunts disjoints de champs.</strong> Le compilateur sait que deux champs d'une même struct sont des emplacements distincts : il autorise un emprunt partagé sur l'un et un emprunt mutable sur l'autre tant que l'accès se fait directement par champ. C'est ce qui permet d'écrire une méthode de lecture/avancement sans copier le buffer :</p>
+<pre><code class="language-rust">struct Cursor&lt;'a&gt; {
+    input: &amp;'a [u8],
+    pos: usize,
+}
+
+impl&lt;'a&gt; Cursor&lt;'a&gt; {
+    fn next(&amp;mut self) -&gt; Option&lt;u8&gt; {
+        let byte = *self.input.get(self.pos)?;
+        self.pos += 1;
+        Some(byte)
+    }
+}
+</code></pre>
+<p>Ici, <code>self.input</code> est lu de façon partagée et <code>self.pos</code> est modifié ; comme ce sont deux champs distincts, l'emprunt de <code>self.input</code> ne bloque pas l'écriture de <code>self.pos</code>. En revanche, si <code>next</code> appelait une méthode <code>fn helper(&amp;mut self)</code> pendant que <code>self.input</code> est encore emprunté, le compilateur refuserait : l'appel emprunte <strong>tout</strong> <code>self</code> de manière mutable, et il ne peut pas prouver que <code>helper</code> ne touche pas à <code>input</code>. La solution est alors de borner l'emprunt à la valeur copiée, de passer explicitement les champs disjoints à une fonction libre, ou de restructurer les types pour que chaque méthode ne manipule qu'un sous-état. Cette distinction entre « emprunt par champ » et « emprunt de <code>self</code> entier » explique beaucoup de conflits qui paraissent absurdes de l'extérieur.</p>
+<p><strong>Sortir une valeur sans aliasing.</strong> Pour remplacer le contenu d'un champ tout en le laissant valide, <code>std::mem::replace(&amp;mut slot, new_value)</code> échange les deux valeurs et retourne l'ancienne, tandis que <code>Option::take(&amp;mut self.field)</code> remplace un <code>Option&lt;T&gt;</code> par <code>None</code> et rend l'ancien <code>Some(v)</code>. Ces opérations déplacent proprement la propriété et évitent les <code>clone()</code> inutiles ou les indices intermédiaires. De la même manière, pour retirer un élément d'un <code>Vec</code> sans décaler toute la fin, <code>Vec::swap_remove</code> échange l'élément avec le dernier puis le dépile, ce qui modifie l'ordre mais reste en O(1) ; pour un parcours complet avec suppression, <code>retain</code> évite les conflits d'emprunt en encapsulant l'itération. Ces primitives sont la traduction directe des règles d'ownership dans la bibliothèque standard : elles ne contournent pas le borrow checker, elles expriment des opérations que le compilateur peut vérifier.</p>
+<p><strong>Indices plutôt que références.</strong> Dans un graphe, un arbre ou un parseur avec des nœuds qui se pointent entre eux, stocker des <code>&amp;Node</code> exige de prouver que tous les nœuds vivent plus longtemps que la structure, ce qui est rarement possible et mène aux cycles de <code>Rc&lt;RefCell&lt;_&gt;&gt;</code>. Stocker des <code>usize</code> ou des newtypes (<code>struct NodeId(u32);</code>, avec <code>#[derive(Copy, Clone, Eq, PartialEq, Hash)]</code>) dans un <code>Vec&lt;Node&gt;</code> centralise la propriété : les liens deviennent des indices, la suppression se fait par <code>swap_remove</code> ou par une arena générationnelle (<code>slotmap</code>, <code>generational-arena</code>) qui détecte les indices périmés. Le coût est une vérification de borne et un accès indirect à l'arène ; le gain est une structure <code>Send</code>, sans comptage de références ni panique d'emprunt runtime, qui reste facile à sérialiser et à tester. Pour les API publiques, un newtype d'indice empêche par ailleurs de mélanger un <code>NodeId</code> et un <code>EdgeId</code> — un bug de type classique qui compile avec des <code>usize</code> nus.</p>
+<p><strong>Ce que coûte <code>RefCell</code>.</strong> <code>RefCell&lt;T&gt;</code> déplace la vérification des règles d'aliasing à l'exécution : <code>borrow()</code> renvoie un <code>Ref&lt;T&gt;</code> et <code>borrow_mut()</code> un <code>RefMut&lt;T&gt;</code> ; si un <code>borrow_mut</code> est demandé alors qu'un emprunt est actif, le programme panique. Cela permet d'écrire des structures où la relation de propriété n'est pas connue statiquement (par exemple un cache partagé dans un même thread), mais le contrat n'est plus garanti par le compilateur : un panique peut survenir sur un chemin d'exécution rare, et le type reste <code>!Sync</code>, donc inutilisable entre threads. <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> ajoute les cycles de comptage (deux nœuds qui se référencent ne sont jamais libérés), les fuites mémoire et une perte de clarté sur qui possède quoi. Avant d'y recourir, se demander si les données peuvent être possédées par un parent unique avec des indices, si l'écriture peut être différée en collectant des commandes puis en les appliquant, ou si un canal vers un propriétaire unique (acteur) ne simplifie pas le modèle. <code>Mutex</code>/<code>RwLock</code> jouent le même rôle de vérification runtime mais avec synchronisation pour le multi-thread, et avec le même coût de panique/backpressure potentielle.</p>
 <h2 id="14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</h2>
 <p><strong>Objectif</strong> : écrire un lexer simple qui produit des tokens empruntant le buffer d'entrée, sans allouer de <code>String</code> par token, et l'utiliser pour parser une ligne de commande ou une requête.</p>
 <p><strong>Étape 1</strong>. Définissez un type possédé <code>Input { buffer: String }</code> (ou un <code>Vec&lt;u8&gt;</code>), puis un type de token :</p>
@@ -684,6 +753,8 @@ enum Token&lt;'a&gt; {
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</h2>
 <p>Les génériques en Rust sont compilés par <strong>monomorphisation</strong> : chaque utilisation concrète (<code>Vec&lt;u32&gt;</code>, <code>Vec&lt;String&gt;</code>, <code>foo::&lt;MyType&gt;</code>) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans <code>enum</code> ou <code>dyn Trait</code>.</p>
+<p>Concrètement, si vous écrivez <code>fn affiche&lt;T: Display&gt;(x: T) { println!("{x}"); }</code> et l'appelez avec <code>u32</code> puis <code>String</code>, le compilateur produit deux fonctions distinctes dans le binaire, chacune spécialisée pour son type. Il n'y a pas de dispatch à l'exécution : l'appel est direct, et le compilateur peut même intégrer (<code>inline</code>) le corps de la fonction dans l'appelant. C'est ce qui donne l'abstraction « zéro coût » : le code générique s'exécute comme du code écrit à la main pour chaque type. En contrepartie, un générique utilisé avec vingt types produit vingt versions, ce qui peut faire grossir le binaire et allonger la compilation ; les bibliothèques très génériques (comme <code>serde</code> ou <code>iterator</code>) sont particulièrement concernées. Le <code>dyn Trait</code> évite cette duplication en compilant une seule fois le code qui manipule un trait objet, au prix d'un appel indirect via une vtable et d'une perte d'inlining. Le choix n'est donc pas « statique = mieux » : pour un hot path avec un type connu, le générique est souvent préférable ; pour une collection hétérogène ou une frontière de plugin, <code>Box&lt;dyn Trait&gt;</code> est plus adapté. Un <code>enum</code> est une troisième option lorsqu'on connaît à l'avance l'ensemble des variantes : il évite à la fois la duplication et l'indirection, mais ferme l'extension à de nouveaux types.</p>
+<p>Une autre différence avec les templates C++ est que Rust vérifie le corps d'une fonction générique <strong>à sa définition</strong>, pas seulement à l'instanciation : si le corps utilise une méthode absente de la borne, le compilateur le signale immédiatement, ce qui améliore les messages d'erreur et évite les erreurs cryptiques découvertes tard. Rust n'a pas de spécialisation complète stable comme les templates C++ ; on obtient des comportements spécialisés avec des traits, des types marqueurs ou des fonctions distinctes. Enfin, les génériques interagissent avec les lifetimes : <code>fn first&lt;T&gt;(items: &amp;[T]) -&gt; &amp;T</code> retourne une référence liée à l'entrée par élision, tandis que <code>fn first&lt;'a, T&gt;(items: &amp;'a [T]) -&gt; Option&lt;&amp;'a T&gt;</code> rend la relation explicite. Comprendre ce mécanisme évite de croire que les génériques sont « gratuits » partout : ils déplacent le coût vers la compilation et la taille du binaire, pas vers l'exécution, mais seulement quand le compilateur peut réellement spécialiser et inliner.</p>
 <pre><code class="language-rust">fn max&lt;T: Ord&gt;(a: T, b: T) -&gt; T { if a &gt;= b { a } else { b } }
 fn print_all&lt;T: std::fmt::Display&gt;(items: &amp;[T]) {
     for x in items { println!(&quot;{x}&quot;); }
@@ -701,6 +772,30 @@ fn total(shapes: &amp;[Box&lt;dyn Shape&gt;]) -&gt; f64 { shapes.iter().map(|s| 
 fn total_static&lt;S: Shape&gt;(shapes: &amp;[S]) -&gt; f64 { shapes.iter().map(|s| s.area()).sum() }
 </code></pre>
 <p><strong>Enum fermé vs trait ouvert</strong> : un <code>enum</code> est un ensemble fermé de variantes, le <code>match</code> doit être exhaustif, et le compilateur peut optimiser (souvent un discriminant compact). Un <code>trait</code> est ouvert : d'autres types peuvent l'implémenter, ce qui est utile pour les bibliothèques et l'extensibilité, au prix de plus de dynamisme ou de génériques. Pour une machine à états ou un protocole avec un ensemble connu de cas, un <code>enum</code> est souvent plus simple et plus sûr ; pour une abstraction de stockage ou de transport, un trait peut être pertinent. On peut combiner : un trait pour le comportement, des enums pour les variantes d'un message.</p>
+<p>L'<strong>object safety</strong> explique pourquoi certains traits ne peuvent pas être utilisés derrière <code>dyn Trait</code>. Un trait est object-safe si ses méthodes peuvent être appelées sur un trait objet sans connaître le type concret : pas de méthode générique (<code>fn foo&lt;T&gt;(&amp;self)</code>), pas de méthode qui retourne <code>Self</code> par valeur ou qui prend <code>self</code> par valeur sans <code>where Self: Sized</code>, pas de méthode associée sans type concret. Un trait avec une méthode <code>fn clone(&amp;self) -&gt; Self</code> n'est pas object-safe, car l'appelant ne connaît pas la taille du type retourné ; c'est pourquoi <code>Clone</code> n'est pas utilisable comme <code>dyn Clone</code> directement (on utilise <code>dyn Clone</code> via des wrappers ou <code>Box&lt;dyn Any&gt;</code>). De même, un trait avec <code>fn parse&lt;T&gt;(&amp;self)</code> ne peut pas être un trait objet, car la vtable ne peut pas contenir une entrée par type <code>T</code>. Les méthodes génériques peuvent être exclues avec <code>where Self: Sized</code>, mais elles ne seront alors pas appelables sur le trait objet. Ce n'est pas une limitation arbitraire : elle vient de la représentation d'un trait objet (pointeur de données + vtable de taille fixe) et du fait que le code appelant ne connaît pas le type concret. Si vous concevez une API qui doit accepter des implémentations hétérogènes, préférez des méthodes non génériques et des paramètres concrets, ou séparez la partie générique dans des fonctions libres.</p>
+<pre><code class="language-rust">trait Stockage {
+    fn lire(&amp;self, cle: &amp;str) -&gt; Option&lt;Vec&lt;u8&gt;&gt;;
+    fn ecrire(&amp;mut self, cle: &amp;str, valeur: &amp;[u8]) -&gt; std::io::Result&lt;()&gt;;
+}
+
+struct Memoire(std::collections::HashMap&lt;String, Vec&lt;u8&gt;&gt;);
+
+impl Stockage for Memoire {
+    fn lire(&amp;self, cle: &amp;str) -&gt; Option&lt;Vec&lt;u8&gt;&gt; {
+        self.0.get(cle).cloned()
+    }
+    fn ecrire(&amp;mut self, cle: &amp;str, valeur: &amp;[u8]) -&gt; std::io::Result&lt;()&gt; {
+        self.0.insert(cle.to_string(), valeur.to_vec());
+        Ok(())
+    }
+}
+
+fn sauver(store: &amp;mut dyn Stockage) -&gt; std::io::Result&lt;()&gt; {
+    store.ecrire(&quot;version&quot;, b&quot;1&quot;)?;
+    Ok(())
+}
+</code></pre>
+<p>Ici <code>Stockage</code> est object-safe : les méthodes prennent <code>&amp;self</code>/<code>&amp;mut self</code>, ne sont pas génériques et ne retournent pas <code>Self</code>. <code>sauver</code> peut recevoir n'importe quelle implémentation sans être générique, ce qui limite la duplication de code. À l'inverse, une méthode <code>fn charger&lt;T: From&lt;Vec&lt;u8&gt;&gt;&gt;(&amp;self) -&gt; T</code> rendrait le trait non object-safe ; il faudrait soit rendre la méthode générique hors du trait, soit utiliser un type concret ou un <code>enum</code>. Enfin, <code>dyn Trait</code> ajoute une indirection : <code>Box&lt;dyn Stockage&gt;</code> alloue le trait objet sur le tas et chaque appel passe par la vtable ; pour un petit nombre d'implémentations connues à la compilation, un <code>enum</code> ou un générique est souvent plus efficace. Mesurez avant de choisir, mais conceivez d'abord l'API en fonction de qui doit pouvoir l'étendre : une bibliothèque ouvre ses traits, une application ferme souvent ses variantes dans un <code>enum</code>.</p>
 <p><strong>Pièges</strong> : les génériques excessifs compliquent les signatures et augmentent le temps de compilation ; <code>Box&lt;dyn Trait&gt;</code> dans un hot path ajoute une indirection et empêche l'inlining ; <code>impl Trait</code> en retour peut masquer un type coûteux ; les traits avec beaucoup de méthodes par défaut deviennent difficiles à implémenter/mocker. Préférez des traits petits et composables (<code>Read</code>, <code>Write</code>, <code>Iterator</code>, <code>AsRef</code>, <code>Borrow</code>), et séparez les responsabilités.</p>
 <p><strong>Traits standards utiles</strong> : <code>AsRef&lt;T&gt;</code>/<code>Borrow&lt;T&gt;</code> pour accepter plusieurs formes (<code>&amp;str</code>, <code>String</code>, <code>&amp;Path</code>, <code>PathBuf</code>), <code>Deref</code> (à utiliser avec parcimonie, il peut surprendre), <code>From</code>/<code>Into</code>, <code>TryFrom</code>/<code>TryInto</code>, <code>Iterator</code> (adaptateurs paresseux, <code>collect</code>), <code>ExactSizeIterator</code>, <code>DoubleEndedIterator</code>, <code>Extend</code>, <code>Display</code>/<code>Debug</code>, <code>Error</code>, <code>Send</code>/<code>Sync</code>, <code>Unpin</code>, <code>Future</code>. N'implémentez pas <code>Deref</code> pour simuler l'héritage ; préférez la composition et les traits explicites.</p>
 <h2 id="23-erreurs-result-typage-et-contexte">2.3 Erreurs : <code>Result</code>, typage et contexte</h2>
@@ -853,6 +948,8 @@ let sum: i32 = std::thread::scope(|s| {
 <h2 id="33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</h2>
 <p><strong><code>Mutex&lt;T&gt;</code></strong> : protège les données (pas seulement le code) ; <code>lock()</code> retourne un <code>MutexGuard</code> qui déverrouille au drop. Les verrous empoisonnés (poisoning) après panique : <code>lock()</code> retourne <code>Err(PoisonError)</code> ; décidez si vous récupérez (<code>into_inner</code>) ou propagez. <strong><code>RwLock&lt;T&gt;</code></strong> : plusieurs lecteurs ou un écrivain ; utile si lectures dominantes et longues, mais coûteux si contention ; les implémentations peuvent préférer les écrivains ou les lecteurs (famine possible). Sur Linux, <code>parking_lot</code> est souvent plus rapide et plus compact que <code>std</code> ; mesurez.</p>
 <p><strong>Atomiques</strong> : <code>AtomicBool</code>, <code>AtomicUsize</code>, <code>AtomicU64</code>, <code>AtomicPtr</code>, etc., avec <code>Ordering</code> (<code>Relaxed</code>, <code>Acquire</code>, <code>Release</code>, <code>AcqRel</code>, <code>SeqCst</code>). Un compteur global très sollicité crée de la contention de cache : préférez des compteurs par thread/shard, agrégés périodiquement. Pour un anneau SPSC, voir le Module 8 du cours HFT : indices <code>head</code>/<code>tail</code> alignés, <code>release</code>/<code>acquire</code> aux bons endroits.</p>
+<p>Les <code>Ordering</code> d'atomics ne sont pas interchangeables, et les choisir au hasard est une source de bugs subtils. <code>Relaxed</code> garantit seulement l'atomicité de l'accès (pas de déchirure), sans ordonner les autres accès mémoire ; il suffit pour un compteur de statistiques dont la valeur exacte importe peu, mais pas pour publier des données. <code>Release</code> sur une écriture garantit que les écritures précédentes du même thread sont visibles avant cette écriture ; <code>Acquire</code> sur une lecture garantit que les lectures/écritures suivantes voient les écritures publiées par un <code>Release</code> correspondant. C'est le schéma classique du producteur/consommateur : le producteur écrit les données, puis fait <code>store(true, Release)</code> sur un drapeau ; le consommateur fait <code>load(Acquire)</code> sur le drapeau et, s'il voit <code>true</code>, peut lire les données sans course. <code>SeqCst</code> ajoute un ordre total global et coûte plus cher ; il est parfois nécessaire pour un algorithme complexe, mais souvent remplaçable par <code>AcqRel</code> bien placé. Un <code>AtomicUsize</code> utilisé comme compteur global très sollicité crée de la contention de cache : chaque <code>fetch_add</code> invalide la ligne de cache chez les autres cœurs. Des compteurs par thread ou par shard, agrégés périodiquement, réduisent cette contention ; c'est un compromis entre exactitude instantanée et débit.</p>
+<p>Les verrous ont un coût même sans contention : <code>Mutex</code> standard effectue un appel système ou une opération atomique pour verrouiller/déverrouiller, et le garde <code>MutexGuard</code> doit être relâché rapidement. Ne tenez jamais un verrou pendant une I/O, un appel réseau, un <code>sleep</code> ou un rappel inconnu ; cela transforme un verrou local en goulot d'étranglement et peut provoquer un deadlock si le rappel tente de reprendre le même verrou (les mutex standard ne sont pas réentrants). Préférez calculer hors verrou, puis mettre à jour une petite section critique ; ou passer par des messages/canaux pour éviter l'état partagé. Un <code>RwLock</code> n'est pas toujours plus rapide qu'un <code>Mutex</code> : avec beaucoup de lecteurs et peu d'écrivains, il peut aider, mais l'implémentation peut favoriser les écrivains et provoquer la famine des lecteurs (ou l'inverse selon la plateforme). Mesurez avec <code>perf lock</code> ou des benchmarks avant de remplacer un <code>Mutex</code> par un <code>RwLock</code> ou <code>parking_lot</code>. Enfin, après une panique dans un thread qui tenait un verrou, le mutex est « empoisonné » : <code>lock()</code> retourne une erreur, car l'invariant protégé peut être incohérent. Récupérer avec <code>into_inner()</code> n'est sûr que si vous savez que la structure reste valide ; sinon, propagez l'erreur ou terminez la tâche.</p>
 <p><strong>Pièges</strong> :</p>
 <ul>
 <li><strong>Deadlock</strong> : ordre de verrouillage incohérent, verrou non réentrant (un <code>Mutex</code> std n'est pas réentrant), attente croisée. Établissez un ordre global, gardez les sections courtes, évitez d'appeler du code inconnu sous verrou, utilisez <code>try_lock</code> avec timeout/backoff dans les cas complexes.</li>
@@ -953,6 +1050,9 @@ let sum: i32 = std::thread::scope(|s| {
 <p><strong>Runtime</strong> : fournit l'exécuteur (poll les tâches prêtes), le réacteur d'I/O (epoll/kqueue/IOCP), les timers et un pool de threads bloquants. Tokio, async-std, smol, Monoio, Glommio (thread-per-core) sont des runtimes ; leurs futures sont compatibles au niveau du trait, mais les I/O et timers dépendent du runtime. <code>#[tokio::main]</code> crée un runtime multi-thread par défaut ; <code>current_thread</code> exécute tout sur un thread (utile pour certaines charges, tests, <code>spawn_local</code>).</p>
 <p><strong>Pourquoi async</strong> : gérer un grand nombre de connexions concurrentes avec peu de threads, sans bloquer par I/O. Ce n'est pas une baguette magique : le CPU-bound reste à paralléliser avec des threads/Rayon, et une opération bloquante dans une tâche async bloque un worker (et donc toutes les tâches qui y sont planifiées). Utilisez <code>spawn_blocking</code> (Tokio) pour les appels bloquants (fichiers, <code>std::sync</code> long, bibliothèques C) ou un pool dédié.</p>
 <p><strong>Pinning</strong> : un futur peut contenir des références à lui-même (générateurs), donc il doit rester à une adresse stable une fois pollé ; <code>Pin&lt;Box&lt;...&gt;&gt;</code> ou <code>Box::pin</code> pour les futurs dynamiques, <code>tokio::spawn</code> exige <code>Send + 'static</code>. En pratique, avec <code>async</code>/<code>await</code> et Tokio, vous utilisez rarement <code>Pin</code> directement, mais vous le rencontrez dans les API bas niveau (Module 6).</p>
+<p>Pour comprendre le coût d'un <code>async fn</code>, il faut voir ce que le compilateur génère : une <code>struct</code> anonyme qui contient l'état courant (les variables locales vivantes au point de suspension) et une implémentation de <code>Future</code> dont <code>poll</code> avance la machine à états jusqu'au prochain <code>.await</code> non prêt. Chaque <code>.await</code> est un point de suspension : le futur retourne <code>Poll::Pending</code> et rend la main au runtime, qui pourra poller d'autres tâches sur le même thread. Il n'y a pas de pile dédiée par tâche comme pour un thread OS : les variables vivantes sont stockées dans le futur, qui est souvent alloué sur le tas par <code>tokio::spawn</code> ou <code>Box::pin</code>. Un futur très gros (beaucoup de variables locales, gros tableaux) produit une tâche coûteuse à déplacer et à stocker ; découper en fonctions <code>async</code> plus petites ou <code>Box::pin</code> les parties lourdes peut aider, mais la vraie réponse est de mesurer et d'éviter les buffers inutiles dans les fonctions <code>async</code>.</p>
+<p>Le runtime n'est pas un détail interchangeable : Tokio fournit un réacteur I/O basé sur <code>epoll</code>/<code>kqueue</code>/IOCP, des timers, un pool de threads de travail et un pool <code>spawn_blocking</code>. Un <code>async fn</code> qui appelle <code>std::fs::read</code> ou <code>std::thread::sleep</code> bloque le thread de travail, pas seulement la tâche : les autres tâches assignées à ce thread attendent. <code>spawn_blocking</code> déplace l'opération vers un thread dédié et retourne un <code>JoinHandle</code> asynchrone ; utilisez-le pour les fichiers bloquants, les bibliothèques C synchrones, les calculs longs ou les verrous standard tenus longtemps. À l'inverse, <code>tokio::sync::Mutex</code> est conçu pour être tenu à travers un <code>.await</code>, mais il est plus coûteux qu'un <code>std::sync::Mutex</code> ; n'utilisez un mutex async que si vous devez réellement garder le verrou pendant une attente asynchrone. Pour un calcul CPU long, <code>spawn_blocking</code> ou un pool Rayon dédié est préférable à une boucle qui appelle <code>yield_now().await</code> : le <code>yield</code> laisse le runtime respirer mais ne rend pas le calcul parallèle.</p>
+<p>L'annulation est un autre point de conception : quand un <code>timeout</code> ou un <code>select!</code> abandonne une branche, le futur est simplement <code>drop</code>. Les destructeurs s'exécutent, mais une opération partielle (écriture commencée, transaction ouverte, fichier créé) peut rester dans un état intermédiaire. Un <code>TcpStream::read</code> annulé peut avoir consommé une partie des données ; un <code>write_all</code> annulé peut avoir écrit un préfixe. Pour les opérations critiques, préférez une tâche détachée avec un canal de résultat, une transaction idempotente, ou un protocole qui permet de reprendre. Les paniques dans une tâche <code>tokio::spawn</code> sont capturées dans le <code>JoinHandle</code> ; si vous ne l'attendez jamais, la panique peut passer inaperçue ou être seulement journalisée. Pour un serveur, surveillez les tâches, utilisez <code>JoinSet</code> pour attendre et collecter les erreurs, et prévoyez un arrêt propre sur SIGTERM : arrêter d'accepter, laisser un délai aux requêtes en cours, puis quitter.</p>
 <h2 id="42-tokio-en-pratique">4.2 Tokio en pratique</h2>
 <pre><code class="language-rust">use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
@@ -1107,6 +1207,41 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <li>attention à <code>println!</code> qui verrouille stdout à chaque appel et peut être lent/contention ; pour les logs, utilisez une bibliothèque (<code>tracing</code>, <code>log</code>) avec filtrage et échantillonnage.</li>
 </ul>
 <p><strong>Mesurer les allocations</strong> : <code>valgrind --tool=massif</code>, <code>heaptrack</code>, <code>dhat</code>, ou un allocateur global de comptage en test (wrapper autour de <code>System</code> avec <code>AtomicUsize</code> et <code>#[global_allocator]</code>) ; <code>criterion</code> pour les benchmarks, <code>perf stat</code>/<code>perf record</code>, <code>flamegraph</code> (<code>cargo flamegraph</code>). Ne mesurez pas avec <code>println!</code> dans la boucle ; séparez le warm-up, utilisez <code>std::hint::black_box</code> pour éviter les optimisations excessives, et répétez.</p>
+<p>Voici un compteur d'allocations minimal, prêt à copier dans un binaire de test ou un exemple Cargo :</p>
+<pre><code class="language-rust">use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct Compteur;
+static ALLOCS: AtomicUsize = AtomicUsize::new(0);
+static OCTETS: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Compteur {
+    unsafe fn alloc(&amp;self, layout: Layout) -&gt; *mut u8 {
+        ALLOCS.fetch_add(1, Ordering::Relaxed);
+        OCTETS.fetch_add(layout.size(), Ordering::Relaxed);
+        System.alloc(layout)
+    }
+    unsafe fn dealloc(&amp;self, ptr: *mut u8, layout: Layout) {
+        System.dealloc(ptr, layout);
+    }
+}
+
+#[global_allocator]
+static A: Compteur = Compteur;
+
+fn main() {
+    let avant = ALLOCS.load(Ordering::Relaxed);
+    let mut sortie = String::with_capacity(64);
+    for i in 0..1000 {
+        use std::fmt::Write;
+        let _ = write!(sortie, &quot;{i},&quot;);
+    }
+    let apres = ALLOCS.load(Ordering::Relaxed);
+    println!(&quot;allocations: {}, octets demandés: {}, sortie: {}&quot;,
+        apres - avant, OCTETS.load(Ordering::Relaxed), sortie.len());
+}
+</code></pre>
+<p>Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente réelle : il ignore les <code>mmap</code> directs, la fragmentation et les allocations faites par le système avant <code>main</code>, et il ajoute lui-même un coût atomique qui peut fausser un benchmark très court. Il est néanmoins excellent pour comparer deux versions d'un parseur (par exemple <code>Vec&lt;String&gt;</code> contre <code>Vec&lt;&amp;str&gt;</code>), car il rend visible chaque <code>to_string()</code>, <code>format!</code> ou <code>collect()</code> dans une boucle. Pour un benchmark de temps, utilisez <code>std::hint::black_box</code> autour de l'entrée et du résultat, faites un warm-up, mesurez plusieurs itérations et comparez des médianes ; pour une mesure de mémoire, <code>heaptrack</code> ou <code>valgrind --tool=massif</code> donnent une vue des allocations et des pics. Rappelez-vous que le compilateur peut supprimer un calcul dont le résultat n'est pas utilisé : <code>black_box</code> empêche cette optimisation, mais ne remplace pas une charge réaliste.</p>
 <h2 id="53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : <code>no_std</code>, <code>mmap</code>, I/O, unsafe contrôlé</h2>
 <ul>
 <li><strong><code>#![no_std]</code></strong> : pour l'embarqué, les noyaux, les bibliothèques sans allocation ; nécessite <code>core</code>/<code>alloc</code>, un panic handler, et souvent une cible personnalisée. <code>#[no_main]</code>, <code>#[panic_handler]</code>, <code>global_allocator</code> sont des points d'entrée à connaître. Rust standard reste la norme pour les services ; <code>no_std</code> est un outil pour les contextes contraints.</li>
@@ -1198,6 +1333,8 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 <h2 id="61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h2>
 <p>En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). <code>unsafe</code> permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc <code>unsafe</code> peut appeler des fonctions <code>unsafe</code>, déréférencer des pointeurs bruts, accéder à des champs <code>union</code>, utiliser <code>transmute</code>, <code>from_raw_parts</code>, <code>get_unchecked</code>, implémenter des traits <code>unsafe</code> (<code>Send</code>, <code>Sync</code>), etc.</p>
 <p><strong>Un bloc <code>unsafe</code> n'est pas un checked-out magique</strong> : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les <strong>invariants de sûreté</strong> (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les conditions sont remplies ; une API <code>unsafe fn</code> doit documenter ses préconditions dans une section <code># Safety</code> (et Clippy <code>missing_safety_doc</code> le rappelle).</p>
+<p>La bonne façon de raisonner est de distinguer <strong>ce que le compilateur prouve</strong> et <strong>ce que vous devez prouver</strong>. Le compilateur garantit qu'une référence valide ne pointe pas vers un objet détruit, que deux <code>&amp;mut</code> ne s'aliassent pas en code sûr, que les accès indexés sont dans les bornes, que les types sont correctement alignés et que les threads ne partagent pas de données non <code>Sync</code>. Un pointeur brut (<code>*const T</code>, <code>*mut T</code>) peut être nul, non aligné, pendant ou pointer vers de la mémoire non initialisée : le compilateur ne sait rien de sa validité, et le déréférencement est <code>unsafe</code>. Un bloc <code>unsafe</code> est donc une promesse que <strong>vous</strong> faites au compilateur : « les conditions que tu ne peux pas vérifier sont vraies ici ». Si la promesse est fausse, le comportement indéfini peut se manifester bien plus tard, dans du code sûr qui consomme la valeur, ou être « optimisé » de façon surprenante par LLVM. Une bonne API Rust ne demande pas à l'appelant de faire confiance à un pointeur sans contrat : elle encapsule l'<code>unsafe</code> dans une petite fonction qui valide ou documente ses préconditions, et expose une interface sûre (<code>&amp;[T]</code>, <code>Result</code>, itérateur) au reste du programme.</p>
+<p>Deux règles pratiques limitent les dégâts. Premièrement, concentrez l'<code>unsafe</code> dans un module ou une crate dédiée, avec des tests Miri/sanitizers et une revue explicite ; ne dispersez pas des blocs <code>unsafe</code> dans le code métier. Deuxièmement, écrivez les invariants sous forme de commentaires <code>// SAFETY:</code> et de tests : par exemple, « <code>len</code> est la taille réelle de l'allocation et les <code>len</code> éléments sont initialisés », « <code>ptr</code> provient de <code>Box::into_raw</code> et n'est utilisé qu'une fois », « la callback ne peut pas paniquer et ne rappelle pas le même module ». Si vous ne pouvez pas formuler l'invariant précisément, c'est souvent que l'abstraction est trop basse et qu'il faut utiliser une bibliothèque ou une API sûre à la place. Pour les conversions de types, préférez <code>from_le_bytes</code>, <code>bytemuck</code>, <code>TryFrom</code> ; pour les buffers non initialisés, <code>MaybeUninit</code> exige de suivre l'initialisation élément par élément et de ne jamais créer de référence vers des octets non initialisés, même en lecture.</p>
 <p><strong>Exemples typiques</strong> :</p>
 <pre><code class="language-rust">// SAFETY: ptr est non nul, aligné et pointe vers un u32 valide passé par FFI.
 let value = unsafe { *ptr };
@@ -1223,6 +1360,35 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 <p><strong>Mémoire et propriété</strong> : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par <code>drop</code> de Rust, sauf API explicite (par exemple <code>foo_free</code>). Si Rust allocates pour C (<code>Box::into_raw</code>, <code>CString::into_raw</code>), la libération doit correspondre (reprendre le <code>Box</code>/<code>CString</code> via <code>from_raw</code> et drop). Ne mélangez pas les allocateurs (<code>malloc</code>/<code>free</code> vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.</p>
 <p><strong>Callbacks</strong> : <code>extern "C" fn</code> (pas de closure capturante) ; passer un pointeur <code>void*</code>/<code>user_data</code> et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière <code>extern "C"</code> sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans <code>catch_unwind</code>, ou utilisez <code>extern "C-unwind"</code> seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (<code>Mutex</code>) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).</p>
 <p><strong>Erreurs</strong> : conventions C (code de retour, <code>errno</code>, pointeur d'erreur) ; ne perdez pas le contexte. <code>std::io::Error::last_os_error()</code> pour <code>errno</code> ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.</p>
+<h3 id="exemple-complet-c-et-rust">Exemple complet C et Rust</h3>
+<p>Plutôt qu'un fragment, voici un exemple minimal compilable qui appelle une fonction C depuis Rust. Créez un répertoire de travail avec les deux fichiers suivants :</p>
+<pre><code class="language-c">/* petit.c */
+#include &lt;stdint.h&gt;
+
+int32_t addition(int32_t a, int32_t b) {
+    return a + b;
+}
+</code></pre>
+<pre><code class="language-rust">// src/main.rs
+#[link(name = &quot;petit&quot;)]
+extern &quot;C&quot; {
+    fn addition(a: i32, b: i32) -&gt; i32;
+}
+
+fn main() {
+    // SAFETY: addition est une fonction C pure, sans état ni pointeur,
+    // et les entiers i32 ont la même ABI que int32_t sur la cible.
+    let resultat = unsafe { addition(2, 3) };
+    println!(&quot;2 + 3 = {resultat}&quot;);
+}
+</code></pre>
+<p>Compilez et exécutez depuis la racine du répertoire :</p>
+<pre><code class="language-bash">gcc -O2 -fPIC -c petit.c -o petit.o
+ar rcs libpetit.a petit.o
+rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
+./demo_ffi
+</code></pre>
+<p>La sortie attendue est <code>2 + 3 = 5</code>. Trois points rendent cet exemple sûr pour ce cas précis : la fonction C ne manipule que des entiers par valeur (pas de pointeurs, pas de chaînes, pas de callbacks), la signature Rust correspond exactement à l'ABI C (<code>i32</code> ↔ <code>int32_t</code>), et aucune ressource n'est allouée ou libérée à travers la frontière. Dès que vous passez des pointeurs, des chaînes ou des callbacks, le contrat devient beaucoup plus délicat : il faut définir qui possède la mémoire, jusqu'à quand un pointeur reste valide, comment une erreur C est renvoyée et comment empêcher une panique Rust de traverser <code>extern "C"</code>. En pratique, exposez toujours une petite API Rust sûre au-dessus de la frontière et gardez les appels <code>unsafe</code> dans ce module ; pour un projet Cargo, <code>build.rs</code> avec la crate <code>cc</code> compile <code>petit.c</code>, <code>bindgen</code> génère les déclarations et <code>cargo test</code> exécute les tests d'intégration. Attention à la cible : sur 32 bits ou une architecture différente, <code>i32</code>/<code>int32_t</code> restent compatibles, mais <code>usize</code>, <code>long</code> ou les enums peuvent changer de taille ; utilisez <code>core::ffi::c_int</code>, <code>c_char</code>, <code>c_void</code> et vérifiez les tailles avec <code>std::mem::size_of</code>.</p>
 <p><strong>Outils</strong> :</p>
 <ul>
 <li><code>bindgen</code> : génère les bindings à partir des en-têtes C (build.rs), avec <code>allowlist_*</code>, <code>layout_tests</code>, <code>derive_*</code> ; vérifiez les types générés, en particulier les callbacks et les unions.</li>
@@ -1284,6 +1450,34 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 <p><strong>Cargo.lock</strong> : pour les applications (binaires), committez <code>Cargo.lock</code> et utilisez <code>--locked</code> en CI pour garantir des versions exactes. Pour les bibliothèques, <code>Cargo.lock</code> n'est pas publié/consommé de la même manière, mais l'audit des dépendances reste nécessaire. Épinglez les versions (<code>=x.y.z</code> seulement si nécessaire), évitez les dépendances inutiles, préférez les crates maintenues et à surface réduite.</p>
 <p><strong><code>cargo audit</code></strong> : compare <code>Cargo.lock</code> aux avis (RustSec Advisory Database) et signale les vulnérabilités connues ; intégrez-le en CI, avec une politique pour les exceptions (<code>audit.toml</code>). Il ne détecte que les avis connus : absence de vulnérabilité signalée ≠ sûreté.</p>
 <p><strong><code>cargo deny</code></strong> : politique complète : avis (advisories), licences autorisées/interdites, sources autorisées (registre, git), doublons de versions, dépendances inutilisées ; configuration dans <code>deny.toml</code>. Utile en CI pour bloquer les régressions de licence/sécurité.</p>
+<p>Un <code>deny.toml</code> minimal, prêt à adapter, ressemble à ceci :</p>
+<pre><code class="language-toml">[advisories]
+yanked = &quot;deny&quot;
+ignore = [
+    # &quot;RUSTSEC-2024-0000&quot;, # exception datée et justifiée dans la revue
+]
+
+[licenses]
+allow = [&quot;MIT&quot;, &quot;Apache-2.0&quot;, &quot;BSD-3-Clause&quot;, &quot;ISC&quot;, &quot;Unicode-3.0&quot;]
+confidence-threshold = 0.93
+
+[bans]
+multiple-versions = &quot;warn&quot;
+wildcards = &quot;deny&quot;
+
+[sources]
+unknown-registry = &quot;deny&quot;
+unknown-git = &quot;deny&quot;
+allow-registry = [&quot;https://github.com/rust-lang/crates.io-index&quot;]
+</code></pre>
+<p>Vérifiez les versions de commandes : selon la version de <code>cargo-deny</code>, certaines clés ont changé de table ou de nom (<code>yanked</code>, <code>multiple-versions</code>, <code>sources</code>). Lancez localement les commandes suivantes et corrigez d'abord les erreurs, pas les avertissements que vous ne comprenez pas :</p>
+<pre><code class="language-bash">cargo deny check advisories licenses bans sources
+cargo audit --deny warnings
+cargo tree -d
+cargo tree -i openssl-sys
+cargo metadata --format-version 1 --no-deps &gt; metadata.json
+</code></pre>
+<p><code>cargo audit</code> et <code>cargo deny</code> lisent le graphe de dépendances résolu dans <code>Cargo.lock</code> ; ils ne voient pas les dépendances systèmes (OpenSSL, glibc, bibliothèques C liées), les outils de build, ni le code de votre propre projet. Un <code>cargo tree -i &lt;crate&gt;</code> permet de savoir pourquoi une dépendance vulnérable est présente et si elle est réellement compilée dans la cible de production ; une dépendance de développement exposée uniquement aux tests n'a pas le même risque qu'une dépendance runtime, mais elle reste une surface d'attaque pour la CI si un <code>build.rs</code> ou une proc-macro s'exécute. Enfin, les avis RustSec ont parfois des délais de publication et des faux positifs ; documentez les exceptions dans <code>deny.toml</code> avec une date de revue et un propriétaire, et ne laissez pas une liste d'<code>ignore</code> grossir sans contrôle.</p>
 <p><strong><code>cargo vet</code>/<code>cargo crev</code></strong> : vérification/attestation de revue des dépendances (qui a audité quelle version) ; utile pour les organisations qui doivent justifier leur chaîne de dépendances. Coût de maintenance, à adapter à la criticité du projet.</p>
 <p><strong>Build scripts (<code>build.rs</code>) et proc-macros</strong> : ils s'exécutent <strong>à la compilation</strong> avec les droits de l'utilisateur et peuvent lancer du code arbitraire, télécharger des ressources, lire des variables d'environnement. Limitez les dépendances qui en contiennent, lisez-les, préférez <code>cargo-vet</code>/revue pour les crates sensibles, et en CI utilisez un environnement isolé/éphémère avec des secrets minimaux. <code>cargo-geiger</code> compte les usages d'<code>unsafe</code> dans les dépendances (indice, pas verdict).</p>
 <p><strong>Registre et sources</strong> : utilisez le registre officiel (crates.io) et un miroir/vendor contrôlé si nécessaire (<code>cargo vendor</code>, <code>[source]</code> configuré), surtout pour les builds hors ligne/reproductibles. Vérifiez les noms de crates (typosquatting), les mainteneurs, l'activité et le dépôt source. Les dépendances git doivent être épinglées par révision (<code>rev</code>), pas par branche.</p>
@@ -1304,6 +1498,33 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 <li><strong>Déploiement</strong> : images minimales/distroless, utilisateur non root, système de fichiers en lecture seule, limites de ressources (mémoire/CPU/pids), journaux sans secrets, santé/readiness, mises à jour de sécurité.</li>
 <li><strong>Observabilité sécurité</strong> : journalisation des erreurs d'authentification, des accès refusés, des paniques, des timeouts, avec corrélation et sans données sensibles ; alertes sur anomalies.</li>
 </ul>
+<p>Un job CI minimal, copiable dans GitHub Actions ou adaptable à GitLab, enchaîne les contrôles dans un ordre utile : d'abord le formatage et la compilation, puis les tests, ensuite les contrôles de dépendances, et seulement à la fin la publication. Les étapes d'audit doivent échouer le job (<code>set -e</code> ou code de sortie non nul) ; un rapport archivé en artefact permet de comprendre une régression sans relancer localement.</p>
+<pre><code class="language-yaml">name: rust-ci
+on: [push, pull_request]
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features --locked -- -D warnings
+      - run: cargo test --all-features --locked
+      - run: cargo build --release --locked
+      - run: cargo install cargo-audit cargo-deny --locked
+      - run: cargo audit --deny warnings
+      - run: cargo deny check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapports
+          path: |
+            Cargo.lock
+            deny.toml
+</code></pre>
+<p>Ce workflow n'est pas une garantie : il exécute du code de dépendances et de <code>build.rs</code> dans le runner. Pour un projet sensible, séparez les jobs, limitez les permissions (<code>permissions: contents: read</code>), n'utilisez pas <code>pull_request_target</code> avec du code non fiable, épinglez les actions tierces par SHA plutôt que par tag, et ne mettez aucun secret dans les jobs de PR. Pour la publication d'un binaire, ajoutez une signature/attestation de provenance et vérifiez que l'artefact publié correspond au commit testé. Enfin, mettez à jour la toolchain et les dépendances de façon planifiée (Renovate/Dependabot) : un projet sans vulnérabilité aujourd'hui peut en avoir une demain via une dépendance transitive, et un audit ponctuel ne remplace pas une surveillance continue.</p>
 <h2 id="75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé — Audit complet (TP 6, Module 8)</h2>
 <p>Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, <code>cargo audit</code>/<code>deny</code>, revue des <code>unsafe</code>/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.</p>
 <h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
@@ -1356,7 +1577,59 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 </ol>
 <p><strong>Buffer et framing</strong> : pour le TCP, un flux n'est pas une suite de messages : il faut un framing (longueur préfixée, ligne, codec). Tokio <code>Framed</code> + <code>LengthDelimitedCodec</code> ou <code>LinesCodec</code> avec taille max, ou un parseur manuel avec buffer croissant borné. Gérez les messages partiels (attendre plus d'octets), les messages multiples dans un read, les tailles invalides (fermer, journaliser, limiter). Évitez de concaténer des <code>Vec&lt;u8&gt;</code> à chaque read ; utilisez un buffer circulaire ou <code>BytesMut</code> et découpez par <code>split_to</code>.</p>
 <p><strong>Zéro-copie vs simplicité</strong> : commencez par une version claire, mesurez, puis introduisez les vues/Cow là où le profiling montre des allocations dominantes. Un parseur zéro-copie est plus difficile à faire correctement (durées de vie, échappements, erreurs) ; gardez des tests différentiels contre une version naïve et du fuzzing. Ne conservez jamais une <code>&amp;str</code> vers un buffer réutilisé.</p>
-<p><strong>Streaming et mémoire bornée</strong> : traitez les fichiers/ensembles ligne par ligne ou par lots (<code>chunks</code>, <code>BufReader::lines</code> avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.</p>
+<p><strong>Streaming et mémoire bornée</strong> : traitez des fichiers/ensembles ligne par ligne ou par lots (<code>chunks</code>, <code>BufReader::lines</code> avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.</p>
+<h3 id="exemple-complet-parseur-zero-copie-testable">Exemple complet : parseur zéro-copie testable</h3>
+<p>Voici un mini-projet compilable qui applique la séparation domaine/adaptateur et le parsing emprunté. Créez-le avec <code>cargo new demo_parse</code>, puis remplacez <code>src/main.rs</code> par :</p>
+<pre><code class="language-rust">#[derive(Debug, PartialEq, Eq)]
+pub struct Commande&lt;'a&gt; {
+    pub nom: &amp;'a str,
+    pub valeur: &amp;'a str,
+}
+
+pub fn parser_ligne(ligne: &amp;str) -&gt; Result&lt;Commande&lt;'_&gt;, &amp;'static str&gt; {
+    let ligne = ligne.trim_end_matches(|c| c == '\r' || c == '\n');
+    let (nom, valeur) = ligne.split_once('=').ok_or(&quot;séparateur '=' manquant&quot;)?;
+    if nom.is_empty() {
+        return Err(&quot;nom vide&quot;);
+    }
+    if valeur.contains('\0') {
+        return Err(&quot;octet nul interdit&quot;);
+    }
+    Ok(Commande { nom, valeur })
+}
+
+fn main() {
+    let ligne = &quot;mode=prod\n&quot;;
+    match parser_ligne(ligne) {
+        Ok(c) =&gt; println!(&quot;nom={} valeur={}&quot;, c.nom, c.valeur),
+        Err(e) =&gt; eprintln!(&quot;erreur: {e}&quot;),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ligne_nominale() {
+        assert_eq!(
+            parser_ligne(&quot;mode=prod\r\n&quot;),
+            Ok(Commande { nom: &quot;mode&quot;, valeur: &quot;prod&quot; })
+        );
+    }
+
+    #[test]
+    fn ligne_invalide() {
+        assert!(parser_ligne(&quot;sans_separateur&quot;).is_err());
+        assert!(parser_ligne(&quot;=valeur&quot;).is_err());
+    }
+}
+</code></pre>
+<p>Exécutez et testez :</p>
+<pre><code class="language-bash">cargo run --quiet
+cargo test --quiet
+</code></pre>
+<p>La sortie de <code>cargo run</code> doit être <code>nom=mode valeur=prod</code>, et les deux tests doivent passer. Ce code n'alloue aucune <code>String</code> pour les champs : <code>Commande&lt;'a&gt;</code> emprunte le buffer d'entrée, et le compilateur refuse de retourner une <code>Commande</code> qui survivrait à la chaîne passée à <code>parser_ligne</code>. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipulate des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec <code>to_owned()</code> ou <code>String</code>. Pour un vrai service, remplacez <code>main</code> par un adaptateur qui lit des lignes avec <code>BufRead</code>, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez <code>parser_ligne</code> sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (<code>proptest</code>) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que <code>parser_ligne(format!("{nom}={valeur}"))</code> restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.</p>
 <h2 id="83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</h2>
 <p><strong>Serveur réseau</strong> : écoute, accept, limite de connexions (<code>Semaphore</code>), une tâche par connexion ou un pool/event-loop selon la charge, timeouts de lecture/écriture/idle, limites de framing, arrêt propre (SIGINT/SIGTERM, drain avec délai, fermeture des canaux). Utilisez TLS via <code>rustls</code> (configuré correctement : versions, suites, certificats, ALPN, mTLS si nécessaire) ou terminez TLS au proxy selon l'architecture ; ne réimplémentez pas la crypto.</p>
 <p><strong>Concurrence</strong> : partagez l'état immuable via <code>Arc</code>/références, utilisez des canaux bornés pour les messages et la backpressure, des <code>Semaphore</code> pour les ressources, des <code>JoinSet</code>/supervision pour les tâches, et des <code>CancellationToken</code> pour l'arrêt. Évitez les verrous tenus à travers <code>.await</code> ; si nécessaire, <code>tokio::sync::Mutex</code> et sections critiques courtes. Pour les opérations bloquantes, <code>spawn_blocking</code> avec un pool borné. Pour les charges CPU, un pool dédié/Rayon ; ne mélangez pas calculs longs et I/O sur les mêmes workers.</p>

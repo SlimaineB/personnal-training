@@ -351,7 +351,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 — Caches et localité</a>
@@ -423,7 +424,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -512,6 +514,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 3-6.</p>
 <h2 id="81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</h2>
 <p>Un compilateur peut réordonner des accès mémoire (tant que le comportement mono-thread est préservé), et le CPU peut exécuter des charges/stores dans un ordre différent de l'ordre du programme, en particulier sur x86 (où les stores peuvent être réordonnés avec des charges ultérieures : <em>store-load</em>). Les protocoles de cohérence garantissent qu'une fois qu'une écriture est visible, elle l'est pour tous les cœurs dans le même ordre par rapport à une même ligne, mais <strong>pas</strong> que deux écritures sur des lignes différentes arrivent dans l'ordre du programme pour un autre cœur.</p>
+<p>Le mécanisme matériel qui rend cela possible est le couple de buffers de store/load et le modèle mémoire x86-TSO. Un cœur peut retirer une écriture du pipeline vers son <em>store buffer</em> sans attendre que la ligne soit en cache ; une lecture ultérieure sur la même adresse peut être satisfaite par le store buffer (<em>store-to-load forwarding</em>), mais une lecture sur une autre adresse peut passer devant le store en attente. C'est pourquoi deux écritures A puis B dans un thread peuvent être observées B puis A par un autre cœur sur x86. Une instruction <code>mfence</code> ou une opération atomique <code>lock</code> draine le store buffer et impose l'ordre ; un <code>release</code> compile généralement en une barrière qui empêche les stores suivants de passer avant, tandis qu'un <code>acquire</code> en x86 est souvent gratuit à l'exécution (le matériel ne réordonne pas les lectures entre elles) mais reste une barrière de compilation. Sur ARM, les deux peuvent nécessiter des instructions <code>dmb</code>/<code>ldar</code> explicites. Ce détail explique un piège courant : un code testé sur x86 avec des accès <code>relaxed</code> peut sembler correct pendant des années puis échouer sur ARM ou après une compilation différente, car le compilateur a réordonné les accès ou le matériel a un modèle plus faible. Il faut donc raisonner selon le modèle C++11 et non selon le comportement accidentel d'une architecture. Un exemple classique de réordonnancement est l'algorithme de Dekker ou les drapeaux d'initialisation : sans barrières, le compilateur peut hisser la lecture d'une donnée avant la vérification du drapeau. Les barrières <code>acquire</code>/<code>release</code> sur un couple de variables atomiques sont plus faciles à raisonner qu'un ensemble de <code>fences</code> dispersées, et coûtent moins cher qu'un <code>seq_cst</code> global qui sérialise toutes les opérations atomiques.</p>
 <p>Le modèle mémoire C++11 (et C11) définit des <strong>ordres</strong> qui s'appuient sur des barrières matérielles et des contraintes de compilateur :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -570,6 +573,7 @@ assert(data == 42); // garanti
 <li><strong>Seqlock, RCU, hazard pointers</strong> : techniques pour des lectures peu coûteuses et des écritures plus rares ; le modèle C++20/23 fournit <code>std::atomic_ref</code>, <code>std::atomic&lt;std::shared_ptr&gt;</code> (C++20) et des API de RCU (C++26/expérimentales). Pour le hot path, seqlock (version impaire pendant l'écriture, relire si impaire/change) est utile pour des snapshots de configuration lus souvent et écrits rarement.</li>
 <li><strong>Passage de messages</strong> : au lieu de partager un état mutable, un thread propriétaire reçoit des messages par une file ; il n'y a pas de verrou sur l'état, mais il faut copier/déplacer les données ou transférer la propriété.</li>
 </ul>
+<p>Derrière ces choix, le coût matériel d'une opération atomique dépend du nombre de cœurs qui touchent la même ligne. Un <code>lock xadd</code> ou un <code>lock cmpxchg</code> implique une opération atomique et une barrière ; quand un seul cœur travaille sur la ligne, il coûte quelques dizaines de cycles. Quand plusieurs cœurs contestent la ligne, chacun doit l'obtenir en exclusivité, ce qui déclenche des invalidations et des transferts à chaque tentative : le débit peut s'effondrer et la latence par opération augmenter d'un ordre de grandeur. Un mutex non contesté est très rapide, mais un mutex contesté implique un <code>futex</code> et un réveil de thread, avec un coût de plusieurs microsecondes et un risque d'inversion de priorité si un thread temps réel attend un thread non temps réel. Un spinlock a l'avantage d'éviter le réveil, mais si le détenteur est préempté, les autres cœurs tournent à vide en consommant de la cohérence ; sur SMT, le thread frère qui tourne sur le même cœur physique peut empêcher le détenteur de progresser. Un seqlock exploite le fait que les écritures sont rares : l'écrivain incrémente une version (impaire), écrit les données, puis incrémente à nouveau (paire) avec un <code>release</code> ; le lecteur lit la version, lit les données, puis relit la version avec un <code>acquire</code> et recommence si elle a changé ou est impaire. C'est sans verrou côté lecteur mais la lecture peut être répétée ; il faut que les données soient des types atomiques ou que les accès soient correctement protégés contre les accès concurrents et le déchirement. RCU va plus loin pour des structures lues très souvent et modifiées rarement : le lecteur entre dans une section critique sans verrou, l'écrivain publie une nouvelle version et attend une période de grâce avant de libérer l'ancienne, ce qui convient aux tables de configuration mais pas au hot path s'il faut allouer ou attendre.</p>
 <p><strong>Principe de conception</strong> : <strong>un écrivain par donnée</strong>. Si un seul thread modifie une structure, il n'y a pas de contention sur cette structure ; les autres la lisent par des messages ou des snapshots. Les compteurs par cœur (shardés) puis agrégés hors hot path sont souvent préférables à un compteur global atomique.</p>
 <h2 id="83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</h2>
 <p>Un anneau SPSC (single-producer, single-consumer) transmet des messages d'un cœur à un autre sans verrou. Éléments clés :</p>
@@ -582,6 +586,7 @@ assert(data == 42); // garanti
 <li><strong>Sauts de séquence</strong> : en HFT, certains messages ont un numéro de séquence (prix, ordre). Le consommateur doit détecter les trous, les doublons et gérer la resynchronisation (snapshot, retransmission). L'anneau transporte les messages, mais la cohérence applicative se gère au-dessus.</li>
 <li><strong>Warm-up</strong> : au démarrage, faites tourner la file à vide ou avec des messages d'entraînement pour que les pages, le TLB, le code et les caches soient chauds. Attention à ne pas laisser traîner de données de test une fois le trading commencé.</li>
 </ul>
+<p>Détaillons la sémantique des indices pour éviter les erreurs classiques. <code>head</code> est le prochain emplacement à écrire, <code>tail</code> le prochain emplacement à lire ; la différence <code>head - tail</code> est le nombre d'éléments présents, comprise entre 0 et N. Le producteur ne modifie que <code>head</code>, le consommateur ne modifie que <code>tail</code>. Le producteur lit <code>tail</code> avec <code>acquire</code> avant de vérifier la capacité : il voit ainsi les libérations du consommateur ; le consommateur lit <code>head</code> avec <code>acquire</code> pour voir les données publiées. Quand le producteur écrit <code>buf_[h &amp; (N - 1)]</code> puis publie <code>head = h + 1</code> avec <code>release</code>, le <code>release</code> garantit que toutes les écritures précédentes dans le buffer sont visibles avant la nouvelle valeur de <code>head</code>. Le consommateur qui lit <code>head</code> avec <code>acquire</code> est donc assuré de voir les données entières. Inversement, quand il a fini de lire et publie <code>tail</code> avec <code>release</code>, le producteur sait que l'emplacement est libre. Si <code>head</code> et <code>tail</code> étaient sur la même ligne, chaque publication du producteur invaliderait le cache du consommateur et réciproquement, même si les deux variables sont logiquement indépendantes ; c'est pourquoi on les aligne sur des lignes distinctes. Attention à la distinction entre capacité N et places utilisables : dans l'implémentation ci-dessus, la file peut contenir jusqu'à N éléments car la condition de pleine utilise <code>h - t == N</code> et non un emplacement sentinelle. Une variante avec <code>head == tail</code> pour vide et <code>(head + 1) &amp; mask == tail</code> pour plein limite la capacité à N - 1 ; choisissez la convention explicitement et testez les cas limites (file vide, file pleine, capacité 2, débordement après 2^64 messages). Le wrap des indices 64 bits est sûr tant que la différence reste inférieure à N, ce qui est le cas si la file ne dépasse jamais sa capacité.</p>
 <p>Exemple simplifié (à adapter, avec vérification de capacité et types trivially copyable) :</p>
 <pre><code class="language-cpp">template &lt;typename T, size_t N&gt;
 class SpscRing {
@@ -613,6 +618,7 @@ public:
 <h2 id="84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</h2>
 <p>Quand un cœur écrit une ligne et qu'un autre la lit, le transfert se fait par la hiérarchie de cohérence (L1/L2/LLC, interconnect) : la latence est de l'ordre de <strong>quelques dizaines à quelques centaines de nanosecondes</strong> selon les sockets et l'état (M vers S, propriété). Les lignes partagées en écriture créent du trafic et des invalidations ; les échanges doivent être <strong>groupés</strong> (batch) plutôt que d'écrire un champ à la fois sur une ligne partagée.</p>
 <p><strong>Mesurer un aller-retour</strong> : un ping-pong entre deux cœurs (chaque côté incrémente un compteur ou un indice et attend l'autre) donne la latence d'un aller-retour. Pour un aller simple, on peut utiliser des horodatages TSC synchronisés (vérifier la synchronisation et la stabilité du TSC, Module 1) ; attention aux décalages et aux migrations. Pour un flux de messages, mesurez la <strong>latence de bout en bout</strong> (de l'arrivée à la sortie) et le <strong>débit</strong> (messages/s), avec des tailles de lots variées. Le ping-pong mesure le coût de la communication, pas la performance du système complet.</p>
+<p>Le ping-pong mérite un ordre de grandeur pour interpréter les résultats. Sur deux cœurs d'un même socket partageant la LLC, un aller-retour classique se situe souvent entre 100 et 200 ns, soit 50 à 100 ns par sens ; sur deux sockets, il peut monter à 200 à 400 ns ou plus. Ce coût comprend la propagation de la requête de cohérence, l'accès à la ligne chez le propriétaire, le transfert et la mise à jour des états MESI. Il ne comprend ni le traitement applicatif, ni le réveil d'un thread endormi, ni la copie des données si elles dépassent une ligne. Un flux de messages de 64 octets par élément avec un batch de 8 publie un seul index pour 512 octets de données : le coût de cohérence est amorti sur huit messages, mais le premier message du lot attend que les huit soient prêts, ce qui ajoute jusqu'à sept périodes de production à sa latence. Un batch trop grand réduit le débit de cohérence mais augmente la latence de queue ; un batch trop petit multiplie les transferts de ligne et sature l'interconnexion. Pour un ping-pong, chaque côté doit éviter de tourner sur le même cœur physique SMT que l'autre et doit être épinglé ; sinon le résultat mesure la contention de ressources partagées et non la latence de cohérence. Enfin, les TSC de deux sockets peuvent avoir un décalage ou une dérive ; ne mesurez pas un aller simple par différence de TSC entre sockets sans vérifier la synchronisation, préférez un aller-retour ou des timestamps matériels.</p>
 <p><strong>Cache injection / transfert</strong> : le producteur peut écrire directement dans des buffers que le consommateur va lire ; le matériel transfère la ligne au consommateur (snoop) plutôt que de passer par la DRAM. C'est un avantage du partage de cache par rapport à une communication via DRAM. Attention au contraire à ne pas créer de partage d'écriture involontaire.</p>
 <p><strong>Alignment, batching, polling</strong> : groupez les messages dans une ligne ou quelques lignes, publiez un seul index, évitez les structures à moitié écrites. Le consommateur qui poll voit la mise à jour plus vite qu'un consommateur réveillé par IRQ (Module 6). Le polling consomme un cœur ; le batch augmente la latence du premier message mais réduit le coût par message.</p>
 <p><strong>Interconnexions et sockets</strong> : sur un système multi-sockets, la communication inter-sockets passe par l'interconnexion (UPI/Infinity Fabric), plus lente que la communication intra-socket. Placez les producteurs et consommateurs d'un flux critique sur le <strong>même socket</strong>, idéalement sur le même CCD/LLC. Les files réseau, les journaux et les autres consommateurs peuvent être ailleurs.</p>
@@ -621,9 +627,98 @@ public:
 <p><strong>Objectif</strong> : implémenter un anneau SPSC, mesurer la latence et le débit entre deux cœurs, et observer l'effet du batch, de la taille et du placement.</p>
 <p><strong>Étape 1</strong> : implémentez <code>SpscRing&lt;uint64_t, 1024&gt;</code> avec <code>head</code>/<code>tail</code> alignés. Épinglez le producteur sur CPU 4 et le consommateur sur CPU 6 (deux cœurs physiques, pas frères SMT). Faites tourner le producteur qui pousse des messages horodatés et le consommateur qui les consomme et mesure la latence ; le producteur attend que la file ait de l'espace (ou abandonne et compte les pertes). Mesurez p50/p99/p99.9 et le débit.</p>
 <p><strong>Étape 2</strong> : faites varier la taille de l'anneau (64, 1024, 65536) et le mode : message par message ou lots de 8/32. Expliquez l'effet sur la latence et le débit.</p>
+<p>Quand vous agrandissez l'anneau, la latence d'un message qui arrive alors que la file est vide ne change pas, mais la probabilité de rencontrer une file pleine diminue : le producteur peut absorber une rafale sans attendre ni rejeter, au prix d'un temps de séjour moyen plus élevé si la file se remplit. À l'inverse, un anneau petit exerce une contre-pression rapide et garde les messages récents, mais il peut faire perdre des données ou bloquer le producteur pendant que le consommateur traite. Avec un batch de 8, le producteur écrit huit messages puis publie un seul index : le débit de transfert de ligne augmente, mais le consommateur attend le huitième avant de publier son propre <code>tail</code>, ce qui ajoute une latence en charge faible. Mesurez les deux régimes séparément : débit maximal en continu et latence p50/p99 à charge faible et moyenne. Le même anneau peut être excellent en débit et médiocre en latence de queue ; la bonne taille dépend de la rafale à absorber et du budget de latence du consommateur, pas d'une règle universelle.</p>
 <p><strong>Étape 3</strong> : déplacez le consommateur sur l'autre socket (si disponible) et comparez. Vérifiez <code>perf c2c</code> : y a-t-il du <code>HITM</code> inattendu sur les lignes de données ou d'index ?</p>
 <p><strong>Étape 4</strong> : ajoutez un <code>alignas(64)</code> sur <code>head_</code> et <code>tail_</code> si ce n'est pas déjà fait ; retirez-le et comparez. Ajoutez un compteur de pertes et vérifiez qu'il reste nul en régime nominal.</p>
 <p><strong>Critères de réussite</strong> : vous obtenez une file sans verrou fonctionnelle, comprenez pourquoi <code>release</code>/<code>acquire</code> sont nécessaires, savez expliquer l'effet du batch et du placement, et savez détecter un partage involontaire.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Ce programme implémente l'anneau SPSC, épingle producteur et consommateur sur deux cœurs (4 et 6 par défaut, à adapter) et vérifie l'ordre des 20 millions de messages pendant qu'il mesure le débit.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;pthread.h&gt;
+#include &lt;sched.h&gt;
+#include &lt;thread&gt;
+
+template &lt;typename T, size_t N&gt;
+class SpscRing {
+    static_assert((N &amp; (N - 1)) == 0, &quot;N doit être une puissance de deux&quot;);
+    struct alignas(64) Index { std::atomic&lt;size_t&gt; v{0}; };
+    Index head_, tail_;
+    std::array&lt;T, N&gt; buf_;
+
+public:
+    bool try_push(const T&amp; x) {
+        size_t h = head_.v.load(std::memory_order_relaxed);
+        size_t t = tail_.v.load(std::memory_order_acquire);
+        if (h - t == N) return false;
+        buf_[h &amp; (N - 1)] = x;
+        head_.v.store(h + 1, std::memory_order_release);
+        return true;
+    }
+    bool try_pop(T&amp; x) {
+        size_t t = tail_.v.load(std::memory_order_relaxed);
+        size_t h = head_.v.load(std::memory_order_acquire);
+        if (t == h) return false;
+        x = buf_[t &amp; (N - 1)];
+        tail_.v.store(t + 1, std::memory_order_release);
+        return true;
+    }
+};
+
+static void pin(int cpu) {
+    cpu_set_t set;
+    CPU_ZERO(&amp;set);
+    CPU_SET(cpu, &amp;set);
+    if (pthread_setaffinity_np(pthread_self(), sizeof(set), &amp;set) != 0)
+        std::perror(&quot;affinité&quot;);
+}
+
+int main(int argc, char **argv) {
+    int cpu_prod = argc &gt; 1 ? std::atoi(argv[1]) : 4;
+    int cpu_cons = argc &gt; 2 ? std::atoi(argv[2]) : 6;
+    constexpr uint64_t total = 20000000ULL;
+    SpscRing&lt;uint64_t, 1024&gt; q;
+    uint64_t recu = 0;
+    bool ordre_ok = true;
+
+    auto t0 = std::chrono::steady_clock::now();
+    std::thread prod([&amp;] {
+        pin(cpu_prod);
+        for (uint64_t i = 0; i &lt; total; i++)
+            while (!q.try_push(i)) {}
+    });
+    std::thread cons([&amp;] {
+        pin(cpu_cons);
+        uint64_t v = 0;
+        while (recu &lt; total) {
+            if (q.try_pop(v)) {
+                if (v != recu) ordre_ok = false;
+                recu++;
+            }
+        }
+    });
+    prod.join();
+    cons.join();
+    double s = std::chrono::duration&lt;double&gt;(
+        std::chrono::steady_clock::now() - t0).count();
+    std::printf(&quot;messages=%llu duree=%.3f s debit=%.1f Mmsg/s ordre=%s\n&quot;,
+                (unsigned long long)total, s, total / s / 1e6,
+                ordre_ok ? &quot;ok&quot; : &quot;ERREUR&quot;);
+    return 0;
+}
+</code></pre>
+<p>Compilez et exécutez sur deux cœurs physiques distincts :</p>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -Wall -Wextra -o /tmp/spsc_bench /tmp/spsc_bench.cpp
+/tmp/spsc_bench 4 6
+/tmp/spsc_bench 4 6
+perf c2c record -F 1000 -- taskset -c 4,6 /tmp/spsc_bench 4 6
+perf c2c report --stdio
+</code></pre>
+<p>Vérifiez d'abord que <code>ordre=ok</code> et que le débit est stable sur plusieurs exécutions. Si <code>perf c2c</code> montre des <code>HITM</code> sur les lignes de données, vérifiez que la charge utile est bien copiée avant la publication de <code>head_</code> et que <code>head_</code>/<code>tail_</code> ne partagent pas une ligne. Pour ajouter la latence p50/p99, horodatez chaque message avec un TSC synchronisé ou mesurez un ping-pong séparé ; ne mélangez pas la mesure de débit et la mesure de latence dans la même boucle.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

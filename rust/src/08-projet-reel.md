@@ -34,7 +34,67 @@ Pour un parseur (protocole, CSV, logs, messages binaires), délimitez les couche
 
 **Zéro-copie vs simplicité** : commencez par une version claire, mesurez, puis introduisez les vues/Cow là où le profiling montre des allocations dominantes. Un parseur zéro-copie est plus difficile à faire correctement (durées de vie, échappements, erreurs) ; gardez des tests différentiels contre une version naïve et du fuzzing. Ne conservez jamais une `&str` vers un buffer réutilisé.
 
-**Streaming et mémoire bornée** : traitez les fichiers/ensembles ligne par ligne ou par lots (`chunks`, `BufReader::lines` avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.
+**Streaming et mémoire bornée** : traitez des fichiers/ensembles ligne par ligne ou par lots (`chunks`, `BufReader::lines` avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.
+
+### Exemple complet : parseur zéro-copie testable
+
+Voici un mini-projet compilable qui applique la séparation domaine/adaptateur et le parsing emprunté. Créez-le avec `cargo new demo_parse`, puis remplacez `src/main.rs` par :
+
+```rust
+#[derive(Debug, PartialEq, Eq)]
+pub struct Commande<'a> {
+    pub nom: &'a str,
+    pub valeur: &'a str,
+}
+
+pub fn parser_ligne(ligne: &str) -> Result<Commande<'_>, &'static str> {
+    let ligne = ligne.trim_end_matches(|c| c == '\r' || c == '\n');
+    let (nom, valeur) = ligne.split_once('=').ok_or("séparateur '=' manquant")?;
+    if nom.is_empty() {
+        return Err("nom vide");
+    }
+    if valeur.contains('\0') {
+        return Err("octet nul interdit");
+    }
+    Ok(Commande { nom, valeur })
+}
+
+fn main() {
+    let ligne = "mode=prod\n";
+    match parser_ligne(ligne) {
+        Ok(c) => println!("nom={} valeur={}", c.nom, c.valeur),
+        Err(e) => eprintln!("erreur: {e}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ligne_nominale() {
+        assert_eq!(
+            parser_ligne("mode=prod\r\n"),
+            Ok(Commande { nom: "mode", valeur: "prod" })
+        );
+    }
+
+    #[test]
+    fn ligne_invalide() {
+        assert!(parser_ligne("sans_separateur").is_err());
+        assert!(parser_ligne("=valeur").is_err());
+    }
+}
+```
+
+Exécutez et testez :
+
+```bash
+cargo run --quiet
+cargo test --quiet
+```
+
+La sortie de `cargo run` doit être `nom=mode valeur=prod`, et les deux tests doivent passer. Ce code n'alloue aucune `String` pour les champs : `Commande<'a>` emprunte le buffer d'entrée, et le compilateur refuse de retourner une `Commande` qui survivrait à la chaîne passée à `parser_ligne`. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipulate des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec `to_owned()` ou `String`. Pour un vrai service, remplacez `main` par un adaptateur qui lit des lignes avec `BufRead`, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez `parser_ligne` sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (`proptest`) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que `parser_ligne(format!("{nom}={valeur}"))` restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.
 
 ## 8.3 Réseau, concurrence et observabilité
 

@@ -13,6 +13,8 @@
 
 Le réseau est **transversal** : la même panne peut apparaître comme une latence applicative, un 502 du proxy, une erreur DNS ou un timeout TCP. Corréler les signaux avec les **mêmes étiquettes** (namespace, pod, service, node, zone) est la clé.
 
+Chaque signal a un angle mort qu'il faut connaître avant d'interpréter. Les métriques sont agrégées et peu coûteuses, mais elles ne disent pas quelle requête a échoué ni quel saut a pris du temps : un compteur de drops élevé ne prouve pas que le flux utilisateur est touché, et une latence moyenne stable peut cacher 1 % de requêtes à 30 secondes. Les traces montrent le chemin d'une requête, mais seulement si chaque saut est instrumenté et propage le contexte ; un DNS ou un pare-feu n'émet pas de span, et l'échantillonnage peut ne garder que les requêtes rapides. Les logs donnent le détail exact, mais ils sont volumineux, parfois asynchrones et souvent locaux à un composant : un refus de politique réseau peut n'apparaître que dans le log du CNI, tandis que le client ne voit qu'un timeout. La méthode efficace consiste à partir du symptôme utilisateur, à formuler une hypothèse sur la couche, puis à demander au signal le moins coûteux qui peut la confirmer ou la réfuter : d'abord une métrique de santé ou de saturation, ensuite une trace ou un log ciblé, enfin une capture si les trois ne tranchent pas. Corréler par les labels et par l'horodatage (avec NTP) évite de comparer deux entités différentes ou deux fenêtres décalées.
+
 ### Ce qu'il faut mesurer en priorité
 
 - **Santé** : disponibilité des composants CNI, CoreDNS, kube-proxy/Gateway ; redémarrages, `Ready`, erreurs de configuration.
@@ -21,6 +23,8 @@ Le réseau est **transversal** : la même panne peut apparaître comme une laten
 - **DNS** : requêtes/s, réponses NXDOMAIN/SERVFAIL, latence, cache hits, upstream.
 - **Fiabilité du chemin** : retransmissions TCP, reset, timeouts, paquets droppés (`/proc/net/softnet_stat`, `ip -s link`, `nstat`).
 - **Configuration** : nombre d'Endpoints prêts, Services sans endpoints, politiques en échec, certificats proches de l'expiration.
+
+Le choix des étiquettes est un compromis entre précision et coût. Une métrique par Pod, par Service, par nœud et par zone est utile, mais ajouter une étiquette `client_ip` ou `request_id` fait exploser la cardinalité et le stockage Prometheus ; une étiquette `pod` seule devient inutilisable après quelques redéploiements (les noms changent), tandis qu'une étiquette `service`/`app` reste stable. Préférez agréger au niveau du Service pour les tableaux de bord et garder le détail par Pod pour l'investigation, avec une rétention plus courte. Pour le réseau, les métriques de compteurs (octets, paquets, requêtes) doivent être lues en taux, les jauges (connexions établies, entrées conntrack, endpoints prêts) en niveau, et les histogrammes en quantiles. Une métrique de disponibilité qui ne distingue pas « aucun trafic » de « trafic en erreur » n'est pas exploitable : combinez toujours volume et erreur.
 
 ## 5.2 Prometheus et PromQL pour le réseau
 
@@ -35,6 +39,8 @@ curl -s 'http://127.0.0.1:9090/api/v1/label/__name__/values' | jq -r '.data[]' |
 ```
 
 Requêtes utiles (les noms exacts dépendent des exporters installés) :
+
+Avant d'écrire une requête, vérifiez le type de métrique et ses labels avec `curl -s 'http://127.0.0.1:9090/api/v1/series?match[]=...'` ou l'autocomplétion de l'UI. Un compteur (`*_total`) ne fait que croître : `rate()` calcule la dérivée par seconde sur la fenêtre et gère les redémarrages du processus, mais il exige au moins deux échantillons et une fenêtre au moins quatre fois supérieure au scrape interval pour être lisse. Une jauge (`*_entries`, `*_available`) se lit directement, et une variation se calcule avec `delta()` ou `deriv()` ; appliquer `rate()` à une jauge donne des résultats absurdes. Un histogramme (`*_bucket`) s'accompagne de `_sum` et `_count` ; `histogram_quantile(0.99, sum by (le) (rate(..._bucket[5m])))` estime le 99e centile, à condition que les buckets soient adaptés à la latence observée. Si le centile tombe systématiquement dans le dernier bucket, augmentez la résolution des buckets ou changez les bornes. Attention aussi aux jointures et aux filtres : `sum by (pod)` agrège tous les conteneurs d'un même Pod, et un label absent d'une série ne s'apparie pas dans une opération entre métriques. Les métriques kubelet/cAdvisor sont des compteurs par interface et peuvent inclure les interfaces virtuelles du Pod (`eth0`, `lo`) ; précisez `interface="eth0"` quand vous voulez le trafic applicatif. Enfin, un `rate()` sur une fenêtre trop courte après un scrape manqué produit des trous ou des pics : utilisez la même fenêtre et la même résolution dans les alertes et les tableaux de bord.
 
 ```promql
 # Trafic réseau par Pod (cAdvisor via kubelet)
@@ -74,6 +80,8 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace="kube-
 - **Drops** : un taux non nul et croissant est un signal ; corrélez avec CPU, conntrack, tailles de paquets et MTU.
 - **Saturation** : les seuils fixes sont trompeurs ; une latence qui monte avant la saturation est plus utile qu'un pourcentage unique.
 
+Prenons une lecture typique : `rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])` monte brutalement, `coredns_dns_request_duration_seconds` s'allonge, et `node_nf_conntrack_entries/limit` dépasse 0,9 sur un nœud. Le rapprochement suggère une saturation du suivi de connexions ou de l'amont DNS plutôt qu'un problème de zone cluster, mais il faut confirmer : `conntrack -S` montre `insert_failed` et les drops, `dmesg` peut afficher « table full », et les logs CoreDNS indiquent si `forward` échoue ou si les requêtes expirant viennent d'un client particulier. À l'inverse, un `NXDOMAIN` élevé avec une latence normale et un trafic stable est souvent bénin (search paths, noms inexistants supprimés) et ne doit pas déclencher une alerte sans comparaison avec un changement de configuration ou une augmentation soudaine. Un taux de drops `container_network_receive_packets_dropped_total` non nul sur un Pod peut venir de la congestion, d'une MTU ou d'une politique ; corrélez-le avec les retransmissions TCP (`ss -ti`, `nstat`) et la taille des paquets avant de conclure. Enfin, une métrique de redémarrage (`kube_pod_container_status_restarts_total`) qui augmente sur CoreDNS ou un agent CNI explique souvent des trous de métriques ou des erreurs ponctuelles : cherchez la cause du redémarrage (OOM, CrashLoop, perte de nœud) plutôt que de lisser le signal.
+
 ### Golden signals pour un Service
 
 Pour chaque Service critique, surveillez :
@@ -89,12 +97,16 @@ Ajoutez la dimension **SLI/SLO** : par exemple « 99 % des requêtes HTTP réuss
 
 Une trace est un arbre de **spans** partageant un `trace_id` : client → DNS → Gateway/Proxy → Service → backend. Chaque span porte une durée, un parent, des attributs (méthode, route, code, peer, pod, nœud). Le tracing distribué permet de répondre à « où passe le temps ? » sans deviner.
 
+Un arbre de spans se lit en regardant les écarts entre parent et enfant, pas seulement la durée totale. Si le span racine du client dure 2 s, que le span du Gateway dure 1,9 s et que le span du backend dure 200 ms, alors l'essentiel du temps est passé avant ou après le backend : dans la file du Gateway, dans une résolution DNS, dans la connexion TCP/TLS ou dans le réseau. Si le span Gateway commence 1,7 s après le span racine, le trou est entre le client et le Gateway (DNS, connexion, proxy intermédiaire). Si le span backend dure 1,8 s et que le client 2 s, le temps est applicatif ou dans un appel aval non instrumenté. Les spans doivent être ordonnés par heure de début avec des horloges synchronisées : un décalage NTP de quelques centaines de millisecondes crée des « temps négatifs » ou des chevauchements impossibles. Un ou plusieurs sauts manquants laissent un trou que l'on comble avec les métriques du proxy, les logs d'accès et une capture ciblée. Enfin, un span en erreur doit porter le code et la raison (`error`, `http.status_code`, `grpc.status_code`) : sans attribut d'erreur, la trace est lente mais ne dit pas pourquoi.
+
 ### OpenTelemetry en bref
 
 - **Instrumentation** : SDK dans l'application (auto ou manuelle) ou collecteur/sidecar pour les protocoles non instrumentés.
 - **Propagation** : en-têtes W3C `traceparent`/`tracestate` (ou B3 selon l'écosystème). Un proxy doit propager les en-têtes, pas les effacer.
 - **Collecte** : OTel Collector (récepteurs, processeurs, exporteurs) ou agent du maillage ; échantillonnage (head-based, tail-based).
 - **Stockage** : Jaeger, Tempo, backend propriétaire ; corrélation avec les logs via `trace_id`.
+
+Le collecteur est l'endroit où l'on décide du coût et de la valeur. Un échantillonnage par tête décide au départ, à partir d'un tirage ou d'un pourcentage, et ne peut pas rattraper une erreur survenue plus tard ; il est simple, peu coûteux, mais peut manquer précisément les traces intéressantes. Un échantillonnage par queue bufferise les spans d'une trace dans le collecteur et décide quand la trace est complète : il peut conserver toutes les traces en erreur ou au-delà d'un seuil de latence et échantillonner le reste. Le compromis est la mémoire du collecteur et le délai de décision ; il faut dimensionner et prévoir la perte si le collecteur est saturé. Pour le diagnostic réseau, un échantillonnage par queue est souvent préférable, car les incidents sont rares et les traces lentes ou en erreur sont celles qu'on veut garder. Vérifiez aussi la propagation : si un proxy ou un middleware supprime les en-têtes `traceparent`, le span aval devient une nouvelle trace et l'arbre est cassé. Les attributs doivent rester de cardinalité raisonnable : un `error.message` libre est utile mais peut contenir des secrets ou des données personnelles ; un `pod` ou `node` est acceptable, un identifiant de requête par span ne l'est pas pour l'agrégation.
 
 ### Points d'attention réseau
 
@@ -114,6 +126,8 @@ echo "$TRACE"
 
 Interrogez ensuite le backend de traces (UI ou API) avec ce `trace_id` et vérifiez chaque span, ses attributs et les écarts de durée. En examen, on peut vous demander de lire une trace ou d'identifier un saut manquant.
 
+L'en-tête `traceparent` a le format `00-<trace-id 32 hex>-<parent-span-id 16 hex>-01` : la version, l'identifiant de trace, l'identifiant du span parent et les flags (échantillonné). En injecter un à la main ne suffit pas : il faut que le premier composant instrumenté l'accepte et crée une trace, puis que chaque saut le propage. Si la trace n'apparaît pas, vérifiez que l'échantillonnage n'a pas rejeté la requête, que le collecteur exporte bien vers le stockage, que le service instrumenté lit les en-têtes entrants (certains frameworks doivent être configurés pour l'extraction W3C/B3) et que le `traceparent` n'est pas écrasé par un proxy. Pour un test rapide, un en-tête `00-<32 hex>-<16 hex>-01` valide et un service qui propage vers un backend instrumenté donnent généralement une trace visible ; sinon, cherchez dans les logs du collecteur les erreurs d'export ou de pipeline.
+
 ## 5.4 Logs et audit du trafic
 
 ### Logs à connaître
@@ -128,6 +142,8 @@ Interrogez ensuite le backend de traces (UI ou API) avec ce `trace_id` et vérif
 | kubelet/containerd | Sandbox, CNI, probes | `journalctl -u kubelet -u containerd` |
 | Nœud | OOM, soft lockups, drops, conntrack | `journalctl -k`, `dmesg` |
 | Audit Kubernetes | Qui a créé/modifié un Service, une politique, un Secret | fichier/journal d'audit de l'apiserver |
+
+Le réflexe utile est de choisir la source en fonction du symptôme plutôt que de tout parcourir. Une erreur 502 côté proxy renvoie d'abord aux logs du proxy et du backend (connexion refusée, reset, timeout) ; un timeout sans réponse renvoie aux logs du CNI/politique, à conntrack et à une capture ; un échec de résolution renvoie à CoreDNS et à `/etc/resolv.conf` ; un Pod qui ne démarre pas renvoie à kubelet/containerd et aux événements ; une modification suspecte d'objet renvoie à l'audit de l'apiserver. Les logs applicatifs sont utiles pour confirmer l'impact et l'heure, mais ils ne voient pas ce que le réseau a fait avant d'arriver à l'application : un paquet jeté par une politique ne produit aucune ligne applicative, seulement un refus côté CNI ou un timeout côté client. Inversement, les logs CNI peuvent être très volumineux et exposer des noms internes ; activez les logs de politique seulement le temps du diagnostic, avec un filtre par namespace ou par pod. Les flow logs (Hubble, flow logs Calico selon édition) comblent le trou entre le paquet et l'application en indiquant source, destination, verdict et politique ; leur intérêt est de montrer les flux refusés et acceptés sans capturer chaque paquet, mais leur rétention et leur coût doivent être calibrés.
 
 ### Flow logs et audit réseau
 
@@ -144,9 +160,13 @@ kubectl get networkpolicies -n app
 
 Sans Hubble, activez les logs de politique du CNI (par exemple `policyAuditMode`/logs Felix selon configuration) avec prudence : le volume peut être énorme. Un log de refus doit indiquer la politique et le flux ; corrélez avec le test client.
 
+Dans une sortie Hubble, lisez d'abord la colonne verdict (`FORWARDED`, `DROPPED`, `AUDIT`), puis la source et la destination avec le namespace et le type (`pod`, `service`, `world`), le protocole et le port, et enfin la politique ou la raison. Un `DROPPED` avec une politique nommée est un refus explicite ; un `DROPPED` sans politique peut venir d'un autre mécanisme (route, MTU, conntrack, policy enforcement en cours de chargement). `AUDIT` est précieux pour tester une politique sans bloquer le trafic : on observe ce qui serait refusé avant de passer en mode appliqué. Filtrez par namespace, pod ou protocole (`--protocol http`) pour réduire le bruit, et utilisez `--last` avec une fenêtre cohérente avec l'heure du test. Attention au sens : `--to-pod` et `--from-pod` ne sont pas symétriques, et le trafic de retour d'une connexion autorisée peut apparaître séparément. Enfin, un flux accepté par une politique L3/L4 mais refusé par une règle L7 apparaît comme `DROPPED` avec une raison différente ; croisez avec les logs du proxy Envoy si Cilium L7 est actif.
+
 ### Audit Kubernetes
 
 L'audit de l'apiserver enregistre les requêtes (`RequestResponse`, `Metadata`, `Request`) avec utilisateur, verbe, ressource, statut. Pour le réseau, il est utile pour : création/modification de Services, NetworkPolicies, Gateways, secrets TLS, annotations Multus, RBAC. Il ne voit **pas** le trafic des Pods (sauf à travers l'API). Configurez une politique d'audit ciblée pour éviter le bruit.
+
+Le niveau d'audit détermine ce que vous pourrez reconstituer. `Metadata` enregistre qui, quand, quel verbe et quelle ressource, mais pas le contenu de la requête ; `Request` ajoute le corps de la requête ; `RequestResponse` ajoute aussi la réponse. En production, un audit `RequestResponse` sur toutes les ressources coûte cher et peut contenir des Secrets ou des données sensibles ; définissez une politique qui monte le niveau pour les ressources réseau critiques (Services, NetworkPolicies, Gateways, Secrets TLS, CRD CNI) et reste à `Metadata` ailleurs. L'audit est la source pour répondre à « qui a changé la politique à 14 h 02 ? » : corrélez l'horodatage et l'utilisateur avec les logs du contrôleur et les événements Kubernetes. Il ne remplace pas les flow logs pour le trafic, et il n'explique pas un paquet perdu : il explique une intention ou une modification d'objet.
 
 ### Rétention et coût
 
@@ -163,6 +183,8 @@ Logs et traces peuvent coûter plus cher que l'infrastructure. Définissez : ce 
 5. **Quelle couche** : L3/L4/L7, DNS, TLS, identité ?
 6. **Quelle preuve** : métrique, trace, log, capture, compteur.
 
+Prenons un incident concret : « les utilisateurs de `front` reçoivent des 503 depuis 10 h 05 ; le déploiement de `web` a eu lieu à 10 h ». Les six questions orientent immédiatement : quoi (503 sur un Service), où (probablement le Service/endpoints ou un backend), quand (juste après un déploiement), quelle ampleur (tous les clients ou un namespace ?), quelle couche (L7 ou L4), quelle preuve. Les métriques montrent `kube_endpoint_address_available{service="web"} == 0` ; les EndpointSlices sont vides ou `ready: false` ; les logs du Gateway montrent des erreurs de connexion vers des backends ou « no healthy upstream ». On vérifie alors les Pods `web` : ils sont `Running` mais leur readiness probe échoue, ou bien le selector du Service ne correspond plus aux labels du nouveau déploiement. Le 503 vient du Gateway qui n'a aucun backend sain, pas de la politique réseau ni du DNS. Une trace aurait montré un span Gateway long ou en erreur sans span backend ; une capture n'aurait rien apporté. Cet exemple illustre la règle : partir du symptôme, vérifier l'objet et ses endpoints, puis descendre dans le datapath seulement si nécessaire. Si le déploiement avait changé le port du conteneur, le Service aurait des endpoints mais le `targetPort` serait faux : la métrique d'endpoints serait normale et il faudrait lire les ports de l'EndpointSlice et tester une connexion directe au Pod.
+
 ### Arbre de décision simplifié
 
 ```text
@@ -174,8 +196,10 @@ Le nom DNS se résout ?
       ├─ non → EndpointSlice, port, kube-proxy/eBPF, politique
       └─ oui → Le nom du Service répond ?
          ├─ non → DNS du Service, EndpointSlice, cache
-         └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
+          └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
 ```
+
+Cet arbre est un ordre de tests, pas une garantie que la couche fautive est unique. Par exemple, un nom DNS peut se résoudre mais vers une ancienne IP à cause d'un cache, ou le Service peut répondre mais avec un backend lent. Chaque branche doit être validée par une commande ou une métrique : « le nom se résout » se prouve avec `dig`/`getent` depuis le Pod, « l'IP du Pod répond » avec `ping`/`curl` direct, « le Service répond » avec `curl` sur la ClusterIP, « le nom du Service répond » avec `curl` sur le FQDN. En cas de succès partiel, notez la différence exacte entre les deux tests : c'est elle qui désigne la couche. Attention aux tests depuis le poste de travail : l'IP source, le DNS et les politiques ne sont pas ceux du Pod ; exécutez toujours depuis un Pod représentatif du namespace et du ServiceAccount concernés. Si un test échoue, capturez la sortie complète et l'heure avant de modifier, puis refaites le même test après chaque changement.
 
 ### Pendant l'incident
 

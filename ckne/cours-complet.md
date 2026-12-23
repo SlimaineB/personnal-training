@@ -64,6 +64,10 @@ Ces plages **ne doivent jamais se chevaucher**, ni entre elles, ni avec les rés
 
 Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (`10.244.3.0/24` par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).
 
+### Ce que « sans NAT » veut dire en pratique
+
+Prenons un Pod client `10.244.1.5` sur le nœud A qui joint un Pod serveur `10.244.2.7` sur le nœud B. Le client route vers la passerelle du bridge (`10.244.1.1`), le paquet traverse la paire veth, arrive sur `cni0`, puis la table du nœud A reconnaît `10.244.2.0/24` et l'envoie vers le tunnel ou le next-hop L3 du nœud B, qui le livre au Pod serveur. L'adresse source reste `10.244.1.5` de bout en bout : c'est la règle « sans NAT » entre Pods, et c'est ce qui permet aux NetworkPolicies de raisonner sur des IP de Pods stables. Les exceptions sont le trafic externe NodePort/LoadBalancer (SNAT selon `externalTrafficPolicy`) et l'egress gateway (module 3). En overlay, l'en-tête externe transporte le paquet original : la MTU doit être réduite et une capture sur l'interface physique montre l'encapsulation.
+
 ### Cycle de vie d'une adresse de Pod
 
 ```text
@@ -112,6 +116,8 @@ cat /sys/class/net/cali1234abcd/iflink    # index de l'extrémité Pod
 
 Un bridge local (`cni0`, `docker0`, `br-*`) relie les veth des Pods d'un même nœud. Un bridge n'a pas de routage par lui-même : il faut une IP sur une interface du bridge, une route dans le Pod via cette IP, et une route de retour sur le nœud.
 
+Une paire veth est un câble virtuel : `eth0` vit dans le namespace du Pod, l'autre extrémité (`veth*`, `cali*`) dans l'hôte et est rattachée au bridge. Le bridge apprend les MAC en L2 et dirige le paquet vers le bon port ou la passerelle. Il ne décide jamais d'une route IP : si la destination n'est pas dans le sous-réseau du Pod, celui-ci passe par sa route par défaut, l'IP du bridge, et le noyau hôte effectue la recherche dans sa table. D'où la nécessité d'une IP de passerelle côté hôte et de `net.ipv4.ip_forward=1`. Chaque Pod a sa propre table de routage, son cache ARP et son suivi conntrack ; deux Pods du même nœud ne partagent ni routes ni compteurs.
+
 ### Routage
 
 ```bash
@@ -123,6 +129,8 @@ sysctl net.ipv4.ip_forward
 ```
 
 `net.ipv4.ip_forward=1` est nécessaire sur le nœud pour router entre interfaces. Le paquet d'un Pod vers un autre nœud suit : route du Pod → passerelle (IP du bridge ou adresse de lien) → table du nœud → route du bloc Pod distant → interface physique ou tunnel.
+
+`ip route get 10.244.2.7` indique le chemin que le noyau choisirait, depuis quelle source et sur quelle interface ; un `via` inattendu doit faire examiner `ip rule show` et les tables secondaires. Vérifiez aussi `rp_filter` : en mode strict, un paquet dont la source n'est pas cohérente avec l'interface d'arrivée peut être jeté silencieusement, d'où des pannes asymétriques. Enfin, la route de retour doit exister : installer un préfixe de Pods sans retour vers le nœud source ne produit aucun trafic.
 
 ### iptables, nftables et conntrack
 
@@ -141,6 +149,8 @@ sudo conntrack -S
 ```
 
 Le conntrack est le point de corrélation entre NAT de Service, politiques de trafic et retours asymétriques. Une entrée `ESTABLISHED` vers une IP de Pod inexistante est un symptôme classique d'EndpointSlice obsolète ou de Service sans endpoint.
+
+Le noyau crée une entrée conntrack à partir du quintuplet (source, destination, protocole, ports) et y attache la traduction NAT. Quand un DNAT transforme `ClusterIP:80` en `PodIP:8080`, conntrack mémorise la correspondance ; le retour du Pod est reconverti vers `ClusterIP` sans règle inverse explicite. C'est aussi pourquoi supprimer une règle iptables ne coupe pas toujours une connexion établie : le flux reste dans conntrack jusqu'à expiration. `conntrack -L` affiche les tuples et compteurs, `conntrack -S` les échecs d'insertion ; vider conntrack (`-F`) coupe tous les flux du nœud.
 
 ### MTU
 
@@ -204,6 +214,8 @@ Le CNI par défaut se trouve dans `/etc/cni/net.d/` ; les binaires dans `/opt/cn
 
 Un plugin peut être **châiné** : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). `portmap` implémente `hostPort` ; il exige que le plugin précédent déclare la capacité `portMappings`. La sortie du `ADD` est un objet `result` avec `cniVersion`, `interfaces`, `ips`, `routes` et éventuellement `dns`.
 
+Ce mécanisme explique les symptômes côté kubelet. L'appel CNI a lieu pendant la création de la sandbox, avant les conteneurs : binaire absent, configuration invalide, IPAM épuisé ou plugin chaîné en échec laissent le Pod en `ContainerCreating` avec `FailedCreatePodSandBox`, et kubelet réessaie en boucle. `bridge` crée l'interface et l'IP, `portmap` ajoute les règles `hostPort`, `tuning` ajuste MTU ou sysctls. Chaque plugin doit être idempotent sur `DEL`, car kubelet peut l'appeler après un `ADD` partiel. Pour diagnostiquer, regardez l'ordre lexicographique des `.conflist` (le premier est chargé par kubelet), `cniVersion` et les journaux kubelet/containerd ; le test manuel avec `ip netns add` isole le plugin de l'appel kubelet.
+
 ```bash
 # Inspecter la configuration réellement déployée sur un nœud
 sudo ls -l /etc/cni/net.d/
@@ -240,6 +252,8 @@ L'écriture d'un `conflist` manuel est un excellent TP, mais en production on in
 | **Antrea** | Open vSwitch, ou eBPF | Politiques, observabilité, multi-cluster | OVS, certificats, CRD |
 
 Tous doivent respecter le modèle réseau Kubernetes. La certification ne vous demande pas de réécrire un CNI, mais de **vérifier qu'il fonctionne**, de lire sa configuration, de comprendre son mode d'IPAM et de diagnostiquer un Pod.
+
+Le choix entre overlay et routage natif est un compromis de conception, pas une préférence. Un overlay (VXLAN, Geneve, IPIP) fonctionne sur n'importe quel réseau L2/L3 sans que l'infrastructure connaisse les préfixes de Pods ; en contrepartie, il ajoute un en-tête, réduit la MTU, masque les adresses internes à la capture et consomme un peu de CPU pour l'encapsulation. Le routage natif (BGP ou routes statiques) expose les préfixes de Pods au réseau : pas d'en-tête ni de perte de MTU, trafic observé directement, ECMP possible, mais l'infrastructure doit accepter ces routes et le retour doit être cohérent. Un datapath eBPF (Cilium) supprime une partie des règles iptables et permet des services/load-balancing plus directs, au prix d'une dépendance forte au noyau et d'outils de diagnostic différents (`cilium`, maps BPF) ; il ne faut pas le traiter comme un kube-proxy invisible. Enfin, un CNI qui ne supporte pas les NetworkPolicies ou les applique seulement en mode eBPF change complètement le modèle de sécurité : vérifiez la documentation et le mode réellement activé avant de conclure qu'une politique est appliquée.
 
 ### Vérifications de base
 
@@ -303,6 +317,8 @@ Pour un CIDR `10.244.0.0/16` :
 
 Le nombre de Pods par nœud est aussi limité par `--max-pods` de kubelet, la mémoire et les CIDR. Calico accepte un `blockSize` par IPPool (par défaut /26 dans les installations récentes) ; un pool `/16` avec blockSize 26 donne 1 024 blocs. Cilium `cluster-pool` a `cluster-pool-ipv4-cidr` et `cluster-pool-ipv4-mask-size` (par défaut /24 par nœud).
 
+Le mécanisme d'allocation par blocs explique les pannes d'IPAM qui ne ressemblent pas à une panne réseau. Avec `host-local`, le contrôleur découpe le Pod CIDR en blocs et en attribue un à chaque nœud ; ce nœud ne peut pas emprunter le bloc d'un autre, même si celui-ci est presque vide. Un nœud qui héberge beaucoup de Pods s'épuise donc alors que la capacité cluster reste disponible. Avec un IPAM distribué (Calico, Cilium), un nœud prend dynamiquement des blocs dans un pool commun ; il faut toutefois surveiller les blocs libérés, car une adresse peut rester « utilisée » si un Pod ou une allocation orpheline n'a pas été nettoyé par `DEL`. Le symptôme côté utilisateur est un Pod bloqué en `ContainerCreating` avec un message d'épuisement, pas une erreur de routage : lisez `kubectl describe pod` et les événements avant de chercher une route. Vérifiez aussi que la taille des blocs est compatible avec le nombre de Pods par nœud (`--max-pods`) et que le pool ne chevauche ni les Services ni le réseau de destination.
+
 ```bash
 # Voir la consommation IPAM réelle
 # Calico
@@ -348,6 +364,8 @@ kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
 ```
 
 Le DaemonSet installe le binaire Multus et configure `/etc/cni/net.d/00-multus.conf` pour que le kubelet appelle Multus comme CNI principal. Vérifiez que le fichier est bien le premier dans l'ordre lexicographique ; sinon le CNI par défaut sera utilisé et les annotations ignorées.
+
+Quand Multus est CNI principal, il reçoit l'appel `ADD` du kubelet, lit la configuration du CNI par défaut qui y est référencée, puis crée `eth0` avec ce plugin. Il examine ensuite l'annotation `k8s.v1.cni.cncf.io/networks` du Pod : pour chaque entrée, il résout le `NetworkAttachmentDefinition` dans le namespace indiqué ou, par défaut, dans celui du Pod, et appelle le plugin décrit dans son champ `config` avec un nom d'interface distinct (`net1`, `net2`…). Un Pod sans annotation ne reçoit que l'interface par défaut ; un Pod avec une NAD absente ou invalide reste en échec. Comme la résolution est locale au nœud (Multus lit l'objet via l'API et le cache), vérifiez que la NAD existe au moment de la création et que le namespace est correct : une NAD dans `prod` n'est pas visible implicitement depuis `dev`. L'ordre d'application compte aussi : installer Multus modifie le CNI principal de tous les Pods suivants, et le fichier `00-multus.conf` doit être relu par kubelet (redémarrage du service) après installation.
 
 ### Déclarer un réseau
 
@@ -418,6 +436,8 @@ kubectl exec multi -- ip route
 
 La route par défaut reste sur `eth0` en général. Pour sortir par `net1`, ajoutez une route (souvent via un initContainer ou un CNI tuning/route) ou une politique de routage. Un Pod multi-homed ne devient pas automatiquement un routeur : `net.ipv4.ip_forward` dans le Pod et des routes de retour sont nécessaires.
 
+En pratique, les deux interfaces d'un Pod vivent dans le même namespace réseau mais sur des sous-réseaux indépendants. Chaque interface a sa MAC, son adresse et sa table ARP ; le noyau choisit la sortie par la route la plus spécifique. Si `net1` est sur `192.168.100.0/24`, tout paquet vers cette plage part par `net1`, mais Internet continue de partir par `eth0` tant qu'aucune route par défaut concurrente n'est ajoutée. Les réponses à un flux entrant par `net1` reviennent naturellement par `net1` tant que la source de la connexion correspond à cette adresse ; un flux qui aurait été SNATé ou routé asymétriquement est un signe de configuration de routage à revoir. Sur le réseau `macvlan`/`ipvlan`, vérifiez aussi que le switch accepte plusieurs MAC par port ou que le mode `ipvlan` est choisi, et que l'hôte peut joindre le réseau secondaire.
+
 > **À l'examen**
 > Un Pod avec une NAD inexistante reste en `ContainerCreating` avec un événement `failed to find network attachment definition`. Un plugin `macvlan` sans `master` ou avec une interface absente échoue au moment de l'ADD. Lisez les événements et les logs Multus avant de modifier le YAML.
 
@@ -439,6 +459,8 @@ kubectl exec -n demo deploy/client -- curl -sS -m2 http://server.demo.svc.cluste
 
 Si le nom DNS échoue mais l'IP fonctionne, le problème est DNS (module 2). Si ni l'un ni l'autre ne fonctionne, comparez avec un Pod du même nœud et un Pod d'un autre nœud. Cette comparaison localise immédiatement le plan fautif.
 
+L'ordre de cette séquence n'est pas arbitraire : il va du moins coûteux et du plus fiable (état de l'objet, événements) au plus intrusif (capture). `kubectl get pod -o wide` donne immédiatement IP et nœud ; `describe` et `events` révèlent les échecs de sandbox, de CNI ou de montage ; `ip -br addr` et `ip route` dans le Pod montrent ce que la charge croit réellement, indépendamment de ce que le YAML promet. Un test `ping` distingue une panne L3 d'une panne applicative, et un `getent hosts` sépare le DNS du reste. Comparer un Pod du même nœud et un Pod d'un autre nœud est souvent décisif : si le même nœud fonctionne et l'autre non, le suspect est le tunnel, la route inter-nœuds ou la MTU ; si aucun ne fonctionne, le suspect est le Pod, sa politique ou le CNI local. Ne modifiez rien avant d'avoir cette photo : un `kubectl apply` réussi masque l'état initial et rend la comparaison impossible.
+
 ### Capture ciblée
 
 ```bash
@@ -451,6 +473,8 @@ sudo nsenter -t <pid> -n tcpdump -ni eth0 -c 20 icmp
 ```
 
 Un paquet visible sur `cali*` côté hôte mais absent dans le namespace Pod indique un problème d'interface, de bridge ou de filtrage local. Visible sur le client mais pas sur le serveur : encapsulation, route, MTU, règle intermédiaire ou politique sur le nœud destination.
+
+Lire une sortie `tcpdump` demande de repérer les trois choses utiles : la direction (`10.244.1.5 > 10.244.2.7` pour la requête, l'inverse pour la réponse), l'interface et les drapeaux TCP. Un `ICMP echo request` qui part sans `reply` signifie que le retour manque ou que la destination ne reçoit pas ; un `ARP` qui répète « who has » sans réponse indique un problème L2 local, souvent un mauvais bridge ou une interface down. Sur un tunnel, une capture sur `any` peut montrer le paquet encapsulé et le paquet interne, ce qui prête à confusion : précisez l'interface (`-i vxlan.calico`, `-i cilium_vxlan`, `-i eth0`). En cas de perte de gros paquets, pensez à `tcpdump -s 0 -v` pour voir la taille et à `ping -M do` pour confirmer ; un `SYN` qui part mais dont le `SYN-ACK` n'arrive jamais peut être un filtrage, une route de retour absente ou une MTU qui laisse passer les petits paquets ICMP mais pas la négociation TLS. Enfin, une capture sur un seul nœud ne prouve pas l'absence de trafic : vérifiez le chemin de retour et les interfaces d'encapsulation.
 
 ### Points de contrôle typiques
 
@@ -608,6 +632,8 @@ Pod client → DNS (CoreDNS) → ClusterIP 10.96.0.10
 
 Les règles sont **par nœud**. Un Service n'est donc pas un point de passage unique, ce qui évite le SPOF mais rend le diagnostic local au nœud et dépendant du datapath.
 
+Le mot « virtuel » signifie qu'aucune interface, aucun processus et aucun serveur n'écoute sur l'adresse ClusterIP. Quand un Pod client envoie un paquet à `10.96.0.10:80`, le noyau du nœud ne trouve aucune route locale vers cette adresse : avant toute décision de routage, le point d'accrochage du datapath (chaîne `PREROUTING` en iptables/nftables, ou programme eBPF) reconnaît l'adresse et exécute un DNAT vers l'IP et le port d'un Pod backend sain. La table de routage route alors le paquet vers ce Pod, localement ou via le CNI, et conntrack conserve la traduction pour réécrire la réponse dans l'autre sens. C'est pour cela qu'un `ping` vers une ClusterIP ne donne rien d'utile : le Service n'est pas une machine, et ICMP n'est pas traduit comme TCP/UDP. C'est aussi pour cela qu'un pod qui appelle sa propre IP de Service peut nécessiter `hairpinMode` ou un traitement spécifique selon le CNI : le paquet sort, est DNATé vers un backend, parfois le Pod lui-même, et le retour doit être cohérent. Le client n'a donc jamais besoin de connaître les IPs des Pods, mais il dépend entièrement du datapath du nœud où il s'exécute : deux nœuds avec des règles désynchronisées peuvent produire un comportement différent pour le même Service.
+
 ### Selector, ports et EndpointSlices
 
 ```yaml
@@ -639,12 +665,16 @@ kubectl -n demo get endpointslice -l kubernetes.io/service-name=web -o yaml
 kubectl -n demo get pod -l app=web --show-labels
 ```
 
+Derrière ces commandes, le contrôleur d'EndpointSlice observe les Pods et le selector du Service, puis écrit les endpoints dans des tranches. Un Pod dont la readiness probe échoue reste dans l'EndpointSlice mais avec `ready: false` ; le datapath ne doit pas l'utiliser pour du nouveau trafic. Pendant un arrêt, le Pod peut passer `terminating: true` et `serving: true` puis `serving: false` selon la séquence de suppression : cela permet au kube-proxy/CNI de retirer progressivement le backend tout en laissant les connexions en cours se terminer. Le champ `targetPort` est résolu à partir du Pod, pas du Service : si le Service dit `targetPort: 8080` et que le conteneur écoute sur `80`, l'EndpointSlice contient `8080` et la connexion échoue au niveau TCP, même si le selector est bon. Un `port` nommé (`http`) suit le nom déclaré dans le conteneur et peut différer d'un Pod à l'autre ; en cas de doute, lisez l'EndpointSlice réel plutôt que le manifeste.
+
 > **Piège**
 > Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : elles peuvent être `not ready`, pointer sur un mauvais port, ou être bloquées par une NetworkPolicy. Vérifiez les deux extrémités avec `curl` depuis un Pod et `kubectl exec` vers le Pod backend.
 
 ### Service headless et StatefulSet
 
 `clusterIP: None` crée un Service **headless** : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (`pod-0.svc.ns.svc.cluster.local`). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez `publishNotReadyAddresses` si vous voulez joindre les Pods non prêts.
+
+Un client qui résout un Service headless reçoit plusieurs adresses et choisit lui-même un backend, souvent en essayant la première puis en basculant ; il n'y a pas de DNAT ni de répartition par kube-proxy. C'est à la fois la force (le client voit les instances, peut cibler une réplique précise ou implémenter sa propre logique) et la limite (pas de retrait automatique côté datapath, comportement dépendant du client et du cache DNS). Pour un StatefulSet, le Service headless donne un nom par Pod (`pod-0`, `pod-1`), ce qui permet aux membres d'un cluster applicatif de se découvrir individuellement ; le Service headless global permet, lui, d'obtenir la liste des réplicas. Le TTL DNS et la mise en cache comptent : après un scale-down, un client peut encore résoudre une IP disparue pendant quelques secondes.
 
 ### `externalTrafficPolicy`, `sessionAffinity`, `topology`
 
@@ -654,6 +684,8 @@ kubectl -n demo get pod -l app=web --show-labels
 | `externalTrafficPolicy: Cluster` | Peut router un nœud vers un Pod d'un autre nœud | Double saut, SNAT, IP source masquée |
 | `sessionAffinity: ClientIP` | Sticky sessions par IP | Derrière un proxy, tous les clients ont la même IP ; `sessionAffinityConfig.timeoutSeconds` |
 | `topologyKeys`/`internalTrafficPolicy: Local` | Priorise proximité nœud/zone | Déséquilibre possible si les Pods sont inégalement répartis |
+
+`externalTrafficPolicy: Local` mérite un schéma mental précis : un paquet arrive sur le nœud par NodePort ou par l'IP LoadBalancer, est DNATé vers un backend. En mode `Cluster`, si le backend choisi est sur un autre nœud, le paquet est encapsulé ou routé, et le nœud d'entrée doit souvent SNATer pour que le retour revienne par lui ; le serveur voit alors l'IP du nœud, pas celle du client. En mode `Local`, seuls les Pods du nœud d'entrée sont candidats ; si aucun n'est prêt, le paquet est abandonné, mais l'IP source du client est préservée, ce qui est indispensable pour les logs, le rate-limiting ou certaines applications. Le compromis est donc entre disponibilité (répartir sur tous les nœuds) et fidélité de l'IP source. De la même manière, `internalTrafficPolicy: Local` évite un saut inter-nœuds pour le trafic interne mais peut diriger tout le trafic d'un nœud vers un seul Pod local, d'où un déséquilibre si les réplicas ne sont pas répartis. Ces champs se combinent avec la topologie des nœuds : vérifiez toujours où sont réellement les Pods avant de les activer.
 
 ## 2.2 kube-proxy et les datapaths alternatifs
 
@@ -689,6 +721,8 @@ sudo iptables -t nat -L KUBE-SVC-xxxx -n -v
 
 Chaque `KUBE-SVC` contient une probabilité (`--probability`) puis des sauts vers les `KUBE-SEP` ; chaque `KUBE-SEP` fait le DNAT vers IP:port et le MASQUERADE pour le trafic nodeport/loadbalancer selon le cas. Les compteurs `pkts` révèlent si une règle est atteinte.
 
+La lecture d'une chaîne `KUBE-SVC-xxxx` suit toujours le même motif : pour N backends, la première règle saute vers le premier `KUBE-SEP` avec une probabilité de `1/N`, la deuxième vers le suivant avec `1/(N-1)`, et la dernière est un saut inconditionnel. Ce tirage en cascade donne une répartition uniforme sans table de hachage ; il explique pourquoi l'ordre des endpoints change à chaque resynchronisation et pourquoi une capture peut montrer des flux répartis différemment après un redémarrage de kube-proxy. En mode iptables, kube-proxy recalcule l'ensemble des chaînes à chaque changement de Service ou d'EndpointSlice : sur un cluster avec des milliers de Services, ce recalcul coûte du CPU et crée une fenêtre où les règles ne sont pas encore à jour. La commande `iptables -t nat -L KUBE-SVC-xxxx -n -v` affiche les compteurs `pkts`/`bytes` par branche : si une branche reste à zéro alors que le Service reçoit du trafic, la règle n'est jamais atteinte ou le backend n'est pas sélectionné. Attention au sens : les compteurs sont remis à zéro au redémarrage ou à la réécriture des chaînes, donc ne concluez pas d'un compteur nul ancien sans vérifier l'activité récente. En mode IPVS, `ipvsadm -Ln` montre les virtual servers et leurs destinations avec les poids et l'algorithme ; la logique est dans le noyau, mais conntrack reste nécessaire pour les flux. En mode eBPF, ces chaînes peuvent être absentes ou vides : ne cherchez pas `KUBE-SVC` et utilisez les commandes du CNI (`cilium service list`, cartes BPF) à la place.
+
 ### kube-proxy « sans règles » et DSR
 
 Avec eBPF et certains modes (DSR, Maglev), le retour peut ne pas passer par le nœud d'entrée et l'IP source peut être conservée. Les captures naïves sur le nœud d'entrée peuvent donc montrer un trafic asymétrique. En examen, vérifiez le mode du CNI et ne concluez pas à une panne à partir d'une seule capture.
@@ -704,6 +738,8 @@ options ndots:5
 ```
 
 Ainsi `web` devient `web.demo.svc.cluster.local`, `web.demo` est essayé, etc. `ndots:5` signifie que tout nom avec moins de cinq points est d'abord essayé avec chaque suffixe de recherche, puis en absolu : un FQDN externe comme `api.exemple.com` (3 points) génère des requêtes `api.exemple.com.demo.svc.cluster.local`, etc., avant la requête correcte. C'est une source fréquente de latence et de charge.
+
+Déroulons une requête `curl http://web:8080` depuis un Pod du namespace `demo`. Le résolveur lit `/etc/resolv.conf`, compte les points du nom `web` (zéro, donc moins de cinq) et interroge successivement `web.demo.svc.cluster.local`, `web.svc.cluster.local`, `web.cluster.local`, puis `web.` si aucun résultat n'est trouvé. Chaque essai est une requête DNS distincte, souvent en UDP ; les premiers peuvent retourner `NXDOMAIN` et le dernier aboutir, ou le client peut s'arrêter dès qu'une réponse positive arrive. Avec `dig web`, la trace montre les interrogations successives ; avec `getent hosts web`, on voit seulement le résultat final. Pour un nom externe comme `api.exemple.com`, le résolveur fait la même chose avec les suffixes du cluster avant d'envoyer le nom absolu vers le `forward` de CoreDNS : d'où des `NXDOMAIN` normaux dans les métriques et une latence accrue si le cache est froid. Les parades sont connues : utiliser un point final (`api.exemple.com.`), réduire `ndots` via `dnsConfig` pour les Pods concernés, ou configurer un `stubDomains`/`forward` ciblé. Attention toutefois : baisser `ndots` globalement change la résolution des noms courts internes, qui peuvent alors partir en absolu avant d'essayer les suffixes du cluster. Mesurez avec `dig` et les logs CoreDNS plutôt que de modifier `ndots` à l'aveugle.
 
 ### Types d'enregistrements
 
@@ -749,6 +785,8 @@ Extrait typique du `Corefile` :
 - `cache`, `loop`, `loadbalance` sont des plugins ; un fichier invalide empêche CoreDNS de démarrer (CrashLoopBackOff).
 - Le Service `kube-dns` doit avoir des EndpointSlices prêts. Un CoreDNS qui répond mais dont les requêtes vers les Pods échouent indique souvent une politique réseau ou un problème réseau général.
 
+Le `Corefile` se lit comme une chaîne de plugins : pour une requête dans un bloc serveur, chaque plugin est appelé dans l'ordre. `errors` journalise les échecs, `health`/`ready` exposent l'état, `kubernetes` répond pour les zones du cluster et, s'il ne connaît pas le nom, `fallthrough` laisse passer vers le plugin suivant. `forward` envoie alors la requête vers les résolveurs du nœud ou de l'amont configuré. `cache 30` conserve les réponses trente secondes, ce qui réduit la charge mais peut masquer un changement pendant ce délai ; `loop` détecte les boucles de requêtes (un CoreDNS qui se renvoie à lui-même), et `reload` recharge le Corefile sans redémarrer le Pod. Un `forward` qui pointe vers `/etc/resolv.conf` hérite des résolveurs du nœud : dans un conteneur CoreDNS, ce fichier est celui du Pod, pas nécessairement celui de l'hôte, et une politique ou un mauvais DNS amont peut casser uniquement les noms externes. Activez les logs (`log` ou l'observabilité) avec parcimonie : en production, journaliser chaque requête coûte cher en CPU et en stockage, mais c'est invaluable pendant un diagnostic ciblé. Vérifiez aussi que le Service `kube-dns` a bien des EndpointSlices prêts : si le Service existe mais n'a aucun endpoint, les requêtes partent dans le vide et les clients voient des timeouts plutôt qu'un `NXDOMAIN`.
+
 ```bash
 kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
   dig +short web.demo.svc.cluster.local
@@ -769,6 +807,8 @@ kubectl get pod web -o jsonpath='{.spec.dnsPolicy} {.spec.dnsConfig}{"\n"}'
 ```
 
 `dnsPolicy: ClusterFirst` (défaut) utilise le DNS cluster avec les search paths ; `Default` utilise le DNS du nœud ; `ClusterFirstWithHostNet` est requis pour les Pods `hostNetwork` ; `None` exige `dnsConfig` explicite.
+
+NodeLocal DNSCache résout plusieurs problèmes à la fois : il déplace le cache et la première requête sur le nœud, réduit le nombre de connexions UDP vers les Pods CoreDNS et stabilise la latence. Le DaemonSet écoute sur une IP locale du nœud (`169.254.20.10`), et kubelet configure `clusterDNS` pour que les Pods l'utilisent ; l'agent transmet les requêtes internes au DNS du cluster et les requêtes externes à l'amont. Vérifiez que l'agent est prêt sur chaque nœud et que `/etc/resolv.conf` du Pod pointe bien vers cette IP ; si `clusterDNS` n'a pas été modifié, les Pods continuent d'aller directement à CoreDNS et le cache n'est jamais utilisé. En cas de panne de l'agent, les Pods du nœud peuvent perdre tout le DNS : surveillez ses redémarrages comme un composant critique, pas comme un simple cache.
 
 ### Diagnostic DNS en quatre questions
 
@@ -793,6 +833,8 @@ Gateway API remplace progressivement Ingress avec des rôles séparés et des re
 - **Auteur d'infrastructure** : `GatewayClass` (qui contrôle : Envoy Gateway, Cilium, NGINX, Traefik, etc.).
 - **Opérateur de cluster** : `Gateway` (adresses d'écoute, ports, protocoles, certificats TLS, namespaces autorisés).
 - **Développeur d'application** : `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`, `TLSRoute` (règles de routage et filtres).
+
+Cette séparation est la vraie différence avec Ingress : le Gateway est un objet partagé qui appartient à l'infrastructure, et les routes sont des objets applicatifs qui s'y attachent. Le contrôleur de Gateway (Envoy Gateway, Cilium, NGINX, Traefik…) surveille ces objets et programme son dataplane. Concrètement, il choisit un pod/Service pour le Gateway, écrit les listeners dans sa configuration, puis pour chaque HTTPRoute valide il ajoute les règles de routage. Les objets Kubernetes ne font pas le trafic : ce sont les `status` et les conditions qui disent si le contrôleur a accepté la ressource et si le datapath est prêt. Un `Gateway` peut exister sans adresse si le service d'infrastructure n'a pas encore été créé, et une `HTTPRoute` peut être `Accepted` par un listener tout en ayant `ResolvedRefs: False` à cause d'un backend introuvable. Lisez toujours les conditions dans l'ordre : le Gateway d'abord (listener accepté, adresse), puis la route (attachée au bon parent, références résolues), puis le backend (Service, endpoints, port).
 
 ### Vérifier le contrôleur et les CRD
 
@@ -853,6 +895,8 @@ kubectl get svc -n demo | grep -i web-gw
 
 Un `Gateway` `Programmed: True` signifie que le contrôleur a configuré le datapath. Pour un `HTTPRoute`, vérifiez `Accepted` et `ResolvedRefs` dans les conditions ; une `backendRef` vers un Service inexistant donne `ResolvedRefs: False`.
 
+Le parcours d'une requête HTTP montre l'ordre des vérifications. Le client se connecte à l'adresse du Gateway (un Service de type LoadBalancer ou NodePort), le proxy écoute sur le port du listener, choisit un listener en fonction du port et du SNI ou de l'en-tête `Host`, puis cherche une HTTPRoute attachée à ce parent dont l'hôte et le chemin correspondent. Si plusieurs routes correspondent, la plus spécifique l'emporte ; si aucune ne correspond, le proxy renvoie généralement 404. Ensuite il applique les filtres (redirection, réécriture, en-têtes), sélectionne un backendRef et répartit selon `weight`, puis ouvre une connexion vers l'IP du Pod backend via le Service (donc via le DNS/ClusterIP ou une résolution directe selon le contrôleur). Un 503 signifie souvent que le listener a accepté la route mais qu'aucun backend sain n'est disponible, ou que le Service n'a pas d'endpoint ; un 404 indique plutôt qu'aucune route ne correspond à l'hôte ou au chemin ; une erreur TLS se situe avant le routage HTTP. Distinguer ces trois familles d'erreurs évite de modifier la mauvaise ressource.
+
 ### Namespaces et ReferenceGrant
 
 Par défaut, une route ne peut référencer que des backends de son namespace. Pour qu'une route du namespace `app` pointe vers un Service du namespace `backend`, créez un `ReferenceGrant` dans le **namespace cible** (celui du Service) :
@@ -875,6 +919,8 @@ spec:
 
 Le `Gateway` peut aussi autoriser les routes d'autres namespaces via `listeners[].allowedRoutes.namespaces.from: All` ou `Selector`. Sans autorisation, la route reste `Accepted: False` avec une raison `NotAllowedByListeners` ou `RefNotPermitted`.
 
+Cette règle répond à un besoin de sécurité concret : sans elle, un namespace applicatif pourrait créer une route qui capture le trafic d'un autre namespace ou qui pointe vers un Service auquel il n'a pas accès, simplement en le référençant. Le `ReferenceGrant` est donc asymétrique : il est créé dans le namespace qui expose la ressource cible (le propriétaire du Service décide), et il autorise un `from` précis (le groupe, le kind et le namespace de la route). Un `ReferenceGrant` qui autorise `HTTPRoute` depuis `app` ne couvre ni `GRPCRoute`, ni un autre namespace ; il faut l'écrire explicitement. Vérifiez aussi que le Gateway autorise les routes de ce namespace via `allowedRoutes` : les deux contrôles sont indépendants et doivent être satisfaits. En cas de refus, `describe httproute` affiche la raison exacte (`RefNotPermitted`, `NotAllowedByListeners`, `InvalidBackendRef`), ce qui indique s'il faut corriger le Grant ou le listener.
+
 ### TLS, redirection et filtres
 
 Pour HTTPS, le contrôleur a besoin d'un certificat, typiquement un Secret TLS dans le namespace du Gateway (ou un mécanisme de certificat automatique comme cert-manager). Un Gateway peut terminer TLS puis rediriger HTTP vers HTTPS via un second listener et un filtre `RequestRedirect` sur une route HTTP.
@@ -890,6 +936,8 @@ rules:
 ```
 
 Les filtres `RequestHeaderModifier`, `ResponseHeaderModifier`, `URLRewrite`, `RequestMirror` (selon version) modifient le trafic ; les matches peuvent porter sur path, headers, query params, méthode. Les poids `weight` dans `backendRefs` répartissent un pourcentage vers plusieurs Services (utile pour un canary). Pour gRPC, `GRPCRoute` remplace les astuces de path. Pour les protocoles non HTTP, `TCPRoute`/`UDPRoute`/`TLSRoute` existent selon les CRD et le support du contrôleur ; ils ne sont pas portables partout.
+
+Deux points pratiques reviennent à l'examen. D'abord, le TLS du listener et le TLS vers le backend sont deux choses distinctes : terminer TLS au Gateway protège client→Gateway, mais la connexion Gateway→Pod peut être en clair ; pour la chiffrer et vérifier l'identité du backend, il faut `BackendTLSPolicy` et un certificat valide côté Pod (module 4). Ensuite, le canary par `weight` ne garantit pas la cohérence de session : si un même client change de backend entre deux requêtes, les caches et les états applicatifs peuvent diverger ; pour un flux à état, combinez poids et affinité ou envoyez un en-tête de routage. Les filtres de redirection doivent être testés sur les deux listeners : un HTTPRoute qui redirige tout vers HTTPS alors que le listener HTTPS n'a pas de route correspondante crée une boucle ou une 404 permanente. Enfin, les `parentRefs` peuvent inclure un `sectionName` pour n'attacher la route qu'à un listener précis ; sans cela, une route peut s'attacher à tous les listeners du Gateway dont l'hôte correspond, ce qui surprend quand un Gateway sert plusieurs sites.
 
 ### Bonnes pratiques Gateway API
 
@@ -1033,6 +1081,8 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 
 Les charges d'inférence LLM se distinguent du HTTP classique par plusieurs traits : requêtes longues et **streamées** (SSE, HTTP/2, gRPC), **TTFT** (time to first token) critique pour la perception utilisateur, **TPOT** (time per output token) sensible au débit de sortie, très gros payloads (prompts, embeddings, images), connexions persistantes, et une **mémoire KV cache** coûteuse qui rend le routage « au hasard » sous-optimal.
 
+Pour un ingénieur réseau, la différence tient au découpage temporel d'une requête. Le serveur d'inférence reçoit le prompt, exécute une phase de **prefill** qui traite tous les tokens d'entrée et remplit le KV cache, puis génère les tokens de sortie un par un (phase de **decode**). Le TTFT mesure l'attente jusqu'au premier token : il inclut la file d'attente dans le proxy ou le serveur, le temps de prefill et le trajet réseau initial. Le TPOT mesure le rythme entre deux tokens : il dépend du débit du GPU, de la bande passante mémoire et du réseau si les tokens traversent plusieurs sauts. Une requête peut donc avoir un excellent TTFB et un très mauvais temps total, ou l'inverse. Le streaming (SSE, HTTP/2, gRPC) change aussi la forme du trafic : une réponse de plusieurs minutes reste une seule connexion persistante, et le proxy doit transmettre chaque chunk dès qu'il arrive. Un équilibreur qui raisonne en requêtes HTTP classiques, avec un timeout court ou une mise en tampon, casse ce comportement sans afficher d'erreur explicite. Enfin, la taille des prompts et des réponses rend la MTU, la compression et la mémoire des proxys significatives : un buffer qui retient une réponse entière peut coûter des gigaoctets sur un pool de requêtes concurrentes.
+
 ### Métriques à connaître
 
 | Métrique | Définition | Ce qu'elle influence |
@@ -1061,12 +1111,16 @@ Client → Gateway/Ingress → Service → Pod vLLM/TGI → GPU
 6. **DNS en amont** : chaque requête vers un backend doit résoudre vite ; cache DNS, `ndots` maîtrisé, NodeLocal DNSCache.
 7. **Équilibrage naïf** : round-robin envoie des requêtes lourdes vers un backend déjà saturé. Préférez les algorithmes sensibles à la charge (least-request, EWMA, puissance de deux choix), les limites de concurrence et le routage conscient du cache.
 
+Le mécanisme du buffering mérite d'être visualisé. Un reverse proxy configuré pour mettre les réponses en mémoire attend souvent que le backend ait envoyé un bloc complet ou fermé la connexion avant de renvoyer le corps au client. Or le serveur LLM émet un petit événement SSE par token, souvent toutes les dizaines de millisecondes : le proxy les accumule, le client ne voit rien pendant plusieurs secondes, puis reçoit tout d'un coup. Le statut HTTP est 200, les journaux du proxy montrent une requête réussie, et pourtant l'expérience utilisateur est celle d'une latence catastrophique. À l'inverse, supprimer le buffering expose le proxy à des écritures petites et fréquentes, et il faut vérifier que le serveur et le proxy gèrent correctement la compression, le gzip sur du streaming pouvant lui-même retarder les chunks. Les timeouts suivent la même logique : un `idle timeout` ou un `read timeout` de 60 secondes est adapté à une page web, pas à une génération de trois minutes. Il faut fixer des seuils supérieurs à la durée légitime la plus longue, tout en gardant un plafond pour libérer les connexions mortes, et aligner les valeurs entre le client, le Gateway, le Service et le serveur. Si les quatre couches ont des timeouts différents, la plus courte coupe et les journaux des autres couches n'affichent qu'une fermeture de connexion.
+
 ### Routage conscient du cache et de la session
 
 - **Affinité de session** : pour un même utilisateur ou une même conversation, envoyer vers le même backend permet de réutiliser le cache KV ou de préfixe. Cela peut se faire par hash de cookie/clé d'API au niveau Gateway/LB ou par un service de routage applicatif.
 - **Routage par préfixe** : si les requêtes partagent un long préfixe système, un routeur qui connaît les blocs de cache (vLLM `--enable-prefix-caching`, routeurs spécialisés) peut maximiser les hits. Ne l'inventez pas en examen : sachez expliquer le compromis entre réutilisation de cache et répartition de charge.
 - **Séparation des modèles** : ne routez pas un petit modèle et un grand modèle vers le même backend ; utilisez des Services/Gateway/HTTPRoute distincts ou des en-têtes, et partitionnez les quotas par modèle.
 - **Files et backpressure** : un backend saturé doit renvoyer 429 ou faire patienter, pas s'effondrer. Les limites de concurrence et l'autoscaling (KEDA, HPA sur métriques personnalisées) sont des contrôles de trafic.
+
+Le KV cache est la raison technique de l'affinité. Lors du prefill, le serveur calcule des tenseurs d'attention pour chaque couche et les stocke en mémoire GPU ; si la requête suivante partage un long préfixe (même consigne système, même document, même historique de conversation), un serveur qui a déjà ce préfixe en cache peut le réutiliser et réduire fortement le prefill, donc le TTFT. Un routeur naïf envoie la requête à un autre backend, qui doit recalculer tout le préfixe. Envoyer toujours le même utilisateur au même backend améliore le cache hit mais concentre la charge et empêche la reprise immédiate si ce backend tombe ; la répartition par hash de clé d'API ou de cookie est un compromis, pas une garantie. Les routeurs spécialisés utilisent des signaux de cache (blocs de préfixe, longueur, charge, modèle) et parfois power-of-two choices : choisir entre deux backends celui qui a le plus de cache ou le moins de file. Pour l'examen, retenez le raisonnement et les métriques (réutilisation de cache, files d'attente, TTFT par backend, débit de tokens) plutôt qu'une implémentation précise. Séparez aussi les modèles : un petit modèle et un grand modèle n'ont ni le même coût de prefill ni la même mémoire, et les mélanger sur un même Service fausse l'équilibrage et les quotas.
 
 ### Gateway API et filtres utiles
 
@@ -1092,6 +1146,8 @@ spec:
 
 Selon la version des CRD et le contrôleur, des champs de timeouts, retries, limite de taille ou buffering existent ; certains sont des `BackendTLSPolicy`, `BackendTrafficPolicy` (provider-specific) ou des annotations. Vérifiez avec `kubectl explain` et la documentation du contrôleur installé. Pour un backend LLM, testez **le stream** et pas seulement un `curl` complet : un proxy peut répondre 200 et bufferiser.
 
+Le champ `timeouts.request` borne la durée totale vue par le client, tandis que `backendRequest` borne l'attente côté backend ; si le premier est plus court que la génération, le proxy coupe la réponse streamée alors que le backend continue de produire. Essayez toujours la configuration sur un flux réel de plusieurs dizaines de secondes, avec `curl -N`, et observez les événements arriver dans le terminal au rythme des tokens. Les CRD étant jeunes, un champ présent dans un exemple public peut être inconnu de la version installée : `kubectl explain httproute.spec.rules.timeouts` et `kubectl get crd httproute... -o yaml` indiquent ce que le cluster accepte réellement. Un test de charge léger (plusieurs clients concurrents, requêtes longues) révèle aussi les limites de concurrence, les files et les erreurs 429 mieux qu'un benchmark d'une seule requête.
+
 ### Diagnostic LLM
 
 ```bash
@@ -1116,6 +1172,8 @@ Si le TTFB est bon mais le total mauvais, regardez le débit de tokens, le rése
 
 BGP permet aux nœuds ou aux routeurs de contrôle de **annoncer des préfixes** (IP de Pods, IP de Services LoadBalancer, IP de Gateway) au réseau sous-jacent. On obtient une intégration L3 native : pas de tunnel, ECMP, convergence, intégration avec les routeurs d'entreprise ou le cloud. Inconvénients : la topologie et les politiques de routage deviennent critiques, et une annonce erronée peut attirer du trafic indésirable.
 
+Le fonctionnement concret d'une session BGP tient en quelques étapes. Un pair ouvre une session TCP 179 vers son voisin, échange des messages `OPEN` (AS, hold time, capabilities) puis des `UPDATE` qui contiennent les préfixes annoncés et retirés avec leurs attributs (next-hop, AS path, communautés, MED). Chaque camp applique sa politique d'import/export et choisit une meilleure route selon local-pref, longueur d'AS path, origine, MED, etc. Pour Kubernetes, l'annonce d'un préfixe n'est que la moitié du travail : il faut aussi que le routeur du réseau ait une route de retour vers l'IP source du Pod ou du Service, et que les filtres autorisent ce préfixe. Si le nœud annonce une IP LoadBalancer mais que le routeur n'a pas de route vers le nœud pour le retour, ou si l'annonce est rejetée par un filtre, le service semble « annoncé » dans les logs mais le trafic ne revient pas. L'ECMP permet à plusieurs nœuds d'annoncer le même préfixe avec le même coût ; le routeur répartit alors les flux par hachage (souvent 5-tuple), ce qui donne un équilibrage par flux et non par paquet. Enfin, le next-hop est crucial : en eBGP, il est généralement modifié à chaque saut ; en iBGP, il faut de la récursivité ou de l'ECMP. Vérifiez toujours la route telle que le routeur la voit, pas seulement l'état de la session.
+
 ### Notions indispensables
 
 - **AS** (Autonomous System) : domaine de routage ; chaque pair BGP a un AS local et un AS distant.
@@ -1131,6 +1189,8 @@ MetalLB fournit des IP LoadBalancer en bare metal via deux modes :
 
 - **L2 (ARP/NDP)** : un nœud « leader » répond aux ARP pour l'IP ; le trafic arrive sur ce nœud. Simple, mais le nœud est un point de passage et le basculement dépend de la détection de panne.
 - **BGP** : les nœuds annoncent les IP LoadBalancer au réseau ; répartition par ECMP possible. Recommandé pour l'intégration réseau.
+
+En L2, MetalLB élit un nœud leader par Service (ou par groupe d'IP) : ce nœud répond aux requêtes ARP/NDP pour l'IP virtuelle et reçoit tout le trafic, puis kube-proxy ou le CNI le dirige vers un Pod, local ou distant. Le basculement se fait par élection et par expiration des annonces ARP ; il peut prendre quelques secondes et dépend de la table ARP des clients, ce qui explique des coupures résiduelles après un changement de leader. En BGP, chaque nœud (speaker) annonce les IP des Services LoadBalancer au routeur pair avec lui-même comme next-hop ; le routeur répartit par ECMP entre les nœuds sains. La panne d'un nœud retire son annonce et la convergence dépend des timers BGP (hold time, BFD éventuel). Dans les deux modes, le nœud qui reçoit le paquet doit pouvoir joindre un Pod : si `externalTrafficPolicy: Local` est activé et qu'aucun Pod n'est local, le paquet est abandonné. Testez donc toujours avec un Service à plusieurs réplicas réparties et vérifiez ce que voit le routeur (`show ip bgp`, `show route`), pas seulement le `kubectl get svc`.
 
 ```yaml
 apiVersion: metallb.io/v1beta1
@@ -1172,6 +1232,8 @@ kubectl -n metallb-system get ipaddresspools,bgpadvertisements,bgppeers
 kubectl get svc -A | grep LoadBalancer
 ```
 
+Les logs du `speaker` sont souvent les plus parlants : on y cherche l'état de session (`Established`, `Active`, `Connect`), le next-hop, les préfixes annoncés et les erreurs d'authentification ou de hold time. Un contrôleur qui attribue une IP externe mais dont les speakers ne parviennent pas à établir la session laisse le Service en attente ou annoncé nulle part ; un speaker qui voit une session `Active` boucle souvent sur un problème TCP 179 (pare-feu, adresse locale, AS, route). Côté `IPAddressPool`, vérifiez que l'IP demandée appartient au pool et qu'aucun autre Service ne la revendique ; côté routeur, vérifiez que le préfixe appris correspond exactement au pool et que la route est installée dans la table de routage et pas seulement dans la table BGP. Un piège classique est l'annonce d'un pool entier vers un réseau qui n'a pas de route de retour vers les nœuds : le paquet arrive au routeur, mais le retour échoue. Testez avec un client hors cluster et un `traceroute`/`tcpdump` pour confirmer le chemin.
+
 ### Calico BGP
 
 Calico peut annoncer les IP de Pods (IPPool) et/ou les IP de Services (si `--announce-services` / Service advertisement activé). Concepts : `BGPPeer`, `BGPConfiguration` (AS local, communautés, `nodeToNodeMeshEnabled`, `serviceClusterIPs`), `IPPool` (`natOutgoing`, `disabled`, `advertise`). En mode route native, les blocs de Pods sont annoncés et le réseau doit router les préfixes ; en mode overlay, BGP peut n'être utilisé que pour l'exposition ou l'appairage.
@@ -1211,6 +1273,8 @@ kubectl -n kube-system exec ds/cilium -- cilium bgp routes advertised 2>/dev/nul
 
 Par défaut, le trafic sortant d'un Pod peut suivre des chemins variés : SNAT sur le nœud, sortie via le nœud qui héberge le Pod, IP publique du nœud ou du NAT gateway. Cela pose plusieurs problèmes : les partenaires exigent une **IP source fixe**, on veut **filtrer** et **auditer** les sorties, éviter que des Pods contournent un proxy, ou sortir par un réseau dédié.
 
+Le point clé est que l'IP source vue à l'extérieur dépend du chemin, pas seulement du Pod. Si le Pod est déplacé sur un autre nœud après un redémarrage, son IP de Pod change déjà, et l'IP publique du nœud de sortie peut changer aussi ; un partenaire qui a allowlisté une IP verra soudain des refus. De même, si le cluster a plusieurs nœuds avec des IP publiques différentes ou un autoscaling de nœuds, la sortie varie dans le temps. Une egress gateway résout cela en fixant un point de sortie (ou un petit ensemble de points) et en y concentrant le trafic des Pods désignés. Mais elle ajoute un saut et un point de défaillance : si le nœud egress tombe et que la politique ne prévoit pas de secours, tous les Pods sélectionnés perdent leur connectivité. Il faut donc dimensionner la redondance et tester le basculement. Une passerelle L7 (Envoy/Istio) apporte en plus la terminaison TLS, la journalisation par requête, l'authentification et le filtrage par nom de domaine ; en contrepartie, le Pod doit être forcé à passer par elle (politique réseau, DNS, proxy transparent) sinon il peut sortir directement.
+
 ### Modèles
 
 | Modèle | Mécanisme | Avantages | Limites |
@@ -1219,6 +1283,8 @@ Par défaut, le trafic sortant d'un Pod peut suivre des chemins variés : SNAT s
 | **Egress gateway CNI (Cilium, Calico)** | Les Paquets des Pods sélectionnés sont dirigés vers un ou des nœuds egress, puis SNAT avec leur IP | Sélectif par namespace/label/Pod, IP stable | Dépend du CNI, dimensionnement/HA du ou des nœuds |
 | **Passerelle L7 (Istio Egress Gateway, Envoy)** | Le trafic est envoyé à un proxy de sortie (souvent via un Service), qui applique TLS origination, politique, logs | Contrôle L7, audit, mTLS | Configuration plus lourde, contournement possible si non imposé |
 | **Service externe + proxy** | Service sans selector vers un proxy/ NAT | Portable | Ne force pas le trafic ; sécurité à assurer |
+
+Le datapath d'une egress gateway CNI se comprend en trois étages. Quand un Pod sélectionné émet un paquet vers une destination couverte par la politique, l'agent du nœud d'origine (ou le programme eBPF) le marque et l'achemine vers le nœud egress désigné, souvent par un tunnel ou une route dédiée, en conservant l'IP du Pod comme source à l'intérieur du transport. Sur le nœud egress, le paquet subit le SNAT vers l'IP de sortie configurée (`interface`, IP du nœud ou IP dédiée), puis sort vers la destination. Le retour arrive sur le nœud egress, dont conntrack reconvertit la destination vers l'IP du Pod et renvoie le paquet vers le nœud d'origine par le même chemin. Cette chaîne explique les pannes : si le nœud d'origine ne sélectionne pas le Pod (label faux, namespace différent), le trafic sort normalement par le nœud local et la politique semble ignorée ; si le nœud egress n'est pas joignable ou n'est pas éligible, le trafic est abandonné ou reprend un autre chemin selon le mode ; si le retour ne revient pas, la connexion TCP échoue au handshake. Le mode egress gateway doit être activé dans le CNI avant de créer la politique : un CRD accepté sans fonctionnalité active peut rester silencieux.
 
 ### Cilium Egress Gateway
 
@@ -1251,6 +1317,8 @@ kubectl get nodes -l egress.cilium.io=true
 kubectl -n kube-system exec ds/cilium -- cilium status | grep -i egress
 kubectl -n kube-system exec ds/cilium -- cilium bpf egress list 2>/dev/null
 ```
+
+Le `nodeSelector` de la politique désigne les nœuds candidats ; si plusieurs nœuds portent le label, Cilium choisit un nœud egress disponible et peut basculer. Vérifiez que le nœud existe, qu'il est `Ready`, que l'interface indiquée existe et que le CNI a bien activé le mode egress gateway (`egressGateway.enabled=true` dans la ConfigMap ou le chart). La commande `cilium bpf egress list` montre les entrées de politique chargées dans le datapath : une politique absente de cette liste n'est pas appliquée, même si l'objet Kubernetes existe. Pour prouver l'effet, testez depuis le Pod sélectionné et depuis un Pod non sélectionné vers un service externe qui renvoie l'IP source, puis comparez. Si les deux voient la même IP, la politique ne matche pas ou le trafic contourne le datapath (par exemple via un proxy ou une route qui sort avant). Si le Pod sélectionné perd complètement la connectivité, vérifiez le nœud egress et la route de retour avant de modifier la politique.
 
 ### Calico Egress Gateway
 
@@ -1294,6 +1362,8 @@ spec:
 
 Séparation des environnements, régions, équipes, conformité, résilience, migration, ou besoin de proximité. Le défi : les Pods et Services d'un cluster ne connaissent pas les noms/IP de l'autre. Il faut résoudre **la découverte de Services**, **la connectivité** (souvent des tunnels ou un réseau partagé), **la confiance** (certificats, identités) et **l'équilibrage** (proximité, basculement).
 
+Prenons un appel de `front` dans le cluster A vers un Service `web.demo` hébergé dans le cluster B. Le Pod de A résout `web.demo.svc.clusterset.local` : la réponse doit contenir une IP joignable depuis A, qui peut être une ClusterIP virtuelle du cluster A agrégeant des endpoints locaux et distants, une VIP de passerelle, ou directement les IP de Pods de B selon la solution. Le paquet est ensuite routé vers la passerelle est-ouest ou le tunnel, traverse le lien inter-clusters, délivre au Pod de B ou à son nœud, et la réponse revient. Chaque étape est un point de diagnostic : le nom ne résout pas (contrôleur MCS/DNS), aucune IP n'est renvoyée (Service non exporté ou EndpointSlice distant absent), le nom résout mais la connexion échoue (connectivité, tunnel, politique, CIDR qui se chevauchent), le trafic arrive mais la session casse (identité, certificat, asymétrie). Les modèles diffèrent surtout sur qui fournit le datapath : MCS normalise l'API de découverte, mais il faut un connecteur (Submariner, Cilium, autre) pour transporter les paquets et synchroniser les endpoints. Sans connecteur, un `ServiceExport` ne crée pas magiquement de la connectivité.
+
 ### Modèles
 
 | Approche | Découverte | Connectivité | Remarques |
@@ -1318,6 +1388,8 @@ metadata:
 
 Une fois exporté, le Service devient visible dans les clusters du cluster set sous le nom DNS `<service>.<namespace>.svc.clusterset.local` (selon configuration DNS). Un `ServiceImport` est créé par le contrôleur ; le connecteur (Submariner, Cilium, etc.) crée les endpoints distants et programmes le datapath.
 
+Le `ServiceImport` décrit le Service agrégé et son type (`ClusterSetIP` ou `Headless`), tandis que le connecteur publie les endpoints distants sous forme d'EndpointSlices (souvent avec une adresse de passerelle ou l'IP du Pod distant) et programme le routage. Un détail compte en examen : `ServiceExport` est créé dans le namespace du Service, et le nom DNS inclut toujours le namespace source (`web.demo.svc.clusterset.local`), ce qui évite les collisions entre namespaces. Si deux clusters exportent le même Service, le `ServiceImport` agrège les deux ensembles d'endpoints ; le comportement de basculement dépend de l'affinité et de la santé des endpoints. Un Service exporté sans cluster B prêt à le consommer n'a aucun effet visible ; à l'inverse, un `ServiceImport` sans `ServiceExport` correspondant ou sans connecteur ne produit pas de trafic. Vérifiez donc les trois couches séparément : l'export, l'import/agrégation, puis les endpoints et la connectivité réelle.
+
 ```bash
 kubectl get serviceexports.multicluster.x-k8s.io -A
 kubectl get serviceimports.multicluster.x-k8s.io -A -o wide
@@ -1338,9 +1410,13 @@ kubectl get svc -A -o json | jq '.items[] | select(.metadata.annotations["servic
 
 Avec l'affinité de cluster, le trafic reste local tant que des endpoints locaux sont disponibles et bascule vers l'autre cluster sinon. Sans affinité, le trafic peut être réparti entre clusters. Vérifiez le comportement de basculement et les politiques réseau inter-clusters.
 
+Dans Cluster Mesh, chaque agent connaît les endpoints des autres clusters et les identités des Pods distants ; le trafic inter-clusters peut passer par des tunnels entre nœuds ou par le réseau natif si les plages sont routables. L'annotation `service.cilium.io/global: "true"` expose le Service dans tout le mesh, et `service.cilium.io/affinity: "local"` privilégie les backends du cluster du client. Le compromis est explicite : l'affinité locale réduit la latence et le trafic inter-cluster mais peut envoyer tout le trafic vers un cluster dont les backends sont saturés ou qui va tomber ; sans affinité, la répartition est plus large mais chaque requête peut traverser un lien coûteux. Testez les deux modes avec une panne simulée et observez la convergence DNS/Endpoints : un cache DNS ou des connexions persistantes peuvent continuer à pointer vers l'ancien cluster après le basculement. Côté sécurité, les politiques réseau doivent être comprises par les deux clusters, et les identités (labels, certificats) doivent être cohérentes ; un Pod distant n'est pas automatiquement autorisé parce qu'il est dans le mesh.
+
 ### Submariner
 
 Submariner déploie des passerelles (un nœud par cluster en général), établit des tunnels chiffrés entre clusters, et synchronise les Services exportés et les EndpointSlices. Les plages de Pods/Services doivent être disjointes, et la connectivité du plan de contrôle/datapath entre passerelles doit être assurée. Diagnostiquez avec les CRD et les logs des pods `submariner-gateway`, `submariner-route-agent`, `lighthouse`.
+
+Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les tunnels IPsec/WireGuard et le routage inter-clusters ; `submariner-route-agent` programme les routes sur les nœuds pour envoyer les préfixes distants vers la passerelle ; `lighthouse` est le contrôleur DNS/EndpointSlice qui publie les Services exportés dans la zone `clusterset.local`. Une panne typique se manifeste par un nom qui résout (Lighthouse fonctionne) mais un trafic qui n'arrive pas (tunnel ou route défaillant), ou l'inverse. Vérifiez l'état des nœuds passerelles, la connectivité des ports du tunnel et les tables de routage des nœuds. Le chiffrement du tunnel protège le transport mais ne remplace pas l'autorisation applicative ; les politiques réseau doivent être évaluées aussi pour le trafic inter-clusters. Comme toujours, les plages disjointes sont un prérequis : si les CIDR se chevauchent, le trafic peut partir vers le mauvais cluster sans erreur visible.
 
 ### Défis transverses
 
@@ -1414,6 +1490,8 @@ Submariner déploie des passerelles (un nœud par cluster en général), établi
 ## 4.1 NetworkPolicy : le modèle et ses pièges
 
 Une `NetworkPolicy` s'applique aux Pods **sélectionnés** dans son namespace. Dès qu'une politique sélectionne un Pod pour une direction (Ingress ou Egress), ce Pod devient **isolé** pour cette direction : seul le trafic explicitement autorisé passe. Une politique qui ne sélectionne aucun Pod n'a aucun effet.
+
+Le modèle est volontairement additif et directionnel. Il n'existe pas de politique « DENY » prioritaire dans l'API standard : une politique isole, puis toutes les politiques qui sélectionnent le Pod ajoutent des autorisations. Un Pod peut donc être sélectionné par deux politiques, l'une autorisant les frontends sur 8080 et l'autre la supervision sur 9100, sans qu'aucune n'annule l'autre. En revanche, une politique qui sélectionne le Pod en Ingress avec une liste `ingress` vide isole complètement ce Pod en entrée : c'est le `default-deny` par sélection. Cette sémantique surprend souvent : ajouter une politique plus permissive ne restaure pas le trafic si une autre politique isole déjà le Pod dans une direction où elle n'autorise rien. Pour un débogage, listez **toutes** les politiques du namespace et vérifiez celles qui sélectionnent le Pod, pas seulement celle que vous venez de créer. Le modèle ne connaît ni les noms DNS ni les Services : il raisonne sur des labels de Pods, des namespaces et des blocs d'IP. Enfin, l'application est déléguée au CNI : kube-apiserver accepte toujours l'objet, même si le CNI ne l'implémente pas ou l'implémente partiellement. Vérifiez donc le support réel de votre CNI et ses logs avant de conclure qu'une politique a produit un effet.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -1489,9 +1567,15 @@ Points clés :
 - Une politique ne peut pas cibler un Service ; elle cible des IP de Pods. Un nom DNS ou un Service n'est pas un pair valide.
 - `policyTypes` omis est déduit : `Ingress` si `ingress` est présent, `Egress` si `egress` est présent. Si `policyTypes` contient `Egress` sans section `egress`, tout le trafic sortant est refusé.
 
+### Ce qui se passe réellement sur un flux
+
+Prenons un Pod `front` du namespace `front` qui appelle `web` dans `app` sur TCP 8080. Le paquet quitte `front` avec source Pod/port aléatoire et destination IP du Pod `web`/8080. Le nœud du Pod `web` (ou le datapath du CNI) évalue les politiques Ingress qui sélectionnent `web` : si au moins une existe, il cherche une règle autorisant ce couple source/destination/port. La règle `web-allow-front` correspond car `namespaceSelector` cible `kubernetes.io/metadata.name: front` et `podSelector` cible `app: front`, et le port 8080 est autorisé. Si le CNI évalue aussi l'Egress du client, il vérifie de la même façon qu'une politique sortante n'interdit pas ce flux ; avec le default-deny complet, il faudrait donc autoriser l'Egress de `front` vers `web` en plus de l'Ingress de `web`. C'est un piège fréquent : on autorise l'ingress et on oublie que le client est lui aussi isolé en sortie. La réponse de `web` vers `front` est généralement autorisée par le suivi de connexion du datapath (conntrack) parce qu'elle appartient à une connexion établie ; les politiques ne réévaluent pas chaque paquet retour comme une nouvelle connexion. Cette statefulness varie toutefois selon le CNI et le mode L7 : en cas de doute, testez une nouvelle connexion et lisez les journaux de politique du CNI. Un autre point pratique concerne les probes kubelet : elles arrivent depuis l'IP du nœud, pas depuis un Pod. Selon le CNI, une politique `default-deny` peut les bloquer et rendre le Pod `NotReady` ; il faut alors autoriser l'IP du nœud ou vérifier que le CNI exempte les probes. Enfin, `ipBlock` s'applique aux adresses après NAT pour le trafic externe : une source externe peut apparaître avec l'IP du LoadBalancer ou du nœud, pas celle du client.
+
 ### Le DNS et les règles implicites
 
 Le DNS cluster utilise généralement UDP et TCP 53 vers CoreDNS. Une politique d'egress qui n'autorise pas les deux peut casser la résolution. Les réponses UDP volumineuses peuvent basculer en TCP ; autorisez les deux protocoles. De même, si les nœuds ou les sondes kubelet doivent joindre les Pods, vérifiez l'effet des politiques sur les probes (`kubelet` vient de l'IP du nœud, souvent dans `ipBlock`) : selon le CNI, les probes peuvent être exemptées ou pas.
+
+Un scénario classique après un `default-deny` est le suivant : le Pod continue de résoudre `web` pendant quelques secondes grâce au cache DNS du client ou de NodeLocal, puis les nouvelles résolutions échouent ; `curl` affiche `Could not resolve host`. Si vous testez avec l'IP, le flux fonctionne peut-être, mais l'Egress est lui aussi isolé et bloque la connexion vers le Pod. La correction consiste à autoriser explicitement l'Egress DNS vers le namespace `kube-system` et les pods `k8s-app: kube-dns` (ou le cache local), sur UDP et TCP 53, puis l'Egress applicatif vers le Service ou les Pods cibles. Ne vous contentez pas d'autoriser le port 53 vers `0.0.0.0/0` : cela ouvre aussi le DNS externe. Vérifiez la résolution avec `getent hosts` et l'accès applicatif avec la nouvelle connexion dans le même test.
 
 ### La sémantique du refus
 
@@ -1509,6 +1593,8 @@ NetworkPolicy standard reste L3/L4 et au namespace. Des CRD étendent :
 - **CiliumNetworkPolicy** : L7 (HTTP, gRPC, DNS), identités de sécurité (labels), règles cluster-wide (`CiliumClusterwideNetworkPolicy`), déni DNS, règles par FQDN. Attention : les règles DNS/FQDN nécessitent le proxy DNS et une gestion de cache ; une résolution changer d'IP peut ouvrir/fermer des flux.
 - **Calico NetworkPolicy** : ordre, actions allow/deny/log, règles globales, règles basées sur les services applicatifs (selon édition), étiquettes.
 - **Antrea NetworkPolicy** : règles L7, priorité, `ClusterNetworkPolicy`.
+
+Les politiques d'administration répondent à un problème organisationnel : une équipe applicative ne doit pas pouvoir annuler une règle globale de sécurité en créant une NetworkPolicy plus permissive. `AdminNetworkPolicy` s'évalue avant les NetworkPolicy avec des actions `Allow`, `Deny` et `Pass` ; une règle `Deny` l'emporte sur les autorisations applicatives, et `Pass` laisse la main aux politiques suivantes. `BaselineAdminNetworkPolicy` fournit un filet de sécurité par défaut, généralement en refusant ce qui n'a été autorisé nulle part. Ces objets sont cluster-wide et écrits par les administrateurs ; leur prise en charge dépend du CNI et de la version des CRD, d'où l'intérêt de vérifier `kubectl get crd | grep policy.networking.k8s.io` et de tester réellement un flux. Avec Cilium, les règles L7 sont implémentées en redirigeant le trafic vers un proxy Envoy intégré : les couches L3/L4 sont évaluées dans le datapath, puis les requêtes HTTP/gRPC sont analysées par le proxy selon la méthode, le chemin ou les en-têtes. Cette capacité n'existe que si le proxy L7 est activé et si le trafic est en clair ou terminé par un proxy capable de lire le protocole ; du TLS de bout en bout non terminé ne peut pas être inspecté L7, sauf terminaison. Les règles par FQDN fonctionnent via le proxy DNS : Cilium observe la résolution et autorise les IP correspondantes pendant une durée de cache, ce qui explique les cas où un nom résout vers une nouvelle IP et où le flux est temporairement bloqué ou, à l'inverse, une IP ancienne reste autorisée jusqu'à expiration. Ce n'est pas un filtrage magique au niveau du paquet.
 
 ```yaml
 apiVersion: cilium.io/v2
@@ -1556,6 +1642,8 @@ Les politiques autorisent, mais le transport peut être écouté sur le réseau 
 | **Maillage** | Istio/Linkerd mTLS automatique | Identité de charge via certificats, chiffrement | Configuration, autorisation à définir, hors maillage |
 | **Chiffrement de volume** | CSI/LUKS | Données au repos | Trafic |
 
+Ces couches se complètent et ne se substituent pas. Le chiffrement de nœud (WireGuard ou IPsec) protège tout ce qui traverse le tunnel entre deux nœuds, y compris les paquets de Pods encapsulés : un attaquant qui capture sur le réseau physique voit des paquets chiffrés, sans savoir quels Pods communiquent ni quel protocole applicatif est utilisé. En revanche, il ne protège pas le trafic entre deux Pods du même nœud, qui reste dans le bridge ou le veth local, ni le trafic qui sort du cluster sans passer par un nœud chiffré (par exemple vers un service Internet sans TLS), ni les données au repos sur le disque. WireGuard fonctionne par échange de clés statiques par pair de nœuds et chiffre chaque paquet avec un numéro de séquence ; IPsec peut fonctionner en mode tunnel ou transport avec IKE, ce qui demande plus de configuration (SA, clés, algorithmes). Dans les deux cas, l'encapsulation ajoute un en-tête et réduit la MTU, et le chiffrement consomme du CPU proportionnellement au trafic. La rotation des clés et la distribution des clés publiques font partie de l'exploitation : une clé de nœud compromise permet de déchiffrer le trafic vers ce nœud. Enfin, l'observabilité réseau (captures, logs de flux) peut voir les métadonnées avant chiffrement ou après déchiffrement sur le nœud ; le chiffrement de nœud ne rend pas les journaux applicatifs confidentiels.
+
 ### WireGuard/IPsec dans les CNI
 
 Cilium propose `encryption.enabled` avec `encryption.type: wireguard` ou `ipsec` (selon version/plateforme). Calico propose WireGuard (`felixconfiguration`: `wireguardEnabled`, `wireguardEnabledV6`) ou IPsec. Vérifiez l'état et les interfaces :
@@ -1583,6 +1671,8 @@ Le chiffrement de nœud empêche l'écoute passive sur le réseau physique. Il n
 
 Gateway API sépare le certificat (Secret TLS) de la route. Un listener HTTPS référence un Secret contenant `tls.crt` et `tls.key` ; le contrôleur le charge dans son dataplane. En production, cert-manager émet et renouvelle les certificats ; sans lui, le Secret doit être créé et renouvelé manuellement.
 
+Le trajet d'une connexion HTTPS est le suivant. Le client résout le nom du service vers l'adresse du Gateway, ouvre une connexion TCP vers le port 443, puis envoie un `ClientHello` avec le SNI (`web.example.com`). Le proxy du Gateway choisit le listener dont le nom d'hôte correspond, présente le certificat du Secret référencé et termine la poignée TLS. Il ne peut router sur le `Host` ou le chemin HTTP qu'après avoir déchiffré la requête. Si aucun listener ne correspond au SNI, le client peut recevoir le certificat par défaut ou une erreur de handshake ; si le certificat ne contient pas le nom demandé dans ses SAN, le client échoue avant même d'envoyer la requête. Le contrôleur surveille le Secret et recharge le certificat quand il change ; cert-manager renouvelle le Secret et le contrôleur met à jour le datapath, mais un cache ou un proxy peut conserver l'ancien certificat quelques instants. C'est pourquoi un renouvellement doit être testé avec `openssl s_client` et la date d'expiration, pas seulement par le statut du Certificate. Le Secret doit être dans le namespace du Gateway ; sinon le listener reste en `InvalidCertificateRef` ou en erreur de référence. Enfin, terminer TLS au Gateway expose le trafic en clair entre le Gateway et le Pod si ce dernier n'est pas aussi en TLS : pour une politique de bout en bout, ajoutez TLS côté backend et vérifiez le certificat avec `BackendTLSPolicy`.
+
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -1607,6 +1697,8 @@ spec:
 
 Pour le **TLS passthrough**, le listener est `protocol: TLS` et `tls.mode: Passthrough` ; le contrôleur ne déchiffre pas et ne peut pas router sur le SNI/path. Utilisez `TLSRoute` (selon CRD) pour router par SNI. Pour mTLS vers le backend, utilisez `BackendTLSPolicy` (selon version/contrôleur) qui indique le nom de serveur et la CA et vérifie le certificat du backend. Vérifiez la disponibilité de ces ressources :
 
+En passthrough, le proxy ne voit que l'en-tête SNI du `ClientHello` (et parfois l'ALPN) tant que le chiffrement n'est pas terminé : il peut choisir un backend par SNI, mais pas par chemin HTTP, en-tête ou méthode. Le certificat présenté au client est celui du backend, pas celui du Gateway ; il doit donc être valide pour le nom demandé et le client doit faire confiance à sa chaîne. Le Gateway ne peut pas appliquer de filtre HTTP ni lire le contenu, ce qui limite l'observabilité L7 ; en contrepartie, la clé privée ne quitte pas le backend, ce qui peut être exigé par une politique de conformité. En mode `Terminate`, le Gateway présente son propre certificat et peut router en L7, mais la clé est chargée dans le proxy. `BackendTLSPolicy` ajoute une vérification du certificat backend : le proxy se comporte comme un client TLS et vérifie le SAN et la CA, ce qui permet de détecter un backend qui présente un certificat expiré ou d'un autre nom. Sans cette vérification, le Gateway peut terminer TLS côté client et parler en TLS non vérifié au backend, ce qui donne une fausse impression de sécurité de bout en bout.
+
 ```bash
 kubectl get crd | grep -E 'backendtlspolicies|tlsroutes|grpcroutes'
 kubectl -n demo get gateway secure-gw -o yaml | grep -A20 status
@@ -1623,6 +1715,8 @@ openssl s_client -connect <adresse-gw>:443 -servername web.example.com -showcert
 - Le listener doit être `Programmed` et la route attachée (`Accepted`), et le protocole backend correct (`appProtocol`, `BackendTLSPolicy`).
 - Rediriger HTTP vers HTTPS sans certificat valide peut masquer le problème ; testez les deux schémas.
 
+Pour lire la sortie de `openssl s_client`, regardez d'abord le sujet et l'émetteur : le sujet ou un SAN doit correspondre au nom demandé, et l'émetteur doit être une CA de confiance du client (système ou CA privée montée). Vérifiez `notBefore`/`notAfter` avec la date du jour, puis la chaîne complète (`-showcerts`) : un certificat intermédiaire manquant donne une erreur de chaîne même si le feuillet est valide. Le message `Verify return code` indique la raison exacte ; `verify error:num=20:unable to get local issuer certificate` pointe souvent une CA intermédiaire absente, tandis qu'une erreur de nom pointe les SAN. Côté serveur, si la poignée TLS n'aboutit pas, le client reçoit une erreur de handshake et le proxy peut ne rien journaliser côté HTTP : vérifiez les logs TLS du contrôleur et que le listener est bien `Programmed`. Un test avec `curl --resolve web.example.com:443:<ip-gw> https://web.example.com/` contourne le DNS et isole la couche TLS/routage ; ajouter `-k` masque précisément le problème de certificat à ne pas masquer.
+
 ## 4.5 Identité des charges : SPIFFE/SPIRE et mTLS
 
 Les certificats de charges (workload identity) donnent une identité forte, renouvelable et courte durée à chaque charge, indépendante des IP et des noms. **SPIFFE** définit le modèle : un identifiant `spiffe://<trust-domain>/<path>` et un document X.509-SVID/JWT-SVID. **SPIRE** est l'implémentation : un serveur (CA, registre) et des agents sur chaque nœud attestent les charges (par sélecteur : Kubernetes namespace/service account/Pod labels) et délivrent les SVID.
@@ -1636,6 +1730,8 @@ Trust domain : example.org
 ```
 
 Le serveur SPIRE ne signe que les identités enregistrées ; l'agent vérifie l'attestation du nœud et expose la Workload API (volume monté ou Unix socket) aux Pods autorisés. Les SVID sont renouvelés automatiquement avant expiration.
+
+Le déroulement est plus précis qu'il n'y paraît. Au démarrage, l'agent SPIRE sur chaque nœud s'atteste auprès du serveur avec une preuve (identité du nœud, join token ou attestation cloud) ; une fois accepté, il reçoit sa propre identité et ouvre la Workload API locale. Un Pod qui monte le socket appelle l'API et présente ses sélecteurs (namespace, ServiceAccount, labels de Pod) ; l'agent vérifie que ces sélecteurs correspondent à une entrée de registre, puis génère un SVID X.509 (certificat et clé) ou JWT, avec une durée de vie courte et un renouvellement automatique. L'application peut charger ce SVID et l'utiliser pour mTLS, ou un proxy sidecar le fait à sa place. Plusieurs points conditionnent le succès : le Pod doit pouvoir accéder au socket (volume monté, permissions), les sélecteurs doivent correspondre exactement (un label manquant donne « no identity issued »), et le trust domain doit être cohérent entre l'émetteur et le vérificateur. Le SVID porte l'identité `spiffe://<trust-domain>/<path>` dans le SAN URI ; une autorisation peut donc autoriser cette identité plutôt qu'une IP. La rotation est automatique, mais l'application doit recharger le certificat ou utiliser une bibliothèque qui le fait ; un fichier monté sans rechargement peut expirer en mémoire. Enfin, un SVID ne prouve que l'identité : il ne dit pas ce que la charge a le droit de faire, d'où la nécessité d'une politique d'autorisation séparée.
 
 ### Exemple de registration
 
@@ -1678,6 +1774,8 @@ Trois couches complémentaires :
 | **Autorisation** | Que peut-elle faire ? | politiques d'autorisation L7 (Istio `AuthorizationPolicy`, Cilium L7, OPA/Kyverno), RBAC pour l'API Kubernetes |
 | **Audit** | Qui a fait quoi ? | logs d'accès, audit Kubernetes, télémétrie L7 |
 
+Ces trois questions se posent dans cet ordre, et il ne faut pas confondre les mécanismes. L'authentification réseau (mTLS, SPIFFE) dit « je suis le ServiceAccount `front` du namespace `front` » ; elle ne dit pas « j'ai le droit d'appeler `/api/v1/admin` ». L'autorisation L7 répond à la seconde question, en s'appuyant sur l'identité authentifiée et sur la requête (méthode, chemin, en-tête, audience). Un jeton JWT/OIDC peut aussi porter l'identité vers des services hors maillage, tandis qu'un jeton de ServiceAccount projeté est destiné à l'API Kubernetes ou à un service qui accepte cet émetteur. Le RBAC Kubernetes, lui, autorise les appels à l'API (créer un Pod, lire un Secret) et n'a aucun effet sur le trafic Pod-to-Pod. Un Pod peut donc être parfaitement conforme à une NetworkPolicy et pourtant avoir un ServiceAccount avec trop de droits RBAC, ou l'inverse. Le contrôle réseau ne remplace pas le moindre privilège de l'identité, et le moindre privilège RBAC ne remplace pas le contrôle réseau. Enfin, les politiques d'autorisation de type `ALLOW` sont généralement additives et activent un refus par défaut dès qu'elles s'appliquent à une charge : une requête qui ne correspond à aucune règle `ALLOW` est refusée, même si le maillage est en mode permissif. Vérifiez ce comportement dans les logs du proxy (souvent un 403 avec l'identité et la règle).
+
 ### ServiceAccounts et jetons
 
 Un Pod s'exécute avec un ServiceAccount. Le jeton projeté (audience, expiration) permet l'authentification auprès de l'API Kubernetes et auprès de services externes (OIDC federation). Ne montez pas de jetons inutiles (`automountServiceAccountToken: false`), utilisez des audiences et des durées courtes, et n'accordez pas de RBAC excessif. Le réseau ne doit pas être le seul contrôle : un Pod autorisé par NetworkPolicy peut quand même appeler l'API avec trop de droits.
@@ -1707,6 +1805,8 @@ spec:
 ```
 
 `principals` correspond à l'identité SPIFFE du maillage (`cluster.local/ns/<ns>/sa/<sa>`), pas à une IP. C'est un contrôle L7 plus fin que NetworkPolicy : méthode HTTP, chemin, en-tête, audience JWT. Vérifiez le mode du maillage (`STRICT` mTLS), la politique à l'échelle du namespace/mesh, et les logs du proxy.
+
+Un point de sémantique important : dans Istio, si une charge a au moins une `AuthorizationPolicy` `ALLOW`, toute requête qui ne correspond à aucune règle est refusée ; les politiques `DENY` s'évaluent avant et refusent même ce qui serait autorisé. Sans aucune politique, le trafic est autorisé. Le `principal` est vérifié sur le certificat mTLS présenté par le client : si le client n'est pas dans le maillage ou si le mode mTLS est permissif, il peut ne pas avoir de principal et être refusé par une règle qui l'exige. Le mode `STRICT` garantit que toute connexion entrante est en mTLS, mais il ne crée pas de règle d'autorisation : il faut quand même une politique pour restreindre les identités. Testez avec un Pod portant le bon ServiceAccount mais pas le bon namespace, puis avec le bon principal et un mauvais chemin : les deux doivent échouer avec des raisons différentes dans les logs Envoy. Côté Cilium, les règles L7 fonctionnent avec l'identité d'endpoint (labels) et le proxy Envoy ; côté OPA/Kyverno, l'extension porte souvent sur l'admission ou l'autorisation applicative, pas sur le datapath réseau.
 
 Avec Cilium, les règles L7 dans `CiliumNetworkPolicy` (comme vu plus haut) s'appuient sur l'identité des endpoints (labels) et le proxy Envoy intégré. Avec OPA/Kyverno, on étend l'admission et parfois l'autorisation applicative ; ne confondez pas admission (création d'objets) et autorisation réseau.
 
@@ -1786,6 +1886,8 @@ kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 
 Le réseau est **transversal** : la même panne peut apparaître comme une latence applicative, un 502 du proxy, une erreur DNS ou un timeout TCP. Corréler les signaux avec les **mêmes étiquettes** (namespace, pod, service, node, zone) est la clé.
 
+Chaque signal a un angle mort qu'il faut connaître avant d'interpréter. Les métriques sont agrégées et peu coûteuses, mais elles ne disent pas quelle requête a échoué ni quel saut a pris du temps : un compteur de drops élevé ne prouve pas que le flux utilisateur est touché, et une latence moyenne stable peut cacher 1 % de requêtes à 30 secondes. Les traces montrent le chemin d'une requête, mais seulement si chaque saut est instrumenté et propage le contexte ; un DNS ou un pare-feu n'émet pas de span, et l'échantillonnage peut ne garder que les requêtes rapides. Les logs donnent le détail exact, mais ils sont volumineux, parfois asynchrones et souvent locaux à un composant : un refus de politique réseau peut n'apparaître que dans le log du CNI, tandis que le client ne voit qu'un timeout. La méthode efficace consiste à partir du symptôme utilisateur, à formuler une hypothèse sur la couche, puis à demander au signal le moins coûteux qui peut la confirmer ou la réfuter : d'abord une métrique de santé ou de saturation, ensuite une trace ou un log ciblé, enfin une capture si les trois ne tranchent pas. Corréler par les labels et par l'horodatage (avec NTP) évite de comparer deux entités différentes ou deux fenêtres décalées.
+
 ### Ce qu'il faut mesurer en priorité
 
 - **Santé** : disponibilité des composants CNI, CoreDNS, kube-proxy/Gateway ; redémarrages, `Ready`, erreurs de configuration.
@@ -1794,6 +1896,8 @@ Le réseau est **transversal** : la même panne peut apparaître comme une laten
 - **DNS** : requêtes/s, réponses NXDOMAIN/SERVFAIL, latence, cache hits, upstream.
 - **Fiabilité du chemin** : retransmissions TCP, reset, timeouts, paquets droppés (`/proc/net/softnet_stat`, `ip -s link`, `nstat`).
 - **Configuration** : nombre d'Endpoints prêts, Services sans endpoints, politiques en échec, certificats proches de l'expiration.
+
+Le choix des étiquettes est un compromis entre précision et coût. Une métrique par Pod, par Service, par nœud et par zone est utile, mais ajouter une étiquette `client_ip` ou `request_id` fait exploser la cardinalité et le stockage Prometheus ; une étiquette `pod` seule devient inutilisable après quelques redéploiements (les noms changent), tandis qu'une étiquette `service`/`app` reste stable. Préférez agréger au niveau du Service pour les tableaux de bord et garder le détail par Pod pour l'investigation, avec une rétention plus courte. Pour le réseau, les métriques de compteurs (octets, paquets, requêtes) doivent être lues en taux, les jauges (connexions établies, entrées conntrack, endpoints prêts) en niveau, et les histogrammes en quantiles. Une métrique de disponibilité qui ne distingue pas « aucun trafic » de « trafic en erreur » n'est pas exploitable : combinez toujours volume et erreur.
 
 ## 5.2 Prometheus et PromQL pour le réseau
 
@@ -1808,6 +1912,8 @@ curl -s 'http://127.0.0.1:9090/api/v1/label/__name__/values' | jq -r '.data[]' |
 ```
 
 Requêtes utiles (les noms exacts dépendent des exporters installés) :
+
+Avant d'écrire une requête, vérifiez le type de métrique et ses labels avec `curl -s 'http://127.0.0.1:9090/api/v1/series?match[]=...'` ou l'autocomplétion de l'UI. Un compteur (`*_total`) ne fait que croître : `rate()` calcule la dérivée par seconde sur la fenêtre et gère les redémarrages du processus, mais il exige au moins deux échantillons et une fenêtre au moins quatre fois supérieure au scrape interval pour être lisse. Une jauge (`*_entries`, `*_available`) se lit directement, et une variation se calcule avec `delta()` ou `deriv()` ; appliquer `rate()` à une jauge donne des résultats absurdes. Un histogramme (`*_bucket`) s'accompagne de `_sum` et `_count` ; `histogram_quantile(0.99, sum by (le) (rate(..._bucket[5m])))` estime le 99e centile, à condition que les buckets soient adaptés à la latence observée. Si le centile tombe systématiquement dans le dernier bucket, augmentez la résolution des buckets ou changez les bornes. Attention aussi aux jointures et aux filtres : `sum by (pod)` agrège tous les conteneurs d'un même Pod, et un label absent d'une série ne s'apparie pas dans une opération entre métriques. Les métriques kubelet/cAdvisor sont des compteurs par interface et peuvent inclure les interfaces virtuelles du Pod (`eth0`, `lo`) ; précisez `interface="eth0"` quand vous voulez le trafic applicatif. Enfin, un `rate()` sur une fenêtre trop courte après un scrape manqué produit des trous ou des pics : utilisez la même fenêtre et la même résolution dans les alertes et les tableaux de bord.
 
 ```promql
 # Trafic réseau par Pod (cAdvisor via kubelet)
@@ -1847,6 +1953,8 @@ sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace="kube-
 - **Drops** : un taux non nul et croissant est un signal ; corrélez avec CPU, conntrack, tailles de paquets et MTU.
 - **Saturation** : les seuils fixes sont trompeurs ; une latence qui monte avant la saturation est plus utile qu'un pourcentage unique.
 
+Prenons une lecture typique : `rate(coredns_dns_responses_total{rcode="SERVFAIL"}[5m])` monte brutalement, `coredns_dns_request_duration_seconds` s'allonge, et `node_nf_conntrack_entries/limit` dépasse 0,9 sur un nœud. Le rapprochement suggère une saturation du suivi de connexions ou de l'amont DNS plutôt qu'un problème de zone cluster, mais il faut confirmer : `conntrack -S` montre `insert_failed` et les drops, `dmesg` peut afficher « table full », et les logs CoreDNS indiquent si `forward` échoue ou si les requêtes expirant viennent d'un client particulier. À l'inverse, un `NXDOMAIN` élevé avec une latence normale et un trafic stable est souvent bénin (search paths, noms inexistants supprimés) et ne doit pas déclencher une alerte sans comparaison avec un changement de configuration ou une augmentation soudaine. Un taux de drops `container_network_receive_packets_dropped_total` non nul sur un Pod peut venir de la congestion, d'une MTU ou d'une politique ; corrélez-le avec les retransmissions TCP (`ss -ti`, `nstat`) et la taille des paquets avant de conclure. Enfin, une métrique de redémarrage (`kube_pod_container_status_restarts_total`) qui augmente sur CoreDNS ou un agent CNI explique souvent des trous de métriques ou des erreurs ponctuelles : cherchez la cause du redémarrage (OOM, CrashLoop, perte de nœud) plutôt que de lisser le signal.
+
 ### Golden signals pour un Service
 
 Pour chaque Service critique, surveillez :
@@ -1862,12 +1970,16 @@ Ajoutez la dimension **SLI/SLO** : par exemple « 99 % des requêtes HTTP réuss
 
 Une trace est un arbre de **spans** partageant un `trace_id` : client → DNS → Gateway/Proxy → Service → backend. Chaque span porte une durée, un parent, des attributs (méthode, route, code, peer, pod, nœud). Le tracing distribué permet de répondre à « où passe le temps ? » sans deviner.
 
+Un arbre de spans se lit en regardant les écarts entre parent et enfant, pas seulement la durée totale. Si le span racine du client dure 2 s, que le span du Gateway dure 1,9 s et que le span du backend dure 200 ms, alors l'essentiel du temps est passé avant ou après le backend : dans la file du Gateway, dans une résolution DNS, dans la connexion TCP/TLS ou dans le réseau. Si le span Gateway commence 1,7 s après le span racine, le trou est entre le client et le Gateway (DNS, connexion, proxy intermédiaire). Si le span backend dure 1,8 s et que le client 2 s, le temps est applicatif ou dans un appel aval non instrumenté. Les spans doivent être ordonnés par heure de début avec des horloges synchronisées : un décalage NTP de quelques centaines de millisecondes crée des « temps négatifs » ou des chevauchements impossibles. Un ou plusieurs sauts manquants laissent un trou que l'on comble avec les métriques du proxy, les logs d'accès et une capture ciblée. Enfin, un span en erreur doit porter le code et la raison (`error`, `http.status_code`, `grpc.status_code`) : sans attribut d'erreur, la trace est lente mais ne dit pas pourquoi.
+
 ### OpenTelemetry en bref
 
 - **Instrumentation** : SDK dans l'application (auto ou manuelle) ou collecteur/sidecar pour les protocoles non instrumentés.
 - **Propagation** : en-têtes W3C `traceparent`/`tracestate` (ou B3 selon l'écosystème). Un proxy doit propager les en-têtes, pas les effacer.
 - **Collecte** : OTel Collector (récepteurs, processeurs, exporteurs) ou agent du maillage ; échantillonnage (head-based, tail-based).
 - **Stockage** : Jaeger, Tempo, backend propriétaire ; corrélation avec les logs via `trace_id`.
+
+Le collecteur est l'endroit où l'on décide du coût et de la valeur. Un échantillonnage par tête décide au départ, à partir d'un tirage ou d'un pourcentage, et ne peut pas rattraper une erreur survenue plus tard ; il est simple, peu coûteux, mais peut manquer précisément les traces intéressantes. Un échantillonnage par queue bufferise les spans d'une trace dans le collecteur et décide quand la trace est complète : il peut conserver toutes les traces en erreur ou au-delà d'un seuil de latence et échantillonner le reste. Le compromis est la mémoire du collecteur et le délai de décision ; il faut dimensionner et prévoir la perte si le collecteur est saturé. Pour le diagnostic réseau, un échantillonnage par queue est souvent préférable, car les incidents sont rares et les traces lentes ou en erreur sont celles qu'on veut garder. Vérifiez aussi la propagation : si un proxy ou un middleware supprime les en-têtes `traceparent`, le span aval devient une nouvelle trace et l'arbre est cassé. Les attributs doivent rester de cardinalité raisonnable : un `error.message` libre est utile mais peut contenir des secrets ou des données personnelles ; un `pod` ou `node` est acceptable, un identifiant de requête par span ne l'est pas pour l'agrégation.
 
 ### Points d'attention réseau
 
@@ -1887,6 +1999,8 @@ echo "$TRACE"
 
 Interrogez ensuite le backend de traces (UI ou API) avec ce `trace_id` et vérifiez chaque span, ses attributs et les écarts de durée. En examen, on peut vous demander de lire une trace ou d'identifier un saut manquant.
 
+L'en-tête `traceparent` a le format `00-<trace-id 32 hex>-<parent-span-id 16 hex>-01` : la version, l'identifiant de trace, l'identifiant du span parent et les flags (échantillonné). En injecter un à la main ne suffit pas : il faut que le premier composant instrumenté l'accepte et crée une trace, puis que chaque saut le propage. Si la trace n'apparaît pas, vérifiez que l'échantillonnage n'a pas rejeté la requête, que le collecteur exporte bien vers le stockage, que le service instrumenté lit les en-têtes entrants (certains frameworks doivent être configurés pour l'extraction W3C/B3) et que le `traceparent` n'est pas écrasé par un proxy. Pour un test rapide, un en-tête `00-<32 hex>-<16 hex>-01` valide et un service qui propage vers un backend instrumenté donnent généralement une trace visible ; sinon, cherchez dans les logs du collecteur les erreurs d'export ou de pipeline.
+
 ## 5.4 Logs et audit du trafic
 
 ### Logs à connaître
@@ -1901,6 +2015,8 @@ Interrogez ensuite le backend de traces (UI ou API) avec ce `trace_id` et vérif
 | kubelet/containerd | Sandbox, CNI, probes | `journalctl -u kubelet -u containerd` |
 | Nœud | OOM, soft lockups, drops, conntrack | `journalctl -k`, `dmesg` |
 | Audit Kubernetes | Qui a créé/modifié un Service, une politique, un Secret | fichier/journal d'audit de l'apiserver |
+
+Le réflexe utile est de choisir la source en fonction du symptôme plutôt que de tout parcourir. Une erreur 502 côté proxy renvoie d'abord aux logs du proxy et du backend (connexion refusée, reset, timeout) ; un timeout sans réponse renvoie aux logs du CNI/politique, à conntrack et à une capture ; un échec de résolution renvoie à CoreDNS et à `/etc/resolv.conf` ; un Pod qui ne démarre pas renvoie à kubelet/containerd et aux événements ; une modification suspecte d'objet renvoie à l'audit de l'apiserver. Les logs applicatifs sont utiles pour confirmer l'impact et l'heure, mais ils ne voient pas ce que le réseau a fait avant d'arriver à l'application : un paquet jeté par une politique ne produit aucune ligne applicative, seulement un refus côté CNI ou un timeout côté client. Inversement, les logs CNI peuvent être très volumineux et exposer des noms internes ; activez les logs de politique seulement le temps du diagnostic, avec un filtre par namespace ou par pod. Les flow logs (Hubble, flow logs Calico selon édition) comblent le trou entre le paquet et l'application en indiquant source, destination, verdict et politique ; leur intérêt est de montrer les flux refusés et acceptés sans capturer chaque paquet, mais leur rétention et leur coût doivent être calibrés.
 
 ### Flow logs et audit réseau
 
@@ -1917,9 +2033,13 @@ kubectl get networkpolicies -n app
 
 Sans Hubble, activez les logs de politique du CNI (par exemple `policyAuditMode`/logs Felix selon configuration) avec prudence : le volume peut être énorme. Un log de refus doit indiquer la politique et le flux ; corrélez avec le test client.
 
+Dans une sortie Hubble, lisez d'abord la colonne verdict (`FORWARDED`, `DROPPED`, `AUDIT`), puis la source et la destination avec le namespace et le type (`pod`, `service`, `world`), le protocole et le port, et enfin la politique ou la raison. Un `DROPPED` avec une politique nommée est un refus explicite ; un `DROPPED` sans politique peut venir d'un autre mécanisme (route, MTU, conntrack, policy enforcement en cours de chargement). `AUDIT` est précieux pour tester une politique sans bloquer le trafic : on observe ce qui serait refusé avant de passer en mode appliqué. Filtrez par namespace, pod ou protocole (`--protocol http`) pour réduire le bruit, et utilisez `--last` avec une fenêtre cohérente avec l'heure du test. Attention au sens : `--to-pod` et `--from-pod` ne sont pas symétriques, et le trafic de retour d'une connexion autorisée peut apparaître séparément. Enfin, un flux accepté par une politique L3/L4 mais refusé par une règle L7 apparaît comme `DROPPED` avec une raison différente ; croisez avec les logs du proxy Envoy si Cilium L7 est actif.
+
 ### Audit Kubernetes
 
 L'audit de l'apiserver enregistre les requêtes (`RequestResponse`, `Metadata`, `Request`) avec utilisateur, verbe, ressource, statut. Pour le réseau, il est utile pour : création/modification de Services, NetworkPolicies, Gateways, secrets TLS, annotations Multus, RBAC. Il ne voit **pas** le trafic des Pods (sauf à travers l'API). Configurez une politique d'audit ciblée pour éviter le bruit.
+
+Le niveau d'audit détermine ce que vous pourrez reconstituer. `Metadata` enregistre qui, quand, quel verbe et quelle ressource, mais pas le contenu de la requête ; `Request` ajoute le corps de la requête ; `RequestResponse` ajoute aussi la réponse. En production, un audit `RequestResponse` sur toutes les ressources coûte cher et peut contenir des Secrets ou des données sensibles ; définissez une politique qui monte le niveau pour les ressources réseau critiques (Services, NetworkPolicies, Gateways, Secrets TLS, CRD CNI) et reste à `Metadata` ailleurs. L'audit est la source pour répondre à « qui a changé la politique à 14 h 02 ? » : corrélez l'horodatage et l'utilisateur avec les logs du contrôleur et les événements Kubernetes. Il ne remplace pas les flow logs pour le trafic, et il n'explique pas un paquet perdu : il explique une intention ou une modification d'objet.
 
 ### Rétention et coût
 
@@ -1936,6 +2056,8 @@ Logs et traces peuvent coûter plus cher que l'infrastructure. Définissez : ce 
 5. **Quelle couche** : L3/L4/L7, DNS, TLS, identité ?
 6. **Quelle preuve** : métrique, trace, log, capture, compteur.
 
+Prenons un incident concret : « les utilisateurs de `front` reçoivent des 503 depuis 10 h 05 ; le déploiement de `web` a eu lieu à 10 h ». Les six questions orientent immédiatement : quoi (503 sur un Service), où (probablement le Service/endpoints ou un backend), quand (juste après un déploiement), quelle ampleur (tous les clients ou un namespace ?), quelle couche (L7 ou L4), quelle preuve. Les métriques montrent `kube_endpoint_address_available{service="web"} == 0` ; les EndpointSlices sont vides ou `ready: false` ; les logs du Gateway montrent des erreurs de connexion vers des backends ou « no healthy upstream ». On vérifie alors les Pods `web` : ils sont `Running` mais leur readiness probe échoue, ou bien le selector du Service ne correspond plus aux labels du nouveau déploiement. Le 503 vient du Gateway qui n'a aucun backend sain, pas de la politique réseau ni du DNS. Une trace aurait montré un span Gateway long ou en erreur sans span backend ; une capture n'aurait rien apporté. Cet exemple illustre la règle : partir du symptôme, vérifier l'objet et ses endpoints, puis descendre dans le datapath seulement si nécessaire. Si le déploiement avait changé le port du conteneur, le Service aurait des endpoints mais le `targetPort` serait faux : la métrique d'endpoints serait normale et il faudrait lire les ports de l'EndpointSlice et tester une connexion directe au Pod.
+
 ### Arbre de décision simplifié
 
 ```text
@@ -1947,8 +2069,10 @@ Le nom DNS se résout ?
       ├─ non → EndpointSlice, port, kube-proxy/eBPF, politique
       └─ oui → Le nom du Service répond ?
          ├─ non → DNS du Service, EndpointSlice, cache
-         └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
+          └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
 ```
+
+Cet arbre est un ordre de tests, pas une garantie que la couche fautive est unique. Par exemple, un nom DNS peut se résoudre mais vers une ancienne IP à cause d'un cache, ou le Service peut répondre mais avec un backend lent. Chaque branche doit être validée par une commande ou une métrique : « le nom se résout » se prouve avec `dig`/`getent` depuis le Pod, « l'IP du Pod répond » avec `ping`/`curl` direct, « le Service répond » avec `curl` sur la ClusterIP, « le nom du Service répond » avec `curl` sur le FQDN. En cas de succès partiel, notez la différence exacte entre les deux tests : c'est elle qui désigne la couche. Attention aux tests depuis le poste de travail : l'IP source, le DNS et les politiques ne sont pas ceux du Pod ; exécutez toujours depuis un Pod représentatif du namespace et du ServiceAccount concernés. Si un test échoue, capturez la sortie complète et l'heure avant de modifier, puis refaites le même test après chaque changement.
 
 ### Pendant l'incident
 

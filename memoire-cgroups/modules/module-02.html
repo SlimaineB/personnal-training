@@ -383,7 +383,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
 <li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
 <li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
@@ -481,6 +482,22 @@ vmtouch /some/dir 2&gt;/dev/null || true
 </code></pre>
 <p><code>Buffers</code> correspond aux métadonnées de blocs (relativement faible aujourd'hui), <code>Cached</code> au page cache (incluant parfois shmem) ; <code>Dirty</code> et <code>Writeback</code> doivent rester bornés : des pages sales trop nombreuses augmentent la latence des écritures et le risque de blocage au writeback. En réseau et bases de données, des écritures synchrones (<code>fsync</code>, <code>O_SYNC</code>) sont coûteuses ; il faut les regrouper et les sortir du hot path quand c'est possible.</p>
 <p><strong>Pages sales et pic de latence</strong> : une écriture <code>mmap</code> ou <code>write</code> n'est pas immédiatement sur disque ; un <code>fsync</code> attend l'écriture. Un gros travail d'écriture peut saturer le stockage et créer des <code>allocstall</code> ou des <code>D</code>-states. Pour un service sensible, limitez le débit d'écriture, dimensionnez les dirty ratios, surveillez <code>Dirty</code>, <code>Writeback</code>, PSI I/O et la latence disque.</p>
+<p><strong>Mécanique interne du page cache.</strong> Chaque fichier ouvert possède un <code>address_space</code> dont l'index (une xarray, anciennement un radix tree) associe un numéro de page de fichier à un folio résident en RAM. Une lecture <code>read()</code> copie depuis ce folio vers le buffer utilisateur ; une lecture <code>mmap</code> mappe directement le folio dans les tables de pages du processus. En cas de défaut sur une page absente, <code>filemap_fault()</code> ou le chemin <code>read()</code> appelle le système de fichiers pour lire la page depuis le stockage, l'insère dans l'xarray, puis la déverrouille. Le <strong>readahead</strong> ne lit pas une page isolée : le noyau détecte un motif séquentiel, agrandit une fenêtre (souvent jusqu'à 128 Kio ou plus selon le fichier et le <code>ra_pages</code> du block device) et soumet les lectures en un seul lot. Un accès aléatoire déclaré (<code>MADV_RANDOM</code>, <code>POSIX_FADV_RANDOM</code>) coupe cette anticipation, ce qui évite de lire et de facturer en cache des pages inutiles.</p>
+<p>Les folios nouvellement introduits sont placés sur la liste LRU <strong>inactive</strong>. Un accès ultérieur marque le bit <em>referenced</em> (<code>mark_page_accessed()</code>) ; lors du passage du scanner de reclaim, les pages référencées sont promues vers la liste <strong>active</strong>, les autres sont candidates à l'éviction. C'est le même mécanisme à deux mains qui gère l'anonyme et le fichier, avec des listes séparées (<code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>). Un folio de fichier propre et non mappé est le candidat idéal : il suffit de retirer son entrée de l'xarray et de rendre sa page au buddy allocator, sans aucune I/O. Un folio sale doit d'abord passer par le writeback ; un folio anonyme doit d'abord être écrit en swap (ou compressé) pour être libéré. C'est pourquoi le mélange « beaucoup d'écritures + pression mémoire » est bien plus dangereux que « beaucoup de lectures + pression mémoire ».</p>
+<p><strong>Le writeback n'est pas une écriture immédiate.</strong> <code>write()</code> copie les octets dans le page cache et marque le folio sale, puis retourne. Les threads de writeback (<code>kworker</code> de chaque block device) écrivent en arrière-plan dès que le volume sale dépasse <code>dirty_background_ratio</code> (ou <code>dirty_background_bytes</code>). Le seuil <code>dirty_ratio</code> est différent : lorsqu'il est franchi, ce sont les processus eux-mêmes qui sont ralentis dans <code>balance_dirty_pages()</code> jusqu'à ce que le disque rattrape. Sur une machine de 32 Gio avec <code>dirty_ratio=20</code>, le plafond global est de 6,4 Gio ; si un service écrit à 1 Gio/s sur un stockage qui encaisse 200 Mio/s, <code>Dirty</code> monte pendant environ 8 secondes, puis les écrivains sont bridés à la vitesse du disque et leur latence explose. Un <code>fsync()</code> dans ce contexte attend que <em>ses</em> pages et les métadonnées soient sur le support, ce qui peut prendre des centaines de millisecondes voire plus. <code>dirty_expire_centisecs</code> borne l'âge des pages avant écriture forcée, et <code>dirty_writeback_centisecs</code> la fréquence de réveil des flushers : ce sont des bornes de fraîcheur, pas des garanties de débit.</p>
+<p><strong>Lire les compteurs sans se tromper.</strong> Un relevé de <code>/proc/meminfo</code> et <code>/proc/vmstat</code> pendant une lecture massive peut ressembler à ceci :</p>
+<pre><code class="language-text">Cached:       20971520 kB   # ~20 Gio de page cache, dont une partie en attente de reclaim
+Dirty:          524288 kB   # 512 Mio sales, pas encore écrits
+Writeback:      131072 kB   # 128 Mio en cours d'écriture vers le stockage
+# vmstat :
+pgpgin       5242880        # pages lues depuis le stockage (cumulatif, 4 Kio par page)
+pgpgout      1310720        # pages écrites
+nr_file_pages 5242880       # nombre de pages de fichier en cache (ici 20 Gio / 4 Kio)
+nr_dirty       131072       # pages sales
+pgscan       2621440        # pages examinées par le reclaim
+pgsteal       524288        # pages effectivement récupérées
+</code></pre>
+<p><code>pgscan</code>/<code>pgsteal</code> qui augmentent sans que <code>MemAvailable</code> remonte signalent un thrashing : le noyau parcourt les LRU et ne trouve presque rien à libérer, ou les pages récupérées sont immédiatement rechargées (voir <code>workingset_refault</code> au Module 5). Un <code>nr_dirty</code> élevé avec <code>Writeback</code> faible indique un débit d'écriture supérieur à la capacité du stockage, pas un bug du noyau. Toujours lire ces compteurs en delta sur une fenêtre, jamais comme des valeurs absolues : <code>pgpgin</code> est un cumul depuis le boot.</p>
 <p><strong>Fichiers supprimés mais ouverts</strong> : un <code>unlink</code> ne libère pas les pages/blocs tant qu'un descripteur est ouvert ; <code>lsof +L1</code> révèle ces fichiers, cause classique de saturation disque ou de mémoire (tmpfs). Un processus qui écrit dans un fichier supprimé peut aussi maintenir des pages sales.</p>
 <h2 id="22-readwrite-mmap-o_direct-io_uring">2.2 <code>read</code>/<code>write</code>, <code>mmap</code>, <code>O_DIRECT</code>, <code>io_uring</code></h2>
 <div class="table-wrap"><table>
@@ -527,6 +544,17 @@ vmtouch /some/dir 2&gt;/dev/null || true
 </table></div>
 <p><code>mmap</code> n'est pas « plus rapide » par principe : il déplace le coût vers les défauts de page et la gestion du cache. Pour une lecture séquentielle unique d'un gros fichier, <code>read</code> avec un buffer réutilisé peut être plus simple et aussi rapide. Pour un accès aléatoire répété à des pages chaudes, <code>mmap</code> évite les copies. Pour un service qui doit lire des fichiers de configuration au démarrage, préchargez et verrouillez (<code>MAP_POPULATE</code>, <code>mlock</code>).</p>
 <p><strong><code>msync</code></strong> : pour un mapping <code>MAP_SHARED</code>, <code>msync(MS_SYNC)</code> force l'écriture ; sans lui, la persistance n'est pas garantie (le noyau écrira plus tard). <code>MAP_PRIVATE</code> ne propage pas les écritures au fichier. <code>mmap</code> peut recevoir <code>SIGBUS</code> si le fichier est tronqué ou si l'I/O échoue ; gérez ce cas.</p>
+<p><strong>Mécanique d'un défaut <code>mmap</code> et ordre de grandeur.</strong> Au moment de <code>mmap()</code>, le noyau crée une VMA et enregistre <code>vm_file</code> et <code>vm_pgoff</code> ; aucune page n'est chargée, à moins de demander <code>MAP_POPULATE</code>. Au premier accès, le <code>#PF</code> entre dans <code>filemap_fault()</code> : recherche du folio dans l'<code>address_space</code>, lecture s'il est absent, puis installation de la PTE. Le noyau pratique aussi le <strong>fault-around</strong> : pour un défaut sur un fichier, il peut mapper d'un coup les PTE voisines déjà présentes dans le page cache (souvent jusqu'à une fenêtre de 16 pages, soit 64 Kio en 4 Kio), ce qui réduit mécaniquement le nombre de défauts mineurs. Voici la comparaison pour lire 1 Gio séquentiellement depuis un fichier déjà en cache :</p>
+<pre><code class="language-text">read() avec buffer de 1 Mio      : 1024 appels syscall, ~2 Gio de copies mémoire (noyau -&gt; utilisateur)
+mmap() + parcours octet par octet: 262 144 défauts mineurs si aucune agrégation (1 Gio / 4 Kio)
+                                 : ~16 384 à ~262 144 selon le fault-around et les THP
+coût typique d'un défaut mineur  : ~0,5 à 2 µs (parcours VMA, PTE, TLB)
+coût d'un défaut majeur          : latence de l'I/O, souvent &gt; 100 µs sur SSD, millisecondes sur disque
+tables de pages pour 1 Gio       : 512 tables PTE de 4 Kio = 2 Mio, plus les niveaux supérieurs
+</code></pre>
+<p>Le <code>mmap</code> supprime les copies mais transforme chaque accès en potentiel défaut ; le <code>read</code> fait des copies mais contrôle l'I/O par lots. Sur un fichier déjà chaud, les deux approches peuvent converger ; sur un fichier froid, le readahead de <code>read</code> ou de <code>mmap</code> fait la différence. Il faut mesurer avec <code>perf stat</code> ou <code>getrusage()</code> (<code>ru_minflt</code>, <code>ru_majflt</code>) plutôt que supposer qu'un mapping est toujours plus rapide.</p>
+<p><strong>Détail de <code>madvise</code> et <code>posix_fadvise</code>.</strong> Le contrat n'est pas uniforme. Sur une VMA <strong>anonyme privée</strong>, <code>MADV_DONTNEED</code> retire les PTE et rend les pages au buddy allocator immédiatement ; la prochaine lecture réinstallera une page zéro. C'est une vraie libération, synchrone et visible dans <code>RSS</code>. Sur un <strong>fichier mappé</strong>, <code>MADV_DONTNEED</code> ne supprime pas les pages du page cache : il retire seulement les PTE du processus, ce qui baisse son RSS mais laisse la page disponible pour les autres processus et pour un remappage immédiat. <code>MADV_FREE</code> est plus subtil : le noyau marque la page comme paresseusement libérable (<code>PageLazyFree</code>). Tant qu'elle n'est pas récupérée, une lecture voit toujours l'ancienne valeur et une écriture annule simplement le marquage ; sous pression, elle peut disparaître et la prochaine lecture verra zéro. C'est adapté à un cache applicatif dont la perte est acceptable, dangereux pour une structure dont on attend la persistance.</p>
+<p><code>posix_fadvise(fd, off, len, POSIX_FADV_DONTNEED)</code> s'applique au fichier, pas à un mapping : il demande l'éviction des pages propres de la plage, sans invalider les PTE d'autres processus (le noyau les retirera si nécessaire). Pour un batch qui lit 50 Gio une seule fois, appeler <code>posix_fadvise</code> par blocs après traitement évite de remplacer le working set chaud des autres services par des pages qui ne seront jamais relues. En revanche, <code>MADV_WILLNEED</code> et <code>POSIX_FADV_WILLNEED</code> sont des indices de prélecture : ils déclenchent les I/O, mais ne garantissent ni que les pages resteront en cache, ni que l'I/O sera terminée avant l'appel suivant.</p>
 <p><strong><code>madvise</code></strong> (principaux modes) :</p>
 <ul>
 <li><code>MADV_SEQUENTIAL</code>, <code>MADV_RANDOM</code> : indice sur le motif d'accès (readahead).</li>
@@ -541,14 +569,22 @@ vmtouch /some/dir 2&gt;/dev/null || true
 <p><strong><code>io_uring</code> et mémoire</strong> : les buffers et anneaux SQ/CQ sont en mémoire partagée avec le noyau ; pour les opérations I/O, le noyau peut épingler les pages des buffers (<code>io_uring</code> registered buffers) et les compter. Un usage massif de buffers enregistrés ou de files profondes consomme de la mémoire non anon et peut être limité par <code>RLIMIT_MEMLOCK</code> ou les paramètres du noyau. Vérifiez la configuration et les compteurs de votre pile.</p>
 <h2 id="23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</h2>
 <p><strong>Swap</strong> : espace d'échange sur disque ou fichier. Il permet de récupérer des pages anonymes sous pression, au prix d'I/O et de latence. Les pages shmem (tmpfs) peuvent aussi être swappées, ce qui surprend parfois : un <code>/dev/shm</code> « en RAM » peut être écrit sur swap en cas de pression, et son contenu reste accessible. Le swap n'est pas toujours un ennemi : dans un système avec beaucoup de mémoire froide, il évite l'OOM ; pour une base de données ou un système à faible latence, il est généralement indésirable ou strictement dimensionné.</p>
-<p><strong>zswap</strong> : cache comprimé en RAM devant le swap ; les pages évincées sont compressées et stockées en mémoire, puis écrites sur disque si nécessaire. Coût CPU, mais réduit les I/O. <strong>zram</strong> : bloc RAM compressé utilisé comme swap (ou autre) ; utile sur petits appareils, parfois sur serveurs. Ces mécanismes changent les compteurs : de la mémoire réellement utilisée par zswap/zram peut apparaître hors des processus et des cgroups (selon configuration).</p>
+<p><strong>Swap, de la PTE au disque.</strong> Le sous-système swap découpe l'espace d'échange en pages indexées par un couple <code>(type, offset)</code> stocké directement dans la PTE du processus : la page n'est plus résidente, la PTE devient une entrée de swap non présente, et la page physique est libérée. La page reste aussi, transitoirement, dans un <strong>swap cache</strong> (une page du page cache adossée au swap) tant que des mappeurs la référencent ou qu'une I/O est en cours, ce qui permet un partage propre en cas de remappage rapide et explique le compteur <code>SwapCached</code> de <code>/proc/meminfo</code>. Au défaut suivant, le noyau relit la page depuis le swap (<code>swapin_readahead</code>), réinstalle la PTE et incrémente <code>pgmajfault</code>. Une page shmem suit exactement ce chemin : tmpfs est adossé au page cache et au swap, et son contenu peut donc finir sur disque. Sur une machine où le swap est un fichier ordinaire sur le même disque que les données, une pression mémoire se traduit en I/O aléatoires qui concurrencent les lectures applicatives : c'est souvent pire qu'un OOM contrôlé pour un service sensible.</p>
+<p>Le paramètre <code>vm.swappiness</code> (0-200) ne décide pas « swapper ou ne pas swapper » ; il pondère le coût relatif du scan de l'anonyme par rapport au fichier dans le reclaim. Le noyau calcule une pression de scan pour chaque liste LRU : le fichier est scanné en priorité tant qu'il a des pages propres récupérables ; quand l'anonyme et le fichier sont tous deux sous pression, <code>swappiness</code> détermine combien l'anonyme est recyclé plutôt que le fichier. Même à <code>swappiness=0</code>, le reclaim peut swapper s'il ne reste rien d'autre, en particulier sous pression aiguë ou dans un cgroup dont le fichier est épuisé. À l'inverse, un <code>swappiness</code> élevé n'a aucun effet sans pression : le noyau ne swappe pas pour occuper le disque.</p>
+<p><strong>zswap et zram changent la comptabilité.</strong> zswap agit comme un cache compressé devant le disque de swap : les pages évincées sont compressées (zpool/zsmalloc) et stockées en RAM ; si le cache est plein, les pages les plus anciennes sont écrites sur le vrai swap. zram expose un block device compressé, sur lequel on monte un swap : les pages ne quittent jamais la RAM, mais sous forme compressée. Les deux réduisent fortement les I/O ; en contrepartie, la mémoire utilisée par le pool compressé est de la mémoire noyau, et elle peut être comptabilisée dans le cgroup propriétaire de la page (selon version et configuration) ou dans un compte distinct. Un OOM peut donc survenir alors que le « swap » affiche de l'espace libre : le pool zswap/zram est lui-même limité en RAM. Surveillez <code>zswapped</code>, <code>zswap</code> dans <code>memory.stat</code>, et les compteurs du module zram, pas seulement <code>SwapFree</code>.</p>
 <p><strong>Swappiness et OOM</strong> : avec ou sans swap, une allocation qui ne peut être satisfaite déclenche du reclaim direct puis, en dernier recours, l'OOM. En cgroup, <code>memory.max</code> et <code>memory.swap.max</code> déterminent le budget total ; si swap.max=0, le reclaim anonyme ne peut pas dépasser la limite et l'OOM cgroup survient plus tôt.</p>
 <p><strong>PSI</strong> (<em>Pressure Stall Information</em>, <code>/proc/pressure/memory</code>) : mesure le temps où les tâches sont retardées par un manque de mémoire (<code>some</code> : au moins une tâche ; <code>full</code> : toutes les tâches non inactives). C'est un indicateur clé de pression, complémentaire de l'occupation mémoire : un système avec 90 % de RAM occupée mais sans <code>full</code> élevé peut très bien fonctionner ; l'inverse (peu de RAM affichée mais <code>full</code> élevé) signale un vrai problème. Les cgroups exposent aussi <code>memory.pressure</code>.</p>
 <pre><code class="language-bash">cat /proc/pressure/memory
 cat /sys/fs/cgroup/&lt;path&gt;/memory.pressure
 cat /proc/pressure/io /proc/pressure/cpu
 </code></pre>
+<p>Voici une lecture commentée d'une sortie typique :</p>
+<pre><code class="language-text">some avg10=12.40 avg60=8.10 avg300=2.35 total=184320000
+full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
+</code></pre>
+<p><code>some avg10=12.40</code> signifie que, sur les 10 dernières secondes (moyenne exponentielle), 12,4 % du temps au moins une tâche a été retardée par un manque de mémoire ; <code>full avg10=3.10</code> signifie que pendant 3,1 % du temps, <strong>toutes</strong> les tâches non inactives étaient bloquées. <code>total</code> est un cumul en microsecondes depuis le démarrage : <code>184 320 000 µs</code> représentent environ 184 secondes cumulées où au moins une tâche a attendu, ce qui n'a de sens qu'en delta entre deux relevés. Un <code>full</code> à 3 % sur un nœud de production est déjà un signal sérieux, même si <code>MemAvailable</code> paraît confortable : le manque vient souvent du reclaim direct, de la compaction, d'une limite cgroup ou d'une I/O de swap, pas d'une absence totale de pages libres. À l'inverse, un <code>some</code> modéré avec <code>full=0</code> peut refléter un pic ponctuel absorbé. Les fenêtres 10/60/300 s servent à distinguer un incident soudain d'une dégradation chronique ; les seuils d'alerte doivent être posés sur l'évolution et corrélés avec la latence applicative, pas sur une valeur magique isolée.</p>
 <p><strong><code>drop_caches</code></strong> : écrire dans <code>/proc/sys/vm/drop_caches</code> (1 = page cache propre, 2 = slab récupérable, 3 = les deux) libère des caches pour un test ou une mesure. <strong>À ne pas utiliser en production</strong> : cela dégrade les performances, ne libère pas les pages sales, ne règle pas une pression réelle, et rend les mesures non représentatives. Pour évaluer un service avec un cache froid, préférez un test dédié ou <code>posix_fadvise(DONTNEED)</code> ciblé.</p>
+<p><strong>Ce que <code>drop_caches</code> fait exactement.</strong> Écrire <code>1</code> parcourt les superblocs et appelle <code>invalidate_mapping_pages()</code> sur le page cache : seules les pages propres, non mappées et non épinglées sont libérées. Les pages sales restent, les pages mappées restent, les pages de shmem ne sont pas concernées de la même façon (et peuvent avoir des mappeurs). Écrire <code>2</code> demande au slab de libérer ses objets récupérables (dentries, inodes, certains caches), pas les objets actifs. L'écriture <code>3</code> combine les deux. Conséquence contre-intuitive : sur un système avec beaucoup de <code>Dirty</code> ou de <code>mlock</code>, <code>drop_caches</code> rend très peu de mémoire et donne l'illusion que « le noyau refuse de libérer ». En production, il vide le cache chaud, provoque une salve de défauts majeurs et de lectures disque, et peut aggraver une tempête d'I/O. Pour un test de dimensionnement, partez d'une VM ou d'un conteneur neuf, ou utilisez <code>posix_fadvise(POSIX_FADV_DONTNEED)</code> sur les seuls fichiers du scénario.</p>
 <h2 id="24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 — <code>mmap</code>, page cache, <code>madvise</code> et pression</h2>
 <p><strong>Objectif</strong> : comparer les comportements mémoire de <code>read</code> et <code>mmap</code>, observer le page cache, et voir l'effet du reclaim sous pression.</p>
 <p><strong>Étape 1</strong>. Créez un fichier de 1 Go sur un système de test (stockage assez rapide). Mesurez avec <code>/usr/bin/time -v</code> ou des compteurs de temps/faults :</p>
@@ -562,6 +598,99 @@ cat /proc/pressure/io /proc/pressure/cpu
 <p><strong>Étape 3</strong>. Sous pression mémoire (par exemple un cgroup de 512 Mo avec <code>memory.max</code>), lisez un fichier de 1 Go en boucle et observez <code>memory.current</code>, <code>memory.stat</code> (<code>file</code>, <code>anon</code>, <code>shmem</code>, <code>inactive_file</code>, <code>active_file</code>), <code>memory.events</code> et <code>memory.pressure</code>. Ajoutez <code>posix_fadvise(DONTNEED)</code> ou <code>madvise(MADV_DONTNEED)</code> et comparez le comportement.</p>
 <p><strong>Étape 4</strong>. Testez <code>MADV_FREE</code> sur un tableau anonyme : vérifiez que les pages peuvent disparaître sous pression (le contenu n'est plus garanti) et que l'effet n'est pas immédiat. Testez <code>MADV_PAGEOUT</code> sur un tableau anonyme avec swap activé (machine de test) : observez <code>VmSwap</code>, <code>SwapCached</code> et le coût.</p>
 <p><strong>Critères de réussite</strong> : vous savez expliquer les défauts de page, le rôle du page cache et du writeback, et pourquoi <code>madvise</code>/<code>fadvise</code> sont des indices et non des ordres absolus.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Ce programme compare <code>read()</code> séquentiel, <code>mmap()</code> séquentiel et des accès aléatoires <code>pread()</code>/<code>mmap()</code> sur un fichier existant. Il affiche le temps et un débit approximatif.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;fcntl.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+
+static uint64_t next_rand(uint64_t *s) {
+    *s = *s * 6364136223846793005ULL + 1;
+    return *s &gt;&gt; 33;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) { fprintf(stderr, &quot;usage: %s fichier\n&quot;, argv[0]); return 1; }
+    int fd = open(argv[1], O_RDONLY);
+    if (fd &lt; 0) { perror(&quot;open&quot;); return 1; }
+    struct stat st;
+    if (fstat(fd, &amp;st) &lt; 0) { perror(&quot;fstat&quot;); return 1; }
+    size_t sz = (size_t)st.st_size;
+    if (sz == 0) { fprintf(stderr, &quot;fichier vide\n&quot;); return 1; }
+
+    char *buf = malloc(1 &lt;&lt; 20);
+    if (!buf) { perror(&quot;malloc&quot;); return 1; }
+    double t0 = now();
+    ssize_t n;
+    while ((n = read(fd, buf, 1 &lt;&lt; 20)) &gt; 0) {}
+    double t_read = now() - t0;
+    printf(&quot;read seq      : %.3f s (%.1f Mo/s)\n&quot;, t_read, sz / 1048576.0 / t_read);
+
+    t0 = now();
+    char *m = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (m == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    volatile unsigned char sum = 0;
+    for (size_t i = 0; i &lt; sz; i += 4096) sum += m[i];
+    double t_mmap = now() - t0;
+    printf(&quot;mmap seq      : %.3f s (%.1f Mo/s) sum=%u\n&quot;, t_mmap, sz / 1048576.0 / t_mmap, sum);
+    munmap(m, sz);
+
+    size_t pages = (sz + 4095) / 4096;
+    off_t *offs = malloc(pages * sizeof(*offs));
+    if (!offs) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; pages; i++) offs[i] = (off_t)i * 4096;
+    uint64_t seed = 1;
+    for (size_t i = pages - 1; i &gt; 0; i--) {
+        size_t j = next_rand(&amp;seed) % (i + 1);
+        off_t tmp = offs[i]; offs[i] = offs[j]; offs[j] = tmp;
+    }
+    size_t k = pages &lt; 100000 ? pages : 100000;
+
+    t0 = now();
+    for (size_t i = 0; i &lt; k; i++) {
+        if (pread(fd, buf, 4096, offs[i]) != 4096) break;
+    }
+    double t_pread = now() - t0;
+
+    m = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    madvise(m, sz, MADV_RANDOM);
+    t0 = now();
+    for (size_t i = 0; i &lt; k; i++) sum += m[offs[i]];
+    double t_mmap_rand = now() - t0;
+    printf(&quot;pread alea    : %.3f s ; mmap alea : %.3f s (%zu pages) sum=%u\n&quot;,
+           t_pread, t_mmap_rand, k, sum);
+
+    munmap(m, sz);
+    close(fd);
+    free(offs);
+    free(buf);
+    return 0;
+}
+</code></pre>
+<p>Créez un fichier de test de 256 MiB, compilez et exécutez :</p>
+<pre><code class="language-bash">fallocate -l 256M /tmp/cache-test.bin
+gcc -O2 -Wall -Wextra -o /tmp/mmap_bench /tmp/mmap_bench.c
+/usr/bin/time -v /tmp/mmap_bench /tmp/cache-test.bin
+sync
+echo 3 | sudo tee /proc/sys/vm/drop_caches
+/usr/bin/time -v /tmp/mmap_bench /tmp/cache-test.bin
+</code></pre>
+<p>La première exécution peut être favorisée par le cache déjà chaud ; après <code>drop_caches</code>, le <code>read</code> et le <code>mmap</code> paient les défauts de page. Regardez <code>Minor page faults</code>, <code>Major page faults</code> et <code>Maximum resident set size</code> dans la sortie de <code>/usr/bin/time</code>. Pour observer les compteurs du cgroup, lancez le benchmark dans un scope :</p>
+<pre><code class="language-bash">sudo systemd-run --scope --unit=bench-mmap -p MemoryMax=512M /tmp/mmap_bench /tmp/cache-test.bin
+</code></pre>
+<p>Puis lisez <code>file</code>, <code>anon</code>, <code>inactive_file</code>, <code>active_file</code> dans <code>memory.stat</code> pendant l'exécution. Nettoyez ensuite avec <code>rm -f /tmp/cache-test.bin</code>.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

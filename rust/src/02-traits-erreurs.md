@@ -14,6 +14,10 @@
 
 Les génériques en Rust sont compilés par **monomorphisation** : chaque utilisation concrète (`Vec<u32>`, `Vec<String>`, `foo::<MyType>`) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans `enum` ou `dyn Trait`.
 
+Concrètement, si vous écrivez `fn affiche<T: Display>(x: T) { println!("{x}"); }` et l'appelez avec `u32` puis `String`, le compilateur produit deux fonctions distinctes dans le binaire, chacune spécialisée pour son type. Il n'y a pas de dispatch à l'exécution : l'appel est direct, et le compilateur peut même intégrer (`inline`) le corps de la fonction dans l'appelant. C'est ce qui donne l'abstraction « zéro coût » : le code générique s'exécute comme du code écrit à la main pour chaque type. En contrepartie, un générique utilisé avec vingt types produit vingt versions, ce qui peut faire grossir le binaire et allonger la compilation ; les bibliothèques très génériques (comme `serde` ou `iterator`) sont particulièrement concernées. Le `dyn Trait` évite cette duplication en compilant une seule fois le code qui manipule un trait objet, au prix d'un appel indirect via une vtable et d'une perte d'inlining. Le choix n'est donc pas « statique = mieux » : pour un hot path avec un type connu, le générique est souvent préférable ; pour une collection hétérogène ou une frontière de plugin, `Box<dyn Trait>` est plus adapté. Un `enum` est une troisième option lorsqu'on connaît à l'avance l'ensemble des variantes : il évite à la fois la duplication et l'indirection, mais ferme l'extension à de nouveaux types.
+
+Une autre différence avec les templates C++ est que Rust vérifie le corps d'une fonction générique **à sa définition**, pas seulement à l'instanciation : si le corps utilise une méthode absente de la borne, le compilateur le signale immédiatement, ce qui améliore les messages d'erreur et évite les erreurs cryptiques découvertes tard. Rust n'a pas de spécialisation complète stable comme les templates C++ ; on obtient des comportements spécialisés avec des traits, des types marqueurs ou des fonctions distinctes. Enfin, les génériques interagissent avec les lifetimes : `fn first<T>(items: &[T]) -> &T` retourne une référence liée à l'entrée par élision, tandis que `fn first<'a, T>(items: &'a [T]) -> Option<&'a T>` rend la relation explicite. Comprendre ce mécanisme évite de croire que les génériques sont « gratuits » partout : ils déplacent le coût vers la compilation et la taille du binaire, pas vers l'exécution, mais seulement quand le compilateur peut réellement spécialiser et inliner.
+
 ```rust
 fn max<T: Ord>(a: T, b: T) -> T { if a >= b { a } else { b } }
 fn print_all<T: std::fmt::Display>(items: &[T]) {
@@ -39,6 +43,34 @@ fn total_static<S: Shape>(shapes: &[S]) -> f64 { shapes.iter().map(|s| s.area())
 ```
 
 **Enum fermé vs trait ouvert** : un `enum` est un ensemble fermé de variantes, le `match` doit être exhaustif, et le compilateur peut optimiser (souvent un discriminant compact). Un `trait` est ouvert : d'autres types peuvent l'implémenter, ce qui est utile pour les bibliothèques et l'extensibilité, au prix de plus de dynamisme ou de génériques. Pour une machine à états ou un protocole avec un ensemble connu de cas, un `enum` est souvent plus simple et plus sûr ; pour une abstraction de stockage ou de transport, un trait peut être pertinent. On peut combiner : un trait pour le comportement, des enums pour les variantes d'un message.
+
+L'**object safety** explique pourquoi certains traits ne peuvent pas être utilisés derrière `dyn Trait`. Un trait est object-safe si ses méthodes peuvent être appelées sur un trait objet sans connaître le type concret : pas de méthode générique (`fn foo<T>(&self)`), pas de méthode qui retourne `Self` par valeur ou qui prend `self` par valeur sans `where Self: Sized`, pas de méthode associée sans type concret. Un trait avec une méthode `fn clone(&self) -> Self` n'est pas object-safe, car l'appelant ne connaît pas la taille du type retourné ; c'est pourquoi `Clone` n'est pas utilisable comme `dyn Clone` directement (on utilise `dyn Clone` via des wrappers ou `Box<dyn Any>`). De même, un trait avec `fn parse<T>(&self)` ne peut pas être un trait objet, car la vtable ne peut pas contenir une entrée par type `T`. Les méthodes génériques peuvent être exclues avec `where Self: Sized`, mais elles ne seront alors pas appelables sur le trait objet. Ce n'est pas une limitation arbitraire : elle vient de la représentation d'un trait objet (pointeur de données + vtable de taille fixe) et du fait que le code appelant ne connaît pas le type concret. Si vous concevez une API qui doit accepter des implémentations hétérogènes, préférez des méthodes non génériques et des paramètres concrets, ou séparez la partie générique dans des fonctions libres.
+
+```rust
+trait Stockage {
+    fn lire(&self, cle: &str) -> Option<Vec<u8>>;
+    fn ecrire(&mut self, cle: &str, valeur: &[u8]) -> std::io::Result<()>;
+}
+
+struct Memoire(std::collections::HashMap<String, Vec<u8>>);
+
+impl Stockage for Memoire {
+    fn lire(&self, cle: &str) -> Option<Vec<u8>> {
+        self.0.get(cle).cloned()
+    }
+    fn ecrire(&mut self, cle: &str, valeur: &[u8]) -> std::io::Result<()> {
+        self.0.insert(cle.to_string(), valeur.to_vec());
+        Ok(())
+    }
+}
+
+fn sauver(store: &mut dyn Stockage) -> std::io::Result<()> {
+    store.ecrire("version", b"1")?;
+    Ok(())
+}
+```
+
+Ici `Stockage` est object-safe : les méthodes prennent `&self`/`&mut self`, ne sont pas génériques et ne retournent pas `Self`. `sauver` peut recevoir n'importe quelle implémentation sans être générique, ce qui limite la duplication de code. À l'inverse, une méthode `fn charger<T: From<Vec<u8>>>(&self) -> T` rendrait le trait non object-safe ; il faudrait soit rendre la méthode générique hors du trait, soit utiliser un type concret ou un `enum`. Enfin, `dyn Trait` ajoute une indirection : `Box<dyn Stockage>` alloue le trait objet sur le tas et chaque appel passe par la vtable ; pour un petit nombre d'implémentations connues à la compilation, un `enum` ou un générique est souvent plus efficace. Mesurez avant de choisir, mais conceivez d'abord l'API en fonction de qui doit pouvoir l'étendre : une bibliothèque ouvre ses traits, une application ferme souvent ses variantes dans un `enum`.
 
 **Pièges** : les génériques excessifs compliquent les signatures et augmentent le temps de compilation ; `Box<dyn Trait>` dans un hot path ajoute une indirection et empêche l'inlining ; `impl Trait` en retour peut masquer un type coûteux ; les traits avec beaucoup de méthodes par défaut deviennent difficiles à implémenter/mocker. Préférez des traits petits et composables (`Read`, `Write`, `Iterator`, `AsRef`, `Borrow`), et séparez les responsabilités.
 

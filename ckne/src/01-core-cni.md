@@ -19,6 +19,10 @@ Ces plages **ne doivent jamais se chevaucher**, ni entre elles, ni avec les rés
 
 Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (`10.244.3.0/24` par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).
 
+### Ce que « sans NAT » veut dire en pratique
+
+Prenons un Pod client `10.244.1.5` sur le nœud A qui joint un Pod serveur `10.244.2.7` sur le nœud B. Le client route vers la passerelle du bridge (`10.244.1.1`), le paquet traverse la paire veth, arrive sur `cni0`, puis la table du nœud A reconnaît `10.244.2.0/24` et l'envoie vers le tunnel ou le next-hop L3 du nœud B, qui le livre au Pod serveur. L'adresse source reste `10.244.1.5` de bout en bout : c'est la règle « sans NAT » entre Pods, et c'est ce qui permet aux NetworkPolicies de raisonner sur des IP de Pods stables. Les exceptions sont le trafic externe NodePort/LoadBalancer (SNAT selon `externalTrafficPolicy`) et l'egress gateway (module 3). En overlay, l'en-tête externe transporte le paquet original : la MTU doit être réduite et une capture sur l'interface physique montre l'encapsulation.
+
 ### Cycle de vie d'une adresse de Pod
 
 ```text
@@ -67,6 +71,8 @@ cat /sys/class/net/cali1234abcd/iflink    # index de l'extrémité Pod
 
 Un bridge local (`cni0`, `docker0`, `br-*`) relie les veth des Pods d'un même nœud. Un bridge n'a pas de routage par lui-même : il faut une IP sur une interface du bridge, une route dans le Pod via cette IP, et une route de retour sur le nœud.
 
+Une paire veth est un câble virtuel : `eth0` vit dans le namespace du Pod, l'autre extrémité (`veth*`, `cali*`) dans l'hôte et est rattachée au bridge. Le bridge apprend les MAC en L2 et dirige le paquet vers le bon port ou la passerelle. Il ne décide jamais d'une route IP : si la destination n'est pas dans le sous-réseau du Pod, celui-ci passe par sa route par défaut, l'IP du bridge, et le noyau hôte effectue la recherche dans sa table. D'où la nécessité d'une IP de passerelle côté hôte et de `net.ipv4.ip_forward=1`. Chaque Pod a sa propre table de routage, son cache ARP et son suivi conntrack ; deux Pods du même nœud ne partagent ni routes ni compteurs.
+
 ### Routage
 
 ```bash
@@ -78,6 +84,8 @@ sysctl net.ipv4.ip_forward
 ```
 
 `net.ipv4.ip_forward=1` est nécessaire sur le nœud pour router entre interfaces. Le paquet d'un Pod vers un autre nœud suit : route du Pod → passerelle (IP du bridge ou adresse de lien) → table du nœud → route du bloc Pod distant → interface physique ou tunnel.
+
+`ip route get 10.244.2.7` indique le chemin que le noyau choisirait, depuis quelle source et sur quelle interface ; un `via` inattendu doit faire examiner `ip rule show` et les tables secondaires. Vérifiez aussi `rp_filter` : en mode strict, un paquet dont la source n'est pas cohérente avec l'interface d'arrivée peut être jeté silencieusement, d'où des pannes asymétriques. Enfin, la route de retour doit exister : installer un préfixe de Pods sans retour vers le nœud source ne produit aucun trafic.
 
 ### iptables, nftables et conntrack
 
@@ -96,6 +104,8 @@ sudo conntrack -S
 ```
 
 Le conntrack est le point de corrélation entre NAT de Service, politiques de trafic et retours asymétriques. Une entrée `ESTABLISHED` vers une IP de Pod inexistante est un symptôme classique d'EndpointSlice obsolète ou de Service sans endpoint.
+
+Le noyau crée une entrée conntrack à partir du quintuplet (source, destination, protocole, ports) et y attache la traduction NAT. Quand un DNAT transforme `ClusterIP:80` en `PodIP:8080`, conntrack mémorise la correspondance ; le retour du Pod est reconverti vers `ClusterIP` sans règle inverse explicite. C'est aussi pourquoi supprimer une règle iptables ne coupe pas toujours une connexion établie : le flux reste dans conntrack jusqu'à expiration. `conntrack -L` affiche les tuples et compteurs, `conntrack -S` les échecs d'insertion ; vider conntrack (`-F`) coupe tous les flux du nœud.
 
 ### MTU
 
@@ -159,6 +169,8 @@ Le CNI par défaut se trouve dans `/etc/cni/net.d/` ; les binaires dans `/opt/cn
 
 Un plugin peut être **châiné** : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). `portmap` implémente `hostPort` ; il exige que le plugin précédent déclare la capacité `portMappings`. La sortie du `ADD` est un objet `result` avec `cniVersion`, `interfaces`, `ips`, `routes` et éventuellement `dns`.
 
+Ce mécanisme explique les symptômes côté kubelet. L'appel CNI a lieu pendant la création de la sandbox, avant les conteneurs : binaire absent, configuration invalide, IPAM épuisé ou plugin chaîné en échec laissent le Pod en `ContainerCreating` avec `FailedCreatePodSandBox`, et kubelet réessaie en boucle. `bridge` crée l'interface et l'IP, `portmap` ajoute les règles `hostPort`, `tuning` ajuste MTU ou sysctls. Chaque plugin doit être idempotent sur `DEL`, car kubelet peut l'appeler après un `ADD` partiel. Pour diagnostiquer, regardez l'ordre lexicographique des `.conflist` (le premier est chargé par kubelet), `cniVersion` et les journaux kubelet/containerd ; le test manuel avec `ip netns add` isole le plugin de l'appel kubelet.
+
 ```bash
 # Inspecter la configuration réellement déployée sur un nœud
 sudo ls -l /etc/cni/net.d/
@@ -195,6 +207,8 @@ L'écriture d'un `conflist` manuel est un excellent TP, mais en production on in
 | **Antrea** | Open vSwitch, ou eBPF | Politiques, observabilité, multi-cluster | OVS, certificats, CRD |
 
 Tous doivent respecter le modèle réseau Kubernetes. La certification ne vous demande pas de réécrire un CNI, mais de **vérifier qu'il fonctionne**, de lire sa configuration, de comprendre son mode d'IPAM et de diagnostiquer un Pod.
+
+Le choix entre overlay et routage natif est un compromis de conception, pas une préférence. Un overlay (VXLAN, Geneve, IPIP) fonctionne sur n'importe quel réseau L2/L3 sans que l'infrastructure connaisse les préfixes de Pods ; en contrepartie, il ajoute un en-tête, réduit la MTU, masque les adresses internes à la capture et consomme un peu de CPU pour l'encapsulation. Le routage natif (BGP ou routes statiques) expose les préfixes de Pods au réseau : pas d'en-tête ni de perte de MTU, trafic observé directement, ECMP possible, mais l'infrastructure doit accepter ces routes et le retour doit être cohérent. Un datapath eBPF (Cilium) supprime une partie des règles iptables et permet des services/load-balancing plus directs, au prix d'une dépendance forte au noyau et d'outils de diagnostic différents (`cilium`, maps BPF) ; il ne faut pas le traiter comme un kube-proxy invisible. Enfin, un CNI qui ne supporte pas les NetworkPolicies ou les applique seulement en mode eBPF change complètement le modèle de sécurité : vérifiez la documentation et le mode réellement activé avant de conclure qu'une politique est appliquée.
 
 ### Vérifications de base
 
@@ -258,6 +272,8 @@ Pour un CIDR `10.244.0.0/16` :
 
 Le nombre de Pods par nœud est aussi limité par `--max-pods` de kubelet, la mémoire et les CIDR. Calico accepte un `blockSize` par IPPool (par défaut /26 dans les installations récentes) ; un pool `/16` avec blockSize 26 donne 1 024 blocs. Cilium `cluster-pool` a `cluster-pool-ipv4-cidr` et `cluster-pool-ipv4-mask-size` (par défaut /24 par nœud).
 
+Le mécanisme d'allocation par blocs explique les pannes d'IPAM qui ne ressemblent pas à une panne réseau. Avec `host-local`, le contrôleur découpe le Pod CIDR en blocs et en attribue un à chaque nœud ; ce nœud ne peut pas emprunter le bloc d'un autre, même si celui-ci est presque vide. Un nœud qui héberge beaucoup de Pods s'épuise donc alors que la capacité cluster reste disponible. Avec un IPAM distribué (Calico, Cilium), un nœud prend dynamiquement des blocs dans un pool commun ; il faut toutefois surveiller les blocs libérés, car une adresse peut rester « utilisée » si un Pod ou une allocation orpheline n'a pas été nettoyé par `DEL`. Le symptôme côté utilisateur est un Pod bloqué en `ContainerCreating` avec un message d'épuisement, pas une erreur de routage : lisez `kubectl describe pod` et les événements avant de chercher une route. Vérifiez aussi que la taille des blocs est compatible avec le nombre de Pods par nœud (`--max-pods`) et que le pool ne chevauche ni les Services ni le réseau de destination.
+
 ```bash
 # Voir la consommation IPAM réelle
 # Calico
@@ -303,6 +319,8 @@ kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
 ```
 
 Le DaemonSet installe le binaire Multus et configure `/etc/cni/net.d/00-multus.conf` pour que le kubelet appelle Multus comme CNI principal. Vérifiez que le fichier est bien le premier dans l'ordre lexicographique ; sinon le CNI par défaut sera utilisé et les annotations ignorées.
+
+Quand Multus est CNI principal, il reçoit l'appel `ADD` du kubelet, lit la configuration du CNI par défaut qui y est référencée, puis crée `eth0` avec ce plugin. Il examine ensuite l'annotation `k8s.v1.cni.cncf.io/networks` du Pod : pour chaque entrée, il résout le `NetworkAttachmentDefinition` dans le namespace indiqué ou, par défaut, dans celui du Pod, et appelle le plugin décrit dans son champ `config` avec un nom d'interface distinct (`net1`, `net2`…). Un Pod sans annotation ne reçoit que l'interface par défaut ; un Pod avec une NAD absente ou invalide reste en échec. Comme la résolution est locale au nœud (Multus lit l'objet via l'API et le cache), vérifiez que la NAD existe au moment de la création et que le namespace est correct : une NAD dans `prod` n'est pas visible implicitement depuis `dev`. L'ordre d'application compte aussi : installer Multus modifie le CNI principal de tous les Pods suivants, et le fichier `00-multus.conf` doit être relu par kubelet (redémarrage du service) après installation.
 
 ### Déclarer un réseau
 
@@ -373,6 +391,8 @@ kubectl exec multi -- ip route
 
 La route par défaut reste sur `eth0` en général. Pour sortir par `net1`, ajoutez une route (souvent via un initContainer ou un CNI tuning/route) ou une politique de routage. Un Pod multi-homed ne devient pas automatiquement un routeur : `net.ipv4.ip_forward` dans le Pod et des routes de retour sont nécessaires.
 
+En pratique, les deux interfaces d'un Pod vivent dans le même namespace réseau mais sur des sous-réseaux indépendants. Chaque interface a sa MAC, son adresse et sa table ARP ; le noyau choisit la sortie par la route la plus spécifique. Si `net1` est sur `192.168.100.0/24`, tout paquet vers cette plage part par `net1`, mais Internet continue de partir par `eth0` tant qu'aucune route par défaut concurrente n'est ajoutée. Les réponses à un flux entrant par `net1` reviennent naturellement par `net1` tant que la source de la connexion correspond à cette adresse ; un flux qui aurait été SNATé ou routé asymétriquement est un signe de configuration de routage à revoir. Sur le réseau `macvlan`/`ipvlan`, vérifiez aussi que le switch accepte plusieurs MAC par port ou que le mode `ipvlan` est choisi, et que l'hôte peut joindre le réseau secondaire.
+
 > **À l'examen**
 > Un Pod avec une NAD inexistante reste en `ContainerCreating` avec un événement `failed to find network attachment definition`. Un plugin `macvlan` sans `master` ou avec une interface absente échoue au moment de l'ADD. Lisez les événements et les logs Multus avant de modifier le YAML.
 
@@ -394,6 +414,8 @@ kubectl exec -n demo deploy/client -- curl -sS -m2 http://server.demo.svc.cluste
 
 Si le nom DNS échoue mais l'IP fonctionne, le problème est DNS (module 2). Si ni l'un ni l'autre ne fonctionne, comparez avec un Pod du même nœud et un Pod d'un autre nœud. Cette comparaison localise immédiatement le plan fautif.
 
+L'ordre de cette séquence n'est pas arbitraire : il va du moins coûteux et du plus fiable (état de l'objet, événements) au plus intrusif (capture). `kubectl get pod -o wide` donne immédiatement IP et nœud ; `describe` et `events` révèlent les échecs de sandbox, de CNI ou de montage ; `ip -br addr` et `ip route` dans le Pod montrent ce que la charge croit réellement, indépendamment de ce que le YAML promet. Un test `ping` distingue une panne L3 d'une panne applicative, et un `getent hosts` sépare le DNS du reste. Comparer un Pod du même nœud et un Pod d'un autre nœud est souvent décisif : si le même nœud fonctionne et l'autre non, le suspect est le tunnel, la route inter-nœuds ou la MTU ; si aucun ne fonctionne, le suspect est le Pod, sa politique ou le CNI local. Ne modifiez rien avant d'avoir cette photo : un `kubectl apply` réussi masque l'état initial et rend la comparaison impossible.
+
 ### Capture ciblée
 
 ```bash
@@ -406,6 +428,8 @@ sudo nsenter -t <pid> -n tcpdump -ni eth0 -c 20 icmp
 ```
 
 Un paquet visible sur `cali*` côté hôte mais absent dans le namespace Pod indique un problème d'interface, de bridge ou de filtrage local. Visible sur le client mais pas sur le serveur : encapsulation, route, MTU, règle intermédiaire ou politique sur le nœud destination.
+
+Lire une sortie `tcpdump` demande de repérer les trois choses utiles : la direction (`10.244.1.5 > 10.244.2.7` pour la requête, l'inverse pour la réponse), l'interface et les drapeaux TCP. Un `ICMP echo request` qui part sans `reply` signifie que le retour manque ou que la destination ne reçoit pas ; un `ARP` qui répète « who has » sans réponse indique un problème L2 local, souvent un mauvais bridge ou une interface down. Sur un tunnel, une capture sur `any` peut montrer le paquet encapsulé et le paquet interne, ce qui prête à confusion : précisez l'interface (`-i vxlan.calico`, `-i cilium_vxlan`, `-i eth0`). En cas de perte de gros paquets, pensez à `tcpdump -s 0 -v` pour voir la taille et à `ping -M do` pour confirmer ; un `SYN` qui part mais dont le `SYN-ACK` n'arrive jamais peut être un filtrage, une route de retour absente ou une MTU qui laisse passer les petits paquets ICMP mais pas la négociation TLS. Enfin, une capture sur un seul nœud ne prouve pas l'absence de trafic : vérifiez le chemin de retour et les interfaces d'encapsulation.
 
 ### Points de contrôle typiques
 

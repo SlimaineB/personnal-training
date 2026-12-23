@@ -98,6 +98,127 @@ Indicateurs à suivre par service et par nœud :
 | Volume `emptyDir` plein | `sizeLimit` atteinte, disque du nœud | Augmenter ou déplacer vers un volume persistant, surveiller `ephemeral-storage` |
 | Secrets présents dans les logs/core | Mauvaise configuration | Désactiver les core dumps, filtrer les logs, rotation, audit |
 
+### Script d'audit prêt à copier
+
+Ce script collecte l'inventaire et les compteurs de la machine dans un fichier texte horodaté. Il ne modifie rien et peut être relancé avant/après un test de charge.
+
+```bash
+cat > /tmp/audit-memoire.sh <<'EOF'
+#!/usr/bin/env bash
+set -u
+out="${1:-/tmp/audit-memoire-$(date +%F-%H%M%S).txt}"
+{
+  echo "== Date =="
+  date -Is
+  echo "== Noyau =="
+  uname -a
+  echo "== Cgroup =="
+  stat -fc %T /sys/fs/cgroup
+  cat /proc/self/cgroup
+  echo "== Meminfo =="
+  grep -E 'MemTotal|MemFree|MemAvailable|Buffers|Cached|Swap|Dirty|Writeback|Slab|SUnreclaim|PageTables|Huge' /proc/meminfo
+  echo "== Swap et overcommit =="
+  swapon --show || true
+  sysctl vm.swappiness vm.overcommit_memory vm.min_free_kbytes vm.dirty_ratio vm.dirty_background_ratio 2>/dev/null || true
+  echo "== THP et KSM =="
+  cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null || true
+  cat /sys/kernel/mm/transparent_hugepage/defrag 2>/dev/null || true
+  test -r /sys/kernel/mm/ksm/run && cat /sys/kernel/mm/ksm/run || true
+  echo "== Pression memoire =="
+  cat /proc/pressure/memory 2>/dev/null || true
+  echo "== Top RSS =="
+  ps -eo pid,user,rss,vsz,comm --sort=-rss | head -15
+  echo "== Cgroups systemd =="
+  for d in /sys/fs/cgroup/system.slice/*.service /sys/fs/cgroup/system.slice/*.scope; do
+    test -d "$d" || continue
+    echo "-- $d"
+    for f in memory.current memory.max memory.peak memory.events memory.pressure; do
+      test -r "$d/$f" && { echo "[$f]"; cat "$d/$f"; }
+    done
+  done
+} >"$out"
+echo "Rapport écrit dans $out"
+EOF
+chmod +x /tmp/audit-memoire.sh
+/tmp/audit-memoire.sh
+```
+
+Pour lire les compteurs d'un conteneur ou d'un service précis :
+
+```bash
+CG=$(systemctl show -p ControlGroup --value <unite>.service | sed 's#^/##')
+for f in memory.current memory.max memory.peak memory.high memory.swap.max memory.events memory.pressure; do
+  test -r "/sys/fs/cgroup/$CG/$f" && { echo "== $f =="; cat "/sys/fs/cgroup/$CG/$f"; }
+done
+grep -E 'anon |file |shmem |slab |inactive_file |active_file |workingset' "/sys/fs/cgroup/$CG/memory.stat"
+```
+
+### Calculateur de budget prêt à copier
+
+Adaptez les six valeurs d'entrée : le script applique une marge, calcule les requests et limites du conteneur principal, ajoute le sidecar et vérifie la cohérence avec la capacité du nœud.
+
+```python
+#!/usr/bin/env python3
+working_set_mb = 400
+burst_mb = 700
+cache_utile_mb = 200
+sidecar_mb = 80
+marge = 0.20
+capacite_noeud_mb = 8192
+
+pic = max(working_set_mb, burst_mb) + cache_utile_mb
+limite_app = round(pic * (1 + marge))
+request_app = round((working_set_mb + cache_utile_mb) * 1.10)
+limite_app = max(limite_app, request_app + 1)
+limite_pod = limite_app + sidecar_mb
+requests_pod = request_app + sidecar_mb
+
+print(f"pic observé + cache       : {pic} Mo")
+print(f"request conteneur         : {request_app} Mo")
+print(f"limit conteneur           : {limite_app} Mo")
+print(f"request pod (avec sidecar): {requests_pod} Mo")
+print(f"limit pod (avec sidecar)  : {limite_pod} Mo")
+print(f"part du nœud (requests)   : {requests_pod / capacite_noeud_mb:.1%}")
+print(f"part du nœud (limits)     : {limite_pod / capacite_noeud_mb:.1%}")
+assert limite_app >= pic
+assert requests_pod <= limite_pod <= capacite_noeud_mb
+```
+
+### Rapport minimal prêt à copier
+
+```bash
+cat > /tmp/rapport-memoire.md <<'EOF'
+# Audit mémoire — <date>
+
+## Inventaire
+- Noyau / cgroup :
+- CPU / RAM / nœuds :
+- Swap, THP, KSM, overcommit :
+- Nœud Kubernetes / runtime :
+
+## Mesures
+| Service | Working set p50/p95/p99 | Pic | Limit | Events | PSI |
+|---|---:|---:|---:|---|---|
+
+## Analyse
+- Services à risque :
+- Gaspillages :
+- Risques sécurité :
+
+## Dimensionnement
+| Service | Requests | Limits | /dev/shm | Justification |
+|---|---:|---:|---:|---|
+
+## Test de saturation
+- Scénario :
+- Résultat observé :
+- Alertes et récupération :
+
+## Plan d'action
+1. ...
+EOF
+```
+
 ## 8.5 Vérifiez votre compréhension
 
 1. Pourquoi une limite `memory.max` égale au pic mesuré est-elle risquée ?

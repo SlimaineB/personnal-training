@@ -383,7 +383,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-06.html#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
 <li><a href="module-06.html#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
 <li><a href="module-06.html#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="module-06.html#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-06.html#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="module-06.html#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-07.html">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
@@ -480,6 +481,10 @@ body.drawer-open{overflow:hidden}
 <li><strong>fichier</strong> : lecture/readahead dans le page cache, puis mapping dans la page table.</li>
 </ul>
 <p>Le noyau décrit chaque page physique par un <code>struct page</code> (métadonnées : compteur de références, mapping, état, appartenance à un cgroup, etc.). La mémoire noyau elle-même est consommée par ces structures de pages (<code>vmemmap</code>), les slab caches, les piles, les tables de pages, les sockets et les buffers. Sur une machine avec beaucoup de RAM, <code>vmemmap</code> et les tables de pages ne sont pas négligeables ; les compteurs <code>/proc/meminfo</code> (<code>Slab</code>, <code>PageTables</code>, <code>KernelStack</code>, <code>VmallocUsed</code>, <code>PageTables</code>, <code>Committed_AS</code>) aident à les suivre.</p>
+<p><strong>Ce qui se passe réellement lors d'un défaut de page.</strong> Un processus ne voit pas directement la mémoire physique : son <code>mm_struct</code> décrit son espace d'adressage, et le noyau y attache des <code>vm_area_struct</code> (VMA) qui portent les bornes, les protections, le fichier éventuel et l'offset. En noyau récent, l'index des VMA est un maple tree plutôt qu'un arbre rouge-noir, mais le contrat reste le même : trouver la VMA qui couvre l'adresse fautive, puis résoudre la page. La traduction d'une adresse passe par les tables de pages (PGD, PUD, PMD, PTE), généralement à quatre niveaux, cinq avec <code>LA57</code> sur x86-64. Une entrée PTE valide porte les bits <em>present</em>, <em>rw</em>, <em>user</em>, <em>accessed</em>, <em>dirty</em> et, pour une page anonyme, un pointeur vers la page physique. Le processeur ne lit pas ces tables à chaque accès : il met en cache les traductions dans le TLB, et toute modification d'une PTE impose un <strong>TLB shootdown</strong> sur les cœurs qui partagent le <code>mm</code>.</p>
+<p>Quand le matériel ne trouve pas de traduction valide, il lève une exception <code>#PF</code> ; le handler <code>do_page_fault()</code> prend le <code>mmap_lock</code> en lecture, cherche la VMA (<code>find_vma()</code>), vérifie la protection, puis appelle <code>handle_mm_fault()</code>. Selon le cas, <code>handle_pte_fault()</code> va : soit allouer une page zéro et une page anonyme (<code>do_anonymous_page()</code>), soit charger le fichier via le page cache (<code>filemap_fault()</code>, potentiellement avec readahead), soit gérer un <strong>COW</strong> (<code>do_wp_page()</code>). Un défaut <strong>mineur</strong> s'arrête à cette étape : la page est déjà en RAM (page cache ou page anonyme existante), seules les tables de pages manquent. Un défaut <strong>majeur</strong> doit d'abord soumettre une I/O de lecture depuis le stockage ou le swap, ce qui explique un coût de l'ordre de la milliseconde sur disque contre quelques microsecondes pour un défaut mineur.</p>
+<p>Le <strong>COW</strong> illustre bien la comptabilité par références. <code>fork()</code> copie les tables de pages du parent en pointant les deux processus vers les mêmes pages anonymes, en retirant le bit d'écriture et en incrémentant le compteur de références de chaque page. Tant que personne n'écrit, le partage est réel. Au premier accès en écriture, le <code>#PF</code> déclenche <code>do_wp_page()</code> : si <code>page_count</code> est supérieur à un, le noyau alloue une nouvelle page, copie les 4 Kio, met à jour la PTE du fautif et décrémente l'ancienne. Le partage a donc un coût différé, et la mémoire du processus enfant ne devient « propre » qu'au rythme des écritures.</p>
+<p><strong>Ordres de grandeur.</strong> Un tableau anonyme de 256 Mio représente 65 536 pages de 4 Kio. Les tables de pages correspondantes consomment 128 tables PTE de 4 Kio, soit 512 Kio, plus les niveaux supérieurs : infime par rapport aux 256 Mio, mais un processus qui crée des centaines de milliers de mappings ou de petits segments paie cette structure en <code>PageTables</code>. Le <code>struct page</code> (ou les métadonnées de folio selon les versions) pèse typiquement une soixantaine d'octets par page de 4 Kio, soit environ 1,6 % de la RAM physique : sur 64 Gio, <code>vmemmap</code> approche le gibioctet. Les métadonnées restent indexées par page de base dans le cas général, même si des optimisations comme HVO (hugetlb vmemmap optimization) permettent de partager une partie de ces structures pour les très grandes pages. Enfin, les <code>struct page</code> d'un fichier partagé ne sont pas des copies par processus : une seule page physique dans le page cache sert tous les mappeurs, ce qui est la source des écarts entre somme des RSS et mémoire réellement consommée décrits en 1.2.</p>
 <p><strong>Types de pages</strong> :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -542,6 +547,20 @@ smem -tk 2&gt;/dev/null || true
 </code></pre>
 <p><code>smaps_rollup</code> est le plus utile : il agrège RSS, PSS, USS (Private_Clean + Private_Dirty), Shared_Clean/Dirty, Swap, Locked, AnonHugePages, HugetlbPages. Pour un conteneur, lisez aussi <code>memory.current</code> et <code>memory.stat</code> (Module 4-5) : c'est la comptabilité qui s'applique à la limite, plus fiable que la somme des RSS.</p>
 <p><strong>Attention aux doubles comptages</strong> : un même page cache partagé par 10 processus apparaît 10 fois dans la somme des RSS, une fois (divisée) dans PSS, et le <code>memory.current</code> du cgroup qui l'a chargée (ou de chaque cgroup mappeur, selon le contexte) peut le compter. Ne comparez pas des RSS de processus avec <code>memory.current</code> d'un cgroup sans comprendre le périmètre.</p>
+<p><strong>Lire concrètement <code>smaps_rollup</code>.</strong> Voici un extrait commenté de ce que produit un processus qui a 256 Mio anonymes touchés, 128 Mio de fichier mappés et 64 Mio de shmem :</p>
+<pre><code class="language-text">Rss:              448000 kB   # 256M anon + 128M fichier + 64M shmem, chaque page résidente une fois ici
+Pss:              416000 kB   # 256M anon + 128M fichier (seul mappeur) + 32M shmem (partagé par 2)
+Shared_Clean:     131072 kB   # 128M de fichier mappé, pages de page cache partagées
+Shared_Dirty:      65536 kB   # 64M de shmem, sale et partagé avec l'autre mappeur
+Private_Clean:          0 kB
+Private_Dirty:    262144 kB   # 256M anonymes privés (le tas touché)
+Swap:                  0 kB
+Locked:                0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+</code></pre>
+<p>Les champs exacts et les inclusions varient selon la version du noyau (<code>Pss_Anon</code>, <code>Pss_File</code>, <code>Pss_Shmem</code> notamment ne sont pas toujours présents, et le shmem est classé tantôt avec l'anonyme, tantôt à part). La règle de lecture reste : <code>Rss</code> = ce qui est mappé et résident chez ce processus, <code>Pss</code> = somme totale si chaque mappeur était seul, <code>Private_*</code> = ce qui disparaîtrait avec lui, <code>Shared_*</code> = ce qui survit grâce à d'autres. <code>smaps</code> n'est pas gratuit : sa lecture prend le <code>mmap_lock</code> et parcourt les PTE de chaque VMA ; sur un processus à plusieurs millions de pages, relever <code>smaps</code> toutes les secondes est lui-même une source de latence. En production, préférez <code>smaps_rollup</code> ou des échantillonnages espacés, et réservez <code>smaps</code> détaillé au diagnostic hors hot path.</p>
+<p><strong>Un cas chiffré de partage.</strong> Trois processus mappent le même segment shmem de 100 Mio. Chacun a par ailleurs 20 Mio anonymes privés. Somme des RSS : <code>3 × 120 = 360 Mio</code>. PSS de chaque processus : 20 Mio privés + 100/3 ≈ 53 Mio. Somme des PSS : 160 Mio, soit exactement les 100 Mio physiques du segment plus 3 × 20 Mio privés. USS de chaque processus : 20 Mio, car le segment shmem survivrait à la mort d'un mappeur. Le <code>memory.current</code> du cgroup créateur du segment contient les 100 Mio une seule fois, plus les 60 Mio d'anonyme si les trois processus sont dans ce cgroup. Si le segment a été créé par un conteneur « plateforme » et est mappé par trois conteneurs, la comptabilité de la limite reste chez le créateur : les trois consommateurs peuvent voir leur RSS monter sans que leur <code>memory.current</code> ne bouge, et le créateur peut être tué par un OOM qu'il n'explique pas. C'est la raison pour laquelle la première question d'un incident n'est pas « quel processus consomme ? » mais « quelle page, de quel type, comptée dans quel cgroup ? ».</p>
 <h2 id="13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : <code>/proc/meminfo</code>, <code>free</code> et overcommit</h2>
 <pre><code class="language-bash">free -h
 cat /proc/meminfo
@@ -556,6 +575,21 @@ cat /proc/vmstat | grep -E 'pgfault|pgmajfault|pgscan|pgsteal|pgmigrate|compact|
 <li><code>= 2</code> (strict, via <code>overcommit_ratio</code>/<code>overcommit_kbytes</code>) : plafonne l'engagement total à <code>CommitLimit</code> ; les allocations qui dépassent échouent (utile pour garantir, mais peut casser des applications qui réservent beaucoup virtuellement).</li>
 </ul>
 <p><code>Committed_AS</code> suit la mémoire engagée (y compris virtuelles non résidentes pour les mappings privés inscriptibles) ; les allocations <code>MAP_NORESERVE</code> ne sont pas comptées. <code>vm.overcommit_memory=1</code> rend <code>Committed_AS</code> moins significatif. En Kubernetes, le kubelet et le noyau gèrent l'overcommit ; ne réglez pas ces paramètres à l'aveugle sur un nœud partagé.</p>
+<p><strong>Comment <code>free</code> construit sa réponse.</strong> Le noyau ne considère pas le page cache comme « utilisé » au sens des applications, mais il n'est pas libre pour autant : il est récupérable. <code>MemAvailable</code> est une estimation de ce qu'une nouvelle charge pourrait consommer sans swapper, calculée dans <code>si_mem_available()</code> à partir de <code>MemFree</code>, d'une partie du page cache (les pages actives/intouchables sont pondérées), de <code>SReclaimable</code> et de <code>Slab</code> récupérable, avec des réserves liées aux watermarks. Voici un relevé typique sur une machine de 64 Gio qui ne manque pas de mémoire :</p>
+<pre><code class="language-text">MemTotal:       65781248 kB
+MemFree:         1048576 kB   # seulement 1 Gio libre : normal, le reste fait du cache
+MemAvailable:   46137344 kB   # ~44 Gio réellement mobilisables pour une nouvelle charge
+Buffers:          131072 kB
+Cached:         41943040 kB   # ~40 Gio de page cache, dont une partie Shmem
+Shmem:           2097152 kB   # 2 Gio de tmpfs/shmem, swappables mais pas « gratuits »
+SReclaimable:    3145728 kB   # 3 Gio de slab récupérable (dentry/inode)
+Slab:            4194304 kB
+Committed_AS:    88000000 kB   # engagement virtuel : dépasse CommitLimit car le mode courant est heuristique (0)
+CommitLimit:     32890624 kB   # plafond qui ne s'applique qu'en mode strict (2) : moitié de la RAM + swap
+</code></pre>
+<p>Un <code>free -h</code> affichera <code>used</code> élevé et <code>free</code> faible alors que <code>MemAvailable</code> est confortable. À l'inverse, un <code>MemAvailable</code> bas avec <code>MemFree</code> bas et peu de cache récupérable, ou un <code>Dirty</code>/<code>Writeback</code> élevé, signale une vraie contrainte. Le piège classique est d'alerter sur <code>used</code> ou sur « pourcentage de RAM consommée » sans distinguer <code>Shmem</code> et <code>Slab</code> non récupérable : un service peut afficher 90 % d'occupation saine (cache chaud) ou 70 % déjà en difficulté (anon non swappable + shmem + slab non récupérable).</p>
+<p><strong>Ce que « commit » signifie vraiment.</strong> Avec <code>overcommit_memory=2</code>, la réservation est comptabilisée dans <code>vm_committed_as</code> dès <code>mmap()</code>/<code>brk()</code> et contrôlée par <code>__vm_enough_memory()</code> : si <code>Committed_AS + demande &gt; CommitLimit</code>, l'appel échoue immédiatement avec <code>ENOMEM</code>, même si la RAM est libre. C'est reproductible pour les allocations futures, mais cela casse les JVM, bases de données et allocateurs qui réservent de vastes zones virtuelles avant de n'en toucher qu'une fraction. Le mode heuristique (0) accepte les demandes qui ne dépassent pas une fraction raisonnable de la RAM et du swap, mais laisse passer un pic ; le mode 1 accepte presque tout et déplace l'échec au défaut de page, où l'OOM killer devient le seul recours. Le vrai risque de l'overcommit n'est donc pas le refus à l'allocation, mais la <strong>faute différée</strong> : le processus croit avoir réservé 10 Gio, puis meurt au 7e Gio touché.</p>
+<p><strong>Lire le score OOM.</strong> <code>oom_score</code> est recalculé au moment de la décision par <code>oom_badness()</code> : le noyau additionne les pages résidentes (RSS, tables de pages, swap éventuellement), applique une échelle selon la mémoire totale du nœud, puis multiplie par un facteur dérivé de <code>oom_score_adj</code> (de -1000 à +1000). Un ajustement de -1000 rend la tâche inéligible à l'OOM global ; un ajustement positif la rend prioritaire pour le sacrifice. Les processus root ou privilégiés reçoivent historiquement une petite réduction automatique, mais elle ne remplace pas une politique explicite. En cgroup, <code>memory.events</code> et <code>dmesg</code> montrent la victime et la contrainte (<code>CONSTRAINT_MEMCG</code> ou <code>CONSTRAINT_NODE</code>), ce qui permet de distinguer un OOM local d'un OOM global. <code>oom_score_adj</code> n'est pas un verrou : un OOM de cgroup, un <code>SIGKILL</code> manuel, un <code>cgroup.kill</code> ou un OOM du parent peuvent tuer le processus protégé s'il se trouve dans le mauvais groupe.</p>
 <p><strong>OOM score</strong> : chaque processus a un <code>oom_score</code> (0-1000) calculé par le noyau à partir de la mémoire utilisée, de l'âge, du <code>oom_score_adj</code> (-1000 à 1000) et d'autres facteurs. Le noyau choisit en priorité les processus au score élevé dans le cgroup ou le nœud qui subit l'OOM. <code>oom_score_adj=-1000</code> protège un processus de l'OOM global (pas des OOM de cgroup où la hiérarchie et <code>memory.oom.group</code> s'appliquent, et pas d'un <code>SIGKILL</code> explicite) ; à réserver à des processus réellement critiques, car un service protégé qui consomme trop peut faire tuer les autres. <code>choom -p &lt;pid&gt; -n &lt;adj&gt;</code>, <code>/proc/&lt;pid&gt;/oom_score</code>.</p>
 <h2 id="14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d'un processus</h2>
 <p><strong>Objectif</strong> : observer l'évolution de la mémoire d'un programme, distinguer les types de pages, et comparer RSS, PSS, USS et la vue cgroup.</p>
@@ -577,6 +611,75 @@ sudo cat /proc/&lt;pid&gt;/smaps | grep -E '^[0-9a-f]+|^Rss|^Pss|^Private|^Share
 <p><strong>Étape 4</strong>. Mesurez les défauts de page avant/après le toucher (<code>/proc/&lt;pid&gt;/stat</code> champs 10 et 12, ou <code>perf stat -e page-faults,minor-faults,major-faults</code>). Utilisez <code>mincore()</code> ou <code>madvise(MADV_DONTNEED)</code> pour observer le comportement de résidence.</p>
 <p><strong>Étape 5</strong>. Recommencez avec <code>madvise(MADV_HUGEPAGE)</code> et comparez <code>AnonHugePages</code> dans <code>smaps_rollup</code> et les compteurs de défauts.</p>
 <p><strong>Critères de réussite</strong> : vous savez dire, pour chaque allocation, son type, où elle est comptée, pourquoi les RSS ne s'additionnent pas, et quel indicateur utiliser pour un cgroup.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Le programme crée un mapping anonyme privé de 128 MiB, un fichier <code>MAP_SHARED</code> de 64 MiB, un segment POSIX <code>shm_open</code> de 32 MiB, puis un fils qui touche le segment partagé. Réduisez les tailles si votre machine de test a moins de 512 MiB disponibles.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+static void touch(void *p, size_t n) {
+    char *c = p;
+    for (size_t i = 0; i &lt; n; i += 4096) c[i] = 1;
+}
+
+int main(void) {
+    size_t anon_sz = (size_t)128 &lt;&lt; 20;
+    size_t file_sz = (size_t)64 &lt;&lt; 20;
+    size_t shm_sz = (size_t)32 &lt;&lt; 20;
+
+    char *anon = mmap(NULL, anon_sz, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (anon == MAP_FAILED) { perror(&quot;mmap anon&quot;); return 1; }
+    touch(anon, anon_sz);
+
+    int fd = open(&quot;/tmp/memdemo.bin&quot;, O_RDWR | O_CREAT | O_TRUNC, 0600);
+    if (fd &lt; 0 || ftruncate(fd, file_sz) &lt; 0) { perror(&quot;fichier&quot;); return 1; }
+    char *file = mmap(NULL, file_sz, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (file == MAP_FAILED) { perror(&quot;mmap fichier&quot;); return 1; }
+    touch(file, file_sz);
+
+    int sfd = shm_open(&quot;/memdemo&quot;, O_RDWR | O_CREAT, 0600);
+    if (sfd &lt; 0 || ftruncate(sfd, shm_sz) &lt; 0) { perror(&quot;shm_open&quot;); return 1; }
+    char *shm = mmap(NULL, shm_sz, PROT_READ | PROT_WRITE, MAP_SHARED, sfd, 0);
+    if (shm == MAP_FAILED) { perror(&quot;mmap shm&quot;); return 1; }
+    touch(shm, shm_sz);
+
+    pid_t pid = fork();
+    if (pid &lt; 0) { perror(&quot;fork&quot;); return 1; }
+    if (pid == 0) {
+        touch(shm, shm_sz);
+        sleep(60);
+        return 0;
+    }
+    printf(&quot;parent=%d enfant=%d\n&quot;, getpid(), pid);
+    fflush(stdout);
+    sleep(60);
+    return 0;
+}
+</code></pre>
+<p>Compilez et lancez le programme en arrière-plan :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/memdemo /tmp/memdemo.c -lrt
+/tmp/memdemo &amp;
+PID=$!
+sleep 1
+</code></pre>
+<p>Relevez les compteurs du parent et de l'enfant :</p>
+<pre><code class="language-bash">ENFANT=$(pgrep -P $PID)
+grep -E 'VmRSS|RssAnon|RssFile|RssShmem|VmSwap' /proc/$PID/status
+cat /proc/$PID/smaps_rollup
+grep -E '^[0-9a-f]+-[0-9a-f]+|^Rss:|^Pss:|^Private_|^Shared_|^Anonymous:|^Shmem:' /proc/$PID/smaps | head -80
+grep -E 'VmRSS|RssShmem' /proc/$ENFANT/status
+grep -E '^[0-9a-f]+-[0-9a-f]+|^Rss:|^Pss:|^Shmem:' /proc/$ENFANT/smaps | tail -30
+sudo pmap -x $PID | tail -5
+</code></pre>
+<p>Pendant que le programme tourne, cherchez les lignes <code>memdemo</code> et <code>memdemo.bin</code> dans <code>smaps</code> : le mapping anonyme apparaît en <code>Anonymous</code>, le fichier en <code>Private_Dirty</code>/<code>Shared_Clean</code> selon l'état du page cache, et le segment <code>shm_open</code> en <code>Shmem</code>. Comparez <code>Rss</code> du fils et du père : le segment partagé est compté dans les deux RSS, tandis que les PSS se partagent la page (la somme des PSS reste égale à l'occupation physique). N'oubliez pas de terminer et nettoyer :</p>
+<pre><code class="language-bash">kill $PID
+rm -f /dev/shm/memdemo /tmp/memdemo.bin
+</code></pre>
+<p>Pour mesurer les défauts de page, relancez avec <code>perf stat -e page-faults,minor-faults,major-faults /tmp/memdemo</code> ou lisez les champs 10 et 12 de <code>/proc/$PID/stat</code> avant et après un toucher.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

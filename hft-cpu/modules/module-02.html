@@ -351,7 +351,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-03.html">Module 3 — Caches et localité</a>
@@ -423,7 +424,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -497,7 +499,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li></ul></details>
+<li><a href="#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li></ul></details>
 <blockquote>
 <p><strong>Objectifs</strong></p>
 <ul>
@@ -521,6 +524,7 @@ body.drawer-open{overflow:hidden}
 </ol>
 <p><strong>Misprediction de branche</strong> : une branche conditionnelle imprévisible coûte couramment de l'ordre de <strong>15 à 25 cycles</strong> sur les architectures modernes (à vérifier avec <code>perf stat -e branch-misses</code>). Un <code>if</code> sur un événement de marché aléatoire peut donc coûter plus cher que le calcul qu'il protège. Techniques : branches sans condition (<em>branchless</em>), tables de correspondance, données triées, traitement par lots, <code>cmov</code> généré par le compilateur, ou acceptation explicite du coût.</p>
 <p><strong>Débit vs latence des instructions</strong> : une addition a une latence de 1 cycle et un débit de plusieurs par cycle ; une division entière a une latence de plusieurs dizaines de cycles et un débit faible. Pour le chemin critique, la <strong>chaîne de dépendances</strong> compte souvent plus que le nombre total d'instructions : une boucle de 100 additions dépendantes prend ~100 cycles, alors que 100 additions indépendantes peuvent s'exécuter en une fraction de cela. Le compilateur et le CPU réordonnent les indépendantes ; ils ne peuvent pas casser une dépendance de données.</p>
+<p>Pour rendre ce mécanisme concret, prenons une boucle de calcul de checksum ou de mise à jour de prix. Chaque itération lit un tableau, applique une multiplication et un XOR, puis réinjecte le résultat dans l'itération suivante. La dépendance de données impose une latence égale au produit de la longueur de la chaîne de dépendances par la latence de l'opération critique : si la multiplication a une latence de 3 cycles et que la chaîne comporte 1 000 itérations dépendantes, le plancher est de 3 000 cycles, quelle que soit la largeur du CPU. Le même travail écrit avec quatre accumulateurs indépendants peut utiliser quatre ports d'exécution en parallèle et descendre près de 750 cycles, à condition que le compilateur accepte de réordonner et que les boucles soient dépliées. C'est typiquement le rôle du <em>loop unrolling</em> et des accumulateurs multiples : ne pas réduire le nombre d'opérations, mais casser la chaîne de dépendances. À l'inverse, un code qui additionne des valeurs indépendantes mais les stocke dans une même variable globale dépendante d'un accès mémoire peut rester bloqué sur le store-to-load forwarding. Le même raisonnement s'applique aux branches : le prédicteur apprend les motifs réguliers et les historiques, mais un événement de marché aléatoire produit une suite de décisions imprévisibles. Un <code>if</code> dont la condition dépend du prix courant peut donc coûter 15 à 25 cycles de vidage de pipeline à chaque mauvaise prédiction, même si le corps du <code>if</code> ne contient qu'une addition. La transformation en <code>cmov</code> ou en calcul sans branche supprime ce coût en exécutant les deux chemins, ce qui est gagnant quand le calcul est court et la branche imprévisible. Le compilateur décide parfois seul d'utiliser <code>cmov</code>, mais son choix dépend de l'optimisation et de la cible ; l'inspection de l'assembleur reste nécessaire.</p>
 <p><strong>Top-down</strong> : pour savoir si un code est limité par le front-end, l'exécution, la mémoire ou les mauvaises spéculations, on utilise l'analyse <em>top-down</em> (<code>perf stat --topdown</code> ou des événements <code>topdown.*</code> selon CPU). Les quatre catégories sont :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -559,6 +563,7 @@ body.drawer-open{overflow:hidden}
 <p>$$T = \frac{N_{\text{cycles}}}{f}$$</p>
 <p>Optimiser la latence peut donc passer par <strong>réduire les cycles</strong> (code, cache, TLB) ou <strong>augmenter la fréquence</strong> (turbo, refroidissement, governor). Les deux interagissent : une charge vectorielle intense ou un nombre élevé de cœurs actifs peut réduire la fréquence turbo. Un code qui consomme moins de cycles peut aussi permettre un turbo plus élevé, surtout s'il utilise moins de cœurs simultanément.</p>
 <p><strong>IPC</strong> (<em>instructions per cycle</em>) = instructions retirées / cycles. Un IPC élevé n'est pas une fin en soi : un code qui exécute 10 000 instructions à IPC 4 peut être plus lent qu'un code qui en exécute 500 à IPC 1,5. Mesurez toujours la latence de bout en bout de l'étage, puis regardez les compteurs pour comprendre.</p>
+<p>Appliquons la formule à un exemple chiffré. Un étage de décodage A exécute 500 instructions utiles à IPC 1,5, soit 333 cycles ; à 3 GHz, cela dure environ 111 ns. Un étage B exécute 10 000 instructions à IPC 4, soit 2 500 cycles, soit environ 833 ns. B a un « meilleur IPC » et pourtant il est sept fois plus lent. De même, comparer deux implémentations uniquement par leur nombre d'instructions est insuffisant : celle qui fait 500 instructions peut être bloquée à 1,5 IPC par une chaîne de dépendances ou des cache misses, tandis qu'une version vectorisée fait moins d'instructions mais peut saturer un port d'exécution ou déclencher des transitions de fréquence. L'IPC est un symptôme, pas une cible : il indique si le pipeline est bien alimenté, mais la métrique de décision reste le temps par événement et sa distribution. Un IPC très bas avec peu de cache misses signale souvent des dépendances de données ou des mauvaises prédictions de branche ; un IPC bas avec beaucoup de <code>stalled-cycles-backend</code> signale la mémoire ; un IPC bas avec frontend bound signale le décodage, les instructions trop longues ou des sauts fréquents. Le diagnostic doit toujours associer le compteur au code et à la charge, pas à une moyenne abstraite.</p>
 <p>Sur les serveurs multi-cœurs, la fréquence n'est pas uniforme : elle dépend du nombre de cœurs actifs, de la puissance, de la température, des limites de package et de la qualité du refroidissement. En HFT, on privilégie souvent des fréquences plus basses mais <strong>stables</strong> plutôt qu'un turbo agressif qui varie avec la charge et crée du jitter. C'est un arbitrage à mesurer sur votre charge réelle.</p>
 <h2 id="23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</h2>
 <p>La topologie réelle est la carte qui détermine où placer les threads, les buffers, les IRQ et les files NIC. Ne la supposez jamais : lisez-la.</p>
@@ -570,6 +575,7 @@ cat /sys/devices/system/cpu/cpu*/topology/thread_siblings_list
 </code></pre>
 <p><strong>SMT</strong> (<em>Simultaneous Multithreading</em>, Hyper-Threading chez Intel) : deux threads logiques partagent le cœur physique et ses ressources (L1/L2, ports d'exécution, BTB, buffers). Un thread seul peut utiliser tout le cœur ; deux threads qui travaillent en même temps se disputent les ressources et créent de la variabilité. Pour un chemin critique, les options sont : (a) désactiver SMT (<code>nosmt</code> ou BIOS) pour maximiser la prévisibilité ; (b) laisser SMT activé mais placer les threads critiques sur des cœurs physiques distincts, jamais sur les deux frères SMT du même cœur ; (c) réserver les frères SMT à des tâches non critiques. Vérifiez toujours <code>thread_siblings_list</code> : le numéro logique ne suffit pas, la numérotation dépend de la plateforme.</p>
 <p><strong>LLC</strong> (<em>Last Level Cache</em>, généralement L3) : partagé entre les cœurs d'un socket, parfois entre plusieurs <em>slices</em> (anneaux Intel, CCD/CCX AMD). Deux cœurs qui partagent la même LLC communiquent plus vite et se disputent le même cache ; deux cœurs sur des CCD différents ont une latence de cohérence plus élevée et un cache séparé. Sur AMD EPYC, chaque CCD regroupe plusieurs cœurs et sa propre L3 ; sur Intel, la LLC est souvent partagée à l'échelle du socket avec des tranches. <code>lstopo</code> et <code>lscpu -e</code> montrent les nœuds ; les compteurs <code>perf</code> et des benchmarks de latence confirment le coût réel des traversées.</p>
+<p>Un exemple de lecture concrète : <code>lscpu -e</code> peut afficher <code>CPU=4 CORE=2 SOCKET=0 NODE=0</code> et <code>CPU=5 CORE=2 SOCKET=0 NODE=0</code>, ce qui signifie que les CPU logiques 4 et 5 sont deux frères SMT du même cœur physique. Si vous placez un producteur sur CPU 4 et un consommateur sur CPU 5 en pensant utiliser « deux cœurs », ils partagent L1, L2, le TLB et les ports d'exécution : le producteur et le consommateur se disputent le même matériel, et un thread peut ralentir l'autre de façon non déterministe. Il faut choisir des cœurs physiques distincts, par exemple CPU 4 et CPU 6 si <code>CORE</code> diffère, ou désactiver SMT. De même, deux cœurs portant des numéros <code>CORE</code> différents mais appartenant à des CCD différents n'ont pas la même relation : ils ne partagent pas la L3 et toute communication passe par l'interconnexion du socket. Sur les CPU hybrides, <code>lscpu -e</code> peut exposer une colonne de type de cœur (<code>Core</code>/<code>Atom</code> selon les versions) ; placer un thread critique sur un E-core baisse la fréquence et peut modifier les latences d'accès mémoire, même si le noyau peut migrer le thread entre types si l'affinité n'est pas stricte. Enfin, la fréquence uncore (<code>UNCORE</code> dans <code>turbostat</code>) peut être réglée indépendamment des cœurs : une fréquence uncore basse augmente la latence de la LLC et de la mémoire sans que les fréquences des cœurs le montrent. Vérifiez donc à la fois la fréquence des cœurs et celle de l'uncore avant de conclure qu'un ralentissement vient du code.</p>
 <p><strong>NUMA</strong> : chaque socket (ou parfois chaque groupe de cœurs, <em>sub-NUMA clustering</em>) a son contrôleur mémoire. Accéder à la mémoire d'un autre nœud passe par l'interconnexion inter-sockets : latence et bande passante dégradées. Voir Module 5. Pour la topologie, retenez qu'un thread doit être placé sur un cœur du nœud où sont ses buffers, ses files NIC et ses interruptions.</p>
 <p><strong>CPU hybrides (P/E cores)</strong> : certaines générations Intel combinent cœurs performance et efficacité, avec des jeux d'instructions et des fréquences différents. Pour un chemin critique HFT, on évite les cœurs E (fréquence et latence moindres) et on vérifie que le placement ne migre pas vers eux. <code>lscpu -e</code> expose le type de cœur sur les plates-formes concernées.</p>
 <p><strong>Fréquence uncore</strong> : la fréquence de l'anneau, du contrôleur mémoire et du cache de dernier niveau peut être réglée séparément (sur certains CPU). Une fréquence uncore basse peut augmenter la latence LLC et mémoire même si les cœurs sont rapides.</p>
@@ -581,6 +587,7 @@ cat /sys/devices/system/cpu/cpu*/topology/thread_siblings_list
 <li><strong>MDS/TAA</strong> : vidage des buffers lors des changements de contexte, coût visible sur des IA/O et des context switches élevés.</li>
 <li><strong>GDS/RFDS</strong> : mitigations liées aux registres vectoriels et aux fautes, coût sur certaines charges.</li>
 </ul>
+<p>Le mécanisme aide à prédire où le coût apparaîtra. KPTI maintient deux ensembles de tables de pages, un pour l'espace utilisateur et un pour le noyau, et bascule le registre <code>CR3</code> à chaque entrée ou sortie du noyau. Une bascule de <code>CR3</code> sans PCID vide une partie du TLB et allonge chaque appel système ou interruption ; avec PCID, le noyau étiquette les entrées par contexte pour éviter le vidage complet, mais la bascule reste un point de sérialisation. Un code qui fait 50 000 appels système par seconde paie donc cette mitigation 50 000 fois par seconde, alors qu'un code en polling qui n'appelle jamais le noyau ne la paie presque pas : le coût d'une mitigation n'est pas une constante du CPU, c'est une fonction du profil de transitions. Spectre v2 cible les branchements indirects : la retpoline remplace un saut indirect par une séquence de retour prédite qui empêche la spéculation, ce qui coûte sur les appels virtuels, les tables de fonctions et les callbacks ; IBRS/eIBRS déplace une partie du coût vers le matériel ou les transitions. MDS et TAA imposent de vider des buffers internes lors de changements de contexte ou de certaines instructions, ce qui pénalise les serveurs qui font beaucoup de context switches. C'est pour cela qu'un benchmark de calcul pur peut montrer un coût quasi nul des mitigations, tandis qu'un serveur réseau à fort taux d'interruptions et de syscalls les voit clairement. Pour mesurer, comparez la même charge avec la politique de mitigations active et inactive sur une machine isolée, en notant aussi la version du microcode et du noyau : les chiffres publiés sur un autre CPU ne se transposent pas.</p>
 <p>Sur un serveur de trading <strong>dédié</strong>, mono-tenant, sans exécution de code non fiable d'un autre locataire, certaines mitigations peuvent avoir un coût disproportionné par rapport au risque. Mais les désactiver n'est jamais neutre :</p>
 <ol>
 <li>Le serveur exécute du code tiers (bibliothèques, connecteurs, agents de monitoring, conteneurs) et reçoit des données externes : la surface n'est pas nulle.</li>
@@ -664,7 +671,35 @@ cat /proc/cmdline
 </table></div>
 <p><strong>Microcode</strong> : mettez à jour BIOS et microcode (<code>microcode</code> package de la distribution ou firmware fournisseur). Les correctifs de sécurité et de stabilité microarchitecturale peuvent modifier la performance ; testez après mise à jour.</p>
 <p><strong>Machines virtuelles</strong> : en VM, le vCPU peut être préempté par l'hyperviseur, les caches et TLB sont virtualisés (souvent avec des coûts), les compteurs PMU sont limités et les politiques freq/C-state/IRQ ne sont pas sous votre contrôle. Un HFT sérieux utilise du bare metal, ou à défaut un hôte dédié avec CPU pinning, huge pages et passthrough NIC (VFIO/SR-IOV), et mesure l'impact de l'hyperviseur.</p>
-<h2 id="26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</h2>
+<p>Le mécanisme de virtualisation explique pourquoi le déterminisme se dégrade avant même que la moyenne ne change. Le vCPU est un thread de l'hyperviseur : quand l'hôte décide de le désordonner, votre thread n'exécute pas, et le temps passé à attendre apparaît comme du <em>steal time</em> pour l'invité. Les caches et TLB physiques sont réels, mais leurs entrées peuvent être invalidées par les changements de contexte de l'hyperviseur ou les commutations entre invités ; un accès mémoire qui semblait local peut donc payer un défaut de traduction ou une éviction inattendue. Les interruptions matérielles arrivent au niveau de l'hôte puis sont injectées dans l'invité, ce qui ajoute une couche de latence difficile à borner. Même avec une machine dédiée et du passthrough, l'injection d'interruptions et les transitions VM-exit/VM-entry ont un coût mesurable. Si vous devez mesurer en VM, documentez précisément le mode de virtualisation, le placement des vCPU, le mode de passthrough et le nombre de co-locataires ; comparez toujours avec une mesure bare metal de référence sur le même matériel. Un résultat obtenu sur un hôte partagé n'est pas une baseline de production, même s'il est reproductible à un instant donné.</p>
+<h2 id="26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</h2>
+<p>Ce programme exécute une chaîne de calcul dépendante, sans accès mémoire significatif. Il sert à lire l'IPC, la fréquence relative et l'effet d'une dépendance de données avec <code>perf stat</code>.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+static volatile uint64_t sink;
+
+int main(void) {
+    uint64_t x = 1;
+    for (uint64_t i = 0; i &lt; 300000000UL; i++) {
+        x = x * 6364136223846793005ULL + 1;
+        __asm__ volatile(&quot;&quot; : &quot;+r&quot;(x));
+    }
+    sink = x;
+    printf(&quot;checksum=%llu\n&quot;, (unsigned long long)sink);
+    return 0;
+}
+</code></pre>
+<p>Compilez, épinglez sur un cœur et mesurez :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/ipc /tmp/ipc.c
+taskset -c 2 /tmp/ipc
+perf stat -e cycles,instructions,branches,branch-misses,context-switches,cpu-migrations \
+  -r 5 taskset -c 2 /tmp/ipc
+lscpu -C
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+</code></pre>
+<p>La chaîne <code>x = x * ... + 1</code> est dépendante : chaque itération attend le résultat de la précédente, ce qui limite l'IPC et illustre la <strong>latence</strong> d'une dépendance. Pour obtenir le pendant <strong>débit</strong>, déroulez quatre chaînes indépendantes (<code>x0</code>, <code>x1</code>, <code>x2</code>, <code>x3</code>) avant de mesurer à nouveau : l'IPC doit augmenter si le CPU a des unités d'exécution libres. Comparez aussi les compteurs <code>cycles</code> et <code>ref-cycles</code> : leur rapport indique la fréquence relative par rapport à la fréquence de référence, sans donner une fréquence absolue fiable en VM.</p>
+<h2 id="27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi une branche imprévisible peut-elle coûter plus cher que le calcul qu'elle évite ?</li>
 <li>Que signifie « backend bound » en analyse top-down, et quel type de code HFT est souvent concerné ?</li>

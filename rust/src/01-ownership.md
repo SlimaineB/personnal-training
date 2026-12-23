@@ -20,15 +20,74 @@ let s2 = s1;          // move : s1 n'est plus utilisable
 // println!("{s1}");  // erreur de compilation
 ```
 
+**Ce qui se passe réellement.** Un `String` n'est pas le buffer d'octets lui-même : c'est une structure de trois mots `(ptr, len, cap)` sur la pile (24 octets sur une cible 64 bits) qui décrit une allocation sur le tas. L'affectation `let s2 = s1;` recopie ce triplet, puis le compilateur marque `s1` comme déplacé : toute lecture ultérieure est refusée et le drop de `s1` est supprimé. Sans cette invalidation, les deux variables posséderaient le même buffer et le destructeur appellerait `free` deux fois. Le move ne déplace donc pas les octets : il déplace la responsabilité de libération. En C++, `std::move` laisse la source dans un état « valide mais non spécifié » et rien n'interdit de la lire ; Rust rend cet état inutilisable à la compilation, si bien qu'un objet déplacé ne peut pas être utilisé par erreur dans une branche conditionnelle.
+
+```text
+error[E0382]: borrow of moved value: `s1`
+ --> src/main.rs:4:20
+  |
+2 |     let s1 = String::from("hello");
+  |         -- move occurs because `s1` has type `String`,
+  |            which does not implement the `Copy` trait
+3 |     let s2 = s1;
+  |              -- value moved here
+4 |     println!("{s1}");
+  |                ^^ value borrowed here after move
+```
+
+La lecture du diagnostic est instructive : `rustc` nomme la variable, le type qui rend le move obligatoire, le point exact du déplacement et le point d'utilisation fautif. Les corrections légitimes sont explicites : utiliser `&s1` si la fonction n'a besoin que de lire, `s1.clone()` si deux propriétaires indépendants sont réellement nécessaires, ou structurer le code pour que la valeur soit rendue par la fonction qui la consomme. Le réflexe « ajouter un `.clone()` pour faire taire l'erreur » masque souvent une question de conception : qui doit vraiment posséder cette donnée, et pour combien de temps ?
+
+**Un type ne peut pas être à la fois `Copy` et `Drop`.** `Copy` signifie que l'affectation duplique la valeur bit à bit ; si la valeur possédait une ressource, la copie créerait un second propriétaire du même buffer, donc une double libération. Le compilateur l'interdit par construction : `Copy` est un trait marqueur (vide) qui exige `Clone` mais dont le compilateur vérifie que tous les champs sont eux-mêmes `Copy`, et il refuse `Copy` sur un type qui implémente `Drop`. `Clone` est, lui, une méthode ordinaire que vous écrivez ou dérivez ; elle alloue et copie explicitement les ressources, ce qui rend le coût visible dans le code source. C'est pour cela qu'un `u64` est copié implicitement alors qu'un `String` doit être cloné ou emprunté : la copie d'un scalaire ne crée aucune propriété partagée.
+
 **Drop** s'exécute à la fin de la portée, dans l'ordre inverse de déclaration, y compris en cas de retour, de `?` ou de panique (déroulement). Pour une ressource (fichier, socket, verrou), un type qui implémente `Drop` libère automatiquement ; c'est la base de RAII. `std::mem::drop(v)` libère explicitement ; `ManuallyDrop` et `mem::forget` permettent de désactiver le drop (à réserver à `unsafe`/FFI).
+
+**Ce qui se passe réellement au drop.** Quand une valeur sort de portée, le compilateur insère un « drop glue » : il appelle d'abord `Drop::drop(&mut self)` si le type l'implémente, puis détruit les champs dans leur ordre de déclaration. À l'intérieur de `Drop::drop`, les champs sont encore valides — c'est le dernier moment où l'on peut lire l'état pour journaliser, fermer un descripteur ou libérer un sous-objet. Sur un retour anticipé (`return`, `?`) ou une panique déroulée, le compilateur place des « drop flags » sur la pile pour ne détruire que les variables déjà initialisées ; c'est ce mécanisme qui rend les blocs conditionnels sûrs sans fuite ni double drop. Avec `panic = "abort"`, le déroulement n'a pas lieu et les destructeurs ne s'exécutent pas : un service qui repose sur `Drop` pour libérer des ressources partagées doit en tenir compte. `mem::drop` n'est pas magique : c'est une fonction qui prend son argument par valeur et le laisse sortir de portée à la fin de son propre corps. `mem::forget` et `ManuallyDrop` désactivent la libération et peuvent donc fuir des ressources ou casser des invariants ; ils ne sont justifiés que pour transférer une propriété à une API externe (FFI, `into_raw`).
 
 **Cloner** est explicite (`clone()`), ce qui rend le coût visible. `Copy` ne s'applique qu'aux types bon marché ; implémenter `Copy` sur un type qui possède une ressource (par exemple `String` ou un handle) serait incorrect.
 
 **Propriété et API** : une fonction qui prend `String` consomme la valeur (ownership transféré) ; si elle doit seulement lire, elle prend `&str` ; si elle doit modifier, `&mut String` ; si elle doit posséder pour stocker, `String`. Le choix appartient à l'appelant : une API qui clone inutilement impose un coût ; une API qui prend tout par `&` peut compliquer la vie quand la valeur doit être stockée.
 
+**Choisir le type de paramètre est un contrat d'API.** `fn parse_schema(s: &str)` accepte un littéral, un `String` emprunté et une slice d'un buffer réseau sans exiger d'allocation ni de transfert de propriété ; c'est le choix par défaut pour la lecture. `fn normalize(s: String) -> String` prend la propriété parce qu'elle peut transformer le buffer sur place (par exemple `make_ascii_uppercase`) et rendre l'original sans copie supplémentaire ; l'appelant sait alors qu'il perd son `String`. `fn store(s: &str)` oblige à appeler `.to_owned()` à l'intérieur si la valeur doit être conservée, ce qui cache l'allocation à l'appelant et empêche de la réutiliser. Enfin, retourner `&str` depuis une fonction qui a construit un `String` local est impossible : la référence sortirait avant le buffer. La règle pratique est de refléter dans la signature ce que la fonction fait réellement des données — lire (`&str`), modifier (`&mut str`/`&mut String`), consommer (`String`), ou produire une vue empruntant une entrée (`&'a str`).
+
 ## 1.2 Emprunts et règles d'aliasing
 
 Un **emprunt partagé** `&T` permet la lecture sans prendre la propriété ; plusieurs `&T` coexistent. Un **emprunt mutable** `&mut T` est exclusif : pendant sa durée de vie, aucun autre emprunt (partagé ou mutable) à la même donnée n'est autorisé, et le propriétaire ne peut pas être utilisé. Le compilateur applique ces règles à la compilation, ce qui élimine les data races en code sûr.
+
+**Ce qui se passe réellement dans le borrow checker.** Une référence `&T` est représentée par un pointeur non nul, aligné, garanti valide pour toute la région `'a` ; `&mut T` ajoute la garantie d'unicité : aucune autre référence vivante ni aucun accès via le propriétaire ne peut coexister avec elle. Le compilateur ne raisonne pas en temps d'exécution mais en **régions** (ensembles de points du programme) : chaque emprunt crée un « loan » qui couvre toutes les utilisations de la référence qui en dépend, et le vérificateur refuse qu'un accès mutable ou un move du propriétaire tombe dans cette région. Depuis l'édition 2018, l'analyse NLL (non-lexical lifetimes) arrête la région à la **dernière utilisation réelle** de la référence, et non à la fin du bloc lexical. Cela explique pourquoi ce code compile :
+
+```rust
+let mut v = vec![1, 2, 3];
+let first = &v[0];     // emprunt partagé de `v`
+println!("{first}");   // dernière utilisation de `first`
+v.push(4);             // OK : l'emprunt est terminé, `v` redevient libre
+```
+
+Alors que celui-ci est refusé, car `first` est encore utilisé après le `push` :
+
+```rust
+let mut v = vec![1, 2, 3];
+let first = &v[0];
+v.push(4);             // erreur E0502 : `v` est déjà emprunté
+println!("{first}");   // `first` est encore vivant ici
+```
+
+La raison n'est pas arbitraire : `push` peut réallouer le buffer du `Vec`, ce qui libérerait l'ancien et laisserait `first` pointer sur de la mémoire libérée — un use-after-free en C/C++. Comme `push` prend `&mut self`, l'unicité de l'emprunt mutable interdit précisément cette combinaison. Le message du compilateur relie les deux emprunts :
+
+```text
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> src/main.rs:3:5
+  |
+2 |     let first = &v[0];
+  |                  - immutable borrow occurs here
+3 |     v.push(4);
+  |     ^^^^^^^^^ mutable borrow occurs here
+4 |     println!("{first}");
+  |               ------- immutable borrow later used here
+```
+
+Les corrections reflètent le problème réel : copier la valeur (`let first = v[0];` pour un `i32`), terminer la lecture avant la mutation, ou utiliser un indice plutôt qu'une référence si l'on doit modifier la collection ensuite. La même règle explique le refus classique de muter une collection pendant qu'on l'itère (`for x in &v { v.push(*x); }` échoue avec E0502) : l'itérateur détient un emprunt partagé pendant toute la boucle. Pour muter des éléments sans conflit, on utilise `iter_mut`, et pour obtenir deux sous-tranches mutables disjointes, `split_at_mut`. L'exclusivité de `&mut` autorise aussi `rustc` et LLVM à marquer la référence `noalias` : le compilateur peut optimiser des lectures et des écritures en supposant qu'aucune autre référence ne touche la donnée, ce qui serait invalide avec des pointeurs C aliasés.
+
+Un point souvent mal compris est qu'un `&mut T` n'est pas « un pointeur mutable » au sens C : c'est une **capacité temporaire exclusive** sur une donnée. On peut le déplacer, le réemprunter (`&mut *r` ou passage direct à une fonction, qui crée un nouveau loan de durée plus courte), le convertir en `&T`, mais on ne peut pas le dupliquer. Le réemprunt explique qu'une méthode prenant `&mut self` puisse appeler une autre méthode `&mut self` : le compilateur crée un emprunt imbriqué dont la portée est l'appel.
 
 Conséquences pratiques :
 
@@ -44,6 +103,23 @@ Conséquences pratiques :
 - **`'static`** : une référence valable pour toute la durée du programme (littéraux, `Box::leak`, données statiques) ; ne signifie pas « éternel » au sens de la mémoire infinie, mais une durée de vie qui ne dépend pas d'une frame. `T: 'static` pour un type signifie qu'il ne contient pas de références empruntées à des données de durée de vie plus courte ; c'est souvent requis par les threads et les runtimes async.
 - **`Cow<'a, str>`** : emprunte si possible, possède si une modification est nécessaire (`Cow::Borrowed`/`Cow::Owned`). Utile pour les parseurs, la normalisation et les API qui veulent éviter les copies.
 
+**Slices et fat pointers.** `&[T]` et `&str` ne sont pas de simples pointeurs : ce sont des **pointeurs épais** (fat pointers) composés d'une adresse et d'une longueur (deux mots sur 64 bits). La longueur est ce qui permet de connaître les bornes sans terme sentinelle et de vérifier les accès ; elle explique aussi pourquoi `size_of::<&str>() == 16` et pourquoi passer `&[T]` par valeur ne copie que l'adresse et la longueur, pas les éléments. Une `&str` est en outre un `&[u8]` dont le contenu est garanti être de l'UTF-8 valide : cette invariant est maintenu par les API `str`/`String` et c'est pourquoi découper une `&str` sur une frontière de caractère valide reste sans copie, tandis qu'un `&[u8]` arbitraire doit être validé avec `std::str::from_utf8` avant de devenir une `&str`.
+
+**Lifetimes : ce qu'elles font et ne font pas.** Une annotation `'a` n'allonge ni ne raccourcit rien à l'exécution ; elle déclare une contrainte que le compilateur vérifie : « cette référence est valable pendant au moins `'a` ». Les trois règles d'élision sont mécaniques : chaque référence en entrée reçoit une lifetime distincte ; s'il n'y a qu'une référence en entrée, la sortie prend la sienne ; s'il y a `&self` ou `&mut self`, la sortie prend la lifetime de `self`, ce qui permet à une méthode de retourner une vue sur un champ stocké. Quand aucune règle ne s'applique (plusieurs entrées, sortie référencée), il faut écrire la relation explicite : `fn pick<'a>(x: &'a str, y: &'a str) -> &'a str` indique que la sortie peut venir de l'une ou l'autre et vivra aussi longtemps que la plus courte des deux.
+
+**Pourquoi on ne peut pas retourner une référence vers un local.** Le code ci-dessous ne compile pas, pour une raison de fond et non de syntaxe :
+
+```rust
+fn bad() -> &String {
+    let s = String::from("local");
+    &s // error[E0515]: cannot return reference to local variable `s`
+}
+```
+
+Le buffer `s` est libéré à la fin de `bad` ; toute référence retournée pointerait sur de la mémoire libérée. Une lifetime explicite ne peut pas « sauver » ce code : elle ne fait que décrire une durée de vie qui n'existe pas. Les solutions sont de retourner la valeur possédée (`String`), de faire emprunter un buffer fourni par l'appelant (`fn parse<'a>(input: &'a str) -> Token<'a>`), ou de retourner un indice/slice calculé sur une entrée qui vit plus longtemps. C'est exactement le contrat d'un lexer zéro-copie : la lifetime des tokens est liée à celle du buffer d'entrée, et le compilateur refuse de laisser les tokens survivre au buffer. Pour `T: 'static`, retenez qu'il s'agit d'une borne sur les **références contenues** dans `T` : un `String` ou un `Vec<u8>` est `'static` même s'il est alloué dynamiquement, car il ne contient aucune référence empruntée ; en revanche `&'a str` n'est `'static` que si `'a` l'est.
+
+**Structs emprunteuses et collections.** Une struct `Token<'a> { text: &'a str }` ne peut pas être stockée dans une structure qui survit au buffer emprunté, et un `Vec<Token<'a>>` hérite de la même contrainte. C'est le compilateur qui propage la lifetime à travers champs, génériques et collections : un `Vec<&'a str>` est lié à `'a` parce que son paramètre de type contient `'a`. Si l'on veut détacher les tokens du buffer, il faut soit copier les données (`String`), soit partager la propriété du buffer avec un type à comptage de références (`Bytes`, `Arc<str>`, `Rc<str>`) : la slice empruntée devient alors une vue sur un buffer dont la durée de vie est gérée par le compteur, ce qui supprime la contrainte de lifetime au prix d'un comptage atomique ou non et d'une allocation partagée.
+
 **Éviter les pièges** : `RefCell`/`Cell` déplacent les vérifications à l'exécution (panique si emprunt mutable concurrent dans le même thread) ; `Rc<RefCell<T>>` est souvent un signe d'architecture à revoir (cycles, runtime borrow panics). Pour les graphes, préférez des indices dans un `Vec` ou un arena. Pour partager entre threads, `Arc<Mutex<T>>` est correct mais peut créer de la contention ; les canaux et la propriété unique sont souvent mieux.
 
 ## 1.3 Concevoir avec le borrow checker
@@ -56,6 +132,31 @@ Les conflits du borrow checker viennent souvent de vouloir stocker des référen
 4. **Utiliser `split_at_mut`/`chunks_mut`** pour obtenir plusieurs emprunts mutables disjoints d'une slice ; `iter_mut` pour les éléments.
 5. **Interior mutability** (`Cell`, `RefCell`, `Mutex`) seulement quand la sémantique l'exige, en documentant les coûts et les risques.
 6. **`Option::take`/`mem::replace`** pour sortir une valeur d'un champ mutable sans violer l'aliasing.
+
+**Emprunts disjoints de champs.** Le compilateur sait que deux champs d'une même struct sont des emplacements distincts : il autorise un emprunt partagé sur l'un et un emprunt mutable sur l'autre tant que l'accès se fait directement par champ. C'est ce qui permet d'écrire une méthode de lecture/avancement sans copier le buffer :
+
+```rust
+struct Cursor<'a> {
+    input: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Cursor<'a> {
+    fn next(&mut self) -> Option<u8> {
+        let byte = *self.input.get(self.pos)?;
+        self.pos += 1;
+        Some(byte)
+    }
+}
+```
+
+Ici, `self.input` est lu de façon partagée et `self.pos` est modifié ; comme ce sont deux champs distincts, l'emprunt de `self.input` ne bloque pas l'écriture de `self.pos`. En revanche, si `next` appelait une méthode `fn helper(&mut self)` pendant que `self.input` est encore emprunté, le compilateur refuserait : l'appel emprunte **tout** `self` de manière mutable, et il ne peut pas prouver que `helper` ne touche pas à `input`. La solution est alors de borner l'emprunt à la valeur copiée, de passer explicitement les champs disjoints à une fonction libre, ou de restructurer les types pour que chaque méthode ne manipule qu'un sous-état. Cette distinction entre « emprunt par champ » et « emprunt de `self` entier » explique beaucoup de conflits qui paraissent absurdes de l'extérieur.
+
+**Sortir une valeur sans aliasing.** Pour remplacer le contenu d'un champ tout en le laissant valide, `std::mem::replace(&mut slot, new_value)` échange les deux valeurs et retourne l'ancienne, tandis que `Option::take(&mut self.field)` remplace un `Option<T>` par `None` et rend l'ancien `Some(v)`. Ces opérations déplacent proprement la propriété et évitent les `clone()` inutiles ou les indices intermédiaires. De la même manière, pour retirer un élément d'un `Vec` sans décaler toute la fin, `Vec::swap_remove` échange l'élément avec le dernier puis le dépile, ce qui modifie l'ordre mais reste en O(1) ; pour un parcours complet avec suppression, `retain` évite les conflits d'emprunt en encapsulant l'itération. Ces primitives sont la traduction directe des règles d'ownership dans la bibliothèque standard : elles ne contournent pas le borrow checker, elles expriment des opérations que le compilateur peut vérifier.
+
+**Indices plutôt que références.** Dans un graphe, un arbre ou un parseur avec des nœuds qui se pointent entre eux, stocker des `&Node` exige de prouver que tous les nœuds vivent plus longtemps que la structure, ce qui est rarement possible et mène aux cycles de `Rc<RefCell<_>>`. Stocker des `usize` ou des newtypes (`struct NodeId(u32);`, avec `#[derive(Copy, Clone, Eq, PartialEq, Hash)]`) dans un `Vec<Node>` centralise la propriété : les liens deviennent des indices, la suppression se fait par `swap_remove` ou par une arena générationnelle (`slotmap`, `generational-arena`) qui détecte les indices périmés. Le coût est une vérification de borne et un accès indirect à l'arène ; le gain est une structure `Send`, sans comptage de références ni panique d'emprunt runtime, qui reste facile à sérialiser et à tester. Pour les API publiques, un newtype d'indice empêche par ailleurs de mélanger un `NodeId` et un `EdgeId` — un bug de type classique qui compile avec des `usize` nus.
+
+**Ce que coûte `RefCell`.** `RefCell<T>` déplace la vérification des règles d'aliasing à l'exécution : `borrow()` renvoie un `Ref<T>` et `borrow_mut()` un `RefMut<T>` ; si un `borrow_mut` est demandé alors qu'un emprunt est actif, le programme panique. Cela permet d'écrire des structures où la relation de propriété n'est pas connue statiquement (par exemple un cache partagé dans un même thread), mais le contrat n'est plus garanti par le compilateur : un panique peut survenir sur un chemin d'exécution rare, et le type reste `!Sync`, donc inutilisable entre threads. `Rc<RefCell<T>>` ajoute les cycles de comptage (deux nœuds qui se référencent ne sont jamais libérés), les fuites mémoire et une perte de clarté sur qui possède quoi. Avant d'y recourir, se demander si les données peuvent être possédées par un parent unique avec des indices, si l'écriture peut être différée en collectant des commandes puis en les appliquant, ou si un canal vers un propriétaire unique (acteur) ne simplifie pas le modèle. `Mutex`/`RwLock` jouent le même rôle de vérification runtime mais avec synchronisation pour le multi-thread, et avec le même coût de panique/backpressure potentielle.
 
 ## 1.4 TP 1 — Parseur de tokens zéro-copie
 

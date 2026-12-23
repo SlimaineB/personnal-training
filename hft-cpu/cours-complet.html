@@ -373,7 +373,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="#module-3-caches-et-localite">Module 3 — Caches et localité</a>
@@ -445,7 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="#module-10-concevoir-et-exploiter-un-chemin-critique-hft">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -668,6 +670,7 @@ Les réglages présentés (isolation de cœurs, désactivation de C-states, <cod
 <li><strong>laisser fuir l'alpha</strong> : un signal d'arbitrage ou de <em>momentum</em> se périme en quelques dizaines de microsecondes.</li>
 </ul>
 <p>En HFT, la compétition n'est pas seulement « qui a le meilleur modèle » : c'est <strong>qui traite l'événement le plus tôt, avec le moins de variance</strong>. Un système dont la latence médiane est de 2 µs mais qui produit des pics à 80 µs une fois par minute perdra sur les moments qui comptent, car les pics arrivent justement lors des rafales de marché, des changements de volatilité et des événements réseau.</p>
+<p>Le mécanisme économique derrière cette course est simple à formaliser. Le carnet d'ordres d'une bourse est un objet séquentiel : les messages sont horodatés et traités dans un ordre total par le matching engine. À un niveau de prix donné, la priorité est d'abord le temps d'arrivée, puis éventuellement le volume. Deux participants qui envoient un ordre au même prix à 3 µs d'intervalle n'ont pas une chance « presque égale » : le premier est dans la file, le second attend derrière. Si le flux suivant consomme la liquidité, le premier est exécuté et le second non. De même, lorsqu'un ordre de marché arrive, les teneurs de marché plus rapides annulent leur quote avant que le prix ne traverse ; le teneur plus lent voit son ordre exécuté précisément au moment où le prix devient défavorable. La latence n'est donc pas une qualité abstraite : elle détermine la probabilité d'être au bon endroit de la file et d'éviter la sélection adverse. C'est pour cela qu'on raisonne en <strong>distribution conditionnelle aux moments actifs</strong> : la latence pendant une rafale compte davantage que la latence pendant un marché calme, et un percentile global mélangeant les deux peut masquer le comportement critique.</p>
 <p>La latence a donc deux composantes à optimiser séparément :</p>
 <ol>
 <li><strong>La latence centrale</strong> (médiane, p50) : elle reflète le coût moyen du chemin critique — nombre d'instructions, accès mémoire, appels système, copies.</li>
@@ -756,6 +759,8 @@ Bourse
 </tbody>
 </table></div>
 <p>La somme d'un budget réaliste se situe aujourd'hui souvent entre <strong>1 et 5 µs</strong> pour un chemin critique très optimisé, et entre <strong>10 et 100 µs</strong> pour un système classique en espace utilisateur avec pile noyau. Les acteurs les plus rapides descendent sous la microseconde sur certaines étapes grâce à du matériel dédié (FPGA, NIC intelligente), mais le coût d'ingénierie et de validation croît brutalement.</p>
+<p>Prenons un scénario chiffré pour voir comment les étages se composent réellement. Supposons un chemin kernel bypass sur un serveur colocalisé : réception NIC et DMA 350 ns, polling et désencapsulation 250 ns, décodage binaire 300 ns, mise à jour du carnet 450 ns, décision de stratégie 200 ns, contrôle de risque 100 ns, encodage et émission 350 ns. La somme des médianes vaut 2 000 ns, soit 2 µs. Ce chiffre n'est pas la latence p99. Chaque étage a sa propre queue : si la mise à jour du carnet rate la LLC dans 1 % des cas et coûte alors 2 µs de plus, et si le décodage subit un défaut de page ou une IRQ à 5 µs une fois sur mille, la somme des queues ne s'additionne pas linéairement mais le p99 du chemin complet se situe plutôt autour de 5 à 8 µs, et le p99.9 peut dépasser 20 µs. Autrement dit, un budget en médianes donne une intuition du coût moyen, pas une garantie sur la queue. Pour dimensionner un SLA, il faut mesurer la distribution <strong>par étage</strong> sur la même charge, puis vérifier empiriquement la distribution de bout en bout : les queues ne sont pas indépendantes, et un même événement (une migration de page, une rafale de marché) peut dégrader plusieurs étages à la fois.</p>
+<p>La <strong>loi de Little</strong>, $L = \lambda W$, donne un deuxième outil de raisonnement. Si un flux de 100 000 messages par seconde traverse un étage dont le temps de séjour moyen est de 20 µs, le nombre moyen d'éléments en cours vaut $100\,000 \times 20\cdot10^{-6} = 2$. Si la latence double à cause d'une contention, le nombre en vol double à débit constant ; si le débit entrant reste le même alors que le service ralentit, la file d'attente croît au rythme de la différence entre arrivées et départs. Un buffer dimensionné pour « le débit moyen » sans marge de latence se remplit donc pendant les rafales, et une fois plein, la politique de rejet ou de blocage détermine la perte. La loi de Little ne prédit pas la forme de la queue, mais elle relie trois grandeurs que l'on peut mesurer séparément : débit, temps de séjour et occupation.</p>
 <p><strong>Débit ou latence ?</strong> On ne peut pas maximiser les deux au même moment. Le <em>batching</em> (traiter 10 paquets à la fois) améliore le débit et l'efficacité CPU mais ajoute l'attente du dernier paquet du lot. Le polling permanent (<code>busy polling</code>) réduit la latence de réveil mais consomme un cœur entier et de l'énergie. En HFT, on privilégie la latence <strong>bornée</strong> et le débit <strong>suffisant</strong> : traiter un flux soutenu sans construire de files qui explosent en cas de rafale. La <strong>loi de Little</strong> rappelle que le nombre moyen d'éléments dans un système est le produit du débit par le temps de séjour : si le temps de séjour double, la file double à débit constant, jusqu'à saturation.</p>
 <h2 id="13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</h2>
 <h3 id="distribution-et-percentiles">Distribution et percentiles</h3>
@@ -802,6 +807,8 @@ Bourse
 </tbody>
 </table></div>
 <p><strong>Combien d'échantillons ?</strong> Pour estimer un p99.9 de façon raisonnable, il faut au moins plusieurs milliers d'observations, idéalement des dizaines de milliers ou plus. Un p99.99 stable demande des centaines de milliers d'échantillons sur des heures. Si vous mesurez 500 ordres, le p99.9 est la 1re ou la 2e pire valeur : vous ne mesurez pas le p99.9, vous mesurez le hasard.</p>
+<p>Le calcul derrière cette règle est utile à refaire. Pour un quantile $q$, le nombre d'observations attendues au-dessus du seuil est $N(1-q)$. Avec $N = 10\,000$ et $q = 0{,}999$, on attend environ 10 observations dans la queue : l'estimation de la valeur du percentile est encore bruitée, mais l'ordre de grandeur de la queue est visible. Avec $N = 1\,000\,000$, on en attend 1 000, et une variation de quelques dizaines d'exceptions ne déplace plus beaucoup le seuil. Avec $N = 500$, on attend 0,5 observation : le « p99.9 » tombe sur le maximum ou l'avant-dernier maximum, et changer un seul événement le déplace arbitrairement. En pratique, les percentiles élevés ne sont pas des propriétés intrinsèques du code mais des statistiques d'échantillon : publiez toujours $N$, la durée de la fenêtre, la charge et le seuil exact utilisé pour la troncature éventuelle des valeurs aberrantes. Si vous tronquez les latences à 1 ms dans l'histogramme, dites-le, car cela change la lecture de la queue.</p>
+<p>Un exemple de <em>coordinated omission</em> permet de mesurer l'ampleur du biais. Un générateur envoie une requête toutes les 100 µs pendant 10 secondes, soit 100 000 requêtes. Une pause de 10 ms survient : pendant cette pause, 100 échéances ne sont jamais émises si le générateur attend chaque réponse. Le système enregistre 99 900 requêtes avec une latence normale et une seule requête avec une latence de 10 ms. Sur 100 000 échantillons, le p99.9 correspond aux 100 observations les plus élevées : avec la mesure biaisée, une seule valeur élevée est disponible et le seuil estimé reste proche des latences normales, alors qu'une mesure corrigée produirait 100 échantillons à 10 ms et placerait le p99.9 dans cette queue. Le biais peut ainsi déplacer le p99.9 d'un facteur plusieurs sans qu'aucune requête n'ait été perdue. La correction consiste à enregistrer pour chaque échéance planifiée l'heure prévue et l'heure réelle de traitement : la latence corrigée est l'heure de fin moins l'heure prévue, et les échéances manquées produisent des échantillons de latence élevée même si aucune requête n'a été envoyée.</p>
 <h3 id="coordinated-omission-et-boucles-de-mesure">Coordinated omission et boucles de mesure</h3>
 <p>Le <strong>coordinated omission</strong> se produit quand le système est ralenti par une pause et que la mesure « saute » les événements qui auraient dû arriver pendant cette pause. Exemple classique : un générateur envoie un tick toutes les 100 µs et attend la réponse avant d'envoyer le suivant. Si une pause de 10 ms survient, le générateur n'envoie rien pendant la pause, et l'histogramme enregistre une seule latence élevée au lieu des 100 événements manqués. La queue de latence est sous-estimée.</p>
 <p>Solution : mesurer en <strong>boucle ouverte</strong> (générer ou recevoir à intervalle planifié et horodater l'heure prévue et l'heure réelle) ou corriger les mesures en enregistrant l'écart entre l'échéance et l'événement traité. En production, l'horodatage matériel du NIC et l'horodatage applicatif donnent deux points fiables ; le reste est une estimation de la file d'attente.</p>
@@ -829,6 +836,7 @@ inline uint64_t tsc_end() {
 }
 </code></pre>
 <p>Pour mesurer une petite fonction, le coût de l'horodatage lui-même (quelques dizaines de cycles) doit être soustrait ou rendu négligeable. <code>rdtsc</code> peut être réordonné par le processeur autour de la charge mesurée ; <code>lfence</code> avant/après ou <code>rdtscp</code> limite ce réordonnancement. Pour des intervalles de quelques nanosecondes, la précision est mauvaise ; pour des fonctions de centaines de cycles, elle est excellente.</p>
+<p>Ce point mérite d'être détaillé car il est la source d'erreurs systématiques dans les benchmarks. Le TSC est un compteur matériel qui compte à la fréquence nominale du processeur (par exemple <code>TSC_MHz = 2500</code>), pas à la fréquence instantanée du cœur. Un cœur qui tourne à 3,8 GHz exécute environ 1,52 cycle cœur par tick TSC ; à 2,2 GHz, il en exécute 0,88. Quand vous lisez <code>rdtsc</code> avant et après une fonction, la différence est en ticks TSC, et <code>delta_ticks / 2.5</code> donne des nanosecondes si le TSC est bien 2,5 GHz. En revanche, si vous voulez comparer au nombre de cycles d'exécution du cœur, il faut multiplier par le rapport de fréquences ou lire les compteurs PMU <code>cycles</code> et <code>ref-cycles</code> : <code>ref-cycles</code> suit la fréquence de référence, <code>cycles</code> celle du cœur. Un même code de 1 000 cycles cœur dure 263 ns à 3,8 GHz et 455 ns à 2,2 GHz ; exprimé en ticks TSC à 2,5 GHz, il mesure respectivement 658 et 1 138 ticks. C'est pourquoi un benchmark qui change de fréquence sans le dire semble « ralentir » alors que le nombre de cycles est identique. Le coût de <code>lfence</code> et de <code>rdtscp</code> lui-même est de l'ordre de quelques dizaines de cycles ; pour une fonction de 200 cycles, l'instrumentation peut représenter 10 à 30 % du temps mesuré. Mesurez le coût d'une paire vide (<code>begin(); end();</code>) et soustrayez-le, ou évitez d'instrumenter chaque itération si la fonction est très courte. Attention aussi au fait que <code>rdtsc</code> n'est pas une barrière de mémoire complète : sans <code>lfence</code>, le CPU peut charger des données de la fonction avant la lecture du compteur, ce qui sous-estime la latence des accès mémoire justement là où on veut la mesurer.</p>
 <p><strong>TSC et fréquence :</strong> <code>perf stat</code> distingue <code>cycles</code> (cycles du cœur) et <code>ref-cycles</code> (référence). Un code qui prend 1 000 cycles à 2,5 GHz dure 400 ns ; le même code à 3,8 GHz dure 263 ns. Si le governor change de fréquence pendant la mesure, vos résultats deviennent incomparables. Pour les benchmarks, fixez la fréquence ou verrouillez le gouvernor (Module 7), et documentez la fréquence réelle (<code>turbostat</code> donne la fréquence effective).</p>
 <h3 id="horloge-monotone-et-horodatage-materiel">Horloge monotone et horodatage matériel</h3>
 <p><code>clock_gettime(CLOCK_MONOTONIC_RAW, ...)</code> est implémenté via vDSO : pas d'appel système, mais un coût de l'ordre de 15-30 ns et une précision dépendante de la source d'horloge. Pour le P&amp;L et la corrélation avec la bourse, la référence est l'<strong>horodatage matériel</strong> : NIC avec PTP, commutateurs et horloges de bourse. Il faut alors soigner la synchronisation (PTP, phc2sys, vérification de l'offset et de la dérive) et savoir quel timestamp est pris (avant/après la désérialisation, à la sortie du PHY, etc.).</p>
@@ -870,6 +878,7 @@ inline uint64_t tsc_end() {
 </tbody>
 </table></div>
 <p><strong>Protocole minimal</strong> : (1) isoler la machine de toute charge non nécessaire ; (2) épingler le processus de mesure et la cible sur des cœurs dédiés ; (3) fixer la fréquence ou mesurer la fréquence à chaque run ; (4) faire un warmup suffisant pour charger le code et les données ; (5) alterner A/B (A, B, A, B) pour annuler la dérive thermique et les effets de cache ; (6) répéter le run et publier la variabilité entre runs ; (7) conserver les histogrammes bruts.</p>
+<p>Le warm-up n'est pas une formalité : au premier passage, le code et les données froides paient des défauts de page, des remplissages de TLB, des chargements de lignes dans L1/L2/L3 et l'entraînement des prédicteurs de branche. Sur un banc de 20 000 itérations, les premières centaines d'itérations peuvent être deux à dix fois plus lentes et contaminer le p99 si elles sont incluses. Le nombre d'itérations de chauffe doit couvrir au moins la taille des structures utilisées et laisser les préfetcheurs stabiliser leur état. Inversement, un warm-up trop long peut masquer une pathologie réelle (par exemple une allocation paresseuse qui ne se produit qu'au premier événement) : si le comportement en production inclut des démarrages à froid ou des reprises après incident, mesurez aussi ce cas séparément. L'alternance A/B/B/A répond à un autre biais : la fréquence et la température dérivent au cours d'une session, et un run A toujours en premier peut sembler plus rapide grâce à un turbo plus élevé ou des caches plus propres. Enfin, comparez toujours la dispersion entre runs à l'écart que vous cherchez à mesurer : un gain de 5 % sur un banc dont la variabilité inter-runs est de 10 % n'est pas démontré. Pour les microbenchmarks, publiez au minimum la médiane, le p99 et l'écart entre le meilleur et le pire run dans des conditions documentées ; pour les mesures de production, conservez les histogrammes bruts afin de pouvoir recalculer les percentiles et détecter une dérive de distribution.</p>
 <blockquote>
 <p><strong>Piège — le banc qui mesure le banc</strong>
 Un benchmark qui alloue dynamiquement, écrit sur stdout, fait des appels système ou mesure avec une horloge coûteuse sur chaque événement mesure surtout le coût de son instrumentation. Vérifiez que la latence observée ne s'effondre pas quand vous retirez l'instrumentation, et que l'ordre de grandeur est cohérent avec le nombre d'instructions et les accès mémoire attendus.</p>
@@ -1018,6 +1027,7 @@ taskset -c 4 ./bench
 </ol>
 <p><strong>Misprediction de branche</strong> : une branche conditionnelle imprévisible coûte couramment de l'ordre de <strong>15 à 25 cycles</strong> sur les architectures modernes (à vérifier avec <code>perf stat -e branch-misses</code>). Un <code>if</code> sur un événement de marché aléatoire peut donc coûter plus cher que le calcul qu'il protège. Techniques : branches sans condition (<em>branchless</em>), tables de correspondance, données triées, traitement par lots, <code>cmov</code> généré par le compilateur, ou acceptation explicite du coût.</p>
 <p><strong>Débit vs latence des instructions</strong> : une addition a une latence de 1 cycle et un débit de plusieurs par cycle ; une division entière a une latence de plusieurs dizaines de cycles et un débit faible. Pour le chemin critique, la <strong>chaîne de dépendances</strong> compte souvent plus que le nombre total d'instructions : une boucle de 100 additions dépendantes prend ~100 cycles, alors que 100 additions indépendantes peuvent s'exécuter en une fraction de cela. Le compilateur et le CPU réordonnent les indépendantes ; ils ne peuvent pas casser une dépendance de données.</p>
+<p>Pour rendre ce mécanisme concret, prenons une boucle de calcul de checksum ou de mise à jour de prix. Chaque itération lit un tableau, applique une multiplication et un XOR, puis réinjecte le résultat dans l'itération suivante. La dépendance de données impose une latence égale au produit de la longueur de la chaîne de dépendances par la latence de l'opération critique : si la multiplication a une latence de 3 cycles et que la chaîne comporte 1 000 itérations dépendantes, le plancher est de 3 000 cycles, quelle que soit la largeur du CPU. Le même travail écrit avec quatre accumulateurs indépendants peut utiliser quatre ports d'exécution en parallèle et descendre près de 750 cycles, à condition que le compilateur accepte de réordonner et que les boucles soient dépliées. C'est typiquement le rôle du <em>loop unrolling</em> et des accumulateurs multiples : ne pas réduire le nombre d'opérations, mais casser la chaîne de dépendances. À l'inverse, un code qui additionne des valeurs indépendantes mais les stocke dans une même variable globale dépendante d'un accès mémoire peut rester bloqué sur le store-to-load forwarding. Le même raisonnement s'applique aux branches : le prédicteur apprend les motifs réguliers et les historiques, mais un événement de marché aléatoire produit une suite de décisions imprévisibles. Un <code>if</code> dont la condition dépend du prix courant peut donc coûter 15 à 25 cycles de vidage de pipeline à chaque mauvaise prédiction, même si le corps du <code>if</code> ne contient qu'une addition. La transformation en <code>cmov</code> ou en calcul sans branche supprime ce coût en exécutant les deux chemins, ce qui est gagnant quand le calcul est court et la branche imprévisible. Le compilateur décide parfois seul d'utiliser <code>cmov</code>, mais son choix dépend de l'optimisation et de la cible ; l'inspection de l'assembleur reste nécessaire.</p>
 <p><strong>Top-down</strong> : pour savoir si un code est limité par le front-end, l'exécution, la mémoire ou les mauvaises spéculations, on utilise l'analyse <em>top-down</em> (<code>perf stat --topdown</code> ou des événements <code>topdown.*</code> selon CPU). Les quatre catégories sont :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1056,6 +1066,7 @@ taskset -c 4 ./bench
 <p>$$T = \frac{N_{\text{cycles}}}{f}$$</p>
 <p>Optimiser la latence peut donc passer par <strong>réduire les cycles</strong> (code, cache, TLB) ou <strong>augmenter la fréquence</strong> (turbo, refroidissement, governor). Les deux interagissent : une charge vectorielle intense ou un nombre élevé de cœurs actifs peut réduire la fréquence turbo. Un code qui consomme moins de cycles peut aussi permettre un turbo plus élevé, surtout s'il utilise moins de cœurs simultanément.</p>
 <p><strong>IPC</strong> (<em>instructions per cycle</em>) = instructions retirées / cycles. Un IPC élevé n'est pas une fin en soi : un code qui exécute 10 000 instructions à IPC 4 peut être plus lent qu'un code qui en exécute 500 à IPC 1,5. Mesurez toujours la latence de bout en bout de l'étage, puis regardez les compteurs pour comprendre.</p>
+<p>Appliquons la formule à un exemple chiffré. Un étage de décodage A exécute 500 instructions utiles à IPC 1,5, soit 333 cycles ; à 3 GHz, cela dure environ 111 ns. Un étage B exécute 10 000 instructions à IPC 4, soit 2 500 cycles, soit environ 833 ns. B a un « meilleur IPC » et pourtant il est sept fois plus lent. De même, comparer deux implémentations uniquement par leur nombre d'instructions est insuffisant : celle qui fait 500 instructions peut être bloquée à 1,5 IPC par une chaîne de dépendances ou des cache misses, tandis qu'une version vectorisée fait moins d'instructions mais peut saturer un port d'exécution ou déclencher des transitions de fréquence. L'IPC est un symptôme, pas une cible : il indique si le pipeline est bien alimenté, mais la métrique de décision reste le temps par événement et sa distribution. Un IPC très bas avec peu de cache misses signale souvent des dépendances de données ou des mauvaises prédictions de branche ; un IPC bas avec beaucoup de <code>stalled-cycles-backend</code> signale la mémoire ; un IPC bas avec frontend bound signale le décodage, les instructions trop longues ou des sauts fréquents. Le diagnostic doit toujours associer le compteur au code et à la charge, pas à une moyenne abstraite.</p>
 <p>Sur les serveurs multi-cœurs, la fréquence n'est pas uniforme : elle dépend du nombre de cœurs actifs, de la puissance, de la température, des limites de package et de la qualité du refroidissement. En HFT, on privilégie souvent des fréquences plus basses mais <strong>stables</strong> plutôt qu'un turbo agressif qui varie avec la charge et crée du jitter. C'est un arbitrage à mesurer sur votre charge réelle.</p>
 <h2 id="23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</h2>
 <p>La topologie réelle est la carte qui détermine où placer les threads, les buffers, les IRQ et les files NIC. Ne la supposez jamais : lisez-la.</p>
@@ -1067,6 +1078,7 @@ cat /sys/devices/system/cpu/cpu*/topology/thread_siblings_list
 </code></pre>
 <p><strong>SMT</strong> (<em>Simultaneous Multithreading</em>, Hyper-Threading chez Intel) : deux threads logiques partagent le cœur physique et ses ressources (L1/L2, ports d'exécution, BTB, buffers). Un thread seul peut utiliser tout le cœur ; deux threads qui travaillent en même temps se disputent les ressources et créent de la variabilité. Pour un chemin critique, les options sont : (a) désactiver SMT (<code>nosmt</code> ou BIOS) pour maximiser la prévisibilité ; (b) laisser SMT activé mais placer les threads critiques sur des cœurs physiques distincts, jamais sur les deux frères SMT du même cœur ; (c) réserver les frères SMT à des tâches non critiques. Vérifiez toujours <code>thread_siblings_list</code> : le numéro logique ne suffit pas, la numérotation dépend de la plateforme.</p>
 <p><strong>LLC</strong> (<em>Last Level Cache</em>, généralement L3) : partagé entre les cœurs d'un socket, parfois entre plusieurs <em>slices</em> (anneaux Intel, CCD/CCX AMD). Deux cœurs qui partagent la même LLC communiquent plus vite et se disputent le même cache ; deux cœurs sur des CCD différents ont une latence de cohérence plus élevée et un cache séparé. Sur AMD EPYC, chaque CCD regroupe plusieurs cœurs et sa propre L3 ; sur Intel, la LLC est souvent partagée à l'échelle du socket avec des tranches. <code>lstopo</code> et <code>lscpu -e</code> montrent les nœuds ; les compteurs <code>perf</code> et des benchmarks de latence confirment le coût réel des traversées.</p>
+<p>Un exemple de lecture concrète : <code>lscpu -e</code> peut afficher <code>CPU=4 CORE=2 SOCKET=0 NODE=0</code> et <code>CPU=5 CORE=2 SOCKET=0 NODE=0</code>, ce qui signifie que les CPU logiques 4 et 5 sont deux frères SMT du même cœur physique. Si vous placez un producteur sur CPU 4 et un consommateur sur CPU 5 en pensant utiliser « deux cœurs », ils partagent L1, L2, le TLB et les ports d'exécution : le producteur et le consommateur se disputent le même matériel, et un thread peut ralentir l'autre de façon non déterministe. Il faut choisir des cœurs physiques distincts, par exemple CPU 4 et CPU 6 si <code>CORE</code> diffère, ou désactiver SMT. De même, deux cœurs portant des numéros <code>CORE</code> différents mais appartenant à des CCD différents n'ont pas la même relation : ils ne partagent pas la L3 et toute communication passe par l'interconnexion du socket. Sur les CPU hybrides, <code>lscpu -e</code> peut exposer une colonne de type de cœur (<code>Core</code>/<code>Atom</code> selon les versions) ; placer un thread critique sur un E-core baisse la fréquence et peut modifier les latences d'accès mémoire, même si le noyau peut migrer le thread entre types si l'affinité n'est pas stricte. Enfin, la fréquence uncore (<code>UNCORE</code> dans <code>turbostat</code>) peut être réglée indépendamment des cœurs : une fréquence uncore basse augmente la latence de la LLC et de la mémoire sans que les fréquences des cœurs le montrent. Vérifiez donc à la fois la fréquence des cœurs et celle de l'uncore avant de conclure qu'un ralentissement vient du code.</p>
 <p><strong>NUMA</strong> : chaque socket (ou parfois chaque groupe de cœurs, <em>sub-NUMA clustering</em>) a son contrôleur mémoire. Accéder à la mémoire d'un autre nœud passe par l'interconnexion inter-sockets : latence et bande passante dégradées. Voir Module 5. Pour la topologie, retenez qu'un thread doit être placé sur un cœur du nœud où sont ses buffers, ses files NIC et ses interruptions.</p>
 <p><strong>CPU hybrides (P/E cores)</strong> : certaines générations Intel combinent cœurs performance et efficacité, avec des jeux d'instructions et des fréquences différents. Pour un chemin critique HFT, on évite les cœurs E (fréquence et latence moindres) et on vérifie que le placement ne migre pas vers eux. <code>lscpu -e</code> expose le type de cœur sur les plates-formes concernées.</p>
 <p><strong>Fréquence uncore</strong> : la fréquence de l'anneau, du contrôleur mémoire et du cache de dernier niveau peut être réglée séparément (sur certains CPU). Une fréquence uncore basse peut augmenter la latence LLC et mémoire même si les cœurs sont rapides.</p>
@@ -1078,6 +1090,7 @@ cat /sys/devices/system/cpu/cpu*/topology/thread_siblings_list
 <li><strong>MDS/TAA</strong> : vidage des buffers lors des changements de contexte, coût visible sur des IA/O et des context switches élevés.</li>
 <li><strong>GDS/RFDS</strong> : mitigations liées aux registres vectoriels et aux fautes, coût sur certaines charges.</li>
 </ul>
+<p>Le mécanisme aide à prédire où le coût apparaîtra. KPTI maintient deux ensembles de tables de pages, un pour l'espace utilisateur et un pour le noyau, et bascule le registre <code>CR3</code> à chaque entrée ou sortie du noyau. Une bascule de <code>CR3</code> sans PCID vide une partie du TLB et allonge chaque appel système ou interruption ; avec PCID, le noyau étiquette les entrées par contexte pour éviter le vidage complet, mais la bascule reste un point de sérialisation. Un code qui fait 50 000 appels système par seconde paie donc cette mitigation 50 000 fois par seconde, alors qu'un code en polling qui n'appelle jamais le noyau ne la paie presque pas : le coût d'une mitigation n'est pas une constante du CPU, c'est une fonction du profil de transitions. Spectre v2 cible les branchements indirects : la retpoline remplace un saut indirect par une séquence de retour prédite qui empêche la spéculation, ce qui coûte sur les appels virtuels, les tables de fonctions et les callbacks ; IBRS/eIBRS déplace une partie du coût vers le matériel ou les transitions. MDS et TAA imposent de vider des buffers internes lors de changements de contexte ou de certaines instructions, ce qui pénalise les serveurs qui font beaucoup de context switches. C'est pour cela qu'un benchmark de calcul pur peut montrer un coût quasi nul des mitigations, tandis qu'un serveur réseau à fort taux d'interruptions et de syscalls les voit clairement. Pour mesurer, comparez la même charge avec la politique de mitigations active et inactive sur une machine isolée, en notant aussi la version du microcode et du noyau : les chiffres publiés sur un autre CPU ne se transposent pas.</p>
 <p>Sur un serveur de trading <strong>dédié</strong>, mono-tenant, sans exécution de code non fiable d'un autre locataire, certaines mitigations peuvent avoir un coût disproportionné par rapport au risque. Mais les désactiver n'est jamais neutre :</p>
 <ol>
 <li>Le serveur exécute du code tiers (bibliothèques, connecteurs, agents de monitoring, conteneurs) et reçoit des données externes : la surface n'est pas nulle.</li>
@@ -1161,7 +1174,35 @@ cat /proc/cmdline
 </table></div>
 <p><strong>Microcode</strong> : mettez à jour BIOS et microcode (<code>microcode</code> package de la distribution ou firmware fournisseur). Les correctifs de sécurité et de stabilité microarchitecturale peuvent modifier la performance ; testez après mise à jour.</p>
 <p><strong>Machines virtuelles</strong> : en VM, le vCPU peut être préempté par l'hyperviseur, les caches et TLB sont virtualisés (souvent avec des coûts), les compteurs PMU sont limités et les politiques freq/C-state/IRQ ne sont pas sous votre contrôle. Un HFT sérieux utilise du bare metal, ou à défaut un hôte dédié avec CPU pinning, huge pages et passthrough NIC (VFIO/SR-IOV), et mesure l'impact de l'hyperviseur.</p>
-<h2 id="26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</h2>
+<p>Le mécanisme de virtualisation explique pourquoi le déterminisme se dégrade avant même que la moyenne ne change. Le vCPU est un thread de l'hyperviseur : quand l'hôte décide de le désordonner, votre thread n'exécute pas, et le temps passé à attendre apparaît comme du <em>steal time</em> pour l'invité. Les caches et TLB physiques sont réels, mais leurs entrées peuvent être invalidées par les changements de contexte de l'hyperviseur ou les commutations entre invités ; un accès mémoire qui semblait local peut donc payer un défaut de traduction ou une éviction inattendue. Les interruptions matérielles arrivent au niveau de l'hôte puis sont injectées dans l'invité, ce qui ajoute une couche de latence difficile à borner. Même avec une machine dédiée et du passthrough, l'injection d'interruptions et les transitions VM-exit/VM-entry ont un coût mesurable. Si vous devez mesurer en VM, documentez précisément le mode de virtualisation, le placement des vCPU, le mode de passthrough et le nombre de co-locataires ; comparez toujours avec une mesure bare metal de référence sur le même matériel. Un résultat obtenu sur un hôte partagé n'est pas une baseline de production, même s'il est reproductible à un instant donné.</p>
+<h2 id="26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</h2>
+<p>Ce programme exécute une chaîne de calcul dépendante, sans accès mémoire significatif. Il sert à lire l'IPC, la fréquence relative et l'effet d'une dépendance de données avec <code>perf stat</code>.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+static volatile uint64_t sink;
+
+int main(void) {
+    uint64_t x = 1;
+    for (uint64_t i = 0; i &lt; 300000000UL; i++) {
+        x = x * 6364136223846793005ULL + 1;
+        __asm__ volatile(&quot;&quot; : &quot;+r&quot;(x));
+    }
+    sink = x;
+    printf(&quot;checksum=%llu\n&quot;, (unsigned long long)sink);
+    return 0;
+}
+</code></pre>
+<p>Compilez, épinglez sur un cœur et mesurez :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/ipc /tmp/ipc.c
+taskset -c 2 /tmp/ipc
+perf stat -e cycles,instructions,branches,branch-misses,context-switches,cpu-migrations \
+  -r 5 taskset -c 2 /tmp/ipc
+lscpu -C
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+</code></pre>
+<p>La chaîne <code>x = x * ... + 1</code> est dépendante : chaque itération attend le résultat de la précédente, ce qui limite l'IPC et illustre la <strong>latence</strong> d'une dépendance. Pour obtenir le pendant <strong>débit</strong>, déroulez quatre chaînes indépendantes (<code>x0</code>, <code>x1</code>, <code>x2</code>, <code>x3</code>) avant de mesurer à nouveau : l'IPC doit augmenter si le CPU a des unités d'exécution libres. Comparez aussi les compteurs <code>cycles</code> et <code>ref-cycles</code> : leur rapport indique la fréquence relative par rapport à la fréquence de référence, sans donner une fréquence absolue fiable en VM.</p>
+<h2 id="27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi une branche imprévisible peut-elle coûter plus cher que le calcul qu'elle évite ?</li>
 <li>Que signifie « backend bound » en analyse top-down, et quel type de code HFT est souvent concerné ?</li>
@@ -1263,6 +1304,7 @@ cat /proc/cmdline
 </tbody>
 </table></div>
 <p>Ces chiffres suffisent à guider les priorités : <strong>un cache miss DRAM coûte environ 100 fois un accès L1</strong>. Un parseur qui fait 20 accès aléatoires en DRAM sur le chemin critique peut dépenser plus de 2 000 cycles (~1 µs à 2 GHz) uniquement en attente mémoire. Le travail algorithmique devient secondaire par rapport à la localité.</p>
+<p>Le chemin exact d'un cache miss explique pourquoi le coût n'est pas une simple addition. Le chargement part du cœur, consulte le L1D ; en cas d'échec, la requête est enregistrée dans un <em>Miss Status Holding Register</em> (MSHR) qui permet à d'autres accès indépendants de continuer pendant que la ligne est cherchée. Le contrôleur de cache interroge le L2, puis la LLC, puis le contrôleur mémoire ; à chaque niveau, la ligne est installée dans les niveaux traversés. Si la ligne est présente dans un autre cœur, elle est transférée par le protocole de cohérence sans passer par la DRAM, avec une latence intermédiaire (quelques dizaines à une centaine de cycles selon la distance). Un accès isolé paie toute la chaîne ; une rafale d'accès indépendants peut recouvrir une partie de la latence grâce au parallélisme mémoire, à condition que les MSHR et les files de requêtes ne soient pas saturés. C'est pourquoi un code qui fait un seul pointeur dépendant à la fois est particulièrement sensible : le pointeur suivant ne peut pas être demandé avant que le précédent ne revienne, et chaque miss s'additionne en série. Un parcours de liste chaînée de 20 éléments en DRAM prend ainsi environ 20 × 100 ns = 2 µs, alors qu'un tableau de 20 éléments préchargés peut coûter quelques cycles. Le nombre de lignes utiles par cache line (64 octets) et le nombre de lignes touchées par objet déterminent donc directement le budget.</p>
 <p><strong>Une ligne de cache</strong> mesure 64 octets sur x86 (et sur la plupart des architectures serveurs). Le CPU ne charge pas un octet isolé : il charge une ligne entière (parfois par secteurs de 32 octets) depuis le niveau inférieur. Ensuite, un accès proche (dans la même ligne) est quasi gratuit ; un accès dans une autre ligne peut coûter un accès cache complet.</p>
 <p><strong>Le cache est organisé en ensembles</strong> : une adresse mémoire est répartie entre un numéro d'ensemble (<em>set</em>), un <em>tag</em> et un offset dans la ligne. Pour un cache à $N$ voies (<em>N-way set associative</em>), chaque ensemble contient $N$ lignes ; une nouvelle ligne évince une ligne de la même voie. Un cache à 48 Ko, 12 voies, 64 octets par ligne contient 64 ensembles. Conséquence : deux adresses distantes d'un multiple de la taille du cache (par exemple 48 Ko) peuvent se disputer le même ensemble et s'évincer mutuellement, même si le cache est loin d'être plein : c'est un <strong>conflit d'ensemble</strong> (associativité). Les boucles qui parcourent des tableaux avec un pas de puissance de deux (64 Ko, 1 Mo) peuvent créer des conflits ; ajouter un padding ou changer l'ordre de parcours aide.</p>
 <p><strong>Inclusif ou non inclusif</strong> : la LLC peut être inclusive (elle contient une copie de tout ce qui est dans L1/L2), exclusive ou <em>victim cache</em> (non inclusive). Cela change le coût d'un miss et la manière dont les lignes sont évincées. Retenez surtout que la LLC est généralement <strong>partagée</strong> entre les cœurs d'un socket ou d'un CCD : un thread qui balaie de gros tableaux peut évincer les données chaudes d'un autre thread.</p>
@@ -1282,6 +1324,7 @@ cat /proc/cmdline
 <li><strong>False sharing</strong> : deux threads écrivent dans des variables <strong>différentes</strong> mais situées sur la <strong>même ligne de cache</strong>. Le matériel ne sait pas distinguer les octets : chaque écriture invalide la ligne chez l'autre cœur, qui doit la reprendre pour écrire la sienne. Le ping-pong de lignes peut multiplier le coût par 10 ou plus, et créer une latence erratique.</li>
 </ul>
 <p>Exemple classique : deux compteurs par cœur dans un tableau <code>uint64_t counters[2]</code> : ils tiennent dans la même ligne de 64 octets si rien ne les sépare. Chaque incrémentation par deux cœurs différents provoque des invalidations mutuelles.</p>
+<p>Déroulons le scénario cycle par cycle pour comprendre l'ampleur. Le cœur 0 possède la ligne en état M et incrémente son compteur : l'opération est locale et rapide, quelques cycles. Le cœur 1 veut incrémenter son propre compteur, situé dans la même ligne. Il doit envoyer une requête RFO pour obtenir la ligne en exclusivité ; le cache du cœur 0 doit rétrograder sa copie et fournir la ligne. Le cœur 1 attend donc le temps d'un aller-retour de cohérence, typiquement 40 à 100 cycles intra-socket, puis effectue son incrément. Immédiatement après, le cœur 0 veut incrémenter à nouveau et doit reprendre la ligne : les deux cœurs passent leur temps à se voler la même ligne au lieu de travailler. Dans une boucle serrée de 10 millions d'incréments par thread, le débit peut chuter d'un facteur 5 à 20 par rapport à des compteurs séparés, et surtout la latence par opération devient erratique car elle dépend de l'ordre d'arrivée des requêtes. Le <code>lock</code> implicite de <code>fetch_add</code> aggrave le phénomène : chaque opération atomique est déjà un accès exclusif, et le partage de ligne ajoute la migration de la ligne à chaque itération. Avec deux lignes distinctes alignées sur 64 octets, chaque cœur reste propriétaire de sa ligne et l'incrément ne quitte pas son L1. Mesurez toujours l'effet sur un cas où les deux threads travaillent réellement en parallèle : si l'un finit avant que l'autre ne commence, le partage ne se manifeste pas et le benchmark ne prouve rien.</p>
 <pre><code class="language-cpp">// Mauvais : les deux compteurs partagent probablement une ligne
 struct BadCounters { uint64_t rx; uint64_t tx; };
 
@@ -1296,6 +1339,7 @@ struct GoodCounters { PaddedCounter rx; PaddedCounter tx; };
 <h3 id="structures-compactes-et-acces-sequentiel">Structures compactes et accès séquentiel</h3>
 <p>Le CPU et les préfetcheurs matériels adorent les accès <strong>séquentiels</strong> et <strong>contigus</strong>. Une recherche dichotomique dans un grand tableau fait des accès aléatoires (un par niveau) et rate souvent le cache ; un balayage linéaire d'un tableau compact, ou une table de hachage ouverte avec des seaux contigus, peut être plus rapide malgré une complexité algorithmique supérieure. En HFT, le carnet d'ordres et les tables de prix sont souvent des structures contiguës de petite taille, indexées par niveau ou par identifiant, plutôt que des arbres de pointeurs.</p>
 <p><strong>SoA vs AoS</strong> : si vous parcourez un champ sur tous les éléments (par exemple tous les prix), une structure de tableaux (<em>Structure of Arrays</em>) charge des lignes utiles et laisse les champs inutilisés hors du cache. Si vous accédez à tous les champs d'un même objet, un tableau de structures (<em>Array of Structures</em>) est adapté. En pratique : séparez les champs <strong>chauds</strong> (utilisés souvent) des champs <strong>froids</strong> (métadonnées, historique), et stockez les objets chauds dans un tableau compact.</p>
+<p>Chiffrons l'écart sur un cas de carnet d'ordres. Imaginez 100 000 niveaux de prix, chacun décrit par un prix <code>int64_t</code>, une quantité <code>uint32_t</code>, un nombre d'ordres <code>uint16_t</code> et un pointeur vers l'historique <code>void*</code>, soit 32 octets par entrée en AoS. Pour calculer une moyenne de prix sur tous les niveaux, un parcours AoS charge 32 octets par entrée alors que 8 octets sont utiles : quatre fois plus de lignes de cache que nécessaire, soit 3,2 Mo lus au lieu de 0,8 Mo. En SoA, un tableau de <code>int64_t</code> prix de 800 Ko tient presque entièrement dans une LLC de 32 Mo et peut être parcouru par le préfetcheur séquentiel à pleine bande passante. En revanche, si la stratégie a besoin de prix et de quantité ensemble pour chaque niveau, un AoS compact de 16 octets sans le pointeur froid peut être plus efficace qu'un accès à deux tableaux distincts, car chaque ligne chargée contient les deux champs utiles. La bonne réponse dépend du motif d'accès dominant : identifiez quels champs sont lus ensemble à chaque événement, mesurez le nombre de lignes par événement avec <code>perf</code>, et évitez les structures dont la taille dépasse 64 octets alors que seuls quelques octets sont lus à chaque fois. Le pointeur vers l'historique illustre le troisième piège : un pointeur de 8 octets occupe la ligne et pointe vers une autre ligne, souvent froide, ce qui ajoute un accès dépendant et imprévisible.</p>
 <p><strong>Séparation chaud/froid</strong> : dans un nœud d'ordre, les champs prix, quantité, côté, statut sont lus à chaque événement ; l'identifiant client, l'horodatage de création ou un pointeur de journal ne sont nécessaires qu'à l'audit ou sur incident. Placez ces derniers dans une structure annexe, pour que le chemin critique ne charge pas des lignes inutiles.</p>
 <p><strong>Éviter les pointeurs</strong> : chaque pointeur est un accès supplémentaire, souvent imprévisible, avec une dépendance de données. Un tableau contigu indexé par un entier compact bat souvent une liste chaînée ou un arbre de pointeurs en latence, même si l'insertion est moins efficace. Pour les files d'ordres à forte rotation, on utilise des pools/arènes et des indices plutôt que des allocations individuelles.</p>
 <p><strong>Alignement</strong> : aligner les buffers et les structures chaudes sur 64 octets évite qu'une ligne soit partagée ou qu'un accès traverse deux lignes. <code>alignas(64)</code> sur un tampon de ring buffer et sur les têtes de file, <code>posix_memalign</code>/<code>aligned_alloc</code> pour les allocations dynamiques. Attention : sur certains modèles, les gros buffers alignés sur des tailles particulières peuvent créer des conflits d'ensemble (cache aliasing) ; les préfetcheurs matériels et les benchmarks le révèlent.</p>
@@ -1309,6 +1353,7 @@ for (size_t i = 0; i &lt; n; ++i) {
 }
 </code></pre>
 <p>Un prefetch trop tôt fait évincer la ligne avant usage ; trop tard, il ne sert à rien. La bonne distance dépend de la latence mémoire et du débit de la boucle : mesurez avec <code>perf stat -e l1d_pend_miss.*,l2_lines_in.*</code> ou des variantes selon CPU. Un prefetch sur une adresse invalide ou non mappée est généralement sûr (il est ignoré) mais peut coûter du temps ; ne le faites pas sur des pointeurs non validés dans du code sensible.</p>
+<p>La distance se calcule approximativement à partir du nombre de cycles d'attente et du coût par itération. Si un accès DRAM coûte 300 cycles et que le corps de la boucle prend 20 cycles par élément, il faut précharger environ 15 itérations à l'avance (300 / 20) pour que la ligne soit arrivée au moment où l'élément est traité. Avec 8 itérations d'avance, il resterait 140 cycles d'attente ; avec 30, la ligne pourrait être évincée avant usage si le tableau dépasse la capacité du cache ou si plusieurs prefetchs se disputent les mêmes MSHR. Cette estimation est une point de départ : le préfetcheur matériel peut déjà couvrir les accès séquentiels, et un prefetch logiciel sur un accès que le matériel gère déjà ajoute des instructions inutiles. Sur un parcours aléatoire, le prefetch ne peut être calculé que si l'indice suivant est connu à l'avance ; dans une liste chaînée, l'adresse suivante dépend du chargement courant, donc un prefetch sur <code>node-&gt;next</code> ne peut partir qu'après avoir chargé <code>node</code>, ce qui ne masque pas la latence du saut suivant. Une technique fréquente consiste à parcourir par blocs : charger les adresses de plusieurs nœuds en parallèle (déroulage logiciel), puis émettre les prefetchs pour le bloc suivant. Enfin, les stores non temporels (<code>movntdq</code>) ne passent pas par le cache et s'accumulent dans des buffers de combinaison d'écriture (<em>write-combining buffers</em>) avant d'être vidés vers la mémoire ; il faut un alignement sur la ligne et une instruction de barrière (<code>sfence</code>) pour garantir l'ordre des écritures visibles. Utilisés sur un buffer relu immédiatement, ils forcent un aller-retour mémoire et coûtent plus cher qu'un store ordinaire.</p>
 <h3 id="ecritures-non-temporelles-et-contournement-du-cache">Écritures non temporelles et contournement du cache</h3>
 <p>Pour écrire de gros volumes qui ne seront pas relus de sitôt (journaux, buffers de log, copies de snapshots), les <strong>stores non temporels</strong> (<code>movntdq</code>, <code>_mm_stream_si128</code>, <code>_mm256_stream_si256</code>) évitent de polluer les caches et de déclencher des RFO pour chaque ligne. Attention : ils nécessitent un alignement, un acheminement mémoire approprié (<code>sfence</code> avant de rendre la donnée visible), et sont néfastes si la donnée est relue bientôt. En HFT, ils servent surtout aux journaux et aux copies hors chemin critique ; le hot path préfère garder ses données chaudes.</p>
 <p><strong>CLFLUSH/CLWB</strong> : vider explicitement une ligne peut être utile pour la persistance ou pour éviter des fuites, mais coûte cher et n'est pas un outil de performance pour le chemin critique.</p>
@@ -1331,6 +1376,7 @@ perf c2c report --stdio
 <li>Un nombre élevé de <code>LLC-load-misses</code> sur un code qui ne lit que quelques Mo indique souvent un mauvais ordre d'accès ou un partage excessif.</li>
 <li>Corrélez toujours avec la latence observée : des cache misses peuvent être tolérables s'ils sont hors du chemin critique.</li>
 </ul>
+<p>Une sortie typique mérite d'être lue en ratios plutôt qu'en valeurs absolues. Si <code>perf stat</code> rapporte 4 000 000 000 d'instructions, 2 000 000 000 de cycles, 50 000 000 de <code>L1-dcache-load-misses</code> et 8 000 000 de <code>LLC-load-misses</code> pour 100 000 000 de chargements L1, alors l'IPC vaut 2, le taux de miss L1 est de 50 % et le taux de miss LLC de 16 % des misses L1. Cela indique un accès très dispersé qui dépasse la capacité du cache de dernier niveau, et non un simple problème de L1. À l'inverse, un grand nombre de <code>L1-dcache-load-misses</code> avec très peu de <code>LLC-load-misses</code> signifie que les données tiennent en LLC : le coût est d'environ 40-80 cycles par miss, pas 100 ns, et une restructuration pour améliorer la localité L2 peut suffire. Attention aux événements génériques <code>cache-references</code> et <code>cache-misses</code> : selon le CPU, ils peuvent compter la LLC ou un autre niveau, et leur définition varie. Vérifiez <code>perf list</code> et les événements natifs disponibles (<code>lscpu</code>, <code>perf list | grep -i cache</code>) avant de comparer deux machines. Vérifiez aussi le nombre de runs et la charge : un taux de miss mesuré sur un warm-up incomplet ou sur un tableau de travail trop petit ne reflète pas le comportement en production. Un code qui parcourt 4 Mo en boucle peut avoir un taux de miss LLC faible alors que le même code sur 4 Go en production en aura un très élevé ; mesurez avec la taille et le motif d'accès réels.</p>
 <h2 id="35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 — Cache, alignement et false sharing</h2>
 <p><strong>Objectif</strong> : mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.</p>
 <p><strong>Étape 1 — Le benchmark naïf.</strong> Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez <code>thread_siblings_list</code> ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.</p>
@@ -1361,6 +1407,41 @@ int main() {
 struct FixedCounters { Pad a, b; };
 </code></pre>
 <p><strong>Résultat attendu</strong> : la version non alignée est souvent plusieurs fois plus lente, avec une variance élevée ; la version alignée est nettement plus rapide et stable. Le facteur exact dépend du CPU et de la charge. Utilisez <code>perf c2c</code> sur les deux versions et cherchez les lignes <code>HITM</code>.</p>
+<p>Compilez la version naïve (enregistrez le code dans <code>/tmp/false_sharing.cpp</code>) et lancez-la sur deux cœurs distincts :</p>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -o /tmp/false_sharing /tmp/false_sharing.cpp
+taskset -c 4,6 /tmp/false_sharing
+</code></pre>
+<p>La version corrigée complète, à copier dans <code>/tmp/false_sharing_fixed.cpp</code> :</p>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;thread&gt;
+
+struct alignas(64) PaddedCounter { std::atomic&lt;uint64_t&gt; value{0}; };
+struct FixedCounters { PaddedCounter a, b; };
+
+int main() {
+    FixedCounters c;
+    auto work = [](std::atomic&lt;uint64_t&gt;&amp; x) {
+        for (int i = 0; i &lt; 10'000'000; ++i)
+            x.fetch_add(1, std::memory_order_relaxed);
+    };
+    auto t0 = std::chrono::steady_clock::now();
+    std::thread t1(work, std::ref(c.a.value));
+    std::thread t2(work, std::ref(c.b.value));
+    t1.join();
+    t2.join();
+    double elapsed = std::chrono::duration&lt;double&gt;(
+        std::chrono::steady_clock::now() - t0).count();
+    std::printf(&quot;fixed: %.3f s  a=%lu b=%lu\n&quot;, elapsed,
+                c.a.value.load(), c.b.value.load());
+    return 0;
+}
+</code></pre>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -o /tmp/false_sharing_fixed /tmp/false_sharing_fixed.cpp
+taskset -c 4,6 /tmp/false_sharing_fixed
+</code></pre>
 <p><strong>Étape 2 — Ne vous faites pas piéger par le compilateur.</strong> Dans un benchmark de lecture, le compilateur peut supprimer une boucle dont le résultat n'est pas utilisé. Ajoutez un résultat imprimé ou un <code>asm volatile("" : : "r"(x) : "memory")</code> après la boucle, et vérifiez l'assembleur (<code>objdump -d</code> ou <code>perf annotate</code>) pour confirmer que le travail est réellement exécuté.</p>
 <p><strong>Étape 3 — Localité.</strong> Faites tourner le TP 1 avec un tableau de 64, 4 096, 65 536 et 4 000 000 d'éléments ; notez les latences par accès et les compteurs L1/LLC. Expliquez les paliers en fonction des tailles de L1, L2 et L3 de votre machine (<code>lscpu -C</code>).</p>
 <p><strong>Étape 4 — Accès aléatoire.</strong> Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un <code>__builtin_prefetch</code> sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?</p>
@@ -1442,6 +1523,7 @@ struct FixedCounters { Pad a, b; };
 <h2 id="41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</h2>
 <p>Chaque accès mémoire dans un programme utilise une <strong>adresse virtuelle</strong>. Le CPU doit la traduire en adresse physique (ou en adresse de machine physique) avant de lire le cache ou la DRAM. La traduction se fait grâce aux <strong>tables de pages</strong>, maintenues par le noyau, et accélérée par un cache matériel : le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>).</p>
 <p>Sans TLB, chaque accès mémoire coûterait plusieurs accès mémoire supplémentaires pour lire les tables de pages : c'est prohibitif. Le TLB stocke les traductions récentes ; quand une traduction manque, le <strong>page walker</strong> matériel parcourt les niveaux de tables (4 ou 5 sur x86-64) jusqu'à la feuille, et remplit le TLB (sauf si la page est absente). Un <em>page walk</em> coûte typiquement <strong>plusieurs dizaines de cycles si les tables sont en cache, plusieurs centaines si elles sont en DRAM</strong>. Sur le chemin critique, un TLB miss peut coûter plus cher qu'un accès cache raté.</p>
+<p>Le TLB est organisé lui aussi en niveaux et en ensembles. Sur un cœur moderne, on trouve un L1 dTLB de quelques dizaines d'entrées, plus rapide, et un TLB de second niveau (STLB) de l'ordre de 1 500 à 2 000 entrées, partagé entre les chargements et les stockages. Le L1 dTLB ne couvre que les pages les plus récemment utilisées ; quand il manque, la requête consulte les <em>paging-structure caches</em> qui mémorisent les tables intermédiaires (PML4, PDPTE, PDE) avant de lancer un page walk complet. Ce détail est important : un miss de TLB sur une adresse dont les tables intermédiaires sont déjà en cache peut coûter quelques dizaines de cycles, alors qu'un miss dont les tables sont froides peut coûter plusieurs centaines de cycles, car le page walker doit lui-même lire la mémoire à chaque niveau. Sur un accès aléatoire, ces deux coûts se cumulent : la traduction manque, puis l'accès à la donnée manque aussi dans les caches. C'est pour cela que les pages géantes ont un effet multiplicatif sur les parcours aléatoires : elles réduisent le nombre de traductions nécessaires et, par ricochet, le nombre de page walks. À l'inverse, un accès séquentiel bénéficie du préfetcheur de TLB qui détecte les pages adjacentes et les charge à l'avance, ce qui explique pourquoi un benchmark séquentiel peut sembler insensible aux TLB alors qu'un accès aléatoire sur le même volume souffre fortement. Mesurez donc avec un motif d'accès représentatif, pas seulement avec un balayage linéaire.</p>
 <p>Les pages sont la granularité de gestion mémoire du noyau. La taille standard x86-64 est <strong>4 Ko</strong>. Une page de 4 Ko signifie que 64 lignes de cache y tiennent (64 × 64 octets). Une région de 1 Go représente <strong>262 144 pages de 4 Ko</strong> : le TLB, qui a de l'ordre de 1 500 à 2 000 entrées de second niveau, ne peut pas couvrir plus de quelques Mo à 8-16 Mo dans ce mode. D'où l'intérêt des pages géantes.</p>
 <h2 id="42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</h2>
 <p>Sur x86-64 à 4 niveaux (48 bits d'adresses virtuelles utiles), une adresse virtuelle est découpée en :</p>
@@ -1457,6 +1539,7 @@ struct FixedCounters { Pad a, b; };
 <li><strong>Offset</strong> : 12 bits pour 4 Ko.</li>
 </ul>
 <p>Avec <strong>5 niveaux</strong> (LA57, bits 56..0), un niveau supplémentaire (PML5) est ajouté au-dessus de PML4. Les systèmes modernes peuvent l'activer ("la57") pour dépasser 128 To d'espace virtuel ; cela ajoute un niveau de parcours en cas de TLB miss. Vérifiez <code>lscpu | grep la57</code> et <code>/proc/cpuinfo</code> ; pour les applications HFT, l'espace virtuel est rarement le facteur limitant, mais le coût d'un page walk à 5 niveaux est un argument de plus pour éviter les TLB misses.</p>
+<p>Un exemple de traduction permet de fixer les ordres de grandeur. Soit une adresse virtuelle <code>0x00007f2a3c4d5e6f</code>. En 4 niveaux, l'index PML4 est obtenu par <code>(adresse &gt;&gt; 39) &amp; 0x1ff</code>, l'index PDPT par <code>(adresse &gt;&gt; 30) &amp; 0x1ff</code>, l'index PD par <code>(adresse &gt;&gt; 21) &amp; 0x1ff</code>, l'index PT par <code>(adresse &gt;&gt; 12) &amp; 0x1ff</code>, et l'offset par <code>adresse &amp; 0xfff</code>. Le registre <code>CR3</code> pointe vers la table PML4 du processus ; chaque table contient 512 entrées de 8 octets, soit 4 Ko. Pour une page de 4 Ko, il faut donc lire quatre entrées (PML4, PDPTE, PDE, PTE) avant de connaître l'adresse physique, puis lire la donnée : sans TLB ni caches de tables, un accès peut nécessiter jusqu'à cinq accès mémoire. Une table PML4 de 4 Ko couvre 512 × 512 × 512 × 4 Ko = 512 Go d'espace virtuel avec des pages de 4 Ko. Si une entrée PDE a le bit <code>PS</code> activé pour une page de 2 Mo, le niveau PTE n'est pas lu et l'offset utilise 21 bits ; le page walk s'arrête un niveau plus tôt, et une seule entrée TLB couvre alors 2 Mo. Pour une page de 1 Go, l'entrée PUD (PDPTE) a le bit <code>PS</code> et l'offset utilise 30 bits : le page walk s'arrête au niveau PUD sans lire le PD ni le PT, et la couverture par entrée TLB devient énorme. Le revers est la granularité : allouer une page de 1 Go exige 1 Go de mémoire physique contiguë, ce qui est difficile à obtenir après un démarrage prolongé sans réservation préalable.</p>
 <p><strong>Grandes pages</strong> :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1505,6 +1588,7 @@ struct FixedCounters { Pad a, b; };
 <li>Attention aux allocations de tas qui appellent <code>mmap</code>/<code>munmap</code> (grandes tailles, changement de seuil) : un allocateur qui rend des pages au système peut déclencher des shootdowns.</li>
 <li>Pour un processus mono-thread ou quand le mm n'est pas partagé, les shootdowns sont moins fréquents ; le noyau utilise des optimisations (<code>lazy TLB</code>, <code>tlb_flush_pending</code>) mais ne comptez pas sur elles sur un serveur multi-threads.</li>
 </ul>
+<p>Le coût d'un shootdown ne se limite pas à l'invalidation elle-même. Le cœur qui modifie le mapping doit envoyer une IPI à chaque cœur qui exécute le même <code>mm</code>, attendre que ces cœurs aient désactivé les interruptions, invalidé l'entrée et acquitté, puis reprendre son travail. Le cœur cible voit son flux interrompu et exécute un gestionnaire court mais non nul ; s'il est en train de traiter un événement critique, la latence de cet événement augmente de quelques centaines de nanosecondes à quelques microsecondes selon la plateforme et la charge. Si les cœurs cibles sont isolés et hors ligne du point de vue de l'ordonnanceur, l'IPI arrive quand même : l'isolation n'empêche pas les interruptions de cohérence. Sur un processus qui alloue et libère de grands buffers en continu, les <code>munmap</code> et les retours de pages au système peuvent déclencher des shootdowns en rafale, produisant des pics corrélés sur tous les threads partageant le <code>mm</code>. Pour éviter cela, pré-mappez les régions, gardez les pools vivants, évitez les <code>madvise(MADV_DONTNEED)</code> sur les buffers critiques et séparez les processus si un composant doit modifier des mappings fréquemment. Vérifiez les shootdowns avec les tracepoints noyau (<code>tlb_flush</code>, <code>ipi_entry</code>, <code>ipi_exit</code> selon le noyau) et les compteurs de <code>perf</code> ; une augmentation soudaine du nombre d'IPI sur un cœur isolé est souvent le symptôme d'une allocation ou d'un <code>fork</code> dans un autre thread du même processus.</p>
 <p><strong>PCID</strong> (<em>Process-Context Identifier</em>) permet de conserver les entrées TLB d'un processus lors d'un basculement de contexte au lieu de tout vider ; <strong>INVPCID</strong> permet des invalidations ciblées. C'est une des raisons pour lesquelles KPTI (isolation des tables noyau/utilisateur) coûte moins sur les CPU modernes. Vérifiez <code>grep -o pcid /proc/cpuinfo | head</code> et l'état des mitigations.</p>
 <h2 id="44-pages-geantes-thp-hugetlbfs-1-go">4.4 Pages géantes : THP, hugetlbfs, 1 Go</h2>
 <p>Linux propose deux familles :</p>
@@ -1524,6 +1608,7 @@ struct FixedCounters { Pad a, b; };
 <li>mesurer <code>compact_stall</code>, <code>thp_fault_alloc</code>, <code>thp_collapse_alloc</code> dans <code>/proc/vmstat</code>.</li>
 </ul>
 <p><strong>Pages de 1 Go</strong> (<code>MAP_HUGE_1GB</code>) : réservées via le pool (ou au boot), nécessitent un support CPU (<code>pdpe1gb</code> dans <code>/proc/cpuinfo</code>) et un noyau configuré (<code>CONFIG_HUGETLB_PAGE</code>), et une mémoire physiquement contiguë d'un Go. Elles éliminent quasi entièrement le TLB miss pour un très gros buffer, au prix d'une allocation grossière (1 Go minimum) et d'un pool à dimensionner. Utiles pour les buffers de market data en cache, pas pour de petits objets.</p>
+<p>La différence de comportement entre THP et hugetlbfs vient du moment où l'allocation a lieu et de qui la contrôle. En THP, le défaut de page sur une région marquée est traité par le noyau au fil de l'eau : il cherche un bloc de 2 Mo libre ou tente d'en créer un par compaction (<em>compaction</em> déplace des pages existantes pour former un bloc contigu), ce qui peut prendre du temps et créer une latence imprévisible au moment du premier accès. En parallèle, <code>khugepaged</code> scanne périodiquement les régions éligibles et tente de replier des pages de 4 Ko en une page de 2 Mo ; ce thread de fond peut consommer du CPU et générer des copies, et son activité dépend de la fragmentation et des réglages. Avec hugetlbfs, les pages de 2 Mo sont réservées à l'avance dans le pool global ; un <code>mmap</code> échoue ou réussit immédiatement selon la disponibilité, et le premier accès ne déclenche pas de compaction. En revanche, le pool est statique : s'il est mal dimensionné, l'application manque de mémoire alors que la RAM système est libre, et les pages libérées ne sont pas immédiatement réutilisables pour d'autres tailles. En production, on réserve le pool au démarrage, on le répartit par nœud NUMA et on le surveille (<code>HugePages_Free</code>, <code>nr_overcommit_hugepages</code>). Si vous utilisez THP, restez en mode <code>madvise</code> avec <code>MADV_HUGEPAGE</code> sur les régions réellement bénéficiaires, évitez <code>always</code> sur toute la mémoire et pré-touchez avant la phase critique.</p>
 <p><strong>Huge pages et NUMA</strong> : les pages géantes doivent être allouées sur le bon nœud. Le pool global peut être réparti entre nœuds (<code>/sys/devices/system/node/node*/hugepages/</code>), et les politiques de mémoire (<code>mbind</code>, <code>set_mempolicy</code>, Module 5) s'appliquent à l'allocation. Vérifiez <code>numastat -m</code> pour la répartition des HugePages par nœud : une page géante sur le mauvais nœud coûte plus cher qu'une petite page locale.</p>
 <p><strong>Fork, COW et mlock</strong> : un fork du processus peut transformer des pages privées en copies sur écriture (COW), provoquer des défauts de page et dupliquer les mappings ; en HFT, on évite <code>fork</code> après le démarrage (y compris pour les workers/relais). <code>mlock</code>/<code>mlockall</code> empêchent le swap et le reclaim mais doivent être dimensionnés (<code>RLIMIT_MEMLOCK</code>, <code>systemd</code> <code>LimitMEMLOCK=infinity</code>). Les pages géantes THP peuvent se scinder en 4 Ko lors de modifications (<code>mprotect</code>, <code>munmap</code> partiel) et créer des TLB shootdowns.</p>
 <p><strong><code>MADV_COLLAPSE</code></strong> (Linux 6.1+) : demander explicitement le repliement d'une région en huge page à la place d'attendre <code>khugepaged</code>, avec un coût synchrone. Utile pour « chauffer » les huge pages au démarrage, pas sur le hot path.</p>
@@ -1582,6 +1667,79 @@ grep -H hugepages /sys/devices/system/node/node*/meminfo
 </code></pre>
 <p><strong>Résultat attendu</strong> : à 4 Ko, la latence par accès augmente fortement avec la taille (TLB et cache), et les <code>dTLB-load-misses</code> explosent. En 2 Mo, la latence est plus basse et plus stable sur les grandes régions ; en 1 Go, pour les très gros buffers, la pagination disparaît pratiquement. En accès distant NUMA, ajoutez la pénalité inter-socket.</p>
 <p><strong>Critères de réussite</strong> : vous avez mesuré les trois tailles de pages, vérifié l'usage réel des huge pages (<code>smaps_rollup</code>, <code>/proc/meminfo</code>), observé les compteurs TLB et identifié le coût d'un accès distant.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Ce programme construit un cycle de permutation sur un tableau d'entrées de 64 octets, touche toutes les pages pour les rendre résidentes, puis mesure les cycles par accès avec <code>rdtscp</code>. Le second argument <code>thp</code> demande des transparent huge pages avec <code>madvise(MADV_HUGEPAGE)</code>.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;x86intrin.h&gt;
+
+typedef struct {
+    size_t next;
+    uint64_t pad[7];
+} Entry;
+
+static uint64_t next_rand(uint64_t *s) {
+    *s = *s * 6364136223846793005ULL + 1;
+    return *s &gt;&gt; 33;
+}
+
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 64;
+    int thp = argc &gt; 2 &amp;&amp; argv[2][0] == 't';
+    size_t bytes = mb &lt;&lt; 20;
+    size_t n = bytes / sizeof(Entry);
+    if (n &lt; 2) n = 2;
+
+    Entry *mem = mmap(NULL, n * sizeof(Entry), PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (mem == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    if (thp &amp;&amp; madvise(mem, n * sizeof(Entry), MADV_HUGEPAGE) != 0)
+        perror(&quot;madvise&quot;);
+
+    size_t *order = malloc(n * sizeof(*order));
+    if (!order) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; n; i++) order[i] = i;
+    uint64_t seed = 42;
+    for (size_t i = n - 1; i &gt; 0; i--) {
+        size_t j = next_rand(&amp;seed) % (i + 1);
+        size_t tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+    }
+    for (size_t i = 0; i &lt; n; i++)
+        mem[order[i]].next = order[(i + 1) % n];
+
+    for (size_t i = 0; i &lt; n; i += 64) (void)mem[order[i]].next;
+
+    size_t idx = order[0];
+    uint64_t acc = 0;
+    const uint64_t steps = 20000000ULL;
+    unsigned aux;
+    uint64_t t0 = __rdtscp(&amp;aux);
+    for (uint64_t i = 0; i &lt; steps; i++) {
+        idx = mem[idx].next;
+        acc += idx;
+    }
+    uint64_t t1 = __rdtscp(&amp;aux);
+    printf(&quot;taille=%zu Mo mode=%s cycles/acces=%.2f checksum=%llu\n&quot;,
+           mb, thp ? &quot;thp&quot; : &quot;4k&quot;,
+           (double)(t1 - t0) / (double)steps, (unsigned long long)acc);
+    munmap(mem, n * sizeof(Entry));
+    free(order);
+    return 0;
+}
+</code></pre>
+<p>Compilez et comparez les tailles et les modes :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/tlb_bench /tmp/tlb_bench.c
+for mb in 8 64 512; do
+  /tmp/tlb_bench &quot;$mb&quot;
+  /tmp/tlb_bench &quot;$mb&quot; thp
+done
+perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
+  taskset -c 2 /tmp/tlb_bench 512
+</code></pre>
+<p>Sur une machine où THP est disponible, <code>thp</code> réduit généralement les <code>dTLB-load-misses</code> et la latence sur les grands buffers. Vérifiez la résidence réelle dans <code>/proc/&lt;pid&gt;/smaps_rollup</code> (lancez le programme avec un <code>sleep</code> ou une pause si nécessaire) et les compteurs <code>thp_fault_alloc</code> dans <code>/proc/vmstat</code>. Pour tester hugetlbfs explicite, adaptez le <code>mmap</code> avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code> et vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code>.</p>
 <h3 id="depannage_2">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1682,11 +1840,13 @@ node   0   1
   1:  21  10
 </code></pre>
 <p>Les distances sont relatives (10 = local, 21 = distant environ 2×). La <strong>bande passante</strong> distante n'est pas seulement plus faible : elle est partagée entre les cœurs et les flux. Une application qui consomme beaucoup de bande passante sur un nœud distant peut saturer le lien et créer des pointes de latence pour tous les threads.</p>
+<p>Pour traduire cette distance relative en nanosecondes, rappelez-vous qu'un accès local à la DRAM se situe souvent autour de 80 à 120 ns sur les serveurs récents, et un accès distant 1,5 à 2 fois plus lent, soit 130 à 220 ns, parfois davantage sur les sauts entre sockets et selon la congestion de l'interconnexion (UPI, Infinity Fabric). L'écart de quelques dizaines de nanosecondes paraît faible à l'échelle d'une journée, mais il s'applique à chaque accès qui rate les caches. Un parcours de 1 000 accès dépendants sur un buffer distant peut ainsi coûter 100 à 150 µs de plus qu'un parcours local. La bande passante suit la même logique : un socket expose une certaine bande passante agrégée répartie entre ses canaux mémoire, et un cœur qui lit sur un autre socket consomme à la fois la bande passante de son socket émetteur et celle du socket cible via le lien inter-sockets. Si plusieurs threads critiques sur tous les sockets tirent sur le même nœud distant, le lien sature et la latence de tous les accès distants augmente, y compris pour des flux qui étaient jusque-là raisonnables. C'est un mécanisme de congestion partagée, pas une simple constante de latence. C'est aussi pourquoi un benchmark mono-thread sur un buffer distant peut sembler acceptable alors que la charge réelle multi-threads s'effondre : le lien n'était pas partagé pendant la mesure.</p>
 <p><strong>Topologies modernes</strong> : AMD EPYC expose souvent 8, 12 ou 16 canaux mémoire répartis en plusieurs NUMA nodes (NPS1, NPS4, etc.) et des CCD avec leur propre L3 ; Intel Xeon peut exposer 2 nœuds par socket ou des modes SNC (Sub-NUMA Clustering) qui découpent le socket en plusieurs nœuds pour rapprocher cœurs et mémoire. <code>lstopo</code> et le BIOS déterminent la topologie réelle ; un réglage NPS/SNC change radicalement les distances. En HFT, on choisit généralement un mode qui aligne les cœurs, la LLC et la mémoire utilisée par le chemin critique (par exemple NPS4 sur EPYC pour plus de localité, au prix d'une gestion NUMA plus fine).</p>
 <p><strong>Règle d'or</strong> : un thread critique, ses buffers, ses piles, ses files réseau et ses interruptions doivent être sur le <strong>même nœud NUMA</strong>. Le code, les données froides et la télémétrie peuvent être ailleurs.</p>
 <h2 id="52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l'allocation</h2>
 <p>Linux applique une politique mémoire <strong>par processus/thread</strong> et alloue les pages physiques <strong>au premier toucher</strong> (<em>first-touch</em>), sur le nœud du CPU qui exécute l'écriture. Une allocation <code>malloc</code> ou <code>mmap</code> ne réserve souvent que l'espace virtuel : aucune page physique n'est choisie avant le premier accès.</p>
 <p>Conséquence : si votre thread principal (sur le nœud 0) alloue et initialise tous les buffers avant de créer les threads de travail (sur le nœud 1), les buffers seront sur le nœud 0 et les threads du nœud 1 feront des accès distants. Inversement, si une fonction d'initialisation tourne sur le nœud 1 par hasard, les buffers peuvent être placés là où vous ne le voulez pas.</p>
+<p>Le mécanisme interne est celui du défaut de page. Un <code>malloc</code> ou un <code>mmap</code> crée une zone virtuelle dans la table de pages du processus (<code>VMA</code>), mais aucune page physique n'est choisie ; la zone peut même être satisfaite par un réservoir virtuel. Au premier accès en écriture (ou en lecture pour une page non initialisée), le processeur lève une exception de défaut de page ; le noyau alloue un cadre physique dans la zone du nœud correspondant à la politique mémoire du thread courant, met à jour la table de pages, puis reprend l'instruction fautive. C'est ce moment qui fixe le nœud. Deux threads partageant le même <code>mm</code> mais exécutés sur des nœuds différents ont des politiques par défaut différentes si elles n'ont pas été fixées explicitement : le placement dépend donc du thread qui touche la page en premier, pas du thread qui l'a réservée virtuellement. Un appel <code>malloc</code> fait dans un thread puis un <code>memset</code> fait dans un autre peut donc placer les pages là où le second s'exécute, ce qui surprend les développeurs habitués à raisonner en termes d'allocation logique. Pour rendre le placement déterministe, appliquez la politique avant le toucher ou faites allouer et toucher par le thread qui utilisera le buffer. Vérifiez ensuite avec <code>/proc/&lt;pid&gt;/numa_maps</code> qui indique pour chaque VMA la politique et le nombre de pages par nœud, ou avec <code>numastat -p &lt;pid&gt;</code> qui agrège les pages résidentes par nœud.</p>
 <p>Bonnes pratiques :</p>
 <ol>
 <li><strong>Créer/pinner les threads avant d'allouer et de toucher</strong> les buffers qui leur sont destinés ; chaque thread alloue et initialise ses buffers locaux.</li>
@@ -1752,6 +1912,7 @@ if (set_mempolicy(MPOL_BIND, &amp;nodemask, sizeof(nodemask) * 8) != 0)
     perror(&quot;set_mempolicy&quot;);
 </code></pre>
 <p><code>MPOL_MF_STRICT</code> fait échouer ou signale si des pages ne peuvent pas respecter la politique ; <code>MPOL_MF_MOVE</code> déplace les pages existantes (coûteux, et déconseillé sur le hot path). Sans <code>MPOL_MF_MOVE</code>, <code>mbind</code> sur des pages déjà touchées peut ne pas déplacer ou appliquer immédiatement la politique (selon noyau et options) ; appliquez la politique <strong>avant</strong> le first-touch.</p>
+<p>Le comportement de <code>mbind</code> sur des pages existantes dépend précisément des drapeaux : sans <code>MPOL_MF_MOVE</code>, les pages déjà résidentes restent où elles sont et seules les nouvelles allocations respectent la politique ; <code>MPOL_MF_STRICT</code> peut alors renvoyer <code>EFAULT</code> s'il détecte des pages hors politique. Avec <code>MPOL_MF_MOVE</code>, le noyau tente de déplacer les pages, ce qui implique d'allouer de nouvelles pages sur le nœud cible, de copier le contenu, de mettre à jour les tables de pages et de déclencher des TLB shootdowns sur les cœurs qui partagent le <code>mm</code>. Sur un buffer de plusieurs centaines de mégaoctets, ce déplacement peut prendre des millisecondes et bloquer le thread appelant ; il ne doit avoir lieu qu'à l'initialisation ou dans une phase de maintenance. Une politique par défaut (<code>set_mempolicy</code>) s'applique aux allocations futures du thread et peut être écrasée par une politique de VMA ou par un <code>mbind</code>. Attention aux interactions avec <code>cpuset</code> : si le cgroup restreint <code>cpuset.mems</code> à un sous-ensemble de nœuds, une politique qui référence un nœud extérieur échoue ou est filtrée selon les cas ; vérifiez le fichier <code>cpuset.mems</code> du cgroup concerné et <code>numactl -H</code> dans le même environnement. Enfin, <code>set_mempolicy</code> est une propriété du thread, pas du processus : un nouveau thread hérite de la politique du créateur au moment du <code>pthread_create</code>, mais un changement ultérieur dans un thread n'affecte pas les autres. Pour un serveur multi-threads, fixez la politique dans chaque thread après son épinglage, ou utilisez <code>mbind</code> sur les régions partagées.</p>
 <p>En ligne de commande :</p>
 <pre><code class="language-bash">numactl --cpunodebind=0 --membind=0 ./app
 numactl --cpunodebind=0 --preferred=0 ./app
@@ -1759,9 +1920,11 @@ numactl --interleave=all ./app
 </code></pre>
 <p><strong>cpuset et cgroup</strong> : un cgroup cpuset restreint à la fois les CPU (<code>cpuset.cpus</code>) et les nœuds mémoire (<code>cpuset.mems</code>). C'est la manière propre d'isoler un service dans une partition NUMA ; le processus ne peut pas allouer sur un nœud hors de son <code>mems</code> (il peut échouer ou être contraint). En combinaison avec <code>MemoryMax</code>/<code>MemoryHigh</code>, cela donne une isolation forte.</p>
 <p><strong><code>numa_balancing</code></strong> : le noyau peut détecter des accès mémoire distants et migrer automatiquement des pages (et des tâches) pour améliorer la localité. C'est utile pour des charges générales, mais pour un système HFT, les migrations, les promotions/démotions de pages et les <code>numa_migrate</code> créent de la variabilité et des TLB shootdowns. On le désactive généralement (<code>numa_balancing=disable</code> ou <code>kernel.numa_balancing=0</code>) et on gère le placement explicitement. Vérifiez <code>cat /proc/sys/kernel/numa_balancing</code> et les compteurs <code>numa_pte_updates</code>, <code>numa_hint_faults</code> dans <code>/proc/vmstat</code>.</p>
+<p>Le mécanisme d'AutoNUMA repose sur une protection temporaire des pages : lors d'un défaut de page, le noyau peut marquer la PTE comme non présente pour intercepter les accès suivants et compter les fautes par nœud ; si les fautes distantes dépassent un seuil, il planifie une migration de page ou de thread. Chaque interception de PTE provoque un défaut de page et un <code>numa_pte_updates</code> du compteur, ce qui est exactement le genre d'événement que l'on cherche à éliminer sur le hot path. Le scanner périodique d'AutoNUMA parcourt aussi les tâches et peut déplacer un thread vers le nœud de ses accès, dégradant l'affinité que vous aviez fixée si elle n'est pas stricte. Sur un serveur HFT, la désactivation évite ces défauts de page « pédagogiques » et rend le placement prévisible ; elle n'empêche pas le noyau de gérer correctement la mémoire, mais elle vous laisse responsable du first-touch et des politiques. Si vous ne pouvez pas redémarrer, le réglage <code>kernel.numa_balancing</code> peut être modifié à chaud et persiste via <code>sysctl</code> ; vérifiez aussi que <code>numad</code> ou un service de gestion de la mémoire n'ajoute pas sa propre politique. Après désactivation, contrôlez <code>numa_hint_faults</code> et <code>numa_pte_updates</code> : ils doivent rester stables ou nuls pendant la charge nominale.</p>
 <p><strong><code>get_mempolicy</code> et <code>move_pages</code></strong> : <code>get_mempolicy</code> permet de lire la politique d'une plage ou d'une adresse ; <code>move_pages</code> déplace des pages vers des nœuds (réservé au diagnostic/démarrage, pas au hot path). L'outil <code>migratepages</code>/<code>migrate_pages</code> existe aussi.</p>
 <h2 id="54-allocateurs-et-pools">5.4 Allocateurs et pools</h2>
 <p>Dans le hot path, <strong>la meilleure allocation est celle qui n'a pas lieu</strong>. Les allocations dynamiques apportent : verrous ou magasins par thread, recherche de blocs, fragmentation, défauts de page, appels <code>mmap</code>/<code>munmap</code> (TLB shootdowns), et parfois du travail en arrière-plan. Même les allocateurs modernes (jemalloc, tcmalloc, mimalloc, rpmalloc) sont excellents mais restent plus lents qu'un accès à un pool local.</p>
+<p>Regardons ce qui se passe réellement dans un allocateur par défaut comme glibc malloc. Un petit objet vient d'un bac (<em>bin</em>) ou du cache par thread (<em>tcache</em>) sans verrou dans le cas courant ; un plus gros objet peut venir d'une arène par thread, et une allocation très grande passe par <code>mmap</code> directement, tandis qu'une libération rend éventuellement la zone au noyau par <code>munmap</code>. Le seuil de <code>mmap</code> est dynamique et peut changer après des libérations. Conséquence : une bibliothèque qui crée et détruit des objets de taille moyenne peut basculer entre le tas et des mappings dédiés, provoquer des défauts de page, des changements de tables de pages et des shootdowns, et laisser de la mémoire fragmentée. Les allocations multi-threads peuvent aussi se disputer un verrou d'arène ou un cache global si le cache par thread est saturé ou désactivé. Même avec jemalloc, une libération croisée entre threads (allocation dans un thread, libération dans un autre) peut traverser plusieurs arènes et coûter cher. Un pool par cœur supprime ces chemins : le thread propriétaire prend un bloc dans une liste libre locale, sans verrou, sans défaut de page et sans changement de mapping. Il faut alors dimensionner le pool, décider de la politique quand il est vide (rejet, croissance hors hot path, alerte) et vérifier que les objets recyclés ne conservent pas de pointeurs vers des données libérées. Les destructeurs C++ sont un piège particulier : un <code>shared_ptr</code> libéré dans le thread critique peut exécuter un destructeur non trivial, libérer de la mémoire ou prendre un verrou, alors que le comptage de références lui-même est atomique et partagé. Sur le hot path, préférez des indices, des pools et des types triviaux dont la durée de vie est explicite.</p>
 <p><strong>Stratégies</strong> :</p>
 <ol>
 <li><strong>Pré-allouer</strong> toutes les structures pendant l'initialisation, avant l'entrée en phase de trading.</li>
@@ -1785,6 +1948,7 @@ numactl --interleave=all ./app
 <li><strong><code>read</code></strong> : simple, le page cache est déjà là si le fichier a été lu récemment ; le coût est la copie. <code>posix_fadvise(POSIX_FADV_WILLNEED)</code> et <code>POSIX_FADV_DONTNEED</code> peuvent aider.</li>
 <li><strong><code>mmap</code></strong> : pas de copie, mais des défauts de page mineurs au premier accès et des TLB misses ; les pages peuvent être récupérées sous pression (page cache) et rechargées (majeur si stockage lent). <code>MAP_POPULATE</code> pré-charge ; <code>mlock</code> verrouille ; <code>madvise(MADV_WILLNEED)</code> donne un indice de prélecture.</li>
 </ul>
+<p>Le page cache est une copie des blocs de fichiers en mémoire gérée par le noyau. Avec <code>read</code>, le noyau copie les données du page cache vers le buffer utilisateur, ce qui ajoute une copie mais laisse le fichier sous forme de pages 4 Ko ou de folios dans le page cache. Avec <code>mmap</code>, les pages du fichier sont projetées dans l'espace virtuel du processus ; le premier accès à une page non résidente déclenche un défaut de page mineur qui mappe la page du page cache (ou un défaut majeur qui lit le disque si elle n'est pas en cache). Le page cache est récupérable : sous pression mémoire, le noyau peut évincer des pages propres sans les écrire, et un accès ultérieur refait un défaut majeur. <code>mlock</code> empêche cette éviction pour les pages verrouillées, mais compte dans <code>RLIMIT_MEMLOCK</code> et consomme de la mémoire non récupérable ; il faut donc verrouiller des régions dimensionnées et surveiller la pression mémoire. Un fichier de données de marché de plusieurs gigaoctets ne doit pas être mappé puis lu de façon aléatoire sur le hot path sans préchargement et sans contrôle du placement NUMA des pages ; en pratique on lit ou mappe à l'initialisation, on touche les pages utiles, on les verrouille, puis on les indexe dans des structures compactes. Pour l'écriture de journaux, préférez un buffer pré-alloué et un thread d'écriture dédié plutôt qu'un <code>mmap</code> partagé que le noyau peut salir ou récupérer.</p>
 <p>Pour des fichiers critiques (paramètres, carnets de référence, tables), préchargez, tactilez et <code>mlock</code>ez pendant l'initialisation. Évitez d'<code>mmap</code>er de gros fichiers de log dans le hot path ; le page cache peut être évincé. <code>O_DIRECT</code> évite le page cache mais impose des I/O synchrones et des alignements ; rarement utile pour la latence CPU, utile pour certains accès stockage. Les journaux et logs doivent être écrits hors du chemin critique, sur un cœur et un appareil dédiés, avec des buffers pré-alloués.</p>
 <h2 id="56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</h2>
 <p><strong>Objectif</strong> : reproduire un problème de first-touch, le corriger avec une politique mémoire, et mesurer l'effet des accès distants.</p>
@@ -1802,6 +1966,51 @@ numastat -p $!
 <p><strong>Étape 5 — Huge pages et NUMA.</strong> Réservez des pages 2 Mo sur chaque nœud (<code>/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages</code>), mappez sur le nœud local et mesurez. Vérifiez <code>numastat -m</code> et <code>smaps_rollup</code>. Testez <code>numa_balancing</code> activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs <code>numa_*</code> dans <code>/proc/vmstat</code>.</p>
 <p><strong>Résultat attendu</strong> : un accès distant est plus lent et moins prévisible ; le first-touch local ou un <code>mbind</code> bien placé rétablit la latence ; les politiques strictes peuvent échouer si le nœud cible est plein, ce qui est préférable à une allocation silencieuse sur le mauvais nœud dans un système HFT.</p>
 <p><strong>Critères de réussite</strong> : vous avez identifié le placement des pages avant/après correction, mesuré le surcoût distant, et savez choisir entre first-touch, <code>mbind</code>, <code>MPOL_BIND</code>, <code>MPOL_PREFERRED</code> et <code>cpuset</code>.</p>
+<h3 id="programme-complet-pret-a-copier_1">Programme complet prêt à copier</h3>
+<p>Ce programme mappe et touche un tableau de 256 MiB. Lancé avec <code>numactl</code>, il compare le placement local et distant sans modifier le code.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;time.h&gt;
+
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 256;
+    size_t bytes = mb &lt;&lt; 20;
+    char *p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
+                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+
+    double t0 = now();
+    uint64_t sum = 0;
+    for (size_t i = 0; i &lt; bytes; i += 4096) {
+        p[i] = (char)(i &gt;&gt; 12);
+        sum += (unsigned char)p[i];
+    }
+    double elapsed = now() - t0;
+    printf(&quot;%zu MiB touchés en %.4f s (%.1f Mo/s) sum=%llu\n&quot;,
+           mb, elapsed, mb / elapsed, (unsigned long long)sum);
+    return 0;
+}
+</code></pre>
+<p>Compilez et comparez les placements :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
+numactl -H
+numastat -m
+numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
+numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256
+numactl --cpunodebind=0 --preferred=0 /tmp/numa_touch 256
+perf stat -e cycles,instructions,page-faults,minor-faults \
+  numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
+</code></pre>
+<p>Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les pages depuis l'autre socket : le débit de first-touch baisse et <code>numastat</code>/<code>perf</code> montrent l'activité distante. Pour inspecter le placement après coup, ajoutez <code>sleep(30)</code> avant la fin, puis utilisez <code>numastat -p &lt;pid&gt;</code> et <code>grep -H hugepages /sys/devices/system/node/node*/meminfo</code>.</p>
 <h3 id="depannage_3">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1894,6 +2103,7 @@ numastat -p $!
 <li>la <strong>virtualisation</strong> : steal time, co-tenants, hyperviseur.</li>
 </ul>
 <p>Chacun de ces événements ajoute des cycles et de la variance. Le but d'un système HFT n'est pas seulement d'avoir une latence moyenne basse, mais de <strong>borner la queue</strong> (p99.9/p99.99) et de comprendre les pics.</p>
+<p>Le coût d'une interruption ne se limite pas à la durée du gestionnaire. Quand une IRQ arrive sur un cœur qui exécute votre thread, le matériel sauve un contexte minimal, saute vers le vecteur, le noyau exécute le gestionnaire (souvent court, mais peut réveiller un softirq ou un thread), puis revient. Le thread critique perd non seulement les cycles du gestionnaire mais aussi la chaleur de ses microarchitectures : les lignes de cache et les entrées TLB de son état courant peuvent être évincées par le code du noyau, le prédicteur de branche a été entraîné sur un autre flux, et le pipeline a été vidé. Au retour, les premiers accès du thread peuvent rater L1/L2 et coûter plus que la durée apparente de l'IRQ. Un scénario typique : un thread de trading traite un paquet en 400 ns, une IRQ réseau arrive sur le même cœur et dure 2 µs, puis le thread reprend et paie 1 µs de cache froid ; le pic observé est de 3,4 µs alors que le gestionnaire ne représentait que 2 µs. C'est pour cette raison que l'on déplace les IRQ hors des cœurs critiques plutôt que de se contenter de les rendre courtes, et que l'on mesure la latence de bout en bout avec les compteurs système en parallèle. Un autre cas est la préemption par l'ordonnanceur : si un thread plus prioritaire devient exécutable, votre thread est désordonné, son contexte sauvegardé, et le retour peut être retardé par la charge des autres cœurs (réveil, migration). Même un context switch « rapide » coûte de l'ordre du microseconde dès qu'on inclut les effets de cache et de TLB, bien plus que les quelques centaines de cycles de la commutation de registres.</p>
 <h2 id="62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</h2>
 <p>Linux utilise <strong>CFS/EEVDF</strong> pour les tâches normales (<code>SCHED_OTHER</code>), un ordonnanceur équitable qui vise la répartition du CPU. Il existe des classes temps réel POSIX (<code>SCHED_FIFO</code>, <code>SCHED_RR</code>) et <code>SCHED_DEADLINE</code> (budget de temps d'exécution par période). Points clés :</p>
 <ul>
@@ -1904,6 +2114,7 @@ numastat -p $!
 <li><strong>Tick</strong> : le timer tick (<code>CONFIG_NO_HZ_IDLE</code>/<code>FULL</code>) génère des interruptions périodiques ; <code>nohz_full</code> les supprime sur les cœurs isolés dédiés à un seul thread.</li>
 <li><strong>RCU</strong> : les callbacks RCU et <code>rcuog</code>/<code>rcuc</code> peuvent s'exécuter sur les cœurs ; <code>rcu_nocbs</code> et <code>rcu_nocb_poll</code> déportent les callbacks. <code>rcu_normal_after_boot</code> réduit les synchronisations coûteuses après le démarrage ; un noyau <code>CONFIG_PREEMPT_RT</code> (PREEMPT_RT) ou <code>PREEMPT_DYNAMIC</code> influence la préemption et le déterminisme.</li>
 </ul>
+<p>Le détail de l'ordonnanceur explique les comportements observables. Sous CFS/EEVDF, chaque tâche a une part de CPU proportionnelle à son poids (<code>nice</code>), et l'ordonnanceur choisit la tâche dont l'échéance virtuelle est la plus proche ; un thread qui vient d'être réveillé peut préempter le thread courant si son échéance est plus avantageuse, même sur un cœur chargé. Un thread <code>SCHED_OTHER</code> épinglé sur un cœur partagé peut donc être interrompu à tout moment par un réveil de tâche, une IRQ ou un kthread : son temps d'exécution est correct en moyenne mais sa latence par événement n'est pas bornée. Les classes temps réel sont ordonnées strictement : un <code>SCHED_FIFO</code> de priorité 80 s'exécute avant un <code>SCHED_OTHER</code> et avant un <code>SCHED_FIFO</code> de priorité 50 ; il reste sur le CPU jusqu'à ce qu'il bloque, appelle <code>sched_yield</code> ou soit préempté par une priorité supérieure. Le noyau limite toutefois le temps réel par défaut via <code>sched_rt_runtime_us</code> et <code>sched_rt_period_us</code> (souvent 950 ms sur 1 s) pour éviter de geler la machine : si vous dépassez ce budget, le thread est throttlé pendant le reste de la période, ce qui produit une pause périodique exactement là où vous ne l'attendiez pas. Surveillez <code>/proc/sys/kernel/sched_rt_runtime_us</code> et les statistiques <code>sched_rt</code> dans <code>/proc/sched_debug</code> ou <code>perf sched</code>. Un thread <code>SCHED_FIFO</code> qui ne dort jamais et consomme 100 % d'un cœur peut donc être throttlé même s'il est seul sur ce cœur, sauf si le budget temps réel a été désactivé (<code>sched_rt_runtime_us=-1</code>) ; cette désactivation supprime la protection contre un thread temps réel qui boucle et doit être réservée à un système où un watchdog externe et un mécanisme de sortie sûr existent. Enfin, le coût d'un réveil dépend du cœur qui exécute le réveil et du cœur cible : le réveilleur envoie une IPI de réveil, le thread cible est placé dans la runqueue, et le temps entre l'événement et la reprise du thread inclut la latence de l'IPI, la décision de l'ordonnanceur et le changement de contexte. C'est cette chaîne que le polling supprime.</p>
 <p><strong>Modèles HFT typiques</strong> :</p>
 <ol>
 <li><strong>Busy-poll thread épinglé</strong> en <code>SCHED_FIFO</code> (souvent priorité ~50-80) sur un cœur isolé, qui poll la NIC ou une file sans dormir. Il ne reçoit pas le tick avec <code>nohz_full</code> ; aucune autre tâche ne doit tourner sur ce cœur. C'est le plus déterministe mais coûte un cœur par thread et brûle de l'énergie.</li>
@@ -1930,6 +2141,7 @@ numastat -p $!
 <li><strong><code>intel_idle.max_cstate</code>/<code>processor.max_cstate</code></strong> et C-states : désactiver les C-states profonds (C6) sur les cœurs critiques évite le temps de réveil après un blocage ; en busy-poll, le cœur reste actif (C0/C1). Attention à la consommation et à la chaleur.</li>
 <li><strong><code>intel_pstate=disable</code></strong> ou governor <code>performance</code> : fréquence stable, pas de rampe. Voir Module 7.</li>
 </ul>
+<p>Le fonctionnement de <code>nohz_full</code> vaut la peine d'être précisé, car beaucoup de configurations l'activent sans obtenir le silence attendu. Sur un cœur <code>nohz_full</code>, le noyau arrête le tick périodique lorsqu'il n'y a qu'une seule tâche exécutable et qu'elle est en espace utilisateur ; si une deuxième tâche devient exécutable, le tick est réactivé pour gérer l'ordonnancement. Tout kthread qui s'exécute sur ce cœur, toute IRQ qui y est routée et tout callback RCU qui y est traité réveillent le noyau et rouvrent la porte à des interruptions périodiques. C'est pourquoi ces paramètres forment un ensemble : <code>nohz_full</code> sans <code>rcu_nocbs</code> laisse des callbacks RCU réveiller le cœur, et <code>nohz_full</code> avec une IRQ mal routée laisse le tick se réactiver en continu. Vérifiez l'état effectif dans <code>/sys/devices/system/cpu/nohz_full</code>, les en-têtes de <code>/proc/interrupts</code> par CPU, les compteurs <code>timer</code> par CPU dans <code>/proc/interrupts</code>, et les tâches présentes sur le cœur avec <code>ps -eo pid,psr,cls,comm</code>. Sous Linux, <code>isolcpus</code> et <code>nohz_full</code> peuvent se recouvrir mais ne sont pas synonymes : <code>isolcpus</code> influence le placement des tâches, <code>nohz_full</code> le comportement du tick, et <code>rcu_nocbs</code> le traitement des callbacks. Les noms et combinaisons exacts évoluent selon les versions du noyau ; lisez la documentation de la version déployée et validez par la mesure plutôt que par la présence d'une option dans <code>/proc/cmdline</code>.</p>
 <p>Exemple de configuration (à adapter, ne pas copier aveuglément en production) :</p>
 <pre><code class="language-text">GRUB_CMDLINE_LINUX=&quot;... isolcpus=2-7 nohz_full=2-7 rcu_nocbs=2-7 irqaffinity=0-1 \
   processor.max_cstate=1 intel_idle.max_cstate=1 intel_pstate=disable&quot;
@@ -1959,6 +2171,7 @@ cat /proc/softirqs
 watch -n1 'cat /proc/interrupts | grep -E &quot;eth|nvme|virtio&quot;'
 </code></pre>
 <p>Outils : <code>ethtool -l/-c/-k &lt;if&gt;</code>, <code>ethtool -x &lt;if&gt;</code> (XPS/RSS), <code>ethtool -N &lt;if&gt;</code> (filters), <code>cat /sys/class/net/&lt;if&gt;/queues/*/rps_cpus</code>. Le nom exact des interruptions dépend du pilote (MSI-X, <code>mlx5_comp*</code>, <code>eth*-TxRx-*</code>).</p>
+<p>Le chemin d'une réception réseau illustre pourquoi le réglage des IRQ est un compromis. Le paquet arrive dans le FIFO de la NIC, le moteur DMA l'écrit dans un buffer de réception, puis la NIC lève une interruption MSI-X sur le vecteur configuré ; le numéro de vecteur détermine le cœur qui exécute le gestionnaire. Le pilote entre dans son gestionnaire, masque éventuellement l'interruption, planifie un softirq <code>NET_RX</code> et retourne ; le softirq est exécuté plus tard, sur le même cœur ou sur un <code>ksoftirqd</code>, il parcourt les descripteurs, construit une <code>sk_buff</code>, la remonte dans la pile et réveille le socket ou le thread applicatif. Chaque étape ajoute de la latence et peut être déportée ou coalescée. Les paramètres de coalescence (<code>ethtool -c</code>) regroupent plusieurs paquets par interruption pour économiser du CPU : c'est excellent pour le débit, néfaste pour la latence du premier paquet d'une rafale. Avec <code>SO_BUSY_POLL</code>, le thread qui attend des données fait lui-même du polling dans le pilote pendant un budget de temps, ce qui court-circuite une partie de la chaîne mais consomme du CPU et nécessite le support <code>ndo_busy_poll</code> du pilote. Avec <code>io_uring</code> en mode <code>SQPOLL</code>, un thread noyau poll les soumissions et les complétions ; le coût est déplacé vers ce thread et la configuration devient plus complexe. Avec le kernel bypass (AF_XDP zéro-copie, DPDK, Onload), le paquet est traité directement dans l'espace utilisateur à partir d'anneaux DMA, sans passage par la pile noyau ni réveil de socket ; en échange, l'application doit gérer la configuration de la NIC, les files, les descripteurs et la mémoire, et le support dépend du matériel et des pilotes. Le choix entre IRQ classique, busy polling et bypass se fait par la mesure de la latence de bout en bout et du coût opérationnel, pas par principe.</p>
 <p><strong>IRQ et TLB shootdowns</strong> : les IPI de shootdown arrivent sur les cœurs qui ont le mm actif, même isolés. Minimisez les changements de mapping, les <code>munmap</code>, les fork, les <code>mprotect</code>. Pour un processus mono-thread sur un cœur isolé, évitez de partager son mm avec des threads qui modifient les mappings.</p>
 <p><strong><code>irqbalance</code> et pinning</strong> : si vous isolez des cœurs, retirez-les de <code>IRQBALANCE_BANNED_CPUS</code> ou désactivez <code>irqbalance</code> et appliquez votre propre mapping. Vérifiez la cohérence après redémarrage (systemd units, scripts d'init) et après toute mise à jour du noyau.</p>
 <h2 id="65-mesurer-les-perturbations">6.5 Mesurer les perturbations</h2>
@@ -1967,6 +2180,7 @@ watch -n1 'cat /proc/interrupts | grep -E &quot;eth|nvme|virtio&quot;'
 # -p priorité SCHED_FIFO, -a cpu, -i intervalle µs, -m mlock, -n clock_nanosleep, -D durée
 </code></pre>
 <p>Il mesure l'écart entre le réveil attendu et le réveil réel. Sur un système mal isolé, les pics peuvent atteindre des centaines de µs ; sur un cœur bien isolé et sans IRQ, ils descendent à quelques µs, voire moins selon matériel.</p>
+<p>Une ligne de sortie typique de <code>cyclictest</code> ressemble à <code>T: 0 (12345) P:80 I:1000 C:30000 Min: 2 Act: 3 Avg: 3 Max: 87</code>. <code>Min</code> est le meilleur écart, <code>Avg</code> la moyenne, <code>Max</code> le pire cas sur 30 000 cycles d'un intervalle de 1 ms. Le maximum est la métrique la plus parlante pour un système temps réel, mais un maximum isolé peut venir d'un événement ponctuel ; regardez aussi la distribution en activant l'histogramme (<code>-h</code> ou <code>-H</code> selon la version) et le nombre de cycles au-delà d'un seuil. Un <code>Max</code> de quelques dizaines de µs sur une machine bien réglée vient souvent d'un timer, d'une IRQ ou d'une migration ; un <code>Max</code> de plusieurs millisecondes indique un événement plus grave : SMI, compaction, réveil de kthread, hyperviseur ou throttling. Attention : <code>cyclictest</code> mesure la latence de réveil d'un thread qui dort, pas la latence d'un thread qui poll, et il utilise sa propre horloge et son propre motif ; comparez toujours les mêmes options (<code>-m</code>, <code>-n</code>, nombre de threads, priorité) et le même cœur. Pour un thread qui poll, la latence pertinente est plutôt mesurée par des horodatages dans la boucle de travail et par des compteurs système, car le réveil n'existe pas. Enfin, un <code>Max</code> stable sur plusieurs heures est plus informatif qu'un pic unique sur 30 secondes : un système peut sembler bon à froid et dégrader après 20 minutes de charge si la température ou la limite de puissance réduit la fréquence.</p>
 <p><code>ftrace</code>/<code>trace-cmd</code> permettent de voir précisément ce qui se passe :</p>
 <pre><code class="language-bash">sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq_handler_entry -e irq_handler_exit \
   -e softirq_entry -e timer_start -e timer_expire_entry -e hrtimer_expire_entry -- sleep 10
@@ -2006,6 +2220,60 @@ sudo trace-cmd report | grep -B5 -A5 'IRQ'
 </code></pre>
 <p><strong>Étape 5 — Comparaison.</strong> Comparez trois scénarios : (a) sans isolation, (b) isolation sans polling (thread réveillé), (c) busy-poll sur cœur isolé (boucle qui lit un compteur/TSC). Expliquez les différences de min/avg/max et de consommation CPU.</p>
 <p><strong>Critères de réussite</strong> : vous avez réduit la latence maximale et le nombre de pics, identifié au moins une source de bruit (IRQ, kthread, timer, migration, hyperviseur), et savez expliquer pourquoi un busy-poll améliore la régularité au prix du CPU.</p>
+<h3 id="programme-complet-pret-a-copier_2">Programme complet prêt à copier</h3>
+<p>Ce programme épingle un thread sur un cœur, exécute une charge CPU pure et détecte les trous de planification (temps entre deux observations supérieur à 100 µs). Il ne remplace pas <code>cyclictest</code>, mais il montre le bruit résiduel avec un binaire que vous maîtrisez.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;sched.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;time.h&gt;
+
+static uint64_t now_ns(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+}
+
+int main(int argc, char **argv) {
+    int cpu = argc &gt; 1 ? atoi(argv[1]) : 2;
+    double seconds = argc &gt; 2 ? atof(argv[2]) : 10.0;
+    cpu_set_t set;
+    CPU_ZERO(&amp;set);
+    CPU_SET(cpu, &amp;set);
+    if (sched_setaffinity(0, sizeof(set), &amp;set) != 0) {
+        perror(&quot;sched_setaffinity&quot;);
+        return 1;
+    }
+    uint64_t end = now_ns() + (uint64_t)(seconds * 1e9);
+    uint64_t prev = now_ns(), max_gap = 0, spikes = 0, loops = 0;
+    volatile uint64_t x = 1;
+    while (now_ns() &lt; end) {
+        for (int i = 0; i &lt; 10000; i++)
+            x = x * 6364136223846793005ULL + 1;
+        uint64_t t = now_ns();
+        uint64_t gap = t - prev;
+        if (gap &gt; max_gap) max_gap = gap;
+        if (gap &gt; 100000ULL) spikes++;
+        prev = t;
+        loops++;
+    }
+    printf(&quot;cpu=%d boucles=%llu max_gap=%.1f us gaps&gt;100us=%llu\n&quot;,
+           cpu, (unsigned long long)loops, (double)max_gap / 1000.0,
+           (unsigned long long)spikes);
+    return 0;
+}
+</code></pre>
+<p>Compilez et lancez :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/irq_bench /tmp/irq_bench.c
+taskset -c 2 /tmp/irq_bench 2 10
+sudo chrt -f 80 taskset -c 2 /tmp/irq_bench 2 10
+perf stat -e context-switches,cpu-migrations,page-faults,cycles,instructions \
+  taskset -c 2 /tmp/irq_bench 2 10
+ps -eo pid,psr,cls,rtprio,comm | awk '$2==2'
+grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
+</code></pre>
+<p>Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en temps réel (<code>chrt -f</code>). Un pic est visible si <code>max_gap</code> dépasse nettement la médiane ou si <code>gaps&gt;100us</code> est non nul. Corrélez ensuite les horodatages avec <code>trace-cmd</code> ou <code>perf sched</code> pour trouver la source.</p>
 <h3 id="depannage_4">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -2088,7 +2356,9 @@ sudo trace-cmd report | grep -B5 -A5 'IRQ'
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 2 et 6.</p>
 <h2 id="71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</h2>
 <p><strong>P-state</strong> (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.</p>
+<p>Le mécanisme physique sous-jacent est la mise à l'échelle dynamique de tension et de fréquence (DVFS). Pour tenir une fréquence plus élevée, il faut une tension plus élevée, et la puissance dynamique croît approximativement comme le produit de la capacité, de la tension au carré et de la fréquence. Une transition de P-state implique donc une séquence de changement de fréquence et de tension, avec un temps de stabilisation des verrous à retard de phase (PLL) ; le matériel ou le firmware peut refuser un couple fréquence/tension trop agressif. Le nombre de cœurs actifs intervient parce que le budget de puissance du paquet est partagé : un cœur seul peut monter à un turbo élevé, mais quand tous les cœurs travaillent, la limite PL1/PL2 ou la température impose une fréquence plus basse. Un benchmark mono-thread qui montre 4,5 GHz ne prédit donc pas la fréquence d'une charge qui occupe 16 cœurs. De même, la montée en fréquence après une période d'inactivité n'est pas instantanée : un thread qui sort d'un état de repos peut s'exécuter à une fréquence intermédiaire pendant quelques centaines de microsecondes avant que le turbo ne s'établisse, ce qui allonge les premiers événements d'une rafale. Dans un système HFT, on préfère souvent une fréquence plafonnée mais stable, ou un governor qui maintient la fréquence haute en continu, pour que le temps par cycle ne dépende pas de l'historique de charge.</p>
 <p><strong>C-state</strong> (idle state) : état de veille d'un cœur ou d'un paquet. C0 = actif ; C1 = halt léger (réveil rapide) ; C2/C3/C6 = sommeil plus profond (réveil plus lent, économies d'énergie). Un cœur en C6 qui doit traiter une IRQ met plus de temps à se réveiller ; en busy-poll, il reste en C0/C1 et le réveil est immédiat, au prix d'une consommation élevée.</p>
+<p>La profondeur d'un C-state est un compromis entre énergie et temps de sortie. En C1, le cœur arrête son horloge interne mais conserve l'état architectural et les caches ; la sortie prend quelques dizaines de cycles. En C6, le cœur peut éteindre une grande partie de ses unités, y compris les caches L1/L2 selon les générations, et le réveil nécessite de restaurer l'état, de rallumer les horloges et éventuellement de recharger des données : la latence de sortie se compte alors en centaines de cycles, voire en microsecondes sur certains états de paquet. Pour un thread qui traite un événement toutes les 100 µs, entrer en C6 entre deux événements puis en sortir coûte plus cher que de rester en C1, et la décision dépend du taux d'arrivée : si les événements sont espacés de plusieurs millisecondes, le C-state profond économise beaucoup d'énergie pour un coût amorti ; s'ils sont rapprochés, il détruit la latence. Les heuristiques <code>menu</code>/<code>teo</code> du noyau tentent de prédire la durée d'inactivité avant de choisir un état, mais elles se trompent sur des charges irrégulières. C'est pourquoi on limite souvent les C-states des cœurs critiques à C1, tout en laissant les autres cœurs utiliser les états profonds pour limiter la consommation et la chaleur. Vérifiez les latences et les résidus avec <code>cpupower idle-info</code>, qui expose pour chaque état la latence de sortie et le temps de résidence ; un état avec une latence élevée mais une résidence quasi nulle sur vos cœurs critiques est probablement inutile à conserver, tandis qu'un C1 avec une résidence importante et une latence faible est un bon compromis.</p>
 <p><strong>Turbo Boost / Precision Boost</strong> : la fréquence maximale dépend de la charge, de la température et du nombre de cœurs actifs. Un cœur seul peut atteindre une fréquence plus haute que tous les cœurs chargés. En HFT, on cherche la <strong>stabilité</strong> : une fréquence qui change en cours de journée (turbo, throttling thermique, limite de puissance) modifie les cycles par événement et rend les mesures et les budgets incertains. On privilégie souvent une fréquence fixe (turbo désactivé ou plafonné, governor <code>performance</code>, P-state fixe) sur les cœurs critiques, même si le débit maximal théorique est un peu plus bas.</p>
 <p><strong>HWP</strong> (<em>Hardware P-States</em>, Intel Speed Shift) : le matériel gère les transitions de fréquence plus rapidement que le governor logiciel. Avec HWP, <code>intel_pstate</code> en mode actif expose des réglages <code>energy_performance_preference</code> et <code>no_turbo</code>. Selon les plateformes, HWP peut réagir plus vite et être plus efficace ; pour un HFT, on vérifie que la fréquence reste stable et on compare <code>intel_pstate=active</code>/<code>passive</code>/<code>disable</code> avec <code>cpufrequtils</code> si nécessaire.</p>
 <p><strong>Limites de puissance</strong> : <code>PL1</code> (puissance soutenue) et <code>PL2</code> (burst) côté Intel, <code>PPT/TDC/EDC</code> côté AMD. Un pic de charge peut faire baisser la fréquence si la limite de puissance est atteinte. Vérifiez via <code>turbostat</code> ou les fichiers <code>/sys/class/powercap/</code> (interface RAPL), si exposés.</p>
@@ -2111,6 +2381,7 @@ cat /sys/devices/system/cpu/intel_pstate/no_turbo
 cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2&gt;/dev/null
 </code></pre>
 <p>Pour fixer de façon persistante : <code>tuned</code> (profil personnalisé ou <code>latency-performance</code>), unités systemd <code>cpupower.service</code>, ou configuration du BIOS. Évitez les scripts ad hoc non versionnés : documentez la configuration dans votre dépôt d'exploitation et vérifiez-la après chaque mise à jour ou redémarrage.</p>
+<p>Lire les réglages ne suffit pas à connaître la fréquence réelle. <code>scaling_cur_freq</code> indique souvent la fréquence demandée ou une estimation du dernier état connu, pas la fréquence instantanée mesurée ; <code>scaling_governor</code> indique la politique, pas son résultat. Pour obtenir une mesure effective, utilisez <code>turbostat</code>, qui lit les compteurs matériels <code>APERF</code>/<code>MPERF</code> et calcule <code>Bzy_MHz</code> (fréquence effective pendant l'intervalle), <code>Avg_MHz</code> et le pourcentage de temps passé en C-states. Une valeur <code>Bzy_MHz</code> proche de la fréquence de base alors que le governor est <code>performance</code> peut signaler une limite de puissance, un throttling thermique ou une absence de turbo ; une valeur supérieure à la fréquence de base confirme que le turbo est actif. Avec <code>perf stat -e cycles,instructions,ref-cycles</code>, le rapport <code>cycles / ref-cycles</code> donne une estimation de la fréquence relative du cœur par rapport à la fréquence de référence du TSC : si <code>ref-cycles</code> reste constant et que <code>cycles</code> double, la fréquence effective a doublé. Cette estimation est utile quand <code>turbostat</code> n'est pas disponible (VM, MSR non exposés), mais elle repose sur la qualité des compteurs et ne remplace pas une mesure matérielle. Vérifiez aussi les résidences C-states : un cœur censé être en performance qui passe 60 % de son temps en C6 ne se comporte pas comme un cœur actif, et la latence de réveil de ses IRQ sera dégradée.</p>
 <p><strong><code>intel_pstate</code></strong> :</p>
 <ul>
 <li>mode <code>active</code> avec HWP : le matériel choisit la fréquence ; <code>energy_performance_preference</code> (<code>performance</code>, <code>balance_performance</code>, <code>balance_power</code>, <code>power</code>) oriente.</li>
@@ -2144,6 +2415,7 @@ cat /sys/devices/system/cpu/cpu0/cpuidle/state*/usage
 <li><strong>Secure Boot, TPM, mesures NVDIMM</strong> : à considérer pour la sécurité et la conformité ; ne désactivez pas les fonctions de sécurité sans décision documentée.</li>
 <li><strong>Mise à jour BIOS/microcode</strong> : les correctifs de sécurité et de stabilité sont importants ; testez avant déploiement. <code>microcode</code> peut être chargé par le BIOS ou par l'OS (<code>intel-ucode</code>/<code>amd-ucode</code>), vérifiez <code>dmesg | grep -i microcode</code> et <code>/sys/devices/system/cpu/vulnerabilities/</code>.</li>
 </ul>
+<p>Trois réglages méritent un examen particulier. D'abord l'<strong>ASPM</strong> (Active State Power Management) : sur un lien PCIe, l'ASPM permet de mettre le lien en état de faible consommation quand il est inactif ; le réveil du lien ajoute une latence de plusieurs centaines de nanosecondes à quelques microsecondes au premier TLP après une période d'inactivité. Sur un flux réseau soutenu, le lien reste actif et l'effet est faible ; sur un flux en rafales espacées, chaque rafale paie le réveil. Désactiver l'ASPM sur les liens NIC/SSD critiques est courant, mais vérifiez la consommation et la compatibilité. Ensuite l'<strong>IOMMU</strong> : en mode passthrough (<code>iommu=pt</code>), les périphériques assignés utilisent une traduction d'identité, ce qui préserve l'isolation sans imposer le coût de traduction complet ; en mode traduit, chaque DMA passe par les tables de pages de l'IOMMU et un TLB d'I/O, avec un coût généralement faible mais non nul et des invalidations possibles. N'activez ou ne désactivez pas l'IOMMU sans comprendre le modèle de sécurité de la machine. Enfin les <strong>SMI</strong> (System Management Interrupts) et l'activité du BMC/IPMI : le firmware peut interrompre tous les cœurs pour gérer un événement de gestion, d'alimentation ou de simulation clavier/vidéo, avec une latence invisible pour l'OS et parfois de plusieurs millisecondes. Un BMC exposé ou un firmware bavard peut ainsi créer des pics que ni <code>perf</code> ni <code>ftrace</code> n'attribuent à un thread. Surveillez les événements SMI si votre plateforme l'expose, mettez à jour le firmware et isolez le réseau de management. Les courbes de ventilation et les limites thermiques doivent être réglées pour éviter que la fréquence baisse au milieu d'une session ; un serveur dont les ventilateurs sont en mode silencieux peut throttler après quelques minutes de charge et produire une dégradation progressive de la latence.</p>
 <p><strong>Attention au BIOS et à l'audit</strong> : modifiez un réglage à la fois, notez la version du BIOS, la configuration et les mesures avant/après. Un serveur HFT est souvent partagé entre plusieurs équipes ; ces changements doivent être approuvés et réversibles.</p>
 <h2 id="74-mitigations-cpu-et-securite">7.4 Mitigations CPU et sécurité</h2>
 <p>Les vulnérabilités de type Spectre/Meltdown et leurs variantes ont conduit à des <strong>mitigations</strong> qui réduisent les performances dans certains scénarios : changements de contexte, appels système, transitions utilisateur/noyau (KPTI), prédiction de branchement (IBRS/IBPB, retpoline, eIBRS), échantillonnage (MDS/L1TF), etc. Les coûts varient fortement selon le CPU, le microcode et la charge. Pour un HFT :</p>
@@ -2160,6 +2432,7 @@ cat /sys/devices/system/cpu/retbleed  # selon version
 <li>Les performances relatives des mitigations dépendent du microcode et du BIOS ; comparez avec et sans sur votre matériel, mais dans un environnement de test isolé.</li>
 <li>Les bibliothèques et le noyau doivent être à jour : une faille non corrigée est un risque plus grave qu'une perte de quelques pourcents de performance.</li>
 </ul>
+<p>Pour quantifier l'effet sur votre charge, ne vous contentez pas d'un benchmark synthétique. Construisez deux profils de test sur la même machine, l'un avec la politique par défaut, l'autre avec l'option que vous évaluez, et mesurez au minimum : un appel système en boucle (<code>getpid</code>, <code>read</code> sur un tube, <code>recvmsg</code>) pour le coût des transitions ; une commutation de contexte entre deux threads épinglés ; un calcul pur sans appels système comme témoin ; et le chemin applicatif complet avec des IRQ. Le coût de KPTI apparaît surtout sur les transitions et les commutations, pas sur le calcul pur ; celui de Spectre v2 sur les branchements indirects ; celui de MDS sur les commutations. Un écart de 2 à 5 % sur le calcul pur avec 20 à 50 % sur les appels système est un schéma fréquent. Si le gain d'une désactivation est significatif sur votre chemin critique, comparez-le au risque : un serveur dédié qui n'exécute qu'un code maîtrisé et ne reçoit pas de données exécutables a une surface réduite, mais le traitement de données de marché, les bibliothèques tierces et la mise à jour logicielle restent des vecteurs. La décision doit être écrite, datée, associée à une version de microcode et réévaluée après mise à jour, car un correctif matériel peut changer à la fois la vulnérabilité et le coût.</p>
 <p><strong>Autres aspects sécurité et isolation</strong> : verrouillez le BIOS (mot de passe administrateur), activez le démarrage sécurisé si compatible, désactivez les périphériques inutiles, segmentez le réseau de trading, surveillez les accès physiques et les accès BMC/IPMI (réseau dédié, mots de passe forts, journalisation). Un serveur HFT est une cible : des réglages de performance ne doivent pas ouvrir de brèche (par exemple un BMC exposé sur Internet, un accès root partagé, des logs contenant des données sensibles).</p>
 <h2 id="75-mesurer-frequence-energie-et-stabilite">7.5 Mesurer fréquence, énergie et stabilité</h2>
 <pre><code class="language-bash">turbostat --interval 1        # fréquences réelles, PkgWatt, températures, C-states (Intel)
@@ -2173,7 +2446,42 @@ cat /sys/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count
 cat /sys/devices/system/cpu/cpu*/thermal_throttle/package_throttle_count
 </code></pre>
 <p><code>turbostat</code> nécessite des droits et un support MSR ; en VM, les informations peuvent être absentes ou non fiables. <code>perf stat</code> peut aider à voir la fréquence effective via <code>cycles</code>/<code>ref-cycles</code> (le rapport cycles/ref-cycles donne une indication de la fréquence relative, pas une valeur absolue).</p>
+<p>Interprétons une ligne de <code>turbostat</code> typique : <code>CPU Avg_MHz Bzy_MHz TSC_MHz Busy% PkgWatt Temp</code>. Si <code>Avg_MHz</code> vaut 1 800 et <code>Bzy_MHz</code> 3 600 alors que <code>Busy%</code> est de 50 %, cela signifie que le cœur a travaillé à 3,6 GHz pendant la moitié du temps et est resté inactif (C-states) le reste, donnant une moyenne de 1,8 GHz ; la fréquence pendant l'exécution réelle est donc 3,6 GHz, pas 1,8. À l'inverse, si <code>Bzy_MHz</code> vaut 3 600 et <code>Busy%</code> 100 % mais que <code>Avg_MHz</code> baisse à 2 900 après vingt minutes, cherchez une limite de puissance (<code>PkgWatt</code> proche du plafond), une température élevée ou un throttling. <code>TSC_MHz</code> doit rester constant ; une variation apparente signale un problème de mesure ou de virtualisation. Pour un test de stabilité, mesurez pendant au moins trente minutes avec une charge représentative, en échantillonnant <code>turbostat</code>, <code>thermal_throttle</code> et la latence applicative ; comparez le début et la fin de la fenêtre. Un système stable peut avoir une fréquence plus basse qu'un système qui turbo puis throttle, mais il produit des distributions de latence plus étroites. Documentez la fréquence de base, la fréquence turbo observée, la température ambiante et le refroidissement : sans ces éléments, une mesure de latence n'est pas reproductible.</p>
 <p><strong>Test de stabilité</strong> : lancez une charge représentative (pas seulement un idle) pendant plusieurs heures, avec surveillance de la fréquence, de la température, du throttling et des latences. Un système peut être stable à froid et throttler après 20 minutes. Prévoyez des alertes sur température/fréquence/throttling et un plan de remplacement ou de dégagement thermique.</p>
+<h3 id="programme-complet-pret-a-copier_3">Programme complet prêt à copier</h3>
+<p>Ce programme exécute une charge CPU pure dépendante et mesure le débit en millions d'itérations par seconde. Il sert de témoin reproductible pendant que <code>turbostat</code> ou <code>perf stat</code> observe la fréquence et le throttling.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;time.h&gt;
+
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+
+int main(void) {
+    const uint64_t n = 300000000ULL;
+    uint64_t x = 1;
+    double t0 = now();
+    for (uint64_t i = 0; i &lt; n; i++) {
+        x = x * 6364136223846793005ULL + 1;
+        __asm__ volatile(&quot;&quot; : &quot;+r&quot;(x));
+    }
+    double dt = now() - t0;
+    printf(&quot;duree=%.3f s debit=%.1f Mops/s checksum=%llu\n&quot;,
+           dt, n / dt / 1e6, (unsigned long long)x);
+    return 0;
+}
+</code></pre>
+<p>Compilez et observez la fréquence pendant l'exécution :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/burn /tmp/burn.c
+taskset -c 0 /tmp/burn
+perf stat -e cycles,ref-cycles,instructions,task-clock,context-switches \
+  -r 3 taskset -c 0 /tmp/burn
+lscpu | grep -E 'Model name|MHz'
+</code></pre>
+<p>Dans un autre terminal, lancez <code>turbostat --quiet --interval 1 --show Core,CPU,Avg_MHz,Busy%,Bzy_MHz,TSC_MHz,PkgWatt,RAMWatt,Temp</code> et comparez <code>cycles/ref-cycles</code> avec <code>Bzy_MHz</code>/la fréquence de base. Le rapport <code>cycles/ref-cycles</code> est une indication relative : seule <code>turbostat</code> (ou les compteurs matériels de fréquence selon la plateforme) donne la fréquence réelle. Répétez le test trente minutes et vérifiez que le débit et <code>Bzy_MHz</code> ne chutent pas après les premières minutes ; si c'est le cas, suspectez un plafond de puissance ou un problème thermique.</p>
 <h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi la fréquence observée peut-elle différer de la fréquence demandée ? Quels facteurs la font varier ?</li>
@@ -2215,6 +2523,7 @@ cat /sys/devices/system/cpu/cpu*/thermal_throttle/package_throttle_count
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 3-6.</p>
 <h2 id="81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</h2>
 <p>Un compilateur peut réordonner des accès mémoire (tant que le comportement mono-thread est préservé), et le CPU peut exécuter des charges/stores dans un ordre différent de l'ordre du programme, en particulier sur x86 (où les stores peuvent être réordonnés avec des charges ultérieures : <em>store-load</em>). Les protocoles de cohérence garantissent qu'une fois qu'une écriture est visible, elle l'est pour tous les cœurs dans le même ordre par rapport à une même ligne, mais <strong>pas</strong> que deux écritures sur des lignes différentes arrivent dans l'ordre du programme pour un autre cœur.</p>
+<p>Le mécanisme matériel qui rend cela possible est le couple de buffers de store/load et le modèle mémoire x86-TSO. Un cœur peut retirer une écriture du pipeline vers son <em>store buffer</em> sans attendre que la ligne soit en cache ; une lecture ultérieure sur la même adresse peut être satisfaite par le store buffer (<em>store-to-load forwarding</em>), mais une lecture sur une autre adresse peut passer devant le store en attente. C'est pourquoi deux écritures A puis B dans un thread peuvent être observées B puis A par un autre cœur sur x86. Une instruction <code>mfence</code> ou une opération atomique <code>lock</code> draine le store buffer et impose l'ordre ; un <code>release</code> compile généralement en une barrière qui empêche les stores suivants de passer avant, tandis qu'un <code>acquire</code> en x86 est souvent gratuit à l'exécution (le matériel ne réordonne pas les lectures entre elles) mais reste une barrière de compilation. Sur ARM, les deux peuvent nécessiter des instructions <code>dmb</code>/<code>ldar</code> explicites. Ce détail explique un piège courant : un code testé sur x86 avec des accès <code>relaxed</code> peut sembler correct pendant des années puis échouer sur ARM ou après une compilation différente, car le compilateur a réordonné les accès ou le matériel a un modèle plus faible. Il faut donc raisonner selon le modèle C++11 et non selon le comportement accidentel d'une architecture. Un exemple classique de réordonnancement est l'algorithme de Dekker ou les drapeaux d'initialisation : sans barrières, le compilateur peut hisser la lecture d'une donnée avant la vérification du drapeau. Les barrières <code>acquire</code>/<code>release</code> sur un couple de variables atomiques sont plus faciles à raisonner qu'un ensemble de <code>fences</code> dispersées, et coûtent moins cher qu'un <code>seq_cst</code> global qui sérialise toutes les opérations atomiques.</p>
 <p>Le modèle mémoire C++11 (et C11) définit des <strong>ordres</strong> qui s'appuient sur des barrières matérielles et des contraintes de compilateur :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2273,6 +2582,7 @@ assert(data == 42); // garanti
 <li><strong>Seqlock, RCU, hazard pointers</strong> : techniques pour des lectures peu coûteuses et des écritures plus rares ; le modèle C++20/23 fournit <code>std::atomic_ref</code>, <code>std::atomic&lt;std::shared_ptr&gt;</code> (C++20) et des API de RCU (C++26/expérimentales). Pour le hot path, seqlock (version impaire pendant l'écriture, relire si impaire/change) est utile pour des snapshots de configuration lus souvent et écrits rarement.</li>
 <li><strong>Passage de messages</strong> : au lieu de partager un état mutable, un thread propriétaire reçoit des messages par une file ; il n'y a pas de verrou sur l'état, mais il faut copier/déplacer les données ou transférer la propriété.</li>
 </ul>
+<p>Derrière ces choix, le coût matériel d'une opération atomique dépend du nombre de cœurs qui touchent la même ligne. Un <code>lock xadd</code> ou un <code>lock cmpxchg</code> implique une opération atomique et une barrière ; quand un seul cœur travaille sur la ligne, il coûte quelques dizaines de cycles. Quand plusieurs cœurs contestent la ligne, chacun doit l'obtenir en exclusivité, ce qui déclenche des invalidations et des transferts à chaque tentative : le débit peut s'effondrer et la latence par opération augmenter d'un ordre de grandeur. Un mutex non contesté est très rapide, mais un mutex contesté implique un <code>futex</code> et un réveil de thread, avec un coût de plusieurs microsecondes et un risque d'inversion de priorité si un thread temps réel attend un thread non temps réel. Un spinlock a l'avantage d'éviter le réveil, mais si le détenteur est préempté, les autres cœurs tournent à vide en consommant de la cohérence ; sur SMT, le thread frère qui tourne sur le même cœur physique peut empêcher le détenteur de progresser. Un seqlock exploite le fait que les écritures sont rares : l'écrivain incrémente une version (impaire), écrit les données, puis incrémente à nouveau (paire) avec un <code>release</code> ; le lecteur lit la version, lit les données, puis relit la version avec un <code>acquire</code> et recommence si elle a changé ou est impaire. C'est sans verrou côté lecteur mais la lecture peut être répétée ; il faut que les données soient des types atomiques ou que les accès soient correctement protégés contre les accès concurrents et le déchirement. RCU va plus loin pour des structures lues très souvent et modifiées rarement : le lecteur entre dans une section critique sans verrou, l'écrivain publie une nouvelle version et attend une période de grâce avant de libérer l'ancienne, ce qui convient aux tables de configuration mais pas au hot path s'il faut allouer ou attendre.</p>
 <p><strong>Principe de conception</strong> : <strong>un écrivain par donnée</strong>. Si un seul thread modifie une structure, il n'y a pas de contention sur cette structure ; les autres la lisent par des messages ou des snapshots. Les compteurs par cœur (shardés) puis agrégés hors hot path sont souvent préférables à un compteur global atomique.</p>
 <h2 id="83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</h2>
 <p>Un anneau SPSC (single-producer, single-consumer) transmet des messages d'un cœur à un autre sans verrou. Éléments clés :</p>
@@ -2285,6 +2595,7 @@ assert(data == 42); // garanti
 <li><strong>Sauts de séquence</strong> : en HFT, certains messages ont un numéro de séquence (prix, ordre). Le consommateur doit détecter les trous, les doublons et gérer la resynchronisation (snapshot, retransmission). L'anneau transporte les messages, mais la cohérence applicative se gère au-dessus.</li>
 <li><strong>Warm-up</strong> : au démarrage, faites tourner la file à vide ou avec des messages d'entraînement pour que les pages, le TLB, le code et les caches soient chauds. Attention à ne pas laisser traîner de données de test une fois le trading commencé.</li>
 </ul>
+<p>Détaillons la sémantique des indices pour éviter les erreurs classiques. <code>head</code> est le prochain emplacement à écrire, <code>tail</code> le prochain emplacement à lire ; la différence <code>head - tail</code> est le nombre d'éléments présents, comprise entre 0 et N. Le producteur ne modifie que <code>head</code>, le consommateur ne modifie que <code>tail</code>. Le producteur lit <code>tail</code> avec <code>acquire</code> avant de vérifier la capacité : il voit ainsi les libérations du consommateur ; le consommateur lit <code>head</code> avec <code>acquire</code> pour voir les données publiées. Quand le producteur écrit <code>buf_[h &amp; (N - 1)]</code> puis publie <code>head = h + 1</code> avec <code>release</code>, le <code>release</code> garantit que toutes les écritures précédentes dans le buffer sont visibles avant la nouvelle valeur de <code>head</code>. Le consommateur qui lit <code>head</code> avec <code>acquire</code> est donc assuré de voir les données entières. Inversement, quand il a fini de lire et publie <code>tail</code> avec <code>release</code>, le producteur sait que l'emplacement est libre. Si <code>head</code> et <code>tail</code> étaient sur la même ligne, chaque publication du producteur invaliderait le cache du consommateur et réciproquement, même si les deux variables sont logiquement indépendantes ; c'est pourquoi on les aligne sur des lignes distinctes. Attention à la distinction entre capacité N et places utilisables : dans l'implémentation ci-dessus, la file peut contenir jusqu'à N éléments car la condition de pleine utilise <code>h - t == N</code> et non un emplacement sentinelle. Une variante avec <code>head == tail</code> pour vide et <code>(head + 1) &amp; mask == tail</code> pour plein limite la capacité à N - 1 ; choisissez la convention explicitement et testez les cas limites (file vide, file pleine, capacité 2, débordement après 2^64 messages). Le wrap des indices 64 bits est sûr tant que la différence reste inférieure à N, ce qui est le cas si la file ne dépasse jamais sa capacité.</p>
 <p>Exemple simplifié (à adapter, avec vérification de capacité et types trivially copyable) :</p>
 <pre><code class="language-cpp">template &lt;typename T, size_t N&gt;
 class SpscRing {
@@ -2316,6 +2627,7 @@ public:
 <h2 id="84-latence-et-debit-de-communication-entre-curs">8.4 Latence et débit de communication entre cœurs</h2>
 <p>Quand un cœur écrit une ligne et qu'un autre la lit, le transfert se fait par la hiérarchie de cohérence (L1/L2/LLC, interconnect) : la latence est de l'ordre de <strong>quelques dizaines à quelques centaines de nanosecondes</strong> selon les sockets et l'état (M vers S, propriété). Les lignes partagées en écriture créent du trafic et des invalidations ; les échanges doivent être <strong>groupés</strong> (batch) plutôt que d'écrire un champ à la fois sur une ligne partagée.</p>
 <p><strong>Mesurer un aller-retour</strong> : un ping-pong entre deux cœurs (chaque côté incrémente un compteur ou un indice et attend l'autre) donne la latence d'un aller-retour. Pour un aller simple, on peut utiliser des horodatages TSC synchronisés (vérifier la synchronisation et la stabilité du TSC, Module 1) ; attention aux décalages et aux migrations. Pour un flux de messages, mesurez la <strong>latence de bout en bout</strong> (de l'arrivée à la sortie) et le <strong>débit</strong> (messages/s), avec des tailles de lots variées. Le ping-pong mesure le coût de la communication, pas la performance du système complet.</p>
+<p>Le ping-pong mérite un ordre de grandeur pour interpréter les résultats. Sur deux cœurs d'un même socket partageant la LLC, un aller-retour classique se situe souvent entre 100 et 200 ns, soit 50 à 100 ns par sens ; sur deux sockets, il peut monter à 200 à 400 ns ou plus. Ce coût comprend la propagation de la requête de cohérence, l'accès à la ligne chez le propriétaire, le transfert et la mise à jour des états MESI. Il ne comprend ni le traitement applicatif, ni le réveil d'un thread endormi, ni la copie des données si elles dépassent une ligne. Un flux de messages de 64 octets par élément avec un batch de 8 publie un seul index pour 512 octets de données : le coût de cohérence est amorti sur huit messages, mais le premier message du lot attend que les huit soient prêts, ce qui ajoute jusqu'à sept périodes de production à sa latence. Un batch trop grand réduit le débit de cohérence mais augmente la latence de queue ; un batch trop petit multiplie les transferts de ligne et sature l'interconnexion. Pour un ping-pong, chaque côté doit éviter de tourner sur le même cœur physique SMT que l'autre et doit être épinglé ; sinon le résultat mesure la contention de ressources partagées et non la latence de cohérence. Enfin, les TSC de deux sockets peuvent avoir un décalage ou une dérive ; ne mesurez pas un aller simple par différence de TSC entre sockets sans vérifier la synchronisation, préférez un aller-retour ou des timestamps matériels.</p>
 <p><strong>Cache injection / transfert</strong> : le producteur peut écrire directement dans des buffers que le consommateur va lire ; le matériel transfère la ligne au consommateur (snoop) plutôt que de passer par la DRAM. C'est un avantage du partage de cache par rapport à une communication via DRAM. Attention au contraire à ne pas créer de partage d'écriture involontaire.</p>
 <p><strong>Alignment, batching, polling</strong> : groupez les messages dans une ligne ou quelques lignes, publiez un seul index, évitez les structures à moitié écrites. Le consommateur qui poll voit la mise à jour plus vite qu'un consommateur réveillé par IRQ (Module 6). Le polling consomme un cœur ; le batch augmente la latence du premier message mais réduit le coût par message.</p>
 <p><strong>Interconnexions et sockets</strong> : sur un système multi-sockets, la communication inter-sockets passe par l'interconnexion (UPI/Infinity Fabric), plus lente que la communication intra-socket. Placez les producteurs et consommateurs d'un flux critique sur le <strong>même socket</strong>, idéalement sur le même CCD/LLC. Les files réseau, les journaux et les autres consommateurs peuvent être ailleurs.</p>
@@ -2324,9 +2636,98 @@ public:
 <p><strong>Objectif</strong> : implémenter un anneau SPSC, mesurer la latence et le débit entre deux cœurs, et observer l'effet du batch, de la taille et du placement.</p>
 <p><strong>Étape 1</strong> : implémentez <code>SpscRing&lt;uint64_t, 1024&gt;</code> avec <code>head</code>/<code>tail</code> alignés. Épinglez le producteur sur CPU 4 et le consommateur sur CPU 6 (deux cœurs physiques, pas frères SMT). Faites tourner le producteur qui pousse des messages horodatés et le consommateur qui les consomme et mesure la latence ; le producteur attend que la file ait de l'espace (ou abandonne et compte les pertes). Mesurez p50/p99/p99.9 et le débit.</p>
 <p><strong>Étape 2</strong> : faites varier la taille de l'anneau (64, 1024, 65536) et le mode : message par message ou lots de 8/32. Expliquez l'effet sur la latence et le débit.</p>
+<p>Quand vous agrandissez l'anneau, la latence d'un message qui arrive alors que la file est vide ne change pas, mais la probabilité de rencontrer une file pleine diminue : le producteur peut absorber une rafale sans attendre ni rejeter, au prix d'un temps de séjour moyen plus élevé si la file se remplit. À l'inverse, un anneau petit exerce une contre-pression rapide et garde les messages récents, mais il peut faire perdre des données ou bloquer le producteur pendant que le consommateur traite. Avec un batch de 8, le producteur écrit huit messages puis publie un seul index : le débit de transfert de ligne augmente, mais le consommateur attend le huitième avant de publier son propre <code>tail</code>, ce qui ajoute une latence en charge faible. Mesurez les deux régimes séparément : débit maximal en continu et latence p50/p99 à charge faible et moyenne. Le même anneau peut être excellent en débit et médiocre en latence de queue ; la bonne taille dépend de la rafale à absorber et du budget de latence du consommateur, pas d'une règle universelle.</p>
 <p><strong>Étape 3</strong> : déplacez le consommateur sur l'autre socket (si disponible) et comparez. Vérifiez <code>perf c2c</code> : y a-t-il du <code>HITM</code> inattendu sur les lignes de données ou d'index ?</p>
 <p><strong>Étape 4</strong> : ajoutez un <code>alignas(64)</code> sur <code>head_</code> et <code>tail_</code> si ce n'est pas déjà fait ; retirez-le et comparez. Ajoutez un compteur de pertes et vérifiez qu'il reste nul en régime nominal.</p>
 <p><strong>Critères de réussite</strong> : vous obtenez une file sans verrou fonctionnelle, comprenez pourquoi <code>release</code>/<code>acquire</code> sont nécessaires, savez expliquer l'effet du batch et du placement, et savez détecter un partage involontaire.</p>
+<h3 id="programme-complet-pret-a-copier_4">Programme complet prêt à copier</h3>
+<p>Ce programme implémente l'anneau SPSC, épingle producteur et consommateur sur deux cœurs (4 et 6 par défaut, à adapter) et vérifie l'ordre des 20 millions de messages pendant qu'il mesure le débit.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;pthread.h&gt;
+#include &lt;sched.h&gt;
+#include &lt;thread&gt;
+
+template &lt;typename T, size_t N&gt;
+class SpscRing {
+    static_assert((N &amp; (N - 1)) == 0, &quot;N doit être une puissance de deux&quot;);
+    struct alignas(64) Index { std::atomic&lt;size_t&gt; v{0}; };
+    Index head_, tail_;
+    std::array&lt;T, N&gt; buf_;
+
+public:
+    bool try_push(const T&amp; x) {
+        size_t h = head_.v.load(std::memory_order_relaxed);
+        size_t t = tail_.v.load(std::memory_order_acquire);
+        if (h - t == N) return false;
+        buf_[h &amp; (N - 1)] = x;
+        head_.v.store(h + 1, std::memory_order_release);
+        return true;
+    }
+    bool try_pop(T&amp; x) {
+        size_t t = tail_.v.load(std::memory_order_relaxed);
+        size_t h = head_.v.load(std::memory_order_acquire);
+        if (t == h) return false;
+        x = buf_[t &amp; (N - 1)];
+        tail_.v.store(t + 1, std::memory_order_release);
+        return true;
+    }
+};
+
+static void pin(int cpu) {
+    cpu_set_t set;
+    CPU_ZERO(&amp;set);
+    CPU_SET(cpu, &amp;set);
+    if (pthread_setaffinity_np(pthread_self(), sizeof(set), &amp;set) != 0)
+        std::perror(&quot;affinité&quot;);
+}
+
+int main(int argc, char **argv) {
+    int cpu_prod = argc &gt; 1 ? std::atoi(argv[1]) : 4;
+    int cpu_cons = argc &gt; 2 ? std::atoi(argv[2]) : 6;
+    constexpr uint64_t total = 20000000ULL;
+    SpscRing&lt;uint64_t, 1024&gt; q;
+    uint64_t recu = 0;
+    bool ordre_ok = true;
+
+    auto t0 = std::chrono::steady_clock::now();
+    std::thread prod([&amp;] {
+        pin(cpu_prod);
+        for (uint64_t i = 0; i &lt; total; i++)
+            while (!q.try_push(i)) {}
+    });
+    std::thread cons([&amp;] {
+        pin(cpu_cons);
+        uint64_t v = 0;
+        while (recu &lt; total) {
+            if (q.try_pop(v)) {
+                if (v != recu) ordre_ok = false;
+                recu++;
+            }
+        }
+    });
+    prod.join();
+    cons.join();
+    double s = std::chrono::duration&lt;double&gt;(
+        std::chrono::steady_clock::now() - t0).count();
+    std::printf(&quot;messages=%llu duree=%.3f s debit=%.1f Mmsg/s ordre=%s\n&quot;,
+                (unsigned long long)total, s, total / s / 1e6,
+                ordre_ok ? &quot;ok&quot; : &quot;ERREUR&quot;);
+    return 0;
+}
+</code></pre>
+<p>Compilez et exécutez sur deux cœurs physiques distincts :</p>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -Wall -Wextra -o /tmp/spsc_bench /tmp/spsc_bench.cpp
+/tmp/spsc_bench 4 6
+/tmp/spsc_bench 4 6
+perf c2c record -F 1000 -- taskset -c 4,6 /tmp/spsc_bench 4 6
+perf c2c report --stdio
+</code></pre>
+<p>Vérifiez d'abord que <code>ordre=ok</code> et que le débit est stable sur plusieurs exécutions. Si <code>perf c2c</code> montre des <code>HITM</code> sur les lignes de données, vérifiez que la charge utile est bien copiée avant la publication de <code>head_</code> et que <code>head_</code>/<code>tail_</code> ne partagent pas une ligne. Pour ajouter la latence p50/p99, horodatez chaque message avec un TSC synchronisé ou mesurez un ping-pong séparé ; ne mélangez pas la mesure de débit et la mesure de latence dans la même boucle.</p>
 <h3 id="depannage_5">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -2425,6 +2826,7 @@ public:
 <li><strong>Un contrôle des facteurs</strong> : affinité, fréquence, turbo, C-states, SMT, IRQ, autres processus, THP, NUMA. Documentez ce qui est contrôlé et ce qui ne l'est pas.</li>
 <li><strong>Un impact mesuré</strong> : l'instrumentation elle-même ajoute du coût (horodatage, stockage, syscalls, trace). Mesurez le surcoût sur un banc étalon et désactivez l'instrumentation lourde en production, ou utilisez un échantillonnage léger et des compteurs agrégés.</li>
 </ol>
+<p>Un plan de mesure solide ressemble à un protocole expérimental. On formule d'abord une hypothèse quantitative : « le remplacement de la recherche linéaire par une table de hachage doit réduire le p99 de 40 µs à 10 µs sur la charge nominale ». On définit ensuite l'unité expérimentale (un événement de bout en bout, une requête, une rafale), la grandeur mesurée (latence corrigée de la coordinated omission), la population (quelle proportion de la journée ou de la charge) et la procédure (nombre de runs, ordre, durée). Un point souvent oublié est que la métrique globale mélange des régimes : une moyenne sur une journée inclut des heures calmes et des ouvertures de marché où la charge et la latence ne sont pas comparables. Segmentez par régime de charge ou de volatilité, ou mesurez sur une charge synthétique contrôlée qui reproduit chaque régime. Deuxième point : la comparaison de deux moyennes sans estimation de la variabilité conduit à des conclusions fragiles. Si un run A donne un p99 de 12 µs et un run B 10 µs, mais que la variabilité inter-runs du même binaire est de ±4 µs, la différence n'est pas démontrée. Alterner A/B/B/A, répéter au moins cinq fois et rapporter la médiane et l'étendue des runs, ou un intervalle de confiance bootstrap sur les percentiles, est un minimum. Troisième point : changer un seul facteur à la fois. Si vous modifiez à la fois le compilateur, la taille des buffers et le nombre de threads, aucune amélioration ne peut être attribuée à un levier ; vous pouvez seulement dire que la combinaison change le résultat, ce qui est insuffisant pour guider la suite.</p>
 <p><strong>Erreurs classiques</strong> :</p>
 <ul>
 <li><strong>Optimiser une moyenne</strong> : améliorer un chemin moyen en dégradant la queue est souvent une mauvaise affaire.</li>
@@ -2445,6 +2847,7 @@ taskset -c 4 ./app
 perf stat -e '{cycles,instructions}:S' ...  # mode système si pertinent
 </code></pre>
 <p><strong>Interprétation</strong> : IPC bas, beaucoup de cache misses et branchements imprévisibles → optimiser les données/le contrôle. Beaucoup de branches prises mal prédites → simplifier les chemins, utiliser des tables, réduire les conditions. Beaucoup de context switches → contention CPU, I/O, scheduling. <code>page-faults</code> non nul après le warm-up → allocation paresseuse, <code>mmap</code> non pré-touché, THP. <code>cpu-migrations</code> → affinité insuffisante. Attention aux événements qui ont un coût de multiplexage quand trop nombreux ; vérifiez <code>perf stat -v</code> et le pourcentage de temps mesuré.</p>
+<p>Le mécanisme de multiplexage explique cette dernière mise en garde. Un CPU expose un nombre limité de compteurs matériels programmables simultanément (souvent 4 à 8 selon l'architecture) ; si vous demandez plus d'événements que de compteurs disponibles, le noyau et le matériel font tourner les groupes par tranches de temps et extrapolent. <code>perf stat</code> affiche alors <code>N events not counted</code> ou un pourcentage de temps actif inférieur à 100 %, et les valeurs deviennent des estimations sujettes à erreur, surtout pour des événements rares. Préférez peu d'événements bien choisis, ou regroupez ceux qui doivent être corrélés dans un même groupe (<code>{...}</code>) pour qu'ils soient mesurés ensemble. Un autre piège est la <em>skid</em> : un échantillon d'événement matériel est attribué à l'instruction qui suit de quelques instructions celle qui a réellement causé l'événement, car l'interruption arrive avec un délai ; avec <code>perf record</code>, les adresses chaudes peuvent être décalées de quelques instructions, et la source exacte doit être confirmée par <code>perf annotate</code>. Pour les cache misses et branches, les mécanismes <em>PEBS</em> (Intel) ou IBS (AMD) réduisent cette imprécision en enregistrant l'état au moment de l'événement, mais ils ne sont pas toujours disponibles en VM. Enfin, les événements génériques (<code>cycles</code>, <code>instructions</code>, <code>cache-misses</code>) peuvent avoir une définition différente selon la génération ; les événements natifs (<code>perf list</code>) sont plus précis mais non portables. Documentez toujours les noms exacts des événements, la version de <code>perf</code> et le CPU.</p>
 <h3 id="perf-recordperf-report-et-perf-top"><code>perf record</code>/<code>perf report</code> et <code>perf top</code></h3>
 <p>Le profilage par échantillonnage :</p>
 <pre><code class="language-bash">perf record -F 999 -g --call-graph dwarf -- taskset -c 4 ./app
@@ -2453,6 +2856,7 @@ perf annotate --symbol=hot_function --stdio
 perf top -C 4
 </code></pre>
 <p><code>-F 999</code> évite les fréquences synchronisées avec des motifs périodiques ; <code>--call-graph dwarf</code> donne des piles complètes mais coûte plus cher que <code>frame-pointer</code> (compilez avec <code>-fno-omit-frame-pointer</code> si acceptable) ou LBR. <code>perf record</code> enregistre des échantillons ; les fonctions courtes et rares peuvent être sous-représentées, et les optimisations (<code>-O2</code>, inlining) brouillent l'attribution. Pour un hot path, combinez <code>perf record</code> avec la lecture du code et les compteurs.</p>
+<p>Le choix de la fréquence d'échantillonnage est un compromis entre résolution et perturbation. À 999 Hz sur un processus qui traite 100 000 événements par seconde, un événement a environ 1 % de chance d'être échantillonné ; une fonction qui prend 5 % du temps sera vue environ 50 fois par seconde, ce qui suffit pour un profil, mais une fonction qui ne s'exécute que pendant une rafale de 10 ms peut être manquée ou surreprésentée selon la phase. Monter à 10 000 Hz augmente la probabilité de capturer les pics mais multiplie le coût des échantillons, des piles et des écritures ; le profil peut alors modifier le comportement mesuré, surtout avec <code>--call-graph dwarf</code> qui collecte beaucoup de données. Utilisez <code>perf record -g -F 999</code> pour un premier diagnostic, puis ciblez une fonction ou un intervalle avec <code>--start</code>/<code>--stop</code>, <code>perf probe</code> ou des tracepoints. Pour les piles, la méthode <code>dwarf</code> déroule la pile à partir des informations de débogage et fonctionne même sans frame pointer, au prix d'un volume important ; <code>fp</code> est plus rapide mais nécessite le frame pointer ; <code>lbr</code> (Last Branch Record) utilise un petit buffer matériel de branches récentes, très léger mais de profondeur limitée. Vérifiez dans <code>perf report</code> que le pourcentage de symboles inconnus n'est pas trop élevé : des symboles manquants signalent des binaires sans symbols, des JIT ou des modules noyau non résolus.</p>
 <p><code>perf annotate</code> permet de voir les instructions et les sources (si compilé avec <code>-g</code>) ; utile pour repérer une division, un accès mémoire non prévu ou une branche mal prédite. Pour les bibliothèques et le noyau, installez les debug symbols (<code>debuginfod</code>, <code>linux-image-*-dbgsym</code>).</p>
 <h3 id="perf-c2c-et-perf-mem"><code>perf c2c</code> et <code>perf mem</code></h3>
 <p><code>perf c2c</code> met en évidence les lignes partagées et les accès <code>HITM</code> (false sharing). <code>perf mem record</code>/<code>perf mem report</code> donne les accès mémoire (charges/stores) par adresse et par symbole, utile pour trouver les accès perdus. Ces outils dépendent du CPU et du noyau.</p>
@@ -2464,6 +2868,7 @@ perf top -C 4
 <li><strong><code>ltrace</code></strong>, wrappers malloc : pour les appels de bibliothèque et les allocations.</li>
 <li><strong><code>bpftrace</code>/<code>perf trace</code> en production</strong> : limitez la fréquence et la taille des buffers ; préférez les agrégations dans le noyau (histogrammes) plutôt que l'envoi de chaque événement en espace utilisateur.</li>
 </ul>
+<p>Pour choisir entre ces outils, pensez à ce que chacun coûte par événement. <code>strace</code> arrête le processus à chaque appel système (ptrace), copie les arguments et les résultats vers le traceur, puis reprend : un millier d'appels par seconde peut suffire à dégrader un service, et le profil temporel est fortement biaisé vers les syscalls qu'il observe. Il reste irremplaçable pour découvrir <em>quels</em> syscalls un code fait, surtout avec <code>strace -c</code> qui agrège les compteurs et les temps, ou <code>-e trace=...</code> pour filtrer. <code>bpftrace</code> compile un programme eBPF attaché à un tracepoint ou kprobe ; le programme tourne dans le noyau et n'agrandit pas le chemin si l'agrégation se fait dans une map (histogramme, compteur), mais chaque événement attaché a un coût d'exécution et une sonde sur une fonction très chaude (par exemple <code>sched_switch</code> ou une fonction appelée 100 000 fois par seconde) peut introduire des microsecondes. Préférez les tracepoints stables aux kprobes sur des fonctions internes du noyau, qui peuvent changer entre versions. <code>ftrace</code> est très léger quand on active peu d'événements, mais le buffer circulaire par cœur et la conversion en texte au report peuvent produire des volumes importants ; limitez la durée et filtrez par PID ou par CPU. En production, collectez des agrégats (histogrammes, compteurs) plutôt que des traces brutes, et comparez la latence avec et sans instrumentation pour vérifier que le biais reste acceptable.</p>
 <h3 id="outils-de-validation-et-de-desassemblage">Outils de validation et de désassemblage</h3>
 <ul>
 <li><code>objdump -d</code>, <code>perf annotate</code>, <code>llvm-mca</code> (modèle de prédiction de débit sur microarchitecture), Compiler Explorer ; pour vérifier que le code attendu est généré.</li>
@@ -2483,6 +2888,7 @@ perf top -C 4
 <li><strong>Formuler une hypothèse et tester</strong> : une modification à la fois, A/B/A/B, mesure sur plusieurs runs. Si le résultat n'est pas reproductible, ne concluez pas.</li>
 <li><strong>Documenter et automatiser</strong> : enregistrer la configuration, la version du code, les paramètres, les métriques et la décision. Ajouter un test de non-régression si possible.</li>
 </ol>
+<p>Un exemple d'application de cette méthode éclaire l'importance de l'étape 3. Supposons qu'un service signale un p99.9 de 2 ms alors que la moyenne est de 40 µs et que le CPU n'est pas saturé. Si l'horodatage est pris uniquement à l'entrée et à la sortie du parseur, la latence d'attente dans la file réseau et la latence de réveil sont invisibles ; le p99.9 mesuré peut sembler bon alors que l'expérience utilisateur est mauvaise, ou inversement un pic de 2 ms peut être entièrement dû à l'attente avant l'entrée dans le parseur. En segmentant le chemin avec des horodatages peu coûteux (arrivée dans le buffer RX, début de parsing, fin de parsing, décision, émission), on localise l'étage où la queue apparaît. Si la queue est dans l'étage d'attente, regardez la profondeur de file, le débit d'arrivée, les réveils et les context switches ; si elle est dans le parsing, regardez les cache/TLB misses et le code ; si elle est dans l'émission, regardez les syscalls, les verrous et la NIC. Un compteur agrégé seul (par exemple <code>LLC-load-misses</code>) ne prouve pas la causalité : il faut montrer que le pic de latence coïncide avec une hausse du compteur ou avec un événement de trace sur la même fenêtre temporelle. Pour établir la causalité, modifiez une seule chose (par exemple préchargez le buffer ou déplacez l'IRQ) et vérifiez que le pic disparaît et que le compteur associé baisse. Si les deux changent ensemble mais que le pic persiste, l'hypothèse est incomplète. Enfin, méfiez-vous des moyennes globales sur une fenêtre trop longue : un pic de 2 ms toutes les 10 secondes représente une faible contribution à la moyenne mais domine le p99.9 ; calculez toujours les métriques sur des fenêtres glissantes et gardez le nombre d'événements par fenêtre.</p>
 <p><strong>Cas typiques</strong> :</p>
 <ul>
 <li><strong>Pics périodiques</strong> : timers, <code>khugepaged</code>, <code>kswapd</code>, <code>rcu</code>, cron, sauvegarde, logrotate, GC, rééquilibrage. Corréler les horodatages avec les logs noyau (<code>dmesg -T</code>), <code>ftrace</code>, <code>trace-cmd</code>.</li>
@@ -2505,7 +2911,38 @@ perf top -C 4
 <li>Formuler et tester une hypothèse (par exemple THP/khugepaged, IRQ non routée, IRQ storm, mauvaise affinité, verrou, allocation) ; une modification à la fois, répétée.</li>
 <li>Documenter la cause racine, le correctif, les mesures avant/après et la prévention (test, alerte, configuration).</li>
 </ol>
-<h2 id="95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</h2>
+<h2 id="95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour <code>perf</code></h2>
+<p>Ce programme effectue des accès aléatoires dans un tableau de 256 MiB, donc largement au-delà des caches. Il produit un profil lisible avec <code>perf record</code> et <code>perf report</code> et montre la différence entre une moyenne et un profil d'échantillonnage.</p>
+<pre><code class="language-c">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    size_t n = 256UL &lt;&lt; 20;
+    unsigned char *p = malloc(n);
+    if (!p) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; n; i += 4096) p[i] = (unsigned char)(i &gt;&gt; 12);
+
+    uint64_t x = 1, acc = 0;
+    for (uint64_t i = 0; i &lt; 50000000ULL; i++) {
+        x = x * 6364136223846793005ULL + 1;
+        acc += p[(x &gt;&gt; 20) &amp; (n - 1)];
+    }
+    printf(&quot;checksum=%llu\n&quot;, (unsigned long long)acc);
+    return 0;
+}
+</code></pre>
+<p>Compilez avec symboles et lancez les outils :</p>
+<pre><code class="language-bash">gcc -O2 -g -fno-omit-frame-pointer -Wall -Wextra -o /tmp/cache_thrash /tmp/cache_thrash.c
+taskset -c 2 /tmp/cache_thrash
+perf stat -e cycles,instructions,cache-references,cache-misses,LLC-loads,LLC-load-misses,branches,branch-misses \
+  taskset -c 2 /tmp/cache_thrash
+perf record -F 999 -g --call-graph dwarf -o /tmp/perf.data -- taskset -c 2 /tmp/cache_thrash
+perf report -i /tmp/perf.data --stdio --no-children --percent-limit 1
+perf annotate -i /tmp/perf.data --stdio --symbol=main
+</code></pre>
+<p>Le profil doit concentrer les échantillons sur l'accès <code>acc += p[...]</code> et ses alentours (chargement dépendant de <code>x</code>), avec un taux de misses LLC élevé. Remplacez l'index aléatoire par un parcours séquentiel (<code>p[i &amp; (n - 1)]</code>) et comparez <code>perf stat</code> : les miss LLC et la durée changent, ce qui valide que le symptôme vient bien du motif d'accès. Utilisez <code>perf report --sort=symbol</code> ou <code>--sort=dso</code> selon que vous cherchez une fonction ou une bibliothèque, et <code>perf script</code> pour exporter les échantillons vers un tableur.</p>
+<h2 id="96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi la moyenne de latence est-elle insuffisante pour un système HFT ?</li>
 <li>Qu'est-ce que la coordinated omission et comment la corrige-t-on ?</li>
@@ -2613,6 +3050,7 @@ perf top -C 4
 </tbody>
 </table></div>
 <p>Le budget se construit <strong>de bas en haut</strong> : mesurez chaque étage sur votre plateforme, puis allouez des marges. Un budget théorique qui ne laisse aucune place aux rafales et aux IRQ est un budget faux. La latence de propagation réseau et les switches imposent souvent un plancher que le logiciel ne peut pas réduire ; l'objectif est de ne pas ajouter un ordre de grandeur au-dessus.</p>
+<p>Construisons un budget chiffré avec marges pour voir comment raisonner. Prenons un étage de réception dont la médiane mesurée est de 400 ns et le p99 de 900 ns, un décodage médian de 350 ns et p99 de 1 200 ns, une mise à jour de carnet médiane de 500 ns et p99 de 1 500 ns, une décision médiane de 250 ns et p99 de 600 ns, un risque médian de 100 ns et p99 de 300 ns, une émission médiane de 450 ns et p99 de 1 100 ns. La somme des médianes vaut 2 050 ns ; la somme des p99 vaut 5 600 ns. La somme des p99 est une borne supérieure pessimiste si les queues étaient parfaitement corrélées, et une borne très conservatrice si elles étaient indépendantes ; la réalité se situe entre les deux, et il faut la mesurer de bout en bout. Pour fixer un objectif p99.9 de 20 µs, il reste environ 14 µs de marge au-dessus de la somme des p99, ce qui absorbe quelques événements rares (IRQ, défaut de page, rafale) sans dépasser la cible. Si la mesure de bout en bout montre un p99.9 de 35 µs alors que les étages totalisent 5,6 µs, le problème n'est pas dans le calcul mais dans un événement non comptabilisé par les étages : attente dans une file, réveil, migration, I/O, ou biais de mesure. Le budget devient alors un outil de diagnostic : l'écart entre la somme des étages et le bout en bout indique précisément où chercher. Attention aussi à la différence entre <em>tick-to-trade</em> (de l'arrivée d'un événement de marché à l'envoi de l'ordre) et <em>order-to-ack</em> (de l'envoi à la confirmation boursière) : le second inclut l'aller-retour réseau et la file du venue, typiquement des dizaines à des centaines de microsecondes, et ne doit pas être mélangé avec le budget logiciel.</p>
 <p><strong>Exemple de budget (illustratif, à remplacer par vos mesures)</strong> : sur un chemin colocalisé avec kernel bypass, on peut viser quelques microsecondes pour la réception et le décodage, quelques microsecondes pour la décision, et quelques microsecondes pour l'émission, soit un tick-to-trade logiciel de l'ordre de 10-30 µs p99 avec des matériels et des implémentations maîtrisés. Sans kernel bypass, les syscalls, le noyau, les IRQ et les copies ajoutent souvent des dizaines à des centaines de microsecondes. Ces ordres de grandeur servent à discuter, pas à garantir.</p>
 <h2 id="102-architecture-de-reference">10.2 Architecture de référence</h2>
 <p><strong>Principes</strong> :</p>
@@ -2628,6 +3066,8 @@ perf top -C 4
 <li><strong>Reprise et cohérence</strong> : journal d'entrée/sortie, numéros de séquence, snapshots, réconciliation des positions et des ordres ouverts ; la latence ne doit pas sacrifier la correction.</li>
 <li><strong>Observabilité hors chemin</strong> : métriques agrégées en mémoire (compteurs par cœur), exportées par un thread dédié ; traces échantillonnées, jamais de log synchrone dans le hot path.</li>
 </ol>
+<p>Ces principes ont un coût et un ordre de grandeur qu'il faut comprendre. Un pipeline par messages ajoute de la latence à chaque étage : un événement traverse une file, est copié ou déplacé, puis est traité par l'étage suivant. Si le consommateur poll sa file, la latence ajoutée est de l'ordre de quelques dizaines à quelques centaines de nanosecondes par étage ; s'il dort et est réveillé, elle monte en microsecondes et devient variable. Le nombre d'étages doit donc rester petit sur le chemin critique, et chaque file doit avoir une taille et une politique de saturation explicites. Une file bornée qui se remplit doit déclencher une décision métier : bloquer le producteur (et propager la contre-pression), abandonner le message le plus ancien, rejeter le nouveau, ou passer en mode dégradé. Choisir « augmenter la file » repousse le problème et augmente la latence de queue : plus la file est longue, plus un message peut attendre avant d'être traité, et la mémoire/le cache consommés augmentent.</p>
+<p>La séparation chaud/froid est une propriété de conception avant d'être une optimisation. Le thread critique ne doit pas partager son cache avec des logs ou des structures de supervision ; il ne doit pas allouer ni bloquer ; toute opération dont la durée n'est pas bornée doit être déportée. Une architecture où le thread critique écrit ses événements dans un anneau SPSC et un thread dédié les journalise est plus déterministe qu'un log synchrone, mais elle introduit une responsabilité : que se passe-t-il si l'anneau de log est plein ? Si la réponse est « on attend », le hot path dépend à nouveau de l'I/O ; si la réponse est « on abandonne », il faut accepter une perte d'audit et la documenter. De même, la reprise après incident et la réconciliation des positions ne sont pas des détails hors performance : un système qui perd un message ou applique deux fois un ordre pour gagner quelques microsecondes crée un risque financier bien plus grand qu'un pic de latence. La conception doit donc expliciter, pour chaque file et chaque état partagé, le propriétaire, la politique de saturation, le mécanisme de reprise et la façon dont la correction est vérifiée. C'est cet ensemble, et pas seulement le nombre de nanosecondes par étage, qui fait un système HFT exploitable.</p>
 <p><strong>Kernel bypass ou pile noyau ?</strong> Les technologies comme DPDK, AF_XDP (zéro-copie avec <code>XDP_TX</code>/<code>XDP_REDIRECT</code>), Solarflare/Onload, ef_vi, RDMA (RoCE) ou les modes de polling des pilotes permettent de réduire les interruptions et les copies. Elles ajoutent de la complexité, des contraintes matérielles (NIC compatible, IOMMU, huge pages, CPU pinnés) et des compétences d'exploitation. Pour beaucoup de cas, une pile noyau bien réglée (polling, IRQ steering, <code>io_uring</code>, <code>SO_BUSY_POLL</code>, buffer tuning) suffit ; le choix se fait par la mesure et la maîtrise opérationnelle, pas par la mode. Une architecture à base de FPGA ou de NIC programmable peut réduire encore, au prix d'un tout autre cycle de développement et de validation.</p>
 <p><strong>Colocation et temps</strong> : la distance au matching engine, le choix du fournisseur et du switch comptent souvent plus que des micro-optimisations logicielles. Synchronisez les horloges (PTP, GPS, PPS) et documentez la précision ; les timestamps matériels de la NIC et du switch aident à mesurer chaque segment. Attention aux dérives de fréquence et aux sauts d'horloge dans les mesures.</p>
 <h2 id="103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</h2>
@@ -2684,6 +3124,71 @@ taskset -c &lt;cpu&gt; ./pipeline_sim --duration 1800 --load nominal
 <li>limites : ce qui n'a pas été mesuré (VM, autre trafic, charge réelle, etc.).</li>
 </ul>
 <p><strong>Critères de réussite</strong> : le rapport est reproductible par un tiers avec les commandes fournies ; le budget est cohérent avec les mesures ; les risques (IRQ, throttling, NUMA, SMT, THP, dépendances) sont identifiés ; aucune optimisation n'est affirmée sans mesure.</p>
+<p>Pourquoi insister sur la reproductibilité du rapport ? Parce qu'un audit HFT est souvent relu des mois plus tard, après un changement de firmware, de noyau ou de charge, et que la question sera « pourquoi cette machine était-elle plus lente en mars qu'en janvier ? ». Un rapport qui ne contient que « p99 = 12 µs » ne permet pas de répondre ; un rapport qui contient la version du BIOS, le microcode, <code>/proc/cmdline</code>, le governor, la topologie NUMA, les versions de compilateur et de bibliothèques, la charge exacte et les commandes de mesure le permet. Il faut aussi conserver les données brutes ou au moins les histogrammes, pas seulement les valeurs agrégées : si la définition de la métrique change ou si un percentile doit être recalculé, les brutes restent exploitables. Un piège fréquent est de mesurer une machine « propre » sans charge de fond, puis de déployer sur une machine qui exécute un agent de supervision, des sauvegardes ou un collecteur de métriques sur les mêmes cœurs ; le budget mesuré n'est alors pas celui de la production. Un autre est de conclure sur un seul run : un p99.9 sur trente minutes peut être dominé par un ou deux événements, et un second run peut donner un chiffre très différent. Le rapport doit donc indiquer la durée, le nombre d'événements, le nombre de runs et l'écart observé, et signaler explicitement toute mesure non répétable. Enfin, les recommandations doivent être priorisées par impact mesuré et coût opérationnel : une modification qui améliore le p50 de 2 % mais ajoute un service à maintenir est souvent moins prioritaire qu'une correction qui supprime des pics de 5 ms dus à une IRQ mal routée.</p>
+<h3 id="script-daudit-et-budget-prets-a-copier">Script d'audit et budget prêts à copier</h3>
+<p>Ce script collecte un inventaire reproductible d'un serveur de test. Passez l'interface réseau critique en argument (par exemple <code>eth0</code>) ; tout est écrit dans un fichier horodaté.</p>
+<pre><code class="language-bash">cat &gt; /tmp/audit-hft.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+set -u
+IFACE=&quot;${1:-}&quot;
+OUT=&quot;${2:-/tmp/audit-hft-$(date +%F-%H%M%S).txt}&quot;
+{
+  echo &quot;== Date ==&quot;; date -Is
+  echo &quot;== Noyau ==&quot;; uname -a
+  echo &quot;== CPU ==&quot;; lscpu; lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+  echo &quot;== NUMA ==&quot;; numactl -H; numastat -m 2&gt;/dev/null || true
+  echo &quot;== Mémoire ==&quot;; grep -E 'MemTotal|MemAvailable|Huge|AnonHuge' /proc/meminfo
+  echo &quot;== Boot ==&quot;; cat /proc/cmdline
+  echo &quot;== Microcode ==&quot;; grep -m1 microcode /proc/cpuinfo
+  echo &quot;== Vulnérabilités ==&quot;; cat /sys/devices/system/cpu/vulnerabilities/* 2&gt;/dev/null || true
+  echo &quot;== Fréquence ==&quot;; cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2&gt;/dev/null | sort | uniq -c
+  grep -E 'MHz' /proc/cpuinfo | sort -u | head
+  echo &quot;== THP ==&quot;; cat /sys/kernel/mm/transparent_hugepage/enabled 2&gt;/dev/null || true
+  cat /sys/kernel/mm/transparent_hugepage/defrag 2&gt;/dev/null || true
+  echo &quot;== Isolation ==&quot;; cat /sys/devices/system/cpu/isolated 2&gt;/dev/null || true
+  cat /sys/devices/system/cpu/nohz_full 2&gt;/dev/null || true
+  echo &quot;== PCI réseau ==&quot;; lspci -nn | grep -Ei 'ethernet|network|infiniband' || true
+  if [ -n &quot;$IFACE&quot; ]; then
+    echo &quot;== Interface $IFACE ==&quot;
+    ethtool -i &quot;$IFACE&quot; 2&gt;/dev/null || true
+    ethtool -k &quot;$IFACE&quot; 2&gt;/dev/null | head -40 || true
+    ethtool -l &quot;$IFACE&quot; 2&gt;/dev/null || true
+    ethtool -x &quot;$IFACE&quot; 2&gt;/dev/null || true
+  fi
+  echo &quot;== IRQ ==&quot;; grep -Ei 'eth|mlx|nvme|nmi|timer' /proc/interrupts | head -40
+  echo &quot;== Processus RT ==&quot;; ps -eo pid,psr,cls,rtprio,comm --sort=-rtprio | head -20
+} &gt;&quot;$OUT&quot;
+echo &quot;Rapport écrit dans $OUT&quot;
+EOF
+chmod +x /tmp/audit-hft.sh
+/tmp/audit-hft.sh eth0
+</code></pre>
+<p>Le budget tick-to-trade se calcule ensuite à partir des mesures p99/p99.9 de chaque étage. Ce script Python applique une marge et affiche le budget restant :</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+etages = {
+    &quot;nic_rx&quot;: 3.0,
+    &quot;decode&quot;: 2.0,
+    &quot;strategie&quot;: 8.0,
+    &quot;emission&quot;: 2.0,
+    &quot;nic_tx&quot;: 2.0,
+}
+budget_us = 50.0
+marge_pct = 0.20
+
+somme = sum(etages.values())
+marge = somme * marge_pct
+total = somme + marge
+for nom, valeur in etages.items():
+    print(f&quot;{nom:12s} {valeur:6.1f} us  ({valeur / budget_us:.1%})&quot;)
+print(f&quot;sous-total mesuré : {somme:.1f} us&quot;)
+print(f&quot;marge             : {marge:.1f} us ({marge_pct:.0%})&quot;)
+print(f&quot;total avec marge  : {total:.1f} us&quot;)
+print(f&quot;budget            : {budget_us:.1f} us&quot;)
+print(f&quot;disponible        : {budget_us - total:.1f} us&quot;)
+if total &gt; budget_us:
+    print(&quot;ALERTE : le budget est dépassé, réduire ou déporter un étage&quot;)
+</code></pre>
+<p>Remplacez les valeurs par vos mesures p99.9 (et gardez les brutes pour recalculer). Si le total dépasse le budget, la marge et les étages d'architecture doivent être revus avant d'optimiser le code.</p>
 <h3 id="depannage_6">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -2723,6 +3228,7 @@ taskset -c &lt;cpu&gt; ./pipeline_sim --duration 1800 --load nominal
 </table></div>
 <h2 id="104-exploitation-et-suite">10.4 Exploitation et suite</h2>
 <p><strong>Déploiement</strong> : versions reproductibles (binaire, bibliothèques, configuration, modèle de CPU, noyau, firmware), déploiement automatisé et testé, rollback, vérification post-démarrage (affinité, mlock, NUMA, THP, IRQ, horloge). Un serveur HFT redémarre rarement mais doit redémarrer proprement : scripts d'initialisation, pré-touch, warm-up, vérification des connexions et des séquences.</p>
+<p>Une vérification post-démarrage mérite d'être scriptée et exécutée à chaque boot, car les réglages peuvent être perdus ou modifiés par une mise à jour. Le script doit vérifier, avant d'autoriser la connexion au marché, que les cœurs critiques sont bien isolés et que les threads y sont épinglés, que les pages critiques sont résidentes et verrouillées, que les buffers sont sur le bon nœud NUMA, que les IRQ de la NIC ne tombent pas sur le cœur critique, que la fréquence est dans la plage attendue, que les C-states profonds sont désactivés sur ces cœurs, que les mitigations correspondent à la politique documentée et que l'horloge est synchronisée dans la tolérance. Chaque vérification doit produire un code de sortie non nul en cas d'écart, et le déploiement doit refuser de démarrer en trading tant que les vérifications bloquantes ne sont pas passées. Pour un rollout, préférez un déploiement progressif (canari sur une machine ou un flux secondaire), comparez les distributions de latence et les compteurs à la version précédente, et gardez un retour arrière simple. Un changement de BIOS ou de microcode est un changement de version à part entière : il peut modifier les fréquences, les mitigations et même la topologie NUMA exposée, et doit être testé avec le même protocole avant d'être généralisé.</p>
 <p><strong>Supervision</strong> : indicateurs par cœur (latence, occupation, pertes, files), santé système (température, fréquence, throttling, erreurs NIC, drops), alertes sur dérives et seuils. Les métriques doivent être collectées <strong>hors</strong> des cœurs critiques (thread dédié, carte dédiée, push asynchrone) et leur coût mesuré. Les logs doivent être structurés, limités en volume et ne jamais contenir de secrets ; les journaux d'audit doivent être intègres et horodatés.</p>
 <p><strong>Gestion des incidents</strong> : procédures de désactivation, de passage en mode sûr, de réconciliation, de redémarrage et de post-mortem. Conserver les traces minimales nécessaires (échantillons, compteurs, journaux d' événements) sans stocker de données sensibles inutiles. Le temps passé à réagir à un incident peut coûter plus cher qu'une micro-optimisation.</p>
 <p><strong>Pistes avancées</strong> : FPGA/NIC programmable pour le parsing et le pré-traitement ; timestamps matériels ; kernel bypass ; tuning du bus et de la mémoire ; placement des IRQ et des flows ; ordonnancement <code>SCHED_DEADLINE</code> pour des tâches périodiques ; cohérence de bout en bout avec le risque et les référentiels. Chaque piste doit être justifiée par un gain mesuré et un coût opérationnel maîtrisé.</p>

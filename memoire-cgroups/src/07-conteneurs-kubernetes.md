@@ -78,6 +78,71 @@ Le TP 6 (Module 8) propose un audit mémoire et un dimensionnement multi-tenant 
 
 **Critères de réussite** : vous savez distinguer OOM conteneur/pod/nœud, lire les métriques pertinentes, et justifier les valeurs avec des marges et des tests.
 
+### Manifeste prêt à copier
+
+Le manifeste suivant crée un pod qui alloue 64 blocs de 8 MiB, soit 512 MiB, alors que sa limite est de 256 MiB. C'est volontaire : le conteneur doit être tué par l'OOM du cgroup et finir en `OOMKilled`.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mem-oom-demo
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: python:3.12-alpine
+    command:
+    - python
+    - -c
+    - |
+      import time
+      blocks = []
+      for i in range(64):
+          blocks.append(bytearray(8 * 1024 * 1024))
+          print(f"{i + 1} x 8 MiB alloués", flush=True)
+          time.sleep(0.05)
+    resources:
+      requests:
+        memory: "64Mi"
+      limits:
+        memory: "256Mi"
+```
+
+Enregistrez ce contenu dans `mem-oom-demo.yaml`, puis exécutez :
+
+```bash
+kubectl apply -f mem-oom-demo.yaml
+kubectl get pod mem-oom-demo -w
+```
+
+Dans un autre terminal, pendant ou après l'exécution :
+
+```bash
+kubectl describe pod mem-oom-demo
+kubectl get pod mem-oom-demo -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}{"\n"}'
+kubectl get pod mem-oom-demo -o jsonpath='{.status.qosClass}{"\n"}'
+kubectl logs mem-oom-demo --previous
+kubectl delete pod mem-oom-demo
+```
+
+La sortie attendue contient `OOMKilled`, un code de sortie `137` et une QoS `Burstable` (request `64Mi` différente de la limite `256Mi`). Pour observer un pod `Guaranteed`, remplacez `requests.memory` par `"256Mi"` et ajoutez `requests.cpu` et `limits.cpu` à la même valeur (par exemple `100m`), puis recréez-le : la QoS n'est `Guaranteed` que si les requêtes et limites CPU et mémoire sont définies et égales pour tous les conteneurs.
+
+Pour un volume mémoire explicitement borné, ajoutez ce volume et ce montage dans le conteneur :
+
+```yaml
+    volumeMounts:
+    - name: data-memoire
+      mountPath: /data
+  volumes:
+  - name: data-memoire
+    emptyDir:
+      medium: Memory
+      sizeLimit: 64Mi
+```
+
+Puis écrivez dedans avec `kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200` depuis un conteneur qui reste vivant : les pages écrites sont comptées dans `memory.max` du conteneur et dans le working set du pod.
+
 ## 7.5 Vérifiez votre compréhension
 
 1. Pourquoi un pod peut-il être tué par OOM alors que son conteneur n'a pas atteint sa limite ?

@@ -405,7 +405,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
 <li><a href="#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
 <li><a href="#64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</a></li>
-<li><a href="#65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</a></li>
+<li><a href="#65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique — segment partagé et inspection</a></li>
+<li><a href="#66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="#module-7-conteneurs-kubernetes-et-isolation-memoire">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
@@ -568,6 +569,10 @@ Les commandes et réglages présentés (<code>sysctl</code>, <code>echo</code> d
 <li><strong>fichier</strong> : lecture/readahead dans le page cache, puis mapping dans la page table.</li>
 </ul>
 <p>Le noyau décrit chaque page physique par un <code>struct page</code> (métadonnées : compteur de références, mapping, état, appartenance à un cgroup, etc.). La mémoire noyau elle-même est consommée par ces structures de pages (<code>vmemmap</code>), les slab caches, les piles, les tables de pages, les sockets et les buffers. Sur une machine avec beaucoup de RAM, <code>vmemmap</code> et les tables de pages ne sont pas négligeables ; les compteurs <code>/proc/meminfo</code> (<code>Slab</code>, <code>PageTables</code>, <code>KernelStack</code>, <code>VmallocUsed</code>, <code>PageTables</code>, <code>Committed_AS</code>) aident à les suivre.</p>
+<p><strong>Ce qui se passe réellement lors d'un défaut de page.</strong> Un processus ne voit pas directement la mémoire physique : son <code>mm_struct</code> décrit son espace d'adressage, et le noyau y attache des <code>vm_area_struct</code> (VMA) qui portent les bornes, les protections, le fichier éventuel et l'offset. En noyau récent, l'index des VMA est un maple tree plutôt qu'un arbre rouge-noir, mais le contrat reste le même : trouver la VMA qui couvre l'adresse fautive, puis résoudre la page. La traduction d'une adresse passe par les tables de pages (PGD, PUD, PMD, PTE), généralement à quatre niveaux, cinq avec <code>LA57</code> sur x86-64. Une entrée PTE valide porte les bits <em>present</em>, <em>rw</em>, <em>user</em>, <em>accessed</em>, <em>dirty</em> et, pour une page anonyme, un pointeur vers la page physique. Le processeur ne lit pas ces tables à chaque accès : il met en cache les traductions dans le TLB, et toute modification d'une PTE impose un <strong>TLB shootdown</strong> sur les cœurs qui partagent le <code>mm</code>.</p>
+<p>Quand le matériel ne trouve pas de traduction valide, il lève une exception <code>#PF</code> ; le handler <code>do_page_fault()</code> prend le <code>mmap_lock</code> en lecture, cherche la VMA (<code>find_vma()</code>), vérifie la protection, puis appelle <code>handle_mm_fault()</code>. Selon le cas, <code>handle_pte_fault()</code> va : soit allouer une page zéro et une page anonyme (<code>do_anonymous_page()</code>), soit charger le fichier via le page cache (<code>filemap_fault()</code>, potentiellement avec readahead), soit gérer un <strong>COW</strong> (<code>do_wp_page()</code>). Un défaut <strong>mineur</strong> s'arrête à cette étape : la page est déjà en RAM (page cache ou page anonyme existante), seules les tables de pages manquent. Un défaut <strong>majeur</strong> doit d'abord soumettre une I/O de lecture depuis le stockage ou le swap, ce qui explique un coût de l'ordre de la milliseconde sur disque contre quelques microsecondes pour un défaut mineur.</p>
+<p>Le <strong>COW</strong> illustre bien la comptabilité par références. <code>fork()</code> copie les tables de pages du parent en pointant les deux processus vers les mêmes pages anonymes, en retirant le bit d'écriture et en incrémentant le compteur de références de chaque page. Tant que personne n'écrit, le partage est réel. Au premier accès en écriture, le <code>#PF</code> déclenche <code>do_wp_page()</code> : si <code>page_count</code> est supérieur à un, le noyau alloue une nouvelle page, copie les 4 Kio, met à jour la PTE du fautif et décrémente l'ancienne. Le partage a donc un coût différé, et la mémoire du processus enfant ne devient « propre » qu'au rythme des écritures.</p>
+<p><strong>Ordres de grandeur.</strong> Un tableau anonyme de 256 Mio représente 65 536 pages de 4 Kio. Les tables de pages correspondantes consomment 128 tables PTE de 4 Kio, soit 512 Kio, plus les niveaux supérieurs : infime par rapport aux 256 Mio, mais un processus qui crée des centaines de milliers de mappings ou de petits segments paie cette structure en <code>PageTables</code>. Le <code>struct page</code> (ou les métadonnées de folio selon les versions) pèse typiquement une soixantaine d'octets par page de 4 Kio, soit environ 1,6 % de la RAM physique : sur 64 Gio, <code>vmemmap</code> approche le gibioctet. Les métadonnées restent indexées par page de base dans le cas général, même si des optimisations comme HVO (hugetlb vmemmap optimization) permettent de partager une partie de ces structures pour les très grandes pages. Enfin, les <code>struct page</code> d'un fichier partagé ne sont pas des copies par processus : une seule page physique dans le page cache sert tous les mappeurs, ce qui est la source des écarts entre somme des RSS et mémoire réellement consommée décrits en 1.2.</p>
 <p><strong>Types de pages</strong> :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -630,6 +635,20 @@ smem -tk 2&gt;/dev/null || true
 </code></pre>
 <p><code>smaps_rollup</code> est le plus utile : il agrège RSS, PSS, USS (Private_Clean + Private_Dirty), Shared_Clean/Dirty, Swap, Locked, AnonHugePages, HugetlbPages. Pour un conteneur, lisez aussi <code>memory.current</code> et <code>memory.stat</code> (Module 4-5) : c'est la comptabilité qui s'applique à la limite, plus fiable que la somme des RSS.</p>
 <p><strong>Attention aux doubles comptages</strong> : un même page cache partagé par 10 processus apparaît 10 fois dans la somme des RSS, une fois (divisée) dans PSS, et le <code>memory.current</code> du cgroup qui l'a chargée (ou de chaque cgroup mappeur, selon le contexte) peut le compter. Ne comparez pas des RSS de processus avec <code>memory.current</code> d'un cgroup sans comprendre le périmètre.</p>
+<p><strong>Lire concrètement <code>smaps_rollup</code>.</strong> Voici un extrait commenté de ce que produit un processus qui a 256 Mio anonymes touchés, 128 Mio de fichier mappés et 64 Mio de shmem :</p>
+<pre><code class="language-text">Rss:              448000 kB   # 256M anon + 128M fichier + 64M shmem, chaque page résidente une fois ici
+Pss:              416000 kB   # 256M anon + 128M fichier (seul mappeur) + 32M shmem (partagé par 2)
+Shared_Clean:     131072 kB   # 128M de fichier mappé, pages de page cache partagées
+Shared_Dirty:      65536 kB   # 64M de shmem, sale et partagé avec l'autre mappeur
+Private_Clean:          0 kB
+Private_Dirty:    262144 kB   # 256M anonymes privés (le tas touché)
+Swap:                  0 kB
+Locked:                0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+</code></pre>
+<p>Les champs exacts et les inclusions varient selon la version du noyau (<code>Pss_Anon</code>, <code>Pss_File</code>, <code>Pss_Shmem</code> notamment ne sont pas toujours présents, et le shmem est classé tantôt avec l'anonyme, tantôt à part). La règle de lecture reste : <code>Rss</code> = ce qui est mappé et résident chez ce processus, <code>Pss</code> = somme totale si chaque mappeur était seul, <code>Private_*</code> = ce qui disparaîtrait avec lui, <code>Shared_*</code> = ce qui survit grâce à d'autres. <code>smaps</code> n'est pas gratuit : sa lecture prend le <code>mmap_lock</code> et parcourt les PTE de chaque VMA ; sur un processus à plusieurs millions de pages, relever <code>smaps</code> toutes les secondes est lui-même une source de latence. En production, préférez <code>smaps_rollup</code> ou des échantillonnages espacés, et réservez <code>smaps</code> détaillé au diagnostic hors hot path.</p>
+<p><strong>Un cas chiffré de partage.</strong> Trois processus mappent le même segment shmem de 100 Mio. Chacun a par ailleurs 20 Mio anonymes privés. Somme des RSS : <code>3 × 120 = 360 Mio</code>. PSS de chaque processus : 20 Mio privés + 100/3 ≈ 53 Mio. Somme des PSS : 160 Mio, soit exactement les 100 Mio physiques du segment plus 3 × 20 Mio privés. USS de chaque processus : 20 Mio, car le segment shmem survivrait à la mort d'un mappeur. Le <code>memory.current</code> du cgroup créateur du segment contient les 100 Mio une seule fois, plus les 60 Mio d'anonyme si les trois processus sont dans ce cgroup. Si le segment a été créé par un conteneur « plateforme » et est mappé par trois conteneurs, la comptabilité de la limite reste chez le créateur : les trois consommateurs peuvent voir leur RSS monter sans que leur <code>memory.current</code> ne bouge, et le créateur peut être tué par un OOM qu'il n'explique pas. C'est la raison pour laquelle la première question d'un incident n'est pas « quel processus consomme ? » mais « quelle page, de quel type, comptée dans quel cgroup ? ».</p>
 <h2 id="13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : <code>/proc/meminfo</code>, <code>free</code> et overcommit</h2>
 <pre><code class="language-bash">free -h
 cat /proc/meminfo
@@ -644,6 +663,21 @@ cat /proc/vmstat | grep -E 'pgfault|pgmajfault|pgscan|pgsteal|pgmigrate|compact|
 <li><code>= 2</code> (strict, via <code>overcommit_ratio</code>/<code>overcommit_kbytes</code>) : plafonne l'engagement total à <code>CommitLimit</code> ; les allocations qui dépassent échouent (utile pour garantir, mais peut casser des applications qui réservent beaucoup virtuellement).</li>
 </ul>
 <p><code>Committed_AS</code> suit la mémoire engagée (y compris virtuelles non résidentes pour les mappings privés inscriptibles) ; les allocations <code>MAP_NORESERVE</code> ne sont pas comptées. <code>vm.overcommit_memory=1</code> rend <code>Committed_AS</code> moins significatif. En Kubernetes, le kubelet et le noyau gèrent l'overcommit ; ne réglez pas ces paramètres à l'aveugle sur un nœud partagé.</p>
+<p><strong>Comment <code>free</code> construit sa réponse.</strong> Le noyau ne considère pas le page cache comme « utilisé » au sens des applications, mais il n'est pas libre pour autant : il est récupérable. <code>MemAvailable</code> est une estimation de ce qu'une nouvelle charge pourrait consommer sans swapper, calculée dans <code>si_mem_available()</code> à partir de <code>MemFree</code>, d'une partie du page cache (les pages actives/intouchables sont pondérées), de <code>SReclaimable</code> et de <code>Slab</code> récupérable, avec des réserves liées aux watermarks. Voici un relevé typique sur une machine de 64 Gio qui ne manque pas de mémoire :</p>
+<pre><code class="language-text">MemTotal:       65781248 kB
+MemFree:         1048576 kB   # seulement 1 Gio libre : normal, le reste fait du cache
+MemAvailable:   46137344 kB   # ~44 Gio réellement mobilisables pour une nouvelle charge
+Buffers:          131072 kB
+Cached:         41943040 kB   # ~40 Gio de page cache, dont une partie Shmem
+Shmem:           2097152 kB   # 2 Gio de tmpfs/shmem, swappables mais pas « gratuits »
+SReclaimable:    3145728 kB   # 3 Gio de slab récupérable (dentry/inode)
+Slab:            4194304 kB
+Committed_AS:    88000000 kB   # engagement virtuel : dépasse CommitLimit car le mode courant est heuristique (0)
+CommitLimit:     32890624 kB   # plafond qui ne s'applique qu'en mode strict (2) : moitié de la RAM + swap
+</code></pre>
+<p>Un <code>free -h</code> affichera <code>used</code> élevé et <code>free</code> faible alors que <code>MemAvailable</code> est confortable. À l'inverse, un <code>MemAvailable</code> bas avec <code>MemFree</code> bas et peu de cache récupérable, ou un <code>Dirty</code>/<code>Writeback</code> élevé, signale une vraie contrainte. Le piège classique est d'alerter sur <code>used</code> ou sur « pourcentage de RAM consommée » sans distinguer <code>Shmem</code> et <code>Slab</code> non récupérable : un service peut afficher 90 % d'occupation saine (cache chaud) ou 70 % déjà en difficulté (anon non swappable + shmem + slab non récupérable).</p>
+<p><strong>Ce que « commit » signifie vraiment.</strong> Avec <code>overcommit_memory=2</code>, la réservation est comptabilisée dans <code>vm_committed_as</code> dès <code>mmap()</code>/<code>brk()</code> et contrôlée par <code>__vm_enough_memory()</code> : si <code>Committed_AS + demande &gt; CommitLimit</code>, l'appel échoue immédiatement avec <code>ENOMEM</code>, même si la RAM est libre. C'est reproductible pour les allocations futures, mais cela casse les JVM, bases de données et allocateurs qui réservent de vastes zones virtuelles avant de n'en toucher qu'une fraction. Le mode heuristique (0) accepte les demandes qui ne dépassent pas une fraction raisonnable de la RAM et du swap, mais laisse passer un pic ; le mode 1 accepte presque tout et déplace l'échec au défaut de page, où l'OOM killer devient le seul recours. Le vrai risque de l'overcommit n'est donc pas le refus à l'allocation, mais la <strong>faute différée</strong> : le processus croit avoir réservé 10 Gio, puis meurt au 7e Gio touché.</p>
+<p><strong>Lire le score OOM.</strong> <code>oom_score</code> est recalculé au moment de la décision par <code>oom_badness()</code> : le noyau additionne les pages résidentes (RSS, tables de pages, swap éventuellement), applique une échelle selon la mémoire totale du nœud, puis multiplie par un facteur dérivé de <code>oom_score_adj</code> (de -1000 à +1000). Un ajustement de -1000 rend la tâche inéligible à l'OOM global ; un ajustement positif la rend prioritaire pour le sacrifice. Les processus root ou privilégiés reçoivent historiquement une petite réduction automatique, mais elle ne remplace pas une politique explicite. En cgroup, <code>memory.events</code> et <code>dmesg</code> montrent la victime et la contrainte (<code>CONSTRAINT_MEMCG</code> ou <code>CONSTRAINT_NODE</code>), ce qui permet de distinguer un OOM local d'un OOM global. <code>oom_score_adj</code> n'est pas un verrou : un OOM de cgroup, un <code>SIGKILL</code> manuel, un <code>cgroup.kill</code> ou un OOM du parent peuvent tuer le processus protégé s'il se trouve dans le mauvais groupe.</p>
 <p><strong>OOM score</strong> : chaque processus a un <code>oom_score</code> (0-1000) calculé par le noyau à partir de la mémoire utilisée, de l'âge, du <code>oom_score_adj</code> (-1000 à 1000) et d'autres facteurs. Le noyau choisit en priorité les processus au score élevé dans le cgroup ou le nœud qui subit l'OOM. <code>oom_score_adj=-1000</code> protège un processus de l'OOM global (pas des OOM de cgroup où la hiérarchie et <code>memory.oom.group</code> s'appliquent, et pas d'un <code>SIGKILL</code> explicite) ; à réserver à des processus réellement critiques, car un service protégé qui consomme trop peut faire tuer les autres. <code>choom -p &lt;pid&gt; -n &lt;adj&gt;</code>, <code>/proc/&lt;pid&gt;/oom_score</code>.</p>
 <h2 id="14-tp-1-mesurer-et-attribuer-la-memoire-dun-processus">1.4 TP 1 — Mesurer et attribuer la mémoire d'un processus</h2>
 <p><strong>Objectif</strong> : observer l'évolution de la mémoire d'un programme, distinguer les types de pages, et comparer RSS, PSS, USS et la vue cgroup.</p>
@@ -665,6 +699,75 @@ sudo cat /proc/&lt;pid&gt;/smaps | grep -E '^[0-9a-f]+|^Rss|^Pss|^Private|^Share
 <p><strong>Étape 4</strong>. Mesurez les défauts de page avant/après le toucher (<code>/proc/&lt;pid&gt;/stat</code> champs 10 et 12, ou <code>perf stat -e page-faults,minor-faults,major-faults</code>). Utilisez <code>mincore()</code> ou <code>madvise(MADV_DONTNEED)</code> pour observer le comportement de résidence.</p>
 <p><strong>Étape 5</strong>. Recommencez avec <code>madvise(MADV_HUGEPAGE)</code> et comparez <code>AnonHugePages</code> dans <code>smaps_rollup</code> et les compteurs de défauts.</p>
 <p><strong>Critères de réussite</strong> : vous savez dire, pour chaque allocation, son type, où elle est comptée, pourquoi les RSS ne s'additionnent pas, et quel indicateur utiliser pour un cgroup.</p>
+<h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
+<p>Le programme crée un mapping anonyme privé de 128 MiB, un fichier <code>MAP_SHARED</code> de 64 MiB, un segment POSIX <code>shm_open</code> de 32 MiB, puis un fils qui touche le segment partagé. Réduisez les tailles si votre machine de test a moins de 512 MiB disponibles.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+static void touch(void *p, size_t n) {
+    char *c = p;
+    for (size_t i = 0; i &lt; n; i += 4096) c[i] = 1;
+}
+
+int main(void) {
+    size_t anon_sz = (size_t)128 &lt;&lt; 20;
+    size_t file_sz = (size_t)64 &lt;&lt; 20;
+    size_t shm_sz = (size_t)32 &lt;&lt; 20;
+
+    char *anon = mmap(NULL, anon_sz, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (anon == MAP_FAILED) { perror(&quot;mmap anon&quot;); return 1; }
+    touch(anon, anon_sz);
+
+    int fd = open(&quot;/tmp/memdemo.bin&quot;, O_RDWR | O_CREAT | O_TRUNC, 0600);
+    if (fd &lt; 0 || ftruncate(fd, file_sz) &lt; 0) { perror(&quot;fichier&quot;); return 1; }
+    char *file = mmap(NULL, file_sz, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (file == MAP_FAILED) { perror(&quot;mmap fichier&quot;); return 1; }
+    touch(file, file_sz);
+
+    int sfd = shm_open(&quot;/memdemo&quot;, O_RDWR | O_CREAT, 0600);
+    if (sfd &lt; 0 || ftruncate(sfd, shm_sz) &lt; 0) { perror(&quot;shm_open&quot;); return 1; }
+    char *shm = mmap(NULL, shm_sz, PROT_READ | PROT_WRITE, MAP_SHARED, sfd, 0);
+    if (shm == MAP_FAILED) { perror(&quot;mmap shm&quot;); return 1; }
+    touch(shm, shm_sz);
+
+    pid_t pid = fork();
+    if (pid &lt; 0) { perror(&quot;fork&quot;); return 1; }
+    if (pid == 0) {
+        touch(shm, shm_sz);
+        sleep(60);
+        return 0;
+    }
+    printf(&quot;parent=%d enfant=%d\n&quot;, getpid(), pid);
+    fflush(stdout);
+    sleep(60);
+    return 0;
+}
+</code></pre>
+<p>Compilez et lancez le programme en arrière-plan :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/memdemo /tmp/memdemo.c -lrt
+/tmp/memdemo &amp;
+PID=$!
+sleep 1
+</code></pre>
+<p>Relevez les compteurs du parent et de l'enfant :</p>
+<pre><code class="language-bash">ENFANT=$(pgrep -P $PID)
+grep -E 'VmRSS|RssAnon|RssFile|RssShmem|VmSwap' /proc/$PID/status
+cat /proc/$PID/smaps_rollup
+grep -E '^[0-9a-f]+-[0-9a-f]+|^Rss:|^Pss:|^Private_|^Shared_|^Anonymous:|^Shmem:' /proc/$PID/smaps | head -80
+grep -E 'VmRSS|RssShmem' /proc/$ENFANT/status
+grep -E '^[0-9a-f]+-[0-9a-f]+|^Rss:|^Pss:|^Shmem:' /proc/$ENFANT/smaps | tail -30
+sudo pmap -x $PID | tail -5
+</code></pre>
+<p>Pendant que le programme tourne, cherchez les lignes <code>memdemo</code> et <code>memdemo.bin</code> dans <code>smaps</code> : le mapping anonyme apparaît en <code>Anonymous</code>, le fichier en <code>Private_Dirty</code>/<code>Shared_Clean</code> selon l'état du page cache, et le segment <code>shm_open</code> en <code>Shmem</code>. Comparez <code>Rss</code> du fils et du père : le segment partagé est compté dans les deux RSS, tandis que les PSS se partagent la page (la somme des PSS reste égale à l'occupation physique). N'oubliez pas de terminer et nettoyer :</p>
+<pre><code class="language-bash">kill $PID
+rm -f /dev/shm/memdemo /tmp/memdemo.bin
+</code></pre>
+<p>Pour mesurer les défauts de page, relancez avec <code>perf stat -e page-faults,minor-faults,major-faults /tmp/memdemo</code> ou lisez les champs 10 et 12 de <code>/proc/$PID/stat</code> avant et après un toucher.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -750,6 +853,22 @@ vmtouch /some/dir 2&gt;/dev/null || true
 </code></pre>
 <p><code>Buffers</code> correspond aux métadonnées de blocs (relativement faible aujourd'hui), <code>Cached</code> au page cache (incluant parfois shmem) ; <code>Dirty</code> et <code>Writeback</code> doivent rester bornés : des pages sales trop nombreuses augmentent la latence des écritures et le risque de blocage au writeback. En réseau et bases de données, des écritures synchrones (<code>fsync</code>, <code>O_SYNC</code>) sont coûteuses ; il faut les regrouper et les sortir du hot path quand c'est possible.</p>
 <p><strong>Pages sales et pic de latence</strong> : une écriture <code>mmap</code> ou <code>write</code> n'est pas immédiatement sur disque ; un <code>fsync</code> attend l'écriture. Un gros travail d'écriture peut saturer le stockage et créer des <code>allocstall</code> ou des <code>D</code>-states. Pour un service sensible, limitez le débit d'écriture, dimensionnez les dirty ratios, surveillez <code>Dirty</code>, <code>Writeback</code>, PSI I/O et la latence disque.</p>
+<p><strong>Mécanique interne du page cache.</strong> Chaque fichier ouvert possède un <code>address_space</code> dont l'index (une xarray, anciennement un radix tree) associe un numéro de page de fichier à un folio résident en RAM. Une lecture <code>read()</code> copie depuis ce folio vers le buffer utilisateur ; une lecture <code>mmap</code> mappe directement le folio dans les tables de pages du processus. En cas de défaut sur une page absente, <code>filemap_fault()</code> ou le chemin <code>read()</code> appelle le système de fichiers pour lire la page depuis le stockage, l'insère dans l'xarray, puis la déverrouille. Le <strong>readahead</strong> ne lit pas une page isolée : le noyau détecte un motif séquentiel, agrandit une fenêtre (souvent jusqu'à 128 Kio ou plus selon le fichier et le <code>ra_pages</code> du block device) et soumet les lectures en un seul lot. Un accès aléatoire déclaré (<code>MADV_RANDOM</code>, <code>POSIX_FADV_RANDOM</code>) coupe cette anticipation, ce qui évite de lire et de facturer en cache des pages inutiles.</p>
+<p>Les folios nouvellement introduits sont placés sur la liste LRU <strong>inactive</strong>. Un accès ultérieur marque le bit <em>referenced</em> (<code>mark_page_accessed()</code>) ; lors du passage du scanner de reclaim, les pages référencées sont promues vers la liste <strong>active</strong>, les autres sont candidates à l'éviction. C'est le même mécanisme à deux mains qui gère l'anonyme et le fichier, avec des listes séparées (<code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>). Un folio de fichier propre et non mappé est le candidat idéal : il suffit de retirer son entrée de l'xarray et de rendre sa page au buddy allocator, sans aucune I/O. Un folio sale doit d'abord passer par le writeback ; un folio anonyme doit d'abord être écrit en swap (ou compressé) pour être libéré. C'est pourquoi le mélange « beaucoup d'écritures + pression mémoire » est bien plus dangereux que « beaucoup de lectures + pression mémoire ».</p>
+<p><strong>Le writeback n'est pas une écriture immédiate.</strong> <code>write()</code> copie les octets dans le page cache et marque le folio sale, puis retourne. Les threads de writeback (<code>kworker</code> de chaque block device) écrivent en arrière-plan dès que le volume sale dépasse <code>dirty_background_ratio</code> (ou <code>dirty_background_bytes</code>). Le seuil <code>dirty_ratio</code> est différent : lorsqu'il est franchi, ce sont les processus eux-mêmes qui sont ralentis dans <code>balance_dirty_pages()</code> jusqu'à ce que le disque rattrape. Sur une machine de 32 Gio avec <code>dirty_ratio=20</code>, le plafond global est de 6,4 Gio ; si un service écrit à 1 Gio/s sur un stockage qui encaisse 200 Mio/s, <code>Dirty</code> monte pendant environ 8 secondes, puis les écrivains sont bridés à la vitesse du disque et leur latence explose. Un <code>fsync()</code> dans ce contexte attend que <em>ses</em> pages et les métadonnées soient sur le support, ce qui peut prendre des centaines de millisecondes voire plus. <code>dirty_expire_centisecs</code> borne l'âge des pages avant écriture forcée, et <code>dirty_writeback_centisecs</code> la fréquence de réveil des flushers : ce sont des bornes de fraîcheur, pas des garanties de débit.</p>
+<p><strong>Lire les compteurs sans se tromper.</strong> Un relevé de <code>/proc/meminfo</code> et <code>/proc/vmstat</code> pendant une lecture massive peut ressembler à ceci :</p>
+<pre><code class="language-text">Cached:       20971520 kB   # ~20 Gio de page cache, dont une partie en attente de reclaim
+Dirty:          524288 kB   # 512 Mio sales, pas encore écrits
+Writeback:      131072 kB   # 128 Mio en cours d'écriture vers le stockage
+# vmstat :
+pgpgin       5242880        # pages lues depuis le stockage (cumulatif, 4 Kio par page)
+pgpgout      1310720        # pages écrites
+nr_file_pages 5242880       # nombre de pages de fichier en cache (ici 20 Gio / 4 Kio)
+nr_dirty       131072       # pages sales
+pgscan       2621440        # pages examinées par le reclaim
+pgsteal       524288        # pages effectivement récupérées
+</code></pre>
+<p><code>pgscan</code>/<code>pgsteal</code> qui augmentent sans que <code>MemAvailable</code> remonte signalent un thrashing : le noyau parcourt les LRU et ne trouve presque rien à libérer, ou les pages récupérées sont immédiatement rechargées (voir <code>workingset_refault</code> au Module 5). Un <code>nr_dirty</code> élevé avec <code>Writeback</code> faible indique un débit d'écriture supérieur à la capacité du stockage, pas un bug du noyau. Toujours lire ces compteurs en delta sur une fenêtre, jamais comme des valeurs absolues : <code>pgpgin</code> est un cumul depuis le boot.</p>
 <p><strong>Fichiers supprimés mais ouverts</strong> : un <code>unlink</code> ne libère pas les pages/blocs tant qu'un descripteur est ouvert ; <code>lsof +L1</code> révèle ces fichiers, cause classique de saturation disque ou de mémoire (tmpfs). Un processus qui écrit dans un fichier supprimé peut aussi maintenir des pages sales.</p>
 <h2 id="22-readwrite-mmap-o_direct-io_uring">2.2 <code>read</code>/<code>write</code>, <code>mmap</code>, <code>O_DIRECT</code>, <code>io_uring</code></h2>
 <div class="table-wrap"><table>
@@ -796,6 +915,17 @@ vmtouch /some/dir 2&gt;/dev/null || true
 </table></div>
 <p><code>mmap</code> n'est pas « plus rapide » par principe : il déplace le coût vers les défauts de page et la gestion du cache. Pour une lecture séquentielle unique d'un gros fichier, <code>read</code> avec un buffer réutilisé peut être plus simple et aussi rapide. Pour un accès aléatoire répété à des pages chaudes, <code>mmap</code> évite les copies. Pour un service qui doit lire des fichiers de configuration au démarrage, préchargez et verrouillez (<code>MAP_POPULATE</code>, <code>mlock</code>).</p>
 <p><strong><code>msync</code></strong> : pour un mapping <code>MAP_SHARED</code>, <code>msync(MS_SYNC)</code> force l'écriture ; sans lui, la persistance n'est pas garantie (le noyau écrira plus tard). <code>MAP_PRIVATE</code> ne propage pas les écritures au fichier. <code>mmap</code> peut recevoir <code>SIGBUS</code> si le fichier est tronqué ou si l'I/O échoue ; gérez ce cas.</p>
+<p><strong>Mécanique d'un défaut <code>mmap</code> et ordre de grandeur.</strong> Au moment de <code>mmap()</code>, le noyau crée une VMA et enregistre <code>vm_file</code> et <code>vm_pgoff</code> ; aucune page n'est chargée, à moins de demander <code>MAP_POPULATE</code>. Au premier accès, le <code>#PF</code> entre dans <code>filemap_fault()</code> : recherche du folio dans l'<code>address_space</code>, lecture s'il est absent, puis installation de la PTE. Le noyau pratique aussi le <strong>fault-around</strong> : pour un défaut sur un fichier, il peut mapper d'un coup les PTE voisines déjà présentes dans le page cache (souvent jusqu'à une fenêtre de 16 pages, soit 64 Kio en 4 Kio), ce qui réduit mécaniquement le nombre de défauts mineurs. Voici la comparaison pour lire 1 Gio séquentiellement depuis un fichier déjà en cache :</p>
+<pre><code class="language-text">read() avec buffer de 1 Mio      : 1024 appels syscall, ~2 Gio de copies mémoire (noyau -&gt; utilisateur)
+mmap() + parcours octet par octet: 262 144 défauts mineurs si aucune agrégation (1 Gio / 4 Kio)
+                                 : ~16 384 à ~262 144 selon le fault-around et les THP
+coût typique d'un défaut mineur  : ~0,5 à 2 µs (parcours VMA, PTE, TLB)
+coût d'un défaut majeur          : latence de l'I/O, souvent &gt; 100 µs sur SSD, millisecondes sur disque
+tables de pages pour 1 Gio       : 512 tables PTE de 4 Kio = 2 Mio, plus les niveaux supérieurs
+</code></pre>
+<p>Le <code>mmap</code> supprime les copies mais transforme chaque accès en potentiel défaut ; le <code>read</code> fait des copies mais contrôle l'I/O par lots. Sur un fichier déjà chaud, les deux approches peuvent converger ; sur un fichier froid, le readahead de <code>read</code> ou de <code>mmap</code> fait la différence. Il faut mesurer avec <code>perf stat</code> ou <code>getrusage()</code> (<code>ru_minflt</code>, <code>ru_majflt</code>) plutôt que supposer qu'un mapping est toujours plus rapide.</p>
+<p><strong>Détail de <code>madvise</code> et <code>posix_fadvise</code>.</strong> Le contrat n'est pas uniforme. Sur une VMA <strong>anonyme privée</strong>, <code>MADV_DONTNEED</code> retire les PTE et rend les pages au buddy allocator immédiatement ; la prochaine lecture réinstallera une page zéro. C'est une vraie libération, synchrone et visible dans <code>RSS</code>. Sur un <strong>fichier mappé</strong>, <code>MADV_DONTNEED</code> ne supprime pas les pages du page cache : il retire seulement les PTE du processus, ce qui baisse son RSS mais laisse la page disponible pour les autres processus et pour un remappage immédiat. <code>MADV_FREE</code> est plus subtil : le noyau marque la page comme paresseusement libérable (<code>PageLazyFree</code>). Tant qu'elle n'est pas récupérée, une lecture voit toujours l'ancienne valeur et une écriture annule simplement le marquage ; sous pression, elle peut disparaître et la prochaine lecture verra zéro. C'est adapté à un cache applicatif dont la perte est acceptable, dangereux pour une structure dont on attend la persistance.</p>
+<p><code>posix_fadvise(fd, off, len, POSIX_FADV_DONTNEED)</code> s'applique au fichier, pas à un mapping : il demande l'éviction des pages propres de la plage, sans invalider les PTE d'autres processus (le noyau les retirera si nécessaire). Pour un batch qui lit 50 Gio une seule fois, appeler <code>posix_fadvise</code> par blocs après traitement évite de remplacer le working set chaud des autres services par des pages qui ne seront jamais relues. En revanche, <code>MADV_WILLNEED</code> et <code>POSIX_FADV_WILLNEED</code> sont des indices de prélecture : ils déclenchent les I/O, mais ne garantissent ni que les pages resteront en cache, ni que l'I/O sera terminée avant l'appel suivant.</p>
 <p><strong><code>madvise</code></strong> (principaux modes) :</p>
 <ul>
 <li><code>MADV_SEQUENTIAL</code>, <code>MADV_RANDOM</code> : indice sur le motif d'accès (readahead).</li>
@@ -810,14 +940,22 @@ vmtouch /some/dir 2&gt;/dev/null || true
 <p><strong><code>io_uring</code> et mémoire</strong> : les buffers et anneaux SQ/CQ sont en mémoire partagée avec le noyau ; pour les opérations I/O, le noyau peut épingler les pages des buffers (<code>io_uring</code> registered buffers) et les compter. Un usage massif de buffers enregistrés ou de files profondes consomme de la mémoire non anon et peut être limité par <code>RLIMIT_MEMLOCK</code> ou les paramètres du noyau. Vérifiez la configuration et les compteurs de votre pile.</p>
 <h2 id="23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</h2>
 <p><strong>Swap</strong> : espace d'échange sur disque ou fichier. Il permet de récupérer des pages anonymes sous pression, au prix d'I/O et de latence. Les pages shmem (tmpfs) peuvent aussi être swappées, ce qui surprend parfois : un <code>/dev/shm</code> « en RAM » peut être écrit sur swap en cas de pression, et son contenu reste accessible. Le swap n'est pas toujours un ennemi : dans un système avec beaucoup de mémoire froide, il évite l'OOM ; pour une base de données ou un système à faible latence, il est généralement indésirable ou strictement dimensionné.</p>
-<p><strong>zswap</strong> : cache comprimé en RAM devant le swap ; les pages évincées sont compressées et stockées en mémoire, puis écrites sur disque si nécessaire. Coût CPU, mais réduit les I/O. <strong>zram</strong> : bloc RAM compressé utilisé comme swap (ou autre) ; utile sur petits appareils, parfois sur serveurs. Ces mécanismes changent les compteurs : de la mémoire réellement utilisée par zswap/zram peut apparaître hors des processus et des cgroups (selon configuration).</p>
+<p><strong>Swap, de la PTE au disque.</strong> Le sous-système swap découpe l'espace d'échange en pages indexées par un couple <code>(type, offset)</code> stocké directement dans la PTE du processus : la page n'est plus résidente, la PTE devient une entrée de swap non présente, et la page physique est libérée. La page reste aussi, transitoirement, dans un <strong>swap cache</strong> (une page du page cache adossée au swap) tant que des mappeurs la référencent ou qu'une I/O est en cours, ce qui permet un partage propre en cas de remappage rapide et explique le compteur <code>SwapCached</code> de <code>/proc/meminfo</code>. Au défaut suivant, le noyau relit la page depuis le swap (<code>swapin_readahead</code>), réinstalle la PTE et incrémente <code>pgmajfault</code>. Une page shmem suit exactement ce chemin : tmpfs est adossé au page cache et au swap, et son contenu peut donc finir sur disque. Sur une machine où le swap est un fichier ordinaire sur le même disque que les données, une pression mémoire se traduit en I/O aléatoires qui concurrencent les lectures applicatives : c'est souvent pire qu'un OOM contrôlé pour un service sensible.</p>
+<p>Le paramètre <code>vm.swappiness</code> (0-200) ne décide pas « swapper ou ne pas swapper » ; il pondère le coût relatif du scan de l'anonyme par rapport au fichier dans le reclaim. Le noyau calcule une pression de scan pour chaque liste LRU : le fichier est scanné en priorité tant qu'il a des pages propres récupérables ; quand l'anonyme et le fichier sont tous deux sous pression, <code>swappiness</code> détermine combien l'anonyme est recyclé plutôt que le fichier. Même à <code>swappiness=0</code>, le reclaim peut swapper s'il ne reste rien d'autre, en particulier sous pression aiguë ou dans un cgroup dont le fichier est épuisé. À l'inverse, un <code>swappiness</code> élevé n'a aucun effet sans pression : le noyau ne swappe pas pour occuper le disque.</p>
+<p><strong>zswap et zram changent la comptabilité.</strong> zswap agit comme un cache compressé devant le disque de swap : les pages évincées sont compressées (zpool/zsmalloc) et stockées en RAM ; si le cache est plein, les pages les plus anciennes sont écrites sur le vrai swap. zram expose un block device compressé, sur lequel on monte un swap : les pages ne quittent jamais la RAM, mais sous forme compressée. Les deux réduisent fortement les I/O ; en contrepartie, la mémoire utilisée par le pool compressé est de la mémoire noyau, et elle peut être comptabilisée dans le cgroup propriétaire de la page (selon version et configuration) ou dans un compte distinct. Un OOM peut donc survenir alors que le « swap » affiche de l'espace libre : le pool zswap/zram est lui-même limité en RAM. Surveillez <code>zswapped</code>, <code>zswap</code> dans <code>memory.stat</code>, et les compteurs du module zram, pas seulement <code>SwapFree</code>.</p>
 <p><strong>Swappiness et OOM</strong> : avec ou sans swap, une allocation qui ne peut être satisfaite déclenche du reclaim direct puis, en dernier recours, l'OOM. En cgroup, <code>memory.max</code> et <code>memory.swap.max</code> déterminent le budget total ; si swap.max=0, le reclaim anonyme ne peut pas dépasser la limite et l'OOM cgroup survient plus tôt.</p>
 <p><strong>PSI</strong> (<em>Pressure Stall Information</em>, <code>/proc/pressure/memory</code>) : mesure le temps où les tâches sont retardées par un manque de mémoire (<code>some</code> : au moins une tâche ; <code>full</code> : toutes les tâches non inactives). C'est un indicateur clé de pression, complémentaire de l'occupation mémoire : un système avec 90 % de RAM occupée mais sans <code>full</code> élevé peut très bien fonctionner ; l'inverse (peu de RAM affichée mais <code>full</code> élevé) signale un vrai problème. Les cgroups exposent aussi <code>memory.pressure</code>.</p>
 <pre><code class="language-bash">cat /proc/pressure/memory
 cat /sys/fs/cgroup/&lt;path&gt;/memory.pressure
 cat /proc/pressure/io /proc/pressure/cpu
 </code></pre>
+<p>Voici une lecture commentée d'une sortie typique :</p>
+<pre><code class="language-text">some avg10=12.40 avg60=8.10 avg300=2.35 total=184320000
+full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
+</code></pre>
+<p><code>some avg10=12.40</code> signifie que, sur les 10 dernières secondes (moyenne exponentielle), 12,4 % du temps au moins une tâche a été retardée par un manque de mémoire ; <code>full avg10=3.10</code> signifie que pendant 3,1 % du temps, <strong>toutes</strong> les tâches non inactives étaient bloquées. <code>total</code> est un cumul en microsecondes depuis le démarrage : <code>184 320 000 µs</code> représentent environ 184 secondes cumulées où au moins une tâche a attendu, ce qui n'a de sens qu'en delta entre deux relevés. Un <code>full</code> à 3 % sur un nœud de production est déjà un signal sérieux, même si <code>MemAvailable</code> paraît confortable : le manque vient souvent du reclaim direct, de la compaction, d'une limite cgroup ou d'une I/O de swap, pas d'une absence totale de pages libres. À l'inverse, un <code>some</code> modéré avec <code>full=0</code> peut refléter un pic ponctuel absorbé. Les fenêtres 10/60/300 s servent à distinguer un incident soudain d'une dégradation chronique ; les seuils d'alerte doivent être posés sur l'évolution et corrélés avec la latence applicative, pas sur une valeur magique isolée.</p>
 <p><strong><code>drop_caches</code></strong> : écrire dans <code>/proc/sys/vm/drop_caches</code> (1 = page cache propre, 2 = slab récupérable, 3 = les deux) libère des caches pour un test ou une mesure. <strong>À ne pas utiliser en production</strong> : cela dégrade les performances, ne libère pas les pages sales, ne règle pas une pression réelle, et rend les mesures non représentatives. Pour évaluer un service avec un cache froid, préférez un test dédié ou <code>posix_fadvise(DONTNEED)</code> ciblé.</p>
+<p><strong>Ce que <code>drop_caches</code> fait exactement.</strong> Écrire <code>1</code> parcourt les superblocs et appelle <code>invalidate_mapping_pages()</code> sur le page cache : seules les pages propres, non mappées et non épinglées sont libérées. Les pages sales restent, les pages mappées restent, les pages de shmem ne sont pas concernées de la même façon (et peuvent avoir des mappeurs). Écrire <code>2</code> demande au slab de libérer ses objets récupérables (dentries, inodes, certains caches), pas les objets actifs. L'écriture <code>3</code> combine les deux. Conséquence contre-intuitive : sur un système avec beaucoup de <code>Dirty</code> ou de <code>mlock</code>, <code>drop_caches</code> rend très peu de mémoire et donne l'illusion que « le noyau refuse de libérer ». En production, il vide le cache chaud, provoque une salve de défauts majeurs et de lectures disque, et peut aggraver une tempête d'I/O. Pour un test de dimensionnement, partez d'une VM ou d'un conteneur neuf, ou utilisez <code>posix_fadvise(POSIX_FADV_DONTNEED)</code> sur les seuls fichiers du scénario.</p>
 <h2 id="24-tp-2-mmap-page-cache-madvise-et-pression">2.4 TP 2 — <code>mmap</code>, page cache, <code>madvise</code> et pression</h2>
 <p><strong>Objectif</strong> : comparer les comportements mémoire de <code>read</code> et <code>mmap</code>, observer le page cache, et voir l'effet du reclaim sous pression.</p>
 <p><strong>Étape 1</strong>. Créez un fichier de 1 Go sur un système de test (stockage assez rapide). Mesurez avec <code>/usr/bin/time -v</code> ou des compteurs de temps/faults :</p>
@@ -831,6 +969,99 @@ cat /proc/pressure/io /proc/pressure/cpu
 <p><strong>Étape 3</strong>. Sous pression mémoire (par exemple un cgroup de 512 Mo avec <code>memory.max</code>), lisez un fichier de 1 Go en boucle et observez <code>memory.current</code>, <code>memory.stat</code> (<code>file</code>, <code>anon</code>, <code>shmem</code>, <code>inactive_file</code>, <code>active_file</code>), <code>memory.events</code> et <code>memory.pressure</code>. Ajoutez <code>posix_fadvise(DONTNEED)</code> ou <code>madvise(MADV_DONTNEED)</code> et comparez le comportement.</p>
 <p><strong>Étape 4</strong>. Testez <code>MADV_FREE</code> sur un tableau anonyme : vérifiez que les pages peuvent disparaître sous pression (le contenu n'est plus garanti) et que l'effet n'est pas immédiat. Testez <code>MADV_PAGEOUT</code> sur un tableau anonyme avec swap activé (machine de test) : observez <code>VmSwap</code>, <code>SwapCached</code> et le coût.</p>
 <p><strong>Critères de réussite</strong> : vous savez expliquer les défauts de page, le rôle du page cache et du writeback, et pourquoi <code>madvise</code>/<code>fadvise</code> sont des indices et non des ordres absolus.</p>
+<h3 id="programme-complet-pret-a-copier_1">Programme complet prêt à copier</h3>
+<p>Ce programme compare <code>read()</code> séquentiel, <code>mmap()</code> séquentiel et des accès aléatoires <code>pread()</code>/<code>mmap()</code> sur un fichier existant. Il affiche le temps et un débit approximatif.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;fcntl.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/stat.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+
+static uint64_t next_rand(uint64_t *s) {
+    *s = *s * 6364136223846793005ULL + 1;
+    return *s &gt;&gt; 33;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) { fprintf(stderr, &quot;usage: %s fichier\n&quot;, argv[0]); return 1; }
+    int fd = open(argv[1], O_RDONLY);
+    if (fd &lt; 0) { perror(&quot;open&quot;); return 1; }
+    struct stat st;
+    if (fstat(fd, &amp;st) &lt; 0) { perror(&quot;fstat&quot;); return 1; }
+    size_t sz = (size_t)st.st_size;
+    if (sz == 0) { fprintf(stderr, &quot;fichier vide\n&quot;); return 1; }
+
+    char *buf = malloc(1 &lt;&lt; 20);
+    if (!buf) { perror(&quot;malloc&quot;); return 1; }
+    double t0 = now();
+    ssize_t n;
+    while ((n = read(fd, buf, 1 &lt;&lt; 20)) &gt; 0) {}
+    double t_read = now() - t0;
+    printf(&quot;read seq      : %.3f s (%.1f Mo/s)\n&quot;, t_read, sz / 1048576.0 / t_read);
+
+    t0 = now();
+    char *m = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (m == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+    volatile unsigned char sum = 0;
+    for (size_t i = 0; i &lt; sz; i += 4096) sum += m[i];
+    double t_mmap = now() - t0;
+    printf(&quot;mmap seq      : %.3f s (%.1f Mo/s) sum=%u\n&quot;, t_mmap, sz / 1048576.0 / t_mmap, sum);
+    munmap(m, sz);
+
+    size_t pages = (sz + 4095) / 4096;
+    off_t *offs = malloc(pages * sizeof(*offs));
+    if (!offs) { perror(&quot;malloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; pages; i++) offs[i] = (off_t)i * 4096;
+    uint64_t seed = 1;
+    for (size_t i = pages - 1; i &gt; 0; i--) {
+        size_t j = next_rand(&amp;seed) % (i + 1);
+        off_t tmp = offs[i]; offs[i] = offs[j]; offs[j] = tmp;
+    }
+    size_t k = pages &lt; 100000 ? pages : 100000;
+
+    t0 = now();
+    for (size_t i = 0; i &lt; k; i++) {
+        if (pread(fd, buf, 4096, offs[i]) != 4096) break;
+    }
+    double t_pread = now() - t0;
+
+    m = mmap(NULL, sz, PROT_READ, MAP_PRIVATE, fd, 0);
+    madvise(m, sz, MADV_RANDOM);
+    t0 = now();
+    for (size_t i = 0; i &lt; k; i++) sum += m[offs[i]];
+    double t_mmap_rand = now() - t0;
+    printf(&quot;pread alea    : %.3f s ; mmap alea : %.3f s (%zu pages) sum=%u\n&quot;,
+           t_pread, t_mmap_rand, k, sum);
+
+    munmap(m, sz);
+    close(fd);
+    free(offs);
+    free(buf);
+    return 0;
+}
+</code></pre>
+<p>Créez un fichier de test de 256 MiB, compilez et exécutez :</p>
+<pre><code class="language-bash">fallocate -l 256M /tmp/cache-test.bin
+gcc -O2 -Wall -Wextra -o /tmp/mmap_bench /tmp/mmap_bench.c
+/usr/bin/time -v /tmp/mmap_bench /tmp/cache-test.bin
+sync
+echo 3 | sudo tee /proc/sys/vm/drop_caches
+/usr/bin/time -v /tmp/mmap_bench /tmp/cache-test.bin
+</code></pre>
+<p>La première exécution peut être favorisée par le cache déjà chaud ; après <code>drop_caches</code>, le <code>read</code> et le <code>mmap</code> paient les défauts de page. Regardez <code>Minor page faults</code>, <code>Major page faults</code> et <code>Maximum resident set size</code> dans la sortie de <code>/usr/bin/time</code>. Pour observer les compteurs du cgroup, lancez le benchmark dans un scope :</p>
+<pre><code class="language-bash">sudo systemd-run --scope --unit=bench-mmap -p MemoryMax=512M /tmp/mmap_bench /tmp/cache-test.bin
+</code></pre>
+<p>Puis lisez <code>file</code>, <code>anon</code>, <code>inactive_file</code>, <code>active_file</code> dans <code>memory.stat</code> pendant l'exécution. Nettoyez ensuite avec <code>rm -f /tmp/cache-test.bin</code>.</p>
 <h3 id="depannage_1">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -917,7 +1148,12 @@ cat /proc/pressure/io /proc/pressure/cpu
 </ul>
 <p>Conséquences : le RSS peut augmenter sans que <code>VmSize</code> change de façon visible, ou l'inverse ; la libération d'un grand bloc via <code>munmap</code> peut déclencher des TLB shootdowns et rendre la mémoire au système ; les arènes par thread peuvent retenir de la mémoire libre après des pics (fragmentation interne à l'allocateur). Les variables <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_TRIM_THRESHOLD_</code>, <code>MALLOC_MMAP_THRESHOLD_</code>, <code>MALLOC_TOP_PAD_</code> et <code>malloc_stats()</code>/<code>malloc_info()</code> (glibc) aident à diagnostiquer et régler.</p>
 <p><strong>Allocateurs alternatifs</strong> : jemalloc, tcmalloc (gperftools), mimalloc, rpmalloc. Ils utilisent des arènes/extents, des classes de tailles, des caches par thread, et libèrent la mémoire plus ou moins agressivement (<code>MALLOC_CONF</code> avec <code>dirty_decay_ms</code>/<code>muzzy_decay_ms</code> pour jemalloc, par exemple). Avantages : moins de fragmentation, meilleure scalabilité multi-thread, profils (<code>prof</code>), contrôle du retour au système. Inconvénients : comportement différent de la libc, mémoire retenue (RSS apparent élevé), réglages à ajuster, compatibilité avec <code>fork</code>/<code>dlclose</code>. Pour les charges de type serveur, un bon allocateur réduit la latence de pointe ; pour le hot path HFT, on préfère des pools pré-alloués.</p>
+<p><strong>Dans les entrailles de glibc (<code>ptmalloc2</code>).</strong> Un bloc <code>malloc(n)</code> n'est pas une page : c'est un <em>chunk</em> dont l'en-tête occupe 8 ou 16 octets (taille du chunk précédent + taille courante + drapeaux) et dont la taille est arrondie à un multiple de 16 octets sur x86-64. Une demande de 24 octets occupe donc 32 octets utiles plus l'en-tête, ce qui illustre la fragmentation interne. Les libérations récentes sont sans verrou dans le cache par thread (<code>tcache</code>, un nombre borné de blocs par classe) ; au-delà, elles rejoignent les <em>fastbins</em> (petites tailles), puis les <em>smallbins</em> triées, l'<em>unsorted bin</em> en attente de classement, ou les <em>largebins</em>. Un chunk libre adjacent est fusionné avec ses voisins (coalescing) quand il sort du tcache, ce qui limite la fragmentation externe mais ne l'élimine pas.</p>
+<p>Le <strong>tas principal</strong> grandit par <code>brk()</code>/<code>sbrk()</code> et ne rend réellement au noyau que lorsque le bloc libre en haut du tas dépasse <code>M_TRIM_THRESHOLD</code> (128 Kio par défaut) ; le reste des trous libres reste dans le tas, mappé et compté dans le RSS s'il a été touché. Les <strong>arènes secondaires</strong> sont créées pour réduire la contention entre threads : chacune réserve un grand segment par <code>mmap()</code> (heaps de 64 Mio sur 64 bits, jusqu'à 8 × nombre de CPU par défaut, plafonné par <code>MALLOC_ARENA_MAX</code>). C'est pour cela qu'un programme multi-thread qui libère une grosse rafale peut garder un RSS élevé alors que ses structures vivantes sont petites : les pages libres sont dispersées dans plusieurs arènes et dans les tcache. À l'inverse, les blocs dépassant <code>M_MMAP_THRESHOLD</code> (128 Kio par défaut, seuil rendu dynamique jusqu'à 32 Mio selon l'historique) partent en <code>mmap()</code> anonyme et retournent immédiatement au système via <code>munmap()</code> ; les TLB shootdowns correspondants peuvent coûter cher si le motif alloue/libère en boucle. <code>malloc_trim(0)</code> force un retour des pages libres du tas principal, et les variables <code>MALLOC_MMAP_THRESHOLD_</code>, <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_TRIM_THRESHOLD_</code> permettent de fixer ces comportements sans recompiler.</p>
+<p>Les allocateurs modernes répondent différemment à ces problèmes. <strong>jemalloc</strong> segmente l'espace en arènes, en classes de tailles et en extents, avec des caches par thread et des politiques de décroissance (<code>dirty_decay_ms</code> pour les pages sales réutilisables, <code>muzzy_decay_ms</code> pour les pages fragiles) qui rendent la mémoire au noyau après un délai configurable ; ses statistiques (<code>stats.arenas</code>, <code>stats.resident</code>) distinguent mémoire allouée, résidente et retournée. <strong>tcmalloc</strong> s'appuie sur des caches par thread, une table centrale de taille et un tas de pages, avec un retour périodique des pages inutilisées. <strong>mimalloc</strong> regroupe ses objets en segments et utilise des listes libres locales. Tous déplacent le curseur : moins de latence et de fragmentation dans le hot path, mais une mémoire retenue qui ne correspond plus au <code>malloc</code> applicatif, et un comportement vis-à-vis de <code>fork()</code> à vérifier (les verrous internes ne sont pas forcément pris par le fils). En conteneur, c'est un angle d'optimisation utile mais qui doit être validé par une mesure du RSS sous charge, pas par la seule lecture du code.</p>
 <p><strong>Slab noyau</strong> : le noyau alloue ses objets (descripteurs de fichiers, dentry, inode, sockets, <code>struct file</code>, etc.) via des slab caches, visibles dans <code>/proc/slabinfo</code> et <code>/proc/meminfo</code> (<code>Slab</code>, <code>SReclaimable</code>, <code>SUnreclaim</code>). Une partie est récupérable (<code>dentry</code>, <code>inode</code>), une autre ne l'est pas. Une croissance de <code>SUnreclaim</code> (par exemple <code>kmalloc-*</code>, <code>task_struct</code>, <code>files_cache</code>, objets réseau) peut expliquer une consommation noyau non attribuée aux processus. Des fuites noyau ou des caches réseau (conntrack, sockets en <code>TIME_WAIT</code>, fragments) sont des causes classiques. En conteneur, une partie de cette mémoire est comptée dans le cgroup qui a déclenché l'allocation (selon le type et la version du noyau), pas dans le processus lui-même.</p>
+<p><strong>Lire <code>/proc/slabinfo</code> et relier le slab aux cgroups.</strong> Chaque ligne décrit un <code>kmem_cache</code> : <code>active_objs</code> (objets en service), <code>num_objs</code> (objets alloués dans les slabs), <code>objsize</code> (taille d'un objet, arrondie au cache), <code>objperslab</code> (objets par page ou par slab), <code>pagesperslab</code>, <code>limit</code>, puis des compteurs d'activité. Un cache dont <code>active_objs</code> reste élevé alors que la charge applicative est retombée signale une rétention (dentries, inodes, sockets fermés, conntrack) ; un cache dont <code>num_objs</code> dépasse largement <code>active_objs</code> illustre la fragmentation interne du slab. Le noyau SLUB garde des listes par CPU pour servir les allocations chaudes sans verrou global, et des slabs partiels pour les autres ; les slabs entièrement libres peuvent être rendus au buddy, mais un slab partiellement occupé reste entier, ce qui peut immobiliser une page pour quelques objets.</p>
+<p>Depuis cgroups v2, les allocations slab qui portent le drapeau <code>SLAB_ACCOUNT</code> (et une partie des allocations via <code>kmem_cache_alloc</code> dans un contexte memcg) sont facturées au cgroup à l'aide d'un <code>obj_cgroup</code> stocké dans la page. On les retrouve dans <code>memory.stat</code> sous <code>slab</code>, <code>slab_reclaimable</code>, <code>slab_unreclaimable</code>, et les sockets sous <code>sock</code>. Toutes les allocations noyau ne sont pas attribuables : les buffers de bloc, une partie des caches globaux, les piles noyau ou les structures de page tables peuvent rester hors cgroup ou apparaître globalement. C'est pourquoi un nœud peut manquer de mémoire avec des pods tous sous leur limite : la ligne <code>SUnreclaim</code> de <code>/proc/meminfo</code>, <code>slabtop -o</code> ou <code>crash</code>/<code>bpftrace</code> selon le contexte sont alors plus parlants que le RSS. Attention aussi aux sockets : un service qui accumule des connexions en <code>CLOSE_WAIT</code> ou <code>TIME_WAIT</code> consomme des <code>struct socket</code>, <code>struct sock</code> et buffers de réception/send (<code>net.ipv4.tcp_rmem</code>, <code>tcp_wmem</code>, <code>optmem_max</code>), comptabilisés dans <code>sock</code> du cgroup ou dans la mémoire noyau selon le chemin.</p>
 <p><strong>Mémoire des pages et tables</strong> : chaque page physique a des métadonnées (<code>struct page</code>, <code>vmemmap</code>) et les page tables consomment de la mémoire (<code>PageTables</code>). Un grand nombre de mappings (par exemple des milliers de VMA ou de bibliothèques) augmente la mémoire de pagination. Les allocations <code>vmalloc</code>/<code>vmap</code> du noyau sont comptées dans <code>VmallocUsed</code>.</p>
 <h2 id="32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</h2>
 <ul>
@@ -926,6 +1162,13 @@ cat /proc/pressure/io /proc/pressure/cpu
 <li><strong>Fragmentation physique</strong> : impossible de trouver une plage physiquement contiguë de l'ordre demandé (par exemple 2 Mo pour une huge page). Le noyau peut <strong>compacter</strong> (déplacer des pages mobiles), mais cela coûte CPU et latence et peut échouer sous pression. <code>/proc/buddyinfo</code> et <code>/proc/pagetypeinfo</code> montrent la répartition des blocs libres par ordre et type de page ; <code>/proc/vmstat</code> (<code>compact_stall</code>, <code>compact_fail</code>, <code>compact_success</code>, <code>pgmigrate_success</code>) mesure l'activité de compaction.</li>
 </ul>
 <p><strong>Pourquoi c'est important</strong> : une allocation de huge page peut échouer ou attendre une compaction même s'il reste beaucoup de mémoire libre globale. Une application qui alloue/libère de gros blocs en continu fragmente la mémoire physique et rend THP imprévisible. En conteneur, la limite mémoire et les allocations d'autres conteneurs du nœud affectent la compaction.</p>
+<p><strong>Le buddy allocator et les types de migration.</strong> Le noyau ne gère pas la mémoire physique octet par octet : il la découpe en blocs de <code>2^order</code> pages (ordre 0 = 4 Kio, ordre 9 = 2 Mio, ordre 10 = 4 Mio). Pour chaque zone NUMA, <code>/proc/buddyinfo</code> affiche le nombre de blocs libres par ordre :</p>
+<pre><code class="language-text">Node 0, zone      DMA      1      0      0      0 ...
+Node 0, zone    DMA32   2300   1100    520    240     90     30      8      0      0      0      0
+Node 0, zone   Normal  14200   6200   2800  1100    420    160     55     12      3      0      0
+</code></pre>
+<p>La colonne 0 compte les pages seules libres, la colonne 9 les blocs contigus de 2 Mio, la colonne 10 ceux de 4 Mio. Si la colonne 9 est à zéro alors que la colonne 0 est élevée, il y a beaucoup de mémoire libre mais aucune plage de 2 Mio contiguë : une allocation THP ou hugetlb devra soit compacter, soit échouer. Les blocs ne sont pas interchangeables pour autant : chaque page block (souvent 2 Mio) porte un type de migration (<code>UNMOVABLE</code>, <code>RECLAIMABLE</code>, <code>MOVABLE</code>) pour éviter qu'une allocation noyau non déplaçable ne se retrouve au milieu d'une zone qu'on voudrait compacter. <code>/proc/pagetypeinfo</code> montre cette répartition par type et par ordre, précieuse quand <code>buddyinfo</code> semble confortable mais que la compaction échoue.</p>
+<p><strong>Compaction : déplacer pour rassembler.</strong> <code>kcompactd</code> (par nœud) et la compaction directe tentent de créer un bloc contigu de l'ordre demandé en migrant des pages mobiles hors d'un page block, via <code>migrate_pages()</code>. Seules les pages marquées <em>movable</em> peuvent être déplacées ; les pages anonymes et le page cache le sont généralement, les allocations slab et une partie du noyau non. La compaction consomme du CPU, peut attendre des I/O et échouer si les pages non déplaçables sont trop dispersées. Les compteurs <code>/proc/vmstat</code> <code>compact_stall</code> (compaction directe déclenchée par une allocation qui ne trouve pas de bloc), <code>compact_fail</code> et <code>compact_success</code> racontent l'historique ; un <code>compact_stall</code> qui monte en parallèle de <code>thp_fault_fallback</code> indique une fragmentation qui coûte déjà de la latence. Une compaction réussie reste locale et temporaire : les allocations suivantes peuvent la défaire, ce qui rend le comportement des grandes pages non déterministe sur une machine chargée.</p>
 <p><strong>Mesure</strong> :</p>
 <pre><code class="language-bash">cat /proc/buddyinfo
 cat /proc/pagetypeinfo
@@ -943,6 +1186,8 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 <li><code>MADV_COLLAPSE</code> (noyau 6.1+) : repliement synchrone demandé par l'application ; à faire au démarrage ou avant la mesure, pas dans le hot path.</li>
 <li><code>MADV_NOHUGEPAGE</code> : exclure une région (par exemple un buffer où les pages de 4 Ko sont préférables).</li>
 </ul>
+<p><strong>Ce que THP fait au défaut et au repliement.</strong> Une THP anonyme est un folio d'ordre 9 mappé directement au niveau PMD : au lieu d'une PTE par page de 4 Kio, une seule entrée PMD couvre 2 Mio, ce qui réduit la pression sur le TLB et le nombre de défauts. Au défaut, si le mode et la VMA le permettent, le noyau tente <code>alloc_pages()</code> en ordre 9 ; selon <code>defrag</code>, il peut compacter de façon synchrone, se contenter d'une tentative non bloquante (<code>defer</code>) ou abandonner et retomber sur des pages de 4 Kio. En cas d'échec, <code>thp_fault_fallback</code> augmente et l'application ne voit qu'une latence supplémentaire. Pour les régions déjà peuplées en 4 Kio, <code>khugepaged</code> scanne périodiquement les VMA éligibles et tente de replier 512 pages en un folio ; <code>MADV_COLLAPSE</code> demande ce repliement immédiatement. Les compteurs <code>thp_fault_alloc</code>, <code>thp_fault_fallback</code>, <code>thp_collapse_alloc</code>, <code>thp_split</code> et <code>/sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed</code> permettent de vérifier ce qui se passe réellement, plutôt que de supposer que « THP est activé » parce que <code>enabled</code> vaut <code>always</code>.</p>
+<p><strong>Coût caché et granularité.</strong> Une THP occupe 2 Mio même si la VMA n'en utilise que quelques kilo-octets : la fragmentation interne peut être importante pour des allocations de taille moyenne ou des tas fragmentés. Le noyau peut scinder une THP (<code>split_huge_page</code>) quand la pression ou un <code>munmap</code> partiel l'exige, ce qui coûte du temps et des allocations ; inversement, une THP évincée peut être découpée en 512 pages de swap. Depuis les noyaux 6.8+, les <strong>mTHP</strong> (multi-size THP) permettent des tailles intermédiaires (64 Kio, 128 Kio, 256 Kio, etc.) pilotées par <code>/sys/kernel/mm/transparent_hugepage/hugepages-&lt;taille&gt;kB/</code>, ce qui réduit le gaspillage et la latence de compaction par rapport au tout-ou-rien 2 Mio. En conteneur, <code>AnonHugePages</code> et <code>ShmemPmdMapped</code> dans <code>memory.stat</code>/<code>smaps_rollup</code> montrent l'empreinte réelle ; une limite <code>memory.max</code> calée sur le RSS avec pages de 4 Kio peut se retrouver dépassée plus vite avec THP à cause de l'arrondi et des folios partiellement utilisés.</p>
 <p><strong>HugeTLB / hugetlbfs</strong> : pages géantes pré-réservées dans un pool (<code>nr_hugepages</code>, <code>nr_overcommit_hugepages</code>, <code>HugePages_Total/Free/Rsvd/Surp</code>), mappées explicitement (<code>mmap</code> avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code> ou <code>MAP_HUGE_1GB</code>, ou fichiers hugetlbfs). Caractéristiques :</p>
 <ul>
 <li>Pas de compaction à la demande : si le pool est vide, l'allocation échoue (ou utilise l'overcommit si configuré).</li>
@@ -952,6 +1197,7 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 </ul>
 <p><strong>Pages de 1 Go</strong> : support CPU <code>pdpe1gb</code>, <code>CONFIG_HUGETLB_PAGE</code>, mémoire contiguë d'1 Go, pool réservé. Très utile pour de très gros buffers (bases en mémoire, market data), mais granularité grossière et réservation difficile.</p>
 <p><strong><code>mlock</code> et <code>mlockall</code></strong> : verrouillent les pages (pas de swap/reclaim), pas le placement NUMA. <code>mlockall(MCL_CURRENT|MCL_FUTURE)</code> peut faire échouer des allocations futures et buter sur <code>RLIMIT_MEMLOCK</code> ; en conteneur, la limite est complexe (capability <code>IPC_LOCK</code>, <code>RLIMIT_MEMLOCK</code>, cgroup). <code>mlock2(MLOCK_ONFAULT)</code> verrouille paresseusement, mais laisse des défauts de page au premier accès. Verrouiller trop de mémoire dans un cgroup peut précipiter l'OOM ; dimensionnez.</p>
+<p><strong>Mécanique du verrouillage.</strong> <code>mlock()</code> ne fait pas une copie : il parcourt les VMA concernées, peuple les pages si nécessaire (<code>populate</code>), positionne le drapeau <code>VM_LOCKED</code> et déplace les folios sur la liste LRU <strong>unevictable</strong>. Le reclaim ne les examine plus, et le swap ne peut pas les sortir ; <code>mlock</code> échoue si la quantité dépasse <code>RLIMIT_MEMLOCK</code>, sauf capacité <code>CAP_IPC_LOCK</code>. <code>mlockall(MCL_FUTURE)</code> étend ce drapeau aux futurs mappings, ce qui transforme chaque allocation en mémoire non récupérable : une fuite ou une croissance inattendue devient beaucoup plus dangereuse. <code>mlock2(MLOCK_ONFAULT)</code> marque la VMA sans peupler immédiatement, ce qui évite un coût de démarrage mais laisse les pages entrer en mémoire au premier accès. Dans <code>smaps_rollup</code>, <code>Locked</code> indique la quantité verrouillée et <code>memory.stat</code> la retrouve dans <code>unevictable</code> ; un <code>unevictable</code> élevé est un palliatif à surveiller car il réduit d'autant la marge de reclaim sous pression.</p>
 <h2 id="34-tp-3-fragmentation-thp-et-hugetlbfs">3.4 TP 3 — Fragmentation, THP et hugetlbfs</h2>
 <p><strong>Objectif</strong> : observer l'effet de la fragmentation et des grandes pages sur un programme, et vérifier le comportement de THP vs hugetlbfs dans un cgroup limité.</p>
 <p><strong>Étape 1 — Fragmentation</strong>. Écrivez un programme qui alloue un grand nombre de blocs de 4 Ko, puis libère un bloc sur deux, puis tente d'allouer des blocs de 2 Mo (ou utilise des tableaux). Observez <code>/proc/buddyinfo</code>, <code>compact_stall</code>, le temps d'allocation et les échecs. Refaites avec des blocs de tailles variées et avec <code>malloc</code> vs <code>mmap</code>.</p>
@@ -959,6 +1205,74 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 <p><strong>Étape 3 — Hugetlbfs</strong>. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec <code>MAP_HUGETLB|MAP_HUGE_2MB</code>, pré-touchez, vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code>, <code>numastat -m</code>. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).</p>
 <p><strong>Étape 4 — Cgroup</strong>. Dans un cgroup v2 avec <code>memory.max</code> = 512 Mo et <code>memory.swap.max=0</code>, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (<code>memory.events</code>, <code>memory.stat</code>, <code>memory.pressure</code>) le montrent ?</p>
 <p><strong>Critères de réussite</strong> : vous distinguez fragmentation physique et fragmentation de l'allocateur, savez lire <code>buddyinfo</code>/<code>vmstat</code>, et savez expliquer pourquoi THP peut échouer ou provoquer des pics en conteneur.</p>
+<h3 id="programme-complet-pret-a-copier_2">Programme complet prêt à copier</h3>
+<p>Ce programme fragmente un espace avec des blocs de 4 KiB, tente ensuite des allocations de 2 MiB, puis, si on lui passe <code>huge</code>, mappe 256 MiB avec <code>MADV_HUGEPAGE</code> et attend 60 secondes pour permettre l'inspection de <code>smaps_rollup</code>.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;unistd.h&gt;
+
+#define SMALL_COUNT 65536
+#define SMALL_SIZE  4096
+#define BIG_SIZE    (2UL &lt;&lt; 20)
+
+int main(int argc, char **argv) {
+    int huge = argc &gt; 1 &amp;&amp; strcmp(argv[1], &quot;huge&quot;) == 0;
+
+    void **small = calloc(SMALL_COUNT, sizeof(*small));
+    if (!small) { perror(&quot;calloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; SMALL_COUNT; i++) {
+        small[i] = malloc(SMALL_SIZE);
+        if (!small[i]) { perror(&quot;malloc small&quot;); return 1; }
+        memset(small[i], (int)(i &amp; 255), SMALL_SIZE);
+    }
+    for (size_t i = 0; i &lt; SMALL_COUNT; i += 2) {
+        free(small[i]);
+        small[i] = NULL;
+    }
+
+    size_t big_ok = 0;
+    void **big = calloc(256, sizeof(*big));
+    if (!big) { perror(&quot;calloc big&quot;); return 1; }
+    for (size_t i = 0; i &lt; 256; i++) {
+        big[i] = mmap(NULL, BIG_SIZE, PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (big[i] == MAP_FAILED) break;
+        memset(big[i], 1, BIG_SIZE);
+        big_ok++;
+    }
+
+    size_t huge_sz = (size_t)256 &lt;&lt; 20;
+    char *h = mmap(NULL, huge_sz, PROT_READ | PROT_WRITE,
+                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (h == MAP_FAILED) { perror(&quot;mmap huge&quot;); return 1; }
+    if (huge &amp;&amp; madvise(h, huge_sz, MADV_HUGEPAGE) != 0) perror(&quot;madvise HUGEPAGE&quot;);
+    for (size_t i = 0; i &lt; huge_sz; i += 4096) h[i] = 1;
+
+    printf(&quot;pid=%d blocs_2Mo=%zu mode=%s\n&quot;, getpid(), big_ok, huge ? &quot;huge&quot; : &quot;normal&quot;);
+    fflush(stdout);
+    sleep(60);
+    return 0;
+}
+</code></pre>
+<p>Compilez et lancez les deux modes :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/frag_thp /tmp/frag_thp.c
+/usr/bin/time -v /tmp/frag_thp
+/tmp/frag_thp huge &amp;
+PID=$!
+sleep 2
+grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup
+grep -E 'thp_fault_alloc|thp_collapse_alloc|compact_stall|pgmajfault' /proc/vmstat
+cat /proc/buddyinfo
+kill $PID
+</code></pre>
+<p>Répétez avec THP désactivé pour le processus (<code>echo never | sudo tee /sys/kernel/mm/transparent_hugepage/enabled</code> sur une machine de test) ou en remplaçant <code>MADV_HUGEPAGE</code> par <code>MADV_NOHUGEPAGE</code>. Pour tester hugetlbfs explicitement, réservez des pages 2 MiB puis vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code> :</p>
+<pre><code class="language-bash">echo 128 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
+grep -i huge /proc/meminfo
+sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
+</code></pre>
 <h3 id="depannage_2">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1047,6 +1361,22 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 <li><strong>Délégation</strong> : donner à un utilisateur/service le droit de gérer un sous-arbre (chown des fichiers <code>cgroup.procs</code>, <code>cgroup.subtree_control</code>, <code>cgroup.controllers</code> et des fichiers de contrôle aux enfants, ou via systemd <code>Delegate=</code>). systemd utilise les cgroups pour chaque service (slice) ; les conteneurs créent leurs propres sous-arbres sous la délégation.</li>
 </ul>
 <p><strong>systemd</strong> : chaque unité a un cgroup <code>/sys/fs/cgroup/system.slice/&lt;unit&gt;</code> (ou <code>user.slice</code>, etc.) ; les directives <code>MemoryMax=</code>, <code>MemoryHigh=</code>, <code>MemoryLow=</code>, <code>MemoryMin=</code>, <code>MemorySwapMax=</code>, <code>CPUQuota=</code>, <code>TasksMax=</code>, <code>Delegate=</code>, <code>KillMode=</code>, <code>ManagedOOM*=</code> configurent les limites. <code>systemctl set-property &lt;unit&gt; MemoryMax=1G</code> applique à chaud (et persiste dans <code>/etc/systemd/system.control</code>). Les slices permettent de regrouper (par exemple <code>system.slice/kubepods.slice</code>). Les runtimes de conteneurs créent des cgroups enfants (souvent via systemd) pour chaque conteneur et chaque pod.</p>
+<p><strong>Sous le capot : kernfs, cgroup et css_set.</strong> Les répertoires de <code>/sys/fs/cgroup</code> ne sont pas des répertoires sur disque : ce sont des nœuds <strong>kernfs</strong> générés par le noyau. Chaque cgroup est représenté par un <code>struct cgroup</code> ; les tâches sont rattachées via un <code>css_set</code> qui contient un <code>cgroup_subsys_state</code> par contrôleur actif (mémoire, CPU, io, etc.). Déplacer un processus dans <code>cgroup.procs</code> ne change pas son identité : le noyau modifie son <code>css_set</code>, puis attache les threads au nouveau cgroup pour chaque contrôleur. Pour un contrôleur comme <code>memory</code>, cela a un effet immédiat sur la comptabilité : les pages déjà chargées ne sont pas rétroactivement déplacées vers le nouveau cgroup dans le cas général, mais les allocations suivantes le sont. Pour le CPU ou l'io, les attributs de tâche sont mis à jour au moment de la migration.</p>
+<p>La règle <strong>no internal processes</strong> découle du modèle de distribution : un parent qui active <code>memory</code> dans <code>cgroup.subtree_control</code> ne fait pas de gestion mémoire directe, il répartit la ressource entre ses enfants. Si des processus vivaient à la fois dans le parent et dans un enfant, la part du parent serait ambiguë (le parent et l'enfant se disputeraient la même enveloppe) et les limites hiérarchiques perdraient leur sens. Le noyau refuse donc d'écrire un PID dans le <code>cgroup.procs</code> d'un cgroup non racine qui distribue déjà un contrôleur de domaine, avec <code>EBUSY</code> ; il faut créer un enfant feuille et y déplacer le processus. Inversement, <code>memory</code> (contrôleur de domaine) ne peut pas être activé dans un sous-arbre <code>threaded</code> ; seuls des contrôleurs compatibles threads (typiquement <code>cpu</code> et <code>pids</code>) y fonctionnent.</p>
+<p>Voici une hiérarchie minimale et sa lecture :</p>
+<pre><code class="language-text">/ (racine, cgroup.controllers: cpuset cpu io memory pids)
+  /system.slice (controllers: cpuset cpu io memory pids)
+     subtree_control: +cpu +memory +pids
+    /system.slice/nginx.service (contrôleurs actifs : cpu, memory, pids)
+       cgroup.procs contient les PID de nginx
+    /system.slice/kubepods.slice
+       subtree_control: +memory +pids
+       /system.slice/kubepods.slice/kubepods-burstable.slice
+          /.../kubepods-burstable-pod&lt;uid&gt;.slice
+             /.../cri-containerd-&lt;id&gt;.scope  (memory.max écrit ici)
+</code></pre>
+<p>Les contrôleurs listés dans <code>cgroup.controllers</code> d'un cgroup sont <strong>disponibles</strong> parce que son parent les a activés dans son propre <code>cgroup.subtree_control</code> ; ceux que ce cgroup active ensuite dans son <code>cgroup.subtree_control</code> deviennent disponibles pour ses enfants. Activer <code>memory</code> dans <code>subtree_control</code> ne signifie pas que le parent est lui-même soumis à une limite : ça signifie qu'il expose le contrôleur à ses enfants. C'est une source fréquente de confusion quand on cherche où lire <code>memory.max</code> : la limite se trouve sur le cgroup cible, pas sur le parent qui a distribué le contrôleur.</p>
+<p><strong>Namespaces de cgroup.</strong> Un namespace de cgroup (<code>cgroupns</code>) virtuaise la racine visible : un processus dans un namespace privé voit son cgroup de délégation comme <code>/sys/fs/cgroup</code> et lit <code>0::/</code> dans <code>/proc/self/cgroup</code>. Le montage <code>cgroup2</code> avec <code>nsdelegate</code> empêche un processus dans un namespace de remonter ou de modifier des cgroups situés hors de sa racine visible. Un conteneur qui tourne avec le namespace de l'hôte (<code>--cgroupns=host</code>) voit la vraie hiérarchie et, s'il a les droits, peut écrire dans les fichiers de contrôle de l'hôte : c'est une brèche d'isolation, pas un raccourci de diagnostic. Pour vérifier ce que voit un processus, comparez <code>cat /proc/&lt;pid&gt;/cgroup</code> et <code>cat /proc/&lt;pid&gt;/mountinfo | grep cgroup2</code> sur l'hôte et dans le conteneur.</p>
 <p><strong>Commandes de base</strong> :</p>
 <pre><code class="language-bash">mount | grep cgroup
 ls /sys/fs/cgroup
@@ -1137,6 +1467,28 @@ systemd-cgtop
 </tbody>
 </table></div>
 <p><strong>Comptabilité</strong> : <code>memory.current</code> inclut la mémoire des processus (anon, file mappé, shmem, piles, tables de pages, slab associés, sockets, etc.) selon les règles du noyau. Le page cache est compté dans le cgroup qui a amené la page (ou celui qui l'a allouée), avec des subtilités : un fichier lu par un conteneur peut être compté dans son cgroup puis réattribué/changé lors de l'éviction ou du chargement par un autre. Les pages <code>shmem</code> sont comptées dans le cgroup créateur ; c'est pourquoi un volume <code>/dev/shm</code> partagé ou des <code>tmpfs</code> peuvent créer des surprises entre conteneurs. Le slab et les structures noyau sont partiellement comptés (<code>kernel</code>, <code>slab</code>, <code>sock</code>, <code>pagetables</code>) ; <code>memory.stat</code> détaille.</p>
+<p><strong>Lire <code>memory.stat</code> sans additionner n'importe quoi.</strong> Un relevé réel ressemble à ceci (octets) :</p>
+<pre><code class="language-text">anon                 314572800   # 300 Mio anonymes (tas, piles, mmap privés)
+file                 209715200   # 200 Mio de page cache fichier, shmem inclus
+kernel                83886080   # 80 Mio de mémoire noyau comptabilisée
+kernel_stack           2097152   # 2 Mio de piles noyau des threads
+pagetables              4194304   # 4 Mio de tables de pages
+slab                   5242880   # 5 Mio de slab attribué à ce cgroup
+sock                    131072   # 128 Kio de structures/buffers de sockets
+shmem                 104857600   # 100 Mio de tmpfs/shmem, déjà compris dans `file`
+file_mapped             1048576   # 1 Mio de page cache réellement mappé
+file_dirty              262144   # 256 Kio sales à écrire
+file_writeback               0
+inactive_anon        104857600
+active_anon          209715200
+inactive_file        104857600   # candidat idéal au reclaim (propre, froid)
+active_file           52428800
+unevictable                  0
+thp_fault_alloc              0
+</code></pre>
+<p>Trois règles de lecture évitent 90 % des erreurs. D'abord, <code>shmem</code> est un <strong>sous-ensemble</strong> de <code>file</code> : additionner <code>anon + file + shmem</code> double les pages tmpfs. Ensuite, <code>slab</code>, <code>sock</code>, <code>pagetables</code> et <code>kernel_stack</code> sont déjà compris dans <code>kernel</code> (et <code>memory.current</code> agrège anon + file + kernel, aux arrondis et postes près) ; additionner le détail et le total double une partie du noyau. Enfin, <code>memory.current</code> ne contient pas le swap : l'usage total d'un cgroup pour l'anonyme est borné par <code>memory.max</code> en RAM et par <code>memory.swap.max</code> pour la partie swappée ; le swap courant se lit dans <code>memory.swap.current</code>. Un cgroup avec <code>memory.max=200M</code> et <code>memory.swap.max=0</code> ne peut donc pas conserver plus de 200 Mio d'anonyme vivant et tuera un processus dès que l'anonyme approche la limite, alors qu'un <code>memory.swap.max=200M</code> lui permet de conserver jusqu'à 200 Mio d'anonyme en RAM et 200 Mio en swap, soit 400 Mio d'anonyme vivant au total, au prix d'I/O de swap.</p>
+<p>Le reclaim décide à partir des listes <code>inactive_file</code>/<code>active_file</code> et <code>inactive_anon</code>/<code>active_anon</code> ; <code>workingset_refault_file</code> et <code>workingset_refault_anon</code> comptent les pages récupérées puis rechargées, signe que le working set dépasse la limite ou que le reclaim a évincé des pages encore utiles. <code>file_dirty</code> et <code>file_writeback</code> exposent le cache en attente d'écriture : s'ils persistent près de la limite, le cgroup peut être bloqué en reclaim et déclencher du PSI ou un OOM alors que la majorité du compteur est classée <code>file</code> récupérable. Les compteurs <code>pgscan</code>, <code>pgsteal</code>, <code>pgfault</code>, <code>pgmajfault</code> sont cumulatifs depuis la création du cgroup ; lisez-les en delta.</p>
+<p><strong>Événements et propagation hiérarchique.</strong> <code>memory.events</code> agrège les événements du cgroup <strong>et de ses descendants</strong> ; <code>memory.events.local</code> ne compte que ceux du cgroup lui-même. Si un pod contient plusieurs conteneurs, l'OOM d'un conteneur incrémente <code>oom</code>/<code>oom_kill</code> dans le cgroup du conteneur, puis remonte dans le pod et dans les ancêtres. C'est souvent la seule trace après redémarrage : un conteneur tué et recréé peut avoir disparu avant votre enquête, mais le cgroup parent et <code>dmesg</code> gardent la trace. <code>memory.peak</code> suit le maximum atteint depuis la création ; il faut le remettre à zéro (par écriture <code>0</code>, si supporté) après une mise en service ou un changement de charge pour éviter qu'un ancien pic ne fausse indéfiniment l'analyse. <code>memory.events high</code> comptabilise les épisodes de throttling par <code>memory.high</code> : un compteur qui ne cesse d'augmenter en heures creuses signale un seuil mal placé ou une fuite.</p>
 <p><strong>Hiérarchie</strong> : les limites d'un enfant s'appliquent en plus de celles du parent ; un parent avec <code>memory.max</code> bas peut déclencher un OOM de ses descendants même si l'enfant a de la marge. <code>memory.low</code>/<code>min</code> protègent contre le reclaim exercé par les <strong>ancêtres</strong> ; ils ne protègent pas contre le dépassement de sa propre <code>memory.max</code>. <code>memory.high</code> est souvent plus utile qu'un <code>max</code> dur pour lisser la pression sans tuer, mais il peut throttler fortement.</p>
 <p><strong>Exemple de création manuelle</strong> (machine de test, root) :</p>
 <pre><code class="language-bash">cd /sys/fs/cgroup
@@ -1154,6 +1506,8 @@ cat demo/memory.current demo/memory.stat | head
 <p><strong>Nettoyage et <code>cgroup.kill</code></strong> : supprimer un cgroup vide (<code>rmdir</code>), ou écrire <code>1</code> dans <code>cgroup.kill</code> pour tuer tous les processus du sous-arbre (noyau 5.14+) — utile pour un runtime, mais brutal. <code>cgroup.freeze</code> (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).</p>
 <h2 id="43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</h2>
 <p><strong>Délégation</strong> : pour qu'un service non-root puisse créer des cgroups enfants (par exemple un runtime de conteneurs rootless), le parent doit déléguer : <code>chown</code> du répertoire et des fichiers de contrôle à l'utilisateur, et l'utilisateur peut alors écrire <code>cgroup.subtree_control</code> et créer des sous-cgroupes. systemd <code>Delegate=yes</code> configure cela pour une unité ; le service doit avoir les droits sur les fichiers (<code>cgroup.procs</code>, <code>cgroup.threads</code>, <code>cgroup.subtree_control</code>, <code>cgroup.controllers</code> et les fichiers de contrôle des enfants). Les contrôleurs disponibles dans le sous-arbre dépendent de ce que le parent a activé ; la délégation ne donne pas accès à des contrôleurs non activés.</p>
+<p><strong>Portée exacte de la délégation.</strong> Donner les droits sur le répertoire délégué ne donne pas les droits sur le parent ni sur la racine : un service délégaté peut créer des enfants sous son propre cgroup, écrire leurs limites (<code>memory.max</code>, <code>memory.high</code>, etc.), y déplacer ses processus et utiliser <code>cgroup.kill</code> ou <code>cgroup.freeze</code> dans ce sous-arbre, mais ne peut pas élargir <code>cgroup.controllers</code> au-delà de ce que son parent a activé ni remonter ses tâches. Avec systemd, <code>Delegate=yes</code> (ou <code>Delegate=memory pids</code> pour restreindre) chown le répertoire de l'unité et les fichiers nécessaires ; sur les versions récentes, <code>DelegateSubgroup=group</code> place le processus principal dans un sous-cgroup <code>group</code> pour que l'unité elle-même puisse distribuer les contrôleurs sans violer la règle <em>no internal processes</em>. Un service qui utilise ce mode doit donc créer ses sous-cgroupes sous <code>group</code>, pas directement dans le cgroup de l'unité. Les étapes manuelles équivalentes consistent à créer un cgroup parent, activer les contrôleurs dans son <code>subtree_control</code>, puis <code>chown</code> récursivement la propriété du répertoire et des fichiers de contrôle à l'utilisateur cible ; vérifiez toujours avec <code>ls -l</code> et un test d'écriture réel, car un <code>chown</code> incomplet produit des <code>EACCES</code> trompeurs.</p>
+<p>Les runtimes de conteneurs s'appuient sur ce contrat. Avec le driver systemd de kubelet/containerd, les cgroups sont créés sous forme d'unités/scopes transitoires gérés par systemd (<code>kubepods.slice</code>, puis <code>kubepods-burstable.slice</code>, puis un scope par pod), ce qui garantit que systemd et le runtime ne se marchent pas dessus et que les limites survivent aux redémarrages du runtime. Avec le driver <code>cgroupfs</code>, le runtime crée directement les répertoires sous le cgroup du pod ; cela fonctionne mais se combine mal avec la gestion systemd et complique la délégation, d'où la recommandation d'utiliser <code>systemd</code> sur cgroup v2. Dans les deux cas, le runtime écrit les limites dans le cgroup du conteneur, déplace le processus dans <code>cgroup.procs</code>, puis un namespace de cgroup permet au processus de voir ce sous-arbre comme sa racine. En rootless, l'utilisateur doit avoir reçu une délégation systemd (<code>systemd-run --user</code> ou un scope délégué) et un namespace utilisateur pour que <code>UID 0</code> dans le conteneur puisse écrire les fichiers de contrôle sans être root sur l'hôte.</p>
 <p><strong>Docker/containerd</strong> : chaque conteneur a son cgroup (souvent <code>/sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope</code> ou <code>kubepods.slice/...</code>), avec les limites passées (<code>--memory</code>, <code>--memory-swap</code>, <code>--memory-reservation</code>, <code>--oom-kill-disable</code> déconseillé). Le runtime écrit les limites, place le processus dans le cgroup et monte un namespace de cgroup (<code>cgroupns</code>) pour que le conteneur voie son propre sous-arbre. <strong>Attention</strong> : si vous montez <code>/sys/fs/cgroup</code> dans le conteneur avec <code>cgroupns=host</code>, le conteneur voit la hiérarchie de l'hôte et peut tenter de la modifier ; privilégiez les namespaces privés et les droits minimaux.</p>
 <p><strong>Kubernetes</strong> : le kubelet crée des cgroups pour les pods et les conteneurs, configure <code>memory.min/low</code> selon les requests (selon les fonctionnalités et la QoS), <code>memory.max</code> selon les limites, et utilise <code>memory.oom.group=1</code> pour les pods (selon configuration). Le détail est au Module 7.</p>
 <p><strong>Pourquoi cgroups v2</strong> : hiérarchie unique, règles cohérentes, contrôleurs modernes (PSI, <code>memory.high</code>, <code>memory.reclaim</code>, PSI par cgroup, Zoom), meilleure délégation, <code>cgroup.kill</code>, <code>memory.oom.group</code>. Les distributions modernes utilisent v2 par défaut ; en mode hybride, certaines fonctions manquent. Vérifiez <code>stat -fc %T /sys/fs/cgroup</code> (<code>cgroup2fs</code>) et <code>mount</code>.</p>
@@ -1170,6 +1524,53 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <p><strong>Étape 4 — Délégation</strong>. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec <code>Delegate=yes</code> (ou <code>chown</code> manuel), vérifiez que l'utilisateur peut créer un enfant et écrire <code>memory.max</code> dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (<code>EACCES</code>, <code>EBUSY</code> si processus internes).</p>
 <p><strong>Étape 5 — Nettoyage</strong>. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (<code>rmdir</code> ou <code>systemctl stop memdemo</code>). Ne laissez pas de limites ou de processus orphelins.</p>
 <p><strong>Critères de réussite</strong> : vous savez créer un cgroup, activer un contrôleur pour ses enfants, déléguer, lire les compteurs et expliquer <code>memory.high</code> vs <code>memory.max</code>.</p>
+<h3 id="programme-et-commandes-prets-a-copier">Programme et commandes prêts à copier</h3>
+<p>Ce programme alloue et touche un nombre configurable de MiB, puis attend. Il sert à peupler un cgroup et à lire ses compteurs pendant qu'il est vivant.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 128;
+    int hold = argc &gt; 2 ? atoi(argv[2]) : 30;
+    char **chunks = calloc(mb, sizeof(*chunks));
+    if (!chunks) { perror(&quot;calloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; mb; i++) {
+        chunks[i] = malloc(1UL &lt;&lt; 20);
+        if (!chunks[i]) { perror(&quot;malloc&quot;); return 1; }
+        memset(chunks[i], 1, 1UL &lt;&lt; 20);
+        if ((i + 1) % 32 == 0) printf(&quot;%zu MiB touchés\n&quot;, i + 1);
+    }
+    printf(&quot;pid=%d maintenu %d s\n&quot;, getpid(), hold);
+    fflush(stdout);
+    sleep(hold);
+    return 0;
+}
+</code></pre>
+<p>Compilez, créez un scope systemd limité, puis inspectez le cgroup :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/cgalloc /tmp/cgalloc.c
+sudo systemd-run --unit=cgdemo --collect \
+  -p MemoryHigh=180M -p MemoryMax=256M -p MemorySwapMax=0 \
+  /tmp/cgalloc 220 60
+CG=$(systemctl show -p ControlGroup --value cgdemo.service | sed 's#^/##')
+echo &quot;/sys/fs/cgroup/$CG&quot;
+for f in memory.current memory.peak memory.high memory.max memory.events memory.pressure; do
+  echo &quot;== $f ==&quot;
+  cat &quot;/sys/fs/cgroup/$CG/$f&quot;
+done
+grep -E 'anon |file |shmem |slab |inactive_file |active_file' &quot;/sys/fs/cgroup/$CG/memory.stat&quot;
+sudo systemctl stop cgdemo.service
+</code></pre>
+<p><code>memory.max=256M</code> est la limite dure ; <code>memory.high=180M</code> déclenche le reclaim et le throttling avant d'atteindre <code>max</code>. Le programme demande 220 MiB : il doit ralentir autour de <code>high</code>, mais peut encore progresser jusqu'à <code>max</code>. Regardez <code>memory.events</code> (<code>high</code>, <code>max</code>) augmenter. Pour tester <code>memory.oom.group=1</code>, ajoutez <code>-p MemoryOOMGroup=yes</code> et une demande supérieure à <code>max</code> (par exemple <code>300</code>) : le noyau tue alors tout le cgroup plutôt qu'un seul processus.</p>
+<p>Si <code>systemd-run</code> n'est pas disponible (conteneur sans systemd), créez le cgroup à la main sur une machine de test :</p>
+<pre><code class="language-bash">sudo mkdir -p /sys/fs/cgroup/cgdemo
+echo '+memory' | sudo tee /sys/fs/cgroup/cgroup.subtree_control
+echo 256M | sudo tee /sys/fs/cgroup/cgdemo/memory.max
+echo 180M | sudo tee /sys/fs/cgroup/cgdemo/memory.high
+echo 0 | sudo tee /sys/fs/cgroup/cgdemo/memory.swap.max
+sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 220 60'
+</code></pre>
 <h3 id="depannage_3">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1263,6 +1664,9 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 </ul>
 <p>À cela s'ajoutent la <strong>fragmentation</strong> et la <strong>compaction</strong> : une allocation de 2 Mo (THP) peut déclencher une compaction synchrone, coûteuse en CPU, alors qu'il reste des pages libres fragmentées.</p>
 <p><strong>Listes LRU</strong> : le noyau maintient des listes actives/inactives pour l'anonyme et le fichier (et une liste non évincable pour <code>mlock</code>/<code>unevictable</code>). Il promeut/dégrade les pages selon les accès, ce qui influence l'ordre de récupération. Vous les voyez dans <code>memory.stat</code>: <code>active_anon</code>, <code>inactive_anon</code>, <code>active_file</code>, <code>inactive_file</code>, <code>unevictable</code>, <code>workingset_*</code>. Un gros <code>inactive_file</code> est généralement sain (cache froid récupérable) ; un <code>unevictable</code> élevé signifie que <code>mlock</code>/huge pages bloquent le reclaim, ce qui peut précipiter l'OOM.</p>
+<p><strong>Le chemin complet d'une allocation qui manque de pages.</strong> Quand le buddy allocator ne trouve pas de page libre dans la zone demandée, <code>__alloc_pages_slowpath()</code> entre en jeu dans un ordre assez précis. D'abord, si l'allocation est de faible priorité ou que la zone passe sous le watermark <code>low</code>, le noyau réveille <code>kswapd</code> pour le nœud et tente de récupérer du page cache ou de l'anonyme. Si la zone est sous le watermark <code>min</code> ou que l'allocateur est bloqué (<code>costly_order</code>, fragmentation), le processus appelant entre lui-même en <strong>reclaim direct</strong> : il scanne les LRU de son cgroup et/ou du nœud avec une priorité de plus en plus agressive, attend les I/O de writeback ou de swap, puis réessaie. C'est ce passage qui incrémente <code>allocstall</code> et qui explique qu'une simple <code>read()</code> ou <code>malloc()</code> puisse durer des dizaines de millisecondes. Pour une allocation d'ordre élevé (&gt; 0), le noyau tente aussi la <strong>compaction</strong> (directe ou via <code>kcompactd</code>) avant de retomber sur des ordres plus faibles ou d'échouer. Enfin, si aucun progrès n'est possible et que l'allocation est <code>__GFP_NOFAIL</code> ou fatale au contexte, l'OOM killer est invoqué ; pour un <code>malloc</code> utilisateur sans swap, l'échec peut aussi se traduire par <code>NULL</code>/<code>ENOMEM</code> ou par un OOM de cgroup selon le contexte de charge.</p>
+<p>Les <strong>watermarks</strong> par zone sont calculés à partir de <code>vm.min_free_kbytes</code> : le seuil <code>min</code> est réparti entre les zones, <code>low</code> vaut environ 1,25 fois <code>min</code> et <code>high</code> 1,5 fois <code>min</code>. <code>kswapd</code> se réveille quand une zone passe sous <code>low</code> et s'endort au-dessus de <code>high</code> ; en dessous de <code>min</code>, le noyau réserve de la mémoire aux allocations atomiques (IRQ, réseau) et seul le reclaim direct peut satisfaire les allocations ordinaires. Sur une machine de 64 Gio avec <code>min_free_kbytes=67 584</code> (environ 66 Mio), les puits sont de l'ordre de 66/82/99 Mio par zone : le réglage par défaut est adapté à la plupart des serveurs. Le porter à plusieurs gibioctets « pour avoir de la marge » ne crée pas de mémoire : il réduit la mémoire que l'allocateur peut utiliser, déclenche du reclaim plus tôt et peut rendre les allocations sensibles plus difficiles. À l'inverse, un <code>min_free_kbytes</code> trop faible sur un nœud avec beaucoup de trafic réseau ou de disques peut exposer à des échecs d'allocation atomique et à des <code>allocstall</code> massifs.</p>
+<p><strong>Refault et working set.</strong> Depuis Linux 4.8, le noyau conserve des <em>shadow entries</em> dans l'index du page cache pour les pages évincées. Lorsqu'une page est rechargée, il peut savoir qu'elle avait été récupérée récemment et calculer une distance de refault : <code>workingset_refault_file</code>/<code>workingset_refault_anon</code> augmentent. Un refault élevé signifie que le reclaim a évincé des pages qui étaient encore nécessaires : le working set réel est plus grand que la mémoire disponible, ou la protection <code>memory.low</code>/<code>min</code> est insuffisante. C'est un indicateur plus fin que <code>pgmajfault</code> seul, car il distingue un froid légitime d'un cycle récupération/rechargement coûteux.</p>
 <h2 id="52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</h2>
 <ul>
 <li><strong><code>memory.max</code></strong> : limite dure. Quand <code>memory.current</code> atteint <code>max</code>, le noyau tente du reclaim dans le cgroup (y compris le page cache du cgroup) ; si cela ne suffit pas, il déclenche l'<strong>OOM du cgroup</strong> (tue un processus, ou tout le cgroup si <code>memory.oom.group=1</code>). Les événements sont comptés dans <code>memory.events</code> (<code>max</code>, <code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code>). <code>max</code> ne garantit pas une allocation immédiate : elle peut ralentir avant l'OOM.</li>
@@ -1273,7 +1677,10 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <li><strong><code>memory.max</code> dans les parents</strong> : les limites s'appliquent à chaque niveau. Un parent avec une limite basse peut provoquer l'OOM d'un enfant même si <code>l'enfant</code> a de la marge ; <code>memory.events</code> du parent compte les OOM de ses descendants, <code>memory.events.local</code> seulement les siens. En Kubernetes, cela se traduit par les limites de pod et de nœud.</li>
 </ul>
 <p><strong>Interaction avec le reclaim parent</strong> : le noyau récupère dans la hiérarchie en tenant compte de <code>low/min</code> et de l'usage relatif ; un groupe sans protection peut être récupéré au profit d'un groupe protégé. C'est la base de l'isolation multi-tenant : <code>min/low</code> pour les charges garanties, <code>high/max</code> pour borner les autres.</p>
-<p><strong><code>memory.reclaim</code></strong> (noyau 6.1+) : écrire par exemple <code>100M</code> dans <code>memory.reclaim</code> demande au noyau de récupérer environ 100 Mo dans le cgroup (best-effort), de manière proactive. Utile pour un service qui veut rendre du cache après un gros traitement ou pour tester le reclaim sans attendre la pression. Coûteux (scan, I/O éventuelle) ; ne l'utilisez pas en boucle sur le hot path. Vérifiez le support : si le fichier n'existe pas, le noyau est plus ancien.</p>
+<p><strong>Ce que fait réellement <code>memory.high</code>.</strong> Quand une allocation fait dépasser <code>high</code> à un cgroup, le noyau ne tue pas : il appelle le reclaim ciblé sur le cgroup, puis, si l'usage reste au-dessus du seuil, endort la tâche qui charge (<code>mem_cgroup_handle_over_high()</code>) jusqu'à ce que la pression retombe ou qu'elle soit réveillée. C'est un <strong>frein</strong>, pas une limite dure : un processus très rapide verra ses <code>malloc</code>/premiers touchers ralentis, son débit baisser, et le cache être évincé en continu. Les tâches peuvent rester bloquées dans le reclaim ou l'attente de seuil, ce qui se voit dans <code>memory.pressure</code> et dans la latence applicative, mais aucune victime n'est choisie tant que <code>memory.max</code> n'est pas atteint. Un <code>memory.high</code> mal réglé (par exemple à 50 % du working set normal) met le service en throttling permanent sans jamais déclencher d'OOM : les dashboards CPU/mémoire semblent calmes, la latence s'effondre. À l'inverse, un <code>high</code> trop proche de <code>max</code> n'a presque aucun effet de lissage.</p>
+<p><strong>Ce que fait réellement <code>memory.max</code>.</strong> Le contrôleur mémoire facture chaque page au cgroup (<code>try_charge()</code>). Si l'usage dépasse <code>max</code>, la charge tente d'abord un reclaim dans le cgroup : éviction du page cache propre, écriture/swap de l'anonyme si autorisé, puis, si cela ne suffit toujours pas, <code>memory.events</code> incrémente <code>max</code> et le noyau entre dans l'OOM de cgroup. Il ne tue pas immédiatement à la première page : les événements <code>max</code> peuvent s'incrémenter plusieurs fois pendant la lutte de reclaim avant <code>oom</code>. Un détail important : le compteur inclut la page que la tâche tente d'allouer ; si <code>memory.current</code> affiche exactement <code>memory.max</code>, c'est généralement que la limite a été atteinte et que la page candidate a déclenché le reclaim. Les pages sales (<code>file_dirty</code>, <code>file_writeback</code>) ne peuvent pas être évincées tant qu'elles ne sont pas écrites : un cgroup peut donc être bloqué sous <code>max</code> alors qu'il reste « du cache », simplement parce que ce cache est sale et que le stockage est saturé.</p>
+<p><strong>Protection <code>low</code>/<code>min</code> et arbitrage entre frères.</strong> <code>memory.min</code> est une garantie dure : tant que le parent a assez de mémoire pour honorer tous les <code>min</code> de ses enfants, le reclaim ne descend pas sous ce seuil. <code>memory.low</code> est une garantie <em>best-effort</em> : le noyau protège le cgroup tant qu'il reste de la mémoire non protégée chez ses frères ; si la pression augmente ou si plusieurs cgroup protégés dépassent le budget, la protection peut être réduite proportionnellement. L'implémentation (<code>mem_cgroup_protected()</code>) calcule pour chaque frère une protection effective à partir de son usage et de ses seuils, puis répartit l'effort de scan ; un cgroup dont l'usage est en dessous de <code>low</code> est épargné au profit des autres. En pratique, mettez <code>min</code> à un niveau que vous pouvez réellement garantir sur le nœud (pas la somme des pics), et utilisez <code>low</code> pour les charges importantes sans garantie contractuelle. Ni <code>min</code> ni <code>low</code> ne protègent contre votre propre <code>memory.max</code> ni contre un OOM du nœud si la somme des protections dépasse la RAM réelle.</p>
+<p><strong><code>memory.reclaim</code></strong> (noyau 6.1+) : écrire par exemple <code>100M</code> dans <code>memory.reclaim</code> demande au noyau de récupérer environ 100 Mo dans le cgroup (best-effort), de manière proactive. Utile pour un service qui veut rendre du cache après un gros traitement ou pour tester le reclaim sans attendre la pression. Coûteux (scan, I/O éventuelle) ; ne l'utilisez pas en boucle sur le hot path. Vérifiez le support : si le fichier n'existe pas, le noyau est plus ancien. La demande porte sur les pages récupérables du cgroup (page cache propre, anonyme si swap autorisé, slab récupérable attribué) ; si la quantité demandée excède ce qui est récupérable, le noyau fait au mieux, peut ne pas atteindre la cible et, selon la version, faire échouer l'écriture. Mesurez <code>memory.current</code> et <code>memory.stat</code> avant et après plutôt que de vous fier au code retour seul.</p>
 <p><strong><code>memory.peak</code></strong> : pic depuis la création, utile pour dimensionner et détecter les dérives. Remise à zéro par écriture (si supportée) après un redémarrage ou un cycle. En Kubernetes, les métriques de working set et de RSS complètent.</p>
 <h2 id="53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</h2>
 <p><code>memory.pressure</code> (par cgroup) et <code>/proc/pressure/memory</code> (global) exposent :</p>
@@ -1283,6 +1690,9 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 </ul>
 <p>PSI est plus fiable que le simple taux d'occupation : un cache de 90 % avec <code>full=0</code> peut être sain ; 70 % avec <code>full</code> élevé indique un vrai problème (reclaim, fragmentation, swap). Utilisez PSI pour les alertes et pour corréler avec la latence applicative : <code>some</code>/<code>full</code> augmentent souvent <strong>avant</strong> l'OOM.</p>
 <p><strong><code>allocstall</code> et <code>pgscan/pgsteal</code></strong> : <code>/proc/vmstat</code> et <code>memory.stat</code> montrent l'activité de reclaim. Beaucoup de <code>pgscan</code>/<code>pgsteal</code> avec peu de progrès ou un <code>allocstall</code> élevé signalent un manque de pages récupérables ou une pression directe. <code>pgmajfault</code> élevé = I/O de pages (swap ou fichier), <code>workingset_refault</code> élevé = pages récupérées puis rechargées, ce qui indique un working set plus grand que la mémoire disponible ou une mauvaise protection.</p>
+<p><strong>Un scénario chiffré pour lire ces compteurs.</strong> Imaginons un cgroup avec <code>memory.max=512M</code>, <code>memory.swap.max=0</code>, qui exécute un service ayant 300 Mio d'anonyme vivant et lit un fichier de 1 Gio en boucle. <code>memory.current</code> se stabilise autour de 512 Mio : 300 Mio d'anon non récupérables et environ 212 Mio de page cache. À chaque nouveau bloc lu, le noyau facture une page de fichier, dépasse <code>max</code>, déclenche un reclaim qui évince les pages de fichier les plus anciennes (<code>pgscan</code>/<code>pgsteal</code> augmentent, <code>pgsteal</code> porte sur <code>file</code>), et la lecture continue : pas d'OOM, mais des <code>pgscan</code> élevés en continu et un <code>workingset_refault_file</code> non nul si le fichier est relu avant d'avoir été entièrement parcouru. Le service survit, mais son débit est plafonné par le scan du reclaim.</p>
+<p>Même cgroup, mais le service a maintenant 500 Mio d'anonyme et ne lit plus qu'un fichier de 10 Mio : <code>memory.current</code> monte à 512 Mio avec 500 Mio d'anon et 12 Mio de fichier. Le reclaim ne trouve plus que quelques pages de fichier propres à évincer ; une fois épuisées, <code>memory.events</code> incrémente <code>max</code>, le reclaim échoue, puis <code>oom</code>/<code>oom_kill</code> apparaissent et un processus meurt. Dans le premier cas, <code>pgsteal</code> progresse et <code>memory.events oom</code> reste à 0 ; dans le second, <code>pgscan</code> explose sans que <code>pgsteal</code> suive, puis l'OOM tranche. Un tableau de diagnostic utile consiste à comparer, sur une fenêtre, les deltas de <code>pgscan</code> et <code>pgsteal</code>, la part <code>file</code> vs <code>anon</code> de <code>memory.stat</code>, et <code>workingset_refault_*</code> : si <code>pgsteal</code> est majoritairement du fichier et que le working set anon tient sous la limite, il s'agit de pression de cache normale ; si le ratio <code>pgsteal/pgscan</code> s'effondre et que l'anon approche <code>max</code>, l'OOM est proche.</p>
+<p><strong>Attention aux métriques cumulatives.</strong> <code>memory.events</code> et <code>memory.stat</code> sont cumulatifs depuis la création du cgroup : un <code>oom_kill</code> à 3 peut dater de trois redémarrages. En Prometheus/cAdvisor, utilisez des fonctions de dérivée et des fenêtres adaptées ; sur un cgroup recréé à chaque redémarrage de conteneur, les compteurs repartent à zéro, ce qui peut masquer un incident récurrent. Corrélez toujours avec les événements Kubernetes, <code>dmesg</code> et les redémarrages du pod pour distinguer un problème persistant d'un événement ancien.</p>
 <p><strong>Pourquoi le reclaim peut créer des pics</strong> : le reclaim direct s'exécute dans le processus qui alloue ; il scanne, attend des I/O de swap/writeback, etc. Une allocation dans un service peut donc prendre des millisecondes. En conteneur, la limite <code>memory.max</code> et les dirty pages aggravent. Pour limiter : dimensionner, réduire le working set, séparer page cache et anonyme, contrôler le writeback, utiliser <code>memory.high</code> avec marge, éviter le swap non maîtrisé, et surveiller PSI.</p>
 <h2 id="54-oom-qui-est-tue-et-pourquoi">5.4 OOM : qui est tué, et pourquoi</h2>
 <p><strong>OOM global</strong> : le noyau ne peut pas récupérer assez de mémoire sur un nœud. Il choisit un processus (ou un cgroup) à tuer selon le score OOM (mémoire utilisée, <code>oom_score_adj</code>, âge, privilèges, etc.). Les logs <code>dmesg</code>/<code>journalctl -k</code> montrent l'événement, les processus candidats et la victime (<code>Killed process ... (oom_score_adj=...)</code>).</p>
@@ -1304,6 +1714,18 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <li><strong>THP/compaction</strong> : les huge pages consomment par blocs de 2 Mo et peuvent être scindées ; la compaction échoue sous pression. En Kubernetes, la mémoire de working set et les limites d'éviction sont liées.</li>
 <li><strong><code>oom_score_adj</code> mal placé</strong> : un processus important avec un score élevé, ou un processus secondaire protégé qui fait tuer le principal.</li>
 </ul>
+<p><strong>Lire un rapport OOM du noyau.</strong> <code>dmesg -T</code> ou <code>journalctl -k</code> contient un bloc du type suivant :</p>
+<pre><code class="language-text">oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=cri-containerd-abc.scope,
+mems_allowed=0,oom_memcg=/kubepods.slice/kubepods-burstable.slice/pod123,
+task_memcg=/kubepods.slice/kubepods-burstable.slice/pod123/cri-containerd-abc.scope,
+task=java,pid=4242,uid=1000
+Memory cgroup out of memory: Killed process 4242 (java) total-vm:8320000kB,
+anon-rss:524000kB, file-rss:12288kB, shmem-rss:4096kB, UID:1000 pgtables:1024kB
+oom_score_adj:0
+</code></pre>
+<p>La ligne <code>oom-kill</code> est la plus informative. <code>constraint=CONSTRAINT_MEMCG</code> indique un OOM de cgroup (par opposition à <code>CONSTRAINT_NODE</code> ou <code>CONSTRAINT_CPUSET</code>) ; <code>oom_memcg</code> désigne le cgroup dont la limite a été franchie, tandis que <code>task_memcg</code> est le cgroup où réside la victime. Les deux peuvent différer : un processus d'un sous-cgroup enfant peut être tué parce que le cgroup parent a atteint sa limite, ce qui explique qu'un conteneur semble « sous sa limite » alors que le pod ou la racine a déclenché l'OOM. <code>task=java,pid=4242,uid=1000</code> identifie la victime. Sur la seconde ligne, <code>anon-rss</code> est le poste qui ne peut pas être récupéré sans swap ; <code>file-rss</code> est du page cache mappé, récupérable en théorie ; <code>shmem-rss</code> est du tmpfs/shmem, swappable seulement si le swap l'autorise ; <code>total-vm</code> peut être énorme sans lien avec la consommation réelle. <code>pgtables</code> rappelle le coût des tables de pages. <code>oom_score_adj</code> montre la politique appliquée à la victime.</p>
+<p>Le <strong>choix de la victime</strong> est fait par <code>oom_badness()</code> : le noyau somme les pages résidentes (anon, fichier, shmem), le swap et les tables de pages, normalise par la taille du domaine (nœud ou cgroup), puis applique <code>oom_score_adj</code>. Un processus qui a <code>oom_score_adj=-1000</code> obtient un score nul dans ce domaine et n'est pas choisi en priorité ; un processus à +1000 est choisi presque toujours. En OOM de cgroup, la sélection se limite aux tâches du cgroup et de ses descendants ; en OOM global, elle porte sur toutes les tâches éligibles du nœud, avec une préférence pour les processus qui ont consommé le plus et, historiquement, une petite immunité pour les tâches privilégiées. <code>memory.oom.group=1</code> change la logique : au lieu de sélectionner une victime unique, le noyau tue <strong>toutes les tâches du cgroup</strong> et incrémente <code>oom_group_kill</code> ; c'est le comportement attendu pour un conteneur ou un pod dont tous les processus partagent le même cycle de vie. Sans <code>oom.group</code>, un processus auxiliaire peut survivre à la mort du processus principal, laissant un conteneur « zombie » incohérent jusqu'au redémarrage.</p>
+<p>Enfin, le noyau possède un <strong><code>oom_reaper</code></strong> : après avoir envoyé <code>SIGKILL</code>, un thread noyau tente de libérer la mémoire de la victime (unmap de <code>mm</code>) sans attendre qu'elle ait fini de mourir, car un processus bloqué en I/O ou en état <code>D</code> peut tarder à disparaître. Le message « Killed process » est donc émis avant que la mémoire soit réellement libérée ; dans les instants qui suivent, des allocations peuvent encore échouer et un second OOM peut être déclenché contre une autre tâche, d'où les doubles <code>oom_kill</code> observés dans les incidents. Un processus bloqué en <code>D</code> peut produire une série d'<code>oom</code>/<code>oom_kill</code> pour la même cause. Lire <code>memory.events</code> (<code>oom</code>, <code>oom_kill</code>, <code>oom_group_kill</code>) et les lignes <code>dmesg</code> dans l'ordre chronologique permet de reconstituer cette séquence, en se rappelant que chaque redémarrage de conteneur recrée un cgroup et remet ses compteurs à zéro.</p>
 <p><strong>Prévention</strong> : dimensionner avec des profils de charge, <code>memory.high</code> avec marge, <code>memory.max</code> au-dessus du pic réel + marge, <code>memory.oom.group=1</code> pour les pods, <code>memory.min/low</code> pour les charges garanties, surveiller PSI et <code>memory.events</code>, limiter le page cache sale et les shmem, préférer un stockage non mémoire pour les gros fichiers, tester les scénarios de saturation, et prévoir un redémarrage/éviction contrôlés plutôt qu'un OOM au hasard.</p>
 <h2 id="55-tp-5-pression-et-oom-dans-un-cgroup">5.5 TP 5 — Pression et OOM dans un cgroup</h2>
 <p><strong>Objectif</strong> : provoquer une pression contrôlée et un OOM dans un cgroup de test, lire les compteurs et expliquer la chronologie.</p>
@@ -1314,6 +1736,53 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <p><strong>Étape 4</strong>. Testez <code>memory.reclaim</code> : écrivez par exemple <code>50M</code> dans <code>memory.reclaim</code> après avoir rempli du page cache ; observez <code>file</code> diminuer et <code>memory.events</code>/<code>memory.pressure</code>. Que se passe-t-il si vous demandez plus que la mémoire récupérable ?</p>
 <p><strong>Étape 5</strong>. Rédigez une chronologie : événements, compteurs, processus tués, latence observée. Proposez un dimensionnement (<code>high</code>, <code>max</code>, <code>swap.max</code>, <code>oom.group</code>) pour un service dont le working set anon est de 120 Mo, le pic à 180 Mo, et qui lit 200 Mo de fichiers.</p>
 <p><strong>Critères de réussite</strong> : vous savez distinguer <code>high</code> et <code>max</code>, expliquer l'OOM, lire les événements et justifier des limites avec une marge.</p>
+<h3 id="programme-et-commandes-prets-a-copier_1">Programme et commandes prêts à copier</h3>
+<p>Ce programme alloue 1 MiB toutes les 100 ms et le touche. Lancez-le dans un cgroup limité à 200 MiB avec une demande de 300 MiB pour provoquer un OOM contrôlé.</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
+
+static void attendre_ms(long ms) {
+    struct timespec ts = { .tv_sec = ms / 1000, .tv_nsec = (ms % 1000) * 1000000L };
+    nanosleep(&amp;ts, NULL);
+}
+
+int main(int argc, char **argv) {
+    size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 300;
+    char **chunks = calloc(mb, sizeof(*chunks));
+    if (!chunks) { perror(&quot;calloc&quot;); return 1; }
+    for (size_t i = 0; i &lt; mb; i++) {
+        chunks[i] = malloc(1UL &lt;&lt; 20);
+        if (!chunks[i]) { perror(&quot;malloc&quot;); return 1; }
+        memset(chunks[i], 1, 1UL &lt;&lt; 20);
+        printf(&quot;alloué %zu MiB\n&quot;, i + 1);
+        fflush(stdout);
+        attendre_ms(100);
+    }
+    return 0;
+}
+</code></pre>
+<p>Compilez puis lancez le service transient (machine de test uniquement) :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/oom_alloc /tmp/oom_alloc.c
+sudo systemd-run --unit=oomdemo \
+  -p MemoryHigh=150M -p MemoryMax=200M -p MemorySwapMax=0 -p MemoryOOMGroup=yes \
+  /tmp/oom_alloc 300
+sleep 4
+CG=$(systemctl show -p ControlGroup --value oomdemo.service | sed 's#^/##')
+echo &quot;/sys/fs/cgroup/$CG&quot;
+watch -n 0.5 &quot;cat /sys/fs/cgroup/$CG/memory.current; cat /sys/fs/cgroup/$CG/memory.events; cat /sys/fs/cgroup/$CG/memory.pressure&quot;
+</code></pre>
+<p>Dans un autre terminal, relevez le pic et l'événement OOM :</p>
+<pre><code class="language-bash">CG=$(systemctl show -p ControlGroup --value oomdemo.service | sed 's#^/##')
+cat &quot;/sys/fs/cgroup/$CG/memory.peak&quot;
+cat &quot;/sys/fs/cgroup/$CG/memory.events&quot;
+grep -E 'anon |file |shmem |slab ' &quot;/sys/fs/cgroup/$CG/memory.stat&quot;
+journalctl -u oomdemo --no-pager | tail -30
+systemctl status oomdemo --no-pager
+</code></pre>
+<p>Le compteur <code>oom_kill</code> de <code>memory.events</code> augmente et le service finit en échec (<code>status=137/KILL</code>, <code>oom-kill</code>). Si aucune pression n'apparaît avant 300 MiB, vérifiez que vous êtes bien dans le cgroup (<code>memory.max</code> dans le <code>cat</code>), que le service n'a pas été lancé hors scope et que <code>memory.swap.max=0</code>. Pour tester <code>memory.high</code> seul, retirez <code>MemoryMax</code> et relancez : les allocations ralentissent mais ne sont pas tuées, et <code>memory.events</code> montre <code>high</code> qui augmente. Nettoyez avec <code>sudo systemctl reset-failed oomdemo.service</code> ou <code>sudo systemctl stop oomdemo.service</code> si besoin.</p>
 <h3 id="depannage_4">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1458,6 +1927,10 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <li><strong><code>memfd_create</code></strong> : crée un fichier mémoire anonyme avec un fd, sans nom dans le système de fichiers (nom de debug seulement). Sceaux : <code>F_SEAL_SHRINK</code>, <code>F_SEAL_GROW</code>, <code>F_SEAL_WRITE</code>, <code>F_SEAL_SEAL</code> ; utiles pour passer un buffer immuable à un autre processus ou au noyau (par exemple pour <code>execve</code>/<code>fexecve</code> d'un exécutable mémoire, ou pour des bibliothèques). Un <code>memfd</code> scellé en écriture ne peut plus être modifié, ce qui protège l'intégrité du contenu, pas sa confidentialité.</li>
 <li><strong><code>memfd_secret</code></strong> (noyau 5.14+, <code>CONFIG_SECRETMEM</code>, x86) : alloue de la mémoire <strong>retirée du direct map du noyau</strong> (« secret memory »), non accessible via les mappings linéaires, pour limiter les fuites par des failles ou des lectures noyau. Elle n'est pas swappable, pas dumpable par défaut (selon configuration) et destinée à des secrets cryptographiques à courte durée de vie. Vérifiez le support (<code>/proc/sys/kernel/io_uring_disabled</code> n'a rien à voir ; regardez <code>memfd_secret</code> dans la doc noyau et <code>grep -i secretmem /proc/kallsyms</code> ou testez l'appel), les restrictions (souvent root/capabilities, noyau configuré) et les limites de taille (<code>RLIMIT_MEMLOCK</code> ou <code>secretmem</code> comptabilité). Tous les processus n'en ont pas besoin ; pour la plupart des applications, <code>mlock</code> + pas de core dump + swap chiffré suffisent, mais <code>memfd_secret</code> apporte une défense en profondeur contre les lectures du direct map.</li>
 </ul>
+<p><strong>Sous le capot de tmpfs et shmem.</strong> Un tmpfs est un système de fichiers sans support de stockage : ses inodes et ses données vivent dans le page cache. Chaque fichier tmpfs a un <code>address_space</code> dont les pages sont marquées <code>PageSwapBacked</code> et comptées comme <code>shmem</code> (dans <code>memory.stat</code>, <code>shmem</code> est un sous-ensemble de <code>file</code> ; dans <code>/proc/meminfo</code>, <code>Shmem</code> est distinct de <code>Cached</code> selon les noyaux, mais participe à <code>MemAvailable</code> de façon moins favorable qu'un fichier disque car swapper du shmem coûte des I/O). Quand le noyau a besoin de mémoire, il peut écrire ces pages dans le swap : elles sortent de la RAM, mais restent accessibles via le fichier tant que le swap existe. Un <code>tmpfs</code> monté sans swap (ou dans un cgroup avec <code>memory.swap.max=0</code>) est donc un stockage éphémère dont la capacité réelle est le minimum de <code>size=</code> et de la mémoire disponible dans le cgroup.</p>
+<p>Le montage tmpfs possède ses propres limites : <code>size=</code> (capacité totale, moitié de la RAM par défaut pour un tmpfs classique), <code>nr_inodes=</code>, <code>mode=</code>, <code>huge=</code>/<code>huge=never|always|within_size</code> pour les THP shmem. Ces limites sont <strong>indépendantes</strong> de <code>memory.max</code> du cgroup : un <code>/dev/shm</code> de 64 Mio dans un conteneur peut afficher de l'espace libre alors que le cgroup est à 99 % de sa limite, et inversement un tmpfs de 8 Gio peut être plafonné par un cgroup de 512 Mio. Le comptage des pages se fait au premier écrivain/allocateur (<code>shmem_add_to_page_cache</code> → charge memcg), donc si un processus A crée un fichier dans un tmpfs et que B le mappe ensuite, la page reste comptée dans le cgroup de A (selon les règles de charge à l'allocation) : un consommateur peut faire grossir le cgroup d'un producteur. C'est le mécanisme exact derrière les surprises inter-conteneurs décrites plus bas.</p>
+<p><strong>Sous le capot de <code>memfd_create</code> et <code>memfd_secret</code>.</strong> <code>memfd_create()</code> crée un fichier anonyme dans un tmpfs interne (non lié à un point de montage), identifié par un nom de debug seulement. Le fd se transmet par <code>SCM_RIGHTS</code> ou par héritage, et les données vivent dans le page cache shmem : comme tout shmem, elles peuvent être swappées et sont comptées dans le cgroup qui les a chargées. Les sceaux (<code>F_ADD_SEALS</code>) sont implémentés par des drapeaux sur l'inode : <code>F_SEAL_SHRINK</code>/<code>F_SEAL_GROW</code> empêchent les changements de taille, <code>F_SEAL_WRITE</code> empêche toute écriture future (après avoir retiré les mappings inscriptibles existants), <code>F_SEAL_FUTURE_WRITE</code> interdit les nouveaux mappings inscriptibles, <code>F_SEAL_SEAL</code> verrouille les sceaux eux-mêmes. Ils garantissent l'intégrité du contenu, pas sa confidentialité : un processus qui a le fd ou un mapping en lecture peut lire les données.</p>
+<p><code>memfd_secret()</code> va plus loin : il crée un fichier dont les pages sont allouées hors du <strong>direct map</strong> du noyau. Le noyau retire la plage de la traduction linéaire (<code>set_direct_map_invalid_noflush()</code>), si bien qu'une lecture arbitraire de la mémoire noyau à une adresse du direct map ne peut pas lire le secret ; seul le mapping utilisateur explicite (et le code noyau qui y accède via ce mapping) y parvient. Les pages sont non swappables, le mapping porte des attributs qui empêchent le dump et l'héritage par <code>fork()</code> selon la configuration, et l'usage passe par des limites dédiées (<code>RLIMIT_MEMLOCK</code> ou comptabilité secretmem selon version). Les contraintes pratiques sont réelles : support noyau/architecture (<code>CONFIG_SECRETMEM</code>), parfois activation par paramètre de boot ou restriction de privilèges selon la distribution, nombre de pages limité et absence de partage simple. Il faut donc le voir comme une couche de défense en profondeur pour les secrets très sensibles, pas comme un substitut à la limitation des privilèges, au chiffrement du swap et à une durée de vie courte.</p>
 <h2 id="62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</h2>
 <p><strong>Fuites de shmem</strong> : un processus crée un segment, le mappe, puis meurt sans <code>shm_unlink</code> (pour POSIX shm) → l'objet reste dans <code>/dev/shm</code> et consomme de la mémoire jusqu'à suppression manuelle ou redémarrage. <code>df -h /dev/shm</code>, <code>ls -lh /dev/shm</code>, <code>lsof +L1</code> et <code>ipcs -m</code> (pour SysV) aident. Les segments SysV (<code>shmget</code>) ont des limites (<code>kernel.shmmni</code>, <code>shmmax</code>, <code>shmall</code>) et ne sont pas automatiquement nettoyés ; <code>ipcs -m</code>, <code>ipcrm</code> sont les outils. Un segment <code>MAP_SHARED|MAP_ANONYMOUS</code> disparaît quand tous les mappeurs le ferment, mais un enfant qui en hérite et reste vivant le maintient.</p>
 <p><strong>Page cache partagé et cgroup</strong> : un fichier lu par un conteneur est compté dans son cgroup ; s'il est partagé par plusieurs, le comptage peut être réattribué selon les lectures/évictions. Ne concluez pas qu'un conteneur « possède » le fichier simplement parce que <code>memory.current</code> a augmenté après une lecture ; regardez <code>memory.stat</code> (<code>file</code>, <code>file_mapped</code>, <code>file_dirty</code>) et le comportement du reclaim.</p>
@@ -1471,6 +1944,9 @@ cat /proc/&lt;pid&gt;/maps | grep -E 'dev/shm|memfd|rw-s'
 grep -E 'Shmem|ShmemHuge|ShmemPmd|AnonHuge' /proc/meminfo
 grep -E 'shmem|unevictable|slab|file|anon' /sys/fs/cgroup/&lt;path&gt;/memory.stat
 </code></pre>
+<p><strong>Un diagnostic de fuite shmem pas à pas.</strong> Un pod en <code>CrashLoopBackOff</code> ou un nœud qui perd de la mémoire sans processus coupable : commencez par <code>ls -lah /dev/shm</code> et <code>df -h /dev/shm</code> <strong>dans le namespace du conteneur concerné</strong> (et non sur l'hôte, où <code>/dev/shm</code> est un autre tmpfs). Un fichier de 64 Mio resté là après la mort du processus peut être un segment POSIX shm jamais <code>shm_unlink</code>é, ou un fichier temporaire d'application. Sur l'hôte, <code>lsof +L1</code> révèle les fichiers supprimés encore ouverts ou mappés : un processus qui a appelé <code>unlink()</code> puis continue d'écrire dans le fd conserve les pages en mémoire et sur tmpfs, invisibles dans <code>ls</code>. <code>ipcs -m</code> couvre les segments SysV, qui survivent souvent aux processus et sont limités par <code>kernel.shmmni</code>, <code>kernel.shmmax</code>, <code>kernel.shmall</code>.</p>
+<p>Ensuite, lisez <code>memory.stat</code> du cgroup : si <code>shmem</code> représente 90 % de <code>memory.current</code> et que <code>inactive_anon</code>/<code>active_anon</code> suivent, le budget est consommé par du tmpfs ; si <code>file</code> est élevé mais <code>shmem</code> faible et <code>file_dirty</code> nul, il s'agit plutôt de page cache de fichiers disque, récupérable. Comparez avec <code>/proc/&lt;pid&gt;/maps</code> : une ligne <code>/dev/shm/foo (deleted)</code> ou <code>memfd:nom (deleted)</code> indique un mapping vivant. Enfin, ne confondez pas <code>df /dev/shm</code> et la limite du cgroup : un tmpfs de 1 Gio dans un cgroup limité à 300 Mio affichera de l'espace libre jusqu'à ce que le cgroup déclenche reclaim/OOM ; à l'inverse, un tmpfs de 64 Mio peut être vide alors que le cgroup est plein à cause du page cache d'autres fichiers. La seule mesure qui compte pour la limite est <code>memory.stat</code>/<code>memory.current</code>, pas <code>df</code>.</p>
+<p><strong>Partage et comptage du page cache entre cgroups.</strong> Un fichier disque lu par plusieurs conteneurs n'est présent qu'une fois en RAM, dans le page cache. La page est facturée au premier cgroup qui l'a chargée ; quand un autre conteneur la lit, il touche la même page physique sans créer de nouvelle charge tant qu'elle reste résidente. Si le premier conteneur est arrêté, sa page peut rester en cache (ou être récupérée) ; un redémarrage peut alors facturer la page au nouveau lecteur. Il en résulte des <code>memory.current</code> qui ne suivent pas exactement la somme des RSS et des écarts d'un nœud à l'autre selon l'ordre des lectures. Pour diagnostiquer, comparez <code>file</code>, <code>file_mapped</code> et <code>file_dirty</code> avec la liste des fichiers accessibles via les volumes ; un volume réseau ou un fichier partagé sur l'hôte peut ainsi « prêter » de la mémoire à un pod sans qu'il l'ait demandée. Vérifiez aussi les montages <code>hostPath</code> de <code>/dev/shm</code>, de <code>/tmp</code> ou de tout tmpfs de l'hôte : ils exposent des pages comptées dans le cgroup de l'hôte ou d'un autre locataire et cassent l'isolation mémoire.</p>
 <h2 id="63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</h2>
 <p>Un secret (clé, mot de passe, jeton, certificat privé) peut fuiter par :</p>
 <ul>
@@ -1484,12 +1960,69 @@ grep -E 'shmem|unevictable|slab|file|anon' /sys/fs/cgroup/&lt;path&gt;/memory.st
 <li><strong>cgroups/namespaces</strong> : un conteneur compromise peut lire la mémoire de ses propres processus (normal) et, s'il est privilégié ou partage des IPC/mount namespaces, celle d'autres ; attention aux volumes <code>/dev/shm</code> partagés, aux <code>hostPID</code>/<code>hostIPC</code>, aux sockets et aux bibliothèques partagées.</li>
 <li><strong>hibernation/suspend</strong> : l'image d'hibernation contient la RAM (chiffrée ou non) ; à considérer pour les postes/ordinateurs portables ; sur serveurs, rarement activée.</li>
 </ul>
+<p><strong>Ce que contient réellement un core dump.</strong> Un core n'est pas un dump exhaustif de tout l'espace virtuel par défaut : le noyau filtre les VMA selon <code>coredump_filter</code> (visible dans <code>/proc/&lt;pid&gt;/coredump_filter</code> ou via <code>prctl(PR_SET_DUMPABLE)</code>/<code>coredump_filter</code> dans <code>systemd</code>). Les bits classiques incluent l'anonyme privé (bit 0), l'anonyme partagé (bit 1), les mappings privés de fichiers (bit 2), les mappings partagés de fichiers (bit 3), l'ELF headers (bit 4), les pages hugetlb privées/partagées (bits 5/6), et les pages anonymes privées non dumpables (<code>MADV_DONTDUMP</code>, bit 7). Un secret en mémoire anonyme privée peut donc se retrouver dans un core si <code>RLIMIT_CORE</code> est non nul et si le filtrage l'inclut ; un secret dans une VMA marquée <code>MADV_DONTDUMP</code> est exclu (mais peut être copié ailleurs par l'application). <code>RLIMIT_CORE=0</code>, <code>PR_SET_DUMPABLE=0</code>, la désactivation via <code>systemd-coredump</code>/<code>LimitCORE=0</code>, et <code>MADV_DONTDUMP</code> sur les zones sensibles réduisent le risque ; attention aux <code>core_pattern</code> qui envoient les cores vers un collecteur tiers (Sentry, Apport, coredumpctl) où ils sont conservés et accessibles par d'autres. Un core peut aussi contenir les variables d'environnement, les arguments de ligne de commande, les clés chargées en RAM, les buffers de bibliothèques et parfois des pages de fichiers mappés.</p>
+<p><strong>Accès par <code>/proc</code> et <code>ptrace</code>.</strong> Sur Linux, un processus du même UID peut souvent lire <code>/proc/&lt;pid&gt;/mem</code>, <code>/proc/&lt;pid&gt;/environ</code> (variables d'environnement, souvent sur la pile initiale) et utiliser <code>ptrace()</code> ou <code>process_vm_readv()</code> pour lire la mémoire d'un autre processus, selon les droits et <code>kernel.yama.ptrace_scope</code> (0 = classique, 1 = restriction aux descendants, 2 = admin seulement, 3 = aucun ptrace). Un conteneur partageant le PID namespace de l'hôte ou tournant avec des privilèges proches peut ainsi inspecter d'autres processus ; <code>hostPID</code>, <code>hostIPC</code>, <code>privileged</code> et les montages de <code>/proc</code> de l'hôte sont à proscrire. <code>PR_SET_DUMPABLE=0</code> empêche notamment <code>ptrace</code> non privilégié et la lecture de <code>/proc/&lt;pid&gt;/mem</code> par un autre UID, mais ne protège pas d'un processus root, d'un accès au direct map via une faille noyau, ni d'un dump effectué avant le durcissement.</p>
+<p><strong>Secrets dans le page cache et tmpfs.</strong> Un secret écrit dans un fichier ordinaire (même supprimé ensuite) ou dans <code>/dev/shm</code> survit dans le page cache ou les pages shmem jusqu'à leur éviction ; un autre processus avec accès au fichier ou au montage peut les relire, et un dump mémoire ou une hibernation peut les capturer. Pour un secret en tmpfs, <code>mlock</code> empêche le swap, <code>MADV_DONTDUMP</code> empêche le core, mais le contenu reste lisible par quiconque peut lire le fichier ou a les privilèges sur le cgroup/namespace. Pour les opérations cryptographiques, préférez des buffers verrouillés et effacés explicitement (<code>explicit_bzero</code>, <code>memset_s</code>, <code>OPENSSL_cleanse</code>) car le compilateur peut optimiser un <code>memset</code> sur une variable morte ; attention aux copies temporaires (<code>std::string</code>, logs, exceptions, messages d'erreur) qui recopient le secret hors du buffer protégé. <code>mlock</code> ne chiffre rien et ne protège pas contre un dump obtenu par root avant que la protection ne soit posée.</p>
 <p><strong>Défenses pratiques</strong> : minimiser la durée de vie des secrets en clair, les chiffrer au repos et en mémoire si l'application le permet, éviter les copies, <code>mlock</code> (avec des limites), <code>madvise(MADV_DONTDUMP)</code>, <code>RLIMIT_CORE=0</code>, <code>PR_SET_DUMPABLE=0</code>, swap chiffré ou désactivé, <code>memfd_secret</code> si disponible pour les secrets critiques, désactiver KSM sur les secrets, et limiter les accès (<code>ptrace_scope</code>, utilisateurs dédiés, namespaces). Aucune de ces mesures n'est parfaite : combinez-les et documentez le modèle de menace.</p>
 <h2 id="64-ksm-pages-zero-et-deduplication">6.4 KSM, pages zéro et déduplication</h2>
 <p><strong>Page zéro</strong> : les pages anonymes neuves sont initialisées à zéro par le noyau ; une lecture d'une page anonyme non touchée peut être servie par la page zéro partagée sans allouer de page physique. <code>perf</code>/<code>smaps</code> peuvent montrer des pages non résidentes ou partagées. Cela économise de la mémoire pour les grandes zones virtuelles peu utilisées, mais ne doit pas être confondu avec un manque d'engagement.</p>
 <p><strong>KSM</strong> (<em>Kernel Samepage Merging</em>) : un thread noyau (<code>ksmd</code>) scanne les pages anonymes marquées <code>MADV_MERGEABLE</code> (ou globalement selon configuration) et fusionne les pages identiques dans une seule page en lecture seule, économisant de la RAM (utile pour les VM, les conteneurs avec des pages identiques, certains workloads). Contreparties : CPU de scan, latence de déduplication, et <strong>risques de sécurité</strong> (canaux auxiliaires, <em>memory dedup attacks</em>), ainsi qu'une augmentation de la latence au premier accès après fusion. <code>/sys/kernel/mm/ksm/</code> expose <code>run</code>, <code>pages_shared</code>, <code>pages_sharing</code>, <code>pages_unshared</code>, <code>pages_volatile</code>, <code>sleep_millisecs</code>, etc. ; <code>MADV_UNMERGEABLE</code> ou <code>PR_SET_MDWE</code> (noyau récent) limite la fusion sur certaines zones. Pour des conteneurs multi-tenant non fiables, KSM est généralement déconseillé ; pour des VM de même modèle, il peut être utile mais doit être évalué.</p>
 <p><strong>Zswap/zram</strong> déduisent/compressent aussi, mais au niveau du swap ; voir Module 2.</p>
-<h2 id="65-verifiez-votre-comprehension">6.5 Vérifiez votre compréhension</h2>
+<h2 id="65-atelier-pratique-segment-partage-et-inspection">6.5 Atelier pratique — segment partagé et inspection</h2>
+<p>Le programme suivant crée un segment POSIX de 1 MiB, l'écrit, le verrouille partiellement avec <code>mlock</code>, puis un processus fils relit et modifie la même zone. Les deux processus restent vivants 20 secondes pour permettre d'inspecter <code>/proc</code> et <code>/dev/shm</code>.</p>
+<pre><code class="language-c">#define _GNU_SOURCE
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+int main(void) {
+    const size_t sz = 1UL &lt;&lt; 20;
+    int fd = shm_open(&quot;/demo_secret&quot;, O_CREAT | O_RDWR, 0600);
+    if (fd &lt; 0) { perror(&quot;shm_open&quot;); return 1; }
+    if (ftruncate(fd, sz) &lt; 0) { perror(&quot;ftruncate&quot;); return 1; }
+    char *p = mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (p == MAP_FAILED) { perror(&quot;mmap&quot;); return 1; }
+
+    strcpy(p, &quot;token=secret-demo&quot;);
+    if (mlock(p, 4096) != 0) perror(&quot;mlock&quot;);
+
+    pid_t pid = fork();
+    if (pid &lt; 0) { perror(&quot;fork&quot;); return 1; }
+    if (pid == 0) {
+        printf(&quot;enfant %d lit : %s\n&quot;, getpid(), p);
+        strcpy(p, &quot;ack=ok&quot;);
+        sleep(20);
+        return 0;
+    }
+    int st;
+    waitpid(pid, &amp;st, 0);
+    printf(&quot;parent %d lit : %s\n&quot;, getpid(), p);
+    fflush(stdout);
+    sleep(20);
+    munmap(p, sz);
+    close(fd);
+    shm_unlink(&quot;/demo_secret&quot;);
+    return 0;
+}
+</code></pre>
+<p>Compilez, exécutez et inspectez les deux processus :</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/shm_demo /tmp/shm_demo.c -lrt
+/tmp/shm_demo &amp;
+PID=$!
+ENFANT=$(pgrep -P $PID)
+sleep 1
+ls -l /dev/shm/demo_secret
+grep -E 'VmRSS|RssShmem|VmLck' /proc/$PID/status
+grep -E 'demo_secret|^Rss|^Pss|^Shared|^Private|^Shmem|^Locked' /proc/$PID/smaps
+grep -E 'demo_secret|^Rss|^Pss|^Shared|^Private|^Shmem|^Locked' /proc/$ENFANT/smaps
+kill $PID $ENFANT
+rm -f /dev/shm/demo_secret
+</code></pre>
+<p><code>mlock</code> apparaît dans <code>Locked</code>/<code>VmLck</code> et empêche la page d'être swappée, mais ne la rend pas secrète : tout processus avec les bons droits ou disposant de <code>CAP_SYS_PTRACE</code> peut lire le segment via <code>/proc/&lt;pid&gt;/mem</code> ou <code>process_vm_readv</code>. Pour des secrets en mémoire, combinez permissions <code>0600</code>, utilisateur non privilégié, suppression du nom (<code>shm_unlink</code> immédiatement après <code>shm_open</code>), <code>mlock</code>, <code>madvise(MADV_DONTDUMP)</code> pour exclure des core dumps, et si disponible <code>memfd_secret(2)</code> pour retirer les pages du mapping direct du noyau.</p>
+<h2 id="66-verifiez-votre-comprehension">6.6 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi un fichier <code>/dev/shm</code> peut-il être écrit sur disque, et quelles conséquences pour un secret ?</li>
 <li>Dans quel cgroup est comptée une page shmem créée par un processus et mappée par dix autres ?</li>
@@ -1580,6 +2113,56 @@ grep -E 'shmem|unevictable|slab|file|anon' /sys/fs/cgroup/&lt;path&gt;/memory.st
 <li>Rédigez un dimensionnement (requests, limits, sidecar, <code>/dev/shm</code>, marge) pour un service décrit : 250 Mo de working set anon en régime, pics à 400 Mo, 150 Mo de page cache utile, sidecar 60 Mo, un traitement batch qui lit un CSV de 2 Go en streaming.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez distinguer OOM conteneur/pod/nœud, lire les métriques pertinentes, et justifier les valeurs avec des marges et des tests.</p>
+<h3 id="manifeste-pret-a-copier">Manifeste prêt à copier</h3>
+<p>Le manifeste suivant crée un pod qui alloue 64 blocs de 8 MiB, soit 512 MiB, alors que sa limite est de 256 MiB. C'est volontaire : le conteneur doit être tué par l'OOM du cgroup et finir en <code>OOMKilled</code>.</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: mem-oom-demo
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: python:3.12-alpine
+    command:
+    - python
+    - -c
+    - |
+      import time
+      blocks = []
+      for i in range(64):
+          blocks.append(bytearray(8 * 1024 * 1024))
+          print(f&quot;{i + 1} x 8 MiB alloués&quot;, flush=True)
+          time.sleep(0.05)
+    resources:
+      requests:
+        memory: &quot;64Mi&quot;
+      limits:
+        memory: &quot;256Mi&quot;
+</code></pre>
+<p>Enregistrez ce contenu dans <code>mem-oom-demo.yaml</code>, puis exécutez :</p>
+<pre><code class="language-bash">kubectl apply -f mem-oom-demo.yaml
+kubectl get pod mem-oom-demo -w
+</code></pre>
+<p>Dans un autre terminal, pendant ou après l'exécution :</p>
+<pre><code class="language-bash">kubectl describe pod mem-oom-demo
+kubectl get pod mem-oom-demo -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}{&quot;\n&quot;}'
+kubectl get pod mem-oom-demo -o jsonpath='{.status.qosClass}{&quot;\n&quot;}'
+kubectl logs mem-oom-demo --previous
+kubectl delete pod mem-oom-demo
+</code></pre>
+<p>La sortie attendue contient <code>OOMKilled</code>, un code de sortie <code>137</code> et une QoS <code>Burstable</code> (request <code>64Mi</code> différente de la limite <code>256Mi</code>). Pour observer un pod <code>Guaranteed</code>, remplacez <code>requests.memory</code> par <code>"256Mi"</code> et ajoutez <code>requests.cpu</code> et <code>limits.cpu</code> à la même valeur (par exemple <code>100m</code>), puis recréez-le : la QoS n'est <code>Guaranteed</code> que si les requêtes et limites CPU et mémoire sont définies et égales pour tous les conteneurs.</p>
+<p>Pour un volume mémoire explicitement borné, ajoutez ce volume et ce montage dans le conteneur :</p>
+<pre><code class="language-yaml">    volumeMounts:
+    - name: data-memoire
+      mountPath: /data
+  volumes:
+  - name: data-memoire
+    emptyDir:
+      medium: Memory
+      sizeLimit: 64Mi
+</code></pre>
+<p>Puis écrivez dedans avec <code>kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200</code> depuis un conteneur qui reste vivant : les pages écrites sont comptées dans <code>memory.max</code> du conteneur et dans le working set du pod.</p>
 <h2 id="75-verifiez-votre-comprehension">7.5 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi un pod peut-il être tué par OOM alors que son conteneur n'a pas atteint sa limite ?</li>
@@ -1761,6 +2344,113 @@ grep -E 'shmem|unevictable|slab|file|anon' /sys/fs/cgroup/&lt;path&gt;/memory.st
 </tr>
 </tbody>
 </table></div>
+<h3 id="script-daudit-pret-a-copier">Script d'audit prêt à copier</h3>
+<p>Ce script collecte l'inventaire et les compteurs de la machine dans un fichier texte horodaté. Il ne modifie rien et peut être relancé avant/après un test de charge.</p>
+<pre><code class="language-bash">cat &gt; /tmp/audit-memoire.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+set -u
+out=&quot;${1:-/tmp/audit-memoire-$(date +%F-%H%M%S).txt}&quot;
+{
+  echo &quot;== Date ==&quot;
+  date -Is
+  echo &quot;== Noyau ==&quot;
+  uname -a
+  echo &quot;== Cgroup ==&quot;
+  stat -fc %T /sys/fs/cgroup
+  cat /proc/self/cgroup
+  echo &quot;== Meminfo ==&quot;
+  grep -E 'MemTotal|MemFree|MemAvailable|Buffers|Cached|Swap|Dirty|Writeback|Slab|SUnreclaim|PageTables|Huge' /proc/meminfo
+  echo &quot;== Swap et overcommit ==&quot;
+  swapon --show || true
+  sysctl vm.swappiness vm.overcommit_memory vm.min_free_kbytes vm.dirty_ratio vm.dirty_background_ratio 2&gt;/dev/null || true
+  echo &quot;== THP et KSM ==&quot;
+  cat /sys/kernel/mm/transparent_hugepage/enabled 2&gt;/dev/null || true
+  cat /sys/kernel/mm/transparent_hugepage/defrag 2&gt;/dev/null || true
+  test -r /sys/kernel/mm/ksm/run &amp;&amp; cat /sys/kernel/mm/ksm/run || true
+  echo &quot;== Pression memoire ==&quot;
+  cat /proc/pressure/memory 2&gt;/dev/null || true
+  echo &quot;== Top RSS ==&quot;
+  ps -eo pid,user,rss,vsz,comm --sort=-rss | head -15
+  echo &quot;== Cgroups systemd ==&quot;
+  for d in /sys/fs/cgroup/system.slice/*.service /sys/fs/cgroup/system.slice/*.scope; do
+    test -d &quot;$d&quot; || continue
+    echo &quot;-- $d&quot;
+    for f in memory.current memory.max memory.peak memory.events memory.pressure; do
+      test -r &quot;$d/$f&quot; &amp;&amp; { echo &quot;[$f]&quot;; cat &quot;$d/$f&quot;; }
+    done
+  done
+} &gt;&quot;$out&quot;
+echo &quot;Rapport écrit dans $out&quot;
+EOF
+chmod +x /tmp/audit-memoire.sh
+/tmp/audit-memoire.sh
+</code></pre>
+<p>Pour lire les compteurs d'un conteneur ou d'un service précis :</p>
+<pre><code class="language-bash">CG=$(systemctl show -p ControlGroup --value &lt;unite&gt;.service | sed 's#^/##')
+for f in memory.current memory.max memory.peak memory.high memory.swap.max memory.events memory.pressure; do
+  test -r &quot;/sys/fs/cgroup/$CG/$f&quot; &amp;&amp; { echo &quot;== $f ==&quot;; cat &quot;/sys/fs/cgroup/$CG/$f&quot;; }
+done
+grep -E 'anon |file |shmem |slab |inactive_file |active_file |workingset' &quot;/sys/fs/cgroup/$CG/memory.stat&quot;
+</code></pre>
+<h3 id="calculateur-de-budget-pret-a-copier">Calculateur de budget prêt à copier</h3>
+<p>Adaptez les six valeurs d'entrée : le script applique une marge, calcule les requests et limites du conteneur principal, ajoute le sidecar et vérifie la cohérence avec la capacité du nœud.</p>
+<pre><code class="language-python">#!/usr/bin/env python3
+working_set_mb = 400
+burst_mb = 700
+cache_utile_mb = 200
+sidecar_mb = 80
+marge = 0.20
+capacite_noeud_mb = 8192
+
+pic = max(working_set_mb, burst_mb) + cache_utile_mb
+limite_app = round(pic * (1 + marge))
+request_app = round((working_set_mb + cache_utile_mb) * 1.10)
+limite_app = max(limite_app, request_app + 1)
+limite_pod = limite_app + sidecar_mb
+requests_pod = request_app + sidecar_mb
+
+print(f&quot;pic observé + cache       : {pic} Mo&quot;)
+print(f&quot;request conteneur         : {request_app} Mo&quot;)
+print(f&quot;limit conteneur           : {limite_app} Mo&quot;)
+print(f&quot;request pod (avec sidecar): {requests_pod} Mo&quot;)
+print(f&quot;limit pod (avec sidecar)  : {limite_pod} Mo&quot;)
+print(f&quot;part du nœud (requests)   : {requests_pod / capacite_noeud_mb:.1%}&quot;)
+print(f&quot;part du nœud (limits)     : {limite_pod / capacite_noeud_mb:.1%}&quot;)
+assert limite_app &gt;= pic
+assert requests_pod &lt;= limite_pod &lt;= capacite_noeud_mb
+</code></pre>
+<h3 id="rapport-minimal-pret-a-copier">Rapport minimal prêt à copier</h3>
+<pre><code class="language-bash">cat &gt; /tmp/rapport-memoire.md &lt;&lt;'EOF'
+# Audit mémoire — &lt;date&gt;
+
+## Inventaire
+- Noyau / cgroup :
+- CPU / RAM / nœuds :
+- Swap, THP, KSM, overcommit :
+- Nœud Kubernetes / runtime :
+
+## Mesures
+| Service | Working set p50/p95/p99 | Pic | Limit | Events | PSI |
+|---|---:|---:|---:|---|---|
+
+## Analyse
+- Services à risque :
+- Gaspillages :
+- Risques sécurité :
+
+## Dimensionnement
+| Service | Requests | Limits | /dev/shm | Justification |
+|---|---:|---:|---:|---|
+
+## Test de saturation
+- Scénario :
+- Résultat observé :
+- Alertes et récupération :
+
+## Plan d'action
+1. ...
+EOF
+</code></pre>
 <h2 id="85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</h2>
 <ol>
 <li>Pourquoi une limite <code>memory.max</code> égale au pic mesuré est-elle risquée ?</li>

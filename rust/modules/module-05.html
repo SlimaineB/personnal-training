@@ -497,6 +497,41 @@ body.drawer-open{overflow:hidden}
 <li>attention à <code>println!</code> qui verrouille stdout à chaque appel et peut être lent/contention ; pour les logs, utilisez une bibliothèque (<code>tracing</code>, <code>log</code>) avec filtrage et échantillonnage.</li>
 </ul>
 <p><strong>Mesurer les allocations</strong> : <code>valgrind --tool=massif</code>, <code>heaptrack</code>, <code>dhat</code>, ou un allocateur global de comptage en test (wrapper autour de <code>System</code> avec <code>AtomicUsize</code> et <code>#[global_allocator]</code>) ; <code>criterion</code> pour les benchmarks, <code>perf stat</code>/<code>perf record</code>, <code>flamegraph</code> (<code>cargo flamegraph</code>). Ne mesurez pas avec <code>println!</code> dans la boucle ; séparez le warm-up, utilisez <code>std::hint::black_box</code> pour éviter les optimisations excessives, et répétez.</p>
+<p>Voici un compteur d'allocations minimal, prêt à copier dans un binaire de test ou un exemple Cargo :</p>
+<pre><code class="language-rust">use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct Compteur;
+static ALLOCS: AtomicUsize = AtomicUsize::new(0);
+static OCTETS: AtomicUsize = AtomicUsize::new(0);
+
+unsafe impl GlobalAlloc for Compteur {
+    unsafe fn alloc(&amp;self, layout: Layout) -&gt; *mut u8 {
+        ALLOCS.fetch_add(1, Ordering::Relaxed);
+        OCTETS.fetch_add(layout.size(), Ordering::Relaxed);
+        System.alloc(layout)
+    }
+    unsafe fn dealloc(&amp;self, ptr: *mut u8, layout: Layout) {
+        System.dealloc(ptr, layout);
+    }
+}
+
+#[global_allocator]
+static A: Compteur = Compteur;
+
+fn main() {
+    let avant = ALLOCS.load(Ordering::Relaxed);
+    let mut sortie = String::with_capacity(64);
+    for i in 0..1000 {
+        use std::fmt::Write;
+        let _ = write!(sortie, &quot;{i},&quot;);
+    }
+    let apres = ALLOCS.load(Ordering::Relaxed);
+    println!(&quot;allocations: {}, octets demandés: {}, sortie: {}&quot;,
+        apres - avant, OCTETS.load(Ordering::Relaxed), sortie.len());
+}
+</code></pre>
+<p>Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente réelle : il ignore les <code>mmap</code> directs, la fragmentation et les allocations faites par le système avant <code>main</code>, et il ajoute lui-même un coût atomique qui peut fausser un benchmark très court. Il est néanmoins excellent pour comparer deux versions d'un parseur (par exemple <code>Vec&lt;String&gt;</code> contre <code>Vec&lt;&amp;str&gt;</code>), car il rend visible chaque <code>to_string()</code>, <code>format!</code> ou <code>collect()</code> dans une boucle. Pour un benchmark de temps, utilisez <code>std::hint::black_box</code> autour de l'entrée et du résultat, faites un warm-up, mesurez plusieurs itérations et comparez des médianes ; pour une mesure de mémoire, <code>heaptrack</code> ou <code>valgrind --tool=massif</code> donnent une vue des allocations et des pics. Rappelez-vous que le compilateur peut supprimer un calcul dont le résultat n'est pas utilisé : <code>black_box</code> empêche cette optimisation, mais ne remplace pas une charge réaliste.</p>
 <h2 id="53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : <code>no_std</code>, <code>mmap</code>, I/O, unsafe contrôlé</h2>
 <ul>
 <li><strong><code>#![no_std]</code></strong> : pour l'embarqué, les noyaux, les bibliothèques sans allocation ; nécessite <code>core</code>/<code>alloc</code>, un panic handler, et souvent une cible personnalisée. <code>#[no_main]</code>, <code>#[panic_handler]</code>, <code>global_allocator</code> sont des points d'entrée à connaître. Rust standard reste la norme pour les services ; <code>no_std</code> est un outil pour les contextes contraints.</li>

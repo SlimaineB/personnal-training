@@ -351,7 +351,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-02.html#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
 <li><a href="module-02.html#24-mitigations-materielles-et-securite">2.4 Mitigations matérielles et sécurité</a></li>
 <li><a href="module-02.html#25-bios-firmware-et-virtualisation">2.5 BIOS, firmware et virtualisation</a></li>
-<li><a href="module-02.html#26-verifiez-votre-comprehension">2.6 Vérifiez votre compréhension</a></li>
+<li><a href="module-02.html#26-atelier-pratique-mesurer-ipc-et-dependances">2.6 Atelier pratique — mesurer IPC et dépendances</a></li>
+<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="#top">Module 3 — Caches et localité</a>
@@ -423,7 +424,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="module-09.html#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="module-09.html#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
 <li><a href="module-09.html#94-investigation-guidee-exercice-de-synthese">9.4 Investigation guidée (exercice de synthèse)</a></li>
-<li><a href="module-09.html#95-verifiez-votre-comprehension">9.5 Vérifiez votre compréhension</a></li>
+<li><a href="module-09.html#95-atelier-pratique-preparer-un-binaire-pour-perf">9.5 Atelier pratique — préparer un binaire pour perf</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
 <li><a href="module-10.html">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
@@ -574,6 +576,7 @@ body.drawer-open{overflow:hidden}
 </tbody>
 </table></div>
 <p>Ces chiffres suffisent à guider les priorités : <strong>un cache miss DRAM coûte environ 100 fois un accès L1</strong>. Un parseur qui fait 20 accès aléatoires en DRAM sur le chemin critique peut dépenser plus de 2 000 cycles (~1 µs à 2 GHz) uniquement en attente mémoire. Le travail algorithmique devient secondaire par rapport à la localité.</p>
+<p>Le chemin exact d'un cache miss explique pourquoi le coût n'est pas une simple addition. Le chargement part du cœur, consulte le L1D ; en cas d'échec, la requête est enregistrée dans un <em>Miss Status Holding Register</em> (MSHR) qui permet à d'autres accès indépendants de continuer pendant que la ligne est cherchée. Le contrôleur de cache interroge le L2, puis la LLC, puis le contrôleur mémoire ; à chaque niveau, la ligne est installée dans les niveaux traversés. Si la ligne est présente dans un autre cœur, elle est transférée par le protocole de cohérence sans passer par la DRAM, avec une latence intermédiaire (quelques dizaines à une centaine de cycles selon la distance). Un accès isolé paie toute la chaîne ; une rafale d'accès indépendants peut recouvrir une partie de la latence grâce au parallélisme mémoire, à condition que les MSHR et les files de requêtes ne soient pas saturés. C'est pourquoi un code qui fait un seul pointeur dépendant à la fois est particulièrement sensible : le pointeur suivant ne peut pas être demandé avant que le précédent ne revienne, et chaque miss s'additionne en série. Un parcours de liste chaînée de 20 éléments en DRAM prend ainsi environ 20 × 100 ns = 2 µs, alors qu'un tableau de 20 éléments préchargés peut coûter quelques cycles. Le nombre de lignes utiles par cache line (64 octets) et le nombre de lignes touchées par objet déterminent donc directement le budget.</p>
 <p><strong>Une ligne de cache</strong> mesure 64 octets sur x86 (et sur la plupart des architectures serveurs). Le CPU ne charge pas un octet isolé : il charge une ligne entière (parfois par secteurs de 32 octets) depuis le niveau inférieur. Ensuite, un accès proche (dans la même ligne) est quasi gratuit ; un accès dans une autre ligne peut coûter un accès cache complet.</p>
 <p><strong>Le cache est organisé en ensembles</strong> : une adresse mémoire est répartie entre un numéro d'ensemble (<em>set</em>), un <em>tag</em> et un offset dans la ligne. Pour un cache à $N$ voies (<em>N-way set associative</em>), chaque ensemble contient $N$ lignes ; une nouvelle ligne évince une ligne de la même voie. Un cache à 48 Ko, 12 voies, 64 octets par ligne contient 64 ensembles. Conséquence : deux adresses distantes d'un multiple de la taille du cache (par exemple 48 Ko) peuvent se disputer le même ensemble et s'évincer mutuellement, même si le cache est loin d'être plein : c'est un <strong>conflit d'ensemble</strong> (associativité). Les boucles qui parcourent des tableaux avec un pas de puissance de deux (64 Ko, 1 Mo) peuvent créer des conflits ; ajouter un padding ou changer l'ordre de parcours aide.</p>
 <p><strong>Inclusif ou non inclusif</strong> : la LLC peut être inclusive (elle contient une copie de tout ce qui est dans L1/L2), exclusive ou <em>victim cache</em> (non inclusive). Cela change le coût d'un miss et la manière dont les lignes sont évincées. Retenez surtout que la LLC est généralement <strong>partagée</strong> entre les cœurs d'un socket ou d'un CCD : un thread qui balaie de gros tableaux peut évincer les données chaudes d'un autre thread.</p>
@@ -593,6 +596,7 @@ body.drawer-open{overflow:hidden}
 <li><strong>False sharing</strong> : deux threads écrivent dans des variables <strong>différentes</strong> mais situées sur la <strong>même ligne de cache</strong>. Le matériel ne sait pas distinguer les octets : chaque écriture invalide la ligne chez l'autre cœur, qui doit la reprendre pour écrire la sienne. Le ping-pong de lignes peut multiplier le coût par 10 ou plus, et créer une latence erratique.</li>
 </ul>
 <p>Exemple classique : deux compteurs par cœur dans un tableau <code>uint64_t counters[2]</code> : ils tiennent dans la même ligne de 64 octets si rien ne les sépare. Chaque incrémentation par deux cœurs différents provoque des invalidations mutuelles.</p>
+<p>Déroulons le scénario cycle par cycle pour comprendre l'ampleur. Le cœur 0 possède la ligne en état M et incrémente son compteur : l'opération est locale et rapide, quelques cycles. Le cœur 1 veut incrémenter son propre compteur, situé dans la même ligne. Il doit envoyer une requête RFO pour obtenir la ligne en exclusivité ; le cache du cœur 0 doit rétrograder sa copie et fournir la ligne. Le cœur 1 attend donc le temps d'un aller-retour de cohérence, typiquement 40 à 100 cycles intra-socket, puis effectue son incrément. Immédiatement après, le cœur 0 veut incrémenter à nouveau et doit reprendre la ligne : les deux cœurs passent leur temps à se voler la même ligne au lieu de travailler. Dans une boucle serrée de 10 millions d'incréments par thread, le débit peut chuter d'un facteur 5 à 20 par rapport à des compteurs séparés, et surtout la latence par opération devient erratique car elle dépend de l'ordre d'arrivée des requêtes. Le <code>lock</code> implicite de <code>fetch_add</code> aggrave le phénomène : chaque opération atomique est déjà un accès exclusif, et le partage de ligne ajoute la migration de la ligne à chaque itération. Avec deux lignes distinctes alignées sur 64 octets, chaque cœur reste propriétaire de sa ligne et l'incrément ne quitte pas son L1. Mesurez toujours l'effet sur un cas où les deux threads travaillent réellement en parallèle : si l'un finit avant que l'autre ne commence, le partage ne se manifeste pas et le benchmark ne prouve rien.</p>
 <pre><code class="language-cpp">// Mauvais : les deux compteurs partagent probablement une ligne
 struct BadCounters { uint64_t rx; uint64_t tx; };
 
@@ -607,6 +611,7 @@ struct GoodCounters { PaddedCounter rx; PaddedCounter tx; };
 <h3 id="structures-compactes-et-acces-sequentiel">Structures compactes et accès séquentiel</h3>
 <p>Le CPU et les préfetcheurs matériels adorent les accès <strong>séquentiels</strong> et <strong>contigus</strong>. Une recherche dichotomique dans un grand tableau fait des accès aléatoires (un par niveau) et rate souvent le cache ; un balayage linéaire d'un tableau compact, ou une table de hachage ouverte avec des seaux contigus, peut être plus rapide malgré une complexité algorithmique supérieure. En HFT, le carnet d'ordres et les tables de prix sont souvent des structures contiguës de petite taille, indexées par niveau ou par identifiant, plutôt que des arbres de pointeurs.</p>
 <p><strong>SoA vs AoS</strong> : si vous parcourez un champ sur tous les éléments (par exemple tous les prix), une structure de tableaux (<em>Structure of Arrays</em>) charge des lignes utiles et laisse les champs inutilisés hors du cache. Si vous accédez à tous les champs d'un même objet, un tableau de structures (<em>Array of Structures</em>) est adapté. En pratique : séparez les champs <strong>chauds</strong> (utilisés souvent) des champs <strong>froids</strong> (métadonnées, historique), et stockez les objets chauds dans un tableau compact.</p>
+<p>Chiffrons l'écart sur un cas de carnet d'ordres. Imaginez 100 000 niveaux de prix, chacun décrit par un prix <code>int64_t</code>, une quantité <code>uint32_t</code>, un nombre d'ordres <code>uint16_t</code> et un pointeur vers l'historique <code>void*</code>, soit 32 octets par entrée en AoS. Pour calculer une moyenne de prix sur tous les niveaux, un parcours AoS charge 32 octets par entrée alors que 8 octets sont utiles : quatre fois plus de lignes de cache que nécessaire, soit 3,2 Mo lus au lieu de 0,8 Mo. En SoA, un tableau de <code>int64_t</code> prix de 800 Ko tient presque entièrement dans une LLC de 32 Mo et peut être parcouru par le préfetcheur séquentiel à pleine bande passante. En revanche, si la stratégie a besoin de prix et de quantité ensemble pour chaque niveau, un AoS compact de 16 octets sans le pointeur froid peut être plus efficace qu'un accès à deux tableaux distincts, car chaque ligne chargée contient les deux champs utiles. La bonne réponse dépend du motif d'accès dominant : identifiez quels champs sont lus ensemble à chaque événement, mesurez le nombre de lignes par événement avec <code>perf</code>, et évitez les structures dont la taille dépasse 64 octets alors que seuls quelques octets sont lus à chaque fois. Le pointeur vers l'historique illustre le troisième piège : un pointeur de 8 octets occupe la ligne et pointe vers une autre ligne, souvent froide, ce qui ajoute un accès dépendant et imprévisible.</p>
 <p><strong>Séparation chaud/froid</strong> : dans un nœud d'ordre, les champs prix, quantité, côté, statut sont lus à chaque événement ; l'identifiant client, l'horodatage de création ou un pointeur de journal ne sont nécessaires qu'à l'audit ou sur incident. Placez ces derniers dans une structure annexe, pour que le chemin critique ne charge pas des lignes inutiles.</p>
 <p><strong>Éviter les pointeurs</strong> : chaque pointeur est un accès supplémentaire, souvent imprévisible, avec une dépendance de données. Un tableau contigu indexé par un entier compact bat souvent une liste chaînée ou un arbre de pointeurs en latence, même si l'insertion est moins efficace. Pour les files d'ordres à forte rotation, on utilise des pools/arènes et des indices plutôt que des allocations individuelles.</p>
 <p><strong>Alignement</strong> : aligner les buffers et les structures chaudes sur 64 octets évite qu'une ligne soit partagée ou qu'un accès traverse deux lignes. <code>alignas(64)</code> sur un tampon de ring buffer et sur les têtes de file, <code>posix_memalign</code>/<code>aligned_alloc</code> pour les allocations dynamiques. Attention : sur certains modèles, les gros buffers alignés sur des tailles particulières peuvent créer des conflits d'ensemble (cache aliasing) ; les préfetcheurs matériels et les benchmarks le révèlent.</p>
@@ -620,6 +625,7 @@ for (size_t i = 0; i &lt; n; ++i) {
 }
 </code></pre>
 <p>Un prefetch trop tôt fait évincer la ligne avant usage ; trop tard, il ne sert à rien. La bonne distance dépend de la latence mémoire et du débit de la boucle : mesurez avec <code>perf stat -e l1d_pend_miss.*,l2_lines_in.*</code> ou des variantes selon CPU. Un prefetch sur une adresse invalide ou non mappée est généralement sûr (il est ignoré) mais peut coûter du temps ; ne le faites pas sur des pointeurs non validés dans du code sensible.</p>
+<p>La distance se calcule approximativement à partir du nombre de cycles d'attente et du coût par itération. Si un accès DRAM coûte 300 cycles et que le corps de la boucle prend 20 cycles par élément, il faut précharger environ 15 itérations à l'avance (300 / 20) pour que la ligne soit arrivée au moment où l'élément est traité. Avec 8 itérations d'avance, il resterait 140 cycles d'attente ; avec 30, la ligne pourrait être évincée avant usage si le tableau dépasse la capacité du cache ou si plusieurs prefetchs se disputent les mêmes MSHR. Cette estimation est une point de départ : le préfetcheur matériel peut déjà couvrir les accès séquentiels, et un prefetch logiciel sur un accès que le matériel gère déjà ajoute des instructions inutiles. Sur un parcours aléatoire, le prefetch ne peut être calculé que si l'indice suivant est connu à l'avance ; dans une liste chaînée, l'adresse suivante dépend du chargement courant, donc un prefetch sur <code>node-&gt;next</code> ne peut partir qu'après avoir chargé <code>node</code>, ce qui ne masque pas la latence du saut suivant. Une technique fréquente consiste à parcourir par blocs : charger les adresses de plusieurs nœuds en parallèle (déroulage logiciel), puis émettre les prefetchs pour le bloc suivant. Enfin, les stores non temporels (<code>movntdq</code>) ne passent pas par le cache et s'accumulent dans des buffers de combinaison d'écriture (<em>write-combining buffers</em>) avant d'être vidés vers la mémoire ; il faut un alignement sur la ligne et une instruction de barrière (<code>sfence</code>) pour garantir l'ordre des écritures visibles. Utilisés sur un buffer relu immédiatement, ils forcent un aller-retour mémoire et coûtent plus cher qu'un store ordinaire.</p>
 <h3 id="ecritures-non-temporelles-et-contournement-du-cache">Écritures non temporelles et contournement du cache</h3>
 <p>Pour écrire de gros volumes qui ne seront pas relus de sitôt (journaux, buffers de log, copies de snapshots), les <strong>stores non temporels</strong> (<code>movntdq</code>, <code>_mm_stream_si128</code>, <code>_mm256_stream_si256</code>) évitent de polluer les caches et de déclencher des RFO pour chaque ligne. Attention : ils nécessitent un alignement, un acheminement mémoire approprié (<code>sfence</code> avant de rendre la donnée visible), et sont néfastes si la donnée est relue bientôt. En HFT, ils servent surtout aux journaux et aux copies hors chemin critique ; le hot path préfère garder ses données chaudes.</p>
 <p><strong>CLFLUSH/CLWB</strong> : vider explicitement une ligne peut être utile pour la persistance ou pour éviter des fuites, mais coûte cher et n'est pas un outil de performance pour le chemin critique.</p>
@@ -642,6 +648,7 @@ perf c2c report --stdio
 <li>Un nombre élevé de <code>LLC-load-misses</code> sur un code qui ne lit que quelques Mo indique souvent un mauvais ordre d'accès ou un partage excessif.</li>
 <li>Corrélez toujours avec la latence observée : des cache misses peuvent être tolérables s'ils sont hors du chemin critique.</li>
 </ul>
+<p>Une sortie typique mérite d'être lue en ratios plutôt qu'en valeurs absolues. Si <code>perf stat</code> rapporte 4 000 000 000 d'instructions, 2 000 000 000 de cycles, 50 000 000 de <code>L1-dcache-load-misses</code> et 8 000 000 de <code>LLC-load-misses</code> pour 100 000 000 de chargements L1, alors l'IPC vaut 2, le taux de miss L1 est de 50 % et le taux de miss LLC de 16 % des misses L1. Cela indique un accès très dispersé qui dépasse la capacité du cache de dernier niveau, et non un simple problème de L1. À l'inverse, un grand nombre de <code>L1-dcache-load-misses</code> avec très peu de <code>LLC-load-misses</code> signifie que les données tiennent en LLC : le coût est d'environ 40-80 cycles par miss, pas 100 ns, et une restructuration pour améliorer la localité L2 peut suffire. Attention aux événements génériques <code>cache-references</code> et <code>cache-misses</code> : selon le CPU, ils peuvent compter la LLC ou un autre niveau, et leur définition varie. Vérifiez <code>perf list</code> et les événements natifs disponibles (<code>lscpu</code>, <code>perf list | grep -i cache</code>) avant de comparer deux machines. Vérifiez aussi le nombre de runs et la charge : un taux de miss mesuré sur un warm-up incomplet ou sur un tableau de travail trop petit ne reflète pas le comportement en production. Un code qui parcourt 4 Mo en boucle peut avoir un taux de miss LLC faible alors que le même code sur 4 Go en production en aura un très élevé ; mesurez avec la taille et le motif d'accès réels.</p>
 <h2 id="35-tp-2-cache-alignement-et-false-sharing">3.5 TP 2 — Cache, alignement et false sharing</h2>
 <p><strong>Objectif</strong> : mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.</p>
 <p><strong>Étape 1 — Le benchmark naïf.</strong> Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez <code>thread_siblings_list</code> ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.</p>
@@ -672,6 +679,41 @@ int main() {
 struct FixedCounters { Pad a, b; };
 </code></pre>
 <p><strong>Résultat attendu</strong> : la version non alignée est souvent plusieurs fois plus lente, avec une variance élevée ; la version alignée est nettement plus rapide et stable. Le facteur exact dépend du CPU et de la charge. Utilisez <code>perf c2c</code> sur les deux versions et cherchez les lignes <code>HITM</code>.</p>
+<p>Compilez la version naïve (enregistrez le code dans <code>/tmp/false_sharing.cpp</code>) et lancez-la sur deux cœurs distincts :</p>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -o /tmp/false_sharing /tmp/false_sharing.cpp
+taskset -c 4,6 /tmp/false_sharing
+</code></pre>
+<p>La version corrigée complète, à copier dans <code>/tmp/false_sharing_fixed.cpp</code> :</p>
+<pre><code class="language-cpp">#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;thread&gt;
+
+struct alignas(64) PaddedCounter { std::atomic&lt;uint64_t&gt; value{0}; };
+struct FixedCounters { PaddedCounter a, b; };
+
+int main() {
+    FixedCounters c;
+    auto work = [](std::atomic&lt;uint64_t&gt;&amp; x) {
+        for (int i = 0; i &lt; 10'000'000; ++i)
+            x.fetch_add(1, std::memory_order_relaxed);
+    };
+    auto t0 = std::chrono::steady_clock::now();
+    std::thread t1(work, std::ref(c.a.value));
+    std::thread t2(work, std::ref(c.b.value));
+    t1.join();
+    t2.join();
+    double elapsed = std::chrono::duration&lt;double&gt;(
+        std::chrono::steady_clock::now() - t0).count();
+    std::printf(&quot;fixed: %.3f s  a=%lu b=%lu\n&quot;, elapsed,
+                c.a.value.load(), c.b.value.load());
+    return 0;
+}
+</code></pre>
+<pre><code class="language-bash">g++ -O2 -std=c++20 -pthread -o /tmp/false_sharing_fixed /tmp/false_sharing_fixed.cpp
+taskset -c 4,6 /tmp/false_sharing_fixed
+</code></pre>
 <p><strong>Étape 2 — Ne vous faites pas piéger par le compilateur.</strong> Dans un benchmark de lecture, le compilateur peut supprimer une boucle dont le résultat n'est pas utilisé. Ajoutez un résultat imprimé ou un <code>asm volatile("" : : "r"(x) : "memory")</code> après la boucle, et vérifiez l'assembleur (<code>objdump -d</code> ou <code>perf annotate</code>) pour confirmer que le travail est réellement exécuté.</p>
 <p><strong>Étape 3 — Localité.</strong> Faites tourner le TP 1 avec un tableau de 64, 4 096, 65 536 et 4 000 000 d'éléments ; notez les latences par accès et les compteurs L1/LLC. Expliquez les paliers en fonction des tailles de L1, L2 et L3 de votre machine (<code>lscpu -C</code>).</p>
 <p><strong>Étape 4 — Accès aléatoire.</strong> Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un <code>__builtin_prefetch</code> sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?</p>
