@@ -1,0 +1,533 @@
+# Module 1 — Cœur réseau, CNI et IPAM
+
+**Durée** : 5 h · **Objectif** : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
+**Prérequis** : niveau CKA, Linux réseau, `ip`, `iptables`/`nftables`, `tcpdump`, `nsenter`.
+
+## 1.1 Le modèle réseau de Kubernetes
+
+Kubernetes impose quatre règles : chaque Pod a une **adresse IP unique dans le cluster**, chaque Pod peut joindre tous les autres **sans NAT**, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la **même adresse**.
+
+Le cluster superpose trois plans d'adresses distincts.
+
+| Plan | Rôle | Exemple | Qui l'alloue |
+|---|---|---|---|
+| **Pod CIDR** (cluster CIDR) | Adresses des Pods | `10.244.0.0/16` | Le contrôleur ou le CNI selon le mode |
+| **Service CIDR** | Adresses virtuelles des Services ClusterIP | `10.96.0.0/12` | kube-apiserver (`--service-cluster-ip-range`) |
+| **Node CIDR** | Adresses des nœuds | `192.168.50.0/24` | L'infrastructure |
+
+Ces plages **ne doivent jamais se chevaucher**, ni entre elles, ni avec les réseaux que les Pods doivent joindre (réseau d'entreprise, VPC, services externes, plage des métadonnées cloud `169.254.169.254`). Un chevauchement provoque des routes ambiguës : le paquet part vers le Pod au lieu du service, ou l'inverse.
+
+Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (`10.244.3.0/24` par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).
+
+### Cycle de vie d'une adresse de Pod
+
+```text
+scheduler → liaison Pod/nœud → kubelet → sandbox → CNI ADD → IP attribuée
+                                                    ↓
+                                           IPAM réserve, datapath installé
+```
+
+1. Le scheduler choisit un nœud.
+2. Le kubelet crée la sandbox : un namespace réseau et une interface loopback.
+3. Le kubelet appelle le binaire CNI configuré avec `ADD` et un identifiant de sandbox.
+4. Le plugin crée veth, bridge, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes.
+5. Le kubelet crée les conteneurs et la sandbox est prête.
+6. À la suppression, `DEL` libère l'interface et l'IPAM récupère l'adresse.
+
+> **À l'examen**
+> Une tâche « le Pod n'a pas de connectivité » peut venir d'une IPAM épuisée, d'un CNI en échec, d'une politique, d'un DNS ou d'une route. Le symptôme visible est identique ; la méthode de diagnostic doit discriminer la couche.
+
+## 1.2 Les primitives Linux sous-jacentes
+
+### Namespaces, veth et bridge
+
+Un conteneur vit dans un namespace réseau : interfaces, routes, règles, sockets et compteurs conntrack lui sont propres. Le kubelet le manipule souvent via `nsenter -t <pid> -n`. Un Pod n'a pas de processus PID utilisable dans un nœud distant : sur le nœud, on retrouve le namespace du Pod via `/var/run/netns/cni-*` ou via le conteneur `pause`.
+
+```bash
+# Sur le nœud, lister les namespaces réseau des Pods vus par CRI
+sudo crictl pods
+sudo crictl inspectp <pod-id> | jq -r '.info.pid' 2>/dev/null
+# ou en cgroup v2, retrouver le PID d'un conteneur pause
+ps -ef | grep -E 'pause|/pause' | head
+
+# Entrer dans le namespace et examiner interface, routes, voisins
+sudo nsenter -t <pid> -n ip -br addr
+sudo nsenter -t <pid> -n ip route
+sudo nsenter -t <pid> -n ip neigh
+sudo nsenter -t <pid> -n ss -lntup
+```
+
+Côté hôte, le pair veth du Pod est visible avec `ip -br link` (souvent `lxc*`, `veth*` ou `cali*`). Son index :
+
+```bash
+ip -d link show cali1234abcd
+ip link show | grep -E '^[0-9]+:' | head
+cat /sys/class/net/cali1234abcd/iflink    # index de l'extrémité Pod
+```
+
+Un bridge local (`cni0`, `docker0`, `br-*`) relie les veth des Pods d'un même nœud. Un bridge n'a pas de routage par lui-même : il faut une IP sur une interface du bridge, une route dans le Pod via cette IP, et une route de retour sur le nœud.
+
+### Routage
+
+```bash
+ip route show table main
+ip route get 10.244.2.7
+ip -4 route show default
+ip rule show
+sysctl net.ipv4.ip_forward
+```
+
+`net.ipv4.ip_forward=1` est nécessaire sur le nœud pour router entre interfaces. Le paquet d'un Pod vers un autre nœud suit : route du Pod → passerelle (IP du bridge ou adresse de lien) → table du nœud → route du bloc Pod distant → interface physique ou tunnel.
+
+### iptables, nftables et conntrack
+
+Selon la version de kube-proxy et la distribution, les règles peuvent être en **iptables legacy**, **iptables-nft**, **nftables** natif, en **IPVS**, ou remplacées par un datapath **eBPF**. Ne supposez jamais le mode : observez.
+
+```bash
+# Mode de kube-proxy
+kubectl -n kube-system get configmap kube-proxy -o yaml | grep 'mode:'
+# Compter les règles (attention : peut être très volumineux)
+sudo iptables-save | wc -l
+sudo iptables -t nat -S KUBE-SERVICES | head -40
+sudo nft list tables
+# Conntrack : suivre les traductions
+sudo conntrack -L -p tcp --orig-port-dst 80 2>/dev/null | head
+sudo conntrack -S
+```
+
+Le conntrack est le point de corrélation entre NAT de Service, politiques de trafic et retours asymétriques. Une entrée `ESTABLISHED` vers une IP de Pod inexistante est un symptôme classique d'EndpointSlice obsolète ou de Service sans endpoint.
+
+### MTU
+
+Chaque encapsulation (VXLAN = +50 octets, IPIP = +20, WireGuard = +60 à 80, Geneve = +50) réduit la MTU utile. Une MTU mal réglée bloque les gros paquets et les handshakes TLS : `curl` échoue sur les réponses volumineuses, DNS (souvent UDP 512/1232 octets) passe, `ping -M do` révèle la limite.
+
+```bash
+ip link show eth0 | grep mtu
+ip link show cni0 | grep mtu
+ping -M do -s 1472 10.244.2.7    # 1500 - 20 (IP) - 8 (ICMP)
+ping -M do -s 1432 10.244.2.7    # 1460 = 1500 - 40 VXLAN/IPv4
+```
+
+Pour une MTU physique 1500 : bridge local 1500, VXLAN 1450 (1500 - 50) voire 1400 si surcharge ; WireGuard 1420 (1500 - 60 - 20 pour IP externe) selon l'implémentation. Calico et Cilium exposent la MTU dans leurs CNI networks/ConfigMap ou en mode auto.
+
+> **Piège**
+> `ip route get` affiche le chemin, pas nécessairement que le paquet l'emprunte : règles `ip rule`, VRF, table personnalisée ou route dans un autre namespace peuvent modifier le résultat. Vérifiez les tables si le résultat vous surprend.
+
+## 1.3 La spécification CNI
+
+CNI (Container Network Interface) est une **spécification d'exécutable** : le kubelet (ou le CRI) appelle un binaire avec des variables d'environnement et un document JSON d'entrée, et lit un document JSON de sortie. Un plugin n'est pas un composant Kubernetes persistant qui « possède » le réseau ; c'est un appel de commande idempotent sur un nœud.
+
+### Commandes
+
+| Commande | Rôle |
+|---|---|
+| `ADD` | Attacher une interface au namespace, attribuer une IP, configurer le datapath |
+| `DEL` | Détacher, libérer l'IP, supprimer les règles ; doit être idempotente |
+| `CHECK` | Vérifier l'état attendu depuis la 1.0 (optionnel mais recommandé) |
+| `VERSION` | Renvoyer la version de la spec supportée |
+
+Le kubelet passe notamment `CNI_COMMAND`, `CNI_CONTAINERID`, `CNI_NETNS`, `CNI_IFNAME` (souvent `eth0`), `CNI_PATH` (répertoire des binaires) et `CNI_ARGS` (`K8S_POD_NAMESPACE`, `K8S_POD_NAME`, `K8S_POD_INFRA_CONTAINER_ID`).
+
+### Configuration
+
+Le CNI par défaut se trouve dans `/etc/cni/net.d/` ; les binaires dans `/opt/cni/bin/`. Un fichier `10-xxx.conflist` décrit une **chaîne** de plugins.
+
+```json
+{
+  "cniVersion": "1.0.0",
+  "name": "lab-net",
+  "plugins": [
+    {
+      "type": "bridge",
+      "bridge": "cni0",
+      "isGateway": true,
+      "ipMasq": true,
+      "hairpinMode": true,
+      "ipam": {
+        "type": "host-local",
+        "ranges": [[{ "subnet": "10.244.1.0/24", "gateway": "10.244.1.1" }]],
+        "routes": [{ "dst": "0.0.0.0/0" }]
+      }
+    },
+    {
+      "type": "portmap",
+      "capabilities": { "portMappings": true }
+    }
+  ]
+}
+```
+
+Un plugin peut être **châiné** : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). `portmap` implémente `hostPort` ; il exige que le plugin précédent déclare la capacité `portMappings`. La sortie du `ADD` est un objet `result` avec `cniVersion`, `interfaces`, `ips`, `routes` et éventuellement `dns`.
+
+```bash
+# Inspecter la configuration réellement déployée sur un nœud
+sudo ls -l /etc/cni/net.d/
+sudo jq . /etc/cni/net.d/*.conflist 2>/dev/null | head -80
+ls -l /opt/cni/bin/
+# Tester un plugin seul dans un namespace jetable (exemple bridge)
+sudo ip netns add demo
+sudo CNI_COMMAND=ADD CNI_CONTAINERID=demo1 CNI_NETNS=/var/run/netns/demo \
+  CNI_IFNAME=eth0 CNI_PATH=/opt/cni/bin \
+  /opt/cni/bin/bridge < /etc/cni/net.d/10-lab.conflist
+sudo ip netns del demo
+```
+
+L'écriture d'un `conflist` manuel est un excellent TP, mais en production on installe le manifeste du CNI (DaemonSet + CRD + ConfigMap) ou un chart Helm, puis on vérifie les pods du namespace `kube-system` et les fichiers réellement déposés.
+
+### Où trouver les journaux CNI
+
+| Emplacement | Contenu |
+|---|---|
+| `journalctl -u kubelet -u containerd` | Erreurs d'appel CNI, sandbox, image pull, mount |
+| `/var/log/pods/<ns>_<pod>_<uid>/<container>/*.log` | Journaux des conteneurs, dont le pod CNI |
+| `kubectl -n kube-system logs ds/<cni> -c <container>` | Logs du DaemonSet CNI (souvent `calico-node`, `cilium-agent`, `kube-flannel`, `antrea-agent`) |
+| `/var/lib/cni/`, `/var/lib/calico/`, `/var/run/calico/` | État local CNI selon le plugin |
+| `kubectl describe pod` / `kubectl get events` | `FailedCreatePodSandBox`, `failed to setup network`, IP pool exhausted |
+
+## 1.4 Les plugins CNI : choisir et vérifier
+
+| Plugin | Datapath | Forces | Points d'attention |
+|---|---|---|---|
+| **bridge + host-local** | Bridge Linux + iptables | Pédagogique, maîtrisable, aucun composant | Pas de multi-nœud prêt à l'emploi, IPAM local, à réserver au lab |
+| **Calico** | Routage L3, BGP ou encapsulation IPIP/VXLAN, eBPF optionnel | Politiques riches, BGP, IPPools, mode route | ASN/peering, pools, encapsulation, MTU, Felix/health |
+| **Cilium** | eBPF, tunnels ou native routing, LB eBPF | Observabilité Hubble, NetworkPolicy L7, cluster mesh, Gateway API | Version noyau, modes d'IPAM, remplacement de kube-proxy, CRD |
+| **Flannel** | VXLAN, host-gw, WireGuard | Simple, léger | Pas de NetworkPolicynative, fonctionnalités limitées |
+| **Antrea** | Open vSwitch, ou eBPF | Politiques, observabilité, multi-cluster | OVS, certificats, CRD |
+
+Tous doivent respecter le modèle réseau Kubernetes. La certification ne vous demande pas de réécrire un CNI, mais de **vérifier qu'il fonctionne**, de lire sa configuration, de comprendre son mode d'IPAM et de diagnostiquer un Pod.
+
+### Vérifications de base
+
+```bash
+# Pods système du CNI
+kubectl -n kube-system get pods -o wide | grep -Ei 'calico|cilium|flannel|antrea'
+# DaemonSet disponible et prêt sur chaque nœud
+kubectl -n kube-system get ds
+# Configuration CNI sur le nœud
+sudo ls /etc/cni/net.d/
+# CIDR des Pods et mode d'IPAM selon le CNI
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{" podCIDR="}{.spec.podCIDR}{" "}{.spec.podCIDRs}{"\n"}{end}'
+```
+
+Avec Calico :
+
+```bash
+kubectl get ippools.crd.projectcalico.org -o wide
+kubectl get ipamblocks.crd.projectcalico.org -o wide | head
+kubectl get felixconfiguration default -o yaml | grep -E 'ipipEnabled|vxlanEnabled|bpfEnabled|mtu' -A1
+kubectl -n kube-system logs ds/calico-node -c calico-node --tail=100 | grep -Ei 'error|fail|BGP'
+kubectl get bgpconfiguration default -o yaml
+```
+
+Avec Cilium :
+
+```bash
+kubectl -n kube-system get cm cilium-config -o yaml | grep -E 'ipam|routing-mode|tunnel|kube-proxy|mtu'
+kubectl -n kube-system exec ds/cilium -- cilium status --verbose
+kubectl -n kube-system exec ds/cilium -- cilium ip list | head
+kubectl -n kube-system exec ds/cilium -- cilium service list
+kubectl -n kube-system exec ds/cilium -- cilium bpf tunnel list
+```
+
+> **À l'examen**
+> Sachez lire `cilium status` et les événements d'un pod CNI sans dépendre d'Internet. Les commandes `cilium` sont disponibles dans le conteneur agent ; pour Calico, `calicoctl` n'est pas toujours installé, mais les CRD et les logs le sont.
+
+## 1.5 IPAM et découpage du Pod CIDR
+
+L'IPAM (IP Address Management) attribue, réserve et libère les adresses des Pods. Trois familles :
+
+1. **IPAM local au nœud** (`host-local`) : chaque nœud possède un bloc fixe, alloué par le contrôleur. Simple, mais un nœud peut être plein alors que d'autres ont de la place.
+2. **IPAM distribué avec blocs** (Calico IPPools/Ipamblocks, Cilium cluster-pool) : les blocs sont pris dans un pool et attribués dynamiquement aux nœuds ; meilleure utilisation.
+3. **IPAM cloud/NIC** (Cilium ENI/Azure IPAM, Calico AWS) : les IP sont des adresses d'interfaces cloud attachées aux nœuds ; la plage et le nombre d'IP sont limités par le cloud.
+
+### Dimensionner un Pod CIDR
+
+Pour un CIDR `10.244.0.0/16` :
+
+- 65 536 adresses, dont 2 réservées par sous-réseau (adresse réseau et broadcast pour IPv4).
+- Avec des blocs `/24` par nœud : **256 nœuds**, **254 Pods utilisables par nœud** maximum.
+- Avec des blocs `/26` : **1 024 nœuds**, 62 Pods utilisables par nœud.
+- Attention aux adresses réservées par le CNI (passerelle, premier IP, IP de service) et à la réutilisation.
+
+| Besoin | Bloc nœud | Nœuds max dans /16 | Pods max par nœud (théorique) |
+|---|---|---|---|
+| Petits labs | /24 | 256 | 254 |
+| Cluster moyen | /24 | 256 | 254 |
+| Très grand nombre de nœuds | /26 | 1 024 | 62 |
+| Très grands nœuds | /22 | 64 | 1 022 |
+
+Le nombre de Pods par nœud est aussi limité par `--max-pods` de kubelet, la mémoire et les CIDR. Calico accepte un `blockSize` par IPPool (par défaut /26 dans les installations récentes) ; un pool `/16` avec blockSize 26 donne 1 024 blocs. Cilium `cluster-pool` a `cluster-pool-ipv4-cidr` et `cluster-pool-ipv4-mask-size` (par défaut /24 par nœud).
+
+```bash
+# Voir la consommation IPAM réelle
+# Calico
+kubectl get ipamblocks.crd.projectcalico.org -o custom-columns=BLOCK:.cidr,STATE:.spec,NAME:.metadata.name | head
+# Cilium
+kubectl -n kube-system exec ds/cilium -- cilium ipam status 2>/dev/null
+kubectl -n kube-system exec ds/cilium -- cilium status | grep -i ipam
+```
+
+### IPv6 et dual-stack
+
+Le dual-stack attribue une IPv4 et une IPv6 au Pod. Points vérifiés :
+
+- kube-apiserver : `--service-cluster-ip-range=10.96.0.0/12,fd00:10:96::/112` (selon le plan).
+- kube-controller-manager : `--cluster-cidr=10.244.0.0/16,fd00:10:244::/56` et `--node-cidr-mask-size-ipv4`/`-ipv6`.
+- kubelet : `--node-ip` ou détection automatique.
+- Le CNI doit être en mode dual-stack (Calico, Cilium, Flannel récent).
+- Les Services ont un `ipFamilies: [IPv4, IPv6]` et un `ipFamilyPolicy: RequireDualStack` / `PreferDualStack`.
+- Les NetworkPolicy et les ACL doivent autoriser les deux familles ; ne recopiez pas une politique IPv4 en oubliant IPv6.
+
+```bash
+kubectl get svc kubernetes -o yaml | grep -A4 ipFamilies
+kubectl get pods -o wide
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.podCIDRs}{"\n"}{end}'
+```
+
+> **Piège**
+> Agrandir un Pod CIDR n'est pas une opération anodine : on ne peut pas ajouter un bloc à un pool existant si le bloc chevauche déjà des allocations, et changer le Service CIDR impose de reconfigurer l'apiserver et les composants. En examen, vérifiez les plages existantes avant de créer un IPPool ou un PodCIDR.
+
+## 1.6 Pods multi-interfaces avec Multus
+
+Un Pod normal a une seule interface `eth0`, attribuée par le CNI par défaut. Certaines charges ont besoin de plusieurs réseaux : un plan de gestion et un plan de données, un réseau de stockage, un réseau SR-IOV/DPDK pour les fonctions réseau, une interface dédiée à un partenaire.
+
+**Multus** est un méta-plugin CNI : il lit des CRD `NetworkAttachmentDefinition` (NAD) et appelle un ou plusieurs plugins pour créer des interfaces supplémentaires. L'interface `eth0` reste le réseau par défaut ; les interfaces ajoutées sont nommées `net1`, `net2`, etc., ou selon `interface` dans l'annotation.
+
+### Installation
+
+```bash
+# Exemple avec le manifeste officiel (vérifier la version avant utilisation)
+kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset.yml
+kubectl -n kube-system get pods -l app=multus
+kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
+```
+
+Le DaemonSet installe le binaire Multus et configure `/etc/cni/net.d/00-multus.conf` pour que le kubelet appelle Multus comme CNI principal. Vérifiez que le fichier est bien le premier dans l'ordre lexicographique ; sinon le CNI par défaut sera utilisé et les annotations ignorées.
+
+### Déclarer un réseau
+
+```yaml
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: vlan-100
+  namespace: demo
+spec:
+  config: |
+    {
+      "cniVersion": "1.0.0",
+      "type": "macvlan",
+      "master": "eth1",
+      "mode": "bridge",
+      "ipam": {
+        "type": "whereabouts",
+        "range": "192.168.100.0/24",
+        "gateway": "192.168.100.1"
+      }
+    }
+```
+
+`whereabouts` est un plugin IPAM distribué qui évite les doublons d'IP entre nœuds pour un même range. Sans lui, `host-local` convient à un réseau limité à un nœud. `ipvlan` est préférable à `macvlan` quand la carte parente ou le switch n'acceptent pas les MAC multiples (macvlan exige parfois le mode promiscuous et limite la communication hôte↔Pod). `sriov` nécessite des VF SR-IOV, un device plugin et une configuration spécifique.
+
+### Attacher au Pod
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi
+  namespace: demo
+  annotations:
+    k8s.v1.cni.cncf.io/networks: vlan-100
+spec:
+  containers:
+  - name: app
+    image: ghcr.io/nicolaka/netshoot
+    command: ["sleep", "infinity"]
+```
+
+Pour des réglages fins (IP statique, interface renommée, routes), l'annotation accepte un JSON :
+
+```yaml
+metadata:
+  annotations:
+    k8s.v1.cni.cncf.io/networks: |
+      [
+        {
+          "name": "vlan-100",
+          "namespace": "demo",
+          "interface": "net1",
+          "ips": ["192.168.100.50/24"],
+          "gateways": ["192.168.100.1"]
+        }
+      ]
+```
+
+Vérification :
+
+```bash
+kubectl get pod multi -o jsonpath='{.metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}' | jq
+kubectl exec multi -- ip -br addr
+kubectl exec multi -- ip route
+```
+
+La route par défaut reste sur `eth0` en général. Pour sortir par `net1`, ajoutez une route (souvent via un initContainer ou un CNI tuning/route) ou une politique de routage. Un Pod multi-homed ne devient pas automatiquement un routeur : `net.ipv4.ip_forward` dans le Pod et des routes de retour sont nécessaires.
+
+> **À l'examen**
+> Un Pod avec une NAD inexistante reste en `ContainerCreating` avec un événement `failed to find network attachment definition`. Un plugin `macvlan` sans `master` ou avec une interface absente échoue au moment de l'ADD. Lisez les événements et les logs Multus avant de modifier le YAML.
+
+## 1.7 Méthode de diagnostic « paquet par paquet »
+
+Face à un Pod injoignable, procédez dans cet ordre : état de l'objet, réseau du Pod, nommage/DNS, adressage/route, datapath local, datapath inter-nœuds, politique, Service.
+
+```bash
+kubectl get pod -o wide -n demo
+kubectl describe pod -n demo
+kubectl get events -n demo --sort-by=.lastTimestamp | tail -30
+kubectl exec -n demo deploy/client -- ping -c2 10.244.2.7
+kubectl exec -n demo deploy/client -- ip -br addr
+kubectl exec -n demo deploy/client -- ip route
+kubectl exec -n demo deploy/client -- cat /etc/resolv.conf
+kubectl exec -n demo deploy/client -- getent hosts server.demo.svc.cluster.local
+kubectl exec -n demo deploy/client -- curl -sS -m2 http://server.demo.svc.cluster.local
+```
+
+Si le nom DNS échoue mais l'IP fonctionne, le problème est DNS (module 2). Si ni l'un ni l'autre ne fonctionne, comparez avec un Pod du même nœud et un Pod d'un autre nœud. Cette comparaison localise immédiatement le plan fautif.
+
+### Capture ciblée
+
+```bash
+# Sur le nœud du Pod client
+sudo tcpdump -ni any -c 20 'host 10.244.2.7 and icmp'
+# Sur l'interface veth du Pod (côté hôte)
+sudo tcpdump -ni cali1234abcd -c 20 'icmp or arp'
+# Entrer dans le namespace du Pod pour voir la réception réelle
+sudo nsenter -t <pid> -n tcpdump -ni eth0 -c 20 icmp
+```
+
+Un paquet visible sur `cali*` côté hôte mais absent dans le namespace Pod indique un problème d'interface, de bridge ou de filtrage local. Visible sur le client mais pas sur le serveur : encapsulation, route, MTU, règle intermédiaire ou politique sur le nœud destination.
+
+### Points de contrôle typiques
+
+| Symptôme | Première vérification | Cause fréquente |
+|---|---|---|
+| Pod jamais `Running` | `kubectl describe pod`, logs CNI | IPAM épuisé, binaire CNI absent, netns, CNI plugin en CrashLoop |
+| Pod sans IP | `kubectl get pod -o wide`, événements | CNI non configuré, NAD invalide |
+| Ping Pod même nœud KO | `ip -br addr`, bridge, `ip route` | `ip_forward` à 0, bridge down, pare-feu hôte, veth |
+| Ping Pod autre nœud KO | routes du nœud, tunnel, MTU, `tcpdump` | route manquante, mauvais CIDR, tunnel down, pare-feu cloud |
+| Gros paquets bloqués | `ping -M do`, MTU Pod/nœud | MTU sous-estimée pour VXLAN/WireGuard |
+| DNS KO seulement | `/etc/resolv.conf`, EndpointSlice CoreDNS, port 53 | CoreDNS, politiques bloquant 53, `ndots` élevé |
+| Service KO, Pods OK | EndpointSlice, kube-proxy, conntrack | mauvais selector, port cible, règles, IPVS |
+| Trafic asymétrique | `tcpdump` client/serveur, `conntrack`, `rp_filter` | retour par autre chemin, nat, routage multi-chemins |
+
+### Vérifier un CNI au-delà de l'instinct
+
+- **Contrôleur CNI** : pods en `Running` et `Ready` sur chaque nœud, pas seulement le leader.
+- **Certificats** : les composants CNI ont des secrets TLS ; un certificat expiré coupe la communication agent/contrôleur.
+- **Ressources** : CPU/mémoire du DaemonSet, nombre de flux, épuisement des maps eBPF (Cilium), nœuds en `NotReady`.
+- **Version et compatibilité** : noyau, mode de kube-proxy, version de Kubernetes, fonctionnalités activées.
+- **MTU** : sur les nœuds et dans les interfaces CNI ; incohérence = perte silencieuse des gros paquets.
+
+> **Méthode d'examen**
+> Avant de modifier, **constatez** ; après avoir modifié, **vérifiez avec une commande**. Un `kubectl apply` qui réussit ne prouve pas que le trafic passe. Préparez une commande de test reproductible (ping, curl, `tcpdump -c`) et notez l'état initial pour pouvoir revenir.
+
+## 1.8 TP 1 — Rayons X d'un Pod, CNI, Multus et capture
+
+**Objectif** : observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.
+**Durée** : 50 à 70 minutes. **Cluster** : kind ou k3s à 2 nœuds avec Calico ou Cilium (adaptez les noms d'interface). Ne réalisez la partie Multus que sur un cluster de lab.
+
+### Partie A — Observer
+
+1. Déployez deux Pods et notez leurs nœuds :
+
+```bash
+kubectl create ns tp1
+kubectl -n tp1 run client --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+kubectl -n tp1 run server --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+kubectl -n tp1 get pods -o wide
+```
+
+2. Relevez l'IP, le nœud, le CIDR de nœud et le CNI :
+
+```bash
+kubectl get nodes -o custom-columns=NODE:.metadata.name,PODCIDR:.spec.podCIDR
+kubectl get pods -A -o wide | grep -Ei 'calico|cilium|flannel|multus'
+kubectl -n tp1 exec client -- ip -br addr
+kubectl -n tp1 exec client -- ip route
+kubectl -n tp1 exec client -- cat /etc/resolv.conf
+```
+
+3. Testez la connectivité et la MTU :
+
+```bash
+IP=$(kubectl -n tp1 get pod server -o jsonpath='{.status.podIP}')
+kubectl -n tp1 exec client -- ping -c3 "$IP"
+kubectl -n tp1 exec client -- ping -M do -s 1472 -c2 "$IP"
+kubectl -n tp1 exec client -- curl -sS -m3 -o /dev/null -w '%{http_code}\n' "http://$IP:80" || true
+```
+
+4. Sur le nœud du client, identifiez le veth et capturez :
+
+```bash
+kubectl -n tp1 get pod client -o jsonpath='{.spec.nodeName}'; echo
+# Sur le nœud (remplacez cali* par l'interface du Pod)
+sudo ip -br link | grep -E 'cali|veth|lxc'
+sudo tcpdump -ni any -c 4 "host $IP and icmp" &
+kubectl -n tp1 exec client -- ping -c3 "$IP"
+wait
+```
+
+5. Provoquez une panne contrôlée : supprimez le Pod `server`, observez le temps de disparition de l'EndpointSlice et testez le Service si vous en créez un.
+
+### Partie B — Multus
+
+6. Installez Multus sur un cluster de lab, puis créez une NAD `macvlan` sur un réseau de lab (vérifiez d'abord l'interface et le range disponibles ; ne réutilisez pas un réseau de production).
+
+```bash
+kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
+kubectl apply -f - <<'EOF'
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: lab-macvlan
+  namespace: tp1
+spec:
+  config: |
+    {"cniVersion":"1.0.0","type":"macvlan","master":"eth0","mode":"bridge",
+     "ipam":{"type":"host-local","range":"172.30.0.0/24","gateway":"172.30.0.1"}}
+EOF
+```
+
+7. Créez un Pod avec l'annotation `k8s.v1.cni.cncf.io/networks: lab-macvlan` et vérifiez `ip -br addr`, l'annotation `network-status` et la joignabilité. Expliquez pourquoi la route par défaut reste sur `eth0` et comment router `172.30.0.0/24` via `net1`.
+
+8. Documentez : nom du CNI, mode de datapath, CIDR des nœuds, MTU observée, résultat des captures, erreurs éventuelles et correctif.
+
+### Critères de réussite
+
+- [ ] Vous avez identifié le CNI et son mode de datapath sans supposer.
+- [ ] Vous avez montré IP, route, DNS et MTU du Pod.
+- [ ] Vous avez capturé le trafic ICMP sur le nœud et dans le namespace.
+- [ ] Vous avez créé un Pod multi-interface et vérifié ses deux adresses.
+- [ ] Vous avez expliqué le chemin d'un paquet entre deux nœuds.
+
+## 1.9 Quiz
+
+1. Pourquoi une plage de Service CIDR ne doit-elle pas chevaucher le Pod CIDR ou le réseau de destination ?
+2. Que se passe-t-il si `net.ipv4.ip_forward=0` sur un nœud ?
+3. Quelles sont les quatre commandes principales de la spécification CNI et que doit garantir `DEL` ?
+4. Un `NetworkAttachmentDefinition` est créé dans le namespace `prod` ; un Pod dans `dev` peut-il l'utiliser sans référence explicite au namespace ? Pourquoi ?
+5. Pourquoi `macvlan` peut-il empêcher l'hôte de communiquer avec ses Pods ? Quelle alternative existe ?
+6. Un Pod joint le Service mais le serveur ne répond pas ; quelles vérifications faites-vous dans l'ordre ?
+7. Vous devez accueillir 400 nœuds avec 40 Pods chacun ; quel découpage du Pod CIDR proposez-vous ? Justifiez.
+
+<details>
+<summary>Réponses</summary>
+
+1. Le routage deviendrait ambigu : le nœud enverrait vers le Service des paquets destinés à une IP réelle (ou l'inverse), et les politiques NAT/sans NAT pourraient boucler.
+2. Les paquets entre deux interfaces du nœud ne sont pas routés : Pods sur des bridges ou nœuds différents ne communiquent pas, sauf si le trafic passe entièrement par un datapath qui n'utilise pas la pile de routage (eBPF native routing selon les cas) ou par encapsulation gérée au-delà.
+3. `ADD`, `DEL`, `CHECK`, `VERSION`. `DEL` doit être idempotente : supprimer un Pod déjà supprimé, une interface absente ou une IP déjà libérée ne doit pas échouer, et doit libérer l'IPAM.
+4. Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.
+5. macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. `ipvlan` (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.
+6. EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (`ss -lntp`), politique réseau, tables de routage et `tcpdump` des deux côtés.
+7. /18 pour 40 Pods : /18 offre 16 382 adresses, largement 400 nœuds dans un /16 (256 blocs /24 = 400 insuffisant). Choisir un Pod CIDR plus grand, par exemple /14, avec des blocs /24 (1 024 nœuds) ; vérifier le chevauchement et la compatibilité CNI.
+</details>

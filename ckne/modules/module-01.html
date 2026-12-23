@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 1 — Cœur réseau, CNI et IPAM — Kubernetes Networking — Préparation CKNE, édition décembre 2026.">
+<title>Module 1 — Cœur réseau, CNI et IPAM — Kubernetes Networking — Préparation CKNE</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Cœur réseau, CNI et IPAM</a>
+<ul class="toc-sub">
+<li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
+<li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
+<li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
+<li><a href="#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
+<li><a href="#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
+<li><a href="#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
+<li><a href="#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
+<li><a href="#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Service Networking, DNS et Gateway API</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
+<li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
+<li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
+<li><a href="module-02.html#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
+<li><a href="module-02.html#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
+<li><a href="module-02.html#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion avancée du trafic</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
+<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
+<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
+<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
+<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 — Egress contrôlé, BGP et multi-cluster</a></li>
+<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité réseau et politiques</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
+<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
+<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
+<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
+<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
+<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
+<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 — Zéro confiance, TLS et identité de charge</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Observabilité réseau</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
+<li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
+<li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
+<li><a href="module-05.html#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
+<li><a href="module-05.html#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
+<li><a href="module-05.html#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</a></li>
+<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKNE</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 — Questions courtes (30 points, 3 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 — Exercices pratiques (40 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 — Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
+<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle — Service, Deployment et NetworkPolicy</a></li>
+<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle — Gateway API avec TLS et redirection</a></li>
+<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle — Pod multi-interface</a></li>
+<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle — Egress gateway Cilium</a></li>
+<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle — PromQL d&#x27;alerte</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
+<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
+<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
+<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
+<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
+<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
+<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
+<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
+<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
+<li><a href="annexe-d.html#multus">Multus</a></li>
+<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
+<li><a href="annexe-d.html#politiques">Politiques</a></li>
+<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
+<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
+<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 — Incidents et postmortem</a></li>
+<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 — Cœur réseau, CNI et IPAM</span></p>
+<h1 id="module-1-cur-reseau-cni-et-ipam">Module 1 — Cœur réseau, CNI et IPAM</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
+<li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
+<li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
+<li><a href="#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
+<li><a href="#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
+<li><a href="#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
+<li><a href="#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
+<li><a href="#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="#19-quiz">1.9 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
+<strong>Prérequis</strong> : niveau CKA, Linux réseau, <code>ip</code>, <code>iptables</code>/<code>nftables</code>, <code>tcpdump</code>, <code>nsenter</code>.</p>
+<h2 id="11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</h2>
+<p>Kubernetes impose quatre règles : chaque Pod a une <strong>adresse IP unique dans le cluster</strong>, chaque Pod peut joindre tous les autres <strong>sans NAT</strong>, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la <strong>même adresse</strong>.</p>
+<p>Le cluster superpose trois plans d'adresses distincts.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Rôle</th>
+<th>Exemple</th>
+<th>Qui l'alloue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pod CIDR</strong> (cluster CIDR)</td>
+<td>Adresses des Pods</td>
+<td><code>10.244.0.0/16</code></td>
+<td>Le contrôleur ou le CNI selon le mode</td>
+</tr>
+<tr>
+<td><strong>Service CIDR</strong></td>
+<td>Adresses virtuelles des Services ClusterIP</td>
+<td><code>10.96.0.0/12</code></td>
+<td>kube-apiserver (<code>--service-cluster-ip-range</code>)</td>
+</tr>
+<tr>
+<td><strong>Node CIDR</strong></td>
+<td>Adresses des nœuds</td>
+<td><code>192.168.50.0/24</code></td>
+<td>L'infrastructure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ces plages <strong>ne doivent jamais se chevaucher</strong>, ni entre elles, ni avec les réseaux que les Pods doivent joindre (réseau d'entreprise, VPC, services externes, plage des métadonnées cloud <code>169.254.169.254</code>). Un chevauchement provoque des routes ambiguës : le paquet part vers le Pod au lieu du service, ou l'inverse.</p>
+<p>Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoit un bloc (<code>10.244.3.0/24</code> par exemple) et le CNI installe une route vers le bloc de chaque autre nœud. Les Pods d'un même nœud passent par le bridge local ; entre nœuds, le paquet est encapsulé (VXLAN, IPIP, Geneve, WireGuard) ou routé nativement (BGP, réseau L3 sous-jacent).</p>
+<h3 id="cycle-de-vie-dune-adresse-de-pod">Cycle de vie d'une adresse de Pod</h3>
+<pre><code class="language-text">scheduler → liaison Pod/nœud → kubelet → sandbox → CNI ADD → IP attribuée
+                                                    ↓
+                                           IPAM réserve, datapath installé
+</code></pre>
+<ol>
+<li>Le scheduler choisit un nœud.</li>
+<li>Le kubelet crée la sandbox : un namespace réseau et une interface loopback.</li>
+<li>Le kubelet appelle le binaire CNI configuré avec <code>ADD</code> et un identifiant de sandbox.</li>
+<li>Le plugin crée veth, bridge, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes.</li>
+<li>Le kubelet crée les conteneurs et la sandbox est prête.</li>
+<li>À la suppression, <code>DEL</code> libère l'interface et l'IPAM récupère l'adresse.</li>
+</ol>
+<blockquote>
+<p><strong>À l'examen</strong>
+Une tâche « le Pod n'a pas de connectivité » peut venir d'une IPAM épuisée, d'un CNI en échec, d'une politique, d'un DNS ou d'une route. Le symptôme visible est identique ; la méthode de diagnostic doit discriminer la couche.</p>
+</blockquote>
+<h2 id="12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</h2>
+<h3 id="namespaces-veth-et-bridge">Namespaces, veth et bridge</h3>
+<p>Un conteneur vit dans un namespace réseau : interfaces, routes, règles, sockets et compteurs conntrack lui sont propres. Le kubelet le manipule souvent via <code>nsenter -t &lt;pid&gt; -n</code>. Un Pod n'a pas de processus PID utilisable dans un nœud distant : sur le nœud, on retrouve le namespace du Pod via <code>/var/run/netns/cni-*</code> ou via le conteneur <code>pause</code>.</p>
+<pre><code class="language-bash"># Sur le nœud, lister les namespaces réseau des Pods vus par CRI
+sudo crictl pods
+sudo crictl inspectp &lt;pod-id&gt; | jq -r '.info.pid' 2&gt;/dev/null
+# ou en cgroup v2, retrouver le PID d'un conteneur pause
+ps -ef | grep -E 'pause|/pause' | head
+
+# Entrer dans le namespace et examiner interface, routes, voisins
+sudo nsenter -t &lt;pid&gt; -n ip -br addr
+sudo nsenter -t &lt;pid&gt; -n ip route
+sudo nsenter -t &lt;pid&gt; -n ip neigh
+sudo nsenter -t &lt;pid&gt; -n ss -lntup
+</code></pre>
+<p>Côté hôte, le pair veth du Pod est visible avec <code>ip -br link</code> (souvent <code>lxc*</code>, <code>veth*</code> ou <code>cali*</code>). Son index :</p>
+<pre><code class="language-bash">ip -d link show cali1234abcd
+ip link show | grep -E '^[0-9]+:' | head
+cat /sys/class/net/cali1234abcd/iflink    # index de l'extrémité Pod
+</code></pre>
+<p>Un bridge local (<code>cni0</code>, <code>docker0</code>, <code>br-*</code>) relie les veth des Pods d'un même nœud. Un bridge n'a pas de routage par lui-même : il faut une IP sur une interface du bridge, une route dans le Pod via cette IP, et une route de retour sur le nœud.</p>
+<h3 id="routage">Routage</h3>
+<pre><code class="language-bash">ip route show table main
+ip route get 10.244.2.7
+ip -4 route show default
+ip rule show
+sysctl net.ipv4.ip_forward
+</code></pre>
+<p><code>net.ipv4.ip_forward=1</code> est nécessaire sur le nœud pour router entre interfaces. Le paquet d'un Pod vers un autre nœud suit : route du Pod → passerelle (IP du bridge ou adresse de lien) → table du nœud → route du bloc Pod distant → interface physique ou tunnel.</p>
+<h3 id="iptables-nftables-et-conntrack">iptables, nftables et conntrack</h3>
+<p>Selon la version de kube-proxy et la distribution, les règles peuvent être en <strong>iptables legacy</strong>, <strong>iptables-nft</strong>, <strong>nftables</strong> natif, en <strong>IPVS</strong>, ou remplacées par un datapath <strong>eBPF</strong>. Ne supposez jamais le mode : observez.</p>
+<pre><code class="language-bash"># Mode de kube-proxy
+kubectl -n kube-system get configmap kube-proxy -o yaml | grep 'mode:'
+# Compter les règles (attention : peut être très volumineux)
+sudo iptables-save | wc -l
+sudo iptables -t nat -S KUBE-SERVICES | head -40
+sudo nft list tables
+# Conntrack : suivre les traductions
+sudo conntrack -L -p tcp --orig-port-dst 80 2&gt;/dev/null | head
+sudo conntrack -S
+</code></pre>
+<p>Le conntrack est le point de corrélation entre NAT de Service, politiques de trafic et retours asymétriques. Une entrée <code>ESTABLISHED</code> vers une IP de Pod inexistante est un symptôme classique d'EndpointSlice obsolète ou de Service sans endpoint.</p>
+<h3 id="mtu">MTU</h3>
+<p>Chaque encapsulation (VXLAN = +50 octets, IPIP = +20, WireGuard = +60 à 80, Geneve = +50) réduit la MTU utile. Une MTU mal réglée bloque les gros paquets et les handshakes TLS : <code>curl</code> échoue sur les réponses volumineuses, DNS (souvent UDP 512/1232 octets) passe, <code>ping -M do</code> révèle la limite.</p>
+<pre><code class="language-bash">ip link show eth0 | grep mtu
+ip link show cni0 | grep mtu
+ping -M do -s 1472 10.244.2.7    # 1500 - 20 (IP) - 8 (ICMP)
+ping -M do -s 1432 10.244.2.7    # 1460 = 1500 - 40 VXLAN/IPv4
+</code></pre>
+<p>Pour une MTU physique 1500 : bridge local 1500, VXLAN 1450 (1500 - 50) voire 1400 si surcharge ; WireGuard 1420 (1500 - 60 - 20 pour IP externe) selon l'implémentation. Calico et Cilium exposent la MTU dans leurs CNI networks/ConfigMap ou en mode auto.</p>
+<blockquote>
+<p><strong>Piège</strong>
+<code>ip route get</code> affiche le chemin, pas nécessairement que le paquet l'emprunte : règles <code>ip rule</code>, VRF, table personnalisée ou route dans un autre namespace peuvent modifier le résultat. Vérifiez les tables si le résultat vous surprend.</p>
+</blockquote>
+<h2 id="13-la-specification-cni">1.3 La spécification CNI</h2>
+<p>CNI (Container Network Interface) est une <strong>spécification d'exécutable</strong> : le kubelet (ou le CRI) appelle un binaire avec des variables d'environnement et un document JSON d'entrée, et lit un document JSON de sortie. Un plugin n'est pas un composant Kubernetes persistant qui « possède » le réseau ; c'est un appel de commande idempotent sur un nœud.</p>
+<h3 id="commandes">Commandes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADD</code></td>
+<td>Attacher une interface au namespace, attribuer une IP, configurer le datapath</td>
+</tr>
+<tr>
+<td><code>DEL</code></td>
+<td>Détacher, libérer l'IP, supprimer les règles ; doit être idempotente</td>
+</tr>
+<tr>
+<td><code>CHECK</code></td>
+<td>Vérifier l'état attendu depuis la 1.0 (optionnel mais recommandé)</td>
+</tr>
+<tr>
+<td><code>VERSION</code></td>
+<td>Renvoyer la version de la spec supportée</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le kubelet passe notamment <code>CNI_COMMAND</code>, <code>CNI_CONTAINERID</code>, <code>CNI_NETNS</code>, <code>CNI_IFNAME</code> (souvent <code>eth0</code>), <code>CNI_PATH</code> (répertoire des binaires) et <code>CNI_ARGS</code> (<code>K8S_POD_NAMESPACE</code>, <code>K8S_POD_NAME</code>, <code>K8S_POD_INFRA_CONTAINER_ID</code>).</p>
+<h3 id="configuration">Configuration</h3>
+<p>Le CNI par défaut se trouve dans <code>/etc/cni/net.d/</code> ; les binaires dans <code>/opt/cni/bin/</code>. Un fichier <code>10-xxx.conflist</code> décrit une <strong>chaîne</strong> de plugins.</p>
+<pre><code class="language-json">{
+  &quot;cniVersion&quot;: &quot;1.0.0&quot;,
+  &quot;name&quot;: &quot;lab-net&quot;,
+  &quot;plugins&quot;: [
+    {
+      &quot;type&quot;: &quot;bridge&quot;,
+      &quot;bridge&quot;: &quot;cni0&quot;,
+      &quot;isGateway&quot;: true,
+      &quot;ipMasq&quot;: true,
+      &quot;hairpinMode&quot;: true,
+      &quot;ipam&quot;: {
+        &quot;type&quot;: &quot;host-local&quot;,
+        &quot;ranges&quot;: [[{ &quot;subnet&quot;: &quot;10.244.1.0/24&quot;, &quot;gateway&quot;: &quot;10.244.1.1&quot; }]],
+        &quot;routes&quot;: [{ &quot;dst&quot;: &quot;0.0.0.0/0&quot; }]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;portmap&quot;,
+      &quot;capabilities&quot;: { &quot;portMappings&quot;: true }
+    }
+  ]
+}
+</code></pre>
+<p>Un plugin peut être <strong>châiné</strong> : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). <code>portmap</code> implémente <code>hostPort</code> ; il exige que le plugin précédent déclare la capacité <code>portMappings</code>. La sortie du <code>ADD</code> est un objet <code>result</code> avec <code>cniVersion</code>, <code>interfaces</code>, <code>ips</code>, <code>routes</code> et éventuellement <code>dns</code>.</p>
+<pre><code class="language-bash"># Inspecter la configuration réellement déployée sur un nœud
+sudo ls -l /etc/cni/net.d/
+sudo jq . /etc/cni/net.d/*.conflist 2&gt;/dev/null | head -80
+ls -l /opt/cni/bin/
+# Tester un plugin seul dans un namespace jetable (exemple bridge)
+sudo ip netns add demo
+sudo CNI_COMMAND=ADD CNI_CONTAINERID=demo1 CNI_NETNS=/var/run/netns/demo \
+  CNI_IFNAME=eth0 CNI_PATH=/opt/cni/bin \
+  /opt/cni/bin/bridge &lt; /etc/cni/net.d/10-lab.conflist
+sudo ip netns del demo
+</code></pre>
+<p>L'écriture d'un <code>conflist</code> manuel est un excellent TP, mais en production on installe le manifeste du CNI (DaemonSet + CRD + ConfigMap) ou un chart Helm, puis on vérifie les pods du namespace <code>kube-system</code> et les fichiers réellement déposés.</p>
+<h3 id="ou-trouver-les-journaux-cni">Où trouver les journaux CNI</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Emplacement</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>journalctl -u kubelet -u containerd</code></td>
+<td>Erreurs d'appel CNI, sandbox, image pull, mount</td>
+</tr>
+<tr>
+<td><code>/var/log/pods/&lt;ns&gt;_&lt;pod&gt;_&lt;uid&gt;/&lt;container&gt;/*.log</code></td>
+<td>Journaux des conteneurs, dont le pod CNI</td>
+</tr>
+<tr>
+<td><code>kubectl -n kube-system logs ds/&lt;cni&gt; -c &lt;container&gt;</code></td>
+<td>Logs du DaemonSet CNI (souvent <code>calico-node</code>, <code>cilium-agent</code>, <code>kube-flannel</code>, <code>antrea-agent</code>)</td>
+</tr>
+<tr>
+<td><code>/var/lib/cni/</code>, <code>/var/lib/calico/</code>, <code>/var/run/calico/</code></td>
+<td>État local CNI selon le plugin</td>
+</tr>
+<tr>
+<td><code>kubectl describe pod</code> / <code>kubectl get events</code></td>
+<td><code>FailedCreatePodSandBox</code>, <code>failed to setup network</code>, IP pool exhausted</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Plugin</th>
+<th>Datapath</th>
+<th>Forces</th>
+<th>Points d'attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>bridge + host-local</strong></td>
+<td>Bridge Linux + iptables</td>
+<td>Pédagogique, maîtrisable, aucun composant</td>
+<td>Pas de multi-nœud prêt à l'emploi, IPAM local, à réserver au lab</td>
+</tr>
+<tr>
+<td><strong>Calico</strong></td>
+<td>Routage L3, BGP ou encapsulation IPIP/VXLAN, eBPF optionnel</td>
+<td>Politiques riches, BGP, IPPools, mode route</td>
+<td>ASN/peering, pools, encapsulation, MTU, Felix/health</td>
+</tr>
+<tr>
+<td><strong>Cilium</strong></td>
+<td>eBPF, tunnels ou native routing, LB eBPF</td>
+<td>Observabilité Hubble, NetworkPolicy L7, cluster mesh, Gateway API</td>
+<td>Version noyau, modes d'IPAM, remplacement de kube-proxy, CRD</td>
+</tr>
+<tr>
+<td><strong>Flannel</strong></td>
+<td>VXLAN, host-gw, WireGuard</td>
+<td>Simple, léger</td>
+<td>Pas de NetworkPolicynative, fonctionnalités limitées</td>
+</tr>
+<tr>
+<td><strong>Antrea</strong></td>
+<td>Open vSwitch, ou eBPF</td>
+<td>Politiques, observabilité, multi-cluster</td>
+<td>OVS, certificats, CRD</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tous doivent respecter le modèle réseau Kubernetes. La certification ne vous demande pas de réécrire un CNI, mais de <strong>vérifier qu'il fonctionne</strong>, de lire sa configuration, de comprendre son mode d'IPAM et de diagnostiquer un Pod.</p>
+<h3 id="verifications-de-base">Vérifications de base</h3>
+<pre><code class="language-bash"># Pods système du CNI
+kubectl -n kube-system get pods -o wide | grep -Ei 'calico|cilium|flannel|antrea'
+# DaemonSet disponible et prêt sur chaque nœud
+kubectl -n kube-system get ds
+# Configuration CNI sur le nœud
+sudo ls /etc/cni/net.d/
+# CIDR des Pods et mode d'IPAM selon le CNI
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{&quot; podCIDR=&quot;}{.spec.podCIDR}{&quot; &quot;}{.spec.podCIDRs}{&quot;\n&quot;}{end}'
+</code></pre>
+<p>Avec Calico :</p>
+<pre><code class="language-bash">kubectl get ippools.crd.projectcalico.org -o wide
+kubectl get ipamblocks.crd.projectcalico.org -o wide | head
+kubectl get felixconfiguration default -o yaml | grep -E 'ipipEnabled|vxlanEnabled|bpfEnabled|mtu' -A1
+kubectl -n kube-system logs ds/calico-node -c calico-node --tail=100 | grep -Ei 'error|fail|BGP'
+kubectl get bgpconfiguration default -o yaml
+</code></pre>
+<p>Avec Cilium :</p>
+<pre><code class="language-bash">kubectl -n kube-system get cm cilium-config -o yaml | grep -E 'ipam|routing-mode|tunnel|kube-proxy|mtu'
+kubectl -n kube-system exec ds/cilium -- cilium status --verbose
+kubectl -n kube-system exec ds/cilium -- cilium ip list | head
+kubectl -n kube-system exec ds/cilium -- cilium service list
+kubectl -n kube-system exec ds/cilium -- cilium bpf tunnel list
+</code></pre>
+<blockquote>
+<p><strong>À l'examen</strong>
+Sachez lire <code>cilium status</code> et les événements d'un pod CNI sans dépendre d'Internet. Les commandes <code>cilium</code> sont disponibles dans le conteneur agent ; pour Calico, <code>calicoctl</code> n'est pas toujours installé, mais les CRD et les logs le sont.</p>
+</blockquote>
+<h2 id="15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</h2>
+<p>L'IPAM (IP Address Management) attribue, réserve et libère les adresses des Pods. Trois familles :</p>
+<ol>
+<li><strong>IPAM local au nœud</strong> (<code>host-local</code>) : chaque nœud possède un bloc fixe, alloué par le contrôleur. Simple, mais un nœud peut être plein alors que d'autres ont de la place.</li>
+<li><strong>IPAM distribué avec blocs</strong> (Calico IPPools/Ipamblocks, Cilium cluster-pool) : les blocs sont pris dans un pool et attribués dynamiquement aux nœuds ; meilleure utilisation.</li>
+<li><strong>IPAM cloud/NIC</strong> (Cilium ENI/Azure IPAM, Calico AWS) : les IP sont des adresses d'interfaces cloud attachées aux nœuds ; la plage et le nombre d'IP sont limités par le cloud.</li>
+</ol>
+<h3 id="dimensionner-un-pod-cidr">Dimensionner un Pod CIDR</h3>
+<p>Pour un CIDR <code>10.244.0.0/16</code> :</p>
+<ul>
+<li>65 536 adresses, dont 2 réservées par sous-réseau (adresse réseau et broadcast pour IPv4).</li>
+<li>Avec des blocs <code>/24</code> par nœud : <strong>256 nœuds</strong>, <strong>254 Pods utilisables par nœud</strong> maximum.</li>
+<li>Avec des blocs <code>/26</code> : <strong>1 024 nœuds</strong>, 62 Pods utilisables par nœud.</li>
+<li>Attention aux adresses réservées par le CNI (passerelle, premier IP, IP de service) et à la réutilisation.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Bloc nœud</th>
+<th>Nœuds max dans /16</th>
+<th>Pods max par nœud (théorique)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Petits labs</td>
+<td>/24</td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td>Cluster moyen</td>
+<td>/24</td>
+<td>256</td>
+<td>254</td>
+</tr>
+<tr>
+<td>Très grand nombre de nœuds</td>
+<td>/26</td>
+<td>1 024</td>
+<td>62</td>
+</tr>
+<tr>
+<td>Très grands nœuds</td>
+<td>/22</td>
+<td>64</td>
+<td>1 022</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le nombre de Pods par nœud est aussi limité par <code>--max-pods</code> de kubelet, la mémoire et les CIDR. Calico accepte un <code>blockSize</code> par IPPool (par défaut /26 dans les installations récentes) ; un pool <code>/16</code> avec blockSize 26 donne 1 024 blocs. Cilium <code>cluster-pool</code> a <code>cluster-pool-ipv4-cidr</code> et <code>cluster-pool-ipv4-mask-size</code> (par défaut /24 par nœud).</p>
+<pre><code class="language-bash"># Voir la consommation IPAM réelle
+# Calico
+kubectl get ipamblocks.crd.projectcalico.org -o custom-columns=BLOCK:.cidr,STATE:.spec,NAME:.metadata.name | head
+# Cilium
+kubectl -n kube-system exec ds/cilium -- cilium ipam status 2&gt;/dev/null
+kubectl -n kube-system exec ds/cilium -- cilium status | grep -i ipam
+</code></pre>
+<h3 id="ipv6-et-dual-stack">IPv6 et dual-stack</h3>
+<p>Le dual-stack attribue une IPv4 et une IPv6 au Pod. Points vérifiés :</p>
+<ul>
+<li>kube-apiserver : <code>--service-cluster-ip-range=10.96.0.0/12,fd00:10:96::/112</code> (selon le plan).</li>
+<li>kube-controller-manager : <code>--cluster-cidr=10.244.0.0/16,fd00:10:244::/56</code> et <code>--node-cidr-mask-size-ipv4</code>/<code>-ipv6</code>.</li>
+<li>kubelet : <code>--node-ip</code> ou détection automatique.</li>
+<li>Le CNI doit être en mode dual-stack (Calico, Cilium, Flannel récent).</li>
+<li>Les Services ont un <code>ipFamilies: [IPv4, IPv6]</code> et un <code>ipFamilyPolicy: RequireDualStack</code> / <code>PreferDualStack</code>.</li>
+<li>Les NetworkPolicy et les ACL doivent autoriser les deux familles ; ne recopiez pas une politique IPv4 en oubliant IPv6.</li>
+</ul>
+<pre><code class="language-bash">kubectl get svc kubernetes -o yaml | grep -A4 ipFamilies
+kubectl get pods -o wide
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{&quot; &quot;}{.spec.podCIDRs}{&quot;\n&quot;}{end}'
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+Agrandir un Pod CIDR n'est pas une opération anodine : on ne peut pas ajouter un bloc à un pool existant si le bloc chevauche déjà des allocations, et changer le Service CIDR impose de reconfigurer l'apiserver et les composants. En examen, vérifiez les plages existantes avant de créer un IPPool ou un PodCIDR.</p>
+</blockquote>
+<h2 id="16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</h2>
+<p>Un Pod normal a une seule interface <code>eth0</code>, attribuée par le CNI par défaut. Certaines charges ont besoin de plusieurs réseaux : un plan de gestion et un plan de données, un réseau de stockage, un réseau SR-IOV/DPDK pour les fonctions réseau, une interface dédiée à un partenaire.</p>
+<p><strong>Multus</strong> est un méta-plugin CNI : il lit des CRD <code>NetworkAttachmentDefinition</code> (NAD) et appelle un ou plusieurs plugins pour créer des interfaces supplémentaires. L'interface <code>eth0</code> reste le réseau par défaut ; les interfaces ajoutées sont nommées <code>net1</code>, <code>net2</code>, etc., ou selon <code>interface</code> dans l'annotation.</p>
+<h3 id="installation">Installation</h3>
+<pre><code class="language-bash"># Exemple avec le manifeste officiel (vérifier la version avant utilisation)
+kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset.yml
+kubectl -n kube-system get pods -l app=multus
+kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
+</code></pre>
+<p>Le DaemonSet installe le binaire Multus et configure <code>/etc/cni/net.d/00-multus.conf</code> pour que le kubelet appelle Multus comme CNI principal. Vérifiez que le fichier est bien le premier dans l'ordre lexicographique ; sinon le CNI par défaut sera utilisé et les annotations ignorées.</p>
+<h3 id="declarer-un-reseau">Déclarer un réseau</h3>
+<pre><code class="language-yaml">apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: vlan-100
+  namespace: demo
+spec:
+  config: |
+    {
+      &quot;cniVersion&quot;: &quot;1.0.0&quot;,
+      &quot;type&quot;: &quot;macvlan&quot;,
+      &quot;master&quot;: &quot;eth1&quot;,
+      &quot;mode&quot;: &quot;bridge&quot;,
+      &quot;ipam&quot;: {
+        &quot;type&quot;: &quot;whereabouts&quot;,
+        &quot;range&quot;: &quot;192.168.100.0/24&quot;,
+        &quot;gateway&quot;: &quot;192.168.100.1&quot;
+      }
+    }
+</code></pre>
+<p><code>whereabouts</code> est un plugin IPAM distribué qui évite les doublons d'IP entre nœuds pour un même range. Sans lui, <code>host-local</code> convient à un réseau limité à un nœud. <code>ipvlan</code> est préférable à <code>macvlan</code> quand la carte parente ou le switch n'acceptent pas les MAC multiples (macvlan exige parfois le mode promiscuous et limite la communication hôte↔Pod). <code>sriov</code> nécessite des VF SR-IOV, un device plugin et une configuration spécifique.</p>
+<h3 id="attacher-au-pod">Attacher au Pod</h3>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: multi
+  namespace: demo
+  annotations:
+    k8s.v1.cni.cncf.io/networks: vlan-100
+spec:
+  containers:
+  - name: app
+    image: ghcr.io/nicolaka/netshoot
+    command: [&quot;sleep&quot;, &quot;infinity&quot;]
+</code></pre>
+<p>Pour des réglages fins (IP statique, interface renommée, routes), l'annotation accepte un JSON :</p>
+<pre><code class="language-yaml">metadata:
+  annotations:
+    k8s.v1.cni.cncf.io/networks: |
+      [
+        {
+          &quot;name&quot;: &quot;vlan-100&quot;,
+          &quot;namespace&quot;: &quot;demo&quot;,
+          &quot;interface&quot;: &quot;net1&quot;,
+          &quot;ips&quot;: [&quot;192.168.100.50/24&quot;],
+          &quot;gateways&quot;: [&quot;192.168.100.1&quot;]
+        }
+      ]
+</code></pre>
+<p>Vérification :</p>
+<pre><code class="language-bash">kubectl get pod multi -o jsonpath='{.metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}' | jq
+kubectl exec multi -- ip -br addr
+kubectl exec multi -- ip route
+</code></pre>
+<p>La route par défaut reste sur <code>eth0</code> en général. Pour sortir par <code>net1</code>, ajoutez une route (souvent via un initContainer ou un CNI tuning/route) ou une politique de routage. Un Pod multi-homed ne devient pas automatiquement un routeur : <code>net.ipv4.ip_forward</code> dans le Pod et des routes de retour sont nécessaires.</p>
+<blockquote>
+<p><strong>À l'examen</strong>
+Un Pod avec une NAD inexistante reste en <code>ContainerCreating</code> avec un événement <code>failed to find network attachment definition</code>. Un plugin <code>macvlan</code> sans <code>master</code> ou avec une interface absente échoue au moment de l'ADD. Lisez les événements et les logs Multus avant de modifier le YAML.</p>
+</blockquote>
+<h2 id="17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</h2>
+<p>Face à un Pod injoignable, procédez dans cet ordre : état de l'objet, réseau du Pod, nommage/DNS, adressage/route, datapath local, datapath inter-nœuds, politique, Service.</p>
+<pre><code class="language-bash">kubectl get pod -o wide -n demo
+kubectl describe pod -n demo
+kubectl get events -n demo --sort-by=.lastTimestamp | tail -30
+kubectl exec -n demo deploy/client -- ping -c2 10.244.2.7
+kubectl exec -n demo deploy/client -- ip -br addr
+kubectl exec -n demo deploy/client -- ip route
+kubectl exec -n demo deploy/client -- cat /etc/resolv.conf
+kubectl exec -n demo deploy/client -- getent hosts server.demo.svc.cluster.local
+kubectl exec -n demo deploy/client -- curl -sS -m2 http://server.demo.svc.cluster.local
+</code></pre>
+<p>Si le nom DNS échoue mais l'IP fonctionne, le problème est DNS (module 2). Si ni l'un ni l'autre ne fonctionne, comparez avec un Pod du même nœud et un Pod d'un autre nœud. Cette comparaison localise immédiatement le plan fautif.</p>
+<h3 id="capture-ciblee">Capture ciblée</h3>
+<pre><code class="language-bash"># Sur le nœud du Pod client
+sudo tcpdump -ni any -c 20 'host 10.244.2.7 and icmp'
+# Sur l'interface veth du Pod (côté hôte)
+sudo tcpdump -ni cali1234abcd -c 20 'icmp or arp'
+# Entrer dans le namespace du Pod pour voir la réception réelle
+sudo nsenter -t &lt;pid&gt; -n tcpdump -ni eth0 -c 20 icmp
+</code></pre>
+<p>Un paquet visible sur <code>cali*</code> côté hôte mais absent dans le namespace Pod indique un problème d'interface, de bridge ou de filtrage local. Visible sur le client mais pas sur le serveur : encapsulation, route, MTU, règle intermédiaire ou politique sur le nœud destination.</p>
+<h3 id="points-de-controle-typiques">Points de contrôle typiques</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Première vérification</th>
+<th>Cause fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod jamais <code>Running</code></td>
+<td><code>kubectl describe pod</code>, logs CNI</td>
+<td>IPAM épuisé, binaire CNI absent, netns, CNI plugin en CrashLoop</td>
+</tr>
+<tr>
+<td>Pod sans IP</td>
+<td><code>kubectl get pod -o wide</code>, événements</td>
+<td>CNI non configuré, NAD invalide</td>
+</tr>
+<tr>
+<td>Ping Pod même nœud KO</td>
+<td><code>ip -br addr</code>, bridge, <code>ip route</code></td>
+<td><code>ip_forward</code> à 0, bridge down, pare-feu hôte, veth</td>
+</tr>
+<tr>
+<td>Ping Pod autre nœud KO</td>
+<td>routes du nœud, tunnel, MTU, <code>tcpdump</code></td>
+<td>route manquante, mauvais CIDR, tunnel down, pare-feu cloud</td>
+</tr>
+<tr>
+<td>Gros paquets bloqués</td>
+<td><code>ping -M do</code>, MTU Pod/nœud</td>
+<td>MTU sous-estimée pour VXLAN/WireGuard</td>
+</tr>
+<tr>
+<td>DNS KO seulement</td>
+<td><code>/etc/resolv.conf</code>, EndpointSlice CoreDNS, port 53</td>
+<td>CoreDNS, politiques bloquant 53, <code>ndots</code> élevé</td>
+</tr>
+<tr>
+<td>Service KO, Pods OK</td>
+<td>EndpointSlice, kube-proxy, conntrack</td>
+<td>mauvais selector, port cible, règles, IPVS</td>
+</tr>
+<tr>
+<td>Trafic asymétrique</td>
+<td><code>tcpdump</code> client/serveur, <code>conntrack</code>, <code>rp_filter</code></td>
+<td>retour par autre chemin, nat, routage multi-chemins</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="verifier-un-cni-au-dela-de-linstinct">Vérifier un CNI au-delà de l'instinct</h3>
+<ul>
+<li><strong>Contrôleur CNI</strong> : pods en <code>Running</code> et <code>Ready</code> sur chaque nœud, pas seulement le leader.</li>
+<li><strong>Certificats</strong> : les composants CNI ont des secrets TLS ; un certificat expiré coupe la communication agent/contrôleur.</li>
+<li><strong>Ressources</strong> : CPU/mémoire du DaemonSet, nombre de flux, épuisement des maps eBPF (Cilium), nœuds en <code>NotReady</code>.</li>
+<li><strong>Version et compatibilité</strong> : noyau, mode de kube-proxy, version de Kubernetes, fonctionnalités activées.</li>
+<li><strong>MTU</strong> : sur les nœuds et dans les interfaces CNI ; incohérence = perte silencieuse des gros paquets.</li>
+</ul>
+<blockquote>
+<p><strong>Méthode d'examen</strong>
+Avant de modifier, <strong>constatez</strong> ; après avoir modifié, <strong>vérifiez avec une commande</strong>. Un <code>kubectl apply</code> qui réussit ne prouve pas que le trafic passe. Préparez une commande de test reproductible (ping, curl, <code>tcpdump -c</code>) et notez l'état initial pour pouvoir revenir.</p>
+</blockquote>
+<h2 id="18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 — Rayons X d'un Pod, CNI, Multus et capture</h2>
+<p><strong>Objectif</strong> : observer de bout en bout le réseau d'un Pod et créer un Pod à deux interfaces.
+<strong>Durée</strong> : 50 à 70 minutes. <strong>Cluster</strong> : kind ou k3s à 2 nœuds avec Calico ou Cilium (adaptez les noms d'interface). Ne réalisez la partie Multus que sur un cluster de lab.</p>
+<h3 id="partie-a-observer">Partie A — Observer</h3>
+<ol>
+<li>Déployez deux Pods et notez leurs nœuds :</li>
+</ol>
+<pre><code class="language-bash">kubectl create ns tp1
+kubectl -n tp1 run client --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+kubectl -n tp1 run server --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+kubectl -n tp1 get pods -o wide
+</code></pre>
+<ol start="2">
+<li>Relevez l'IP, le nœud, le CIDR de nœud et le CNI :</li>
+</ol>
+<pre><code class="language-bash">kubectl get nodes -o custom-columns=NODE:.metadata.name,PODCIDR:.spec.podCIDR
+kubectl get pods -A -o wide | grep -Ei 'calico|cilium|flannel|multus'
+kubectl -n tp1 exec client -- ip -br addr
+kubectl -n tp1 exec client -- ip route
+kubectl -n tp1 exec client -- cat /etc/resolv.conf
+</code></pre>
+<ol start="3">
+<li>Testez la connectivité et la MTU :</li>
+</ol>
+<pre><code class="language-bash">IP=$(kubectl -n tp1 get pod server -o jsonpath='{.status.podIP}')
+kubectl -n tp1 exec client -- ping -c3 &quot;$IP&quot;
+kubectl -n tp1 exec client -- ping -M do -s 1472 -c2 &quot;$IP&quot;
+kubectl -n tp1 exec client -- curl -sS -m3 -o /dev/null -w '%{http_code}\n' &quot;http://$IP:80&quot; || true
+</code></pre>
+<ol start="4">
+<li>Sur le nœud du client, identifiez le veth et capturez :</li>
+</ol>
+<pre><code class="language-bash">kubectl -n tp1 get pod client -o jsonpath='{.spec.nodeName}'; echo
+# Sur le nœud (remplacez cali* par l'interface du Pod)
+sudo ip -br link | grep -E 'cali|veth|lxc'
+sudo tcpdump -ni any -c 4 &quot;host $IP and icmp&quot; &amp;
+kubectl -n tp1 exec client -- ping -c3 &quot;$IP&quot;
+wait
+</code></pre>
+<ol start="5">
+<li>Provoquez une panne contrôlée : supprimez le Pod <code>server</code>, observez le temps de disparition de l'EndpointSlice et testez le Service si vous en créez un.</li>
+</ol>
+<h3 id="partie-b-multus">Partie B — Multus</h3>
+<ol start="6">
+<li>Installez Multus sur un cluster de lab, puis créez une NAD <code>macvlan</code> sur un réseau de lab (vérifiez d'abord l'interface et le range disponibles ; ne réutilisez pas un réseau de production).</li>
+</ol>
+<pre><code class="language-bash">kubectl get crd network-attachment-definitions.k8s.cni.cncf.io
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: lab-macvlan
+  namespace: tp1
+spec:
+  config: |
+    {&quot;cniVersion&quot;:&quot;1.0.0&quot;,&quot;type&quot;:&quot;macvlan&quot;,&quot;master&quot;:&quot;eth0&quot;,&quot;mode&quot;:&quot;bridge&quot;,
+     &quot;ipam&quot;:{&quot;type&quot;:&quot;host-local&quot;,&quot;range&quot;:&quot;172.30.0.0/24&quot;,&quot;gateway&quot;:&quot;172.30.0.1&quot;}}
+EOF
+</code></pre>
+<ol start="7">
+<li>
+<p>Créez un Pod avec l'annotation <code>k8s.v1.cni.cncf.io/networks: lab-macvlan</code> et vérifiez <code>ip -br addr</code>, l'annotation <code>network-status</code> et la joignabilité. Expliquez pourquoi la route par défaut reste sur <code>eth0</code> et comment router <code>172.30.0.0/24</code> via <code>net1</code>.</p>
+</li>
+<li>
+<p>Documentez : nom du CNI, mode de datapath, CIDR des nœuds, MTU observée, résultat des captures, erreurs éventuelles et correctif.</p>
+</li>
+</ol>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Vous avez identifié le CNI et son mode de datapath sans supposer.</li>
+<li>[ ] Vous avez montré IP, route, DNS et MTU du Pod.</li>
+<li>[ ] Vous avez capturé le trafic ICMP sur le nœud et dans le namespace.</li>
+<li>[ ] Vous avez créé un Pod multi-interface et vérifié ses deux adresses.</li>
+<li>[ ] Vous avez expliqué le chemin d'un paquet entre deux nœuds.</li>
+</ul>
+<h2 id="19-quiz">1.9 Quiz</h2>
+<ol>
+<li>Pourquoi une plage de Service CIDR ne doit-elle pas chevaucher le Pod CIDR ou le réseau de destination ?</li>
+<li>Que se passe-t-il si <code>net.ipv4.ip_forward=0</code> sur un nœud ?</li>
+<li>Quelles sont les quatre commandes principales de la spécification CNI et que doit garantir <code>DEL</code> ?</li>
+<li>Un <code>NetworkAttachmentDefinition</code> est créé dans le namespace <code>prod</code> ; un Pod dans <code>dev</code> peut-il l'utiliser sans référence explicite au namespace ? Pourquoi ?</li>
+<li>Pourquoi <code>macvlan</code> peut-il empêcher l'hôte de communiquer avec ses Pods ? Quelle alternative existe ?</li>
+<li>Un Pod joint le Service mais le serveur ne répond pas ; quelles vérifications faites-vous dans l'ordre ?</li>
+<li>Vous devez accueillir 400 nœuds avec 40 Pods chacun ; quel découpage du Pod CIDR proposez-vous ? Justifiez.</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Le routage deviendrait ambigu : le nœud enverrait vers le Service des paquets destinés à une IP réelle (ou l'inverse), et les politiques NAT/sans NAT pourraient boucler.
+2. Les paquets entre deux interfaces du nœud ne sont pas routés : Pods sur des bridges ou nœuds différents ne communiquent pas, sauf si le trafic passe entièrement par un datapath qui n'utilise pas la pile de routage (eBPF native routing selon les cas) ou par encapsulation gérée au-delà.
+3. `ADD`, `DEL`, `CHECK`, `VERSION`. `DEL` doit être idempotente : supprimer un Pod déjà supprimé, une interface absente ou une IP déjà libérée ne doit pas échouer, et doit libérer l'IPAM.
+4. Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.
+5. macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. `ipvlan` (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.
+6. EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (`ss -lntp`), politique réseau, tables de routage et `tcpdump` des deux côtés.
+7. /18 pour 40 Pods : /18 offre 16 382 adresses, largement 400 nœuds dans un /16 (256 blocs /24 = 400 insuffisant). Choisir un Pod CIDR plus grand, par exemple /14, avec des blocs /24 (1 024 nœuds) ; vérifier le chevauchement et la compatibilité CNI.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Service Networking, DNS et Gateway API →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Kubernetes Networking — Préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

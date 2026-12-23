@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Ingénierie en pratique — plateforme de formations techniques pour ingénieurs seniors : CPU et HFT, mémoire Linux et cgroups, Rust, DevSecOps, performance et systèmes.">
+<meta name="description" content="Ingénierie en pratique — plateforme de formations techniques pour ingénieurs seniors : CPU et HFT, mémoire Linux et cgroups, Rust, DevSecOps, Kubernetes Networking et CKNE, sécurité Kubernetes et CKS, performance et systèmes.">
 <title>Ingénierie en pratique — Formations techniques senior</title>
 <style>
 :root{
@@ -305,13 +305,56 @@ body.drawer-open{overflow:hidden}
 .course-note{font-size:9pt;color:var(--muted);margin-top:4px}
 @media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
 @media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+[hidden]{display:none!important}
+.catalog-tools{display:flex;flex-direction:column;gap:12px;margin:20px 0 18px}
+.catalog-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;max-width:620px}
+.catalog-search:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.12)}
+.catalog-search svg{flex:0 0 auto;width:18px;height:18px;color:var(--muted)}
+.catalog-search input{width:100%;border:0;outline:0;font:inherit;font-size:9.6pt;color:var(--ink);background:transparent}
+.catalog-search input::placeholder{color:#7a8799}
+.filter-chips{display:flex;flex-wrap:wrap;gap:7px}
+.filter-chip{font:inherit;font-size:8.6pt;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fff;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.filter-chip:hover{border-color:var(--teal);background:var(--teal-l)}
+.filter-chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.filter-chip span{font-weight:600;opacity:.72}
+.catalog-count{font-size:8.8pt;color:var(--muted);margin:0}
+.catalog-empty{font-size:10pt;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center}
+.catalog-search-label{font-size:8.6pt;font-weight:700;color:var(--navy);margin-bottom:2px;display:block}
+.menu-search-wrap{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:#fbfdff}
+.menu-search{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:9.2pt;color:var(--ink);background:#fff;outline:0}
+.menu-search:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.1)}
+.menu-group{border-bottom:1px solid var(--line);padding:0}
+.menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;font-size:9.2pt;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+.menu-group summary::-webkit-details-marker{display:none}
+.menu-group summary:before{content:"+";display:inline-block;width:12px;font-weight:700;color:var(--teal)}
+.menu-group[open] summary:before{content:"−"}
+.menu-group summary span:first-child{flex:1}
+.menu-count{font-size:8pt;font-weight:600;color:var(--muted);background:#eef3f8;border-radius:999px;padding:2px 8px}
+.menu-list{list-style:none;margin:0;padding:0 0 8px}
+.menu-list li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0}
+.menu-list a{display:block;flex:1;padding:7px 14px 7px 28px;font-size:9pt;line-height:1.3;color:var(--ink);border-left:2px solid transparent}
+.menu-list a:hover{background:var(--teal-l);color:var(--teal-d);text-decoration:none;border-left-color:var(--teal)}
+.menu-kind{font-size:7.8pt;color:var(--muted);padding-right:14px;white-space:nowrap}
+.menu-empty{padding:18px 14px;font-size:9pt;color:var(--muted)}
+@media screen and (max-width:900px){
+  .catalog-search input{font-size:15px}
+  .filter-chip{font-size:12px;padding:7px 12px}
+  .catalog-count{font-size:13px}
+  .catalog-search-label{font-size:12px}
+  .menu-search{font-size:14px;padding:10px}
+  .menu-group summary{font-size:13px;padding:12px 14px}
+  .menu-list a{font-size:13px;padding:9px 14px 9px 28px}
+  .menu-kind{font-size:11px}
+  .menu-count{font-size:11px}
+}
 </style>
 </head>
 <body id="top" class="multi">
 <nav class="topbar no-print" aria-label="Navigation du site">
   <a class="topbar-brand" href="index.html">Ingénierie en pratique <small>plateforme de formation</small></a>
   <div class="topbar-actions">
-    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Cours</button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Catalogue</button>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -320,34 +363,32 @@ body.drawer-open{overflow:hidden}
     <strong>Les cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
   </div>
-  <div class="drawer-body" id="drawerToc">
-    <ol class="toc-list">
-      <li><a href="hft-cpu/index.html">CPU &amp; HFT — latence, caches, TLB</a>
-        <ul class="toc-sub">
-          <li><a href="hft-cpu/index.html">Sommaire par chapitre</a></li>
-          <li><a href="hft-cpu/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="memoire-cgroups/index.html">Mémoire Linux &amp; cgroups</a>
-        <ul class="toc-sub">
-          <li><a href="memoire-cgroups/index.html">Sommaire par chapitre</a></li>
-          <li><a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="rust/index.html">Rust en pratique</a>
-        <ul class="toc-sub">
-          <li><a href="rust/index.html">Sommaire par chapitre</a></li>
-          <li><a href="rust/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="modules/index.html">DevSecOps en pratique</a>
-        <ul class="toc-sub">
-          <li><a href="modules/index.html">Sommaire par chapitre</a></li>
-          <li><a href="formation-devsecops.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-    </ol>
-  </div>
+  <div class="drawer-body" id="drawerToc"><div class="menu-search-wrap"><label class="catalog-search-label" for="menuSearch">Rechercher dans le catalogue</label><input class="menu-search" id="menuSearch" type="search" placeholder="Cours, tag, certification…" autocomplete="off"></div>
+<div id="siteMenu">
+<details class="menu-group" open>
+<summary><span>Systèmes &amp; performance</span><span class="menu-count">2</span></summary>
+<ul class="menu-list">
+<li data-search="cpu &amp; hft en pratique cpu &amp; hft cours senior systèmes &amp; performance cpu hft linux performance latence latence et déterminisme, microarchitecture, caches et cohérence, tlb et huge pages, numa, ordonnancement, politique cpu, bios, mesure et architecture d&#x27;un chemin critique de trading. cours avancé cpu pour le hft : latence, caches, tlb, numa, cgroups et politiques cpu, bios, mesure et conception d&#x27;un chemin critique. hft-cpu"><a href="hft-cpu/index.html">CPU &amp; HFT</a><span class="menu-kind">Cours</span></li>
+<li data-search="mémoire linux &amp; cgroups en pratique mémoire &amp; cgroups cours senior systèmes &amp; performance linux cgroups kubernetes oom performance modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, psi, oom killer, mémoire partagée, kubernetes et isolation multi-tenant. cours avancé sur la mémoire linux et les cgroups v2 : page cache, mmap, allocateurs, limites, psi, oom, kubernetes et isolation. memoire-cgroups"><a href="memoire-cgroups/index.html">Mémoire &amp; cgroups</a><span class="menu-kind">Cours</span></li>
+</ul></details>
+<details class="menu-group" open>
+<summary><span>Langages &amp; ingénierie</span><span class="menu-count">1</span></summary>
+<ul class="menu-list">
+<li data-search="rust en pratique pour ingénieurs systèmes rust en pratique cours senior langages &amp; ingénierie rust systèmes concurrence ffi sécurité mémoire ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et ffi, sécurité de la chaîne d&#x27;outils, patterns d&#x27;architecture et études de cas. cours avancé rust pour ingénieurs systèmes : ownership, concurrence, unsafe, ffi, performance, supply chain et patterns d&#x27;architecture. rust"><a href="rust/index.html">Rust en pratique</a><span class="menu-kind">Cours</span></li>
+</ul></details>
+<details class="menu-group" open>
+<summary><span>Kubernetes &amp; réseau</span><span class="menu-count">1</span></summary>
+<ul class="menu-list">
+<li data-search="kubernetes networking — préparation ckne ckne — kubernetes networking certification senior kubernetes &amp; réseau kubernetes ckne cni dns gateway api bgp observabilité cni et ipam, services et dns, gateway api, trafic avancé et ia, bgp, egress, multi-cluster, politiques réseau, chiffrement, mtls, spiffe et observabilité pour l&#x27;examen ckne. cours avancé de networking kubernetes et préparation à la certification ckne : cni, ipam, services, dns, gateway api, bgp, egress, multi-cluster, politiques, chiffrement, identité et observabilité. ckne"><a href="ckne/index.html">CKNE — Kubernetes Networking</a><span class="menu-kind">Certification</span></li>
+</ul></details>
+<details class="menu-group" open>
+<summary><span>Sécurité &amp; chaîne logicielle</span><span class="menu-count">2</span></summary>
+<ul class="menu-list">
+<li data-search="devsecops en pratique devsecops parcours senior sécurité &amp; chaîne logicielle devsecops supply chain ci/cd kubernetes conformité menace supply chain, identités et secrets, code sécurisé, ci/cd durcie, sbom/vex/slsa/sigstore, kubernetes, cloud/iac, réponse à incident, ia et agents, cra/nis2/dora/ai act. formation devsecops pour ingénieurs seniors : supply chain, ci/cd, kubernetes, cloud, ia, conformité (cra, nis2, dora, ai act). devsecops"><a href="modules/index.html">DevSecOps</a><span class="menu-kind">Parcours</span></li>
+<li data-search="cks — kubernetes security specialist cks — kubernetes security specialist certification avancé sécurité &amp; chaîne logicielle kubernetes cks sécurité rbac pod security supply chain runtime durcissement du cluster et des hôtes, rbac et serviceaccounts, pod security standards, isolation, secrets, chiffrement pod-à-pod, chaîne logistique logicielle, audit, runtime et réponse à incident pour préparer l&#x27;examen cks. cours avancé de sécurité kubernetes et préparation à la certification cks : durcissement, rbac, pod security, isolation, secrets, chaîne logistique, runtime et audit. cks"><a href="cks/index.html">CKS — Kubernetes Security Specialist</a><span class="menu-kind">Certification</span></li>
+</ul></details>
+</div>
+<p class="menu-empty" id="menuEmpty" hidden>Aucun résultat dans le catalogue.</p></div>
 </aside>
 <div class="page">
   <header class="cover home-hero">
@@ -356,10 +397,10 @@ body.drawer-open{overflow:hidden}
       <h1 class="cover-title">Ingénierie<br><span>en pratique</span></h1>
       <p class="cover-sub">Des cours approfondis pour ingénieurs seniors : comprendre les mécanismes, mesurer, expérimenter et produire des preuves. Chaque cours est disponible par chapitre ou en une seule page imprimable.</p>
       <div class="cover-chips">
-        <span class="chip">4 cours</span>
-        <span class="chip">37 modules</span>
-        <span class="chip">28 travaux pratiques</span>
-        <span class="chip">4 examens finaux</span>
+        <span class="chip">6 cours</span>
+        <span class="chip">48 modules</span>
+        <span class="chip">39 travaux pratiques</span>
+        <span class="chip">6 examens finaux</span>
         <span class="chip">Édition décembre 2026</span>
       </div>
     </div>
@@ -369,67 +410,30 @@ body.drawer-open{overflow:hidden}
       <div><strong>Principe</strong>Mécanismes expliqués, mesures reproductibles, preuves avant l'opinion</div>
     </div>
   </header>
-  <section>
-    <h2>Cours disponibles</h2>
-    <div class="course-grid">
-      <article class="course-card">
-        <span class="tag">Systèmes &amp; performance</span>
-        <h3>CPU &amp; HFT en pratique</h3>
-        <p>Latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d'un chemin critique de trading.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 10 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="hft-cpu/index.html">Sommaire par chapitre</a>
-          <a href="hft-cpu/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Systèmes &amp; isolation</span>
-        <h3>Mémoire Linux &amp; cgroups en pratique</h3>
-        <p>Modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 8 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="memoire-cgroups/index.html">Sommaire par chapitre</a>
-          <a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Langages &amp; systèmes</span>
-        <h3>Rust en pratique</h3>
-        <p>Ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et FFI, sécurité de la chaîne d'outils, patterns d'architecture et études de cas.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 8 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="rust/index.html">Sommaire par chapitre</a>
-          <a href="rust/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Sécurité &amp; chaîne logicielle</span>
-        <h3>DevSecOps en pratique</h3>
-        <p>Menace supply chain, identités et secrets, code sécurisé, CI/CD durcie, SBOM/VEX/SLSA/Sigstore, Kubernetes, cloud/IaC, réponse à incident, IA et agents, CRA/NIS2/DORA/AI Act.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 11 modules</span>
-          <span class="course-tag">10 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="modules/index.html">Sommaire par chapitre</a>
-          <a href="formation-devsecops.html">Cours complet (une page)</a>
-        </div>
-      </article>
+  <section id="catalogue">
+    <h2>Cours et parcours</h2>
+    <p class="course-note">Le catalogue est généré depuis un index unique : ajouter un cours ou un tutoriel au catalogue suffit pour l'afficher ici, dans le menu et dans la recherche.</p>
+    <div class="catalog-tools">
+      <label class="catalog-search-label" for="catalogSearch">Rechercher dans le catalogue</label>
+      <div class="catalog-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="catalogSearch" type="search" placeholder="Titre, thème, outil, certification, tag…" autocomplete="off">
+      </div>
+      <div class="filter-chips" id="categoryFilters" role="group" aria-label="Filtrer par catégorie"><button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">Tous <span>6</span></button>
+<button type="button" class="filter-chip" data-filter="systemes" aria-pressed="false">Systèmes &amp; performance <span>2</span></button>
+<button type="button" class="filter-chip" data-filter="langages" aria-pressed="false">Langages &amp; ingénierie <span>1</span></button>
+<button type="button" class="filter-chip" data-filter="kubernetes" aria-pressed="false">Kubernetes &amp; réseau <span>1</span></button>
+<button type="button" class="filter-chip" data-filter="securite" aria-pressed="false">Sécurité &amp; chaîne logicielle <span>2</span></button></div>
+      <p class="catalog-count" id="catalogCount" aria-live="polite">6 contenus</p>
     </div>
-    <p class="course-note">La plateforme est conçue pour accueillir d'autres cours : chaque formation est autonome (sources Markdown, chapitres HTML, page complète imprimable) et partage la même navigation.</p>
+    <div class="course-grid" id="courseGrid"><article class="course-card" data-category="systemes" data-search="cpu &amp; hft en pratique cpu &amp; hft cours senior systèmes &amp; performance cpu hft linux performance latence latence et déterminisme, microarchitecture, caches et cohérence, tlb et huge pages, numa, ordonnancement, politique cpu, bios, mesure et architecture d&#x27;un chemin critique de trading. cours avancé cpu pour le hft : latence, caches, tlb, numa, cgroups et politiques cpu, bios, mesure et conception d&#x27;un chemin critique. hft-cpu"><span class="tag">Cours &middot; Systèmes &amp; performance</span><h3>CPU &amp; HFT en pratique</h3><p>Latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d&#x27;un chemin critique de trading.</p><div class="course-tags"><span class="course-tag">10 modules</span><span class="course-tag">6 TP</span><span class="course-tag">Examen</span></div><div class="course-actions"><a class="primary" href="hft-cpu/index.html">Ouvrir le sommaire</a><a href="hft-cpu/cours-complet.html">Cours complet (une page)</a></div></article>
+<article class="course-card" data-category="systemes" data-search="mémoire linux &amp; cgroups en pratique mémoire &amp; cgroups cours senior systèmes &amp; performance linux cgroups kubernetes oom performance modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, psi, oom killer, mémoire partagée, kubernetes et isolation multi-tenant. cours avancé sur la mémoire linux et les cgroups v2 : page cache, mmap, allocateurs, limites, psi, oom, kubernetes et isolation. memoire-cgroups"><span class="tag">Cours &middot; Systèmes &amp; performance</span><h3>Mémoire Linux &amp; cgroups en pratique</h3><p>Modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.</p><div class="course-tags"><span class="course-tag">8 modules</span><span class="course-tag">6 TP</span><span class="course-tag">Examen</span></div><div class="course-actions"><a class="primary" href="memoire-cgroups/index.html">Ouvrir le sommaire</a><a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a></div></article>
+<article class="course-card" data-category="langages" data-search="rust en pratique pour ingénieurs systèmes rust en pratique cours senior langages &amp; ingénierie rust systèmes concurrence ffi sécurité mémoire ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et ffi, sécurité de la chaîne d&#x27;outils, patterns d&#x27;architecture et études de cas. cours avancé rust pour ingénieurs systèmes : ownership, concurrence, unsafe, ffi, performance, supply chain et patterns d&#x27;architecture. rust"><span class="tag">Cours &middot; Langages &amp; ingénierie</span><h3>Rust en pratique pour ingénieurs systèmes</h3><p>Ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et FFI, sécurité de la chaîne d&#x27;outils, patterns d&#x27;architecture et études de cas.</p><div class="course-tags"><span class="course-tag">8 modules</span><span class="course-tag">6 TP</span><span class="course-tag">Examen</span></div><div class="course-actions"><a class="primary" href="rust/index.html">Ouvrir le sommaire</a><a href="rust/cours-complet.html">Cours complet (une page)</a></div></article>
+<article class="course-card" data-category="securite" data-search="devsecops en pratique devsecops parcours senior sécurité &amp; chaîne logicielle devsecops supply chain ci/cd kubernetes conformité menace supply chain, identités et secrets, code sécurisé, ci/cd durcie, sbom/vex/slsa/sigstore, kubernetes, cloud/iac, réponse à incident, ia et agents, cra/nis2/dora/ai act. formation devsecops pour ingénieurs seniors : supply chain, ci/cd, kubernetes, cloud, ia, conformité (cra, nis2, dora, ai act). devsecops"><span class="tag">Parcours &middot; Sécurité &amp; chaîne logicielle</span><h3>DevSecOps en pratique</h3><p>Menace supply chain, identités et secrets, code sécurisé, CI/CD durcie, SBOM/VEX/SLSA/Sigstore, Kubernetes, cloud/IaC, réponse à incident, IA et agents, CRA/NIS2/DORA/AI Act.</p><div class="course-tags"><span class="course-tag">11 modules</span><span class="course-tag">10 TP</span><span class="course-tag">Examen</span></div><div class="course-actions"><a class="primary" href="modules/index.html">Ouvrir le sommaire</a><a href="formation-devsecops.html">Cours complet (une page)</a></div></article>
+<article class="course-card" data-category="kubernetes" data-search="kubernetes networking — préparation ckne ckne — kubernetes networking certification senior kubernetes &amp; réseau kubernetes ckne cni dns gateway api bgp observabilité cni et ipam, services et dns, gateway api, trafic avancé et ia, bgp, egress, multi-cluster, politiques réseau, chiffrement, mtls, spiffe et observabilité pour l&#x27;examen ckne. cours avancé de networking kubernetes et préparation à la certification ckne : cni, ipam, services, dns, gateway api, bgp, egress, multi-cluster, politiques, chiffrement, identité et observabilité. ckne"><span class="tag">Certification &middot; Kubernetes &amp; réseau</span><h3>Kubernetes Networking — préparation CKNE</h3><p>CNI et IPAM, Services et DNS, Gateway API, trafic avancé et IA, BGP, egress, multi-cluster, politiques réseau, chiffrement, mTLS, SPIFFE et observabilité pour l&#x27;examen CKNE.</p><div class="course-tags"><span class="course-tag">5 modules</span><span class="course-tag">5 TP</span><span class="course-tag">Examen 2 h</span></div><div class="course-actions"><a class="primary" href="ckne/index.html">Ouvrir le sommaire</a><a href="ckne/cours-complet.html">Cours complet (une page)</a></div></article>
+<article class="course-card" data-category="securite" data-search="cks — kubernetes security specialist cks — kubernetes security specialist certification avancé sécurité &amp; chaîne logicielle kubernetes cks sécurité rbac pod security supply chain runtime durcissement du cluster et des hôtes, rbac et serviceaccounts, pod security standards, isolation, secrets, chiffrement pod-à-pod, chaîne logistique logicielle, audit, runtime et réponse à incident pour préparer l&#x27;examen cks. cours avancé de sécurité kubernetes et préparation à la certification cks : durcissement, rbac, pod security, isolation, secrets, chaîne logistique, runtime et audit. cks"><span class="tag">Certification &middot; Sécurité &amp; chaîne logicielle</span><h3>CKS — Kubernetes Security Specialist</h3><p>Durcissement du cluster et des hôtes, RBAC et ServiceAccounts, Pod Security Standards, isolation, secrets, chiffrement Pod-à-Pod, chaîne logistique logicielle, audit, runtime et réponse à incident pour préparer l&#x27;examen CKS.</p><div class="course-tags"><span class="course-tag">6 modules</span><span class="course-tag">6 TP</span><span class="course-tag">Examen 2 h</span></div><div class="course-actions"><a class="primary" href="cks/index.html">Ouvrir le sommaire</a><a href="cks/cours-complet.html">Cours complet (une page)</a></div></article></div>
+    <p class="catalog-empty" id="catalogEmpty" hidden>Aucun cours ne correspond à ces critères. Essayez un autre mot-clé ou une autre catégorie.</p>
+    <p class="course-note">La plateforme est conçue pour accueillir des centaines de contenus : chaque formation reste autonome (sources Markdown, chapitres HTML, page complète imprimable) et le menu s'appuie sur un catalogue catégorisé et recherchable.</p>
   </section>
   <p class="print-hint"><strong>Ingénierie en pratique &mdash; édition décembre 2026.</strong> Supports pédagogiques : les versions, mesures et échéances évoluent, vérifiez toujours les sources primaires avant une utilisation en production.</p>
 </div>
@@ -487,6 +491,77 @@ body.drawer-open{overflow:hidden}
   window.addEventListener('resize', function () {
     if (window.innerWidth > 900) closeDrawer();
   });
+})();
+</script><script>
+(function () {
+  function norm(value) {
+    return String(value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  var grid = document.getElementById('courseGrid');
+  if (grid) {
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.course-card'));
+    var search = document.getElementById('catalogSearch');
+    var count = document.getElementById('catalogCount');
+    var empty = document.getElementById('catalogEmpty');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#categoryFilters .filter-chip'));
+    var active = 'all';
+    function applyCatalog() {
+      var terms = norm(search ? search.value : '').trim().split(/\s+/).filter(Boolean);
+      var visible = 0;
+      cards.forEach(function (card) {
+        var haystack = norm(card.getAttribute('data-search') || '');
+        var categoryOk = active === 'all' || card.getAttribute('data-category') === active;
+        var queryOk = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+        var show = categoryOk && queryOk;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (count) count.textContent = visible === cards.length
+        ? visible + ' contenus'
+        : visible + ' contenus sur ' + cards.length;
+      if (empty) empty.hidden = visible !== 0;
+    }
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        active = chip.getAttribute('data-filter') || 'all';
+        chips.forEach(function (other) {
+          var on = other === chip;
+          other.classList.toggle('active', on);
+          other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyCatalog();
+      });
+    });
+    if (search) search.addEventListener('input', applyCatalog);
+    applyCatalog();
+  }
+
+  var menuSearch = document.getElementById('menuSearch');
+  if (menuSearch) {
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#siteMenu .menu-group'));
+    var menuEmpty = document.getElementById('menuEmpty');
+    menuSearch.addEventListener('input', function () {
+      var terms = norm(menuSearch.value).trim().split(/\s+/).filter(Boolean);
+      var anyGroup = false;
+      groups.forEach(function (group) {
+        var items = Array.prototype.slice.call(group.querySelectorAll('li[data-search]'));
+        var visible = 0;
+        items.forEach(function (item) {
+          var haystack = norm(item.getAttribute('data-search') || '');
+          var ok = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+          item.hidden = !ok;
+          if (ok) visible += 1;
+        });
+        group.hidden = visible === 0;
+        if (visible > 0) {
+          anyGroup = true;
+          if (terms.length) group.open = true;
+        }
+      });
+      if (menuEmpty) menuEmpty.hidden = anyGroup;
+    });
+  }
 })();
 </script>
 </body>

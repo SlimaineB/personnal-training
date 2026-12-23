@@ -1,0 +1,769 @@
+# Module 4 — Minimiser les vulnérabilités des microservices
+
+**Durée** : 7 h · **Objectif** : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
+**Prérequis** : modules 1 à 3.
+
+## 4.1 Pod Security Standards en profondeur
+
+Les PSS définissent ce qu'un Pod peut faire. Ils sont appliqués par **Pod Security Admission** (PSA), un admission controller intégré, via des labels de namespace. `privileged` n'impose rien ; `baseline` interdit les privilèges dangereux ; `restricted` exige les meilleures pratiques de durcissement.
+
+### Ce que `baseline` interdit
+
+- `privileged: true`, `hostNetwork`, `hostPID`, `hostIPC`, `hostPort` (selon profil), `hostPath` (types autorisés limités), `procMount: Unmasked` ;
+- `allowPrivilegeEscalation: true` (non exigé en baseline mais interdit en restricted) ;
+- ajout de capabilities au-delà de la liste autorisée (`AUDIT_WRITE`, `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID`, `KILL`, `MKNOD`, `NET_BIND_SERVICE`, `SETFCAP`, `SETGID`, `SETUID`, `SYS_CHROOT`) ;
+- `seccompProfile` `Unconfined` ; profils AppArmor/SELinux trop permissifs ;
+- volumes non autorisés (`hostPath`, `nfs`, `iscsi`, `flexVolume`, etc. ; `configMap`, `secret`, `emptyDir`, `downwardAPI`, `projected`, `persistentVolumeClaim`, `ephemeral` sont autorisés selon le profil) ;
+- `runAsUser: 0` n'est pas interdit par baseline mais l'est par restricted.
+
+### Ce que `restricted` exige
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: restricted-app
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: registry.example/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests: { cpu: "100m", memory: "128Mi" }
+      limits: { cpu: "500m", memory: "256Mi" }
+```
+
+En restricted, il faut notamment : `runAsNonRoot` au niveau Pod ou conteneur, `allowPrivilegeEscalation: false`, `capabilities.drop` incluant `ALL`, `seccompProfile` `RuntimeDefault` ou `Localhost`, `runAsUser` non nul (ou image non-root), volumes autorisés uniquement, `hostNetwork/PID/IPC/Ports` interdits. Les `resources` ne sont pas imposées par PSS mais par les bonnes pratiques et les politiques d'admission.
+
+### Appliquer par namespace
+
+```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-a
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+```
+
+- `enforce` : refuse les Pods non conformes ; `audit` : autorise mais enregistre ; `warn` : renvoie un avertissement.
+- `*-version: latest` suit la version de Kubernetes ; pour une stabilité, épinglez la version (par ex. `v1.37`) et mettez à jour consciemment.
+- Les exemptions se configurent dans les flags de l'apiserver (`--admission-control-config-file`), pour des namespaces ou des utilisateurs précis ; ne les ouvrez pas largement.
+- Les politiques s'appliquent à la création/mise à jour des Pods ; les contrôleurs qui créent des Pods (DaemonSets, Jobs) doivent être conformes eux aussi.
+
+```bash
+kubectl label ns app pod-security.kubernetes.io/enforce=restricted --overwrite
+kubectl get ns app --show-labels
+# Simuler avec dry-run (selon support)
+kubectl apply --dry-run=server -f pod.yaml
+# Lire les événements et les messages
+kubectl -n app get events --sort-by=.lastTimestamp | tail
+```
+
+> **À l'examen**
+> Les messages PSA sont précis : `violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "x" must set securityContext.allowPrivilegeEscalation=false)`. Corrigez le champ visé. Si un Pod système doit être privilégié, ne dégradez pas tout le namespace : isolez-le dans un namespace dédié et justifiez l'exemption.
+
+## 4.2 Secrets : protection de bout en bout
+
+Un Secret Kubernetes est un objet base64 ; sans chiffrement etcd, il est en clair dans le stockage. Protégez :
+
+1. **Au repos** : `EncryptionConfiguration` de l'apiserver (AES-CBC/GCM ou KMS), clé protégée, sauvegardes etcd chiffrées, rotation des clés.
+2. **En transit** : TLS vers l'apiserver, kubelet ; ne désactivez pas la vérification.
+3. **Accès** : RBAC minimal (`get` sur un Secret nommé, éviter `list`/`watch`), `resourceNames` quand c'est possible, namespaces séparés.
+4. **Utilisation** : volumes montés plutôt que variables d'environnement ; `defaultMode` restrictif (0440), `runAsNonRoot`, éviter les logs ; ne pas exposer les secrets dans les arguments de commande, les annotations, les ConfigMaps ou les images.
+5. **Cycle de vie** : rotation, révocation, Secrets immutables pour éviter les modifications silencieuses, externalisation (Vault, External Secrets Operator, CSI Secrets Store), éviter les secrets statiques de longue durée.
+6. **Sauvegardes** : les snapshots etcd contiennent les Secrets ; stockez-les chiffrés et avec accès restreint.
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db
+  namespace: app
+type: Opaque
+immutable: true
+stringData:
+  password: "lab-only-password"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db-client
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    fsGroup: 10001
+  containers:
+  - name: client
+    image: registry.example/client@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: ["ALL"] }
+    volumeMounts:
+    - name: secret
+      mountPath: /run/secrets/db
+      readOnly: true
+  volumes:
+  - name: secret
+    secret:
+      secretName: db
+      defaultMode: 0440
+```
+
+Vérifications utiles :
+
+```bash
+kubectl -n app get secret db -o jsonpath='{.immutable}{"\n"}'
+kubectl -n app get pod db-client -o yaml | grep -A8 volumeMounts
+kubectl auth can-i get secrets -n app --as=system:serviceaccount:app:default
+# Vérifier qu'un secret n'apparaît pas dans les logs/args
+kubectl -n app describe pod db-client | grep -iE 'password|token' && echo "à vérifier"
+```
+
+> **Piège**
+> `stringData` est fusionné dans `data` ; une fois créé, le Secret ne montre plus `stringData`. `immutable: true` empêche toute mise à jour : pour changer un Secret, il faut le supprimer et le recréer (ou créer un nouveau nom et basculer les Pods). Pensez au déploiement et à la rotation.
+
+## 4.3 Isolation des charges
+
+### Multi-tenant
+
+- **Namespaces** : frontière logique, pas de sécurité physique. RBAC par namespace, quotas, NetworkPolicy, Pod Security, secrets séparés.
+- **Ressources cluster-scoped** : Nodes, CRD, StorageClasses, PersistentVolumes, ClusterRoles, webhooks ne sont pas isolés par namespace. Un tenant ne doit pas pouvoir créer de CRD ou de ClusterRole.
+- **Admission** : politiques qui imposent namespace, registre, sécurité, labels, et interdisent les ressources cluster-scoped aux tenants.
+- **Nœuds** : dédier des pools de nœuds aux tenants sensibles (taints/tolerations, node affinity) ; les charges de tenants non fiables ne partagent pas le noyau avec des charges sensibles.
+- **Réseau** : deny par défaut entre namespaces, DNS limité, blocage des métadonnées, contrôle des sorties.
+
+### Runtimes sandboxés
+
+Un conteneur standard partage le noyau de l'hôte ; une évasion du noyau ou un mauvais usage des privilèges peut atteindre l'hôte. Les runtimes sandboxés (gVisor, Kata Containers) ajoutent une frontière :
+
+- **gVisor** : implémentation en espace utilisateur de l'interface système (Sentry), compatible avec de nombreuses applications mais pas toutes (appels système particuliers, performances, périphériques).
+- **Kata Containers** : chaque Pod (ou conteneur) dans une micro-VM ; isolation forte, coût mémoire/démarrage, support des devices et du réseau spécifique.
+
+On les expose via `RuntimeClass` :
+
+```yaml
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: gvisor
+handler: runsc
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: untrusted
+spec:
+  runtimeClassName: gvisor
+  containers:
+  - name: app
+    image: registry.example/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+```
+
+```bash
+kubectl get runtimeclasses
+kubectl get pod untrusted -o jsonpath='{.spec.runtimeClassName}{"\n"}'
+kubectl describe pod untrusted | grep -i runtime
+```
+
+Si le RuntimeClass n'existe pas ou si le handler n'est pas installé sur le nœud, le Pod reste en échec. Vérifiez `describe`, les événements et les logs du runtime. Un Pod `privileged` ou avec des devices spéciaux peut ne pas fonctionner sous gVisor : c'est souvent voulu du point de vue sécurité.
+
+## 4.4 Chiffrement Pod-à-Pod
+
+Le curriculum cite Cilium et Istio. Deux niveaux :
+
+| Niveau | Exemple | Protège | Ne protège pas |
+|---|---|---|---|
+| **Nœud** | Cilium `encryption.type: wireguard`/`ipsec`, Calico WireGuard/IPsec, Antrea IPsec | Paquets entre nœuds | Intra-nœud, identité applicative, autorisation |
+| **Charge** | Istio mTLS, Linkerd mTLS, Cilium mTLS | Contenu de bout en bout + identité | Autorisation si mal configurée, trafic hors maillage |
+
+### Cilium
+
+```bash
+kubectl -n kube-system exec ds/cilium -- cilium status | grep -i encryption
+kubectl -n kube-system get cm cilium-config -o yaml | grep -iE 'encrypt|wireguard|ipsec|auth'
+sudo wg show
+sudo ip xfrm state | head
+```
+
+Vérifiez la connectivité Pod-à-Pod après activation, la MTU (réduite), les performances CPU, et que les captures sur le réseau physique sont bien chiffrées. Cluster Mesh peut nécessiter une configuration de chiffrement dédiée entre clusters.
+
+### Istio
+
+Istio fournit mTLS automatique via sidecar ou ambient (ztunnel, selon version). Activez le mode `STRICT` avec `PeerAuthentication` dans le namespace, puis vérifiez le certificat/identité avec `istioctl` ou les logs Envoy.
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: app
+spec:
+  mtls:
+    mode: STRICT
+```
+
+```bash
+kubectl get peerauthentications -A
+kubectl -n app get pods -o yaml | grep -iE 'sidecar|proxy'
+# Selon installation
+istioctl proxy-config secret deploy/web.app 2>/dev/null | head
+kubectl -n app exec deploy/web -c istio-proxy -- ls /etc/certs 2>/dev/null
+```
+
+> **Piège**
+> mTLS `STRICT` casse les clients qui ne sont pas dans le maillage ou qui ne présentent pas de certificat (sondes, Jobs hors maillage, Ingress). Utilisez `PERMISSIVE` pendant la migration, ajoutez les ports `excludeInboundPorts` nécessaires, et vérifiez les logs du proxy avant de généraliser `STRICT`.
+
+## 4.5 Durcir les workloads
+
+- `securityContext` restrictive (voir ci-dessus), `readOnlyRootFilesystem`, pas de `hostPath`, pas de `privileged`.
+- Images distantes épinglées par digest, non-root, sans shell si possible.
+- `resources.requests/limits` pour éviter l'épuisement et les effets de bord ; `LimitRange` et `ResourceQuota` par namespace.
+- `serviceAccountName` dédié et `automountServiceAccountToken: false`.
+- `terminationGracePeriodSeconds`, `PodDisruptionBudget`, sondes adaptées.
+- Réseau : NetworkPolicy deny par défaut, egress limité, chiffrement.
+- Admission : refuser les `:latest` non signés, les privilèges, les registres non approuvés, les namespaces système non conformes.
+
+## 4.6 TP 4 — Charges compromises et isolation
+
+**Objectif** : appliquer PSS, étanchéifier un namespace et chiffrer les échanges.
+**Durée** : 2 h 30. **Lab** : cluster kind avec Calico (NetworkPolicy), `kubectl`, `curl`, `base64`, `docker`. Cilium/WireGuard et Istio sont optionnels ; gVisor/Kata sont optionnels.
+
+### Préparation
+
+Créez les deux tenants et vérifiez le contexte :
+
+```bash
+kubectl config current-context
+kubectl create ns tenant-a
+kubectl create ns tenant-b
+kubectl get ns tenant-a tenant-b --show-labels
+```
+
+Déployez dans chaque namespace un serveur `server` et un client utilisant `curl` :
+
+```bash
+for ns in tenant-a tenant-b; do
+  kubectl -n "$ns" create deployment server --image=nginx:1.27 --replicas=1
+  kubectl -n "$ns" expose deployment server --name=server --port=80 --target-port=80
+  kubectl -n "$ns" rollout status deployment/server --timeout=120s
+done
+kubectl -n tenant-a run client-a --image=curlimages/curl:8.10.1 \
+  --labels=app=client-a --command -- sleep 3600
+kubectl -n tenant-b run client-b --image=curlimages/curl:8.10.1 \
+  --labels=app=client-b --command -- sleep 3600
+kubectl -n tenant-a wait --for=condition=Ready pod/client-a --timeout=90s
+kubectl -n tenant-b wait --for=condition=Ready pod/client-b --timeout=90s
+```
+
+### Étape 1 — Prouver la communication initiale entre tenants
+
+Avant toute politique, vérifiez que les clients peuvent joindre les deux Services (le DNS et le trafic sont ouverts) :
+
+```bash
+kubectl -n tenant-a exec client-a -- curl -sS --max-time 3 -o /dev/null \
+  -w 'A->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/
+kubectl -n tenant-a exec client-a -- curl -sS --max-time 3 -o /dev/null \
+  -w 'A->server-b HTTP %{http_code}\n' http://server.tenant-b.svc.cluster.local/
+kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
+  -w 'B->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/
+kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
+  -w 'B->server-b HTTP %{http_code}\n' http://server.tenant-b.svc.cluster.local/
+```
+
+Les quatre requêtes doivent renvoyer `200`. C'est le point de départ non isolé : chaque tenant peut lire le site de l'autre et résoudre ses noms.
+
+### Étape 2 — Deny par défaut, DNS et isolation croisée
+
+Appliquez un denied entrant et sortant dans chaque namespace, puis autorisez le DNS vers `kube-system` :
+
+```bash
+for ns in tenant-a tenant-b; do
+  kubectl apply -f - <<EOF
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: ${ns}
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: ${ns}
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+EOF
+done
+```
+
+Testez : le DNS doit marcher, mais les flux HTTP doivent échouer dans les quatre directions (y compris `A->server-a` et `B->server-b`, car aucun Ingress n'est encore autorisé) :
+
+```bash
+kubectl -n tenant-a exec client-a -- getent hosts server.tenant-a.svc.cluster.local
+kubectl -n tenant-a exec client-a -- curl -sS --max-time 3 -o /dev/null \
+  -w 'A->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/ \
+  || echo "A->server-a bloqué (attendu avant règle)"
+kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
+  -w 'B->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/ \
+  || echo "B->server-a bloqué (attendu)"
+```
+
+Autorisez uniquement le client de `tenant-a` vers le serveur de `tenant-a`. Comme le namespace a un deny egress par défaut, il faut deux règles : l'egress du client et l'Ingress du serveur :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-client-a-to-server
+  namespace: tenant-a
+spec:
+  podSelector:
+    matchLabels:
+      app: server
+  policyTypes: ["Ingress"]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: client-a
+    ports:
+    - protocol: TCP
+      port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-client-a-egress-server
+  namespace: tenant-a
+spec:
+  podSelector:
+    matchLabels:
+      app: client-a
+  policyTypes: ["Egress"]
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: server
+    ports:
+    - protocol: TCP
+      port: 80
+EOF
+```
+
+Refaites les tests et vérifiez le sens inverse. Attendu : `A->server-a` en `200` (egress du client et Ingress du serveur autorisés), `client-b` échoue vers `server.tenant-a` (son egress est deny et l'Ingress de `tenant-a` n'accepte que `client-a`), et `client-a` vers `server.tenant-b` échoue aussi :
+
+```bash
+kubectl -n tenant-a exec client-a -- curl -sS --max-time 3 -o /dev/null \
+  -w 'A->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/
+kubectl -n tenant-a exec client-a -- curl -sS --max-time 3 -o /dev/null \
+  -w 'A->server-b HTTP %{http_code}\n' http://server.tenant-b.svc.cluster.local/ \
+  || echo "A->server-b bloqué (attendu)"
+kubectl -n tenant-b exec client-b -- curl -sS --max-time 3 -o /dev/null \
+  -w 'B->server-a HTTP %{http_code}\n' http://server.tenant-a.svc.cluster.local/ \
+  || echo "B->server-a bloqué (attendu)"
+kubectl -n tenant-a get networkpolicy -o wide
+kubectl -n tenant-b get networkpolicy -o wide
+```
+
+Pour prouver un refus d'Ingress indépendamment de l'egress, créez temporairement un client dans `tenant-b` autorisé à sortir, ou ajoutez une règle egress dans `tenant-b` vers `tenant-a` sur le port 80 : l'Ingress de `tenant-a` doit toujours refuser. N'oubliez pas le DNS : toute politique egress sans règle 53 casse la résolution.
+
+### Étape 3 — Secret, RBAC minimal et immutabilité
+
+Créez un Secret et un ServiceAccount avec un Role limité au Secret nommé :
+
+```bash
+kubectl -n tenant-a create secret generic db --from-literal=password='lab-only'
+kubectl -n tenant-a create sa app-reader
+kubectl -n tenant-a create role secret-reader --verb=get --resource=secrets --resource-name=db
+kubectl -n tenant-a create rolebinding app-reader-secret \
+  --role=secret-reader --serviceaccount=tenant-a:app-reader
+AS=system:serviceaccount:tenant-a:app-reader
+kubectl auth can-i get secret/db -n tenant-a --as="$AS"
+kubectl auth can-i list secrets -n tenant-a --as="$AS"
+```
+
+Testez l'appel réel avec un jeton de courte durée depuis votre poste (le namespace `tenant-a` a un egress deny, donc le test depuis un Pod demanderait d'autoriser aussi l'accès à l'API) :
+
+```bash
+TOKEN=$(kubectl -n tenant-a create token app-reader --duration=15m)
+APISERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
+kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' \
+  | base64 -d > /tmp/kube-ca.crt
+curl -sS --cacert /tmp/kube-ca.crt -o /tmp/secret.json -w 'HTTP %{http_code}\n' \
+  -H "Authorization: Bearer $TOKEN" \
+  "$APISERVER/api/v1/namespaces/tenant-a/secrets/db"
+head -c 250 /tmp/secret.json; echo
+kubectl -n tenant-a delete rolebinding app-reader-secret
+curl -sS --cacert /tmp/kube-ca.crt -o /tmp/secret.json -w 'HTTP après retrait %{http_code}\n' \
+  -H "Authorization: Bearer $TOKEN" \
+  "$APISERVER/api/v1/namespaces/tenant-a/secrets/db"
+```
+
+Attendu : `200` avec le JSON du Secret, puis `403` après suppression du RoleBinding, avec le même jeton. Créez maintenant un Secret immuable et tentez une rotation :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: Secret
+metadata:
+  name: immutable-db
+  namespace: tenant-a
+immutable: true
+stringData:
+  password: initial
+EOF
+NEW=$(printf 'new' | base64)
+kubectl -n tenant-a patch secret immutable-db --type=merge \
+  -p "{\"data\":{\"password\":\"${NEW}\"}}" || echo "mise à jour refusée (attendu)"
+kubectl -n tenant-a get secret immutable-db -o jsonpath='{.immutable}{"\n"}'
+```
+
+Pour faire tourner un Secret immutable, créez une nouvelle version (`immutable-db-v2`), mettez à jour les consommateurs (référence dans les Pods, volumes ou variables), vérifiez, puis supprimez l'ancien. En production, prévoyez une période de coexistence et un redéploiement contrôlé :
+
+```bash
+kubectl -n tenant-a create secret generic immutable-db-v2 \
+  --from-literal=password='rotated' -o yaml --dry-run=client | kubectl apply -f -
+kubectl -n tenant-a get secrets
+```
+
+Le Role initial limité à `resourceNames: [db]` ne donne pas accès à `immutable-db-v2` : c'est volontaire, toute nouvelle version exige une décision explicite.
+
+### Étape 4 — PSS `restricted` sur `tenant-a`
+
+Appliquez les labels PSA sur `tenant-a`. Les Pods existants continuent de tourner (PSA ne tue pas les Pods déjà admis), mais toute nouvelle création non conforme sera refusée :
+
+```bash
+kubectl label ns tenant-a \
+  pod-security.kubernetes.io/enforce=restricted \
+  pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/warn=restricted --overwrite
+kubectl get ns tenant-a --show-labels
+kubectl -n tenant-a get pods
+```
+
+Tentez un Pod privilégié, puis un Pod conforme :
+
+```bash
+kubectl -n tenant-a run bad --image=nginx:1.27 --privileged --port=80
+```
+
+Attendu : `Error from server (Forbidden): ... violates PodSecurity "restricted:latest" ...`. Créez maintenant un Pod durci avec racine read-only et volumes temporaires :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good
+  namespace: tenant-a
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    ports:
+    - containerPort: 8080
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests: { cpu: "50m", memory: "64Mi" }
+      limits: { cpu: "250m", memory: "128Mi" }
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: cache
+      mountPath: /var/cache/nginx
+    - name: run
+      mountPath: /var/run
+  volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: run
+    emptyDir: {}
+EOF
+kubectl -n tenant-a wait --for=condition=Ready pod/good --timeout=120s
+kubectl -n tenant-a describe pod good | grep -A5 -E 'Security Context|Limits'
+kubectl -n tenant-a exec good -- sh -c 'id; grep -E "Seccomp|Cap" /proc/self/status'
+```
+
+Notez les champs qui ont fait refuser `bad`. Pour remettre les anciens workloads en conformité, mettez à jour leurs manifests (image non-root, seccomp, drop ALL, limites) avant de les recréer ; sinon les redéploiements échoueront sous `enforce`. Testez aussi `kubectl -n tenant-a delete pod <pod-non-conforme>` avec un contrôleur qui tente de le recréer : la recréation est refusée.
+
+### Étape 5 — Runtime sandboxé (gVisor/Kata), si disponible
+
+Vérifiez les RuntimeClass disponibles et les handlers installés sur les nœuds :
+
+```bash
+kubectl get runtimeclasses.node.k8s.io
+kubectl get nodes -o custom-columns=NODE:.metadata.name,RUNTIMES:.status.nodeInfo.containerRuntimeVersion
+kubectl get pods -n kube-system -o wide | grep -Ei 'gvisor|kata|sandbox' || true
+```
+
+Si `gvisor` existe, déployez un Pod avec `runtimeClassName` :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sandboxed
+  namespace: tenant-a
+spec:
+  runtimeClassName: gvisor
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sh", "-c", "sleep 3600"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+EOF
+kubectl -n tenant-a get pod sandboxed -o jsonpath='{.spec.runtimeClassName}{"\n"}'
+kubectl -n tenant-a describe pod sandboxed | grep -iE 'runtime|sandbox|warning|event' | tail -20
+kubectl -n tenant-a wait --for=condition=Ready pod/sandboxed --timeout=120s
+```
+
+Si la RuntimeClass n'existe pas, créez-la seulement après avoir installé le handler sur les nœuds (`runsc` pour gVisor, `kata-runtime` pour Kata). Exemple de manifest :
+
+```yaml
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: gvisor
+handler: runsc
+```
+
+Sur un lab kind/kubeadm, l'installation de gVisor exige d'installer `runsc` et `containerd-shim-runsc-v1` sur les nœuds, d'ajouter le runtime `runsc` à la configuration containerd, de redémarrer containerd, puis de créer la RuntimeClass et de vérifier `kubectl get runtimeclasses`. Si votre environnement ne le permet pas, documentez ces étapes, les handlers, et les vérifications attendues (`runtimeClassName` dans le Pod, événements, impossibilité de créer un Pod privilégié sous sandbox). Un Pod `privileged` ou avec des devices peut échouer sous sandbox : c'est le comportement attendu.
+
+### Étape 6 — Chiffrement Pod-à-Pod (Cilium ou Istio), si disponible
+
+**Cilium/WireGuard.** Ceci s'exécute dans un cluster dont le CNI est Cilium, pas sur le cluster Calico du TP. Vérifiez d'abord l'état :
+
+```bash
+kubectl -n kube-system get ds cilium --ignore-not-found
+CILIUM_POD=$(kubectl -n kube-system get pods -l k8s-app=cilium -o jsonpath='{.items[0].metadata.name}')
+kubectl -n kube-system exec "$CILIUM_POD" -- cilium status | grep -iE 'encryption|wireguard' || true
+kubectl -n kube-system exec "$CILIUM_POD" -- cilium config view | grep -iE 'encryption|wireguard' || true
+docker exec cks-worker wg show 2>/dev/null || true
+```
+
+Si WireGuard n'est pas actif et que Cilium a été installé par Helm, activez-le dans un cluster jetable :
+
+```bash
+helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
+  --set encryption.enabled=true --set encryption.type=wireguard
+kubectl -n kube-system rollout status ds/cilium --timeout=240s
+CILIUM_POD=$(kubectl -n kube-system get pods -l k8s-app=cilium -o jsonpath='{.items[0].metadata.name}')
+kubectl -n kube-system exec "$CILIUM_POD" -- cilium status | grep -i encryption
+docker exec cks-worker wg show
+```
+
+Testez la connectivité Pod-à-Pod après activation, puis capturez sur les nœuds (`tcpdump -ni any udp port 51820`) : le trafic WireGuard doit apparaître en UDP/51820. Comparez avec un cluster sans chiffrement : le paquet interne laisse voir les IP de Pods ou au moins le protocole applicatif en clair. Notez que le chiffrement de nœud ne fournit ni identité de charge ni autorisation L7 ; mTLS applicatif reste nécessaire pour la confiance de bout en bout.
+
+**Istio mTLS.** Si `istioctl` et Istio sont installés et que vous pouvez injecter des sidecars, créez un namespace de lab :
+
+```bash
+kubectl create ns mesh-lab
+kubectl label ns mesh-lab istio-injection=enabled --overwrite
+kubectl -n mesh-lab create deployment web --image=nginx:1.27
+kubectl -n mesh-lab expose deployment web --name=web --port=80 --target-port=80
+kubectl -n mesh-lab run client --image=curlimages/curl:8.10.1 \
+  --labels=app=client --command -- sleep 3600
+kubectl -n mesh-lab rollout status deployment/web --timeout=120s
+kubectl -n mesh-lab wait --for=condition=Ready pod/client --timeout=120s
+kubectl -n mesh-lab get pods --show-labels
+```
+
+Vérifiez que les Pods ont le sidecar `istio-proxy` et testez avant `STRICT` :
+
+```bash
+kubectl -n mesh-lab get pods -o custom-columns=NAME:.metadata.name,CONTAINERS:.spec.containers[*].name
+WEB_POD=$(kubectl -n mesh-lab get pods -l app=web -o jsonpath='{.items[0].metadata.name}')
+kubectl -n mesh-lab exec "$WEB_POD" -c istio-proxy -- ls /etc/certs
+kubectl -n mesh-lab exec client -- curl -sS --max-time 3 -o /dev/null \
+  -w 'mesh client->web HTTP %{http_code}\n' http://web.mesh-lab.svc.cluster.local/
+```
+
+Activez `STRICT` dans `mesh-lab` :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: mesh-lab
+spec:
+  mtls:
+    mode: STRICT
+EOF
+kubectl -n mesh-lab get peerauthentications
+```
+
+Testez depuis un namespace **hors maillage** (plaintext refusé) et depuis le client du maillage (succès) :
+
+```bash
+kubectl create ns outside
+kubectl -n outside run outside-client --image=curlimages/curl:8.10.1 \
+  --labels=app=outside --command -- sleep 3600
+kubectl -n outside wait --for=condition=Ready pod/outside-client --timeout=90s
+kubectl -n outside exec outside-client -- curl -sS --max-time 3 -o /dev/null \
+  -w 'outside->web HTTP %{http_code}\n' http://web.mesh-lab.svc.cluster.local/ \
+  || echo "refusé hors maillage (attendu en STRICT)"
+kubectl -n mesh-lab exec client -- curl -sS --max-time 3 -o /dev/null \
+  -w 'mesh client->web HTTP %{http_code}\n' http://web.mesh-lab.svc.cluster.local/
+kubectl -n mesh-lab logs "$WEB_POD" -c istio-proxy --tail=30
+```
+
+Attendu : succès dans le maillage, échec hors maillage. En cas d'échec dans le maillage, vérifiez que les deux Pods ont un sidecar, que le port 80/15006 est bien capturé et que les certificats sont présents. Les sondes kubelet ou Jobs hors maillage nécessitent un traitement particulier (port exclu ou `PERMISSIVE` temporaire). Si Istio n'est pas disponible, rédigez le manifeste `PeerAuthentication`, les vérifications (`get pods`, `/etc/certs`, logs Envoy) et le résultat attendu.
+
+### Étape 7 — Démontrer le risque du socket de runtime
+
+Dans `tenant-b` (non restreint par PSS), créez un Pod qui monte le socket containerd :
+
+```bash
+kubectl apply -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sock
+  namespace: tenant-b
+spec:
+  containers:
+  - name: app
+    image: curlimages/curl:8.10.1
+    command: ["sh", "-c", "sleep 3600"]
+    volumeMounts:
+    - name: containerd
+      mountPath: /run/containerd
+      readOnly: true
+  volumes:
+  - name: containerd
+    hostPath:
+      path: /var/run/containerd/containerd.sock
+      type: Socket
+EOF
+kubectl -n tenant-b get pod sock -o wide
+kubectl -n tenant-b describe pod sock | tail -20
+kubectl -n tenant-b exec sock -- ls -l /run/containerd/containerd.sock 2>&1 || true
+```
+
+Si le socket n'existe pas à ce chemin sur votre nœud, trouvez-le (`docker exec cks-worker ls -l /run/containerd/containerd.sock /var/run/containerd/containerd.sock`) et adaptez `hostPath`. Un Pod qui monte ce socket peut créer des conteneurs sur l'hôte ; s'il est en plus privilégié ou peut monter des chemins arbitraires, il peut lancer un conteneur privilégié avec montage de `/` et obtenir un accès root à l'hôte. **N'exécutez pas cette évasion vous-même sur un cluster partagé.**
+
+Montrez ensuite que PSS `restricted` refuse ce même Pod dans `tenant-a` :
+
+```bash
+kubectl -n tenant-a apply --dry-run=server -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sock-restricted
+  namespace: tenant-a
+spec:
+  containers:
+  - name: app
+    image: curlimages/curl:8.10.1
+    command: ["sh", "-c", "sleep 3600"]
+    volumeMounts:
+    - name: containerd
+      mountPath: /run/containerd
+  volumes:
+  - name: containerd
+    hostPath:
+      path: /var/run/containerd/containerd.sock
+      type: Socket
+EOF
+```
+
+Attendu : refus PSA (`hostPath` non autorisé). Même sans PSS, l'admission ou une politique Kyverno/Gatekeeper doit interdire ce type de volume ; un socket de runtime monté dans un Pod est équivalent à un accès root sur le nœud.
+
+### Nettoyage
+
+```bash
+kubectl delete ns tenant-a tenant-b mesh-lab outside --ignore-not-found
+```
+
+### Critères de réussite
+
+- [ ] Les namespaces sont isolés en réseau et les tests le prouvent dans les deux sens.
+- [ ] Un secret n'est lisible que par l'identité autorisée.
+- [ ] Un Pod non conforme est refusé par PSS et un Pod durci est accepté.
+- [ ] Vous savez vérifier le runtime sandbox et le chiffrement actif.
+- [ ] Vous pouvez expliquer pourquoi un socket de runtime monté dans un Pod est critique.
+
+## 4.7 Quiz
+
+1. Pourquoi `runAsNonRoot: true` ne suffit-il pas si l'image spécifie `USER 0` dans son Dockerfile ?
+2. Quels volumes sont autorisés en `restricted` ?
+3. Pourquoi un Secret `immutable: true` peut-il compliquer une rotation ?
+4. Quelle différence entre gVisor et Kata Containers, et pourquoi un Pod privilégié peut-il ne pas fonctionner ?
+5. Pourquoi `mTLS STRICT` peut-il casser des sondes ou des Jobs ?
+6. Quels contrôles empêchent un Pod d'exploiter les métadonnées cloud même si l'image le souhaite ?
+7. Pourquoi `get secrets` est-il plus dangereux que `get pods` ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Si l'image configure `USER 0`, Kubernetes peut refuser le Pod (`runAsNonRoot` échoue si l'UID de l'image est 0) ou l'application peut changer d'identité. Il faut une image non-root ou fixer `runAsUser` non nul et vérifier l'UID effectif (`id` dans le Pod).
+2. Selon le profil : `configMap`, `csi`, `downwardAPI`, `emptyDir`, `ephemeral`, `persistentVolumeClaim`, `projected`, `secret`. Les volumes `hostPath` et la plupart des volumes réseau/stockage natifs ne sont pas autorisés.
+3. Un Secret immutable ne peut pas être modifié ; il faut le supprimer/recréer ou changer de nom et faire pointer les Pods vers le nouveau, avec un redéploiement et une période de coexistence. La rotation doit être planifiée.
+4. gVisor intercepte les appels système dans une Sentry en espace utilisateur ; Kata exécute chaque Pod dans une micro-VM. Les deux réduisent la surface noyau partagée. Un Pod privilégié a besoin d'accès directs au noyau/périphériques que le sandbox bloque ou ne supporte pas.
+5. Si un client n'est pas dans le maillage ou ne présente pas de certificat valide, ou si le port est exclu, la connexion est refusée. Les sondes kubelet, Jobs, Ingress ou Services hors maillage doivent être migrés ou configurés (port d'exemption, `PERMISSIVE` temporaire).
+6. IMDSv2 avec hop limit 1 côté cloud, NetworkPolicy bloquant `169.254.169.254`, absence de `hostNetwork`, pas de credentials statiques dans l'image, usage d'identités de charge dédiées. Le contrôle doit être testé depuis un Pod.
+7. Lire un Secret donne directement un secret (mot de passe, jeton) permettant d'usurper une identité ou d'accéder à un service. Les Pods exposent moins de secrets directs, même s'ils peuvent contenir des informations sensibles.
+</details>

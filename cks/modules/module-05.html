@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 5 — Sécurité de la chaîne d&#x27;approvisionnement — CKS — Kubernetes Security Specialist en pratique, édition décembre 2026.">
+<title>Module 5 — Sécurité de la chaîne d&#x27;approvisionnement — CKS — Kubernetes Security Specialist en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CKS — Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
+<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
+<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
+<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
+<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
+<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
+<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
+<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
+<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
+<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</a></li>
+<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
+<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
+<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
+<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l&#x27;API</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — System Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
+<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
+<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
+<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
+<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
+<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 — Durcir les nœuds et les Pods</a></li>
+<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
+<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
+<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
+<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
+<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
+<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 — Charges compromises et isolation</a></li>
+<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<li><a href="#52-images-minimales">5.2 Images minimales</a></li>
+<li><a href="#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
+<li><a href="#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
+<li><a href="#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
+<li><a href="#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</a></li>
+<li><a href="#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
+<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
+<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
+<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
+<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 — Détecter et répondre</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 — Questions courtes (20 points, 2 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 — Exercices pratiques (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 — Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
+<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle — Namespace et Pod durcis</a></li>
+<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle — RBAC minimal</a></li>
+<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle — NetworkPolicy deny par défaut et DNS</a></li>
+<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle — Politique d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle — Kyverno : digest, registre, signature</a></li>
+<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle — Falco : règle personnalisée</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-securite">Kubernetes — sécurité</a></li>
+<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
+<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
+<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
+<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
+<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
+<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
+<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
+<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
+<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
+<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
+<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</span></p>
+<h1 id="module-5-securite-de-la-chaine-dapprovisionnement">Module 5 — Sécurité de la chaîne d'approvisionnement</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<li><a href="#52-images-minimales">5.2 Images minimales</a></li>
+<li><a href="#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
+<li><a href="#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
+<li><a href="#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
+<li><a href="#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</a></li>
+<li><a href="#57-quiz">5.7 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
+<strong>Prérequis</strong> : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.</p>
+<h2 id="51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</h2>
+<p>Une image qui arrive dans le cluster a traversé : le dépôt de code, les dépendances, le build, le registre, le cache CI, le scanner, le pipeline de déploiement. Chaque étape peut être compromise ou mal configurée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Maillon</th>
+<th>Menaces</th>
+<th>Contrôles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code/dépendances</strong></td>
+<td>Dépendance malveillante, typosquatting, secret commité</td>
+<td>Revue, SCA, lockfiles, signatures de paquets</td>
+</tr>
+<tr>
+<td><strong>Build</strong></td>
+<td>Runner compromis, empoisonnement de cache, injection</td>
+<td>Runner isolé et éphémère, permissions minimales, cache non partagé, provenance</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>Image de base vulnérable, binaire ajouté, tag mutable</td>
+<td>Image minimale, digest, scan, signature</td>
+</tr>
+<tr>
+<td><strong>Registre</strong></td>
+<td>Accès en écriture, image remplacée, tag réécrit</td>
+<td>AuthN/AuthZ, immutabilité des tags, réplication, signature</td>
+</tr>
+<tr>
+<td><strong>Déploiement</strong></td>
+<td>Manifeste modifié, image non signée, <code>:latest</code></td>
+<td>GitOps revu, admission verifyImages, digests</td>
+</tr>
+<tr>
+<td><strong>Runtime</strong></td>
+<td>Charge compromise, latéralisation</td>
+<td>PSS, NetworkPolicy, Falco, immutabilité</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="52-images-minimales">5.2 Images minimales</h2>
+<p>Objectif : moins de paquets, moins de CVE, moins de binaires utiles à l'attaquant, moins de surface.</p>
+<pre><code class="language-dockerfile"># syntax=docker/dockerfile:1
+FROM golang:1.24-bookworm AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download &amp;&amp; go mod verify
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags=&quot;-s -w -buildid=&quot; -o /out/app ./cmd/app
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/app /app
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT [&quot;/app&quot;]
+</code></pre>
+<ul>
+<li><strong>Multi-stage</strong> : ne conservez dans l'image finale que le binaire et les fichiers nécessaires.</li>
+<li><strong>Distroless/scratch</strong> : pas de shell, pas de gestionnaire de paquets. Attention : le débogage devient difficile ; prévoyez un conteneur éphémère (<code>kubectl debug</code>) ou une image de debug séparée.</li>
+<li><strong>Utilisateur non-root</strong> : <code>USER</code> non nul, <code>runAsNonRoot: true</code> et UID explicite dans le Pod.</li>
+<li><strong>Versions épinglées</strong> : base par digest, dépendances verrouillées, pas de <code>latest</code>.</li>
+<li><strong>Pas de secrets dans les couches</strong> : les secrets de build ne doivent jamais être copiés dans l'image ; utilisez BuildKit secrets ou l'injection au runtime.</li>
+<li><strong>Métadonnées</strong> : labels OCI, <code>SOURCE_DATE_EPOCH</code> pour la reproductibilité si nécessaire.</li>
+<li><strong>Fichiers sensibles</strong> : pas de clés SSH, kubeconfig, <code>.env</code>, certificats dans l'image.</li>
+</ul>
+<pre><code class="language-bash"># Taille et couches
+docker image inspect registry.example/app:1.0.0 --format '{{.Size}}'
+docker history registry.example/app:1.0.0
+# Vérifier l'utilisateur et l'absence de shell
+docker run --rm --entrypoint id registry.example/app:1.0.0
+docker run --rm --entrypoint sh registry.example/app:1.0.0 -c 'echo shell-present' || echo &quot;pas de shell&quot;
+</code></pre>
+<h2 id="53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</h2>
+<p>Une <strong>SBOM</strong> (Software Bill of Materials) liste les composants, versions, licences et relations d'un artefact. Formats courants : SPDX, CycloneDX. Elle permet de répondre vite à « suis-je affecté par la CVE X ? ».</p>
+<pre><code class="language-bash"># Syft : SBOM d'une image
+syft registry.example/app:1.0.0 -o cyclonedx-json &gt; sbom.cdx.json
+syft registry.example/app:1.0.0 -o spdx-json &gt; sbom.spdx.json
+# Trivy : SBOM et vulnérabilités
+trivy image --format cyclonedx --output sbom.cdx.json registry.example/app:1.0.0
+trivy sbom sbom.cdx.json
+# Grype sur une SBOM
+grype sbom:sbom.cdx.json
+</code></pre>
+<p>La <strong>provenance</strong> décrit comment l'artefact a été construit : dépôt, commit, workflow, builder, paramètres. SLSA définit des niveaux de provenance ; en pratique, on génère une attestation de provenance (par exemple avec GitHub Actions et <code>slsa-github-generator</code> ou <code>cosign attest</code>), on la signe et on la vérifie au déploiement.</p>
+<pre><code class="language-bash"># Exemple d'attestation de provenance avec cosign
+cosign attest --predicate provenance.json --type slsaprovenance registry.example/app@sha256:...
+cosign verify-attestation --type slsaprovenance registry.example/app@sha256:...
+</code></pre>
+<p>La SBOM et la provenance ne bloquent pas une attaque en elles-mêmes ; elles permettent l'inventaire, la réponse à incident et la vérification de l'origine. Elles doivent être stockées, versionnées et associées au digest de l'image.</p>
+<h2 id="54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</h2>
+<p>Le principe : le build signe l'image (ou l'artefact) avec une identité vérifiable ; l'admission ou le déploiement vérifie la signature et le digest avant d'autoriser l'exécution.</p>
+<pre><code class="language-bash"># Signature keyless avec Sigstore/cosign (identité OIDC)
+cosign sign registry.example/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+# Vérification avec identité et émetteur attendus
+cosign verify \
+  --certificate-identity=https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+  registry.example/app@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+# Vérifier une signature de manifeste multi-arch
+cosign verify --certificate-identity=... --certificate-oidc-issuer=... registry.example/app:1.0.0
+</code></pre>
+<p>Avec une clé, protégez la clé privée (KMS, HSM, coffre), ne la mettez jamais dans le pipeline en clair, et publiez la clé publique pour la vérification.</p>
+<h3 id="admission-refuser-les-images-non-fiables">Admission : refuser les images non fiables</h3>
+<p><strong>Kyverno</strong> :</p>
+<pre><code class="language-yaml">apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-and-digest
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+  - name: verify-signature
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+    verifyImages:
+    - imageReferences: [&quot;registry.example/*&quot;]
+      attestors:
+      - entries:
+        - keyless:
+            subject: &quot;https://github.com/org/repo/.github/workflows/release.yml@refs/heads/main&quot;
+            issuer: &quot;https://token.actions.githubusercontent.com&quot;
+  - name: require-digest
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+    validate:
+      message: &quot;L'image doit être référencée par digest.&quot;
+      pattern:
+        spec:
+          containers:
+          - image: &quot;*@sha256:*&quot;
+</code></pre>
+<p><strong>OPA Gatekeeper</strong> : <code>ConstraintTemplate</code> + <code>Constraint</code> Rego ; utilisez <code>cosign</code> ou un <code>imagePolicyWebhook</code>. <strong>ValidatingAdmissionPolicy</strong> (Kubernetes) permet des règles CEL sans webhook pour les contrôles simples (digest, registre, labels). Avant <code>Enforce</code>, testez en <code>Audit</code>/<code>Warn</code> et excluez les namespaces système avec parcimonie.</p>
+<pre><code class="language-bash">kubectl get clusterpolicies
+kubectl get validatingadmissionpolicies,validatingadmissionpolicybindings 2&gt;/dev/null
+kubectl apply --dry-run=server -f pod.yaml
+kubectl get events -A --sort-by=.lastTimestamp | tail -20
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+Une politique qui exige une signature échoue si le webhook de vérification ou le registre est indisponible (selon <code>failurePolicy</code>). En production, rendez le contrôle hautement disponible, mettez en cache les décisions, et prévoyez une procédure de secours. Ne cassez pas le déploiement des composants système : excluez explicitement les namespaces de contrôle avec une revue.</p>
+</blockquote>
+<h3 id="registre-de-confiance">Registre de confiance</h3>
+<ul>
+<li>Un registre interne (Harbor, Artifact Registry, ECR, ACR, GCR) avec contrôle d'accès, rétention, scan et immutabilité des tags.</li>
+<li>Les clusters ne tirent que depuis des registres autorisés ; les politiques d'admission refusent les autres.</li>
+<li><code>imagePullSecrets</code> dédiés par namespace/tenant, rotation, jamais en clair dans Git.</li>
+<li>Ne faites pas confiance aux images publiques sans miroir/scannage/signature ; un miroir interne doit préserver les digests et les signatures.</li>
+</ul>
+<h2 id="55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Outil</th>
+<th>Cible</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kubesec</strong></td>
+<td>Score de sécurité d'un Pod</td>
+<td><code>kubesec scan pod.yaml</code></td>
+</tr>
+<tr>
+<td><strong>KubeLinter</strong></td>
+<td>Bonnes pratiques et sécurité</td>
+<td><code>kube-linter lint manifests/</code></td>
+</tr>
+<tr>
+<td><strong>Trivy</strong></td>
+<td>Vulnérabilités images, IaC, config</td>
+<td><code>trivy image --severity HIGH,CRITICAL image</code></td>
+</tr>
+<tr>
+<td><strong>Grype</strong></td>
+<td>Vulnérabilités via SBOM</td>
+<td><code>grype sbom:sbom.cdx.json</code></td>
+</tr>
+<tr>
+<td><strong>Checkov</strong></td>
+<td>IaC (Kubernetes, Terraform)</td>
+<td><code>checkov -d manifests/</code></td>
+</tr>
+<tr>
+<td><strong>Conftest/OPA</strong></td>
+<td>Politiques personnalisées sur YAML</td>
+<td><code>conftest test pod.yaml</code></td>
+</tr>
+<tr>
+<td><strong>kube-score</strong></td>
+<td>Bonnes pratiques Kubernetes</td>
+<td><code>kube-score score pod.yaml</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash">kube-linter lint manifests/ || true
+kubesec scan pod.yaml | jq '.[0].score, .[0].advice'
+trivy image --severity HIGH,CRITICAL --ignore-unfixed registry.example/app:1.0.0
+trivy config --severity HIGH,CRITICAL manifests/
+</code></pre>
+<p>Ils ne remplacent pas une politique d'admission à l'exécution, ni une revue humaine : ils détectent des motifs connus. Intégrez-les en CI avec des seuils explicites (par exemple échec sur <code>HIGH</code>/<code>CRITICAL</code> exploitables, secrets, privilèges), produisez un rapport archivé et liez-le à la SBOM.</p>
+<h2 id="56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</h2>
+<p><strong>Objectif</strong> : construire, scanner, signer, vérifier et bloquer.
+<strong>Durée</strong> : 2 h 30. <strong>Lab</strong> : cluster kind, registre local, Kyverno, outils <code>kubectl</code>, <code>docker</code>, <code>cosign</code>, <code>trivy</code>, <code>syft</code> ou <code>grype</code>, <code>kube-linter</code>, <code>kubesec</code>, <code>helm</code> et <code>jq</code>.</p>
+<h3 id="preparation-cluster-registre-local-et-kyverno">Préparation — cluster, registre local et Kyverno</h3>
+<p>Le TP utilise un registre local pour pouvoir pousser puis signer une image sans compte cloud. Créez un cluster kind dédié avec un miroir containerd pour <code>kind-registry:5000</code> :</p>
+<pre><code class="language-bash">kind create cluster --name cks-supply --config - &lt;&lt;'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+- |-
+  [plugins.&quot;io.containerd.grpc.v1.cri&quot;.registry.mirrors.&quot;kind-registry:5000&quot;]
+    endpoint = [&quot;http://kind-registry:5000&quot;]
+nodes:
+- role: control-plane
+EOF
+kubectl cluster-info
+kubectl get nodes
+</code></pre>
+<p>Démarrez le registre sur le réseau Docker <code>kind</code>, récupérez son IP et ajoutez son nom dans le DNS de l'hôte et des Pods. Le port <code>5001</code> côté hôte évite de modifier la configuration Docker pour un registre HTTP :</p>
+<pre><code class="language-bash">docker run -d --name kind-registry --network kind --restart=always \
+  -p 127.0.0.1:5001:5000 registry:2
+REG_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' kind-registry)
+echo &quot;REG_IP=$REG_IP&quot;
+echo &quot;$REG_IP kind-registry&quot; | sudo tee -a /etc/hosts
+curl -sS http://127.0.0.1:5001/v2/_catalog; echo
+</code></pre>
+<p>Autorisez <code>kind-registry</code> dans CoreDNS pour que les Pods (Kyverno) résolvent le registre. Sauvegardez la ConfigMap, ajoutez le bloc <code>hosts</code> puis redémarrez CoreDNS :</p>
+<pre><code class="language-bash">kubectl -n kube-system get cm coredns -o yaml &gt; /tmp/coredns-orig.yaml
+kubectl -n kube-system get cm coredns -o json | jq --arg ip &quot;$REG_IP&quot; '
+  .data.Corefile |= sub(&quot;    forward \\. /etc/resolv.conf&quot;;
+    &quot;    hosts {\n      &quot; + $ip + &quot; kind-registry\n      fallthrough\n    }\n    forward . /etc/resolv.conf&quot;)' \
+  | kubectl apply -f -
+kubectl -n kube-system get cm coredns -o yaml | grep -A4 'hosts {'
+kubectl -n kube-system rollout restart deployment/coredns
+kubectl -n kube-system rollout status deployment/coredns --timeout=120s
+</code></pre>
+<p>Si le bloc <code>hosts</code> n'apparaît pas, éditez <code>kubectl -n kube-system edit cm coredns</code> et ajoutez manuellement :</p>
+<pre><code class="language-text">    hosts {
+      172.18.0.x kind-registry
+      fallthrough
+    }
+</code></pre>
+<p>(remplacez l'IP par <code>$REG_IP</code>). Créez le namespace et vérifiez la résolution depuis un Pod :</p>
+<pre><code class="language-bash">kubectl create ns supply-lab
+kubectl -n supply-lab run nettest --image=busybox:1.36 --restart=Never --rm \
+  --command -- nslookup kind-registry
+</code></pre>
+<p>Installez Kyverno (Helm) et vérifiez les Pods du contrôleur :</p>
+<pre><code class="language-bash">helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo update
+helm install kyverno kyverno/kyverno -n kyverno --create-namespace --wait
+kubectl -n kyverno get pods
+kubectl get crd | grep kyverno | head
+</code></pre>
+<p>Préparez une image non-root dans le registre local (adaptez la version si besoin) :</p>
+<pre><code class="language-bash">docker pull nginxinc/nginx-unprivileged:1.27-alpine
+docker tag nginxinc/nginx-unprivileged:1.27-alpine localhost:5001/app:1.0.0
+docker push localhost:5001/app:1.0.0
+DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' localhost:5001/app:1.0.0 | sed 's/.*@//')
+echo &quot;DIGEST=$DIGEST&quot;
+curl -sS http://127.0.0.1:5001/v2/app/tags/list; echo
+</code></pre>
+<p>Vérifiez les outils : <code>cosign version</code>, <code>trivy --version</code>, <code>kube-linter version</code>, <code>kubesec version</code> (ou installez-les avant le TP).</p>
+<h3 id="etape-1-analyser-un-mauvais-manifeste">Étape 1 — Analyser un mauvais manifeste</h3>
+<p>Créez un Pod volontairement dangereux et passez-le aux analyseurs :</p>
+<pre><code class="language-bash">cat &gt; /tmp/bad-pod.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad
+  namespace: supply-lab
+spec:
+  hostNetwork: true
+  hostPID: true
+  containers:
+  - name: app
+    image: nginx:latest
+    securityContext:
+      privileged: true
+      runAsUser: 0
+      allowPrivilegeEscalation: true
+    volumeMounts:
+    - name: host
+      mountPath: /host
+  volumes:
+  - name: host
+    hostPath:
+      path: /
+      type: Directory
+EOF
+kube-linter lint /tmp/bad-pod.yaml || true
+kubesec scan /tmp/bad-pod.yaml || true
+trivy config /tmp/bad-pod.yaml || true
+kubectl -n supply-lab apply --dry-run=server -f /tmp/bad-pod.yaml || true
+</code></pre>
+<p>Notez les problèmes : tag mutable <code>:latest</code>, <code>privileged</code>, <code>hostNetwork</code>, <code>hostPID</code>, <code>hostPath</code>, UID 0, <code>allowPrivilegeEscalation: true</code>, absence de limites et de seccomp. Conservez les sorties dans <code>/tmp/rapport-avant.txt</code> si vous rédigez un rapport :</p>
+<pre><code class="language-bash">(kube-linter lint /tmp/bad-pod.yaml; kubesec scan /tmp/bad-pod.yaml; trivy config /tmp/bad-pod.yaml) &gt; /tmp/rapport-avant.txt 2&gt;&amp;1 || true
+</code></pre>
+<h3 id="etape-2-reecrire-un-manifeste-durci">Étape 2 — Réécrire un manifeste durci</h3>
+<p>Créez un Pod conforme avec l'image du registre local, un digest (récupérez le digest réel, ne recopiez pas un exemple), des limites et un <code>securityContext</code> restrictif. Écrivez le manifeste dans <code>/tmp/good-pod.yaml</code> pour pouvoir le passer aux analyseurs :</p>
+<pre><code class="language-bash">cat &gt; /tmp/good-pod.yaml &lt;&lt;EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good
+  namespace: supply-lab
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: kind-registry:5000/app@${DIGEST}
+    ports:
+    - containerPort: 8080
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [&quot;ALL&quot;]
+    resources:
+      requests: { cpu: &quot;50m&quot;, memory: &quot;64Mi&quot; }
+      limits: { cpu: &quot;250m&quot;, memory: &quot;128Mi&quot; }
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: cache
+      mountPath: /var/cache/nginx
+    - name: run
+      mountPath: /var/run
+  volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: run
+    emptyDir: {}
+EOF
+kubectl apply -f /tmp/good-pod.yaml
+kubectl -n supply-lab get pod good -o wide
+kubectl -n supply-lab describe pod good | tail -30
+</code></pre>
+<p>Si le Pod ne démarre pas, vérifiez que l'image se tire bien depuis le cluster :</p>
+<pre><code class="language-bash">kubectl -n supply-lab describe pod good | grep -A5 -E 'Events|Failed|ErrImage'
+kubectl -n supply-lab get events --sort-by=.lastTimestamp | tail -20
+</code></pre>
+<p>Relancez les scanners sur le manifeste corrigé et comparez au mauvais manifeste :</p>
+<pre><code class="language-bash">kube-linter lint /tmp/good-pod.yaml || true
+kubesec scan /tmp/good-pod.yaml || true
+trivy config /tmp/good-pod.yaml || true
+(kube-linter lint /tmp/good-pod.yaml; kubesec scan /tmp/good-pod.yaml; trivy config /tmp/good-pod.yaml) \
+  &gt; /tmp/rapport-apres.txt 2&gt;&amp;1 || true
+diff -u /tmp/rapport-avant.txt /tmp/rapport-apres.txt | head -80 || true
+</code></pre>
+<p>Pour comparer avec un tag mutable, testez plus tard, une fois la politique Kyverno en place, un Pod avec <code>image: kind-registry:5000/app:1.0.0</code> : il doit être refusé par la règle de digest. Ne modifiez pas <code>/tmp/good-pod.yaml</code> pour cela, gardez-le comme référence durcie.</p>
+<h3 id="etape-3-sbom-et-scan-de-vulnerabilites">Étape 3 — SBOM et scan de vulnérabilités</h3>
+<p>Générez une SBOM de l'image locale avec Trivy (ou Syft), puis analysez-la :</p>
+<pre><code class="language-bash">trivy image --insecure --format cyclonedx --output /tmp/sbom.cdx.json localhost:5001/app:1.0.0
+python3 -m json.tool /tmp/sbom.cdx.json &gt;/dev/null &amp;&amp; echo &quot;SBOM JSON valide&quot;
+trivy sbom /tmp/sbom.cdx.json --severity HIGH,CRITICAL | tee /tmp/trivy-sbom.txt
+# Alternative Syft si installé :
+# syft localhost:5001/app:1.0.0 -o spdx-json &gt; /tmp/sbom.spdx.json
+# grype sbom:/tmp/sbom.cdx.json | tee /tmp/grype.txt
+</code></pre>
+<p>Relevez au moins un composant et sa version dans la SBOM (<code>jq '.components[] | {name, version}' /tmp/sbom.cdx.json | head -40</code>) et explain either a HIGH/CRITICAL finding or why none is present. Utilisez <code>trivy image --insecure --severity HIGH,CRITICAL --ignore-unfixed localhost:5001/app:1.0.0</code> pour comparer. Une vulnérabilité sans correctif ne disparaît pas avec <code>--ignore-unfixed</code> : elle doit être documentée et atténuée.</p>
+<h3 id="etape-4-signer-et-verifier-avec-cosign">Étape 4 — Signer et vérifier avec cosign</h3>
+<p>Générez une paire de clés de lab hors du dépôt Git (mot de passe non interactif via <code>COSIGN_PASSWORD</code>) et signez l'image par digest :</p>
+<pre><code class="language-bash">mkdir -p /tmp/cosign-lab
+export COSIGN_PASSWORD='lab-only-password'
+(cd /tmp/cosign-lab &amp;&amp; cosign generate-key-pair)
+ls -l /tmp/cosign-lab/cosign.key /tmp/cosign-lab/cosign.pub
+cosign sign --yes --key /tmp/cosign-lab/cosign.key --allow-insecure-registry --tlog-upload=false \
+  &quot;localhost:5001/app@${DIGEST}&quot;
+cosign verify --key /tmp/cosign-lab/cosign.pub --allow-insecure-registry --insecure-ignore-tlog=true \
+  &quot;localhost:5001/app@${DIGEST}&quot;
+</code></pre>
+<p>Depuis cosign v2, <code>--tlog-upload=false</code> évite d'écrire dans Rekor, ce qui impose <code>--insecure-ignore-tlog=true</code> à la vérification (la signature elle-même reste pleinement vérifiée). Avec cosign v3, vérifiez <code>cosign sign --help</code> / <code>cosign verify --help</code> : selon la version, ajoutez <code>--use-signing-config=false --new-bundle-format=false</code> pour conserver ce format de signature hors ligne, et adaptez les noms de flags.</p>
+<p>La vérification doit afficher les claims et le digest. Vérifiez qu'une image non signée ou un mauvais digest échoue :</p>
+<pre><code class="language-bash"># Exemple d'un autre digest (invalide pour le registre) : la vérification doit échouer
+FAKE_DIGEST=sha256:0000000000000000000000000000000000000000000000000000000000000000
+cosign verify --key /tmp/cosign-lab/cosign.pub --allow-insecure-registry --insecure-ignore-tlog=true \
+  &quot;localhost:5001/app@${FAKE_DIGEST}&quot; || echo &quot;vérification échouée (attendu)&quot;
+# Vérifier que la signature est stockée dans le registre
+curl -sS http://127.0.0.1:5001/v2/app/tags/list; echo
+</code></pre>
+<p>Pour tester une identité différente, générez une seconde paire, signez une autre image dans le registre local, puis vérifiez-la avec la première clé publique : la vérification doit échouer.</p>
+<pre><code class="language-bash">mkdir -p /tmp/cosign-lab2
+(cd /tmp/cosign-lab2 &amp;&amp; cosign generate-key-pair)
+docker tag nginxinc/nginx-unprivileged:1.27-alpine localhost:5001/other:1.0.0
+docker push localhost:5001/other:1.0.0
+OTHER=$(docker inspect --format='{{index .RepoDigests 0}}' localhost:5001/other:1.0.0 | sed 's/.*@//')
+echo &quot;OTHER=$OTHER&quot;
+cosign sign --yes --key /tmp/cosign-lab2/cosign.key --allow-insecure-registry --tlog-upload=false \
+  &quot;localhost:5001/other@${OTHER}&quot;
+cosign verify --key /tmp/cosign-lab/cosign.pub --allow-insecure-registry --insecure-ignore-tlog=true \
+  &quot;localhost:5001/other@${OTHER}&quot; || echo &quot;identité différente rejetée (attendu)&quot;
+</code></pre>
+<p>En production, ne stockez jamais la clé privée dans Git ; utilisez KMS/HSM ou keyless avec une identité OIDC et des contraintes strictes (<code>--certificate-identity</code>, <code>--certificate-oidc-issuer</code>).</p>
+<h3 id="etape-5-politique-kyverno-digest-registre-et-signature">Étape 5 — Politique Kyverno : digest, registre et signature</h3>
+<p>Créez une politique limitée au namespace <code>supply-lab</code> (ne l'appliquez pas à <code>kube-system</code>). Le mode initial est <code>Audit</code>, pour observer avant de bloquer :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;EOF
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: supply-chain-baseline
+spec:
+  background: false
+  rules:
+  - name: allowed-registry-and-digest
+    match:
+      any:
+      - resources:
+          kinds: [&quot;Pod&quot;]
+          namespaces: [&quot;supply-lab&quot;]
+    validate:
+      failureAction: Audit
+      message: &quot;Image depuis kind-registry:5000, référencée par digest sha256.&quot;
+      pattern:
+        spec:
+          containers:
+          - image: &quot;kind-registry:5000/*@sha256:*&quot;
+  - name: verify-signature
+    match:
+      any:
+      - resources:
+          kinds: [&quot;Pod&quot;]
+          namespaces: [&quot;supply-lab&quot;]
+    verifyImages:
+    - imageReferences: [&quot;kind-registry:5000/*&quot;]
+      failureAction: Audit
+      imageRegistryCredentials:
+        allowInsecureRegistry: true
+      attestors:
+      - entries:
+        - keys:
+            publicKeys: |-
+$(sed 's/^/              /' /tmp/cosign-lab/cosign.pub)
+            rekor:
+              ignoreTlog: true
+EOF
+kubectl get clusterpolicy supply-chain-baseline -o yaml | head -80
+</code></pre>
+<p>Cette syntaxe <code>failureAction</code> par règle est la forme actuelle (Kyverno ≥ 1.13) ; sur une version plus ancienne, remplacez-la par <code>spec.validationFailureAction: Audit</code>. Si l'API refuse la politique, lisez le message (le schéma <code>verifyImages</code> et <code>imageRegistryCredentials</code> varie selon la version de Kyverno) et adaptez les champs selon le CRD installé. <code>rekor.ignoreTlog: true</code> est nécessaire ici car la signature a été produite avec <code>--tlog-upload=false</code>. À partir de Kyverno 1.19, <code>ClusterPolicy</code> (<code>kyverno.io/v1</code>) est déprécié au profit des politiques CEL (<code>ValidatingPolicy</code>, <code>ImageValidatingPolicy</code>) : vérifiez la version du chart et adaptez le schéma si <code>ClusterPolicy</code> n'est plus accepté. Vérifiez que la politique est <code>Ready</code> :</p>
+<pre><code class="language-bash">kubectl get clusterpolicy
+kubectl -n kyverno logs deploy/kyverno-admission-controller --tail=40 2&gt;/dev/null || kubectl -n kyverno logs deploy/kyverno-admission-controller -c kyverno --tail=40
+</code></pre>
+<p>Testez un Pod avec une image non signée <strong>par digest</strong> : en <code>Audit</code>, il doit être créé et un rapport doit signaler l'échec de vérification. Récupérez le digest non signé avant signature (ou créez une seconde image non signée dans un autre dépôt) :</p>
+<pre><code class="language-bash">docker tag nginxinc/nginx-unprivileged:1.27-alpine localhost:5001/unsigned:1.0.0
+docker push localhost:5001/unsigned:1.0.0
+UNSIGNED=$(docker inspect --format='{{index .RepoDigests 0}}' localhost:5001/unsigned:1.0.0 | sed 's/.*@//')
+kubectl -n supply-lab run unsigned --image=&quot;kind-registry:5000/unsigned@${UNSIGNED}&quot; --restart=Never || true
+kubectl -n supply-lab get policyreport,clusterpolicyreport -A 2&gt;/dev/null | head -20
+kubectl -n supply-lab describe policyreport 2&gt;/dev/null | head -60
+</code></pre>
+<p>Passez la politique en <code>Enforce</code> et testez les trois cas : image non signée, image par tag, registre non autorisé :</p>
+<pre><code class="language-bash">kubectl patch clusterpolicy supply-chain-baseline --type=json -p='[
+  {&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/rules/0/validate/failureAction&quot;,&quot;value&quot;:&quot;Enforce&quot;},
+  {&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/rules/1/verifyImages/0/failureAction&quot;,&quot;value&quot;:&quot;Enforce&quot;}
+]'
+kubectl get clusterpolicy supply-chain-baseline \
+  -o jsonpath='{.spec.rules[0].validate.failureAction}{&quot; / &quot;}{.spec.rules[1].verifyImages[0].failureAction}{&quot;\n&quot;}'
+kubectl -n supply-lab delete pod unsigned --ignore-not-found
+kubectl -n supply-lab run unsigned --image=&quot;kind-registry:5000/unsigned@${UNSIGNED}&quot; --restart=Never || echo &quot;refusé (attendu : non signé)&quot;
+kubectl -n supply-lab run latest-tag --image=kind-registry:5000/app:1.0.0 --restart=Never || echo &quot;refusé (attendu : pas de digest)&quot;
+kubectl -n supply-lab run wrong-registry --image=docker.io/library/nginx:latest --restart=Never || echo &quot;refusé (attendu : registre non autorisé)&quot;
+</code></pre>
+<p>Enfin, testez l'image signée par digest avec le manifeste durci. Remplacez <code>good</code> par un nom neuf pour qu'il soit admis par la politique :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: signed-good
+  namespace: supply-lab
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: kind-registry:5000/app@${DIGEST}
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [&quot;ALL&quot;]
+    resources:
+      requests: { cpu: &quot;50m&quot;, memory: &quot;64Mi&quot; }
+      limits: { cpu: &quot;250m&quot;, memory: &quot;128Mi&quot; }
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: cache
+      mountPath: /var/cache/nginx
+    - name: run
+      mountPath: /var/run
+  volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: run
+    emptyDir: {}
+EOF
+kubectl -n supply-lab get pod signed-good
+kubectl -n supply-lab describe pod signed-good | tail -20
+</code></pre>
+<p>Si l'image signée est refusée, vérifiez que Kyverno résout <code>kind-registry:5000</code> (CoreDNS), que le registre est joignable depuis le Pod Kyverno et que <code>allowInsecureRegistry</code> est accepté par votre version. Testez la résolution depuis un Pod :</p>
+<pre><code class="language-bash">kubectl -n supply-lab run nettest2 --rm --restart=Never --image=busybox:1.36 \
+  --command -- sh -c 'nslookup kind-registry; wget -qO- http://kind-registry:5000/v2/ || true'
+</code></pre>
+<h3 id="etape-6-refuser-les-registres-non-autorises">Étape 6 — Refuser les registres non autorisés</h3>
+<p>La règle <code>allowed-registry-and-digest</code> couvre déjà le registre autorisé. Pour isoler le contrôle de registre, créez un namespace <code>registry-lab</code> (hors de la première politique) et une politique séparée en <code>Audit</code> puis en <code>Enforce</code> :</p>
+<pre><code class="language-bash">kubectl create ns registry-lab
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: allowed-registries
+spec:
+  background: false
+  rules:
+  - name: only-kind-registry
+    match:
+      any:
+      - resources:
+          kinds: [&quot;Pod&quot;]
+          namespaces: [&quot;registry-lab&quot;]
+    validate:
+      failureAction: Audit
+      message: &quot;Seul kind-registry:5000 est autorisé.&quot;
+      pattern:
+        spec:
+          containers:
+          - image: &quot;kind-registry:5000/*&quot;
+EOF
+kubectl -n registry-lab run wrong-registry-2 --image=docker.io/library/nginx:latest --restart=Never || true
+kubectl patch clusterpolicy allowed-registries --type=json \
+  -p='[{&quot;op&quot;:&quot;replace&quot;,&quot;path&quot;:&quot;/spec/rules/0/validate/failureAction&quot;,&quot;value&quot;:&quot;Enforce&quot;}]'
+kubectl -n registry-lab run wrong-registry-3 --image=docker.io/library/nginx:latest --restart=Never || echo &quot;refusé (attendu)&quot;
+kubectl -n registry-lab run allowed-registry --image=&quot;kind-registry:5000/app@${DIGEST}&quot; --restart=Never || true
+</code></pre>
+<p>Le Pod <code>allowed-registry</code> peut échouer au pull ou au scheduling pour d'autres raisons (image non signée, ressources, etc.) : l'important est que l'admission ne le refuse pas pour cause de registre. Pour éviter toute ambiguïté, supprimez la première politique le temps de ce test si elle s'applique encore à ce namespace, ou utilisez un namespace distinct comme ci-dessus. Nettoyez le Pod de test s'il a été créé : <code>kubectl -n registry-lab delete pod allowed-registry --ignore-not-found</code>.</p>
+<h3 id="etape-7-rapport-et-limites">Étape 7 — Rapport et limites</h3>
+<p>Rédigez un rapport court (une page) avec :</p>
+<ul>
+<li>ce que chaque contrôle prouve : SBOM (inventaire, pas intégrité), signature (intégrité et identité du signataire), provenance (origine du build), admission (application de la politique) ;</li>
+<li>ce qu'il ne prouve pas : une image signée peut contenir du code malveillant si le build est compromis ; une SBOM non signée peut être falsifiée ; une clé volée permet de signer ; un webhook indisponible peut bloquer les créations ;</li>
+<li>les mesures : provenance SLSA, isolation du runner, KMS/HSM ou keyless, politique en <code>Audit</code> avant <code>Enforce</code>, exemptions limitées, HA du webhook, journalisation des décisions ;</li>
+<li>ce qui reste à faire en CI : scanner avant push, refuser les secrets, générer et signer la SBOM, signer l'image par digest, épingler les digests dans GitOps.</li>
+</ul>
+<h3 id="nettoyage">Nettoyage</h3>
+<pre><code class="language-bash"># Si vous conservez le cluster, restaurer CoreDNS après avoir retiré le bloc hosts :
+# kubectl -n kube-system get cm coredns -o yaml &gt; /tmp/coredns-with-hosts.yaml
+# (éditez le fichier pour retirer le bloc hosts, puis)
+# kubectl -n kube-system replace -f /tmp/coredns-with-hosts.yaml
+# kubectl -n kube-system rollout restart deployment/coredns
+kubectl -n kube-system get cm coredns -o yaml | grep -A4 'hosts {' || true
+# Supprimer les politiques et le namespace
+kubectl delete clusterpolicy supply-chain-baseline allowed-registries --ignore-not-found
+kubectl delete ns supply-lab registry-lab --ignore-not-found
+# Registre local et cluster
+docker rm -f kind-registry || true
+kind delete cluster --name cks-supply || true
+# Pensez à retirer la ligne kind-registry ajoutée à /etc/hosts
+</code></pre>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Une image minimale non-root est produite ou identifiée, avec digest.</li>
+<li>[ ] Une SBOM est générée et exploitée pour rechercher des vulnérabilités.</li>
+<li>[ ] La signature est vérifiée avec une identité attendue, et une image modifiée est rejetée.</li>
+<li>[ ] Une politique d'admission bloque une image non signée ou non conforme.</li>
+<li>[ ] Vous savez expliquer les limites de ces contrôles.</li>
+</ul>
+<h2 id="57-quiz">5.7 Quiz</h2>
+<ol>
+<li>Pourquoi un tag <code>:latest</code> est-il dangereux dans un manifeste, et que proposez-vous à la place ?</li>
+<li>À quoi sert une SBOM et pourquoi ne bloque-t-elle pas une attaque ?</li>
+<li>Quelle différence entre signature et provenance ?</li>
+<li>Pourquoi le mode keyless de cosign repose-t-il sur OIDC et quelles vérifications faut-il faire ?</li>
+<li>Pourquoi une politique d'admission qui vérifie les signatures peut-elle bloquer le cluster en cas de panne du contrôleur ?</li>
+<li>Quels contrôles empêchent une image d'un registre public non approuvé d'être exécutée ?</li>
+<li>Pourquoi <code>kubesec</code> ou <code>kube-linter</code> ne suffisent-ils pas à sécuriser le cluster ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Un tag est mutable : le registre peut pointer vers une image différente à tout moment, sans changement de manifeste. Utilisez un digest `image@sha256:...` verrouillé, mis à jour par un pipeline contrôlé et signé.
+2. La SBOM inventorie composants et versions pour l'inventaire, la réponse à incident et le scan de vulnérabilités. Elle ne prouve pas l'absence de code malveillant ni l'intégrité de l'image ; elle doit être signée/associée au digest et complétée par la signature et les contrôles d'admission.
+3. La signature prouve que l'artefact a été signé par une identité (et que le digest n'a pas changé). La provenance décrit l'origine et le processus de build (dépôt, commit, workflow, builder) ; elle peut être signée et liée au niveau SLSA.
+4. Keyless s'appuie sur une identité OIDC obturée par Sigstore (Fulcio/Rekor) pour signer à la place d'une clé statique. À la vérification, il faut exiger l'identité (`--certificate-identity`) et l'émetteur (`--certificate-oidc-issuer`) attendus, sinon n'importe quelle identité valide pourrait signer.
+5. Si le webhook de vérification est indisponible et que `failurePolicy: Fail`, l'admission refuse les créations (souvent les Pods système aussi). Il faut HA, timeouts, mise en cache, et exemptions très contrôlées pour les composants système.
+6. Une politique d'admission qui whitelist les registres (préfixe ou domaine), exigeant un digest et/ou une signature ; un miroir interne des images approuvées ; un pare-feu sortant des nœuds limité au registre ; la revue des manifestes.
+7. Ce sont des analyses statiques de motifs : elles ne voient pas les vulnérabilités de l'image à l'exécution, les secrets dynamiques, les comportements runtime, les politiques réseau effectives, ni les erreurs d'admission. Elles doivent être combinées à l'admission, au scan d'images, à la signature, aux politiques réseau et au runtime security.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 — Minimiser les vulnérabilités des microservices</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 — Monitoring, logging et sécurité runtime →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CKS — Kubernetes Security Specialist en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

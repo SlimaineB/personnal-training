@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 2 — Cluster Hardening — CKS — Kubernetes Security Specialist en pratique, édition décembre 2026.">
+<title>Module 2 — Cluster Hardening — CKS — Kubernetes Security Specialist en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CKS — Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
+<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
+<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
+<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
+<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
+<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
+<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
+<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
+<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
+<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</a></li>
+<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 2 — Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
+<li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
+<li><a href="#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
+<li><a href="#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
+<li><a href="#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l&#x27;API</a></li>
+<li><a href="#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — System Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
+<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
+<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
+<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
+<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
+<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 — Durcir les nœuds et les Pods</a></li>
+<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
+<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
+<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
+<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
+<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
+<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 — Charges compromises et isolation</a></li>
+<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
+<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
+<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
+<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
+<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</a></li>
+<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
+<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
+<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
+<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
+<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 — Détecter et répondre</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 — Questions courtes (20 points, 2 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 — Exercices pratiques (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 — Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
+<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle — Namespace et Pod durcis</a></li>
+<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle — RBAC minimal</a></li>
+<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle — NetworkPolicy deny par défaut et DNS</a></li>
+<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle — Politique d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle — Kyverno : digest, registre, signature</a></li>
+<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle — Falco : règle personnalisée</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-securite">Kubernetes — sécurité</a></li>
+<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
+<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
+<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
+<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
+<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
+<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
+<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
+<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
+<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
+<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
+<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 — Cluster Hardening</span></p>
+<h1 id="module-2-cluster-hardening">Module 2 — Cluster Hardening</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
+<li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
+<li><a href="#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
+<li><a href="#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
+<li><a href="#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l&#x27;API</a></li>
+<li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
+<strong>Prérequis</strong> : module 1, notions d'authentification et d'autorisation, TLS.</p>
+<h2 id="21-le-modele-dacces-a-lapi">2.1 Le modèle d'accès à l'API</h2>
+<p>Toute requête vers le kube-apiserver suit trois étapes :</p>
+<ol>
+<li><strong>Authentification</strong> : qui est l'appelant ? Certificat client X.509, jeton de ServiceAccount, OIDC, jeton static, webhook.</li>
+<li><strong>Autorisation</strong> : a-t-il le droit ? Les modes courants sont <code>Node</code>, <code>RBAC</code> et <code>Webhook</code> ; <code>AlwaysAllow</code> ne doit pas être utilisé.</li>
+<li><strong>Admission</strong> : la requête est-elle valide et conforme aux politiques ? Mutating puis validating admission controllers (y compris les webhooks et les ValidatingAdmissionPolicies).</li>
+</ol>
+<p>L'identité d'un utilisateur humain est un ensemble <code>username</code>, <code>uid</code>, <code>groups</code>. Un utilisateur n'est <strong>pas</strong> un objet Kubernetes : il vit dans les certificats ou l'IdP. Un ServiceAccount est un objet dans un namespace, et son jeton est monté dans le Pod (sauf si désactivé).</p>
+<pre><code class="language-bash">kubectl config view --minify
+kubectl auth whoami
+kubectl auth can-i --list
+kubectl auth can-i --list --as=system:serviceaccount:app:default -n app
+kubectl get clusterroles,roles -A | head
+</code></pre>
+<h2 id="22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</h2>
+<p>RBAC associe des <strong>règles</strong> (<code>apiGroups</code>, <code>resources</code>, <code>verbs</code>, <code>resourceNames</code>) à des <strong>rôles</strong> (<code>Role</code> limité au namespace, <code>ClusterRole</code> global/pour ressources cluster) via des <strong>bindings</strong> (<code>RoleBinding</code>, <code>ClusterRoleBinding</code>).</p>
+<h3 id="moindre-privilege">Moindre privilège</h3>
+<pre><code class="language-yaml">apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: app
+rules:
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;, &quot;pods/log&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: app-pod-reader
+  namespace: app
+subjects:
+- kind: ServiceAccount
+  name: app
+  namespace: app
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io
+</code></pre>
+<p>Points d'examen :</p>
+<ul>
+<li>Les noms de ressources sont <strong>plural</strong> (<code>pods</code>, <code>secrets</code>, <code>networkpolicies</code>) et les sous-ressources s'écrivent <code>pods/log</code>, <code>pods/exec</code>, <code>deployments/scale</code>.</li>
+<li><code>*</code> dans <code>verbs</code>, <code>resources</code> ou <code>apiGroups</code> élargit beaucoup trop ; évitez-le.</li>
+<li><code>get secrets</code> permet de lire <strong>tous</strong> les secrets du namespace ; <code>list secrets</code> aussi, et permet de découvrir les noms. Un accès à <code>secrets</code> doit être très restreint.</li>
+<li><code>create pods</code> peut permettre de monter n'importe quel volume ou ServiceAccount, voire d'obtenir des privilèges : ce n'est pas un droit anodin. De même <code>create pods/exec</code>, <code>create pods/portforward</code>, <code>create serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code>, <code>bind</code>.</li>
+<li><code>RoleBinding</code> peut référencer un <code>ClusterRole</code> : les règles sont alors limitées au namespace du binding. <code>ClusterRoleBinding</code> est global.</li>
+<li>Les sujets peuvent être <code>User</code>, <code>Group</code> ou <code>ServiceAccount</code>. Un compte système <code>system:serviceaccount:&lt;ns&gt;:&lt;name&gt;</code> apparaît comme utilisateur pour l'audit.</li>
+<li>Les rôles agrégés (<code>aggregationRule</code>) combinent des rules ; vérifiez les contrôleurs qui modifient les rôles.</li>
+<li>Les groupes <code>system:authenticated</code>, <code>system:unauthenticated</code>, <code>system:serviceaccounts</code>, <code>system:masters</code> sont sensibles. Ne donnez jamais <code>system:masters</code> à une charge ou à un utilisateur applicatif.</li>
+<li><code>kubectl auth can-i</code> sans <code>--as</code> teste l'identité courante ; avec <code>--as</code> et <code>--as-group</code>, il simule un utilisateur. Pour un ServiceAccount, utilisez <code>--as=system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code>.</li>
+</ul>
+<h3 id="tester-et-auditer-rbac">Tester et auditer RBAC</h3>
+<pre><code class="language-bash"># Tester des droits précis
+kubectl auth can-i get secrets -n app --as=system:serviceaccount:app:app
+kubectl auth can-i create pods/exec -n app --as=system:serviceaccount:app:app
+# Lister les sujets d'un binding
+kubectl get clusterrolebinding cluster-admin -o yaml
+# Chercher des rights dangereux dans les ClusterRoleBindings
+kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name==&quot;cluster-admin&quot;) | .subjects[]? | [.kind,.namespace,.name] | @tsv'
+# Voir les règles d'un rôle
+kubectl get clusterrole system:node-proxier -o yaml
+kubectl explain role.rules
+</code></pre>
+<p>Pour un audit rapide, recherchez : <code>cluster-admin</code> lié à des utilisateurs ou à des ServiceAccounts applicatifs, <code>verbs: ["*"]</code> ou <code>resources: ["*"]</code>, accès <code>secrets</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>escalate</code>, <code>bind</code>, <code>impersonate</code>, <code>nodes/proxy</code>, <code>nodes</code> en écriture, <code>namespaces</code> en suppression. Réduisez ces droits ou justifiez-les.</p>
+<blockquote>
+<p><strong>À l'examen</strong>
+Une tâche type : « le ServiceAccount X peut lire les secrets du namespace Y ; retirez-lui ce droit tout en lui laissant lire les Pods ». Modifiez le Role/RoleBinding, ne supprimez pas le ServiceAccount. Vérifiez avec <code>kubectl auth can-i --as=system:serviceaccount:...</code> et lisez les erreurs.</p>
+</blockquote>
+<h2 id="23-serviceaccounts">2.3 ServiceAccounts</h2>
+<p>Un ServiceAccount (SA) donne une identité aux Pods. Par défaut, le SA <code>default</code> existe dans chaque namespace et le jeton est monté automatiquement dans les Pods qui ne spécifient pas <code>serviceAccountName</code>.</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app
+  namespace: app
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: app
+spec:
+  serviceAccountName: app
+  automountServiceAccountToken: false
+  containers:
+  - name: web
+    image: registry.example/web:1.0.0
+</code></pre>
+<p>Bonnes pratiques :</p>
+<ul>
+<li>Créez un ServiceAccount dédié par charge et désactivez l'automount si l'application n'a pas besoin de l'API.</li>
+<li>Ne donnez aucun rôle au SA <code>default</code> ; utilisez-le uniquement comme identité sans droits si nécessaire.</li>
+<li>Utilisez des jetons projetés à audience et durée de vie courtes (<code>serviceAccountToken</code> volume, <code>audience</code>, <code>expirationSeconds</code>) ou l'authentification OIDC de charge pour les services externes.</li>
+<li>Ne partagez pas le même SA entre plusieurs applications de privilèges différents ; ne stockez pas de jeton de SA dans un Secret durable ou dans Git.</li>
+<li><code>imagePullSecrets</code> est un Secret d'un autre type ; ne le confondez pas avec le jeton du SA.</li>
+<li>Auditez les SA avec <code>kubectl get serviceaccounts -A</code> et les rôles qui les lient.</li>
+</ul>
+<pre><code class="language-bash">kubectl -n app get sa
+kubectl -n app get pod web -o jsonpath='{.spec.serviceAccountName} {.spec.automountServiceAccountToken}{&quot;\n&quot;}'
+kubectl -n app exec web -- ls -l /var/run/secrets/kubernetes.io/serviceaccount 2&gt;/dev/null
+kubectl -n app get rolebindings,clusterrolebindings -o json | jq -r '.items[] | select(.subjects[]? | .kind==&quot;ServiceAccount&quot;) | .metadata.name'
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+<code>automountServiceAccountToken: true</code> au niveau du Pod écrase <code>false</code> au niveau du SA. <code>automountServiceAccountToken: false</code> au niveau du Pod l'emporte sur le SA. Vérifiez les deux. Le jeton monté peut être utilisé pour appeler l'API si le RBAC ou le réseau le permet.</p>
+</blockquote>
+<h2 id="24-restreindre-lacces-a-lapi">2.4 Restreindre l'accès à l'API</h2>
+<h3 id="flags-de-lapiserver">Flags de l'apiserver</h3>
+<p>Dans <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> (kubeadm) ou le manifeste de votre distribution :</p>
+<pre><code class="language-text">--authorization-mode=Node,RBAC
+--anonymous-auth=false
+--tls-cert-file=...
+--tls-private-key-file=...
+--tls-min-version=VersionTLS12
+--client-ca-file=...
+--service-account-issuer=...
+--service-account-signing-key-file=...
+--service-account-key-file=...
+--audit-policy-file=...
+--audit-log-path=...
+--enable-admission-plugins=NodeRestriction,...
+</code></pre>
+<p>Selon la version, certains flags changent. Vérifiez la commande réelle et les logs du composant. <code>--insecure-port</code> n'a plus lieu d'être dans les versions récentes : assurez-vous qu'aucun port HTTP en clair n'écoute.</p>
+<pre><code class="language-bash">sudo grep -n -- '--' /etc/kubernetes/manifests/kube-apiserver.yaml | head -40
+sudo ss -lntp | grep -E '6443|8080|10250|2379|2380'
+curl -sk https://127.0.0.1:6443/api
+curl -sk https://127.0.0.1:6443/api -H &quot;Authorization: Bearer &lt;token&gt;&quot;
+</code></pre>
+<h3 id="kubelet-et-controle-de-reseau">Kubelet et contrôle de réseau</h3>
+<p>Le kubelet expose l'API sur 10250 (HTTPS) et éventuellement 10255 (HTTP read-only obsolète). Assurez :</p>
+<ul>
+<li><code>authentication.x509.clientCAFile</code> configuré et <code>anonymous.enabled: false</code> ;</li>
+<li><code>authorization.mode: Webhook</code> (et non <code>AlwaysAllow</code>) ;</li>
+<li><code>readOnlyPort: 0</code> ;</li>
+<li>accès réseau limité au plan de contrôle et aux nœuds : filtrage pare-feu, NetworkPolicy ne s'applique pas aux ports de l'hôte.</li>
+</ul>
+<pre><code class="language-yaml"># /var/lib/kubelet/config.yaml (extrait)
+authentication:
+  anonymous:
+    enabled: false
+  x509:
+    clientCAFile: /etc/kubernetes/pki/ca.crt
+authorization:
+  mode: Webhook
+readOnlyPort: 0
+</code></pre>
+<p>Vérifiez aussi que l'apiserver n'est pas exposé à Internet : load balancer ou IP publique uniquement avec pare-feu, listes d'autorisation et authentification forte. Un accès direct au port 6443 depuis l'extérieur est un risque majeur.</p>
+<h3 id="kubeconfigs-et-identites-humaines">Kubeconfigs et identités humaines</h3>
+<ul>
+<li>Ne partagez pas <code>admin.conf</code> ; utilisez des utilisateurs nominatifs via OIDC ou des certificats par personne.</li>
+<li>Les groupes dans les certificats (<code>O=...</code>) déterminent les droits : ne mettez pas un utilisateur dans <code>system:masters</code> par facilité.</li>
+<li>Utilisez <code>--kubeconfig</code> explicite ou des contextes séparés ; vérifiez <code>kubectl config current-context</code>.</li>
+<li>Les webhooks d'authentification et d'admission doivent être hautement disponibles ; un webhook en panne peut bloquer l'API ou les créations de Pods (selon <code>failurePolicy</code>). Sécurisez-les avec TLS et des timeouts adaptés.</li>
+</ul>
+<h2 id="25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</h2>
+<p>Le CKS attend que vous sachiez planifier et exécuter une mise à niveau sans casser le cluster.</p>
+<h3 id="regles-de-version">Règles de version</h3>
+<ul>
+<li>kubelet ne doit pas être plus récent que kube-apiserver ; les composants suivent une fenêtre de version (skew) documentée.</li>
+<li>Mettez à jour <strong>un minor à la fois</strong> : apiserver/contrôleurs d'abord, puis kubelet et kube-proxy sur les nœuds, puis les charges.</li>
+<li>Lisez les notes de version et les changements d'API dépréciées avant la montée ; sauvegardez etcd.</li>
+<li>Après mise à jour, vérifiez les composants, les Pods système, les certificats et les charges critiques.</li>
+</ul>
+<pre><code class="language-bash"># Versions
+kubectl version --output=yaml
+kubeadm version
+kubelet --version
+kubectl get nodes -o wide
+# Plan de montée kubeadm (à vérifier avant d'exécuter)
+sudo kubeadm upgrade plan
+sudo kubeadm upgrade apply v1.37.x
+# Sur chaque nœud de travail : drain, upgrade kubelet/kube-proxy, uncordon
+kubectl drain node1 --ignore-daemonsets --delete-emptydir-data
+sudo apt-get update &amp;&amp; sudo apt-get install -y kubelet=1.37.x-1.1 kubeadm=1.37.x-1.1 kubectl=1.37.x-1.1
+sudo kubeadm upgrade node
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart kubelet
+kubectl uncordon node1
+</code></pre>
+<p>Les commandes de paquets varient selon la distribution ; ne recopiez pas une version sans vérifier la disponibilité. Sauvegardez etcd avant toute montée (<code>etcdctl snapshot save</code>), testez la restauration sur un lab.</p>
+<h3 id="vulnerabilites-et-reponse">Vulnérabilités et réponse</h3>
+<ul>
+<li>Surveillez les avis de sécurité Kubernetes/CNCF et les CVE des composants (CNI, ingress, runtime, images).</li>
+<li>Utilisez des versions supportées, appliquez les correctifs, retirez les fonctionnalités dépréciées.</li>
+<li>Scannez les images et les configurations (<code>trivy</code>, <code>kube-bench</code>, <code>kubectl auth can-i</code>), priorisez les vulnérabilités exploitables et les privilèges.</li>
+<li>Désactivez les fonctionnalités dangereuses inutiles : API dépréciées, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, <code>privileged</code>, admission controllers non nécessaires, anonymous auth.</li>
+<li>En cas de compromission : isolez le nœud/Pod (cordon, drain, NetworkPolicy, quarantine), révoquez les identités (jetons, certificats, secrets), conservez les preuves (logs, audit, images, processus), puis remédiez et reconstruisez.</li>
+</ul>
+<h2 id="26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l'API</h2>
+<p><strong>Objectif</strong> : réduire les droits et vérifier les accès.
+<strong>Durée</strong> : 2 h. <strong>Lab</strong> : cluster kind/k3s avec accès admin, <code>kubectl</code>, <code>jq</code>, <code>curl</code>, <code>openssl</code>, <code>docker</code> (pour les nœuds kind). Réutilisez le cluster du TP 1 ou créez-en un nouveau avec Calico.</p>
+<h3 id="preparation">Préparation</h3>
+<p>Vérifiez le contexte et créez le namespace de travail :</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl get nodes -o wide
+kubectl create ns rbac-lab
+</code></pre>
+<p>Créez le ServiceAccount <code>reader</code> et le Role initial. Le Role sépare les droits sur les Pods et sur leurs logs :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab create sa reader
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: rbac-lab
+rules:
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods/log&quot;]
+  verbs: [&quot;get&quot;]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-pod-reader
+  namespace: rbac-lab
+subjects:
+- kind: ServiceAccount
+  name: reader
+  namespace: rbac-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
+EOF
+kubectl -n rbac-lab get sa,role,rolebinding
+</code></pre>
+<h3 id="etape-1-verifier-les-droits-avec-auth-can-i">Étape 1 — Vérifier les droits avec <code>auth can-i</code></h3>
+<p>Testez les permissions autorisées, les permissions refusées et l'absence de portée hors namespace :</p>
+<pre><code class="language-bash">AS=system:serviceaccount:rbac-lab:reader
+for verb_res in \
+  &quot;list pods&quot; \
+  &quot;get pods&quot; \
+  &quot;get pods/log&quot; \
+  &quot;create pods&quot; \
+  &quot;delete pods&quot; \
+  &quot;get secrets&quot; \
+  &quot;list secrets&quot; \
+  &quot;get configmaps&quot;; do
+  printf '%-18s -&gt; ' &quot;$verb_res&quot;
+  kubectl auth can-i $verb_res -n rbac-lab --as=&quot;$AS&quot;
+done
+kubectl auth can-i list pods -n default --as=&quot;$AS&quot;
+kubectl auth can-i list pods --all-namespaces --as=&quot;$AS&quot;
+</code></pre>
+<p>Attendu : <code>yes</code> pour <code>list/get pods</code> et <code>get pods/log</code>, <code>no</code> pour les autres, et <code>no</code> hors de <code>rbac-lab</code> (sauf réponse spécifique liée aux droits cluster-scoped). Vérifiez aussi que le SA n'a aucun droit par défaut hors du namespace :</p>
+<pre><code class="language-bash">kubectl auth can-i --list -n rbac-lab --as=&quot;$AS&quot;
+</code></pre>
+<h3 id="etape-2-prouver-lacces-reel-a-un-secret-puis-le-retirer">Étape 2 — Prouver l'accès réel à un Secret, puis le retirer</h3>
+<p>Créez un Secret et un Pod client qui utilise <code>serviceAccountName: reader</code> et son jeton monté :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab create secret generic db --from-literal=password='lab-only-password'
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-client
+  namespace: rbac-lab
+spec:
+  serviceAccountName: reader
+  containers:
+  - name: curl
+    image: curlimages/curl:8.10.1
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+kubectl -n rbac-lab wait --for=condition=Ready pod/api-client --timeout=90s
+</code></pre>
+<p>Définissez une commande de test réutilisable qui appelle l'API avec le jeton du Pod :</p>
+<pre><code class="language-bash">API_TEST='TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token); \
+CA=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt; \
+curl -sS --cacert &quot;$CA&quot; -o /tmp/out -w &quot;HTTP %{http_code}\n&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  https://kubernetes.default.svc/api/v1/namespaces/rbac-lab/secrets/db; \
+head -c 300 /tmp/out; echo'
+</code></pre>
+<p>Avant d'ajouter le droit, la lecture doit être refusée :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab exec api-client -- sh -c &quot;$API_TEST&quot;
+</code></pre>
+<p>Attendu : <code>HTTP 403</code>. Ajoutez un Role et un RoleBinding limités au Secret <code>db</code> :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab create role secret-reader --verb=get --resource=secrets --resource-name=db
+kubectl -n rbac-lab create rolebinding reader-secret-reader \
+  --role=secret-reader --serviceaccount=rbac-lab:reader
+kubectl auth can-i get secret/db -n rbac-lab --as=&quot;$AS&quot;
+kubectl auth can-i list secrets -n rbac-lab --as=&quot;$AS&quot;
+kubectl -n rbac-lab exec api-client -- sh -c &quot;$API_TEST&quot;
+</code></pre>
+<p>Attendu : <code>yes</code> pour <code>get secret/db</code>, <code>no</code> pour <code>list secrets</code>, et <code>HTTP 200</code> avec le JSON du Secret (<code>data.password</code> en base64). Retirez maintenant la liaison et le rôle :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab delete rolebinding reader-secret-reader
+kubectl -n rbac-lab delete role secret-reader
+kubectl auth can-i get secret/db -n rbac-lab --as=&quot;$AS&quot;
+kubectl -n rbac-lab exec api-client -- sh -c &quot;$API_TEST&quot;
+</code></pre>
+<p>Attendu : <code>no</code> et <code>HTTP 403</code> immédiatement, sans recréer le jeton : RBAC est évalué à chaque requête. Expliquez pourquoi <code>list secrets</code> est plus dangereux que <code>get</code> sur un nom précis : lister renvoie tous les Secrets du namespace (donc tous leurs contenus), et <code>resourceNames</code> ne restreint pas <code>list</code>/<code>watch</code> de la même manière.</p>
+<h3 id="etape-3-automount-des-jetons-et-precedence">Étape 3 — Automount des jetons et précédence</h3>
+<p>Créez un Pod avec <code>automountServiceAccountToken: false</code> :</p>
+<pre><code class="language-bash">cat &gt; /tmp/no-token.yaml &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-token
+  namespace: rbac-lab
+spec:
+  serviceAccountName: reader
+  automountServiceAccountToken: false
+  containers:
+  - name: app
+    image: curlimages/curl:8.10.1
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+kubectl apply -f /tmp/no-token.yaml
+kubectl -n rbac-lab wait --for=condition=Ready pod/no-token --timeout=90s
+kubectl -n rbac-lab exec no-token -- sh -c \
+  'test -f /var/run/secrets/kubernetes.io/serviceaccount/token &amp;&amp; echo TOKEN_PRESENT || echo NO_TOKEN'
+</code></pre>
+<p>Attendu : <code>NO_TOKEN</code>. Désactivez maintenant l'automount au niveau du ServiceAccount, puis créez deux Pods pour démontrer la précédence :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab patch sa reader -p '{&quot;automountServiceAccountToken&quot;: false}'
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: auto-from-sa
+  namespace: rbac-lab
+spec:
+  serviceAccountName: reader
+  containers:
+  - name: app
+    image: curlimages/curl:8.10.1
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override-pod
+  namespace: rbac-lab
+spec:
+  serviceAccountName: reader
+  automountServiceAccountToken: true
+  containers:
+  - name: app
+    image: curlimages/curl:8.10.1
+    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+kubectl -n rbac-lab wait --for=condition=Ready pod/auto-from-sa pod/override-pod --timeout=90s
+for p in auto-from-sa override-pod; do
+  printf '%s: ' &quot;$p&quot;
+  kubectl -n rbac-lab exec &quot;$p&quot; -- sh -c \
+    'test -f /var/run/secrets/kubernetes.io/serviceaccount/token &amp;&amp; echo TOKEN_PRESENT || echo NO_TOKEN'
+done
+</code></pre>
+<p>Attendu : <code>NO_TOKEN</code> pour <code>auto-from-sa</code> (le SA désactive), <code>TOKEN_PRESENT</code> pour <code>override-pod</code> (le Pod active explicitement, sa valeur est prioritaire). Rétablissez le SA à la fin de l'étape :</p>
+<pre><code class="language-bash">kubectl -n rbac-lab patch sa reader --type=json -p='[{&quot;op&quot;:&quot;remove&quot;,&quot;path&quot;:&quot;/automountServiceAccountToken&quot;}]'
+</code></pre>
+<h3 id="etape-4-inventorier-les-cluster-admin">Étape 4 — Inventorier les <code>cluster-admin</code></h3>
+<p>Recherchez toutes les liaisons <code>cluster-admin</code>, puis isolez celles qui ne concernent pas les composants système :</p>
+<pre><code class="language-bash">kubectl get clusterrolebindings -o json | jq -r '
+  .items[] | select(.roleRef.name==&quot;cluster-admin&quot;) |
+  [.metadata.name,
+   ((.subjects // []) | map(.kind + &quot;:&quot; + (.namespace // &quot;-&quot;) + &quot;:&quot; + .name) | join(&quot;,&quot;))]
+  | @tsv' | tee /tmp/cluster-admin-bindings.tsv
+</code></pre>
+<p>Inspectez les liaisons non système et leurs sujets :</p>
+<pre><code class="language-bash">kubectl get clusterrolebindings -o yaml | grep -B3 -A8 'name: cluster-admin' | head -80
+kubectl describe clusterrolebinding &lt;nom-de-liaison&gt;
+</code></pre>
+<p>Notez trois sujets non indispensables (utilisateurs, groupes ou ServiceAccounts) et proposez pour chacun un rôle plus étroit. Exemple de Role de déploiement limité à un namespace, à créer uniquement si un tel besoin existe :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ci-deployer
+  namespace: rbac-lab
+rules:
+- apiGroups: [&quot;apps&quot;]
+  resources: [&quot;deployments&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;, &quot;create&quot;, &quot;update&quot;, &quot;patch&quot;]
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+EOF
+</code></pre>
+<p>Ne supprimez pas les liaisons système tant que vous n'avez pas identifié leur rôle (elles peuvent maintenir le cluster opérationnel). Ne modifiez jamais la liaison <code>cluster-admin</code> du compte avec lequel vous travaillez sans avoir un compte de secours.</p>
+<h3 id="etape-5-flags-de-lapiserver-kubelet-et-acces-anonyme">Étape 5 — Flags de l'apiserver, kubelet et accès anonyme</h3>
+<p>Inspectez les flags de l'apiserver (cluster kind ; sur kubeadm, remplacez <code>docker exec</code> par <code>sudo</code> sur le nœud) :</p>
+<pre><code class="language-bash">NODE_CP=cks-control-plane
+docker exec &quot;$NODE_CP&quot; grep -nE 'anonymous-auth|authorization-mode|profiling|secure-port' \
+  /etc/kubernetes/manifests/kube-apiserver.yaml
+kubectl -n kube-system get pod -l component=kube-apiserver -o wide
+</code></pre>
+<p>Inspectez la configuration du kubelet sur un nœud :</p>
+<pre><code class="language-bash">NODE=cks-worker
+NODE_IP=$(kubectl get node &quot;$NODE&quot; -o jsonpath='{.status.addresses[?(@.type==&quot;InternalIP&quot;)].address}')
+echo &quot;NODE_IP=$NODE_IP&quot;
+docker exec &quot;$NODE&quot; sh -c &quot;grep -nE 'readOnlyPort|anonymous|authorization|mode:' /var/lib/kubelet/config.yaml; \
+  grep -nE 'read-only-port|anonymous-auth|authorization-mode' /var/lib/kubelet/kubeadm-flags.env 2&gt;/dev/null || true&quot;
+kubectl -n kube-system get cm kubelet-config -o yaml | grep -nE 'readOnlyPort|anonymous|mode:' | head -30
+</code></pre>
+<p>Testez l'accès non authentifié à l'API et les ports du kubelet :</p>
+<pre><code class="language-bash">API_SERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
+echo &quot;API_SERVER=$API_SERVER&quot;
+curl -sk -o /dev/null -w 'API sans jeton: HTTP %{http_code}\n' &quot;$API_SERVER/api&quot;
+curl -sk -o /dev/null -w 'API /version sans jeton: HTTP %{http_code}\n' &quot;$API_SERVER/version&quot;
+curl -sS --max-time 3 -o /tmp/k10255.out -w '10255: HTTP %{http_code}\n' &quot;http://$NODE_IP:10255/pods&quot; \
+  || echo &quot;10255 fermé (attendu)&quot;
+curl -sk --max-time 3 -o /tmp/k10250.out -w '10250: HTTP %{http_code}\n' &quot;https://$NODE_IP:10250/pods&quot; \
+  || echo &quot;10250 injoignable&quot;
+head -c 200 /tmp/k10250.out; echo
+</code></pre>
+<p>Attendu : <code>401</code>/<code>403</code> sur <code>/api</code> sans jeton, port <code>10255</code> fermé ou refusé, port <code>10250</code> en <code>401</code>/<code>403</code> sans jeton. Selon la version et la configuration, <code>/version</code> peut rester public : vérifiez surtout qu'aucune ressource n'est lisible anonymement (<code>kubectl auth can-i list pods --as=system:anonymous -n default</code> → <code>no</code>). Un <code>200</code> sur <code>/api</code> ou sur <code>10255</code> est une anomalie.</p>
+<p>Si une anomalie est confirmée, corrigez-la avec sauvegarde. Pour l'apiserver, éditez le manifeste statique après copie :</p>
+<pre><code class="language-bash">docker exec &quot;$NODE_CP&quot; cp /etc/kubernetes/manifests/kube-apiserver.yaml /root/kube-apiserver.yaml.bak
+# Vérifiez la présence de --anonymous-auth=false et d'un mode d'autorisation incluant RBAC/Node
+docker exec &quot;$NODE_CP&quot; grep -nE 'anonymous-auth|authorization-mode' /etc/kubernetes/manifests/kube-apiserver.yaml
+# Si nécessaire, éditez le manifeste (vi/nano dans le conteneur, ou docker cp vers l'hôte puis retour)
+</code></pre>
+<p>Pour le kubelet, copiez la configuration sur l'hôte, éditez-la, renvoyez-la et redémarrez :</p>
+<pre><code class="language-bash">docker cp &quot;$NODE&quot;:/var/lib/kubelet/config.yaml /tmp/kubelet-config.yaml
+# Éditez /tmp/kubelet-config.yaml : readOnlyPort: 0, authentication.anonymous.enabled: false, authorization.mode: Webhook
+docker cp /tmp/kubelet-config.yaml &quot;$NODE&quot;:/var/lib/kubelet/config.yaml
+docker exec &quot;$NODE&quot; systemctl restart kubelet
+docker exec &quot;$NODE&quot; systemctl is-active kubelet
+kubectl wait --for=condition=Ready node/&quot;$NODE&quot; --timeout=120s
+kubectl get nodes
+</code></pre>
+<p>Extrait attendu dans la configuration kubelet :</p>
+<pre><code class="language-yaml">readOnlyPort: 0
+authentication:
+  anonymous:
+    enabled: false
+  webhook:
+    enabled: true
+authorization:
+  mode: Webhook
+</code></pre>
+<p>Après redémarrage, refaites les tests <code>curl</code> ci-dessus. Si l'apiserver ne revient pas, restaurez le manifeste depuis <code>/root/kube-apiserver.yaml.bak</code> ; si le nœud ne revient pas <code>Ready</code>, inspectez <code>docker exec "$NODE" journalctl -u kubelet --no-pager | tail -80</code>.</p>
+<h3 id="etape-6-simulation-de-montee-de-version-et-sauvegarde-etcd">Étape 6 — Simulation de montée de version et sauvegarde etcd</h3>
+<p>Sauvegardez etcd avant toute manipulation. Localisez le Pod etcd, puis exécutez le snapshot dans le conteneur etcd :</p>
+<pre><code class="language-bash">ETCD_POD=$(kubectl -n kube-system get pods -l component=etcd -o jsonpath='{.items[0].metadata.name}')
+echo &quot;$ETCD_POD&quot;
+kubectl -n kube-system exec &quot;$ETCD_POD&quot; -- sh -c 'export ETCDCTL_API=3; \
+  etcdctl --endpoints=https://127.0.0.1:2379 \
+    --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+    --cert=/etc/kubernetes/pki/etcd/server.crt \
+    --key=/etc/kubernetes/pki/etcd/server.key \
+    snapshot save /var/lib/etcd/cks-snapshot.db &amp;&amp; \
+  etcdctl --endpoints=https://127.0.0.1:2379 \
+    --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+    --cert=/etc/kubernetes/pki/etcd/server.crt \
+    --key=/etc/kubernetes/pki/etcd/server.key \
+    snapshot status /var/lib/etcd/cks-snapshot.db --write-out=table'
+kubectl -n kube-system exec &quot;$ETCD_POD&quot; -- ls -lh /var/lib/etcd/cks-snapshot.db
+docker exec &quot;$NODE_CP&quot; df -h /var/lib/etcd
+</code></pre>
+<p>Attendu : snapshot sauvegardé et statut <code>db size</code>, <code>keys</code>, <code>revision</code> affiché. Copiez-le hors du nœud pour un vrai laboratoire : <code>docker cp "$NODE_CP":/var/lib/etcd/cks-snapshot.db /tmp/cks-snapshot.db</code> (ou <code>kubectl cp</code> si le chemin est accessible).</p>
+<p>Lisez le plan de montée de version (ne l'appliquez pas sur kind) :</p>
+<pre><code class="language-bash">docker exec &quot;$NODE_CP&quot; kubeadm upgrade plan 2&gt;&amp;1 | tee /tmp/upgrade-plan.txt | head -80
+</code></pre>
+<p>Simulez l'évacuation d'un nœud worker (vérifiez d'abord qu'il ne porte pas de charge critique) :</p>
+<pre><code class="language-bash">kubectl get pods -A -o wide --field-selector spec.nodeName=&quot;$NODE&quot;
+kubectl drain &quot;$NODE&quot; --ignore-daemonsets --delete-emptydir-data --force
+kubectl get nodes
+kubectl get pods -A -o wide --field-selector spec.nodeName=&quot;$NODE&quot;
+kubectl uncordon &quot;$NODE&quot;
+kubectl get nodes
+</code></pre>
+<p>Sur un cluster kubeadm réel, l'ordre est : sauvegarde etcd et manifestes, <code>kubeadm upgrade plan</code>, mise à jour du plan de contrôle (<code>kubeadm upgrade apply v1.37.x</code>), mise à jour des paquets <code>kubelet</code>/<code>kubectl</code> et redémarrage du kubelet sur le plan de contrôle, puis pour chaque worker : <code>drain</code>, <code>kubeadm upgrade node</code>, mise à jour des paquets kubelet, redémarrage du kubelet, <code>uncordon</code>. Vérifiez les versions avec <code>kubectl version --short</code> (ou <code>kubectl version</code>) et <code>kubeadm version</code> à chaque étape. N'exécutez pas ces commandes de mise à niveau sur kind ou sur un cluster managé.</p>
+<h3 id="nettoyage">Nettoyage</h3>
+<pre><code class="language-bash">kubectl delete ns rbac-lab --ignore-not-found
+kubectl delete job kube-bench -n default --ignore-not-found
+</code></pre>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Les droits sont testés avec <code>kubectl auth can-i --as=...</code>.</li>
+<li>[ ] Un Secret n'est plus lisible après retrait du droit.</li>
+<li>[ ] Le jeton de SA est absent quand l'automount est désactivé et la précédence est expliquée.</li>
+<li>[ ] Les flags dangereux de l'API/kubelet sont identifiés et testés.</li>
+<li>[ ] Vous savez ordonner une montée de version et sauvegarder etcd.</li>
+</ul>
+<h2 id="27-quiz">2.7 Quiz</h2>
+<ol>
+<li>Pourquoi <code>create pods</code> est-il un droit dangereux, même sans accès aux Secrets ?</li>
+<li>Quelle différence entre <code>RoleBinding</code> vers un <code>ClusterRole</code> et <code>ClusterRoleBinding</code> ?</li>
+<li>Comment simuler les droits d'un ServiceAccount avec <code>kubectl</code> ?</li>
+<li>Pourquoi le SA <code>default</code> ne doit-il pas avoir de rôles ?</li>
+<li>Quels flags de l'apiserver empêchent l'accès anonyme et l'autorisation trop permissive ?</li>
+<li>Pourquoi le kubelet en mode <code>AlwaysAllow</code> est-il critique ?</li>
+<li>Que faut-il vérifier avant et après une montée de version Kubernetes ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Un Pod peut monter des volumes, utiliser un ServiceAccount, `hostPath`, `hostNetwork`, ou exécuter une image qui appelle l'API avec le jeton monté ; selon les admissions, cela peut mener à l'évasion ou à l'élévation de privilèges. Un droit `create pods` doit être traité comme sensible.
+2. Un `RoleBinding` vers un `ClusterRole` accorde les rules du ClusterRole **dans le namespace** du binding. Un `ClusterRoleBinding` accorde les règles au niveau du cluster à tous les namespaces et aux ressources cluster-scoped.
+3. `kubectl auth can-i <verbe> <ressource> -n <ns> --as=system:serviceaccount:<ns>:<sa>` ; `--list` pour la liste.
+4. Le SA `default` est monté par défaut dans de nombreux Pods ; lui donner des droits élargit la surface à toutes les charges qui ne spécifient pas de SA. Utilisez des SA dédiés et sans droits par défaut.
+5. `--anonymous-auth=false` et `--authorization-mode=Node,RBAC` (ou mieux, sans `AlwaysAllow`) ; `--insecure-port` doit être absent/désactivé.
+6. Le kubelet peut exécuter des Pods, lire des Secrets montés, exposer des logs ; `AlwaysAllow` permet à quiconque atteint le port 10250 (ou 10255) d'agir sans authentification. Utilisez `Webhook` + TLS, et `readOnlyPort: 0`.
+7. Avant : sauvegarde etcd, compatibilité des versions, notes de version, état des composants et charges. Après : versions des composants, Pods système, certificats, santé des nœuds et des charges critiques, et absence de régression d'API.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 — Cluster Setup</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 — System Hardening →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CKS — Kubernetes Security Specialist en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

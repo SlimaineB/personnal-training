@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 1 — Cluster Setup — CKS — Kubernetes Security Specialist en pratique, édition décembre 2026.">
+<title>Module 1 — Cluster Setup — CKS — Kubernetes Security Specialist en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CKS — Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
+<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
+<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
+<li><a href="#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
+<li><a href="#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
+<li><a href="#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
+<li><a href="#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
+<li><a href="#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
+<li><a href="#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
+<li><a href="#18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</a></li>
+<li><a href="#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
+<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
+<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
+<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l&#x27;API</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — System Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
+<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
+<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
+<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
+<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
+<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 — Durcir les nœuds et les Pods</a></li>
+<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
+<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
+<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
+<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
+<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
+<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 — Charges compromises et isolation</a></li>
+<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
+<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
+<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
+<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
+<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</a></li>
+<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
+<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
+<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
+<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
+<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 — Détecter et répondre</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 — Questions courtes (20 points, 2 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 — Exercices pratiques (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 — Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
+<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle — Namespace et Pod durcis</a></li>
+<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle — RBAC minimal</a></li>
+<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle — NetworkPolicy deny par défaut et DNS</a></li>
+<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle — Politique d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle — Kyverno : digest, registre, signature</a></li>
+<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle — Falco : règle personnalisée</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-securite">Kubernetes — sécurité</a></li>
+<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
+<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
+<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
+<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
+<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
+<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
+<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
+<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
+<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
+<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
+<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 — Cluster Setup</span></p>
+<h1 id="module-1-cluster-setup">Module 1 — Cluster Setup</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
+<li><a href="#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
+<li><a href="#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
+<li><a href="#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
+<li><a href="#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
+<li><a href="#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
+<li><a href="#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
+<li><a href="#18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</a></li>
+<li><a href="#19-quiz">1.9 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
+<strong>Prérequis</strong> : CKA, Linux, réseau Kubernetes, TLS/PKI.</p>
+<h2 id="11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d'attaque</h2>
+<p>Avant de durcir, listez ce qui est exposé et à qui.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Composants</th>
+<th>Risque principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plan de contrôle</strong></td>
+<td>kube-apiserver (6443), etcd (2379/2380), kubelet (10250), scheduler/controller-manager</td>
+<td>Accès non authentifié, certificats faibles, API trop permissive</td>
+</tr>
+<tr>
+<td><strong>Nœuds</strong></td>
+<td>SSH, kubelet, runtime, ports hostNetwork, métadonnées cloud</td>
+<td>Rebond depuis un Pod, fuite de credentials cloud</td>
+</tr>
+<tr>
+<td><strong>Charges</strong></td>
+<td>Pods, Services, Ingress/Gateway, volumes</td>
+<td>Conteneur privilégié, évasion, latéralisation</td>
+</tr>
+<tr>
+<td><strong>Identités</strong></td>
+<td>utilisateurs, groupes, ServiceAccounts, webhooks</td>
+<td>RBAC trop large, jetons volés</td>
+</tr>
+<tr>
+<td><strong>Chaîne logistique</strong></td>
+<td>images, registres, CI, artefacts</td>
+<td>Image piégée, tag mutable, dépendance compromise</td>
+</tr>
+<tr>
+<td><strong>Données</strong></td>
+<td>secrets, ConfigMaps, volumes, etcd</td>
+<td>Secrets en clair, accès RBAC excessif, sauvegardes non chiffrées</td>
+</tr>
+</tbody>
+</table></div>
+<p>Trois commandes de départ :</p>
+<pre><code class="language-bash">kubectl get nodes -o wide
+kubectl get pods,svc -A -o wide
+kubectl get clusterrolebindings,rolebindings -A
+kubectl api-resources | grep -Ei 'networkpolicy|podsecurity|gateway|admission'
+</code></pre>
+<h2 id="12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l'accès au niveau cluster</h2>
+<p>Les NetworkPolicy opèrent en L3/L4 sur des Pods sélectionnés. Dès qu'une politique sélectionne un Pod pour une direction, tout le reste est refusé dans cette direction. Une politique sans règle <code>ingress</code> ou <code>egress</code> est donc un <strong>deny</strong> pour cette direction.</p>
+<h3 id="modele-de-base">Modèle de base</h3>
+<pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - { protocol: UDP, port: 53 }
+    - { protocol: TCP, port: 53 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-app-web
+  namespace: app
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: app
+      podSelector:
+        matchLabels:
+          app: client
+    ports:
+    - { protocol: TCP, port: 8080 }
+</code></pre>
+<p>Points d'examen :</p>
+<ul>
+<li><code>namespaceSelector: {}</code> sélectionne <strong>tous</strong> les namespaces ; combiné à un <code>podSelector</code>, il s'applique à tous les Pods de tous les namespaces. <code>podSelector: {}</code> seul reste dans le namespace de la politique.</li>
+<li>Les règles s'<strong>additionnent</strong> ; une seconde politique n'écrase pas la première.</li>
+<li>Les politiques ne ciblent pas des noms DNS ou des Services, mais des IP de Pods ou des <code>ipBlock</code>. Le trafic sortant vers Internet passe par NAT : l'<code>ipBlock</code> vu par le CNI peut être l'IP après traduction selon le cas.</li>
+<li>Autorisez UDP <strong>et</strong> TCP 53 pour le DNS (réponses tronquées, bascule TCP).</li>
+<li><code>hostNetwork: true</code> contourne le réseau des Pods : une politique ne protège pas un Pod qui utilise directement la pile de l'hôte.</li>
+<li>Une politique peut ne pas être supportée par le CNI : vérifiez les logs et le comportement, pas seulement la création de l'objet.</li>
+</ul>
+<h3 id="restreindre-le-plan-de-controle-et-les-metadonnees">Restreindre le plan de contrôle et les métadonnées</h3>
+<p>Par défaut, un Pod peut souvent joindre le réseau des nœuds, les ports du kubelet et le service de métadonnées cloud <strong>169.254.169.254</strong>. Bloquez les sorties non nécessaires et les plages sensibles :</p>
+<pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: block-metadata
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 169.254.169.254/32
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+</code></pre>
+<p>En pratique, adaptez les plages à votre cluster : les CIDR des Pods et des Services doivent être autorisés quand ils sont nécessaires. Une politique qui bloque tout le trafic privé peut casser CoreDNS, l'apiserver ou les webhooks. Testez toujours le DNS et les appels à l'API après un deny.</p>
+<blockquote>
+<p><strong>À l'examen</strong>
+On peut vous demander d'isoler un namespace, d'autoriser un seul Service ou de bloquer l'accès aux métadonnées. Vérifiez avec un Pod client dans un namespace autorisé et un autre dans un namespace interdit ; <code>kubectl exec</code> depuis votre poste ne reproduit pas l'IP source du Pod.</p>
+</blockquote>
+<h2 id="13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</h2>
+<p>Le <strong>CIS Kubernetes Benchmark</strong> est un référentiel de contrôles de configuration pour l'apiserver, etcd, kubelet, kube-scheduler, le contrôleur et les politiques. <strong>kube-bench</strong> automatise une partie des contrôles et produit un rapport <code>PASS</code>/<code>FAIL</code>/<code>WARN</code>.</p>
+<pre><code class="language-bash"># Exemple : kube-bench en Job ou en binaire sur le nœud
+kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
+kubectl logs job/kube-bench
+# Sur un nœud
+sudo kube-bench --config-dir /etc/kube-bench/cfg --config /etc/kube-bench/cfg/config.yaml
+# Cibler les contrôles du plan de contrôle ou des nœuds selon la version de kube-bench
+sudo kube-bench run --targets master
+sudo kube-bench run --targets node
+</code></pre>
+<p>Selon la version, les options et les chemins de configuration changent. Lisez le rapport et <strong>corrigez la configuration réelle</strong> : drapeaux des manifestes statiques (<code>/etc/kubernetes/manifests/*.yaml</code>), fichiers de configuration kubelet (<code>/var/lib/kubelet/config.yaml</code>), unités systemd, permissions de fichiers, certificats.</p>
+<h3 id="controles-frequents-et-correctifs">Contrôles fréquents et correctifs</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Vérification</th>
+<th>Correctif typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accès anonyme à l'API</td>
+<td><code>--anonymous-auth=false</code> sur kube-apiserver</td>
+<td>Ajouter le flag dans le manifeste statique ; l'API redémarre</td>
+</tr>
+<tr>
+<td>Autorisation API</td>
+<td><code>--authorization-mode=Node,RBAC</code></td>
+<td>Pas de <code>AlwaysAllow</code> ; redémarrer l'apiserver</td>
+</tr>
+<tr>
+<td>TLS API</td>
+<td><code>--tls-cert-file</code>, <code>--tls-private-key-file</code>, TLS ≥ 1.2</td>
+<td>Fournir les fichiers et la version minimale</td>
+</tr>
+<tr>
+<td>Admissions</td>
+<td><code>--enable-admission-plugins</code> (NodeRestriction, etc.)</td>
+<td>Activer les plugins requis, redémarrer</td>
+</tr>
+<tr>
+<td>etcd</td>
+<td><code>--client-cert-auth=true</code>, fichiers cert/key/CA, peer TLS</td>
+<td>Configurer dans le manifeste etcd</td>
+</tr>
+<tr>
+<td>Kubelet</td>
+<td><code>authentication.x509.clientCAFile</code>, <code>authorization.mode=Webhook</code>, <code>readOnlyPort: 0</code>, <code>anonymous.enabled: false</code></td>
+<td>Modifier <code>config.yaml</code>, redémarrer kubelet</td>
+</tr>
+<tr>
+<td>Certificats</td>
+<td>Dates et permissions des fichiers dans <code>/etc/kubernetes/pki</code></td>
+<td>Renouveler, corriger les droits (600/700 selon le cas)</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Fichiers de configuration et kubeconfig non lisibles par tous</td>
+<td><code>chmod</code>, propriétaires dédiés</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>Politique d'audit et journal configurés</td>
+<td><code>--audit-policy-file</code>, <code>--audit-log-path</code>, etc.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash"># Lire les manifestes statiques et les flags
+sudo grep -R &quot;anonymous-auth\|authorization-mode\|insecure-port\|audit&quot; /etc/kubernetes/manifests/
+sudo grep -n &quot;readOnlyPort\|authentication\|authorization&quot; /var/lib/kubelet/config.yaml
+# Vérifier l'état de l'API sans authentification (doit échouer)
+curl -k https://127.0.0.1:6443/healthz
+curl -k https://127.0.0.1:6443/api
+# Kubelet
+curl -k https://&lt;node&gt;:10250/pods
+curl -k http://&lt;node&gt;:10255/pods
+</code></pre>
+<p>Le dernier <code>http://&lt;node&gt;:10255</code> doit être refusé si le port read-only est désactivé ; s'il répond, corrigez <code>readOnlyPort: 0</code>. Attention : modifier un manifeste statique provoque le redémarrage du composant par le kubelet ; sur un cluster de lab, vérifiez que les autres composants restent disponibles.</p>
+<blockquote>
+<p><strong>Piège</strong>
+<code>kube-bench</code> donne parfois <code>FAIL</code> pour un contrôle non applicable à votre distribution ou à votre version de Kubernetes. Lisez la justification du contrôle et adaptez le remédiation ; ne modifiez pas une configuration critique sans comprendre l'impact (notamment les flags de l'apiserver et d'etcd).</p>
+</blockquote>
+<h2 id="14-ingress-et-tls">1.4 Ingress et TLS</h2>
+<p>Le curriculum cite Ingress avec TLS ; Gateway API est le successeur fonctionnel et reste exigé dans de nombreux clusters. Dans les deux cas, le certificat doit être valide, au bon nom, dans le bon namespace, et le trafic HTTP redirigé.</p>
+<h3 id="ingress-tls">Ingress TLS</h3>
+<pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: app
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: &quot;true&quot;
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts: [app.example.com]
+    secretName: app-tls
+  rules:
+  - host: app.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web
+            port:
+              number: 80
+</code></pre>
+<p>Le Secret TLS doit contenir <code>tls.crt</code> et <code>tls.key</code> dans le namespace de l'Ingress (ou être référencé selon le contrôleur), avec un SAN <code>app.example.com</code>. Utilisez cert-manager ou un certificat d'entreprise ; contrôlez l'expiration.</p>
+<pre><code class="language-bash">kubectl -n app get secret app-tls -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+kubectl -n app describe ingress web
+kubectl get pods -A | grep -Ei 'ingress|gateway|envoy|nginx'
+curl -vk --resolve app.example.com:443:&lt;ip&gt; https://app.example.com/
+# Vérifier la redirection HTTP -&gt; HTTPS
+curl -sI --resolve app.example.com:80:&lt;ip&gt; http://app.example.com/ | head
+</code></pre>
+<p>Avec Gateway API, référez-vous à <code>Gateway</code> (listener HTTPS + <code>certificateRefs</code>) et <code>HTTPRoute</code> ; le certificat est chargé par le contrôleur. Vérifiez les conditions <code>Programmed</code>, <code>Accepted</code>, <code>ResolvedRefs</code> et le SAN via <code>openssl s_client</code>.</p>
+<h3 id="tls-au-dela-du-cadenas">TLS : au-delà du cadenas</h3>
+<ul>
+<li><strong>Versions et suites</strong> : TLS 1.2 minimum, TLS 1.3 si le contrôleur le permet ; désactivez les protocoles obsolètes.</li>
+<li><strong>Redirection</strong> : HTTP→HTTPS ; attention aux boucles si la route de redirection matche aussi le listener HTTPS.</li>
+<li><strong>En-têtes</strong> : HSTS, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code> selon le besoin ; ne masquez pas les erreurs de certificat par un <code>curl -k</code> en production.</li>
+<li><strong>mTLS</strong> : pour un accès client authentifié, le contrôleur doit vérifier le certificat client ; le Ingress standard ne le fait pas toujours, Gateway API/Envoy le permet.</li>
+<li><strong>Certificats automatiques</strong> : cert-manager + <code>Certificate</code> + <code>Issuer</code>/<code>ClusterIssuer</code> ; surveillez l'expiration (<code>certmanager_certificate_expiration_timestamp_seconds</code>).</li>
+</ul>
+<h2 id="15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</h2>
+<p>Un binaire ou une image peut être remplacé (supply chain, miroir compromis). Vérifiez l'intégrité et la provenance :</p>
+<pre><code class="language-bash"># Somme de contrôle d'un binaire téléchargé
+sha256sum kubectl
+sha256sum -c kubectl.sha256
+# Signature Sigstore/cosign d'une image ou d'un binaire
+cosign verify --certificate-identity-regexp '.*' --certificate-oidc-issuer-regexp '.*' registry.example/app:1.2.3
+cosign verify-blob --certificate kubectl.crt --signature kubectl.sig kubectl
+# Provenance SLSA / attestation
+cosign verify-attestation --type slsaprovenance registry.example/app:1.2.3
+# Vérifier les images utilisées par les manifestes statiques
+sudo crictl images
+</code></pre>
+<p>Pour les binaires Kubernetes, téléchargez depuis les URL officielles, vérifiez les sommes SHA et les signatures, et n'utilisez pas de miroir non vérifié. Pour les images, préférez un <strong>digest</strong> (<code>image@sha256:...</code>) à un tag mutable et signez les images en CI. En admission, une politique (Kyverno <code>verifyImages</code>, Gatekeeper, <code>imagePolicyWebhook</code>) peut refuser les images non signées ou non digestées. Le module 5 approfondit la chaîne logistique.</p>
+<h2 id="16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</h2>
+<p>Les <strong>Pod Security Standards</strong> définissent trois profils : <code>privileged</code> (aucune restriction), <code>baseline</code> (interdit les privilèges dangereux), <code>restricted</code> (durcissement fort, non-root, seccomp, capabilities minimales). Pod Security Admission (PSA) s'applique par namespace via des labels :</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+</code></pre>
+<ul>
+<li><code>enforce</code> refuse ; <code>audit</code> journalise ; <code>warn</code> renvoie un avertissement.</li>
+<li>Utilisez <code>audit</code>/<code>warn</code> d'abord pour mesurer l'impact, puis <code>enforce</code>.</li>
+<li>Les Pods système (<code>kube-system</code>) ont souvent besoin d'exemptions ; ne cassez pas le plan de contrôle en imposant <code>restricted</code> partout sans vérifier.</li>
+<li>Un Pod <code>privileged</code> ou avec <code>hostPID</code>/<code>hostNetwork</code> doit être une exception documentée.</li>
+</ul>
+<h3 id="gerer-les-secrets">Gérer les secrets</h3>
+<pre><code class="language-bash"># Vérifier le chiffrement au repos dans etcd
+sudo grep -n &quot;encryption-provider-config\|encryption-config&quot; /etc/kubernetes/manifests/kube-apiserver.yaml
+# Voir la configuration de chiffrement (elle ne doit pas être lisible par tous)
+sudo cat /etc/kubernetes/encryption-config.yaml 2&gt;/dev/null
+# Tester qu'un Secret n'est pas stocké en clair dans etcd (lab)
+sudo ETCDCTL_API=3 etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key \
+  get /registry/secrets/default/mon-secret | strings | head
+</code></pre>
+<p>Bonnes pratiques : chiffrement d'etcd au repos (provider <code>aescbc</code>/<code>aesgcm</code>/KMS selon version), RBAC minimal sur <code>get/list/watch</code> des Secrets, éviter les secrets dans les variables d'environnement et les logs, monter les secrets en volumes avec permissions restrictives, rotation régulière, Secrets immutables (<code>immutable: true</code>) quand la valeur ne change pas, externalisation (Vault, External Secrets Operator, CSI Secrets Store) et jamais de Secret dans Git en clair. Un Secret Kubernetes est encodé en base64, <strong>pas chiffré</strong> par défaut.</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: app
+type: Opaque
+immutable: true
+stringData:
+  token: &quot;valeur-de-lab&quot;
+</code></pre>
+<blockquote>
+<p><strong>À l'examen</strong>
+Si une tâche demande de corriger un Pod refusé par PSA, lisez le message d'erreur : il indique précisément le champ interdit (<code>allowPrivilegeEscalation</code>, <code>runAsNonRoot</code>, <code>seccompProfile</code>, <code>capabilities</code>). Corrigez le <code>securityContext</code> au niveau Pod/conteneur ou, si c'est légitime, ajustez le label du namespace. Ne désactivez pas <code>restricted</code> pour un Pod applicatif sans justification.</p>
+</blockquote>
+<h2 id="17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</h2>
+<h3 id="isolation-multi-tenant">Isolation multi-tenant</h3>
+<ul>
+<li><strong>Namespaces + RBAC</strong> : un tenant ne doit pas pouvoir lire les objets d'un autre ; attention aux ressources cluster-scoped (Nodes, StorageClasses, CRD) non isolées par namespace.</li>
+<li><strong>NetworkPolicy</strong> : deny inter-tenants par défaut, autoriser explicitement les flux nécessaires.</li>
+<li><strong>Quotas et limites</strong> : <code>ResourceQuota</code>, <code>LimitRange</code>, <code>PodDisruptionBudget</code> pour éviter la famine et la noisy neighbor.</li>
+<li><strong>Placement</strong> : taints/tolerations, node affinity, namespaces dédiés pour isoler les charges sensibles.</li>
+<li><strong>Runtime</strong> : <code>RuntimeClass</code> avec gVisor ou Kata Containers pour les charges non fiables ; attention aux performances (appels système, réseau) et à la compatibilité.</li>
+<li><strong>Secrets</strong> : un Secret par namespace, pas de Secret partagé globalement ; chiffrement au repos et RBAC strict.</li>
+</ul>
+<h3 id="chiffrement-pod-a-pod">Chiffrement Pod-à-Pod</h3>
+<p>Deux familles :</p>
+<ol>
+<li><strong>Chiffrement de nœud</strong> (Cilium WireGuard/IPsec, Calico WireGuard/IPsec, Antrea IPsec) : protège le trafic traversant le réseau entre nœuds. Il ne couvre pas le trafic intra-nœud et ne fournit pas d'identité applicative.</li>
+<li><strong>mTLS de maillage</strong> (Istio, Linkerd, Cilium avec mTLS) : chiffre et authentifie de bout en bout entre charges, avec identité SPIFFE. Il nécessite que les charges soient dans le maillage et que les ports soient correctement configurés.</li>
+</ol>
+<pre><code class="language-bash"># Cilium : vérifier le chiffrement
+kubectl -n kube-system exec ds/cilium -- cilium status | grep -iE 'encryption|wireguard|ipsec'
+kubectl -n kube-system get cm cilium-config -o yaml | grep -iE 'encrypt|wireguard|ipsec'
+sudo wg show
+# Calico : vérifier Felix
+kubectl get felixconfiguration default -o yaml | grep -iE 'wireguard|ipsec'
+# Vérifier le chiffrement effectif : capture sur le nœud
+sudo tcpdump -ni eth0 -c 5 port 53
+</code></pre>
+<p>Une capture sur l'interface physique doit montrer du trafic chiffré (WireGuard/IPsec) et non les paquets applicatifs lisibles. Testez aussi la connectivité après activation : MTU réduite, noyau compatible, clés/certificats valides.</p>
+<h2 id="18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</h2>
+<p><strong>Objectif</strong> : appliquer les contrôles de base et prouver leur effet.
+<strong>Durée</strong> : 2 h. <strong>Lab</strong> : cluster kind avec Calico (NetworkPolicy), <code>kubectl</code>, <code>docker</code>, <code>curl</code>, <code>openssl</code>, accès Internet pour les images. Pour l'étape 7, un cluster Cilium avec WireGuard (optionnel).</p>
+<h3 id="preparation-du-cluster">Préparation du cluster</h3>
+<p>Créez un cluster kind sans CNI par défaut, puis installez Calico (versions à adapter à votre environnement) :</p>
+<pre><code class="language-bash">kind create cluster --name cks --config - &lt;&lt;'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  podSubnet: 192.168.0.0/16
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+EOF
+kubectl cluster-info
+kubectl get nodes -o wide
+</code></pre>
+<p>Installez Calico, puis attendez que les nœuds soient <code>Ready</code> :</p>
+<pre><code class="language-bash">CALICO_VERSION=v3.30.0
+kubectl apply -f &quot;https://raw.githubusercontent.com/projectcalico/calico/${CALICO_VERSION}/manifests/calico.yaml&quot;
+kubectl -n kube-system rollout status ds/calico-node --timeout=240s
+kubectl wait --for=condition=Ready nodes --all --timeout=240s
+kubectl get nodes -o wide
+kubectl get pods -n kube-system
+</code></pre>
+<p>Si les nœuds restent <code>NotReady</code>, vérifiez <code>kubectl -n kube-system logs ds/calico-node --tail=100</code> et le CIDR Pod (il doit correspondre à <code>podSubnet</code>). Vérifiez que les commandes kind fonctionnent : <code>docker ps --format '{{.Names}}' | grep cks</code>.</p>
+<h3 id="etape-1-namespaces-charges-et-flux-initiaux">Étape 1 — Namespaces, charges et flux initiaux</h3>
+<p>Créez les trois namespaces et les charges de test :</p>
+<pre><code class="language-bash">kubectl create ns front
+kubectl create ns app
+kubectl create ns sensitive
+</code></pre>
+<p>Déployez <code>web</code> dans <code>app</code>, avec 2 réplicas et un Service :</p>
+<pre><code class="language-bash">kubectl -n app create deployment web --image=nginx:1.27 --replicas=2
+kubectl -n app expose deployment web --name=web --port=80 --target-port=80
+kubectl -n app rollout status deployment/web --timeout=120s
+kubectl -n app get pods,svc -o wide
+</code></pre>
+<p>Créez les clients <code>client</code> dans <code>front</code> et <code>secret-app</code> dans <code>sensitive</code> (ils dorment, utilisez <code>exec</code> pour lancer les tests) :</p>
+<pre><code class="language-bash">kubectl -n front run client --image=curlimages/curl:8.10.1 \
+  --labels=app=client --command -- sleep 3600
+kubectl -n sensitive run secret-app --image=curlimages/curl:8.10.1 \
+  --labels=app=secret-app --command -- sleep 3600
+kubectl -n front wait --for=condition=Ready pod/client --timeout=90s
+kubectl -n sensitive wait --for=condition=Ready pod/secret-app --timeout=90s
+</code></pre>
+<p>Testez les flux avant toute politique :</p>
+<pre><code class="language-bash">WEB=&quot;http://web.app.svc.cluster.local/&quot;
+kubectl -n front exec client -- curl -sS --max-time 3 &quot;$WEB&quot; | head -5
+kubectl -n sensitive exec secret-app -- curl -sS --max-time 3 &quot;$WEB&quot; | head -5
+kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
+</code></pre>
+<p>Les deux <code>curl</code> doivent renvoyer du HTML nginx et le DNS doit résoudre l'adresse. Si le DNS échoue avant les politiques, corrigez CoreDNS (<code>kubectl -n kube-system logs deploy/coredns --tail=80</code>) avant de continuer.</p>
+<h3 id="etape-2-default-deny-dns-et-autorisation-ciblee">Étape 2 — Default-deny, DNS et autorisation ciblée</h3>
+<p>Dans <code>app</code>, appliquez un deny par défaut entrant et sortant :</p>
+<pre><code class="language-bash">kubectl -n app apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [&quot;Ingress&quot;, &quot;Egress&quot;]
+EOF
+</code></pre>
+<p>Tant que le DNS n'est pas autorisé, testez l'effet :</p>
+<pre><code class="language-bash">kubectl -n front exec client -- curl -sS --max-time 3 -o /dev/null -w '%{http_code}\n' &quot;$WEB&quot; || true
+kubectl -n app exec deploy/web -- getent hosts web 2&gt;&amp;1 || true
+</code></pre>
+<p>Attendez-vous à un timeout/échec de connexion et à un échec DNS dans <code>app</code>. Ajoutez maintenant l'autorisation DNS puis l'Ingress de <code>front</code> vers <code>web</code> :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: app
+spec:
+  podSelector: {}
+  policyTypes: [&quot;Egress&quot;]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-front-to-web
+  namespace: app
+spec:
+  podSelector:
+    matchLabels:
+      app: web
+  policyTypes: [&quot;Ingress&quot;]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: front
+    ports:
+    - protocol: TCP
+      port: 80
+EOF
+</code></pre>
+<p>Vérifiez que les labels de namespace existent (Kubernetes les ajoute automatiquement) et testez les quatre cas :</p>
+<pre><code class="language-bash">kubectl get ns front app kube-system --show-labels
+kubectl -n front exec client -- curl -sS --max-time 3 -o /dev/null -w 'front-&gt;web %{http_code}\n' &quot;$WEB&quot;
+kubectl -n sensitive exec secret-app -- curl -sS --max-time 3 -o /dev/null -w 'sensitive-&gt;web %{http_code}\n' &quot;$WEB&quot; || echo &quot;sensitive-&gt;web bloqué (attendu)&quot;
+kubectl -n app exec deploy/web -- getent hosts web.app.svc.cluster.local
+kubectl -n front exec client -- getent hosts web.app.svc.cluster.local
+</code></pre>
+<p><code>front</code> doit recevoir <code>200</code>, <code>sensitive</code> doit expirer, et le DNS doit fonctionner depuis <code>app</code> et <code>front</code>. Testez aussi un Pod de <code>app</code> non prévu par une règle : par exemple <code>kubectl -n app run probe --rm --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -sS --max-time 3 http://web || echo "probe bloqué (attendu)"</code> : il échoue car l'Ingress n'autorise que le namespace <code>front</code>.</p>
+<h3 id="etape-3-bloquer-les-metadonnees-cloud">Étape 3 — Bloquer les métadonnées cloud</h3>
+<p>Expliquez le risque avant de l'appliquer : un Pod qui atteint <code>169.254.169.254</code> peut obtenir l'identité de l'instance (surtout avec IMDSv1 ou un hop limit trop élevé) et donc des credentials cloud.</p>
+<p>Créez dans <code>sensitive</code> une politique qui interdit les métadonnées tout en autorisant le reste (DNS compris), afin que le test soit lisible :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all-except-imds
+  namespace: sensitive
+spec:
+  podSelector: {}
+  policyTypes: [&quot;Egress&quot;]
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+        - 169.254.169.254/32
+EOF
+</code></pre>
+<p>Testez la destination métadonnées et le DNS :</p>
+<pre><code class="language-bash">kubectl -n sensitive exec secret-app -- curl -sS --max-time 2 http://169.254.169.254/latest/meta-data/ || echo &quot;IMDS bloqué ou absent (attendu)&quot;
+kubectl -n sensitive exec secret-app -- getent hosts web.app.svc.cluster.local
+</code></pre>
+<blockquote>
+<p><strong>Preuve en lab</strong>
+Sur kind, aucun service IMDS n'écoute sur <code>169.254.169.254</code> : le timeout ne distingue donc pas « bloqué » de « rien ne répond ». Dans un cluster cloud, le test avant/après politique est probant. En lab, remplacez temporairement l'IP par celle d'un serveur HTTP de test accessible depuis le Pod, vérifiez le timeout après politique, puis remettez <code>169.254.169.254/32</code>. Documentez le protocole de test retenu.</p>
+</blockquote>
+<h3 id="etape-4-kube-bench-et-correction-dun-fail">Étape 4 — kube-bench et correction d'un FAIL</h3>
+<p>Déployez le Job officiel kube-bench, lisez le rapport et choisissez un écart réel de votre cluster :</p>
+<pre><code class="language-bash">kubectl delete job kube-bench -n default --ignore-not-found
+kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
+kubectl -n default wait --for=condition=complete job/kube-bench --timeout=240s || true
+kubectl -n default get pods -l job-name=kube-bench
+POD=$(kubectl -n default get pods -l job-name=kube-bench -o jsonpath='{.items[0].metadata.name}')
+kubectl -n default logs &quot;$POD&quot; | tee /tmp/kube-bench.txt | grep -E '^\[(FAIL|WARN)\]' | head -30
+kubectl -n default logs &quot;$POD&quot; | grep -B2 -A4 '\[FAIL\]' | head -80
+</code></pre>
+<p>Exemple de correction sûr sur kind : désactiver le profiling de l'apiserver s'il est activé. Sauvegardez toujours le manifeste avant de le modifier :</p>
+<pre><code class="language-bash">NODE_CP=cks-control-plane
+docker exec &quot;$NODE_CP&quot; cp /etc/kubernetes/manifests/kube-apiserver.yaml /root/kube-apiserver.yaml.bak
+docker exec &quot;$NODE_CP&quot; grep -nE 'profiling|anonymous-auth|authorization-mode' /etc/kubernetes/manifests/kube-apiserver.yaml
+docker exec &quot;$NODE_CP&quot; sh -c &quot;sed -i '/--profiling=/d' /etc/kubernetes/manifests/kube-apiserver.yaml; \
+  sed -i '/- kube-apiserver/a\    - --profiling=false' /etc/kubernetes/manifests/kube-apiserver.yaml&quot;
+docker exec &quot;$NODE_CP&quot; grep -nE 'profiling' /etc/kubernetes/manifests/kube-apiserver.yaml
+</code></pre>
+<p>Kubelet recrée le conteneur statique après modification du manifeste. Attendez le retour de l'API et vérifiez le flag :</p>
+<pre><code class="language-bash">kubectl wait --for=condition=Ready pod -n kube-system -l component=kube-apiserver --timeout=180s
+docker exec &quot;$NODE_CP&quot; grep -nE 'profiling|anonymous-auth' /etc/kubernetes/manifests/kube-apiserver.yaml
+kubectl get --raw='/readyz?verbose' | tail -5
+</code></pre>
+<p>En cas d'échec (API indisponible), restaurez immédiatement :</p>
+<pre><code class="language-bash">docker exec &quot;$NODE_CP&quot; cp /root/kube-apiserver.yaml.bak /etc/kubernetes/manifests/kube-apiserver.yaml
+kubectl wait --for=condition=Ready pod -n kube-system -l component=kube-apiserver --timeout=180s
+</code></pre>
+<p>Relancez le Job pour vérifier l'écart corrigé :</p>
+<pre><code class="language-bash">kubectl delete job kube-bench -n default --ignore-not-found
+kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
+kubectl -n default wait --for=condition=complete job/kube-bench --timeout=240s || true
+POD=$(kubectl -n default get pods -l job-name=kube-bench -o jsonpath='{.items[0].metadata.name}')
+kubectl -n default logs &quot;$POD&quot; | grep -iE 'profiling|FAIL|SUMMARY' | head -30
+</code></pre>
+<p>Notez dans votre compte rendu le contrôle, la valeur avant/après, la commande de vérification et le risque. Ne « corrigez » pas un contrôle critique sans comprendre son impact (audit, certificats, etc.).</p>
+<h3 id="etape-5-ingress-tls-et-redirection">Étape 5 — Ingress, TLS et redirection</h3>
+<p>Installez un contrôleur Ingress (ingress-nginx) dans le cluster de lab :</p>
+<pre><code class="language-bash">kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=240s
+kubectl -n ingress-nginx get pods,svc
+</code></pre>
+<p>Générez un certificat auto-signé contenant le SAN attendu et créez le Secret TLS dans <code>app</code> :</p>
+<pre><code class="language-bash">openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
+  -keyout /tmp/app.key -out /tmp/app.crt \
+  -subj &quot;/CN=app.example.com&quot; \
+  -addext &quot;subjectAltName=DNS:app.example.com&quot;
+kubectl -n app create secret tls web-tls --cert=/tmp/app.crt --key=/tmp/app.key
+</code></pre>
+<p>Créez l'Ingress avec TLS et redirection HTTP→HTTPS :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  namespace: app
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: &quot;true&quot;
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - app.example.com
+    secretName: web-tls
+  rules:
+  - host: app.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web
+            port:
+              number: 80
+EOF
+kubectl -n app describe ingress web
+</code></pre>
+<p>Ouvrez un tunnel local vers le contrôleur Ingress, puis testez HTTPS (avec le certificat comme CA) et la redirection :</p>
+<pre><code class="language-bash">kubectl -n ingress-nginx port-forward svc/ingress-nginx-controller 8080:80 8443:443 &gt;/tmp/ingress-pf.log 2&gt;&amp;1 &amp;
+PF_PID=$!
+sleep 2
+curl -sS --cacert /tmp/app.crt --resolve app.example.com:8443:127.0.0.1 \
+  https://app.example.com:8443/ | head -5
+curl -sS -I --resolve app.example.com:8080:127.0.0.1 \
+  http://app.example.com:8080/ | head -10
+openssl s_client -connect 127.0.0.1:8443 -servername app.example.com \
+  -CAfile /tmp/app.crt &lt;/dev/null 2&gt;/dev/null | \
+  openssl x509 -noout -subject -ext subjectAltName -dates
+kill &quot;$PF_PID&quot;
+</code></pre>
+<p>Attendu : <code>200</code> en HTTPS, <code>301</code>/<code>308</code> avec <code>Location: https://...</code> en HTTP, et un certificat avec <code>DNS:app.example.com</code>. Si <code>curl</code> échoue, lisez <code>kubectl -n ingress-nginx logs deploy/ingress-nginx-controller --tail=100</code> et vérifiez que le Secret est dans le même namespace que l'Ingress.</p>
+<h3 id="etape-6-pod-security-standards-en-restricted">Étape 6 — Pod Security Standards en <code>restricted</code></h3>
+<p>Créez le namespace et appliquez les trois modes <code>enforce</code>, <code>audit</code> et <code>warn</code> :</p>
+<pre><code class="language-bash">kubectl create ns restricted-app
+kubectl label ns restricted-app \
+  pod-security.kubernetes.io/enforce=restricted \
+  pod-security.kubernetes.io/audit=restricted \
+  pod-security.kubernetes.io/warn=restricted
+kubectl label ns restricted-app pod-security.kubernetes.io/enforce-version=latest --overwrite
+kubectl get ns restricted-app --show-labels
+</code></pre>
+<p>Tentez un Pod privilégié ; il doit être refusé avec un message PSA :</p>
+<pre><code class="language-bash">kubectl -n restricted-app run bad --image=nginx:1.27 --privileged --port=80
+</code></pre>
+<p>Créez ensuite un Pod conforme (<code>runAsNonRoot</code>, seccomp, capabilities drop, racine read-only) :</p>
+<pre><code class="language-bash">kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good
+  namespace: restricted-app
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    ports:
+    - containerPort: 8080
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: [&quot;ALL&quot;]
+    resources:
+      requests: { cpu: &quot;50m&quot;, memory: &quot;64Mi&quot; }
+      limits: { cpu: &quot;250m&quot;, memory: &quot;128Mi&quot; }
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: cache
+      mountPath: /var/cache/nginx
+    - name: run
+      mountPath: /var/run
+  volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: run
+    emptyDir: {}
+EOF
+kubectl -n restricted-app wait --for=condition=Ready pod/good --timeout=120s
+kubectl -n restricted-app get pod good -o jsonpath='{.spec.securityContext.seccompProfile.type}{&quot;\n&quot;}'
+kubectl -n restricted-app exec good -- sh -c 'id; grep -E &quot;Seccomp|Cap&quot; /proc/self/status'
+</code></pre>
+<p>Si le Pod ne démarre pas, lisez <code>kubectl -n restricted-app describe pod good</code> (souvent un chemin non monté en read-only). Notez les champs qui ont fait échouer <code>bad</code> dans le message PSA.</p>
+<h3 id="etape-7-chiffrement-de-nud-optionnel-cilium-wireguard">Étape 7 — Chiffrement de nœud (optionnel, Cilium WireGuard)</h3>
+<p>Si votre lab utilise Cilium avec WireGuard, vérifiez la configuration et le chiffrement actif :</p>
+<pre><code class="language-bash">kubectl -n kube-system get ds cilium
+CILIUM_POD=$(kubectl -n kube-system get pods -l k8s-app=cilium -o jsonpath='{.items[0].metadata.name}')
+kubectl -n kube-system exec &quot;$CILIUM_POD&quot; -- cilium status | grep -iE 'encryption|wireguard'
+kubectl -n kube-system exec &quot;$CILIUM_POD&quot; -- cilium config view | grep -iE 'encryption|wireguard'
+docker exec cks-worker wg show
+kubectl -n kube-system exec &quot;$CILIUM_POD&quot; -- hubble observe --last 5 2&gt;/dev/null || true
+</code></pre>
+<p><code>wg show</code> doit afficher des pairs et des transferts de données. Pour comparer, créez un second cluster Cilium sans chiffrement (ou désactivez WireGuard dans un cluster jetable) et capturez le trafic entre deux nœuds avec <code>tcpdump</code> : avec WireGuard, le paquet externe est UDP/51820 et le contenu ne montre pas l'IP du Pod. Sans Cilium/WireGuard, rédigez dans votre rapport la commande attendue, la configuration Helm (<code>encryption.enabled=true</code>, <code>encryption.type=wireguard</code>, <code>kubeProxyReplacement=true</code>) et la preuve à fournir.</p>
+<h3 id="nettoyage">Nettoyage</h3>
+<pre><code class="language-bash">kubectl delete ns front app sensitive restricted-app --ignore-not-found
+kubectl delete job kube-bench -n default --ignore-not-found
+# Contrôleur Ingress (optionnel)
+kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml --ignore-not-found
+# Cluster complet (supprime tout)
+# kind delete cluster --name cks
+</code></pre>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Une politique default-deny et ses autorisations sont prouvées par des tests Pod-à-Pod.</li>
+<li>[ ] Vous savez lire et corriger un contrôle CIS sans casser l'apiserver.</li>
+<li>[ ] Le certificat TLS est valide, au bon SAN, et la redirection ne boucle pas.</li>
+<li>[ ] Un Pod privilégié est refusé en <code>restricted</code> et un Pod conforme est accepté.</li>
+<li>[ ] Vous distinguez chiffrement de nœud et mTLS, et savez vérifier chacun.</li>
+</ul>
+<h2 id="19-quiz">1.9 Quiz</h2>
+<ol>
+<li>Pourquoi une NetworkPolicy avec <code>policyTypes: [Ingress]</code> et sans section <code>ingress</code> bloque-t-elle tout le trafic entrant ?</li>
+<li>Que se passe-t-il si le trafic sortant d'un Pod est autorisé vers <code>10.0.0.0/8</code> mais que le DNS pointe vers <code>10.96.0.10</code> et que la politique n'autorise pas le port 53 ?</li>
+<li>Pourquoi le <code>readOnlyPort</code> du kubelet doit-il être désactivé ? Quelle commande permet de détecter qu'il est encore ouvert ?</li>
+<li>Un Secret Kubernetes est-il chiffré par défaut ? Que faut-il configurer pour qu'il le soit au repos ?</li>
+<li>Quelle différence entre <code>pod-security.kubernetes.io/enforce</code> et <code>audit</code> ?</li>
+<li>Pourquoi <code>hostNetwork: true</code> réduit-il l'efficacité des NetworkPolicy ?</li>
+<li>Comment vérifier qu'un trafic entre deux Pods est bien chiffré par WireGuard au niveau des nœuds ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. La politique sélectionne les Pods pour l'Ingress ; l'absence de règle `ingress` signifie qu'aucun pair n'est autorisé, donc tout est refusé. Les autres politiques peuvent ajouter des autorisations.
+2. Si le port 53 n'est pas autorisé, les requêtes DNS échouent : le Pod ne résout plus les noms, même si l'IP du Service est dans la plage autorisée. Le DNS utilise UDP/TCP 53 et les search paths génèrent des requêtes.
+3. Le port read-only 10255 expose des informations sur les Pods et l'état du nœud sans authentification. On le détecte avec `curl -k http://<node>:10255/pods` ; une réponse impose `readOnlyPort: 0` et le redémarrage de kubelet.
+4. Non : le Secret est encodé en base64 dans etcd. Il faut activer un `EncryptionConfiguration` côté apiserver, avec un provider local (`aescbc`, `aesgcm`) ou KMS.
+5. `enforce` refuse la création des Pods non conformes ; `audit` les autorise mais journalise l'événement et le champ en cause. `warn` ajoute un avertissement côté client.
+6. Le Pod utilise directement la pile réseau de l'hôte et son IP est celle du nœud ; les politiques qui ciblent les Pods et les interfaces CNI ne contrôlent pas ce trafic. Il faut restreindre les ports de l'hôte et éviter `hostNetwork` sauf nécessité.
+7. Vérifier `wg show` (handshakes, pairs) et capturer sur l'interface physique : les paquets doivent être WireGuard/UDP et non applicatifs lisibles. Comparer avec une capture sans chiffrement et vérifier la MTU.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — CKS, mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Cluster Hardening →</a></nav>
+  </main>
+  <p class="print-hint"><strong>CKS — Kubernetes Security Specialist en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

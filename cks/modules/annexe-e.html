@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP et de l&#x27;examen blanc — CKS — Kubernetes Security Specialist en pratique, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP et de l&#x27;examen blanc — CKS — Kubernetes Security Specialist en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">CKS — Kubernetes Security Specialist <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — CKS, mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#les-domaines-de-lexamen">Les domaines de l&#x27;examen</a></li>
+<li><a href="avant-propos.html#ce-que-lexamen-attend-vraiment">Ce que l&#x27;examen attend vraiment</a></li>
+<li><a href="avant-propos.html#parcours-et-tp">Parcours et TP</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Cluster Setup</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
+<li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
+<li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
+<li><a href="module-01.html#14-ingress-et-tls">1.4 Ingress et TLS</a></li>
+<li><a href="module-01.html#15-verifier-les-binaires-et-les-images-avant-deploiement">1.5 Vérifier les binaires et les images avant déploiement</a></li>
+<li><a href="module-01.html#16-pod-security-standards-et-secrets">1.6 Pod Security Standards et secrets</a></li>
+<li><a href="module-01.html#17-isolation-et-chiffrement-pod-a-pod">1.7 Isolation et chiffrement Pod-à-Pod</a></li>
+<li><a href="module-01.html#18-tp-1-socle-securise">1.8 TP 1 — Socle sécurisé</a></li>
+<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Cluster Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
+<li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
+<li><a href="module-02.html#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
+<li><a href="module-02.html#25-mises-a-niveau-et-vulnerabilites">2.5 Mises à niveau et vulnérabilités</a></li>
+<li><a href="module-02.html#26-tp-2-durcir-les-identites-et-lapi">2.6 TP 2 — Durcir les identités et l&#x27;API</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — System Hardening</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
+<li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
+<li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
+<li><a href="module-03.html#34-capabilities-et-securitycontext">3.4 Capabilities et securityContext</a></li>
+<li><a href="module-03.html#35-outils-danalyse-statique">3.5 Outils d&#x27;analyse statique</a></li>
+<li><a href="module-03.html#36-tp-3-durcir-les-nuds-et-les-pods">3.6 TP 3 — Durcir les nœuds et les Pods</a></li>
+<li><a href="module-03.html#37-quiz">3.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
+<li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
+<li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
+<li><a href="module-04.html#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
+<li><a href="module-04.html#45-durcir-les-workloads">4.5 Durcir les workloads</a></li>
+<li><a href="module-04.html#46-tp-4-charges-compromises-et-isolation">4.6 TP 4 — Charges compromises et isolation</a></li>
+<li><a href="module-04.html#47-quiz">4.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
+<li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
+<li><a href="module-05.html#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
+<li><a href="module-05.html#55-analyse-statique-des-charges-et-des-manifestes">5.5 Analyse statique des charges et des manifestes</a></li>
+<li><a href="module-05.html#56-tp-5-chaine-logistique-de-bout-en-bout">5.6 TP 5 — Chaîne logistique de bout en bout</a></li>
+<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
+<li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
+<li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
+<li><a href="module-06.html#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
+<li><a href="module-06.html#65-tp-6-detecter-et-repondre">6.5 TP 6 — Détecter et répondre</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKS</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 — Questions courtes (20 points, 2 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-60-points">Partie 2 — Exercices pratiques (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points-10-points-chacun">Partie 3 — Cas d&#x27;incident (20 points, 10 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-durcissement">B.2 Checklist de durcissement</a></li>
+<li><a href="annexe-b.html#b3-modele-namespace-et-pod-durcis">B.3 Modèle — Namespace et Pod durcis</a></li>
+<li><a href="annexe-b.html#b4-modele-rbac-minimal">B.4 Modèle — RBAC minimal</a></li>
+<li><a href="annexe-b.html#b5-modele-networkpolicy-deny-par-defaut-et-dns">B.5 Modèle — NetworkPolicy deny par défaut et DNS</a></li>
+<li><a href="annexe-b.html#b6-modele-politique-daudit">B.6 Modèle — Politique d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b7-modele-kyverno-digest-registre-signature">B.7 Modèle — Kyverno : digest, registre, signature</a></li>
+<li><a href="annexe-b.html#b8-modele-falco-regle-personnalisee">B.8 Modèle — Falco : règle personnalisée</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-securite">Kubernetes — sécurité</a></li>
+<li><a href="annexe-c.html#durcissement-systeme">Durcissement système</a></li>
+<li><a href="annexe-c.html#chaine-dapprovisionnement-logicielle">Chaîne d&#x27;approvisionnement logicielle</a></li>
+<li><a href="annexe-c.html#detection-et-runtime">Détection et runtime</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-diagnostic">Contexte et diagnostic</a></li>
+<li><a href="annexe-d.html#rbac-et-serviceaccounts">RBAC et ServiceAccounts</a></li>
+<li><a href="annexe-d.html#pod-security-et-admission">Pod Security et admission</a></li>
+<li><a href="annexe-d.html#reseau-et-politiques">Réseau et politiques</a></li>
+<li><a href="annexe-d.html#audit-de-lapiserver">Audit de l&#x27;apiserver</a></li>
+<li><a href="annexe-d.html#chiffrement-secrets-et-etcd">Chiffrement secrets et etcd</a></li>
+<li><a href="annexe-d.html#hote-noyau-runtime">Hôte, noyau, runtime</a></li>
+<li><a href="annexe-d.html#supply-chain">Supply chain</a></li>
+<li><a href="annexe-d.html#runtime-et-investigation">Runtime et investigation</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</a></li>
+<li><a href="#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</a></li>
+<li><a href="#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</a></li>
+<li><a href="#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</a></li>
+<li><a href="#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</a></li>
+<li><a href="#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</a></li>
+<li><a href="#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP et de l&#x27;examen blanc</span></p>
+<h1 id="annexe-e-corriges-des-tp-et-de-lexamen-blanc">Annexe E — Corrigés des TP et de l'examen blanc</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</a></li>
+<li><a href="#e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</a></li>
+<li><a href="#e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</a></li>
+<li><a href="#e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</a></li>
+<li><a href="#e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</a></li>
+<li><a href="#e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</a></li>
+<li><a href="#e7-corrige-de-lexamen-blanc">E.7 Corrigé de l&#x27;examen blanc</a></li></ul></details>
+<p>Les corrigés proposent une démarche et des commandes représentatives. Les noms de contrôleurs, de CRD, d'interfaces et les sorties varient selon le cluster : l'important est la méthode, la preuve et la vérification.</p>
+<h2 id="e1-corrige-du-tp-1-socle-securise">E.1 Corrigé du TP 1 — Socle sécurisé</h2>
+<ul>
+<li><strong>NetworkPolicy</strong> : créer <code>default-deny</code> (Ingress + Egress), puis une politique DNS autorisant UDP/TCP 53 vers les Pods <code>kube-dns</code> de <code>kube-system</code> (avec <code>namespaceSelector</code> sur <code>kubernetes.io/metadata.name: kube-system</code> et <code>podSelector</code> <code>k8s-app: kube-dns</code>). Autoriser l'Ingress vers le service applicatif depuis les clients voulus, port du conteneur. Preuve : <code>curl</code> depuis un Pod autorisé (succès), depuis un Pod non marqué ou un autre namespace (timeout), <code>getent hosts</code> (DNS OK).</li>
+<li><strong>TLS Ingress</strong> : générer une clé et un certificat auto-signé avec SAN <code>DNS:app.example.test</code> (<code>openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=app.example.test" -addext "subjectAltName=DNS:app.example.test"</code>), créer le Secret TLS dans le namespace de l'Ingress, référencer <code>secretName</code>, tester <code>curl -k --resolve app.example.test:443:&lt;ip&gt; https://app.example.test</code> et <code>openssl s_client -connect &lt;ip&gt;:443 -servername app.example.test</code> (SAN, dates). Cause fréquente d'échec : Secret dans un autre namespace, mauvais nom, TLS non activé, contrôleur Ingress absent.</li>
+<li><strong>Métadonnées</strong> : tester <code>curl -sS --max-time 2 http://169.254.169.254/latest/meta-data/</code> depuis un Pod ; appliquer une politique egress qui refuse cette IP (autoriser le DNS par ailleurs). Vérifier que le refus est logique et que le DNS/app fonctionne. En cloud, IMDSv2 + hop limit 1 est la défense côté instance ; la NetworkPolicy est une défense en profondeur.</li>
+<li><strong>kubelet</strong> : <code>readOnlyPort: 0</code> dans la configuration kubelet, redémarrage, puis <code>curl http://&lt;node&gt;:10255/pods</code> doit échouer. Pour le port 10250, l'accès anonyme doit être désactivé (<code>authentication.anonymous.enabled: false</code>) et l'autorisation en mode <code>Webhook</code>/<code>RBAC</code> ; vérifier <code>kubectl auth can-i --as=system:anonymous get nodes</code>.</li>
+<li><strong>Pod Security</strong> : label <code>pod-security.kubernetes.io/enforce=restricted</code> sur un namespace de lab ; un Pod privilégié est refusé avec un message <code>violates PodSecurity</code>, un Pod durci (runAsNonRoot, seccomp,capabilities drop, allowPrivilegeEscalation false) passe. <code>warn</code> et <code>audit</code> permettent d'observer avant d'imposer.</li>
+<li><strong>Assets</strong> : <code>kubectl api-resources</code> et <code>kubectl explain pod.spec.securityContext</code> donnent les champs exacts selon la version ; ne pas se fier à une ancienne syntaxe d'annotation AppArmor.</li>
+</ul>
+<h2 id="e2-corrige-du-tp-2-identites-et-api">E.2 Corrigé du TP 2 — Identités et API</h2>
+<ul>
+<li><strong>RBAC</strong> : un Role limite les permissions à un namespace ; un RoleBinding l'attribue dans ce namespace. Un ClusterRole s'utilise avec un RoleBinding pour accorder un accès limité à un namespace (par exemple <code>view</code>) ou avec un ClusterRoleBinding pour tout le cluster. <code>kubectl auth can-i list pods -n secure --as=system:serviceaccount:secure:reader</code> doit répondre <code>yes</code> ; <code>... get secrets</code> (sans nom) <code>no</code>. Le Role avec <code>resourceNames</code> n'autorise que le Secret nommé pour <code>get</code> ; <code>list</code>/<code>watch</code> ne peuvent pas être filtrés par <code>resourceNames</code> de la même manière et doivent être refusés.</li>
+<li><strong>Token</strong> : <code>kubectl create token reader -n secure --duration=1h</code> produit un JWT ; un Pod avec <code>automountServiceAccountToken: true</code> monte <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code>. <code>automountServiceAccountToken: false</code> supprime ce montage. L'API server accepte le token via <code>Authorization: Bearer</code>.</li>
+<li><strong>Droits API</strong> : vérifier que le SA ne peut pas créer de Pods privilégiés, lister les Secrets, modifier des Roles, créer des CRD ou des webhooks. Tester avec <code>kubectl auth can-i --list --as=system:serviceaccount:secure:reader</code>. Un utilisateur anonyme doit être refusé (<code>system:anonymous</code>).</li>
+<li><strong>Sauvegarde/restauration</strong> : <code>kubectl get clusterrolebinding,rolebinding -A -o yaml &gt; rbac-backup.yaml</code> avant modification ; en cas d'erreur, <code>kubectl apply -f rbac-backup.yaml</code> ne supprime pas les surnuméraires, donc supprimer d'abord les liaisons créées ou restaurer depuis Git. Après changement, retester avec <code>auth can-i</code>.</li>
+<li><strong>Upgrade/bench</strong> : <code>kubeadm upgrade plan</code>, composants versionnés, sauvegarde etcd ; <code>kube-bench</code> signale les écarts ; les corriger dans <code>/var/lib/kubelet/config.yaml</code>, les manifestes statiques et <code>kubeadm-config</code> plutôt que par une modification éphémère en mémoire.</li>
+<li><strong>Exposition API</strong> : filtrer l'accès à 6443 par pare-feu/VPC ; <code>--anonymous-auth=false</code> sur l'apiserver (ou contrôle strict via <code>--anonymous-auth</code> et authorization), certificats clients valides ; éviter <code>cluster-admin</code> pour les utilisateurs normaux ; journaliser les appels.</li>
+</ul>
+<h2 id="e3-corrige-du-tp-3-durcir-nuds-et-pods">E.3 Corrigé du TP 3 — Durcir nœuds et Pods</h2>
+<ul>
+<li><strong>Inventaire</strong> : <code>systemctl list-units --type=service --state=running</code>, <code>ss -lntup</code>, <code>ps aux</code>. Services typiquement inutiles en lab : gestionnaires d'impression, avahi, cups, serveurs de démo, paquets de compilation. Conserver SSH, kubelet, runtime, CNI, kube-proxy selon le cluster. Vérifier les comptes UID 0 (<code>root</code> uniquement sauf comptes de service à justifier) et les binaires setuid.</li>
+<li><strong>Ports</strong> : <code>readOnlyPort: 0</code> et <code>authentication.anonymous.enabled: false</code> dans <code>/var/lib/kubelet/config.yaml</code>, puis <code>sudo systemctl restart kubelet</code>. Vérifier <code>curl http://&lt;node&gt;:10255/pods</code> (échec) et <code>curl -k https://&lt;node&gt;:10250/pods</code> (non autorisé). Les arguments de kubelet peuvent aussi passer par <code>/var/lib/kubelet/kubeadm-flags.env</code> sur kubeadm : vérifier les deux fichiers.</li>
+<li><strong>Métadonnées</strong> : la première règle egress avec <code>cidr: 169.254.169.254/32</code> et <code>except</code> identique est vide et inutile ; utiliser une seule règle qui autorise le reste en excluant les métadonnées et, si besoin, les plages privées. Pensez à autoriser le DNS. Test avant/après : le curl vers <code>169.254.169.254</code> expire ou est refusé, <code>getent hosts</code> fonctionne.</li>
+<li><strong>seccomp/capabilities</strong> : sans <code>seccompProfile</code>, le défaut dépend du runtime (souvent <code>Unconfined</code>) ; avec <code>RuntimeDefault</code>, <code>grep Seccomp /proc/self/status</code> indique <code>Seccomp: 2</code> (filtre) et non <code>0</code>. Avec <code>drop: [ALL]</code>, il ne reste au plus que les capabilities nécessaires (<code>CapEff</code> réduit, idéalement 0). <code>chown</code>/<code>setuid</code> échouent ou sont limités.</li>
+<li><strong>AppArmor</strong> : un profil <code>Localhost</code> doit être chargé sur chaque nœud (<code>aa-status</code>). En kind, le profil doit être chargé sur le nœud auquel le Pod est schedulé, ou il faut contourner via <code>RuntimeDefault</code>. Un refus d'écriture se vérifie par <code>touch /tmp/x</code> et <code>dmesg | grep -i apparmor</code>. Si le nœud ne supporte pas AppArmor, le runtime peut ignorer ou refuser ; le décrire dans le rapport.</li>
+<li><strong>Outils</strong> : un manifeste avec <code>privileged: true</code>, <code>hostPath</code>, <code>:latest</code>, sans limites et <code>runAsUser: 0</code> obtient un mauvais score ; après correction (image par digest, non-root, seccomp, capabilities drop, limites, volumes explicites), KubeLinter ne signale plus de règle critique et Kubesec augmente. Les scores ne remplacent pas la vérification humaine.</li>
+</ul>
+<h2 id="e4-corrige-du-tp-4-isolation-des-charges">E.4 Corrigé du TP 4 — Isolation des charges</h2>
+<ul>
+<li><strong>Isolation réseau</strong> : <code>default-deny</code> dans <code>tenant-a</code> et <code>tenant-b</code>, DNS autorisé ; le client <code>tenant-a</code> joint le Service de <code>tenant-a</code> (Ingress autorisé depuis son namespace/label) mais pas celui de <code>tenant-b</code> (son trafic egress doit être limité au nécessaire ; sinon l'Ingress de <code>tenant-b</code> n'accepte pas <code>tenant-a</code>). Penser à autoriser les requêtes du client vers le DNS et à restreindre l'egress sinon le client pourrait tenter d'autres destinations.</li>
+<li><strong>Secrets</strong> : un Role avec <code>resourceNames: [db]</code> et <code>verbs: [get]</code> ne donne pas <code>list</code>; le SA autorisé lit le Secret, un autre SA ou l'utilisateur <code>default</code> échoue. <code>immutable: true</code> fait échouer <code>kubectl patch secret</code>/<code>apply</code> sur les données ; la rotation exige un nouveau Secret/une nouvelle version et la mise à jour des Pods (ou un opérateur qui gère le cycle).</li>
+<li><strong>PSS restricted</strong> : les refus citent les champs manquants (<code>allowPrivilegeEscalation != false</code>, <code>seccompProfile</code> non <code>RuntimeDefault</code>/<code>Localhost</code>, <code>capabilities.drop</code> sans ALL, <code>runAsNonRoot</code> non vrai, volume non autorisé). Le profil <code>baseline</code> interdit surtout les privilèges et hostPath ; <code>restricted</code> ajoute les exigences de contexte. Ne baissez pas le niveau du namespace pour accommoder un composant système : mettez-le dans un namespace dédié avec une revue.</li>
+<li><strong>Sandbox</strong> : <code>runtimeClassName: gvisor</code> exige une RuntimeClass et un handler installé sur le nœud (<code>runsc</code>). Vérifier <code>kubectl get runtimeclasses</code>, <code>describe pod</code>, les événements ; un Pod privilégié ou avec des devices peut ne pas être supporté. Kata utilise une micro-VM avec un coût de démarrage/mémoire plus élevé.</li>
+<li><strong>Chiffrement</strong> : Cilium WireGuard se vérifie avec <code>wg show</code> sur les nœuds et une capture (le trafic entre nœuds doit être chiffré) ; <code>cilium status</code> indique le mode. Istio <code>PeerAuthentication</code> <code>STRICT</code> exige des certificats pour tous les appels ; un client hors maillage échoue, les sondes/Jobs doivent être migrés ou exempter des ports (<code>excludeInboundPorts</code>) ; vérifier les logs du proxy et la présence du sidecar.</li>
+<li><strong>Socket runtime</strong> : monter <code>/var/run/containerd/containerd.sock</code> dans un Pod permet de créer des conteneurs sur l'hôte, de monter des chemins de l'hôte et d'obtenir les privilèges effectifs du runtime : c'est une évasion. PSS <code>baseline</code>/<code>restricted</code> n'autorise pas <code>hostPath</code> de ce type ; l'admission doit le refuser.</li>
+</ul>
+<h2 id="e5-corrige-du-tp-5-chaine-logistique">E.5 Corrigé du TP 5 — Chaîne logistique</h2>
+<ul>
+<li><strong>Mauvais manifeste</strong> : KubeLinter/Kubesec signalent <code>latest</code>, <code>privileged</code>, <code>hostPath</code>, absence de limites, <code>runAsUser: 0</code>. Trivy config signale les mauvaises configurations IaC. Correction : image par digest, non-root, <code>readOnlyRootFilesystem</code>, <code>allowPrivilegeEscalation: false</code>, capabilities drop ALL, <code>seccompProfile: RuntimeDefault</code>, limites et requests.</li>
+<li><strong>SBOM/scan</strong> : <code>syft &lt;image&gt; -o cyclonedx-json &gt; sbom.cdx.json</code> ; <code>trivy sbom sbom.cdx.json</code> ou <code>grype sbom:sbom.cdx.json</code>. Une vulnérabilité HIGH/CRITICAL dépend de la date et de l'image : citer un composant et sa version, et vérifier si un correctif est disponible ; sinon, documenter l'atténuation. Trivy/Grype peuvent signaler des CVE sans correctif (<code>--ignore-unfixed</code> les masque mais ne les résout pas).</li>
+<li><strong>Signature</strong> : <code>cosign sign &lt;image&gt;@sha256:&lt;digest&gt;</code> puis <code>cosign verify --certificate-identity=&lt;workflow&gt; --certificate-oidc-issuer=https://token.actions.githubusercontent.com &lt;image&gt;@sha256:&lt;digest&gt;</code>. Modifier le digest ou présenter une image non signée fait échouer la vérification. En mode clé hors ligne, signer avec <code>--tlog-upload=false</code> puis vérifier avec <code>cosign verify --key cosign.pub --insecure-ignore-tlog=true</code> (cosign v2) ; en cosign v3, vérifiez les flags de format de bundle. Ne jamais committer la clé privée.</li>
+<li><strong>Kyverno/Gatekeeper</strong> : appliquer en <code>Audit</code> d'abord, lire les <code>PolicyReport</code> (Kyverno) ou les événements de refus, puis passer en <code>Enforce</code> sur un namespace de lab. En Kyverno ≥ 1.13, utiliser <code>validate.failureAction</code> et <code>verifyImages[].failureAction</code> (les champs <code>spec.validationFailureAction*</code> sont dépréciés) ; pour une signature hors Rekor, déclarer <code>rekor.ignoreTlog: true</code>. Kyverno ≥ 1.19 déprécie <code>ClusterPolicy</code> au profit des politiques CEL : vérifier la version et adapter le schéma. Une image <code>:latest</code> échoue sur le motif <code>*@sha256:*</code> ou sur la liste de registres autorisés. Pour une vérification de signature, l'image doit être signée et le webhook de vérification joignable ; les namespaces système doivent être exemptés explicitement avec une revue.</li>
+<li><strong>Limites</strong> : une image signée peut contenir du code malveillant si le build est compromis (d'où provenance/revue/SCA) ; une clé volée permet de signer des images malveillantes (d'où KMS/HSM, keyless et rotation) ; si le webhook de vérification est indisponible, <code>failurePolicy: Fail</code> bloque les créations (HA, timeouts, exemptions limitées). La défense en profondeur combine signature, provenance, SBOM, admission, politiques réseau et runtime.</li>
+</ul>
+<h2 id="e6-corrige-du-tp-6-detecter-et-repondre">E.6 Corrigé du TP 6 — Détecter et répondre</h2>
+<ul>
+<li><strong>Audit</strong> : politique montée dans <code>/etc/kubernetes/audit</code> avec un volume hostPath correspondant et <code>--audit-policy-file</code>, <code>--audit-log-path</code> sur un volume accessible ; vérifier que l'apiserver redémarre (<code>crictl ps</code>, logs). Les événements contiennent <code>user.username</code>, <code>verb</code>, <code>objectRef.resource</code>, <code>objectRef.namespace</code>, <code>responseStatus.code</code>. <code>Metadata</code> ne contient pas le corps de la requête (donc pas la commande <code>exec</code>), <code>Request</code> contient le corps, <code>RequestResponse</code> aussi la réponse.</li>
+<li><strong>Simulation</strong> : le <code>exec</code> apparaît avec l'utilisateur (souvent <code>kubernetes-admin</code> ou <code>system:serviceaccount:...</code>), le verbe <code>create</code> sur la sous-ressource <code>pods/exec</code> ; la commande n'apparaît pas en <code>Metadata</code>. Un <code>cat /etc/shadow</code> échoue si le conteneur est non-root ; l'important est de retrouver l'action et d'identifier l'identité utilisée.</li>
+<li><strong>Falco</strong> : un shell lancé dans un conteneur déclenche une règle de type <code>Terminal shell in container</code> (ou la règle personnalisée) avec pod, namespace, image et commande. Une règle d'écriture dans <code>/etc</code> se déclenche sur <code>open_write and fd.name startswith /etc</code> ; ajouter une exception pour un workload légitime (par exemple un initContainer qui écrit un fichier de config) avec un macroscope/condition sur le namespace et le label. Falco alerte ; il ne bloque pas sans intégration de réponse.</li>
+<li><strong>Investigation</strong> : collecter le YAML, <code>describe</code>, événements, journaux, processus (<code>ps auxf</code>), sockets (<code>ss -lntup</code>), fichiers récents, et copier l'audit (avec <code>NODE_CP</code>/<code>NODE</code> détectés dynamiquement si le nom du cluster change). L'<code>exec</code> de collecte ajoute des processus : le documenter et privilégier les copies/snapshots. Quarantaine : politique deny vers/depuis le Pod, vérifiée par un test réseau effectif ; elle exige un CNI qui applique les NetworkPolicy (Calico/Cilium, pas kindnet seul). Faire un <code>cordon</code> du nœud si nécessaire, puis snapshot, suppression et rotation des credentials.</li>
+<li><strong>Immuabilité</strong> : avec <code>readOnlyRootFilesystem: true</code>, toute écriture hors volumes montés échoue (<code>touch /x</code> → <code>Read-only file system</code>) ; <code>/tmp</code> doit être un <code>emptyDir</code> si besoin. Les attributs <code>chattr +i</code> sur l'hôte empêchent la modification/suppression même par root (selon capabilities/FS) ; vérifier avec <code>lsattr</code>.</li>
+<li><strong>Réponse</strong> : chronologie UTC ; détection (alerte, audit), confinement (NetworkPolicy, cordon), éradication (reconstruire les nœuds/Pods, corriger l'image/le RBAC/le secret, révoquer les tokens), récupération (redéploiement, surveillance). Persistance à vérifier : DaemonSets, CronJobs, webhooks, ClusterRoles/RoleBindings, Secrets, CRD, unités systemd ou clés SSH sur l'hôte, modifications de l'audit/Falco.</li>
+</ul>
+<h2 id="e7-corrige-de-lexamen-blanc">E.7 Corrigé de l'examen blanc</h2>
+<h3 id="partie-1-questions">Partie 1 — Questions</h3>
+<ol>
+<li><code>hostNetwork</code> partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports. En <code>restricted</code>, il est interdit ; une exception doit être justifiée et isolée.</li>
+<li><code>Role</code> est limité à un namespace ; <code>ClusterRole</code> définit des permissions valables au niveau cluster ou réutilisables. Un <code>RoleBinding</code> peut référencer un <code>ClusterRole</code> et n'accorder ses permissions que dans le namespace du RoleBinding ; un <code>ClusterRoleBinding</code> accorde partout. Les ressources cluster-scoped (Nodes, CRD, PV) ne sont pas limitées par un RoleBinding.</li>
+<li>Sans jeton monté, un attaquant qui obtient un accès au conteneur ne récupère pas directement un jeton de ServiceAccount pour appeler l'API ; le Pod n'en a pas besoin s'il n'appelle pas l'API. Si le Pod doit appeler l'API, montez un jeton de durée courte et un SA aux droits minimaux.</li>
+<li><code>EncryptionConfiguration</code> chiffre les ressources au repos dans etcd (dont les Secrets) selon les clés configurées. Il ne protège pas les accès autorisés via l'API, les Secrets montés dans les Pods, les journaux qui les divulgueraient, les sauvegardes non chiffrées, ni les accès directs à etcd avec les certificats/clés.</li>
+<li>Un Secret immutable ne peut pas être modifié par erreur ou par un attaquant ayant un accès limité ; mais il faut le supprimer/recréer ou changer de nom pour le mettre à jour, et organiser la rotation et le redéploiement des consommateurs.</li>
+<li>Le deny par défaut bloque tout egress, y compris les requêtes DNS des Pods vers CoreDNS (port 53 UDP/TCP), donc les noms ne se résolvent plus. Ajouter une politique egress autorisant 53 vers les Pods <code>kube-dns</code> de <code>kube-system</code>, puis vérifier <code>getent</code>/<code>dig</code> et les autres flux nécessaires.</li>
+<li><code>RuntimeDefault</code> applique le profil seccomp par défaut du runtime, qui filtre les appels système dangereux et est portable. <code>Unconfined</code> n'applique aucun filtre seccomp, augmentant la surface d'attaque du noyau.</li>
+<li>Vérifier la source et la réputation de l'image, l'utilisateur (non-root), les paquets et la taille, la présence d'un digest, la signature et l'identité du signataire, la SBOM et les vulnérabilités, le registre et le pull policy. La scanner avec Trivy/Grype et l'analyser avec KubeLinter/Kubesec avant de l'admettre.</li>
+<li>L'audit de l'apiserver journalise les appels API (qui, quoi, quand, résultat), pas les appels système à l'intérieur des conteneurs, les processus, les fichiers ou les connexions réseau internes. Falco observe le runtime et détecte des comportements (shell, écriture, réseau) que l'audit ne voit pas ; inversement, l'audit voit les actions API que Falco ne couvre pas.</li>
+<li>Un attaquant peut créer des objets persistants (DaemonSet, CronJob, webhook, rôles, secrets) ou modifier l'audit/Falco pour rester et effacer ses traces. Vérifier les objets récemment créés et les webhooks empêche de supprimer le Pod tout en laissant la porte d'entrée ouverte.</li>
+</ol>
+<h3 id="partie-2-exercices">Partie 2 — Exercices</h3>
+<p><strong>Exercice 1</strong></p>
+<ul>
+<li>Namespace <code>secure</code> avec labels <code>enforce/audit/warn: restricted</code> (version <code>latest</code> ou <code>v1.37</code>), puis Pod privilégié refusé (<code>violates PodSecurity</code>), Pod durci accepté. Vérifier les événements et <code>describe</code>.</li>
+<li>SA <code>reader</code>, Role avec <code>pods: get,list</code>, <code>secrets: get</code> et <code>resourceNames: [app-secret]</code>, RoleBinding. <code>kubectl auth can-i get pods -n secure --as=system:serviceaccount:secure:reader</code> → yes ; <code>get secrets</code> sans nom → no ; <code>get secret app-secret</code> → yes. Créer le Secret <code>app-secret</code>.</li>
+<li>Pod <code>secure/api</code> : <code>serviceAccountName: reader</code>, <code>automountServiceAccountToken: true</code>, <code>runAsNonRoot: true</code>, <code>runAsUser</code> non nul, <code>seccompProfile: RuntimeDefault</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: [ALL]</code>, <code>readOnlyRootFilesystem: true</code>, requests/limits, <code>emptyDir</code> pour les écritures. Vérifier <code>id</code>, <code>grep Cap /proc/self/status</code> et <code>grep Seccomp /proc/self/status</code> via <code>exec</code>.</li>
+<li>NetworkPolicy deny par défaut ; DNS vers <code>kube-system</code>/<code>kube-dns</code> ; Ingress vers les Pods <code>app: api</code> depuis <code>secure</code> sur le port du conteneur. Un Pod dans un autre namespace échoue, un Pod <code>secure</code> autorisé (label) réussit, le DNS fonctionne. Preuves par <code>curl</code> et <code>getent</code>.</li>
+</ul>
+<p><strong>Exercice 2</strong></p>
+<ul>
+<li>Manifeste apiserver : <code>--audit-policy-file</code>, <code>--audit-log-path</code>, volumes <code>audit-policy</code> et <code>audit-log</code> correctement montés ; politique avec Secrets en <code>Metadata</code> et RBAC/Pods en <code>Request</code> (ou <code>Metadata</code> selon l'énoncé), <code>omitStages: [RequestReceived]</code>. Vérifier le Pod apiserver et <code>kubectl get --raw=/readyz</code>. Créer un RoleBinding et lire un Secret, puis <code>jq</code> sur le journal pour retrouver utilisateur, verbe, ressource, code.</li>
+<li><code>exec</code> : événement <code>verb: create</code>, <code>objectRef.subresource: exec</code>, <code>objectRef.resource: pods</code>, utilisateur et Pod. En <code>Metadata</code>, le corps de la requête (la commande) n'est pas inclus ; il faudrait <code>Request</code>.</li>
+<li>Falco : installer/déployer, provoquer <code>kubectl exec ... -- sh</code>, retrouver l'alerte <code>shell</code> dans les logs du DaemonSet. Règle <code>open_write and fd.name startswith /etc</code> testée par <code>touch /etc/test</code> dans un conteneur ; exception pour un workload légitime (namespace/label). Falco détecte et alerte ; sans réponse automatisée ou contrôle préventif, il n'empêche pas l'action.</li>
+</ul>
+<p><strong>Exercice 3</strong></p>
+<ul>
+<li>SBOM : <code>syft</code>/<code>trivy image --format cyclonedx</code>, puis <code>trivy sbom</code>/<code>grype</code>. Citer un composant et sa version et une CVE ou expliquer l'absence de vulnérabilité connue.</li>
+<li>cosign : signer, vérifier avec identité/émetteur (keyless) ou clé publique. Un digest modifié/non signé ou une identité différente échoue à <code>cosign verify</code>. En production, protéger la clé privée (KMS/HSM) ou utiliser keyless avec des identités OIDC strictes.</li>
+<li>Kyverno : politique <code>validate</code> sur <code>*@sha256:*</code> et registre <code>registry.example/*</code>, test en <code>Audit</code> puis <code>Enforce</code> ; <code>:latest</code> refusé. Gatekeeper équivalent avec <code>ConstraintTemplate</code> Rego et <code>Constraint</code>. Vérifier les événements et les rapports.</li>
+<li>Limites : build compromis (signature valide mais code malveillant → provenance, revue, SCA, isolation du runner) ; clé volée (rotation, KMS, keyless) ; webhook indisponible (HA, timeouts, exemptions strictes, <code>failurePolicy</code> réfléchi) ; registre compromis (contrôle d'accès, immutabilité, miroir, vérification de signature).</li>
+</ul>
+<h3 id="partie-3-cas-dincident">Partie 3 — Cas d'incident</h3>
+<p><strong>Cas A</strong></p>
+<ol>
+<li>Périmètre : Pod <code>front</code>, ServiceAccount <code>default</code> (jeton monté), nœud (CPU saturé, possible évasion/conteneur privilégié), image <code>front:latest</code> (Docker Hub), autres charges sur le nœud, secrets accessibles. À vérifier avant suppression : DaemonSets/CronJobs/webhooks/CRD créés récemment, Roles/RoleBindings/ClusterRoleBindings, Secrets/ConfigMaps, journaux d'audit et Falco, accès au socket/runtime, état du nœud (processus, unités systemd, clés SSH, binaires modifiés), NetworkPolicy et images.</li>
+<li>Collecte/confinement : <code>kubectl get pod -o yaml</code>, <code>describe</code>, événements, logs ; <code>exec</code> pour <code>ps auxf</code>, <code>ss -lntup</code>, fichiers récents, <code>id</code>, <code>cat /proc/self/status</code> ; copier l'audit et les logs Falco ; <code>tcpdump</code> sur l'IP du Pod ; <code>crictl inspect/logs</code> ; snapshot du volume/disque si possible. Confiner par NetworkPolicy deny (garder DNS si nécessaire pour l'enquête), <code>cordon</code> le nœud et retirer-le du load balancer ; ne pas supprimer le Pod tout de suite.</li>
+<li>Éradication : reconstruire le nœud ou le recréer (ne pas faire confiance à un nœud potentiellement compromis) ; supprimer les charges et objets persistants identifiés ; révoquer/rotationner les tokens du SA <code>default</code>, les Secrets et clés accessibles ; reconstruire l'image depuis une source saine, la scanner, la signer, épingler par digest ; supprimer <code>default</code> token mount ; appliquer PSS, admission, deny réseau, Falco, audit et alertes ; examiner comment l'accès a été obtenu.</li>
+</ol>
+<p><strong>Cas B</strong></p>
+<ol>
+<li>L'apiserver ne démarre pas : <code>hostPath</code> pointe vers un répertoire qui ne contient pas la politique ou le volume n'est pas monté au bon endroit ; les flags peuvent aussi être invalides. <code>kubectl</code> échoue car l'API est indisponible. Accéder aux logs par <code>crictl ps -a</code>/<code>crictl logs &lt;id&gt;</code> sur le nœud du plan de contrôle, <code>journalctl -u kubelet</code>, logs du conteneur apiserver si visible, et examiner le manifeste statique. Vérifier aussi l'espace disque et les permissions du fichier.</li>
+<li>Corriger le <code>hostPath</code> (ou déplacer la politique dans le répertoire monté), vérifier que le fichier est lisible par le conteneur, que le volume est monté sur <code>/etc/kubernetes/audit</code> et que les flags pointent vers ce chemin. Kubelet recrée le conteneur après modification ; vérifier <code>crictl ps</code>, <code>kubectl get --raw=/readyz</code> et les logs. Ne pas réinitialiser le cluster.</li>
+<li>Mesures : tester les modifications en lab, valider la politique avec un outil ou un apiserver de test, sauvegarder le manifeste avant édition, vérifier les chemins/volumes et la syntaxe, surveiller l'espace disque et la rotation. Après rétablissement, générer une action (créer un ConfigMap) et vérifier sa présence dans <code>/var/log/kubernetes/audit.log</code> avec <code>jq</code> ; vérifier que les Secrets ne sont pas journalisés en clair et que la rotation fonctionne.</li>
+</ol>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>CKS — Kubernetes Security Specialist en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

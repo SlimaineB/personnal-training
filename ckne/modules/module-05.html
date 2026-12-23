@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 5 — Observabilité réseau — Kubernetes Networking — Préparation CKNE, édition décembre 2026.">
+<title>Module 5 — Observabilité réseau — Kubernetes Networking — Préparation CKNE</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Cœur réseau, CNI et IPAM</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
+<li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
+<li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
+<li><a href="module-01.html#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
+<li><a href="module-01.html#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
+<li><a href="module-01.html#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
+<li><a href="module-01.html#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
+<li><a href="module-01.html#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Service Networking, DNS et Gateway API</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
+<li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
+<li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
+<li><a href="module-02.html#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
+<li><a href="module-02.html#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
+<li><a href="module-02.html#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion avancée du trafic</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
+<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
+<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
+<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
+<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 — Egress contrôlé, BGP et multi-cluster</a></li>
+<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité réseau et politiques</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
+<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
+<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
+<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
+<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
+<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
+<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 — Zéro confiance, TLS et identité de charge</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Observabilité réseau</a>
+<ul class="toc-sub">
+<li><a href="#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
+<li><a href="#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
+<li><a href="#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
+<li><a href="#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
+<li><a href="#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
+<li><a href="#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</a></li>
+<li><a href="#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKNE</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 — Questions courtes (30 points, 3 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 — Exercices pratiques (40 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 — Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
+<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle — Service, Deployment et NetworkPolicy</a></li>
+<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle — Gateway API avec TLS et redirection</a></li>
+<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle — Pod multi-interface</a></li>
+<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle — Egress gateway Cilium</a></li>
+<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle — PromQL d&#x27;alerte</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
+<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
+<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
+<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
+<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
+<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
+<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
+<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
+<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
+<li><a href="annexe-d.html#multus">Multus</a></li>
+<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
+<li><a href="annexe-d.html#politiques">Politiques</a></li>
+<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
+<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
+<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 — Incidents et postmortem</a></li>
+<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 — Observabilité réseau</span></p>
+<h1 id="module-5-observabilite-reseau">Module 5 — Observabilité réseau</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
+<li><a href="#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
+<li><a href="#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
+<li><a href="#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
+<li><a href="#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
+<li><a href="#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</a></li>
+<li><a href="#57-quiz">5.7 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
+<strong>Prérequis</strong> : modules 1 à 4, Prometheus/PromQL de base, notions de tracing distribué.</p>
+<h2 id="51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Question</th>
+<th>Sources typiques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Métriques</strong></td>
+<td>Est-ce que ça va, à quelle vitesse, depuis quand ?</td>
+<td>kube-state-metrics, cAdvisor, kubelet, CoreDNS, kube-proxy, Calico/Cilium, Envoy/Gateway, nœud (node_exporter), conntrack, eBPF</td>
+</tr>
+<tr>
+<td><strong>Traces</strong></td>
+<td>Par où passe la requête et où passe le temps ?</td>
+<td>OpenTelemetry, Jaeger/Tempo, Envoy, Istio, Linkerd, instrumentation applicative</td>
+</tr>
+<tr>
+<td><strong>Logs</strong></td>
+<td>Que s'est-il passé exactement ?</td>
+<td>logs conteneurs, logs CNI/CoreDNS/kube-proxy, journaux d'accès L7, Flow Logs (Cilium Hubble, Calico), audit Kubernetes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le réseau est <strong>transversal</strong> : la même panne peut apparaître comme une latence applicative, un 502 du proxy, une erreur DNS ou un timeout TCP. Corréler les signaux avec les <strong>mêmes étiquettes</strong> (namespace, pod, service, node, zone) est la clé.</p>
+<h3 id="ce-quil-faut-mesurer-en-priorite">Ce qu'il faut mesurer en priorité</h3>
+<ul>
+<li><strong>Santé</strong> : disponibilité des composants CNI, CoreDNS, kube-proxy/Gateway ; redémarrages, <code>Ready</code>, erreurs de configuration.</li>
+<li><strong>Trafic</strong> : requêtes/s, octets/s, paquets/s, connexions établies, taux d'erreur, latence p50/p95/p99.</li>
+<li><strong>Saturation</strong> : CPU/mémoire des composants réseau, conntrack (<code>nf_conntrack_count</code>/<code>max</code>), files d'attente, drops/overruns, épuisement des IPAM, maps eBPF, limites de débit.</li>
+<li><strong>DNS</strong> : requêtes/s, réponses NXDOMAIN/SERVFAIL, latence, cache hits, upstream.</li>
+<li><strong>Fiabilité du chemin</strong> : retransmissions TCP, reset, timeouts, paquets droppés (<code>/proc/net/softnet_stat</code>, <code>ip -s link</code>, <code>nstat</code>).</li>
+<li><strong>Configuration</strong> : nombre d'Endpoints prêts, Services sans endpoints, politiques en échec, certificats proches de l'expiration.</li>
+</ul>
+<h2 id="52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</h2>
+<h3 id="decouvrir-les-metriques-disponibles">Découvrir les métriques disponibles</h3>
+<pre><code class="language-bash"># Ports-forward vers Prometheus ou utilisation de l'API
+kubectl -n monitoring get svc
+kubectl -n monitoring port-forward svc/prometheus-kube-prometheus-prometheus 9090:9090 &amp;
+# Lister des métriques (adapter le nom du Service)
+curl -s 'http://127.0.0.1:9090/api/v1/label/__name__/values' | jq -r '.data[]' | grep -Ei 'coredns|kube_proxy|cilium|calico|conntrack|container_network' | head -60
+</code></pre>
+<p>Requêtes utiles (les noms exacts dépendent des exporters installés) :</p>
+<pre><code class="language-promql"># Trafic réseau par Pod (cAdvisor via kubelet)
+sum by (pod, namespace) (rate(container_network_receive_bytes_total{namespace=&quot;app&quot;}[5m]))
+sum by (pod, namespace) (rate(container_network_transmit_bytes_total{namespace=&quot;app&quot;}[5m]))
+
+# Paquets et drops réseau par interface de Pod
+sum by (pod) (rate(container_network_receive_packets_dropped_total{namespace=&quot;app&quot;}[5m]))
+
+# Erreurs CoreDNS
+sum by (instance) (rate(coredns_dns_responses_total{rcode!=&quot;NOERROR&quot;}[5m]))
+sum(rate(coredns_dns_requests_total[5m])) by (type, proto)
+histogram_quantile(0.99, sum(rate(coredns_dns_request_duration_seconds_bucket[5m])) by (le))
+
+# kube-proxy (selon les métriques exposées)
+sum by (instance) (rate(kubeproxy_sync_proxy_rules_duration_seconds_count[5m]))
+histogram_quantile(0.99, sum(rate(kubeproxy_sync_proxy_rules_duration_seconds_bucket[5m])) by (le))
+
+# Saturation conntrack (node_exporter)
+node_nf_conntrack_entries / node_nf_conntrack_entries_limit &gt; 0.8
+
+# Certificats qui expirent dans moins de 14 jours (selon exportateur)
+(certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 &lt; 14
+
+# Services dont le nombre d'endpoints prêts est nul (kube-state-metrics)
+kube_endpoint_address_available{namespace!~&quot;kube-system&quot;} == 0
+
+# Redémarrages des composants réseau
+sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=&quot;kube-system&quot;}[15m])) &gt; 0
+</code></pre>
+<h3 id="interpreter-correctement">Interpréter correctement</h3>
+<ul>
+<li><strong><code>rate()</code> sur un compteur</strong> : toujours sur une fenêtre assez longue (5m, 10m) pour lisser les scrapes ; un compteur qui redémarre crée des artefacts, utilisez <code>increase()</code> avec prudence et les métriques de redémarrage.</li>
+<li><strong>Latence</strong> : p50/p95/p99 via <code>histogram_quantile</code> ; une moyenne cache les queues. Regardez la distribution et l'évolution.</li>
+<li><strong>Erreurs DNS</strong> : <code>NXDOMAIN</code> peut être normal (recherches avec search paths) ; <code>SERVFAIL</code> et timeouts sont anormaux. Comparez avec les changements de configuration.</li>
+<li><strong>Drops</strong> : un taux non nul et croissant est un signal ; corrélez avec CPU, conntrack, tailles de paquets et MTU.</li>
+<li><strong>Saturation</strong> : les seuils fixes sont trompeurs ; une latence qui monte avant la saturation est plus utile qu'un pourcentage unique.</li>
+</ul>
+<h3 id="golden-signals-pour-un-service">Golden signals pour un Service</h3>
+<p>Pour chaque Service critique, surveillez :</p>
+<ol>
+<li><strong>Latence</strong> côté client (et côté serveur si possible) en p50/p95/p99.</li>
+<li><strong>Trafic</strong> (requêtes/s, octets/s) et sa répartition entre backends.</li>
+<li><strong>Erreurs</strong> (5xx, timeouts, resets, DNS, connexions refusées).</li>
+<li><strong>Saturation</strong> (CPU, mémoire, connexions, files, GPU pour l'inférence).</li>
+</ol>
+<p>Ajoutez la dimension <strong>SLI/SLO</strong> : par exemple « 99 % des requêtes HTTP réussissent en moins de 500 ms sur 28 jours ». Les fenêtres de budget d'erreur guident la priorisation des incidents.</p>
+<h2 id="53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</h2>
+<p>Une trace est un arbre de <strong>spans</strong> partageant un <code>trace_id</code> : client → DNS → Gateway/Proxy → Service → backend. Chaque span porte une durée, un parent, des attributs (méthode, route, code, peer, pod, nœud). Le tracing distribué permet de répondre à « où passe le temps ? » sans deviner.</p>
+<h3 id="opentelemetry-en-bref">OpenTelemetry en bref</h3>
+<ul>
+<li><strong>Instrumentation</strong> : SDK dans l'application (auto ou manuelle) ou collecteur/sidecar pour les protocoles non instrumentés.</li>
+<li><strong>Propagation</strong> : en-têtes W3C <code>traceparent</code>/<code>tracestate</code> (ou B3 selon l'écosystème). Un proxy doit propager les en-têtes, pas les effacer.</li>
+<li><strong>Collecte</strong> : OTel Collector (récepteurs, processeurs, exporteurs) ou agent du maillage ; échantillonnage (head-based, tail-based).</li>
+<li><strong>Stockage</strong> : Jaeger, Tempo, backend propriétaire ; corrélation avec les logs via <code>trace_id</code>.</li>
+</ul>
+<h3 id="points-dattention-reseau">Points d'attention réseau</h3>
+<ul>
+<li><strong>Spans manquants</strong> : un saut non instrumenté (DNS, proxy sans tracing, base de données) n'apparaît pas ; la propagation s'arrête si un intermédiaire supprime les en-têtes.</li>
+<li><strong>Horloges</strong> : les spans de nœuds différents nécessitent des horloges synchronisées (NTP) ; sinon les durées relatives et l'ordre sont faux.</li>
+<li><strong>Échantillonnage</strong> : 100 % coûte cher ; un échantillonnage par tête peut manquer les erreurs, un échantillonnage par queue (dans le collecteur) garde les traces lentes/erronées. Expliquez le compromis.</li>
+<li><strong>Attributs utiles</strong> : namespace, pod, node, service.name, peer.service, adresse IP, port, <code>net.peer.name</code>, code HTTP/gRPC, <code>error</code>, taille des messages. Évitez les données personnelles ou secrets dans les attributs.</li>
+<li><strong>Latence réseau vs applicative</strong> : un span client long et un span serveur court suggèrent réseau/file d'attente/proxy ; inversement, un span serveur long pointe l'application.</li>
+</ul>
+<pre><code class="language-bash"># Exemple : envoyer une requête avec un traceparent et la retrouver dans Jaeger/Tempo
+TRACE=$(openssl rand -hex 16); SPAN=$(openssl rand -hex 8)
+kubectl -n app exec deploy/client -- curl -s -o /dev/null \
+  -H &quot;traceparent: 00-${TRACE}-${SPAN}-01&quot; http://web.app.svc.cluster.local/
+echo &quot;$TRACE&quot;
+</code></pre>
+<p>Interrogez ensuite le backend de traces (UI ou API) avec ce <code>trace_id</code> et vérifiez chaque span, ses attributs et les écarts de durée. En examen, on peut vous demander de lire une trace ou d'identifier un saut manquant.</p>
+<h2 id="54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</h2>
+<h3 id="logs-a-connaitre">Logs à connaître</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Ce qu'elle révèle</th>
+<th>Commande</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>Erreurs, codes de retour, latence interne</td>
+<td><code>kubectl logs</code></td>
+</tr>
+<tr>
+<td>Proxy/Gateway/Ingress</td>
+<td>Accès L7, upstream, temps de réponse, retries</td>
+<td>logs du contrôleur, pod Envoy/NGINX</td>
+</tr>
+<tr>
+<td>CNI (Calico/Cilium)</td>
+<td>Politiques, gouttes, drops, erreurs BGP/IPAM, flux</td>
+<td><code>kubectl -n kube-system logs ds/...</code></td>
+</tr>
+<tr>
+<td>CoreDNS</td>
+<td>Requêtes, erreurs, upstream</td>
+<td>logs CoreDNS</td>
+</tr>
+<tr>
+<td>kube-proxy</td>
+<td>Synchronisation des règles, erreurs</td>
+<td>logs kube-proxy</td>
+</tr>
+<tr>
+<td>kubelet/containerd</td>
+<td>Sandbox, CNI, probes</td>
+<td><code>journalctl -u kubelet -u containerd</code></td>
+</tr>
+<tr>
+<td>Nœud</td>
+<td>OOM, soft lockups, drops, conntrack</td>
+<td><code>journalctl -k</code>, <code>dmesg</code></td>
+</tr>
+<tr>
+<td>Audit Kubernetes</td>
+<td>Qui a créé/modifié un Service, une politique, un Secret</td>
+<td>fichier/journal d'audit de l'apiserver</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="flow-logs-et-audit-reseau">Flow logs et audit réseau</h3>
+<p>Cilium Hubble expose les flux (source, destination, verdict, politique, L7) et permet des requêtes très précises. Calico propose des logs de politique et, selon l'édition, des flow logs. Vérifiez l'activation, la rétention et le coût.</p>
+<pre><code class="language-bash"># Cilium Hubble (si activé)
+kubectl -n kube-system exec ds/cilium -- hubble observe --namespace app --last 50
+kubectl -n kube-system exec ds/cilium -- hubble observe --verdict DROPPED --last 50
+kubectl -n kube-system exec ds/cilium -- hubble observe --to-pod app/web --protocol http --last 20
+# Politiques et verdicts
+kubectl get networkpolicies -n app
+</code></pre>
+<p>Sans Hubble, activez les logs de politique du CNI (par exemple <code>policyAuditMode</code>/logs Felix selon configuration) avec prudence : le volume peut être énorme. Un log de refus doit indiquer la politique et le flux ; corrélez avec le test client.</p>
+<h3 id="audit-kubernetes">Audit Kubernetes</h3>
+<p>L'audit de l'apiserver enregistre les requêtes (<code>RequestResponse</code>, <code>Metadata</code>, <code>Request</code>) avec utilisateur, verbe, ressource, statut. Pour le réseau, il est utile pour : création/modification de Services, NetworkPolicies, Gateways, secrets TLS, annotations Multus, RBAC. Il ne voit <strong>pas</strong> le trafic des Pods (sauf à travers l'API). Configurez une politique d'audit ciblée pour éviter le bruit.</p>
+<h3 id="retention-et-cout">Rétention et coût</h3>
+<p>Logs et traces peuvent coûter plus cher que l'infrastructure. Définissez : ce qui est conservé, combien de temps, à quel niveau, avec quel échantillonnage ; masquez les secrets et données personnelles ; utilisez des index par labels utiles (namespace, service) et non par contenu arbitraire.</p>
+<h2 id="55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d'incident</h2>
+<h3 id="les-six-questions">Les six questions</h3>
+<ol>
+<li><strong>Quoi</strong> : symptôme exact, depuis quand, pour qui (namespace, service, utilisateur) ?</li>
+<li><strong>Où</strong> : quel saut du chemin ? (DNS, Service, Gateway, politique, CNI, nœud, application)</li>
+<li><strong>Quand</strong> : corréler avec un déploiement, un changement de politique, un certificat, une charge, une panne d'infrastructure.</li>
+<li><strong>Quelle ampleur</strong> : un Pod, un nœud, un namespace, un cluster, tous les clusters ?</li>
+<li><strong>Quelle couche</strong> : L3/L4/L7, DNS, TLS, identité ?</li>
+<li><strong>Quelle preuve</strong> : métrique, trace, log, capture, compteur.</li>
+</ol>
+<h3 id="arbre-de-decision-simplifie">Arbre de décision simplifié</h3>
+<pre><code class="language-text">Le nom DNS se résout ?
+├─ non → /etc/resolv.conf, CoreDNS, Service kube-dns, politique 53, upstream
+└─ oui → L'IP du Pod répond ?
+   ├─ non → CNI, route, politique, MTU, nœud, charge
+   └─ oui → Le Service répond ?
+      ├─ non → EndpointSlice, port, kube-proxy/eBPF, politique
+      └─ oui → Le nom du Service répond ?
+         ├─ non → DNS du Service, EndpointSlice, cache
+         └─ oui → Gateway/HTTP : status, certificat, route, backend, timeouts
+</code></pre>
+<h3 id="pendant-lincident">Pendant l'incident</h3>
+<ul>
+<li><strong>Stabiliser</strong> d'abord si nécessaire (rollback, scale, retrait d'une politique), puis comprendre ; conservez les preuves (logs, captures, métriques).</li>
+<li><strong>Une modification à la fois</strong>, avec une vérification immédiate et un retour arrière possible.</li>
+<li><strong>Notez la chronologie</strong> : heure de début, changements, actions, observations.</li>
+<li><strong>Communiquez</strong> avec les équipes concernées ; en examen, gérez le temps et ne restez pas bloqué sur une tâche.</li>
+</ul>
+<h3 id="apres-lincident">Après l'incident</h3>
+<p>Rédigez un postmortem sans blâme : impact, chronologie, cause racine, facteurs contributifs, ce qui a bien fonctionné, actions correctives avec responsables et échéances. Ajoutez des tests de non-régression (politique, alerte, test synthétique). Un incident réseau qui se reproduit est souvent un contrôle manquant : métrique absente, alerte trop tardive, documentation incomplète, ou règle appliquée sans test.</p>
+<h2 id="56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</h2>
+<p><strong>Objectif</strong> : diagnostiquer avec métriques, traces et logs, puis documenter.
+<strong>Durée</strong> : 1 h 15. <strong>Lab</strong> : cluster de TP avec Prometheus/Grafana (kube-prometheus-stack) et, si possible, Hubble ou Istio/Jaeger.</p>
+<h3 id="partie-a-observer">Partie A — Observer</h3>
+<ol>
+<li>Déployez une application <code>web</code> (nginx) et un client. Générez du trafic (boucle <code>curl</code>, éventuellement avec des noms DNS valides et invalides).</li>
+<li>Interrogez Prometheus : trafic par Pod, erreurs DNS, endpoints prêts, redémarrages. Trouvez au moins trois métriques pertinentes et écrivez une requête PromQL pour chacune.</li>
+<li>Activez ou utilisez le tracing disponible. Envoyez une requête avec un <code>traceparent</code>, retrouvez la trace et listez les spans. Si le tracing n'est pas disponible, décrivez les spans attendus et les attributs utiles.</li>
+</ol>
+<h3 id="partie-b-trois-pannes">Partie B — Trois pannes</h3>
+<ol start="4">
+<li><strong>Panne DNS</strong> : appliquez une NetworkPolicy qui bloque UDP/TCP 53 pour le client. Constatez avec <code>dig</code>, logs CoreDNS et métriques. Corrigez.</li>
+<li><strong>Panne Service</strong> : modifiez le selector pour qu'il ne corresponde à aucun Pod. Observez les EndpointSlices, les métriques <code>kube_endpoint_address_available</code>, les logs éventuels. Corrigez.</li>
+<li><strong>Panne TLS/Gateway</strong> : rendez le Secret TLS invalide ou expirez le certificat. Observez les conditions, les logs du contrôleur et l'erreur client (<code>curl -v</code>, <code>openssl s_client</code>). Corrigez.</li>
+<li>Pour chaque panne, notez : heure, symptôme, signal utilisé, hypothèse, test, cause, correctif, temps de résolution.</li>
+</ol>
+<h3 id="partie-c-postmortem-et-alerte">Partie C — Postmortem et alerte</h3>
+<ol start="8">
+<li>Rédigez un postmortem d'une page pour la panne Service : impact, chronologie, cause racine, actions.</li>
+<li>Écrivez deux règles d'alerte Prometheus pertinentes (par exemple endpoints nuls sur un Service critique, taux de SERVFAIL DNS anormal) avec un seuil justifié et une durée. Expliquez pourquoi un seuil trop sensible ou trop lent est problématique.</li>
+<li>Proposez un test synthétique (blackbox exporter ou CronJob) qui aurait détecté la panne avant les utilisateurs.</li>
+</ol>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Vous avez corrélé au moins deux signaux (métriques + logs ou trace) pour une panne.</li>
+<li>[ ] Vous avez identifié la couche fautive sans modifier au hasard.</li>
+<li>[ ] Vous avez rédigé un postmortem clair et des actions concrètes.</li>
+<li>[ ] Vous avez écrit une requête PromQL et une alerte justifiée.</li>
+<li>[ ] Vous avez expliqué ce que l'observabilité réseau ne peut pas voir (par exemple du chiffrement de bout en bout sans terminaison).</li>
+</ul>
+<h2 id="57-quiz">5.7 Quiz</h2>
+<ol>
+<li>Pourquoi une moyenne de latence est-elle insuffisante pour un Service réseau ? Quelles métriques préférez-vous ?</li>
+<li>Que signifie un taux élevé de <code>NXDOMAIN</code> vs <code>SERVFAIL</code> dans CoreDNS ?</li>
+<li>Un span client dure 2 s, le span serveur 200 ms, aucun span intermédiaire. Que suspectez-vous et comment confirmer ?</li>
+<li>Pourquoi l'audit Kubernetes ne suffit-il pas à observer le trafic des Pods ?</li>
+<li>Quelles métriques et commandes utilisez-vous pour détecter la saturation du suivi de connexions ?</li>
+<li>Qu'est-ce qu'un échantillonnage de traces par queue et quel avantage apporte-t-il ?</li>
+<li>Citez trois actions de prévention après un incident réseau.</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Une moyenne masque les queues et les minorités lentes ; utilisez p50/p95/p99, la distribution (histogramme), le taux d'erreur et la saturation, corrélés par Service/Pod/zone.
+2. `NXDOMAIN` = nom inexistant (peut être normal avec les search paths ou une faute de nom), `SERVFAIL`/timeouts = échec de résolution (CoreDNS, upstream, politique, surcharge), à investiguer.
+3. Le temps est passé entre le client et le serveur ou dans un intermédiaire non instrumenté (proxy, DNS, LB, réseau, file). Confirmez avec des métriques proxy/LB, des captures réseau et le tracing du saut manquant.
+4. L'audit enregistre les appels à l'apiserver (création/modification d'objets), pas les paquets entre Pods ; il faut les flow logs, métriques, traces et logs d'accès.
+5. `node_nf_conntrack_entries`/`limit`, `conntrack -S` (insert_failed, drop), `dmesg` (table full), `sysctl net.netfilter.nf_conntrack_max`, et les métriques de drops/erreurs.
+6. L'échantillonnage décide de conserver ou non une trace après l'avoir vue en entier (par exemple dans le collecteur), ce qui permet de garder toutes les traces lentes ou en erreur tout en échantillonnant les traces normales.
+7. Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 — Sécurité réseau et politiques</a><a class="next" href="examen.html"><small>Chapitre suivant</small>Examen final — Simulation CKNE →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Kubernetes Networking — Préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

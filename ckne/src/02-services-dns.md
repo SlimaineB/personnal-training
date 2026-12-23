@@ -1,0 +1,446 @@
+# Module 2 — Service Networking, DNS et Gateway API
+
+**Durée** : 7 h · **Objectif** : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
+**Prérequis** : module 1, notions de TCP/UDP, TLS, HTTP.
+
+## 2.1 Service : une adresse virtuelle, pas un serveur
+
+Un Service Kubernetes ne crée pas de processus : il fournit une **adresse IP virtuelle stable** (ClusterIP), un nom DNS et un ensemble de règles de traduction/équilibrage vers des backends (Pods). Quatre types :
+
+| Type | Portée | Mécanisme | Usage |
+|---|---|---|---|
+| **ClusterIP** | Interne au cluster | Règles kube-proxy/eBPF | Communication entre charges |
+| **NodePort** | Chaque nœud sur un port 30000-32767 | Règles vers backends | Accès externe simple, lab, derrière LB |
+| **LoadBalancer** | Externe | NodePort + IP externe fournie par un contrôleur cloud/MetalLB | Production |
+| **ExternalName** | Interne | CNAME DNS, aucun routage | Alias vers FQDN externe |
+
+Un Service **sans selector** n'a pas d'EndpointSlice géré : on crée manuellement des EndpointSlices (ou endpoints via CRD) pour joindre des services externes, des bases de données ou des backends hors cluster.
+
+### Flux d'un paquet vers un Service
+
+```text
+Pod client → DNS (CoreDNS) → ClusterIP 10.96.0.10
+   → iptables/nftables/eBPF (kube-proxy ou CNI)
+   → sélection aléatoire / hash d'un backend prêt
+   → DNAT vers IP:port du Pod
+   → routage vers le nœud du backend → CNI → Pod serveur
+   → retour : conntrack inverse le NAT
+```
+
+Les règles sont **par nœud**. Un Service n'est donc pas un point de passage unique, ce qui évite le SPOF mais rend le diagnostic local au nœud et dépendant du datapath.
+
+### Selector, ports et EndpointSlices
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+```
+
+- `port` : port du Service (celui que le client appelle).
+- `targetPort` : port du conteneur (numéro ou nom de port du Pod).
+- Le selector doit correspondre aux **labels** des Pods ; un `targetPort` erroné ne se voit que côté connexion.
+- L'EndpointSlice contient les adresses IP, les ports, `ready`, `serving`, `terminating`, `nodeName`, `zone`. En Kubernetes récent, le contrôleur crée une EndpointSlice par tranche (100 endpoints par défaut).
+
+```bash
+kubectl -n demo get svc web -o wide
+kubectl -n demo get endpointslices -l kubernetes.io/service-name=web -o wide
+kubectl -n demo get endpointslice -l kubernetes.io/service-name=web -o yaml
+kubectl -n demo get pod -l app=web --show-labels
+```
+
+> **Piège**
+> Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : elles peuvent être `not ready`, pointer sur un mauvais port, ou être bloquées par une NetworkPolicy. Vérifiez les deux extrémités avec `curl` depuis un Pod et `kubectl exec` vers le Pod backend.
+
+### Service headless et StatefulSet
+
+`clusterIP: None` crée un Service **headless** : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (`pod-0.svc.ns.svc.cluster.local`). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez `publishNotReadyAddresses` si vous voulez joindre les Pods non prêts.
+
+### `externalTrafficPolicy`, `sessionAffinity`, `topology`
+
+| Champ | Effet | Piège |
+|---|---|---|
+| `externalTrafficPolicy: Local` | Le trafic externe n'est envoyé qu'aux Pods du nœud qui reçoit | Préserve l'IP source, mais si aucun Pod local, perte ; nécessite un LB réparti |
+| `externalTrafficPolicy: Cluster` | Peut router un nœud vers un Pod d'un autre nœud | Double saut, SNAT, IP source masquée |
+| `sessionAffinity: ClientIP` | Sticky sessions par IP | Derrière un proxy, tous les clients ont la même IP ; `sessionAffinityConfig.timeoutSeconds` |
+| `topologyKeys`/`internalTrafficPolicy: Local` | Priorise proximité nœud/zone | Déséquilibre possible si les Pods sont inégalement répartis |
+
+## 2.2 kube-proxy et les datapaths alternatifs
+
+### Modes de kube-proxy
+
+| Mode | Fonctionnement | Forces | Limites |
+|---|---|---|---|
+| **iptables** | Chaînes `KUBE-SERVICES`, `KUBE-SVC-*`, `KUBE-SEP-*` ; sélection aléatoire | Répandu, facile à inspecter | Recalcul complet des règles, latence à grande échelle |
+| **nftables** | Règles nft, moins de recalculs | Moderne, performances | Disponibilité selon version/distribution |
+| **IPVS** | Table de virtual servers dans le noyau | Performances, algorithmes (rr, lc, sh) | Conntrack, règles ipset, débogage spécifique |
+| **eBPF (CNI)** | Remplace kube-proxy (Cilium) | Performances, observabilité, DSR possible | Dépend du CNI et du noyau, moindre lisibilité iptables |
+| **Sans kube-proxy (nftables/eBPF)** | Kube-proxy supprimé au profit du CNI ou de nftables intégré | Moins de composants | Diagnostic différent, vérifier la compatibilité |
+
+Le choix se voit dans la ConfigMap `kube-proxy`, les arguments du DaemonSet, ou l'absence de kube-proxy avec `cilium-config: kube-proxy-replacement: true` (selon version).
+
+```bash
+kubectl -n kube-system get cm kube-proxy -o yaml | grep -E 'mode:|scheduler:|strictARP'
+kubectl -n kube-system get ds kube-proxy -o yaml | grep -A3 -- '--proxy-mode'
+sudo iptables -t nat -S KUBE-SERVICES | head -30
+sudo ipvsadm -Ln 2>/dev/null | head -30
+sudo nft list chain ip nat KUBE-SERVICES 2>/dev/null | head -30
+kubectl -n kube-system exec ds/cilium -- cilium service list 2>/dev/null | head
+```
+
+### Lire les règles iptables sans se noyer
+
+```bash
+SVC_IP=$(kubectl -n demo get svc web -o jsonpath='{.spec.clusterIP}')
+sudo iptables-save -t nat | grep -n "$SVC_IP"
+# Exemple de chaîne KUBE-SVC-xxxx : elle renvoie vers des KUBE-SEP-xxxx
+sudo iptables -t nat -L KUBE-SVC-xxxx -n -v
+```
+
+Chaque `KUBE-SVC` contient une probabilité (`--probability`) puis des sauts vers les `KUBE-SEP` ; chaque `KUBE-SEP` fait le DNAT vers IP:port et le MASQUERADE pour le trafic nodeport/loadbalancer selon le cas. Les compteurs `pkts` révèlent si une règle est atteinte.
+
+### kube-proxy « sans règles » et DSR
+
+Avec eBPF et certains modes (DSR, Maglev), le retour peut ne pas passer par le nœud d'entrée et l'IP source peut être conservée. Les captures naïves sur le nœud d'entrée peuvent donc montrer un trafic asymétrique. En examen, vérifiez le mode du CNI et ne concluez pas à une panne à partir d'une seule capture.
+
+## 2.3 DNS dans Kubernetes
+
+CoreDNS tourne comme Deployment dans `kube-system`, exposé par un Service `kube-dns` (ClusterIP, souvent `10.96.0.10`). Le `kubelet` injecte dans chaque Pod `/etc/resolv.conf` :
+
+```text
+nameserver 10.96.0.10
+search demo.svc.cluster.local svc.cluster.local cluster.local
+options ndots:5
+```
+
+Ainsi `web` devient `web.demo.svc.cluster.local`, `web.demo` est essayé, etc. `ndots:5` signifie que tout nom avec moins de cinq points est d'abord essayé avec chaque suffixe de recherche, puis en absolu : un FQDN externe comme `api.exemple.com` (3 points) génère des requêtes `api.exemple.com.demo.svc.cluster.local`, etc., avant la requête correcte. C'est une source fréquente de latence et de charge.
+
+### Types d'enregistrements
+
+| Nom | Type | Cas |
+|---|---|---|
+| `web.demo.svc.cluster.local` | A/AAAA | ClusterIP du Service |
+| `web.demo.svc` | A | Raccourci via search |
+| `web.demo.svc.cluster.local` (headless) | A/AAAA multiples | IP des Pods prêts |
+| `pod-0.web.demo.svc.cluster.local` | A | Pod individuel (StatefulSet) |
+| `_http._tcp.web.demo.svc.cluster.local` | SRV | Port nommé et cible |
+| `<ip>.in-addr.arpa` | PTR | Résolution inverse (si activée) |
+
+### CoreDNS : configuration et plugins
+
+```bash
+kubectl -n kube-system get cm coredns -o yaml
+kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide
+kubectl -n kube-system logs deploy/coredns --tail=100
+kubectl -n kube-system describe pod -l k8s-app=kube-dns
+```
+
+Extrait typique du `Corefile` :
+
+```text
+.:53 {
+    errors
+    health
+    ready
+    kubernetes cluster.local in-addr.arpa ip6.arpa {
+        pods insecure
+        fallthrough in-addr.arpa ip6.arpa
+    }
+    forward . /etc/resolv.conf
+    cache 30
+    loop
+    reload
+    loadbalance
+}
+```
+
+- `kubernetes` répond pour les zones du cluster ; `pods insecure` autorise la résolution des IP de Pods.
+- `forward` envoie le reste vers les résolveurs du nœud ; si ceux-ci sont injoignables, les noms externes échouent même si le DNS interne fonctionne.
+- `cache`, `loop`, `loadbalance` sont des plugins ; un fichier invalide empêche CoreDNS de démarrer (CrashLoopBackOff).
+- Le Service `kube-dns` doit avoir des EndpointSlices prêts. Un CoreDNS qui répond mais dont les requêtes vers les Pods échouent indique souvent une politique réseau ou un problème réseau général.
+
+```bash
+kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  dig +short web.demo.svc.cluster.local
+kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  dig @10.96.0.10 web.demo.svc.cluster.local
+kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  nslookup kubernetes.default.svc.cluster.local
+```
+
+### NodeLocal DNSCache et résolution des nœuds
+
+NodeLocal DNSCache déploie un agent DNS par nœud (DaemonSet, IP link-local `169.254.20.10` ou une IP dédiée) et configure le kubelet pour que les Pods l'utilisent. Avantages : moins de connexions UDP vers CoreDNS, cache local, latence réduite, résilience. Vérifiez `clusterDNS` du kubelet et la présence éventuelle d'un `dnsConfig`/`dnsPolicy` au niveau du Pod.
+
+```bash
+kubectl -n kube-system get ds node-local-dns
+kubectl -n kube-system get cm node-local-dns -o yaml | head -40
+kubectl get pod web -o jsonpath='{.spec.dnsPolicy} {.spec.dnsConfig}{"\n"}'
+```
+
+`dnsPolicy: ClusterFirst` (défaut) utilise le DNS cluster avec les search paths ; `Default` utilise le DNS du nœud ; `ClusterFirstWithHostNet` est requis pour les Pods `hostNetwork` ; `None` exige `dnsConfig` explicite.
+
+### Diagnostic DNS en quatre questions
+
+1. Le Pod a-t-il un `dnsPolicy`/`dnsConfig` correct et `/etc/resolv.conf` cohérent ?
+2. Le Service `kube-dns` a-t-il des EndpointSlices prêts ?
+3. CoreDNS répond-il sur son ClusterIP (depuis le Pod) et journalise-t-il des erreurs ?
+4. La requête sort-elle (capture UDP/TCP 53) et la réponse revient-elle ? Une politique bloquant le port 53 est un classique.
+
+```bash
+kubectl exec -n demo deploy/client -- cat /etc/resolv.conf
+kubectl exec -n demo deploy/client -- dig +time=2 +tries=1 web.demo.svc.cluster.local
+kubectl exec -n demo deploy/client -- dig +tcp web.demo.svc.cluster.local
+sudo tcpdump -ni any 'udp port 53 or tcp port 53' -c 20
+```
+
+Si `dig` fonctionne par IP de serveur mais pas par nom configuré, suspectez `/etc/resolv.conf`, `ndots`/search ou le cache. Si UDP 53 échoue alors que TCP 53 réussit, pensez à une taille de réponse ou à une politique qui ne permet que TCP. En production, utilisez `dig +tcp` pour discriminer.
+
+## 2.4 Gateway API : exposer du L4 et du L7
+
+Gateway API remplace progressivement Ingress avec des rôles séparés et des ressources extensibles. Trois acteurs :
+
+- **Auteur d'infrastructure** : `GatewayClass` (qui contrôle : Envoy Gateway, Cilium, NGINX, Traefik, etc.).
+- **Opérateur de cluster** : `Gateway` (adresses d'écoute, ports, protocoles, certificats TLS, namespaces autorisés).
+- **Développeur d'application** : `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`, `TLSRoute` (règles de routage et filtres).
+
+### Vérifier le contrôleur et les CRD
+
+```bash
+kubectl get gatewayclasses
+kubectl get crd | grep -E 'gateway.networking.k8s.io'
+kubectl get pods -A | grep -Ei 'envoy|gateway|nginx|traefik|cilium'
+kubectl explain gateway.spec --recursive | head -80
+```
+
+Les versions des CRD et des champs varient (v1, v1beta1, v1alpha2 selon les ressources et les versions). En examen, lisez les `apiVersion` installées dans le cluster ; ne recopiez pas un exemple trouvé en ligne sans l'adapter.
+
+### Gateway et HTTPRoute
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gw
+  namespace: demo
+spec:
+  gatewayClassName: envoy-gateway
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web-route
+  namespace: demo
+spec:
+  parentRefs:
+  - name: web-gw
+  hostnames:
+  - web.example.com
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: web
+      port: 80
+```
+
+Après application :
+
+```bash
+kubectl get gateway -n demo -o yaml | grep -A12 status
+kubectl get httproute -n demo -o yaml | grep -A20 status
+kubectl get svc -n demo | grep -i web-gw
+```
+
+Un `Gateway` `Programmed: True` signifie que le contrôleur a configuré le datapath. Pour un `HTTPRoute`, vérifiez `Accepted` et `ResolvedRefs` dans les conditions ; une `backendRef` vers un Service inexistant donne `ResolvedRefs: False`.
+
+### Namespaces et ReferenceGrant
+
+Par défaut, une route ne peut référencer que des backends de son namespace. Pour qu'une route du namespace `app` pointe vers un Service du namespace `backend`, créez un `ReferenceGrant` dans le **namespace cible** (celui du Service) :
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-app-routes
+  namespace: backend
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    namespace: app
+  to:
+  - group: ""
+    kind: Service
+```
+
+Le `Gateway` peut aussi autoriser les routes d'autres namespaces via `listeners[].allowedRoutes.namespaces.from: All` ou `Selector`. Sans autorisation, la route reste `Accepted: False` avec une raison `NotAllowedByListeners` ou `RefNotPermitted`.
+
+### TLS, redirection et filtres
+
+Pour HTTPS, le contrôleur a besoin d'un certificat, typiquement un Secret TLS dans le namespace du Gateway (ou un mécanisme de certificat automatique comme cert-manager). Un Gateway peut terminer TLS puis rediriger HTTP vers HTTPS via un second listener et un filtre `RequestRedirect` sur une route HTTP.
+
+```yaml
+# Extrait HTTPRoute : redirection globale
+rules:
+- filters:
+  - type: RequestRedirect
+    requestRedirect:
+      scheme: https
+      statusCode: 301
+```
+
+Les filtres `RequestHeaderModifier`, `ResponseHeaderModifier`, `URLRewrite`, `RequestMirror` (selon version) modifient le trafic ; les matches peuvent porter sur path, headers, query params, méthode. Les poids `weight` dans `backendRefs` répartissent un pourcentage vers plusieurs Services (utile pour un canary). Pour gRPC, `GRPCRoute` remplace les astuces de path. Pour les protocoles non HTTP, `TCPRoute`/`UDPRoute`/`TLSRoute` existent selon les CRD et le support du contrôleur ; ils ne sont pas portables partout.
+
+### Bonnes pratiques Gateway API
+
+- Un `Gateway` par périmètre de sécurité (interne/externe, TLS distinct), pas un Gateway géant fourre-tout.
+- Certificats dans le namespace du Gateway ; les routes n'ont pas à manipuler les clés.
+- `allowedRoutes` restrictif ; `ReferenceGrant` explicite pour les backends inter-namespaces.
+- Toujours vérifier `status` et les conditions ; un objet `kubectl get` « présent » n'est pas un routage opérationnel.
+- Attention aux redirections infinies : un HTTPRoute qui redirige `/` vers HTTPS et un listener HTTPS qui n'a pas de route valide donne une boucle ou une page d'erreur.
+- L'IP externe du Gateway peut être dans le `status.addresses` ou nécessiter un LoadBalancer/MetalLB/NodePort selon l'environnement.
+
+## 2.5 Méthode de diagnostic Service et DNS
+
+### Service
+
+1. **Sélection** : `kubectl get pod -l <selector> --show-labels` et EndpointSlices. Zéro endpoint = mauvais selector/labels ou Pods non prêts.
+2. **Ports** : `port`/`targetPort`, nom de port, container qui écoute réellement (`ss -lntp` dans le Pod).
+3. **Règles du nœud** : kube-proxy présent, mode, règles pour le ClusterIP, compteurs.
+4. **Politique réseau** : autorise-t-elle le trafic client → Pod backend sur le port cible ? Le trafic sortant du client et l'entrant du serveur.
+5. **Datapath** : règles iptables/eBPF, conntrack, asymétrie, MTU.
+6. **DNS** : si le nom échoue mais l'IP du Service fonctionne, tout ce qui précède est probablement bon.
+
+```bash
+kubectl -n demo get svc,endpointslices,pods -o wide
+kubectl -n demo describe svc web
+kubectl -n demo get pod -l app=web -o custom-columns=NAME:.metadata.name,IP:.status.podIP,READY:.status.containerStatuses[0].ready
+kubectl -n demo exec client -- getent hosts web.demo.svc.cluster.local
+kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.local
+```
+
+### DNS
+
+1. `/etc/resolv.conf` du Pod : nameserver, search, options, `ndots`.
+2. `kube-dns` a des endpoints et CoreDNS est prêt.
+3. Réponse directe sur le ClusterIP du DNS.
+4. Requêtes reçues par CoreDNS et logs.
+5. Requêtes externes (`forward`) et résolveurs du nœud.
+6. Politiques réseau et éventuel cache par nœud.
+
+> **À l'examen**
+> Si un Service ne répond pas, testez l'IP du Pod backend avant le Service. Cela sépare en un test la couche Pod/CNI/politique de la couche Service/DNS. Si le Pod répond et le Service non : EndpointSlice, port, règles, politique. Si le nom échoue et l'IP fonctionne : DNS.
+
+## 2.6 TP 2 — Publier une application, DNS et Gateway API
+
+**Objectif** : déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.
+**Durée** : 1 h 30. **Cluster** : lab 2 nœuds avec un contrôleur Gateway API disponible (sinon installez-en un dans le lab ou limitez-vous à la partie A).
+
+### Partie A — Services et DNS
+
+1. Déployez :
+
+```bash
+kubectl create ns tp2
+kubectl -n tp2 create deployment web --image=nginx:1.27-alpine --replicas=3
+kubectl -n tp2 expose deployment web --name=web --port=80 --target-port=80
+kubectl -n tp2 run client --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+```
+
+2. Vérifiez Service, EndpointSlices et connectivité :
+
+```bash
+kubectl -n tp2 get svc web -o wide
+kubectl -n tp2 get endpointslice -l kubernetes.io/service-name=web -o wide
+kubectl -n tp2 exec client -- curl -sI http://web.tp2.svc.cluster.local
+kubectl -n tp2 exec client -- dig +short web.tp2.svc.cluster.local
+```
+
+3. **Panne 1** : modifiez le selector du Service pour qu'il ne corresponde plus à aucun Pod (`kubectl -n tp2 patch svc web -p '{"spec":{"selector":{"app":"broken"}}}'`). Observez EndpointSlices et le comportement de `curl`. Expliquez pourquoi la connexion expire ou est refusée selon le datapath. Corrigez.
+
+4. **Panne 2** : modifiez le `targetPort` vers un port fermé. Vérifiez l'écoute réelle dans un Pod. Corrigez.
+
+5. **Panne 3** : créez une NetworkPolicy qui refuse tout le trafic entrant vers les Pods web, testez, puis autorisez uniquement le namespace `tp2` sur TCP 80. Vérifiez que `client` (même namespace) fonctionne et qu'un Pod d'un autre namespace échoue.
+
+6. **DNS** : créez un Pod avec `dnsPolicy: None` et une configuration volontairement incorrecte ; observez. Puis créez un Service headless pour le Deployment et comparez `dig` avant/après suppression des Pods.
+
+```bash
+kubectl -n tp2 get pod -l app=web -o wide
+kubectl -n tp2 get ingress
+```
+
+7. Observez le Corefile et les logs CoreDNS autour de vos requêtes :
+
+```bash
+kubectl -n kube-system get cm coredns -o yaml | grep -A20 Corefile
+kubectl -n kube-system logs deploy/coredns --tail=30
+```
+
+### Partie B — Gateway API
+
+8. Créez un Gateway et une HTTPRoute vers le Service `web` comme dans la partie théorique. Utilisez la `gatewayClassName` réellement installée.
+
+9. Vérifiez `status` du Gateway et de la route, puis testez avec l'adresse fournie par le contrôleur (port-forward ou IP du Service du contrôleur si nécessaire).
+
+```bash
+kubectl -n tp2 get gateway,httproute -o wide
+kubectl -n tp2 get httproute web-route -o yaml | grep -A25 status
+SVC=$(kubectl -n tp2 get svc -l gateway.networking.k8s.io/gateway-name=web-gw -o jsonpath='{.items[0].metadata.name}' 2>/dev/null); echo "$SVC"
+# Adapter selon le contrôleur : kubectl -n tp2 port-forward svc/<svc-du-gateway> 8080:80
+curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
+```
+
+10. Ajoutez une route vers un Service inexistant et observez la condition `ResolvedRefs`. Corrigez. Ajoutez un filtre de redirection HTTP→HTTPS et expliquez ce qui se passe avec un certificat absent.
+
+11. Supprimez le namespace du TP et vérifiez que rien d'essentiel n'a été laissé dans `kube-system`.
+
+### Critères de réussite
+
+- [ ] Vous savez expliquer le chemin DNS → ClusterIP → EndpointSlice → Pod.
+- [ ] Vous avez reproduit et corrigé un Service sans endpoints et un mauvais `targetPort`.
+- [ ] Vous avez distingué une panne DNS d'une panne Service.
+- [ ] Vous avez créé un Gateway et une HTTPRoute, lu leurs conditions et corrigé une référence invalide.
+- [ ] Vous avez compris l'effet d'une NetworkPolicy sur la chaîne DNS et Service.
+
+## 2.7 Quiz
+
+1. Pourquoi un Service clusterIP est-il considéré comme virtuel ? Que se passe-t-il si kube-proxy ne tourne pas et que le CNI ne fait pas d'eBPF ?
+2. Qu'est-ce qu'un EndpointSlice et quels champs indiquent qu'un backend est utilisable ?
+3. Expliquez l'effet de `ndots:5` sur une requête vers `api.exemple.com` et comment l'atténuer.
+4. Quelle différence entre `internalTrafficPolicy: Local` et `externalTrafficPolicy: Local` ?
+5. Pourquoi un Service headless est-il nécessaire pour un StatefulSet ?
+6. Un `HTTPRoute` est `Accepted: True` mais le trafic renvoie une 503. Que vérifiez-vous ?
+7. Quel est le rôle d'un `ReferenceGrant` et dans quel namespace est-il créé ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Aucune interface ne porte le ClusterIP ; les paquets sont interceptés et DNATés par les règles d'un nœud (kube-proxy ou CNI). Sans règles ni eBPF, le nœud ne sait pas router le ClusterIP et les connexions échouent (souvent timeout ou ICMP unreachable).
+2. Un objet discovery.k8s.io/v1 qui regroupe des endpoints (IP, port, node, zone) pour un Service. Un backend sain est `ready: true` ; `serving`/`terminating` précisent l'état pendant l'arrêt.
+3. Le résolveur essaie d'abord chaque suffixe de recherche pour un nom qui contient moins de cinq points, générant des requêtes inutiles avant le nom absolu. Atténuation : utiliser un FQDN avec point final, configurer `ndots:2`, ou un stub domain/forward ciblé.
+4. `internalTrafficPolicy` s'applique au trafic Pod→Service et privilégie les Pods du nœud du client ; `externalTrafficPolicy` s'applique au trafic externe entrant sur un nœud NodePort/LoadBalancer et décide s'il peut être envoyé à un Pod d'un autre nœud.
+5. Le Service headless ne fournit pas d'IP virtuelle et publie les A/AAAA des Pods, permettant des noms stables et la découverte individuelle des instances.
+6. `ResolvedRefs`, existence du Service et de ses endpoints, bons ports, politique réseau, TLS/backend protocol, et statut du contrôleur Gateway.
+7. Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.
+</details>

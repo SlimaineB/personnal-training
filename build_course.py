@@ -12,6 +12,7 @@ from build import (
     make_markdown, wrap_tables, render_page_toc,
     render_global_toc, render_toc_html, render_toc_md,
 )
+from catalog import COURSES
 
 ROOT = Path(__file__).resolve().parent
 
@@ -395,51 +396,6 @@ def build_course(cfg):
     words = len(re.findall(r"\b[\wÀ-ÿ'-]+\b", text_only))
     print(f'{cfg["key"]}: {len(chunks)} chapitres + index, {words} mots, {len(full)//1024} Ko (complet)')
     return chunks
-
-
-HFT = {
-    "key": "hft-cpu",
-    "brand": "CPU &amp; HFT en pratique",
-    "course_title": "CPU &amp; HFT en pratique",
-    "eyebrow": "Systèmes &amp; performance &middot; Niveau senior",
-    "title_html": "CPU &amp; HFT<br><span>en pratique</span>",
-    "subtitle": "Latence et déterminisme, microarchitecture, caches, TLB, NUMA, ordonnancement, politiques CPU, mesure et architecture d'un chemin critique de trading.",
-    "chips": '<span class="chip">Avant-propos + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span>',
-    "audience": "Ingénieurs systèmes, quant dev, SRE, platform et performance engineers",
-    "format": "Auto-rythmé ou session intensive &middot; par chapitre ou une page",
-    "prereqs": "Linux, C/C++, notion d'architecture CPU et de réseau",
-    "description": "Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et conception d'un chemin critique.",
-}
-
-MEMORY = {
-    "key": "memoire-cgroups",
-    "brand": "Mémoire Linux &amp; cgroups",
-    "course_title": "Mémoire Linux &amp; cgroups en pratique",
-    "eyebrow": "Systèmes &amp; isolation &middot; Niveau senior",
-    "title_html": "Mémoire Linux<br><span>&amp; cgroups</span>",
-    "subtitle": "Du fault à l'OOM : modèle mémoire, page cache, allocateurs, cgroups v2, pression et reclaim, Kubernetes, dimensionnement et isolation multi-tenant.",
-    "chips": '<span class="chip">Avant-propos + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span>',
-    "audience": "SRE, platform engineers, DevOps, administrateurs Linux, ingénieurs Kubernetes",
-    "format": "Auto-rythmé ou session intensive &middot; par chapitre ou une page",
-    "prereqs": "Linux en production, notions de virtualisation et de conteneurs",
-    "description": "Cours avancé sur la mémoire Linux et les cgroups v2 : page cache, mmap, allocateurs, limites, PSI, OOM, Kubernetes et isolation.",
-}
-
-RUST = {
-    "key": "rust",
-    "brand": "Rust en pratique",
-    "course_title": "Rust en pratique pour ingénieurs systèmes",
-    "eyebrow": "Langages &amp; systèmes &middot; Niveau senior",
-    "title_html": "Rust<br><span>en pratique</span>",
-    "subtitle": "Ownership, borrowing et lifetimes sans mystère, abstraction zéro coût, concurrence, unsafe et FFI, performance, sécurité de la chaîne d'outils et architecture de projets réels.",
-    "chips": '<span class="chip">Avant-propos + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span>',
-    "audience": "Ingénieurs C/C++, Go, systèmes, backend, sécurité et performance",
-    "format": "Auto-rythmé ou session intensive &middot; par chapitre ou une page",
-    "prereqs": "Programmation systèmes, notions de mémoire et de concurrence, Linux",
-    "description": "Cours avancé Rust pour ingénieurs systèmes : ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d'architecture.",
-}
-
-COURSES = {"hft-cpu": HFT, "memoire-cgroups": MEMORY, "rust": RUST}
 
 
 if __name__ == "__main__":

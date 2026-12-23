@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 2 — Service Networking, DNS et Gateway API — Kubernetes Networking — Préparation CKNE, édition décembre 2026.">
+<title>Module 2 — Service Networking, DNS et Gateway API — Kubernetes Networking — Préparation CKNE</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Kubernetes Networking &amp; CKNE <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#ce-que-dit-le-blueprint-officiel">Ce que dit le blueprint officiel</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Cœur réseau, CNI et IPAM</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
+<li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
+<li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
+<li><a href="module-01.html#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
+<li><a href="module-01.html#15-ipam-et-decoupage-du-pod-cidr">1.5 IPAM et découpage du Pod CIDR</a></li>
+<li><a href="module-01.html#16-pods-multi-interfaces-avec-multus">1.6 Pods multi-interfaces avec Multus</a></li>
+<li><a href="module-01.html#17-methode-de-diagnostic-paquet-par-paquet">1.7 Méthode de diagnostic « paquet par paquet »</a></li>
+<li><a href="module-01.html#18-tp-1-rayons-x-dun-pod-cni-multus-et-capture">1.8 TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="module-01.html#19-quiz">1.9 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 2 — Service Networking, DNS et Gateway API</a>
+<ul class="toc-sub">
+<li><a href="#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
+<li><a href="#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
+<li><a href="#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
+<li><a href="#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
+<li><a href="#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
+<li><a href="#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion avancée du trafic</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
+<li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
+<li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
+<li><a href="module-03.html#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
+<li><a href="module-03.html#35-tp-3-egress-controle-bgp-et-multi-cluster">3.5 TP 3 — Egress contrôlé, BGP et multi-cluster</a></li>
+<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Sécurité réseau et politiques</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
+<li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
+<li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
+<li><a href="module-04.html#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
+<li><a href="module-04.html#45-identite-des-charges-spiffespire-et-mtls">4.5 Identité des charges : SPIFFE/SPIRE et mTLS</a></li>
+<li><a href="module-04.html#46-authentification-et-autorisation-au-niveau-pod">4.6 Authentification et autorisation au niveau Pod</a></li>
+<li><a href="module-04.html#47-tp-4-zero-confiance-tls-et-identite-de-charge">4.7 TP 4 — Zéro confiance, TLS et identité de charge</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Observabilité réseau</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
+<li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
+<li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
+<li><a href="module-05.html#54-logs-et-audit-du-trafic">5.4 Logs et audit du trafic</a></li>
+<li><a href="module-05.html#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d&#x27;incident</a></li>
+<li><a href="module-05.html#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</a></li>
+<li><a href="module-05.html#57-quiz">5.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Simulation CKNE</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-30-points-3-points-chacune">Partie 1 — Questions courtes (30 points, 3 points chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-40-points">Partie 2 — Exercices pratiques (40 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-30-points-15-points-chacun">Partie 3 — Cas d&#x27;incident (30 points, 15 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles YAML</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-avant-de-modifier-un-cluster">B.1 Checklist avant de modifier un cluster</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-diagnostic-reseau">B.2 Checklist de diagnostic réseau</a></li>
+<li><a href="annexe-b.html#b3-modele-service-deployment-et-networkpolicy">B.3 Modèle — Service, Deployment et NetworkPolicy</a></li>
+<li><a href="annexe-b.html#b4-modele-gateway-api-avec-tls-et-redirection">B.4 Modèle — Gateway API avec TLS et redirection</a></li>
+<li><a href="annexe-b.html#b5-modele-pod-multi-interface">B.5 Modèle — Pod multi-interface</a></li>
+<li><a href="annexe-b.html#b6-modele-egress-gateway-cilium">B.6 Modèle — Egress gateway Cilium</a></li>
+<li><a href="annexe-b.html#b7-modele-promql-dalerte">B.7 Modèle — PromQL d&#x27;alerte</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#certification-et-curriculum">Certification et curriculum</a></li>
+<li><a href="annexe-c.html#kubernetes-reseau">Kubernetes réseau</a></li>
+<li><a href="annexe-c.html#cni-et-projets">CNI et projets</a></li>
+<li><a href="annexe-c.html#gateway-api-et-exposition">Gateway API et exposition</a></li>
+<li><a href="annexe-c.html#multi-cluster">Multi-cluster</a></li>
+<li><a href="annexe-c.html#securite-et-identite">Sécurité et identité</a></li>
+<li><a href="annexe-c.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-c.html#outils-de-lab">Outils de lab</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#contexte-et-inspection">Contexte et inspection</a></li>
+<li><a href="annexe-d.html#namespace-reseau-et-nud">Namespace réseau et nœud</a></li>
+<li><a href="annexe-d.html#cni-ipam-et-bgp">CNI, IPAM et BGP</a></li>
+<li><a href="annexe-d.html#services-dns-et-regles">Services, DNS et règles</a></li>
+<li><a href="annexe-d.html#multus">Multus</a></li>
+<li><a href="annexe-d.html#gateway-api-et-tls">Gateway API et TLS</a></li>
+<li><a href="annexe-d.html#politiques">Politiques</a></li>
+<li><a href="annexe-d.html#capture-et-reseau">Capture et réseau</a></li>
+<li><a href="annexe-d.html#observabilite">Observabilité</a></li>
+<li><a href="annexe-d.html#promql-a-adapter">PromQL à adapter</a></li>
+<li><a href="annexe-d.html#securite-et-contexte-dexamen">Sécurité et contexte d&#x27;examen</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen blanc</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 — Rayons X d&#x27;un Pod, CNI, Multus et capture</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 — Incidents et postmortem</a></li>
+<li><a href="annexe-e.html#e6-corrige-de-lexamen-blanc">E.6 Corrigé de l&#x27;examen blanc</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 — Service Networking, DNS et Gateway API</span></p>
+<h1 id="module-2-service-networking-dns-et-gateway-api">Module 2 — Service Networking, DNS et Gateway API</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
+<li><a href="#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
+<li><a href="#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
+<li><a href="#24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</a></li>
+<li><a href="#25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</a></li>
+<li><a href="#26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 — Publier une application, DNS et Gateway API</a></li>
+<li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
+<strong>Prérequis</strong> : module 1, notions de TCP/UDP, TLS, HTTP.</p>
+<h2 id="21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</h2>
+<p>Un Service Kubernetes ne crée pas de processus : il fournit une <strong>adresse IP virtuelle stable</strong> (ClusterIP), un nom DNS et un ensemble de règles de traduction/équilibrage vers des backends (Pods). Quatre types :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Portée</th>
+<th>Mécanisme</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ClusterIP</strong></td>
+<td>Interne au cluster</td>
+<td>Règles kube-proxy/eBPF</td>
+<td>Communication entre charges</td>
+</tr>
+<tr>
+<td><strong>NodePort</strong></td>
+<td>Chaque nœud sur un port 30000-32767</td>
+<td>Règles vers backends</td>
+<td>Accès externe simple, lab, derrière LB</td>
+</tr>
+<tr>
+<td><strong>LoadBalancer</strong></td>
+<td>Externe</td>
+<td>NodePort + IP externe fournie par un contrôleur cloud/MetalLB</td>
+<td>Production</td>
+</tr>
+<tr>
+<td><strong>ExternalName</strong></td>
+<td>Interne</td>
+<td>CNAME DNS, aucun routage</td>
+<td>Alias vers FQDN externe</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un Service <strong>sans selector</strong> n'a pas d'EndpointSlice géré : on crée manuellement des EndpointSlices (ou endpoints via CRD) pour joindre des services externes, des bases de données ou des backends hors cluster.</p>
+<h3 id="flux-dun-paquet-vers-un-service">Flux d'un paquet vers un Service</h3>
+<pre><code class="language-text">Pod client → DNS (CoreDNS) → ClusterIP 10.96.0.10
+   → iptables/nftables/eBPF (kube-proxy ou CNI)
+   → sélection aléatoire / hash d'un backend prêt
+   → DNAT vers IP:port du Pod
+   → routage vers le nœud du backend → CNI → Pod serveur
+   → retour : conntrack inverse le NAT
+</code></pre>
+<p>Les règles sont <strong>par nœud</strong>. Un Service n'est donc pas un point de passage unique, ce qui évite le SPOF mais rend le diagnostic local au nœud et dépendant du datapath.</p>
+<h3 id="selector-ports-et-endpointslices">Selector, ports et EndpointSlices</h3>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP
+</code></pre>
+<ul>
+<li><code>port</code> : port du Service (celui que le client appelle).</li>
+<li><code>targetPort</code> : port du conteneur (numéro ou nom de port du Pod).</li>
+<li>Le selector doit correspondre aux <strong>labels</strong> des Pods ; un <code>targetPort</code> erroné ne se voit que côté connexion.</li>
+<li>L'EndpointSlice contient les adresses IP, les ports, <code>ready</code>, <code>serving</code>, <code>terminating</code>, <code>nodeName</code>, <code>zone</code>. En Kubernetes récent, le contrôleur crée une EndpointSlice par tranche (100 endpoints par défaut).</li>
+</ul>
+<pre><code class="language-bash">kubectl -n demo get svc web -o wide
+kubectl -n demo get endpointslices -l kubernetes.io/service-name=web -o wide
+kubectl -n demo get endpointslice -l kubernetes.io/service-name=web -o yaml
+kubectl -n demo get pod -l app=web --show-labels
+</code></pre>
+<blockquote>
+<p><strong>Piège</strong>
+Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : elles peuvent être <code>not ready</code>, pointer sur un mauvais port, ou être bloquées par une NetworkPolicy. Vérifiez les deux extrémités avec <code>curl</code> depuis un Pod et <code>kubectl exec</code> vers le Pod backend.</p>
+</blockquote>
+<h3 id="service-headless-et-statefulset">Service headless et StatefulSet</h3>
+<p><code>clusterIP: None</code> crée un Service <strong>headless</strong> : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (<code>pod-0.svc.ns.svc.cluster.local</code>). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez <code>publishNotReadyAddresses</code> si vous voulez joindre les Pods non prêts.</p>
+<h3 id="externaltrafficpolicy-sessionaffinity-topology"><code>externalTrafficPolicy</code>, <code>sessionAffinity</code>, <code>topology</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Effet</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>externalTrafficPolicy: Local</code></td>
+<td>Le trafic externe n'est envoyé qu'aux Pods du nœud qui reçoit</td>
+<td>Préserve l'IP source, mais si aucun Pod local, perte ; nécessite un LB réparti</td>
+</tr>
+<tr>
+<td><code>externalTrafficPolicy: Cluster</code></td>
+<td>Peut router un nœud vers un Pod d'un autre nœud</td>
+<td>Double saut, SNAT, IP source masquée</td>
+</tr>
+<tr>
+<td><code>sessionAffinity: ClientIP</code></td>
+<td>Sticky sessions par IP</td>
+<td>Derrière un proxy, tous les clients ont la même IP ; <code>sessionAffinityConfig.timeoutSeconds</code></td>
+</tr>
+<tr>
+<td><code>topologyKeys</code>/<code>internalTrafficPolicy: Local</code></td>
+<td>Priorise proximité nœud/zone</td>
+<td>Déséquilibre possible si les Pods sont inégalement répartis</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</h2>
+<h3 id="modes-de-kube-proxy">Modes de kube-proxy</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Fonctionnement</th>
+<th>Forces</th>
+<th>Limites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>iptables</strong></td>
+<td>Chaînes <code>KUBE-SERVICES</code>, <code>KUBE-SVC-*</code>, <code>KUBE-SEP-*</code> ; sélection aléatoire</td>
+<td>Répandu, facile à inspecter</td>
+<td>Recalcul complet des règles, latence à grande échelle</td>
+</tr>
+<tr>
+<td><strong>nftables</strong></td>
+<td>Règles nft, moins de recalculs</td>
+<td>Moderne, performances</td>
+<td>Disponibilité selon version/distribution</td>
+</tr>
+<tr>
+<td><strong>IPVS</strong></td>
+<td>Table de virtual servers dans le noyau</td>
+<td>Performances, algorithmes (rr, lc, sh)</td>
+<td>Conntrack, règles ipset, débogage spécifique</td>
+</tr>
+<tr>
+<td><strong>eBPF (CNI)</strong></td>
+<td>Remplace kube-proxy (Cilium)</td>
+<td>Performances, observabilité, DSR possible</td>
+<td>Dépend du CNI et du noyau, moindre lisibilité iptables</td>
+</tr>
+<tr>
+<td><strong>Sans kube-proxy (nftables/eBPF)</strong></td>
+<td>Kube-proxy supprimé au profit du CNI ou de nftables intégré</td>
+<td>Moins de composants</td>
+<td>Diagnostic différent, vérifier la compatibilité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le choix se voit dans la ConfigMap <code>kube-proxy</code>, les arguments du DaemonSet, ou l'absence de kube-proxy avec <code>cilium-config: kube-proxy-replacement: true</code> (selon version).</p>
+<pre><code class="language-bash">kubectl -n kube-system get cm kube-proxy -o yaml | grep -E 'mode:|scheduler:|strictARP'
+kubectl -n kube-system get ds kube-proxy -o yaml | grep -A3 -- '--proxy-mode'
+sudo iptables -t nat -S KUBE-SERVICES | head -30
+sudo ipvsadm -Ln 2&gt;/dev/null | head -30
+sudo nft list chain ip nat KUBE-SERVICES 2&gt;/dev/null | head -30
+kubectl -n kube-system exec ds/cilium -- cilium service list 2&gt;/dev/null | head
+</code></pre>
+<h3 id="lire-les-regles-iptables-sans-se-noyer">Lire les règles iptables sans se noyer</h3>
+<pre><code class="language-bash">SVC_IP=$(kubectl -n demo get svc web -o jsonpath='{.spec.clusterIP}')
+sudo iptables-save -t nat | grep -n &quot;$SVC_IP&quot;
+# Exemple de chaîne KUBE-SVC-xxxx : elle renvoie vers des KUBE-SEP-xxxx
+sudo iptables -t nat -L KUBE-SVC-xxxx -n -v
+</code></pre>
+<p>Chaque <code>KUBE-SVC</code> contient une probabilité (<code>--probability</code>) puis des sauts vers les <code>KUBE-SEP</code> ; chaque <code>KUBE-SEP</code> fait le DNAT vers IP:port et le MASQUERADE pour le trafic nodeport/loadbalancer selon le cas. Les compteurs <code>pkts</code> révèlent si une règle est atteinte.</p>
+<h3 id="kube-proxy-sans-regles-et-dsr">kube-proxy « sans règles » et DSR</h3>
+<p>Avec eBPF et certains modes (DSR, Maglev), le retour peut ne pas passer par le nœud d'entrée et l'IP source peut être conservée. Les captures naïves sur le nœud d'entrée peuvent donc montrer un trafic asymétrique. En examen, vérifiez le mode du CNI et ne concluez pas à une panne à partir d'une seule capture.</p>
+<h2 id="23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</h2>
+<p>CoreDNS tourne comme Deployment dans <code>kube-system</code>, exposé par un Service <code>kube-dns</code> (ClusterIP, souvent <code>10.96.0.10</code>). Le <code>kubelet</code> injecte dans chaque Pod <code>/etc/resolv.conf</code> :</p>
+<pre><code class="language-text">nameserver 10.96.0.10
+search demo.svc.cluster.local svc.cluster.local cluster.local
+options ndots:5
+</code></pre>
+<p>Ainsi <code>web</code> devient <code>web.demo.svc.cluster.local</code>, <code>web.demo</code> est essayé, etc. <code>ndots:5</code> signifie que tout nom avec moins de cinq points est d'abord essayé avec chaque suffixe de recherche, puis en absolu : un FQDN externe comme <code>api.exemple.com</code> (3 points) génère des requêtes <code>api.exemple.com.demo.svc.cluster.local</code>, etc., avant la requête correcte. C'est une source fréquente de latence et de charge.</p>
+<h3 id="types-denregistrements">Types d'enregistrements</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Type</th>
+<th>Cas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web.demo.svc.cluster.local</code></td>
+<td>A/AAAA</td>
+<td>ClusterIP du Service</td>
+</tr>
+<tr>
+<td><code>web.demo.svc</code></td>
+<td>A</td>
+<td>Raccourci via search</td>
+</tr>
+<tr>
+<td><code>web.demo.svc.cluster.local</code> (headless)</td>
+<td>A/AAAA multiples</td>
+<td>IP des Pods prêts</td>
+</tr>
+<tr>
+<td><code>pod-0.web.demo.svc.cluster.local</code></td>
+<td>A</td>
+<td>Pod individuel (StatefulSet)</td>
+</tr>
+<tr>
+<td><code>_http._tcp.web.demo.svc.cluster.local</code></td>
+<td>SRV</td>
+<td>Port nommé et cible</td>
+</tr>
+<tr>
+<td><code>&lt;ip&gt;.in-addr.arpa</code></td>
+<td>PTR</td>
+<td>Résolution inverse (si activée)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="coredns-configuration-et-plugins">CoreDNS : configuration et plugins</h3>
+<pre><code class="language-bash">kubectl -n kube-system get cm coredns -o yaml
+kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide
+kubectl -n kube-system logs deploy/coredns --tail=100
+kubectl -n kube-system describe pod -l k8s-app=kube-dns
+</code></pre>
+<p>Extrait typique du <code>Corefile</code> :</p>
+<pre><code class="language-text">.:53 {
+    errors
+    health
+    ready
+    kubernetes cluster.local in-addr.arpa ip6.arpa {
+        pods insecure
+        fallthrough in-addr.arpa ip6.arpa
+    }
+    forward . /etc/resolv.conf
+    cache 30
+    loop
+    reload
+    loadbalance
+}
+</code></pre>
+<ul>
+<li><code>kubernetes</code> répond pour les zones du cluster ; <code>pods insecure</code> autorise la résolution des IP de Pods.</li>
+<li><code>forward</code> envoie le reste vers les résolveurs du nœud ; si ceux-ci sont injoignables, les noms externes échouent même si le DNS interne fonctionne.</li>
+<li><code>cache</code>, <code>loop</code>, <code>loadbalance</code> sont des plugins ; un fichier invalide empêche CoreDNS de démarrer (CrashLoopBackOff).</li>
+<li>Le Service <code>kube-dns</code> doit avoir des EndpointSlices prêts. Un CoreDNS qui répond mais dont les requêtes vers les Pods échouent indique souvent une politique réseau ou un problème réseau général.</li>
+</ul>
+<pre><code class="language-bash">kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  dig +short web.demo.svc.cluster.local
+kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  dig @10.96.0.10 web.demo.svc.cluster.local
+kubectl run dnstest --rm -it --image=ghcr.io/nicolaka/netshoot --restart=Never -- \
+  nslookup kubernetes.default.svc.cluster.local
+</code></pre>
+<h3 id="nodelocal-dnscache-et-resolution-des-nuds">NodeLocal DNSCache et résolution des nœuds</h3>
+<p>NodeLocal DNSCache déploie un agent DNS par nœud (DaemonSet, IP link-local <code>169.254.20.10</code> ou une IP dédiée) et configure le kubelet pour que les Pods l'utilisent. Avantages : moins de connexions UDP vers CoreDNS, cache local, latence réduite, résilience. Vérifiez <code>clusterDNS</code> du kubelet et la présence éventuelle d'un <code>dnsConfig</code>/<code>dnsPolicy</code> au niveau du Pod.</p>
+<pre><code class="language-bash">kubectl -n kube-system get ds node-local-dns
+kubectl -n kube-system get cm node-local-dns -o yaml | head -40
+kubectl get pod web -o jsonpath='{.spec.dnsPolicy} {.spec.dnsConfig}{&quot;\n&quot;}'
+</code></pre>
+<p><code>dnsPolicy: ClusterFirst</code> (défaut) utilise le DNS cluster avec les search paths ; <code>Default</code> utilise le DNS du nœud ; <code>ClusterFirstWithHostNet</code> est requis pour les Pods <code>hostNetwork</code> ; <code>None</code> exige <code>dnsConfig</code> explicite.</p>
+<h3 id="diagnostic-dns-en-quatre-questions">Diagnostic DNS en quatre questions</h3>
+<ol>
+<li>Le Pod a-t-il un <code>dnsPolicy</code>/<code>dnsConfig</code> correct et <code>/etc/resolv.conf</code> cohérent ?</li>
+<li>Le Service <code>kube-dns</code> a-t-il des EndpointSlices prêts ?</li>
+<li>CoreDNS répond-il sur son ClusterIP (depuis le Pod) et journalise-t-il des erreurs ?</li>
+<li>La requête sort-elle (capture UDP/TCP 53) et la réponse revient-elle ? Une politique bloquant le port 53 est un classique.</li>
+</ol>
+<pre><code class="language-bash">kubectl exec -n demo deploy/client -- cat /etc/resolv.conf
+kubectl exec -n demo deploy/client -- dig +time=2 +tries=1 web.demo.svc.cluster.local
+kubectl exec -n demo deploy/client -- dig +tcp web.demo.svc.cluster.local
+sudo tcpdump -ni any 'udp port 53 or tcp port 53' -c 20
+</code></pre>
+<p>Si <code>dig</code> fonctionne par IP de serveur mais pas par nom configuré, suspectez <code>/etc/resolv.conf</code>, <code>ndots</code>/search ou le cache. Si UDP 53 échoue alors que TCP 53 réussit, pensez à une taille de réponse ou à une politique qui ne permet que TCP. En production, utilisez <code>dig +tcp</code> pour discriminer.</p>
+<h2 id="24-gateway-api-exposer-du-l4-et-du-l7">2.4 Gateway API : exposer du L4 et du L7</h2>
+<p>Gateway API remplace progressivement Ingress avec des rôles séparés et des ressources extensibles. Trois acteurs :</p>
+<ul>
+<li><strong>Auteur d'infrastructure</strong> : <code>GatewayClass</code> (qui contrôle : Envoy Gateway, Cilium, NGINX, Traefik, etc.).</li>
+<li><strong>Opérateur de cluster</strong> : <code>Gateway</code> (adresses d'écoute, ports, protocoles, certificats TLS, namespaces autorisés).</li>
+<li><strong>Développeur d'application</strong> : <code>HTTPRoute</code>, <code>GRPCRoute</code>, <code>TCPRoute</code>, <code>UDPRoute</code>, <code>TLSRoute</code> (règles de routage et filtres).</li>
+</ul>
+<h3 id="verifier-le-controleur-et-les-crd">Vérifier le contrôleur et les CRD</h3>
+<pre><code class="language-bash">kubectl get gatewayclasses
+kubectl get crd | grep -E 'gateway.networking.k8s.io'
+kubectl get pods -A | grep -Ei 'envoy|gateway|nginx|traefik|cilium'
+kubectl explain gateway.spec --recursive | head -80
+</code></pre>
+<p>Les versions des CRD et des champs varient (v1, v1beta1, v1alpha2 selon les ressources et les versions). En examen, lisez les <code>apiVersion</code> installées dans le cluster ; ne recopiez pas un exemple trouvé en ligne sans l'adapter.</p>
+<h3 id="gateway-et-httproute">Gateway et HTTPRoute</h3>
+<pre><code class="language-yaml">apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gw
+  namespace: demo
+spec:
+  gatewayClassName: envoy-gateway
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web-route
+  namespace: demo
+spec:
+  parentRefs:
+  - name: web-gw
+  hostnames:
+  - web.example.com
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: web
+      port: 80
+</code></pre>
+<p>Après application :</p>
+<pre><code class="language-bash">kubectl get gateway -n demo -o yaml | grep -A12 status
+kubectl get httproute -n demo -o yaml | grep -A20 status
+kubectl get svc -n demo | grep -i web-gw
+</code></pre>
+<p>Un <code>Gateway</code> <code>Programmed: True</code> signifie que le contrôleur a configuré le datapath. Pour un <code>HTTPRoute</code>, vérifiez <code>Accepted</code> et <code>ResolvedRefs</code> dans les conditions ; une <code>backendRef</code> vers un Service inexistant donne <code>ResolvedRefs: False</code>.</p>
+<h3 id="namespaces-et-referencegrant">Namespaces et ReferenceGrant</h3>
+<p>Par défaut, une route ne peut référencer que des backends de son namespace. Pour qu'une route du namespace <code>app</code> pointe vers un Service du namespace <code>backend</code>, créez un <code>ReferenceGrant</code> dans le <strong>namespace cible</strong> (celui du Service) :</p>
+<pre><code class="language-yaml">apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-app-routes
+  namespace: backend
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    namespace: app
+  to:
+  - group: &quot;&quot;
+    kind: Service
+</code></pre>
+<p>Le <code>Gateway</code> peut aussi autoriser les routes d'autres namespaces via <code>listeners[].allowedRoutes.namespaces.from: All</code> ou <code>Selector</code>. Sans autorisation, la route reste <code>Accepted: False</code> avec une raison <code>NotAllowedByListeners</code> ou <code>RefNotPermitted</code>.</p>
+<h3 id="tls-redirection-et-filtres">TLS, redirection et filtres</h3>
+<p>Pour HTTPS, le contrôleur a besoin d'un certificat, typiquement un Secret TLS dans le namespace du Gateway (ou un mécanisme de certificat automatique comme cert-manager). Un Gateway peut terminer TLS puis rediriger HTTP vers HTTPS via un second listener et un filtre <code>RequestRedirect</code> sur une route HTTP.</p>
+<pre><code class="language-yaml"># Extrait HTTPRoute : redirection globale
+rules:
+- filters:
+  - type: RequestRedirect
+    requestRedirect:
+      scheme: https
+      statusCode: 301
+</code></pre>
+<p>Les filtres <code>RequestHeaderModifier</code>, <code>ResponseHeaderModifier</code>, <code>URLRewrite</code>, <code>RequestMirror</code> (selon version) modifient le trafic ; les matches peuvent porter sur path, headers, query params, méthode. Les poids <code>weight</code> dans <code>backendRefs</code> répartissent un pourcentage vers plusieurs Services (utile pour un canary). Pour gRPC, <code>GRPCRoute</code> remplace les astuces de path. Pour les protocoles non HTTP, <code>TCPRoute</code>/<code>UDPRoute</code>/<code>TLSRoute</code> existent selon les CRD et le support du contrôleur ; ils ne sont pas portables partout.</p>
+<h3 id="bonnes-pratiques-gateway-api">Bonnes pratiques Gateway API</h3>
+<ul>
+<li>Un <code>Gateway</code> par périmètre de sécurité (interne/externe, TLS distinct), pas un Gateway géant fourre-tout.</li>
+<li>Certificats dans le namespace du Gateway ; les routes n'ont pas à manipuler les clés.</li>
+<li><code>allowedRoutes</code> restrictif ; <code>ReferenceGrant</code> explicite pour les backends inter-namespaces.</li>
+<li>Toujours vérifier <code>status</code> et les conditions ; un objet <code>kubectl get</code> « présent » n'est pas un routage opérationnel.</li>
+<li>Attention aux redirections infinies : un HTTPRoute qui redirige <code>/</code> vers HTTPS et un listener HTTPS qui n'a pas de route valide donne une boucle ou une page d'erreur.</li>
+<li>L'IP externe du Gateway peut être dans le <code>status.addresses</code> ou nécessiter un LoadBalancer/MetalLB/NodePort selon l'environnement.</li>
+</ul>
+<h2 id="25-methode-de-diagnostic-service-et-dns">2.5 Méthode de diagnostic Service et DNS</h2>
+<h3 id="service">Service</h3>
+<ol>
+<li><strong>Sélection</strong> : <code>kubectl get pod -l &lt;selector&gt; --show-labels</code> et EndpointSlices. Zéro endpoint = mauvais selector/labels ou Pods non prêts.</li>
+<li><strong>Ports</strong> : <code>port</code>/<code>targetPort</code>, nom de port, container qui écoute réellement (<code>ss -lntp</code> dans le Pod).</li>
+<li><strong>Règles du nœud</strong> : kube-proxy présent, mode, règles pour le ClusterIP, compteurs.</li>
+<li><strong>Politique réseau</strong> : autorise-t-elle le trafic client → Pod backend sur le port cible ? Le trafic sortant du client et l'entrant du serveur.</li>
+<li><strong>Datapath</strong> : règles iptables/eBPF, conntrack, asymétrie, MTU.</li>
+<li><strong>DNS</strong> : si le nom échoue mais l'IP du Service fonctionne, tout ce qui précède est probablement bon.</li>
+</ol>
+<pre><code class="language-bash">kubectl -n demo get svc,endpointslices,pods -o wide
+kubectl -n demo describe svc web
+kubectl -n demo get pod -l app=web -o custom-columns=NAME:.metadata.name,IP:.status.podIP,READY:.status.containerStatuses[0].ready
+kubectl -n demo exec client -- getent hosts web.demo.svc.cluster.local
+kubectl -n demo exec client -- curl -v --max-time 3 http://web.demo.svc.cluster.local
+</code></pre>
+<h3 id="dns">DNS</h3>
+<ol>
+<li><code>/etc/resolv.conf</code> du Pod : nameserver, search, options, <code>ndots</code>.</li>
+<li><code>kube-dns</code> a des endpoints et CoreDNS est prêt.</li>
+<li>Réponse directe sur le ClusterIP du DNS.</li>
+<li>Requêtes reçues par CoreDNS et logs.</li>
+<li>Requêtes externes (<code>forward</code>) et résolveurs du nœud.</li>
+<li>Politiques réseau et éventuel cache par nœud.</li>
+</ol>
+<blockquote>
+<p><strong>À l'examen</strong>
+Si un Service ne répond pas, testez l'IP du Pod backend avant le Service. Cela sépare en un test la couche Pod/CNI/politique de la couche Service/DNS. Si le Pod répond et le Service non : EndpointSlice, port, règles, politique. Si le nom échoue et l'IP fonctionne : DNS.</p>
+</blockquote>
+<h2 id="26-tp-2-publier-une-application-dns-et-gateway-api">2.6 TP 2 — Publier une application, DNS et Gateway API</h2>
+<p><strong>Objectif</strong> : déployer une application, diagnostiquer un Service, corriger le DNS et exposer via Gateway API.
+<strong>Durée</strong> : 1 h 30. <strong>Cluster</strong> : lab 2 nœuds avec un contrôleur Gateway API disponible (sinon installez-en un dans le lab ou limitez-vous à la partie A).</p>
+<h3 id="partie-a-services-et-dns">Partie A — Services et DNS</h3>
+<ol>
+<li>Déployez :</li>
+</ol>
+<pre><code class="language-bash">kubectl create ns tp2
+kubectl -n tp2 create deployment web --image=nginx:1.27-alpine --replicas=3
+kubectl -n tp2 expose deployment web --name=web --port=80 --target-port=80
+kubectl -n tp2 run client --image=ghcr.io/nicolaka/netshoot --command -- sleep 3600
+</code></pre>
+<ol start="2">
+<li>Vérifiez Service, EndpointSlices et connectivité :</li>
+</ol>
+<pre><code class="language-bash">kubectl -n tp2 get svc web -o wide
+kubectl -n tp2 get endpointslice -l kubernetes.io/service-name=web -o wide
+kubectl -n tp2 exec client -- curl -sI http://web.tp2.svc.cluster.local
+kubectl -n tp2 exec client -- dig +short web.tp2.svc.cluster.local
+</code></pre>
+<ol start="3">
+<li>
+<p><strong>Panne 1</strong> : modifiez le selector du Service pour qu'il ne corresponde plus à aucun Pod (<code>kubectl -n tp2 patch svc web -p '{"spec":{"selector":{"app":"broken"}}}'</code>). Observez EndpointSlices et le comportement de <code>curl</code>. Expliquez pourquoi la connexion expire ou est refusée selon le datapath. Corrigez.</p>
+</li>
+<li>
+<p><strong>Panne 2</strong> : modifiez le <code>targetPort</code> vers un port fermé. Vérifiez l'écoute réelle dans un Pod. Corrigez.</p>
+</li>
+<li>
+<p><strong>Panne 3</strong> : créez une NetworkPolicy qui refuse tout le trafic entrant vers les Pods web, testez, puis autorisez uniquement le namespace <code>tp2</code> sur TCP 80. Vérifiez que <code>client</code> (même namespace) fonctionne et qu'un Pod d'un autre namespace échoue.</p>
+</li>
+<li>
+<p><strong>DNS</strong> : créez un Pod avec <code>dnsPolicy: None</code> et une configuration volontairement incorrecte ; observez. Puis créez un Service headless pour le Deployment et comparez <code>dig</code> avant/après suppression des Pods.</p>
+</li>
+</ol>
+<pre><code class="language-bash">kubectl -n tp2 get pod -l app=web -o wide
+kubectl -n tp2 get ingress
+</code></pre>
+<ol start="7">
+<li>Observez le Corefile et les logs CoreDNS autour de vos requêtes :</li>
+</ol>
+<pre><code class="language-bash">kubectl -n kube-system get cm coredns -o yaml | grep -A20 Corefile
+kubectl -n kube-system logs deploy/coredns --tail=30
+</code></pre>
+<h3 id="partie-b-gateway-api">Partie B — Gateway API</h3>
+<ol start="8">
+<li>
+<p>Créez un Gateway et une HTTPRoute vers le Service <code>web</code> comme dans la partie théorique. Utilisez la <code>gatewayClassName</code> réellement installée.</p>
+</li>
+<li>
+<p>Vérifiez <code>status</code> du Gateway et de la route, puis testez avec l'adresse fournie par le contrôleur (port-forward ou IP du Service du contrôleur si nécessaire).</p>
+</li>
+</ol>
+<pre><code class="language-bash">kubectl -n tp2 get gateway,httproute -o wide
+kubectl -n tp2 get httproute web-route -o yaml | grep -A25 status
+SVC=$(kubectl -n tp2 get svc -l gateway.networking.k8s.io/gateway-name=web-gw -o jsonpath='{.items[0].metadata.name}' 2&gt;/dev/null); echo &quot;$SVC&quot;
+# Adapter selon le contrôleur : kubectl -n tp2 port-forward svc/&lt;svc-du-gateway&gt; 8080:80
+curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
+</code></pre>
+<ol start="10">
+<li>
+<p>Ajoutez une route vers un Service inexistant et observez la condition <code>ResolvedRefs</code>. Corrigez. Ajoutez un filtre de redirection HTTP→HTTPS et expliquez ce qui se passe avec un certificat absent.</p>
+</li>
+<li>
+<p>Supprimez le namespace du TP et vérifiez que rien d'essentiel n'a été laissé dans <code>kube-system</code>.</p>
+</li>
+</ol>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Vous savez expliquer le chemin DNS → ClusterIP → EndpointSlice → Pod.</li>
+<li>[ ] Vous avez reproduit et corrigé un Service sans endpoints et un mauvais <code>targetPort</code>.</li>
+<li>[ ] Vous avez distingué une panne DNS d'une panne Service.</li>
+<li>[ ] Vous avez créé un Gateway et une HTTPRoute, lu leurs conditions et corrigé une référence invalide.</li>
+<li>[ ] Vous avez compris l'effet d'une NetworkPolicy sur la chaîne DNS et Service.</li>
+</ul>
+<h2 id="27-quiz">2.7 Quiz</h2>
+<ol>
+<li>Pourquoi un Service clusterIP est-il considéré comme virtuel ? Que se passe-t-il si kube-proxy ne tourne pas et que le CNI ne fait pas d'eBPF ?</li>
+<li>Qu'est-ce qu'un EndpointSlice et quels champs indiquent qu'un backend est utilisable ?</li>
+<li>Expliquez l'effet de <code>ndots:5</code> sur une requête vers <code>api.exemple.com</code> et comment l'atténuer.</li>
+<li>Quelle différence entre <code>internalTrafficPolicy: Local</code> et <code>externalTrafficPolicy: Local</code> ?</li>
+<li>Pourquoi un Service headless est-il nécessaire pour un StatefulSet ?</li>
+<li>Un <code>HTTPRoute</code> est <code>Accepted: True</code> mais le trafic renvoie une 503. Que vérifiez-vous ?</li>
+<li>Quel est le rôle d'un <code>ReferenceGrant</code> et dans quel namespace est-il créé ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Aucune interface ne porte le ClusterIP ; les paquets sont interceptés et DNATés par les règles d'un nœud (kube-proxy ou CNI). Sans règles ni eBPF, le nœud ne sait pas router le ClusterIP et les connexions échouent (souvent timeout ou ICMP unreachable).
+2. Un objet discovery.k8s.io/v1 qui regroupe des endpoints (IP, port, node, zone) pour un Service. Un backend sain est `ready: true` ; `serving`/`terminating` précisent l'état pendant l'arrêt.
+3. Le résolveur essaie d'abord chaque suffixe de recherche pour un nom qui contient moins de cinq points, générant des requêtes inutiles avant le nom absolu. Atténuation : utiliser un FQDN avec point final, configurer `ndots:2`, ou un stub domain/forward ciblé.
+4. `internalTrafficPolicy` s'applique au trafic Pod→Service et privilégie les Pods du nœud du client ; `externalTrafficPolicy` s'applique au trafic externe entrant sur un nœud NodePort/LoadBalancer et décide s'il peut être envoyé à un Pod d'un autre nœud.
+5. Le Service headless ne fournit pas d'IP virtuelle et publie les A/AAAA des Pods, permettant des noms stables et la découverte individuelle des instances.
+6. `ResolvedRefs`, existence du Service et de ses endpoints, bons ports, politique réseau, TLS/backend protocol, et statut du contrôleur Gateway.
+7. Il autorise une ressource (par exemple un HTTPRoute d'un namespace) à référencer une ressource (Service) d'un autre namespace. Il est créé dans le namespace de la ressource cible.
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 — Cœur réseau, CNI et IPAM</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 — Gestion avancée du trafic →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Kubernetes Networking — Préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

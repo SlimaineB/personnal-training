@@ -2,8 +2,11 @@
 """Assemble les chapitres Markdown et génère la formation HTML imprimable + le .md complet."""
 from pathlib import Path
 from html import escape
+import json
 import re
 import markdown
+
+from catalog import CATALOG, CATEGORIES, category_label, catalog_json, escape_attr, search_text
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -315,6 +318,51 @@ MULTI_CSS = r"""
 @media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
 """
 
+CATALOG_CSS = r"""
+[hidden]{display:none!important}
+.catalog-tools{display:flex;flex-direction:column;gap:12px;margin:20px 0 18px}
+.catalog-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;max-width:620px}
+.catalog-search:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.12)}
+.catalog-search svg{flex:0 0 auto;width:18px;height:18px;color:var(--muted)}
+.catalog-search input{width:100%;border:0;outline:0;font:inherit;font-size:9.6pt;color:var(--ink);background:transparent}
+.catalog-search input::placeholder{color:#7a8799}
+.filter-chips{display:flex;flex-wrap:wrap;gap:7px}
+.filter-chip{font:inherit;font-size:8.6pt;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fff;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.filter-chip:hover{border-color:var(--teal);background:var(--teal-l)}
+.filter-chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.filter-chip span{font-weight:600;opacity:.72}
+.catalog-count{font-size:8.8pt;color:var(--muted);margin:0}
+.catalog-empty{font-size:10pt;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center}
+.catalog-search-label{font-size:8.6pt;font-weight:700;color:var(--navy);margin-bottom:2px;display:block}
+.menu-search-wrap{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:#fbfdff}
+.menu-search{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:9.2pt;color:var(--ink);background:#fff;outline:0}
+.menu-search:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,134,.1)}
+.menu-group{border-bottom:1px solid var(--line);padding:0}
+.menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;font-size:9.2pt;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+.menu-group summary::-webkit-details-marker{display:none}
+.menu-group summary:before{content:"+";display:inline-block;width:12px;font-weight:700;color:var(--teal)}
+.menu-group[open] summary:before{content:"−"}
+.menu-group summary span:first-child{flex:1}
+.menu-count{font-size:8pt;font-weight:600;color:var(--muted);background:#eef3f8;border-radius:999px;padding:2px 8px}
+.menu-list{list-style:none;margin:0;padding:0 0 8px}
+.menu-list li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0}
+.menu-list a{display:block;flex:1;padding:7px 14px 7px 28px;font-size:9pt;line-height:1.3;color:var(--ink);border-left:2px solid transparent}
+.menu-list a:hover{background:var(--teal-l);color:var(--teal-d);text-decoration:none;border-left-color:var(--teal)}
+.menu-kind{font-size:7.8pt;color:var(--muted);padding-right:14px;white-space:nowrap}
+.menu-empty{padding:18px 14px;font-size:9pt;color:var(--muted)}
+@media screen and (max-width:900px){
+  .catalog-search input{font-size:15px}
+  .filter-chip{font-size:12px;padding:7px 12px}
+  .catalog-count{font-size:13px}
+  .catalog-search-label{font-size:12px}
+  .menu-search{font-size:14px;padding:10px}
+  .menu-group summary{font-size:13px;padding:12px 14px}
+  .menu-list a{font-size:13px;padding:9px 14px 9px 28px}
+  .menu-kind{font-size:11px}
+  .menu-count{font-size:11px}
+}
+"""
+
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -550,7 +598,7 @@ PLATFORM_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Ingénierie en pratique — plateforme de formations techniques pour ingénieurs seniors : CPU et HFT, mémoire Linux et cgroups, Rust, DevSecOps, performance et systèmes.">
+<meta name="description" content="Ingénierie en pratique — plateforme de formations techniques pour ingénieurs seniors : CPU et HFT, mémoire Linux et cgroups, Rust, DevSecOps, Kubernetes Networking et CKNE, sécurité Kubernetes et CKS, performance et systèmes.">
 <title>Ingénierie en pratique — Formations techniques senior</title>
 <style>__CSS__</style>
 </head>
@@ -558,7 +606,7 @@ PLATFORM_TEMPLATE = """<!DOCTYPE html>
 <nav class="topbar no-print" aria-label="Navigation du site">
   <a class="topbar-brand" href="index.html">Ingénierie en pratique <small>plateforme de formation</small></a>
   <div class="topbar-actions">
-    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Cours</button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Catalogue</button>
   </div>
 </nav>
 <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -567,34 +615,7 @@ PLATFORM_TEMPLATE = """<!DOCTYPE html>
     <strong>Les cours</strong>
     <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
   </div>
-  <div class="drawer-body" id="drawerToc">
-    <ol class="toc-list">
-      <li><a href="hft-cpu/index.html">CPU &amp; HFT — latence, caches, TLB</a>
-        <ul class="toc-sub">
-          <li><a href="hft-cpu/index.html">Sommaire par chapitre</a></li>
-          <li><a href="hft-cpu/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="memoire-cgroups/index.html">Mémoire Linux &amp; cgroups</a>
-        <ul class="toc-sub">
-          <li><a href="memoire-cgroups/index.html">Sommaire par chapitre</a></li>
-          <li><a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="rust/index.html">Rust en pratique</a>
-        <ul class="toc-sub">
-          <li><a href="rust/index.html">Sommaire par chapitre</a></li>
-          <li><a href="rust/cours-complet.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-      <li><a href="modules/index.html">DevSecOps en pratique</a>
-        <ul class="toc-sub">
-          <li><a href="modules/index.html">Sommaire par chapitre</a></li>
-          <li><a href="formation-devsecops.html">Cours complet (une page)</a></li>
-        </ul>
-      </li>
-    </ol>
-  </div>
+  <div class="drawer-body" id="drawerToc">__SITE_MENU__</div>
 </aside>
 <div class="page">
   <header class="cover home-hero">
@@ -603,10 +624,10 @@ PLATFORM_TEMPLATE = """<!DOCTYPE html>
       <h1 class="cover-title">Ingénierie<br><span>en pratique</span></h1>
       <p class="cover-sub">Des cours approfondis pour ingénieurs seniors : comprendre les mécanismes, mesurer, expérimenter et produire des preuves. Chaque cours est disponible par chapitre ou en une seule page imprimable.</p>
       <div class="cover-chips">
-        <span class="chip">4 cours</span>
-        <span class="chip">37 modules</span>
-        <span class="chip">28 travaux pratiques</span>
-        <span class="chip">4 examens finaux</span>
+        <span class="chip">__COURSE_COUNT__ cours</span>
+        <span class="chip">__MODULE_COUNT__ modules</span>
+        <span class="chip">__TP_COUNT__ travaux pratiques</span>
+        <span class="chip">__EXAM_COUNT__ examens finaux</span>
         <span class="chip">Édition décembre 2026</span>
       </div>
     </div>
@@ -616,67 +637,21 @@ PLATFORM_TEMPLATE = """<!DOCTYPE html>
       <div><strong>Principe</strong>Mécanismes expliqués, mesures reproductibles, preuves avant l'opinion</div>
     </div>
   </header>
-  <section>
-    <h2>Cours disponibles</h2>
-    <div class="course-grid">
-      <article class="course-card">
-        <span class="tag">Systèmes &amp; performance</span>
-        <h3>CPU &amp; HFT en pratique</h3>
-        <p>Latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d'un chemin critique de trading.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 10 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="hft-cpu/index.html">Sommaire par chapitre</a>
-          <a href="hft-cpu/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Systèmes &amp; isolation</span>
-        <h3>Mémoire Linux &amp; cgroups en pratique</h3>
-        <p>Modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 8 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="memoire-cgroups/index.html">Sommaire par chapitre</a>
-          <a href="memoire-cgroups/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Langages &amp; systèmes</span>
-        <h3>Rust en pratique</h3>
-        <p>Ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et FFI, sécurité de la chaîne d'outils, patterns d'architecture et études de cas.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 8 modules</span>
-          <span class="course-tag">6 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="rust/index.html">Sommaire par chapitre</a>
-          <a href="rust/cours-complet.html">Cours complet (une page)</a>
-        </div>
-      </article>
-      <article class="course-card">
-        <span class="tag">Sécurité &amp; chaîne logicielle</span>
-        <h3>DevSecOps en pratique</h3>
-        <p>Menace supply chain, identités et secrets, code sécurisé, CI/CD durcie, SBOM/VEX/SLSA/Sigstore, Kubernetes, cloud/IaC, réponse à incident, IA et agents, CRA/NIS2/DORA/AI Act.</p>
-        <div class="course-tags">
-          <span class="course-tag">Avant-propos + 11 modules</span>
-          <span class="course-tag">10 TP guidés</span>
-          <span class="course-tag">Examen final</span>
-        </div>
-        <div class="course-actions">
-          <a class="primary" href="modules/index.html">Sommaire par chapitre</a>
-          <a href="formation-devsecops.html">Cours complet (une page)</a>
-        </div>
-      </article>
+  <section id="catalogue">
+    <h2>Cours et parcours</h2>
+    <p class="course-note">Le catalogue est généré depuis un index unique : ajouter un cours ou un tutoriel au catalogue suffit pour l'afficher ici, dans le menu et dans la recherche.</p>
+    <div class="catalog-tools">
+      <label class="catalog-search-label" for="catalogSearch">Rechercher dans le catalogue</label>
+      <div class="catalog-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="catalogSearch" type="search" placeholder="Titre, thème, outil, certification, tag…" autocomplete="off">
+      </div>
+      <div class="filter-chips" id="categoryFilters" role="group" aria-label="Filtrer par catégorie">__CATEGORY_CHIPS__</div>
+      <p class="catalog-count" id="catalogCount" aria-live="polite">__CATALOG_COUNT_LABEL__</p>
     </div>
-    <p class="course-note">La plateforme est conçue pour accueillir d'autres cours : chaque formation est autonome (sources Markdown, chapitres HTML, page complète imprimable) et partage la même navigation.</p>
+    <div class="course-grid" id="courseGrid">__CATALOG_CARDS__</div>
+    <p class="catalog-empty" id="catalogEmpty" hidden>Aucun cours ne correspond à ces critères. Essayez un autre mot-clé ou une autre catégorie.</p>
+    <p class="course-note">La plateforme est conçue pour accueillir des centaines de contenus : chaque formation reste autonome (sources Markdown, chapitres HTML, page complète imprimable) et le menu s'appuie sur un catalogue catégorisé et recherchable.</p>
   </section>
   <p class="print-hint"><strong>Ingénierie en pratique &mdash; édition décembre 2026.</strong> Supports pédagogiques : les versions, mesures et échéances évoluent, vérifiez toujours les sources primaires avant une utilisation en production.</p>
 </div>
@@ -687,11 +662,180 @@ __SCRIPT__
 """
 
 
+PORTAL_SCRIPT = """<script>
+(function () {
+  function norm(value) {
+    return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  var grid = document.getElementById('courseGrid');
+  if (grid) {
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.course-card'));
+    var search = document.getElementById('catalogSearch');
+    var count = document.getElementById('catalogCount');
+    var empty = document.getElementById('catalogEmpty');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#categoryFilters .filter-chip'));
+    var active = 'all';
+    function applyCatalog() {
+      var terms = norm(search ? search.value : '').trim().split(/\s+/).filter(Boolean);
+      var visible = 0;
+      cards.forEach(function (card) {
+        var haystack = norm(card.getAttribute('data-search') || '');
+        var categoryOk = active === 'all' || card.getAttribute('data-category') === active;
+        var queryOk = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+        var show = categoryOk && queryOk;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (count) count.textContent = visible === cards.length
+        ? visible + ' contenus'
+        : visible + ' contenus sur ' + cards.length;
+      if (empty) empty.hidden = visible !== 0;
+    }
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        active = chip.getAttribute('data-filter') || 'all';
+        chips.forEach(function (other) {
+          var on = other === chip;
+          other.classList.toggle('active', on);
+          other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyCatalog();
+      });
+    });
+    if (search) search.addEventListener('input', applyCatalog);
+    applyCatalog();
+  }
+
+  var menuSearch = document.getElementById('menuSearch');
+  if (menuSearch) {
+    var groups = Array.prototype.slice.call(document.querySelectorAll('#siteMenu .menu-group'));
+    var menuEmpty = document.getElementById('menuEmpty');
+    menuSearch.addEventListener('input', function () {
+      var terms = norm(menuSearch.value).trim().split(/\s+/).filter(Boolean);
+      var anyGroup = false;
+      groups.forEach(function (group) {
+        var items = Array.prototype.slice.call(group.querySelectorAll('li[data-search]'));
+        var visible = 0;
+        items.forEach(function (item) {
+          var haystack = norm(item.getAttribute('data-search') || '');
+          var ok = terms.every(function (term) { return haystack.indexOf(term) !== -1; });
+          item.hidden = !ok;
+          if (ok) visible += 1;
+        });
+        group.hidden = visible === 0;
+        if (visible > 0) {
+          anyGroup = true;
+          if (terms.length) group.open = true;
+        }
+      });
+      if (menuEmpty) menuEmpty.hidden = anyGroup;
+    });
+  }
+})();
+</script>"""
+
+
+def catalog_totals():
+    modules = tps = 0
+    for course in CATALOG:
+        for stat in course["stats"]:
+            m = re.match(r"(\d+)\s+modules?", stat)
+            if m:
+                modules += int(m.group(1))
+            m = re.match(r"(\d+)\s+TP", stat)
+            if m:
+                tps += int(m.group(1))
+    exams = sum(1 for course in CATALOG if any("Examen" in s for s in course["stats"]))
+    return len(CATALOG), modules, tps, exams
+
+
+def render_category_chips():
+    out = [
+        f'<button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">'
+        f'Tous <span>{len(CATALOG)}</span></button>'
+    ]
+    for category in CATEGORIES:
+        count = sum(1 for course in CATALOG if course["category"] == category["id"])
+        if not count:
+            continue
+        out.append(
+            f'<button type="button" class="filter-chip" data-filter="{escape_attr(category["id"])}" '
+            f'aria-pressed="false">{escape(category["label"])} <span>{count}</span></button>'
+        )
+    return "\n".join(out)
+
+
+def render_catalog_cards():
+    out = []
+    for course in CATALOG:
+        search = escape_attr(search_text(course))
+        category = escape_attr(course["category"])
+        kind = escape(course["kind"])
+        label = escape(category_label(course["category"]))
+        stats = "".join(f'<span class="course-tag">{escape(s)}</span>' for s in course["stats"])
+        out.append(
+            f'<article class="course-card" data-category="{category}" data-search="{search}">'
+            f'<span class="tag">{kind} &middot; {label}</span>'
+            f'<h3>{escape(course["title"])}</h3>'
+            f'<p>{escape(course["summary"])}</p>'
+            f'<div class="course-tags">{stats}</div>'
+            f'<div class="course-actions">'
+            f'<a class="primary" href="{escape_attr(course["href"])}">Ouvrir le sommaire</a>'
+            f'<a href="{escape_attr(course["full_href"])}">Cours complet (une page)</a>'
+            f'</div></article>'
+        )
+    return "\n".join(out)
+
+
+def render_site_menu():
+    out = [
+        '<div class="menu-search-wrap">'
+        '<label class="catalog-search-label" for="menuSearch">Rechercher dans le catalogue</label>'
+        '<input class="menu-search" id="menuSearch" type="search" placeholder="Cours, tag, certification…" autocomplete="off">'
+        '</div>',
+        '<div id="siteMenu">',
+    ]
+    for category in CATEGORIES:
+        items = [c for c in CATALOG if c["category"] == category["id"]]
+        if not items:
+            continue
+        out.append('<details class="menu-group" open>')
+        out.append(
+            f'<summary><span>{escape(category["label"])}</span>'
+            f'<span class="menu-count">{len(items)}</span></summary>'
+        )
+        out.append('<ul class="menu-list">')
+        for course in items:
+            out.append(
+                f'<li data-search="{escape_attr(search_text(course))}">'
+                f'<a href="{escape_attr(course["href"])}">{escape(course["short_title"])}</a>'
+                f'<span class="menu-kind">{escape(course["kind"])}</span></li>'
+            )
+        out.append('</ul></details>')
+    out.append('</div>')
+    out.append('<p class="menu-empty" id="menuEmpty" hidden>Aucun résultat dans le catalogue.</p>')
+    return "\n".join(out)
+
+
 def build_platform():
+    course_count, module_count, tp_count, exam_count = catalog_totals()
     html = (PLATFORM_TEMPLATE
-            .replace("__CSS__", CSS + MULTI_CSS)
-            .replace("__SCRIPT__", SCRIPT))
+            .replace("__CSS__", CSS + MULTI_CSS + CATALOG_CSS)
+            .replace("__SITE_MENU__", render_site_menu())
+            .replace("__CATEGORY_CHIPS__", render_category_chips())
+            .replace("__CATALOG_CARDS__", render_catalog_cards())
+            .replace("__CATALOG_COUNT_LABEL__", f"{len(CATALOG)} contenus")
+            .replace("__COURSE_COUNT__", str(course_count))
+            .replace("__MODULE_COUNT__", str(module_count))
+            .replace("__TP_COUNT__", str(tp_count))
+            .replace("__EXAM_COUNT__", str(exam_count))
+            .replace("__SCRIPT__", SCRIPT + PORTAL_SCRIPT))
     OUT_INDEX.write_text(html, encoding="utf-8")
+    (ROOT / "catalog.json").write_text(
+        json.dumps({"categories": CATEGORIES, "items": catalog_json()}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def render_toc_html(tokens):
