@@ -167,6 +167,36 @@
       "search": "monitoring & sre en pratique monitoring & sre cours intermédiaire à avancé observabilité & sre monitoring observabilité sre prometheus promql grafana opentelemetry slo astreinte finops fondations sre et slo, métriques et promql, architectures de collecte et stockage, outils du marché, logs/traces/profiling, dashboards et astreinte, synthétique et rum, tuning, sécurité, gouvernance, coût et maturité opérationnelle. cours complet monitoring & sre : slo et budget d'erreur, promql, collecte et stockage, outils du marché, logs/traces/profils, dashboards, alerting et astreinte, synthétique/rum, tuning, sécurité, gouvernance, finops et maturité. monitoring-sre"
     },
     {
+      "key": "python",
+      "kind": "Cours",
+      "title": "Python moderne en pratique",
+      "short_title": "Python moderne",
+      "category": "langages",
+      "category_label": "Langages & ingénierie",
+      "level": "Intermédiaire à avancé",
+      "tags": [
+        "Python",
+        "uv",
+        "Typage",
+        "Pydantic",
+        "Dataclasses",
+        "pandas",
+        "Parquet",
+        "Tests",
+        "Sécurité",
+        "Performance"
+      ],
+      "summary": "Projet uv, typage statique et protocoles, dataclasses et domaine, Pydantic v2, pandas/Polars/DuckDB et Parquet, structure et CLI, erreurs et logs, asyncio et concurrence, tests, qualité, CI/CD, sécurité, supply chain et performance.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "python/index.html",
+      "full_href": "python/cours-complet.html",
+      "search": "python moderne en pratique python moderne cours intermédiaire à avancé langages & ingénierie python uv typage pydantic dataclasses pandas parquet tests sécurité performance projet uv, typage statique et protocoles, dataclasses et domaine, pydantic v2, pandas/polars/duckdb et parquet, structure et cli, erreurs et logs, asyncio et concurrence, tests, qualité, ci/cd, sécurité, supply chain et performance. cours python moderne et bonnes pratiques : uv, typage, dataclasses, pydantic v2, pandas/parquet, architecture, cli, logs, asyncio, tests, qualité, ci/cd, sécurité, supply chain et performance. python"
+    },
+    {
       "key": "rust",
       "kind": "Cours",
       "title": "Rust en pratique pour ingénieurs systèmes",

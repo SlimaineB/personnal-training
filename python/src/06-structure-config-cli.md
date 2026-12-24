@@ -1,0 +1,259 @@
+# Module 6 — Structure, configuration, CLI, erreurs et logs
+
+> **Objectifs**
+>
+> - Organiser un projet Python en couches claires, sans cycles d'import et avec un point d'entrée unique.
+> - Concevoir une hiérarchie d'exceptions utile, préserver les causes et mapper les erreurs vers des codes de sortie.
+> - Charger et valider la configuration avec `pydantic-settings`, sans secret dans le code ni dans les logs.
+> - Construire une CLI robuste avec `argparse` (ou `typer`), des logs structurés et une séparation propre des responsabilités.
+> - Réaliser l'atelier : une CLI configurée qui ingère un fichier JSONL, journalise et retourne un résumé exploitable.
+
+**Durée** : 4 h · **Prérequis** : modules 1 à 4 · **Atelier associé** : CLI configurée et journalisée.
+
+## 6.0 Comprendre les concepts
+
+Un projet qui grandit devient difficile à modifier moins à cause de la syntaxe Python qu'à cause de ses **dépendances**. Si le module de validation importe la base de données, si la CLI contient la logique métier, si les erreurs sont des chaînes de caractères et si la configuration est lue par `os.environ` à trente endroits, chaque changement devient risqué. La structure, les erreurs, la configuration et les logs sont donc des choix d'architecture, pas de la décoration.
+
+Une architecture simple repose sur des **couches** : `domain` (valeurs et règles métier pures), `application` (cas d'usage, orchestration), `adapters` (fichiers, API, base, sous-processus), `entrypoints` (CLI, serveur HTTP, tâche planifiée). La règle de dépendance est que les couches internes ne connaissent pas les couches externes : le domaine ne doit pas importer `argparse`, `requests` ou `pandas`. Les adaptateurs implémentent des interfaces définies par l'application ; on peut alors remplacer un fichier par une API ou une base en test sans réécrire le métier. Pour un petit script, on peut garder un seul module, mais dès qu'il y a deux sources de données et des tests, cette séparation paie.
+
+La **configuration** est tout ce qui varie entre environnements : chemins, URLs, niveaux de log, limites, secrets, timeouts. Elle ne doit pas être codée en dur et ne doit pas être lue au hasard dans les fonctions. Chargez-la une fois au démarrage dans un objet typé et validé (`pydantic-settings`), puis injectez-le dans les composants. Une configuration invalide doit provoquer un échec immédiat et un message clair, avec le nom de la variable fautive mais pas sa valeur si elle est secrète. Les secrets (`SecretStr`) ne doivent jamais être affichés, sérialisés dans les logs ou inclus dans une réponse d'erreur.
+
+Les **logs** servent à comprendre ce qui s'est passé en production, pas à remplacer un débogueur. Préférez des événements structurés (JSON) avec un niveau, un message stable, un identifiant de corrélation, des champs métier (nombre de lignes, identifiant de lot) et la durée. N'écrivez pas de données personnelles, de tokens ou de contenu de fichier dans les logs. Séparez les flux : les résultats machine sur `stdout`, les diagnostics et erreurs sur `stderr` ; une CLI peut ainsi être pipelineée sans polluer sa sortie. Les niveaux `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` doivent être utilisés avec discernement : une erreur attendue et gérée (ligne invalide rejetée) est un `warning` ou une métrique, pas un `critical`.
+
+## 6.1 Structure d'un projet et gestion des imports
+
+Un projet moderne utilise souvent le **layout `src`** :
+
+```text
+orders/
+  pyproject.toml
+  uv.lock
+  src/
+    orders/
+      __init__.py
+      domain/
+        models.py
+        errors.py
+      application/
+        ingest.py
+      adapters/
+        jsonl.py
+        parquet.py
+      config.py
+      logging.py
+      cli.py
+  tests/
+    test_models.py
+    test_ingest.py
+```
+
+Le layout `src` évite d'importer accidentellement le dossier local au lieu du paquet installé et encourage à tester le paquet tel qu'il sera distribué. Le fichier `__init__.py` reste minimal : il ne doit pas importer tous les sous-modules ni exécuter du code au chargement, sinon un import crée des effets de bord et des cycles. Déclarez l'interface publique dans `__all__` si vous voulez la stabiliser.
+
+Les **cycles d'import** apparaissent quand deux modules s'importent mutuellement. Solutions : déplacer les types partagés dans un module bas, inverser la dépendance avec une interface, ou utiliser `TYPE_CHECKING` pour les imports uniquement destinés aux annotations. `TYPE_CHECKING` ne masque pas un vrai cycle à l'exécution : il ne doit servir qu'aux types.
+
+L'**injection de dépendances** n'a pas besoin d'un framework. Passez les collaborateurs en paramètres : une fonction `ingest(path, repository, logger, settings)` est plus testable qu'une fonction qui instancie `Repository()` en interne. Pour les cas simples, des `Protocol` décrivent les interfaces ; pour les tests, un faux objet en mémoire remplace le fichier ou la base. Évitez les singletons globaux et les objets de configuration mutables partagés ; ils rendent les tests dépendants de l'ordre et compliquent la concurrence.
+
+## 6.2 Erreurs : hiérarchie, contexte et codes de sortie
+
+Définissez une exception de base par application (`OrdersError`) et des sous-classes par catégorie (`ConfigError`, `InputError`, `NotFoundError`, `TransientError`). Les couches basses lèvent des erreurs précises ; les couches hautes les traduisent en message utilisateur ou en code de sortie. Ne masquez jamais une erreur inattendue avec `except Exception: pass` ; si vous devez nettoyer une ressource, utilisez `try/finally` ou un gestionnaire de contexte. Pour préserver la cause, utilisez `raise NewError("contexte") from exc` et n'affichez la trace complète qu'en mode debug ou dans les logs internes.
+
+```python
+from __future__ import annotations
+
+
+class OrdersError(Exception):
+    """Erreur de base de l'application."""
+
+    code = "ORDERS_ERROR"
+
+
+class ConfigError(OrdersError):
+    code = "CONFIG_ERROR"
+
+
+class InputError(OrdersError):
+    code = "INPUT_ERROR"
+
+
+class InvalidOrderError(InputError):
+    code = "INVALID_ORDER"
+
+    def __init__(self, line_no: int, reason: str) -> None:
+        super().__init__(f"ligne {line_no}: {reason}")
+        self.line_no = line_no
+        self.reason = reason
+```
+
+Une CLI doit mapper les erreurs vers des **codes de sortie** documentés : `0` succès, `1` erreur applicative attendue (fichier invalide, validation), `2` erreur d'usage (arguments invalides, géré par `argparse`), éventuellement `3` erreur temporaire. Le code de sortie fait partie du contrat d'automatisation ; ne changez pas sa signification sans raison. Pour les erreurs de validation par lot, décidez si la CLI continue et retourne un résumé avec code `1`, ou si elle s'arrête à la première erreur ; les deux sont valables, mais doivent être explicites et testés.
+
+Les messages doivent être **actionnables** : indiquez le fichier, la ligne, le champ et la correction attendue, sans exposer de secret ni de contenu sensible. Un message `invalid input` oblige l'utilisateur à ouvrir le code ; `ligne 42: quantity doit être > 0` permet d'agir. Pour les erreurs techniques, ajoutez un identifiant de corrélation que l'on retrouve dans les logs.
+
+## 6.3 Configuration, CLI et logs structurés
+
+`argparse` suffit pour une CLI simple et ne crée aucune dépendance. Pour une CLI riche (sous-commandes, complétion, aide colorée), `typer` ou `click` sont pratiques, mais ajoutez-les consciemment et épinglez-les. Quelle que soit la bibliothèque, gardez la logique dans une fonction ou un service testable et limitez la couche CLI à l'analyse des arguments, l'appel du cas d'usage et le formatage de la sortie.
+
+Les logs standard peuvent être formatés en JSON avec un `logging.Formatter` personnalisé. Utilisez `logger.info("ingestion terminee", extra={"extra_fields": {"lignes": 100, "rejets": 2}})` et un formateur qui fusionne ces champs. Évitez la concaténation de chaînes dans les messages (`f"..."`) : utilisez les arguments de formatage pour que le niveau désactivé ne coûte rien et pour garder des messages stables. En bibliothèque, créez un logger par module (`logging.getLogger(__name__)`) et n'appelez pas `basicConfig()` à l'import ; laissez l'entrypoint configurer le logging.
+
+## 6.4 Atelier — CLI configurée, erreurs et journalisation
+
+**Objectif** : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.
+
+```python
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class OrdersError(Exception):
+    code = "ORDERS_ERROR"
+
+
+class ConfigError(OrdersError):
+    code = "CONFIG_ERROR"
+
+
+class InputError(OrdersError):
+    code = "INPUT_ERROR"
+
+
+class AppSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="ATELIER_", extra="ignore")
+
+    batch_size: int = Field(default=100, gt=0)
+    log_level: str = "INFO"
+    strict: bool = True
+
+
+class OrderRecord(BaseModel):
+    order_id: str = Field(min_length=1)
+    amount_cents: int = Field(gt=0)
+    currency: str = Field(min_length=3, max_length=3)
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, Any] = {
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        extra = getattr(record, "extra_fields", None)
+        if isinstance(extra, dict):
+            payload.update(extra)
+        return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+
+
+def build_logger(settings: AppSettings) -> logging.Logger:
+    logger = logging.getLogger("atelier.orders")
+    logger.handlers.clear()
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(JsonFormatter())
+    logger.addHandler(handler)
+    logger.setLevel(settings.log_level.upper())
+    logger.propagate = False
+    return logger
+
+
+def ingest(path: Path, logger: logging.Logger) -> dict[str, int]:
+    if not path.exists():
+        raise InputError(f"fichier introuvable: {path}")
+    valid = 0
+    rejected = 0
+    with path.open(encoding="utf-8") as handle:
+        for line_no, raw in enumerate(handle, start=1):
+            if not raw.strip():
+                continue
+            try:
+                OrderRecord.model_validate_json(raw)
+                valid += 1
+            except ValidationError as exc:
+                rejected += 1
+                logger.warning(
+                    "ligne rejetee",
+                    extra={"extra_fields": {"ligne": line_no, "erreurs": len(exc.errors())}},
+                )
+    logger.info(
+        "ingestion terminee",
+        extra={"extra_fields": {"valides": valid, "rejets": rejected}},
+    )
+    return {"valides": valid, "rejets": rejected}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="orders")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ingest_cmd = sub.add_parser("ingest", help="ingerer un fichier JSONL")
+    ingest_cmd.add_argument("path", type=Path)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        settings = AppSettings()
+    except ValidationError as exc:
+        print(f"configuration invalide: {exc.error_count()} erreur(s)", file=sys.stderr)
+        return 2
+    logger = build_logger(settings)
+    args = build_parser().parse_args(argv)
+    if args.command != "ingest":
+        return 2
+    try:
+        summary = ingest(args.path, logger)
+    except OrdersError as exc:
+        logger.error("echec", extra={"extra_fields": {"code": exc.code}})
+        print(f"erreur: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, sort_keys=True))
+    return 0
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    sample = Path(tmp) / "orders.jsonl"
+    sample.write_text(
+        '{"order_id":"o1","amount_cents":1290,"currency":"EUR"}\n'
+        '{"order_id":"o2","amount_cents":-1,"currency":"EUR"}\n'
+        '{"order_id":"o3","amount_cents":450,"currency":"USD"}\n',
+        encoding="utf-8",
+    )
+    code = main(["ingest", str(sample)])
+    print(f"exit={code}")
+    missing_code = main(["ingest", str(Path(tmp) / "absent.jsonl")])
+    print(f"exit_absent={missing_code}")
+```
+
+**Travail demandé** :
+
+1. Pourquoi le message JSON de succès est-il sur `stdout` tandis que les logs sont sur `stderr` ? Que se passe-t-il si on redirige `stdout` vers un fichier ?
+2. Ajoutez une option `--limit` ou une configuration `ATELIER_BATCH_SIZE` et vérifiez que la valeur invalide échoue au démarrage.
+3. Remplacez `JsonFormatter` par un format texte lisible en développement, choisi par une variable d'environnement. Comment évitez-vous d'afficher deux fois les lignes de log ?
+4. Ajoutez une erreur `NotFoundError` distincte et faites-lui produire un code de sortie différent. Documentez les codes dans l'aide de la CLI.
+5. Écrivez un test de `ingest` avec un faux logger et un fichier temporaire ; testez le cas fichier absent, le cas vide et le cas avec lignes invalides.
+
+**Résultat attendu** : sur `stdout`, `{"rejets": 1, "valides": 2}` puis `exit=0` ; sur `stderr`, des lignes JSON `warning` et `info` avec les champs `ligne`, `erreurs`, `valides`, `rejets`. Pour le fichier absent : `erreur: fichier introuvable: ...` et `exit_absent=1`.
+
+### Dépannage
+
+- **Les logs apparaissent en double** : un handler parent propage le message ; mettez `logger.propagate = False` ou configurez uniquement le logger racine.
+- **La configuration n'est pas lue** : vérifiez le préfixe `env_prefix`, le nom exact de la variable et que `BaseSettings` est instancié au démarrage, pas à l'import.
+- **Un cycle d'import apparaît** : déplacez les types partagés, inversez la dépendance ou importez sous `TYPE_CHECKING` uniquement pour les annotations.
+- **Une erreur de clé `extra_fields` inattendue** : `extra` de logging doit être un dictionnaire plat ; ne passez pas un objet Pydantic ou un secret.
+
+## 6.5 Quiz
+
+1. Pourquoi le layout `src` est-il préféré pour un paquet distribué ?
+2. Quelle est la règle de dépendance entre domaine, application et adaptateurs ?
+3. Pourquoi ne faut-il pas afficher la trace complète d'une erreur à l'utilisateur final ?
+4. Quels champs mettre dans un log structuré d'ingestion, et lesquels ne jamais y mettre ?
+5. Pourquoi séparer `stdout` et `stderr` dans une CLI ?
+
+> **À retenir**
+> Un projet maintenable a des **couches** avec des dépendances orientées vers le domaine, une **configuration validée au démarrage**, des **erreurs typées** avec un code de sortie documenté et des **logs structurés** sans secrets. La CLI reste mince : elle analyse les arguments, appelle un cas d'usage et formate le résultat.
