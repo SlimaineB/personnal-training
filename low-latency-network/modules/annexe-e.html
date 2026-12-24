@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP, ateliers et examen — Low-Latency Networking &amp;amp; Kernel Bypass en pratique, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP, ateliers et examen — Low-Latency Networking &amp;amp; Kernel Bypass en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Low-Latency Networking &amp; Kernel Bypass <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations et budget de latence</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</a></li>
+<li><a href="module-01.html#12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</a></li>
+<li><a href="module-01.html#13-tp-1-budget-et-percentiles">1.3 TP 1 — Budget et percentiles</a></li>
+<li><a href="module-01.html#14-quiz">1.4 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — NIC, PCIe, DMA, queues et interruptions</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</a></li>
+<li><a href="module-02.html#22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 — Audit RSS, IRQ et équilibrage</a></li>
+<li><a href="module-02.html#23-quiz">2.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — TCP/UDP et tuning socket</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-options-et-pieges">3.1 Options et pièges</a></li>
+<li><a href="module-03.html#32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 — Dimensionner le BDP et les buffers</a></li>
+<li><a href="module-03.html#33-quiz">3.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Kernel bypass et frameworks</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-capacite-et-dimensionnement">4.1 Capacité et dimensionnement</a></li>
+<li><a href="module-04.html#42-tp-4-comparer-des-profils-de-capacite">4.2 TP 4 — Comparer des profils de capacité</a></li>
+<li><a href="module-04.html#43-quiz">4.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Horodatage, PTP et synchronisation</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-mesurer-et-verifier">5.1 Mesurer et vérifier</a></li>
+<li><a href="module-05.html#52-tp-5-offsets-derive-et-decision">5.2 TP 5 — Offsets, dérive et décision</a></li>
+<li><a href="module-05.html#53-quiz">5.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Capture, observabilité et diagnostic</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-du-symptome-a-la-mesure">6.1 Du symptôme à la mesure</a></li>
+<li><a href="module-06.html#62-atelier-analyser-une-trace-synthetique">6.2 Atelier — Analyser une trace synthétique</a></li>
+<li><a href="module-06.html#63-quiz">6.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Architecture du chemin critique</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-modele-de-conception">7.1 Modèle de conception</a></li>
+<li><a href="module-07.html#72-atelier-auditer-une-conception">7.2 Atelier — Auditer une conception</a></li>
+<li><a href="module-07.html#73-quiz">7.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Sécurité, isolation et durcissement</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-principes-de-durcissement">8.1 Principes de durcissement</a></li>
+<li><a href="module-08.html#82-atelier-auditer-une-configuration">8.2 Atelier — Auditer une configuration</a></li>
+<li><a href="module-08.html#83-quiz">8.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Capacité, benchmarks et validation</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
+<li><a href="module-09.html#91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</a></li>
+<li><a href="module-09.html#92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 — Capacité et latence de queue</a></li>
+<li><a href="module-09.html#93-quiz">9.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Projet réel et runbook</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
+<li><a href="module-10.html#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
+<li><a href="module-10.html#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier — Valider un dossier et un runbook</a></li>
+<li><a href="module-10.html#103-quiz">10.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
+<li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#documents-techniques">Documents techniques</a></li>
+<li><a href="annexe-c.html#livres">Livres</a></li>
+<li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
+<li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-inventaire-reseau">D.1 Inventaire réseau</a></li>
+<li><a href="annexe-d.html#d2-diagnostic-et-performance">D.2 Diagnostic et performance</a></li>
+<li><a href="annexe-d.html#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
+<li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
+<li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
+<li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="#e1-tp-1-budget-et-percentiles">E.1 TP 1 — Budget et percentiles</a></li>
+<li><a href="#e2-tp-2-audit-rss-irq">E.2 TP 2 — Audit RSS, IRQ</a></li>
+<li><a href="#e3-tp-3-bdp-et-buffers">E.3 TP 3 — BDP et buffers</a></li>
+<li><a href="#e4-tp-4-capacite-poll-mode">E.4 TP 4 — Capacité poll-mode</a></li>
+<li><a href="#e5-tp-5-offsets-et-derive">E.5 TP 5 — Offsets et dérive</a></li>
+<li><a href="#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
+<li><a href="#e7-ateliers">E.7 Ateliers</a></li>
+<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP, ateliers et examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-ateliers-et-examen">Annexe E — Corrigés des TP, ateliers et examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-budget-et-percentiles">E.1 TP 1 — Budget et percentiles</a></li>
+<li><a href="#e2-tp-2-audit-rss-irq">E.2 TP 2 — Audit RSS, IRQ</a></li>
+<li><a href="#e3-tp-3-bdp-et-buffers">E.3 TP 3 — BDP et buffers</a></li>
+<li><a href="#e4-tp-4-capacite-poll-mode">E.4 TP 4 — Capacité poll-mode</a></li>
+<li><a href="#e5-tp-5-offsets-et-derive">E.5 TP 5 — Offsets et dérive</a></li>
+<li><a href="#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
+<li><a href="#e7-ateliers">E.7 Ateliers</a></li>
+<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li></ul></details>
+<h2 id="e1-tp-1-budget-et-percentiles">E.1 TP 1 — Budget et percentiles</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">n=12 p50=810 p95=1200 p99=1200 max=1200
+budget_us=1500 reste_us=300 marge_pct=20.0
+verdict=OK
+</code></pre>
+<p>Le p99 est plus utile qu'une moyenne car il décrit la queue. Une moyenne de 810 µs peut cacher 1 % de messages à 1 200 µs. Un p999 et un compteur de dépassements complètent l'analyse ; avec 12 échantillons, le p999 n'a pas de sens statistique. Un budget doit être versionné et accompagné de la méthode de percentile, de la fenêtre et du point de mesure.</p>
+<h2 id="e2-tp-2-audit-rss-irq">E.2 TP 2 — Audit RSS, IRQ</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">total_paquets=2580000 cpus_utilises=3/8
+par_cpu={0: 2350000, 2: 120000, 3: 110000}
+cpu_chaud=0 desequilibre_pct=95.3
+cible_par_cpu=322500
+affinite_proposee={'eth0-TxRx-0': 0, 'eth0-TxRx-1': 1, 'eth0-TxRx-2': 2, 'eth0-TxRx-3': 3}
+</code></pre>
+<p>Deux queues sur le même CPU créent un déséquilibre même si la NIC a quatre queues : RSS choisit la queue, mais l'affinité des IRQ décide du CPU. Une politique raisonnable réserve des cœurs aux IRQ, un ou deux au polling, et place l'application sur des cœurs isolés, avec une NUMA cohérente. Les drops avec CPU à 40 % peuvent venir d'un ring trop petit, d'une rafale, de pause frames ou d'un NAPI mal réglé.</p>
+<h2 id="e3-tp-3-bdp-et-buffers">E.3 TP 3 — BDP et buffers</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">colo: bdp_bytes=100000 buffer_bytes=200000 paquets_en_vol=67
+wan: bdp_bytes=3125000 buffer_bytes=6250000 paquets_en_vol=2084
+</code></pre>
+<p>Le buffer de 2 × BDP est un point de départ, pas une règle : il doit être partagé entre flux, cohérent avec la fenêtre TCP et les rings, et ne pas créer de bufferbloat. Un buffer trop grand ajoute de la latence de queue et masque la congestion. Pour un ordre de 200 octets, <code>TCP_NODELAY</code> et un buffer borné sont pertinents ; l'horodatage doit être vérifié avec <code>ethtool -T</code>.</p>
+<h2 id="e4-tp-4-capacite-poll-mode">E.4 TP 4 — Capacité poll-mode</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">kernel: pps_par_coeur=2.67M coeurs_necessaires=6 utilisation=65.6%
+af_xdp: pps_par_coeur=9.14M coeurs_necessaires=2 utilisation=19.1%
+dpdk: pps_par_coeur=17.78M coeurs_necessaires=1 utilisation=9.8%
+</code></pre>
+<p>Le profil kernel inclut interruptions, copies, pile réseau et changements de contexte. Le bypass supprime une partie de ces coûts mais déplace la complexité vers l'application. La capacité réelle peut être inférieure à cause des accès mémoire, du PCIe, des batches, du parsing, des drops et de la NUMA. Gardez toujours des cœurs de réserve et un plan d'observabilité.</p>
+<h2 id="e5-tp-5-offsets-et-derive">E.5 TP 5 — Offsets et dérive</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK
+</code></pre>
+<p>Une dérive de 1 ppm vaut 1 µs/s, soit 3,6 ms/h ; quelques ppm suffisent à fausser une mesure horaire. Pour une latence d'ingestion, comparez des timestamps du même domaine ou convertissez-les explicitement. Si le grandmaster disparaît, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil métier.</p>
+<h2 id="e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</h2>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">rho=0.50 lambda_pps=83,333 attente_p99_us=46.9 statut=OK
+rho=0.70 lambda_pps=116,667 attente_p99_us=85.0 statut=OK
+rho=0.80 lambda_pps=133,333 attente_p99_us=131.5 statut=OK
+rho=0.90 lambda_pps=150,000 attente_p99_us=270.0 statut=DEPASSEMENT
+rho=0.95 lambda_pps=158,333 attente_p99_us=546.5 statut=DEPASSEMENT
+</code></pre>
+<p>Avec un budget de 250 µs, la charge de 0,80 est la dernière à passer dans ce modèle. Il faut encore retirer une marge pour les rafales et les erreurs. Une file finie introduit des drops quand elle est pleine ; un benchmark en charge fermée peut sous-estimer la latence. En saturation, le système doit ralentir l'amont, borner les files et alerter, pas s'effondrer.</p>
+<h2 id="e7-ateliers">E.7 Ateliers</h2>
+<h3 id="atelier-6-trace-synthetique">Atelier 6 — Trace synthétique</h3>
+<pre><code class="language-text">paquets=10 gaps=[12, 11, 12, 15, 20, 25, 35, 50, 70]
+gap_max_us=70 jitter_us=19.26 retards=[20, 25, 35, 50, 70]
+sequences_manquantes=[(1007, 1007)]
+diagnostic=gap de sequence
+</code></pre>
+<p>Un gap de séquence indique une perte ou un saut de traitement ; l'application doit détecter, journaliser et récupérer via snapshot/replay. Une arrivée tardive peut être tolérable si la décision n'est pas prise sur une donnée périmée. Vérifiez les timestamps matériels, les drops NIC, les IRQ et la charge du cœur avant d'accuser le réseau.</p>
+<h3 id="atelier-7-audit-de-conception">Atelier 7 — Audit de conception</h3>
+<pre><code class="language-text">constats=7 bdp_bytes=100000
+- NUMA: NIC et application sur des noeuds differents
+- IRQ: interruption sur un coeur applicatif critique
+- Redondance: NIC ou switch unique
+- Temps: source PTP unique
+- Observabilite: capture permanente couteuse
+- Securite: firewall stateful sur le chemin critique
+- Buffer: surdimensionne par rapport au BDP
+</code></pre>
+<p>Priorisez la redondance, le temps et l'isolation ; un firewall stateful peut être déporté hors du chemin critique avec une politique adaptée. Testez le basculement et le rollback avant de considérer la conception comme validée.</p>
+<h3 id="atelier-8-durcissement">Atelier 8 — Durcissement</h3>
+<pre><code class="language-text">[haute] IOMMU desactive avec acces direct au peripherique
+[haute] application en root
+[haute] kill switch non teste
+[haute] secrets dans l'environnement
+[moyenne] dependances non epinglees
+[moyenne] journal d'audit synchrone sur le chemin critique
+[moyenne] seccomp absent
+total=7
+</code></pre>
+<p>Remédiations : utilisateur dédié et capabilities minimales, IOMMU si VFIO, secrets dans un coffre, journalisation asynchrone bornée, dépendances épinglées et kill switch testé hors production. Le chiffrement et le durcissement doivent être mesurés, pas supposés gratuits.</p>
+<h3 id="atelier-10-validation-finale">Atelier 10 — Validation finale</h3>
+<pre><code class="language-text">latence=OK
+drops=OK
+horloge=OK
+basculement=OK
+rollback=OK
+securite=OK
+runbook=OK
+marge=OK
+verdict=PRET
+</code></pre>
+<p>Un p99 sous budget ne suffit pas : il faut aussi zéro drop sur la durée définie, un offset PTP sous seuil, un basculement et un rollback testés, une revue sécurité sans constat bloquant et un runbook complet. Le verdict doit être confirmé par une revue humaine.</p>
+<h2 id="e8-corrige-de-lexamen">E.8 Corrigé de l'examen</h2>
+<h3 id="partie-1-elements-de-reponse">Partie 1 — Éléments de réponse</h3>
+<ol>
+<li>Une moyenne basse cache une queue ; un p99 de 5 ms signifie que 1 % des ordres sont très lents. Suivez p99/p999, le taux de dépassement, les drops, le jitter et la latence par étage.</li>
+<li>RSS distribue côté NIC ; RPS le fait en software ; RFS ajoute la localité applicative ; XPS choisit le CPU d'émission. Utilisez-les selon le matériel et le profil de flux.</li>
+<li>Le coalescing regroupe les paquets et réduit les IRQ, mais retarde le premier paquet. Mesurez p50/p99 avec et sans, à charge égale, et vérifiez les drops et le CPU.</li>
+<li>Un buffer trop grand crée de la latence de queue et peut masquer la congestion. Mesurez l'occupation, les drops, <code>ss -ti</code>, et comparez plusieurs tailles à charge contrôlée.</li>
+<li>AF_XDP : bon compromis, intégration kernel ; DPDK : très performant mais complexe et moins observable ; RDMA : latence très faible, configuration et sécurité plus délicates.</li>
+<li>Le timestamp matériel date au plus près de la NIC et évite le réveil, les copies et l'ordonnanceur. Il faut une NIC/pilote compatible, <code>SO_TIMESTAMPING</code>, une conversion vers l'horloge applicative et une synchronisation PTP.</li>
+<li>Offset = écart instantané ; dérive = variation lente ; jitter = variation rapide. Un offset constant est facile à corriger ; une dérive fausse les mesures longues ; un jitter élevé crée des pics.</li>
+<li>Une capture permanente coûte du CPU, du disque et expose des données. Préférez des compteurs, des traces déclenchées, un snaplen réduit et une capture bornée avec accès contrôlé.</li>
+<li>Causes : perte dans le switch, gap de séquence, filtrage, buffer applicatif, déséquencement, ou capture incomplète. Vérifiez les compteurs NIC/switch, les séquences, les logs et la charge.</li>
+<li>Un basculement non testé peut perdre les sessions, hasher sur le mauvais lien ou ne pas converger. Vérifiez les timeouts, l'état des sessions, le hash de bonding, les routes et le temps de convergence.</li>
+</ol>
+<h3 id="partie-2-calculs">Partie 2 — Calculs</h3>
+<p><strong>2.1</strong> BDP = <code>10e9/8 × 120e-6 = 150 000</code> octets ; <code>150 000/1500 = 100</code> paquets. Buffer de départ : 300 000 octets (2 × BDP). Marge : <code>(1500-1420)/1500 = 5,33 %</code>, insuffisante pour une rafale ou un changement de charge. Un buffer à 10 × BDP peut créer du bufferbloat ; testez 2 × BDP, mesurez la queue et vérifiez le switch et le qdisc.</p>
+<p><strong>2.2</strong> DPDK : <code>3,2e9/180 = 17,78 Mpps</code> par cœur ; kernel : <code>3,2e9/1200 = 2,67 Mpps</code>. Pour 12 Mpps : DPDK 1 cœur, kernel 5 cœurs. Gardez au moins un cœur de réserve et testez la capacité réelle. Les écarts viennent de la mémoire, du PCIe, des batches, du parsing, des drops et de la NUMA.</p>
+<p><strong>2.3</strong> Moyenne = <code>(10+8+6+4+2+0-2-4)/8 = 3 µs</code> ; max absolu = 10 µs ; dérive = <code>(-4-10)/60 = -0,233 ppm</code>. Statut OK car <code>0,233 &lt; 1</code> et <code>10 &lt; 50</code>. Si le grandmaster disparaît 10 minutes, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil.</p>
+<h3 id="partie-3-etudes-de-cas">Partie 3 — Études de cas</h3>
+<p><strong>Cas 1</strong> : causes probables : IRQ concentrées sur un cœur déjà chargé, ring/queue mal réglé, buffer socket trop grand, capture permanente, coalescing, NUMA, switch saturé, gap multicast. Plan : vérifier <code>/proc/interrupts</code>, <code>ethtool -S</code>, <code>ss -ti</code>, les compteurs du switch, l'offset PTP, la charge par cœur, puis tester un changement à la fois. Corrections : répartir les IRQ, isoler les cœurs, réduire la capture, ajuster les buffers/rings, ajouter une récupération de gap, tester le rollback.</p>
+<p><strong>Cas 2</strong> : la médiane peut baisser car le chemin moyen est plus court, tandis que le p99 se dégrade à cause des batches, de la mémoire, des drops, des queues ou d'un cœur saturé. Les facteurs négligés sont l'observabilité, la sécurité, la maintenance, la compatibilité, le rollback et les compétences. Plan de retour : geler les changements, restaurer la version précédente, vérifier les sessions et les flux, comparer les métriques, documenter l'incident. Recommandations : budget de latence, benchmark réaliste, observabilité dès la conception, revue sécurité, rollback testé et formation.</p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire commandes et code</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

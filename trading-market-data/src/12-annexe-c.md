@@ -1,0 +1,35 @@
+# Annexe C — Bibliographie et sources
+
+## Standards et documentation
+
+- FIX Trading Community : spécifications FIX, FIXT et profils de marché.
+- Spécifications ITCH et OUCH publiées par les venues et fournisseurs.
+- Documentation Apache Parquet : `https://parquet.apache.org/docs/`.
+- Documentation Apache Kafka : `https://kafka.apache.org/documentation/`.
+- Documentation pandas et PyArrow : `https://pandas.pydata.org/docs/` et `https://arrow.apache.org/docs/python/`.
+- Documentation Prometheus et OpenTelemetry pour la supervision.
+- Règlements et guides de conformité applicables à votre juridiction (MiFID II/MiFIR, SEC, régulateurs locaux).
+
+## Livres et articles
+
+- Larry Harris, *Trading and Exchanges: Market Microstructure for Practitioners*.
+- Robert Kissell, *The Science of Algorithmic Trading and Portfolio Management*.
+- Maureen O'Hara, *Market Microstructure Theory*.
+- Martin Fowler, articles sur l'idempotence, les retries et les sagas.
+- Gil Tene, travaux sur la mesure de latence et la coordinated omission.
+- Articles publics de venues et de fournisseurs sur les gaps de market data et la réconciliation.
+
+## Outils
+
+```bash
+sudo apt install python3-pandas python3-pyarrow tcpdump tshark jq
+```
+
+Pour Kafka, Parquet distribué et bases de données, utilisez un environnement de laboratoire et des données synthétiques. Ne connectez jamais un TP à une venue de production.
+
+## Pour aller plus loin
+
+- Rejouer un carnet à partir d'un fichier Parquet et comparer les décisions.
+- Construire un simulateur de venue avec rejets, exécutions partielles et doublons.
+- Tester la reconnexion, les gaps, les timeouts et le kill switch en chaos engineering.
+- Mesurer la latence de bout en bout avec des horloges synchronisées.

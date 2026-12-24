@@ -56,6 +56,61 @@
       "search": "cpu & hft en pratique cpu & hft cours senior systèmes & performance cpu hft linux performance latence latence et déterminisme, microarchitecture, caches et cohérence, tlb et huge pages, numa, ordonnancement, politique cpu, bios, mesure et architecture d'un chemin critique de trading. cours avancé cpu pour le hft : latence, caches, tlb, numa, cgroups et politiques cpu, bios, mesure et conception d'un chemin critique. hft-cpu"
     },
     {
+      "key": "low-latency-network",
+      "kind": "Cours",
+      "title": "Low-Latency Networking & Kernel Bypass en pratique",
+      "short_title": "Low-Latency Networking",
+      "category": "systemes",
+      "category_label": "Systèmes & performance",
+      "level": "Senior",
+      "tags": [
+        "Réseau",
+        "Latence",
+        "Linux",
+        "DPDK",
+        "AF_XDP",
+        "PTP",
+        "HFT"
+      ],
+      "summary": "Budget de latence, NIC/PCIe/DMA, RSS/IRQ, tuning TCP/UDP, kernel bypass (DPDK, AF_XDP, RDMA), horodatage PTP, capture et diagnostic, architecture du chemin critique, sécurité, capacité et runbook.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "low-latency-network/index.html",
+      "full_href": "low-latency-network/cours-complet.html",
+      "search": "low-latency networking & kernel bypass en pratique low-latency networking cours senior systèmes & performance réseau latence linux dpdk af_xdp ptp hft budget de latence, nic/pcie/dma, rss/irq, tuning tcp/udp, kernel bypass (dpdk, af_xdp, rdma), horodatage ptp, capture et diagnostic, architecture du chemin critique, sécurité, capacité et runbook. cours avancé de réseau à faible latence : budget, nic/pcie, irq, tcp/udp, kernel bypass, ptp, capture, architecture, sécurité, capacité et runbook pour le trading. low-latency-network"
+    },
+    {
+      "key": "trading-market-data",
+      "kind": "Cours",
+      "title": "Trading & Market Data Infrastructure en pratique",
+      "short_title": "Trading & Market Data",
+      "category": "systemes",
+      "category_label": "Systèmes & performance",
+      "level": "Senior",
+      "tags": [
+        "Trading",
+        "Market Data",
+        "FIX",
+        "SBE",
+        "ITCH",
+        "Parquet",
+        "Kafka",
+        "Risque"
+      ],
+      "summary": "Panorama trading, FIX/FIXT/SBE/ITCH/OUCH, market data et carnets, order entry et risk, ticks Parquet/Kafka, latence tick-to-trade, déploiement, résilience, conformité et sécurité.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "trading-market-data/index.html",
+      "full_href": "trading-market-data/cours-complet.html",
+      "search": "trading & market data infrastructure en pratique trading & market data cours senior systèmes & performance trading market data fix sbe itch parquet kafka risque panorama trading, fix/fixt/sbe/itch/ouch, market data et carnets, order entry et risk, ticks parquet/kafka, latence tick-to-trade, déploiement, résilience, conformité et sécurité. cours d'infrastructure de trading : protocoles fix/sbe/itch/ouch, market data, carnets, ordres, risk, stockage parquet/kafka, latence, résilience, conformité et sécurité. trading-market-data"
+    },
+    {
       "key": "memoire-cgroups",
       "kind": "Cours",
       "title": "Mémoire Linux & cgroups en pratique",
