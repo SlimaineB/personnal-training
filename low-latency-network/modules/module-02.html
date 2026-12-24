@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,6 +503,50 @@ body.drawer-open{overflow:hidden}
 <p><strong>RSS</strong> (<em>Receive Side Scaling</em>) calcule un hash sur les en-têtes et distribue les flux vers plusieurs queues matérielles. Chaque queue peut être associée à une IRQ et à un cœur. <strong>RPS</strong> fait le même travail en software pour les NIC qui n'ont pas assez de queues ; <strong>RFS</strong> ajoute la localité applicative ; <strong>XPS</strong> choisit le cœur d'émission. Un mauvais mapping envoie tout le trafic sur un cœur, crée des accès NUMA distants ou fait traiter une IRQ sur un cœur occupé par l'application. Le résultat est un p99 dégradé et un CPU à 100 % sur un seul cœur.</p>
 <p>Le <strong>coalescing</strong> regroupe plusieurs paquets avant d'interrompre le CPU : il améliore le débit et réduit les interruptions, mais ajoute de la latence. Pour un flux de trading, on le réduit ou on le désactive sur les queues critiques, au prix d'un CPU plus sollicité. Le <strong>busy polling</strong> (<code>SO_BUSY_POLL</code>, polling mode driver) fait tourner un thread ou le kernel pour vérifier les descripteurs sans attendre une interruption ; il réduit la latence au prix d'un cœur dédié et d'une consommation énergétique plus élevée. Le <strong>NAPI</strong> alterne interruption et polling pour éviter une tempête d'IRQ ; ses paramètres (<code>net.core.netdev_budget</code>, <code>netdev_budget_usecs</code>) influencent la queue.</p>
 <p><strong>NUMA</strong> : la NIC est attachée à un nœud PCIe ; la mémoire, les queues et les threads doivent être sur le même nœud pour éviter les accès distants. Vérifiez <code>lstopo</code>, <code>numactl -H</code>, <code>cat /sys/class/net/&lt;if&gt;/device/numa_node</code>. <strong>IOMMU</strong> protège la DMA et permet le VFIO, mais ajoute parfois de la latence ; mesurez avant de le désactiver, et ne le faites jamais sans analyse de sécurité.</p>
+<h3 id="201-pipeline-nic-detaille">2.0.1 Pipeline NIC détaillé</h3>
+<p>Une NIC moderne se lit comme un pipeline :</p>
+<ol>
+<li><strong>PHY/MAC</strong> : sérialisation/désérialisation, FEC, engrais de trame (preamble/SFD), contrôle CRC. Pour un paquet de 64 octets sur 25 Gbit/s, la sérialisation dure <code>84 octets × 8 / 25 Gbit/s ≈ 27 ns</code> (preamble + IFG inclus) ; sur 10 Gbit/s, ~67 ns. En store-and-forward, la NIC attend la trame complète avant de la présenter au pipeline ; en cut-through, elle commence à transmettre après quelques dizaines d'octets, ce qui réduit la latence de manière significative sur les gros paquets mais expose aux erreurs de trame.</li>
+<li><strong>Parser et classification</strong> : extraction des en-têtes, calcul du hash RSS (Toeplitz sur les 4-tuples), filtres (MAC, VLAN, ntuple, flow director, aRFS), compteurs, politiques de priorité/PFC. C'est aussi le point où la NIC peut marquer, échantillonner (sFlow/ERSPAN) ou horodater matériellement.</li>
+<li><strong>Fetch des descripteurs et DMA</strong> : la NIC lit les descripteurs d'un ring, effectue les écritures DMA des données dans les buffers, puis écrit des descripteurs de complétion (writeback) avec le statut et la longueur. Les écritures PCIe sont <em>posted</em> : le CPU ne les attend pas, mais leur ordre et leur cohérence sont garantis par des barrières et le writeback du descripteur.</li>
+<li><strong>Signalement</strong> : MSI-X (message signalled interrupt) déclenche une vectorielle par queue, ou bien la NIC attend un délai de coalescing. Si l'interruption est désactivée (mode NAPI), le polleur découvre les complétions sans attendre.</li>
+<li><strong>Transmission</strong> : l'application remplit un buffer, le driver construit un descripteur Tx (souvent avec checksum offload, segmentation TSO), sonne la porte (doorbell MMIO), la NIC lit les données par DMA via PCIe, les segmente, ajoute les en-têtes et transmet. La complétion Tx revient plus tard ; un nettoyage tardif peut saturer les queues d'émission (<code>tx_timeout</code>, <code>tx_dropped</code>).</li>
+</ol>
+<p>Le <strong>PCIe</strong> est un lien commuté : chaque transaction a un coût (TLP, complétion, crédits) et la bande utile dépend de la génération et de la largeur (<code>Gen3 x8 ≈ 7,9 Go/s</code>, <code>Gen4 x16 ≈ 31,5 Go/s</code> avec l'encodage 128b/130b). À 100 Gbit/s plein duplex (12,5 Go/s par direction), il faut au moins Gen4 x8 ou Gen5 x4, et le trafic mémoire (descripteurs, données, writeback) s'ajoute. Vérifiez <code>LnkSta</code> avec <code>lspci -vv</code> plutôt que la capacité du slot, et évitez de partager la zone PCIe avec un GPU ou du stockage bavard.</p>
+<h3 id="202-descripteurs-rings-et-dma-mecanique-et-pieges">2.0.2 Descripteurs, rings et DMA : mécanique et pièges</h3>
+<p>Un <strong>ring</strong> est un tableau circulaire de descripteurs avec deux index : le producteur (NIC en Rx, driver en Tx) avance et écrit, le consommateur (driver en Rx, NIC en Tx) lit puis rend le descripteur. La communication se fait par un bit de propriété et une porte (doorbell). Un descripteur typique fait 16 ou 32 octets ; pour 4 096 entrées, le ring pèse 64–128 Ko, ce qui impacte le cache et la TLB lorsque le driver le parcourt.</p>
+<p>Points d'implémentation et pièges :</p>
+<ul>
+<li><strong>Buffers Rx séparés des descripteurs</strong> : un MTU 1 500 tient dans 2 Ko (page order-0) ; un jumbo 9 000 exige ~16 Ko ou des buffers composés, ce qui complique le chemin et peut casser timestamping ou GRO. Choisissez le MTU selon le plus petit paquet critique et les switchs traversés.</li>
+<li><strong>Refill</strong> : rendre rapidement les descripteurs consommés. Un refill en rafale vide le ring et la NIC jette des paquets (<code>rx_no_buffer_count</code>, <code>rx_missed_errors</code>, <code>rx_out_of_buffer</code>) ; un refill trop agressif coûte du CPU. Les page pools et buffers recyclés réduisent ce coût.</li>
+<li><strong>DMA mapping</strong> : avec IOMMU, des mappings courts et nombreux remplissent l'IOTLB et provoquent des <em>miss</em> coûteux. Réutiliser des buffers pré-mappés est souvent plus décisif qu'un réglage de coalescing.</li>
+<li><strong>Bundles et alignement</strong> : les pilotes récents regroupent plusieurs paquets par descripteur (stride/multi-buffer) pour amortir le fetch, au prix de mémoire et d'un changement de localisation des timestamps. Un ring aligné sur les lignes de cache évite le <em>false sharing</em> entre producteur et consommateur.</li>
+</ul>
+<h3 id="203-rss-rps-rfs-xps-arfs-qui-decide-de-la-queue-et-du-cur">2.0.3 RSS, RPS, RFS, XPS, aRFS : qui décide de la queue et du cœur</h3>
+<ul>
+<li><strong>RSS</strong> (matériel) : la NIC calcule un hash Toeplitz (généralement) et choisit une queue via la <strong>RETA</strong> (indirection table). Un flux TCP ou UDP garde la même queue tant que la table ne change pas ; les paquets d'un même flux restent ordonnés. Vérifiez la table avec <code>ethtool -x &lt;if&gt;</code> et la taille avec <code>ethtool -l &lt;if&gt;</code>. Un nombre de queues plus petit que les cœurs, ou une RETA biaisée, concentre les flux.</li>
+<li><strong>RPS</strong> (logiciel) : si la NIC n'a pas assez de queues, le driver/NAPI répartit les paquets vers les cœurs via <code>/sys/class/net/&lt;if&gt;/queues/rx-*/rps_cpus</code>. RPS coûte une IPI et un passage de <code>sk_buff</code> entre cœurs : utile pour le débit, souvent nuisible pour la latence. Sur un flux critique, préférez régler RSS et l'affinité plutôt que d'empiler RPS.</li>
+<li><strong>RFS</strong> : oriente RPS vers le cœur qui a traité le flux (table de flux <code>/proc/sys/net/core/rps_flow_cnt</code>), ce qui améliore la localité du cache applicatif. Utile sur un serveur multi-flux, inutile ou contre-productif sur un flux unique et critique.</li>
+<li><strong>aRFS</strong> : variante matérielle de RFS (programmation de règles dans la NIC), supportée par certains couples NIC/kernel ; son activation dépend du pilote et du firmware.</li>
+<li><strong>XPS</strong> : choisit la queue Tx et le cœur en fonction du socket émetteur (<code>/sys/class/net/&lt;if&gt;/queues/tx-*/xps_cpus</code>). Sur un flux d'ordres, XPS évite qu'un thread sur le nœud 0 utilise une queue Tx rattachée au nœud 1. Vérifiez que les tables XPS correspondent aux cœurs réels et ne se recouvrent pas.</li>
+<li><strong>Hash et polarisation</strong> : plusieurs flux peuvent tomber sur la même queue par hasard (collision) ou parce que leurs 4-tuples sont identiques (NAT, même port source). Mesurez la distribution par queue (<code>ethtool -S</code> par queue si disponible, ou compteurs eBPF), pas seulement le total. Un flux critique peut être explicitement épinglé par une règle ntuple/flow director si le pilote le permet, avec un plan de repli.</li>
+</ul>
+<h3 id="204-irq-msi-x-napi-et-affinite">2.0.4 IRQ, MSI-X, NAPI et affinité</h3>
+<p>Chaque queue dispose d'un vecteur MSI-X ; <code>/proc/interrupts</code> montre les lignes <code>eth0-TxRx-0</code>, <code>mlx5_comp0@pci:...</code> etc. Vérifiez trois choses : l'IRQ est-elle activée sur le bon CPU (<code>smp_affinity_list</code> et l'affinité effective), le CPU est-il sur le même nœud NUMA que la NIC et la mémoire, et le taux d'IRQ par seconde est-il compatible avec le budget CPU. <code>irqbalance</code> déplace périodiquement les IRQ pour équilibrer la charge ; sur un chemin critique, il peut défaire un placement soigneux au milieu d'une session. Désactivez-le pour les IRQ concernées ou utilisez <code>IRQBALANCE_BANNED_INTERRUPTS</code>.</p>
+<p><strong>NAPI</strong> alterne : à la première interruption, le driver désactive l'IRQ de la queue et planifie une <em>softirq</em> (<code>NET_RX_SOFTIRQ</code>). Le polleur récupère les paquets jusqu'à épuisement du budget (<code>net.core.netdev_budget</code>, défaut 300 par passage, et <code>netdev_budget_usecs</code> ~2 ms) puis réactive l'IRQ. Si le budget est atteint avant que le ring soit vide, <code>softnet_stat</code> incrémente <code>time_squeeze</code> : c'est le signe d'un CPU qui ne suit pas, même si le débit moyen semble tenir. Si le travail dépasse le contexte softirq, il bascule sur <code>ksoftirqd/N</code>, ce qui ajoute de l'ordonnancement et de la latence. Répartir les IRQ sur des cœurs dédiés évite que le softirq entre en concurrence avec l'application.</p>
+<p><code>/proc/net/softnet_stat</code> contient une ligne par CPU avec des colonnes hexadécimales : processed, dropped, time_squeeze, cpu_collision, received_rps, flow_limit_count, puis des compteurs plus récents. Lire <code>dropped</code> et <code>time_squeeze</code> en premier ; un <code>dropped</code> non nul sur un CPU actif est un incident, pas un détail. <code>cpu_collision</code> signale une contention sur la réception.</p>
+<h3 id="205-coalescing-busy-polling-et-reglages-associes">2.0.5 Coalescing, busy polling et réglages associés</h3>
+<p>Le <strong>coalescing</strong> (interrupt moderation) regroupe les complétions avant d'interrompre : <code>rx-usecs</code>, <code>rx-frames</code>, <code>rx-usecs-irq</code>, <code>tx-usecs</code>, <code>adaptive-rx</code>. Plus les valeurs sont élevées, moins il y a d'IRQ (CPU économisé, débit meilleur) et plus la latence du premier paquet augmente. Sur un flux critique, commencez par <code>rx-usecs 0</code> (ou la plus petite valeur supportée) et <code>adaptive-rx off</code>, mesurez le CPU et la latence, puis remontez progressivement si le CPU sature. Attention : certains pilotes ignorent ou bornent les valeurs ; vérifiez <code>ethtool -c</code> après écriture et <code>ethtool -C</code> pour modifier, et testez le comportement au redémarrage (les réglages ne sont pas toujours persistants).</p>
+<p>Le <strong>busy polling</strong> (<code>SO_BUSY_POLL</code> par socket, <code>net.core.busy_poll</code>/<code>busy_read</code> globaux, <code>napi_defer_hard_irqs</code> et <code>gro_flush_timeout</code> côté driver) fait attendre le thread applicatif ou le kernel dans une boucle de poll pendant un temps borné. Effets :</p>
+<ul>
+<li>Latence de réveil réduite (pas d'IRQ ni de migration de tâche à attendre).</li>
+<li>CPU consommé même à vide ; sur un cœur isolé et dédié, c'est acceptable, sur un cœur partagé c'est nuisible.</li>
+<li>Interaction avec le coalescing : si l'IRQ est différée et que le thread poll, le paquet peut être traité avant l'IRQ ; si le thread ne poll pas (socket non configuré), le paquet attend le délai de coalescing. Configurez les deux ensemble.</li>
+<li><code>SO_BUSY_POLL</code> ne s'applique qu'aux réceptions sur le socket ; pour l'émission, le coût est dans le chemin <code>sendmsg</code> et le driver, pas dans le busy poll.</li>
+</ul>
+<h3 id="206-numa-memoire-et-iommu-en-pratique">2.0.6 NUMA, mémoire et IOMMU en pratique</h3>
+<p>La NIC est rattachée à un complexe racine PCIe qui appartient à un nœud NUMA. Vérifiez <code>cat /sys/class/net/&lt;if&gt;/device/numa_node</code> (peut valoir -1 si l'information n'est pas exposée) et la topologie via <code>lstopo</code>. Les buffers DMA, les rings et les buffers applicatifs doivent être alloués sur ce nœud ; un accès mémoire distant ajoute latence et consomme de la bande passante inter-socket. <code>numactl --localalloc</code> ou <code>mbind</code>/<code>set_mempolicy</code> aident, mais le <strong>first-touch</strong> détermine le placement des pages anonymes : allouez et touchez les buffers depuis le thread qui les utilisera. Les transparent huge pages réduisent les défauts de page et la pression TLB ; vérifiez qu'elles ne créent pas de pauses de compaction (<code>/proc/vmstat</code>, <code>compact_stall</code>). La bande passante mémoire agrégée peut être un plafond avant le PCIe : un cœur à 3 GHz ne traite pas plus de paquets que la mémoire ne peut en fournir.</p>
+<p>L'<strong>IOMMU</strong> (VT-d/AMD-Vi) traduit les adresses DMA : il apporte l'isolation et permet le VFIO, au prix de marches de tables et d'invalidations IOTLB. Mappings persistants et caches IOTLB dimensionnés limitent le surcoût. Le mode <code>iommu=pt</code> réduit le coût mais retire la protection : ne l'activez qu'avec une analyse de menace explicite. Une faute DMAR/IOTLB dans <code>dmesg</code> est un bug de mapping ou une attaque, jamais un réglage de performance ; ne désactivez pas l'IOMMU sur une machine multi-tenant ou exposée.</p>
 <h2 id="21-rings-drops-et-diagnostic">2.1 Rings, drops et diagnostic</h2>
 <p>Un ring trop petit provoque des <strong>drops</strong> au niveau NIC ou kernel (<code>rx_missed_errors</code>, <code>rx_no_buffer_count</code>, <code>rx_dropped</code>, <code>tx_dropped</code>). Un ring trop grand augmente la latence de queue et la mémoire. Dimensionnez selon le débit en rafale et le temps de traitement, puis surveillez les compteurs. <code>ethtool -S &lt;if&gt;</code> expose les compteurs du pilote ; <code>ip -s link</code> et <code>ss -ti</code> complètent la vision. Un drop peut être silencieux pour l'application : un flux de market data qui saute un numéro de séquence est déjà un incident.</p>
 <p>Commandes de diagnostic (à adapter au pilote et au laboratoire) :</p>
@@ -499,6 +561,157 @@ cat /sys/class/net/eth0/device/numa_node
 numactl -H
 </code></pre>
 <p>Un <strong>IRQ imbalance</strong> se voit dans <code>/proc/interrupts</code> : une queue reçoit beaucoup plus que les autres, ou toutes les IRQ tombent sur le CPU 0. Vérifiez que <code>irqbalance</code> ne déplace pas les IRQ critiques, ou fixez l'affinité manuellement. Pour les flux critiques, isolez les cœurs (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>) et dédiez un cœur au polling. Ne mélangez pas sur le même cœur l'IRQ, le thread applicatif et les tâches système.</p>
+<h3 id="211-dimensionner-un-ring-avec-des-chiffres">2.1.1 Dimensionner un ring avec des chiffres</h3>
+<p>Un ring de <code>N</code> descripteurs de <code>B</code> octets absorbe une rafale d'environ <code>N×B</code>. Avec <code>R</code> le débit de traitement, le temps de vidange est <code>N×B/R</code>. Exemple : 4 096 × 2 Ko = 8 Mo, vidés en ~6,2 ms à 1,3 Go/s. Si la NIC reçoit 1,25 Go/s (10 Gbit/s) et que le traitement absorbe 1,0 Go/s, le ring se remplit en <code>8 Mo / 0,25 Go/s = 32 ms</code> avant le premier drop : c'est la marge achetée. À 25 Gbit/s (3,125 Go/s) avec le même traitement de 1,0 Go/s, la marge tombe à <code>8 Mo / 2,125 Go/s ≈ 3,8 ms</code> ; avec 512 descripteurs (1 Mo), elle est 8 fois plus faible. Pour la latence, préférez 512–2 048 descripteurs avec polling et IRQ dédiée ; pour les rafales, 2 048–4 096 avec un CPU qui suit. Surveillez l'occupation du ring plutôt que sa taille : un ring à moitié plein double l'attente. <code>ethtool -G</code> peut être arrondi ou refusé : relisez <code>ethtool -g</code> et vérifiez le nombre de queues (<code>ethtool -l</code>).</p>
+<h3 id="212-lire-les-compteurs-de-drops-sans-se-tromper">2.1.2 Lire les compteurs de drops sans se tromper</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Compteur</th>
+<th>Où</th>
+<th>Signification</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rx_missed_errors</code></td>
+<td><code>ethtool -S</code>, <code>ip -s link</code></td>
+<td>FIFO/ring Rx plein, paquet non écrit</td>
+<td>Agrandir ring, réduire coalescing, vérifier CPU/IRQ</td>
+</tr>
+<tr>
+<td><code>rx_no_buffer_count</code> / <code>rx_out_of_buffer</code></td>
+<td><code>ethtool -S</code> (nom variant)</td>
+<td>Pas de buffer/descripteur libre au moment de l'arrivée</td>
+<td>Refill, page pool, ring, affinity</td>
+</tr>
+<tr>
+<td><code>rx_dropped</code></td>
+<td><code>/sys/class/net/*/statistics/</code></td>
+<td>Drop dans la pile kernel (protocole, socket, mémoire)</td>
+<td>Vérifier <code>netstat -s</code>, <code>ss</code>, mémoire, rmem</td>
+</tr>
+<tr>
+<td><code>rx_fifo_errors</code></td>
+<td><code>ethtool -S</code>/<code>ip -s link</code></td>
+<td>Débordement FIFO NIC</td>
+<td>Ring, lien, pause frames, débit</td>
+</tr>
+<tr>
+<td><code>rx_crc_errors</code> / <code>rx_length_errors</code></td>
+<td><code>ethtool -S</code></td>
+<td>Erreur physique/trame</td>
+<td>Câble, SFP, MTU, pause</td>
+</tr>
+<tr>
+<td><code>tx_dropped</code> / <code>tx_timeout</code></td>
+<td><code>ethtool -S</code>, <code>dmesg</code></td>
+<td>Queue Tx saturée ou bloquée</td>
+<td><code>ethtool -g</code>, qdisc, complétions Tx, driver</td>
+</tr>
+<tr>
+<td><code>time_squeeze</code></td>
+<td><code>/proc/net/softnet_stat</code> (colonne 3)</td>
+<td>Budget NAPI épuisé avant ring vidé</td>
+<td>Plus de CPU/queues, budget, coalescing</td>
+</tr>
+<tr>
+<td><code>dropped</code> (softnet)</td>
+<td><code>/proc/net/softnet_stat</code> (colonne 2)</td>
+<td>Backlog plein / CPU en retard</td>
+<td>Affinité, charge, RPS, ring</td>
+</tr>
+</tbody>
+</table></div>
+<p>Règle de lecture : un drop isolé au démarrage ou lors d'un flap est bénin ; un drop qui croît pendant la session ou qui s'accompagne d'un <code>time_squeeze</code> croissant est un incident. Corrélez toujours le compteur avec le débit et le CPU au même instant, sinon vous ne distinguez pas une rafale d'une saturation lente.</p>
+<h3 id="213-matrice-de-reglage-par-profil">2.1.3 Matrice de réglage par profil</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Coalescing</th>
+<th>Ring</th>
+<th>RSS/RPS</th>
+<th>IRQ</th>
+<th>Busy poll</th>
+<th>Isolation</th>
+<th>MTU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market data ultra-faible latence</td>
+<td><code>rx-usecs 0</code>, adaptive off</td>
+<td>512–1 024</td>
+<td>RSS 1 flux/queue, RPS off</td>
+<td>1 IRQ/queue, cœur dédié</td>
+<td>Oui, cœur dédié</td>
+<td><code>isolcpus</code>, <code>nohz_full</code></td>
+<td>1 500 (aligné switch)</td>
+</tr>
+<tr>
+<td>Ordres (latence + fiabilité)</td>
+<td>faible ou 0</td>
+<td>1 024–2 048</td>
+<td>RSS, RFS off, XPS aligné</td>
+<td>dédiée, pas d'irqbalance</td>
+<td>souvent oui</td>
+<td>isolement partiel</td>
+<td>1 500</td>
+</tr>
+<tr>
+<td>Market data en rafale</td>
+<td>faible, adaptatif</td>
+<td>2 048–4 096</td>
+<td>RSS + 1 queue/CPU</td>
+<td>dédiée</td>
+<td>selon CPU</td>
+<td>oui sur cœurs critiques</td>
+<td>1 500</td>
+</tr>
+<tr>
+<td>Débit bulk / replay</td>
+<td>modéré/haut</td>
+<td>4 096</td>
+<td>RSS + RPS/RFS</td>
+<td>partagée équilibrée</td>
+<td>non</td>
+<td>non</td>
+<td>1 500 ou jumbo si tout le chemin</td>
+</tr>
+<tr>
+<td>VM / conteneur</td>
+<td>par défaut ou modéré</td>
+<td>défaut</td>
+<td>RSS dans la VM, RPS si besoin</td>
+<td>passthrough/VF</td>
+<td>non</td>
+<td>selon hyperviseur</td>
+<td>aligné</td>
+</tr>
+<tr>
+<td>Observabilité/diagnostic</td>
+<td>modéré</td>
+<td>défaut</td>
+<td>défaut</td>
+<td>non isolée</td>
+<td>non</td>
+<td>non</td>
+<td>1 500</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque changement doit être testé seul, avec la même charge et un rollback. Une matrice n'est pas une recette : un pilote peut ignorer une option, et le meilleur réglage dépend du firmware et du switch.</p>
+<h3 id="214-cas-de-panne-typiques-et-diagnostic">2.1.4 Cas de panne typiques et diagnostic</h3>
+<ul>
+<li><strong>IRQ toutes sur le CPU 0</strong> : vérifiez <code>/proc/interrupts</code>, <code>effective_affinity_list</code> et <code>irqbalance</code> ; corrigez par <code>smp_affinity_list</code>.</li>
+<li><strong>Drops NIC à CPU 40 %</strong> : IRQ concentrées, ring trop petit pour une rafale, refill en retard, ou pause frames/pertes physiques. Vérifiez la répartition par cœur, <code>ethtool -S</code>, puis <code>softnet_stat</code>.</li>
+<li><strong>Pics réguliers toutes les N ms</strong> : coalescing, watchdog, <code>irqbalance</code>, kswapd ou tâche périodique (monitoring, KVM). Corrélez avec <code>mpstat</code>, <code>perf sched</code> et les logs.</li>
+<li><strong>Latence croissante avec les flux ou les queues</strong> : collisions RSS, RFS saturé, verrous, accès NUMA distants ou saturation PCIe/mémoire. Comparez cœurs, nœuds et distribution par queue.</li>
+<li><strong>Paquets manquants silencieux ou <code>tx_timeout</code></strong> : ajoutez une vérification de séquence applicative ; pour Tx, inspectez <code>dmesg</code>, <code>ethtool -S</code> et <code>tc -s qdisc show dev &lt;if&gt;</code>.</li>
+<li><strong>Bonding/teaming</strong> : au basculement, la queue critique peut suivre un slave mal réglé ; testez le failover et documentez chaque slave.</li>
+</ul>
 <h2 id="22-tp-2-audit-rss-irq-et-equilibrage">2.2 TP 2 — Audit RSS, IRQ et équilibrage</h2>
 <p><strong>Objectif</strong> : à partir d'un relevé synthétique, calculer la charge par CPU, détecter un déséquilibre et proposer une nouvelle affinité.</p>
 <pre><code class="language-python">from __future__ import annotations

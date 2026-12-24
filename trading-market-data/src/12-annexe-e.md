@@ -163,3 +163,32 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 **Cas 1** : causes possibles : perte multicast, buffer, filtre, désynchronisation, switch, redémarrage. Contrôles : séquence, gap, fraîcheur, état du carnet, compteurs NIC/switch. Réponse : marquer le carnet incomplet, bloquer les décisions, demander un snapshot, alerter le risk, envisager le kill switch, communiquer. Corrections : surveillance des gaps, récupération automatique bornée, tests de perte, runbook, preuves.
 
 **Cas 2** : sans idempotence, le retry crée un deuxième ordre. Actions : activer le kill switch pour les nouveaux ordres, conserver les annulations et la réconciliation, identifier les deux ordres, interroger la venue, corriger la position avec validation et trace. Prévention : `ClOrdID` stable, cache persistant, tests de reconnexion, réconciliation automatique, runbook et revue.
+
+## E.9 Cas supplémentaires — corrigés détaillés
+
+Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice d'équipe. Ils ne modifient ni la durée de 2 h ni le format de 100 points de l'examen principal. Pour chaque cas, la correction valorise le raisonnement, l'ordre des actions, la préservation des preuves et la prévention ; les points indiqués sont une proposition de barème.
+
+### Cas 3 — Le risk indisponible en pleine séance (20 points)
+
+**Énoncé** : à 11:40, le heartbeat du service de risk disparaît. Les stratégies continuent d'envoyer des ordres ; la passerelle accepte car le cache de limites local est encore présent. Douze secondes plus tard, l'astreinte constate que le risk principal est arrêté et que le risk de secours n'a jamais été testé. Le book est calme mais une annonce macroéconomique est prévue dans dix minutes.
+
+**Corrigé attendu** :
+
+1. **Qualification et containment (6 pts)** : identifier l'impact (aucun contrôle dynamique de position/notionnel), l'heure de perte, les stratégies concernées, les ordres envoyés depuis la panne et les positions projetées. Utiliser le kill switch pour bloquer les nouveaux ordres, tout en laissant annulations, statuts et réconciliation. Ne pas s'appuyer sur le cache local comme preuve de contrôle si sa fraîcheur ou sa version n'est pas vérifiée (2 pts pour le kill switch et les opérations conservées, 2 pts pour l'identification du périmètre, 2 pts pour la préservation des logs et de l'état).
+2. **Décision risk (7 pts)** : choisir entre attendre la reprise, basculer sur un risk de secours testé, ou utiliser des limites statiques bornées avec validation humaine. Justifier selon l'impact, la durée et la proximité de l'annonce. Réduire le périmètre (symboles/stratégies) et les limites si la reprise n'est pas immédiate. Vérifier la version de configuration, l'horloge et les positions avant toute reprise. Ranger explicitement l'option « continuer avec le cache sans contrôle » comme inacceptable sans analyse et plafond (3 pts décision argumentée, 2 pts limites/périmètre, 2 pts vérifications avant reprise).
+3. **Reprise et preuves (7 pts)** : ne rouvrir qu'après heartbeat stable, réconciliation des ordres envoyés pendant la panne, contrôle des positions et test du risk. Conserver la chronologie, les messages, les logs, l'état du cache, la configuration et la décision signée. Post-mortem : pourquoi le risk de secours n'était pas testé, pourquoi la bascule n'est pas automatique ou encadrée, comment détecter plus vite. Actions : redondance testée, watchdog avec alerte, mode fail-closed ou limites statiques documentées, exercice de bascule (3 pts reprise contrôlée, 2 pts preuves, 2 pts actions préventives).
+
+### Cas 4 — La clé de session dans les logs (20 points)
+
+**Énoncé** : un développeur découvre qu'un champ `RawMessage` contenant la clé de session FIX apparaît dans les logs de debug d'un service de supervision. Les logs sont conservés 30 jours sur un serveur accessible à l'équipe d'exploitation. Aucune alerte n'a été déclenchée.
+
+**Corrigé attendu** :
+
+1. **Évaluation (5 pts)** : qualifier l'exposition (secret, durée, nombre de lecteurs, accès externes éventuels, utilisation de la clé), considérer la clé comme compromise, identifier les sessions et comptes concernés, vérifier si des ordres ont été envoyés pendant la période (2 pts qualification, 2 pts périmètre, 1 pt horodatage/domaine).
+2. **Confinement (5 pts)** : révoquer et rotationner la clé avec la procédure de double secret ou une fenêtre de bascule ; invalider les sessions concernées si nécessaire ; examiner les journaux de session et d'ordres ; activer le kill switch si activité suspecte ; restreindre l'accès au serveur de logs et préserver les preuves (2 pts révocation/rotation, 2 pts examen des ordres, 1 pt preuves).
+3. **Correction et prévention (7 pts)** : supprimer le log du champ sensible, activer la masquage par défaut, revoir les niveaux de log en production, réduire la rétention des logs de debug, restreindre l'accès et chiffrer, ajouter un scan de secrets dans le code et les logs, tester la détection d'accès au coffre et d'exfiltration, ajouter une alerte sur l'usage anormal de la clé. Documenter la leçon : les logs de debug sont un actif sensible (3 pts correction immédiate, 2 pts contrôles de prévention, 2 pts détection/test).
+4. **Preuves et notification (3 pts)** : dossier d'incident, chronologie, décisions, hashes des logs, accès au serveur, notification conformité/sécurité selon la politique, actions avec propriétaires et échéances.
+
+### Barème indicatif des cas supplémentaires
+
+Chaque cas est noté sur 20 points avec la même logique que l'examen : 40 % pour le diagnostic et la qualification, 35 % pour la décision et les actions immédiates, 25 % pour les preuves et la prévention. Un cas supplémentaire réussi exige au moins un mécanisme correct, une action ordonnée, une preuve conservée et une mesure préventive testable. Une réponse qui propose de désactiver le risk, le kill switch ou les annulations sans analyse de risque documentée perd les points de sécurité et de décision.

@@ -19,6 +19,63 @@ Le **coalescing** regroupe plusieurs paquets avant d'interrompre le CPU : il am�
 
 **NUMA** : la NIC est attachée à un nœud PCIe ; la mémoire, les queues et les threads doivent être sur le même nœud pour éviter les accès distants. Vérifiez `lstopo`, `numactl -H`, `cat /sys/class/net/<if>/device/numa_node`. **IOMMU** protège la DMA et permet le VFIO, mais ajoute parfois de la latence ; mesurez avant de le désactiver, et ne le faites jamais sans analyse de sécurité.
 
+### 2.0.1 Pipeline NIC détaillé
+
+Une NIC moderne se lit comme un pipeline :
+
+1. **PHY/MAC** : sérialisation/désérialisation, FEC, engrais de trame (preamble/SFD), contrôle CRC. Pour un paquet de 64 octets sur 25 Gbit/s, la sérialisation dure `84 octets × 8 / 25 Gbit/s ≈ 27 ns` (preamble + IFG inclus) ; sur 10 Gbit/s, ~67 ns. En store-and-forward, la NIC attend la trame complète avant de la présenter au pipeline ; en cut-through, elle commence à transmettre après quelques dizaines d'octets, ce qui réduit la latence de manière significative sur les gros paquets mais expose aux erreurs de trame.
+2. **Parser et classification** : extraction des en-têtes, calcul du hash RSS (Toeplitz sur les 4-tuples), filtres (MAC, VLAN, ntuple, flow director, aRFS), compteurs, politiques de priorité/PFC. C'est aussi le point où la NIC peut marquer, échantillonner (sFlow/ERSPAN) ou horodater matériellement.
+3. **Fetch des descripteurs et DMA** : la NIC lit les descripteurs d'un ring, effectue les écritures DMA des données dans les buffers, puis écrit des descripteurs de complétion (writeback) avec le statut et la longueur. Les écritures PCIe sont *posted* : le CPU ne les attend pas, mais leur ordre et leur cohérence sont garantis par des barrières et le writeback du descripteur.
+4. **Signalement** : MSI-X (message signalled interrupt) déclenche une vectorielle par queue, ou bien la NIC attend un délai de coalescing. Si l'interruption est désactivée (mode NAPI), le polleur découvre les complétions sans attendre.
+5. **Transmission** : l'application remplit un buffer, le driver construit un descripteur Tx (souvent avec checksum offload, segmentation TSO), sonne la porte (doorbell MMIO), la NIC lit les données par DMA via PCIe, les segmente, ajoute les en-têtes et transmet. La complétion Tx revient plus tard ; un nettoyage tardif peut saturer les queues d'émission (`tx_timeout`, `tx_dropped`).
+
+Le **PCIe** est un lien commuté : chaque transaction a un coût (TLP, complétion, crédits) et la bande utile dépend de la génération et de la largeur (`Gen3 x8 ≈ 7,9 Go/s`, `Gen4 x16 ≈ 31,5 Go/s` avec l'encodage 128b/130b). À 100 Gbit/s plein duplex (12,5 Go/s par direction), il faut au moins Gen4 x8 ou Gen5 x4, et le trafic mémoire (descripteurs, données, writeback) s'ajoute. Vérifiez `LnkSta` avec `lspci -vv` plutôt que la capacité du slot, et évitez de partager la zone PCIe avec un GPU ou du stockage bavard.
+
+### 2.0.2 Descripteurs, rings et DMA : mécanique et pièges
+
+Un **ring** est un tableau circulaire de descripteurs avec deux index : le producteur (NIC en Rx, driver en Tx) avance et écrit, le consommateur (driver en Rx, NIC en Tx) lit puis rend le descripteur. La communication se fait par un bit de propriété et une porte (doorbell). Un descripteur typique fait 16 ou 32 octets ; pour 4 096 entrées, le ring pèse 64–128 Ko, ce qui impacte le cache et la TLB lorsque le driver le parcourt.
+
+Points d'implémentation et pièges :
+
+- **Buffers Rx séparés des descripteurs** : un MTU 1 500 tient dans 2 Ko (page order-0) ; un jumbo 9 000 exige ~16 Ko ou des buffers composés, ce qui complique le chemin et peut casser timestamping ou GRO. Choisissez le MTU selon le plus petit paquet critique et les switchs traversés.
+- **Refill** : rendre rapidement les descripteurs consommés. Un refill en rafale vide le ring et la NIC jette des paquets (`rx_no_buffer_count`, `rx_missed_errors`, `rx_out_of_buffer`) ; un refill trop agressif coûte du CPU. Les page pools et buffers recyclés réduisent ce coût.
+- **DMA mapping** : avec IOMMU, des mappings courts et nombreux remplissent l'IOTLB et provoquent des *miss* coûteux. Réutiliser des buffers pré-mappés est souvent plus décisif qu'un réglage de coalescing.
+- **Bundles et alignement** : les pilotes récents regroupent plusieurs paquets par descripteur (stride/multi-buffer) pour amortir le fetch, au prix de mémoire et d'un changement de localisation des timestamps. Un ring aligné sur les lignes de cache évite le *false sharing* entre producteur et consommateur.
+
+### 2.0.3 RSS, RPS, RFS, XPS, aRFS : qui décide de la queue et du cœur
+
+- **RSS** (matériel) : la NIC calcule un hash Toeplitz (généralement) et choisit une queue via la **RETA** (indirection table). Un flux TCP ou UDP garde la même queue tant que la table ne change pas ; les paquets d'un même flux restent ordonnés. Vérifiez la table avec `ethtool -x <if>` et la taille avec `ethtool -l <if>`. Un nombre de queues plus petit que les cœurs, ou une RETA biaisée, concentre les flux.
+- **RPS** (logiciel) : si la NIC n'a pas assez de queues, le driver/NAPI répartit les paquets vers les cœurs via `/sys/class/net/<if>/queues/rx-*/rps_cpus`. RPS coûte une IPI et un passage de `sk_buff` entre cœurs : utile pour le débit, souvent nuisible pour la latence. Sur un flux critique, préférez régler RSS et l'affinité plutôt que d'empiler RPS.
+- **RFS** : oriente RPS vers le cœur qui a traité le flux (table de flux `/proc/sys/net/core/rps_flow_cnt`), ce qui améliore la localité du cache applicatif. Utile sur un serveur multi-flux, inutile ou contre-productif sur un flux unique et critique.
+- **aRFS** : variante matérielle de RFS (programmation de règles dans la NIC), supportée par certains couples NIC/kernel ; son activation dépend du pilote et du firmware.
+- **XPS** : choisit la queue Tx et le cœur en fonction du socket émetteur (`/sys/class/net/<if>/queues/tx-*/xps_cpus`). Sur un flux d'ordres, XPS évite qu'un thread sur le nœud 0 utilise une queue Tx rattachée au nœud 1. Vérifiez que les tables XPS correspondent aux cœurs réels et ne se recouvrent pas.
+- **Hash et polarisation** : plusieurs flux peuvent tomber sur la même queue par hasard (collision) ou parce que leurs 4-tuples sont identiques (NAT, même port source). Mesurez la distribution par queue (`ethtool -S` par queue si disponible, ou compteurs eBPF), pas seulement le total. Un flux critique peut être explicitement épinglé par une règle ntuple/flow director si le pilote le permet, avec un plan de repli.
+
+### 2.0.4 IRQ, MSI-X, NAPI et affinité
+
+Chaque queue dispose d'un vecteur MSI-X ; `/proc/interrupts` montre les lignes `eth0-TxRx-0`, `mlx5_comp0@pci:...` etc. Vérifiez trois choses : l'IRQ est-elle activée sur le bon CPU (`smp_affinity_list` et l'affinité effective), le CPU est-il sur le même nœud NUMA que la NIC et la mémoire, et le taux d'IRQ par seconde est-il compatible avec le budget CPU. `irqbalance` déplace périodiquement les IRQ pour équilibrer la charge ; sur un chemin critique, il peut défaire un placement soigneux au milieu d'une session. Désactivez-le pour les IRQ concernées ou utilisez `IRQBALANCE_BANNED_INTERRUPTS`.
+
+**NAPI** alterne : à la première interruption, le driver désactive l'IRQ de la queue et planifie une *softirq* (`NET_RX_SOFTIRQ`). Le polleur récupère les paquets jusqu'à épuisement du budget (`net.core.netdev_budget`, défaut 300 par passage, et `netdev_budget_usecs` ~2 ms) puis réactive l'IRQ. Si le budget est atteint avant que le ring soit vide, `softnet_stat` incrémente `time_squeeze` : c'est le signe d'un CPU qui ne suit pas, même si le débit moyen semble tenir. Si le travail dépasse le contexte softirq, il bascule sur `ksoftirqd/N`, ce qui ajoute de l'ordonnancement et de la latence. Répartir les IRQ sur des cœurs dédiés évite que le softirq entre en concurrence avec l'application.
+
+`/proc/net/softnet_stat` contient une ligne par CPU avec des colonnes hexadécimales : processed, dropped, time_squeeze, cpu_collision, received_rps, flow_limit_count, puis des compteurs plus récents. Lire `dropped` et `time_squeeze` en premier ; un `dropped` non nul sur un CPU actif est un incident, pas un détail. `cpu_collision` signale une contention sur la réception.
+
+### 2.0.5 Coalescing, busy polling et réglages associés
+
+Le **coalescing** (interrupt moderation) regroupe les complétions avant d'interrompre : `rx-usecs`, `rx-frames`, `rx-usecs-irq`, `tx-usecs`, `adaptive-rx`. Plus les valeurs sont élevées, moins il y a d'IRQ (CPU économisé, débit meilleur) et plus la latence du premier paquet augmente. Sur un flux critique, commencez par `rx-usecs 0` (ou la plus petite valeur supportée) et `adaptive-rx off`, mesurez le CPU et la latence, puis remontez progressivement si le CPU sature. Attention : certains pilotes ignorent ou bornent les valeurs ; vérifiez `ethtool -c` après écriture et `ethtool -C` pour modifier, et testez le comportement au redémarrage (les réglages ne sont pas toujours persistants).
+
+Le **busy polling** (`SO_BUSY_POLL` par socket, `net.core.busy_poll`/`busy_read` globaux, `napi_defer_hard_irqs` et `gro_flush_timeout` côté driver) fait attendre le thread applicatif ou le kernel dans une boucle de poll pendant un temps borné. Effets :
+
+- Latence de réveil réduite (pas d'IRQ ni de migration de tâche à attendre).
+- CPU consommé même à vide ; sur un cœur isolé et dédié, c'est acceptable, sur un cœur partagé c'est nuisible.
+- Interaction avec le coalescing : si l'IRQ est différée et que le thread poll, le paquet peut être traité avant l'IRQ ; si le thread ne poll pas (socket non configuré), le paquet attend le délai de coalescing. Configurez les deux ensemble.
+- `SO_BUSY_POLL` ne s'applique qu'aux réceptions sur le socket ; pour l'émission, le coût est dans le chemin `sendmsg` et le driver, pas dans le busy poll.
+
+### 2.0.6 NUMA, mémoire et IOMMU en pratique
+
+La NIC est rattachée à un complexe racine PCIe qui appartient à un nœud NUMA. Vérifiez `cat /sys/class/net/<if>/device/numa_node` (peut valoir -1 si l'information n'est pas exposée) et la topologie via `lstopo`. Les buffers DMA, les rings et les buffers applicatifs doivent être alloués sur ce nœud ; un accès mémoire distant ajoute latence et consomme de la bande passante inter-socket. `numactl --localalloc` ou `mbind`/`set_mempolicy` aident, mais le **first-touch** détermine le placement des pages anonymes : allouez et touchez les buffers depuis le thread qui les utilisera. Les transparent huge pages réduisent les défauts de page et la pression TLB ; vérifiez qu'elles ne créent pas de pauses de compaction (`/proc/vmstat`, `compact_stall`). La bande passante mémoire agrégée peut être un plafond avant le PCIe : un cœur à 3 GHz ne traite pas plus de paquets que la mémoire ne peut en fournir.
+
+L'**IOMMU** (VT-d/AMD-Vi) traduit les adresses DMA : il apporte l'isolation et permet le VFIO, au prix de marches de tables et d'invalidations IOTLB. Mappings persistants et caches IOTLB dimensionnés limitent le surcoût. Le mode `iommu=pt` réduit le coût mais retire la protection : ne l'activez qu'avec une analyse de menace explicite. Une faute DMAR/IOTLB dans `dmesg` est un bug de mapping ou une attaque, jamais un réglage de performance ; ne désactivez pas l'IOMMU sur une machine multi-tenant ou exposée.
+
 ## 2.1 Rings, drops et diagnostic
 
 Un ring trop petit provoque des **drops** au niveau NIC ou kernel (`rx_missed_errors`, `rx_no_buffer_count`, `rx_dropped`, `tx_dropped`). Un ring trop grand augmente la latence de queue et la mémoire. Dimensionnez selon le débit en rafale et le temps de traitement, puis surveillez les compteurs. `ethtool -S <if>` expose les compteurs du pilote ; `ip -s link` et `ss -ti` complètent la vision. Un drop peut être silencieux pour l'application : un flux de market data qui saute un numéro de séquence est déjà un incident.
@@ -38,6 +95,47 @@ numactl -H
 ```
 
 Un **IRQ imbalance** se voit dans `/proc/interrupts` : une queue reçoit beaucoup plus que les autres, ou toutes les IRQ tombent sur le CPU 0. Vérifiez que `irqbalance` ne déplace pas les IRQ critiques, ou fixez l'affinité manuellement. Pour les flux critiques, isolez les cœurs (`isolcpus`, `nohz_full`, `rcu_nocbs`) et dédiez un cœur au polling. Ne mélangez pas sur le même cœur l'IRQ, le thread applicatif et les tâches système.
+
+### 2.1.1 Dimensionner un ring avec des chiffres
+
+Un ring de `N` descripteurs de `B` octets absorbe une rafale d'environ `N×B`. Avec `R` le débit de traitement, le temps de vidange est `N×B/R`. Exemple : 4 096 × 2 Ko = 8 Mo, vidés en ~6,2 ms à 1,3 Go/s. Si la NIC reçoit 1,25 Go/s (10 Gbit/s) et que le traitement absorbe 1,0 Go/s, le ring se remplit en `8 Mo / 0,25 Go/s = 32 ms` avant le premier drop : c'est la marge achetée. À 25 Gbit/s (3,125 Go/s) avec le même traitement de 1,0 Go/s, la marge tombe à `8 Mo / 2,125 Go/s ≈ 3,8 ms` ; avec 512 descripteurs (1 Mo), elle est 8 fois plus faible. Pour la latence, préférez 512–2 048 descripteurs avec polling et IRQ dédiée ; pour les rafales, 2 048–4 096 avec un CPU qui suit. Surveillez l'occupation du ring plutôt que sa taille : un ring à moitié plein double l'attente. `ethtool -G` peut être arrondi ou refusé : relisez `ethtool -g` et vérifiez le nombre de queues (`ethtool -l`).
+
+### 2.1.2 Lire les compteurs de drops sans se tromper
+
+| Compteur | Où | Signification | Action |
+|---|---|---|---|
+| `rx_missed_errors` | `ethtool -S`, `ip -s link` | FIFO/ring Rx plein, paquet non écrit | Agrandir ring, réduire coalescing, vérifier CPU/IRQ |
+| `rx_no_buffer_count` / `rx_out_of_buffer` | `ethtool -S` (nom variant) | Pas de buffer/descripteur libre au moment de l'arrivée | Refill, page pool, ring, affinity |
+| `rx_dropped` | `/sys/class/net/*/statistics/` | Drop dans la pile kernel (protocole, socket, mémoire) | Vérifier `netstat -s`, `ss`, mémoire, rmem |
+| `rx_fifo_errors` | `ethtool -S`/`ip -s link` | Débordement FIFO NIC | Ring, lien, pause frames, débit |
+| `rx_crc_errors` / `rx_length_errors` | `ethtool -S` | Erreur physique/trame | Câble, SFP, MTU, pause |
+| `tx_dropped` / `tx_timeout` | `ethtool -S`, `dmesg` | Queue Tx saturée ou bloquée | `ethtool -g`, qdisc, complétions Tx, driver |
+| `time_squeeze` | `/proc/net/softnet_stat` (colonne 3) | Budget NAPI épuisé avant ring vidé | Plus de CPU/queues, budget, coalescing |
+| `dropped` (softnet) | `/proc/net/softnet_stat` (colonne 2) | Backlog plein / CPU en retard | Affinité, charge, RPS, ring |
+
+Règle de lecture : un drop isolé au démarrage ou lors d'un flap est bénin ; un drop qui croît pendant la session ou qui s'accompagne d'un `time_squeeze` croissant est un incident. Corrélez toujours le compteur avec le débit et le CPU au même instant, sinon vous ne distinguez pas une rafale d'une saturation lente.
+
+### 2.1.3 Matrice de réglage par profil
+
+| Profil | Coalescing | Ring | RSS/RPS | IRQ | Busy poll | Isolation | MTU |
+|---|---|---|---|---|---|---|---|
+| Market data ultra-faible latence | `rx-usecs 0`, adaptive off | 512–1 024 | RSS 1 flux/queue, RPS off | 1 IRQ/queue, cœur dédié | Oui, cœur dédié | `isolcpus`, `nohz_full` | 1 500 (aligné switch) |
+| Ordres (latence + fiabilité) | faible ou 0 | 1 024–2 048 | RSS, RFS off, XPS aligné | dédiée, pas d'irqbalance | souvent oui | isolement partiel | 1 500 |
+| Market data en rafale | faible, adaptatif | 2 048–4 096 | RSS + 1 queue/CPU | dédiée | selon CPU | oui sur cœurs critiques | 1 500 |
+| Débit bulk / replay | modéré/haut | 4 096 | RSS + RPS/RFS | partagée équilibrée | non | non | 1 500 ou jumbo si tout le chemin |
+| VM / conteneur | par défaut ou modéré | défaut | RSS dans la VM, RPS si besoin | passthrough/VF | non | selon hyperviseur | aligné |
+| Observabilité/diagnostic | modéré | défaut | défaut | non isolée | non | non | 1 500 |
+
+Chaque changement doit être testé seul, avec la même charge et un rollback. Une matrice n'est pas une recette : un pilote peut ignorer une option, et le meilleur réglage dépend du firmware et du switch.
+
+### 2.1.4 Cas de panne typiques et diagnostic
+
+- **IRQ toutes sur le CPU 0** : vérifiez `/proc/interrupts`, `effective_affinity_list` et `irqbalance` ; corrigez par `smp_affinity_list`.
+- **Drops NIC à CPU 40 %** : IRQ concentrées, ring trop petit pour une rafale, refill en retard, ou pause frames/pertes physiques. Vérifiez la répartition par cœur, `ethtool -S`, puis `softnet_stat`.
+- **Pics réguliers toutes les N ms** : coalescing, watchdog, `irqbalance`, kswapd ou tâche périodique (monitoring, KVM). Corrélez avec `mpstat`, `perf sched` et les logs.
+- **Latence croissante avec les flux ou les queues** : collisions RSS, RFS saturé, verrous, accès NUMA distants ou saturation PCIe/mémoire. Comparez cœurs, nœuds et distribution par queue.
+- **Paquets manquants silencieux ou `tx_timeout`** : ajoutez une vérification de séquence applicative ; pour Tx, inspectez `dmesg`, `ethtool -S` et `tc -s qdisc show dev <if>`.
+- **Bonding/teaming** : au basculement, la queue critique peut suivre un slave mal réglé ; testez le failover et documentez chaque slave.
 
 ## 2.2 TP 2 — Audit RSS, IRQ et équilibrage
 

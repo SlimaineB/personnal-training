@@ -27,11 +27,97 @@ Le **poll-mode** dédie un ou plusieurs cœurs à la vérification continue des 
 
 Les compromis à documenter : performance mesurée, complexité de build et de déploiement, support des pilotes/firmwares, observabilité (compteurs, captures), sécurité (IOMMU, capabilities, root), compétences, coût matériel et capacité de rollback. Un bypass qui gagne 20 µs mais empêche de diagnostiquer une panne ou de patcher un pilote n'est pas un bon investissement.
 
+### 4.0.1 Anatomie technique des frameworks
+
+- **AF_XDP** : socket kernel exposant des rings en espace utilisateur : RX, TX, FILL (buffers fournis au kernel) et COMPLETION (buffers rendus). L'utilisateur enregistre une zone mémoire `UMEM` découpée en frames (souvent 2 Ko ou 4 Ko), attache un programme XDP qui redirige (`XDP_REDIRECT`) les paquets vers la socket, et poll les rings. En mode **zero-copy**, la NIC DMA directement dans l'UMEM ; en mode **copy**, le kernel copie depuis le `sk_buff`, ce qui reste souvent plus rapide qu'un socket classique mais garde le coût du chemin. Le pilote doit supporter `XDP_ZEROCOPY` (souvent exposé via `xdp_attachment`/features) ; vérifiez le mode réellement actif, car un fallback silencieux en copy change la latence. AF_XDP ne fournit pas TCP : l'application gère le protocole ou s'en tient à UDP/IP brut. `XDP_PASS` conserve un chemin kernel pour le contrôle.
+- **DPDK** : pilotes poll-mode en espace utilisateur avec EAL (lcores, mémoire, PCI), PMD par NIC, mempool de `mbuf`, `rx_burst`/`tx_burst`, `rte_flow` et chemin d'exception pour le management. Les NIC de datacenter (mlx5, i40e/ice) ont des pilotes matures ; les pilotes « bifurcated » gardent le contrôle dans le kernel avec des contraintes de version firmware/driver. DPDK n'est pas clé en main : vous fournissez parsing, buffers, ordonnancement, télémétrie et cycle de vie.
+- **RDMA/RoCE** : *verbs* exposent *queue pairs* (QP) et *completion queues* (CQ) ; l'application enregistre des régions mémoire (`MR`, `rkey`) puis poste `RDMA_SEND/RECV/WRITE/READ`, les opérations one-sided n'utilisant pas le CPU cible. Latence très faible et CPU libéré, mais le tissu exige PFC, ECN/DCQCN, MTU et isolation des QP ; RoCEv2 sans perte ou congestion mal réglée peut geler un lien par boucle PFC. InfiniBand est plus déterministe mais impose son écosystème.
+- **Onload** : accélération de la pile TCP sur NIC Solarflare/XtremeScale via une bibliothèque qui intercepte l'API socket (`LD_PRELOAD` ou liaison directe), avec chemins partagés et repli kernel. L'application garde TCP, les sockets et une grande partie de l'outillage ; le gain vient du chemin utilisateur et de l'affinité. Dépendance matérielle, licence, versions de kernel, et observabilité spécifique (`onload_stackdump`, compteurs dédiés, captures via le driver). C'est souvent le compromis le moins invasif quand l'application est déjà en sockets et que la latence TCP doit baisser.
+- **io_uring** : files de soumission et de complétion en mémoire partagée, opérations `IORING_OP_SEND/RECV`, `SEND_ZC`, buffers et fichiers enregistrés, `SQPOLL`. Réduit les coûts d'appel système et de copies, mais **ne contourne pas la pile réseau** : TCP/UDP restent dans le kernel, avec les mêmes files et la même congestion. Utile pour un serveur à haut débit de requêtes ou pour préparer des I/O, rarement pour gagner des microsecondes sur un paquet critique. Un `SQPOLL` mal configuré consomme un cœur et peut ajouter de la latence de réveil.
+- **eBPF/XDP** : programme vérifié attaché tôt (driver, generic ou offload), qui décide `XDP_PASS`, `DROP`, `TX`, `REDIRECT` (vers un autre port, une `cpumap`, une socket AF_XDP) ou `ABORTED`. Types de programmes : XDP ingress, TC/BPF ingress/egress, sockmap/sk_msg (redirection au niveau socket), cgroup. XDP ne remplace pas une pile TCP complète ; c'est un plan de politique, de filtrage, de load-balancing et d'observabilité avec un coût très bas. Le vérificateur, les limites d'instructions, les helpers, l'absence de flottants et la gestion des cartes (maps) imposent une discipline de développement ; les modes d'attachement ont des performances et des fonctionnalités différentes (le mode generic copie plus et arrive plus tard).
+- **VFIO** : interface user-space pour un périphérique PCI, avec groups, containers, régions DMA mappées via IOMMU et interruptions via `eventfd`. C'est la base du contrôle d'un NIC par DPDK ou d'une VM passthrough. Sans IOMMU ou sans isolation correcte des groupes, un accès utilisateur au périphérique peut lire/écrire la mémoire arbitraire : à traiter comme un accès root.
+
+### 4.0.2 Mémoire, hugepages, NUMA et premier contact
+
+Le chemin poll-mode est sensible aux défauts de page, à la TLB et à la localité. Points clés :
+
+- **Hugepages** : pages de 2 Mo ou 1 Go. Pour donner l'ordre de grandeur, 512 entrées TLB de 4 Ko couvrent 2 Mo, contre 1 Go avec des pages de 2 Mo (et 512 Go avec 1 Go). Un buffer pool de plusieurs centaines de Mo en 4 Ko provoque des milliers de *page walks* ; en hugepages, la TLB et la pagination disparaissent presque.
+- **Réservation au démarrage** : `default_hugepagesz=1G hugepagesz=1G hugepages=8` ou `vm.nr_hugepages` (2 Mo) au boot. Réserver après démarrage fonctionne si la mémoire est peu fragmentée ; sinon `HugePages_Free` reste bas et l'allocation échoue. Vérifiez `/proc/meminfo` (`HugePages_Total`, `Free`, `Resv`) et `/sys/kernel/mm/hugepages/`. Un montage `hugetlbfs` et des permissions correctes sont nécessaires. DPDK accepte `--socket-mem`/`--huge-dir` ; `--huge-unlink` accélère le redémarrage mais empêche le partage entre processus.
+- **Dimensionner le mempool** : par file, additionnez ring Rx/Tx, bursts en cours, buffers applicatifs en vol et caches par cœur. Quatre files × 2 048 descripteurs = 8 192 mbufs, plus les bursts et l'inflight (par exemple 4 × 4 096) : on dépasse 30 000 mbufs (~60 Mo à 2 Ko hors en-têtes). Un mempool trop petit donne des drops silencieux (`rte_eth_stats.rx_nombuf`) à CPU bas.
+- **NUMA et premier contact** : allouez pools, rings et buffers sur le nœud de la NIC (`rte_socket_id`, `numactl --membind`) et touchez les pages depuis le lcore qui les utilisera. Vérifiez `lstopo`, `numactl -H`, `/sys/bus/pci/devices/.../numa_node` et la bande passante mémoire : 100 Gbit/s peut être limité par les canaux mémoire avant le CPU.
+- **Alignement et verrouillage** : structures chaudes par lcore sur des lignes de cache séparées (64 octets), compteurs par cœur agrégés en lecture, data-room des `mbuf` choisi pour limiter fragmentation et copies. `mlockall`/`MAP_LOCKED` évitent le swap mais butent sur `RLIMIT_MEMLOCK` et les limites `hugetlb` des conteneurs ; réserver plusieurs Go de hugepages peut affamer les autres services.
+
+### 4.0.3 Polling, batch, flow steering et placement CPU
+
+Un cœur poll-mode boucle sur `rx_burst` : il récupère jusqu'à `B` paquets, les traite, puis `tx_burst`. Le **batch** amortit le coût par paquet (fetch de descripteurs, prefetch, écritures PCIe groupées, TLB) mais ajoute une latence d'attente : si `B = 32` et que le débit par file est de 10 Mpps, le dernier paquet d'un lot peut attendre en moyenne `(B−1)/(2λ) ≈ 1,55 µs` avant même le traitement. À l'inverse, `B = 1` minimise l'attente mais fait chuter le débit par le coût des boucles et des accès mémoire. En pratique, on choisit `B` selon la charge (par exemple 8–32 en latence critique, 32–64 en débit) et on mesure le p99 **et** le pps ; un batch adaptatif (gros lot en charge, petit lot à vide) est souvent le meilleur compromis.
+
+Le **polling pur** consomme 100 % d'un cœur, chauffe, et masque des problèmes de dimensionnement. Activez `isolcpus`, `nohz_full`, `rcu_nocbs` et l'affinité IRQ pour que le lcore ne soit pas dérangé par les timer ticks, les RCU callbacks ou les IRQ. Attention aux données du noyau : `nohz_full` exige un CPU éligible, `rcu_nocbs` déporte les callbacks, et un lcore sur un hyperthread voisin d'un cœur chargé subit des perturbations ; désactivez SMT sur les cœurs critiques ou isolez les deux siblings. Le **governor** et les états C/P influencent la fréquence et le réveil : pour un poll-mode, `performance` et la désactivation des C-states profonds réduisent le jitter, au prix de la consommation. Mesurez les cycles par paquet (`perf stat`/`rte_eth_xstats`) en régime établi, pas au premier paquet après démarrage.
+
+Le **flow steering** choisit la file d'un flux : RSS/RETA, `rte_flow` (priorité, match MAC/IP/port/VLAN, action queue/drop), ntuple, `tc flower` offloadé. Épinglez le flux critique sur une file et un lcore dédiés, gardez une file par défaut ou kernel pour le contrôle. Vérifiez les limites matérielles (règles, champs, TCAM), les collisions de priorité et la cohérence des deux directions d'une session TCP. Un changement de RETA déplace des flux en vol : évitez-le en session. Rechargez et versionnez les règles après redémarrage ou reset du firmware.
+
+### 4.0.4 Observabilité et sécurité d'un chemin bypass
+
+**Observabilité** : un paquet qui contourne le kernel n'apparaît ni dans `tcpdump` ni dans les compteurs `ip`/`ss`. Prévoyez dès la conception :
+
+- compteurs matériels et par file via `ethtool -S`, `rte_eth_xstats`, télémétrie DPDK (`dpdk-telemetry.py`, `rte_telemetry`) ; distinguez drops NIC, drops mempool (`rx_nombuf`), drops applicatifs et dépassements de capacité ;
+- métriques applicatives par cœur : pps, Gbps, cycles/paquet, distribution des tailles de batch, profondeur des files, latence p50/p99/p999, erreurs de parsing ;
+- liveness et watchdog : un lcore bloqué dans une boucle ou un deadlock ne génère plus de paquets ; surveillez le heartbeat par cœur et prévoyez un redémarrage contrôlé ;
+- capture : miroir de port (SPAN) ou capture matérielle vers un port dédié, éventuellement échantillonnage ; pour les flux critiques, un timestamp matériel et un enregistrement applicatif sont souvent plus utiles qu'un pcap complet ;
+- profilage : `perf` sur les lcores (attention à l'overhead), `bpftrace` sur les événements kernel et le chemin d'exception, statistiques de cache (`LLC-misses`) et mémoire ;
+- télémétrie de contrôle : configuration des règles, version du firmware/driver, fréquence, température, état des liens, erreurs PCIe/AER.
+
+**Sécurité** : exigez IOMMU activé et groupes VFIO isolés, moindre privilège (comptes dédiés, capacités limitées, systemd durci), firmware signé à jour, règles de flow contrôlées, séparation contrôle/données et chemin d'exception auditable. Un pare-feu kernel ne voit pas les paquets bypass : reproduisez les ACL dans le matériel ou l'application et testez-les. Les secrets (clés, TLS) résident dans le processus et parfois dans des buffers DMA : nettoyez à la libération et limitez les droits. En multi-tenant, pas de bypass partagé sans SR-IOV/VF, IOMMU et files séparées. Prévoyez la mise à jour (PMD/firmware/kernel incompatibles) et un plan de bascule vers le kernel ou une instance de secours.
+
 ## 4.1 Capacité et dimensionnement
 
 Pour estimer la capacité d'un cœur poll-mode : `capacité_pps ≈ fréquence_Hz / cycles_par_paquet`. Si un cœur à 3,2 GHz traite un paquet en 180 cycles, sa capacité théorique est d'environ 17,8 Mpps. Les cycles réels incluent le parsing, les accès mémoire, les batches et les pauses ; mesurez avec le trafic réel. La capacité totale est la somme des cœurs dédiés, moins la marge pour les rafales, les tâches de contrôle et les pics.
 
 Le **budget de cœurs** doit inclure : cœurs de polling, cœurs applicatifs, cœurs pour l'administration et l'observabilité, et un ou deux cœurs de réserve pour le basculement. Ne saturez pas tous les cœurs : un incident sur un cœur ne doit pas supprimer la capacité de diagnostic. Vérifiez aussi les limites PCIe, la bande passante mémoire et les accès NUMA ; un CPU rapide peut être bloqué par la mémoire.
+
+### 4.1.1 Line rate, taille de paquet et limite mono-flux
+
+La capacité se raisonne en **pps** et en **Gbit/s**, et les deux ne sont pas interchangeables. Sur Ethernet, le débit de trames pour une taille `S` octets vaut `rate / (8 × (S + 20))` (20 octets de préambule/SFD/IFG) :
+
+| Lien | 64 B (Mpps) | 256 B (Mpps) | 1 500 B (Mpps) | IMIX ~420 B (Mpps) |
+|---|---|---|---|---|
+| 10 Gbit/s | 14,88 | 4,53 | 0,82 | 2,80 |
+| 25 Gbit/s | 37,20 | 11,33 | 2,06 | 7,01 |
+| 100 Gbit/s | 148,81 | 45,32 | 8,23 | 28,05 |
+
+Un profil « 14 Mpps » avec des paquets de 1 500 octets correspond à 17 Gbit/s, pas à 10 Gbit/s : documentez toujours la taille moyenne, la distribution et le sens du trafic. À l'inverse, 100 Gbit/s de petits paquets demande ~149 Mpps, ce qui exige une capacité CPU et PCIe très supérieure au chiffre « 100 G » marketing.
+
+Autre limite souvent oubliée : **un flux TCP ou UDP atterrit sur une seule file RSS**, donc sur un seul lcore. Même si 8 cœurs offrent 8 × 17,78 = 142 Mpps théoriques, un flux unique ne peut pas dépasser la capacité d'un cœur (~11–17 Mpps selon le profil). Pour aller au-delà, il faut plusieurs flux, un hash plus fin (si disponible), ou un découpage applicatif. Le script du TP donne une utilisation « flotte » de 9,8 % pour DPDK (8 cœurs), mais le cœur réellement utilisé par le flux est à 14 / 17,78 ≈ 79 % : avec une marge de 30 %, il faut 2 cœurs et une file dédiée, pas un seul. Ce genre d'écart entre moyenne globale et saturation d'un cœur est la cause classique d'une sous-estimation de capacité.
+
+### 4.1.2 Matrice de sélection
+
+| Framework | Latence | Débit | Stack TCP/socket | Changement applicatif | Observabilité | Risque / exploitation |
+|---|---|---|---|---|---|---|
+| AF_XDP | Très basse | Élevé | Non (UDP/IP ou app) | Moyen à fort | Moyenne (compteurs, xdp) | Support pilote, fallback copy |
+| DPDK | Très basse | Très élevé | Non (stack à écrire) | Très fort | À construire | Élevé (PMD, firmware, cœurs dédiés) |
+| RDMA/RoCE | La plus basse | Très élevé | Non (verbs) | Très fort | Moyenne (compteurs matériels) | Élevé (PFC/ECN, sécurité, réseau dédié) |
+| Onload | Basse | Élevé | Oui (API socket) | Faible | Bonne (outils dédiés) | Moyen (matériel, licence) |
+| io_uring | Proche kernel | Élevé (requêtes) | Oui | Moyen | Bonne (kernel) | Faible à moyen |
+| eBPF/XDP | Basse (politique) | Très élevé (filtrage) | Non | Moyen | Bonne (maps, trace) | Moyen (vérificateur, limites) |
+
+Critères de décision non fonctionnels : compétences de l'équipe, support du matériel et du firmware, capacité à observer et à déboguer en production, modèle de sécurité et d'isolation, coût des cœurs dédiés (y compris le coût énergétique), plan de rollback, et dette de maintenance sur 3–5 ans. Un POC qui gagne 20 µs mais exige une équipe dédiée et bloque les mises à jour de sécurité n'est pas un bon choix.
+
+### 4.1.3 Concevoir un benchmark qui tient
+
+1. **Séparer générateur et cible** : le générateur ne doit pas être le goulot ; vérifiez sa capacité maximale à vide, utilisez du matériel dédié ou un générateur matériel, et mesurez les deux extrémités avec des horloges synchronisées.
+2. **Profil réaliste** : distribution de tailles (pas seulement 64 B ou 1 500 B), nombre de flux, incast, rafales, taille de batch, taux de perte autorisé, durée et répétitions.
+3. **Mesurer les trois axes** : pps/Gbit/s **et** latence (p50/p99/p999, histogramme), **et** CPU (cycles/paquet, cœurs, fréquence, température). Un chiffre de débit sans latence ni CPU n'est pas exploitable.
+4. **Éviter les artefacts** : boucle locale, TSO/GRO non documentés, turbo, hyperthreading, cache chaud, échantillon trop petit, coordinated omission, warm-up non séparé. Comparez toujours au chemin kernel sur le **même matériel** avec le même trafic.
+5. **Tester les pannes** : perte de paquet, flux inattendu, saturation du mempool, carte plein, règles de flow en limite, surcharge d'un lcore, bascule de lien, redémarrage du processus. Un benchmark qui ne teste que le cas nominal ne dimensionne pas l'exploitation.
+6. **Automatiser et archiver** : version du code, commit, firmware, kernel, config, graine, résultat. Rendez la mesure reproductible ; un résultat non reproductible n'est pas une preuve.
+
+### 4.1.4 Erreurs classiques de migration
+
+- **Oublier les cœurs administratifs** : garder 0 cœur pour l'OS, l'observabilité et le secours. Prévoir au moins un cœur hors polling et 30–40 % de marge.
+- **Sous-dimensionner la mémoire** : mempool, hugepages réservées trop tard, buffers applicatifs. Le symptôme est un drop à CPU bas.
+- **Négliger la NUMA** : pools sur un nœud, lcore sur l'autre, page faults au premier paquet ; vérifiez `numa_node` de la NIC et des buffers.
+- **Mesurer le débit sans la queue** : un batch de 64 améliore le pps mais dégrade le p99 ; `testpmd` ne dit rien de la latence applicative.
+- **Perdre le filet** : pas de repli kernel, règles non versionnées, drops non surveillés ; le bypass devient une boîte noire.
+- **Ignorer la sécurité** : VFIO sans IOMMU, processus root, firmware non suivi, ACL absentes du plan de données, secrets en mémoire partagée.
 
 ## 4.2 TP 4 — Comparer des profils de capacité
 

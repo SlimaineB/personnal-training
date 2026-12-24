@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -470,7 +490,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="#d3-commandes-dexploitation">D.3 Commandes d&#x27;exploitation</a></li>
 <li><a href="#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
-<li><a href="#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li></ul></details>
+<li><a href="#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li></ul></details>
 <h2 id="d1-champs-fix-frequents">D.1 Champs FIX fréquents</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -597,6 +622,206 @@ print(vwap([10_010, 10_020, 10_015], [100, 50, 200]))
 price_cents, qty, side, event_id, schema_version
 </code></pre>
 <p>Documentez l'unité, la timezone, la source et la définition des champs. Un tick sans <code>event_id</code> ni <code>sequence</code> est difficile à dédupliquer et à rejouer.</p>
+<h2 id="d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tag <code>35</code></th>
+<th>Message</th>
+<th>Usage</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Heartbeat</td>
+<td>maintien de session</td>
+<td>confondre heartbeat et santé métier</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>TestRequest</td>
+<td>vérifier la vivacité du pair</td>
+<td>ne pas répondre avec le bon <code>112</code></td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>ResendRequest</td>
+<td>demander les messages manquants</td>
+<td>boucle de resend sans limite</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Reject</td>
+<td>rejet de message</td>
+<td>confondre rejet de message et rejet d'ordre</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>SequenceReset</td>
+<td>resynchroniser les séquences</td>
+<td><code>GapFillFlag</code> mal utilisé</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Logout</td>
+<td>fermeture propre</td>
+<td>couper sans drainer les ordres</td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td>ExecutionReport</td>
+<td>accusé, exécution, annulation, rejet</td>
+<td>lire <code>150</code> et <code>39</code> ensemble</td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td>OrderCancelReject</td>
+<td>échec d'annulation</td>
+<td>croire que l'ordre est annulé</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>Logon</td>
+<td>ouverture de session</td>
+<td>séquence initiale non vérifiée</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>NewOrderSingle</td>
+<td>nouvel ordre</td>
+<td><code>ClOrdID</code> non idempotent</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td>OrderCancelRequest</td>
+<td>annulation</td>
+<td>ne pas conserver l'<code>OrderID</code> d'origine</td>
+</tr>
+<tr>
+<td><code>G</code></td>
+<td>OrderCancelReplaceRequest</td>
+<td>amendement</td>
+<td>conflit de version ou de priorité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Valeurs utiles : <code>54</code> Side <code>1</code> achat, <code>2</code> vente ; <code>40</code> OrdType <code>1</code> market, <code>2</code> limit, <code>3</code> stop, <code>4</code> stop limit ; <code>59</code> TimeInForce <code>0</code> jour, <code>1</code> IOC, <code>3</code> FOK, <code>4</code> GTC ; <code>39</code> OrdStatus <code>0</code> nouveau, <code>1</code> partiellement rempli, <code>2</code> rempli, <code>4</code> annulé, <code>8</code> rejeté ; <code>150</code> ExecType <code>0</code> nouveau, <code>F</code> rempli, <code>8</code> rejeté, <code>4</code> annulé. Les valeurs exactes dépendent de la version FIX et du profil de la venue : vérifiez la spécification locale.</p>
+<h2 id="d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Market data (type ITCH)</th>
+<th>Ordres (type OUCH)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ajout d'ordre</td>
+<td>Add Order / Add Order MPID</td>
+<td>Enter Order</td>
+</tr>
+<tr>
+<td>Modification</td>
+<td>Order Replace</td>
+<td>Replace Order</td>
+</tr>
+<tr>
+<td>Réduction ou suppression</td>
+<td>Order Cancel / Order Delete</td>
+<td>Cancel Order</td>
+</tr>
+<tr>
+<td>Exécution</td>
+<td>Trade / Order Executed</td>
+<td>Executed / Partially Filled</td>
+</tr>
+<tr>
+<td>Annulation venue</td>
+<td>Order Cancel</td>
+<td>Canceled / Rejected</td>
+</tr>
+<tr>
+<td>État système</td>
+<td>System Event / Market Participant Position</td>
+<td>Login / Accepted / Rejected</td>
+</tr>
+<tr>
+<td>Référence</td>
+<td>Order Reference Number</td>
+<td>User Order Reference / Exchange Order ID</td>
+</tr>
+</tbody>
+</table></div>
+<p>ITCH est orienté diffusion de carnet (souvent multicast, avec séquence et snapshot), OUCH est orienté session d'ordres (accusés, rejets, exécutions). Ne mélangez pas les identifiants entre les deux : le numéro de référence d'un ordre dans le flux de marché n'est pas nécessairement le même que l'identifiant de session côté ordres. Documentez le mapping et testez-le sur les cas d'annulation et de remplacement.</p>
+<h2 id="d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</h2>
+<pre><code class="language-bash">ethtool -S eth0
+tc -s qdisc show dev eth0
+chronyc tracking
+chronyc sources -v
+ptp4l -i eth0 -m -H -s
+phc_ctl eth0 get
+perf stat -p &lt;pid&gt; -e cycles,instructions,cache-misses -I 1000
+cat /proc/interrupts
+taskset -pc &lt;pid&gt;
+jq '.orders[] | select(.status==&quot;UNKNOWN&quot;)' orders.json
+python3 -c &quot;import pyarrow.parquet as pq; print(pq.read_schema('ticks.parquet'))&quot;
+</code></pre>
+<p>Vérifiez les unités et les droits avant d'utiliser une commande ; <code>perf</code>, <code>tc</code> et <code>ptp4l</code> peuvent modifier le comportement du système ou nécessiter des privilèges. En production, privilégiez des commandes en lecture et journalisez leur exécution.</p>
+<h2 id="d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</h2>
+<pre><code class="language-python">from __future__ import annotations
+
+
+def fix_checksum(body_without_checksum: str, sep: str = &quot;\x01&quot;) -&gt; int:
+    total = sum(ord(ch) for ch in body_without_checksum)
+    return total % 256
+
+
+def validate_order(order: dict, seen: dict[str, str]) -&gt; tuple[bool, str]:
+    clordid = order.get(&quot;clordid&quot;)
+    if not clordid:
+        return False, &quot;clordid manquant&quot;
+    if clordid in seen:
+        return True, f&quot;doublon idempotent -&gt; {seen[clordid]}&quot;
+    if order.get(&quot;qty&quot;, 0) &lt;= 0:
+        return False, &quot;quantite invalide&quot;
+    if order.get(&quot;price_cents&quot;, 0) &lt;= 0:
+        return False, &quot;prix invalide&quot;
+    return True, &quot;accepte&quot;
+
+
+def reconcile(local: dict[str, int], venue: dict[str, int]) -&gt; dict[str, tuple[int, int]]:
+    keys = set(local) | set(venue)
+    return {k: (local.get(k, 0), venue.get(k, 0)) for k in sorted(keys) if local.get(k, 0) != venue.get(k, 0)}
+
+
+seen: dict[str, str] = {}
+for order in [
+    {&quot;clordid&quot;: &quot;ORD-1&quot;, &quot;qty&quot;: 100, &quot;price_cents&quot;: 10_030},
+    {&quot;clordid&quot;: &quot;ORD-1&quot;, &quot;qty&quot;: 100, &quot;price_cents&quot;: 10_030},
+    {&quot;clordid&quot;: &quot;ORD-2&quot;, &quot;qty&quot;: 0, &quot;price_cents&quot;: 10_040},
+]:
+    ok, reason = validate_order(order, seen)
+    if ok and reason == &quot;accepte&quot;:
+        seen[order[&quot;clordid&quot;]] = &quot;ACK-1&quot;
+    print(f&quot;{order['clordid']}: ok={ok} motif={reason}&quot;)
+print(&quot;checksum_test=&quot;, fix_checksum(&quot;8=FIX.4.4|35=D|&quot;))
+print(&quot;ecarts=&quot;, reconcile({&quot;AAPL&quot;: 1000, &quot;MSFT&quot;: 200}, {&quot;AAPL&quot;: 1000, &quot;MSFT&quot;: 150}))
+</code></pre>
+<p>Le snippet d'idempotence est volontairement minimal : en production, le registre est persistant, indexé par <code>ClOrdID</code>, et la décision de retry tient compte de l'état de l'ordre (envoyé, accusé, exécuté, rejeté). Le calcul de checksum doit être appliqué au message sérialisé avec le séparateur réel et avant le champ <code>10</code> ; vérifiez-le toujours sur un exemple issu de la spécification de la venue.</p>
+<h2 id="d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</h2>
+<ul>
+<li>Débit : <code>messages/s × taille_moyenne_octets × 8 / 1_000_000</code> = Mbit/s.</li>
+<li>Stockage : <code>débit_octets/s × durée_session_s / 1e9</code> = Go par jour ; multiplier par réplicas et diviser par le taux de compression, puis appliquer le facteur de pic si l'on dimensionne une enveloppe.</li>
+<li>Loi de Little : <code>L = λ × W</code> ; vérifier qu'une file de capacité finie reste compatible avec la latence cible.</li>
+<li>Percentile nearest-rank : trier, prendre l'index <code>ceil(q/100 × n) - 1</code>, borner à zéro ; toujours donner <code>n</code>.</li>
+<li>Position projetée : position courante + ordres ouverts non exécutés + ordre entrant ; vérifier les limites avant l'envoi et après chaque exécution partielle.</li>
+<li>Réconciliation : comparer les ensembles d'identifiants, les quantités, les prix, les statuts, les positions, les soldes et les frais ; un total égal ne garantit pas l'absence de deux erreurs compensées.</li>
+<li>Kill switch : bloquer les nouveaux ordres, autoriser annulations, statuts, réconciliation et flatten contrôlé ; tester régulièrement.</li>
+<li>Sécurité : pas de secret dans les logs, market data sans capacité d'ordre, risque et kill switch indépendants, artefacts signés et vérifiés.</li>
+</ul>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-c.html"><small>Chapitre précédent</small>← Annexe C — Bibliographie et sources</a><a class="next" href="annexe-e.html"><small>Chapitre suivant</small>Annexe E — Corrigés des TP, ateliers et examen →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

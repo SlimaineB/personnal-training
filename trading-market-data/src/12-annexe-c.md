@@ -33,3 +33,13 @@ Pour Kafka, Parquet distribué et bases de données, utilisez un environnement d
 - Construire un simulateur de venue avec rejets, exécutions partielles et doublons.
 - Tester la reconnexion, les gaps, les timeouts et le kill switch en chaos engineering.
 - Mesurer la latence de bout en bout avec des horloges synchronisées.
+
+## Normes, cadres et pratiques à consulter
+
+- IEEE 1588 (PTP) et IEEE 802.1AS (gPTP) pour la synchronisation et les profils temps réel.
+- Recommandations NIST SP 800-63 sur l'identité et l'authentification ; NIST SP 800-207 sur le zéro confiance.
+- Cadres de gestion des incidents et de la continuité : ISO 22301, NIST SP 800-34, pratiques ITIL/SRE (post-mortem, SLO, budgets d'erreur).
+- Sécurité de la chaîne d'approvisionnement : SLSA, SBOM SPDX/CycloneDX, cadres de gestion du risque fournisseur.
+- Stockage et formats : spécifications Parquet, Avro, Protobuf, SBE et bonnes pratiques de partitionnement.
+- Observabilité : OpenTelemetry (traces, métriques, logs), Prometheus, méthodes de mesure de latence (histogrammes, charge ouverte).
+- Réglementation : identifiez avec votre service conformité les textes applicables à votre entité et à vos instruments (par exemple MiFID II/MiFIR, réglementation sur les abus de marché, exigences de conservation et de reporting). Cette liste est indicative et ne constitue pas un avis juridique.

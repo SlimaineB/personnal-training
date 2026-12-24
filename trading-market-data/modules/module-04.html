@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -483,9 +503,284 @@ body.drawer-open{overflow:hidden}
 <p>Une <strong>passerelle d'ordres</strong> traduit une intention interne en message venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis met à jour l'état de l'ordre. Elle doit être <strong>idempotente</strong> : un retry ne doit pas créer un deuxième ordre. Pour cela, un identifiant client unique (<code>ClOrdID</code>) est associé à une intention, et la passerelle conserve la correspondance avec l'identifiant venue (<code>OrderID</code>).</p>
 <p>Les <strong>types d'ordres</strong> varient : marché, limite, stop, iceberg, pegged, post-only, IOC/FOK. Chaque type a une sémantique de prix et de quantité, et des règles de rejet. Un ordre « market » sans protection peut traverser le carnet et créer une perte massive ; un ordre limite mal arrondi peut être rejeté ou mal classé. Les règles de tick size, de lot size et de prix limite sont spécifiques à la venue.</p>
 <p>Les <strong>contrôles pré-trade</strong> s'exécutent avant l'envoi : quantité maximale, notionnel maximal, position projetée, exposition par symbole, débit d'ordres, prix aberrant, instrument autorisé, session ouverte, compte autorisé, et kill switch. Ils doivent être <strong>déterministes</strong>, <strong>journalisés</strong> et <strong>testés</strong>. Un contrôle qui échoue doit rejeter avec un motif clair, pas envoyer l'ordre « pour voir ».</p>
+<h3 id="cycle-de-vie-et-machine-detat-de-la-passerelle">Cycle de vie et machine d'état de la passerelle</h3>
+<p>Une passerelle d'ordres doit modéliser explicitement les états, les transitions et les événements qui les déclenchent. Un état local optimiste (« envoyé donc accepté ») est la cause racine de nombreux doublons et positions fausses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>État local</th>
+<th>Déclencheur d'entrée</th>
+<th>Transition</th>
+<th>Preuve conservée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reçu</td>
+<td>Intention interne validée</td>
+<td>Contrôles pré-trade</td>
+<td>Identifiant interne, timestamp, paramètres</td>
+</tr>
+<tr>
+<td>Rejeté pré-trade</td>
+<td>Échec d'un contrôle</td>
+<td>Aucun envoi</td>
+<td>Règle, seuil, valeur, motif</td>
+</tr>
+<tr>
+<td>Envoi en cours</td>
+<td>Passage des contrôles</td>
+<td>Écriture WAL/outbox puis envoi</td>
+<td>ClOrdID, session, payload ou hash</td>
+</tr>
+<tr>
+<td>Envoyé</td>
+<td>Message remis au transport</td>
+<td>Attente d'accusé</td>
+<td>Compteur de séquence, timestamp d'émission</td>
+</tr>
+<tr>
+<td>Accepté</td>
+<td>ExecutionReport(New)</td>
+<td>Ordre actif</td>
+<td>OrderID venue, quantité restante</td>
+</tr>
+<tr>
+<td>Partiellement exécuté</td>
+<td>ExecutionReport(Partial)</td>
+<td>Ordre actif</td>
+<td>Cumul exécuté, dernier ExecID</td>
+</tr>
+<tr>
+<td>En cours d'annulation</td>
+<td>CancelRequest envoyé</td>
+<td>Attente de réponse</td>
+<td>ClOrdID d'origine, CancelClOrdID</td>
+</tr>
+<tr>
+<td>En cours de remplacement</td>
+<td>ReplaceRequest envoyé</td>
+<td>Attente de réponse</td>
+<td>Ancien/nouvel OrderID, version</td>
+</tr>
+<tr>
+<td>Terminé</td>
+<td>Fill, Cancel, Reject, Expire</td>
+<td>Fermeture</td>
+<td>État final, motif, horodatage</td>
+</tr>
+<tr>
+<td>Inconnu / Orphelin</td>
+<td>Timeout sans accusé</td>
+<td>Réconciliation obligatoire</td>
+<td>Dernier état connu, tentative</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le passage à l'état « Envoyé » ne doit se faire qu'après <strong>persistance</strong> de l'intention et de l'identifiant, sinon un crash entre l'envoi et l'écriture disque rend l'ordre impossible à retrouver. Le passage à « Accepté » ne doit se faire que sur un accusé de la venue, jamais sur une supposition locale. Un <strong>timeout</strong> ne signifie pas que l'ordre a échoué : il signifie que l'état est inconnu. La passerelle doit alors interroger la venue (OrderStatusRequest ou réconciliation) avant toute réémission.</p>
+<h3 id="identifiants-et-correlation">Identifiants et corrélation</h3>
+<p>Les identifiants sont la colonne vertébrale de l'idempotence, de la réconciliation et de l'audit. Il faut distinguer :</p>
+<ul>
+<li><strong>ClOrdID</strong> : identifiant client unique porté par le message d'ordre. Il doit être <strong>stable pour une intention donnée</strong> et <strong>jamais réutilisé</strong> pour une intention différente. Beaucoup de venues l'exigent unique par session ou par jour ; d'autres l'utilisent dans une fenêtre glissante. Utilisez une génération déterministe ou un UUID/ULID stocké avec l'intention, pas un compteur en mémoire volatile.</li>
+<li><strong>OrderID</strong> : identifiant attribué par la venue, à conserver dans la table de correspondance. Il change ou reste stable selon les règles de replace ; ne l'écrasez pas avant l'accusé du remplacement.</li>
+<li><strong>ExecID</strong> : identifiant unique d'une exécution. C'est la clé de déduplication des fills et de la réconciliation des positions. Un ExecID réutilisé ou manquant est un incident.</li>
+<li><strong>SecondaryClOrdID / ClOrdLinkID</strong> : identifiants de regroupement (paire, stratégie, panier). Utiles pour annuler un ensemble, à documenter avec la venue.</li>
+<li><strong>Identifiants internes</strong> : stratégie, compte, trader, algorithme, version de décision. Ils rattachent l'ordre à une décision et à une preuve d'audit, mais ne doivent pas contenir de données personnelles superflues.</li>
+</ul>
+<p>La génération doit résister aux collisions après redémarrage : préfixe par instance/session, partie temporelle ou séquentielle persistée, suffixe aléatoire éventuel. Un ClOrdID réutilisé après un timeout peut faire croire à la venue qu'il s'agit d'un doublon ou d'un nouvel ordre selon sa politique : c'est un comportement à tester contractuellement.</p>
+<h3 id="idempotence-mecanismes-et-pieges">Idempotence : mécanismes et pièges</h3>
+<p>L'idempotence signifie qu'appliquer la même intention plusieurs fois produit le même état final qu'une seule application. Elle se construit à plusieurs niveaux :</p>
+<ol>
+<li><strong>Clé d'idempotence</strong> : identifiant stable de l'intention (par exemple ClOrdID) persisté avant l'envoi.</li>
+<li><strong>Journal d'intention (WAL/outbox)</strong> : écrire l'ordre et son identifiant dans un journal durable avant de l'envoyer. Après crash, relire le journal et réconcilier, sans recréer une nouvelle intention.</li>
+<li><strong>Cache de déduplication</strong> : conserver le statut et l'identifiant venue par ClOrdID ; un retry avec le même ClOrdID retourne le statut existant au lieu d'envoyer à nouveau.</li>
+<li><strong>Déduplication à la réception</strong> : côté venue ou adaptateur, filtrer les messages rejoués (<code>PossDupFlag</code>, même ClOrdID, même ExecID).</li>
+<li><strong>Effets de bord atomiques</strong> : la mise à jour de position, de PnL et d'état doit être transactionnelle avec l'enregistrement de l'exécution ; sinon un crash entre les deux crée un écart.</li>
+</ol>
+<p>Les pièges classiques : un cache en mémoire perdu au redémarrage ; une clé basée sur un compteur qui redémarre à zéro ; un retry qui génère un <strong>nouveau</strong> ClOrdID pour le même ordre ; un cancel traité comme un nouvel ordre ; une exécution partielle rejouée qui double la quantité ; un « exactly-once » supposé au niveau transport alors que la venue est at-least-once. Testez systématiquement les scénarios : perte d'accusé, accusé dupliqué, fill arrivé avant l'accusé de création, crash entre envoi et persistance, reconnexion avec resend.</p>
+<h3 id="types-dordres-avances-et-regles-de-rejet">Types d'ordres avancés et règles de rejet</h3>
+<p>Les règles de validation varient fortement selon le type d'ordre et la venue :</p>
+<ul>
+<li><strong>Tick size</strong> : pas de cotation minimum ; un prix qui n'est pas un multiple du tick est rejeté ou arrondi selon la politique. Attention aux arrondis directionnels : un arrondi au plus proche peut transformer un ordre agressif en ordre passif ou l'inverse.</li>
+<li><strong>Lot size / step size</strong> : quantité minimale et incrément ; un ordre de quantité non multiple est rejeté. Certaines venues autorisent des fractions ou des quantités aléatoires pour limiter l'inférence.</li>
+<li><strong>Bandes de prix</strong> : limites dynamiques ou statiques par rapport au dernier prix ou à la meilleure limite ; un prix hors bande est refusé. En cas de volatilité, la bande peut être élargie ou le marché suspendu.</li>
+<li><strong>Post-only</strong> : l'ordre ne doit pas croiser. Un post-only qui croise peut être rejeté (et non repricé) ; si votre stratégie réessaie immédiatement, vous créez une boucle de rejets et de messages.</li>
+<li><strong>IOC/FOK</strong> : la quantité affichée n'est pas la quantité garantie ; un FOK peut échouer entièrement, un IOC peut laisser un reliquat. La stratégie doit gérer l'absence de fill et le reliquat.</li>
+<li><strong>Stop / stop-limit</strong> : le prix de déclenchement n'est pas une garantie d'exécution ; un gap peut exécuter à un prix très différent. Un stop-limit peut rester non exécuté dans un marché qui s'effondre.</li>
+<li><strong>Pegged / iceberg</strong> : le repricing et le rechargement génèrent des messages nombreux ; vérifiez les limites de débit et le comportement en cas de modification de la référence. La priorité d'un ordre repricé est souvent perdue.</li>
+<li><strong>Self-trade prevention</strong> : la venue peut annuler ou rejeter un ordre qui se croiserait avec un ordre du même compte. Une stratégie qui ne le prévoit pas peut voir ses ordres disparaître ou ses fills changer.</li>
+</ul>
+<h3 id="controles-pre-trade-catalogue-et-matrice">Contrôles pré-trade : catalogue et matrice</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Portée</th>
+<th>Donnée nécessaire</th>
+<th>Défaillance typique</th>
+<th>Preuve à conserver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quantité max</td>
+<td>Ordre</td>
+<td>Paramètres instrument, limites</td>
+<td>Lot/tick non vérifiés</td>
+<td>Valeur, seuil, décision</td>
+</tr>
+<tr>
+<td>Notionnel max</td>
+<td>Ordre</td>
+<td>Prix, quantité, devise, taux</td>
+<td>Devise ou unité erronée</td>
+<td>Notionnel calculé, devise</td>
+</tr>
+<tr>
+<td>Position projetée</td>
+<td>Compte/symbole</td>
+<td>Position actuelle + ordres ouverts + fills</td>
+<td>Fill non appliqué</td>
+<td>Position avant/après, formule</td>
+</tr>
+<tr>
+<td>Exposition nette/brute</td>
+<td>Portefeuille</td>
+<td>Positions, prix, corrélations</td>
+<td>Prix périmé, oubli d'un produit</td>
+<td>Snapshot de risque versionné</td>
+</tr>
+<tr>
+<td>Prix aberrant</td>
+<td>Ordre</td>
+<td>Référence (bid/ask, dernier, VWAP)</td>
+<td>Référence absente ou stale</td>
+<td>Écart en % ou ticks</td>
+</tr>
+<tr>
+<td>Tick/lot</td>
+<td>Ordre</td>
+<td>Référentiel instrument</td>
+<td>Version de référentiel périmée</td>
+<td>Version, valeurs</td>
+</tr>
+<tr>
+<td>Débit</td>
+<td>Session/stratégie/symbole</td>
+<td>Compteurs fenêtre</td>
+<td>Horloge, rafale, retry</td>
+<td>Compteur, limite, action</td>
+</tr>
+<tr>
+<td>Session/instrument</td>
+<td>Ordre</td>
+<td>Calendrier, statut de session</td>
+<td>Halt non reçu</td>
+<td>Statut, timestamp</td>
+</tr>
+<tr>
+<td>Instrument autorisé</td>
+<td>Compte</td>
+<td>Liste blanche, restrictions</td>
+<td>Liste non mise à jour</td>
+<td>Liste versionnée</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Global</td>
+<td>État du switch</td>
+<td>État non partagé entre nœuds</td>
+<td>État, source, timestamp</td>
+</tr>
+<tr>
+<td>Crédit/marge</td>
+<td>Compte</td>
+<td>Buying power, marge intraday</td>
+<td>Valorisation retardée</td>
+<td>Solde, exposition, règle</td>
+</tr>
+</tbody>
+</table></div>
+<p>La chaîne de contrôles doit être <strong>ordonnée</strong> et <strong>déterministe</strong> : par exemple validation syntaxique, tick/lot, instrument/session, quantité, prix, notionnel, position projetée, débit, crédit, kill switch. L'ordre influence les motifs de rejet et la charge ; documentez-le et testez-le. Chaque contrôle doit être <strong>fail-closed</strong> : si la donnée nécessaire est indisponible ou périmée, l'ordre est rejeté ou mis en attente, pas accepté par défaut. Un contrôle qui « passe si la donnée est absente » est une faille.</p>
+<h3 id="throttles-shaping-et-backpressure">Throttles, shaping et backpressure</h3>
+<p>Les limites de débit s'appliquent à plusieurs granularités : globale, par session, par compte, par symbole, par type de message. Un <strong>token bucket</strong> ou un <strong>sliding window</strong> permet de lisser les rafales tout en autorisant une capacité de burst. Le throttle doit être appliqué <strong>avant</strong> l'envoi réseau, avec une file bornée et une politique explicite quand elle est pleine : rejet immédiat, mise en attente avec timeout, ou priorisation par stratégie.</p>
+<p>Attention aux interactions : un throttle par stratégie peut être contourné par plusieurs processus ou comptes ; un throttle local ne protège pas la venue si plusieurs instances partagent la même session ; un throttle trop serré pendant une rafale de cancel/repricing peut empêcher de réduire une position risquée. Distinguez les messages <strong>critiques</strong> (cancel, kill switch) des messages <strong>best-effort</strong> (nouveaux ordres) et réservez une voie ou un quota pour les annulations. Mesurez les rejets de throttle et les temps d'attente ; un throttle invisible est un risque caché.</p>
+<h3 id="fat-finger-prix-aberrants-et-bandes-de-reference">Fat finger, prix aberrants et bandes de référence</h3>
+<p>Le <strong>fat finger</strong> est une erreur de saisie ou de paramétrage (quantité en trop, prix décalé d'une décimale, mauvaise devise, mauvais instrument). Les contrôles efficaces combinent plusieurs signaux :</p>
+<ul>
+<li><strong>Écart au prix de référence</strong> : comparer au meilleur bid/ask, au dernier trade, au VWAP ou à une moyenne mobile ; rejeter au-delà d'un seuil en ticks ou en pourcentage. Choisissez la référence selon l'instrument et la liquidité, et gérez l'absence de référence (instrument nouvellement listé, marché fermé).</li>
+<li><strong>Notionnel et taille relative</strong> : un notionnel élevé par rapport au budget ou à la liquidité attendue ; comparer à la taille moyenne des ordres de la stratégie et au volume de la journée.</li>
+<li><strong>Cohérence de côté et de prix</strong> : un achat très au-dessus du marché ou une vente très en dessous doit déclencher une alerte, même si le prix est dans la bande statique.</li>
+<li><strong>Double validation</strong> : pour les ordres au-delà d'un seuil, exiger une confirmation humaine ou une seconde signature applicative (four-eyes), avec traçabilité de l'approbation.</li>
+<li><strong>Kill switch automatique</strong> : si le taux de rejets, la volatilité ou les pertes dépassent un seuil, bloquer temporairement la stratégie et exiger une revue.</li>
+</ul>
+<p>Un contrôle trop laxiste laisse passer une erreur coûteuse ; trop strict, il rejette des ordres légitimes. Calibrez les seuils par instrument et par régime, testez-les sur des scénarios historiques et tracez toute dérogation.</p>
+<h3 id="credit-marge-et-limites-dexposition">Crédit, marge et limites d'exposition</h3>
+<p>Le contrôle de crédit pré-trade vérifie que l'ordre peut être exécuté sans dépasser les limites de compte : buying power, marge intraday, exposition nette et brute, concentration par émetteur ou secteur, limites de perte. Il doit utiliser une <strong>position projetée</strong> incluant les ordres ouverts et les fills non encore rapprochés. Pour les produits dérivés, il faut le notionnel, la marge requise, les grecs (delta, gamma, vega) et les scénarios de stress ; pour les actions, le cash, le prêt de titres et le risque de règlement.</p>
+<p>Les pièges sont la <strong>valorisation retardée</strong> (un prix de référence périmé sous-estime le risque), les <strong>positions non rapprochées</strong>, les <strong>devises multiples</strong> (taux de change et conversion), les <strong>produits composés</strong> (options, futures, CFD) et les <strong>limites partagées</strong> entre plusieurs stratégies. Le calcul de crédit doit être cohérent avec le moteur de risque officiel ; sinon, vous prenez des positions que le back-office refusera ou que la marge ne couvre pas. Conservez un snapshot des entrées de risque (prix, position, limites) pour chaque décision.</p>
+<h3 id="securite-de-la-passerelle">Sécurité de la passerelle</h3>
+<p>La passerelle est un composant à privilèges élevés : elle peut créer des ordres et engager du capital. Elle doit appliquer le <strong>moindre privilège</strong> (une stratégie ne peut envoyer que sur ses instruments et comptes), l'<strong>authentification forte</strong> des opérateurs, la <strong>séparation des rôles</strong> (développement, déploiement, trading, risque), et la <strong>revue à quatre yeux</strong> pour les changements de limites ou de configuration sensibles. Les secrets (clés API, mots de passe FIX, certificats) doivent être dans un coffre ou un gestionnaire de secrets, jamais dans le code, les variables d'environnement lisibles ou les logs.</p>
+<p>Les messages et journaux doivent être protégés en intégrité et en confidentialité : signature ou MAC si le canal n'est pas de bout en bout protégé, chiffrement au repos pour les données client, contrôle d'accès en lecture. Les changements de code et de configuration doivent être versionnés, revus et déployables de façon reproductible. Prévoyez un mode <strong>dégradé</strong> sûr : si la passerelle perd la connexion au moteur de risque, elle refuse les nouveaux ordres et tente d'annuler les ordres ouverts selon la politique, plutôt que de continuer sans contrôle.</p>
 <h2 id="41-cycle-de-vie-idempotence-et-reconciliation">4.1 Cycle de vie, idempotence et réconciliation</h2>
 <p>Le <strong>kill switch</strong> peut être global, par stratégie, par symbole ou par venue. Il doit pouvoir annuler les ordres ouverts et bloquer les nouveaux, même si le composant de décision est défaillant. Testez-le régulièrement, y compris le chemin de secours et la reprise. Un kill switch non testé est une fausse sécurité.</p>
 <p>La <strong>réconciliation</strong> compare l'état interne, les accusés venue, les exécutions et les positions. Les écarts doivent être détectés, expliqués et corrigés. Un ordre inconnu ou une exécution non rapprochée est un incident, pas un détail comptable. Conservez les messages bruts et les décisions de contrôle pour l'audit.</p>
+<h3 id="reconciliation-niveaux-cadence-et-taxonomie-des-ecarts">Réconciliation : niveaux, cadence et taxonomie des écarts</h3>
+<p>La réconciliation opère à plusieurs niveaux et cadences. <strong>Intraday</strong> : vérifier périodiquement que les ordres ouverts, les quantités restantes et les exécutions correspondent aux messages de la venue ; détecter les ordres orphelins (connus de la venue, inconnus localement) et les ordres fantômes (locaux, absents de la venue). <strong>Fin de journée</strong> : rapprocher l'ensemble des ordres, les fills, les positions, le cash et les frais avec le back-office et le dépositaire. <strong>Post-incident</strong> : rejouer les journaux pour expliquer chaque écart et produire une piste d'audit.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Source locale</th>
+<th>Source de vérité</th>
+<th>Différence typique</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordres</td>
+<td>Table d'ordres, WAL</td>
+<td>Accusés et statuts venue</td>
+<td>OrderID manquant, statut divergence</td>
+<td>Rejouer, corriger, alerter</td>
+</tr>
+<tr>
+<td>Exécutions</td>
+<td>Cache ExecID</td>
+<td>Fills venue / back-office</td>
+<td>ExecID dupliqué ou absent</td>
+<td>Dédupliquer, enquêter</td>
+</tr>
+<tr>
+<td>Positions</td>
+<td>Position projetée</td>
+<td>Positions courtier/dépositaire</td>
+<td>Fill non appliqué, cancel tardif</td>
+<td>Recalculer, geler le trading si écart matériel</td>
+</tr>
+<tr>
+<td>Cash / marge</td>
+<td>Trésorerie interne</td>
+<td>Relevés broker</td>
+<td>Frais, FX, règlement</td>
+<td>Rapprochement comptable</td>
+</tr>
+<tr>
+<td>Référentiel</td>
+<td>Instruments locaux</td>
+<td>Référentiel venue</td>
+<td>Tick/lot, symbole, devise</td>
+<td>Mettre à jour, bloquer l'instrument</td>
+</tr>
+</tbody>
+</table></div>
+<p>La taxonomie des écarts doit être <strong>actionnable</strong> : <code>duplicate_fill</code>, <code>missing_fill</code>, <code>late_cancel</code>, <code>orphan_order</code>, <code>unknown_order</code>, <code>position_mismatch</code>, <code>currency_mismatch</code>, <code>stale_reference</code>. Chaque écart a un propriétaire, un seuil de matérialité et une procédure. Un écart de position au-delà d'un seuil doit déclencher un <strong>gel</strong> des nouvelles prises de risque et une escalade, pas une correction silencieuse.</p>
+<h3 id="kill-switch-conception-portee-et-preuve">Kill switch : conception, portée et preuve</h3>
+<p>Un kill switch doit être <strong>fail-safe</strong> : en cas de doute, il bloque. Il combine un <strong>arrêt des nouveaux ordres</strong> (global, par stratégie, par symbole, par compte) et une <strong>annulation des ordres ouverts</strong> (cancel all) avec une politique pour les ordres en cours d'exécution. Il doit fonctionner même si le moteur de décision est mort : le mécanisme d'arrêt ne peut pas dépendre du composant défaillant. Prévoyez un déclenchement manuel (bouton, commande signée, double confirmation) et des déclencheurs automatiques (limite de perte, taux de rejets, latence anormale, écart de réconciliation, perte de flux).</p>
+<p>La <strong>preuve</strong> du kill switch comprend : horodatage, source, portée, liste des ordres annulés et statut final, et confirmation de l'état final par la venue. Un kill switch sans journal de preuve est difficile à défendre en audit. Testez-le en conditions réalistes (rafale, connexion dégradée, redémarrage), mesurez le temps de blocage et de cancel, vérifiez l'idempotence et la procédure de réarmement.</p>
+<h3 id="conformite-conservation-et-preuves">Conformité, conservation et preuves</h3>
+<p>La conservation doit couvrir au minimum : l'ordre brut et ses amendements/annulations, les identifiants, les timestamps d'événement et de réception, les décisions de contrôle (règle, seuil, valeur, résultat), les exécutions, les changements de configuration et les accès opérateurs. Les journaux doivent être <strong>immuables</strong> (WORM, stockage objet avec verrouillage ou journal append-only signé), horodatés avec une source traçable et protégés contre la suppression. La durée de rétention dépend de la réglementation et du contrat ; prévoyez aussi l'archivage et la restitution pour les demandes d'audit.</p>
+<p>Évitez les données personnelles et secrets dans les journaux techniques ; pseudonymisez les identifiants si nécessaire et limitez l'accès. Un audit réussi permet de <strong>reconstruire</strong> une décision et de la relier à un ordre, un compte et une règle à une date donnée.</p>
 <h2 id="42-tp-4-chaine-de-controles-pre-trade">4.2 TP 4 — Chaîne de contrôles pré-trade</h2>
 <p><strong>Objectif</strong> : appliquer des limites de quantité, notionnel, position et débit, puis mettre à jour la position des ordres acceptés.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -536,6 +831,36 @@ print(f&quot;position_finale={position} acceptes={accepted_count}&quot;)
 <li>Quels journaux et identifiants conservez-vous pour réconcilier un ordre rejeté par la venue ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>O1</code> accepté, <code>O2</code> rejeté pour position, <code>O3</code> accepté, <code>O4</code> rejeté pour quantité, <code>O5</code> accepté, <code>O6</code> rejeté pour débit, <code>position_finale=1100</code>, <code>acceptes=3</code>. Les rejets doivent être tracés avec le motif et l'état de la position au moment du contrôle.</p>
+<h3 id="complement-idempotence-de-bout-en-bout-et-reprise-apres-accuse-perdu">Complément — idempotence de bout en bout et reprise après accusé perdu</h3>
+<pre><code class="language-python">from __future__ import annotations
+
+idempotency_store: dict[str, dict[str, object]] = {}
+sent_to_venue: list[dict[str, object]] = []
+
+
+def submit(clord_id: str, symbol: str, qty: int) -&gt; dict[str, object]:
+    if clord_id in idempotency_store:
+        record = idempotency_store[clord_id]
+        record[&quot;retries&quot;] = int(record[&quot;retries&quot;]) + 1
+        print(f&quot;{clord_id}: deja_conserve statut={record['status']} retries={record['retries']}&quot;)
+        return record
+    record = {&quot;clord_id&quot;: clord_id, &quot;symbol&quot;: symbol, &quot;qty&quot;: qty, &quot;status&quot;: &quot;SENT&quot;, &quot;retries&quot;: 0}
+    idempotency_store[clord_id] = record
+    sent_to_venue.append(record)
+    print(f&quot;{clord_id}: envoye_venue qty={qty}&quot;)
+    return record
+
+
+submit(&quot;C-100&quot;, &quot;AAPL&quot;, 100)
+submit(&quot;C-100&quot;, &quot;AAPL&quot;, 100)
+idempotency_store[&quot;C-100&quot;][&quot;status&quot;] = &quot;ACCEPTED&quot;
+submit(&quot;C-100&quot;, &quot;AAPL&quot;, 100)
+submit(&quot;C-200&quot;, &quot;AAPL&quot;, 50)
+
+print(f&quot;messages_envoyes_venue={len(sent_to_venue)} cles={sorted(idempotency_store)}&quot;)
+print(f&quot;statuts={ {k: v['status'] for k, v in idempotency_store.items()} }&quot;)
+</code></pre>
+<p><strong>Lecture</strong> : le troisième appel avec <code>C-100</code> est un retry après perte d'accusé : la passerelle retourne l'état existant sans renvoyer de message à la venue. Seuls deux messages atteignent la venue. En production, le magasin d'idempotence doit être <strong>durable</strong> (base ou journal), sinon un redémarrage entre l'envoi et l'accusé recrée un doublon. La clé doit être générée avant l'envoi et réutilisée strictement ; changer de clé sur un retry annule la garantie.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Doublons après retry</strong> : identifiant non stable, cache d'idempotence absent ou non persistant.</li>

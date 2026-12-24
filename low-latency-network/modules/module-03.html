@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -487,6 +505,43 @@ body.drawer-open{overflow:hidden}
 <p>Les options de <strong>busy polling</strong> (<code>SO_BUSY_POLL</code>) font attendre le kernel en polling sur le socket pendant un temps borné, ce qui réduit la latence de réveil au prix du CPU. Le <strong>pacing</strong> (<code>SO_TXTIME</code>, <code>tc</code>) espace les paquets pour éviter les rafales et la pression sur les files du switch. Le <strong>zerocopy</strong> (<code>MSG_ZEROCOPY</code>, <code>sendfile</code>, <code>splice</code>) évite certaines copies user/kernel, mais complique la gestion des buffers et n'est pas toujours plus rapide pour de petits messages.</p>
 <p>L'<strong>horodatage</strong> (<code>SO_TIMESTAMPING</code>) permet de dater les paquets au plus près de la NIC (hardware) ou du kernel (software). Sans horodatage matériel, la mesure de latence inclut le réveil, l'ordonnanceur et les copies ; elle ne permet pas de distinguer le réseau de l'application. Activez-le sur les flux critiques et vérifiez que la NIC et le pilote le supportent.</p>
 <p><strong>GRO/GSO/TSO</strong> agrègent des segments pour réduire le coût par paquet ; ils peuvent ajouter de la latence et fausser la visibilité des petits messages. Sur un chemin de trading, mesurez avec et sans, et désactivez sélectivement si le profil de trafic est composé de petits messages. <strong>Jumbo frames</strong> réduisent le nombre de paquets mais exigent un MTU de bout en bout ; un MTU mal aligné provoque des fragmentations ou des drops silencieux.</p>
+<h3 id="301-machine-a-etats-tcp-et-couts-de-connexion">3.0.1 Machine à états TCP et coûts de connexion</h3>
+<p>TCP est une machine à états par connexion (<code>ss -tan</code> affiche l'état) : <code>LISTEN</code>, <code>SYN_SENT</code>, <code>SYN_RECV</code>, <code>ESTABLISHED</code>, puis à la fermeture <code>FIN_WAIT_1</code>, <code>FIN_WAIT_2</code>, <code>CLOSE_WAIT</code>, <code>LAST_ACK</code>, <code>CLOSING</code>, <code>TIME_WAIT</code>. Conséquences pour la latence :</p>
+<ul>
+<li><strong>Établissement</strong> : le handshake coûte un aller-retour (<code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code>). Avec <code>TCP_FASTOPEN</code>, les données peuvent partir dans le <code>SYN</code>, mais le support des middleboxes et de l'application est incertain. Pour un flux d'ordres, ne créez pas de connexion au moment critique : maintenez une pool de connexions déjà établies et testez leur santé en continu.</li>
+<li><strong>Fermeture</strong> : <code>FIN</code> demande un aller-retour par direction ; <code>TIME_WAIT</code> dure <code>2×MSL</code> (souvent 60 s sous Linux) pour éviter qu'un ancien segment contamine une nouvelle connexion. Un taux élevé de connexions courtes épuise les ports et remplit les tables ; <code>tcp_tw_reuse</code> aide sous conditions mais n'est pas une solution pour un flux trading (préférez la persistance).</li>
+<li><strong>Files d'écoute</strong> : <code>ss -lnt</code> montre <code>Recv-Q</code> (demandes en attente d'<code>accept</code>) et <code>Send-Q</code> (taille max). Un <code>Recv-Q</code> proche de <code>Send-Q</code> signifie que l'application n'accepte pas assez vite ; les <code>SYN</code> suivants peuvent être perdus (<code>ListenOverflows</code>/<code>ListenDrops</code> dans <code>nstat -az</code>). Réglez <code>net.core.somaxconn</code> et <code>net.ipv4.tcp_max_syn_backlog</code> en cohérence, mais surtout acceptez vite.</li>
+<li><strong>Défauts qui coûtent des RTT</strong> : Nagle + delayed ACK se combinent mal (jusqu'à ~40 ms de retard sur un petit message si l'ACK précédent est retardé) ; <code>TCP_QUICKACK</code> est transitoire et doit être réarmé ; <code>TCP_USER_TIMEOUT</code> borne la durée d'une connexion bloquée (retransmissions comprises) ; <code>SO_KEEPALIVE</code> a des délais par défaut très longs (heures) et ne remplace pas un heartbeat applicatif.</li>
+<li><strong>Diagnostic</strong> : <code>ss -tin</code> donne <code>cwnd</code>, <code>ssthresh</code>, <code>rtt</code>, <code>rttvar</code>, <code>minrtt</code>, <code>bytes_retrans</code>, <code>unacked</code>, <code>rwnd</code> ; <code>nstat -az</code> expose <code>TcpRetransSegs</code>, <code>TcpExtTCPTimeouts</code>, <code>TcpExtListenOverflows</code>, <code>TcpExtTCPAbortOnTimeout</code>. Un <code>cwnd</code> qui ne croît pas ou des <code>unacked</code> persistants indiquent une perte ou un <code>rwnd</code> fermé.</li>
+</ul>
+<h3 id="302-congestion-control-bdp-et-fenetres">3.0.2 Congestion control, BDP et fenêtres</h3>
+<p>TCP ajuste <code>cwnd</code> et <code>rwnd</code> (fenêtre de réception annoncée par le pair). Le débit utile est borné par <code>min(cwnd, rwnd) / RTT</code>, plafonné par la capacité du lien : <code>BDP = débit × RTT</code>. Sur un lien 10 Gbit/s et 80 µs de RTT, <code>BDP = 100 000 octets</code> ; en MSS 1 448 octets, cela fait ~70 segments en vol. Sans <strong>window scaling</strong> (RFC 7323), la fenêtre maximale de 65 535 octets plafonne le débit à <code>65 535 × 8 / 80 µs ≈ 6,5 Gbit/s</code> même avec un lien 10 G. Pour un WAN 1 Gbit/s et 25 ms, <code>BDP = 3 125 000 octets</code>, soit ~2 160 segments de 1 448 octets ; laisser <code>tcp_rmem</code> à 128 Ko plafonne à <code>128 000 × 8 / 25 ms ≈ 41 Mbit/s</code>. C'est le piège classique : « le lien est rapide mais le débit est bas » se vérifie d'abord par <code>rwnd</code> et <code>cwnd</code>, pas par le CPU.</p>
+<p>Les algorithmes de congestion diffèrent :</p>
+<ul>
+<li><strong>Loss-based</strong> (CUBIC, défaut Linux) : augmente <code>cwnd</code> jusqu'à une perte, puis la réduit ; simple, éprouvé, mais remplit les buffers et dépend d'une perte pour sonder la capacité. Sur un réseau local sans perte, il monte jusqu'à saturer un buffer (bufferbloat) et ajoute de la latence.</li>
+<li><strong>Delay/model-based</strong> (BBR, Vegas) : estime le débit et le RTT minimal pour viser la bande passante disponible sans remplir les files ; BBR suppose un <code>minrtt</code> propre et un réseau sans BDP incohérent, et peut être agressif en présence d'autres flux.</li>
+<li><strong>ECN/DCTCP</strong> : utilise le marquage plutôt que la perte pour réagir ; utile en datacenter, mais dépend du support de bout en bout et des middleboxes.</li>
+<li><strong>Réglage par socket</strong> : <code>TCP_CONGESTION</code> (par exemple <code>bbr</code> ou <code>cubic</code>), <code>TCP_NOTSENT_LOWAT</code>. Changez l'algorithme avec une charge réelle et regardez <code>rtt</code>, <code>retrans</code> et le p99, pas seulement le débit.</li>
+</ul>
+<p>Buffers : <code>net.core.rmem_max</code>, <code>wmem_max</code>, <code>net.ipv4.tcp_rmem</code> (<code>min default max</code>), <code>tcp_wmem</code>, <code>tcp_mem</code> (pages, par moyenne/pression/max), et par socket <code>SO_RCVBUF</code>/<code>SO_SNDBUF</code> (le kernel double la valeur demandée et impose un minimum). Un buffer trop petit limite le débit (<code>rwnd</code> fermé) ; trop grand ajoute de la latence de file et masque la congestion. Pour un flux de marché, un buffer de quelques dizaines de Ko peut suffire si le débit et le taux d'arrivée sont maîtrisés ; pour un WAN, il faut 2×BDP ou plus, avec conscience du partage entre flux. <code>SO_RCVBUF</code>/<code>SO_SNDBUF</code> désactivent l'autotuning pour cette socket : à réserver aux flux dont le profil est connu.</p>
+<h3 id="303-pacing-tsq-et-tail-latency">3.0.3 Pacing, TSQ et tail latency</h3>
+<p>Le <strong>pacing</strong> espace les émissions pour ne pas envoyer une rafale de fenêtre entière d'un coup. Une rafale remplit le qdisc, le ring NIC et les buffers du switch, créant une queue pour le propre flux et pour les autres. Linux propose le pacing via BBR, <code>fq</code>/<code>fq_codel</code> (<code>tc qdisc</code>), <code>SO_TXTIME</code> avec un qdisc ETF/taprio (TSN). Contrepartie : un débit de pacing trop bas ajoute de la latence ; un pacing mal aligné sur le débit du lien crée des micro-rafales. Mesurez le p99 et la gigue, pas seulement le débit moyen.</p>
+<p><strong>TSQ</strong> (<em>TCP Small Queues</em>, <code>net.ipv4.tcp_limit_output_bytes</code>, typiquement 1 Mo, valeurs plus basses en latence) limite les octets d'un socket en attente dans qdisc + driver. Effet : le noyau n'empile pas des mégaoctets dans le qdisc au nom d'un seul flux ; la contre-pression revient à l'application et la latence d'émission reste bornée. Pour un flux d'ordres, une valeur plus basse (quelques dizaines de Ko) est souvent pertinente ; un <code>send()</code> peut alors bloquer plus tôt, ce qui doit être géré (non-bloquant, <code>epoll</code>, tampon applicatif). <code>TCP_NOTSENT_LOWAT</code> fait la même chose au niveau socket : il limite les octets non envoyés et évite qu'un producteur rapide ne remplisse <code>SO_SNDBUF</code>.</p>
+<h3 id="304-zerocopy-sendfile-splice-ou-sont-les-copies">3.0.4 Zerocopy, sendfile, splice : où sont les copies</h3>
+<p>Un <code>send()</code> classique copie les données de l'espace utilisateur vers un <code>sk_buff</code>/page du kernel ; la NIC les lit ensuite par DMA. Pour de gros messages, ce coût mémoire est significatif. <strong><code>MSG_ZEROCOPY</code></strong> (avec <code>SO_ZEROCOPY</code>) évite la copie en épinglant les pages utilisateur (ou en les référençant) jusqu'à la transmission ; le noyau signale la libération via la file d'erreurs (<code>MSG_ERRQUEUE</code>, origine <code>SO_EE_ORIGIN_ZEROCOPY</code>, avec l'identifiant de complétion). Points d'attention : les buffers ne doivent pas être modifiés tant que la complétion n'est pas reçue ; le coût de gestion (file d'erreurs, épinglage) dépasse le gain pour de petits messages ; un début de socket peut échouer en <code>EAGAIN</code>/<code>ENOBUFS</code>. <code>sendfile</code>/<code>splice</code> évitent des copies pour des données déjà en cache/page cache (fichiers, pipes), pas pour un buffer utilisateur arbitraire. <code>TCP_ZEROCOPY_RECEIVE</code> permet une réception zéro-copie avec des contraintes d'alignement et de taille ; l'application doit gérer la durée de vie des pages.</p>
+<p>Règle pratique : pour un ordre de quelques centaines d'octets, le zerocopy n'apporte rien et ajoute de la latence de gestion ; pour un flux bulk (replay, snapshot, gros fichiers), mesurez le gain CPU et la latence de complétion. Ne mélangez pas zerocopy et une modification immédiate du buffer, sous peine de corruption silencieuse.</p>
+<h3 id="305-timestamping-logiciel-materiel-et-pieges">3.0.5 Timestamping : logiciel, matériel, et pièges</h3>
+<p><code>SO_TIMESTAMPING</code> expose plusieurs sources : réception logicielle (<code>SOF_TIMESTAMPING_RX_SOFTWARE</code>), émission logicielle (<code>TX_SOFTWARE</code>), matériel brut (<code>RX_HARDWARE</code>/<code>TX_HARDWARE</code> avec <code>SOF_TIMESTAMPING_RAW_HARDWARE</code>), et la conversion système (<code>SOF_TIMESTAMPING_SYS_HARDWARE</code>). Les timestamps d'émission matériels arrivent de manière asynchrone via la file d'erreurs du socket (<code>recvmsg</code> avec <code>MSG_ERRQUEUE</code> et <code>SCM_TIMESTAMPING</code>), pas dans le retour de <code>send()</code> : l'application doit lire cette file, sinon elle perd les timestamps ou sature une queue. Les timestamps de réception arrivent dans les <code>cmsg</code> du <code>recvmsg</code> (ou <code>recvmsg</code> avec <code>MSG_ERRQUEUE</code> selon la configuration). <code>SOF_TIMESTAMPING_OPT_ID</code> fournit un identifiant par paquet pour corréler émission et complétion ; <code>OPT_TSONLY</code> ne renvoie que le timestamp (moins de copies).</p>
+<p>Vérifiez le support avec <code>ethtool -T &lt;if&gt;</code> : les capacités <code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code> doivent être présentes, et le driver peut exiger <code>SIOCSHWTSTAMP</code>/<code>ethtool -T</code> pour activer le mode. Sans horloge matérielle, le timestamp logiciel inclut le réveil, la pile et les copies ; il mesure le chemin kernel/application, pas la ligne. Les timestamps matériels sont dans le domaine du PHC : convertissez-les vers <code>CLOCK_REALTIME</code> ou <code>CLOCK_MONOTONIC</code> avec les paires de conversion fournies par le kernel (<code>SO_TIMESTAMPING</code> avec <code>SYS_HARDWARE</code> ou <code>phc2sys</code>), et documentez le domaine. Un timestamp brut comparé à un <code>CLOCK_MONOTONIC</code> sans conversion produit des latences négatives ou des distributions absurdes. Surveillez aussi les compteurs de timestamps manqués (<code>tx_hwtstamp_skipped</code> ou équivalent selon le pilote) : un timestamp absent n'est pas un zéro, c'est une mesure perdue.</p>
+<h3 id="306-offloads-tso-gso-gro-lro-et-checksums">3.0.6 Offloads : TSO, GSO, GRO, LRO et checksums</h3>
+<ul>
+<li><strong>TSO</strong> : la NIC segmente un gros <code>skb</code> en segments de taille MSS, réduisant le coût CPU par octet. <strong>GSO</strong> fait la segmentation logicielle (ou la prépare) quand le matériel ne la fait pas ; <strong>GRO</strong> agrège les segments reçus avant la pile ; <strong>LRO</strong> agrège dans la NIC elle-même (souvent réservé au trafic local, car il casse le forwarding et la visibilité par paquet).</li>
+<li>Pour la <strong>latence</strong> : GRO retarde le paquet jusqu'à ce qu'un lot soit prêt ou qu'un timer expire ; un paquet de marché isolé peut attendre. Désactivez sélectivement GRO/TSO sur les queues critiques (<code>ethtool -K &lt;if&gt; gro off gso off tso off</code>), ou utilisez les réglages par queue si le pilote le permet. Vérifiez l'état réel avec <code>ethtool -k &lt;if&gt;</code> : les options peuvent être <code>[fixed]</code> ou refusées.</li>
+<li>Pour le <strong>débit</strong> : gardez les offloads actifs sur les flux bulk ; l'impact CPU est majeur.</li>
+<li><strong>Checksums</strong> : le checksum offload décharge le CPU ; en capture (<code>tcpdump</code>), les checksums peuvent apparaître faux alors que la NIC les a validés. Ne concluez pas à une corruption réseau depuis une capture locale.</li>
+<li><strong>Jumbo/MTU</strong> : un MTU 9 000 exige que tout le chemin (NIC, switch, route, VM) soit aligné ; un paquet trop gros est fragmenté ou jeté. <code>tracepath</code>/<code>ping -M do -s</code> testent le PMTU. Un MTU mal aligné produit des latences et pertes difficiles à diagnostiquer.</li>
+<li><strong>Test</strong> : un benchmark loopback ou avec TSO/GRO actifs ne mesure pas la même chose qu'un chemin désactivé. Documentez l'état des offloads avec chaque résultat.</li>
+</ul>
 <h2 id="31-options-et-pieges">3.1 Options et pièges</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -535,6 +590,149 @@ body.drawer-open{overflow:hidden}
 </tbody>
 </table></div>
 <p>Ne réglez pas <code>net.ipv4.tcp_low_latency</code> ou des paramètres obscurs sans mesure : beaucoup sont obsolètes ou ont des effets de bord. Préférez les options par socket pour les flux critiques et gardez les réglages globaux documentés. Testez chaque changement avec un profil de charge réaliste, pas avec un <code>ping</code>.</p>
+<h3 id="311-sysctls-et-options-avec-precautions">3.1.1 Sysctls et options, avec précautions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Effet</th>
+<th>Pourquoi / précaution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcp_slow_start_after_idle</code></td>
+<td>Remet <code>cwnd</code> à l'état initial après inactivité</td>
+<td>À mettre à 0 pour un flux d'ordres intermittent, sinon chaque reprise repasse en slow start</td>
+</tr>
+<tr>
+<td><code>tcp_no_metrics_save</code></td>
+<td>Ne réutilise pas les métriques d'anciennes connexions</td>
+<td>Évite un <code>cwnd</code>/<code>ssthresh</code> hérité d'un incident ; coût : réapprentissage de chaque connexion</td>
+</tr>
+<tr>
+<td><code>tcp_autocorking</code></td>
+<td>Regroupe les envois si des paquets sont déjà en queue</td>
+<td>Peut retarder un petit message ; à mesurer, souvent à désactiver sur un flux critique</td>
+</tr>
+<tr>
+<td><code>tcp_nodelay</code> (socket <code>TCP_NODELAY</code>)</td>
+<td>Désactive Nagle</td>
+<td>Indispensable pour ordres/acquittements ; augmente le nombre de paquets</td>
+</tr>
+<tr>
+<td><code>tcp_notsent_lowat</code> / <code>TCP_NOTSENT_LOWAT</code></td>
+<td>Limite les octets non envoyés</td>
+<td>Borne la file d'émission applicative ; peut bloquer <code>send()</code> plus tôt</td>
+</tr>
+<tr>
+<td><code>tcp_limit_output_bytes</code> (TSQ)</td>
+<td>Limite les octets socket dans qdisc/driver</td>
+<td>Réduit la latence de queue ; trop bas peut limiter le débit mono-flux</td>
+</tr>
+<tr>
+<td><code>tcp_sack</code>, <code>tcp_timestamps</code></td>
+<td>Sélection de blocs, RTT/PAWS</td>
+<td>Laissez activés en général ; vérifiez la compatibilité avec les middleboxes</td>
+</tr>
+<tr>
+<td><code>tcp_ecn</code></td>
+<td>Marque/prend en compte ECN</td>
+<td>Utile si le chemin le supporte ; un <code>tcp_ecn=2</code> mal maîtrisé peut créer des incompatibilités</td>
+</tr>
+<tr>
+<td><code>tcp_window_scaling</code></td>
+<td>Fenêtre &gt; 65 535 octets</td>
+<td>Requis au-delà de ~6 Gbit/s à faible RTT et pour tout BDP &gt; 64 Ko</td>
+</tr>
+<tr>
+<td><code>tcp_fin_timeout</code>, <code>tcp_tw_reuse</code></td>
+<td>Fermeture et réutilisation <code>TIME_WAIT</code></td>
+<td><code>tcp_tw_reuse</code> est contextuel (pas pour des connexions critiques) ; comprendre le risque de collision</td>
+</tr>
+<tr>
+<td><code>tcp_user_timeout</code> (socket)</td>
+<td>Abandon d'une connexion après le temps écoulé</td>
+<td>À coupler avec le heartbeat applicatif ; évite une connexion zombie</td>
+</tr>
+<tr>
+<td><code>netdev_max_backlog</code></td>
+<td>File d'entrée par CPU</td>
+<td>Trop bas : drops en rafale ; trop haut : latence de file</td>
+</tr>
+<tr>
+<td><code>net.core.rmem_max</code> / <code>wmem_max</code></td>
+<td>Plafond des buffers socket</td>
+<td>Nécessaire pour les gros BDP ; à élargir sans excès pour éviter le bufferbloat</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modifiez via <code>/etc/sysctl.d/</code> versionné (pas de <code>sysctl -w</code> perdu au reboot), documentez la valeur, et testez en dehors de la session de trading. Certains paramètres sont par namespace réseau : vérifiez dans le bon namespace (<code>sysctl -n</code> depuis le conteneur concerné).</p>
+<h3 id="312-methodologie-de-test-et-cas-dechec">3.1.2 Méthodologie de test et cas d'échec</h3>
+<p><strong>Méthode</strong> : définir la métrique (débit utile, RTT, p99 applicatif, retransmissions) ; comparer avant/après sur une même topologie (MTU, offloads, kernel, charge, nombre de flux) ; trafic réaliste (tailles, intervalles, mix) ; mesurer aux deux extrémités avec <code>ss -tin</code>, <code>nstat -az</code>, <code>tc -s qdisc</code>, <code>ethtool -S</code> ; vérifier que la machine de test n'est pas le goulot ; répéter et comparer des distributions. Distinguez <strong>débit</strong>, <strong>goodput</strong> (hors retransmissions), <strong>RTT</strong> et <strong>latence applicative</strong>.</p>
+<p><strong>Cas d'échec fréquents</strong> :</p>
+<ul>
+<li><strong>Débit plafonné malgré un lien rapide</strong> : <code>rwnd</code> trop petit (<code>rmem_max</code>/autotuning), <code>cwnd</code> limité par perte ou RTT, window scaling absent, CPU mono-cœur saturé ou MSS réduit par le MTU. <code>ss -tin</code> montre <code>rwnd</code>, <code>cwnd</code>, <code>bytes_retrans</code>.</li>
+<li><strong>Latence après augmentation des buffers</strong> : bufferbloat dans qdisc, switch ou socket ; regardez <code>tc -s qdisc</code>, le switch et le RTT sous charge ; ajoutez pacing/AQM ou réduisez le buffer.</li>
+<li><strong>Petit message retardé de ~40 ms</strong> : Nagle + delayed ACK ; activez <code>TCP_NODELAY</code>, vérifiez <code>TCP_QUICKACK</code>.</li>
+<li><strong>Reprise après inactivité lente</strong> : <code>tcp_slow_start_after_idle</code> remet <code>cwnd</code> à zéro ; envisagez <code>0</code> et <code>tcp_no_metrics_save</code> (mesuré).</li>
+<li><strong>Timestamp absent ou incohérent</strong> : vérifiez <code>ethtool -T</code>, la lecture de <code>MSG_ERRQUEUE</code>, la conversion PHC et les compteurs de timestamps manqués.</li>
+<li><strong>PMTU/blackhole ou drops en rafale avec CPU bas</strong> : <code>tcp_mtu_probing</code>/MSS, mais écartez d'abord ring, backlog, coalescing et switch.</li>
+</ul>
+<h3 id="313-tcp-ou-udp-pour-ordres-et-market-data">3.1.3 TCP ou UDP pour ordres et market data</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>TCP</th>
+<th>UDP / multicast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fiabilité et ordre</td>
+<td>Garantis par le protocole</td>
+<td>À assurer par l'application (séquence, ACK/NACK, gap fill)</td>
+</tr>
+<tr>
+<td>Perte</td>
+<td>Retransmission automatique, mais head-of-line blocking</td>
+<td>Perte immédiate, détection par numéro de séquence ; récupération maîtrisée</td>
+</tr>
+<tr>
+<td>Établissement</td>
+<td>Handshake 1 RTT, état, pool conseillée</td>
+<td>Sans connexion ; adhésion multicast (<code>IP_ADD_MEMBERSHIP</code>, <code>SO_REUSEADDR</code>)</td>
+</tr>
+<tr>
+<td>Diffusion multi-clients</td>
+<td>Point-à-point, fan-out coûteux</td>
+<td>Multicast naturel, fan-in à dimensionner</td>
+</tr>
+<tr>
+<td>Latence en cas de perte</td>
+<td>Une perte peut bloquer les messages suivants</td>
+<td>Un gap peut être comblé par un flux de récupération/TCP sans bloquer les autres</td>
+</tr>
+<tr>
+<td>Contrôle de congestion</td>
+<td>Intégré (CUBIC/BBR)</td>
+<td>Absent par défaut : à vous de limiter le débit d'émission</td>
+</tr>
+<tr>
+<td>Complexité applicative</td>
+<td>Faible</td>
+<td>Plus élevée : séquence, arbitrage A/B, snapshot, récupération</td>
+</tr>
+<tr>
+<td>Sécurité/pare-feu</td>
+<td>Traversée NAT plus simple</td>
+<td>Multicast souvent filtré, IGMP, TTL/TTL-scope, pas de chiffrement natif</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ordres</strong> : TCP est le choix par défaut (fiabilité et ordre contractuels), avec idempotence et identifiant client pour gérer les doublons après retransmission : un ordre perdu ou réordonné coûte plus qu'une retransmission de quelques centaines de µs en local. Activez <code>TCP_NODELAY</code>, une pool de connexions, un TSO/GRO mesuré et un <code>TCP_USER_TIMEOUT</code> aligné sur le risque.</p>
+<p><strong>Market data</strong> : UDP multicast avec numéros de séquence et canal de récupération (snapshot + replay) est la norme pour la diffusion : pas de head-of-line blocking, fan-out natif. Prévoyez détection de gap, arbitrage A/B, récupération bornée et journalisation des gaps. Pour un flux point-à-point à faible volume et forte criticité, un TCP bien réglé ou un UDP avec acquittement applicatif peut être préférable. Ne supposez jamais que UDP n'a pas de perte : vérifiez drops et gaps applicatifs.</p>
 <h2 id="32-tp-3-dimensionner-le-bdp-et-les-buffers">3.2 TP 3 — Dimensionner le BDP et les buffers</h2>
 <p><strong>Objectif</strong> : calculer le BDP, le buffer socket recommandé et le nombre de paquets en vol pour deux chemins.</p>
 <pre><code class="language-python">from __future__ import annotations

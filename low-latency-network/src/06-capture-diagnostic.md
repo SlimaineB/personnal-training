@@ -19,6 +19,85 @@ La **capture** doit être filtrée au plus tôt (BPF), bornée en taille et en d
 
 Les **timestamps** de capture ont leur propre précision : `tcpdump` peut utiliser l'horloge système ou un timestamp matériel selon l'option et la plateforme. Vérifiez la source avant de conclure. Une différence de 50 µs entre deux captures peut être une différence d'horloge, pas de réseau.
 
+### Niveaux d'observabilité et budget d'instrumentation
+
+Un système de trading se surveille par **couches découplées**, chacune répondant à une question différente avec un coût différent. La règle de conception est de rendre l'observation permanente quasi gratuite et l'observation profonde déclenchable à distance, sans jamais dépendre d'une capture pour savoir si le système est sain.
+
+| Couche | Ce qu'elle prouve | Coût typique | Fréquence | Rétention |
+|---|---|---|---|---|
+| Physique/NIC | Trame reçue, CRC, pause, negotiation, lien | Quasi nul (registres) | 1 s à 10 s | Semaines |
+| Ring/pilote | Débit accepté, drops, coalescing, NAPI | Faible | 1 s à 10 s | Semaines |
+| Kernel/socket | Files, retransmissions, erreurs, wakeups | Faible à moyen | 1 s à 10 s | Jours à semaines |
+| Application | Latence par étage, gaps, profondeur de traitement | Moyen (compteurs/percpu) | 100 ms à 1 s | Jours |
+| Trace ponctuelle | Chemin exact d'un paquet ou d'un échec | Moyen à élevé | Déclenchée (minutes) | Heures à jours |
+| Capture paquet | Contenu, séquence, acquittement, timing fin | Élevé (CPU, disque, I/O) | Déclenchée et bornée | Minutes à heures |
+
+Le **budget d'instrumentation** se chiffre : sur un cœur à 3,2 GHz, viser moins de 0,5 % de CPU pour les compteurs permanents, moins de 2 % pour un échantillonnage `perf` à 99 Hz pendant un diagnostic, et accepter ponctuellement 5 à 15 % pour une capture complète déclenchée sur un serveur dédié au diagnostic. Ces valeurs se mesurent en comparant le débit et le p99 avec et sans instrumentation, à charge identique, sur une machine de référence. Une instrumentation non mesurée est une hypothèse, pas une garantie.
+
+Trois principes évitent la dérive : **borner** chaque source (taille, durée, cardinalité des labels), **séparer** le chemin de collecte du chemin critique (buffer asynchrone, disque dédié, collecte hors bande) et **corréler** par un identifiant commun (session, séquence, timestamp matériel). Les métriques agrégées disent « quelque chose se dégrade » ; seules des traces ou une capture bornée disent « ce paquet-là, à cet étage-là ».
+
+### Compteurs NIC et lecture cohérente
+
+`ethtool -S eth0` expose des compteurs qui n'ont pas tous la même sémantique. Distinguez les compteurs **de reception** (`rx_packets`, `rx_bytes`, `rx_discards`, `rx_errors`, `rx_missed_errors`, `rx_out_of_buffer`, `rx_no_buffer_count` selon le pilote), les compteurs **de transmission** (`tx_discards`, `tx_errors`, `tx_timeout`), les compteurs **de pause et de contrôle** (`rx_pause`, `tx_pause`, `rx_prio*_pause`), et les compteurs **par queue** quand le pilote les expose. Un `rx_missed_errors` qui augmente indique généralement un ring plein ou un CPU incapable de vider les descripteurs, pas une erreur physique ; un compteur CRC/FCS qui augmente indique un problème de câble, d'optique ou de transceiver. Un `tx_discards` peut venir d'un ring TX plein ou d'une politique de queue.
+
+Les compteurs matériels sont souvent des entiers 32 bits qui **débordent** (wrap) et ne sont pas lus atomiquement. Collectez par delta sur une fenêtre courte, avec un compteur 64 bits ou une gestion explicite du wrap, et évitez de comparer des instantanés pris à des moments différents sur deux machines sans tenir compte du décalage. `ethtool -S --json` (si votre version le supporte) facilite l'export vers le collecteur ; sinon normalisez la sortie texte. Complétez par `ethtool -g` (tailles de rings), `ethtool -c` (coalescing), `ethtool -l` (queues), `ethtool -T` (timestamping) et `ethtool -i` (pilote, firmware, bus).
+
+Côté kernel, `/proc/net/softnet_stat` expose par cœur les paquets traités, les drops de backlog (`dropped`), les `time_squeeze` (budget NAPI épuisé) et les `cpu_collision`. Un `time_squeeze` élevé signifie que le polling NAPI n'a pas vidé le ring dans son budget : augmentez `net.core.netdev_budget` ou `net.core.netdev_budget_usecs` avec prudence, ou réduisez la charge par queue. `/proc/net/snmp` et `/proc/net/netstat` donnent les compteurs TCP/UDP/IP (retransmissions, `RcvbufErrors`, `InErrors`, `ListenDrops`), `nstat -az` fournit les deltas et les compteurs désactivés, et `ss -ti` montre pour chaque socket la fenêtre, le RTT, la cwnd, les retransmissions, le `bytes_acked` et l'état des files. Attention : `ss` échantillonne un instant, il ne remplace pas une série temporelle.
+
+| Indice observé | Première hypothèse | Contre-mesure de diagnostic |
+|---|---|---|
+| `rx_out_of_buffer` en hausse | Ring RX trop petit ou cœur trop lent | Baisser la charge par queue, augmenter le ring, vérifier IRQ/NAPI |
+| `time_squeeze` en hausse | Budget NAPI insuffisant ou rafale | Mesurer le débit par cœur, ajuster budget, répartir les flux |
+| `RcvbufErrors` / drops socket | Buffer applicatif plein, lecture trop lente | `ss -ti`, temps de traitement, taille de file, ralentir l'amont |
+| Retransmissions TCP en hausse | Perte, congestion, ou RTT mal estimé | `ss -ti`, compteurs NIC/switch, capture TCP ciblée |
+| CRC/FCS en hausse | Physique, optique, transceiver | Remplacer câble/optique, vérifier température et FEC |
+| Pause frames en hausse | Congestion aval, buffer switch | Vérifier queues, PFC/ECN, débits et priorités |
+
+### eBPF, perf et ftrace : portée, coût et sécurité
+
+Les trois outils n'observent pas au même endroit. **ftrace** trace des fonctions du noyau et des événements prédéfinis ; `function_graph` donne un graphe d'appels très riche mais très coûteux, à réserver à un appel ciblé et à une durée courte. **perf** échantillonne des cycles, des cache-misses, des branches ou des événements logiciels et produit des profils statistiques ; `perf stat -a -- sleep 5` donne les compteurs matériels, `perf record -F 99 -g` un profil à 99 Hz, `perf top` une vue live. Un échantillonnage à 1 000 Hz sur tous les cœurs peut déjà dégrader un système déjà tendu ; commencez bas et augmentez seulement si le phénomène est rare. **eBPF** attache des programmes à des tracepoints, kprobes, uprobes, sockets, XDP ou cgroups, avec des maps par cœur et un ring buffer vers l'espace utilisateur. C'est l'outil le plus précis pour corréler un événement noyau et un PID, mais chaque sonde ajoute un coût et chaque map a une cardinalité.
+
+Les pièges de l'eBPF sont classiques : une sonde sur une fonction appelée par paquet coûte par paquet ; une map avec une clé par flux explose en mémoire ; une sonde `kprobe` sur une fonction inline ou changée de nom casse silencieusement au changement de noyau ; un programme qui écrit trop dans un ring buffer perd des événements et fausse l'analyse. Préférez les **tracepoints stables** aux kprobes quand ils existent, agrègez dans le noyau avec des maps `percpu`, échantillonnez avec `bpf_get_prandom_u32()` ou un compteur, et mesurez toujours le surcoût par une comparaison A/B. Les programmes eBPF doivent être chargés avec des privilèges contrôlés (`CAP_BPF`, `CAP_PERFMON` selon la version du noyau) et le vérificateur impose des limites de complexité ; une erreur de vérification est un signal de sécurité, pas un obstacle à contourner.
+
+`perf` et ftrace lisent aussi des adresses et des symboles : `kptr_restrict`, `perf_event_paranoid` et le verrouillage du noyau (`lockdown`) encadrent cet accès. Sur un serveur de production, ouvrez ces droits à un compte dédié, pendant une fenêtre définie, avec journalisation. Pour un problème de réveil ou d'ordonnancement, `perf sched` et les tracepoints `sched:sched_switch`, `sched:sched_wakeup`, `irq:softirq_*` sont plus adaptés qu'un flame graph global. Pour un problème d'allocation ou de verrou dans l'application, `perf record -g` avec symboles et un filtre de PID, ou des uprobes ciblées, sont préférables à une trace système complète. Enfin, un **flame graph** agrège des échantillons sur une durée : il montre où le CPU passe, pas quand ni pourquoi un paquet précis a été retardé. Un pic de latence invisible sur la moyenne CPU peut venir d'un réveil, d'un verrou ou d'une IRQ, que le flame graph ne met pas en évidence sans événements dédiés.
+
+### Captures bornées et maîtrise du risque
+
+Une capture se dimensionne avant d'être lancée. Le débit écrit vaut approximativement `paquets/s × (snaplen + en-têtes de capture) × 8` bits/s. À 250 000 paquets/s avec un snaplen de 128 octets et 64 octets d'en-tête de capture, on écrit environ 48 Mo/s, soit 2,9 Go/min : une capture « de quelques minutes » peut remplir un disque et perturber l'écriture des journaux. Avec un snaplen de 64 octets et un filtre limité à un port, le volume peut chuter d'un ordre de grandeur. Il faut donc choisir : le filtre **au plus tôt** (expression `pcap-filter` compilée en BPF dans le noyau, ou filtre XDP/eBPF avant la pile), le **snaplen** (en-têtes seuls pour le diagnostic, charge utile seulement si l'audit l'exige), la **durée**, la **taille** et la **rotation**.
+
+```text
+# Capture bornée : filtre strict, ring buffer, rotation, arrêt automatique
+tcpdump -i eth0 -nn -tttt -s 128 -B 131072 -C 200 -W 5 -G 60 \
+  -w /data/captures/flow_%Y%m%d_%H%M%S.pcap 'udp port 12345 and host 10.20.0.5'
+```
+
+Les options ci-dessus sont illustratives et dépendent de la version : `-B` fixe le buffer kernel en KiB, `-C` la taille de rotation en Mo, `-W` le nombre de fichiers, `-G` la durée par fichier. Vérifiez toujours la sémantique exacte de votre `tcpdump` avant de l'utiliser en production et testez la commande sur une machine de référence. `dumpcap` (Wireshark) gère nativement des anneaux de fichiers et des limites ; `tshark` permet d'écrire des champs ciblés plutôt que des paquets complets, ce qui réduit souvent le volume et l'exposition. Pour un flux de marché, capturer les en-têtes et les numéros de séquence suffit à diagnostiquer les gaps ; pour un ordre, la conservation de la charge utile peut être une obligation réglementaire, à traiter alors avec chiffrement au repos, contrôle d'accès, durée de rétention et journal d'accès.
+
+La capture ne doit pas être un composant critique : disque dédié ou partition réservée, écriture asynchrone, surveillance de l'espace libre et arrêt automatique si le disque se remplit. Évitez de capturer sur le même disque que les journaux d'audit et le binaire ; évitez `-w -` vers un tube lent. En conteneur, vérifiez le namespace réseau et les permissions (`CAP_NET_RAW` ou `CAP_NET_ADMIN` selon l'outil), sinon la capture est vide ou voit le mauvais trafic. Enfin, une capture contient des données sensibles : chiffrez les fichiers au repos, limitez les accès par rôle, notez qui a capturé quoi et pourquoi, et supprimez selon la politique de rétention. Une capture oubliée est à la fois un risque de sécurité et une source de bruit de mesure.
+
+### Diagnostic de bout en bout : drops, retards, pertes
+
+Le vocabulaire doit être précis, car les remédiations diffèrent. Un **drop** est un rejet explicite (ring plein, buffer socket plein, limite de débit, ACL) ; une **perte** est un paquet qui n'arrive jamais à l'application (physique, switch, route, filtre, mauvaise session) ; un **retard** est un paquet livré mais plus tard que prévu (queue, coalescing, ordonnanceur, réveil, verrou) ; une **attente applicative** est un paquet arrivé à temps mais traité tard (backlog, parsing, GC, journal synchrone). Un même symptôme « p99 élevé » peut venir de chacune de ces quatre familles, et une capture qui montre un paquet tardif ne prouve pas que le réseau est coupable.
+
+Procédez dans l'ordre du chemin : (1) la trame est-elle arrivée ? compteurs PHY/CRC/FEC et compteurs de réception ; (2) la NIC l'a-t-elle acceptée ? `rx_out_of_buffer`, ring, pauses ; (3) le kernel l'a-t-il traitée ? `softnet_stat`, `time_squeeze`, IRQ, RPS/NAPI ; (4) la socket l'a-t-elle reçue ? `ss -ti`, `RcvbufErrors`, retransmissions, fenêtre ; (5) l'application l'a-t-elle lue et traitée ? temps de file applicative, timestamps d'entrée/sortie, CPU, verrous, logs ; (6) le chemin retour ou la sortie est-il en cause ? queues TX, pacing, sessions, acquittement. À chaque étape, notez la métrique qui **infirme** ou **confirme** l'hypothèse. Ne changez qu'un paramètre à la fois et comparez la distribution complète, pas seulement la moyenne.
+
+| Signature observée | Où regarder d'abord | Ce que cela élimine |
+|---|---|---|
+| Gaps de séquence sans drop NIC | Switch, multicast, filtre, buffer app | Ring NIC et CPU local si compteurs propres |
+| Drops NIC avec CPU bas | Ring, rafale, pause, NAPI | Application et parsing |
+| CPU à 100 % sur un cœur, IRQ concentrées | Affinité IRQ, RSS, isolation | Réseau et horloge |
+| p99 élevé, p50 stable, pas de drop | Queue, coalescing, réveil, verrou | Perte de paquets |
+| Timestamps incohérents entre deux points | Source d'horloge, dérive, offset | Latence réseau réelle |
+| Retransmissions TCP et RTT stable | Perte amont, congestion, buffer | Application seule |
+
+### Analyse de trace et décomposition de la latence
+
+Une trace utile relie des événements dans un **même domaine temporel**. Le timestamp matériel de la NIC (`SO_TIMESTAMPING` avec `SOF_TIMESTAMPING_RX_HARDWARE`) date la réception au plus près de la PHY ; le timestamp logiciel date la remise à la pile ou à la socket ; le timestamp applicatif date la lecture ou la décision. Si vous mélangez une horloge PTP et une horloge murale non synchronisée, vous mesurez l'écart entre horloges, pas la latence. Deux méthodes saines : convertir tous les timestamps vers un domaine commun avec un offset mesuré et une incertitude, ou comparer des intervalles dans un même domaine (latence NIC-à-NIC, ou application-à-application) et documenter la partie non couverte.
+
+Décomposez ensuite la latence en **segments additifs** : `t_phy → t_ring → t_kernel → t_socket → t_app_read → t_decision → t_tx_queue → t_wire`. Chaque segment doit être mesurable ou borné par une hypothèse explicite. La somme des segments doit retrouver la latence totale à quelques microsecondes près ; un écart important révèle une horloge décalée, un segment manquant (par exemple le temps passé dans un proxy ou un switch) ou une erreur de définition. Pour les flux UDP de marché, la séquence permet de détecter les pertes que la NIC ne voit pas ; pour TCP, les numéros de séquence et d'acquittement permettent de distinguer retransmission, déséquencement et attente de fenêtre.
+
+Le **coût de l'observation** doit être mesuré comme une variable de performance : une capture `tcpdump` sur un flux à fort débit peut ajouter des copies, des réveils et de la pression disque ; un `perf record` à fréquence élevée peut masquer ou créer des pics ; un `bpftrace` avec une sortie par paquet peut saturer le ring buffer. La méthode est simple : mesurer le p99 et le débit sans instrumentation, puis avec, sur la même charge et la même durée. Si l'écart est du même ordre que le phénomène étudié, l'outil fait partie du problème. Dans ce cas, réduisez la granularité (agrégation dans le noyau, échantillonnage, filtre plus strict), déportez la collecte ou utilisez un port miroir sur un switch vers une machine d'analyse.
+
 ## 6.1 Du symptôme à la mesure
 
 | Symptôme | Première mesure | Piège |
@@ -42,6 +121,45 @@ perf record -g -p <pid> -- sleep 10
 perf script | stackcollapse-perf.pl | flamegraph.pl > flame.svg
 bpftrace -e 'tracepoint:syscalls:sys_enter_recvfrom { @[pid] = count(); }'
 ```
+
+### Matrice de métriques par couche
+
+Une métrique utile est **actionnable**, **peu coûteuse** et **attribuable** à une couche. Le tableau ci-dessous sert de point de départ pour un tableau de bord et pour un runbook. Les seuils doivent être dérivés du budget de latence et de la baseline, pas copiés d'un autre système.
+
+| Couche | Métriques minimales | Seuil d'alerte typique | Piège |
+|---|---|---|---|
+| Lien/NIC | Débit RX/TX, erreurs, CRC, pause, drops, rings | Drops > 0, CRC > 0, pause soutenue | Compteurs cumulés non remis à zéro |
+| Files kernel | `softnet_stat` drops, `time_squeeze`, backlog | Toute hausse de drop ou de squeeze | Confondre avec des drops NIC |
+| TCP/socket | Retransmissions, RTT, cwnd, `RcvbufErrors`, bytes ack | Retrans > baseline ou RTT soutenu | RTT moyen masque les pics |
+| Application | Latence par étage, profondeur de file, gaps, taux d'erreur | p99 > budget, gap > 0, file > borne | Mesurer seulement la moyenne |
+| Horloge | Offset PTP, dérive, état de verrouillage, source active | Offset > seuil, holdover prolongé | Comparer deux horloges non alignées |
+| Sécurité | Échecs d'authentification, accès aux secrets, audit | Anomalie ou pic d'échecs | Journal synchrone sur le chemin chaud |
+
+### Playbooks d'incident ciblés
+
+**Playbook 1 — p99 en hausse, débit stable, aucun drop.** Qualifier la fenêtre et le flux touché, vérifier si le p50 a bougé (dégradation globale) ou seulement la queue (phénomène transitoire). Regarder la profondeur de file applicative, les réveils (`perf sched`), le coalescing, les IRQ et l'offset PTP. Une capture bornée de 10 secondes sur un port ciblé permet de chercher un motif périodique (GC, snapshot, timer, rotation de log, collecte de métriques). Comparer avec la même heure la veille pour distinguer une charge récurrente d'un changement de configuration. Ne redémarrez pas avant d'avoir conservé les compteurs et les journaux.
+
+**Playbook 2 — gaps de séquence sans drop NIC.** Vérifier d'abord si le flux est multicast : un switch peut dropper discrètement sur une queue congestionnée, ou le flux peut être filtré par une ACL ou un IGMP mal rejoint. Côté hôte, vérifier `ethtool -S`, `softnet_stat`, les filtres matériels et les compteurs par queue. Côté application, vérifier la détection de gap, la politique de récupération (snapshot, replay) et les journaux. Si les gaps sont corrélés à une charge CPU ou à une capture, le problème est local ; s'ils sont corrélés à un switch ou à un autre abonné, le problème est réseau ou émetteur.
+
+**Playbook 3 — jitter et réveils.** Mesurer les inter-arrivées à la NIC et à l'application, puis comparer à la périodicité attendue. Vérifier `isolcpus`/`nohz_full`, l'affinité des IRQ, `irqbalance`, les C-states, la fréquence, les migrations de threads et les verrous de l'application. Un jitter qui augmente avec la charge sans perte est souvent un problème d'ordonnanceur ou de mémoire (NUMA, TLB, allocation) plutôt que de réseau. `perf sched latency` et les tracepoints de réveil donnent la distribution des attentes ; l'objectif est de savoir si le retard naît avant ou après la lecture de la socket.
+
+**Playbook 4 — capture suspectée de dégrader le service.** Comparer la latence et le CPU avec et sans capture sur une fenêtre courte, réduire le snaplen et le filtre, déplacer l'écriture sur un disque dédié, vérifier que le ring buffer de capture ne déborde pas (`-B`) et que le disque n'est pas saturé. Si le service est déjà en incident, arrêter la capture permanente, conserver les fichiers utiles et passer à une capture déclenchée. Une capture ne doit jamais être la seule source de vérité : les compteurs doivent rester disponibles.
+
+**Playbook 5 — saut d'horloge ou offset PTP.** Vérifier la source active, l'état de verrouillage, la bascule grandmaster, l'historique de l'offset et la présence d'un holdover. Un saut de plusieurs dizaines de microsecondes invalide les mesures de latence de la fenêtre : marquez les données concernées, ne comparez pas des runs avant/après sans recalibrer, et vérifiez si l'application utilise une horloge monotone ou l'heure réelle. Un offset stable mais faux décale toutes les mesures de la même quantité ; une dérive lente fausse les tendances longues.
+
+**Playbook 6 — saturation d'un cœur ou IRQ storm.** Identifier le cœur chaud (`mpstat -P ALL`, `/proc/interrupts`, `softnet_stat`), la source (IRQ NIC, softirq, timer, processus), et si les flux sont correctement répartis. Vérifier RSS/RPS/RFS, le nombre de queues, l'affinité des IRQ et la présence d'un processus de capture ou de supervision sur le même cœur. Une IRQ storm peut venir d'un pilote, d'un firmware, d'un lien instable ou d'un flux mal filtré ; ne masquez pas l'IRQ sans comprendre la source. Toute correction doit être suivie d'une mesure de p99 et de drops sur une durée représentative.
+
+### Analyse de trace : méthode reproductible
+
+1. **Geler le périmètre** : noter l'heure, le flux, le nombre de messages, la version du binaire et de la configuration, les changements récents.
+2. **Préserver** : copier les compteurs NIC, `ss -ti`, `nstat`, `/proc/interrupts`, les journaux applicatifs et l'offset PTP avant toute modification.
+3. **Échantillonner** : choisir une fenêtre courte et représentative, avec un filtre strict et un débit d'écriture borné.
+4. **Aligner** : convertir les timestamps vers un domaine commun documenté ; conserver l'incertitude de conversion.
+5. **Décomposer** : calculer les segments de latence et les gaps ; rechercher périodicité, corrélation avec la charge et avec les IRQ.
+6. **Tester** : une hypothèse, un changement, une mesure ; comparer p50, p99, p999, drops et erreurs.
+7. **Tracer** : consigner la commande exacte, l'heure, le résultat, la limite de l'expérience et la décision.
+
+Le piège classique est de **conclure trop vite** : un paquet vu tardivement dans une capture peut être un artefact de la capture, un paquet manquant dans une trace peut être un filtre trop strict, et un p99 calculé sur peu d'échantillons peut être dominé par un seul événement. Pour un flux à 10 000 messages/s, une fenêtre de 60 secondes donne 600 000 échantillons, ce qui rend un p999 interprétable ; pour un flux à 10 messages/s, un p99 sur une minute ne repose que sur quelques observations. Indiquez toujours le nombre d'échantillons et l'intervalle de confiance approximatif.
 
 ## 6.2 Atelier — Analyser une trace synthétique
 
@@ -80,6 +198,60 @@ print(f"diagnostic={'gap de sequence' if missing else 'latence'}")
 
 **Résultat attendu** : `paquets=10 gaps=[12, 11, 12, 15, 20, 25, 35, 50, 70]`, `gap_max_us=70 jitter_us=19.26 retards=[20, 25, 35, 50, 70]`, `sequences_manquantes=[(1007, 1007)]`, `diagnostic=gap de sequence`. Le jitter et les retards indiquent une perturbation à partir du paquet 6 ; le gap de séquence confirme une perte.
 
+### Décomposition de la latence et dimensionnement de capture
+
+Le script ci-dessous reprend une trace horodatée dans un même domaine PTP et calcule les segments de latence, le p99 de bout en bout et le coût de capture correspondant. Il illustre deux règles : un percentile par étage ne s'additionne pas pour donner le percentile de bout en bout (les pires paquets diffèrent souvent selon l'étage), et le débit d'écriture d'une capture se calcule avant de lancer l'outil.
+
+```python
+from __future__ import annotations
+
+import math
+
+
+hw_rx = [0, 12, 23, 35, 50, 70, 95, 130, 180, 250]
+app_rx = [9, 21, 33, 46, 62, 83, 109, 145, 196, 267]
+decision = [24, 37, 49, 63, 80, 102, 129, 166, 218, 290]
+wire_tx = [31, 45, 57, 72, 89, 112, 140, 178, 231, 304]
+
+
+def pct(values: list[float], q: float) -> float:
+    ordered = sorted(values)
+    index = max(0, math.ceil(q / 100 * len(ordered)) - 1)
+    return ordered[index]
+
+
+wire_to_app = [a - h for h, a in zip(hw_rx, app_rx)]
+processing = [d - a for a, d in zip(app_rx, decision)]
+tx_path = [w - d for d, w in zip(decision, wire_tx)]
+total = [w - h for h, w in zip(hw_rx, wire_tx)]
+print(
+    f"n={len(total)} total_p99_us={pct(total, 99)} total_max_us={max(total)}"
+)
+print(
+    f"wire_to_app_p99_us={pct(wire_to_app, 99)} "
+    f"processing_p99_us={pct(processing, 99)} tx_p99_us={pct(tx_path, 99)}"
+)
+dominant = "wire_to_app" if pct(wire_to_app, 99) >= pct(processing, 99) else "traitement"
+print(f"etage_dominant={dominant}")
+
+pps = 250_000
+snaplen = 128
+overhead = 64
+mb_per_s = pps * (snaplen + overhead) / 1_000_000
+print(f"capture_mb_par_s={mb_per_s:.1f} capture_60s_go={mb_per_s * 60 / 1000:.2f}")
+```
+
+Sortie attendue :
+
+```text
+n=10 total_p99_us=54 total_max_us=54
+wire_to_app_p99_us=17 processing_p99_us=23 tx_p99_us=14
+etage_dominant=traitement
+capture_mb_par_s=48.0 capture_60s_go=2.88
+```
+
+Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale **par paquet**, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.
+
 ### Dépannage
 
 - **Capture vide** : filtre trop restrictif, interface incorrecte ou trafic sur un autre namespace.
@@ -93,6 +265,11 @@ print(f"diagnostic={'gap de sequence' if missing else 'latence'}")
 3. Pourquoi les timestamps de capture peuvent-ils induire en erreur ?
 4. Quand une capture complète est-elle justifiée, et comment la protéger ?
 5. Que révèle un flame graph qu'un compteur global ne montre pas ?
+6. Pourquoi la somme des p99 par étage ne donne-t-elle pas le p99 de bout en bout ?
+7. Comment dimensionner une capture pour un flux à 500 000 paquets/s sans saturer le disque ?
+8. Quels compteurs permettent de distinguer un drop de ring NIC d'un drop de backlog kernel et d'un drop de buffer socket ?
+9. Quels sont les risques d'une sonde eBPF attachée à chaque paquet sur le chemin critique ?
+10. Pourquoi un offset PTP stable mais faux ne se voit-il pas dans une mesure d'intervalle local ?
 
 > **À retenir**
 > Diagnostiquez du **symptôme vers la mesure** : compteurs, queues, traces, captures. Filtrez tôt, bornez le coût, vérifiez les horloges et ne confondez jamais perte, retard et attente applicative.

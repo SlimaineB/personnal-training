@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -469,7 +487,13 @@ body.drawer-open{overflow:hidden}
 <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d&#x27;un serveur réseau à faible latence</a></li>
 <li><a href="#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
-<li><a href="#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li></ul></details>
+<li><a href="#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li></ul></details>
 <h2 id="b1-audit-dun-serveur-reseau-a-faible-latence">B.1 Audit d'un serveur réseau à faible latence</h2>
 <p><strong>Matériel et firmware</strong></p>
 <ul>
@@ -549,6 +573,137 @@ Interprétation
 - Gain/perte, variance run-to-run, limites, risques
 - Décision et prochaine expérience
 </code></pre>
+<h2 id="b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</h2>
+<ul>
+<li>[ ] Modèle de menace à jour : actifs, acteurs, frontières, risques résiduels acceptés.</li>
+<li>[ ] Comptes dédiés, capabilities minimales, <code>NoNewPrivileges</code>, <code>ProtectSystem</code>, <code>ProtectHome</code>.</li>
+<li>[ ] Profil seccomp/AppArmor testé au démarrage, sous charge et pendant la rotation des logs.</li>
+<li>[ ] IOMMU activé et vérifié, groupes VFIO cohérents, accès DMA documenté.</li>
+<li>[ ] Plan data et management séparés (VLAN/VRF ou physique), deny par défaut, trafic sortant filtré.</li>
+<li>[ ] Secrets dans un coffre/KMS, jamais dans l'environnement, les arguments ou les logs ; rotation testée.</li>
+<li>[ ] Sessions authentifiées, mTLS ou réseau dédié, certificats renouvelables, révocation testée.</li>
+<li>[ ] Journal d'audit asynchrone borné, horodaté, protégé en écriture, rétention définie.</li>
+<li>[ ] Dépendances et firmware épinglés, SBOM, signatures, build reproductible, CI isolé.</li>
+<li>[ ] Kill switch indépendant, testé hors production, délai de déclenchement mesuré et documenté.</li>
+<li>[ ] Limites de débit, tailles maximales de message, timeouts, files bornées, mode dégradé.</li>
+<li>[ ] Procédure d'incident sécurité : contenir, préserver les preuves, révoquer, rétablir, post-mortem.</li>
+</ul>
+<h2 id="b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</h2>
+<ul>
+<li>[ ] Question et critères d'acceptation écrits avant le test.</li>
+<li>[ ] Charge ouverte ou fermée choisie et justifiée ; coordinated omission corrigée si la charge est ouverte.</li>
+<li>[ ] Générateur dimensionné, épinglé, horloge synchronisée, débit d'émission vérifié.</li>
+<li>[ ] Warmup, durée, nombre de runs, ordre des variantes et périodes de repos définis.</li>
+<li>[ ] Config complète versionnée : code, kernel, firmware, BIOS, NIC, pilotes, sysctl, topology.</li>
+<li>[ ] Mesures par étage et par cœur/queue, pas seulement de bout en bout.</li>
+<li>[ ] Percentiles p50/p95/p99/p999, max, taux de dépassement, nombre d'échantillons publiés.</li>
+<li>[ ] Drops NIC/kernel/socket/app, retransmissions, files, CPU, fréquence, mémoire, offset PTP.</li>
+<li>[ ] Validation statistique : variance run-to-run, intervalle de confiance, outliers expliqués.</li>
+<li>[ ] Test de saturation avec paliers, critères d'arrêt automatiques, retour à la baseline vérifié.</li>
+<li>[ ] Soak test de durée suffisante : fuites, descripteurs, logs, température, dérive d'horloge.</li>
+<li>[ ] Mode dégradé testé (perte d'un pair/lien) et capacité restante mesurée.</li>
+<li>[ ] Rapport archivé avec limites, risques et décision de capacité sûre.</li>
+</ul>
+<h2 id="b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</h2>
+<ul>
+<li>[ ] Question de diagnostic formulée et hypothèse à tester écrite.</li>
+<li>[ ] Capture déclenchée, filtrée au plus tôt, snaplen adapté, durée et taille bornées.</li>
+<li>[ ] Disque dédié, espace libre surveillé, arrêt automatique en cas de saturation.</li>
+<li>[ ] Source de timestamp vérifiée (<code>ethtool -T</code>, options de capture, domaine PTP).</li>
+<li>[ ] Données sensibles identifiées : chiffrement, accès, rétention, suppression planifiée.</li>
+<li>[ ] Compteurs NIC/kernel/socket collectés avant et pendant la capture.</li>
+<li>[ ] Expérience témoin avec et sans instrumentation pour mesurer le surcoût.</li>
+<li>[ ] Analyse séparée des drops, retards, pertes et attentes applicatives.</li>
+<li>[ ] Chronologie et conclusion consignées avec les commandes exactes.</li>
+</ul>
+<h2 id="b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</h2>
+<ul>
+<li>[ ] Dossier de conception et ADR à jour, revue de conception signée.</li>
+<li>[ ] Preuves d'acceptation complètes : p99, drops, PTP, basculement, rollback, sécurité, runbook.</li>
+<li>[ ] Runbook testé par une personne non auteur ; contacts et escalade à jour.</li>
+<li>[ ] Plan de migration par phases avec critères de passage et de rollback par phase.</li>
+<li>[ ] Capacité de la phase suivante vérifiée ; mode dégradé et capacité restante connus.</li>
+<li>[ ] Fenêtre de changement, communication, rôles et critères d'arrêt définis.</li>
+<li>[ ] Sauvegarde/export de la configuration précédente et procédure de restauration testée.</li>
+<li>[ ] Supervision et alertes actives avant l'ouverture du trafic.</li>
+<li>[ ] Réconciliation des ordres et des positions prévue pendant et après la bascule.</li>
+<li>[ ] Revue post-mise en production planifiée (J+1, J+7) avec métriques de stabilité.</li>
+</ul>
+<h2 id="b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Hypothèses prioritaires</th>
+<th>Vérifications immédiates</th>
+<th>Action de stabilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p99 ↑, p50 stable</td>
+<td>Queue, coalescing, réveil, verrou, GC</td>
+<td>Profondeur de file, <code>perf sched</code>, coalescing, logs</td>
+<td>Réduire charge ou basculer, ne pas redémarrer</td>
+</tr>
+<tr>
+<td>Gaps de séquence</td>
+<td>Perte switch/multicast, filtre, buffer app</td>
+<td><code>ethtool -S</code>, compteurs switch, séquences, <code>ss</code></td>
+<td>Activer récupération/snapshot, isoler le flux</td>
+</tr>
+<tr>
+<td>Drops NIC</td>
+<td>Ring trop petit, rafale, pause, NAPI</td>
+<td><code>ethtool -g</code>, <code>softnet_stat</code>, IRQ, pause</td>
+<td>Répartir les flux, ajuster ring/budget, vérifier switch</td>
+</tr>
+<tr>
+<td>CPU 100 % sur un cœur</td>
+<td>IRQ concentrées, RSS, capture, supervision</td>
+<td><code>/proc/interrupts</code>, <code>mpstat -P ALL</code>, <code>ps</code></td>
+<td>Déplacer IRQ/capture, isoler les cœurs</td>
+</tr>
+<tr>
+<td>Retards périodiques</td>
+<td>Timer, GC, log, collecte, snapshot</td>
+<td>Périodicité, traces, <code>perf</code>, journaux</td>
+<td>Désactiver la tâche périodique ou la déporter</td>
+</tr>
+<tr>
+<td>Offset PTP élevé</td>
+<td>Grandmaster, holdover, réseau, charge</td>
+<td><code>pmc</code>, <code>chronyc</code>, logs PTP</td>
+<td>Basculer source, passer en holdover, suspendre décisions</td>
+</tr>
+<tr>
+<td>Session FIX interrompue</td>
+<td>Réseau, timeout, mTLS, exchange</td>
+<td><code>ss -ti</code>, logs session, handshake</td>
+<td>Rétablir session, vérifier ordres en vol</td>
+</tr>
+<tr>
+<td>Latence qui monte avec la charge</td>
+<td>Bufferbloat, file non bornée</td>
+<td>Buffers, queue, BDP, RTT</td>
+<td>Réduire buffer, activer backpressure</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b10-modele-de-post-mortem">B.10 Modèle de post-mortem</h2>
+<pre><code class="language-text">Titre / date / sévérité / incident commander :
+Résumé en 5 lignes :
+Impact : durée, flux, ordres, données, conformité, clients :
+Détection : quand, par quel signal, délai de qualification :
+Chronologie horodatée (détection, décisions, actions, communications, retour) :
+Cause déclenchante :
+Facteurs contributifs (technique, processus, organisation, outillage) :
+Ce qui a fonctionné :
+Ce qui a manqué :
+Actions : description, propriétaire, échéance, test de vérification :
+Risques résiduels et suivi :
+</code></pre>
+<p>Un post-mortem doit être relu par les participants et par une personne extérieure au projet. Les actions sont suivies dans un registre unique avec un statut ; une action non testée n'est pas close. Liez chaque action à une modification du runbook, de la conception, des tests ou de la supervision.</p>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-a.html"><small>Chapitre précédent</small>← Annexe A — Glossaire</a><a class="next" href="annexe-c.html"><small>Chapitre suivant</small>Annexe C — Bibliographie et sources →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

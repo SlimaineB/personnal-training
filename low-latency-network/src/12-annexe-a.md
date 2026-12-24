@@ -45,3 +45,28 @@
 | **VFIO** | Cadre Linux d'accès direct à un périphérique depuis l'espace utilisateur, protégé par l'IOMMU. |
 | **XDP** | Point de traitement eBPF très tôt dans la réception, avant la pile réseau. |
 | **Zerocopy** | Techniques évitant certaines copies user/kernel, avec des compromis de complexité et de gain. |
+| **Anycast** | Annonce d'une même adresse depuis plusieurs sites ; le routage choisit un site, avec des risques de convergence et de persistance de session. |
+| **Bufferbloat** | Accumulation de paquets dans des buffers surdimensionnés, qui augmente la latence de queue sans augmenter le débit utile. |
+| **Burn rate** | Vitesse de consommation du budget d'erreur par rapport au rythme toléré par le SLO ; déclenche les alertes avant épuisement. |
+| **Cgroup v2** | Contrôle hiérarchique des ressources et des accès (CPU, mémoire, périphériques) pour isoler les processus. |
+| **Conflation** | Remplacement de plusieurs messages par le dernier état disponible ; réduit la charge mais introduit latence et perte de séquence. |
+| **DDoS** | Déni de service distribué ; peut viser le débit, les ressources ou la logique applicative. |
+| **ECN** | *Explicit Congestion Notification* : marquage des paquets pour signaler la congestion sans les perdre. |
+| **Error budget** | Marge d'erreur ou de dégradation autorisée par un SLO sur une fenêtre donnée. |
+| **HdrHistogram** | Histogramme à buckets logarithmiques borné en mémoire, fusionnable, adapté aux percentiles de latence. |
+| **Head-of-line blocking** | Blocage des messages suivants par un message lent ou bloquant dans une file partagée. |
+| **Holdover** | Maintien de l'horloge sur sa dernière référence stable lorsque la source PTP ou GNSS disparaît. |
+| **IGMP / PIM / SSM** | Protocoles de gestion des groupes multicast : adhésion des récepteurs, construction d'arbre, sélection de source. |
+| **IOMMU groups** | Groupes de périphériques partageant une unité de traduction ; un groupe ne peut être assigné à VFIO que si tous ses membres sont isolables. |
+| **Jumbo frame** | Trame Ethernet de MTU supérieure à 1500 octets ; réduit le coût par octet mais augmente la latence de sérialisation et les risques d'interopérabilité. |
+| **mTLS** | TLS mutuel : le client et le serveur s'authentifient par certificat ; ajoute un handshake et une gestion de certificats. |
+| **Netem** | Module `tc` permettant d'injecter latence, jitter, perte, duplication et réordonnancement dans un environnement de test. |
+| **PFC** | *Priority Flow Control* : contrôle de flux par priorité sur Ethernet ; peut éviter les pertes mais créer des blocages en cascade. |
+| **PTP domain** | Domaine logique PTP regroupant des horloges et un grandmaster ; évite de mélanger des populations non liées. |
+| **Seccomp** | Filtre de syscalls Linux restreignant la surface d'appel d'un processus ; nécessite un profil testé avec la charge réelle. |
+| **SLI / SLO** | Indicateur de niveau de service mesurable et cible associée sur une fenêtre ; base du budget d'erreur et des alertes. |
+| **Snapshot / replay** | Mécanisme de récupération d'un flux de marché par image complète de l'état puis rejeu des messages manquants. |
+| **Soak test** | Test de longue durée à charge réaliste pour révéler fuites, dérives, fragmentation et instabilités lentes. |
+| **SR-IOV** | Virtualisation matérielle d'une NIC en fonctions virtuelles ; réduit le coût de l'hyperviseur mais complexifie l'isolation et le filtrage. |
+| **TSN** | *Time-Sensitive Networking* : ensemble de normes Ethernet pour le déterminisme temporel, la priorisation et la synchronisation. |
+| **VRF** | *Virtual Routing and Forwarding* : tables de routage isolées sur un même équipement, utiles pour séparer data et management. |

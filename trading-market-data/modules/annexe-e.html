@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -472,7 +492,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#e5-tp-5-ticks-parquet">E.5 TP 5 — Ticks Parquet</a></li>
 <li><a href="#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="#e7-ateliers">E.7 Ateliers</a></li>
-<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li></ul></details>
+<li><a href="#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li></ul></details>
 <h2 id="e1-tp-1-modele-de-flux-et-budget">E.1 TP 1 — Modèle de flux et budget</h2>
 <pre><code class="language-text">XNAS: pps=90,000 mbps=57.6 stockage_go_jour=168.48 maj_par_symbole=112.5
 XEUR: pps=45,000 mbps=23.0 stockage_go_jour=67.39 maj_par_symbole=150.0
@@ -588,6 +609,27 @@ verdict=PRET
 <h3 id="partie-3-etudes-de-cas">Partie 3 — Études de cas</h3>
 <p><strong>Cas 1</strong> : causes possibles : perte multicast, buffer, filtre, désynchronisation, switch, redémarrage. Contrôles : séquence, gap, fraîcheur, état du carnet, compteurs NIC/switch. Réponse : marquer le carnet incomplet, bloquer les décisions, demander un snapshot, alerter le risk, envisager le kill switch, communiquer. Corrections : surveillance des gaps, récupération automatique bornée, tests de perte, runbook, preuves.</p>
 <p><strong>Cas 2</strong> : sans idempotence, le retry crée un deuxième ordre. Actions : activer le kill switch pour les nouveaux ordres, conserver les annulations et la réconciliation, identifier les deux ordres, interroger la venue, corriger la position avec validation et trace. Prévention : <code>ClOrdID</code> stable, cache persistant, tests de reconnexion, réconciliation automatique, runbook et revue.</p>
+<h2 id="e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</h2>
+<p>Ces cas peuvent être utilisés en entraînement, en examen blanc ou en exercice d'équipe. Ils ne modifient ni la durée de 2 h ni le format de 100 points de l'examen principal. Pour chaque cas, la correction valorise le raisonnement, l'ordre des actions, la préservation des preuves et la prévention ; les points indiqués sont une proposition de barème.</p>
+<h3 id="cas-3-le-risk-indisponible-en-pleine-seance-20-points">Cas 3 — Le risk indisponible en pleine séance (20 points)</h3>
+<p><strong>Énoncé</strong> : à 11:40, le heartbeat du service de risk disparaît. Les stratégies continuent d'envoyer des ordres ; la passerelle accepte car le cache de limites local est encore présent. Douze secondes plus tard, l'astreinte constate que le risk principal est arrêté et que le risk de secours n'a jamais été testé. Le book est calme mais une annonce macroéconomique est prévue dans dix minutes.</p>
+<p><strong>Corrigé attendu</strong> :</p>
+<ol>
+<li><strong>Qualification et containment (6 pts)</strong> : identifier l'impact (aucun contrôle dynamique de position/notionnel), l'heure de perte, les stratégies concernées, les ordres envoyés depuis la panne et les positions projetées. Utiliser le kill switch pour bloquer les nouveaux ordres, tout en laissant annulations, statuts et réconciliation. Ne pas s'appuyer sur le cache local comme preuve de contrôle si sa fraîcheur ou sa version n'est pas vérifiée (2 pts pour le kill switch et les opérations conservées, 2 pts pour l'identification du périmètre, 2 pts pour la préservation des logs et de l'état).</li>
+<li><strong>Décision risk (7 pts)</strong> : choisir entre attendre la reprise, basculer sur un risk de secours testé, ou utiliser des limites statiques bornées avec validation humaine. Justifier selon l'impact, la durée et la proximité de l'annonce. Réduire le périmètre (symboles/stratégies) et les limites si la reprise n'est pas immédiate. Vérifier la version de configuration, l'horloge et les positions avant toute reprise. Ranger explicitement l'option « continuer avec le cache sans contrôle » comme inacceptable sans analyse et plafond (3 pts décision argumentée, 2 pts limites/périmètre, 2 pts vérifications avant reprise).</li>
+<li><strong>Reprise et preuves (7 pts)</strong> : ne rouvrir qu'après heartbeat stable, réconciliation des ordres envoyés pendant la panne, contrôle des positions et test du risk. Conserver la chronologie, les messages, les logs, l'état du cache, la configuration et la décision signée. Post-mortem : pourquoi le risk de secours n'était pas testé, pourquoi la bascule n'est pas automatique ou encadrée, comment détecter plus vite. Actions : redondance testée, watchdog avec alerte, mode fail-closed ou limites statiques documentées, exercice de bascule (3 pts reprise contrôlée, 2 pts preuves, 2 pts actions préventives).</li>
+</ol>
+<h3 id="cas-4-la-cle-de-session-dans-les-logs-20-points">Cas 4 — La clé de session dans les logs (20 points)</h3>
+<p><strong>Énoncé</strong> : un développeur découvre qu'un champ <code>RawMessage</code> contenant la clé de session FIX apparaît dans les logs de debug d'un service de supervision. Les logs sont conservés 30 jours sur un serveur accessible à l'équipe d'exploitation. Aucune alerte n'a été déclenchée.</p>
+<p><strong>Corrigé attendu</strong> :</p>
+<ol>
+<li><strong>Évaluation (5 pts)</strong> : qualifier l'exposition (secret, durée, nombre de lecteurs, accès externes éventuels, utilisation de la clé), considérer la clé comme compromise, identifier les sessions et comptes concernés, vérifier si des ordres ont été envoyés pendant la période (2 pts qualification, 2 pts périmètre, 1 pt horodatage/domaine).</li>
+<li><strong>Confinement (5 pts)</strong> : révoquer et rotationner la clé avec la procédure de double secret ou une fenêtre de bascule ; invalider les sessions concernées si nécessaire ; examiner les journaux de session et d'ordres ; activer le kill switch si activité suspecte ; restreindre l'accès au serveur de logs et préserver les preuves (2 pts révocation/rotation, 2 pts examen des ordres, 1 pt preuves).</li>
+<li><strong>Correction et prévention (7 pts)</strong> : supprimer le log du champ sensible, activer la masquage par défaut, revoir les niveaux de log en production, réduire la rétention des logs de debug, restreindre l'accès et chiffrer, ajouter un scan de secrets dans le code et les logs, tester la détection d'accès au coffre et d'exfiltration, ajouter une alerte sur l'usage anormal de la clé. Documenter la leçon : les logs de debug sont un actif sensible (3 pts correction immédiate, 2 pts contrôles de prévention, 2 pts détection/test).</li>
+<li><strong>Preuves et notification (3 pts)</strong> : dossier d'incident, chronologie, décisions, hashes des logs, accès au serveur, notification conformité/sécurité selon la politique, actions avec propriétaires et échéances.</li>
+</ol>
+<h3 id="bareme-indicatif-des-cas-supplementaires">Barème indicatif des cas supplémentaires</h3>
+<p>Chaque cas est noté sur 20 points avec la même logique que l'examen : 40 % pour le diagnostic et la qualification, 35 % pour la décision et les actions immédiates, 25 % pour les preuves et la prévention. Un cas supplémentaire réussi exige au moins un mécanisme correct, une action ordonnée, une preuve conservée et une mesure préventive testable. Une réponse qui propose de désactiver le risk, le kill switch ou les annulations sans analyse de risque documentée perd les points de sécurité et de décision.</p>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire messages et commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

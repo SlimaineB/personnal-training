@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,6 +503,81 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>timestamping matériel</strong> date un paquet au plus près de la NIC, à la réception ou à l'émission. Il réduit l'incertitude liée au réveil, à l'ordonnanceur et aux copies. Le timestamping logiciel du kernel est plus disponible mais inclut davantage de chemin. <code>SO_TIMESTAMPING</code> expose plusieurs modes ; vérifiez le support avec <code>ethtool -T</code> et testez la précision réelle. Un timestamp matériel non converti vers l'horloge applicative reste inutilisable pour une latence de bout en bout.</p>
 <p><strong>PTP</strong> (<em>Precision Time Protocol</em>, IEEE 1588) synchronise des horloges sur un réseau local avec une précision de l'ordre de la sous-microseconde à la nanoseconde selon le matériel et la configuration. <strong>NTP</strong> est plus simple et convient à la synchronisation générale, mais sa précision est généralement de l'ordre de la milliseconde. PTP dépend de la topologie, des switches transparents, du grandmaster et de la qualité des timestamps ; un switch non compatible peut dégrader la précision.</p>
 <p><strong>Offset</strong> : écart entre l'horloge locale et la référence. <strong>Dérive</strong> (<em>drift</em>) : variation de cet écart dans le temps, souvent exprimée en ppm. <strong>Jitter</strong> : variation rapide de l'offset. Une dérive lente peut être corrigée par l'asservissement ; un saut brutal doit alerter. <strong>Leap seconds</strong> et <strong>smearing</strong> compliquent les comparaisons : deux systèmes peuvent être « à l'heure » avec des conventions différentes. Documentez la convention et évitez les comparaisons naïves autour d'un saut.</p>
+<h3 id="501-la-pile-ptp-messages-transports-et-calcul">5.0.1 La pile PTP : messages, transports et calcul</h3>
+<p>PTP (IEEE 1588 / IEC 61588) échange des messages horodatés entre un maître (ou grandmaster) et des esclaves :</p>
+<ul>
+<li><strong>Sync</strong> : le maître annonce son temps d'émission ; en mode <em>two-step</em>, le timestamp exact d'émission part dans un <strong>Follow_Up</strong> (le matériel ne peut souvent pas insérer le timestamp dans le paquet en cours). En mode <em>one-step</em>, le timestamp est inséré à la volée.</li>
+<li><strong>Delay_Req / Delay_Resp</strong> : l'esclave mesure son temps d'envoi <code>t3</code> et de réception <code>t4</code> de la réponse ; avec <code>t1</code> (Sync) et <code>t2</code> (réception du Sync), il obtient l'offset et le délai moyen.</li>
+<li><strong>Pdelay_Req / Pdelay_Resp / Pdelay_Resp_Follow_Up</strong> : variante <em>peer-to-peer</em> qui mesure le délai du lien entre deux ports voisins, plutôt que de bout en bout.</li>
+<li><strong>Announce</strong> : transporte la qualité et l'identité de l'horloge pour le BMCA.</li>
+<li><strong>Signaling</strong> et <strong>Management</strong> : négociation (unicast, taux), interrogation par <code>pmc</code>.</li>
+</ul>
+<p>Le calcul classique, en supposant le chemin symétrique, est :</p>
+<p><code>offset = ((t2 − t1) − (t4 − t3)) / 2</code> et <code>delay = ((t2 − t1) + (t4 − t3)) / 2</code>.</p>
+<p>Le terme <code>correctionField</code> transporte les corrections des transparent clocks et des one-step ; ignorez-le et vous introduisez jusqu'à des microsecondes d'erreur. Les transports sont Ethernet L2 (EtherType <code>0x88F7</code>), UDP/IPv4 (<code>319</code> pour les événements, <code>320</code> pour le général) ou IPv6 ; le multicast standard est <code>224.0.1.129</code> avec TTL 1, ce qui limite le domaine au lien local. Les <strong>domain numbers</strong> isolent plusieurs instances PTP sur le même réseau : un mauvais domaine est une cause fréquente de « pas de synchronisation ». Les profils imposent des contraintes : IEEE 1588 default, telecom G.8275.1 (P2P, L2, transparent clocks), G.8275.2 (UDP unicast), 802.1AS/gPTP (bridges et audio/vidéo). Un profil mal aligné entre l'esclave et le réseau produit des messages ignorés ou des corrections incohérentes.</p>
+<h3 id="502-bmca-election-du-grandmaster-et-topologie">5.0.2 BMCA : élection du grandmaster et topologie</h3>
+<p>Le <strong>BMCA</strong> (<em>Best Master Clock Algorithm</em>) compare les <code>Announce</code> reçus selon une hiérarchie d'attributs : <code>priority1</code>, <code>clockClass</code>, <code>clockAccuracy</code>, <code>offsetScaledLogVariance</code>, <code>priority2</code>, puis <code>clockIdentity</code> (départage). Chaque port décide s'il est maître, esclave ou passif ; dans un réseau correct, tous convergent vers le même grandmaster, et un changement de GM se traduit par une courte période de reconfiguration, potentiellement un pas ou une dérive temporaire. En pratique :</p>
+<ul>
+<li><code>priority1</code> et <code>priority2</code> servent à forcer un GM préféré (par exemple un récepteur GNSS) ; <code>clockClass</code> encode la qualité (par exemple 6 pour une horloge verrouillée GNSS, valeurs dégradées en holdover).</li>
+<li>Un réseau plat sans frontière de domaine peut élire un GM inattendu (un switch, une VM, un équipement non désiré) : filtrez les <code>Announce</code> indésirables et contrôlez les interfaces.</li>
+<li>Les boucles ou les topologies redondantes exigent des boundary clocks/transparent clocks bien configurés ; un mauvais port peut créer des oscillations de rôle.</li>
+<li>Les événements normaux (bascule GM, perte d'<code>Announce</code>, changement de qualité) doivent être alertés : la synchro peut rester « verte » en offset courant alors que la traceabilité (<code>timeTraceable</code>, <code>frequencyTraceable</code>) a chuté.</li>
+</ul>
+<h3 id="503-transparent-clocks-boundary-clocks-et-switches">5.0.3 Transparent clocks, boundary clocks et switches</h3>
+<p>Un <strong>transparent clock</strong> (TC) mesure le temps de résidence d'un message PTP dans le switch et ajoute cette valeur au <code>correctionField</code>. En <strong>E2E</strong>, il corrige les messages entre maître et esclaves ; en <strong>P2P</strong>, il fournit aussi la mesure du délai de chaque lien. Sans TC, la résidence dans les files du switch (souvent des dizaines de µs à quelques ms sous charge) se retrouve intégralement dans l'erreur de synchronisation. Une <strong>boundary clock</strong> (BC) termine PTP sur chaque port et régénère le temps, ce qui segmente les domaines et isole les délais ; c'est plus précis mais plus complexe à opérer.</p>
+<p>Points de vigilance : la précision du timestamping du switch (souvent au niveau MAC/PCS, avec un point de référence différent de celui de la NIC), l'<strong>asymétrie</strong> des chemins (fibres, queues, VLAN, nombres de sauts), la prise en charge matérielle réelle (un switch « PTP aware » peut n'être qu'un TC logiciel limité), la priorité/QoS des messages PTP (VLAN avec PCP élevé), et la stabilité sous charge : un <code>correctionField</code> précis ne sert à rien si le switch émet parfois des résidences erratiques ou perd des paquets PTP. Vérifiez la configuration du switch (TC/BC, profil, domain, VLAN, PTP priority) et mesurez l'offset <strong>à travers</strong> le switch, pas seulement sur la liaison directe.</p>
+<h3 id="504-timestamping-materiel-phc-et-servomecanisme">5.0.4 Timestamping matériel, PHC et servomécanisme</h3>
+<p>Une NIC compatible expose une <strong>PHC</strong> (<em>PTP Hardware Clock</em>), visible sous <code>/dev/ptpN</code> et souvent liée à <code>CLOCK_REALTIME</code> par le kernel ; <code>ethtool -T &lt;if&gt;</code> indique le <code>PHC index</code> et les capacités (<code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code>). Pour dater un paquet au plus près de la ligne, activez le timestamping matériel côté socket (<code>SO_TIMESTAMPING</code> avec <code>RAW_HARDWARE</code>/<code>SYS_HARDWARE</code>) et côté driver (<code>SIOCSHWTSTAMP</code> ou outillage <code>ptp4l</code>). Le point de timestamp est important : MAC, PHY ou SerDes ; deux NICs de constructeurs différents n'ont pas le même point de référence, donc une latence « matérielle » peut inclure un délai fixe d'interface.</p>
+<p>L'asservissement (servo) ne se contente pas de lire l'offset : il pilote la fréquence de l'horloge locale (et parfois la phase) pour converger sans sauts permanents. <code>ptp4l</code> implémente un PI (voire <code>linreg</code>) avec un pas initial ou un slew ; <code>phc2sys</code> asservit <code>CLOCK_REALTIME</code> (ou <code>CLOCK_MONOTONIC</code>) à la PHC, ou inverse ; <code>ts2phc</code> cale la PHC sur une source externe (GNSS 1PPS). Réglez les gains et les taux de poll avec prudence : trop agressif, le servo amplifie le bruit de mesure et la charge ; trop lent, il ne suit pas la dérive thermique. Après un démarrage, un step initial est normal ; un step en pleine session est un incident à journaliser et à corréler avec les mesures. Surveillez <code>offset</code>, <code>freq</code> (en ppb/ppm selon l'outil), <code>path delay</code>, et l'état du servo. Vérifiez la convention d'échelle : TAI vs UTC et le nombre de secondes intercalaires ; mélanger les deux fausse toute comparaison temporelle.</p>
+<h3 id="505-offset-derive-jitter-et-ptp-face-a-ntp">5.0.5 Offset, dérive, jitter et PTP face à NTP</h3>
+<p>Les unités doivent être explicites : <code>1 ppm = 1 µs/s = 3,6 ms/h = 86,4 ms/jour</code>. Une dérive résiduelle de 1 ppm sur une heure décale les horloges de 3,6 ms, bien au-delà de tout budget de latence de trading ; c'est pourquoi la synchronisation doit être continue, pas ponctuelle. L'<strong>offset</strong> est l'écart instantané ; la <strong>dérive</strong> (fréquence) est la pente de l'offset ; le <strong>jitter</strong> est la dispersion rapide autour de la tendance (important pour la reproductibilité des mesures et pour la stabilité du servo). Sur une mesure de latence, l'erreur d'horloge s'ajoute directement : un offset de ±10 µs sur deux machines peut créer ±20 µs d'erreur sur un aller-retour, et une latence négative est le signe d'un offset ou d'une conversion de domaine erronée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>PTP</th>
+<th>NTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Précision typique</td>
+<td>Sous-µs à ns avec matériel et TC/BC</td>
+<td>Milliseconde (LAN) à quelques ms (WAN)</td>
+</tr>
+<tr>
+<td>Horodatage</td>
+<td>Matériel NIC/switch, PHC</td>
+<td>Logiciel (parfois HW timestamp en kernel)</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>Switches PTP-aware, GM, domaines, profils</td>
+<td>Serveurs NTP/chrony, routeurs, Internet</td>
+</tr>
+<tr>
+<td>Intervalle de sync</td>
+<td>Souvent 1 s ou 125 ms (profils telecom)</td>
+<td>64 s et plus, adaptatif</td>
+</tr>
+<tr>
+<td>Robustesse WAN</td>
+<td>Plus sensible à la topologie et aux files</td>
+<td>Éprouvé, tolérant à la latence et aux pertes</td>
+</tr>
+<tr>
+<td>Usage trading</td>
+<td>Référence commune pour mesures et logs</td>
+<td>Synchronisation générale, journaux, secours</td>
+</tr>
+</tbody>
+</table></div>
+<p>PTP n'est pas « NTP en mieux » dans tous les contextes : sans switches transparents, sans matériel compatible et sans surveillance, PTP peut être moins fiable que NTP. Souvent, on exploite les deux : PTP pour la précision et les timestamps matériels, NTP/chrony pour la supervision, le fallback et les machines non équipées, avec une détection claire du domaine utilisé par chaque mesure.</p>
+<h3 id="506-architecture-modes-de-defaillance-securite-et-holdover">5.0.6 Architecture, modes de défaillance, sécurité et holdover</h3>
+<p><strong>Architecture de référence</strong> : une ou deux sources GNSS (redondées) alimentent un grandmaster ; des boundary clocks ou transparent clocks distribuent le temps ; chaque NIC de trading possède sa PHC synchronisée, et <code>phc2sys</code>/<code>ts2phc</code> aligne l'horloge système ; les applications comparent des timestamps convertis dans un domaine documenté. Prévoyez la redondance (deux GMs, deux chemins, deux récepteurs GNSS) et une supervision qui compare les sources, pas seulement l'offset local.</p>
+<p><strong>Modes de défaillance</strong> : perte du GM ou de l'<code>Announce</code> (bascule BMCA, holdover) ; dérive de l'oscillateur en holdover ; asymétrie de chemin ou erreur de <code>correctionField</code> ; switch non PTP ou mal configuré (résidence non corrigée) ; VLAN/PCP qui perd les messages PTP ; mauvais domaine ou profil ; perte de messages par congestion ou CPU saturé ; <code>tx_timestamp_timeout</code> dépassé (timestamp matériel non récupéré) ; dérive entre PHC et horloge système si <code>phc2sys</code> s'arrête ; step inattendu ; seconde intercalaire ; virtualisation (horloge PTP émulée, <code>/dev/ptp</code> absent) ; NTP activé sur la même machine qui « corrige » l'horloge en parallèle de PTP. Chaque mode doit avoir un symptôme mesurable (<code>master offset</code> qui grandit, <code>freq</code> qui sature, <code>gmPresent=0</code>, <code>timeTraceable=0</code>) et une action associée dans le runbook.</p>
+<p><strong>Sécurité</strong> : PTP est un protocole de confiance par défaut ; un équipement malveillant ou mal configuré peut annoncer un meilleur GM et décaler toute la salle. Mesures : ACL et filtrage des messages PTP sur les ports, désactivation des ports non utilisés, VLAN de management séparé, authentification (TLV d'intégrité, 802.1AS), contrôle des <code>Announce</code> et surveillance des changements de GM, accès privilégié restreint aux équipements réseau et aux fichiers de configuration, journalisation des commandes de management, protection physique des récepteurs GNSS (attaque par brouillage ou spoofing), mises à jour de firmware. Le temps est une dépendance de sécurité : une horloge compromise peut fausser les logs, les signatures et les décisions de trading.</p>
+<p><strong>Holdover</strong> : à la perte de la référence, l'oscillateur local continue sur sa dernière fréquence connue. La qualité de l'oscillateur (TCXO, OCXO, rubidium) et la stabilité thermique déterminent la dérive pendant cette période. Exemple : un résidu de 0,3 ppm accumule 1,08 ms par heure ; un oscillateur à 0,01 ppm n'accumule que 36 µs par heure. Définissez une durée maximale de holdover, surveillez l'offset prévu par rapport au budget, et dégradez explicitement le comportement (avertir, élargir l'incertitude, suspendre les décisions basées sur la latence) au lieu de continuer silencieusement. Un step de rattrapage après holdover doit être identifiable dans les mesures : sinon une latence apparente devient ininterprétable.</p>
 <h2 id="51-mesurer-et-verifier">5.1 Mesurer et vérifier</h2>
 <p>Vérifications de base :</p>
 <pre><code class="language-bash">timedatectl

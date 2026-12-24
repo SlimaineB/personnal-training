@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,8 +505,94 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>moindre privilège</strong> s'applique aux humains et aux services : un service de market data n'a pas besoin d'envoyer des ordres ; un opérateur de supervision n'a pas besoin de modifier les limites de risque. Les accès d'urgence doivent être tracés et révoqués après usage. Les <strong>secrets</strong> ne doivent pas apparaître dans les logs, les images, les variables d'environnement lisibles ou le code.</p>
 <p>La <strong>chaîne de build</strong> est une cible : dépendances, images, binaires, schémas, scripts de déploiement. Épinglez les versions, vérifiez les signatures, scannez les vulnérabilités, construisez de façon reproductible et testez les mises à jour. Un composant non patché sur le chemin des ordres est un risque majeur.</p>
 <p>Le <strong>kill switch</strong> et les contrôles de risque sont des actifs de sécurité : ils doivent être indépendants du chemin de décision, testés, protégés contre l'usage non autorisé et capables de fonctionner en mode dégradé. Un attaquant qui peut désactiver le risk avant d'envoyer des ordres contourne toute la sécurité.</p>
+<h3 id="modele-de-menace-actifs-et-frontieres-de-confiance">Modèle de menace, actifs et frontières de confiance</h3>
+<p>Un modèle de menace utile part des actifs et des chemins d'attaque, pas d'une liste de produits. Les actifs prioritaires sont : les ordres et leur intention (stratégie, signal, quantité, prix), les positions et soldes, les credentials de session et clés de signature, les limites de risque et le kill switch, le code et les artefacts de build, les données de marché et leur intégrité, les journaux d'audit, et les données de référence. Pour chaque actif, notez la valeur pour l'attaquant, la confidentialité attendue, l'intégrité attendue, la disponibilité attendue et le propriétaire.</p>
+<p>Les acteurs incluent l'attaquant externe opportuniste ou ciblé, l'insider malveillant ou négligent, le fournisseur ou prestataire compromis, la chaîne d'approvisionnement logicielle, le compte de service mal configuré, et l'erreur d'exploitation. Les frontières de confiance sont : Internet et accès distants, réseau bureautique, réseau de production, zone de market data, zone d'ordres, zone d'administration, zone de build et de déploiement, et coffre de secrets. Chaque traversée de frontière doit être identifiée, authentifiée, autorisée, chiffrée si nécessaire et journalisée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Menace</th>
+<th>Exemple concret</th>
+<th>Contrôle préventif</th>
+<th>Détection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usurpation de session</td>
+<td>vol de clé FIX, fixation de session</td>
+<td>mTLS, clé par session, IP allowlist, rotation</td>
+<td>erreurs d'auth, nouvelle IP, double session</td>
+</tr>
+<tr>
+<td>Injection d'ordre</td>
+<td>champ malformé, prix/quantité aberrants</td>
+<td>validation de schéma, contrôles pré-trade, rejet</td>
+<td>rejets, ordres hors limites, <code>ClOrdID</code> inattendu</td>
+</tr>
+<tr>
+<td>Rejeu de message</td>
+<td>rejeu d'un ordre valide</td>
+<td>séquence, nonce, horodatage, idempotence</td>
+<td>doublons, séquence incohérente, âge du message</td>
+</tr>
+<tr>
+<td>Élévation de privilèges</td>
+<td>service market data autorisé à trader</td>
+<td>identités séparées, ACL réseau, moindre privilège</td>
+<td>appel d'API interdit, changement de rôle</td>
+</tr>
+<tr>
+<td>Compromission de build</td>
+<td>dépendance malveillante, artefact modifié</td>
+<td>lockfile, signature, provenance, revue</td>
+<td>écart de hash, dépendance nouvelle, alerte scanner</td>
+</tr>
+<tr>
+<td>Abus insider</td>
+<td>modification de limite, export de stratégie</td>
+<td>MFA, séparation des tâches, double validation</td>
+<td>accès hors horaires, export anormal, changement de config</td>
+</tr>
+<tr>
+<td>Déni de service</td>
+<td>saturation de la passerelle, épuisement de file</td>
+<td>quotas, backpressure, limitation de débit</td>
+<td>latence, drops, épuisement ressource</td>
+</tr>
+<tr>
+<td>Fuite de secrets</td>
+<td>secret dans un log ou une image</td>
+<td>masquage, coffre, scan de secrets</td>
+<td>alerte scanner, accès coffre anormal</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les <strong>chemins d'attaque</strong> se documentent par scénario : « un attaquant obtient un accès en lecture au dépôt ; peut-il modifier un artefact déployé ? », « un fournisseur de market data est compromis ; peut-il envoyer un ordre ? », « un opérateur possède un accès de supervision ; peut-il désactiver le risk ? ». Pour chaque scénario, identifiez les contrôles qui cassent la chaîne et ceux qui ne font que ralentir. Un contrôle qui n'est ni testé ni surveillé n'est pas une garantie.</p>
+<h3 id="sessions-identites-et-validation-des-messages">Sessions, identités et validation des messages</h3>
+<p>Une session de trading doit être <strong>nominative pour le service</strong> : une identité par stratégie, par environnement et si possible par venue, pas un compte partagé. Authentifiez mutuellement les parties lorsque le protocole le permet (mTLS), chiffrez le transport si le réseau n'est pas physiquement dédié, et restreignez les sources par adresse ou par attestation d'identité. Les clés et certificats ont une durée de vie courte et sont renouvelés sans interruption. Côté FIX, vérifiez <code>SenderCompID</code>, <code>TargetCompID</code>, séquences, <code>SendingTime</code> avec une tolérance de dérive, <code>PossDupFlag</code> et <code>OrigSendingTime</code> ; refusez les messages dont l'horodatage est trop ancien ou trop futur, et journalisez le rejet sans divulguer de secret.</p>
+<p>La <strong>validation des messages</strong> se fait avant tout effet de bord : schéma, types, bornes, champs obligatoires, taille maximale, cohérence croisée (symbole autorisé pour le compte, quantité multiple du lot, prix multiple du tick, devise, côté), et refus des champs inconnus selon la politique. Un message valide syntaxiquement mais absurde métier (prix à 0, quantité négative, notionnel énorme, instrument non autorisé) doit être rejeté par le pré-trade, pas par la venue. L'<strong>injection</strong> peut venir d'un champ texte, d'un identifiant, d'une désérialisation ou d'un format parseur ; n'utilisez pas d'évaluation dynamique, limitez la taille des messages et traitez les erreurs de parsing comme des événements de sécurité.</p>
+<p>Contrôlez le <strong>débit et la répétition</strong> : quota par session et par stratégie, limite de messages par seconde, détection de rafale anormale, protection contre le rejeu par séquence et idempotence. Une session compromise peut envoyer des ordres valides ; la détection repose sur le comportement (volume, instruments, horaires, prix, annulations) et sur la capacité à révoquer rapidement l'identité. Prévoyez une procédure de <strong>révocation de session</strong> : couper l'identité, invalider les clés, annuler les ordres ouverts via un canal séparé, réconcilier et préserver les preuves.</p>
+<h3 id="secrets-chiffrement-et-acces-durgence">Secrets, chiffrement et accès d'urgence</h3>
+<p>Un secret ne doit exister qu'à l'endroit où il est utilisé et pour la durée nécessaire. Utilisez un coffre ou un HSM pour les racines de confiance, des secrets dynamiques à durée courte pour les sessions et les bases de données, et une enveloppe de chiffrement avec rotation des clés de données. Le processus de trading reçoit une référence ou un jeton éphémère, pas un mot de passe permanent. En mémoire, évitez les copies inutiles, les logs et les dumps ; en cas de compromission, considérez que tout secret chargé peut avoir fui et rotationnez-le. Les variables d'environnement sont lisibles par le processus et parfois par des diagnostics : préférez un agent local ou une API de coffre avec attestation.</p>
+<p>Les <strong>logs</strong> doivent être filtrés à la source : liste noire de champs sensibles (mot de passe, clé, jeton, compte), masquage structurelle, pas de dump de message brut contenant un secret, et contrôle des journaux de debug en production. Scannez les dépôts, images et artefacts à la recherche de secrets ; un secret trouvé dans l'historique Git reste compromis même après suppression du fichier, il faut le rotationner. Les sauvegardes et exports sont chiffrés et soumis aux mêmes contrôles d'accès que la production.</p>
+<p>L'<strong>accès d'urgence</strong> (break-glass) est un cas à part : il doit être possible quand le coffre ou l'authentification normale est indisponible, mais jamais silencieux. Concevez-le avec une identité dédiée, un secret scellé, une double validation ou un code à usage unique, une alerte immédiate, une durée de validité courte et une révocation automatique. L'usage doit être justifié, revu après coup et limité aux opérations nécessaires (par exemple annuler des ordres ou activer le kill switch), pas à la modification des limites ou à l'export des données. Testez la procédure et vérifiez que l'alerte arrive réellement.</p>
+<h3 id="segmentation-moindre-privilege-et-securite-du-risk">Segmentation, moindre privilège et sécurité du risk</h3>
+<p>Segmentez le réseau et les identités par fonction : zone market data en lecture seule, zone d'ordres, zone de risque, zone d'administration, zone de stockage, zone de build. Un service de market data ne doit posséder ni identité d'envoi d'ordres, ni route réseau vers la passerelle d'ordres, ni permission de modifier les limites. Un service de décision ne doit pas pouvoir modifier sa propre limite de risque ni désactiver le kill switch. Les flux sortants (egress) doivent être limités aux destinations nécessaires : une exfiltration de données ou un appel de commande vers l'extérieur est un signal fort.</p>
+<p>Appliquez le <strong>moindre privilège</strong> aux humains et aux services : rôles séparés entre développeur, déployeur, opérateur de supervision, risk manager et auditeur ; séparation des tâches pour les changements de limites, les ajouts de contreparties et les corrections de position ; revue périodique des droits ; suppression des comptes inactifs. Les accès en lecture aux données de stratégie et aux positions sont aussi sensibles que l'envoi d'ordres. Utilisez des sessions d'administration avec bastion, enregistrement et MFA, et jamais un accès direct depuis un poste bureautique au réseau de production.</p>
+<p>Le <strong>kill switch</strong> et le <strong>risk</strong> sont des actifs de sécurité de premier ordre. Ils doivent être indépendants du chemin de décision, hébergés sur un composant ou un canal distinct, protégés contre la modification non autorisée, et capables de fonctionner en mode dégradé. Un kill switch qui dépend du même processus, de la même base ou de la même identité que la stratégie peut être désactivé par la même compromission. Prévoyez au moins deux mécanismes : un arrêt logiciel avec authentification forte et double validation, et un arrêt d'infrastructure (coupure réseau ou arrêt de session côté venue) documenté. Le kill switch doit laisser passer les annulations, les interrogations de statut et la réconciliation ; il doit être testé périodiquement, y compris en conditions dégradées, et son état doit être visible et journalisé.</p>
+<h3 id="chaine-dapprovisionnement-et-risque-fournisseur">Chaîne d'approvisionnement et risque fournisseur</h3>
+<p>La <strong>chaîne de build</strong> transforme du code et des dépendances en artefact exécuté. Protégez chaque étape : dépôts avec revue obligatoire, branches protégées, lockfiles et versions épinglées, dépendances internes miroirées et scannées, construction reproductible dans un environnement isolé, artefacts signés et publiés avec provenance (SBOM, attestation de build), déploiement qui vérifie la signature et le digest. Un pipeline compromis peut modifier le code sans toucher au dépôt ; limitez les droits du pipeline, séparez les secrets de build des secrets de production, et journalisez les accès aux artefacts. Les mises à jour de dépendances passent par une revue et des tests, pas par un merge automatique sans contrôle.</p>
+<p>Le <strong>risque fournisseur</strong> couvre les logiciels, les données de marché, les venues, les hébergeurs et les prestataires. Évaluez la sécurité et la continuité, les exigences contractuelles (notification d'incident, audit, localisation des données, réversibilité), les dépendances critiques et les plans de sortie. Pour une venue ou un fournisseur de market data, vérifiez l'authentification, l'intégrité du flux, la séparation des flux, les procédures en cas de compromission et la capacité à fournir des preuves. Un fournisseur compromis peut injecter des données ou des messages : traitez ses entrées comme non fiables et validez-les comme toute autre source.</p>
 <h2 id="91-detection-reponse-et-preuves">9.1 Détection, réponse et preuves</h2>
 <p>La <strong>détection</strong> doit couvrir les connexions anormales, les changements de configuration, les pics d'ordres, les rejets, les erreurs d'authentification, les accès aux secrets et les exports de données. Les logs doivent être protégés en intégrité et conservés selon les obligations.</p>
+<h3 id="detection-comportementale-et-correlation">Détection comportementale et corrélation</h3>
+<p>La détection d'un abus sur une plateforme de trading ne se limite pas aux signatures : un ordre autorisé peut être malveillant. Construisez des détections sur les comportements et les invariants métier. Exemples : ordre sur un instrument hors du périmètre de la stratégie, quantité ou notionnel dépassant l'historique, pic d'annulations, envoi depuis une nouvelle adresse ou une nouvelle session, connexion hors horaires, changement de limite de risque hors procédure, accès au coffre sans déploiement associé, export massif de ticks ou de positions, lecture de secrets par un service qui ne les utilise pas, apparition d'un binaire non signé, modification de configuration sans changement approuvé. Chaque détection doit préciser la source, le seuil, la fenêtre, le risque de faux positif et la réponse attendue.</p>
+<p>Corrélez les journaux de session, d'ordres, d'accès, de configuration, de build et d'infrastructure dans un système central avec horodatage cohérent et identifiants communs (<code>ClOrdID</code>, identité de service, session, adresse, hash d'artefact). Une alerte isolée sur un rejet est du bruit ; la même identité qui obtient une erreur d'authentification, puis se reconnecte depuis une autre adresse et envoie un ordre hors limite est une chaîne d'attaque. Utilisez des <strong>tokens canaris</strong> (credentials factices, fichiers leurres, comptes de test) pour détecter les accès non autorisés et les exfiltrations. Surveillez aussi les contrôles eux-mêmes : un kill switch désactivé, un journal d'audit arrêté, un agent de sécurité absent ou une horloge non synchronisée sont des alertes de sécurité de haute gravité.</p>
+<p>Les alertes doivent être classées par gravité et par conséquence : accès non autorisé à une capacité d'envoi d'ordres, modification du risk ou du kill switch, fuite de secret, altération d'artefact, exfiltration de données de marché, déni de service. Pour chaque gravité, définissez un délai d'accusé, un canal, un responsable et une procédure d'escalade. Testez les détections avec des exercices contrôlés (red team, tabletop, injection d'événements synthétiques) et mesurez le taux de faux positifs et le temps de détection. Une règle qui n'a jamais été testée ne fait pas partie du dispositif.</p>
+<h3 id="reponse-a-incident-de-securite-et-preuves">Réponse à incident de sécurité et preuves</h3>
+<p>En cas de suspicion de compromission, la priorité est de protéger les actifs et de préserver les preuves, pas de rétablir le service le plus vite possible. Construisez une séquence : <strong>détecter et qualifier</strong> (quelles identités, quels ordres, quelles données, quelle gravité) ; <strong>contenir</strong> (révoquer les identités et secrets concernés, isoler les hôtes, bloquer les flux, activer le kill switch si des ordres peuvent être émis) ; <strong>préserver</strong> (copier les journaux, images mémoire si nécessaire, captures réseau, horodatages, configurations, hashes) ; <strong>éradiquer</strong> (corriger la vulnérabilité, reconstruire les systèmes à partir d'artefacts propres) ; <strong>récupérer</strong> (réconciliation complète, vérification des positions et ordres, surveillance renforcée) ; <strong>clôturer</strong> (rapport, actions, notification réglementaire si requise). Ne réutilisez pas une machine compromise sans reconstruction vérifiée ; ne rotationnez pas un secret avant d'avoir compris son usage, sauf risque immédiat, car vous perdriez une preuve.</p>
+<p>Les <strong>preuves</strong> de sécurité comprennent : journaux d'authentification et de session, journaux d'accès au coffre, journaux de configuration et de changement, alertes et acquittements, captures réseau, hashes des artefacts déployés, résultats de scan, SBOM, rapports d'analyse, chronologie et décisions. Préservez l'intégrité par hash ou signature et documentez la chaîne de conservation. Pour les journaux de trading liés à un incident, appliquez un gel de rétention et empêchez toute purge automatique. Vérifiez que les preuves restent lisibles avec leurs schémas et versions d'outils.</p>
 <h2 id="92-atelier-auditer-une-configuration">9.2 Atelier — Auditer une configuration</h2>
 <p><strong>Objectif</strong> : identifier les écarts et proposer un plan de remédiation priorisé.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -535,6 +641,41 @@ print(f&quot;total={len(findings)}&quot;)
 <li>Comment vérifier qu'un binaire déployé est bien celui qui a été construit et revu ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : quatre constats, dont MFA, secrets et séparation market data/ordres en haute, et signature en moyenne. Le tri <code>sorted</code> affiche les sévérités par ordre alphabétique ; en production, triez par risque métier et effort.</p>
+<h3 id="extension-de-latelier-priorisation-par-risque-et-effort">Extension de l'atelier — priorisation par risque et effort</h3>
+<p>Le tri alphabétique du code d'atelier n'est pas une priorisation. En production, classez les remédiations par <strong>risque</strong> (impact potentiel × probabilité) et par <strong>effort</strong> (coût et délai), puis par dépendance. Une faille qui permet d'envoyer des ordres est plus prioritaire qu'une signature manquante qui permet seulement de détecter une altération après coup. Le bloc suivant calcule un score et propose un ordre de traitement, en séparant les actions d'urgence, les actions planifiées et les preuves à conserver.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+
+findings = [
+    {&quot;id&quot;: &quot;F1&quot;, &quot;label&quot;: &quot;MFA absente operateurs&quot;, &quot;impact&quot;: 4, &quot;probabilite&quot;: 4, &quot;effort&quot;: 2, &quot;bloquant&quot;: True},
+    {&quot;id&quot;: &quot;F2&quot;, &quot;label&quot;: &quot;secrets hors coffre&quot;, &quot;impact&quot;: 5, &quot;probabilite&quot;: 3, &quot;effort&quot;: 3, &quot;bloquant&quot;: True},
+    {&quot;id&quot;: &quot;F3&quot;, &quot;label&quot;: &quot;market data peut trader&quot;, &quot;impact&quot;: 5, &quot;probabilite&quot;: 5, &quot;effort&quot;: 2, &quot;bloquant&quot;: True},
+    {&quot;id&quot;: &quot;F4&quot;, &quot;label&quot;: &quot;artefacts non signes&quot;, &quot;impact&quot;: 4, &quot;probabilite&quot;: 3, &quot;effort&quot;: 2, &quot;bloquant&quot;: False},
+]
+
+
+def priorite(finding: dict) -&gt; tuple[int, int, str]:
+    risque = finding[&quot;impact&quot;] * finding[&quot;probabilite&quot;]
+    return (-risque, finding[&quot;effort&quot;], finding[&quot;id&quot;])
+
+
+for finding in sorted(findings, key=priorite):
+    risque = finding[&quot;impact&quot;] * finding[&quot;probabilite&quot;]
+    delai = &quot;immediat&quot; if finding[&quot;bloquant&quot;] or risque &gt;= 20 else &quot;planifie_30j&quot;
+    print(f&quot;{finding['id']} risque={risque:02d} effort={finding['effort']} delai={delai} {finding['label']}&quot;)
+print(f&quot;bloquants={sum(1 for f in findings if f['bloquant'])}&quot;)
+</code></pre>
+<p>Ce classement doit être revu par le propriétaire du risque et non uniquement par l'équipe technique : un impact de 5 sur la capacité d'envoi d'ordres justifie une remédiation immédiate, même si l'effort est élevé. Pour chaque constat, conservez la preuve de correction : capture de configuration, résultat de test, journal de déploiement, validation du kill switch, test de séparation réseau. Un constat fermé sans test de non-régression peut réapparaître lors d'une reconstruction ou d'un changement d'identité.</p>
+<h3 id="cas-dincident-cle-de-session-exfiltree">Cas d'incident — clé de session exfiltrée</h3>
+<p>Un secret de session FIX apparaît dans un journal de debug conservé sur un serveur de supervision. L'analyse attribue l'exposition à une capture de message trop verbeuse activée lors d'un incident précédent. Les actions sont : révoquer et rotationner la clé, invalider les sessions dépendantes, examiner les journaux d'ordres et de session pour toute activité anormale sur la période d'exposition, activer le kill switch si des ordres suspects sont détectés, préserver les journaux et captures, vérifier qui a eu accès au serveur, corriger la masquage et le niveau de log, ajouter un scan de secrets et une règle de détection d'accès au coffre. La leçon n'est pas seulement « ne pas logger de secret » : c'est que les journaux de debug de production sont un actif sensible et doivent avoir une durée de vie courte, un accès restreint et une masquage par défaut.</p>
+<h3 id="pieges-frequents">Pièges fréquents</h3>
+<ul>
+<li><strong>Croire que le chiffrement suffit</strong> : une session chiffrée avec un secret volé reste usurpable. Combinez chiffrement, authentification forte, autorisation par comportement et rotation.</li>
+<li><strong>Mettre le kill switch dans le même processus que la stratégie</strong> : une compromission ou un crash du processus désactive aussi la protection.</li>
+<li><strong>Accès de secours permanent</strong> : un compte partagé ou une clé statique « au cas où » devient la voie d'accès la moins contrôlée.</li>
+<li><strong>Scanner seulement les images finales</strong> : les dépendances et secrets peuvent être dans les couches, les caches de build ou les dépôts internes.</li>
+<li><strong>Journaliser trop</strong> : trop de données sans protection augmente la surface de fuite et noie les alertes ; journalisez ce qui est nécessaire, protégez l'audit séparément.</li>
+</ul>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Service qui ne démarre plus après restriction</strong> : identités, capabilities, chemins autorisés ou secrets.</li>

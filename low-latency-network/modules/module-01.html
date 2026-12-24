@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -486,6 +504,80 @@ body.drawer-open{overflow:hidden}
 <p>Le chemin d'un paquet traverse plusieurs domaines : le <strong>média et le switch</strong> (série, propagation, files de sortie, QoS), la <strong>NIC</strong> (réception, DMA, ring, coalescing), le <strong>PCIe</strong> (transfert vers la mémoire), le <strong>kernel</strong> (IRQ, NAPI, pile réseau, copies, socket, ordonnanceur), puis l'<strong>application</strong> (parsing, logique, sérialisation, envoi). Chaque étape a un coût nominal et une variance. La latence totale est la somme des temps de service <strong>plus les temps d'attente</strong> dans les files. C'est pourquoi un composant rapide mais saturé peut dominer le p99.</p>
 <p>La <strong>loi de Little</strong> relie le nombre moyen d'éléments dans un système <code>L</code>, le débit <code>λ</code> et le temps moyen <code>W</code> : <code>L = λ × W</code>. Si une file contient 1 000 messages et que le débit est de 100 000 messages/s, le temps moyen d'attente est de 10 ms, même si le service ne prend que quelques microsecondes. La <strong>théorie des files</strong> montre que l'attente explose quand l'utilisation approche 100 % : à 90 % de charge, la queue est déjà plusieurs fois le temps de service. Pour la latence, il faut donc dimensionner avec de la marge et mesurer la <strong>profondeur de file</strong>, pas seulement le CPU.</p>
 <p>La <strong>mesure</strong> doit être définie : quel timestamp, quelle horloge, quel point de capture, quel échantillon, quelle fenêtre. Un p99 calculé sur 100 messages n'a pas la même signification que sur 10 millions. Utilisez des histogrammes (HDR, Prometheus, eBPF) et conservez les unités. Séparez les mesures <strong>matérielles</strong> (NIC/PHC), <strong>kernel</strong> (socket, drops), <strong>applicatives</strong> et <strong>externes</strong> (réponse exchange). Comparez toujours une distribution avant/après sur la même charge et la même topologie.</p>
+<h3 id="101-theorie-des-files-mm1-md1-et-intuition-reseau">1.0.1 Théorie des files : M/M/1, M/D/1 et intuition réseau</h3>
+<p>La notation de Kendall <code>A/S/c/K</code> décrit un système : arrivées (<code>A</code>), temps de service (<code>S</code>), nombre de serveurs (<code>c</code>), capacité (<code>K</code>). Les modèles servent à <strong>raisonner les ordres de grandeur</strong>, pas à prédire un p99 de production : le trafic de marché est corrélé, en rafale, et les temps de service ne sont pas exponentiels.</p>
+<p>Pour un serveur unique avec arrivées de Poisson et service exponentiel (M/M/1), d'utilisation <code>ρ = λ/μ</code> (λ = débit, μ = capacité de service), les formules classiques donnent :</p>
+<ul>
+<li><code>L = ρ / (1 − ρ)</code> éléments en moyenne dans le système ;</li>
+<li><code>W = 1 / (μ − λ)</code> temps de séjour moyen ;</li>
+<li><code>Wq = ρ / (1 − ρ) × 1/μ</code> attente moyenne en file ;</li>
+<li><code>Lq = ρ² / (1 − ρ)</code> éléments en file.</li>
+</ul>
+<p>Le modèle <strong>M/D/1</strong> (service déterministe) divise l'attente par deux environ : <code>Wq = ρ / (2(1 − ρ)) × 1/μ</code>. C'est déjà une leçon d'ingénierie : réduire la <strong>variance</strong> du temps de service (batching, préallocation, chemin sans allocation) vaut souvent plus qu'augmenter le débit nominal. Le modèle général <strong>M/G/1</strong> (Pollaczek–Khinchine) montre que l'attente dépend du second moment du service : <code>Wq = λ·E[S²] / (2(1 − ρ))</code>. Un composant avec un temps de service moyen de 10 µs mais des pics à 100 µs coûte bien plus cher à 80 % de charge qu'un composant régulier à 12 µs.</p>
+<p>Ordre de grandeur pour un service <code>1/μ = 10 µs</code> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Utilisation ρ</th>
+<th>Wq M/M/1</th>
+<th>Wq M/D/1</th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,50</td>
+<td>10 µs</td>
+<td>5 µs</td>
+<td>marge confortable</td>
+</tr>
+<tr>
+<td>0,80</td>
+<td>40 µs</td>
+<td>20 µs</td>
+<td>début de sensibilité aux rafales</td>
+</tr>
+<tr>
+<td>0,90</td>
+<td>90 µs</td>
+<td>45 µs</td>
+<td>queue ×9 le service</td>
+</tr>
+<tr>
+<td>0,95</td>
+<td>190 µs</td>
+<td>95 µs</td>
+<td>toute variation amplifiée</td>
+</tr>
+<tr>
+<td>0,99</td>
+<td>990 µs</td>
+<td>495 µs</td>
+<td>inacceptable sans priorité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Au-delà de 90 %, chaque point d'utilisation supplémentaire multiplie l'attente : un dimensionnement à 70 % en pointe n'est pas du gaspillage. Les files réelles sont en cascade (ring NIC → NAPI → socket → file applicative) et le p99 final reflète le <strong>premier étage saturé</strong> : mesurer la profondeur de chaque file explique souvent la queue plus vite qu'un profilage CPU.</p>
+<h3 id="102-loi-de-little-et-application-aux-systemes-reels">1.0.2 Loi de Little et application aux systèmes réels</h3>
+<p>La loi de Little <code>L = λ × W</code> est une identité de conservation valable pour tout système stable en régime permanent, sans hypothèse sur les distributions. Elle relie trois observables faciles à mesurer séparément : le nombre moyen d'éléments en attente, le débit moyen et le temps moyen passé. Elle permet des <strong>contrôles de cohérence</strong> : si <code>ss -ti</code> indique 4 Mo en file de réception, un débit de 10 Gbit/s (1,25 Go/s) implique un temps de vidange moyen de <code>4 Mo / 1,25 Go/s ≈ 3,2 ms</code>. Si l'application annonce 300 µs de traitement, il y a contradiction : soit le débit réel diffère, soit la file n'est pas vidée assez vite, soit la mesure de temps ne couvre pas le même système.</p>
+<p>Applications concrètes : un ring NIC de 4 096 descripteurs × 2 Ko (8 Mo) rempli à 50 % à 1,3 Go/s implique ~3 ms d'attente ; 200 messages en file à 50 000 msg/s impliquent 4 ms, même si la logique prend 5 µs ; la même loi donne <code>BDP = débit × RTT</code> pour les bits en vol (module 3). <code>L</code> doit être mesuré dans le <strong>même périmètre</strong> que <code>λ</code> et <code>W</code>, en régime stable : c'est un test de cohérence, jamais une preuve unique.</p>
+<h3 id="103-percentiles-taille-dechantillon-et-coordinated-omission">1.0.3 Percentiles, taille d'échantillon et coordinated omission</h3>
+<p>Un percentile est une statistique d'ordre. Conséquences quantitatives : avec 1 000 échantillons, le p99 est à 10 points du maximum et très instable ; pour un p999, viser <code>n ≥ 1000 / (1 − q)</code> observations dans la queue, soit ~1 000 000 échantillons pour une garantie sérieuse (10 000 à 100 000 donnent déjà un ordre de grandeur). Un p99 « par minute » sur 6 000 messages est bruité, un p99 horaire lisse un incident de 30 s : conservez les deux.</p>
+<p>Le <strong>coordinated omission</strong> est l'erreur de mesure la plus fréquente. Un générateur en boucle fermée envoie une requête, attend la réponse, puis envoie la suivante. Si le système gèle 100 ms, aucune requête n'est planifiée pendant ce temps : les requêtes qui <strong>auraient dû</strong> partir ne sont jamais comptées, et la queue est sous-estimée de plusieurs ordres de grandeur. Exemple : 1 requête/ms pendant 1 s (1 000 requêtes), 900 réponses en 1 ms puis gel de 100 ms suivi de 100 requêtes en 1 ms. Mesure naïve : p99 = p999 = 1 ms. Corrigée (date d'émission prévue) : les requêtes touchées s'étagent jusqu'à ~100 ms, p99 ≈ 10 ms et p999 ≈ 90–100 ms. Remède : boucle <strong>ouverte</strong> à débit imposé, timestamp d'émission prévu conservé, et vérification que le générateur tient lui-même la charge.</p>
+<h3 id="104-domaines-dhorloge-et-protocole-de-mesure">1.0.4 Domaines d'horloge et protocole de mesure</h3>
+<p>Quatre domaines cohabitent : le <strong>TSC</strong> (cycles CPU, à vérifier <code>constant_tsc</code>/<code>nonstop_tsc</code> et la synchronisation inter-sockets), <code>CLOCK_MONOTONIC</code> (monotone, fréquence asservie par adjtimex), <code>CLOCK_REALTIME</code> (peut sauter sur <code>settimeofday</code> ou pas PTP, à ne jamais utiliser pour une durée locale) et le <strong>PHC</strong> de la NIC, à convertir vers l'application via <code>phc2sys</code> ou les paires de conversion de <code>SO_TIMESTAMPING</code>. Entre deux machines, l'erreur résiduelle de synchronisation fait partie du résultat : ±2 µs sur une mesure de 10 µs, c'est 20 % d'incertitude ; sur 500 ns, la mesure n'a pas de sens.</p>
+<p><strong>Protocole de mesure minimal</strong> : 1) définir la latence exacte (service, ingestion, aller-retour) et ses bornes ; 2) nommer chaque point de capture (timestamp NIC, entrée kernel, entrée/sortie application, exchange) ; 3) documenter la charge (débit, profil de rafale, tailles, mix, perte, durée de palier) ; 4) documenter les horloges (source, offset, dérive, holdover) ; 5) fixer boucle ouverte, fréquence, durée, warm-up et répétitions ; 6) archiver kernel, firmware, driver, version, CPU, Turbo, NUMA, IRQ, switch, MTU ; 7) publier percentiles, histogramme, dépassements, distribution par cœur/queue/flux et incertitude. <strong>Caractériser la charge</strong> : un débit moyen ne suffit pas ; documentez inter-arrivées (régulier, Poisson, rafales), taille de rafale, mix et saisonnalité. Injecter le même débit moyen en trois profils — régulier, Poisson, rafales de 1 ms — révèle la vraie sensibilité de la queue.</p>
+<h3 id="105-pieges-statistiques-et-erreurs-classiques-de-benchmark">1.0.5 Pièges statistiques et erreurs classiques de benchmark</h3>
+<ul>
+<li><strong>Moyenne de percentiles</strong> : le p99 moyen de 10 machines n'est pas le p99 global ; seuls des histogrammes fusionnables (HDR, DDSketch, t-digest, buckets identiques) le donnent correctement.</li>
+<li><strong>Bimodalité</strong> : deux populations (cache chaud/froid, cœur rapide/lent) rendent moyenne et p50 trompeurs ; tracez l'histogramme.</li>
+<li><strong>Biais de survie</strong> : n'inclure que les requêtes qui ont répondu exclut les timeouts, donc les pires cas ; comptez aussi les échecs.</li>
+<li><strong>Sélection et fenêtre</strong> : un p99 sur 2 000 messages n'est pas comparable à un p99 sur 2 000 000 ; indiquez toujours <code>n</code>, la fenêtre et l'unité (stockage en ns).</li>
+<li><strong>Warm-up et observateur</strong> : séparez cold start et régime établi ; <code>strace</code>, logs synchrones, pcap et eBPF coûteux changent la latence, mesurez leur overhead.</li>
+<li><strong>Auto-corrélation</strong> : 10 mesures dans la même minute ne sont pas indépendantes (température, Turbo, voisins) ; répétez sur des fenêtres espacées.</li>
+<li><strong>Mauvais étage</strong> : gagner 5 µs sur le kernel quand la file applicative ajoute 2 ms est inutile ; attribuez la queue avant d'optimiser.</li>
+<li><strong>Référence omise</strong> : un A/B valide ne change qu'une variable et conserve charge, topologie et graine de trafic.</li>
+</ul>
 <h2 id="11-decomposer-le-chemin-et-poser-un-budget">1.1 Décomposer le chemin et poser un budget</h2>
 <p>Un budget de latence est un contrat par composant : par exemple 250 µs de NIC/PCIe, 400 µs de kernel/socket, 300 µs d'application, 120 µs de switch et 250 µs de marge pour un total de 1 320 µs. Le budget doit être <strong>mesuré</strong> et <strong>versionné</strong> ; il sert à arbitrer un achat, un kernel bypass ou une optimisation. Si le p99 dépasse le budget, identifiez le composant qui contribue à la queue avant de changer un réglage.</p>
 <p>Sources fréquentes de latence et de jitter :</p>
@@ -540,9 +632,107 @@ body.drawer-open{overflow:hidden}
 </tr>
 </tbody>
 </table></div>
+<h3 id="111-construire-un-budget-par-etage-pas-une-moyenne-globale">1.1.1 Construire un budget par étage, pas une moyenne globale</h3>
+<p>Un budget utile est une <strong>table d'allocation</strong> où chaque ligne a un propriétaire, une mesure et une marge, obtenue en mesurant chaque segment sur une charge de référence. Exemple pour un flux d'ordres (application → NIC) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th>p50</th>
+<th>p99 mesuré</th>
+<th>Budget p99</th>
+<th>Instrument</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application (sérialisation, risk)</td>
+<td>18 µs</td>
+<td>75 µs</td>
+<td>90 µs</td>
+<td>horloge monotone, spans</td>
+</tr>
+<tr>
+<td>Syscall + socket send</td>
+<td>6 µs</td>
+<td>30 µs</td>
+<td>40 µs</td>
+<td>eBPF/tracepoint</td>
+</tr>
+<tr>
+<td>Pile TCP + qdisc</td>
+<td>12 µs</td>
+<td>60 µs</td>
+<td>80 µs</td>
+<td><code>SO_TIMESTAMPING</code>, <code>tcp_probe</code></td>
+</tr>
+<tr>
+<td>DMA + NIC Tx</td>
+<td>8 µs</td>
+<td>25 µs</td>
+<td>40 µs</td>
+<td>timestamp NIC émission</td>
+</tr>
+<tr>
+<td>Switch + propagation</td>
+<td>35 µs</td>
+<td>55 µs</td>
+<td>70 µs</td>
+<td>timestamp switch/exchange</td>
+</tr>
+<tr>
+<td>Marge globale</td>
+<td>—</td>
+<td>—</td>
+<td>80 µs</td>
+<td>réserve rafale/incident</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>~79 µs</td>
+<td>~245 µs</td>
+<td><strong>400 µs</strong></td>
+<td>bout en bout</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deux règles : les p99 <strong>ne s'additionnent pas naïvement</strong> (indépendants, le total est sous la somme ; corrélés par une même rafale ou pause CPU, il peut la dépasser) et la marge absorbe l'écart test/production. Chaque ligne doit avoir des timestamps distincts, sinon l'attribution sera fausse. Le budget se <strong>versionne</strong> (date, kernel, firmware, switch, charge, résultat, décision) et se distingue du <strong>SLO</strong> externe : le budget interne localise la responsabilité, le SLO se mesure côté client/exchange.</p>
+<h3 id="112-arbitrer-un-depassement-methode-dattribution">1.1.2 Arbitrer un dépassement : méthode d'attribution</h3>
+<p>Face à un p99 qui dépasse le budget : 1) <strong>vérifier la mesure</strong> (horloges, points de capture, coordinated omission, échantillon, charge comparable) ; 2) <strong>localiser l'étage</strong> dont le p99 croît avec le débit ou la profondeur de file ; 3) <strong>séparer service et attente</strong> — si l'attente domine, le problème est le dimensionnement ou la rafale, pas le code ; 4) <strong>chercher la corrélation</strong> avec un cœur (IRQ/NUMA), le débit (file), un flux ou une heure ; 5) <strong>expérimenter une variable à la fois</strong> avec rollback ; 6) <strong>décider</strong> entre optimiser le service, réduire sa variance (préallocation, batch, sans verrou) ou déplacer la charge (RSS, partitionnement, instances).</p>
 <h2 id="12-mesurer-des-percentiles-sans-se-tromper">1.2 Mesurer des percentiles sans se tromper</h2>
 <p>Un percentile est une <strong>estimation</strong> : selon la méthode (nearest-rank, interpolation linéaire), les valeurs diffèrent légèrement. Pour comparer des systèmes, fixez la méthode et la fenêtre. Pour une SLA, documentez le percentile, la fenêtre et le seuil. Pour un incident, regardez la distribution complète et les événements extrêmes, pas seulement la moyenne. Les histogrammes à buckets fixes sont agrégables ; les moyennes de percentiles ne le sont pas.</p>
 <p>Le TP suivant utilise une méthode <strong>nearest-rank</strong> : pour <code>q</code> pour cent, on trie les valeurs et on prend l'indice <code>ceil(q/100 × n) - 1</code>. C'est simple, reproductible et suffisant pour un budget. En production, préférez un histogramme natif ou un outil qui conserve les buckets et permet d'agréger plusieurs instances.</p>
+<h3 id="121-comparer-les-methodes-nearest-rank-interpolation-histogrammes">1.2.1 Comparer les méthodes : nearest-rank, interpolation, histogrammes</h3>
+<ul>
+<li><strong>Nearest-rank</strong> : retourne une valeur observée. Défini pour tout <code>n</code>, robuste, facile à expliquer. Il est enclin à sauter à la valeur suivante quand un seul point entre ou sort de l'échantillon, surtout dans les queues.</li>
+<li><strong>Interpolation linéaire</strong> (type numpy/Excel) : interpole entre deux observations voisines ; donne une valeur plus lisse mais qui n'a jamais été observée, et dépend de la convention exacte (inclusive/exclusive). Ne mélangez jamais deux implémentations dans une même série.</li>
+<li><strong>Histogramme à buckets fixes</strong> : stocke des compteurs par intervalle. Fusionnable par addition (<code>sum</code> des buckets) si les frontières sont identiques. La précision est bornée par la largeur du bucket ; les frontières doivent être choisies autour du budget (pas de bucket 1 ms quand le budget est 80 µs).</li>
+<li><strong>Histogrammes log-linéaires (HDR)</strong> : précision relative constante sur une plage dynamique ; adapté à la latence (sub-µs à secondes) et à la fusion entre instances. Attention à la précision près de zéro et au coût mémoire.</li>
+<li><strong>DDSketch / t-digest</strong> : résumés fusionnables avec garantie d'erreur relative ; utiles pour les flux à très forte cardinalité, mais le résultat reste une estimation avec une erreur bornée à documenter.</li>
+</ul>
+<p>Règle de choix : si le résultat sert à une <strong>décision d'ingénierie</strong>, utilisez un histogramme fusionnable et gardez les buckets ; si le résultat sert à illustrer un échantillon unique, nearest-rank suffit. Dans tous les cas, stockez la méthode, le nombre de valeurs, la fenêtre et l'unité avec le chiffre.</p>
+<h3 id="122-verifier-un-modele-de-file-avec-du-calcul">1.2.2 Vérifier un modèle de file avec du calcul</h3>
+<p>Le script suivant met en regard M/M/1 et M/D/1 pour un temps de service donné et vérifie la loi de Little. Il est exécutable en Python 3.10 avec la bibliothèque standard.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+
+service_us = 10.0
+print(f&quot;service_us={service_us:.1f}&quot;)
+print(&quot;rho   Wq_MM1_us  Wq_MD1_us  Lq_MM1  Lq_MD1  Little_ok&quot;)
+for rho in (0.50, 0.80, 0.90, 0.95, 0.99):
+    wq_mm1 = rho / (1 - rho) * service_us
+    wq_md1 = rho / (2 * (1 - rho)) * service_us
+    lq_mm1 = rho * rho / (1 - rho)
+    lq_md1 = rho * rho / (2 * (1 - rho))
+    lam = rho / service_us
+    w_mm1 = 1 / (1 / service_us - lam)
+    little_ok = abs(lq_mm1 - lam * (w_mm1 - service_us)) &lt; 1e-9
+    print(
+        f&quot;{rho:4.2f}  {wq_mm1:10.1f}  {wq_md1:10.1f}  &quot;
+        f&quot;{lq_mm1:6.2f}  {lq_md1:6.2f}  {little_ok}&quot;
+    )
+</code></pre>
+<p>Lecture attendue : à <code>rho=0.90</code>, l'attente M/M/1 vaut 90 µs contre 45 µs en M/D/1 ; le fait de supprimer la variance du service divise la file par deux. Le contrôle de Little vérifie la cohérence interne du modèle (<code>Lq = λ·Wq</code>). Sur un système réel, remplacez <code>service_us</code> par le temps de service mesuré et comparez la prédiction à la profondeur de file observée : un écart important signale des rafales (non-Poisson) ou des temps de service non exponentielles (souvent pires que M/M/1 à cause des queues de service).</p>
 <h2 id="13-tp-1-budget-et-percentiles">1.3 TP 1 — Budget et percentiles</h2>
 <p><strong>Objectif</strong> : calculer p50/p95/p99, comparer au budget et produire un verdict.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -587,6 +777,15 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 <li>Proposez un budget pour un flux de market data et un flux d'ordres. Pourquoi les budgets diffèrent-ils ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>n=12 p50=810 p95=1200 p99=1200 max=1200</code>, <code>budget_us=1500 reste_us=300 marge_pct=20.0</code>, <code>verdict=OK</code>. Le budget est un outil de décision : il ne remplace pas la distribution complète.</p>
+<h3 id="131-lecture-critique-du-tp-petits-echantillons-et-queue-cachee">1.3.1 Lecture critique du TP : petits échantillons et queue cachée</h3>
+<p>Le jeu de 12 mesures du TP est délibérément petit et « propre » : p50 = 810 µs, puis deux valeurs à 1 200 µs qui déterminent p95 et p99. Trois enseignements :</p>
+<ul>
+<li><strong>Un seul point déplace la queue.</strong> Retirez la valeur 1 200 : p95 tombe à 1 000 et p99 à 1 200 selon la méthode ; ajoutez un point à 5 000 et p99 reste 1 200 (nearest-rank) alors que le maximum explose. C'est pour cela qu'il faut toujours publier max, nombre de dépassements et histogramme, pas seulement p99.</li>
+<li><strong>Le p99 ne décrit pas la régularité.</strong> Deux systèmes avec le même p50 et le même p99 peuvent avoir des distributions très différentes : l'un avec 1 % de valeurs à 1 200 µs, l'autre avec 0,1 % à 12 000 µs et 0,9 % à 1 200 µs. Le second est bien pire pour le trading.</li>
+<li><strong>Le budget est une enveloppe, pas une prévision.</strong> Ici <code>reste_us = 300</code> et <code>marge_pct = 20 %</code>, ce qui est raisonnable pour un budget de démonstration, mais insuffisant pour un système réel soumis à rafales si aucune marge n'est réservée au-delà du p99.</li>
+</ul>
+<p>Pour un test de charge réaliste, calculez aussi le <strong>taux de dépassement</strong> <code>count(x &gt; budget) / n</code> et le comparez au taux cible (par exemple moins de 0,1 %). Un p99 sous budget avec 5 % de dépassements est incohérent (problème de méthode ou de mélange de populations). Ajoutez un test de stabilité : découpez la fenêtre en 10 sous-fenêtres et vérifiez que le p99 ne dérive pas de plus de 20 % ; une dérive temporelle indique une fuite, un échauffement, un voisin bruyant ou une file qui se remplit lentement.</p>
+<p>Cas d'échec fréquent en entreprise : le rapport présente <code>moyenne = 850 µs, p99 = 1 150 µs, budget OK</code>, mais la comparaison avant/après porte sur deux semaines différentes avec des volumes différents, sans horloge commune, et le générateur était en boucle fermée. Le chiffre est peut-être juste, la conclusion ne l'est pas. Avant de signer un gain, exigez : même charge (débit, mix, rafales), même topologie, même point de capture, même fenêtre, échantillon suffisant, et une mesure de l'incertitude (répétitions, intervalles de confiance bootstrap ou au minimum min/max des répétitions).</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Percentiles instables</strong> : échantillon trop petit ou fenêtre trop courte ; agrégez plusieurs instances et utilisez un histogramme.</li>

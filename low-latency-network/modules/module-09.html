@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,9 +503,159 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>coordinated omission</strong> est le biais qui consiste à ne pas mesurer les requêtes qui auraient dû être envoyées pendant une pause. Si le générateur attend, il rate les pires latences. Corrigez avec des timestamps d'émission planifiés et un histogramme qui inclut l'attente. Les benchmarks doivent aussi inclure le <strong>warmup</strong> (JIT, caches, connexions), une <strong>durée suffisante</strong> (minutes à heures), des <strong>périodes de repos</strong>, et une mesure des ressources (CPU, mémoire, réseau, drops).</p>
 <p>La <strong>capacité sûre</strong> est la charge maximale qui respecte le budget de latence et le taux d'erreur avec une marge. Le <strong>point de rupture</strong> est la charge où la queue explose ou les erreurs deviennent inacceptables. Entre les deux, il y a une zone de risque. Définissez des seuils d'alerte sur le p99, le taux d'erreur, la profondeur de file et les drops, et testez le comportement en <strong>saturation</strong> : le système doit échouer proprement, pas s'effondrer silencieusement.</p>
 <p>Un benchmark doit être <strong>reproductible</strong> : version du code, du kernel, du firmware, de la NIC, de la configuration, du générateur, de la topologie et de la charge. Conservez les résultats et comparez à configuration égale. Un gain de 5 µs peut être du bruit si la variance run-to-run est de 20 µs. Utilisez plusieurs runs, des intervalles de confiance et des histogrammes, pas seulement une moyenne.</p>
+<h3 id="charge-ouverte-charge-fermee-et-generateur">Charge ouverte, charge fermée et générateur</h3>
+<p>En <strong>charge ouverte</strong>, le générateur planifie les envois à des instants indépendants de la réponse : <code>t_i = t_0 + i / λ</code>. Si le service ralentit, les requêtes continuent d'arriver et la file grandit, ce qui révèle la vraie dégradation. En <strong>charge fermée</strong>, chaque client attend la réponse avant d'envoyer la suivante ; si le service ralentit, le débit baisse automatiquement, et la latence mesurée reste artificiellement contenue. La charge fermée est utile pour mesurer avec <code>N</code> clients simultanés (saturation, concurrence) mais elle ne doit pas servir à affirmer un SLO de latence à débit imposé. En charge ouverte, le débit est une variable de contrôle et la latence est la réponse ; en charge fermée, la concurrence est la variable de contrôle.</p>
+<p>Un générateur doit être <strong>indépendant du système mesuré</strong> : processus ou machine séparés, CPU et réseau dimensionnés, horloge synchronisée, pas de collecte lourde sur le générateur. Vérifiez qu'il n'est pas lui-même le goulot : envoyez à vide vers une cible de référence, mesurez sa dérive d'émission et sa file interne. Pour un trafic réaliste, reproduisez la distribution des tailles de messages, les rafales (par exemple une rafale de marché à l'ouverture ou après une annonce), la proportion de messages de contrôle, les sessions multiples, et les erreurs ou reprises. Un générateur qui envoie des messages de taille fixe à débit constant ne représente pas un flux de marché et peut surestimer fortement la capacité.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de charge</th>
+<th>Variable contrôlée</th>
+<th>Ce qu'elle révèle</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ouverte à débit constant</td>
+<td>Débit d'émission</td>
+<td>Latence et file sous débit imposé</td>
+<td>Générateur en retard, coordinated omission</td>
+</tr>
+<tr>
+<td>Ouverte en rafales</td>
+<td>Profil temporel</td>
+<td>Absorption des pics, drops</td>
+<td>Rafale non reproductible</td>
+</tr>
+<tr>
+<td>Fermée à N clients</td>
+<td>Concurrence</td>
+<td>Débit maximal, saturation</td>
+<td>Latence flatteuse si le système ralentit</td>
+</tr>
+<tr>
+<td>Fermée à durée fixe</td>
+<td>Pensée/cycles</td>
+<td>Débit et coût par requête</td>
+<td>Ne teste pas un débit cible</td>
+</tr>
+<tr>
+<td>Mixte</td>
+<td>Plusieurs classes</td>
+<td>Priorités, head-of-line</td>
+<td>Complexité d'interprétation</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="coordinated-omission-et-mesure-corrigee">Coordinated omission et mesure corrigée</h3>
+<p>Le <strong>coordinated omission</strong> apparaît quand le générateur attend la réponse ou décale son émission après une pause du système. Exemple : un générateur doit envoyer toutes les 1 ms ; le système se bloque 100 ms ; le générateur, en charge fermée ou bloqué sur une écriture, n'envoie que 1 requête au lieu de 100. Les 99 requêtes « manquées » ne sont jamais mesurées, alors qu'elles auraient subi la pause. Le p99 observé peut rester faible alors que l'expérience utilisateur ou le marché a subi une latence de 100 ms.</p>
+<p>La correction consiste à mesurer la latence depuis l'instant <strong>planifié</strong> et non depuis l'instant réel d'envoi : <code>latence_corrigée = fin - t_planifié</code>, ou à enregistrer, pour chaque requête, <code>latence_observée + retard_d_émission</code>. Avec un histogramme, on enregistre <code>recordValueWithExpectedInterval</code> (ou l'équivalent) pour imputer les requêtes manquées entre deux échantillons. La méthode conserve la distribution complète et n'invente pas de valeurs arbitraires : elle ajoute les latences que les requêtes omises auraient eues si elles avaient été envoyées à leur cadence prévue. Documentez toujours si vos chiffres sont corrigés ou non, et ne comparez pas un p99 corrigé à un p99 brut.</p>
+<h3 id="hdrhistogram-et-lecture-des-percentiles">HdrHistogram et lecture des percentiles</h3>
+<p>Un <strong>HdrHistogram</strong> stocke les valeurs dans des buckets logarithmiques à précision configurable (par exemple 3 chiffres significatifs), ce qui permet de couvrir une large plage (microsecondes à secondes) avec une mémoire bornée, de fusionner des histogrammes de plusieurs threads ou machines, et de calculer p50, p99, p999, max et moyennes sans conserver chaque échantillon. Pour des latences en microsecondes, choisissez l'unité et la précision avant la mesure, et vérifiez l'erreur d'arrondi maximale. Un histogramme brut sans correction de coordinated omission reste biaisé ; un histogramme corrigé sans indication de la cadence attendue n'est pas reproductible.</p>
+<p>Interprétez les percentiles avec le nombre d'échantillons. Pour affirmer qu'un p99 est sous un seuil avec une confiance de 95 %, il faut avoir observé suffisamment d'événements : si la probabilité de dépassement est 1 %, la probabilité de n'en voir aucun sur <code>n</code> requêtes est <code>0,99^n</code> ; il faut environ 299 requêtes pour avoir 95 % de chances d'observer au moins un dépassement du p99, et environ 2 996 pour le p999. Avec 12 échantillons, un p999 n'a aucun sens. Pour un flux à faible taux (quelques messages par seconde), mesurez sur des heures ou utilisez des compteurs d'événements rares et des seuils explicites plutôt que des percentiles instables.</p>
+<h3 id="modele-de-file-au-dela-de-mm1">Modèle de file : au-delà de M/M/1</h3>
+<p>M/M/1 suppose des arrivées de Poisson, des temps de service exponentiels, un serveur unique et une file infinie. En réalité, les files sont bornées, les services ont une variabilité propre et les arrivées sont corrélées (rafales). Pour raisonner, retenez la <strong>formule de Kingman</strong> : le temps d'attente moyen croît avec <code>ρ/(1-ρ)</code> et avec la somme des carrés des coefficients de variation des arrivées et des services. Deux systèmes au même <code>ρ</code> peuvent avoir des queues très différentes si l'un a des services très variables ou des rafales. Réduire la variabilité (lissage, pacing, tailles bornées) peut être plus efficace que réduire la charge moyenne.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Modèle</th>
+<th>Hypothèse</th>
+<th>Attente moyenne indicative</th>
+<th>Enseignement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M/M/1</td>
+<td>Poisson, service exponentiel, file infinie</td>
+<td><code>ρ / (μ - λ)</code></td>
+<td>La queue diverge quand <code>ρ → 1</code></td>
+</tr>
+<tr>
+<td>M/D/1</td>
+<td>Service déterministe</td>
+<td><code>ρ / (2(μ - λ))</code></td>
+<td>Réduire la variabilité divise l'attente</td>
+</tr>
+<tr>
+<td>M/M/c</td>
+<td><code>c</code> serveurs parallèles</td>
+<td>Formule d'Erlang C</td>
+<td>Le pooling aide, mais chaque serveur reste saturé à <code>ρ → 1</code></td>
+</tr>
+<tr>
+<td>M/M/1/K</td>
+<td>File finie à <code>K</code> places</td>
+<td>Blocage dès que pleine</td>
+<td>La perte remplace l'attente ; dimensionner le compromis</td>
+</tr>
+<tr>
+<td>G/G/1 (Kingman)</td>
+<td>Variabilité générale</td>
+<td><code>≈ ρ/(1-ρ) × (Ca²+Cs²)/2 × 1/μ</code></td>
+<td>La variabilité et les rafales dominent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour une file finie M/M/1/K, la probabilité de blocage vaut <code>P_K = (1-ρ)ρ^K / (1-ρ^(K+1))</code> pour <code>ρ ≠ 1</code> (et <code>1/(K+1)</code> si <code>ρ = 1</code>). Le débit effectif est <code>λ(1-P_K)</code> : augmenter la charge au-delà d'un certain point n'augmente plus le débit utile et ne fait que croître la perte. C'est le fondement du dimensionnement par la <strong>capacité sûre</strong> : on choisit une charge et une taille de file telles que le p99 d'attente reste sous budget et que la perte reste sous le seuil, avec une marge pour les rafales.</p>
+<h3 id="soak-chaos-et-validite-statistique">Soak, chaos et validité statistique</h3>
+<p>Un test de <strong>soak</strong> dure des heures ou des jours à charge réaliste : il révèle les fuites mémoire, les descripteurs non libérés, la fragmentation, les dérives de fréquence ou de température, les logs qui remplissent le disque, les tables de sessions qui s'accumulent et les horloges qui dérivent. Un test de <strong>chaos</strong> injecte des pannes contrôlées : perte de paquets, latence et jitter réseau (<code>tc netem</code> sur un environnement de test), coupure de lien, saturation CPU, disque plein, saut d'horloge, arrêt d'un processus, redémarrage d'un switch. Chaque expérience a une hypothèse, un périmètre (blast radius), une durée, un critère d'arrêt et un plan de rollback. Le chaos n'est pas aléatoire : il cible une propriété du système et vérifie qu'elle tient.</p>
+<p>La <strong>validité statistique</strong> exige de distinguer le signal du bruit. Mesurez la variance run-to-run sur au moins 5 à 10 exécutions, calculez un intervalle de confiance (bootstrap sur les échantillons ou sur les runs), et comparez des distributions plutôt que des moyennes. Un gain de 10 µs avec une dispersion de 30 µs n'est pas démontré ; un p99 qui varie de 20 % entre runs ne permet pas de conclure sur un réglage mineur. Attention aux comparaisons multiples : tester dix réglages et retenir le meilleur produit un biais de sélection. Pré-enregistrez les hypothèses et les critères d'acceptation, alternez les variantes (A/B/A/B) pour annuler la dérive temporelle, et conservez les données brutes.</p>
+<h3 id="criteres-dacceptation-dun-benchmark">Critères d'acceptation d'un benchmark</h3>
+<p>Un résultat n'est acceptable que s'il est <strong>comparable, complet et reproductible</strong>. Un critère d'acceptation typique pour un flux de marché : à <code>λ</code> messages/s pendant 1 heure, p99 de bout en bout ≤ budget, p999 ≤ budget × 1,5, zéro drop NIC et zéro gap non récupéré, taux d'erreur applicatif ≤ 10⁻⁶, CPU par cœur ≤ 70 %, mémoire stable, offset PTP dans le seuil, et rollback testé. Pour un flux d'ordres, ajoutez : aucune perte d'ordre, aucune duplication, latence de session FIX dans le budget, et comportement vérifié en saturation (blocage des nouveaux ordres plutôt qu'effondrement silencieux).</p>
+<p>Définissez aussi le <strong>mode d'échec accepté</strong> : en saturation, le système doit ralentir l'amont, borner les files, rejeter explicitement avec un code d'erreur ou déclencher le kill switch, préserver l'audit et rester diagnosticable. Un système qui « tient » jusqu'à 100 % puis perd des messages sans le signaler échoue au critère, même si la moyenne est bonne. Le rapport de benchmark doit contenir la configuration complète, les conditions de charge, les résultats par étage, les drops et erreurs, la variance, les limites connues et la décision.</p>
 <h2 id="91-modele-de-queue-et-capacite">9.1 Modèle de queue et capacité</h2>
 <p>Pour une file M/M/1 de taux d'arrivée <code>λ</code> et de taux de service <code>μ</code>, l'utilisation est <code>ρ = λ/μ</code>. Le temps d'attente moyen est <code>W = ρ / (μ - λ)</code>, et le quantile de temps d'attente peut être estimé par <code>t_q = ln(1/(1-q) / ρ) / (μ - λ)</code> lorsque <code>ρ &lt; 1</code>. Ces formules sont simplificatrices mais montrent l'essentiel : quand <code>ρ</code> approche 1, la queue croît fortement et le p99 devient très sensible à la charge. Un système à 95 % d'utilisation n'a presque plus de marge pour les rafales.</p>
 <p>En pratique, mesurez la distribution complète, pas seulement le modèle. Le trafic de marché est bursty, les services ne sont pas exponentiels et les files sont finies. Le modèle sert à <strong>raisonner</strong> et à choisir des ordres de grandeur ; le benchmark sert à <strong>décider</strong>.</p>
+<h3 id="marge-saturations-locales-et-files-finies">Marge, saturations locales et files finies</h3>
+<p>La capacité sûre ne se déduit pas seulement de la moyenne : elle doit laisser une marge pour la variabilité, la perte d'un pair, les pics de marché, les opérations de maintenance et la dérive de configuration. Une règle courante est de viser au plus 60 à 70 % de la capacité mesurée pour le trafic nominal, avec un test explicite du mode dégradé à capacité réduite. Cette marge n'est pas perdue : elle diminue la probabilité d'entrer dans la zone où le p99 s'envole et elle laisse le temps de réagir avant la saturation. Elle doit être justifiée par des mesures de rafales et non choisie arbitrairement.</p>
+<p>En pratique, la saturation apparaît souvent <strong>localement</strong> avant d'apparaître globalement : un cœur traite les IRQ, une queue RSS concentre un flux, un ring est trop petit, une file applicative par session se remplit, ou un switch a un buffer partagé. Un test de capacité doit donc mesurer par cœur, par queue, par flux et par étage, pas seulement le total du serveur. Le <strong>head-of-line blocking</strong> est un cas fréquent : un message lent ou un traitement bloquant dans une file unique retarde tous les messages derrière lui, y compris ceux qui ont un budget plus serré. Séparez les classes de trafic (market data, ordres, contrôle) par file, cœur ou priorité, et vérifiez que la priorisation ne crée pas de famine.</p>
+<p>Les files finies introduisent un compromis explicite entre <strong>attente</strong> et <strong>perte</strong> : une file plus grande absorbe les rafales mais augmente la latence des messages qui attendent ; une file plus petite protège la latence mais augmente les drops. Le bon réglage dépend du coût d'un message perdu et du budget de latence. Pour un flux de marché, un message périmé a souvent moins de valeur qu'un message récent : la <strong>conflation</strong> ou l'abandon des messages anciens peut être préférable à l'accumulation. Pour un flux d'ordres, la perte n'est pas acceptable : mieux vaut ralentir l'amont ou refuser explicitement que traiter un ordre en retard sans le savoir. Dans tous les cas, le comportement en saturation doit être <strong>observable</strong> : compteur de drops, code d'erreur, alerte, journal.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phénomène</th>
+<th>Signature</th>
+<th>Remède</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saturation d'un cœur</td>
+<td>CPU 100 % sur un cœur, autres faibles</td>
+<td>Répartir IRQ/queues, isoler, réduire le travail par paquet</td>
+</tr>
+<tr>
+<td>Ring NIC plein</td>
+<td><code>rx_out_of_buffer</code>, drops NIC</td>
+<td>Augmenter le ring ou réduire la rafale/le débit par queue</td>
+</tr>
+<tr>
+<td>Backlog kernel plein</td>
+<td>drops <code>softnet_stat</code>, <code>time_squeeze</code></td>
+<td>Ajuster NAPI/RPS, répartir, augmenter budget avec mesure</td>
+</tr>
+<tr>
+<td>File applicative pleine</td>
+<td>drops app, latence stable puis refus</td>
+<td>Backpressure, borner, conflation, séparer les classes</td>
+</tr>
+<tr>
+<td>Buffer TCP trop grand</td>
+<td>p99 et RTT en hausse, débit stable</td>
+<td>Réduire buffer, vérifier BDP et congestion</td>
+</tr>
+<tr>
+<td>Bufferbloat switch</td>
+<td>latence qui monte avec la charge</td>
+<td>QoS, ECN/PFC, dimensionner, surveiller les files</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dimensionnement-par-la-concurrence-et-la-loi-de-little">Dimensionnement par la concurrence et la loi de Little</h3>
+<p>La <strong>loi de Little</strong> <code>L = λW</code> relie le nombre moyen d'éléments dans le système (<code>L</code>), le débit (<code>λ</code>) et le temps moyen passé (<code>W</code>). Elle permet de convertir un budget de latence en nombre de messages en vol : à 100 000 messages/s et 200 µs de budget, il y a en moyenne 20 messages dans le système ; si chaque message occupe 2 Ko, cela représente 40 Ko de données en traitement, hors buffers de transport. Elle permet aussi de dimensionner le nombre de workers : si un worker traite 5 000 messages/s et que la latence cible impose au plus 4 messages en vol par worker, il faut au moins <code>100000 / 5000 = 20</code> workers en débit, et vérifier que la concurrence par worker reste bornée.</p>
+<p>Attention aux unités et aux moyennes : la loi de Little s'applique aux moyennes en régime stable. Un système en rafale ou en saturation n'est pas en régime stable ; utilisez-la pour un ordre de grandeur et pour vérifier la cohérence de vos mesures (par exemple, un <code>L</code> mesuré très supérieur à <code>λW</code> suggère une file cachée ou une mesure incomplète). Le nombre de messages en vol dans le kernel, dans le NIC et dans l'application doit être suivi séparément : un budget de latence qui ne compte que le traitement applicatif ignore les queues en amont.</p>
 <h2 id="92-tp-6-capacite-et-latence-de-queue">9.2 TP 6 — Capacité et latence de queue</h2>
 <p><strong>Objectif</strong> : calculer le p99 d'attente pour plusieurs taux de charge et identifier la charge qui respecte un budget.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -516,6 +684,72 @@ for rho in [0.50, 0.70, 0.80, 0.90, 0.95]:
 <li>Proposez un plan de test de saturation : étapes, métriques, critères d'arrêt et rollback.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>rho=0.50 ... attente_p99_us=46.9 statut=OK</code>, <code>rho=0.70 ... 85.0 OK</code>, <code>rho=0.80 ... 131.5 OK</code>, <code>rho=0.90 ... 270.0 DEPASSEMENT</code>, <code>rho=0.95 ... 546.5 DEPASSEMENT</code>. Retenez la tendance et la nécessité d'une marge. Le modèle M/M/1 est une approximation : validez avec votre trafic réel.</p>
+<h3 id="extension-file-finie-et-coordinated-omission">Extension — file finie et coordinated omission</h3>
+<p>Le premier script étend le modèle à une file finie de <code>K=10</code> places : au lieu d'une attente infinie, une partie des messages est bloquée. Le second montre l'effet du coordinated omission sur une même série : la latence brute reste à 500 µs alors que la latence corrigée par rapport à l'échéance planifiée atteint 100 ms.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+import math
+
+
+service_us = 6.0
+mu = 1_000_000 / service_us
+K = 10
+for rho in [0.50, 0.70, 0.80, 0.90, 0.95]:
+    lam = rho * mu
+    p_block = (1 - rho) * rho ** K / (1 - rho ** (K + 1))
+    eff = lam * (1 - p_block)
+    mean_in_sys = rho / (1 - rho) - (K + 1) * rho ** (K + 1) / (
+        1 - rho ** (K + 1)
+    )
+    wait_us = mean_in_sys / eff * 1_000_000
+    print(
+        f&quot;rho={rho:.2f} p_block={p_block:.4f} &quot;
+        f&quot;debit_eff_pps={eff:,.0f} sejour_moy_us={wait_us:.1f}&quot;
+    )
+
+scheduled = [i * 1000 for i in range(10)]
+raw_latency: list[int] = []
+corrected_latency: list[int] = []
+for i, planned in enumerate(scheduled):
+    if planned &lt; 2500:
+        send = planned
+    else:
+        send = 102_500 + (i - 3) * 500
+    end = send + 500
+    raw_latency.append(end - send)
+    corrected_latency.append(end - planned)
+
+
+def pct(values: list[int], q: float) -&gt; int:
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(q / 100 * len(ordered)) - 1)]
+
+
+print(
+    f&quot;n={len(scheduled)} raw_p99_us={pct(raw_latency, 99)} &quot;
+    f&quot;corrected_p99_us={pct(corrected_latency, 99)} &quot;
+    f&quot;corrected_max_us={max(corrected_latency)}&quot;
+)
+</code></pre>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">rho=0.50 p_block=0.0005 debit_eff_pps=83,293 sejour_moy_us=11.9
+rho=0.70 p_block=0.0086 debit_eff_pps=115,658 sejour_moy_us=18.3
+rho=0.80 p_block=0.0235 debit_eff_pps=130,201 sejour_moy_us=22.8
+rho=0.90 p_block=0.0508 debit_eff_pps=142,378 sejour_moy_us=27.9
+rho=0.95 p_block=0.0694 debit_eff_pps=147,341 sejour_moy_us=30.5
+n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
+</code></pre>
+<p>Avec une file finie, le séjour moyen reste borné mais la perte augmente avec la charge : à <code>ρ=0,95</code>, environ 6,9 % des messages sont rejetés. Le choix de <code>K</code> est donc un arbitrage explicite entre latence et perte. Le second résultat rappelle qu'un générateur bloqué pendant la pause mesure 500 µs partout alors que les requêtes ont subi jusqu'à 100 ms de retard par rapport à leur échéance. Si votre outil ne permet pas la correction, mesurez au minimum le retard d'émission (<code>send_time - planned_time</code>) et publiez-le avec les percentiles.</p>
+<h3 id="plan-de-test-de-saturation">Plan de test de saturation</h3>
+<ol>
+<li><strong>Préparer</strong> : baseline à charge nominale, configuration figée, métriques par cœur/queue/étage, seuils d'arrêt, rollback et fenêtre.</li>
+<li><strong>Palier</strong> : augmenter la charge par paliers (par exemple 50 %, 70 %, 80 %, 90 %, 100 %, 110 % de la capacité cible), chaque palier durant assez longtemps pour dépasser les transitoires (5 à 15 minutes), avec un retour à vide entre paliers si nécessaire.</li>
+<li><strong>Observer</strong> : p50/p99/p999, débit effectif, drops NIC/kernel/socket/app, profondeur de file, CPU/fréquence, retransmissions, gaps, latence de session et offset PTP.</li>
+<li><strong>Décider</strong> : arrêter le palier si le p99 dépasse le seuil critique, si les drops dépassent le seuil, si une file reste saturée, ou si le système ne revient pas à la baseline après diminution de charge.</li>
+<li><strong>Tester le mode dégradé</strong> : couper un pair ou un lien, vérifier que la capacité restante et les priorités tiennent, que les ordres sont refusés proprement et que l'audit continue.</li>
+<li><strong>Restaurer et conclure</strong> : revenir à la configuration nominale, vérifier la baseline, consigner les courbes, la capacité sûre retenue, la marge et les limites.</li>
+</ol>
+<p>Le critère d'arrêt doit être <strong>automatique</strong> ou déclenché par un opérateur désigné, pas laissé à l'appréciation en temps réel. Un test de saturation qui se termine par un effondrement non maîtrisé n'est pas un test réussi : c'est un incident. Le bon résultat est une courbe de dégradation connue, avec un point de rupture identifié et un comportement prévisible avant et après.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Résultats instables</strong> : warmup insuffisant, charge non contrôlée, bruit système, voisinage, ou durée trop courte.</li>
@@ -529,6 +763,11 @@ for rho in [0.50, 0.70, 0.80, 0.90, 0.95]:
 <li>Pourquoi une capacité sûre doit-elle inclure une marge ?</li>
 <li>Quels paramètres doivent être versionnés pour un benchmark reproductible ?</li>
 <li>Que doit faire un système en saturation pour « échouer proprement » ?</li>
+<li>Pourquoi un test en charge fermée ne prouve-t-il pas un SLO de latence à débit imposé ?</li>
+<li>Combien de requêtes faut-il observer pour avoir 95 % de chances de voir un dépassement du p999 ?</li>
+<li>Comment une file finie transforme-t-elle une partie de l'attente en perte, et comment choisir sa taille ?</li>
+<li>Quelles signatures distinguent une saturation de ring NIC, de backlog kernel et de file applicative ?</li>
+<li>Quels éléments rendent un test de saturation réussi plutôt qu'incidentel ?</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

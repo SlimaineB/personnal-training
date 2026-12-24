@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -465,6 +485,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A — Glossaire</span></p>
 <h1 id="annexe-a-glossaire">Annexe A — Glossaire</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li></ul></details>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -584,6 +606,148 @@ body.drawer-open{overflow:hidden}
 <tr>
 <td><strong>VWAP</strong></td>
 <td>Prix moyen pondéré par les volumes sur une fenêtre définie.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition opérationnelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backpressure</strong></td>
+<td>Mécanisme qui ralentit ou bloque la source lorsqu'un consommateur est saturé, plutôt que de laisser croître une file.</td>
+</tr>
+<tr>
+<td><strong>Batching</strong></td>
+<td>Regroupement de plusieurs messages ou ordres en un envoi ; améliore le débit mais peut dégrader la latence unitaire.</td>
+</tr>
+<tr>
+<td><strong>Burn rate</strong></td>
+<td>Vitesse de consommation d'un budget d'erreur par rapport au rythme prévu ; sert aux alertes multi-fenêtre.</td>
+</tr>
+<tr>
+<td><strong>Charge fermée</strong></td>
+<td>Générateur qui n'émet la requête suivante qu'après la réponse ; sous-estime les files et la queue.</td>
+</tr>
+<tr>
+<td><strong>Charge ouverte</strong></td>
+<td>Générateur qui émet selon un calendrier indépendant des réponses ; représente mieux un flux de marché.</td>
+</tr>
+<tr>
+<td><strong>Coordinated omission</strong></td>
+<td>Biais où les événements retardés ou non émis pendant une pause ne sont pas comptés dans la mesure.</td>
+</tr>
+<tr>
+<td><strong>Dérive d'horloge</strong></td>
+<td>Écart progressif entre deux horloges, exprimé en ppm ou en µs/s ; distinct de l'offset instantané.</td>
+</tr>
+<tr>
+<td><strong>Domaine d'horloge</strong></td>
+<td>Ensemble d'horloges supposées synchronisées ; un timestamp sans domaine n'est pas interprétable.</td>
+</tr>
+<tr>
+<td><strong>HdrHistogram</strong></td>
+<td>Bibliothèque d'histogrammes à buckets et précision configurable, adaptée aux queues et à la fusion.</td>
+</tr>
+<tr>
+<td><strong>Histogramme</strong></td>
+<td>Agrégat de distribution conservant les percentiles ; se fusionne sans moyenne des p99.</td>
+</tr>
+<tr>
+<td><strong>Loi de Little</strong></td>
+<td><code>L = λ × W</code> : nombre moyen d'éléments en vol = débit × temps de séjour moyen.</td>
+</tr>
+<tr>
+<td><strong>Offset d'horloge</strong></td>
+<td>Décalage instantané entre deux horloges ; à ne pas confondre avec la latence.</td>
+</tr>
+<tr>
+<td><strong>Open loop</strong></td>
+<td>Voir charge ouverte.</td>
+</tr>
+<tr>
+<td><strong>Percentile</strong></td>
+<td>Valeur sous laquelle se trouve un pourcentage donné des observations ; toujours préciser <code>n</code>, fenêtre et méthode.</td>
+</tr>
+<tr>
+<td><strong>PTP</strong></td>
+<td><em>Precision Time Protocol</em> (IEEE 1588) : synchronisation fine avec horodatage matériel et compensation réseau.</td>
+</tr>
+<tr>
+<td><strong>Warm-up</strong></td>
+<td>Période de démarrage (caches, JIT, connexions, carnet) à mesurer séparément du régime stable.</td>
+</tr>
+<tr>
+<td><strong>SLI / SLO</strong></td>
+<td>Indicateur mesuré / objectif cible associé à une fenêtre et à un budget d'erreur.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a2-termes-dexploitation-et-de-resilience">A.2 Termes d'exploitation et de résilience</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition opérationnelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADR</strong></td>
+<td><em>Architecture Decision Record</em> : décision, options, conséquences et conditions de révision.</td>
+</tr>
+<tr>
+<td><strong>Canary</strong></td>
+<td>Déploiement progressif sur un périmètre ou un risque borné, avec critères de succès et d'abandon.</td>
+</tr>
+<tr>
+<td><strong>Cutover</strong></td>
+<td>Bascule planifiée d'un ancien système vers un nouveau, avec gel, communication et plan de retour.</td>
+</tr>
+<tr>
+<td><strong>Expand/contract</strong></td>
+<td>Migration de schéma en deux temps : ajouter compatible, puis retirer après migration des lecteurs.</td>
+</tr>
+<tr>
+<td><strong>Fencing</strong></td>
+<td>Jeton ou époque qui empêche une ancienne instance devenue obsolète d'envoyer des ordres.</td>
+</tr>
+<tr>
+<td><strong>Kill switch</strong></td>
+<td>Dispositif indépendant qui bloque les nouveaux ordres tout en laissant annulations et réconciliation.</td>
+</tr>
+<tr>
+<td><strong>Readiness</strong></td>
+<td>Sonde indiquant que le service peut recevoir du trafic ou trader, au-delà de la simple vie du processus.</td>
+</tr>
+<tr>
+<td><strong>Replay</strong></td>
+<td>Rejeu déterministe d'événements et de décisions à partir de données stockées et versionnées.</td>
+</tr>
+<tr>
+<td><strong>RPO / RTO</strong></td>
+<td>Perte de données acceptable / durée de reprise acceptable pour un composant.</td>
+</tr>
+<tr>
+<td><strong>Runbook</strong></td>
+<td>Procédure par symptôme : qualification, actions, interdits, escalade, commandes et preuves.</td>
+</tr>
+<tr>
+<td><strong>SBOM</strong></td>
+<td><em>Software Bill of Materials</em> : inventaire des composants d'un artefact pour la chaîne d'approvisionnement.</td>
+</tr>
+<tr>
+<td><strong>Shadow / ombre</strong></td>
+<td>Exécution d'une nouvelle version sans envoi réel, comparaison avec la version de référence.</td>
+</tr>
+<tr>
+<td><strong>WORM</strong></td>
+<td><em>Write Once Read Many</em> : stockage en ajout seul, utilisé pour l'intégrité des preuves.</td>
 </tr>
 </tbody>
 </table></div>

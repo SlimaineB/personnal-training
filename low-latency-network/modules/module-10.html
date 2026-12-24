@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,6 +503,236 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>dossier de conception</strong> décrit le chemin critique, les flux, les composants, les budgets, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les adresses/ports, les VLAN, les sessions, les horloges, les files, les cœurs, la NUMA, les limites et les procédures. Il doit être versionné avec le code et mis à jour à chaque changement.</p>
 <p>Le <strong>runbook</strong> contient au minimum : prérequis et vérifications avant démarrage, ordre de démarrage, vérifications de santé, métriques et seuils, diagnostic par symptôme, procédure de basculement, procédure de rollback, contacts et escalade, et un journal des changements. Les commandes doivent être copiables et testées ; les chemins et noms d'interface doivent être paramétrés, pas codés en dur dans la tête de l'opérateur.</p>
 <p>Les <strong>preuves d'acceptation</strong> sont mesurables : p99 sous budget à la charge cible, zéro drop sur une durée définie, offset PTP sous seuil, basculement réussi avec perte de session bornée, capture/diagnostic fonctionnel, revue de sécurité sans constat bloquant, et test de rollback réussi. Un projet sans preuve de rollback n'est pas prêt pour la production.</p>
+<h3 id="livrables-roles-et-gouvernance">Livrables, rôles et gouvernance</h3>
+<p>Le dossier de conception et le runbook sont des <strong>artefacts versionnés</strong>, revus et approuvés, pas des documents personnels. Chaque livrable a un propriétaire, une version, une date de revue et un lien vers les preuves de test. Les changements de configuration passent par le même circuit que le code : revue, test en préproduction, fenêtre de déploiement, rollback et mise à jour du runbook. Une configuration modifiée à la main sans trace est un incident en attente.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Livrable</th>
+<th>Contenu</th>
+<th>Propriétaire</th>
+<th>Preuve associée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Topologie, flux, budgets, composants, modes de défaillance</td>
+<td>Architecte</td>
+<td>Revue de conception signée, ADR</td>
+</tr>
+<tr>
+<td>Inventaire et CMDB</td>
+<td>Machines, NIC, firmware, switches, adresses, VLAN, versions</td>
+<td>Ops</td>
+<td>Export automatisé comparé à la référence</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Fichiers versionnés, paramètres noyau, IRQ, NIC, PTP, sessions</td>
+<td>Ops/Dev</td>
+<td>Diff, déploiement reproductible</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Démarrage, santé, diagnostic, basculement, rollback, contacts</td>
+<td>Ops</td>
+<td>Simulation par une personne non auteur</td>
+</tr>
+<tr>
+<td>Plan de capacité</td>
+<td>Charge cible, marge, courbes, mode dégradé</td>
+<td>Performance</td>
+<td>Rapport de benchmark et saturation</td>
+</tr>
+<tr>
+<td>Dossier sécurité</td>
+<td>Modèle de menace, contrôles, risques résiduels, exceptions</td>
+<td>Sécurité</td>
+<td>Revue, tests, matrice de contrôle</td>
+</tr>
+<tr>
+<td>Plan de test</td>
+<td>Scénarios, critères, données, rollback</td>
+<td>QA/Dev</td>
+<td>Résultats horodatés et versions</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Chronologie, causes, actions, prévention</td>
+<td>Incident commander</td>
+<td>Actions suivies et closes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Définissez les <strong>rôles</strong> avant l'incident : un responsable technique (incident commander) qui décide et communique, un opérateur qui exécute, un scribe qui horodate les actions et les observations, et un point de contact métier ou conformité. En petite équipe, une personne peut cumuler des rôles, mais la décision de rollback ou de kill switch doit être tracée avec son auteur et son motif. Le pouvoir d'arrêter le système doit être clair et ne pas attendre une réunion.</p>
+<h3 id="slo-sli-et-budget-derreur">SLO, SLI et budget d'erreur</h3>
+<p>Un <strong>SLI</strong> est une mesure précise d'un comportement observable ; un <strong>SLO</strong> est la cible associée sur une fenêtre ; un <strong>budget d'erreur</strong> est la quantité de dégradation tolérée avant de considérer le SLO comme menacé. Pour un flux de trading, les SLI pertinents sont le taux de messages traités dans le budget de latence, la latence p99 par étage, le taux de gaps non récupérés, le taux d'ordres rejetés pour cause technique, la disponibilité des sessions et l'offset PTP. Un SLO exprimé en « p99 &lt; 250 µs pendant 99,9 % des fenêtres de 5 minutes » est plus actionnable qu'une moyenne mensuelle.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>SLI</th>
+<th>Définition</th>
+<th>SLO indicatif</th>
+<th>Alerte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latence d'ingestion</td>
+<td>p99 hardware-to-app sur 5 min</td>
+<td>&lt; budget, 99,9 % du temps</td>
+<td>Burn rate rapide, p99 &gt; 80 % budget</td>
+</tr>
+<tr>
+<td>Latence de bout en bout</td>
+<td>p99 décision + émission</td>
+<td>&lt; budget</td>
+<td>Dépassement sur 2 fenêtres</td>
+</tr>
+<tr>
+<td>Intégrité market data</td>
+<td>Gaps non récupérés / messages</td>
+<td>0 gap non récupéré</td>
+<td>Tout gap non récupéré</td>
+</tr>
+<tr>
+<td>Disponibilité session</td>
+<td>Temps session opérationnelle</td>
+<td>99,95 % par mois</td>
+<td>Perte de session ou heartbeat</td>
+</tr>
+<tr>
+<td>Précision horaire</td>
+<td>Offset PTP absolu</td>
+<td>&lt; seuil, 100 % du temps</td>
+<td>Offset &gt; 50 % du seuil</td>
+</tr>
+<tr>
+<td>Taux d'erreur technique</td>
+<td>Rejets techniques / requêtes</td>
+<td>&lt; 10⁻⁶</td>
+<td>Toute erreur sur flux d'ordres</td>
+</tr>
+<tr>
+<td>Capacité</td>
+<td>Charge / capacité sûre</td>
+<td>&lt; 70 % nominal</td>
+<td>&gt; 80 % ou marge &lt; 15 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le <strong>burn rate</strong> compare la consommation du budget d'erreur à la vitesse tolérée. Si un SLO de 99,9 % autorise 43 minutes d'indisponibilité par mois, consommer 5 % du budget en une heure correspond à un burn rate élevé (environ 36× sur une fenêtre mensuelle) et doit alerter avant que le SLO ne soit épuisé. Les alertes de burn rate évitent les faux positifs d'un seuil instantané tout en détectant une dégradation soutenue. Pour les flux critiques, ajoutez des alertes <strong>préventives</strong> sur la marge de capacité, la profondeur de file et la dérive de latence avant le dépassement du budget.</p>
+<h3 id="runbook-exploitable-structure-et-redaction">Runbook exploitable : structure et rédaction</h3>
+<p>Un runbook se juge à son usage sous stress. Il commence par une <strong>fiche d'identité</strong> : service, propriétaire, astreinte, dépendances, adresses et ports paramétrés, horizons d'impact, liens vers les dashboards et les ADR. Puis viennent les prérequis et vérifications avant démarrage, l'ordre exact de démarrage, les vérifications de santé (commandes et sorties attendues), les métriques et seuils, les procédures de diagnostic par symptôme, de basculement, de rollback, de maintenance et de réponse à incident. Chaque commande doit être copiable, paramétrée par des variables, et accompagnée de la sortie attendue et des précautions.</p>
+<p>Un bon runbook dit aussi ce qu'il ne faut <strong>pas</strong> faire : ne pas lancer de capture illimitée, ne pas redémarrer le service avant d'avoir conservé les compteurs, ne pas modifier l'horloge pendant une mesure, ne pas désactiver le kill switch sans autorisation, ne pas appliquer deux changements à la fois. Les procédures doivent être testées par une personne qui ne connaît pas le projet : chaque hésitation ou question devient une amélioration du document. Les contacts et l'escalade doivent être à jour, avec un canal de secours hors bande lorsque l'outil habituel est indisponible.</p>
+<h3 id="gestion-dincident">Gestion d'incident</h3>
+<p>Qualifiez la <strong>sévérité</strong> selon l'impact : S1, perte d'ordres, exposition incontrôlée ou arrêt total ; S2, dégradation forte d'un flux critique ou perte de redondance ; S3, dégradation partielle sans perte financière ; S4, anomalie de supervision ou risque potentiel. La sévérité déclenche un mode de fonctionnement : qui décide, qui communique, à quelle cadence, quelles actions sont autorisées et quand arrêter. Pendant l'incident, séparez la <strong>stabilisation</strong> (kill switch, bascule, rollback, réduction de charge) de l'<strong>investigation</strong> (cause racine), et ne laissez pas l'enquête retarder la protection du système.</p>
+<p>La chronologie est un livrable : heure de détection, première alerte, décisions, actions, changements d'état, communications, retour à la normale. Conservez les preuves avant qu'elles ne disparaissent (logs, compteurs, captures bornées, état des files, versions). Les communications doivent être factuelles et régulières, même sans nouveauté : « incident confirmé, périmètre X, mesure Y en cours, prochaine mise à jour à Z ». À la clôture, vérifiez que le système est revenu à un état sain, que les données sont cohérentes, que les sessions sont rétablies, que les ordres en vol sont rapprochés et que la surveillance fonctionne.</p>
+<h3 id="rollback-migration-et-reversibilite">Rollback, migration et réversibilité</h3>
+<p>La réversibilité se conçoit <strong>avant</strong> le changement. Distinguez le rollback de code (version précédente), de configuration (paramètres noyau, IRQ, NIC, PTP), de données (schéma, fichiers, état de session) et d'infrastructure (DNS, routes, switch, pare-feu). Un rollback n'est valide que s'il est testé, borné dans le temps et compatible avec les données écrites par la nouvelle version. Une migration de format ou de protocole sans procédure de compatibilité descendante peut rendre le retour impossible.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stratégie</th>
+<th>Principe</th>
+<th>Avantage</th>
+<th>Risque / précaution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canary</td>
+<td>Une petite fraction du trafic sur la nouvelle version</td>
+<td>Détection précoce, blast radius réduit</td>
+<td>Biais d'échantillon, sessions non représentatives</td>
+</tr>
+<tr>
+<td>Shadow</td>
+<td>Nouvelle version reçoit une copie, n'émet pas</td>
+<td>Comparaison sans impact</td>
+<td>Coût, confidentialité, charge doublée</td>
+</tr>
+<tr>
+<td>Blue/green</td>
+<td>Deux environnements, bascule du trafic</td>
+<td>Rollback rapide</td>
+<td>Coût, état de session, données partagées</td>
+</tr>
+<tr>
+<td>Feature flag</td>
+<td>Activation progressive par fonction</td>
+<td>Contrôle granulaire</td>
+<td>Dérive de configuration, flags oubliés</td>
+</tr>
+<tr>
+<td>Migration par étapes</td>
+<td>Déplacement progressif des flux</td>
+<td>Maîtrise de l'impact</td>
+<td>Complexité, coexistence, tests croisés</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le <strong>plan de migration</strong> précise les phases, les critères de passage, les métriques observées, le rollback par phase et la durée maximale d'une phase. Les critères de rollback sont définis à l'avance : p99 au-delà du budget, drops non nuls, erreurs de session, offset PTP hors seuil, écart de réconciliation, ou toute anomalie de sécurité. Une migration qui dure indéfiniment en mode mixte cumule les risques ; fixez une date de fin et un plan de sortie. Testez le rollback avec des données réelles ou représentatives, y compris le cas où la nouvelle version a déjà écrit des données.</p>
+<h3 id="cout-total-et-arbitrages">Coût total et arbitrages</h3>
+<p>Le <strong>coût total de possession</strong> d'une plateforme faible latence dépasse le prix des serveurs : colocation et énergie, liens et cross-connects, matériel et remplacement, licences éventuelles, cloud et sortie de données, stockage des logs, supervision, sécurité, astreinte, ingénierie de maintenance, tests et formation. Un composant qui économise 10 µs mais ajoute une expertise rare, une complexité d'exploitation ou un risque de sécurité peut coûter plus cher qu'il ne rapporte. Comparez les options sur le coût par transaction ou par million de messages, à niveau de service et de risque équivalent, et documentez les hypothèses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Poste</th>
+<th>Coût direct</th>
+<th>Coût caché</th>
+<th>Question à poser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matériel/NIC</td>
+<td>Achat, remplacement</td>
+<td>Validation firmware, spares</td>
+<td>Combien de variantes supportées ?</td>
+</tr>
+<tr>
+<td>Colocation</td>
+<td>Baie, énergie, cross-connect</td>
+<td>Déplacements, interventions</td>
+<td>Que se passe-t-il en cas de panne de site ?</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>Liens, ports switch</td>
+<td>Ingénierie, convergence, redondance</td>
+<td>Quel est le temps de bascule réel ?</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Instances, egress, stockage</td>
+<td>Jitter, dépendances, sortie</td>
+<td>Le SLO est-il tenable sans bare metal ?</td>
+</tr>
+<tr>
+<td>Observabilité</td>
+<td>Métriques, logs, captures</td>
+<td>CPU, disque, rétention, accès</td>
+<td>Le coût est-il borné par flux ?</td>
+</tr>
+<tr>
+<td>Sécurité</td>
+<td>Outils, revue, coffre</td>
+<td>Friction, rotation, incidents</td>
+<td>Le contrôle est-il testé et maintenu ?</td>
+</tr>
+<tr>
+<td>Astreinte</td>
+<td>Personnel, heures</td>
+<td>Fatigue, documentation</td>
+<td>Le runbook est-il utilisable à 3 h du matin ?</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="post-mortem-et-amelioration-continue">Post-mortem et amélioration continue</h3>
+<p>Un post-mortem <strong>sans blâme</strong> cherche les causes systémiques : conditions, décisions, signaux ignorés, procédures ambiguës, outils inadaptés, dette de configuration. Structurez-le : résumé, impact chiffré, chronologie, détection, réponse, cause racine et facteurs contributifs, ce qui a bien fonctionné, ce qui a manqué, actions avec propriétaire et échéance, et suivi. Distinguez la cause déclenchante (un lien qui tombe) des causes profondes (absence de test de bascule, supervision incomplète, runbook obsolète).</p>
+<p>Les actions doivent être <strong>vérifiables</strong> et priorisées : ajouter un test de perte, corriger une affinité IRQ, réduire la rétention d'une capture, mettre à jour un seuil, former l'astreinte. Mesurez l'efficacité des actions lors des exercices suivants. Un post-mortem sans action suivie est un document mort ; un incident sans post-mortem est une occasion perdue de réduire le risque. Reliez chaque action à un ticket, un test et une mise à jour du runbook ou de la conception.</p>
 <h2 id="101-structure-du-projet-final">10.1 Structure du projet final</h2>
 <p>Le projet demandé consiste à concevoir une <strong>passerelle de market data et d'ordres</strong> à faible latence, avec :</p>
 <ol>
@@ -497,6 +745,85 @@ body.drawer-open{overflow:hidden}
 <li><strong>Validation</strong> : benchmark en charge ouverte, test de saturation, test de basculement, test de reprise.</li>
 </ol>
 <p>Livrables : schéma, tableau des flux et budgets, configuration versionnée, runbook, résultats de benchmark, rapport d'incident simulé, et liste des risques résiduels.</p>
+<h3 id="matrice-des-livrables-et-criteres-de-completude">Matrice des livrables et critères de complétude</h3>
+<p>Un dossier de conception est « complet » lorsqu'un tiers peut le relire et vérifier chaque affirmation. Utilisez la matrice ci-dessous comme grille d'auto-évaluation avant la revue finale.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Contenu attendu</th>
+<th>Critère de complétude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contexte et exigences</td>
+<td>Charges, latences cibles, sécurité, contraintes réglementaires</td>
+<td>Chiffré, versionné, validé par le métier</td>
+</tr>
+<tr>
+<td>Topologie</td>
+<td>Schéma data/management/temps, redondance, domaines de panne</td>
+<td>Chaque composant a un mode de secours ou un risque accepté</td>
+</tr>
+<tr>
+<td>Flux et budgets</td>
+<td>Tableau source/destination/port/débit/latence par étage</td>
+<td>Somme des budgets + marge ≤ enveloppe</td>
+</tr>
+<tr>
+<td>Composants</td>
+<td>Machines, NIC, firmware, pilotes, cœurs, NUMA, switches</td>
+<td>Versions et références précises, écart à la référence documenté</td>
+</tr>
+<tr>
+<td>Sécurité</td>
+<td>Modèle de menace, frontières, contrôles, secrets, audit</td>
+<td>Risques résiduels explicites, preuves de test</td>
+</tr>
+<tr>
+<td>Exploitation</td>
+<td>Métriques, alertes, captures, runbook, astreinte</td>
+<td>Runbook testé par un tiers, seuils justifiés</td>
+</tr>
+<tr>
+<td>Réversibilité</td>
+<td>Rollback code/config/données, migration, durée</td>
+<td>Test de rollback réussi et critères de déclenchement</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Benchmarks, saturation, basculement, sécurité, soak</td>
+<td>Résultats reproductibles, versions et limites consignées</td>
+</tr>
+<tr>
+<td>Coût</td>
+<td>TCO, capacité, coût par transaction, hypothèses</td>
+<td>Comparaison à une alternative documentée</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="modele-dadr-et-exemple">Modèle d'ADR et exemple</h3>
+<pre><code class="language-text">Titre : Déporter le firewall stateful hors du chemin critique
+Statut : accepté (remplace ADR-004)
+Contexte : la politique de sécurité exige un filtrage et un audit des flux ;
+un firewall stateful ajoute 35 µs et un point de panne sur le chemin des ordres.
+Options :
+A. Firewall stateful en ligne — contrôle maximal, latence et panne inacceptables.
+B. ACL stateless switch + tap vers IDS et broker asynchrone — latence faible,
+   audit complet en différé, pas d'inspection de contenu en temps réel.
+C. Proxy applicatif — inspection forte, handshake et point de panne uniques.
+Décision : option B pour les flux d'ordres ; option C réservée aux flux
+de management et d'administration.
+Conséquences : le filtrage L4 est délégué au switch ; l'audit temps réel
+est dégradé (différé) ; il faut tester la couverture des règles et l'accès
+aux preuves. Risque résiduel : contenu non inspecté en temps réel.
+Vérification : test de connectivité croisée refusée, injection de paquet
+hors politique, mesure du p99 avant/après, revue trimestrielle des ACL.
+</code></pre>
+<h3 id="exemple-de-slo-alertes-et-fiches-de-decision">Exemple de SLO, alertes et fiches de décision</h3>
+<p>Pour le flux d'ordres, un SLO exploitable pourrait être : 99,9 % des ordres traités en moins de 350 µs de bout en bout sur des fenêtres de 5 minutes, zéro perte d'ordre et zéro duplication, session disponible 99,95 % du mois, offset PTP inférieur à 20 µs en permanence. Les alertes se déclenchent sur le burn rate (par exemple 14,4× sur 1 heure, 6× sur 6 heures), sur les signaux précurseurs (file applicative &gt; 60 %, p99 &gt; 80 % du budget, marge de capacité &lt; 25 %) et sur les événements binaires (gap non récupéré, perte de session, drop NIC). Chaque alerte renvoie vers une fiche de décision : symptôme, vérifications, action immédiate, action de rollback, escalade, et critère de sortie.</p>
+<p>Les fiches de décision évitent l'improvisation : « si p99 &gt; budget pendant 2 fenêtres consécutives et que le CPU d'un cœur est &gt; 90 %, réduire d'abord la charge ou basculer sur le standby, ne pas redémarrer avant d'avoir conservé les compteurs ». Elles doivent être courtes, testées et cohérentes avec le runbook. Une alerte sans action associée crée de la fatigue ; une action sans critère de retour crée de l'incertitude.</p>
 <h2 id="102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier — Valider un dossier et un runbook</h2>
 <p><strong>Objectif</strong> : vérifier les preuves minimales et rendre un verdict de mise en production.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -537,6 +864,40 @@ print(f&quot;verdict={'PRET' if all(checks.values()) else 'NON PRET'}&quot;)
 <li>Proposez trois alertes qui détectent un début de dégradation avant que le p99 ne dépasse le budget.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : huit <code>OK</code> et <code>verdict=PRET</code> pour le jeu de preuves fourni. En réalité, le verdict doit être accompagné d'une revue humaine et d'un plan de communication.</p>
+<h3 id="calcul-du-budget-derreur-et-decision-de-rollback">Calcul du budget d'erreur et décision de rollback</h3>
+<p>Le script ci-dessous traduit un SLO en budget d'erreur et en décision opérationnelle. Il illustre la différence entre une dégradation qui consomme le budget et un incident qui impose un rollback ou un basculement. Adaptez les seuils de burn rate à votre politique (par exemple 14,4× sur 1 heure pour une alerte critique et 6× sur 6 heures pour une alerte de ticket).</p>
+<pre><code class="language-python">from __future__ import annotations
+
+slo = 0.999
+requests_per_day = 50_000_000
+allowed_errors_per_day = requests_per_day * (1 - slo)
+requests_per_hour = requests_per_day / 24
+for label, errors in [(&quot;nominal&quot;, 500), (&quot;degrade&quot;, 15_000), (&quot;incident&quot;, 80_000)]:
+    error_rate = errors / requests_per_hour
+    burn_rate = error_rate / (1 - slo)
+    if burn_rate &gt;= 14.4:
+        action = &quot;ROLLBACK&quot;
+    elif burn_rate &gt;= 6.0:
+        action = &quot;ALERTE&quot;
+    else:
+        action = &quot;OK&quot;
+    print(f&quot;{label}: erreurs_h={errors} burn_rate={burn_rate:.1f} action={action}&quot;)
+consumed_pct = 80_000 / allowed_errors_per_day * 100
+print(
+    f&quot;budget_journalier_autorise={allowed_errors_per_day:,.0f} &quot;
+    f&quot;consomme_par_incident_pct={consumed_pct:.1f}&quot;
+)
+</code></pre>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">nominal: erreurs_h=500 burn_rate=0.2 action=OK
+degrade: erreurs_h=15000 burn_rate=7.2 action=ALERTE
+incident: erreurs_h=80000 burn_rate=38.4 action=ROLLBACK
+budget_journalier_autorise=50,000 consomme_par_incident_pct=160.0
+</code></pre>
+<p>Un incident d'une heure à 80 000 erreurs consomme 160 % du budget journalier autorisé : même si le service reste techniquement disponible, le SLO est déjà épuisé et la décision doit être prise avant la fin de la fenêtre. Le calcul ne remplace pas le jugement : un incident de sécurité, une perte d'ordre ou une exposition non maîtrisée déclenche le kill switch ou le rollback indépendamment du budget d'erreur. À l'inverse, une dérive lente du p99 peut consommer le budget sans erreur applicative et doit être détectée par les alertes de latence.</p>
+<h3 id="simulation-dincident-et-criteres-de-sortie">Simulation d'incident et critères de sortie</h3>
+<p>Une validation de runbook se fait par <strong>simulation</strong> : un binôme joue l'incident, un autre observe sans aider. Scénarios recommandés : perte du grandmaster PTP, saturation d'un cœur par les IRQ, rafale de market data avec drops, perte de session FIX, basculement de switch, disque de capture plein, secret expiré, et compromission suspectée d'un hôte. Pour chaque scénario, mesurez le temps de détection, le temps de qualification, le temps d'action, le temps de retour à la normale et le nombre d'étapes non documentées ou ambiguës. Le critère de sortie n'est pas « l'incident est résolu » mais « l'opérateur a trouvé la procédure, l'a exécutée sans improvisation dangereuse, a vérifié le résultat et a mis à jour le runbook ».</p>
+<p>Après la simulation, mettez à jour les fiches de décision, les seuils, les commandes et les contacts. Consignez les écarts entre la procédure et la réalité : ce sont les meilleurs indicateurs de fragilité. Si un scénario échoue, ne déployez pas la fonctionnalité concernée sans plan de compensation testé. La simulation doit être répétée après tout changement majeur de topologie, de version ou d'organisation d'astreinte.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Runbook incomplet</strong> : simulez un incident avec une personne qui ne connaît pas le projet ; notez chaque blocage.</li>
@@ -550,6 +911,11 @@ print(f&quot;verdict={'PRET' if all(checks.values()) else 'NON PRET'}&quot;)
 <li>Quelles preuves d'acceptation sont mesurables ?</li>
 <li>Comment documenter les risques résiduels ?</li>
 <li>Que faire si une preuve est manquante mais la pression de mise en production est forte ?</li>
+<li>Quels rôles faut-il définir avant un incident et qui décide du rollback ?</li>
+<li>Quelle différence entre SLI, SLO, budget d'erreur et burn rate ?</li>
+<li>Pourquoi un rollback de code peut-il échouer après une migration de données ?</li>
+<li>Que doit contenir un post-mortem sans blâme et comment suivre les actions ?</li>
+<li>Quels postes de coût caché négligez-vous habituellement dans un projet faible latence ?</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

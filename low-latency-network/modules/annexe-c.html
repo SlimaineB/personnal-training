@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#livres">Livres</a></li>
 <li><a href="#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -469,7 +487,9 @@ body.drawer-open{overflow:hidden}
 <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#documents-techniques">Documents techniques</a></li>
 <li><a href="#livres">Livres</a></li>
 <li><a href="#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
-<li><a href="#pour-aller-plus-loin">Pour aller plus loin</a></li></ul></details>
+<li><a href="#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li></ul></details>
 <h2 id="documents-techniques">Documents techniques</h2>
 <ul>
 <li>Documentation du noyau Linux, section networking : <code>https://docs.kernel.org/networking/</code>.</li>
@@ -504,6 +524,22 @@ body.drawer-open{overflow:hidden}
 <li>Reproduire les benchmarks avec le même matériel, le même noyau et la même charge.</li>
 <li>Étudier les post-mortems publics d'incidents réseau et de trading.</li>
 <li>Comparer les architectures kernel, AF_XDP, DPDK et RDMA sur un cas réel, avec un budget de latence et des critères de sécurité.</li>
+</ul>
+<h2 id="normes-rfc-et-referentiels">Normes, RFC et référentiels</h2>
+<ul>
+<li>IEEE 1588 (PTP), IEEE 802.1Q (VLAN, PFC/TSN selon amendements), IEEE 802.3 (Ethernet, pause, ECN).</li>
+<li>RFC 791/2460 (IP), RFC 768/9293 (UDP/TCP), RFC 2018 (SACK), RFC 3168 (ECN), RFC 8200 (IPv6).</li>
+<li>RFC 2328/4271 (OSPF/BGP), RFC 3376/4607/7761 (IGMPv3, SSM, PIM), RFC 5880 (BFD).</li>
+<li>FIX Trading Community : spécifications FIX, FIXT, sessions et règles de test.</li>
+<li>NIST SP 800-207 (zero trust), NIST SP 800-53/800-171 (contrôles), CIS Benchmarks Linux, OWASP ASVS pour les services exposés.</li>
+<li>Bonnes pratiques SBOM et supply chain : SP 800-218 (SSDF), SLSA, signatures d'artefacts et vérification au déploiement.</li>
+</ul>
+<h2 id="sources-operationnelles-a-consulter">Sources opérationnelles à consulter</h2>
+<ul>
+<li>Post-mortems publics d'incidents réseau, cloud et places de marché : analyser la chronologie, la détection et les actions correctives, pas seulement la cause.</li>
+<li>Documentation des constructeurs NIC et switches pour les compteurs, le timestamping, les rings, le PFC/ECN et les limites de tables.</li>
+<li>Guides de benchmarking et de statistiques : intervalles de confiance, bootstrap, taille d'échantillon pour les queues de distribution.</li>
+<li>Référentiels internes : catalogue de services, fiches de décision, ADR, runbooks et registre des risques résiduels.</li>
 </ul>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-b.html"><small>Chapitre précédent</small>← Annexe B — Checklists et modèles</a><a class="next" href="annexe-d.html"><small>Chapitre suivant</small>Annexe D — Aide-mémoire commandes et code →</a></nav>
   </main>

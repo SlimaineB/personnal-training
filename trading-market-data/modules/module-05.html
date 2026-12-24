@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -483,9 +503,295 @@ body.drawer-open{overflow:hidden}
 <p>Un <strong>tick</strong> est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.</p>
 <p><strong>Parquet</strong> est un format colonnaire compressé, adapté au stockage analytique et au rejeu. Il préserve un schéma, supporte les types nullable et se partitionne par date, venue ou symbole. Le partitionnement améliore les requêtes mais multiplie les petits fichiers ; évitez les partitions trop fines. La compression (zstd, snappy) réduit le coût de stockage mais ajoute du CPU au moment de l'écriture/lecture. Un fichier Parquet doit être <strong>immutable</strong> et versionné ; les mises à jour se font par nouveaux fichiers ou tables transactionnelles.</p>
 <p><strong>Kafka</strong> est un journal distribué adapté au streaming et au replay. Les garanties dépendent de la configuration : <code>acks</code>, réplication, idempotence du producteur, transactions, et sémantique de consommation. « Exactly-once » n'est pas magique : il faut un identifiant d'événement, une déduplication et une gestion des offsets. Un consommateur qui commit avant de traiter peut perdre des données ; un consommateur qui traite avant de commit peut dupliquer. Choisissez explicitement at-least-once ou exactly-once et testez les pannes.</p>
+<h3 id="schema-de-tick-specification-unites-et-versionnement">Schéma de tick : spécification, unités et versionnement</h3>
+<p>Un schéma de tick exploitable en production doit être <strong>explicite</strong>, <strong>typé</strong>, <strong>versionné</strong> et <strong>documenté champ par champ</strong>. Un schéma minimal réel contient au moins :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité / format</th>
+<th>Obligatoire</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema_version</code></td>
+<td>entier</td>
+<td><code>1</code>, <code>2</code>, ...</td>
+<td>Oui</td>
+<td>Compatibilité de lecture et migration</td>
+</tr>
+<tr>
+<td><code>event_id</code></td>
+<td>chaîne ou UUID</td>
+<td>stable, unique</td>
+<td>Oui</td>
+<td>Déduplication et idempotence</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>chaîne</td>
+<td>venue/feed/canal</td>
+<td>Oui</td>
+<td>Origine et arbitrage de sources</td>
+</tr>
+<tr>
+<td><code>venue</code></td>
+<td>chaîne</td>
+<td>MIC ou code interne</td>
+<td>Oui</td>
+<td>Routage, comparaison, référentiel</td>
+</tr>
+<tr>
+<td><code>instrument_id</code></td>
+<td>chaîne</td>
+<td>identifiant stable</td>
+<td>Oui</td>
+<td>Jointure indépendante du ticker</td>
+</tr>
+<tr>
+<td><code>symbol</code></td>
+<td>chaîne</td>
+<td>ticker local</td>
+<td>Utile</td>
+<td>Lisibilité, debug</td>
+</tr>
+<tr>
+<td><code>event_type</code></td>
+<td>enum</td>
+<td>trade, quote, book_add, book_del, status, reference</td>
+<td>Oui</td>
+<td>Sémantique et filtrage</td>
+</tr>
+<tr>
+<td><code>exchange_ts</code></td>
+<td>entier 64 bits</td>
+<td>ns depuis epoch UTC</td>
+<td>Oui si fourni</td>
+<td>Temps événementiel</td>
+</tr>
+<tr>
+<td><code>receive_ts</code></td>
+<td>entier 64 bits</td>
+<td>ns depuis epoch UTC</td>
+<td>Oui</td>
+<td>Temps d'ingestion, latence</td>
+</tr>
+<tr>
+<td><code>process_ts</code></td>
+<td>entier 64 bits</td>
+<td>ns depuis epoch UTC</td>
+<td>Recommandé</td>
+<td>Temps de traitement</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>entier 64 bits</td>
+<td>séquence de canal</td>
+<td>Oui</td>
+<td>Ordre et détection de gap</td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>entier ou décimal</td>
+<td>ticks ou unité mineure, jamais flottant</td>
+<td>Selon type</td>
+<td>Prix exact</td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>entier ou décimal</td>
+<td>unité instrument, &gt; 0</td>
+<td>Selon type</td>
+<td>Taille</td>
+</tr>
+<tr>
+<td><code>side</code></td>
+<td>enum</td>
+<td>B/S/N</td>
+<td>Selon type</td>
+<td>Sens</td>
+</tr>
+<tr>
+<td><code>order_id</code></td>
+<td>chaîne</td>
+<td>identifiant venue</td>
+<td>Pour MBO</td>
+<td>Suivi d'ordre</td>
+</tr>
+<tr>
+<td><code>trade_id</code></td>
+<td>chaîne</td>
+<td>identifiant trade</td>
+<td>Pour trades</td>
+<td>Déduplication</td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td>chaîne</td>
+<td>ISO 4217</td>
+<td>Recommandé</td>
+<td>Multi-devises</td>
+</tr>
+<tr>
+<td><code>payload_hash</code></td>
+<td>chaîne</td>
+<td>hash du message brut</td>
+<td>Recommandé</td>
+<td>Intégrité et audit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les <strong>unités</strong> doivent être uniques et documentées : prix en ticks entiers avec un <code>tick_size</code> de référence, quantité en unités de l'instrument, timestamps en nanosecondes UTC depuis l'epoch. Ne mélangez jamais millisecondes et nanosecondes dans la même colonne ; ne stockez pas un prix en flottant binaire (<code>float64</code>) si vous avez besoin d'égalité ou de sommation exacte : utilisez un entier en ticks ou un <code>Decimal</code> sérialisé en chaîne/entier. Pour les volumes agrégés, précisez si la quantité est en actions, en lots ou en notionnel.</p>
+<p>Le <strong>versionnement</strong> doit être sémantique : <code>schema_version</code> est écrit dans chaque fichier et chaque message. Une évolution de schéma ajoute des champs optionnels avec une valeur par défaut ou nulle, sans changer la signification d'un champ existant ; un changement de sémantique (par exemple passer d'un prix en centimes à des ticks) exige une nouvelle version majeure et une migration explicite. Conservez la spécification dans un registre de schémas, avec un propriétaire et des tests de compatibilité. Un tick sans version est difficile à relire des mois plus tard lorsque le producteur a changé.</p>
+<h3 id="parquet-structure-interne-encodage-et-pieges">Parquet : structure interne, encodage et pièges</h3>
+<p>Parquet est un format <strong>colonnaire</strong> organisé en fichiers, eux-mêmes découpés en <strong>row groups</strong> (ensembles de lignes) et <strong>column chunks</strong> (données d'une colonne dans un row group). Chaque column chunk contient des <strong>pages</strong> encodées et compressées, avec des métadonnées (min/max, nombre de valeurs, encodages, tailles). Le fichier se termine par un <strong>footer</strong> contenant le schéma et les métadonnées des row groups. Cette structure explique plusieurs comportements :</p>
+<ul>
+<li><strong>Projection de colonnes</strong> : ne lire que quelques colonnes réduit fortement l'I/O, car les colonnes non lues ne sont pas décodées.</li>
+<li><strong>Predicate pushdown</strong> : les statistiques min/max par row group permettent d'ignorer des blocs entiers pour un filtre de date, de symbole ou de prix.</li>
+<li><strong>Compression et encodage</strong> : dictionary encoding pour les faibles cardinalités (symbole, venue, type), RLE/delta pour les entiers, zstd pour un bon compromis taille/vitesse. L'encodage est choisi par colonne ; testez le ratio réel sur vos données.</li>
+<li><strong>Immutabilité et évolution</strong> : un Parquet ne se met pas à jour en place ; une correction crée un nouveau fichier ou une nouvelle version de table. Ajouter une colonne nullable reste lisible, changer un type ou renommer casse les lecteurs.</li>
+</ul>
+<p>Les statistiques min/max peuvent être peu utiles sur les chaînes à forte cardinalité ; pour les requêtes par instrument, un tri ou un partitionnement est souvent plus efficace qu'un index secondaire. Parquet ne garantit pas l'ordre de lecture : triez explicitement si l'ordre temporel est critique.</p>
+<h3 id="partitionnement-layout-et-formats-de-table">Partitionnement, layout et formats de table</h3>
+<p>Le <strong>partitionnement</strong> découpe les données sur disque selon des valeurs (date, venue, heure, symbole). Il accélère les requêtes en limitant les fichiers lus (partition pruning) et facilite la rétention (suppression d'une partition). Mais il a un coût : chaque combinaison de valeurs crée un répertoire et des fichiers ; un partitionnement par symbole sur des milliers d'instruments produit des milliers de petits fichiers et ralentit les lectures analytiques globales. Les schémas courants sont :</p>
+<ul>
+<li><strong>Par date</strong> : simple, adapté à la rétention et aux requêtes par journée. Pour un volume élevé, ajouter éventuellement l'heure ou un hash de partition.</li>
+<li><strong>Par date + venue</strong> : utile pour comparer les venues et isoler les incidents d'un flux.</li>
+<li><strong>Par date + symbole</strong> : pratique pour les requêtes par instrument, mais attention au nombre de fichiers et à la compaction ; souvent réservé aux instruments très liquides ou à un stockage spécialisé.</li>
+<li><strong>Par hash/bucket</strong> : répartit uniformément les gros volumes pour le parallélisme, au prix de requêtes par instrument moins localisées.</li>
+</ul>
+<p>Un <strong>format de table</strong> (Delta, Iceberg, Hudi) ajoute métadonnées transactionnelles, snapshots, évolution de schéma et time travel, mais impose aussi compaction et gestion des snapshots. Pour un stockage analytique simple, un layout Hive <code>date=YYYY-MM-DD/venue=.../*.parquet</code> avec compaction planifiée suffit ; pour des mises à jour, suppressions réglementaires ou lectures concurrentes, un format de table est préférable.</p>
+<p>Définissez la <strong>rétention</strong> par type de donnée et par obligation légale. Le stockage froid réduit le coût mais augmente la restauration : testez le RTO/RPO. Ne supprimez une partition que si les agrégats dérivés et preuves d'audit sont conservés ou reconstructibles.</p>
+<h3 id="kafka-topics-cles-offsets-et-garanties">Kafka : topics, clés, offsets et garanties</h3>
+<p>Kafka est un <strong>journal distribué</strong> partitionné et répliqué. Un topic est découpé en <strong>partitions</strong> ; chaque partition est un log ordonné et immuable, identifié par un <strong>offset</strong> croissant. Les producteurs écrivent à la fin, les consommateurs lisent à leur rythme et committent leur offset. Les choix de conception structurants sont :</p>
+<ul>
+<li><strong>Clé de message</strong> : détermine la partition. <code>instrument_id</code> garantit l'ordre par instrument mais peut créer des partitions chaudes ; <code>event_id</code> répartit la charge mais impose un réordonnancement côté consommateur.</li>
+<li><strong>Partitions et réplication</strong> : le nombre de partitions fixe le parallélisme ; <code>replication.factor ≥ 3</code>, <code>min.insync.replicas ≥ 2</code> et <code>acks=all</code> évitent la perte de messages acquittés, contrairement à <code>acks=1</code>.</li>
+<li><strong>Idempotence producteur</strong> : <code>enable.idempotence=true</code> supprime les doublons de retry producteur, pas l'exactly-once de bout en bout vers un sink externe.</li>
+<li><strong>Consommation</strong> : un consumer group répartit les partitions ; committer avant le traitement peut perdre, committer après peut dupliquer. Choisissez explicitement et rendez le traitement idempotent.</li>
+<li><strong>Rétention et compaction</strong> : <code>retention.ms</code>/<code>bytes</code> pour les flux ; <code>cleanup.policy=compact</code> garde la dernière valeur par clé pour les états. Un topic compacté ne garantit pas l'ordre global.</li>
+<li><strong>Lag et backpressure</strong> : surveillez le lag par partition, les erreurs de désérialisation et les rebalances ; un lag croissant est un incident.</li>
+</ul>
+<p>Le <strong>gabarit de topic</strong> documente nom, clé, schéma, partitions, réplication, rétention, compaction, propriétaire et SLO de fraîcheur.</p>
+<h3 id="exactly-once-at-least-once-et-deduplication">Exactly-once, at-least-once et déduplication</h3>
+<p>Les garanties de livraison se raisonnent <strong>de bout en bout</strong>, pas composant par composant. Un producteur Kafka idempotent + des transactions Kafka + un consommateur qui écrit dans Kafka avec <code>read_committed</code> peuvent donner un exactly-once <strong>à l'intérieur de Kafka</strong>. Mais dès que vous écrivez dans un système externe (base, Parquet, API), vous devez rendre cette écriture idempotente ou transactionnelle avec l'offset.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Garantie</th>
+<th>Comportement en cas de panne</th>
+<th>Risque</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At-most-once</td>
+<td>Commit avant traitement</td>
+<td>Perte de messages</td>
+<td>Métriques, données tolérantes à la perte</td>
+</tr>
+<tr>
+<td>At-least-once</td>
+<td>Traitement puis commit</td>
+<td>Doublons</td>
+<td>Flux d'ordres avec déduplication applicative</td>
+</tr>
+<tr>
+<td>Exactly-once (Kafka)</td>
+<td>Transactions + offsets dans la transaction</td>
+<td>Complexité, limites de sink</td>
+<td>Pipeline Kafka → Kafka</td>
+</tr>
+<tr>
+<td>Exactly-once effectif</td>
+<td>Déduplication par clé stable côté sink</td>
+<td>Besoin d'un identifiant unique et d'un stockage d'état</td>
+<td>Ticks, exécutions, états de compte</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour les ticks, l'approche pragmatique est : producteur idempotent, consommation at-least-once, déduplication par <code>event_id</code> à l'écriture (clé primaire ou upsert), puis contrôle des compteurs. Pour les ordres et positions, l'idempotence doit être <strong>forte et persistante</strong> : un fill dupliqué fausse position et PnL.</p>
+<p>Les <strong>transactions</strong> Kafka exigent <code>isolation.level=read_committed</code>, des offsets commités dans la transaction et un sink idempotent ou transactionnel. Testez le crash entre production, commit et écriture sink : un exactly-once non testé est souvent un at-least-once déguisé.</p>
+<h3 id="replay-et-reproductibilite">Replay et reproductibilité</h3>
+<p>Le <strong>replay</strong> consiste à rejouer un journal d'événements pour reconstruire un état, tester une stratégie ou corriger un pipeline. Il exige :</p>
+<ol>
+<li><strong>Journal brut conservé</strong> : messages originaux avec leur schéma, leur source, leur séquence et leurs timestamps. Un journal qui ne conserve que des agrégats ne permet pas de rejouer les décisions.</li>
+<li><strong>Transformations déterministes</strong> : même entrée, code et référentiel ⇒ même sortie. Évitez l'heure courante, les <code>Set</code> non ordonnés, l'aléatoire non seedé et les appels réseau non enregistrés.</li>
+<li><strong>Versions figées</strong> : schéma, code, référentiel et paramètres ; le lineage doit retrouver ces versions par date.</li>
+<li><strong>Isolation</strong> : le replay doit écrire dans un environnement séparé (topic, table, dossier) pour ne pas polluer la production ni les agrégats officiels.</li>
+<li><strong>Contrôles de cohérence</strong> : comparer les sorties rejouées aux sorties historiques (checksums, nombre d'événements, agrégats, positions) et expliquer les écarts.</li>
+</ol>
+<p>Un <strong>event sourcing</strong> bien mis en œuvre stocke les événements comme source de vérité et reconstruit les vues par projection. C'est puissant pour l'audit et le replay, mais coûteux en stockage et en discipline de schéma. Pour les ticks de marché, le journal brut + des tables dérivées versionnées offre souvent un bon compromis : le brut garantit la reproductibilité, les dérivés accélèrent les requêtes.</p>
 <h2 id="51-schema-qualite-et-rejeu">5.1 Schéma, qualité et rejeu</h2>
 <p>La <strong>qualité</strong> des données est un contrôle de premier ordre : séquences, doublons, prix nuls, quantités négatives, timestamps dans le futur, gaps, incohérences de symbole. Un pipeline qui stocke tout sans validation stocke aussi les erreurs. Ajoutez des métriques de qualité et un quarantine pour les événements rejetés.</p>
 <p>Le <strong>VWAP</strong> (<em>Volume-Weighted Average Price</em>) est la moyenne des prix pondérée par les quantités : <code>Σ(prix × quantité) / Σ(quantité)</code>. Il sert de référence d'exécution, mais il dépend de la fenêtre, de la source et du type d'événement. Documentez la définition et les filtres.</p>
+<h3 id="qualite-des-donnees-dimensions-regles-et-quarantaine">Qualité des données : dimensions, règles et quarantaine</h3>
+<p>La qualité se contrôle sur six dimensions : <strong>complétude</strong> (champs obligatoires présents, aucune journée manquante), <strong>validité</strong> (types, plages, enums), <strong>unicité</strong> (pas de doublon d'<code>event_id</code>), <strong>fraîcheur</strong> (âge par rapport à l'événement), <strong>cohérence</strong> (spread non croisé, séquence continue, quantité cohérente) et <strong>exactitude</strong> (correspondance avec une source de référence ou un échantillon). Chaque règle doit avoir un identifiant, une expression exécutable, une sévérité (<code>warn</code>, <code>reject</code>, <code>quarantine</code>) et une action documentée.</p>
+<p>Les violations ne sont jamais supprimées silencieusement : routez-les vers une <strong>quarantaine</strong> avec message brut, règle et contexte (topic, partition, offset, timestamp). Surveillez son volume et traitez les causes racines. Pour une anomalie non bloquante, flaguez l'événement plutôt que de l'écarter, afin de ne pas fausser volumes et VWAP sans le documenter.</p>
+<h3 id="vwap-et-agregats-definitions-fenetres-et-pieges">VWAP et agrégats : définitions, fenêtres et pièges</h3>
+<p>Le <strong>VWAP</strong> est <code>Σ(prix × quantité) / Σ(quantité)</code> sur un ensemble d'événements et une fenêtre donnés. Il faut préciser : le type d'événements inclus (trades exécutés uniquement, quotes, trades hors carnet, enchères), la fenêtre (session, horaire, rolling, par instrument), les filtres (devise, venue, blocs, corrections), la source et l'unité de prix. Un VWAP calculé sur des <strong>quotes</strong> mesure un prix moyen affiché, pas un prix exécutable ; il ne doit pas être comparé directement à un VWAP de trades.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Événements</th>
+<th>Usage</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VWAP session</td>
+<td>Trades de la journée</td>
+<td>Benchmark de participation</td>
+<td>Horaires de session et enchères à définir</td>
+</tr>
+<tr>
+<td>VWAP fenêtré</td>
+<td>Trades sur N minutes</td>
+<td>Suivi intraday</td>
+<td>Fenêtre glissante et bord de journée</td>
+</tr>
+<tr>
+<td>VWAP venue</td>
+<td>Trades d'une seule venue</td>
+<td>Comparaison de qualité</td>
+<td>Fragmentation non représentée</td>
+</tr>
+<tr>
+<td>VWAP consolidé</td>
+<td>Trades multi-venues</td>
+<td>Référence globale</td>
+<td>Doublons inter-venues, latence</td>
+</tr>
+<tr>
+<td>Midpoint VWAP</td>
+<td>Quotes mid</td>
+<td>Étude de microstructure</td>
+<td>Pas un prix exécutable</td>
+</tr>
+<tr>
+<td>TWAP</td>
+<td>Prix moyen temporel</td>
+<td>Exécution régulière</td>
+<td>Ignore le volume, biais en marché directionnel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Choisissez le <strong>timestamp</strong> de rattachement : événementiel (<code>exchange_ts</code>) pour refléter le marché, ou réception (<code>receive_ts</code>) pour mesurer ce que votre système a vu. Les deux donnent des VWAP différents en cas de latence ou de retard. Documentez le traitement des <strong>trades tardifs</strong> (late reports), des <strong>corrections</strong> et des <strong>annulations</strong> : un trade corrigé après coup doit-il être réintégré, remplacer l'ancien, ou être exclu ? Sans politique explicite, deux calculs du même VWAP divergent.</p>
+<h3 id="series-temporelles-temps-evenementiel-et-agregats">Séries temporelles, temps événementiel et agrégats</h3>
+<p>Les données de marché sont des <strong>séries temporelles irrégulières</strong> : les événements arrivent à des instants arbitraires, parfois en rafale, parfois hors ordre. Les agrégats (barres OHLCV, VWAP par minute, compteurs) doivent distinguer le <strong>temps événementiel</strong> (timestamp de la venue) du <strong>temps de traitement</strong> (timestamp d'ingestion). Un agrégat calculé sur le temps de traitement est reproductible côté système mais pas côté marché ; un agrégat événementiel est plus fidèle mais sensible aux événements tardifs.</p>
+<p>Utilisez des <strong>watermarks</strong> ou une tolérance pour décider qu'une fenêtre est complète, et permettez son recalcul si un événement tardif arrive. Pour les jointures entre flux, utilisez une jointure <strong>as-of</strong> sur le timestamp événementiel avec tolérance documentée. Stockez en UTC, convertissez à l'affichage et utilisez un calendrier de marché explicite (sessions, demi-journées, fériés, changements d'heure). Une seule unité de durée (nanosecondes) par colonne.</p>
+<h3 id="retention-couts-et-tiering">Rétention, coûts et tiering</h3>
+<p>Le coût du stockage dépend du volume brut, de la compression, de la réplication, des index, des snapshots et des lectures. Réduisez-le par la <strong>compression</strong> (zstd), le <strong>partitionnement</strong> (pruning), la <strong>déduplication</strong>, la <strong>compaction</strong> des petits fichiers et le <strong>tiering</strong> : données chaudes sur stockage rapide, données tièdes sur stockage objet, archives froides pour la conformité. Chaque niveau a un coût de restauration et une latence de lecture ; un archive mal indexé peut coûter plus cher en temps d'exploitation qu'en stockage.</p>
+<p>Définissez la rétention par type de donnée et par obligation. La suppression doit être <strong>prouvable</strong> (politique, journal, vérification). Évitez la duplication d'un même tick dans plusieurs couches ; le lineage et un catalogue indiquent quoi supprimer sans casser les dépendances.</p>
+<h3 id="evolution-de-schema-lineage-et-gouvernance">Évolution de schéma, lineage et gouvernance</h3>
+<p>Un <strong>registre de schémas</strong> (par exemple compatible Avro/Protobuf/JSON Schema) impose des règles de compatibilité : <strong>backward</strong> (un nouveau lecteur lit les anciens messages), <strong>forward</strong> (un ancien lecteur lit les nouveaux messages), <strong>full</strong> (les deux). En pratique, ajoutez des champs optionnels avec valeur par défaut, ne supprimez pas un champ sans période de dépréciation, ne changez pas le type d'un champ existant, et versionnez les énumérations de manière additive. Pour Parquet, le schéma est porté par le fichier ; un catalogue de tables et une politique de migration guident les lecteurs.</p>
+<p>Le <strong>lineage</strong> relie chaque table à ses sources, transformations et versions de code : d'où vient ce chiffre, quel changement l'a affecté, que rejouer après correction ? Le <strong>catalogue</strong> documente propriétaire, schéma, sensibilité, fréquence, SLO et contacts. Classez, minimisez et tracez l'accès aux données personnelles ; une donnée de marché peut aussi révéler positions ou stratégies et mérite le même contrôle d'accès.</p>
 <h2 id="52-tp-5-ecrire-relire-et-agreger-des-ticks">5.2 TP 5 — Écrire, relire et agréger des ticks</h2>
 <p><strong>Objectif</strong> : créer un DataFrame de ticks, l'écrire en Parquet partitionné, le relire et calculer un VWAP par symbole.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -534,6 +840,46 @@ with tempfile.TemporaryDirectory() as tmp:
 <li>Pourquoi le VWAP calculé sur des ticks de trade diffère-t-il d'un VWAP calculé sur des quotes ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>lignes=5 partitions=['date=2026-12-24']</code>, les colonnes incluent <code>notional_cents</code>, puis <code>AAPL: ticks=3 qty=350 vwap=100.1429</code> et <code>MSFT: ticks=2 qty=30 vwap=200.0667</code>. Les valeurs exactes dépendent de la définition du VWAP et de la fenêtre.</p>
+<h3 id="complement-deduplication-quarantaine-et-vwap-reproductible">Complément — déduplication, quarantaine et VWAP reproductible</h3>
+<pre><code class="language-python">from __future__ import annotations
+
+import pandas as pd
+
+raw = pd.DataFrame(
+    [
+        {&quot;event_id&quot;: &quot;E1&quot;, &quot;symbol&quot;: &quot;AAPL&quot;, &quot;price_cents&quot;: 10_010, &quot;qty&quot;: 100, &quot;ts&quot;: &quot;2026-12-24T15:00:00Z&quot;},
+        {&quot;event_id&quot;: &quot;E1&quot;, &quot;symbol&quot;: &quot;AAPL&quot;, &quot;price_cents&quot;: 10_010, &quot;qty&quot;: 100, &quot;ts&quot;: &quot;2026-12-24T15:00:00Z&quot;},
+        {&quot;event_id&quot;: &quot;E2&quot;, &quot;symbol&quot;: &quot;AAPL&quot;, &quot;price_cents&quot;: 10_020, &quot;qty&quot;: 50, &quot;ts&quot;: &quot;2026-12-24T15:00:01Z&quot;},
+        {&quot;event_id&quot;: &quot;E3&quot;, &quot;symbol&quot;: &quot;MSFT&quot;, &quot;price_cents&quot;: -20_000, &quot;qty&quot;: 10, &quot;ts&quot;: &quot;2026-12-24T15:00:01Z&quot;},
+        {&quot;event_id&quot;: &quot;E4&quot;, &quot;symbol&quot;: &quot;MSFT&quot;, &quot;price_cents&quot;: 20_000, &quot;qty&quot;: 0, &quot;ts&quot;: &quot;2026-12-24T15:00:02Z&quot;},
+        {&quot;event_id&quot;: &quot;E5&quot;, &quot;symbol&quot;: &quot;AAPL&quot;, &quot;price_cents&quot;: 10_015, &quot;qty&quot;: 200, &quot;ts&quot;: &quot;2026-12-25T10:00:00Z&quot;},
+        {&quot;event_id&quot;: &quot;E6&quot;, &quot;symbol&quot;: &quot;MSFT&quot;, &quot;price_cents&quot;: 20_010, &quot;qty&quot;: 20, &quot;ts&quot;: &quot;2026-12-24T15:00:03Z&quot;},
+        {&quot;event_id&quot;: &quot;E7&quot;, &quot;symbol&quot;: &quot;MSFT&quot;, &quot;price_cents&quot;: 20_000, &quot;qty&quot;: 10, &quot;ts&quot;: &quot;2026-12-24T15:00:04Z&quot;},
+    ]
+)
+raw[&quot;ts&quot;] = pd.to_datetime(raw[&quot;ts&quot;], utc=True)
+reference = pd.Timestamp(&quot;2026-12-24T16:00:00Z&quot;)
+
+is_duplicate = raw.duplicated(subset=[&quot;event_id&quot;], keep=&quot;first&quot;)
+is_bad_price = raw[&quot;price_cents&quot;] &lt;= 0
+is_bad_qty = raw[&quot;qty&quot;] &lt;= 0
+is_future = raw[&quot;ts&quot;] &gt; reference
+invalid_mask = is_duplicate | is_bad_price | is_bad_qty | is_future
+
+clean = raw[~invalid_mask].copy()
+quarantine = raw[invalid_mask].copy()
+clean[&quot;notional_cents&quot;] = clean[&quot;price_cents&quot;] * clean[&quot;qty&quot;]
+vwap = (
+    clean.groupby(&quot;symbol&quot;)
+    .agg(ticks=(&quot;event_id&quot;, &quot;count&quot;), qty=(&quot;qty&quot;, &quot;sum&quot;), notional_cents=(&quot;notional_cents&quot;, &quot;sum&quot;))
+    .assign(vwap=lambda df: df[&quot;notional_cents&quot;] / df[&quot;qty&quot;] / 100)
+)
+print(f&quot;bruts={len(raw)} valides={len(clean)} quarantaine={len(quarantine)}&quot;)
+print(f&quot;raisons_quarantaine={ {'doublon': int(is_duplicate.sum()), 'prix': int(is_bad_price.sum()), 'qty': int(is_bad_qty.sum()), 'futur': int(is_future.sum())} }&quot;)
+for symbol, row in vwap.iterrows():
+    print(f&quot;{symbol}: ticks={int(row['ticks'])} qty={int(row['qty'])} vwap={row['vwap']:.4f}&quot;)
+</code></pre>
+<p><strong>Lecture</strong> : <code>E1</code> est dédoublonné sur <code>event_id</code>, <code>E3</code> et <code>E4</code> sont rejetés pour prix et quantité invalides, <code>E5</code> pour timestamp futur. Le calcul sur les seuls événements valides donne un VWAP reproductible ; en production, la quarantaine doit être persistée avec le motif et le message brut, et la règle de timestamp futur doit utiliser une tolérance d'horloge explicite plutôt qu'une égalité stricte.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Parquet illisible</strong> : version de schéma, type incompatible, fichier corrompu ou partition sans fichier.</li>

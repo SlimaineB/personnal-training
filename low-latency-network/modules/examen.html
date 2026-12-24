@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="#indications-de-correction">Indications de correction</a></li>
+<li><a href="#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -466,12 +484,138 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</span></p>
 <h1 id="examen-final-low-latency-networking-kernel-bypass">Examen final — Low-Latency Networking &amp; Kernel Bypass</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="#indications-de-correction">Indications de correction</a></li>
+<li><a href="#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="#cas-supplementaires">Cas supplémentaires</a></li>
+<li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li></ul></details>
 <p><strong>Durée conseillée</strong> : 2 h · <strong>Sans documents</strong> pour la partie 1, <strong>avec documents et calculatrice</strong> pour les parties 2 et 3. Les corrigés détaillés sont en <strong>annexe E</strong>.</p>
 <p><strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.</p>
+<h2 id="bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</h2>
+<p>La durée de 2 heures et le total de 100 points sont inchangés. Répartissez le temps ainsi : partie 1 environ 30 minutes (3 minutes par question), partie 2 environ 35 minutes, partie 3 environ 50 minutes, relecture 5 minutes. Une réponse de partie 1 doit tenir en 3 à 6 lignes : le correcteur évalue la précision des mécanismes et la mention des limites, pas la longueur.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Partie</th>
+<th>Question</th>
+<th>Points</th>
+<th>Attendu principal</th>
+<th>Temps indicatif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Q1–Q5</td>
+<td>15</td>
+<td>Queue, RSS/RPS/RFS/XPS, coalescing, buffer, bypass</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Q6–Q10</td>
+<td>15</td>
+<td>Timestamping, horloge, capture, gaps, redondance</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.1.1</td>
+<td>4</td>
+<td>BDP, paquets en vol, buffer initial</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.1.2</td>
+<td>4</td>
+<td>Marge relative, insuffisance en rafale</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.1.3</td>
+<td>4</td>
+<td>Bufferbloat, expérience A/B</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.2.1</td>
+<td>3</td>
+<td>Capacité théorique par cœur</td>
+<td>2 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.2.2</td>
+<td>4</td>
+<td>Nombre de cœurs et marge</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.2.3</td>
+<td>3</td>
+<td>Écarts capacité réelle</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.3.1</td>
+<td>3</td>
+<td>Moyenne, max absolu, dérive ppm</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.3.2</td>
+<td>3</td>
+<td>Statut et justification</td>
+<td>2 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2.3.3</td>
+<td>2</td>
+<td>Holdover et décision</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cas 1 (3 questions)</td>
+<td>20</td>
+<td>Diagnostic, investigation, correction/rollback</td>
+<td>25 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cas 2 (4 questions)</td>
+<td>20</td>
+<td>Médiane vs p99, non-fonctionnel, retour, recommandations</td>
+<td>25 min</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="indications-de-correction">Indications de correction</h2>
+<p><strong>Partie 1.</strong> Chaque réponse vaut 3 points : 1 point pour le mécanisme correct, 1 point pour l'application au contexte faible latence, 1 point pour la limite ou le piège. Une réponse qui cite un outil sans expliquer ce qu'il mesure obtient au mieux 2 points. Pour Q5 (AF_XDP/DPDK/RDMA), attendre un tableau comparatif implicite : intégration, observabilité, complexité, sécurité, cas d'usage. Pour Q7, exiger la distinction offset instantané, dérive lente en ppm, jitter rapide. Pour Q9, attendre plusieurs causes hiérarchisées (switch, filtre, buffer, déséquencement, capture) et les vérifications associées, pas une cause unique.</p>
+<p><strong>Partie 2.</strong> Les calculs sont évalués avec une tolérance d'arrondi raisonnable, mais les unités doivent être explicites. Accepter un buffer initial entre 2 × BDP et 4 × BDP si la justification est donnée ; refuser un buffer de 10 × BDP sans analyse. Pour 2.2, accepter 5 cœurs kernel et 1 cœur DPDK comme minimum théorique, mais exiger une marge (au moins un cœur de réserve) et la mention du mode dégradé. Pour 2.3, vérifier la formule de dérive <code>(offset_final - offset_initial) / durée</code> en ppm et la conclusion sur le holdover. Une erreur d'unité (µs vs ms, Mpps vs Gbps) coûte 1 point sur la sous-question.</p>
+<p><strong>Partie 3.</strong> Les études de cas sont évaluées sur la démarche, pas sur une réponse unique. Cas 1 : 6 points pour cinq causes plausibles classées avec mécanisme, 7 points pour un plan d'investigation ordonné avec commandes, précautions et mesures, 7 points pour une correction à court et moyen terme avec risque, test et rollback. Cas 2 : 5 points pour l'explication médiane/p99, 5 points pour les facteurs non fonctionnels classés, 5 points pour un plan de retour testé, 5 points pour des recommandations concrètes. Une réponse qui propose de désactiver une protection de sécurité sans analyse de risque documentée ne peut pas obtenir la note maximale du critère sécurité.</p>
+<h2 id="questions-de-synthese-entrainement">Questions de synthèse (entraînement)</h2>
+<p>Ces questions ne modifient ni le format ni le barème ; elles servent à préparer les études de cas et peuvent être traitées oralement ou en 10 minutes écrites.</p>
+<ol>
+<li>Un flux multicast montre 2 % de gaps corrélés aux heures de pointe, sans drop NIC. Rédigez un arbre de diagnostic en trois niveaux et indiquez la métrique qui permet de trancher entre switch, hôte et application.</li>
+<li>Vous devez migrer une passerelle d'ordres vers un bypass kernel. Proposez trois étapes de validation, deux critères d'arrêt et un plan de rollback.</li>
+<li>Un p99 se dégrade après activation de mTLS. Quelles mesures distinguez un coût de handshake d'un coût de chiffrement par paquet ou d'un problème de session ?</li>
+<li>Comment prouverez-vous qu'une capture réseau n'a pas faussé le diagnostic de latence ? Décrivez l'expérience témoin et les résultats attendus.</li>
+<li>Un comité demande de supprimer la redondance PTP pour réduire les coûts. Quels arguments chiffrés et quelles alternatives présentez-vous ?</li>
+<li>Un incident a duré 40 minutes : l'alerte s'est déclenchée à la 30e minute, le runbook ne couvrait pas le cas, le rollback a échoué. Proposez un post-mortem en cinq actions vérifiables.</li>
+</ol>
+<h2 id="cas-supplementaires">Cas supplémentaires</h2>
+<p>Des variantes d'étude de cas (perte de secrets, capture qui sature le disque, panne de grandmaster PTP, saturation d'un switch) sont proposées en annexe E avec des éléments de corrigé. Elles sont destinées à l'entraînement et ne changent pas le barème de l'examen.</p>
 <h2 id="partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</h2>
 <p>Répondez en 3 à 6 lignes par question, en justifiant.</p>
 <ol>

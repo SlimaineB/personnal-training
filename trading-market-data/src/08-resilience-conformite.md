@@ -21,9 +21,68 @@ La **réconciliation** compare positions, ordres, exécutions, soldes et journau
 
 La **conformité** varie selon la juridiction et l'activité : journal des ordres, meilleure exécution, rétention, reporting, contrôle des accès, séparation des duties, gestion des incidents, horodatage. Les preuves doivent être **complètes, horodatées, intégres et accessibles** aux personnes autorisées. Un log qui peut être modifié sans trace n'est pas une preuve fiable.
 
+### Taxonomie des défaillances et réponses bornées
+
+Une réponse résiliente associe à chaque défaillance un détecteur, un seuil, une action automatique **bornée**, une action humaine et une preuve. « Bornée » signifie que l'action a une limite de durée, de volume ou de périmètre, et qu'elle est réversible ou escaladée. Un redémarrage automatique en boucle sur une file saturée, une reconnexion qui rejoue des ordres non réconciliés ou une resynchronisation qui écrase le carnet sans snapshot valide transforment une panne en perte financière.
+
+| Défaillance | Détecteur | Réponse automatique bornée | Décision humaine |
+|---|---|---|---|
+| Session venue perdue | heartbeat, erreur TCP/TLS, logout | arrêt des envois, marquage session DOWN, reconnexion avec backoff | vérifier séquence, ordres ouverts, réconcilier |
+| Gap de market data | saut de séquence, compteur | marquer carnet incomplet, geler décisions, demander snapshot | valider snapshot, reprendre ou réduire périmètre |
+| Accusé perdu / timeout | timer par `ClOrdID` | geler le retry, interroger la venue | réconcilier, annuler ou confirmer |
+| Exécution partielle | cumul des fills | mettre à jour position et ordre résiduel | vérifier règle de reliquat, prix, risque |
+| Position incohérente | comparaison périodique | kill switch nouveaux ordres, alerte SEV1 | investiguer, corriger avec trace |
+| Saturation de file | profondeur, latence d'attente | backpressure ou drop marqué | réduire périmètre, augmenter capacité |
+| Panne d'horloge | offset/dérive PTP | marquer mesures invalides, alerte | requalifier les timestamps, vérifier les décisions |
+| Risk indisponible | heartbeat/timeout | bloquer les nouveaux ordres ou mode statique borné | décider reprise ou arrêt selon politique |
+| Stockage indisponible | erreur d'écriture, espace | buffer borné puis arrêt si plein | basculer, purger, rejouer, préserver les preuves |
+| Configuration invalide | validation au démarrage | refus de démarrer | corriger version, revoir, redéployer |
+
+Le **split-brain** est un mode de défaillance spécifique aux systèmes actifs/actifs ou aux bascules automatiques : deux instances croient être leaders et envoient des ordres pour le même compte. Protégez-vous par un mécanisme de leader élection avec quorum, un jeton de fencing (epoch) refusé par la venue ou par le composant d'envoi, et une vérification d'identité de session. Un basculement sans fencing doit être interdit sur le chemin des ordres. De même, un redémarrage automatique doit être conditionné à l'état de réconciliation : si l'état local est inconnu, le redémarrage passe en mode observation (lecture seule) et n'envoie rien jusqu'à validation.
+
+La **dégradation** doit être ordonnée et documentée : quels flux continuent, quels symboles sont gelés, quelles stratégies passent en lecture seule, quelles limites sont réduites. Un mode dégradé qui laisse une stratégie trader sans carnet fiable est plus dangereux que l'arrêt. Définissez les transitions et les critères de retour à la normale ; évitez les bascules automatiques répétées (flapping) avec hystérésis, backoff et verrou manuel après N échecs. Chaque transition produit un événement horodaté et une alerte, même si l'état revient à la normale.
+
+### Reconnexion, resynchronisation et idempotence
+
+La reconnexion se déroule en phases contrôlées. D'abord **détecter** et geler les nouveaux envois pour la session concernée. Ensuite **authentifier** et établir la session en vérifiant les séquences attendues ; en cas de trou, demander un resend ou décider d'une resynchronisation complète selon la politique. Puis **réconcilier les ordres** : lister les ordres ouverts et les ordres dont l'accusé est inconnu à partir des journaux locaux et des identifiants client ; interroger la venue (ordre par `ClOrdID`, `OrderID`, statut, exécutions) ; ne jamais réémettre un ordre inconnu avec un nouvel identifiant. Enfin **reconstruire le carnet** par snapshot puis replay des incréments, vérifier la séquence et la fraîcheur, et seulement alors réautoriser les décisions.
+
+L'**idempotence** repose sur des identifiants stables et un cache persistant : `ClOrdID` généré avant l'envoi, jamais régénéré lors d'un retry ; mapping `ClOrdID -> OrderID` ; journal d'état par ordre avec transitions ; réponse à un doublon comme un accusé de l'ordre existant. Un cache en mémoire perdu au redémarrage ne suffit pas : persistez-le ou utilisez l'identifiant côté venue comme source de vérité. Un retry doit avoir une politique explicite : nombre maximal, backoff avec jitter, fenêtre de validité, et arrêt sur erreur de validation (un rejet métier n'est pas un timeout). Les timeouts ne signifient pas « ordre non envoyé » ; ils signifient « état inconnu » et déclenchent une interrogation, pas une réémission aveugle.
+
+Pour les flux de market data, la resynchronisation par snapshot doit gérer le **snapshot + incréments** : demander un snapshot avec numéro de séquence, mettre en tampon les incréments reçus pendant la récupération, appliquer les incréments postérieurs au snapshot, détecter les trous et marquer le carnet invalide jusqu'à complétude. Un snapshot ancien appliqué sans tampon perd les mises à jour intermédiaires. Un snapshot nouveau appliqué sans vérifier la séquence peut créer un état incohérent avec les messages déjà appliqués. Documentez le comportement en cas de snapshot indisponible : attendre, retenter avec backoff, ou arrêter la stratégie ; ne jamais continuer sur un carnet marqué incomplet.
+
+### Réconciliation, preuves et conformité
+
+La réconciliation compare au moins quatre sources : les journaux locaux d'ordres et de décisions, les accusés et exécutions de la venue, les positions et soldes du compte, et les enregistrements de compensation ou de back-office. Les écarts peuvent être de quantité, de prix, de statut, de frais, d'horodatage ou d'identifiant. Chaque écart doit avoir un statut (ouvert, expliqué, corrigé, accepté avec justification), un propriétaire, une échéance et une preuve. Une réconciliation automatique peut proposer une correction, mais une correction de position financière doit être validée par un humain autorisé et tracée.
+
+Les **preuves** doivent être complètes, horodatées, intègres et accessibles aux personnes autorisées. « Intègres » implique un stockage en ajout seul ou avec chaînage de hachages, un contrôle d'accès en lecture, une journalisation des accès et une rétention adaptée. Horodatez avec un domaine d'horloge identifié et conservez la synchronisation associée. Un log applicatif reconstruit après incident ou stocké dans un système où un opérateur peut modifier sans trace n'est pas une preuve fiable. Séparez les journaux d'audit des journaux de debug, et protégez les clés de signature ou d'horodatage.
+
+Les obligations de **conformité** dépendent de la juridiction, de l'instrument et du statut de l'entité : conservation des ordres et exécutions, meilleure exécution, surveillance des abus de marché, reporting transactionnel, contrôle des accès, gestion des incidents, continuité, protection des données. Le cours ne remplace pas un avis juridique : identifiez les exigences applicables avec conformité, transformez-les en contrôles techniques et en preuves testables, et documentez les durées de rétention, les procédures de gel (legal hold) et les destinataires autorisés. Un changement de rétention ou de schéma de journal doit être validé par conformité avant déploiement.
+
 ## 8.1 Réconciliation, preuves et incident
 
 L'**incident** doit avoir un commandant, un canal, une chronologie, des décisions et une communication. Séparez la mitigation de la cause racine. Après l'incident, produisez un post-mortem sans blâme, avec actions, propriétaires et échéances.
+
+### Commandement d'incident et communication
+
+Un incident de trading se pilote avec des rôles explicites, même en petite équipe. Le **commandant d'incident** coordonne, décide et arbitre ; il ne fait pas le diagnostic technique en même temps. L'**officier technique** (ou les experts par composant) investigue et propose des actions. Le **responsable communication** prépare les messages vers le trading, le risk, la direction, la conformité et la venue. Le **scribe** tient une chronologie horodatée des faits, hypothèses, décisions, actions et preuves. En cas d'incident prolongé, prévoyez la relève et un journal de passation. L'objectif n'est pas la bureaucratie : c'est d'éviter les décisions contradictoires et les actions non tracées qui aggravent la position.
+
+Les communications doivent être courtes, factuelles et datées : état actuel, impact connu ou estimé, actions en cours, prochaine mise à jour, demande éventuelle. Ne diffusez pas d'hypothèse non vérifiée comme un fait. Distinguez la communication interne de la communication réglementaire ou client, qui suit des procédures et des délais propres. Conservez les messages envoyés dans le dossier d'incident, car ils font partie des preuves. Pour les incidents touchant des ordres, des positions ou des données personnelles, vérifiez l'obligation de notification et le délai applicable auprès de conformité.
+
+### Sévérité, chronologie et post-mortem
+
+La sévérité doit refléter l'impact réel et potentiel : perte financière, exposition non maîtrisée, ordres non réconciliés, données de marché invalides exploitées, indisponibilité d'une venue, atteinte à la sécurité ou à la conformité. Un score automatique comme celui de l'atelier est une aide ; il ne remplace pas un jugement humain, et il doit être réévalué à mesure que l'impact se précise. Une même panne peut passer de SEV3 à SEV1 quand on découvre que des stratégies ont tradé sur un carnet faux. Définissez pour chaque niveau : délai de prise en charge, autorité décisionnelle, canal, fréquence de communication, obligation de post-mortem et de notification.
+
+La chronologie d'incident doit inclure au minimum : détection (heure, source, première alerte), qualification (impact, périmètre, sévérité), confinement (actions immédiates, kill switch, gel), diagnostic (hypothèses testées, preuves), correction (changement appliqué, validation), réconciliation (ordres, positions, soldes, sign-off), reprise (critères et heure), clôture (leçons, actions préventives). Notez les temps **d'horloge** et précisez le domaine ; pour les événements venus de systèmes différents, conservez les timestamps bruts. Les décisions doivent être explicitement attribuées à un acteur, avec l'information disponible à ce moment-là : cela permet de distinguer une erreur de jugement d'un défaut de procédure ou de donnée.
+
+Le **post-mortem** est sans blâme mais exigeant sur les faits et les contrôles. Il répond à : que s'est-il passé, pourquoi les contrôles existants n'ont pas détecté ou contenu plus tôt, quel a été l'impact chiffré, quelles hypothèses se sont révélées fausses, quelles actions préventives corrigent la cause et lesquelles réduisent la détection ou l'impact. Chaque action a un propriétaire, une échéance, un critère de vérification et un suivi. Une action « faire plus attention » n'est pas une action. Ajoutez des tests de non-régression : scénario de chaos, test de reconnexion, alerte injectée, exercice de rollback.
+
+### Preuves d'audit et chaîne de conservation
+
+Pour un audit, préparez un **dossier de preuves** structuré par incident ou par période : journaux d'ordres et d'exécutions, messages bruts, journaux de session FIX, configurations versionnées avec hash, versions de code et d'artefacts, journaux d'accès, alertes et acquittements, captures de métriques, chronologie, décisions, communications, réconciliations signées et corrections. Chaque élément doit indiquer sa source, son horodatage, son domaine d'horloge, son format, son emplacement et son contrôl d'intégrité (hash, signature, sceau). Une copie extraite d'un système doit être accompagnée de la preuve de son origine et de sa non-altération.
+
+Organisez la **chaîne de conservation** : qui a accédé aux preuves, quand, pour quel motif, et comment l'intégrité est vérifiée. Utilisez un stockage immuable ou WORM, des sauvegardes chiffrées, des clés d'accès séparées et une procédure de gel en cas de litige ou d'enquête. Testez périodiquement la restauration des journaux et la lisibilité des archives : une rétention de sept ans sur un format illisible ou sans schéma est inutile. Documentez les durées de rétention par type de donnée, les règles de purge et les exceptions.
+
+Pour la réconciliation, la complétude se prouve par un rapprochement exhaustif et un sign-off : nombre d'ordres locaux comparés au nombre d'ordres venus, somme des quantités, positions par compte et par instrument, soldes, frais, exécutions orphelines, ordres ouverts, horodatage de la clôture et responsable de la validation. Un contrôle de complétude qui ne compare que les totaux peut masquer deux erreurs qui se compensent ; comparez aussi les ensembles d'identifiants et les transitions d'état. Conservez la trace de la version de l'algorithme de réconciliation et des règles appliquées.
 
 ## 8.2 Atelier — Qualifier un incident
 
@@ -72,6 +131,52 @@ for action in actions:
 5. Rédigez une chronologie d'incident en cinq étapes, de la détection à la clôture.
 
 **Résultat attendu** : `score=12 severite=SEV1`, puis les actions : kill switch, vérification de session, snapshot, réconciliation et journal d'incident. La sévérité doit être revue par un humain ; le score est une aide à la décision, pas une politique.
+
+### Extension de l'atelier — risk indisponible et actions autorisées
+
+Le mode `risk_indisponible` ne doit pas être traité comme un simple booléen « continuer ». Trois politiques sont possibles : bloquer tous les nouveaux ordres (la plus sûre), utiliser un risk de secours avec des limites statiques plus basses, ou continuer avec les limites statiques existantes si elles ont été testées et si la politique métier l'autorise. Le choix dépend de l'autorité, de la durée prévue et de la possibilité de annuler. Dans tous les cas, les **annulations**, les demandes de statut et la **réconciliation** doivent rester possibles : un kill switch qui bloque aussi les annulations transforme une exposition en position non gérable. Le bloc suivant calcule une sévérité paramétrée et applique la politique d'action.
+
+```python
+from __future__ import annotations
+
+
+weights = {
+    "session_down": 3,
+    "market_data_gap": 2,
+    "position_mismatch": 3,
+    "orders_unknown": 2,
+    "client_impact": 2,
+    "risk_unavailable": 3,
+    "security_suspicion": 4,
+}
+incident = {
+    "session_down": True,
+    "market_data_gap": True,
+    "position_mismatch": True,
+    "orders_unknown": 3,
+    "client_impact": True,
+    "risk_unavailable": True,
+    "security_suspicion": False,
+}
+score = sum(weight for key, weight in weights.items() if incident.get(key))
+severity = "SEV1" if score >= 10 else "SEV2" if score >= 6 else "SEV3"
+allowed_ops = ["annulation", "statut_ordre", "reconciliation", "lecture_marche"]
+if incident.get("risk_unavailable"):
+    allowed_ops.append("aucun_nouvel_ordre_sauf_politique_secours_bornee")
+if incident.get("position_mismatch"):
+    allowed_ops.append("flatten_controle_avec_validation_humaine")
+print(f"score={score} severity={severity}")
+print(f"ops_autorisees={sorted(allowed_ops)}")
+print(f"kill_switch={'requis' if severity == 'SEV1' else 'a_evaluer'}")
+```
+
+Le score doit être journalisé avec la version des poids utilisée, car un changement de pondération change la qualification rétrospective. Pour un incident sécurité (suspicion de compromission), ne vous limitez pas au trading : isolez les identités, préservez les preuves, révoquez les secrets et impliquez l'équipe sécurité avant toute reprise.
+
+### Cas d'incident — position divergente après reconnexion
+
+À 14:02, une passerelle se reconnecte après une coupure réseau de 45 s. Elle interroge la venue et retrouve deux ordres ouverts, mais sa position locale diffère de 200 unités de la position venue. L'opérateur active le kill switch pour les nouveaux ordres tout en laissant les annulations et les interrogations. L'équipe gèle les stratégies concernées, compare les journaux locaux et les exécutions de la venue, identifie une exécution partielle reçue pendant la coupure et non appliquée localement. Elle corrige la position dans le système de référence après validation par le risk, annule l'ordre résiduel si la stratégie n'est plus valide, met à jour le carnet à partir d'un snapshot, puis signe la réconciliation. Les preuves conservées incluent : messages bruts de session, journaux locaux, captures des ordres, exécutions, positions avant/après, alertes, chronologie, décisions et hash de configuration.
+
+Les erreurs à éviter : réémettre l'ordre inconnu avec un nouvel identifiant, reprendre les décisions avant validation du carnet, corriger manuellement la position sans journal, ou considérer le kill switch comme un « bouton d'arrêt total » qui empêche les annulations. Un écart de 1 action n'est pas anodin du point de vue de la réconciliation : il peut révéler un bug de traitement des exécutions partielles, un doublon, une fraîcheur de carnet ou une erreur de mapping d'instrument. Documentez-le, corrigez-le et ajoutez un contrôle de non-régression.
 
 ### Dépannage
 

@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -468,7 +488,11 @@ body.drawer-open{overflow:hidden}
 <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
-<li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li></ul></details>
+<li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li></ul></details>
 <p><strong>Durée conseillée</strong> : 2 h · <strong>Sans documents</strong> pour la partie 1, <strong>avec documents et calculatrice</strong> pour les parties 2 et 3. Les corrigés détaillés sont en <strong>annexe E</strong>.</p>
 <p><strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.</p>
 <h2 id="partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</h2>
@@ -596,6 +620,115 @@ body.drawer-open{overflow:hidden}
 <blockquote>
 <p><strong>Consigne de correction</strong> : toute réponse qui propose une optimisation sans mesure, ou qui désactive une protection de sécurité sans analyse de risque documentée, ne peut pas obtenir la note maximale sur le critère concerné.</p>
 </blockquote>
+<h2 id="bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</h2>
+<p>Chaque question vaut 3 points. La correction attend un mécanisme, une conséquence et, lorsque c'est pertinent, un contrôle ou une preuve. Les points se répartissent généralement ainsi : 1,5 point pour le mécanisme correct, 1 point pour le risque ou la conséquence, 0,5 point pour le contrôle, la mesure ou la limite.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Attendu principal</th>
+<th>Points partiels</th>
+<th>Erreur fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Saut, doublon et désordre indétectables ; carnet faux sans erreur visible.</td>
+<td>1,5 mécanisme ; 1 risque ; 0,5 séquence/reprise.</td>
+<td>Répondre « il manque des données » sans lien avec le carnet.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Snapshot = état complet ; incrément = delta ; gap récupéré par snapshot + replay/tampon.</td>
+<td>1 distinction ; 1,5 procédure ; 0,5 carnet marqué incomplet.</td>
+<td>Appliquer un snapshot sans gérer les incréments intermédiaires.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ClOrdID</code> stable, cache/registre, retry ne crée pas de second effet.</td>
+<td>1,5 définition ; 1,5 scénario timeout + retry.</td>
+<td>Proposer un nouvel ID à chaque retry.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Quantité, notionnel, position projetée, prix/tick, instrument/session, débit, kill switch.</td>
+<td>2 contrôles priorisés ; 1 justification.</td>
+<td>Lister seulement la validation de schéma.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Fenêtre, source, filtres trades/quotes, unité, volume ; divergence documentée.</td>
+<td>1,5 définition ; 1,5 exemple chiffré ou concret.</td>
+<td>Croire que le VWAP est unique sans convention.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Trois périmètres distincts ; distributions non additives ; venue incluse dans ack/round-trip.</td>
+<td>2 définitions ; 1 non-additivité.</td>
+<td>Additionner p99 tick-to-trade et p99 réseau.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Redémarrage rejoue ordres non réconciliés, crée doublons, perd l'état de carnet ou de session.</td>
+<td>1,5 mécanisme ; 1,5 garde-fou (idempotence, réconciliation).</td>
+<td>Répondre « ça crée du downtime » sans risque de position.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Messages bruts, IDs, séquences, timestamps, accusés, exécutions, logs, config, captures.</td>
+<td>2 liste ; 1 intégrité/chaîne de conservation.</td>
+<td>Oublier les timestamps ou la configuration active.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Séparation des privilèges, identités, réseau, permissions ; compromission market data ne doit pas devenir ordre.</td>
+<td>2 contrôle ; 1 scénario d'attaque.</td>
+<td>Se limiter à « c'est plus propre » ou à un pare-feu unique.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Ticks, schéma versionné, config, code/artefact, données de référence, horloges, déterminisme.</td>
+<td>2 liste ; 1 déterminisme/version.</td>
+<td>Citer seulement les ticks.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</h2>
+<h3 id="exercice-21-capacite-et-stockage-12-points_1">Exercice 2.1 — Capacité et stockage (12 points)</h3>
+<ol>
+<li>Débit : 4 points, dont 1,5 pour le calcul par venue, 1 pour le total messages/s, 1,5 pour la conversion en Mbit/s avec unités (<code>octets × 8 / 1e6</code>). Une erreur d'unité unique (facteur 8 ou 1e6) coûte au maximum 1 point si le raisonnement et les autres calculs sont cohérents.</li>
+<li>Stockage moyen : 4 points, dont 2 pour la formule par venue (<code>débit_octets × secondes / 1e9</code>), 1 pour le total, 1 pour l'application du facteur de pic ×4. La durée de 6,5 h = 23 400 s doit être explicite.</li>
+<li>Réplicas et compression : 4 points, dont 1,5 pour l'application des deux facteurs, 1 pour le choix moyen/pic, 1,5 pour les hypothèses documentées (réplicas, compression, rétention, index, snapshots, marge). Accepter un choix différent s'il est justifié et cohérent.</li>
+</ol>
+<h3 id="exercice-22-carnet-et-risk-10-points_1">Exercice 2.2 — Carnet et risk (10 points)</h3>
+<ol>
+<li>Best bid 100,10 ; best ask 100,30 ; spread 0,20 : 3 points (1 par valeur, avec unité).</li>
+<li>Position projetée 1 100, donc à la limite : 2 points. Exécution partielle 100 @ 100,30 puis 100 @ 100,40 : 2 points pour la nouvelle position 1 100 et le contrôle du reliquat ; bloquer toute quantité supplémentaire. Si l'étudiant considère que l'ordre de 100 unités s'exécute entièrement à 100,30, accorder les points si le principe de limite et de quantité résiduelle est correctement discuté.</li>
+<li>Autres contrôles : 3 points, au moins quatre contrôles pertinents parmi notionnel, prix/tick, lot, session, instrument, compte, débit, kill switch, pouvoir d'achat, auto-trader.</li>
+</ol>
+<h3 id="exercice-23-latence-et-horloges-8-points_1">Exercice 2.3 — Latence et horloges (8 points)</h3>
+<ol>
+<li>Latences <code>[60, 70, 65, 130, 80]</code> : 2 points ; moyenne 81 µs : 1 point.</li>
+<li>Tri, p50 = 70 µs, p99 = 130 µs avec méthode nearest-rank explicitée : 3 points (1 tri, 1 p50, 1 p99). Une méthode d'interpolation différente est acceptée si elle est nommée et cohérente.</li>
+<li>Explications : offset d'horloge, unité/timezone, domaine différent, timestamp futur, point de capture, latence négative non réelle : 1 point pour au moins deux explications ; 1 point pour les vérifications (PTP/NTP, unité, source, ne pas interpréter la différence comme une latence).</li>
+</ol>
+<h2 id="bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</h2>
+<h3 id="cas-1-le-gap-qui-fausse-le-carnet-20-points_1">Cas 1 — Le gap qui fausse le carnet (20 points)</h3>
+<ol>
+<li>Causes et contrôles (6 pts) : 3 points pour au moins trois causes plausibles (perte multicast, buffer, filtre, désynchronisation, switch, saturation, redémarrage) ; 3 points pour les contrôles attendus (séquence, gap, fraîcheur, état du carnet, compteurs NIC/switch, alerte). Une réponse qui propose seulement « redémarrer » n'obtient pas les points de contrôle.</li>
+<li>Réponse immédiate (7 pts) : 2 points pour marquer le carnet incomplet et geler les décisions ; 2 points pour snapshot/replay sans utiliser le carnet faux ; 1,5 point pour alerter le risk et envisager le kill switch ; 1,5 point pour communication, chronologie et conservation des preuves. Les actions doivent être ordonnées et ne pas aggraver l'exposition.</li>
+<li>Corrections structurelles et preuves (7 pts) : 3 points pour les corrections (récupération automatique bornée, détection précoce, tests de perte, runbook, surveillance) ; 2 points pour les preuves (logs, compteurs, horodatage, configuration, post-mortem) ; 2 points pour la prévention et la vérification (test de non-régression, exercice, suivi des actions).</li>
+</ol>
+<h3 id="cas-2-lordre-fantome-20-points_1">Cas 2 — L'ordre fantôme (20 points)</h3>
+<ol>
+<li>Mécanisme du doublon (5 pts) : 2 points pour l'absence d'idempotence et l'identifiant instable ; 2 points pour le scénario timeout/retry ; 1 point pour la conséquence (deux ordres, position +200).</li>
+<li>Actions immédiates et opérations autorisées (5 pts) : 2 points pour kill switch des nouveaux ordres ; 2 points pour maintien des annulations, statuts et réconciliation ; 1 point pour l'identification et la préservation des preuves. Bloquer les annulations est une erreur éliminant au moins 2 points.</li>
+<li>Réconciliation et preuve (5 pts) : 2 points pour l'interrogation de la venue et la comparaison ordres/exécutions/positions ; 2 points pour la correction tracée et validée ; 1 point pour le sign-off et les preuves conservées.</li>
+<li>Mesures préventives (5 pts) : 1 point par mesure solide et actionnable parmi <code>ClOrdID</code> stable, cache persistant, interrogation avant retry, tests de reconnexion, réconciliation automatique, runbook, alerte sur ordres inconnus, fencing. Éviter les mesures vagues.</li>
+</ol>
+<h2 id="indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</h2>
+<p>La note finale est sur 100 points, seuil suggéré 70/100. La durée conseillée reste de 2 h, sans changement de format. Répartition indicative : 25 minutes pour la partie 1, 35 minutes pour la partie 2, 50 minutes pour la partie 3, 10 minutes pour la relecture. En partie 1, une réponse de 3 à 6 lignes suffit : pénaliser la paraphrase sans mécanisme, pas la concision. En partie 2, exiger les unités et accepter les erreurs d'arrondi mineures si la méthode est correcte ; une erreur reportée dans un calcul ultérieur ne doit pas être pénalisée deux fois si la formule reste juste. En partie 3, valoriser les réponses qui hiérarchisent les actions, distinguent mitigation et cause racine, préservent les preuves et proposent une prévention testable. Retirer des points sur le critère sécurité si la réponse désactive le risk, le kill switch ou la réconciliation sans analyse de risque. Ne pas exiger un contenu hors programme ; en revanche, une réponse qui invente une mesure non reproductible ou un chiffre sans hypothèse ne peut pas obtenir la note maximale sur le critère mesure.</p>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-10.html"><small>Chapitre précédent</small>← Module 10 — Projet réel et runbook</a><a class="next" href="annexe-a.html"><small>Chapitre suivant</small>Annexe A — Glossaire →</a></nav>
   </main>
   <p class="print-hint"><strong>Trading &amp; Market Data Infrastructure en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

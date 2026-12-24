@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="#top">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -471,7 +489,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="#d3-horloge-et-ptp">D.3 Horloge et PTP</a></li>
 <li><a href="#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
-<li><a href="#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li></ul></details>
+<li><a href="#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li></ul></details>
 <h2 id="d1-inventaire-reseau">D.1 Inventaire réseau</h2>
 <pre><code class="language-bash">ip -br link
 ip -br addr
@@ -546,6 +568,95 @@ print(round(wait_p99_us(6, 0.8), 1))
 5. Documenter le changement, le résultat, les limites et le rollback.
 6. Mettre à jour le runbook et les seuils d'alerte.
 </code></pre>
+<h2 id="d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</h2>
+<pre><code class="language-bash">lscpu -e
+lscpu | grep -E 'NUMA|Thread|Core|Socket'
+numactl --hardware
+cat /proc/cmdline
+grep -E 'isolcpus|nohz_full|rcu_nocbs|intel_pstate' /proc/cmdline
+cat /sys/devices/system/cpu/isolated
+cat /sys/devices/system/cpu/nohz_full
+ps -eLo pid,tid,psr,cls,rtprio,comm | grep -E '&lt;app&gt;|&lt;irq&gt;'
+mpstat -P ALL 1
+watch -n 1 cat /proc/interrupts
+ethtool -l eth0
+ethtool -x eth0
+ethtool -X eth0 equal 4
+ethtool -L eth0 combined 4
+taskset -pc &lt;pid&gt;
+chrt -p &lt;pid&gt;
+numactl --cpunodebind=0 --membind=0 &lt;commande&gt;
+</code></pre>
+<p>Vérifiez la topologie avant de fixer les affinités : un cœur logique SMT ne doit pas être utilisé comme cœur dédié si le sibling travaille. Après changement d'affinité, mesurez les IRQ par cœur (<code>/proc/interrupts</code>), les drops et le p99 à charge égale. Ne modifiez pas <code>isolcpus</code>/<code>nohz_full</code> à chaud : planifiez un redémarrage et vérifiez que le système reste joignable et supervisé.</p>
+<h2 id="d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</h2>
+<pre><code class="language-bash">tcpdump -D
+ip -s link show eth0
+ethtool -S eth0 | grep -E 'drop|err|buffer|pause|discard'
+ethtool -g eth0
+ethtool -c eth0
+ethtool -T eth0
+ss -tin
+cat /proc/net/softnet_stat
+cat /proc/net/snmp
+perf stat -e cycles,instructions,cache-misses,context-switches,cpu-migrations -p &lt;pid&gt; -- sleep 5
+perf record -F 99 -g -p &lt;pid&gt; -- sleep 10
+perf sched latency
+bpftrace -e 'tracepoint:irq:softirq_entry { @[args-&gt;vec] = count(); }'
+bpftrace -e 'kprobe:tcp_rcv_established { @[comm] = count(); }'
+trace-cmd record -p function -l tcp_recvmsg -- sleep 5
+</code></pre>
+<p>Capture bornée avec filtre et rotation (adapter le débit et le disque) :</p>
+<pre><code class="language-text">tcpdump -i eth0 -nn -tttt -s 128 -B 131072 -C 100 -W 3 -G 60 \
+  -w /data/captures/diag_%Y%m%d_%H%M%S.pcap \
+  'host 10.20.0.5 and (udp port 12345 or tcp port 4001)'
+</code></pre>
+<p>Avant de lancer : vérifier l'espace libre, le disque dédié, le filtre, la durée, la source de timestamp et l'habilitation. Pendant : surveiller le taux d'écriture, les drops de capture et le CPU. Après : arrêter, chiffrer/limiter l'accès, analyser avec <code>tshark</code> sur des champs ciblés, puis supprimer selon la rétention. Pour un diagnostic de gaps, extraire les numéros de séquence et les timestamps plutôt que la charge utile complète.</p>
+<h2 id="d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l'isolation</h2>
+<pre><code class="language-bash">getpcaps &lt;pid&gt;
+cat /proc/&lt;pid&gt;/status | grep -E 'Uid|Gid|Cap|Seccomp|NoNewPrivs'
+cat /proc/&lt;pid&gt;/attr/current
+ls -l /proc/&lt;pid&gt;/fd
+tr '\0' '\n' &lt; /proc/&lt;pid&gt;/environ
+systemd-analyze security &lt;service&gt;
+dmesg | grep -i -E 'iommu|vfio|dmar'
+ls /sys/kernel/iommu_groups/
+findmnt -t tmpfs,devpts,sysfs,proc
+ss -lntup
+ip rule show
+ip route show table all
+nft list ruleset
+auditctl -l
+ausearch -m avc -ts recent
+</code></pre>
+<p><code>systemd-analyze security</code> donne une vue indicative, pas une certification. Vérifiez manuellement que le processus n'a pas accès aux secrets des autres services, qu'il ne peut pas ouvrir de connexions sortantes non prévues, que les refus seccomp/AppArmor sont journalisés et que les volumes montés sont minimaux. Pour un composant VFIO/DPDK, vérifiez le groupe IOMMU, les hugepages, <code>memlock</code>, le pilote lié (<code>vfio-pci</code>) et l'absence de repli silencieux vers un chemin non isolé.</p>
+<h2 id="d10-calculs-complementaires">D.10 Calculs complémentaires</h2>
+<pre><code class="language-python">from __future__ import annotations
+
+
+def blocking_probability(rho: float, k: int) -&gt; float:
+    if abs(rho - 1.0) &lt; 1e-12:
+        return 1 / (k + 1)
+    return (1 - rho) * rho**k / (1 - rho ** (k + 1))
+
+
+def drift_ppm(offset_start_us: float, offset_end_us: float, seconds: float) -&gt; float:
+    return (offset_end_us - offset_start_us) / seconds
+
+
+def capture_gbps(pps: float, snaplen: int, overhead: int = 64) -&gt; float:
+    return pps * (snaplen + overhead) * 8 / 1_000_000_000
+
+
+print(f&quot;p_block_r095_k10={blocking_probability(0.95, 10):.4f}&quot;)
+print(f&quot;drift_ppm={drift_ppm(10.0, -4.0, 60.0):.3f}&quot;)
+print(f&quot;capture_gbps={capture_gbps(250_000, 128):.3f}&quot;)
+</code></pre>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">p_block_r095_k10=0.0694
+drift_ppm=-0.233
+capture_gbps=0.384
+</code></pre>
+<p>Les formules sont des ordres de grandeur : la probabilité de blocage suppose Poisson et un service exponentiel ; la dérive en ppm se calcule sur l'évolution de l'offset, pas sur sa valeur absolue ; le débit de capture inclut un en-tête de capture forfaitaire à ajuster selon l'outil et le snaplen.</p>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-c.html"><small>Chapitre précédent</small>← Annexe C — Bibliographie et sources</a><a class="next" href="annexe-e.html"><small>Chapitre suivant</small>Annexe E — Corrigés des TP, ateliers et examen →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

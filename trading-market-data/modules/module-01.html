@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,9 +505,352 @@ body.drawer-open{overflow:hidden}
 <p>Le <strong>market data</strong> comprend des snapshots et des incréments : meilleures limites, profondeur, trades, statuts de session, indices, données de référence. Les messages sont souvent numérotés par séquence ; un gap doit être détecté et récupéré par snapshot ou replay. La <strong>fraîcheur</strong> compte : un prix vieux de 500 ms peut être inutilisable même s'il est techniquement valide.</p>
 <p>La <strong>latence</strong> d'un système de trading se décompose en : propagation réseau, ingestion, décodage, mise à jour du carnet, décision, contrôles de risque, sérialisation, envoi, attente de l'accusé et exécution. Le <strong>tick-to-trade</strong> mesure le temps entre la réception d'un tick et l'envoi de l'ordre ; il ne inclut pas la latence de l'exchange ni l'exécution. Le <strong>round-trip</strong> inclut l'aller-retour vers la venue. Ces métriques doivent être définies précisément et mesurées avec des horloges cohérentes.</p>
 <p>La <strong>colocation</strong> réduit la propagation ; le <strong>cloud</strong> apporte l'élasticité mais ajoute de la virtualisation et de la variabilité. Les architectures hybrides sont courantes : recherche et backtest dans le cloud, exécution colocalisée. Le choix dépend du budget de latence, des exigences de conformité, du coût et de la capacité de l'équipe.</p>
+<h3 id="microstructure-carnet-liquidite-et-decouverte-de-prix">Microstructure : carnet, liquidité et découverte de prix</h3>
+<p>Le <strong>carnet d'ordres limite</strong> (limit order book, LOB) est la structure centrale des marchés électroniques en continu. Il agrège les intentions d'achat et de vente par prix, et le moteur d'appariement applique une règle de priorité (prix, puis temps, parfois taille ou contrepartie). Le <strong>spread</strong> bid-ask rémunère la fourniture de liquidité et l'inventaire du market maker ; la <strong>profondeur</strong> visible à chaque niveau renseigne sur la capacité à absorber un flux. Un carnet n'est pas une photo statique : c'est un système dynamique où chaque annulation, chaque exécution et chaque insertion modifie l'équilibre. Le prix affiché n'est donc qu'un point de consensus local, pas une vérité économique.</p>
+<p>La distinction entre <strong>liquidité visible</strong> et <strong>cachée</strong> est structurante : icebergs, pegged et dark pools exécutent sans afficher toute leur taille. La <strong>sélection adverse</strong> frappe le fournisseur de liquidité exécuté quand le prix bouge contre lui, d'où un spread plus large et des tailles réduites en cas de volatilité ou d'incertitude. Le <strong>flux informé</strong> ne se lit pas dans FIX ; on l'infère par les corrélations entre trades, carnet et mouvements ultérieurs.</p>
+<p>La <strong>fragmentation</strong> répartit la liquidité entre bourses, MTF, dark pools et internalisateurs. Le <strong>routage intelligent</strong> (SOR) choisit la venue selon prix, taille, frais, probabilité de fill et latence. Un ordre routé n'est pas atomique : une exécution multi-venues peut laisser une position partiellement couverte (<strong>risque de legging</strong>). Le prix consolidé (NBBO ou équivalent) est une construction, jamais une garantie d'exécution simultanée.</p>
+<p>Les <strong>enchères</strong> (ouverture, clôture, suspension) accumulent les ordres puis calculent un prix d'équilibre maximisant le volume exécutable, avec allocation par priorité et pro rata. Les <strong>halts</strong> et <strong>LULD</strong> imposent bandes de prix et pauses ; le carnet peut être gelé ou rouvert par enchère. Le statut de session est donc une donnée de premier ordre.</p>
+<h3 id="typologie-des-venues-et-modeles-dexecution">Typologie des venues et modèles d'exécution</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de venue</th>
+<th>Visibilité</th>
+<th>Priorité / appariement</th>
+<th>Latence typique</th>
+<th>Usage principal</th>
+<th>Risques spécifiques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bourse électronique lit</td>
+<td>Carnet visible</td>
+<td>Prix-temps</td>
+<td>Faible à très faible</td>
+<td>Découverte de prix, exécution</td>
+<td>Fragmentation, latence, frais</td>
+</tr>
+<tr>
+<td>Dark pool / MTF dark</td>
+<td>Carnet caché</td>
+<td>Prix-temps, midpoint</td>
+<td>Faible</td>
+<td>Réduction d'impact</td>
+<td>Liquidité incertaine, contrôle de contrepartie</td>
+</tr>
+<tr>
+<td>Internaliste / SI</td>
+<td>Flux client</td>
+<td>Contrepartie maison</td>
+<td>Faible</td>
+<td>Exécution retail, flux non informé</td>
+<td>Conflit d'intérêt, qualité de prix</td>
+</tr>
+<tr>
+<td>ECN / ATS</td>
+<td>Carnet visible ou semi</td>
+<td>Variable</td>
+<td>Faible</td>
+<td>Collecte de liquidité</td>
+<td>Réglementation locale, règles d'accès</td>
+</tr>
+<tr>
+<td>RFQ / plateforme de demande</td>
+<td>Cotation sur demande</td>
+<td>Négociation</td>
+<td>Moyenne</td>
+<td>Produits OTC, tailles importantes</td>
+<td>Latence de réponse, fuite d'information</td>
+</tr>
+<tr>
+<td>Enchère périodique</td>
+<td>Carnet pré-enchère</td>
+<td>Prix d'équilibre, pro rata</td>
+<td>Non critique</td>
+<td>Ouverture/clôture, marchés peu liquides</td>
+<td>Complexité de l'allocation, horaires</td>
+</tr>
+<tr>
+<td>Marché de détail / dark pool régulé</td>
+<td>Flux agrégé</td>
+<td>Meilleure exécution</td>
+<td>Faible</td>
+<td>Exécution client</td>
+<td>Meilleure exécution, transparence</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le choix d'une venue combine <strong>frais</strong> (maker/taker, rebates, données, connectivité), <strong>latence</strong>, <strong>profondeur</strong>, <strong>taux de fill</strong>, <strong>conformité</strong> et <strong>risque de contrepartie</strong>. Modélisez le coût total par exécution, pas seulement le spread affiché : un post-only qui devient taker ou un ordre caché peut coûter plus cher qu'il n'y paraît.</p>
+<h3 id="types-dordres-semantique-priorite-et-pieges">Types d'ordres : sémantique, priorité et pièges</h3>
+<ul>
+<li><strong>Market</strong> : exécute au mieux disponible, sans limite de prix. Risque de balayage du carnet, de slippage extrême en cas de liquidité mince ou de gap. À interdire ou encadrer par des limites de prix et de quantité, surtout en ouverture et en volatilité.</li>
+<li><strong>Limit</strong> : prix maximal à l'achat, minimal à la vente. Peut rester au carnet ; la priorité dépend du prix puis du temps. Un prix hors tick size ou hors bande est rejeté par la venue.</li>
+<li><strong>Stop</strong> et <strong>stop-limit</strong> : se déclenche sur un prix de référence (dernier trade, bid/ask) puis devient market ou limit. Le risque est le <strong>gap</strong> : le prix de déclenchement peut être traversé sans exécution au niveau espéré. Le stop-limit peut ne jamais s'exécuter dans un marché en chute libre.</li>
+<li><strong>Iceberg / réserves</strong> : affiche une pointe et recharge à mesure des exécutions. La partie cachée perd souvent la priorité et peut être détectée par les participants ; le paramétrage de la pointe est un arbitrage entre discrétion et risque d'exécution.</li>
+<li><strong>Pegged</strong> : le prix suit une référence (bid, ask, midpoint) avec un décalage. Le risque est le <strong>repricing</strong> en rafale et l'explosion du débit de messages ; il faut un throttle et une politique de déconnexion.</li>
+<li><strong>Post-only</strong> : refuse de devenir taker ; si le prix croise, l'ordre est rejeté ou repricé selon la venue. Utile pour garantir le rôle de maker, mais peut créer des rejets massifs en marché rapide.</li>
+<li><strong>IOC / FOK</strong> : Immediate-Or-Cancel exécute ce qui est possible puis annule le reste ; Fill-Or-Kill exige une exécution totale immédiate. Attention aux <strong>partiels</strong> et à la gestion des reliquats dans les stratégies.</li>
+<li><strong>GTD / GTT / GTC</strong> : durée de vie explicite. Un GTC peut survivre à la session mais être purgé par la venue ; il faut réconcilier après chaque journée.</li>
+<li><strong>Ordres conditionnels et paniers</strong> : dépendent d'un événement ou d'un lot ; leur sémantique est propriétaire et doit être testée venue par venue.</li>
+</ul>
+<h3 id="participants-et-contraintes-operationnelles">Participants et contraintes opérationnelles</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Objectif</th>
+<th>Horizon</th>
+<th>Sensibilité latence</th>
+<th>Contraintes dominantes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Market maker</td>
+<td>Fournir la liquidité, capturer le spread</td>
+<td>Intraday, secondes à minutes</td>
+<td>Très forte</td>
+<td>Inventaire, marge, obligations de cotation, sélection adverse</td>
+</tr>
+<tr>
+<td>HFT / prop</td>
+<td>Arbitrage, market making, signal court terme</td>
+<td>Microsecondes à secondes</td>
+<td>Extrême</td>
+<td>Coût technique, risk limits, conformité, accès</td>
+</tr>
+<tr>
+<td>Hedge fund / asset manager</td>
+<td>Alpha, exécution de flux</td>
+<td>Minutes à jours</td>
+<td>Moyenne</td>
+<td>Impact, TCA, meilleure exécution, frais</td>
+</tr>
+<tr>
+<td>Broker</td>
+<td>Exécuter pour le client</td>
+<td>Variable</td>
+<td>Moyenne</td>
+<td>Meilleure exécution, ségrégation, reporting</td>
+</tr>
+<tr>
+<td>Trésorerie / corporate</td>
+<td>Couverture, gestion de risque</td>
+<td>Jours à mois</td>
+<td>Faible</td>
+<td>Contrepartie, comptabilité, conformité</td>
+</tr>
+<tr>
+<td>Opérateur de marché</td>
+<td>Organiser le marché, diffuser les données</td>
+<td>Continu</td>
+<td>Forte</td>
+<td>Stabilité, équité, réglementation, capacité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque participant impose des contraintes propres : <strong>repricing</strong> et latence pour le market maker, <strong>preuves TCA</strong> pour l'asset manager, <strong>audit trail</strong> et ségrégation pour le broker, <strong>capacité</strong> et <strong>équité</strong> pour l'opérateur. Un système conçu pour un seul profil est rarement extensible aux autres.</p>
+<h3 id="cycle-de-vie-detaille-dun-ordre">Cycle de vie détaillé d'un ordre</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>État</th>
+<th>Signification</th>
+<th>Événements d'entrée</th>
+<th>Événements de sortie</th>
+<th>Notes de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Draft / Intent</td>
+<td>Intention interne, pas encore envoyée</td>
+<td>Décision, contrôle pré-trade</td>
+<td>Envoi ou abandon</td>
+<td>Doit porter un identifiant interne stable</td>
+</tr>
+<tr>
+<td>PendingNew</td>
+<td>Envoyé, accusé non reçu</td>
+<td>Envoi FIX/OUCH</td>
+<td>Ack, Reject, timeout</td>
+<td>Retry idempotent avec même ClOrdID</td>
+</tr>
+<tr>
+<td>New / Accepted</td>
+<td>Accepté par la venue</td>
+<td>ExecutionReport(New)</td>
+<td>Fill, Cancel, Replace, Expire</td>
+<td>OrderID venue à conserver</td>
+</tr>
+<tr>
+<td>PartiallyFilled</td>
+<td>Exécution partielle</td>
+<td>ExecutionReport(Partial)</td>
+<td>Fill total, Cancel, Replace</td>
+<td>Cumul quantité exécutée et reste</td>
+</tr>
+<tr>
+<td>Filled</td>
+<td>Quantité totale exécutée</td>
+<td>Dernier fill</td>
+<td>Aucun</td>
+<td>Position et PnL mis à jour</td>
+</tr>
+<tr>
+<td>PendingCancel</td>
+<td>Annulation envoyée</td>
+<td>CancelRequest</td>
+<td>Canceled, Reject, Fill</td>
+<td>Course entre fill et cancel</td>
+</tr>
+<tr>
+<td>PendingReplace</td>
+<td>Amendement envoyé</td>
+<td>ReplaceRequest</td>
+<td>Replaced, Reject</td>
+<td>Vérifier que l'OrderID ne change pas</td>
+</tr>
+<tr>
+<td>Canceled / Expired / Rejected</td>
+<td>État terminal</td>
+<td>Cancel, Expire, Reject</td>
+<td>Aucun</td>
+<td>Motif et horodatage obligatoires</td>
+</tr>
+<tr>
+<td>Suspended / Halted</td>
+<td>Marché ou instrument suspendu</td>
+<td>Statut de session, halt</td>
+<td>Reprise ou expiration</td>
+<td>Ne pas envoyer d'ordre tant que suspendu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le <strong>course condition</strong> est un piège classique : un <code>CancelRequest</code> peut arriver après un fill partiel ou total. La plateforme doit accepter l'état réel de la venue (le fill gagne) et ne pas écraser la position avec une annulation locale optimiste. De même, un <code>Replace</code> peut être rejeté alors que l'ordre initial reste actif ; ne jamais supprimer l'état initial avant l'accusé de remplacement. Les identifiants doivent être <strong>uniques par jour et par session</strong>, et la correspondance <code>ClOrdID</code> interne ↔ <code>OrderID</code> venue doit être persistée avant l'envoi, pas après.</p>
+<h3 id="chaine-de-latence-horloges-et-horodatage">Chaîne de latence, horloges et horodatage</h3>
+<p>Décomposer la latence en étages mesurables est indispensable pour arbitrer. Un pipeline typique comporte : réception NIC (capture matérielle), pile réseau et noyau, ingestion/conversion, décodage, mise à jour du carnet, moteur de décision, contrôles de risque, sérialisation, envoi NIC, propagation, appariement venue, retour d'exécution. Chaque étage a une latence médiane et une <strong>queue</strong> (p99, p99.9) très différente. Un budget qui ne considère que la médiane masque les incidents.</p>
+<p>Les <strong>horloges</strong> sont une source d'erreur majeure. NTP offre une précision de l'ordre de la milliseconde à la dizaine de millisecondes, insuffisante pour comparer des timestamps de venues à la microseconde. PTP (IEEE 1588) avec grandmaster dédié et switches boundary/transparent atteint la submicroseconde en colocation. Surveillez <strong>offset</strong>, <strong>skew</strong>, fréquence et sauts d'horloge ; documentez la source et l'incertitude.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étage</th>
+<th>Source de latence</th>
+<th>Facteur de variabilité</th>
+<th>Mesure recommandée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Réseau entrant</td>
+<td>Propagation, fibres, switching</td>
+<td>Distance, congestion, microbursts</td>
+<td>Timestamp NIC, sondes PTP</td>
+</tr>
+<tr>
+<td>Noyau / ingestion</td>
+<td>Syscalls, IRQ, copies mémoire</td>
+<td>Charge CPU, affinéité, noyau</td>
+<td>Compteurs matériels, traces</td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td>Format, branchements, cache</td>
+<td>Taille message, schéma, CPU</td>
+<td>Histogrammes par type</td>
+</tr>
+<tr>
+<td>Carnet</td>
+<td>Structures, allocations</td>
+<td>Profondeur, GC, contention</td>
+<td>Profilage, p99 par symbole</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td>Algorithme, données</td>
+<td>Complexité, I/O</td>
+<td>Temps CPU et wall-clock</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Règles, verrous, persistance</td>
+<td>Contention, disque</td>
+<td>Latence par règle</td>
+</tr>
+<tr>
+<td>Sortie</td>
+<td>Sérialisation, NIC, queue</td>
+<td>Backpressure, MTU</td>
+<td>Timestamp NIC sortant</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le <strong>tick-to-trade</strong> se mesure du timestamp de réception du tick (idéalement matériel) à l'émission de l'ordre. Le <strong>round-trip</strong> ajoute le réseau aller, l'appariement et le retour de l'accusé. Le <strong>tick-to-fill</strong> ajoute l'exécution. Aucune de ces métriques ne mesure la latence perçue par l'utilisateur final, qui inclut la décision humaine ou amont, la file d'attente de la passerelle et la confirmation UI. Définissez chaque métrique dans un glossaire versionné et mesurez-les avec la même base temporelle.</p>
+<h3 id="regulation-conformite-et-obligations">Régulation, conformité et obligations</h3>
+<p>Les exigences varient par juridiction, mais un socle revient. <strong>MiFID II / MiFIR</strong> en Europe impose la meilleure exécution, la transparence, la déclaration des transactions, la conservation des enregistrements, la synchronisation des horloges (avec des tolérances selon l'activité), des contrôles pré-trade et un kill switch pour les membres de marché, ainsi que des tests algorithmiques documentés. <strong>RTS 6</strong> précise les exigences de contrôle et de gouvernance pour les firmes d'investissement. <strong>RTS 27/28</strong> encadrent la publication de données de qualité d'exécution. Aux États-Unis, la <strong>Reg NMS</strong> structure la fragmentation et la meilleure exécution, et la <strong>Rule 15c3-5</strong> (market access) exige des contrôles de risque pré-trade pour l'accès direct.</p>
+<p>La conformité est un <strong>produit du système</strong> : chaque ordre, amendement, annulation, rejet, contrôle et changement de configuration doit être horodaté, attribuable et conservé selon la durée légale. Les <strong>journaux d'audit</strong> doivent être immuables ou scellés et protégés contre les modifications.</p>
+<h3 id="tca-impact-de-marche-et-couts">TCA, impact de marché et coûts</h3>
+<p>L'analyse <strong>TCA</strong> décompose le coût : spread payé, slippage vs arrivée/VWAP/TWAP/close, impact temporaire et permanent, frais et coût d'opportunité. L'<strong>implementation shortfall</strong> compare le prix de décision au prix moyen exécuté, ordres non exécutés valorisés au prix final. VWAP et TWAP sont des benchmarks de participation, manipulables si la stratégie influence le volume ; l'arrival price est plus fidèle à la décision mais sensible à la volatilité.</p>
+<p>L'<strong>impact de marché</strong> croît avec la participation au volume et la taille relative à la liquidité. Mesurez la <strong>participation</strong>, le <strong>taux de fill</strong>, le <strong>temps de complétion</strong>, le <strong>slippage réalisé</strong> et la <strong>réversion post-trade</strong>. Un TCA honnête compare des distributions et des contre-factuels, et documente source de prix, fenêtre et filtres.</p>
+<h3 id="donnees-de-reference-et-referentiels">Données de référence et référentiels</h3>
+<p>Les <strong>données de référence</strong> comprennent l'identité de l'instrument (ISIN, CUSIP, SEDOL, FIGI, ticker local, MIC), la classe d'actif, la devise, la place de cotation, le tick size, le lot size, les horaires et calendriers, les bandes de prix, les frais, les corporate actions et les mappings entre identifiants. Le <strong>symbologue</strong> est un point de défaillance fréquent : un ticker peut être réutilisé, un ISIN couvrir plusieurs lignes, un MIC désigner une plateforme ou un segment. Il faut une <strong>golden source</strong> et un rapprochement avec les référentiels des venues. Calendriers et <strong>corporate actions</strong> (split, dividende, fusion) doivent être <strong>versionnés</strong> avec une date d'effet pour rendre les calculs historiques reproductibles.</p>
+<h3 id="colocation-cloud-et-topologie">Colocation, cloud et topologie</h3>
+<p>La <strong>colocation</strong> place les serveurs près des moteurs de la venue (fibres dédiées, switches faible latence, PTP), réduisant la propagation à quelques microsecondes au prix du coût, de l'espace, du refroidissement et de la sécurité physique. La <strong>redondance</strong> (cages, fibres, switches) évite le point unique de défaillance mais complique la cohérence entre chemins.</p>
+<p>Le <strong>cloud</strong> apporte élasticité et présence mondiale, mais virtualisation, partage réseau et variabilité augmentent la latence et sa <strong>queue</strong>. Les architectures <strong>hybrides</strong> combinent cloud pour la recherche et colocation/bare metal pour l'exécution et le market data critique. Documentez les <strong>domaines de défaillance</strong>, les chemins réseau et les procédures de bascule ; un plan de reprise non testé pour la cohérence des sessions et séquences est une fausse assurance.</p>
 <h2 id="11-modele-de-capacite">1.1 Modèle de capacité</h2>
 <p>Pour dimensionner, estimez par venue : nombre de symboles, taux de mises à jour, taille moyenne des messages, taille des pics, durée de la session, rétention. Le débit en octets/s est <code>messages/s × octets/message</code>. Le stockage quotidien est <code>débit × durée de session</code>, auquel il faut ajouter les réplicas, les index, les snapshots et la compression. Un facteur de pic de 3 à 10 est fréquent ; ne dimensionnez pas sur la moyenne.</p>
 <p>Le <strong>budget de latence</strong> doit être décomposé et versionné. Exemple : 100 µs de réseau, 20 µs d'ingestion, 10 µs de décodage, 15 µs de carnet, 20 µs de décision, 10 µs de risk, 15 µs de sortie, 10 µs de marge, soit 200 µs. Ce budget sert à arbitrer un composant, pas à promettre une latence commerciale.</p>
+<h3 id="formulation-complete-du-dimensionnement">Formulation complète du dimensionnement</h3>
+<p>Le calcul de capacité doit expliciter toutes les hypothèses :</p>
+<ul>
+<li><strong>Débit nominal</strong> : <code>Σ (mises à jour/s par flux)</code> pour chaque venue, chaque canal (données, exécutions, statuts) et chaque environnement (production, replay, test).</li>
+<li><strong>Facteur de pic</strong> : multiplicateur appliqué au nominal pour couvrir les ouvertures, les annonces macroéconomiques, les rafales d'annulations et les incidents de venue. Un facteur de 3 à 10 est courant ; mesurez-le sur vos propres histogrammes par minute plutôt que de recopier une valeur.</li>
+<li><strong>Taille de message</strong> : taille moyenne et taille p99. Pour un encodage binaire à longueur variable, la taille moyenne cache les messages exceptionnels ; dimensionnez sur la bande passante p99.</li>
+<li><strong>Rétention</strong> : jours en ligne, mois en archive et en cold storage, avec coûts de stockage et de restauration.</li>
+<li><strong>Réplication</strong> : copies synchrones/asynchrones, index, snapshots et métadonnées ; facteur 2 à 3 sur le stockage brut.</li>
+<li><strong>Compression</strong> : ratio réel mesuré par flux (zstd pour le compromis, snappy pour la vitesse) ; coût CPU à l'écriture et à la lecture.</li>
+<li><strong>Marge opérationnelle</strong> : capacité pour absorber panne de réplica, rejeu ou migration ; visez 50 à 70 % d'utilisation nominale.</li>
+</ul>
+<p>La <strong>loi de Little</strong> relie le nombre d'éléments dans un système à l'arrivée et au temps de séjour : <code>L = λ × W</code>. Dans un pipeline, si le débit d'arrivée dépasse durablement le débit de service, les files croissent sans limite et la latence explose. Le taux d'utilisation <code>ρ = λ / μ</code> doit rester nettement inférieur à 1 ; à <code>ρ = 0,9</code>, les temps d'attente deviennent très sensibles aux rafales. Mesurez la <strong>profondeur des files</strong> par étage, pas seulement le débit global.</p>
+<h3 id="budget-de-latence-construction-et-mesure">Budget de latence : construction et mesure</h3>
+<p>Un budget de latence est un <strong>contrat entre composants</strong>. On le construit en partant de l'objectif global (par exemple 200 µs tick-to-trade au p99), en allouant des enveloppes par étage, puis en mesurant chaque étage avec la même base temporelle. Il faut distinguer :</p>
+<ul>
+<li><strong>Médiane, p99/p99.9 et jitter</strong> : la médiane décrit le chemin, la queue reflète interruptions, garbage collector, contention, défauts de page et congestion.</li>
+<li><strong>Débit maximal soutenable</strong> : charge à laquelle p99 reste dans le budget, distincte du pic ponctuel.</li>
+</ul>
+<p>Les pièges classiques sont : horloges non synchronisées, temps d'attente en file non déclaré, télémétrie trop coûteuse, mesure à vide ou comparaison d'étages différents. Versionnez le budget avec sa configuration et testez-le en charge réaliste.</p>
+<h3 id="exercice-complementaire-capacite-avec-replicas-compression-et-file">Exercice complémentaire — capacité avec réplicas, compression et file</h3>
+<pre><code class="language-python">from __future__ import annotations
+
+feeds = [
+    {&quot;venue&quot;: &quot;XNAS&quot;, &quot;updates_per_s&quot;: 90_000, &quot;msg_bytes&quot;: 80},
+    {&quot;venue&quot;: &quot;XEUR&quot;, &quot;updates_per_s&quot;: 45_000, &quot;msg_bytes&quot;: 64},
+]
+session_seconds = int(6.5 * 3600)
+peak_factor = 4
+replicas = 2
+compression_ratio = 3
+target_utilization = 0.7
+
+total_peak_pps = 0
+for feed in feeds:
+    peak_pps = feed[&quot;updates_per_s&quot;] * peak_factor
+    peak_bytes_s = peak_pps * feed[&quot;msg_bytes&quot;]
+    daily_gb_raw = peak_bytes_s * session_seconds / 1_000_000_000
+    daily_gb_stored = daily_gb_raw * replicas / compression_ratio
+    total_peak_pps += peak_pps
+    print(
+        f&quot;{feed['venue']}: peak_pps={peak_pps:,} peak_mbps={peak_bytes_s * 8 / 1e6:.1f} &quot;
+        f&quot;go_jour_brut={daily_gb_raw:.1f} go_jour_stocke={daily_gb_stored:.1f}&quot;
+    )
+
+service_pps = total_peak_pps / target_utilization
+queue_delay_ms = 1_000 / (service_pps - total_peak_pps)
+print(f&quot;peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f}&quot;)
+print(f&quot;attente_file_moyenne_ms={queue_delay_ms:.3f}&quot;)
+</code></pre>
+<p><strong>Lecture</strong> : avec un facteur de pic de 4, le débit de pointe atteint <code>540 000</code> messages/s et le stockage quotidien est divisé par environ 6 après réplication/compression. La file <code>1 / (μ - λ)</code> explose quand la marge de service se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.</p>
 <h2 id="12-tp-1-modele-de-flux-et-budget">1.2 TP 1 — Modèle de flux et budget</h2>
 <p><strong>Objectif</strong> : calculer le débit, la bande passante, le stockage quotidien et vérifier un budget de latence.</p>
 <pre><code class="language-python">from __future__ import annotations

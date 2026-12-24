@@ -17,11 +17,117 @@ Le **multicast** permet à un émetteur de servir de nombreux abonnés via un ar
 
 Le **carnet d'ordres** contient des niveaux de prix avec des quantités. Les messages peuvent être des ajouts, modifications, suppressions, exécutions ou trades. Les prix doivent être représentés de façon exacte (entiers en ticks ou décimales), pas en flottants approximatifs. Les quantités et les identifiants doivent être validés. Un carnet peut être **conflated** (agrégé) ou **full depth** ; le niveau de détail dépend de l'usage.
 
+### Canaux, protocoles et types de flux
+
+Un flux de market data de production n'est pas un tuyau unique : il combine plusieurs **canaux** avec des sémantiques et des cadences différentes.
+
+| Canal | Contenu | Cadence | Ordre / séquence | Usage critique |
+| --- | --- | --- | --- | --- |
+| Snapshot initial | État complet du carnet, des statuts, des références | À la demande ou périodique | Numéro de séquence associé | Amorçage et récupération |
+| Incréments L2 | Meilleures limites, niveaux agrégés | Événementiel | Séquence par canal | Top-of-book, profondeur agrégée |
+| Incréments MBO | Ajout/modification/suppression d'ordre individuel | Événementiel | Séquence par canal | Reconstruction niveau ordre, files |
+| Trades et exécutions | Prix, quantité, side agresseur, identifiants | Événementiel | Séquence ou horodatage | VWAP, TCA, marquage |
+| Statuts de session | Ouverture, pause, reprise, clôture, halt | Rare | Séquence | Décision d'envoi, gestion des ordres |
+| Données de référence | Symbole, tick size, lot, devise, calendrier | Journalière / à chaud | Version | Validation des ordres et calculs |
+| Indices et synthétiques | Indices, VWAP, cours de référence | Périodique | Horodatage | Benchmarks, dérivés |
+| News / événements | Annonces, suspensions, corporate actions | Ad hoc | Horodatage | Contexte, risque |
+
+Les protocoles varient : **FIX** pour les snapshots ou les flux lents, **SBE** pour les flux binaires à schéma, **ITCH** ou protocoles propriétaires pour le multicast, **WebSocket/HTTP** pour la distribution externe ou les outils. Le choix n'est pas seulement technique : il dépend des **droits de redistribution**, du **contrat de niveau de service**, de la **capacité de rejeu** et de l'**observabilité**. Un flux WebSocket pratique pour un dashboard n'est pas adapté au chemin de décision d'une stratégie latence-sensible.
+
+### Snapshots et incréments : mécanique de synchronisation
+
+La reconstruction correcte d'un carnet à partir d'un snapshot et d'incréments suit une procédure précise :
+
+1. **Souscrire aux incréments** (ou les bufferiser localement) avant de demander le snapshot, sinon des messages entre la photo et l'abonnement sont perdus.
+2. **Recevoir le snapshot** avec son numéro de séquence `S_snap` (ou son timestamp/offset de journal) et l'état des statuts.
+3. **Bufferiser** tous les incréments reçus pendant le transfert, puis **écarter** ceux dont la séquence est antérieure ou égale à `S_snap` (déjà inclus dans le snapshot) et appliquer strictement ceux de `S_snap+1` à la suite.
+4. **Détecter un trou** entre `S_snap` et le premier incrément bufferisé : si le snapshot ne couvre pas la séquence attendue, il est **périmé** ou le flux a un gap ; recommencer ou demander un nouveau snapshot.
+5. **Valider** l'état obtenu : spread non croisé, quantités positives, niveaux cohérents, nombre d'ordres attendu, checksum si fourni.
+6. **Basculer atomiquement** le carnet reconstruit vers les consommateurs, sans exposer un état intermédiaire.
+
+Les pièges sont nombreux : un snapshot **partiellement appliqué** exposé aux stratégies, un snapshot plus ancien que le premier incrément, un incrément appliqué deux fois après bascule, ou un changement de session qui invalide les séquences. Le snapshot doit être **versionné** et **immutable** pendant la reconstruction ; toute mise à jour pendant ce temps va dans un journal ou un buffer. Si le snapshot est demandé via un canal différent (TCP) de celui des incréments (multicast), leurs horloges et séquences peuvent diverger : documentez le mécanisme de synchronisation fourni par la venue et testez la fenêtre de recouvrement.
+
+Le **snapshot de secours** (snapshot plus ancien + replay de journal) est souvent plus rapide et plus fiable qu'un snapshot à chaud en pleine rafale. Conservez un journal local des incréments avec leurs séquences, et sachez jusqu'où vous pouvez rejouer. Un snapshot sans numérotation exploitable est difficile à valider : préférez les venues qui fournissent une séquence de référence ou un identifiant de vue.
+
+### Multicast : adhésion, arbre et pertes
+
+Le **multicast IP** diffuse un paquet d'une source vers un groupe d'abonnés. Au niveau réseau, l'adhésion se fait par **IGMP** côté hôte (ou MLD en IPv6) et par **PIM** (PIM-SM, PIM-SSM, bidirectionnel) dans le réseau. L'arbre de distribution duplique les paquets seulement aux branches où des récepteurs se sont inscrits. Ce modèle optimise la bande passante de l'émetteur mais introduit des points d'échec et des comportements spécifiques :
+
+- **Perte de paquets** : UDP ne retransmet pas. Une perte crée un gap de séquence, parfois plusieurs messages perdus dans le même paquet ou dans une rafale.
+- **Désordre** : plusieurs chemins, réplication ou équilibrage peuvent livrer les paquets hors ordre ; le récepteur doit bufferiser par séquence.
+- **Duplication** : un même paquet peut arriver deux fois (redondance réseau, retransmission applicative) ; il faut dédupliquer.
+- **Filtrage et fan-out** : un abonné qui rejoint le groupe trop tard ne reçoit pas l'historique ; il doit obtenir un snapshot.
+- **MTU et fragmentation** : des messages plus grands que la MTU sont fragmentés au niveau IP ; une perte d'un fragment perd tout le datagramme. Préférez des messages bornés et testez la taille maximale.
+- **Buffer socket et ring NIC** : un consommateur trop lent fait déborder le buffer noyau ou le ring ; les paquets sont silencieusement perdus. Surveillez les compteurs de drops et adaptez la taille des buffers, le nombre de queues et l'affinité CPU.
+
+Pour l'**observabilité**, instrumentez : compteurs de paquets par flux, gaps par séquence, drops NIC/socket, latence de réception, débit par canal. Un flux multicast sans métriques de perte est ingérable : vous ne verrez le problème qu'au moment où un carnet sera faux.
+
+### Conflation, agrégation et profondeur
+
+La **conflation** consiste à ne conserver que la dernière valeur d'un symbole ou d'un niveau pendant une fenêtre, au lieu de transmettre chaque mise à jour. Elle réduit la bande passante et la charge CPU, mais introduit une **perte d'information** : les trades intermédiaires, l'ordre des mises à jour et les variations de profondeur disparaissent. Pour un flux de cotation, une conflation par symbole à 10 ms peut suffire à un dashboard ; pour une stratégie de market making ou un calcul de file d'attente, elle est inacceptable.
+
+Il faut distinguer :
+
+- **Top-of-book** : meilleur bid/ask et quantités. Peu coûteux, mais insuffisant pour estimer la liquidité réelle ou l'impact.
+- **L2 agrégé** : niveaux de prix avec quantité totale. Compact, adapté au routage et à l'estimation de profondeur ; ne permet pas de savoir combien d'ordres composent un niveau ni leur âge.
+- **MBO (market by order)** : chaque ordre individuel avec identifiant, priorité d'arrivée et quantité. Permet de reconstruire la file, de simuler des exécutions et d'étudier la microstructure ; beaucoup plus volumineux et sensible aux gaps.
+- **Conflation côté venue ou côté abonné** : si la venue conflate, l'information est perdue avant vous ; si vous conflatez localement, vous maîtrisez la politique mais vous payez le débit d'entrée.
+
+La conflation doit être **déclarée dans le contrat de données** : fenêtre, clé (symbole, niveau), politique en cas de rafale, timestamp conservé (dernier événement ou début de fenêtre), et impact sur les séquences. Ne mélangez jamais des messages conflátés et des messages d'exécution dans un même calcul de VWAP sans documenter la source.
+
+### Algorithmes de carnet et structures de données
+
+Un carnet **L2** peut être représenté par deux dictionnaires `prix -> quantité` (bid et ask), avec un accès au meilleur niveau par tri ou par structure ordonnée. Les opérations sont : insertion/mise à jour d'un niveau, suppression, lecture du meilleur, itération des `k` meilleurs niveaux, calcul de volume cumulé. En Python, un dictionnaire donne O(1) pour l'accès mais le meilleur niveau exige un tri O(n log n) ou une structure triée ; en C++/Rust, une carte ordonnée, un arbre ou un tas indexé donne O(log n) ou O(1) amorti. Le choix dépend de la latence cible, de la profondeur et du langage.
+
+Un carnet **MBO** ajoute une table `order_id -> (prix, côté, quantité, priorité, timestamp)` et des index par prix. Les événements `add`, `modify`, `delete`, `execute` doivent être appliqués avec validation : un `delete` sur un ordre inconnu, un `execute` supérieur à la quantité restante, un `add` avec un identifiant déjà présent sont des signaux d'incohérence. Pour les files d'attente, il faut préserver l'ordre d'arrivée des ordres au même prix ; un simple agrégat L2 ne le permet pas.
+
+Les erreurs classiques sont : utiliser des flottants pour les prix (arrondis, comparaisons d'égalité), oublier de supprimer un niveau quand la quantité tombe à zéro, appliquer un `modify` comme une suppression/insertion et perdre la priorité, mélanger les unités (centimes vs unités, ticks vs prix), ou copier le carnet pour un consommateur sans isolation (mutation concurrente). Utilisez des **entiers en ticks** ou des décimaux exacts, normalisez les unités à l'ingestion, et documentez la convention de prix.
+
+### Arbitrage de sources et redondance
+
+De nombreuses plateformes reçoivent le même marché par deux sources : un flux **A** et un flux **B** (deux lignes, deux fournisseurs, deux chemins réseau), ou un flux **primaire** et un flux **de secours**. L'arbitrage consiste à choisir la source qui alimente le carnet de décision, à détecter les divergences et à basculer selon une politique explicite.
+
+Une politique robuste combine : **santé** (fraîcheur, gaps, débit, erreurs de parsing), **cohérence** (comparaison des meilleures limites, des séquences, des trades), **hystérésis** (ne pas basculer pour un écart transitoire d'un message), **hystérésis de retour** (attendre une stabilité avant de revenir à la source primaire), et **journalisation** de chaque bascule avec la cause et l'état des deux sources. Une bascule trop sensible crée des oscillations ; une bascule trop lente laisse la stratégie sur une source morte.
+
+Attention : deux sources peuvent différer légitimement (latence, conflation, périmètre de symboles, heure de session). Comparez ce qui est comparable et documentez les tolérances. Si les deux sources divergent durablement, ne mélangez pas leurs incréments dans le même carnet : choisissez une source et marquez l'autre comme non fiable. En cas de doute, l'état **dégradé** explicite vaut mieux qu'un carnet construit à partir de deux histoires incohérentes.
+
+### Équité, transparence et règles de marché
+
+Les opérateurs de marché imposent des règles d'**équité d'accès** : mêmes informations et mêmes latences pour tous les participants d'un même niveau de service, pas de priorité cachée, pas de données préférentielles non déclarées. La colocation, les frais et les niveaux de service doivent être publics et non discriminatoires. Pour le market data, la **licence** encadre l'usage, la redistribution, le stockage et le rejeu ; un flux acheté pour l'affichage ne peut pas toujours être utilisé pour du trading automatisé ou revendu. Vérifiez les droits avant de construire un produit.
+
+Les **throttles** et les limites de débit (messages/s, rafales, nombre de connexions) sont des règles de marché autant que des protections techniques. Les dépasser peut entraîner un ralentissement, une déconnexion ou une sanction. Les **bandes de prix** et les **disjoncteurs** (halts, LULD, seuils de volatilité) modifient la sémantique du carnet et des ordres : un ordre limite peut être rejeté hors bande, un marché peut être suspendu, les ordres non exécutés peuvent être purgés. Intégrez ces règles dans le modèle de risque et dans les tests.
+
 ## 3.1 Séquences, gaps et récupération
 
 La **latence de market data** inclut la propagation, la réception, le décodage, la mise à jour du carnet et la publication interne. La **fraîcheur** est aussi importante : un message tardif peut être appliqué après une décision et produire un ordre sur un prix obsolète. Ajoutez un timestamp de venue, un timestamp de réception et un timestamp d'application, et comparez-les.
 
 La **récupération** doit être testée : snapshot, replay, redémarrage, reconnexion, doublons, messages hors ordre. Un gap non récupéré doit rendre le carnet **indisponible** plutôt que silencieusement faux. Les consommateurs doivent pouvoir demander un snapshot ou signaler un état dégradé.
+
+### Matrice de décision face à une anomalie de séquence
+
+| Situation observée | Diagnostic probable | Action immédiate | Action de fond |
+| --- | --- | --- | --- |
+| Gap de 1 à quelques séquences | Perte de paquet UDP ou rafale | Bufferiser, demander resend/snapshot si supporté | Surveiller taux de perte, ring NIC, arbre multicast |
+| Gap large ou croissant | Session désynchronisée, source changée, arrêt/reprise | Marquer le carnet indisponible, couper la décision | Resynchroniser par snapshot, vérifier la source et les logs |
+| Message dupliqué | Redondance réseau ou rejeu | Ignorer si déjà appliqué (cache de séquences) | Corriger la topologie ou la politique de rejeu |
+| Message hors ordre | Chemins multiples ou jitter | Buffer borné par séquence, timeout de réassemblage | Investiguer QoS, réplication, désordre réseau |
+| Séquence qui recule | Reset de session ou bascule de source | Bloquer les décisions, ne pas écraser l'état | Reconstruire depuis snapshot, alerter |
+| Snapshot avec séquence antérieure | Snapshot périmé | Demander un nouveau snapshot, garder le buffer | Automatiser la validation de séquence du snapshot |
+| Timestamp dans le futur ou très ancien | Horloge non synchronisée ou source suspecte | Quarantaine, alerte | Corriger PTP/NTP, surveiller dérive et saut |
+
+La règle d'or : une anomalie de séquence n'est jamais « auto-réparée » par un `try/except` silencieux. L'état du carnet doit porter un **statut de santé** (`ok`, `buffering`, `recovering`, `unavailable`) et une **raison**, consultables par les consommateurs. Une stratégie doit pouvoir vérifier ce statut avant de prendre une décision ; à défaut, le composant de risque ou le moteur d'exécution doit refuser d'envoyer sur un carnet non sain.
+
+### Qualité de données : contrôles et métriques
+
+La qualité se mesure à plusieurs niveaux. À l'**ingestion** : taux de messages invalides, erreurs de parsing, gaps, doublons, messages hors bornes. À l'**état** : carnet croisé (meilleur bid ≥ meilleur ask), spread négatif, quantité nulle ou négative, profondeur aberrante, ordre orphelin. À la **fraîcheur** : âge du dernier message par symbole, retard par rapport à l'horodatage venue, dérive entre flux. À la **disponibilité** : temps passé en `unavailable`, temps de récupération, nombre de bascules de source.
+
+Définissez des **SLO** explicites : par exemple, au moins 99,9 % du temps un carnet sain par symbole liquide, récupération d'un gap en moins de 500 ms, taux de messages invalides inférieur à 10^-6, âge p99 inférieur à 100 ms. Ces seuils dépendent du marché et de l'usage ; l'important est de les rendre mesurables, alertables et testables. Un tableau de bord qui montre seulement le débit moyen masque les gaps et les carnets croisés.
+
+### Fraîcheur, horodatage et âge actionnable
+
+Chaque événement devrait porter au moins : timestamp **venue** (source), timestamp de **réception** (NIC ou application), timestamp d'**application** (mise à jour du carnet) et, si possible, timestamp de **publication** interne. Ces quatre temps permettent de calculer la latence de transport, la latence de traitement, l'âge du message au moment de la décision et le **délai de bout en bout**. Sans timestamp venue, vous ne pouvez pas distinguer un marché lent d'un système lent ; sans timestamp de réception fiable, vous ne pouvez pas mesurer la file.
+
+L'**âge actionnable** est l'écart entre le dernier événement reçu pour un symbole et l'instant présent (ou l'instant de décision). Un âge élevé peut être normal sur un symbole peu liquide ; il faut donc une politique par symbole et par régime de marché, avec des seuils d'alerte et de blocage. Comparez aussi l'âge du carnet à la vitesse du marché : si le prix bouge plus vite que votre temps de traitement, votre carnet est structurellement en retard, même s'il est « à jour » à quelques millisecondes près.
 
 ## 3.2 TP 3 — Reconstruire un carnet
 
@@ -72,6 +178,55 @@ print(f"gap={gap} etat={'INCOMPLET' if gap else 'OK'}")
 5. Comment mesurer la fraîcheur d'un carnet et déclencher une alerte si le marché bouge plus vite que le traitement ?
 
 **Résultat attendu** : `best_bid=10010 best_ask=10050 spread_cents=40`, les niveaux bid `[(10010, 150), (10000, 200)]`, ask `[(10050, 90)]`, `gap=(7, 7) etat=INCOMPLET`. Le gap est détecté avant d'appliquer l'événement 8 ; le carnet ne doit pas être utilisé pour décider.
+
+### Complément — carnet MBO, exécution partielle et détection d'incohérence
+
+```python
+from __future__ import annotations
+
+orders: dict[str, dict[str, int | str]] = {
+    "O1": {"side": "B", "price": 10_010, "qty": 100},
+    "O2": {"side": "S", "price": 10_030, "qty": 120},
+}
+last_seq = 10
+buffer: list[dict] = [
+    {"seq": 11, "action": "add", "id": "O3", "side": "S", "price": 10_040, "qty": 50},
+    {"seq": 12, "action": "execute", "id": "O2", "qty": 30},
+    {"seq": 13, "action": "add", "id": "O4", "side": "B", "price": 10_010, "qty": 80},
+    {"seq": 15, "action": "add", "id": "O5", "side": "S", "price": 10_020, "qty": 40},
+]
+gap = None
+for event in buffer:
+    if event["seq"] != last_seq + 1:
+        gap = (last_seq + 1, event["seq"] - 1)
+        break
+    action = event["action"]
+    if action == "add":
+        orders[event["id"]] = {
+            "side": event["side"],
+            "price": event["price"],
+            "qty": event["qty"],
+        }
+    elif action == "execute":
+        orders[event["id"]]["qty"] -= event["qty"]
+        if orders[event["id"]]["qty"] == 0:
+            del orders[event["id"]]
+    last_seq = event["seq"]
+
+levels: dict[str, dict[int, int]] = {"B": {}, "S": {}}
+for order in orders.values():
+    side = str(order["side"])
+    price = int(order["price"])
+    levels[side][price] = levels[side].get(price, 0) + int(order["qty"])
+best_bid = max(levels["B"]) if levels["B"] else None
+best_ask = min(levels["S"]) if levels["S"] else None
+crossed = best_bid is not None and best_ask is not None and best_bid >= best_ask
+print(f"ordres={sorted(orders)} niveaux_bid={sorted(levels['B'].items(), reverse=True)}")
+print(f"niveaux_ask={sorted(levels['S'].items())}")
+print(f"gap={gap} carnet_croise={crossed} etat={'INCOMPLET' if gap else 'OK'}")
+```
+
+**Lecture** : l'exécution partielle de `O2` réduit sa quantité restante sans supprimer l'ordre ; `O4` s'agrège au niveau `10 010` avec `O1`. Le trou `(14, 14)` est détecté avant `seq=15` ; le carnet est marqué incomplet et ne doit pas être utilisé, même si les niveaux affichés semblent plausibles. Si `best_bid >= best_ask`, c'est une incohérence critique : elle peut venir d'un gap, d'un ordre croisé légitime (si la venue l'autorise) ou d'un bug d'application ; dans tous les cas, alertez et bloquez la décision.
 
 ### Dépannage
 

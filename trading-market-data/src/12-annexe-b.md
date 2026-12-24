@@ -53,3 +53,76 @@ Cause racine :
 Actions préventives (propriétaire, échéance) :
 Preuves et emplacements :
 ```
+
+## B.5 Checklist de mise en production
+
+- [ ] Artefact construit une fois, signé, digest vérifié au déploiement.
+- [ ] Configuration versionnée, hash comparé à l'artefact, validation de schéma réussie.
+- [ ] Secrets référencés dans le coffre, rotation testée, aucun secret dans les logs ou images.
+- [ ] Environnements séparés, venues de test validées, parité de bibliothèques et noyau vérifiée.
+- [ ] Tests de charge ouverts avec rafales, gaps, doublons et retards exécutés.
+- [ ] Récupération de gap, reconnexion, ordre inconnu et exécution partielle testés.
+- [ ] Kill switch testé en conditions nominales et dégradées, annulations autorisées.
+- [ ] Réconciliation initiale, contrôles de complétude et sign-off prêts.
+- [ ] Supervision, alertes, dashboards, propriétaires et astreinte en place.
+- [ ] Runbook testé par une personne autre que l'auteur, commandes paramétrées.
+- [ ] Rollback exercé et chronométré avec ordres en vol et données migrées.
+- [ ] Fenêtre approuvée, communications prêtes, gel des changements appliqué.
+
+## B.6 Checklist de sécurité avant session
+
+- [ ] Identités nominatives par service, séparées par environnement et par capacité.
+- [ ] MFA active pour les opérateurs, sessions d'administration via bastion et enregistrées.
+- [ ] Market data sans droit d'envoi d'ordres ni route vers la passerelle d'ordres.
+- [ ] Risk et kill switch indépendants, protégés, état visible et journalisé.
+- [ ] Accès d'urgence scellé, alertant, temporaire et révocable.
+- [ ] Certificats et clés valides, dates d'expiration surveillées, double secret prêt.
+- [ ] Journaux d'audit actifs, protégés en intégrité, rétention conforme, accès journalisés.
+- [ ] Alertes de sécurité actives : auth, coffre, configuration, ordres hors périmètre, export.
+- [ ] Artefacts déployés issus du build signé, pas de binaire ou script non tracé.
+
+## B.7 Checklist de réconciliation de fin de session
+
+- [ ] Plus aucun nouvel ordre envoyé ; ordres ouverts listés et traités selon la politique.
+- [ ] Accusés et exécutions attendus reçus ou déclarés manquants et investigués.
+- [ ] Ensemble des `ClOrdID` locaux comparé à l'ensemble des ordres de la venue (pas seulement les totaux).
+- [ ] Quantités, prix, frais, soldes et positions comparés par compte et par instrument.
+- [ ] Chaque écart expliqué, corrigé ou accepté avec justification et propriétaire.
+- [ ] Journaux, messages bruts, configuration et versions archivés avec hash.
+- [ ] Rapport de réconciliation signé par le responsable autorisé.
+- [ ] Actions issues des écarts créées avec échéance et test de non-régression.
+
+## B.8 Modèle de preuve d'acceptation
+
+```text
+Identifiant de preuve :
+Exigence / critère :
+Environnement et topologie :
+Artefact (digest, version) :
+Configuration (hash, version) :
+Jeu de données (source, version, taille) :
+Protocole et charge (ouvert/fermé, rafales) :
+Résultat mesuré (médiane, p99, p99.9, n, fenêtre) :
+Critère et tolérance :
+Verdict (OK/KO) et justification :
+Emplacement des données brutes et de l'analyse :
+Date, auteur, relecteur :
+```
+
+## B.9 Modèle de fiche de changement
+
+```text
+Identifiant :
+Type (standard / normal / urgent) :
+Objectif et périmètre :
+Risque et impact (trading, risk, données, sécurité) :
+Fenêtre proposée et gel applicable :
+Artefact et configuration cibles :
+Vérifications avant (checks, hash, secrets) :
+Plan de test et critères de succès :
+Plan de rollback (artefact, config, données, sessions) :
+Communication (destinataires, canal, heure) :
+Approbateurs :
+Résultat observé et preuves :
+Suivi des actions :
+```

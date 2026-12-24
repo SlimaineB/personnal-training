@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -486,6 +504,208 @@ body.drawer-open{overflow:hidden}
 <p>Les <strong>sessions</strong> FIX/TCP doivent être authentifiées, chiffrées si le réseau n'est pas physiquement dédié, et protégées contre le rejeu. Utilisez des identifiants par session, des secrets stockés dans un coffre (Vault, KMS, secret manager), une rotation, et des journaux d'audit. Ne mettez jamais de credentials dans un dépôt, une image ou une variable d'environnement lisible par tous. Les logs peuvent contenir des ordres et des données sensibles : chiffrez, contrôlez l'accès, fixez la rétention.</p>
 <p>La <strong>chaîne d'approvisionnement</strong> est une cible : dépendances, images de conteneurs, firmwares, pilotes, binaires DPDK. Épinglez les versions, vérifiez les signatures, scannez les vulnérabilités, construisez de façon reproductible et testez les mises à jour hors production. Un bypass performant avec un pilote non patché est une dette de sécurité.</p>
 <p>Le <strong>déni de service</strong> peut venir d'une rafale de market data, d'un flux malformé, d'une boucle de retransmission ou d'un composant saturé. Prévoyez des limites de débit, des tailles maximales de message, des timeouts, des files bornées et un <strong>kill switch</strong> applicatif. Le kill switch doit être testé et ne doit pas dépendre du composant défaillant.</p>
+<h3 id="modele-de-menace-et-frontieres-de-confiance">Modèle de menace et frontières de confiance</h3>
+<p>Un modèle de menace utile part des <strong>actifs</strong> et des <strong>flux</strong>, pas des outils. Les actifs sont les ordres et leur intégrité, les positions et limites de risque, les données de marché, les credentials de session et les clés, le code et la configuration, les journaux d'audit, la disponibilité du service et la réputation réglementaire. Les acteurs incluent l'attaquant externe (Internet, réseau de l'exchange, fournisseur), l'insider malveillant ou négligent, la chaîne d'approvisionnement (dépendance, firmware, image, prestataire), et les défaillances de configuration ou de processus. Le risque se lit comme probabilité × impact, avec une tolérance explicite pour chaque actif.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Actif</th>
+<th>Menace principale</th>
+<th>Impact</th>
+<th>Contrôle prioritaire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordres et positions</td>
+<td>Injection, altération, rejeu</td>
+<td>Perte financière, conformité</td>
+<td>Authentification, intégrité, limites, kill switch</td>
+</tr>
+<tr>
+<td>Market data</td>
+<td>Écoute, altération, spam, perte</td>
+<td>Décision erronée, arrêt</td>
+<td>Réseau dédié ou mTLS, validation, gaps, débit</td>
+</tr>
+<tr>
+<td>Credentials et clés</td>
+<td>Vol, fuite dans logs/dépôt, usage abusif</td>
+<td>Compromission de session</td>
+<td>Coffre, rotation, portée minimale, pas d'env</td>
+</tr>
+<tr>
+<td>Code et configuration</td>
+<td>Altération de build, dépendance piégée</td>
+<td>Exécution arbitraire</td>
+<td>Build reproductible, signatures, revue, SBOM</td>
+</tr>
+<tr>
+<td>Journal d'audit</td>
+<td>Effacement, altération, fuite</td>
+<td>Non-conformité, perte de preuve</td>
+<td>Append-only, horodatage, accès restreint</td>
+</tr>
+<tr>
+<td>Disponibilité</td>
+<td>DDoS, saturation, boucle</td>
+<td>Perte d'opportunité, incident</td>
+<td>Bornes, backpressure, mode dégradé, redondance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les <strong>frontières de confiance</strong> doivent être dessinées sur le schéma : Internet ou réseau de l'exchange vers la bordure, bordure vers le réseau de données, réseau de données vers le serveur, serveur vers la NIC/VF, serveur vers le réseau de management, et pipeline de build vers la production. Chaque franchissement doit avoir un contrôle identifié : filtrage, authentification, chiffrement, journalisation, ou absence physique de route. La méthode STRIDE aide à couvrir les catégories (usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges) ; elle ne remplace pas une analyse des chemins réels et des modes de défaillance.</p>
+<h3 id="isolation-en-profondeur-du-materiel-a-lapplication">Isolation en profondeur : du matériel à l'application</h3>
+<p>L'isolation commence au matériel et descend jusqu'au processus. Au niveau physique, une baie fermée, un accès contrôlé et journalisé, un réseau de management séparé et des équipements sans accès Internet non maîtrisé réduisent la surface. Au niveau CPU et mémoire, l'isolation des cœurs (<code>isolcpus</code>, <code>nohz_full</code>), la cohérence NUMA, les hugepages et <code>mlock</code> protègent la performance mais ne remplacent pas une isolation de sécurité ; l'IOMMU protège la mémoire des accès DMA d'un périphérique compromis ou mal configuré. Sans IOMMU, un pilote ou un périphérique en VFIO peut lire et écrire la mémoire de l'hôte : c'est un risque majeur, pas un simple réglage de performance.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Mécanismes</th>
+<th>Ce que cela protège</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physique</td>
+<td>Baie, accès, alimentation, console</td>
+<td>Vol, coupure, altération</td>
+<td>Accès console partagé sans traçabilité</td>
+</tr>
+<tr>
+<td>CPU/mémoire</td>
+<td>Isolation, NUMA, mlock, hugepages</td>
+<td>Bruit, fuite de pages, performance</td>
+<td>SMT non maîtrisé, pages non verrouillées</td>
+</tr>
+<tr>
+<td>Périphérique</td>
+<td>IOMMU, VFIO, IOMMU groups, ACS</td>
+<td>DMA arbitraire, accès NIC</td>
+<td>IOMMU désactivé pour gagner des µs</td>
+</tr>
+<tr>
+<td>Noyau</td>
+<td>Namespaces, cgroups v2, capabilities, seccomp, LSM</td>
+<td>Élévation, accès ressources</td>
+<td>Profil trop large ou non testé</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td>Netns, VRF, VLAN, ACL, eBPF cgroup</td>
+<td>Mouvement latéral, fuite</td>
+<td>Management sur le même VLAN</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Utilisateur dédié, allowlist, validation, limites</td>
+<td>Injection, crash, abus</td>
+<td>Secrets en variable d'environnement</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour un composant <strong>kernel bypass</strong>, l'isolation doit être repensée : DPDK accède souvent à des périphériques via VFIO, des hugepages et des opérations privilégiées ; AF_XDP charge des programmes eBPF et ouvre des sockets spécifiques. Un processus root qui contourne la pile kernel contourne aussi une partie des contrôles réseau traditionnels (netfilter, iptables, certaines ACL locales). Compensez par un filtrage au niveau du switch ou du VF, un network namespace dédié, des capabilities minimales, un profil seccomp autorisant uniquement les appels nécessaires, et une surveillance externe du trafic. Si le fournisseur ou le pilote impose root, isolez le composant sur une machine ou une VM dédiée et documentez l'exception comme risque résiduel.</p>
+<p>Le <strong>moindre privilège</strong> se vérifie par les capacités effectives et les appels système, pas par le fichier de service. Un service <code>systemd</code> peut être durci avec <code>User=</code>, <code>Group=</code>, <code>NoNewPrivileges=yes</code>, <code>PrivateTmp=yes</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome=yes</code>, <code>RestrictAddressFamilies=</code>, <code>SystemCallFilter=</code>, <code>MemoryDenyWriteExecute=</code>, <code>LockPersonality=</code>, <code>CapabilityBoundingSet=</code>. Testez le démarrage, le chargement des pilotes, les hugepages, le timestamping et la latence après durcissement : une politique qui casse le chemin chaud ne sera pas maintenue. Pour les conteneurs, évitez <code>--privileged</code>, <code>hostPID</code>, <code>hostNetwork</code> non nécessaires et les montages importants ; un conteneur de trading n'a pas besoin de voir toute l'API Docker ni les secrets des autres services.</p>
+<h3 id="segmentation-reseau-et-plan-de-management">Segmentation réseau et plan de management</h3>
+<p>Le plan de données (market data, ordres, PTP) et le plan de management (SSH, métriques, journaux, déploiement) doivent être séparés physiquement ou par VLAN/VRF avec filtrage. Le plan de management ne doit pas être joignable depuis le plan de données, sauf pour des flux explicitement autorisés et journalisés. Le plan de données doit être en <strong>deny par défaut</strong> : seuls les couples source/destination/port nécessaires sont ouverts, et le trafic sortant est filtré lui aussi (un serveur compromis ne doit pas pouvoir exfiltrer vers Internet). Pour les flux critiques, préférez des ACL stateless sur switch ou des filtres matériels aux règles dynamiques d'un hôte qui pourraient être modifiées par une compromission locale.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Contenu</th>
+<th>Accès autorisé</th>
+<th>Contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Management</td>
+<td>SSH, Ansible, collecte, sauvegardes</td>
+<td>Bastion, comptes nominatifs</td>
+<td>MFA, journalisation, VLAN dédié</td>
+</tr>
+<tr>
+<td>Data ingest</td>
+<td>Market data multicast/unicast</td>
+<td>Flux exchange uniquement</td>
+<td>ACL, IGMP/SSM, débit, capture déclenchée</td>
+</tr>
+<tr>
+<td>Order egress</td>
+<td>Sessions FIX/TCP vers exchange</td>
+<td>Destinations et ports précis</td>
+<td>mTLS ou lien dédié, limites, kill switch</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>PTP grandmaster et switches</td>
+<td>Équipements PTP</td>
+<td>Domaine PTP, ACL, surveillance offset</td>
+</tr>
+<tr>
+<td>Build/artefacts</td>
+<td>Registry, dépôt, CI</td>
+<td>Production en pull-only</td>
+<td>Signature, scan, RBAC</td>
+</tr>
+<tr>
+<td>Out-of-band</td>
+<td>Console, alimentation</td>
+<td>Astreinte</td>
+<td>Accès physique + journal</td>
+</tr>
+</tbody>
+</table></div>
+<p>La segmentation ne doit pas créer de dépendance critique : un annuaire ou un contrôleur d'accès sur le chemin de données est un point de panne et une cible. Préférez des ACL statiques, des certificats à durée longue mais renouvelables hors ligne, et des caches locaux bornés. Vérifiez enfin la <strong>fuite de métadonnées</strong> : journaux de connexion, DNS, NTP, mises à jour automatiques ou télémétrie peuvent révéler l'activité ou créer du trafic non désiré. Désactivez ou cloisonnez ce qui n'est pas nécessaire.</p>
+<h3 id="secrets-sessions-et-journalisation">Secrets, sessions et journalisation</h3>
+<p>Les secrets (clés privées, mots de passe de session, jetons d'API) doivent être stockés dans un coffre ou un KMS, distribués avec une portée minimale et une durée de vie courte, et jamais dans un dépôt, une image de conteneur, une variable d'environnement lisible par tous, un fichier de configuration en clair ou un argument de ligne de commande (visible dans <code>ps</code>). Le processus doit lire le secret au démarrage ou à la rotation, le garder en mémoire verrouillée (<code>mlock</code>), éviter les core dumps, et l'effacer après usage. La rotation doit être testée : un secret expiré doit produire une alerte claire et une procédure de renouvellement, pas une panne silencieuse.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape du secret</th>
+<th>Bonne pratique</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Création</td>
+<td>Généré par un CSPRNG, portée par service</td>
+<td>Réutilisation entre environnements</td>
+</tr>
+<tr>
+<td>Stockage</td>
+<td>Coffre/KMS, chiffrement au repos</td>
+<td>Fichier <code>.env</code>, dépôt Git, image</td>
+</tr>
+<tr>
+<td>Distribution</td>
+<td>Identité de charge de travail, mTLS, jeton court</td>
+<td>Copie manuelle, partage par chat</td>
+</tr>
+<tr>
+<td>Utilisation</td>
+<td>Mémoire verrouillée, pas de log</td>
+<td>Argument CLI, trace d'exception</td>
+</tr>
+<tr>
+<td>Rotation</td>
+<td>Automatique, double période, testée</td>
+<td>Rotation jamais répétée</td>
+</tr>
+<tr>
+<td>Révocation</td>
+<td>Liste de révocation, alerte, audit</td>
+<td>Ancien secret encore valide</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les sessions FIX/TCP doivent être authentifiées, protégées contre le rejeu et, si le réseau n'est pas physiquement dédié, chiffrées. mTLS apporte l'authentification mutuelle et l'intégrité, mais ajoute un handshake, de la CPU et une gestion de certificats ; mesurez son coût et réutilisez les sessions. Les journaux d'audit doivent être <strong>asynchrones</strong> sur le chemin critique : l'application écrit dans un buffer borné ou un ring buffer local, un collecteur fiable exporte vers un stockage append-only ou WORM. Si le buffer est plein, choisissez explicitement entre bloquer (sécurité forte, latence impactée) et abandonner l'événement (latence préservée, preuve incomplète) ; cette décision doit être documentée par type d'événement. Un journal d'audit doit inclure l'horodatage synchronisé, l'identité, l'action, la cible, le résultat et un identifiant de corrélation, et être protégé en lecture comme en écriture.</p>
+<h3 id="chaine-dapprovisionnement-ddos-et-reponse-a-incident">Chaîne d'approvisionnement, DDoS et réponse à incident</h3>
+<p>La <strong>chaîne d'approvisionnement</strong> inclut les dépendances logicielles, les images de conteneurs, les pilotes, les firmwares NIC/BIOS, les switches et les outils de build. Épinglez les versions et les empreintes, générez un SBOM, scannez les vulnérabilités, signez les artefacts et vérifiez les signatures avant déploiement, construisez de façon reproductible et isolez le CI (pas de secret de production accessible à une PR non revue). Un pilote ou un firmware à jour mais non testé sur la plateforme de référence est un risque de régression ; un firmware ancien est un risque de sécurité. Le bon processus combine veille, tests en préproduction, fenêtre de déploiement et rollback.</p>
+<p>Le <strong>DDoS</strong> peut viser le débit (volumétrique), les ressources (connexions, CPU, mémoire), ou l'application (messages malformés, ordres en boucle, market data corrompue). Les défenses sont graduées : filtrage amont et capacité, limites de débit et de rafale par source et par session, validation stricte des longueurs et des champs, files bornées avec backpressure, timeouts, quotas par client, et dégradation contrôlée (conflation, réduction de fonctionnalités). Un flux de market data saturé ne doit pas affamer le flux d'ordres : séparez les queues, les cœurs et les budgets. Le <strong>kill switch</strong> doit être actionnable par une personne autorisée ou automatiquement sur seuil, indépendant du composant en cause, testé régulièrement, et son déclenchement doit être journalisé et réversible selon une procédure claire.</p>
+<p>La <strong>réponse à incident</strong> suit un cycle : détecter (alerte, métrique, utilisateur), qualifier (sévérité, périmètre, impact), contenir (kill switch, isolation réseau, révocation de secret), préserver les preuves (logs, mémoire, images, compteurs), éradiquer (correction, mise à jour, rotation), rétablir (retour contrôlé, vérification), et tirer les leçons (post-mortem sans blâme, actions datées). Les exercices de tabletop et les simulations de compromission ou de perte de secret valent plus qu'un document de politique non testé. Une réponse à incident qui dépend d'un accès Internet ou d'un outil indisponible pendant l'incident doit être doublée d'une procédure hors bande.</p>
 <h2 id="81-principes-de-durcissement">8.1 Principes de durcissement</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -544,6 +764,83 @@ body.drawer-open{overflow:hidden}
 </tbody>
 </table></div>
 <p>Le <strong>moindre privilège</strong> s'applique aussi aux outils d'observation : une capture réseau peut lire des données sensibles ; un accès <code>perf</code> peut exposer la mémoire. Accordez ces droits à des comptes dédiés, avec justification et expiration.</p>
+<h3 id="matrice-de-controle-et-preuves">Matrice de contrôle et preuves</h3>
+<p>Un contrôle de sécurité sans test ni preuve est une déclaration d'intention. Pour chaque contrôle, définissez le mécanisme, la menace couverte, le coût en latence, la méthode de test et la preuve conservée. Cette matrice sert de base à la revue de sécurité et au dossier d'acceptation.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Contrôle</th>
+<th>Menace couverte</th>
+<th>Coût nominal</th>
+<th>Test / preuve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilisateur dédié + capabilities</td>
+<td>Élévation, compromission</td>
+<td>Faible</td>
+<td><code>getpcaps</code>, <code>systemd-analyze security</code></td>
+</tr>
+<tr>
+<td>seccomp/AppArmor</td>
+<td>Exécution de code et syscalls non requis</td>
+<td>Faible sauf erreur de profil</td>
+<td>Démarrage + charge + audit des refus</td>
+</tr>
+<tr>
+<td>IOMMU/VFIO</td>
+<td>DMA malveillant, accès périphérique</td>
+<td>Faible à moyen</td>
+<td><code>dmesg</code>, groupes IOMMU, test de bind</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>Écoute, usurpation, rejeu</td>
+<td>Handshake + CPU</td>
+<td>Handshake mesuré, rotation, révocation</td>
+</tr>
+<tr>
+<td>Réseau dédié/VLAN/VRF</td>
+<td>Mouvement latéral</td>
+<td>Négligeable</td>
+<td>Test de connectivité croisée refusée</td>
+</tr>
+<tr>
+<td>Coffre de secrets</td>
+<td>Vol de credentials</td>
+<td>Distribution au démarrage</td>
+<td>Rotation testée, absence en env/log</td>
+</tr>
+<tr>
+<td>Audit asynchrone</td>
+<td>Non-répudiation, investigation</td>
+<td>Buffer + disque</td>
+<td>Test de saturation, intégrité, rétention</td>
+</tr>
+<tr>
+<td>Limites et files bornées</td>
+<td>Épuisement, DDoS</td>
+<td>Risque de perte si trop petit</td>
+<td>Injection de rafale, métriques de drop</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Ordres incontrôlés</td>
+<td>Nul hors incident</td>
+<td>Test hors production, délai, journal</td>
+</tr>
+<tr>
+<td>Build reproductible</td>
+<td>Altération de chaîne</td>
+<td>Temps CI</td>
+<td>Comparaison d'empreintes, signature</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pieges-transverses-du-durcissement">Pièges transverses du durcissement</h3>
+<p>Le premier piège est de <strong>durcir sans mesurer</strong> : un profil seccomp qui bloque un syscall utilisé par le pilote peut provoquer un repli silencieux, une latence dégradée ou un crash au bout de plusieurs heures. Testez toujours avec la charge réelle et une durée suffisante, et surveillez les refus (<code>journalctl -k</code>, audit). Le deuxième est de <strong>donner root pour éviter les capabilities</strong> : c'est plus simple à court terme et beaucoup plus dangereux ; identifiez précisément les capacités et les fichiers nécessaires, et isolez le composant si le besoin est irréductible. Le troisième est de <strong>désactiver IOMMU</strong> pour gratter quelques microsecondes sans analyse : mesurez le gain, évaluez le risque DMA, et envisagez une machine dédiée ou un pilote sans VFIO si l'IOMMU est impossible.</p>
+<p>Le quatrième est de <strong>confondre isolation et performance</strong> : épingler l'application et les IRQ sur le même cœur peut améliorer un test court et créer une famine en charge réelle ; l'isolation CPU doit laisser des cœurs pour les IRQ, les timers et la supervision. Le cinquième est de <strong>journaliser trop</strong> : un log par message sur le chemin critique ajoute des copies, des verrous et du disque ; préférez des compteurs agrégés et un échantillonnage. Le sixième est de <strong>faire confiance à la configuration</strong> : vérifiez l'état effectif (<code>/proc</code>, <code>ss</code>, <code>ethtool</code>, <code>getpcaps</code>, <code>sysctl</code>) et non le fichier de déploiement. Enfin, un contrôle de sécurité doit avoir un <strong>propriétaire</strong> et une revue périodique : sans cela, une exception temporaire devient permanente.</p>
 <h2 id="82-atelier-auditer-une-configuration">8.2 Atelier — Auditer une configuration</h2>
 <p><strong>Objectif</strong> : détecter les écarts majeurs et proposer une remédiation priorisée.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -591,6 +888,48 @@ print(f&quot;total={len(findings)}&quot;)
 <li>Classez les constats par risque et effort. Quel plan en trois vagues proposez-vous ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : sept constats triés par sévérité, dont root, IOMMU, secrets et kill switch en haute. Le script est un point de départ : adaptez les contrôles à votre modèle de menace et à vos obligations réglementaires.</p>
+<h3 id="plan-de-remediation-en-trois-vagues">Plan de remédiation en trois vagues</h3>
+<p>La remédiation se planifie par vagues pour ne pas tout casser en même temps. La <strong>vague 1</strong> traite les constats à impact élevé et effort faible ou moyen : sortir du root avec un compte dédié et des capabilities minimales, tester le kill switch hors production, déplacer les secrets vers un coffre, vérifier ou activer l'IOMMU après mesure. La <strong>vague 2</strong> traite les contrôles structurels : profil seccomp/AppArmor testé sous charge, dépendances épinglées et SBOM, journal d'audit asynchrone borné, rotation des secrets. La <strong>vague 3</strong> consolide : exercices d'incident, revue des exceptions, automatisation des preuves, tests de restauration et de révocation. Chaque vague se termine par une vérification mesurée et un rollback documenté.</p>
+<p>Le scoring ci-dessous illustre une priorisation simple : probabilité (1 à 5) × impact (1 à 5), puis réduction attendue par vague. Les facteurs de réduction sont des hypothèses à valider par les tests, pas des garanties.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+findings = [
+    (&quot;application en root&quot;, 5, 4, &quot;v1&quot;),
+    (&quot;IOMMU desactive&quot;, 4, 5, &quot;v1&quot;),
+    (&quot;kill switch non teste&quot;, 5, 3, &quot;v1&quot;),
+    (&quot;secrets dans l'environnement&quot;, 4, 4, &quot;v1&quot;),
+    (&quot;seccomp absent&quot;, 3, 3, &quot;v2&quot;),
+    (&quot;dependances non epinglees&quot;, 3, 4, &quot;v2&quot;),
+    (&quot;journal d'audit synchrone&quot;, 2, 3, &quot;v2&quot;),
+]
+reduce_factor = {&quot;v1&quot;: 0.20, &quot;v2&quot;: 0.50}
+initial = sum(likelihood * impact for _, likelihood, impact, _ in findings)
+residual = sum(
+    likelihood * impact * reduce_factor.get(wave, 1.0)
+    for _, likelihood, impact, wave in findings
+)
+for wave in [&quot;v1&quot;, &quot;v2&quot;]:
+    items = [
+        f&quot;{name}={likelihood * impact}&quot;
+        for name, likelihood, impact, w in findings
+        if w == wave
+    ]
+    print(f&quot;{wave}: {'; '.join(items)}&quot;)
+print(f&quot;risque_initial={initial} residuel_estime={residual:.1f}&quot;)
+print(
+    f&quot;reduction_pct={(1 - residual / initial) * 100:.1f} &quot;
+    f&quot;constats_haut={sum(1 for _, l, i, _ in findings if l * i &gt;= 15)}&quot;
+)
+</code></pre>
+<p>Sortie attendue :</p>
+<pre><code class="language-text">v1: application en root=20; IOMMU desactive=20; kill switch non teste=15; secrets dans l'environnement=16
+v2: seccomp absent=9; dependances non epinglees=12; journal d'audit synchrone=6
+risque_initial=98 residuel_estime=27.7
+reduction_pct=71.7 constats_haut=4
+</code></pre>
+<p>Le chiffre <code>residuel_estime=27.7</code> n'est pas une mesure de sécurité : il sert à comparer des scénarios et à justifier l'ordre des travaux. Un constat « haute » ne doit pas être accepté sans compensation documentée et date de réexamen. Le kill switch, en particulier, doit être testé avec des ordres simulés, des limites bloquantes et une observation du délai entre déclenchement, arrêt effectif et confirmation ; un kill switch qui dépend de la même application défaillante n'en est pas un.</p>
+<h3 id="verification-apres-durcissement">Vérification après durcissement</h3>
+<p>Après chaque vague, rejouez le TP de latence et le test de charge : vérifiez que le p99 n'a pas dérivé, que les drops sont restés nuls, que le timestamping fonctionne, que les sessions se rétablissent et que les journaux arrivent. Contrôlez aussi que les contrôles sont réellement actifs : <code>getpcaps</code> sur le processus, <code>systemd-analyze security</code>, lecture des politiques seccomp/AppArmor, <code>ls</code> des secrets absents de l'environnement (<code>/proc/&lt;pid&gt;/environ</code>), test de connexion interdite entre zones, vérification de l'IOMMU et des groupes VFIO. Conservez les preuves avec la version du binaire et de la configuration.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Application qui ne démarre plus après durcissement</strong> : vérifiez les capabilities, les chemins autorisés par seccomp/AppArmor et les accès réseau.</li>
@@ -604,6 +943,11 @@ print(f&quot;total={len(findings)}&quot;)
 <li>Comment protéger les secrets sans les mettre dans l'environnement ?</li>
 <li>Pourquoi le kill switch doit-il être testé et indépendant ?</li>
 <li>Quels risques crée une dépendance non épinglée ?</li>
+<li>Quelles frontières de confiance devez-vous identifier sur un schéma de trading ?</li>
+<li>Pourquoi un processus DPDK root contourne-t-il une partie des contrôles réseau et comment compensez-vous ?</li>
+<li>Comment concilier audit asynchrone et preuve d'intégrité en cas de crash ?</li>
+<li>Quels tests prouvent qu'un kill switch est réellement indépendant de l'application ?</li>
+<li>Quels éléments d'un SBOM et d'un build reproductible réduisent le risque de chaîne d'approvisionnement ?</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

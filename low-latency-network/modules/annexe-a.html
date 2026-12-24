@@ -414,6 +414,10 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="examen.html">Examen final — Low-Latency Networking &amp;amp; Kernel Bypass</a>
 <ul class="toc-sub">
+<li><a href="examen.html#bareme-detaille-et-gestion-du-temps">Barème détaillé et gestion du temps</a></li>
+<li><a href="examen.html#indications-de-correction">Indications de correction</a></li>
+<li><a href="examen.html#questions-de-synthese-entrainement">Questions de synthèse (entraînement)</a></li>
+<li><a href="examen.html#cas-supplementaires">Cas supplémentaires</a></li>
 <li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
@@ -428,6 +432,12 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-de-deploiement">B.2 Checklist de déploiement</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-latence-reseau">B.3 Runbook d&#x27;incident « latence réseau »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-de-mesure">B.4 Modèle de rapport de mesure</a></li>
+<li><a href="annexe-b.html#b5-checklist-securite-et-isolation">B.5 Checklist sécurité et isolation</a></li>
+<li><a href="annexe-b.html#b6-checklist-capacite-et-benchmark">B.6 Checklist capacité et benchmark</a></li>
+<li><a href="annexe-b.html#b7-checklist-capture-et-diagnostic">B.7 Checklist capture et diagnostic</a></li>
+<li><a href="annexe-b.html#b8-checklist-go-live-et-migration">B.8 Checklist go-live et migration</a></li>
+<li><a href="annexe-b.html#b9-matrice-de-diagnostic-rapide">B.9 Matrice de diagnostic rapide</a></li>
+<li><a href="annexe-b.html#b10-modele-de-post-mortem">B.10 Modèle de post-mortem</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -436,6 +446,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres">Livres</a></li>
 <li><a href="annexe-c.html#outils-a-installer-dans-un-laboratoire">Outils à installer dans un laboratoire</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-rfc-et-referentiels">Normes, RFC et référentiels</a></li>
+<li><a href="annexe-c.html#sources-operationnelles-a-consulter">Sources opérationnelles à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes et code</a>
@@ -446,6 +458,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-utiles-en-python">D.4 Calculs utiles en Python</a></li>
 <li><a href="annexe-d.html#d5-reglages-a-verifier-avant-de-changer">D.5 Réglages à vérifier avant de changer</a></li>
 <li><a href="annexe-d.html#d6-squelette-dun-audit-reproductible">D.6 Squelette d&#x27;un audit reproductible</a></li>
+<li><a href="annexe-d.html#d7-curs-irq-numa-et-ordonnancement">D.7 Cœurs, IRQ, NUMA et ordonnancement</a></li>
+<li><a href="annexe-d.html#d8-capture-bornee-et-diagnostic-approfondi">D.8 Capture bornée et diagnostic approfondi</a></li>
+<li><a href="annexe-d.html#d9-verifier-le-durcissement-et-lisolation">D.9 Vérifier le durcissement et l&#x27;isolation</a></li>
+<li><a href="annexe-d.html#d10-calculs-complementaires">D.10 Calculs complémentaires</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -458,6 +474,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</a></li>
+<li><a href="annexe-e.html#e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</a></li>
 </ul>
 </li>
 </ol></div>
@@ -645,6 +663,106 @@ body.drawer-open{overflow:hidden}
 <tr>
 <td><strong>Zerocopy</strong></td>
 <td>Techniques évitant certaines copies user/kernel, avec des compromis de complexité et de gain.</td>
+</tr>
+<tr>
+<td><strong>Anycast</strong></td>
+<td>Annonce d'une même adresse depuis plusieurs sites ; le routage choisit un site, avec des risques de convergence et de persistance de session.</td>
+</tr>
+<tr>
+<td><strong>Bufferbloat</strong></td>
+<td>Accumulation de paquets dans des buffers surdimensionnés, qui augmente la latence de queue sans augmenter le débit utile.</td>
+</tr>
+<tr>
+<td><strong>Burn rate</strong></td>
+<td>Vitesse de consommation du budget d'erreur par rapport au rythme toléré par le SLO ; déclenche les alertes avant épuisement.</td>
+</tr>
+<tr>
+<td><strong>Cgroup v2</strong></td>
+<td>Contrôle hiérarchique des ressources et des accès (CPU, mémoire, périphériques) pour isoler les processus.</td>
+</tr>
+<tr>
+<td><strong>Conflation</strong></td>
+<td>Remplacement de plusieurs messages par le dernier état disponible ; réduit la charge mais introduit latence et perte de séquence.</td>
+</tr>
+<tr>
+<td><strong>DDoS</strong></td>
+<td>Déni de service distribué ; peut viser le débit, les ressources ou la logique applicative.</td>
+</tr>
+<tr>
+<td><strong>ECN</strong></td>
+<td><em>Explicit Congestion Notification</em> : marquage des paquets pour signaler la congestion sans les perdre.</td>
+</tr>
+<tr>
+<td><strong>Error budget</strong></td>
+<td>Marge d'erreur ou de dégradation autorisée par un SLO sur une fenêtre donnée.</td>
+</tr>
+<tr>
+<td><strong>HdrHistogram</strong></td>
+<td>Histogramme à buckets logarithmiques borné en mémoire, fusionnable, adapté aux percentiles de latence.</td>
+</tr>
+<tr>
+<td><strong>Head-of-line blocking</strong></td>
+<td>Blocage des messages suivants par un message lent ou bloquant dans une file partagée.</td>
+</tr>
+<tr>
+<td><strong>Holdover</strong></td>
+<td>Maintien de l'horloge sur sa dernière référence stable lorsque la source PTP ou GNSS disparaît.</td>
+</tr>
+<tr>
+<td><strong>IGMP / PIM / SSM</strong></td>
+<td>Protocoles de gestion des groupes multicast : adhésion des récepteurs, construction d'arbre, sélection de source.</td>
+</tr>
+<tr>
+<td><strong>IOMMU groups</strong></td>
+<td>Groupes de périphériques partageant une unité de traduction ; un groupe ne peut être assigné à VFIO que si tous ses membres sont isolables.</td>
+</tr>
+<tr>
+<td><strong>Jumbo frame</strong></td>
+<td>Trame Ethernet de MTU supérieure à 1500 octets ; réduit le coût par octet mais augmente la latence de sérialisation et les risques d'interopérabilité.</td>
+</tr>
+<tr>
+<td><strong>mTLS</strong></td>
+<td>TLS mutuel : le client et le serveur s'authentifient par certificat ; ajoute un handshake et une gestion de certificats.</td>
+</tr>
+<tr>
+<td><strong>Netem</strong></td>
+<td>Module <code>tc</code> permettant d'injecter latence, jitter, perte, duplication et réordonnancement dans un environnement de test.</td>
+</tr>
+<tr>
+<td><strong>PFC</strong></td>
+<td><em>Priority Flow Control</em> : contrôle de flux par priorité sur Ethernet ; peut éviter les pertes mais créer des blocages en cascade.</td>
+</tr>
+<tr>
+<td><strong>PTP domain</strong></td>
+<td>Domaine logique PTP regroupant des horloges et un grandmaster ; évite de mélanger des populations non liées.</td>
+</tr>
+<tr>
+<td><strong>Seccomp</strong></td>
+<td>Filtre de syscalls Linux restreignant la surface d'appel d'un processus ; nécessite un profil testé avec la charge réelle.</td>
+</tr>
+<tr>
+<td><strong>SLI / SLO</strong></td>
+<td>Indicateur de niveau de service mesurable et cible associée sur une fenêtre ; base du budget d'erreur et des alertes.</td>
+</tr>
+<tr>
+<td><strong>Snapshot / replay</strong></td>
+<td>Mécanisme de récupération d'un flux de marché par image complète de l'état puis rejeu des messages manquants.</td>
+</tr>
+<tr>
+<td><strong>Soak test</strong></td>
+<td>Test de longue durée à charge réaliste pour révéler fuites, dérives, fragmentation et instabilités lentes.</td>
+</tr>
+<tr>
+<td><strong>SR-IOV</strong></td>
+<td>Virtualisation matérielle d'une NIC en fonctions virtuelles ; réduit le coût de l'hyperviseur mais complexifie l'isolation et le filtrage.</td>
+</tr>
+<tr>
+<td><strong>TSN</strong></td>
+<td><em>Time-Sensitive Networking</em> : ensemble de normes Ethernet pour le déterminisme temporel, la priorisation et la synchronisation.</td>
+</tr>
+<tr>
+<td><strong>VRF</strong></td>
+<td><em>Virtual Routing and Forwarding</em> : tables de routage isolées sur un même équipement, utiles pour séparer data et management.</td>
 </tr>
 </tbody>
 </table></div>

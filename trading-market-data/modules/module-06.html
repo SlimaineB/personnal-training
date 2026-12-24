@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -484,8 +504,193 @@ body.drawer-open{overflow:hidden}
 <p>Les <strong>horloges</strong> doivent être cohérentes. Utilisez PTP/NTP, un timestamp matériel à la réception et un timestamp applicatif au moment de la décision. Si les timestamps viennent de machines différentes, convertissez-les ou mesurez des segments séparés. Un timestamp de venue et un timestamp local ne sont pas dans le même domaine ; leur différence inclut l'offset d'horloge, pas seulement la latence.</p>
 <p>La <strong>mesure</strong> doit inclure les files et les attentes. Un générateur qui attend la réponse avant d'envoyer la suivante sous-estime la latence (charge fermée). Le <strong>coordinated omission</strong> se produit quand les événements qui auraient dû être émis pendant une pause ne sont pas comptés. Utilisez des timestamps d'émission planifiés, une charge ouverte et des histogrammes.</p>
 <p>Le <strong>warm-up</strong> (caches, JIT, connexions, carnets) doit être séparé de la mesure. Les premiers messages sont souvent plus lents ; les inclure dans le p99 peut être trompeur, mais les ignorer peut masquer un problème de démarrage. Mesurez les deux : démarrage et régime stable. Définissez la fenêtre, le percentile, la charge et la topologie.</p>
+<h3 id="decomposition-fine-et-conventions-de-mesure">Décomposition fine et conventions de mesure</h3>
+<p>Pour éviter les comparaisons invalides, fixez une convention de mesure et nommez chaque point de capture. Une décomposition exploitable utilise au minimum : <code>t_venue</code> (horodatage de la venue ou du flux), <code>t_nic</code> (horodatage matériel à la réception, si disponible), <code>t_rx</code> (réception applicative), <code>t_decoded</code> (message décodé et validé), <code>t_book</code> (carnet mis à jour), <code>t_decision</code> (stratégie satisfaite), <code>t_risk</code> (contrôles pré-trade terminés), <code>t_sent</code> (écriture socket réussie), <code>t_ack</code> (accusé de la venue) et <code>t_fill</code> (exécution). Les latences par étage sont les différences entre points adjacents ; la latence de bout en bout est la différence entre le point de départ et le point final choisis.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Formule</th>
+<th>Ce qu'il contient</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingestion</td>
+<td><code>t_rx - t_nic</code></td>
+<td>démultiplication, copie, réveil de l'application</td>
+<td>timestamps noyau désactivés ou horloge non matérielle</td>
+</tr>
+<tr>
+<td>Décodage</td>
+<td><code>t_decoded - t_rx</code></td>
+<td>parsing, validation de schéma, allocation</td>
+<td>allocations et GC dans le chemin chaud</td>
+</tr>
+<tr>
+<td>Carnet</td>
+<td><code>t_book - t_decoded</code></td>
+<td>recherche d'instrument, application, tri</td>
+<td>copie complète du carnet ou lock global</td>
+</tr>
+<tr>
+<td>Décision</td>
+<td><code>t_decision - t_book</code></td>
+<td>calcul de signal, lecture de référence</td>
+<td>rafraîchissement de configuration à chaud</td>
+</tr>
+<tr>
+<td>Pré-trade</td>
+<td><code>t_risk - t_decision</code></td>
+<td>limites, position projetée, débit</td>
+<td>appel réseau synchrone ou cache froid</td>
+</tr>
+<tr>
+<td>Sortie</td>
+<td><code>t_sent - t_risk</code></td>
+<td>sérialisation, file, écriture socket</td>
+<td>batching, Nagle, contrôle de congestion</td>
+</tr>
+<tr>
+<td>Aller venue</td>
+<td><code>t_ack - t_sent</code></td>
+<td>propagation, moteur, file venue, réponse</td>
+<td>comparer un ack FIX à un ack multicast</td>
+</tr>
+<tr>
+<td>Exécution</td>
+<td><code>t_fill - t_ack</code></td>
+<td>mise en attente, matching, publication</td>
+<td>confondre accusé et exécution</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un <code>tick-to-trade</code> s'arrête à l'écriture socket ou à la sortie du processus selon la convention ; documentez laquelle. Un <code>tick-to-ack</code> inclut l'aller-retour réseau, la file d'entrée de la venue et le temps de traitement de la venue. Un <code>round-trip</code> se mesure idéalement avec une sonde de latence vers la venue ou un timestamp matériel de boucle ; il ne se déduit pas d'un <code>tick-to-trade</code>. Un <code>cancel-to-ack</code> et un <code>replace-to-ack</code> sont des SLI distincts : l'annulation est souvent plus critique que l'envoi, car elle limite l'exposition.</p>
+<p>Ne sommez jamais des percentiles : <code>p99(A+B) != p99(A) + p99(B)</code>. Les queues peuvent être corrélées (un pic de charge ralentit plusieurs étages simultanément) ou décorrélées (la queue d'un étage est absorbée par un tampon en aval). Pour présenter une latence de bout en bout, mesurez directement la distribution complète sur le même échantillon, ou conservez les histogrammes par étage et recomposez la distribution si vous stockez les événements corrélés par identifiant. Présentez toujours le couple <code>(médiane, p99)</code> voire <code>(p50, p99, p99.9, max)</code> avec le nombre d'événements et la charge. Une moyenne de 60 µs avec un p99.9 de 3 ms peut être inacceptable pour une stratégie sensible à la queue, alors qu'une moyenne de 90 µs avec un p99.9 de 150 µs peut être acceptable.</p>
+<h3 id="domaines-dhorloge-ptp-et-incertitude">Domaines d'horloge, PTP et incertitude</h3>
+<p>Trois horloges coexistent : l'horloge murale (<code>CLOCK_REALTIME</code>, UTC, sujette aux sauts NTP et aux secondes intercalaires), l'horloge monotone (<code>CLOCK_MONOTONIC</code>, parfaite pour mesurer des durées sur une même machine) et l'horloge matérielle du NIC (PHC, souvent PTP). Sur une même machine, mesurez les durées avec l'horloge monotone pour éviter les sauts ; pour corréler avec des événements externes, utilisez un timestamp matériel et une source PTP.</p>
+<p>Un timestamp de venue et un timestamp local appartiennent à deux domaines. La différence <code>t_local - t_venue</code> vaut <code>latence_vraie + (C_local - C_venue)</code> ; sans borne sur l'offset, elle n'est pas interprétable. Avec PTP, l'offset résiduel typique est de l'ordre de quelques centaines de nanosecondes à quelques microsecondes selon le réseau, les commutateurs et la charge. Si votre SLO est de 100 µs, un offset non borné de 2 ms rend la mesure inutile. Bornes l'incertitude : si <code>|offset| &lt;= e</code> et <code>|skew| &lt;= s</code>, la latence vraie appartient à <code>[mesure - e - s, mesure + e + s]</code>. Documentez <code>e</code>, la qualité de synchronisation et la date de dernière synchronisation.</p>
+<p>PTP (IEEE 1588) utilise un grandmaster, des messages <code>Sync</code>/<code>Follow_Up</code>, <code>Delay_Req</code>/<code>Delay_Resp</code> et, en mode transparent ou boundary clock, des commutateurs qui compensent le temps de traversée. Les points à contrôler : profil PTP, domaine, priorité du grandmaster, redondance des sources, holdover en cas de perte de grandmaster, dérive de l'oscillateur en ppm, et horodatage matériel à la réception (les piles logicielles ajoutent de la gigue et de la latence de file). Une dérive de 10 ppm produit 36 ms par heure ; une dérive de 100 ppb produit 0,36 ms par heure. Activez la surveillance de l'offset et de la fréquence, et alertez avant que l'incertitude ne dépasse le budget de mesure.</p>
+<p>Pour mesurer l'ingestion sans mélanger les domaines, stockez <code>t_nic</code> (matériel), <code>t_rx</code> (applicatif) et <code>t_venue</code> avec leur domaine d'horloge et l'offset mesuré au moment de l'événement. Calculez <code>t_rx - t_nic</code> localement (même domaine), puis <code>t_venue -&gt; t_nic</code> uniquement si vous avez une borne d'offset ; sinon présentez la latence d'ingestion locale et la latence réseau comme deux segments distincts avec leur incertitude. Marquez les échantillons dont l'offset dépasse le seuil comme invalides plutôt que de les moyenner. En stockage analytique (Parquet, entrepôt), conservez le domaine, la source et la qualité de l'horodatage ; un timestamp sans domaine est une dette de mesure.</p>
+<h3 id="charge-ouverte-coordinated-omission-et-histogrammes">Charge ouverte, coordinated omission et histogrammes</h3>
+<p>Un générateur en <strong>charge fermée</strong> attend la fin d'une requête avant d'émettre la suivante. Si le système ralentit, le générateur ralentit aussi : le nombre d'événements en attente diminue, et la latence mesurée exclut l'effet d'accumulation. Un générateur en <strong>charge ouverte</strong> émet selon un calendrier indépendant de la réponse, comme le marché réel. La latence correcte d'un événement est <code>t_completion - t_scheduled</code>, pas <code>t_completion - t_actual_start</code>. Le <strong>coordinated omission</strong> apparaît quand les événements planifiés pendant une pause ne sont jamais comptés ou sont comptés avec un départ décalé. Exemple : un flux planifié toutes les 1 ms subit une pause de 100 ms ; 100 événements sont dus pendant la pause. Un générateur naïf n'en enregistre qu'un ou aucun, et sous-estime massivement le p99.</p>
+<p>Les remèdes sont mécaniques : horloge de planification, file d'événements due par timestamp, correction explicite par <code>t_scheduled</code>, charge ouverte contrôlée, et histogrammes qui conservent la queue. Un histogramme à buckets fixes ou logarithmiques (HdrHistogram, t-digest) permet de fusionner des fenêtres et des hôtes sans moyenne de percentiles. Choisissez la précision en fonction du SLO : des buckets de 1 µs sous 1 ms, puis logarithmiques au-delà, avec un maximum enregistré et un compteur de dépassements. Ne tronquez pas les queues avec un <code>reservoir sampling</code> : un échantillon aléatoire de 1 000 événements perd les rares pauses de 200 ms qui intéressent justement le trading. Pour les mesures exactes sur de petits volumes, triez ; pour les volumes élevés, exportez des histogrammes versionnés et mergez-les.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+import math
+
+
+def percentile(values: list[int], q: float) -&gt; int:
+    ordered = sorted(values)
+    index = math.ceil(q / 100 * len(ordered)) - 1
+    return ordered[max(0, index)]
+
+
+scheduled = [i * 1_000 for i in range(200)]
+completed: list[int] = []
+for i, s in enumerate(scheduled):
+    if 5 &lt;= i &lt; 15:
+        completed.append(105_000 + (i - 5) * 1_000)
+    elif i &gt;= 15:
+        completed.append(max(s + 1_000, 115_000 + (i - 15) * 100))
+    else:
+        completed.append(s + 1_000)
+
+corrected = [c - s for s, c in zip(scheduled, completed)]
+naive = [completed[i] - completed[i - 1] for i in range(1, len(completed))]
+print(f&quot;n={len(corrected)} p50_corrige={percentile(corrected, 50)} p99_corrige={percentile(corrected, 99)}&quot;)
+print(f&quot;n={len(naive)} p50_naif={percentile(naive, 50)} p99_naif={percentile(naive, 99)}&quot;)
+print(f&quot;evenements_omettables={sum(1 for v in corrected if v &gt; 10_000)}&quot;)
+</code></pre>
+<p>Ce bloc montre l'écart entre une mesure corrigée par le temps planifié et une mesure naïve qui ne voit la pause qu'à travers l'espacement des réponses. En production, exportez à la fois le nombre d'événements planifiés, le nombre complétés, le nombre en retard et le maximum de latence : un déficit entre planifiés et complétés est un signal de saturation ou de perte.</p>
+<h3 id="warm-up-reproductibilite-et-protocole-de-test">Warm-up, reproductibilité et protocole de test</h3>
+<p>Le <strong>warm-up</strong> couvre le démarrage du processus, le chargement des bibliothèques, la compilation JIT éventuelle, les fautes de page, l'ouverture des connexions, la réception du snapshot et la reconstruction du carnet. Séparez trois fenêtres : démarrage (les N premiers événements), montée en charge (ramp) et régime stable. Publiez les métriques des deux premières pour détecter les régressions de démarrage, et excluez-les explicitement du SLO de régime stable avec une justification écrite. Un système qui met 40 s à rattraper un carnet après redémarrage n'est pas prêt à trader à la première milliseconde.</p>
+<p>Le protocole de test doit spécifier : version du code et de la configuration, taille et distribution des messages, taux et rafales, nombre de connexions, température du système, gouvernance CPU (frequency scaling, C-states, turbo), affinité IRQ et CPU, huge pages, isolation NUMA, présence d'un noyau temps réel ou d'un bypass, et coût de l'outil de mesure. Une mesure qui ajoute 20 µs de log ou de copie n'est pas une mesure du système non instrumenté. Testez avec un générateur sur une machine distincte ou des cœurs isolés, et vérifiez l'impact de la capture (tcpdump, miroir de port) sur la latence.</p>
+<p>Répétez les essais pour estimer la variabilité : au moins cinq runs, avec intervalles de confiance ou simple étendue min/max des p99. Un p99 issu de 200 événements n'a pas la même précision qu'un p99 issu de 2 millions ; indiquez toujours <code>n</code>. Comparez les versions avec le même matériel, la même charge et la même graine de génération. Un gain de 5 µs sur un bruit de ±15 µs n'est pas démontré.</p>
 <h2 id="61-definir-les-metriques-et-les-slo">6.1 Définir les métriques et les SLO</h2>
 <p>Les <strong>SLO</strong> de latence doivent être liés à une décision métier : par exemple, 99 % des ticks traités en moins de 100 µs à la charge de référence, avec un taux d'erreur et une fraîcheur maximale. Une alerte sur le p99 sans contexte de charge produit du bruit. Ajoutez la profondeur de file, les drops, l'offset d'horloge et le taux de messages.</p>
+<h3 id="decliner-les-sli-les-slo-et-le-budget-derreur">Décliner les SLI, les SLO et le budget d'erreur</h3>
+<p>Un <strong>SLI</strong> est une mesure quantitative définie sur des événements valides : proportion de ticks traités sous <code>T</code> à la charge <code>L</code>, proportion d'accusés reçus sous <code>T</code>, fraîcheur maximale du carnet, taux de gaps non récupérés, taux de rejets techniques. Un <strong>SLO</strong> fixe une cible et une fenêtre sur ce SLI. Un <strong>budget d'erreur</strong> est le complément : un SLO de 99 % sur 30 jours autorise environ 7 h 12 min de non-conformité cumulée ; un SLO de 99,9 % autorise environ 43 min. Le budget transforme la latence en décision d'exploitation : quand il est consommé, on gèle les déploiements à risque, on renforce la capacité ou on réduit le périmètre.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>SLI</th>
+<th>Définition</th>
+<th>Cible exemple</th>
+<th>Fenêtre</th>
+<th>Signal d'alerte associé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick-to-trade</td>
+<td>% de ticks décidés et envoyés &lt; 100 µs</td>
+<td>99 %</td>
+<td>30 j</td>
+<td>p99 glissant 5 min + profondeur de file</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>% d'accusés reçus &lt; 5 ms</td>
+<td>99 %</td>
+<td>30 j</td>
+<td>timeout en hausse, RTT venue</td>
+</tr>
+<tr>
+<td>Fraîcheur</td>
+<td>âge du dernier tick &lt; 250 ms en session</td>
+<td>99,9 %</td>
+<td>1 j</td>
+<td>compteur de staleness, horloge</td>
+</tr>
+<tr>
+<td>Intégrité carnet</td>
+<td>% de séquences sans gap non résolu</td>
+<td>100 %</td>
+<td>session</td>
+<td>gap détecté, resync en cours</td>
+</tr>
+<tr>
+<td>Rejets techniques</td>
+<td>% d'ordres rejetés pour raison technique</td>
+<td>&lt; 0,01 %</td>
+<td>1 j</td>
+<td>pic de rejets par code</td>
+</tr>
+<tr>
+<td>Incertitude horloge</td>
+<td>offset PTP absolu &lt; 1 µs</td>
+<td>99,9 %</td>
+<td>1 j</td>
+<td>offset, dérive, holdover</td>
+</tr>
+</tbody>
+</table></div>
+<p>Utilisez des alertes à <strong>burn rate</strong> multi-fenêtre plutôt qu'un seuil unique sur le p99 : une alerte rapide (fenêtre courte, budget consommé 14 fois plus vite que prévu) réveille l'astreinte, une alerte lente (fenêtre longue, consommation 2 fois plus vite) ouvre un ticket. Complétez par des indicateurs avancés : profondeur de file en événements et en microsecondes, temps d'attente avant décodage, taux de drops NIC, utilisation CPU par cœur, stall de GC ou d'allocation, offset PTP, débit de messages comparé au débit nominal, et nombre de symboles actifs. Un p99 stable mais une file qui croît monotone annonce une dégradation imminente.</p>
+<p>Définissez aussi la <strong>politique de disponibilité des données</strong> : un carnet incomplet ne doit pas produire de décision, même si le processus est techniquement vivant. Un SLI de « ticks traités » sans contrôle de fraîcheur et d'intégrité peut rester vert alors que les stratégies tradent sur un carnet faux. Liez le SLO de latence à un SLO de correction : une latence faible sur des données erronées n'a aucune valeur.</p>
+<h3 id="capacite-saturation-et-loi-de-little">Capacité, saturation et loi de Little</h3>
+<p>La latence d'un système en file d'attente se dégrade non linéairement à mesure que l'utilisation approche 1. La <strong>loi de Little</strong> <code>L = λ × W</code> relie le nombre moyen d'éléments dans le système <code>L</code>, le débit <code>λ</code> et le temps de séjour moyen <code>W</code>. Si une passerelle traite 20 000 messages/s et que la latence moyenne tolérée est 200 µs, le nombre moyen de messages en vol est <code>20 000 × 0,0002 = 4</code>. Une file de 10 000 messages avec un débit de 20 000/s implique 500 ms d'attente, incompatible avec un SLO de 100 µs. Dimensionnez les files en fonction de la latence maximale acceptable, pas seulement de la mémoire disponible.</p>
+<p>Un test de capacité par paliers (par exemple 25 %, 50 %, 75 %, 100 %, 125 %, 150 % de la charge cible) révèle le <strong>genou</strong> où la latence décolle. Au-delà, choisissez explicitement la politique : backpressure (ralentir la source), drop (jeter les mises à jour et marquer le carnet incomplet), conflation (agréger), ou dégradation du périmètre (moins de symboles). Une file non bornée transforme une surcharge en latence inacceptable et en risque de mémoire ; une file trop courte transforme la surcharge en pertes, ce qui peut être préférable si le carnet est marqué invalide. Documentez le seuil de déclenchement et le mécanisme de retour à la normale.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+
+def little_in_flight(rate_per_s: float, latency_us: float) -&gt; float:
+    return rate_per_s * latency_us / 1_000_000
+
+
+def headroom(rate_per_s: float, capacity_per_s: float) -&gt; float:
+    return (capacity_per_s - rate_per_s) / capacity_per_s
+
+
+rate = 20_000
+capacity = 35_000
+latency_us = 200
+print(f&quot;in_flight={little_in_flight(rate, latency_us):.2f}&quot;)
+print(f&quot;headroom={headroom(rate, capacity):.1%}&quot;)
+print(f&quot;max_backlog_events={rate * 0.0001:.1f} pour 100us&quot;)
+</code></pre>
+<p>La marge (« headroom ») cible usuellement au moins 30 à 50 % au-dessus du pic prévu, en tenant compte des rafales, des redémarrages et de la perte d'un nœud. La capacité doit être mesurée avec la même topologie, les mêmes règles de risque et la même distribution de messages que la production ; un débit synthétique de messages identiques surestime souvent la capacité réelle.</p>
 <h2 id="62-tp-6-latence-tick-to-trade">6.2 TP 6 — Latence tick-to-trade</h2>
 <p><strong>Objectif</strong> : calculer les latences par étage et les percentiles à partir d'événements synthétiques.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -535,6 +740,114 @@ print(
 <li>Proposez un SLO de latence et deux alertes qui détectent une dégradation avant le dépassement.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>E1</code> tick-to-trade 58 µs, <code>E2</code> 65 µs, <code>E3</code> 62 µs, <code>E4</code> 120 µs, <code>E5</code> 70 µs ; <code>ingestion_p50=15</code>, <code>tick_to_trade_p50=65</code>, <code>tick_to_trade_p99=120</code>, <code>tick_to_ack_p99=500</code>. Le p99 du tick-to-ack inclut l'attente de l'accusé et ne doit pas être comparé directement au tick-to-trade.</p>
+<h3 id="extension-du-tp-horodatage-materiel-et-correction-de-queue">Extension du TP — horodatage matériel et correction de queue</h3>
+<p>Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel <code>hw</code> (même domaine que <code>arrival</code>) et un timestamp de venue <code>venue_ts</code> dans un domaine distinct avec un offset connu. Calculez <code>rx_to_hw = hw - arrival</code> comme latence locale d'ingestion, et <code>venue_to_hw = hw - venue_ts - offset</code> uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés <code>scheduled</code> pour corriger le coordinated omission : la latence corrigée est <code>sent - scheduled</code>, pas <code>sent - arrival</code> quand <code>arrival</code> a été retardé par la file.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+import math
+
+
+def percentile(values: list[int], q: float) -&gt; int:
+    ordered = sorted(values)
+    index = math.ceil(q / 100 * len(ordered)) - 1
+    return ordered[max(0, index)]
+
+
+events = [
+    {&quot;scheduled&quot;: 0, &quot;arrival&quot;: 8, &quot;decoded&quot;: 20, &quot;book&quot;: 33, &quot;decision&quot;: 48, &quot;sent&quot;: 66, &quot;hw&quot;: 4, &quot;venue_ts&quot;: -200, &quot;offset&quot;: 0},
+    {&quot;scheduled&quot;: 1_000, &quot;arrival&quot;: 1_012, &quot;decoded&quot;: 1_027, &quot;book&quot;: 1_042, &quot;decision&quot;: 1_057, &quot;sent&quot;: 1_077, &quot;hw&quot;: 1_008, &quot;venue_ts&quot;: 800, &quot;offset&quot;: 0},
+    {&quot;scheduled&quot;: 2_000, &quot;arrival&quot;: 2_060, &quot;decoded&quot;: 2_090, &quot;book&quot;: 2_120, &quot;decision&quot;: 2_150, &quot;sent&quot;: 2_180, &quot;hw&quot;: 2_010, &quot;venue_ts&quot;: 1_800, &quot;offset&quot;: 0},
+    {&quot;scheduled&quot;: 3_000, &quot;arrival&quot;: 3_010, &quot;decoded&quot;: 3_025, &quot;book&quot;: 3_040, &quot;decision&quot;: 3_055, &quot;sent&quot;: 3_075, &quot;hw&quot;: 3_006, &quot;venue_ts&quot;: 2_800, &quot;offset&quot;: 0},
+    {&quot;scheduled&quot;: 4_000, &quot;arrival&quot;: 4_020, &quot;decoded&quot;: 4_035, &quot;book&quot;: 4_050, &quot;decision&quot;: 4_070, &quot;sent&quot;: 4_090, &quot;hw&quot;: 4_016, &quot;venue_ts&quot;: 3_800, &quot;offset&quot;: 0},
+]
+corrected = [e[&quot;sent&quot;] - e[&quot;scheduled&quot;] for e in events]
+local_ingest = [e[&quot;arrival&quot;] - e[&quot;hw&quot;] for e in events]
+venue_to_hw = [e[&quot;hw&quot;] - e[&quot;venue_ts&quot;] - e[&quot;offset&quot;] for e in events]
+for i, e in enumerate(events, 1):
+    print(f&quot;E{i}: local_ingest={e['arrival'] - e['hw']} venue_to_hw={e['hw'] - e['venue_ts'] - e['offset']} corrige={e['sent'] - e['scheduled']}&quot;)
+print(
+    f&quot;local_ingest_p50={percentile(local_ingest, 50)} &quot;
+    f&quot;corrige_p50={percentile(corrected, 50)} &quot;
+    f&quot;corrige_p99={percentile(corrected, 99)} &quot;
+    f&quot;venue_to_hw_p99={percentile(venue_to_hw, 99)}&quot;
+)
+</code></pre>
+<p>Le point important n'est pas la valeur exacte de ce jeu synthétique, mais la séparation des domaines : <code>venue_to_hw</code> n'est valide que si <code>offset</code> est lui-même borné et mesuré. Si l'offset est inconnu, ne l'affichez pas comme une latence ; affichez <code>local_ingest</code> et le RTT mesuré par sonde. Pour un TP plus complet, ajoutez un champ <code>offset_uncertainty_us</code> et rejetez les échantillons dont l'incertitude dépasse 20 % du SLO.</p>
+<h3 id="pieges-de-benchmark">Pièges de benchmark</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piège</th>
+<th>Effet</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Charge fermée</td>
+<td>sous-estime la queue et masque l'accumulation</td>
+<td>charge ouverte, temps planifié</td>
+</tr>
+<tr>
+<td>Moyenne de percentiles</td>
+<td>lisse les mauvais hôtes</td>
+<td>fusion d'histogrammes, pire hôte suivi</td>
+</tr>
+<tr>
+<td>Échantillon trop petit</td>
+<td>p99 = maximum du bruit</td>
+<td>indiquer <code>n</code>, augmenter la durée, CI</td>
+</tr>
+<tr>
+<td>Warm-up inclus</td>
+<td>fausse le p99 vers le haut</td>
+<td>fenêtre de warm-up séparée</td>
+</tr>
+<tr>
+<td>Outil instrumenté</td>
+<td>ajoute de la latence et de la gigue</td>
+<td>timestamp matériel, échantillonnage</td>
+</tr>
+<tr>
+<td>Taille de message fixe</td>
+<td>ignore les rafales et gros messages</td>
+<td>distribution réaliste, bursts</td>
+</tr>
+<tr>
+<td>CPU partagé</td>
+<td>bruit des voisins et préemptions</td>
+<td>isolation, affinité, noyau dédié</td>
+</tr>
+<tr>
+<td>Turbo/C-states</td>
+<td>latence dépendante de la fréquence</td>
+<td>gouverneur fixe, tests reproductibles</td>
+</tr>
+<tr>
+<td>Batching</td>
+<td>bon débit, mauvaise latence unitaire</td>
+<td>mesurer p99 par événement et débit</td>
+</tr>
+<tr>
+<td>Comparaison de versions</td>
+<td>conditions différentes</td>
+<td>même matériel, même charge, même graine</td>
+</tr>
+<tr>
+<td>Horloge non bornée</td>
+<td>latences négatives ou gonflées</td>
+<td>PTP, borne d'offset, exclusion</td>
+</tr>
+<tr>
+<td>Queue non mesurée</td>
+<td>latence applicative flatteuse</td>
+<td>file d'entrée, temps d'attente, drops</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un benchmark doit aussi mesurer le <strong>coût de l'outil</strong> : exécutez une campagne avec instrumentation complète et une campagne avec échantillonnage réduit ; l'écart indique la perturbation. Pour les tests réseau, méfiez-vous des offloads, de la segmentation, de la coalescence d'interruptions et de la virtualisation : le timestamp applicatif peut précéder ou suivre la réception réelle selon la pile. Le timestamp matériel du NIC ou d'une sonde externe est la référence pour les segments réseau.</p>
+<h3 id="incident-type-degradation-de-latence-en-pic-de-volatilite">Incident type — dégradation de latence en pic de volatilité</h3>
+<p>À 09:31:12, le p99 passe de 80 µs à 1,2 ms : débit ×2,5, file de 5 à 4 000 événements, un cœur à 99 %, drops NIC et offset PTP à 4 µs. Les ordres restent valides mais arrivent après le mouvement. Réponse : constat burn-rate, contrôle horloge/fraîcheur, identification du cœur saturé (décodage et allocations), mode dégradé borné (conflation ou réduction du périmètre), vérification du carnet et des gaps, alerte risk, puis collecte des histogrammes et post-mortem. Causes probables : rafale CPU, allocations, file non bornée, batching aval, perte multicast. Mitigation réversible et corrections structurelles : budget CPU par étage, structures sans allocation, files bornées avec politique de drop, alertes sur file et débit, tests de rafales et replay au runbook.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou événements enregistrés dans le désordre.</li>

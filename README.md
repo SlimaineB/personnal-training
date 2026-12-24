@@ -54,8 +54,8 @@ Sorties attendues (édition décembre 2026) :
 
 ```text
 hft-cpu: 17 chapitres + index, 54006 mots, 439 Ko (complet)
-low-latency-network: 17 chapitres + index, 14779 mots, 147 Ko (complet)
-trading-market-data: 17 chapitres + index, 13066 mots, 135 Ko (complet)
+low-latency-network: 17 chapitres + index, 44611 mots, 376 Ko (complet)
+trading-market-data: 17 chapitres + index, 43695 mots, 379 Ko (complet)
 memoire-cgroups: 15 chapitres + index, 39484 mots, 345 Ko (complet)
 linux-reseau: 17 chapitres + index, 29944 mots, 280 Ko (complet)
 ia-aiops: 17 chapitres + index, 34997 mots, 298 Ko (complet)

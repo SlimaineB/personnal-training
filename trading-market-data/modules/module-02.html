@@ -417,9 +417,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="examen.html#partie-2-analyse-et-calcul-30-points">Partie 2 — Analyse et calcul (30 points)</a></li>
 <li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
 <li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+<li><a href="examen.html#bareme-detaille-partie-1-30-points">Barème détaillé — Partie 1 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-2-30-points">Barème détaillé — Partie 2 (30 points)</a></li>
+<li><a href="examen.html#bareme-detaille-partie-3-40-points">Barème détaillé — Partie 3 (40 points)</a></li>
+<li><a href="examen.html#indications-de-correction-et-gestion-du-temps">Indications de correction et gestion du temps</a></li>
 </ul>
 </li>
 <li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-termes-de-mesure-et-de-latence">A.1 Termes de mesure et de latence</a></li>
+<li><a href="annexe-a.html#a2-termes-dexploitation-et-de-resilience">A.2 Termes d&#x27;exploitation et de résilience</a></li>
+</ul>
 </li>
 <li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
 <ul class="toc-sub">
@@ -427,6 +435,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-b.html#b2-checklist-avant-ouverture">B.2 Checklist avant ouverture</a></li>
 <li><a href="annexe-b.html#b3-runbook-dincident-ordre-inconnu">B.3 Runbook d&#x27;incident « ordre inconnu »</a></li>
 <li><a href="annexe-b.html#b4-modele-de-rapport-dincident">B.4 Modèle de rapport d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-mise-en-production">B.5 Checklist de mise en production</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-securite-avant-session">B.6 Checklist de sécurité avant session</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-reconciliation-de-fin-de-session">B.7 Checklist de réconciliation de fin de session</a></li>
+<li><a href="annexe-b.html#b8-modele-de-preuve-dacceptation">B.8 Modèle de preuve d&#x27;acceptation</a></li>
+<li><a href="annexe-b.html#b9-modele-de-fiche-de-changement">B.9 Modèle de fiche de changement</a></li>
 </ul>
 </li>
 <li><a href="annexe-c.html">Annexe C — Bibliographie et sources</a>
@@ -435,6 +448,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-c.html#livres-et-articles">Livres et articles</a></li>
 <li><a href="annexe-c.html#outils">Outils</a></li>
 <li><a href="annexe-c.html#pour-aller-plus-loin">Pour aller plus loin</a></li>
+<li><a href="annexe-c.html#normes-cadres-et-pratiques-a-consulter">Normes, cadres et pratiques à consulter</a></li>
 </ul>
 </li>
 <li><a href="annexe-d.html">Annexe D — Aide-mémoire messages et commandes</a>
@@ -445,6 +459,11 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-d.html#d4-calculs-python-utiles">D.4 Calculs Python utiles</a></li>
 <li><a href="annexe-d.html#d5-controles-avant-envoi">D.5 Contrôles avant envoi</a></li>
 <li><a href="annexe-d.html#d6-schema-de-tick-minimal">D.6 Schéma de tick minimal</a></li>
+<li><a href="annexe-d.html#d7-types-de-messages-fix-et-valeurs-frequentes">D.7 Types de messages FIX et valeurs fréquentes</a></li>
+<li><a href="annexe-d.html#d8-correspondance-fonctionnelle-itch-ouch">D.8 Correspondance fonctionnelle ITCH / OUCH</a></li>
+<li><a href="annexe-d.html#d9-commandes-de-diagnostic-complementaires">D.9 Commandes de diagnostic complémentaires</a></li>
+<li><a href="annexe-d.html#d10-snippets-python-de-controle">D.10 Snippets Python de contrôle</a></li>
+<li><a href="annexe-d.html#d11-aide-memoire-de-calculs-et-de-controles">D.11 Aide-mémoire de calculs et de contrôles</a></li>
 </ul>
 </li>
 <li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
@@ -457,6 +476,7 @@ body.drawer-open{overflow:hidden}
 <li><a href="annexe-e.html#e6-tp-6-latence-tick-to-trade">E.6 TP 6 — Latence tick-to-trade</a></li>
 <li><a href="annexe-e.html#e7-ateliers">E.7 Ateliers</a></li>
 <li><a href="annexe-e.html#e8-corrige-de-lexamen">E.8 Corrigé de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e9-cas-supplementaires-corriges-detailles">E.9 Cas supplémentaires — corrigés détaillés</a></li>
 </ul>
 </li>
 </ol></div>
@@ -485,9 +505,279 @@ body.drawer-open{overflow:hidden}
 <p><strong>FIXT</strong> ajoute des extensions et des profils pour des marchés spécifiques. <strong>SBE</strong> (<em>Simple Binary Encoding</em>) encode les messages en binaire avec un schéma versionné : champs à offset fixe, longueurs, enums et blocs répétitifs. Il réduit la taille et le coût de parsing, mais impose une gestion stricte du schéma, de l'endianness et des versions. Un décalage de schéma peut produire des valeurs absurdes sans erreur explicite.</p>
 <p><strong>ITCH</strong> est un protocole de market data souvent binaire, avec des messages d'ajout, modification, annulation, exécution et statut. <strong>OUCH</strong> est un protocole d'ordre binaire. Les deux utilisent des identifiants et des séquences ; la perte d'un message doit être détectée et corrigée par snapshot ou replay. Les messages de marché sont généralement diffusés en multicast, tandis que les ordres passent par des sessions dédiées.</p>
 <p>Le choix d'encodage dépend du contrat et du profil : FIX est lisible, interopérable et riche, mais plus coûteux à parser ; SBE/ITCH/OUCH sont compacts et rapides, mais moins lisibles et plus sensibles au schéma. Beaucoup de plateformes utilisent FIX pour le contrôle et le post-trade, et un binaire pour le chemin critique.</p>
+<h3 id="anatomie-dun-message-fix-en-tete-corps-et-queue">Anatomie d'un message FIX : en-tête, corps et queue</h3>
+<p>Un message FIX se lit de gauche à droite, mais sa validité se vérifie par couches. L'<strong>en-tête standard</strong> contient <code>8</code> (BeginString, version du protocole, toujours en premier), <code>9</code> (BodyLength, longueur en octets du message depuis le tag <code>35</code> jusqu'au délimiteur précédant <code>10</code>), <code>35</code> (MsgType, type de message), <code>49</code> (SenderCompID), <code>56</code> (TargetCompID), <code>34</code> (MsgSeqNum), <code>52</code> (SendingTime) et éventuellement <code>43</code> (PossDupFlag), <code>97</code> (PossResend), <code>122</code> (OrigSendingTime). Le <strong>corps</strong> dépend du MsgType : par exemple <code>11</code> ClOrdID, <code>55</code> Symbol, <code>54</code> Side, <code>38</code> OrderQty, <code>40</code> OrdType, <code>44</code> Price, <code>59</code> TimeInForce, <code>60</code> TransactTime, <code>21</code> HandlInst, <code>15</code> Currency, <code>207</code> SecurityExchange. La <strong>queue</strong> contient <code>10</code> CheckSum, sur trois chiffres, toujours en dernier.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Nom</th>
+<th>Rôle</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>BeginString</td>
+<td>Version FIX</td>
+<td>Mauvais début de message, rejet immédiat</td>
+</tr>
+<tr>
+<td>9</td>
+<td>BodyLength</td>
+<td>Longueur du corps en octets</td>
+<td>Calculé sur des caractères au lieu d'octets</td>
+</tr>
+<tr>
+<td>35</td>
+<td>MsgType</td>
+<td>Type de message</td>
+<td>Valeur inconnue, traitement générique dangereux</td>
+</tr>
+<tr>
+<td>49 / 56</td>
+<td>SenderCompID / TargetCompID</td>
+<td>Identités de session</td>
+<td>Inversion des CompID, boucle de logon</td>
+</tr>
+<tr>
+<td>34</td>
+<td>MsgSeqNum</td>
+<td>Séquence du message</td>
+<td>Reset sauvage, doublons non détectés</td>
+</tr>
+<tr>
+<td>52</td>
+<td>SendingTime</td>
+<td>Heure d'envoi</td>
+<td>Horloge non synchronisée, décalage</td>
+</tr>
+<tr>
+<td>10</td>
+<td>CheckSum</td>
+<td>Somme modulo 256</td>
+<td>Séparateur ou champ modifié après calcul</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ClOrdID</td>
+<td>Identifiant client de l'ordre</td>
+<td>Non unique, réutilisé après retry</td>
+</tr>
+<tr>
+<td>17</td>
+<td>ExecID</td>
+<td>Identifiant d'exécution</td>
+<td>Non persisté, réconciliation impossible</td>
+</tr>
+<tr>
+<td>37</td>
+<td>OrderID</td>
+<td>Identifiant venue de l'ordre</td>
+<td>Écrasé lors d'un replace mal géré</td>
+</tr>
+<tr>
+<td>150 / 39</td>
+<td>ExecType / OrdStatus</td>
+<td>Type d'exécution / statut ordre</td>
+<td>Confondre les deux lors du parsing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le <strong>BodyLength</strong> et le <strong>CheckSum</strong> ont des périmètres différents : <code>BodyLength</code> couvre le corps <code>35</code> à la fin du corps (hors <code>8</code>, <code>9</code> et <code>10</code>), tandis que le checksum couvre tout le message jusqu'au délimiteur SOH précédant <code>10</code>. Un <code>BodyLength</code> faux peut faire lire au parseur un message tronqué ou fusionner deux messages dans un flux TCP ; un checksum faux signale une corruption ou un mauvais calcul, mais ne protège pas contre un attaquant qui recalcule le checksum. Le checksum est un contrôle d'intégrité, pas un mécanisme d'authentification.</p>
+<p>Le séparateur réel est le caractère SOH (octet 0x01), pas le caractère <code>|</code>. Les exemples pédagogiques remplacent SOH par <code>|</code> pour la lisibilité ; les implémentations de production doivent gérer exactement l'octet et ne jamais supposer un encodage ASCII pur si le dictionnaire autorise UTF-8 ou des champs binaires (par exemple <code>RawData</code> tag 96). Le <strong>dictionnaire de données</strong> (DataDictionary) décrit les types, les valeurs autorisées, les champs obligatoires et l'ordre des champs ; il doit être versionné et associé à la version FIX négociée au logon.</p>
+<h3 id="machine-a-etats-dune-session-fix">Machine à états d'une session FIX</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>État</th>
+<th>Événement attendu</th>
+<th>Action</th>
+<th>État suivant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Déconnecté</td>
+<td>Ouverture TCP</td>
+<td>Démarrer timers, initier Logon</td>
+<td>Logon envoyé</td>
+</tr>
+<tr>
+<td>Logon envoyé</td>
+<td>Logon accepté</td>
+<td>Vérifier HeartBtInt, séquences, NextExpectedMsgSeqNum</td>
+<td>Actif</td>
+</tr>
+<tr>
+<td>Logon envoyé</td>
+<td>Logon rejeté / timeout</td>
+<td>Journaliser, backoff</td>
+<td>Déconnecté</td>
+</tr>
+<tr>
+<td>Actif</td>
+<td>Message applicatif</td>
+<td>Valider séquence, traiter, mettre à jour compteurs</td>
+<td>Actif</td>
+</tr>
+<tr>
+<td>Actif</td>
+<td>Gap de séquence entrant</td>
+<td>Envoyer ResendRequest ou séquence reset selon politique</td>
+<td>Récupération</td>
+</tr>
+<tr>
+<td>Actif</td>
+<td>Heartbeat manquant</td>
+<td>Envoyer TestRequest</td>
+<td>Test en attente</td>
+</tr>
+<tr>
+<td>Test en attente</td>
+<td>Heartbeat reçu</td>
+<td>Réinitialiser timer</td>
+<td>Actif</td>
+</tr>
+<tr>
+<td>Test en attente</td>
+<td>Timeout</td>
+<td>Déconnecter, alerter</td>
+<td>Déconnecté</td>
+</tr>
+<tr>
+<td>Actif</td>
+<td>Logout reçu / envoyé</td>
+<td>Attendre confirmation, fermer proprement</td>
+<td>Déconnecté</td>
+</tr>
+<tr>
+<td>Récupération</td>
+<td>Messages rejoués reçus</td>
+<td>Vérifier PossDupFlag, OrigSendingTime, appliquer ou ignorer</td>
+<td>Actif</td>
+</tr>
+</tbody>
+</table></div>
+<p>Une session FIX est <strong>duplex</strong> : chaque côté maintient deux compteurs, <code>MsgSeqNum</code> sortant (incrémenté à chaque message émis, y compris Logon, Heartbeat, ResendRequest, Reject) et <code>MsgSeqNum</code> entrant attendu. Une désynchronisation peut venir d'un crash avant persistance du compteur, d'un reset non coordonné ou d'un bug de rejeu. La politique doit être <strong>négociée au Logon</strong> (par exemple <code>141=Y</code> ResetOnLogon, <code>789</code> NextExpectedMsgSeqNum) et documentée dans le contrat de session.</p>
+<h3 id="sequences-gaps-resendrequest-et-possdupflag">Séquences, gaps, ResendRequest et PossDupFlag</h3>
+<p>Quand un message arrive avec <code>34</code> supérieur à la séquence attendue, plusieurs options existent :</p>
+<ol>
+<li><strong>ResendRequest classique</strong> : envoyer <code>35=2</code> avec <code>7=BeginSeqNo</code> et <code>16=EndSeqNo</code> (0 pour « jusqu'à la fin »), mettre en file les messages hors séquence, puis rejouer dans l'ordre.</li>
+<li><strong>NextExpectedMsgSeqNum</strong> : signaler la séquence attendue au Logon (<code>789</code>) et laisser le pair renvoyer uniquement ce qui manque.</li>
+<li><strong>Reconnexion complète</strong> : si l'écart est trop grand ou si le pair ne supporte pas le resend, couper la session et refaire un Logon avec reset explicite.</li>
+<li><strong>SéquenceReset-GapFill</strong> : le pair peut combler un trou de messages administratifs avec <code>35=4</code> et <code>123=Y</code> ; ne pas confondre avec un <code>SequenceReset-Reset</code> (<code>123=N</code>) qui force la séquence et peut masquer une perte de messages applicatifs.</li>
+</ol>
+<p>Les messages rejoués portent <code>43=Y</code> (PossDupFlag) et <code>122=OrigSendingTime</code>. Le récepteur doit éviter de <strong>réappliquer</strong> un message déjà traité : il conserve un cache des identifiants applicatifs (ClOrdID, ExecID, OrderID) ou un journal de séquences traitées. Un doublon de <code>NewOrderSingle</code> non filtré crée un double ordre ; un doublon d'<code>ExecutionReport</code> double la position. Le <code>PossDupFlag</code> indique une possibilité de duplication, pas une certitude : la déduplication doit être applicative et persistante, pas seulement en mémoire.</p>
+<p>Cas d'échec fréquent : le pair envoie un <code>ResendRequest</code> pour une plage incluant des messages de session (Logon, Heartbeat) qui ne doivent pas être rejoués applicativement. Le standard prévoit qu'ils soient remplacés par un <code>SequenceReset-GapFill</code>. Si votre implémentation rejoue un Logon ou un Heartbeat comme un message applicatif, vous créez des effets de bord. Autre piège : un <code>SequenceReset-Reset</code> reçu avec une séquence inférieure à l'attendue doit déclencher une alerte de sécurité et non un silence.</p>
+<h3 id="heartbeats-testrequest-et-timers">Heartbeats, TestRequest et timers</h3>
+<p><code>HeartBtInt</code> (tag <code>108</code>) est négocié au Logon et exprime l'intervalle en secondes entre messages. En pratique, chaque côté envoie un Heartbeat (<code>35=0</code>) s'il n'a pas émis d'autre message pendant l'intervalle, et considère la session morte après un multiple de l'intervalle (souvent 1,5 à 2,5 fois) sans réception. Un <code>TestRequest</code> (<code>35=1</code>, <code>112=TestReqID</code>) force le pair à répondre immédiatement par un Heartbeat contenant le même <code>112</code>. Le couple TestRequest/Heartbeat permet de distinguer une session silencieuse d'une session morte.</p>
+<p>Les timers doivent être monotones (horloge murale pour l'audit, horloge monotone pour les timeouts). Les valeurs trop agressives (par exemple 1 seconde) génèrent du trafic et des faux positifs pendant les pics ; les valeurs trop laxistes retardent la détection de panne et laissent des ordres orphelins. Un heartbeat ne prouve pas que la logique applicative fonctionne : coupez aussi des contrôles de bout en bout (echo applicatif, statut de séquence, fraîcheur des messages) et surveillez le <strong>temps depuis le dernier message utile</strong>, pas seulement depuis le dernier Heartbeat.</p>
+<h3 id="sbe-schemas-versionnes-et-compatibilite">SBE : schémas versionnés et compatibilité</h3>
+<p><strong>SBE</strong> (Simple Binary Encoding) décrit les messages dans un schéma XML : type de message, champs avec offsets, types primitifs, longueurs, constantes, enums, blocs répétitifs (groups) et dimensions variables. Le schéma est compilé en code généré ou interprété par un décodeur. Les gains sont réels : pas de parsing texte, tailles réduites, localité mémoire, possibilité de lecture directe par accès à offset fixe.</p>
+<p>Les risques sont tout aussi réels :</p>
+<ul>
+<li><strong>Version de schéma</strong> : un champ ajouté déplace les offsets suivants si le schéma n'a pas prévu d'espace de réserve. Utilisez des blocs versionnés (<code>sinceVersion</code>, <code>blockLength</code>, <code>numInGroup</code>) et des champs d'extension en fin de bloc.</li>
+<li><strong>Endianness et alignement</strong> : SBE est généralement little-endian avec des types packed ou alignés ; un mauvais alignement ou un buffer non aligné peut ralentir ou produire des valeurs fausses.</li>
+<li><strong>Longueurs et bornes</strong> : chaque champ à longueur variable (string, array) doit être borné avant lecture ; un acteur malveillant peut annoncer une longueur supérieure au buffer.</li>
+<li><strong>Valeurs sentinelles</strong> : les types SBE utilisent souvent des valeurs nulles/sentinelles (<code>nullValue</code>, <code>minValue</code>, <code>maxValue</code>) ; les confondre avec des valeurs métier crée des prix ou quantités aberrants.</li>
+<li><strong>Groupes répétitifs</strong> : la taille d'un groupe doit être validée contre le nombre d'éléments restants ; les compteurs négatifs ou énormes sont des vecteurs de déni de service.</li>
+</ul>
+<p>Un déploiement SBE doit embarquer le <strong>hash du schéma</strong> dans le handshake ou dans les métadonnées, vérifier la compatibilité au démarrage, et refuser un message dont la version n'est pas supportée plutôt que de deviner. Les schémas doivent être stockés dans un registre versionné, avec des tests de compatibilité ascendante/descendante et des jeux d'essai golden.</p>
+<h3 id="itch-et-ouch-types-de-messages-et-semantique">ITCH et OUCH : types de messages et sémantique</h3>
+<p><strong>ITCH</strong> est un flux de market data binaire, généralement diffusé en multicast, organisé par séquence de messages. Les types varient selon la venue (NASDAQ ITCH, Cboe, etc.), mais on retrouve les familles suivantes :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Famille</th>
+<th>Rôle</th>
+<th>Champs typiques</th>
+<th>Point d'attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System Event</td>
+<td>Statut de session (ouverture, pause, fermeture)</td>
+<td>Type, code d'événement</td>
+<td>À traiter avant les messages de carnet</td>
+</tr>
+<tr>
+<td>Stock Directory / Reference</td>
+<td>Référence instrument, tick size, lot, localisation</td>
+<td>Symbole, lot, côté</td>
+<td>Versionner, rapprocher du référentiel</td>
+</tr>
+<tr>
+<td>Add Order</td>
+<td>Ajout d'un ordre au carnet</td>
+<td>OrderReference, side, qty, prix, symbole</td>
+<td>Identifiant unique dans la session</td>
+</tr>
+<tr>
+<td>Add Order (MPID)</td>
+<td>Ajout attribué à un participant</td>
+<td>MPID, OrderReference</td>
+<td>Ne pas confondre avec l'ordre anonyme</td>
+</tr>
+<tr>
+<td>Order Executed</td>
+<td>Exécution partielle/totale</td>
+<td>OrderReference, qty exécutée, ExecID</td>
+<td>Réduire la quantité au prix d'origine</td>
+</tr>
+<tr>
+<td>Order Cancel</td>
+<td>Annulation de tout ou partie</td>
+<td>OrderReference, qty annulée</td>
+<td>Vérifier la quantité restante</td>
+</tr>
+<tr>
+<td>Order Delete</td>
+<td>Suppression du carnet</td>
+<td>OrderReference</td>
+<td>Peut arriver après exécution totale</td>
+</tr>
+<tr>
+<td>Trade</td>
+<td>Trade non lié à un ordre visible</td>
+<td>Prix, qty, symbole</td>
+<td>Peut représenter un trade hors carnet</td>
+</tr>
+<tr>
+<td>Cross Trade / NOII</td>
+<td>Enchère d'ouverture/clôture</td>
+<td>Prix, volume, side</td>
+<td>Horaires et règles spécifiques</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>OUCH</strong> est un protocole d'ordre binaire point à point (ou sur session dédiée), avec des messages tels que <code>Enter Order</code>, <code>Cancel Order</code>, <code>Modify Order</code>, <code>Replace Order</code>, et des réponses <code>Accepted</code>, <code>Rejected</code>, <code>Executed</code>, <code>Canceled</code>, <code>Pending New</code>, <code>Pending Replace</code>, <code>Pending Cancel</code>. Les identifiants <code>User Order Reference</code> / <code>Order Token</code> sont porteurs de la corrélation avec l'ordre interne. La sémantique de modification (quantité, prix, priorité perdue) et de cancel/replace diffère de FIX ; il faut la tester venue par venue et ne pas supposer qu'un <code>Modify</code> conserve la priorité au carnet.</p>
+<h3 id="parsing-defensif-et-validation">Parsing défensif et validation</h3>
+<p>Un parseur binaire ne doit jamais faire confiance aux longueurs ni aux compteurs. La procédure minimale est : vérifier la taille totale du buffer contre l'en-tête, vérifier que chaque offset et chaque longueur tiennent dans le buffer, valider les enums et les bornes métier, puis seulement construire l'objet applicatif. Refusez les messages tronqués, les longueurs nulles inattendues, les groupes répétitifs incohérents et les champs obligatoires absents. Pour les flux partagés, isolez chaque message dans une unité de traitement et journalisez l'empreinte brute en cas de rejet.</p>
+<p>Le <strong>parsing FIX</strong> ajoute ses propres pièges : champs répétés (certains tags autorisés plusieurs fois, d'autres non), ordre des champs non significatif sauf pour l'en-tête, valeurs contenant le séparateur (échappement interdit en FIX classique, donc <code>RawData</code> binaire doit être encodé ou délimité selon le dictionnaire), tags personnalisés (<code>TUX</code> ou plages réservées) mal documentés. Utilisez un parseur qui retourne une erreur typée avec le tag fautif, pas un <code>IndexError</code> ou un <code>KeyError</code> non maîtrisé.</p>
+<h3 id="securite-des-sessions-et-des-flux">Sécurité des sessions et des flux</h3>
+<p>Une session FIX de production doit être <strong>authentifiée</strong> par combination d'identifiants de session, mot de passe/secret tournant ou certificat TLS mutuel, et <strong>chiffrée</strong> si le réseau n'est pas physiquement isolé (TLS ou tunnel dédié). Les credentials ne doivent jamais apparaître dans les logs, les messages de rejet ou les métriques. Le <strong>principe du moindre privilège</strong> s'applique aux CompID : une session de market data ne doit pas pouvoir envoyer d'ordres ; une session de compensation ne doit pas pouvoir annuler des ordres.</p>
+<p>Les protections réseau incluent : filtrage par adresse source, rate limiting par session, inspection de la taille des messages, détection de réutilisation de séquence, certificats révoqués, rotation des secrets et séparation des environnements (UAT, production, rejeu). Un flux multicast non authentifié peut être injecté ou empoisonné si l'accès au réseau n'est pas contrôlé : utilisez une segmentation VLAN/VRF, de l'IGMP snooping, voire des signatures ou des filtres si la venue les propose. Journalisez les connexions, les échecs de logon et les resets de séquence dans un système d'alerte.</p>
+<h3 id="tests-dinteroperabilite-et-certification">Tests d'interopérabilité et certification</h3>
+<p>Un adaptateur FIX/SBE/ITCH/OUCH ne se valide pas sur un seul message heureux. Construisez une <strong>matrice de tests d'interopérabilité</strong> :</p>
+<ul>
+<li>Logon nominal, mauvais mot de passe, CompID inversés, version refusée, HeartBtInt invalide, ResetOnLogon.</li>
+<li>Gap simple, gap multiple, resend pendant le trafic, doublons avec <code>PossDupFlag</code>, <code>SequenceReset-GapFill</code>, <code>SequenceReset-Reset</code>, message hors séquence.</li>
+<li>Heartbeat manquant, TestRequest sans réponse, coupure TCP brutale, demi-fermeture, reconnexion avec séquence non resynchronisée.</li>
+<li>Ordres : New, Replace (prix, quantité, rejet), Cancel, Cancel/Replace en course avec un fill, rejet de prix hors tick, rejet de quantité, rejet de session fermée.</li>
+<li>Market data : add/modify/delete, exécution partielle suivie d'une suppression, gap, snapshot + incréments, redémarrage pendant le snapshot.</li>
+<li>SBE : schéma ancien/nouveau, champ d'extension absent, longueur variable maximale, groupe vide, valeur sentinelle, endianness.</li>
+<li>Fuzzing : messages tronqués, longueurs négatives ou énormes, tags inconnus, valeurs non numériques, checksum faux.</li>
+</ul>
+<p>Chaque test doit avoir une <strong>oracle</strong> : état attendu, sortie attendue, code de rejet attendu et trace attendue. Automatisez-les dans la CI et exécutez-les contre un banc de test de la venue ou un simulateur conforme au dictionnaire. Un adaptateur qui n'a jamais vu de gap ni de doublon en test ne les gérera pas en production.</p>
 <h2 id="21-securite-et-controle-des-messages">2.1 Sécurité et contrôle des messages</h2>
 <p>Ne faites jamais confiance à un message externe : validez la longueur, les champs obligatoires, les types, les enums, les plages de prix et de quantité, et la cohérence des identifiants. Rejetez les messages trop grands, les tags inconnus critiques, les séquences dupliquées et les timestamps aberrants. Journalisez le message brut (ou une empreinte) et la décision de validation, avec une rétention conforme.</p>
 <p>Une session FIX doit être authentifiée et, si le réseau n'est pas dédié, chiffrée. Les credentials ne doivent pas être dans le code ou les logs. Un <strong>kill switch</strong> doit pouvoir annuler les ordres ouverts et bloquer les nouveaux envois, indépendamment du composant défaillant.</p>
+<h3 id="modele-de-menace-et-contre-mesures">Modèle de menace et contre-mesures</h3>
+<p>Les menaces sur une passerelle de messages sont à la fois <strong>externes</strong> et <strong>internes</strong>. Côté externe : injection de faux messages sur un flux multicast mal isolé, rejeu de séquences, épuisement de ressources par messages énormes ou groupes répétitifs, exploitation d'un parseur non borné, vol de credentials, attaque par déni de service sur le Logon. Côté interne : bug de sérialisation, configuration erronée d'un CompID, schéma SBE déployé sur un seul côté, journalisation de secrets, absence de contrôle d'accès sur le replay.</p>
+<p>Les contre-mesures sont surtout <strong>structurelles</strong> : segmentation réseau, authentification mutuelle, validation bornée avant allocation, quotas par session, séparation des rôles, rotation des secrets, journal immuable et revue des schémas. Un contrôle de sanity sur les prix, quantités et horodatages complète la validation syntaxique : un message syntaxiquement valide mais économiquement absurde (prix à 0, quantité à 10^9, timestamp dans le futur) doit être rejeté ou quarantiné, avec un motif exploitable par le support. Ne stockez pas de données sensibles inutilement : tronquez ou hash ez les identifiants de compte dans les logs lorsque ce n'est pas nécessaire à l'audit, et chiffrez les journaux contenant des données client.</p>
 <h2 id="22-tp-2-construire-et-parser-un-message-fix">2.2 TP 2 — Construire et parser un message FIX</h2>
 <p><strong>Objectif</strong> : générer un <code>NewOrderSingle</code> synthétique, calculer le checksum, le parser et vérifier les champs critiques.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -540,6 +830,40 @@ print(f&quot;statut={'OK' if not missing and valid_checksum else 'REJET'}&quot;)
 <li>Quels champs devez-vous journaliser pour reconstituer un ordre après incident, sans stocker de données sensibles inutiles ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>type=D id=ORD-0001 symbole=AAPL</code>, <code>side=1 qty=100 prix=150.25</code>, <code>checksum</code> valide, <code>manquants=[]</code>, <code>statut=OK</code>. La valeur exacte du checksum dépend de l'encodage et du séparateur ; vérifiez toujours avec le message complet.</p>
+<h3 id="complement-sequenceur-de-session-et-gestion-des-gaps">Complément — séquenceur de session et gestion des gaps</h3>
+<pre><code class="language-python">from __future__ import annotations
+
+expected = 1
+processed: list[int] = []
+buffer: dict[int, int] = {}
+events: list[str] = []
+
+
+def receive(seq: int) -&gt; None:
+    global expected
+    if seq &lt; expected or seq in buffer:
+        events.append(f&quot;seq={seq} doublon_ignore&quot;)
+        return
+    if seq &gt; expected:
+        buffer[seq] = seq
+        events.append(f&quot;seq={seq} hors_ordre_gap_attendu={expected}&quot;)
+        return
+    processed.append(seq)
+    events.append(f&quot;seq={seq} applique&quot;)
+    expected += 1
+    while expected in buffer:
+        buffer.pop(expected)
+        processed.append(expected)
+        events.append(f&quot;seq={expected} buffer_applique&quot;)
+        expected += 1
+
+
+for incoming in [1, 2, 3, 5, 6, 5, 7, 4]:
+    receive(incoming)
+print(&quot;\n&quot;.join(events))
+print(f&quot;expected={expected} processed={processed} buffer_restant={sorted(buffer)}&quot;)
+</code></pre>
+<p><strong>Lecture</strong> : à la réception de <code>seq=5</code> alors que <code>expected=4</code>, le message est mis en quarantaine et un <code>ResendRequest(4, 4)</code> serait émis ; les messages <code>6</code> et <code>7</code> suivants restent bufférisés sans être appliqués. Le doublon <code>5</code> est ignoré. Quand <code>4</code> arrive, le tampon est vidé dans l'ordre. En production, le tampon doit être borné (taille et durée) : un trou non comblé doit mener à une reconnexion ou à un snapshot plutôt qu'à une croissance mémoire non bornée.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Checksum faux</strong> : séparateur, encodage, champs ajoutés ou longueur incorrecte.</li>
