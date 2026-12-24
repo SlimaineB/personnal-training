@@ -1576,9 +1576,9 @@ Dans Kubernetes, chaque pod est un ensemble de conteneurs partageant un cgroup d
 
 **Requests et limits** :
 
-- **Requests** : mémoire demandée pour la planification (scheduler) et la protection (`memory.min`/`low` selon les fonctionnalités et la QoS ; le kubelet configure `memory.min` à la request pour les pods Guaranteed/Burstable selon les versions et configurations, ou utilise des mécanismes de protection du nœud). Une request n'est pas une limite dure ; le conteneur peut utiliser plus si le nœud a de la place.
+- **Requests** : mémoire demandée pour la planification (scheduler) et la protection (`memory.min`/`low` selon les fonctionnalités et la QoS ; le kubelet configure `memory.min` à la request pour les pods Guaranteed/Burstable selon les versions et configurations, ou utilise des mécanismes de protection du nœud). Une request n'est pas une limite dure ; le conteneur peut utiliser plus si le nœud a de la place. Si une limite est déclarée sans request, l'API recopie en général la limite dans la request.
 - **Limits** : `memory.max` du conteneur (limite dure). Si le conteneur dépasse sa limite et que le reclaim ne suffit pas, l'OOM cgroup tue un processus (souvent le processus principal) → statut `OOMKilled`, redémarrage selon `restartPolicy`.
-- **Limite du pod** : la somme des limites des conteneurs (ou une limite explicite ? Kubernetes n'a pas de champ `limits.memory` au niveau pod, mais le cgroup pod a une limite calculée par le kubelet) ; les sidecars comptent dans le pod.
+- **Limite du pod** : historiquement, Kubernetes n'a pas de champ `limits.memory` au niveau du pod ; le kubelet écrit les `memory.max` sur les cgroups de conteneurs, et le cgroup du pod sert au regroupement, à la comptabilité et à l'éviction. Les versions récentes peuvent ajouter une limite de pod (`PodLevelResources`, selon version et feature gates) ; vérifiez les deux niveaux. Les sidecars comptent dans le pod, mais chacun a son propre cgroup et sa propre limite.
 - **Limite du nœud** : la capacité du nœud (allocatable) est partagée ; le kubelet réserve de la mémoire pour le système (`kube-reserved`, `system-reserved`, `eviction-hard`), et évince des pods si le nœud manque de mémoire (voir 7.3).
 
 **QoS** :
@@ -1599,6 +1599,26 @@ Dans Kubernetes, chaque pod est un ensemble de conteneurs partageant un cgroup d
 
 **Limites du nœud et eviction** : le kubelet surveille la mémoire du nœud (`memory.available`, working set, etc.) et déclenche des évictions selon `evictionHard`, `evictionSoft`, `evictionPressureTransitionPeriod`, et la priorité des pods (QoS, `priorityClassName`, usage au-delà des requests). Les évictions tuent des pods (souvent BestEffort/Burstable en premier) pour préserver le nœud ; elles peuvent être précédées de `MemoryPressure` et de l'arrêt de nouveaux pods. Les réservations `kube-reserved`/`system-reserved` et `evictionHard` doivent être configurées selon la capacité et la charge ; les valeurs par défaut (par exemple `memory.available<100Mi`) ne conviennent pas à tous les nœuds.
 
+### 7.1.1 Du manifeste au cgroup, et trois fins de vie distinctes
+
+Le scheduler ne planifie que sur les **requests** : il place un pod si la somme des requests tient, même si la somme des limites dépasse le nœud. Le kubelet transmet la spécification au runtime (CRI), qui crée les cgroups et écrit les limites (`systemd` : `/sys/fs/cgroup/kubepods.slice/...`). Selon la version et `MemoryQoS`, le kubelet configure aussi `memory.min`/`low`/`high` ; sinon la request reste une valeur de planification et de classement à l'éviction.
+
+Un même exit code `137` recouvre des décideurs différents ; lisez la raison et le niveau avant de corriger :
+
+| Mécanisme | Déclencheur | Trace typique | Mitigation |
+|---|---|---|---|
+| OOM de cgroup | `memory.max` d'un conteneur, pod ou parent atteint, reclaim insuffisant | Noyau ; `OOMKilled`, `memory.events oom_kill`, `dmesg CONSTRAINT_MEMCG` | Limite au-dessus du pic, réduire shmem/fuite, `oom.group` |
+| Éviction kubelet | Pression du nœud (`memory.available`, `MemoryPressure`) | Kubelet ; `status.reason: Evicted`, événements `Evicted` | Réservations/seuils, requests réalistes, priorité, capacité |
+| OOM global du nœud | Nœud sans mémoire récupérable | Noyau ; `dmesg CONSTRAINT_NODE`, `oom_score_adj` | Réservations, overcommit maîtrisé, surveiller noyau/DaemonSets |
+
+Un pod `Pending` (`FailedScheduling`, mémoire insuffisante) n'a atteint aucune limite : le scheduler n'a pas trouvé de nœud dont la request tient. Un exit `137` peut aussi venir d'une sonde, d'un `delete` ou d'une préemption : le code seul ne prouve pas l'OOM.
+
+### 7.1.2 Working set, usage et cache : lire les métriques
+
+`memory.current` et `container_memory_usage_bytes` agrègent anonyme, page cache (dont shmem selon le noyau) et noyau attribué (slab, sockets, tables, piles), hors swap. Le **working set** utilisé par `kubectl top`, l'éviction et le dimensionnement retire le cache inactif : `working_set ≈ usage - inactive_file` (`total_inactive_file` en v1). Un usage de 500 Mio pour une limite de 512 peut n'être que 150 Mio de working set si 350 Mio sont du cache propre inactif, évincé presque gratuitement. À l'inverse, 470 Mio dont 430 d'anonyme, 20 de shmem et 20 de noyau, avec peu d'`inactive_file`, donnent un working set à 92 % : le prochain pic peut tuer. `memory.current` est ramené sous `memory.max` par reclaim ; s'il y reste collé, lisez `memory.events`, `inactive_file`, `file_dirty` et PSI.
+
+`kubectl top pod` est échantillonné, arrondi et agrège les conteneurs sans montrer limite ni composition : utilisez-le pour une tendance. Dans Prometheus/cAdvisor, excluez le conteneur pause (`POD`) et n'additionnez pas working set et champs de `memory.stat` déjà inclus.
+
 ## 7.2 Diagnostiquer un OOMKilled
 
 **Méthode** :
@@ -1611,7 +1631,9 @@ Dans Kubernetes, chaque pod est un ensemble de conteneurs partageant un cgroup d
 
 **Attention aux métriques** : `container_memory_usage_bytes` et `container_memory_working_set_bytes` diffèrent ; `kubectl top` peut ne pas refléter exactement la limite ; la limite du pod et la somme des limites des conteneurs ; les métriques peuvent être agrégées ou échantillonnées. Ne basez pas un dimensionnement sur un seul panneau Grafana sans comprendre la définition.
 
-**Exemple de dimensionnement** : un service avec un working set anon de 300 Mo en régime, un pic à 450 Mo (rafale, cache), un page cache de 200 Mo, et un sidecar de 50 Mo. Limite conteneur principal : au moins 450 + marge (par exemple 600 Mo) pour absorber les rafales et le cache ; si le cache est vraiment nécessaire, l'inclure dans le budget. Sidecar : 100 Mo de limite. Pod : limite agrégée supérieure à la somme (le kubelet calcule), avec une marge. Requests : proches du besoin réel (300-400 Mo) pour la planification et la protection, sans sous-estimer. Tester avec un benchmark de rafale et vérifier `memory.events`/PSI.
+**Exemple de dimensionnement** : un service présente 300 Mio de working set anonyme en régime, un pic à 450, 40 de shmem, 200 de cache utile, 30 de noyau attribué et un sidecar (request 50, limite 80), avec 20 % de marge. Pic principal : 450 + 40 + 200 + 30 = 720 Mio ; limite : 720 × 1,20 = 864, arrondie à 900. Request : 300 + 40 + 200 + 30 = 570, soit 600 (inclure le cache utile ; l'exclure est un choix de performance). Le pod demande 650 Mio et plafonne à 980. Placez `memory.high` au-dessus du pic soutenu et sous `max` (ici 800-850 Mio). Sur 8 Gio (allocatable ≈ 7 168 Mio), dix pods demandent 6 500 Mio de requests (91 %, sans DaemonSets) et 9 800 Mio de limites (137 %) ; un pic simultané à 800 Mio dépasse l'allocatable et déclenche reclaim/éviction.
+
+**Preuves à conserver** : avant de redémarrer le pod, notez `restartCount`, `lastState.terminated`, les événements, `memory.events` et les métriques de la fenêtre précédente. Un `kubectl logs --previous` vide ne prouve rien : `SIGKILL` ne vide pas les buffers. Un pod recréé a un nouvel UID et des compteurs à zéro ; corrélez avec `dmesg`.
 
 ## 7.3 Isolation multi-tenant et pièges
 
@@ -1623,6 +1645,12 @@ Dans Kubernetes, chaque pod est un ensemble de conteneurs partageant un cgroup d
 - **`MemoryQoS`/cgroup v2** : selon la version de Kubernetes et les fonctionnalités activées, le kubelet peut configurer `memory.min`/`low` et `memory.high` pour les pods (par exemple `MemoryQoS` alpha/beta), et `memory.oom.group=1` pour les pods. Vérifiez la version, les feature gates et la configuration de votre cluster ; ne supposez pas que les requests protègent automatiquement.
 - **Runtime et cgroup driver** : `systemd` est le driver recommandé ; un driver `cgroupfs` avec cgroups v2 peut fonctionner mais complique la délégation et la coexistence avec systemd. Vérifiez `kubelet --cgroup-driver` et `stat -fc %T /sys/fs/cgroup`.
 - **Rootless/root** : un conteneur privilégié ou avec des capabilities peut modifier les cgroups de l'hôte, monter des systèmes de fichiers, lire la mémoire d'autres processus ; limitez les privilèges, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `seccomp`, `AppArmor`/SELinux, `capabilities.drop: ["ALL"]`. La sécurité mémoire n'est pas qu'une question de limites.
+
+### 7.3.1 Capacité du nœud, sidecars et limites de l'isolation
+
+La capacité planifiable d'un nœud vaut approximativement `allocatable ≈ capacity - system-reserved - kube-reserved - evictionHard`. Sur 16 Gio (16 384 Mio) avec 1 024 de `system-reserved`, 1 024 de `kube-reserved` et 200 de `evictionHard`, allocatable ≈ 14 136 Mio. Après 1 200 Mio de DaemonSets et 15 % de marge, il reste environ 10 996 Mio de requests applicatives. Avec des pods à 650/980 Mio, on en place 16 par les requests (10 400 Mio), mais leurs limites totalisent 15 680 Mio et un pic corrélé (16 × 800 + 1 200 = 14 000 Mio) frôle l'allocatable : `MemoryPressure` et évictions. Vérifiez l'application des réservations (`--enforce-node-allocatable`) et prévoyez N+1, drain et `maxSurge`.
+
+Un sidecar a son cgroup et sa limite propres ; un init container peut réserver plus que le régime normal au démarrage, et les pages qu'il écrit dans un volume mémoire persistent après sa mort. Un sidecar `BestEffort` est évincé en premier ; overhead de runtime et conteneurs de debug s'ajoutent aussi. Enfin, les cgroups ne protègent ni du noyau partagé, ni des canaux auxiliaires (KSM, THP, cache), ni d'un conteneur privilégié, de `hostPID`/`hostIPC`, d'un `hostPath` vers `/dev/shm` ou `/proc`, ni d'un `/sys/fs/cgroup` accessible en écriture : exigez non-root, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`, seccomp/LSM et `cgroupns` privé, et vérifiez-le dans les manifestes et le cluster.
 
 ## 7.4 TP associé / exercice de dimensionnement
 
@@ -1698,7 +1726,7 @@ Pour un volume mémoire explicitement borné, ajoutez ce volume et ce montage da
       sizeLimit: 64Mi
 ```
 
-Puis écrivez dedans avec `kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200` depuis un conteneur qui reste vivant : les pages écrites sont comptées dans `memory.max` du conteneur et dans le working set du pod.
+Puis écrivez dedans avec `kubectl exec mem-oom-demo -- dd if=/dev/zero of=/data/fill bs=1M count=200` depuis un conteneur qui reste vivant (ajoutez un `sleep`, sinon il se termine avant). Deux limites se superposent : `sizeLimit: 64Mi` borne le tmpfs (`ENOSPC` vers 64 Mio), mais les pages écrites comptent aussi dans `memory.max` et le working set. Un volume plein n'est donc pas un OOM ; pour un OOM par volume, conteneur, volumes et sidecars doivent dépasser la limite du conteneur ou du pod. `df` et `memory.current` ne mesurent pas la même chose.
 
 ## 7.5 Vérifiez votre compréhension
 
@@ -1767,6 +1795,16 @@ Un budget mémoire crédible part de mesures sous charge, pas d'une moyenne hist
 - **Sum des limites vs capacité du nœud** : l'overcommit des limites est normal (les pics ne sont pas simultanés), mais surveillez l'usage réel, la pression (PSI) et les évictions. Réservez la mémoire système et les DaemonSets.
 - **Tests** : scénarios de rafale, de fuite simulée, de fichier géant, de saturation de `/dev/shm`, de charge multi-tenant ; vérifiez les seuils, les alertes, le comportement de redémarrage et la récupération.
 
+### 8.1.1 Du working set au budget chiffré, et le piège de l'overcommit
+
+Le budget ne se calcule pas en ajoutant « 20 % » à un RSS moyen. Il faut partir du **pic soutenu** et de sa composition, puis distinguer ce qui est récupérable de ce qui ne l'est pas. Exemple pour un service en régime : 400 Mio d'anonyme (working set), un pic de rafale à 700 Mio, 200 Mio de page cache utile à la latence, 40 Mio de shmem, 30 Mio de mémoire noyau attribuée (slab, sockets, tables) et un sidecar de 80 Mio. Le pic du conteneur principal vaut `700 + 200 + 40 + 30 = 970 Mio` ; avec 20 % de marge, sa limite se place autour de 1 164 Mio, arrondie à 1 200 Mio. La request ne se calcule pas sur le pic de rafale mais sur le régime soutenu et les besoins de planification : `(400 + 200 + 40 + 30) × 1,10 ≈ 737 Mio`, soit environ 750 Mio. Le sidecar a son propre cgroup : ajoutez sa request et sa limite au pod, pas au conteneur principal.
+
+Le cache utile mérite une décision explicite. Le retirer de la request sous-estime la mémoire nécessaire à la performance ; le retirer de la limite laisse le noyau évincer le cache sous pression, ce qui peut faire chuter le débit sans OOM. À l'inverse, compter deux fois le même cache (dans le working set et dans une ligne « cache » séparée) conduit à surdimensionner. Les **huge pages**, elles, sont réservées et ne se récupèrent pas comme du page cache : traitez-les comme un poste à part, avec leur granularité (2 Mio ou 1 Gio) et leur pool par nœud. Les pages sales (`file_dirty`, `file_writeback`) peuvent retarder le reclaim : prévoyez la latence d'écriture et la limite de writeback, pas seulement l'occupation.
+
+L'**overcommit** est normal : la somme des limites des pods dépasse souvent la capacité du nœud parce que les pics ne sont pas simultanés. Sur un nœud de 8 Gio, des pods qui totalisent 12 Gio de limites peuvent tenir si leurs working sets restent sous la capacité disponible et si le reclaim fonctionne. Le risque apparaît quand les pics sont **corrélés** (tous les pods traitent le même lot à la même heure, un déploiement recharge les caches, un DaemonSet grossit) ou quand la somme des requests remplit déjà le nœud et que les pics ne laissent aucune marge de reclaim. Vérifiez donc trois choses séparément : les requests du scheduler, la somme des limites et le scénario de pic simultané. Ajoutez les DaemonSets, la mémoire noyau et les réservations système ; un nœud peut manquer de mémoire sans qu'aucun pod n'ait atteint sa propre limite.
+
+`memory.high` est un outil de lissage, pas une seconde limite dure : placez-le au-dessus du pic soutenu et sous `memory.max` pour que le noyau ralentisse les allocations et récupère le cache avant d'arriver à l'OOM. S'il est trop bas, le service subit un throttling permanent et des latences inutiles ; s'il est trop haut, il ne sert à rien. Après un changement, mesurez `memory.events` (`high`, `max`, `oom`, `oom_kill`), le PSI et la latence applicative sur un cycle complet ; une baisse de RSS obtenue par une éviction agressive du cache n'est pas un gain si le p99 se dégrade.
+
 ## 8.2 Alertes et supervision
 
 Indicateurs à suivre par service et par nœud :
@@ -1781,6 +1819,16 @@ Indicateurs à suivre par service et par nœud :
 **Métriques et comptabilité** : dans Prometheus/cAdvisor, vérifiez la définition de `container_memory_working_set_bytes`, `container_memory_usage_bytes`, `container_memory_cache`, `container_memory_rss`, `kube_pod_container_resource_limits`, etc. Un panneau peut être trompeur si la métrique inclut le cache ou si l'agrégation est mauvaise ; documentez la formule utilisée.
 
 **Capacity planning** : suivez la tendance du working set par service (p95/p99 sur 7/30 jours), la croissance liée aux données (cache, index, sessions, fuites), la marge du nœud, le nombre de pods par nœud, les réservations, les évictions. Prévoyez la capacité avant que le ratio working set/limite ou la pression ne devienne critique ; n'attendez pas l'OOM.
+
+### 8.2.1 Concevoir des alertes qui distinguent croissance, pression et cache
+
+Une alerte « mémoire > 80 % » est presque toujours mauvaise parce qu'elle mélange trois signaux : le cache récupérable, la pression réelle et la croissance lente. Séparez-les. Le **ratio working set / limite** répond à « le service approche-t-il de son plafond ? » ; le **PSI** (`some` et `full`) répond à « les tâches perdent-elles du temps à attendre la mémoire ? » ; `memory.events` (`high`, `max`, `oom`, `oom_kill`) répond à « le noyau a-t-il déjà dû intervenir ? » ; la **dérive** du working set sur une fenêtre longue répond à « le service fuit-il ou grossit-il ? ». Un service avec 85 % d'usage mais 40 % de working set et un PSI nul est probablement sain ; un service à 60 % avec un PSI `some` élevé et des `memory.events` qui montent souffre déjà.
+
+Les compteurs de `memory.events` et les compteurs d'OOM sont monotones : une alerte sur leur valeur absolue se déclencherait indéfiniment après un incident. Utilisez une variation (`increase`/`delta`) sur une fenêtre courte pour l'incident aigu, et une fenêtre plus longue pour la fuite lente. Pour éviter les allers-retours, combinez un seuil maintenu quelques minutes avec un second seuil de confirmation, et testez l'alerte par injection de charge ou de pression. Une règle qui ne s'est jamais déclenchée en test est une hypothèse, pas un garde-fou.
+
+Exemple de politique lisible : alerte **page** si `working_set / limite > 0,90` pendant 5 minutes **ou** si `PSI some > 0,20` pendant 10 minutes **ou** si `oom_kill` augmente sur 5 minutes ; alerte **ticket** si le working set croît de plus de 10 % par heure pendant 6 heures sans hausse de charge, ou si le ratio dépasse 0,75 sur 7 jours. Chaque alerte doit nommer le service, le pod, la version, le nœud et le runbook. Ajoutez un indicateur de **marge du nœud** (working sets agrégés + réservations + DaemonSets comparés à l'allocatable) et une alerte `MemoryPressure`/`Evicted`, car un pod peut être tué par le nœud sans avoir atteint sa limite.
+
+Enfin, vérifiez la **définition des métriques** avant de poser un seuil : `container_memory_working_set_bytes` et `container_memory_usage_bytes` ne comptent pas la même chose ; les conteneurs `POD` (pause) et les sidecars sont parfois agrégés ou exclus selon la requête ; `kubectl top` est échantillonné et arrondi. Écrivez la formule dans le tableau de bord et testez-la sur un pod connu. Une alerte correcte sur une métrique mal définie produit soit du bruit, soit un silence dangereux.
 
 ## 8.3 Exploitation et sécurité mémoire
 
@@ -1798,6 +1846,16 @@ Indicateurs à suivre par service et par nœud :
 - **KSM / THP / zswap** : ce sont des mécanismes partagés ; évaluez les canaux auxiliaires et la confidentialité dans un environnement multi-tenant hostile ; isolez les charges sensibles sur des nœuds dédiés si nécessaire.
 - **Kernel** : mises à jour de sécurité, `unprivileged_bpf_disabled`, `kptr_restrict`, `dmesg_restrict`, `perf_event_paranoid` ; un conteneur compromis ne doit pas pouvoir lire la mémoire d'autres locataires ni charger du code noyau.
 - **Sauvegardes et rétention** : les volumes mémoire ne sont pas sauvegardés (ou seulement via snapshot applicatif) ; les données sensibles ne doivent pas se retrouver dans des core dumps ou des logs de crash.
+
+### 8.3.1 Auditer la sécurité mémoire par scénarios, pas par cases à cocher
+
+Un audit concret part de trois scénarios d'attaque et remonte les contrôles qui les bloquent. **Scénario 1 : un pod compromis lit la mémoire d'un voisin.** Le pod tente d'accéder à `/proc/<pid>/mem`, d'utiliser `ptrace`, de monter `/sys/fs/cgroup` ou `/dev/shm` de l'hôte, ou d'exploiter un conteneur privilégié. Les contrôles sont : utilisateur non root, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`, `hostPID`/`hostIPC` à false, pas de `hostPath` vers `/proc`, `/sys` ou `/dev/shm`, seccomp et AppArmor/SELinux actifs, `cgroupns` privé, et aucun accès en écriture aux cgroups de l'hôte.
+
+**Scénario 2 : un secret fuit par un fichier ou un canal mémoire.** Le secret peut partir dans un core dump, un log de crash, un volume `emptyDir` mémoire, `/dev/shm`, le swap, un snapshot de VM ou une image de conteneur. Vérifiez la politique de core dump (`core_pattern`, limites `RLIMIT_CORE`, `systemd-coredump`), la présence de swap chiffré ou désactivé, les droits de `/dev/shm`, la durée de vie des volumes mémoire, et la manière dont les secrets sont montés (fichier, variable d'environnement, agent). Un secret dans une variable d'environnement est visible dans `/proc/<pid>/environ` pour un processus du même espace de noms ; un secret dans un fichier tmpfs reste en mémoire et peut finir dans un core. Préférez des secrets à durée de vie courte, montés en lecture seule, avec rotation et sans journalisation.
+
+**Scénario 3 : un locataire dégrade ou observe les autres.** KSM, THP, zswap, compression de mémoire et partage de pages sont des mécanismes globaux qui peuvent créer des canaux auxiliaires ou des effets de bord. Un locataire peut aussi déclencher de la pression mémoire pour évincer les pods d'un autre, ou saturer les nœuds avec des `emptyDir` et des huge pages. Les contrôles sont : nœuds dédiés pour les charges sensibles, quotas et limites par locataire, priorityClass et protections `Guaranteed`, surveillance du PSI par pod et par nœud, et politiques d'éviction testées. KSM n'est pas « gratuit » : désactivez-le ou limitez-le sur les nœuds multi-tenant hostiles, et vérifiez son état réel (`/sys/kernel/mm/ksm/run`, pages partagées).
+
+Un audit reproductible collecte des **preuves** : manifestes YAML des pods et des sidecars, sortie de `kubectl get pod -o yaml`, configuration du runtime, paramètres noyau et cgroup, droits des volumes, résultats de tests négatifs (un pod non privilégié doit échouer à monter `/dev/shm` de l'hôte). Horodatez, calculez le hash ou conservez les fichiers, et limitez la collecte aux métadonnées : ne copiez jamais de secrets ni de contenu de `/proc` dans le rapport. Classez les écarts par risque (accès direct à la mémoire de l'hôte, secret exposé, absence d'isolation) et proposez une remédiation réversible : supprimer le privilège, restreindre le volume, activer seccomp, déplacer la charge sur un nœud dédié. Un audit qui se contente de cocher « non-root : oui » sans tester les montages et les capacités manque l'essentiel.
 
 ## 8.4 TP 6 — Audit mémoire et dimensionnement multi-tenant
 
