@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Examen final — Linux &amp;amp; réseau en pratique — Linux &amp;amp; réseau en pratique, édition décembre 2026.">
+<title>Examen final — Linux &amp;amp; réseau en pratique — Linux &amp;amp; réseau en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Linux &amp; réseau en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fichiers, permissions, processus et systemd</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
+<li><a href="module-01.html#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
+<li><a href="module-01.html#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
+<li><a href="module-01.html#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
+<li><a href="module-01.html#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 — Service durci, permissions et diagnostic d&#x27;un processus</a></li>
+<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Privilèges, capabilities, namespaces et isolation</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
+<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
+<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
+<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
+<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique — cartographier et réduire les privilèges</a></li>
+<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Stockage, systèmes de fichiers et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
+<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
+<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
+<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
+<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 — Loop device, filesystem, montage persistant et I/O</a></li>
+<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
+<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
+<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
+<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 — Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
+<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — TCP/IP, sockets et diagnostic de flux</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
+<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
+<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
+<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 — Serveur TCP, saturation contrôlée et capture</a></li>
+<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — DNS, TLS et HTTP de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
+<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
+<li><a href="module-06.html#63-http-en-pratique-versions-proxy-et-timeouts">6.3 HTTP en pratique : versions, proxy et timeouts</a></li>
+<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
+<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Pare-feu, NAT, conntrack et nftables</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
+<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
+<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
+<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 — Filtrer et NATer un réseau de namespaces</a></li>
+<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Capture, traçage et analyse réseau</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
+<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
+<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
+<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier — Réduire une panne réseau à une preuve</a></li>
+<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Performance réseau, tuning et exploitation</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
+<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
+<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
+<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
+<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier — Profil de performance et test de charge reproductible</a></li>
+<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Audit, observabilité et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
+<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
+<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
+<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 — Audit Linux/réseau et incident simulé</a></li>
+<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Examen final — Linux &amp;amp; réseau en pratique</a>
+<ul class="toc-sub">
+<li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 — Analyse et exercices pratiques (30 points)</a></li>
+<li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
+<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
+<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
+<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
+<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
+<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
+<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
+<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
+<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
+<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
+<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 — Service durci, permissions et diagnostic</a></li>
+<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 — Loop device, filesystem, montage persistant et I/O</a></li>
+<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 — Réseau virtuel namespaces, veth, bridge</a></li>
+<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 — TCP, files, backlog et capture</a></li>
+<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 — Filtrer et NATer un réseau de namespaces</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 — Audit et incident simulé</a></li>
+<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Examen final — Linux &amp;amp; réseau en pratique</span></p>
+<h1 id="examen-final-linux-reseau-en-pratique">Examen final — Linux &amp; réseau en pratique</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 — Analyse et exercices pratiques (30 points)</a></li>
+<li><a href="#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="#grille-devaluation">Grille d&#x27;évaluation</a></li></ul></details>
+<p><strong>Durée conseillée</strong> : 2 h · Partie 1 sans documents ; parties 2 et 3 avec l'accès à une machine de test ou la documentation des commandes si possible. <strong>Corrigés détaillés en annexe E.</strong> <strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du diagnostic, la justification des commandes et la capacité à préserver l'existant, pas la mémorisation de options exotiques.</p>
+<h2 id="partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</h2>
+<p>Répondez en 3 à 6 lignes par question, avec une commande ou un mécanisme à l'appui.</p>
+<ol>
+<li><strong>(3 pts)</strong> Pourquoi un processus peut-il continuer à écrire dans un fichier supprimé, et comment retrouver l'espace perdu ?</li>
+<li><strong>(3 pts)</strong> Expliquez la différence entre <code>CAP_NET_BIND_SERVICE</code>, un binaire <code>setuid root</code> et <code>sudo</code>, en termes de surface d'attaque.</li>
+<li><strong>(3 pts)</strong> Pourquoi <code>write()</code> suivi d'un crash peut-il perdre des données ? Décrivez le rôle de <code>fsync()</code> et du writeback.</li>
+<li><strong>(3 pts)</strong> Un serveur a un namespace réseau avec <code>lo</code> seul. Pourquoi ne peut-il pas joindre Internet même avec <code>CAP_NET_ADMIN</code> ? Que faut-il ajouter au minimum ?</li>
+<li><strong>(3 pts)</strong> Quelle différence entre une route par défaut et <code>net.ipv4.ip_forward=1</code> ? Pourquoi les deux sont-ils nécessaires pour router entre deux namespaces ?</li>
+<li><strong>(3 pts)</strong> Un client voit des sockets en <code>CLOSE-WAIT</code> qui s'accumulent. Expliquez la cause probable, la couche responsable et une action correcte.</li>
+<li><strong>(3 pts)</strong> Pourquoi un certificat valide pour <code>www.example.com</code> échoue-t-il pour <code>api.example.com</code> ? Quel champ vérifier et comment le tester avec <code>curl</code> sans modifier <code>/etc/hosts</code> ?</li>
+<li><strong>(3 pts)</strong> Expliquez le rôle de <code>ct state established,related accept</code> dans un pare-feu <code>nftables</code> à politique <code>drop</code>, et pourquoi cela ne suffit pas pour une nouvelle connexion entrante.</li>
+<li><strong>(3 pts)</strong> Un <code>tcpdump</code> montre un <code>SYN</code> unique sans réponse ; un autre montre un <code>RST</code> immédiat après le <code>SYN</code>. Que concluez-vous dans chaque cas ?</li>
+<li><strong>(3 pts)</strong> Pourquoi <code>journalctl -b</code> ne suffit-il pas pour analyser un incident après redémarrage, et comment rendre les journaux persistants ?</li>
+</ol>
+<h2 id="partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 — Analyse et exercices pratiques (30 points)</h2>
+<h3 id="exercice-21-service-systemd-durci-et-diagnostic-dun-processus-12-points">Exercice 2.1 — Service systemd durci et diagnostic d'un processus (12 points)</h3>
+<p>Un service <code>metrics-agent</code> tourne comme <code>root</code>, écoute sur <code>0.0.0.0:9100</code>, écrit dans <code>/var/lib/metrics-agent/state.db</code> et lit sa configuration dans <code>/etc/metrics-agent/config.yaml</code>. Le service n'est pas compromis mais expose trop de privilèges.</p>
+<ol>
+<li><strong>(4 pts)</strong> Donnez les directives systemd minimales pour le faire tourner avec un utilisateur dédié, un système de fichiers en lecture seule (sauf <code>/var/lib/metrics-agent</code>), sans nouvelles capacités, avec un filtre d'appels système et un cgroup mémoire borné. Justifiez chaque directive.</li>
+<li><strong>(4 pts)</strong> Comment vérifieriez-vous les privilèges effectifs du processus et ses descripteurs ouverts ? Citez les commandes et les fichiers <code>/proc</code> à consulter.</li>
+<li><strong>(4 pts)</strong> Le service échoue au démarrage avec <code>status=226/NAMESPACE</code>. Proposez une démarche de diagnostic et trois causes probables liées aux directives de durcissement.</li>
+</ol>
+<h3 id="exercice-22-routage-nftables-et-nat-8-points">Exercice 2.2 — Routage, nftables et NAT (8 points)</h3>
+<p>Soit un routeur Linux qui relie <code>10.20.0.0/24</code> (interface <code>eth1</code>) à <code>10.30.0.0/24</code> (interface <code>eth0</code>) et doit masquer le premier réseau vers le second.</p>
+<pre><code class="language-nft">table inet lab {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ip saddr 10.20.0.0/24 ip daddr 10.30.0.0/24 ct state new accept
+    counter comment &quot;forward drops&quot;
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr 10.20.0.0/24 oifname &quot;eth0&quot; masquerade
+  }
+}
+</code></pre>
+<ol>
+<li><strong>(3 pts)</strong> Pourquoi les réponses du serveur <code>10.30.0.10</code> vers le client <code>10.20.0.20</code> risquent-elles d'être bloquées malgré la règle <code>new</code> ? Quelle règle manque-t-il et à quel endroit ?</li>
+<li><strong>(2 pts)</strong> Quelles conditions de routage et de <code>sysctl</code> sont indispensables pour que ce schéma fonctionne ?</li>
+<li><strong>(3 pts)</strong> Un client interne veut joindre le service via son adresse publique ; expliquez le problème du hairpin NAT et une règle <code>nftables</code> possible pour le corriger.</li>
+</ol>
+<h3 id="exercice-23-enquete-sur-une-panne-de-bout-en-bout-10-points">Exercice 2.3 — Enquête sur une panne de bout en bout (10 points)</h3>
+<p>Un utilisateur signale que <code>https://api.exemple.local/health</code> renvoie parfois <code>504</code> après 30 secondes, alors que le service applicatif semble « OK ». On dispose d'un accès SSH au client, au reverse proxy et au backend.</p>
+<ol>
+<li><strong>(4 pts)</strong> Proposez une séquence ordonnée de commandes et d'observations pour distinguer DNS, routage, pare-feu, TCP, TLS et application. Précisez pour chaque étape la preuve attendue.</li>
+<li><strong>(3 pts)</strong> Sur le reverse proxy, <code>ss -tn</code> montre de nombreux états <code>SYN-SENT</code> vers le backend et <code>ss -lnt</code> montre une file <code>Recv-Q</code> saturée sur le port d'écoute. Interprétez et proposez deux actions.</li>
+<li><strong>(3 pts)</strong> Le client reçoit <code>504</code> alors que le backend répond en 100 ms en local. Citez deux causes réseau et une cause applicative possibles, et la commande qui permet de trancher.</li>
+</ol>
+<h2 id="partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</h2>
+<h3 id="cas-1-le-serveur-est-lent-depuis-la-mise-a-jour-tls-20-points">Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)</h3>
+<p>Depuis le renouvellement d'un certificat et une mise à jour de configuration de reverse proxy, un site interne présente des ralentissements intermittents. Les symptômes :</p>
+<ul>
+<li><code>curl -v</code> montre parfois un handshake TLS très long, parfois immédiat ;</li>
+<li>les logs du proxy montrent des <code>upstream timed out</code> ;</li>
+<li><code>ip -s link</code> sur le serveur montre des <code>dropped</code> qui augmentent sur l'interface de sortie ;</li>
+<li><code>ss -ti</code> sur les connexions établies affiche <code>retrans</code> et <code>unacked</code> élevés ;</li>
+<li><code>nft list ruleset</code> contient une règle <code>tcp dport 443 ct state new accept</code> dans <code>input</code>, mais aucune règle <code>established</code> ;</li>
+<li>le certificat contient un seul SAN <code>internal.exemple.local</code>, alors que certains clients appellent <code>api.internal.exemple.local</code> ;</li>
+<li>le DNS a un TTL de 300 s et le renouvellement des entrées se fait toutes les 10 min.</li>
+</ul>
+<p><strong>Questions</strong> :</p>
+<ol>
+<li><strong>(6 pts)</strong> Classez les symptômes en causes plausibles et distinguez ce qui relève de la configuration TLS, du pare-feu, du DNS, du réseau et de la capacité. Expliquez chaque lien de causalité.</li>
+<li><strong>(7 pts)</strong> Proposez un plan d'action ordonné, avec les commandes de vérification, les modifications exactes à apporter et les précautions pour ne pas interrompre les flux existants.</li>
+<li><strong>(7 pts)</strong> Définissez les indicateurs et tests à mettre en place pour éviter une régression : vérification de certificat, tests de handshake, surveillance <code>ss</code>/<code>nft</code>/<code>ip</code>, test de charge, canary et retour arrière.</li>
+</ol>
+<h3 id="cas-2-concevoir-un-bastion-dacces-durci-et-observable-20-points">Cas 2 — Concevoir un bastion d'accès durci et observable (20 points)</h3>
+<p>Une équipe doit donner accès à des serveurs de production à plusieurs prestataires. Le bastion actuel est une machine unique avec un compte <code>admin</code> partagé, SSH ouvert à tous, pas de journal persistant et un script manuel de sauvegarde des logs. On demande une conception Linux/réseau réaliste pour 50 administrateurs, sans réécrire les applications.</p>
+<p><strong>Questions</strong> :</p>
+<ol>
+<li><strong>(6 pts)</strong> Proposez une architecture réseau et d'isolation : segmentation, namespaces ou sous-réseaux, flux autorisés, point d'entrée, rebond, séparation des plans d'administration et de supervision. Justifiez les choix par les menaces.</li>
+<li><strong>(7 pts)</strong> Définissez l'authentification, les privilèges et le durcissement : comptes nominatifs, clés SSH, MFA si possible, <code>sudoers</code>, capabilities, <code>nftables</code>, journalisation <code>auditd</code>/<code>journald</code> persistante, rotation et export distant. Expliquez le moindre privilège pour deux rôles (lecture seule et exploitation).</li>
+<li><strong>(7 pts)</strong> Décrivez l'observabilité et la réponse à incident : métriques, alertes actionnables, conservation des logs, procédure de confinement, gestion des clés, revue des accès et postmortem. Quels angles morts du bastion actuel votre conception corrige-t-elle ?</li>
+</ol>
+<h2 id="grille-devaluation">Grille d'évaluation</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>Insuffisant</th>
+<th>Correct</th>
+<th>Solide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diagnostic</td>
+<td>Modifie au hasard, ignore l'existant</td>
+<td>Hypothèses ordonnées, commandes justes</td>
+<td>Preuves par couche, préserve les flux et les preuves</td>
+</tr>
+<tr>
+<td>Privilèges et isolation</td>
+<td>Compte partagé, root partout</td>
+<td>Utilisateur dédié, règles de base</td>
+<td>Moindre privilège mesuré, namespaces/cgroups, audit</td>
+</tr>
+<tr>
+<td>Réseau et filtrage</td>
+<td>Confond route, forwarding et NAT</td>
+<td>Règles correctes, politique <code>drop</code> réfléchie</td>
+<td>Conntrack, asymétrie, tests et retour arrière</td>
+</tr>
+<tr>
+<td>Exploitation</td>
+<td>Pas de métriques ni de rétablissement</td>
+<td>Logs, alertes, sauvegardes</td>
+<td>SLO, runbooks, postmortem, exercices</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>Confus</td>
+<td>Structuré</td>
+<td>Priorisé, daté, actionnable et vérifiable</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Consigne</strong> : toute réponse qui recommande <code>flush ruleset</code> en production, <code>curl -k</code>, <code>chmod 777</code>, de désactiver SELinux/AppArmor ou de supprimer les journaux pour « aller plus vite » ne peut pas obtenir la note maximale.</p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-10.html"><small>Chapitre précédent</small>← Module 10 — Audit, observabilité et réponse à incident</a><a class="next" href="annexe-a.html"><small>Chapitre suivant</small>Annexe A — Glossaire →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Linux &amp; réseau en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

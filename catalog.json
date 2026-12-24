@@ -5,6 +5,10 @@
       "label": "Systèmes & performance"
     },
     {
+      "id": "infrastructure",
+      "label": "Linux & réseau"
+    },
+    {
       "id": "langages",
       "label": "Langages & ingénierie"
     },
@@ -15,6 +19,10 @@
     {
       "id": "securite",
       "label": "Sécurité & chaîne logicielle"
+    },
+    {
+      "id": "ia",
+      "label": "IA & AIOps"
     }
   ],
   "items": [
@@ -67,6 +75,62 @@
       "href": "memoire-cgroups/index.html",
       "full_href": "memoire-cgroups/cours-complet.html",
       "search": "mémoire linux & cgroups en pratique mémoire & cgroups cours senior systèmes & performance linux cgroups kubernetes oom performance modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, psi, oom killer, mémoire partagée, kubernetes et isolation multi-tenant. cours avancé sur la mémoire linux et les cgroups v2 : page cache, mmap, allocateurs, limites, psi, oom, kubernetes et isolation. memoire-cgroups"
+    },
+    {
+      "key": "linux-reseau",
+      "kind": "Cours",
+      "title": "Linux & réseau en pratique",
+      "short_title": "Linux & réseau",
+      "category": "infrastructure",
+      "category_label": "Linux & réseau",
+      "level": "Intermédiaire à avancé",
+      "tags": [
+        "Linux",
+        "Réseau",
+        "TCP/IP",
+        "nftables",
+        "systemd",
+        "Sécurité",
+        "Performance"
+      ],
+      "summary": "Système de fichiers, processus et systemd, privilèges et namespaces, stockage et I/O, réseau Linux, TCP/IP, DNS/TLS/HTTP, nftables, capture, performance, audit et réponse à incident.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen"
+      ],
+      "href": "linux-reseau/index.html",
+      "full_href": "linux-reseau/cours-complet.html",
+      "search": "linux & réseau en pratique linux & réseau cours intermédiaire à avancé linux & réseau linux réseau tcp/ip nftables systemd sécurité performance système de fichiers, processus et systemd, privilèges et namespaces, stockage et i/o, réseau linux, tcp/ip, dns/tls/http, nftables, capture, performance, audit et réponse à incident. cours complet linux et réseau : fichiers, processus, systemd, privilèges, namespaces, stockage, i/o, routage, tcp/ip, dns, tls, http, nftables, capture, performance, audit et réponse à incident. linux-reseau"
+    },
+    {
+      "key": "ia-aiops",
+      "kind": "Cours",
+      "title": "IA & AIOps en pratique",
+      "short_title": "IA & AIOps",
+      "category": "ia",
+      "category_label": "IA & AIOps",
+      "level": "Intermédiaire à avancé",
+      "tags": [
+        "IA",
+        "AIOps",
+        "LLM",
+        "RAG",
+        "Agents",
+        "MLOps",
+        "SRE",
+        "Sécurité",
+        "FinOps"
+      ],
+      "summary": "Cadrage et données, télémétrie et observabilité, détection d'anomalies, corrélation et RCA, LLM/RAG/agents, MLOps/LLMOps, évaluation, sécurité et confidentialité, SLO/FinOps, gouvernance et conformité.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "ia-aiops/index.html",
+      "full_href": "ia-aiops/cours-complet.html",
+      "search": "ia & aiops en pratique ia & aiops cours intermédiaire à avancé ia & aiops ia aiops llm rag agents mlops sre sécurité finops cadrage et données, télémétrie et observabilité, détection d'anomalies, corrélation et rca, llm/rag/agents, mlops/llmops, évaluation, sécurité et confidentialité, slo/finops, gouvernance et conformité. cours ia & aiops pour l'exploitation : données et télémétrie, anomalies, rca, llm/rag/agents, mlops, évaluation, sécurité, slo, finops, gouvernance et conformité. ia-aiops"
     },
     {
       "key": "rust",

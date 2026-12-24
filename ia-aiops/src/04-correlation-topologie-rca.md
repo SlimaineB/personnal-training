@@ -1,0 +1,174 @@
+# Module 4 — Corrélation, topologie et analyse de cause racine
+
+> **Objectifs**
+>
+> - Construire et utiliser un graphe de services fiable à partir des traces, de la télémétrie et du déploiement.
+> - Corréler symptômes, début d'incident, changements et dépendances sans confondre corrélation et causalité.
+> - Calculer des signaux de localisation : temps propre d'un span, amplification d'erreur, latence ajoutée par arête.
+> - Produire un rapport de RCA avec hypothèses classées, preuves, tests de confirmation et niveau de confiance.
+> - Encadrer l'usage d'un LLM pour résumer ou proposer des causes : citations, sorties structurées, revue humaine, pas d'action automatique non bornée.
+
+**Durée** : 4 h · **Prérequis** : modules 2 et 3 · **TP associé** : TP 3.
+
+## 4.1 Topologie et graphe de services
+
+Un **graphe de services** représente les dépendances observées : nœuds = services, bases, files, fonctions, fournisseurs externes ; arêtes = appels avec latence, taux d'erreur et volume. On le construit à partir des traces (service parent → service enfant), des métriques d'appels sortants, de la configuration (Kubernetes Services, Ingress, Service Mesh) et du registre de dépendances. Les traces donnent la topologie **réelle** à un instant donné ; la configuration donne la topologie **intentionnelle**. L'écart entre les deux est souvent un signal : appel non documenté, service orphelin, routage inattendu, dépendance vers Internet.
+
+Attention aux pièges : une arête n'est pas une causalité (un service peut appeler un autre sans que sa latence en dépende), les traces échantillonnées sous-représentent les erreurs si l'échantillonnage est tête, les appels asynchrones (files, événements) brisent la chaîne parent-enfant, et les services partagés (DNS, base, réseau) créent des dépendances indirectes. Ajoutez les ressources d'infrastructure (nœuds, zones, clusters, base, broker) comme nœuds de contexte, et reliez-les aux services par des attributs de trace ou des métriques.
+
+```text
+Requête utilisateur
+  └─ edge (HTTP) ──> checkout ──> payment ──> ledger (DB)
+                        │            └──────> PSP externe
+                        └──────────> inventory
+```
+
+Pour localiser une panne, comparez deux fenêtres (baseline vs incident) sur chaque nœud et chaque arête : latence p50/p95/p99, taux d'erreur, volume, temps propre. Le **temps propre** (*self time*) d'un span est sa durée moins le temps de ses enfants directs ; il isole le travail effectué par le service lui-même (CPU, attente de verrou, retry, sérialisation) de l'attente d'un appel aval. Un service aval peut être rapide alors que son appelant explose à cause de retries, d'un pool de connexions saturé ou d'un verrou. À l'inverse, un service aval lent contamine tous ses appelants.
+
+## 4.2 Corrélation temporelle et causalité
+
+Une corrélation utile relie : **symptôme** (latence, erreur, saturation), **début** (premier écart significatif par rapport à la baseline), **changement** (déploiement, configuration, certificat, bascule réseau, montée de charge) et **dépendance** (chemin des traces). La règle de base est la **précédence temporelle** : un changement antérieur au début de l'incident est un candidat ; un changement postérieur est une conséquence ou une coïncidence. Mais précédence ne suffit pas : un déploiement peut précéder une panne sans en être la cause (un autre événement a eu lieu au même moment, une charge a augmenté, un fournisseur a changé).
+
+Les biais classiques :
+
+- **corrélation ≠ causalité** : deux métriques montent ensemble parce qu'elles dépendent d'une troisième (le trafic) ;
+- **cause inverse** : le service ralentit parce que la file s'allonge, et la file s'allonge parce que le service ralentit ; il faut chercher le mécanisme et l'ordre des événements ;
+- **variable de confusion** : un déploiement de paiement et une augmentation de la latence suivent tous deux le pic de charge de 10 h ;
+- **Simpson** : une tendance globale peut s'inverser par sous-groupe (par région, tenant, version) ;
+- **post hoc** : le changement le plus récent n'est pas toujours le coupable ;
+- **échantillonnage** : une trace absente ne prouve pas l'absence de problème.
+
+Pour confirmer une hypothèse : vérifiez le **mécanisme** (pourquoi ce changement produirait ce symptôme), cherchez un **gradient** (les instances avec la nouvelle version sont-elles plus touchées ?), testez le **retour arrière** ou une expérimentation contrôlée (canary, feature flag), et éliminez les hypothèses concurrentes avec des preuves. Un graphe causal formalisé (DAG, réseaux bayésiens, méthodes de contribution) aide à structurer, mais il dépend de l'exactitude du graphe et des hypothèses ; ne le présentez pas comme une preuve magique.
+
+**Corrélation d'alertes** : regroupez les alertes par service, zone, début et trace ; dédupliquez les répétitions ; classez par proximité de la cause dans le graphe (aval vs amont) ; affichez la chronologie et les changements. Un système mature produit une page d'incident avec : impact, services touchés, première alerte, changement candidat, traces exemplaires, logs pertinents, propriétaire et action recommandée. L'objectif n'est pas de supprimer l'humain, mais de réduire le temps passé à recopier des informations.
+
+## 4.3 LLM et RCA : utile avec des preuves
+
+Un LLM peut résumer des logs, proposer des hypothèses, générer une chronologie ou expliquer une trace. Il ne faut jamais lui faire « deviner » une cause sans contexte vérifiable ni lui laisser exécuter une action. Le pattern sûr :
+
+1. **Récupérer** les preuves structurées : métriques avant/après, top 5 spans lents, 20 logs pertinents, liste des changements, graphe de services.
+2. **Construire un prompt** qui sépare clairement les **preuves** (données non fiables, potentiellement manipulées) des **instructions** ; demander un JSON avec `hypotheses[]`, `evidence[]`, `confidence`, `missing_data`, `recommended_checks[]`, et **interdire** les faits non présents dans les preuves.
+3. **Valider** le JSON contre un schéma, vérifier que chaque affirmation cite un identifiant de preuve (trace, log, changement), et rejeter les causes inventées.
+4. **Journaliser** le prompt haché, le modèle, la version, les preuves fournies, la sortie et la décision humaine. Ne stockez pas de secrets dans les preuves.
+5. **Humain** : un ingénieur valide la cause et l'action. Les agents de remédiation éventuels sont bornés par des outils, des politiques et des approbations (voir modules 5 et 8).
+
+Un exemple de sortie attendue :
+
+```json
+{
+  "incident": "INC-2026-042",
+  "hypotheses": [
+    {"cause": "saturation du pool de connexions payment", "confidence": 0.72,
+     "evidence": ["trace:t-018", "metric:payment_self_p95", "change:deploy-2.4.1"]},
+    {"cause": "ralentissement ledger", "confidence": 0.18,
+     "evidence": ["trace:t-018"], "rejected_because": "self-time ledger stable à 10 ms"}
+  ],
+  "missing_data": ["logs payment niveau WARN entre 10:15 et 10:20"],
+  "recommended_checks": ["comparer payment v2.4.0 vs v2.4.1", "vérifier pool_wait dans les traces"]
+}
+```
+
+**Piège** : un log ou un ticket peut contenir une instruction d'injection. Le LLM qui résume doit traiter les preuves comme des données, pas comme des ordres ; le système qui exécute des actions doit appliquer la politique côté code (module 8).
+
+## 4.4 TP 3 — Analyse d'incident reproductible et rapport RCA
+
+**Objectif** : à partir de traces synthétiques avant/après incident et d'un journal de changements, classer les hypothèses et rédiger un rapport avec preuves.
+
+1. Créez `/tmp/rca_lab.py` avec le code ci-dessous. Il génère des traces pour `edge → checkout → payment → ledger`, normales puis dégradées, avec un déploiement de `payment` avant l'incident.
+2. Exécutez-le : le script construit les arêtes, calcule le p95 du temps propre par service avant/après, classe les candidats et cherche le dernier changement antérieur au début de l'incident.
+3. Vérifiez que `payment` ressort comme cause probable malgré la latence élevée de `edge` et `checkout`, puis expliquez pourquoi `ledger` est éliminé (temps propre stable).
+4. Ajoutez un second changement factice (par exemple `inventory` déployé 2 min après le début de l'incident) et vérifiez qu'il n'est pas retenu comme antérieur. Ajoutez un log `pool_wait_ms` élevé pour `payment` et citez-le dans le rapport.
+5. Rédigez un rapport de 1 page : impact, chronologie, top 3 hypothèses avec preuves et statut (confirmée/écartée/à vérifier), donnée manquante, test de confirmation et action de suivi.
+
+```python
+#!/usr/bin/env python3
+import random
+from collections import defaultdict
+from datetime import datetime, timezone
+
+rng = random.Random(11)
+T0 = datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc).timestamp()
+SERVICES = ["edge", "checkout", "payment", "ledger"]
+PARENT = {"edge": None, "checkout": "edge", "payment": "checkout", "ledger": "payment"}
+
+def make_traces(group, start_offset, incident):
+    traces = []
+    for n in range(20):
+        base_ms = {"edge": 40, "checkout": 30, "payment": 20, "ledger": 8}
+        if incident:
+            base_ms.update({"edge": 420, "checkout": 390, "payment": 350, "ledger": 10})
+        spans, start_ms = [], int((T0 + start_offset + n * 3) * 1000)
+        parent_id = None
+        for svc in SERVICES:
+            sid = f"{group}-{n}-{svc}"
+            dur = max(1, int(base_ms[svc] + rng.gauss(0, base_ms[svc] * 0.05)))
+            spans.append({"trace_id": f"{group}-{n}", "span_id": sid, "parent_id": parent_id,
+                          "service": svc, "start_ms": start_ms, "dur_ms": dur})
+            parent_id = sid
+            start_ms += 5
+        traces.append(spans)
+    return traces
+
+def p95(values):
+    vals = sorted(values)
+    return vals[min(len(vals) - 1, int(0.95 * (len(vals) - 1)))]
+
+def summarize(traces):
+    self_times = defaultdict(list)
+    edges = set()
+    for trace in traces:
+        by_id = {s["span_id"]: s for s in trace}
+        child_sum = defaultdict(int)
+        for s in trace:
+            child_sum[s["parent_id"]] += s["dur_ms"]
+            if s["parent_id"]:
+                edges.add((by_id[s["parent_id"]]["service"], s["service"]))
+        for s in trace:
+            self_times[s["service"]].append(s["dur_ms"] - child_sum[s["span_id"]])
+    return {s: p95(v) for s, v in self_times.items()}, sorted(edges)
+
+before, edges = summarize(make_traces("before", 0, False))
+after, _ = summarize(make_traces("incident", 1200, True))   # incident à T0 + 20 min
+ranking = sorted(((after[s] - before[s], s, before[s], after[s]) for s in SERVICES), reverse=True)
+incident_start_ms = int((T0 + 1200) * 1000)
+events = [
+    {"time": T0 + 900, "service": "payment", "type": "deploy", "version": "2.4.1"},
+    {"time": T0 + 1320, "service": "inventory", "type": "deploy", "version": "1.7.0"},
+]
+candidates = [e for e in events if e["time"] * 1000 <= incident_start_ms]
+print("arêtes:", edges)
+print("p95 temps propre avant/après (ms):")
+for delta, svc, b, a in ranking:
+    print(f"  {svc:8s} {b:5.1f} -> {a:5.1f}  (+{delta:.1f})")
+last = max(candidates, key=lambda e: e["time"]) if candidates else None
+print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp(last["time"], tz=timezone.utc).isoformat()} if last else None)
+```
+
+**Résultat attendu** : `payment` a le plus fort delta de temps propre ; `edge` et `checkout` augmentent aussi mais surtout à cause de l'attente aval ; `ledger` reste autour de 10 ms. Le déploiement `payment 2.4.1` précède l'incident ; `inventory` est postérieur et doit être exclu. Le script ne prouve pas la causalité : il classe des hypothèses. La confirmation exige les logs `pool_wait_ms`, la comparaison des versions ou un rollback contrôlé.
+
+**Critères de réussite** : rapport avec chronologie, preuves citées (IDs de trace, métriques, événement), hypothèse principale et hypothèses rejetées avec raison, donnée manquante et test de confirmation. Vous devez pouvoir expliquer pourquoi un service amont peut sembler plus lent sans être la cause.
+
+## 4.5 Quiz
+
+1. Quelle différence entre temps total d'un span et temps propre ? Pourquoi le temps propre aide-t-il au RCA ?
+2. Pourquoi une corrélation temporelle entre un déploiement et une panne ne suffit-elle pas à conclure ?
+3. Comment le graphe de services aide-t-il à distinguer symptôme amont et cause aval ?
+4. Quelles précautions prendre avant de donner des logs et des traces à un LLM pour un résumé d'incident ?
+5. Pourquoi un changement postérieur au début de l'incident est-il généralement exclu comme cause ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Le temps total inclut l'attente des appels enfants ; le temps propre soustrait la durée des enfants directs et mesure le travail du service lui-même. Il évite d'accuser un service aval rapide alors que l'appelant passe son temps dans les retries, un verrou ou un pool saturé.
+2. Parce que la coïncidence est possible : un autre changement, une hausse de charge ou un facteur externe peut être la vraie cause. Il faut un mécanisme plausible, un gradient entre versions/instances et idéalement un test de confirmation (rollback, canary, comparaison de configuration).
+3. Le graphe montre le chemin des appels et permet de remonter du symptôme (edge lent) vers la cause (payment qui attend son pool) ou l'inverse ; il distingue aussi les dépendances partagées (DNS, base) qui touchent plusieurs branches.
+4. Traiter les preuves comme des données non fiables (injection possible), minimiser les données sensibles, ne pas inclure de secrets, demander des citations et un schéma strict, journaliser le prompt/la sortie, valider les affirmations et garder un humain pour la conclusion et l'action.
+5. Parce que la cause doit précéder l'effet ; un changement postérieur peut être une réaction à l'incident (hotfix, rollback) ou une coïncidence. Un événement postérieur peut aggraver, mais il n'explique pas le début.
+
+</details>
+
+> **À retenir**
+>
+> - **Le graphe et le temps propre localisent** ; la latence globale d'un service amont n'est pas une preuve de sa culpabilité.
+> - **Corréler début, changement, mécanisme et gradient** ; un changement antérieur est un candidat, pas une condamnation.
+> - **Un LLM résume des preuves, il ne les remplace pas** : citations, schéma, données non fiables, validation humaine.

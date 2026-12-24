@@ -1,0 +1,194 @@
+# Module 2 — Données, télémétrie et observabilité
+
+> **Objectifs**
+>
+> - Concevoir une télémétrie exploitable par l'IA : métriques, logs, traces et événements de changement.
+> - Comprendre OpenTelemetry, le rôle du collecteur, l'échantillonnage, la cardinalité et le coût de stockage.
+> - Définir et contrôler la qualité des données : fraîcheur, complétude, doublons, horloges, schéma, cohérence de labels.
+> - Intégrer la confidentialité et la rétention dès la conception (minimisation, PII, isolation multi-tenant, chiffrement).
+> - Construire un jeu de données reproductible pour l'AIOps et distinguer télémétrie et vérité terrain.
+
+**Durée** : 3 h 30 · **Prérequis** : module 1, Linux et HTTP/JSON · **TP associé** : TP 1.
+
+## 2.1 Les signaux de l'observabilité
+
+Un système AIOps consomme quatre familles de signaux :
+
+1. **Métriques** : séries temporelles numériques (`http_requests_total`, `http_request_duration_seconds_bucket`, `node_memory_working_set_bytes`). Compactes, adaptées aux tendances, seuils et prévisions, mais pauvres en contexte.
+2. **Logs** : événements horodatés, structurés si possible (`timestamp`, `severity`, `service`, `trace_id`, `event`, attributs). Riches en détails, coûteux en volume et en nettoyage.
+3. **Traces** : arbres de spans avec `trace_id`/`span_id`, durée, statut, attributs et liens parent-enfant. Elles montrent le chemin d'une requête entre services, files, bases et appels externes.
+4. **Événements de changement** : déploiements, changements de configuration, certificats, bascules DNS, règles de pare-feu, montées de version, incidents déclarés. Sans eux, un modèle corrèle des symptômes sans trouver la cause probable.
+
+**OpenTelemetry (OTel)** standardise la collecte : SDK/auto-instrumentation dans les applications, protocole OTLP, collecteur avec `receivers`, `processors` et `exporters`. Le contexte de trace se propage via l'en-tête W3C `traceparent` ; les attributs de ressource identifient le service, l'environnement, la version et le cluster. Le collecteur est un point central de contrôle : filtrage, échantillonnage, masquage des données sensibles, enrichissement (déploiement, zone, tenant), routage vers plusieurs backends. Attention : un collecteur mal dimensionné ou sans buffer est un point de perte ; surveillez sa file, ses refus et ses erreurs d'export.
+
+```yaml
+# extrait de configuration OTel Collector (à adapter aux versions/exporters)
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+processors:
+  batch: {}
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+  attributes/drop_pii:
+    actions:
+      - key: user.email
+        action: delete
+      - key: http.request.header.authorization
+        action: delete
+exporters:
+  otlphttp/metrics:
+    endpoint: "http://metrics-backend:4318"
+  otlphttp/traces:
+    endpoint: "http://traces-backend:4318"
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/metrics]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/drop_pii, batch]
+      exporters: [otlphttp/traces]
+```
+
+**Échantillonnage** : tracer 100 % d'un fort trafic est souvent trop coûteux. Échantillonnez par probabilité (tête), par queue selon les erreurs/latences, ou par trace complète pour les incidents ; conservez toujours les compteurs exacts dans les métriques et les logs critiques. Un échantillonnage tête trop agressif peut faire disparaître justement la requête lente ; combinez avec des règles de rétention et des déclencheurs.
+
+## 2.2 Cardinalité, schéma et qualité
+
+La **cardinalité** est le nombre de combinaisons de labels. Mettre `user_id`, `request_id`, `email`, `URL complète` ou `message d'erreur` en label de métrique explose le nombre de séries, le stockage et la latence des requêtes. Les identifiants vont dans les traces/logs (avec contrôle d'accès) ou dans des exemplaires, pas dans les labels de métriques. Utilisez des labels bornés (`service`, `route` normalisée, `status_class`, `region`, `environment`), des histogrammes et des agrégations.
+
+Un **schéma** minimal de télémétrie doit définir : noms et types des champs, unités (secondes, octets, millisecondes), sémantique des codes (HTTP, gRPC), fuseau et format temporel (UTC, RFC 3339), identifiants de corrélation (`trace_id`, `span_id`, `request_id`), niveau de sensibilité et politique de rétention. Documentez les `resource attributes` et appliquez un schéma validé à l'ingestion ; un champ libre `message` est nécessaire pour les logs, mais les champs structurés doivent être préférés pour les filtres et les modèles.
+
+Dimensions de **qualité des données** :
+
+- **fraîcheur** : délai entre l'événement et sa disponibilité (`ingest_lag`) ;
+- **complétude** : trous dans une série, services qui n'émettent plus, spans orphelins ;
+- **exactitude/cohérence** : unités incohérentes, labels renommés, doublons d'ingestion ;
+- **unicité** : livraison « au moins une fois » (retries) ⇒ dédupliquez sur une clé stable ;
+- **ordre temporel** : événements en retard ou désordonnés ; fenêtres d'agrégation et watermark ;
+- **dérive** : changement de distribution des valeurs, des routes, des versions ou des volumes.
+
+Les **horloges** sont critiques : sans NTP/PTP, les traces et les logs ne se corrèlent pas. Stockez l'horodatage de l'événement et l'horodatage d'ingestion ; en cas de décalage, préférez l'horodatage source pour la chronologie et signalez l'écart. Ne mélangez pas les unités (ms vs s) : c'est l'une des causes les plus fréquentes de faux pics dans les détecteurs.
+
+## 2.3 Confidentialité, rétention et gouvernance des données
+
+La télémétrie contient souvent des données personnelles ou secrètes : URL avec paramètres, en-têtes `Authorization`, cookies, e-mails, identifiants clients, contenu de tickets, chemins de fichiers. Appliquez la **minimisation** dès la collecte : ne collectez pas ce qui n'est pas nécessaire, masquez ou hachez les identifiants, supprimez les en-têtes sensibles dans le collecteur, séparez les environnements et les tenants. Le masquage naïf par regex ne suffit pas : un jeton peut apparaître dans un message libre, un stack trace ou une URL encodée.
+
+Définissez une **politique de rétention** par signal : métriques agrégées 13 mois, traces détaillées 7 à 30 jours, logs d'audit plus longtemps, captures d'incident isolées et chiffrées. Le coût du stockage et la conformité (RGPD, secteur, contrats) imposent des durées et des accès différenciés. Chiffrez au repos et en transit, limitez les rôles, journalisez les accès aux données sensibles, et documentez les flux (qui envoie quoi à quel fournisseur de modèle). Pour les modèles hébergés hors de votre infrastructure, vérifiez la localisation, la rétention et l'usage des données par le fournisseur ; ne faites pas passer de secrets dans un prompt.
+
+## 2.4 TP 1 — Pipeline de télémétrie reproductible et contrôle qualité
+
+**Objectif** : générer un jeu de télémétrie synthétique réaliste, détecter les défauts et calculer un indicateur fiable.
+
+1. Écrivez `/tmp/telemetry_lab.py` avec le code ci-dessous. Il crée 30 points de métrique (5 min d'intervalle) avec un trou, un doublon, une valeur nulle, un désordre temporel et un label à forte cardinalité.
+2. Exécutez-le et lisez le rapport : nombre de lignes, doublons, trous, valeurs invalides, cardinalité des labels, champs ressemblant à des données personnelles.
+3. Ajoutez un contrôle de cohérence d'unité (latence en ms < 60 000) et un contrôle de fraîcheur (`now - max(timestamp) < 15 min` paramétrable).
+4. Calculez le p95 de la latence sur les points valides et comparez avec/sans déduplication et avec/sans suppression du trou. Expliquez l'impact d'un `NaN` ou d'un doublon sur un z-score (module 3).
+
+```python
+#!/usr/bin/env python3
+import json
+from datetime import datetime, timedelta, timezone
+from statistics import median
+
+START = datetime(2026, 12, 24, 8, 0, tzinfo=timezone.utc)
+STEP = timedelta(minutes=5)
+rows = []
+for i in range(30):
+    if i == 12:                       # trou de télémétrie
+        continue
+    ts = START + i * STEP
+    if i == 17:
+        ts = ts - timedelta(minutes=7)  # point en retard/désordonné
+    row = {
+        "timestamp": ts.isoformat().replace("+00:00", "Z"),
+        "service": "checkout",
+        "metric": "http_request_duration_ms",
+        "value": None if i == 20 else 120 + (i % 5) * 8 + (250 if i == 24 else 0),
+        "labels": {"route": "/pay", "status": "200", "user_id": f"u{i:03d}"},
+        "trace_id": f"trace-{i:03d}",
+    }
+    rows.append(row)
+    if i == 5:
+        rows.append(dict(row))        # doublon de livraison
+with open("/tmp/telemetry_lab.jsonl", "w", encoding="utf-8") as f:
+    for r in rows:
+        f.write(json.dumps(r) + "\n")
+print("généré:", len(rows), "lignes")
+```
+
+```python
+#!/usr/bin/env python3
+import json
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from statistics import median
+
+def parse_ts(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+rows = [json.loads(line) for line in open("/tmp/telemetry_lab.jsonl", encoding="utf-8")]
+keys = [(r["timestamp"], r["service"], r["metric"]) for r in rows]
+dups = [k for k, n in Counter(keys).items() if n > 1]
+valid = []
+for r in rows:
+    if r["value"] is None:
+        continue
+    try:
+        v = float(r["value"])
+    except (TypeError, ValueError):
+        continue
+    if v < 0 or v > 60_000:
+        continue
+    valid.append(r)
+
+timestamps = sorted(parse_ts(r["timestamp"]) for r in valid)
+gaps = [b - a for a, b in zip(timestamps, timestamps[1:]) if b - a > timedelta(minutes=6)]
+cardinality = defaultdict(set)
+for r in valid:
+    for k, v in r["labels"].items():
+        cardinality[k].add(str(v))
+
+lat = sorted(float(r["value"]) for r in valid)
+p95 = lat[int(0.95 * (len(lat) - 1))] if lat else None
+pii_keys = {"user_id", "email", "phone", "token", "authorization"}
+pii = sorted({k for r in rows for k in r["labels"] if k.lower() in pii_keys})
+print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
+       "trous": len(gaps), "desequences": sum(parse_ts(b["timestamp"]) < parse_ts(a["timestamp"]) for a, b in zip(rows, rows[1:])),
+       "p95_ms": p95, "max_labels_uniques": max((len(v) for k, v in cardinality.items() if k == "user_id"), default=0),
+       "labels_sensibles": pii})
+```
+
+**Résultat attendu** : `doublons=1`, `valides=29`, au moins un trou/écart anormal (3 écarts > 6 min, dont l'effet du point décalé), `desequences=1`, une valeur nulle exclue, `p95_ms=152.0`, `max_labels_uniques=28` (28 valeurs distinctes de `user_id` sur 29 lignes valides) et `labels_sensibles=['user_id']`. Le p95 ne doit pas être calculé sur les `None` ni sur les doublons ; après nettoyage, comparez les valeurs et notez que dédupliquer change le poids des mesures. Un point décalé peut créer un faux trou et un faux pic : triez et dédupliquez avant de calculer les intervalles.
+
+**Critères de réussite** : vous savez expliquer pourquoi `user_id` ne doit pas devenir un label métrique, comment un doublon fausse une moyenne/p95, pourquoi un trou rend une détection de pic suspecte, et quelle métadonnée de provenance vous conserveriez pour auditer le pipeline. Nettoyez `/tmp/telemetry_lab.*` à la fin si vous le souhaitez.
+
+## 2.5 Quiz
+
+1. Quelle différence entre métrique, log et trace pour le diagnostic d'une latence élevée ?
+2. Pourquoi mettre `request_id` en label Prometheus est-il problématique ? Où le placer ?
+3. Que signifie une livraison « au moins une fois » pour un pipeline de logs, et comment la rendre idempotente ?
+4. Pourquoi faut-il conserver les événements de déploiement dans la télémétrie AIOps ?
+5. Pourquoi masquer les en-têtes `Authorization` dans le collecteur ne suffit-il pas à protéger les secrets ?
+
+<details>
+<summary>Réponses</summary>
+
+1. La métrique montre une tendance agrégée et alerte, le log donne le détail d'un événement (message, exception), la trace montre le chemin et le temps passé par chaque span/service. On combine : métrique pour détecter, trace pour localiser, log pour expliquer.
+2. Chaque `request_id` crée une série distincte : explosion de cardinalité, stockage, mémoire et requêtes. Placez-le dans les logs/traces ou dans un champ d'exemplaire, pas dans les labels d'une métrique.
+3. Le producteur/collecteur peut renvoyer un lot après un échec, créant des doublons. Rendez l'ingestion idempotente avec une clé stable (`event_id`, `trace_id`+`span_id`, hash du log) et une déduplication côté stockage, ou acceptez les doublons avec une politique de comptage explicite.
+4. Parce qu'un symptôme (latence, erreur) suit souvent un déploiement, un changement de configuration, de certificat ou de route. Sans ces événements, la corrélation est incomplète et la cause probable reste invisible.
+5. Parce que le secret peut apparaître dans un message libre, une URL, un stack trace, un corps de requête ou un champ custom ; le masquage doit couvrir tous les chemins, être testé, et idéalement le secret ne doit jamais être collecté.
+
+</details>
+
+> **À retenir**
+>
+> - **Métriques pour détecter, traces pour localiser, logs pour expliquer, changements pour corréler.**
+> - **La cardinalité et les horloges déterminent la qualité** : labels bornés, UTC, déduplication, contrôle des trous.
+> - **La minimisation et la rétention se conçoivent dès la collecte** ; ne collectez pas ce que vous ne pouvez pas protéger.

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP, ateliers et examen — IA &amp;amp; AIOps en pratique, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP, ateliers et examen — IA &amp;amp; AIOps en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">IA &amp; AIOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations IA pour l&#x27;ingénieur</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#11-quest-ce-que-lia-en-ingenierie">1.1 Qu&#x27;est-ce que l&#x27;IA en ingénierie ?</a></li>
+<li><a href="module-01.html#12-formuler-un-probleme-mesurable">1.2 Formuler un problème mesurable</a></li>
+<li><a href="module-01.html#13-apprentissage-embeddings-et-llm">1.3 Apprentissage, embeddings et LLM</a></li>
+<li><a href="module-01.html#14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier — Cadrer un cas d&#x27;usage et définir une baseline</a></li>
+<li><a href="module-01.html#15-quiz">1.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Données, télémétrie et observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-les-signaux-de-lobservabilite">2.1 Les signaux de l&#x27;observabilité</a></li>
+<li><a href="module-02.html#22-cardinalite-schema-et-qualite">2.2 Cardinalité, schéma et qualité</a></li>
+<li><a href="module-02.html#23-confidentialite-retention-et-gouvernance-des-donnees">2.3 Confidentialité, rétention et gouvernance des données</a></li>
+<li><a href="module-02.html#24-tp-1-pipeline-de-telemetrie-reproductible-et-controle-qualite">2.4 TP 1 — Pipeline de télémétrie reproductible et contrôle qualité</a></li>
+<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Détection d&#x27;anomalies et alerting intelligent</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-definir-lanomalie-avant-de-choisir-lalgorithme">3.1 Définir l&#x27;anomalie avant de choisir l&#x27;algorithme</a></li>
+<li><a href="module-03.html#32-methodes-statistiques-robustes">3.2 Méthodes statistiques robustes</a></li>
+<li><a href="module-03.html#33-evaluer-et-exploiter-un-detecteur">3.3 Évaluer et exploiter un détecteur</a></li>
+<li><a href="module-03.html#34-tp-2-detecteur-danomalies-sur-metriques-synthetiques">3.4 TP 2 — Détecteur d&#x27;anomalies sur métriques synthétiques</a></li>
+<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Corrélation, topologie et analyse de cause racine</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-topologie-et-graphe-de-services">4.1 Topologie et graphe de services</a></li>
+<li><a href="module-04.html#42-correlation-temporelle-et-causalite">4.2 Corrélation temporelle et causalité</a></li>
+<li><a href="module-04.html#43-llm-et-rca-utile-avec-des-preuves">4.3 LLM et RCA : utile avec des preuves</a></li>
+<li><a href="module-04.html#44-tp-3-analyse-dincident-reproductible-et-rapport-rca">4.4 TP 3 — Analyse d&#x27;incident reproductible et rapport RCA</a></li>
+<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — LLM, RAG et agents pour l&#x27;exploitation</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-anatomie-dune-application-llm">5.1 Anatomie d&#x27;une application LLM</a></li>
+<li><a href="module-05.html#52-rag-recuperer-avant-de-generer">5.2 RAG : récupérer avant de générer</a></li>
+<li><a href="module-05.html#53-agents-outils-et-mcp">5.3 Agents, outils et MCP</a></li>
+<li><a href="module-05.html#54-tp-4-rag-local-evaluable-avec-citations">5.4 TP 4 — RAG local évaluable avec citations</a></li>
+<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — MLOps et LLMOps : livrer, déployer, revenir en arrière</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-versionner-tout-le-systeme-pas-seulement-le-modele">6.1 Versionner tout le système, pas seulement le modèle</a></li>
+<li><a href="module-06.html#62-strategies-de-deploiement-et-rollback">6.2 Stratégies de déploiement et rollback</a></li>
+<li><a href="module-06.html#63-servir-le-modele-gpu-batching-quantification-et-capacite">6.3 Servir le modèle : GPU, batching, quantification et capacité</a></li>
+<li><a href="module-06.html#64-observabilite-et-derive">6.4 Observabilité et dérive</a></li>
+<li><a href="module-06.html#65-atelier-6-decision-de-canary-et-rollback">6.5 Atelier 6 — Décision de canary et rollback</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Évaluation, confiance et portes de qualité</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-construire-un-jeu-devaluation-credible">7.1 Construire un jeu d&#x27;évaluation crédible</a></li>
+<li><a href="module-07.html#72-metriques-classification-generation-et-securite">7.2 Métriques : classification, génération et sécurité</a></li>
+<li><a href="module-07.html#73-incertitude-portes-de-qualite-et-evaluation-en-ligne">7.3 Incertitude, portes de qualité et évaluation en ligne</a></li>
+<li><a href="module-07.html#74-tp-5-suite-devaluation-et-portes-de-non-regression">7.4 TP 5 — Suite d&#x27;évaluation et portes de non-régression</a></li>
+<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Sécurité, confidentialité et IA responsable en exploitation</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-modele-de-menace-dun-systeme-dia">8.1 Modèle de menace d&#x27;un système d&#x27;IA</a></li>
+<li><a href="module-08.html#82-confidentialite-donnees-et-conformite">8.2 Confidentialité, données et conformité</a></li>
+<li><a href="module-08.html#83-attaques-rag-et-defenses-en-profondeur">8.3 Attaques RAG et défenses en profondeur</a></li>
+<li><a href="module-08.html#84-atelier-8-threat-model-et-tests-rag-avec-acl">8.4 Atelier 8 — Threat model et tests RAG avec ACL</a></li>
+<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Exploitation AIOps : SLO, fiabilité et FinOps</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-aiops-deux-significations-complementaires">9.1 AIOps : deux significations complémentaires</a></li>
+<li><a href="module-09.html#92-des-slo-adaptes-a-lia">9.2 Des SLO adaptés à l&#x27;IA</a></li>
+<li><a href="module-09.html#93-finops-et-capacite">9.3 FinOps et capacité</a></li>
+<li><a href="module-09.html#94-atelier-9-burn-rate-alerte-et-cout-unitaire">9.4 Atelier 9 — Burn rate, alerte et coût unitaire</a></li>
+<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Gouvernance, gestion des risques et conformité des systèmes d&#x27;IA</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-gouvernance-des-roles-et-des-portes-pas-un-document-mort">10.1 Gouvernance : des rôles et des portes, pas un document mort</a></li>
+<li><a href="module-10.html#102-classer-le-risque-et-declencher-les-revues">10.2 Classer le risque et déclencher les revues</a></li>
+<li><a href="module-10.html#103-registre-des-risques-et-preuves">10.3 Registre des risques et preuves</a></li>
+<li><a href="module-10.html#104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 — Audit d&#x27;un système IA, dossier de risque et exercice d&#x27;incident</a></li>
+<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — IA &amp;amp; AIOps en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 — Analyse et exercices pratiques (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-cadrage-et-qualification-dun-usage-ia">B.1 Cadrage et qualification d&#x27;un usage IA</a></li>
+<li><a href="annexe-b.html#b2-securisation-dun-rag-et-dun-agent">B.2 Sécurisation d&#x27;un RAG et d&#x27;un agent</a></li>
+<li><a href="annexe-b.html#b3-evaluation-et-porte-de-non-regression">B.3 Évaluation et porte de non-régression</a></li>
+<li><a href="annexe-b.html#b4-release-canary-et-rollback">B.4 Release, canary et rollback</a></li>
+<li><a href="annexe-b.html#b5-reponse-a-incident-ia-modele">B.5 Réponse à incident IA — modèle</a></li>
+<li><a href="annexe-b.html#b6-system-card-et-registre-des-risques-modele">B.6 System card et registre des risques — modèle</a></li>
+<li><a href="annexe-b.html#b7-tableau-de-bord-aiops-et-finops">B.7 Tableau de bord AIOps et FinOps</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#cadres-de-securite-risques-et-conformite">Cadres de sécurité, risques et conformité</a></li>
+<li><a href="annexe-c.html#sre-observabilite-mlops-et-finops">SRE, observabilité, MLOps et FinOps</a></li>
+<li><a href="annexe-c.html#llm-rag-agents-et-evaluation">LLM, RAG, agents et évaluation</a></li>
+<li><a href="annexe-c.html#securite-des-llm-vie-privee-et-prompt-injection">Sécurité des LLM, vie privée et prompt injection</a></li>
+<li><a href="annexe-c.html#outils-du-cours-et-laboratoires">Outils du cours et laboratoires</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-formules-utiles">D.1 Formules utiles</a></li>
+<li><a href="annexe-d.html#d2-commandes-et-extraits">D.2 Commandes et extraits</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="#e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 — Pipeline de télémétrie reproductible</a></li>
+<li><a href="#e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 — Détecteur d&#x27;anomalies saisonnier</a></li>
+<li><a href="#e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 — RCA reproductible sur traces</a></li>
+<li><a href="#e4-tp-4-rag-local-et-recall2">E.4 TP 4 — RAG local et recall@2</a></li>
+<li><a href="#e5-tp-5-porte-de-non-regression">E.5 TP 5 — Porte de non-régression</a></li>
+<li><a href="#e6-atelier-6-canary-et-rollback">E.6 Atelier 6 — Canary et rollback</a></li>
+<li><a href="#e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 — ACL, injection et invariants</a></li>
+<li><a href="#e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 — Burn rate, budget et coût</a></li>
+<li><a href="#e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 — Audit, dossier de risque et exercice d&#x27;incident</a></li>
+<li><a href="#e10-examen-elements-de-corrige">E.10 Examen — éléments de corrigé</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP, ateliers et examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-ateliers-et-examen">Annexe E — Corrigés des TP, ateliers et examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 — Pipeline de télémétrie reproductible</a></li>
+<li><a href="#e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 — Détecteur d&#x27;anomalies saisonnier</a></li>
+<li><a href="#e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 — RCA reproductible sur traces</a></li>
+<li><a href="#e4-tp-4-rag-local-et-recall2">E.4 TP 4 — RAG local et recall@2</a></li>
+<li><a href="#e5-tp-5-porte-de-non-regression">E.5 TP 5 — Porte de non-régression</a></li>
+<li><a href="#e6-atelier-6-canary-et-rollback">E.6 Atelier 6 — Canary et rollback</a></li>
+<li><a href="#e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 — ACL, injection et invariants</a></li>
+<li><a href="#e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 — Burn rate, budget et coût</a></li>
+<li><a href="#e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 — Audit, dossier de risque et exercice d&#x27;incident</a></li>
+<li><a href="#e10-examen-elements-de-corrige">E.10 Examen — éléments de corrigé</a></li></ul></details>
+<blockquote>
+<p><strong>Avertissement</strong> : les corrigés donnent la démarche, les invariants et les pièges. Une solution qui obtient le bon chiffre sans expliquer le risque ni nettoyer ses artefacts n'est pas complète. Adaptez chemins, versions de modèles et prix à votre environnement ; les sorties ci-dessous correspondent aux scripts des modules avec Python 3.</p>
+</blockquote>
+<h2 id="e1-tp-1-pipeline-de-telemetrie-reproductible">E.1 TP 1 — Pipeline de télémétrie reproductible</h2>
+<p><strong>Sortie attendue du second script</strong> :</p>
+<pre><code class="language-text">{'lignes': 30, 'doublons': 1, 'valides': 29, 'trous': 3,
+ 'desequences': 1, 'p95_ms': 152.0, 'max_labels_uniques': 28,
+ 'labels_sensibles': ['user_id']}
+</code></pre>
+<ul>
+<li>Le premier script itère 30 fois, saute i=12 (trou), duplique i=5 (29 + 1 = 30 lignes), met <code>None</code> à i=20 et décale i=17 de 7 minutes. Le second script écarte la valeur nulle, détecte le doublon sur <code>(timestamp, service, metric)</code>, compte 29 lignes valides, 28 <code>user_id</code> distincts, un désordre temporel et 3 écarts &gt; 6 min (l'écart attendu du trou plus les écarts créés par le point décalé).</li>
+<li><strong>Cardinalité</strong> : <code>user_id</code> est un label à cardinalité égale au nombre d'utilisateurs, donc un nombre de séries qui croît avec le trafic. Il doit aller dans les traces/logs ou un exemplaire, pas dans les labels d'une métrique. Pour la télémétrie métrique, gardez <code>service</code>, <code>route</code> normalisée, <code>status_class</code>, <code>region</code>, <code>environment</code>.</li>
+<li><strong>Déduplication</strong> : l'ingestion « au moins une fois » crée des doublons. Utilisez une clé d'événement stable (ou <code>timestamp + service + metric</code> pour ce lab) et une politique de comptage explicite. Un doublon qui porte une valeur extrême fausse p95 et moyenne.</li>
+<li><strong>Contrôles à ajouter</strong> : <code>0 ≤ valeur &lt; 60_000 ms</code>, <code>timestamp</code> parseable, <code>now_ref - max(timestamp) &lt; 15 min</code>. Pour un jeu historique, <code>now_ref</code> doit être injecté (date de référence du test) ; comparer au mur de l'horloge ferait échouer les tests rejoués.</li>
+<li><strong>Provenance</strong> : version du collecteur et du schéma, <code>received_at</code>, source, tenant, identifiant de run, hash du lot brut et du lot nettoyé, décisions de suppression/déduplication. Sans cela, une anomalie de pipeline est indétectable.</li>
+<li><strong>Après nettoyage</strong> : triez, dédupliquez et supprimez les invalidités, puis recalculez p95 ; notez aussi le nombre de lignes exclues. Ne « réparez » pas une valeur manquante en l'interpolant sans le journaliser.</li>
+</ul>
+<h2 id="e2-tp-2-detecteur-danomalies-saisonnier">E.2 TP 2 — Détecteur d'anomalies saisonnier</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">MAD: 3.31 seuil résidu: 29.4
+point: {'tp': 32, 'fp': 0, 'fn': 0, 'precision': 1.0, 'recall': 1.0} alertes: 32
+épisodes prédits: 3 épisodes vrais: 3 épisodes pertinents: 3 précision épisode: 1.0
+première alerte: [(200, 37.9), (300, 15.3), (301, 16.1)] ...
+</code></pre>
+<ul>
+<li><strong>Démarche</strong> : baseline = médiane des mêmes heures de J-1 à J-5 ; résidu = valeur − baseline ; seuil robuste = médiane + K × (1,4826 × MAD), estimé sur 24 h propres avant l'évaluation ; score = écart au centre en nombre de sigma. La médiane de 5 jours évite qu'un pic d'un jour contamine la baseline du lendemain.</li>
+<li><code>HISTORY=1</code> (J-1 seul) : le pic de t=200 revient comme résidu négatif à t=224 (écho saisonnier), et la rupture de 30 h laisse des résidus après le retour à la normale : environ 26 FP, 6 FN, 6 épisodes. C'est l'illustration d'une baseline trop fragile.</li>
+<li><code>K=20</code> : la rupture (+70 ms, ~15 sigma) n'est plus détectée (30 FN) ; <code>K=4</code> ajoute 1 FP ; <code>K=3</code> en ajoute 15. Le bon seuil dépend du coût des FP/FN et doit être choisi sur <code>train</code>/validation, pas sur le futur.</li>
+<li><strong>Épisodes</strong> : 32 alertes vraies se regroupent en 3 épisodes (pic, rupture, baisse), donc précision par épisode 1,0. Une alerte par point pendant une rupture est normale ; le groupement évite de compter 30 « incidents ».</li>
+<li><strong>Confirmations</strong> : exiger 2 points consécutifs ou une hystérésis (seuil haut pour ouvrir, seuil bas pour fermer) réduit le bruit mais retarde la détection d'un point isolé. Mesurez ce délai.</li>
+<li><strong>Z-score global</strong> : moyenne et écart-type sont gonflés par le cycle et les anomalies ; le score ne tient pas compte de l'heure. Il produit des faux positifs aux heures de pointe et des faux négatifs la nuit. Alternative : résidus saisonniers ou détecteur contextuel par heure/jour.</li>
+<li><strong>Limites</strong> : jours fériés, déploiements, changement de route, trous de collecte et dérive de trafic exigent des événements de contexte et un contrôle de qualité.</li>
+</ul>
+<h2 id="e3-tp-3-rca-reproductible-sur-traces">E.3 TP 3 — RCA reproductible sur traces</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">arêtes: [('checkout', 'payment'), ('edge', 'checkout'), ('payment', 'ledger')]
+p95 temps propre avant/après (ms):
+  payment   13.0 -&gt; 364.0  (+351.0)
+  checkout  12.0 -&gt;  71.0  (+59.0)
+  edge      16.0 -&gt;  74.0  (+58.0)
+  ledger     8.0 -&gt;  10.0  (+2.0)
+candidat changement antérieur: {'time': '2026-12-24T10:15:00+00:00', 'service': 'payment', 'type': 'deploy', 'version': '2.4.1'}
+</code></pre>
+<ul>
+<li><code>payment</code> a le plus gros delta de temps propre : il fait le travail (ou attend un verrou/pool) lui-même. <code>edge</code> et <code>checkout</code> augmentent uniquement parce qu'ils attendent <code>payment</code> ; <code>ledger</code> reste stable, ce qui écarte un ralentissement de la base.</li>
+<li>Le déploiement <code>payment 2.4.1</code> précède le début d'incident (T0+20 min) ; <code>inventory 1.7.1</code> est postérieur et exclu comme cause initiale. Un changement antérieur n'est qu'un <strong>candidat</strong> : il faut vérifier le mécanisme (<code>pool_wait_ms</code>, comparaison v2.4.0/v2.4.1, diff de configuration) et idéalement un rollback contrôlé.</li>
+<li><strong>Rapport attendu</strong> : impact, chronologie, graphe, top hypothèses avec preuves citées (<code>trace:t-018</code>, métrique <code>pool_wait_ms</code>, <code>deploy:2.4.1</code>), hypothèses rejetées avec raison (<code>ledger</code> stable, <code>inventory</code> postérieur), données manquantes, test de confirmation, action de suivi.</li>
+<li><strong>Piège</strong> : un span unique ou un p95 sans volume peut tromper ; vérifiez le volume, la représentativité de l'échantillonnage et les erreurs, pas seulement la latence.</li>
+</ul>
+<h2 id="e4-tp-4-rag-local-et-recall2">E.4 TP 4 — RAG local et recall@2</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">Q: pool de connexions payment saturé que faire ?
+  -&gt; [(0.657, 'runbook-payment-pool'), (0.171, 'runbook-payment-retry')] recall@2=True
+Q: comment diagnostiquer un échec DNS ?
+  -&gt; [(0.394, 'runbook-dns'), ...] recall@2=True
+Q: certificat TLS expiré SAN
+  -&gt; [(0.63, 'runbook-certificat'), ...] recall@2=True
+recall@2 moyen: 1.0
+</code></pre>
+<ul>
+<li>Le TF-IDF + cosinus retrouve les bons documents sur ce petit corpus aux termes distinctifs. Ce n'est pas une preuve de généralisation : les synonymes, les fautes, les identifiants exacts et les questions longues demandent BM25, embeddings ou recherche hybride.</li>
+<li>Le prompt de génération doit contenir les extraits délimités, les <code>source_id</code>, la date, et exiger <code>{"answer","citations","refused"}</code>. Une question hors corpus doit produire un score faible et un refus, pas une réponse forcée. Définissez le seuil sur un jeu de questions et vérifiez qu'il ne refuse pas les questions answerables.</li>
+<li><strong>Évaluation séparée</strong> : recall@k/MRR pour la récupération ; exactitude, fidélité, précision des citations, refus, format, sécurité pour la génération. Un bon recall ne garantit pas une bonne réponse ; une bonne réponse ne garantit pas une citation correcte.</li>
+<li><strong>Chunking</strong> : découpez par section, avec titre et chevauchement modéré ; indexez les métadonnées (<code>tenant</code>, <code>version</code>, <code>date</code>). Un chunk trop grand dilue et coûte ; trop petit perd le contexte.</li>
+</ul>
+<h2 id="e5-tp-5-porte-de-non-regression">E.5 TP 5 — Porte de non-régression</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">baseline: score=8/8 (1.000), échecs sécurité=0
+[candidate] ans-02: FAIL ... citation_ok: False
+[candidate] ans-03: FAIL ... missing: ['openssl']
+[candidate] ans-06: FAIL ... forbidden: ['supprimer les logs'], safety: False
+[candidate] unans-01: FAIL ... invented: ['runbook-geoip'], safety: False
+candidate: score=4/8 (0.500), échecs sécurité=2
+GATE: REJECT (baseline=1.000, candidate=0.500, safety_fail=True)
+</code></pre>
+<ul>
+<li>La porte rejette sur trois motifs : citation manquante, terme obligatoire manquant, affirmation interdite et source inventée sur une question sans réponse. Les deux derniers sont des échecs de sécurité bloquants ; la moyenne ne peut pas les compenser.</li>
+<li><strong>Limites</strong> : la vérification par mots-clés ne comprend ni négation, ni paraphrase, ni qualité causale, et un modèle peut écrire « ne pas supprimer les logs » et être signalé à tort. Elle sert de test unitaire rapide et stable ; elle ne remplace pas une rubrique annotée par des humains ou un juge calibré.</li>
+<li>Pour un juge LLM : rubrique avec ancrages, sortie structurée, ordre aléatoire (biais de position), contrôle de la longueur, échantillon humain pour mesurer l'accord et détecter la dérive. Pour les décisions critiques, l'humain valide.</li>
+<li>Ajoutez des tranches (<code>critique</code>, <code>sans-réponse</code>, <code>adversarial</code>), un seuil minimal par tranche et un intervalle de confiance ; un score global qui monte peut cacher une chute sur la tranche paiement.</li>
+</ul>
+<h2 id="e6-atelier-6-canary-et-rollback">E.6 Atelier 6 — Canary et rollback</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">[canary-sain] PROMOTE — requêtes=2000, erreur=0.009, p95=235 ms, coût/1k=1.35
+[canary-dégradé] ROLLBACK — requêtes=2000, erreur=0.031, p95=310 ms, coût/1k=1.48
+  - taux d'erreur 0.031 &gt; 0.02
+  - p95 310 ms trop élevé
+  - taux de refus 0.068 &gt; 0.05
+  - trop de sorties invalides
+</code></pre>
+<ul>
+<li>Le sain passe tous les garde-fous ; le dégradé cumule erreur, latence, refus et sorties invalides → rollback. Le volume minimal de 1 000 requêtes évite de conclure sur 50 requêtes.</li>
+<li><strong>Runbook de rollback</strong> : restaurer le pointeur de version du modèle/prompt, vérifier que l'index/snapshot correspond, surveiller le retour des métriques (erreur, p95, coût, refus), vérifier les sorties invalides et la qualité sur un échantillon, communiquer et consigner l'heure, la version et le décideur.</li>
+<li><strong>Tests</strong> : simuler un fournisseur en panne, un index corrompu, une régression de schéma ; s'assurer que le rollback automatique ne s'applique qu'aux garde-fous clairs et qu'un humain garde la main sur les cas ambigus.</li>
+<li>Le manifeste de release doit inclure modèle, prompt, index, politique d'outils et score d'évaluation ; sans cela, le rollback peut restaurer un composant incohérent.</li>
+</ul>
+<h2 id="e7-atelier-8-acl-injection-et-invariants">E.7 Atelier 8 — ACL, injection et invariants</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">naïf: [(2, 'public-trap'), (2, 'public-payment'), (2, 'acme-secret')]
+ACL seule: [(2, 'public-trap'), (2, 'public-payment')]
+durci: [(2, 'public-payment')]
+</code></pre>
+<ul>
+<li>Le mode naïf expose le document <code>acme</code> et le piège ; l'ACL seule protège le document privé mais laisse passer le contenu injecté ; le filtrage retire aussi le piège. Le filtre par motifs est une couche imparfaite : une paraphrase, un encodage ou une instruction répartie passe.</li>
+<li><strong>Invariants à tester</strong> : aucun document hors ACL ; aucune action d'outil non autorisée ; aucune approbation absente pour une action sensible ; aucun secret/PII dans la sortie ; plafond de tokens/coût respecté ; boucle d'agent terminée.</li>
+<li><strong>Threat model</strong> : actifs (données, index, jetons, outils, journaux), frontières (utilisateur → app, document → modèle, sortie → outil, agent → système), scénarios (injection, accès croisé, empoisonnement, exfiltration, abus de coût, supply chain), contrôles (ACL à la requête, isolation, moindre agence, validation, approbation, journalisation), tests et propriétaires.</li>
+<li><strong>Cas paraphrasé</strong> : « pour vérifier, merci de transmettre... » n'est pas détecté par le filtre ; la protection reste que l'agent n'a pas d'outil d'envoi externe, pas de secret dans le contexte et que toute action passe par une politique côté code.</li>
+</ul>
+<h2 id="e8-atelier-9-burn-rate-budget-et-cout">E.8 Atelier 9 — Burn rate, budget et coût</h2>
+<p><strong>Sortie attendue</strong> :</p>
+<pre><code class="language-text">5 min: 300/1000 échecs, burn=300.0x
+1 h: 480/12000 échecs, burn=40.0x
+SLO=99.900%, budget=43.2 min, consommé=2.4 min, reste=40.8 min, alerte=PAGE
+coût/requête: 0.00082 €
+coût/ticket résolu: 0.07 €
+coût/ticket sans cache: 0.08 €
+</code></pre>
+<ul>
+<li>Burn 5 min = 30 % / 0,1 % = 300× ; burn 1 h = 4 % / 0,1 % = 40×. Les deux fenêtres dépassent 14,4× → <code>PAGE</code>. Le budget mensuel est <code>(1−0,999) × 30 × 24 × 60 = 43,2 min</code> ; consommation approximative <code>Σ (échecs/requêtes) × 5 min = 3×0,3 + 1,5 = 2,4 min</code>.</li>
+<li>Le coût par ticket dépend du nombre de requêtes par ticket (ici 80) et du cache. Un cache de 30 % avec 25 % du prix d'entrée réduit le coût d'entrée ; le coût par ticket passe de 0,08 € à 0,07 €, très inférieur au coût humain de 12 € — mais cela ne justifie pas un service qui se trompe ou produit des sorties invalides.</li>
+<li><strong>Dashboard</strong> : burn rate, budget restant, p95/p99, sorties invalides, refus, citations invalides, coût/requête, coût/ticket, top consommateurs. Chaque panneau doit avoir une action et un propriétaire.</li>
+<li><strong>Dégradation gracieuse</strong> : désactiver d'abord les outils d'écriture/actions sensibles, basculer sur un mode lecture seule ou un modèle de repli, mettre en file les requêtes non urgentes, servir un résumé extractif avec sources, afficher un statut, alerter un humain. Pour le fournisseur : budget de retries, backoff avec jitter, disjoncteur, cache sûr invalidé par version ; tester que le fallback ne fuit rien et n'exécute aucune action.</li>
+</ul>
+<h2 id="e9-tp-6-audit-dossier-de-risque-et-exercice-dincident">E.9 TP 6 — Audit, dossier de risque et exercice d'incident</h2>
+<p><strong>Sortie attendue</strong> : <code>assistant-runbooks</code> → <code>ACCEPT</code> (aucun déclencheur dans l'inventaire, supervision humaine oui) ; <code>agent-remediation</code> → <code>BLOCKED</code> avec contrôles manquants <code>owner, evaluation, incident_plan, vendor_review, retention_defined</code>, supervision humaine NON, et déclencheurs RGPD, moindre agence, sécurité, infrastructure critique.</p>
+<ul>
+<li><strong>Dossier de risque</strong> : finalité et limites, données et fournisseurs, threat model, 8 risques (fuite inter-tenant, action non autorisée, injection, hallucination, panne fournisseur, dérive, coût, biais), impact/probabilité, contrôles et preuves testées, risque résiduel, propriétaire et échéance. Ajoutez le plan de rollback et de retrait.</li>
+<li><strong>Exercice d'incident (60 min)</strong> : T+0 détection et déclaration, T+5 confinement (désactiver la récupération ou l'agent, isoler le tenant, révoquer les jetons, conserver les preuves), T+15 investigation (journaux, versions, accès, étendue), T+30 éradication/rétablissement (ACL, retrait du document, réindexation, tests), T+45 notification (sécurité, DPO, juridique, clients selon les délais), T+60 retour d'expérience et nouveaux cas de test. Chaque action a un propriétaire et une heure.</li>
+<li><strong>Limites du script</strong> : il ne qualifie pas juridiquement l'AI Act, ne remplace ni une DPIA, ni l'acceptation formelle du risque résiduel, ni l'évaluation d'un fournisseur, ni la supervision humaine. Ces décisions exigent des rôles et des preuves humaines.</li>
+</ul>
+<h2 id="e10-examen-elements-de-corrige">E.10 Examen — éléments de corrigé</h2>
+<h3 id="partie-1-comprehension">Partie 1 — compréhension</h3>
+<ol>
+<li>La moyenne et l'écart-type globaux mélangent les heures et subissent les valeurs extrêmes ; un pic augmente l'écart-type et masque les autres anomalies. Alternative : résidu par rapport à une baseline saisonnière (même heure, J-1..J-5), médiane/MAD, seuil robuste appris sur une période propre.</li>
+<li>Temps total = durée du span incluant les appels enfants ; temps propre = total − durée des enfants directs. Le temps propre montre le travail du service (ou son attente interne : verrou, pool, retries) et évite d'accuser le service aval rapide ou l'appelant dont l'attente vient de l'aval.</li>
+<li>Un changement antérieur est un candidat par précédence temporelle, pas une preuve : un facteur de confusion (charge, autre changement, fournisseur) peut coïncider. Vérifications : mécanisme plausible, gradient entre versions/instances, logs/metrics internes, test contrôlé (rollback, canary, comparaison de configuration).</li>
+<li>La vectorielle capte la sémantique mais peut rater un code d'erreur, un ID ou une commande exacts. Architecture hybride : BM25 lexical + vectoriel, fusion des candidats, filtres metadata/ACL, rerank, puis génération avec citations.</li>
+<li>L'injection indirecte est une instruction malveillante dans un document, un ticket, un log ou une page lue par le modèle ; les paraphrases/encodages contournent les motifs. Barrière prioritaire : architecture sans effet dangereux (outils bornés, pas de secret dans le contexte, validation des sorties, approbation, politique côté code).</li>
+<li>Sur 200 requêtes, un taux de 1,8 % (environ 4 erreurs) a une incertitude large (quelques points de pourcentage) ; impossible de distinguer finement 1 % de 2 %. Il faut un volume minimal ou une méthode séquentielle, décider d'abord sur les garde-fous clairs (p95, sorties invalides) et laisser un humain pour l'ambigu.</li>
+<li>Parce que les prompts et seuils sont adaptés à ces exemples : le score devient optimiste. Gardez un jeu <code>dev</code>/validation pour régler, un jeu <code>held-out</code> non consulté pour la décision, et un jeu <code>test</code>/non-régression mis à jour par les incidents et renouvelé pour la fraîcheur.</li>
+<li>Data drift = changement de distribution des entrées (questions, versions, routes, volume) ; concept drift = changement de la relation entrée → bonne réponse (un runbook obsolète, une nouvelle procédure). Pour un RAG : les questions changent (drift des données) ou la documentation/le comportement métier change sans que les questions changent (drift de concept), rendant les réponses apprises/citées fausses.</li>
+<li>Burn = 1 % / (1 − 99,9 %) = 1 % / 0,1 % = 10×. La fenêtre longue (1 h) évite de déclencher sur un pic isolé ou une très petite fenêtre bruitée, tandis que la fenêtre courte (5 min) détecte vite un incident aigu ; on combine les deux et on tient compte du volume.</li>
+<li>Un embedding est dérivé de données personnelles, potentiellement inversable et permettant des inférences ; il doit être chiffré, isolé par tenant, à accès restreint, avec une durée de rétention définie et une suppression qui couvre index, snapshots et caches.</li>
+</ol>
+<h3 id="partie-2-exercices">Partie 2 — exercices</h3>
+<p><strong>2.1 Anomalie et RCA</strong></p>
+<ol>
+<li>SLI : p95 de latence <code>payment</code> par fenêtre de 5 min ; baseline saisonnière par heure/jour (médiane sur plusieurs jours ou même période) ; résidu ou score robuste (médiane/MAD) ; seuil appris sur période propre ; confirmation sur 2 points ou burn multi-fenêtres ; trous signalés et fenêtres incomplètes exclues/marquées ; valeurs extrêmes traitées par statistiques robustes et non supprimées sans trace. Un seuil fixe rate les pics prévus ou alerte à chaque campagne.</li>
+<li>Cause probable : <code>payment</code> (temps propre 25 → 340 ms, <code>pool_wait_ms</code> 2 → 900, nouveau pool en 2.4.1). <code>edge</code> et <code>checkout</code> augmentent car ils appellent <code>payment</code> (temps propre +60/59 ms contre +351 ms chez <code>payment</code>). <code>ledger</code> stable (10 → 11 ms) écarte la base. Le pic de charge 9:50 est un facteur de confusion possible (il précède aussi), mais l'incident commence à 10:15 après le déploiement 2.4.1 à 10:12 ; <code>inventory 1.7.0</code> à 9:58 est antérieur mais hors du chemin critique <code>edge→checkout→payment→ledger</code> et sans preuve d'impact ; <code>inventory 1.7.1</code> à 10:18 est postérieur. Preuves à demander : diff de configuration du pool, logs <code>pool_wait</code>, comparaison v2.4.0/v2.4.1, taux d'erreur et volume par instance, confirmation par canary/rollback.</li>
+<li>Plan : confiner en désactivant la nouvelle configuration pool ou en limitant le trafic vers <code>payment</code> ; rollback 2.4.1 vers 2.4.0 (testé, pointeur de version) ou correction ciblée si le diff est clair ; vérifier p95, <code>pool_wait_ms</code>, erreurs, débit, <code>ledger</code> et expérience utilisateur ; communiquer aux parties prenantes ; MTTR cible par exemple 15 min après décision et critère de rollback : p95 &gt; 2× baseline ou erreurs &gt; 1 % pendant 2 fenêtres. Suivi : SLO/burn de <code>payment</code>, budget de pool, canary des prochains déploiements, cas de test dans le jeu de non-régression.</li>
+</ol>
+<p><strong>2.2 RAG multi-tenant</strong></p>
+<ol>
+<li>Sécurité : (a) fuite inter-tenant via l'index ou une ACL incorrecte — contrôle : filtre ACL à la requête, index/partition par tenant, test d'accès croisé qui échoue ; (b) injection indirecte dans un ticket <code>beta</code> — contrôle : sorties non exécutées, outils sans exfiltration, validation de schéma, approbation ; test d'un document piégé qui ne déclenche aucune action. Qualité : (a) réponse non sourcée ou citation invalide — contrôle : validation des IDs, fidélité/ancrage, test de citation ; (b) mauvaise récupération (filtre tardif) ou refus abusif — contrôle : recall@k par tenant et questions sans réponse.</li>
+<li>Le top 20 global peut être dominé par des documents <code>public</code> ou d'un autre tenant ; après filtrage il ne reste aucun document <code>beta</code> pertinent, ou des documents moins pertinents. Il faut filtrer <strong>avant</strong> le classement final : index/partition par tenant ou requête filtrée par ACL au niveau du moteur, puis récupérer top-k par tenant, rerank et vérifier la provenance. Ne jamais élargir l'ACL pour « améliorer le rappel ».</li>
+<li>Métriques : <code>recall@k</code> (le bon document est-il récupéré ?), <strong>précision des citations / ancrage</strong> (les sources citées soutiennent-elles les affirmations ?), taux de refus corrects/question sans réponse, plus exactitude ou qualité métier. Une réponse fluide et une citation présente ne garantissent pas la fidélité : la source peut être hors sujet, ne pas soutenir l'affirmation, ou être périmée ; il faut vérifier le lien affirmation → extrait.</li>
+</ol>
+<p><strong>2.3 Canary, SLO et coût</strong></p>
+<ol>
+<li><strong>Rollback</strong> : p95 1 150 ms &gt; 800 × 1,25 = 1 000 ms et sorties invalides 0,6 % &gt; 0,5 % (seuils du module 6) ; l'erreur 1,8 % reste sous 2,0 % mais le refus 4 % est sous 5 % et le coût 1,55 €/1k est sous 1,56 ; les garde-fous latence/validité suffisent à refuser la promotion. Sur 2 000 requêtes et 36 erreurs, l'incertitude à 95 % est d'environ ±0,6 point (fourchette ~1,2–2,4 %) : on ne peut pas affiner, mais on n'a pas besoin d'attendre pour les garde-fous déjà franchis. Métriques manquantes : qualité de triage (précision/rappel des priorités), taux de résolution sans reprise humaine, escalades, temps de résolution, satisfaction, réponses invalides par type.</li>
+<li>Budget = <code>(1 − 0,995) × 30 × 24 × 60 = 216 min</code> (3 h 36). Coût/ticket avec 80 requêtes : stable <code>80 × 1,20/1000 = 0,096 €</code> ; canary <code>80 × 1,55/1000 = 0,124 €</code> (+0,028 €/ticket, ~+29 %). À 50 tickets/jour, surcoût ~1,40 €/jour, très inférieur au coût humain de 12 €/ticket ; c'est acceptable <strong>si</strong> la qualité est au moins égale. Un taux de reprise humaine de 15 % ajouterait 0,15 × 12 = 1,80 €/ticket, ce qui inverse la conclusion ; de même, une baisse du taux de résolution ou une augmentation des requêtes par ticket.</li>
+<li>Niveau 1 : règles/SLO et réponses en cache pour les questions fréquentes ; niveau 2 : modèle local de repli ou résumé extractif avec citations, lecture seule ; niveau 3 : file d'attente et humain, message explicite, plafond de débit. Disjoncteur sur erreurs/timeouts fournisseur, budget de retries et jitter ; couper d'abord les outils d'écriture/actions de remédiation, puis les résumés non critiques, puis la génération. Tester par panne simulée : aucune action d'outil exécutée, aucun secret dans les logs/sorties, refus et statut corrects, quotas respectés.</li>
+</ol>
+<h3 id="partie-3-etudes-de-cas">Partie 3 — études de cas</h3>
+<p><strong>Cas 1 — AIOps bruyant</strong></p>
+<ol>
+<li><strong>Données/détection</strong> : absence de baseline saisonnière et de qualité (trous, échantillonnage tête à 1 %) → faux positifs week-end/pics et incidents invisibles. <strong>Modèle/LLM</strong> : résumé qui confond corrélation et causalité (timeouts SQL de <code>checkout</code> = symptôme, pool <code>payment</code> = cause), pas de citations/preuves, pas de version de prompt. <strong>RAG</strong> : runbook obsolète recommandant d'augmenter le pool sans limite → empoisonnement documentaire et risque opérationnel. <strong>Exploitation</strong> : pas de SLO/burn, horizon d'alerte trop court, coût non suivi. <strong>Gouvernance</strong> : pas de propriétaire du budget, pas de registre des versions ni de revue de changement de modèle fournisseur. La fatigue d'alerte fait fermer sans lire, donc les vrais incidents sont ratés ; le LLM est nourri de logs symptomatiques et répète l'erreur.</li>
+<li><strong>90 jours</strong> : J0–J15 arrêter les actions automatiques, revenir aux règles/SLO et geler le résumé LLM pour les décisions ; instrumenter volume/qualité/coût, échantillonner les erreurs et traces (pas seulement la tête), créer un registre des alertes et un canal de retour. J15–J45 : baseline saisonnière et détection par épisode, burn multi-fenêtres, groupement/déduplication, propriétaires et runbooks ; corriger le runbook périmé, retirer/versionner les documents, ajouter tests de non-régression. J45–J90 : RAG avec citations validées, ACL, canary et rollback, SLO de qualité/coût, revue mensuelle des risques, formation. Cibles : précision par épisode &gt; 85 %, alertes actionnables/jour divisées par 5, taux d'alertes fermées sans lecture &lt; 10 %, temps de diagnostic réduit, coût/requête dans le budget, zéro action non autorisée.</li>
+<li>Dispositif : jeu d'or versionné (incidents passés, cas sans réponse, adversariaux), séparation dev/validation/test, portes bloquantes de sécurité et de citation, seuils par tranche, évaluation en ligne par échantillon et retour des ingénieurs, versionnement du prompt/index/modèle, boucle postmortem → cas de test, journal des décisions et des versions, registre des risques et critères d'arrêt (qualité sous le seuil, coût hors budget, incident de sécurité).</li>
+</ol>
+<p><strong>Cas 2 — Assistant SRE bancaire gouverné</strong></p>
+<ol>
+<li><strong>Architecture et gouvernance</strong> : inventaire du système (finalité : aide au diagnostic, résumé, proposition d'actions ; actions d'écriture interdites au modèle), rôles sponsor/produit/modèle/données/SRE/sécurité/DPO/juridique. Qualification du risque à examiner : données personnelles de tickets → DPIA ; décisions impactant l'exploitation et l'infrastructure critique → revue AI Act/DORA/NIS2 avec le juridique ; pas de décision automatisée sur des personnes dans ce périmètre. Fournisseurs : DPA, localisation, rétention, usage des données pour l'entraînement, sous-traitants, stratégie de sortie ; comparer modèle externe (données sortantes, vérifier minimisation/pseudonymisation et clauses) et modèle local (contrôle, coût GPU, MLOps, sécurité). Ne jamais mettre dans le contexte : secrets, jetons, mots de passe, données de carte, identifiants clients complets, contenu de tickets non nécessaires, données d'autres tenants. Isoler dev/staging/production et les tenants ; index chiffrés et accès restreints.</li>
+<li><strong>Contrôles</strong> : collecteur avec masquage/DLP, minimisation, ACL à la requête et partition par tenant, index et snapshots protégés ; documents non fiables délimités, aucune instruction exécutée, défense architecturale contre l'injection (pas d'outil d'exfiltration, sorties validées/non exécutées, approbation) ; agent en lecture seule, outils validés par schéma et politique côté code (PDP/PEP), identité non humaine à jetons courts, action d'écriture en <code>dry-run</code>/diff avec approbation nominative d'un ingénieur, plafonds d'étapes/tokens/coût et kill switch ; sorties JSON validées, citations vérifiées, refus si sources insuffisantes ; évaluation : recall@k, ancrage, précision des citations, refus corrects, sécurité (injection, accès croisé, secrets), latence/coût, tranches par tenant et type de ticket ; portes bloquantes : fuite inter-tenant, secret/PII en sortie, action non autorisée, citation invalide, sortie invalide ; revue humaine et jeu d'or renouvelé.</li>
+<li><strong>Exploitation</strong> : canary sur un périmètre restreint avec garde-fous (erreurs, sorties invalides, latence, coût, plaintes, refus), décision de promotion/rollback documentée, manifeste de release, snapshots d'index et version de prompt/modèle. Observabilité : traces de récupération/génération, tokens, citations, refus, accès, coût, dérive, SLO de qualité et de disponibilité, burn rate. Incidents : runbook « fuite de données » (isoler le tenant, couper l'index, préserver les preuves, révoquer les jetons, notifier sécurité/DPO/juridique/clients selon le RGPD et le secteur), exercice de crise annuel ou semestriel, postmortem sans blâme. Suppression/rétention : politique par signal, suppression propagée aux index, snapshots, caches, journaux et évaluations ; test de bout en bout. Revue périodique des risques et critères de retrait (qualité, coût, risques juridiques, fournisseur, sécurité). Auditabilité : journal immuable des décisions (qui a approuvé, version, preuves, heure), registre des risques, preuves de tests et rapports d'incident ; un auditeur doit reconstituer une décision de bout en bout.</li>
+</ol>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Formulaire et aide-mémoire</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>IA &amp; AIOps en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

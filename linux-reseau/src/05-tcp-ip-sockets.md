@@ -1,0 +1,148 @@
+# Module 5 — TCP/IP, sockets et diagnostic de flux
+
+> **Objectifs**
+>
+> - Suivre un paquet de l'application à la carte réseau : socket, TCP, IP, ARP/ND, interface.
+> - Lire les états TCP avec `ss`, comprendre `LISTEN`, `SYN-SENT`, `TIME_WAIT`, backlog et files.
+> - Comprendre buffers, fenêtre, congestion, MTU/MSS, retransmissions et `conntrack`.
+> - Diagnostiquer un service qui écoute mais ne répond pas, ou qui répond lentement.
+
+**Durée** : 4 h 30 · **Prérequis** : module 4 · **TP associé** : TP 4.
+
+## 5.1 Du `socket()` au paquet : le chemin complet
+
+Une application crée une socket (`socket()`), l'attache à une adresse et un port (`bind()`), écoute (`listen()`) ou se connecte (`connect()`). Le noyau gère deux files par socket TCP : la **receive queue** (données reçues, non encore lues par l'application) et la **send queue** (données écrites, non encore acquittées ou non encore envoyées). Un `send()` peut donc réussir alors que l'application distante n'a rien lu : les octets sont dans le socket buffer et la fenêtre TCP.
+
+```bash
+ss -lntp
+ss -tnp
+ss -tin
+ss -s
+cat /proc/net/sockstat
+```
+
+`ss -lntp` liste les écoutes TCP (`-l`), sans résolution de noms (`-n`), avec processus (`-p`). `ss -tin` affiche les états et les paramètres internes : `rtt`, `cwnd`, `snd_wnd`, `rcv_space`, `retrans`, `unacked`, `bytes_sent`, `bytes_acked`, `rcv_rtt`, `lastsnd`, `lastrcv`. Ces champs sont souvent plus utiles que la simple liste des ports.
+
+Le chemin d'un paquet sortant est : application → socket TCP → IP (choix de route, TTL, fragmentation interdite si DF) → voisin ARP/ND → interface → qdisc → driver/NIC. En entrée, l'ordre s'inverse : NIC → IRQ/softirq → pile IP → TCP → socket → application. Chaque étape a des compteurs et des points de chute : ring buffer, `netdev_max_backlog`, `somaxconn`, `tcp_max_syn_backlog`, `nf_conntrack`, règles `nftables`, `rp_filter`.
+
+## 5.2 Établissement, états et fermeture
+
+TCP établit une connexion par un **three-way handshake** : le client envoie `SYN`, le serveur répond `SYN-ACK`, le client renvoie `ACK`. Les nombres de séquence sont choisis aléatoirement. Ensuite les données sont découpées en segments, acquittées (`ACK`), retransmises si nécessaire, et la fenêtre de réception limite le débit.
+
+États utiles de `ss` :
+
+- `LISTEN` : socket en écoute ; le backlog limite les connexions en attente de `accept()` ;
+- `SYN-SENT` : client a envoyé `SYN`, attend `SYN-ACK` ;
+- `SYN-RECV` : serveur a reçu `SYN`, a répondu, attend `ACK` ;
+- `ESTABLISHED` : connexion établie, données possibles dans les deux sens ;
+- `FIN-WAIT-1/2`, `CLOSE-WAIT`, `LAST-ACK`, `TIME-WAIT`, `CLOSED` : fermeture.
+
+**`SYN-RECV` qui s'accumule** signale souvent un serveur surchargé, un backlog trop petit, un `SYN` flood ou un filtrage qui laisse passer `SYN` mais pas `ACK`. **`CLOSE-WAIT` qui s'accumule** signifie que le pair a fermé et que l'application locale n'a pas appelé `close()` : c'est presque toujours un bug applicatif, pas un problème réseau. **`TIME_WAIT`** est normal côté client qui ferme activement ; il dure 2 × MSL et libère le tuple. Ne le supprimez pas avec `tcp_tw_recycle` (disparu) ou des réglages agressifs ; vérifiez plutôt la réutilisation des connexions et le rôle client/serveur.
+
+Le **backlog** d'écoute est limité par le paramètre passé à `listen()` et par `net.core.somaxconn`. Un backlog saturé fait chuter ou rejeter les nouvelles connexions. Vérifiez `ss -lnt` et les compteurs `ListenOverflows`/`ListenDrops` dans `/proc/net/netstat` :
+
+```bash
+grep -E 'ListenOverflows|ListenDrops|TCPBacklogDrop|TCPRetransFail' /proc/net/netstat
+sysctl net.core.somaxconn net.ipv4.tcp_max_syn_backlog
+```
+
+## 5.3 Buffers, congestion, MTU et retransmissions
+
+La fenêtre de réception (`rwnd`) est bornée par le buffer de réception de la socket ; la fenêtre de congestion (`cwnd`) est adaptée par l'algorithme TCP (CUBIC par défaut sur Linux, BBR possible). Un débit qui plafonne alors que le réseau est libre peut venir d'un buffer trop petit, d'une latence élevée (bande passante × délai) ou de pertes. Les buffers sont réglés par `net.core.rmem_max`, `net.core.wmem_max` et les options de socket ; les valeurs par défaut sont souvent suffisantes sur un réseau local, mais un lien à haut débit et longue latence exige un dimensionnement.
+
+```bash
+sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc
+cat /proc/sys/net/ipv4/tcp_available_congestion_control
+sysctl net.ipv4.tcp_mtu_probing net.ipv4.tcp_retries2
+```
+
+`tc`/`ip` permettent de voir les queues, mais le diagnostic TCP de base reste `ss -ti` : `retrans` qui augmente, `unacked` qui reste élevé, `cwnd` qui s'effondre. Un `tcpdump` montre les `retransmissions` et les `dup ACK`. La **MTU** intervient lorsque les paquets sont trop grands et que `DF` est positionné : le routeur renvoie `ICMP Fragmentation Needed`, et le client doit réduire le MSS. Si l'ICMP est filtré, la connexion se bloque après le handshake sur les gros paquets : c'est le classique « SSH se connecte mais se fige après l'authentification ».
+
+**UDP et QUIC** : UDP n'a ni handshake ni retransmission intégrée ; la fiabilité est déplacée dans l'application (QUIC, HTTP/3). `ss -lunp` liste les écoutes UDP, `nstat` et `tcpdump` les paquets. Pour QUIC, le port est souvent 443/UDP et le chiffrement masque les en-têtes ; utilisez `ss -u`, `tcpdump` sur le port et les logs applicatifs.
+
+## 5.4 TP 4 — Serveur TCP, saturation contrôlée et capture
+
+**Objectif** : observer les états TCP, les files et les retransmissions sur une boucle locale ou deux namespaces.
+
+1. Créez un serveur Python volontairement lent à lire ses données :
+
+```python
+#!/usr/bin/env python3
+import socket
+import time
+
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("0.0.0.0", 9000))
+s.listen(2)
+print("listen 9000", flush=True)
+while True:
+    c, addr = s.accept()
+    print("accept", addr, flush=True)
+    time.sleep(3)
+    total = 0
+    while True:
+        data = c.recv(4096)
+        if not data:
+            break
+        total += len(data)
+        print("lu", total, flush=True)
+    c.close()
+```
+
+Lancez-le en arrière-plan (`python3 /tmp/tcp_server.py &`) et repérez le PID. Dans un autre terminal :
+
+```bash
+ss -lntp 'sport = :9000'
+python3 - <<'PY'
+import socket
+s = socket.create_connection(("127.0.0.1", 9000))
+s.sendall(b"x" * (8 * 1024 * 1024))
+print("envoyé", s.getsockname(), s.getpeername())
+s.close()
+PY
+ss -tanp 'sport = :9000 or dport = :9000'
+ss -tinp 'sport = :9000'
+```
+
+Pendant le `sleep(3)` du serveur, les 8 MiB sont dans la file de réception ou le buffer ; observez `Recv-Q`, `Send-Q`, `rwnd`, `bytes_acked`, `unacked`. Faites la capture :
+
+```bash
+sudo tcpdump -ni lo 'tcp port 9000' -c 40
+sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
+```
+
+2. **Backlog**. Modifiez `listen(0)` ou réduisez `net.core.somaxconn`, ouvrez plusieurs connexions sans les accepter et observez `SYN-RECV`, `LISTEN`/`Recv-Q`, `ListenOverflows`. Remettez les valeurs d'origine.
+
+3. **Fermeture**. Faites fermer le client pendant que le serveur dort, puis regardez les états `CLOSE-WAIT`/`FIN-WAIT` ; terminez brutalement le serveur (`kill -9`) et observez les `RST` dans `tcpdump`. Expliquez pourquoi un `CLOSE-WAIT` persistant est un bug applicatif.
+
+4. **Perte et retransmission**. Dans deux namespaces du module 4, ajoutez une perte artificielle avec `tc` si le module `netem` est disponible (`sudo tc qdisc add dev veth-a root netem loss 5%`), lancez un transfert TCP et relevez `retrans`, `cwnd` et les retransmissions dans `tcpdump`. Supprimez la qdisc (`tc qdisc del dev veth-a root`). Sur une machine sans `netem`, utilisez un tunnel ou documentez la commande.
+
+5. **MTU**. Testez `ping -M do -s 1472` vers une cible distante, puis `tracepath` pour découvrir la PMTU. Si les gros paquets échouent alors que les petits passent, vérifiez la MTU de chaque interface et la présence d'ICMP `fragmentation needed`.
+
+**Critères de réussite** : vous savez lire `ss -tinp` et relier `Recv-Q`/`Send-Q` à l'application ; vous avez observé un `SYN-RECV`, un `CLOSE-WAIT` ou une retransmission ; vous savez expliquer le rôle du backlog, du buffer de réception et de la MTU.
+
+## 5.5 Quiz
+
+1. Pourquoi `send()` peut-il réussir alors que le serveur n'a pas encore lu les données ?
+2. Que signifie un grand nombre de sockets en `CLOSE-WAIT` ? Pourquoi `ss` ne suffit-il pas à corriger ?
+3. Pourquoi `TIME_WAIT` est-il concentré sur le côté qui ferme activement ?
+4. Pourquoi un ping de 1472 octets de données peut-il échouer alors qu'un ping de 56 octets passe ?
+5. Quelle différence entre `ss -lntp` et `ss -tnp` ? Pourquoi `-i` est-il utile ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que `send()` copie dans le buffer d'envoi du noyau ; TCP transmet et acquitte en arrière-plan. Le succès de `send()` ne prouve pas la réception applicative, seulement l'acceptation par la pile locale.
+2. Le pair a envoyé un `FIN` et l'application locale n'a pas fermé sa socket ; elle doit lire jusqu'à `EOF` puis `close()`. `ss` montre le symptôme ; il faut corriger le code (ou un gestionnaire de signaux) et redéployer.
+3. Parce que le pair qui envoie le premier `FIN` (fermeture active) passe par `TIME_WAIT` pour absorber les retransmissions et segments retardés ; le côté passif passe par `CLOSE-WAIT` puis `LAST-ACK`.
+4. Parce que 1472 + 20 (IP) + 8 (ICMP) = 1500 octets, la MTU Ethernet ; si la MTU réelle est plus basse (tunnel, VXLAN, WireGuard) ou si `DF` interdit la fragmentation et que l'ICMP est filtré, le paquet est perdu.
+5. `-l` filtre les sockets en écoute ; `-t` affiche les connexions TCP établies ou en cours. `-i` ajoute les paramètres internes (RTT, cwnd, retrans, files), indispensables pour distinguer un problème réseau d'un problème de lecture applicative.
+
+</details>
+
+> **À retenir**
+>
+> - **`ss -tinp`** relie une socket à une application et à ses files ; `LISTEN`/`SYN-RECV`/`CLOSE-WAIT`/`TIME_WAIT` racontent une histoire précise.
+> - **Un `send()` réussi n'est pas une livraison** : buffers, fenêtre, retransmissions et `fsync` applicatif comptent.
+> - **MTU, backlog, `rwnd` et `cwnd`** sont les réglages à vérifier avant de toucher aux `sysctl` globaux.

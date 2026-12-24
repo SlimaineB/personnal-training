@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 1 — Fichiers, permissions, processus et systemd — Linux &amp;amp; réseau en pratique, édition décembre 2026.">
+<title>Module 1 — Fichiers, permissions, processus et systemd — Linux &amp;amp; réseau en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Linux &amp; réseau en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 1 — Fichiers, permissions, processus et systemd</a>
+<ul class="toc-sub">
+<li><a href="#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
+<li><a href="#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
+<li><a href="#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
+<li><a href="#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
+<li><a href="#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 — Service durci, permissions et diagnostic d&#x27;un processus</a></li>
+<li><a href="#16-quiz">1.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Privilèges, capabilities, namespaces et isolation</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#21-root-nest-plus-un-booleen-uid-capabilities-et-lsm">2.1 Root n&#x27;est plus un booléen : UID, capabilities et LSM</a></li>
+<li><a href="module-02.html#22-sudo-et-delegation-donner-juste-ce-quil-faut">2.2 sudo et délégation : donner juste ce qu&#x27;il faut</a></li>
+<li><a href="module-02.html#23-namespaces-une-vue-privee-du-systeme">2.3 Namespaces : une vue privée du système</a></li>
+<li><a href="module-02.html#24-cgroups-v2-compter-et-limiter-les-ressources">2.4 Cgroups v2 : compter et limiter les ressources</a></li>
+<li><a href="module-02.html#25-atelier-pratique-cartographier-et-reduire-les-privileges">2.5 Atelier pratique — cartographier et réduire les privilèges</a></li>
+<li><a href="module-02.html#26-quiz">2.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Stockage, systèmes de fichiers et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#31-du-peripherique-bloc-au-systeme-de-fichiers">3.1 Du périphérique bloc au système de fichiers</a></li>
+<li><a href="module-03.html#32-espace-inodes-fichiers-supprimes-et-sparse-files">3.2 Espace, inodes, fichiers supprimés et sparse files</a></li>
+<li><a href="module-03.html#33-le-chemin-dune-ecriture-page-cache-writeback-sync">3.3 Le chemin d&#x27;une écriture : page cache, writeback, sync</a></li>
+<li><a href="module-03.html#34-monter-proprement-et-mesurer-les-io">3.4 Monter proprement et mesurer les I/O</a></li>
+<li><a href="module-03.html#35-tp-2-loop-device-filesystem-montage-persistant-et-io">3.5 TP 2 — Loop device, filesystem, montage persistant et I/O</a></li>
+<li><a href="module-03.html#36-quiz">3.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Réseau Linux : interfaces, namespaces, veth, bridges et routes</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#41-interfaces-adresses-et-voisinage">4.1 Interfaces, adresses et voisinage</a></li>
+<li><a href="module-04.html#42-namespaces-reseau-et-paires-veth">4.2 Namespaces réseau et paires veth</a></li>
+<li><a href="module-04.html#43-bridges-forwarding-et-tables-de-routage">4.3 Bridges, forwarding et tables de routage</a></li>
+<li><a href="module-04.html#44-tp-3-construire-un-reseau-virtuel-avec-namespaces-veth-et-bridge">4.4 TP 3 — Construire un réseau virtuel avec namespaces, veth et bridge</a></li>
+<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — TCP/IP, sockets et diagnostic de flux</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#51-du-socket-au-paquet-le-chemin-complet">5.1 Du socket() au paquet : le chemin complet</a></li>
+<li><a href="module-05.html#52-etablissement-etats-et-fermeture">5.2 Établissement, états et fermeture</a></li>
+<li><a href="module-05.html#53-buffers-congestion-mtu-et-retransmissions">5.3 Buffers, congestion, MTU et retransmissions</a></li>
+<li><a href="module-05.html#54-tp-4-serveur-tcp-saturation-controlee-et-capture">5.4 TP 4 — Serveur TCP, saturation contrôlée et capture</a></li>
+<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — DNS, TLS et HTTP de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#61-la-resolution-de-noms-sur-linux">6.1 La résolution de noms sur Linux</a></li>
+<li><a href="module-06.html#62-tls-identite-chiffrement-et-verification">6.2 TLS : identité, chiffrement et vérification</a></li>
+<li><a href="module-06.html#63-http-en-pratique-versions-proxy-et-timeouts">6.3 HTTP en pratique : versions, proxy et timeouts</a></li>
+<li><a href="module-06.html#64-atelier-diagnostiquer-dns-tls-et-http-dans-lordre">6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l&#x27;ordre</a></li>
+<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Pare-feu, NAT, conntrack et nftables</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#71-netfilter-et-nftables-le-modele">7.1 Netfilter et nftables : le modèle</a></li>
+<li><a href="module-07.html#72-conntrack-et-etats">7.2 Conntrack et états</a></li>
+<li><a href="module-07.html#73-nat-source-destination-et-port-forwarding">7.3 NAT source, destination et port forwarding</a></li>
+<li><a href="module-07.html#74-tp-5-filtrer-et-nater-un-reseau-de-namespaces">7.4 TP 5 — Filtrer et NATer un réseau de namespaces</a></li>
+<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Capture, traçage et analyse réseau</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#81-capturer-proprement-avec-tcpdump">8.1 Capturer proprement avec tcpdump</a></li>
+<li><a href="module-08.html#82-lire-une-capture-tcp-icmp-dns-tls">8.2 Lire une capture : TCP, ICMP, DNS, TLS</a></li>
+<li><a href="module-08.html#83-outils-complementaires-chemins-sockets-syscalls-noyau">8.3 Outils complémentaires : chemins, sockets, syscalls, noyau</a></li>
+<li><a href="module-08.html#84-atelier-reduire-une-panne-reseau-a-une-preuve">8.4 Atelier — Réduire une panne réseau à une preuve</a></li>
+<li><a href="module-08.html#85-quiz">8.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Performance réseau, tuning et exploitation</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#91-ou-passe-le-temps-dun-paquet">9.1 Où passe le temps d&#x27;un paquet</a></li>
+<li><a href="module-09.html#92-offloads-ring-buffers-irq-et-multi-queue">9.2 Offloads, ring buffers, IRQ et multi-queue</a></li>
+<li><a href="module-09.html#93-files-dattente-tcp-et-buffers">9.3 Files d&#x27;attente, TCP et buffers</a></li>
+<li><a href="module-09.html#94-dns-tls-et-couche-applicative">9.4 DNS, TLS et couche applicative</a></li>
+<li><a href="module-09.html#95-atelier-profil-de-performance-et-test-de-charge-reproductible">9.5 Atelier — Profil de performance et test de charge reproductible</a></li>
+<li><a href="module-09.html#96-quiz">9.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Audit, observabilité et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#101-que-collecter-et-dans-quel-ordre">10.1 Que collecter et dans quel ordre</a></li>
+<li><a href="module-10.html#102-auditd-et-durcissement-verifiable">10.2 Auditd et durcissement vérifiable</a></li>
+<li><a href="module-10.html#103-observabilite-et-reponse-a-incident">10.3 Observabilité et réponse à incident</a></li>
+<li><a href="module-10.html#104-tp-6-audit-linuxreseau-et-incident-simule">10.4 TP 6 — Audit Linux/réseau et incident simulé</a></li>
+<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Linux &amp;amp; réseau en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-exercices-pratiques-30-points">Partie 2 — Analyse et exercices pratiques (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-durcissement-dun-serveur-linux">B.1 Durcissement d&#x27;un serveur Linux</a></li>
+<li><a href="annexe-b.html#b2-reseau-routage-et-nftables">B.2 Réseau, routage et nftables</a></li>
+<li><a href="annexe-b.html#b3-diagnostic-dincident-reseau">B.3 Diagnostic d&#x27;incident réseau</a></li>
+<li><a href="annexe-b.html#b4-modele-de-rapport-daudit-ou-dincident">B.4 Modèle de rapport d&#x27;audit ou d&#x27;incident</a></li>
+<li><a href="annexe-b.html#b5-runbook-service-http-inaccessible">B.5 Runbook « service HTTP inaccessible »</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-tp-a-joindre-au-rendu">B.6 Checklist de TP (à joindre au rendu)</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#noyau-linux-et-systeme">Noyau Linux et système</a></li>
+<li><a href="annexe-c.html#reseau-et-protocoles">Réseau et protocoles</a></li>
+<li><a href="annexe-c.html#stockage-systemes-de-fichiers-et-io">Stockage, systèmes de fichiers et I/O</a></li>
+<li><a href="annexe-c.html#securite-audit-et-reponse-a-incident">Sécurité, audit et réponse à incident</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-aide-memoire-des-commandes">D.1 Aide-mémoire des commandes</a></li>
+<li><a href="annexe-d.html#d2-tableau-des-etats-tcp">D.2 Tableau des états TCP</a></li>
+<li><a href="annexe-d.html#d3-signaux-et-arret-des-processus">D.3 Signaux et arrêt des processus</a></li>
+<li><a href="annexe-d.html#d4-modele-de-ruleset-nftables">D.4 Modèle de ruleset nftables</a></li>
+<li><a href="annexe-d.html#d5-arbre-de-diagnostic-rapide">D.5 Arbre de diagnostic rapide</a></li>
+<li><a href="annexe-d.html#d6-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.6 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-service-durci-permissions-et-diagnostic">E.1 TP 1 — Service durci, permissions et diagnostic</a></li>
+<li><a href="annexe-e.html#e2-tp-2-loop-device-filesystem-montage-persistant-et-io">E.2 TP 2 — Loop device, filesystem, montage persistant et I/O</a></li>
+<li><a href="annexe-e.html#e3-tp-3-reseau-virtuel-namespaces-veth-bridge">E.3 TP 3 — Réseau virtuel namespaces, veth, bridge</a></li>
+<li><a href="annexe-e.html#e4-tp-4-tcp-files-backlog-et-capture">E.4 TP 4 — TCP, files, backlog et capture</a></li>
+<li><a href="annexe-e.html#e5-tp-5-filtrer-et-nater-un-reseau-de-namespaces">E.5 TP 5 — Filtrer et NATer un réseau de namespaces</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-et-incident-simule">E.6 TP 6 — Audit et incident simulé</a></li>
+<li><a href="annexe-e.html#e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 — Fichiers, permissions, processus et systemd</span></p>
+<h1 id="module-1-fichiers-permissions-processus-et-systemd">Module 1 — Fichiers, permissions, processus et systemd</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n&#x27;est pas le nom : inode, liens et descripteurs</a></li>
+<li><a href="#12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</a></li>
+<li><a href="#13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</a></li>
+<li><a href="#14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</a></li>
+<li><a href="#15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 — Service durci, permissions et diagnostic d&#x27;un processus</a></li>
+<li><a href="#16-quiz">1.6 Quiz</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Relier chemins, inodes, descripteurs, permissions et espaces de noms de montage.</li>
+<li>Lire et durcir les permissions POSIX, ACL, <code>umask</code>, bits spéciaux et attributs étendus.</li>
+<li>Comprendre processus, signaux, sessions, <code>/proc</code>, limites et états <code>systemd</code>.</li>
+<li>Écrire une unité <code>systemd</code> robuste, journaliser et diagnostiquer un service qui échoue.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : savoir se déplacer en shell et utiliser <code>grep</code>, <code>less</code>, <code>ps</code> · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="11-le-fichier-nest-pas-le-nom-inode-liens-et-descripteurs">1.1 Le fichier n'est pas le nom : inode, liens et descripteurs</h2>
+<p>Un nom de fichier pointe vers une entrée de répertoire qui référence un <strong>inode</strong>. L'inode contient les métadonnées (type, propriétaire, groupe, permissions, taille, dates, blocs) et les pointeurs vers les données ; le nom n'est qu'un chemin d'accès. Deux noms peuvent pointer vers le même inode (lien physique), alors qu'un lien symbolique est un fichier distinct contenant un chemin texte.</p>
+<pre><code class="language-bash">stat /etc/passwd
+ls -li /etc/passwd /etc/hosts
+df -i /var
+</code></pre>
+<p>Le nombre de liens (<code>Links</code>) d'un répertoire vaut au moins 2 (<code>.</code> et le nom du parent), et chaque sous-répertoire en ajoute un. Supprimer un fichier ouvert ne libère pas ses blocs tant qu'un processus garde un descripteur vers l'inode : c'est la cause classique d'un disque « plein » alors que <code>df</code> ne montre rien de bizarre et que <code>lsof +L1</code> révèle un fichier supprimé encore ouvert.</p>
+<pre><code class="language-bash">lsof +L1
+ls -l /proc/$$/fd | head
+</code></pre>
+<p>Un descripteur de fichier (<code>fd</code>) est un entier par processus qui désigne un objet ouvert : fichier, socket, pipe, terminal, timer, éventuellement inotify. Les entrées standard sont <code>0</code> (stdin), <code>1</code> (stdout), <code>2</code> (stderr). Rediriger <code>2&gt;&amp;1</code> relie stderr au même objet que stdout ; <code>exec 3&gt;fichier</code> ouvre un descripteur explicite utilisable plus loin. En diagnostic, <code>ls -l /proc/&lt;pid&gt;/fd</code> et <code>cat /proc/&lt;pid&gt;/fdinfo/&lt;n&gt;</code> montrent ce que le processus tient réellement.</p>
+<p>Les montages forment un arbre de noms par <strong>namespace de montage</strong>. <code>findmnt --target /chemin</code> indique le système de fichiers et les options effectives. Un service lancé avec <code>ProtectSystem=strict</code> ou <code>PrivateTmp=yes</code> peut voir une arborescence différente de la vôtre : ne concluez pas d'un <code>ls</code> dans votre shell à ce que voit le service.</p>
+<h2 id="12-permissions-posix-acl-umask-et-bits-speciaux">1.2 Permissions POSIX, ACL, umask et bits spéciaux</h2>
+<p>Les neuf bits <code>rwx</code> s'appliquent à l'utilisateur propriétaire (<code>u</code>), au groupe propriétaire (<code>g</code>) et aux autres (<code>o</code>). Un répertoire a besoin de <code>x</code> pour être traversé, de <code>r</code> pour lister les noms et de <code>w</code> pour créer/supprimer des entrées — supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.</p>
+<pre><code class="language-bash">umask 027
+touch /tmp/demo &amp;&amp; ls -l /tmp/demo
+chmod 640 /tmp/demo
+setfacl -m u:nobody:r-- /tmp/demo
+getfacl /tmp/demo
+</code></pre>
+<p>Le masque <code>umask</code> retire des bits des permissions demandées à la création ; les ACL permettent d'ajouter des utilisateurs ou groupes sans écraser les bits POSIX. Les bits spéciaux sont :</p>
+<ul>
+<li><strong>setuid</strong> (<code>4000</code>) : un exécutable s'exécute avec l'UID du propriétaire (exemple <code>passwd</code>) ; dangereux sur un binaire modifiable ;</li>
+<li><strong>setgid</strong> (<code>2000</code>) : sur un exécutable, GID du fichier ; sur un répertoire, les nouveaux fichiers héritent du groupe du répertoire ;</li>
+<li><strong>sticky</strong> (<code>1000</code>) : sur un répertoire, seul le propriétaire du fichier (ou du répertoire) peut le supprimer, comme <code>/tmp</code>.</li>
+</ul>
+<pre><code class="language-bash">find / -xdev -perm -4000 -type f 2&gt;/dev/null
+find / -xdev -perm -2000 -type f 2&gt;/dev/null
+getcap -r / 2&gt;/dev/null | head
+</code></pre>
+<p>Les <strong>capabilities</strong> découpent les pouvoirs de root ; un binaire setuid-root qui n'a besoin que de <code>CAP_NET_BIND_SERVICE</code> ou <code>CAP_NET_RAW</code> devrait utiliser une capability plutôt que setuid. Les attributs étendus (<code>chattr</code>, <code>getfattr</code>) ajoutent des comportements comme <code>immutable</code> (<code>+i</code>) ou <code>append-only</code> (<code>+a</code>) ; ils peuvent bloquer une écriture même pour root.</p>
+<p><strong>Pièges</strong> : un répertoire en <code>777</code> permet à n'importe qui de remplacer un fichier exécuté par un service ; un script setuid est ignoré sur la plupart des noyaux (le bit est sans effet pour les interpréteurs) ; <code>chmod -R</code> sur un mauvais chemin peut casser les permissions de tout un système. Testez avec <code>namei -l /chemin/complet</code> pour voir chaque composant et ses droits.</p>
+<h2 id="13-processus-signaux-sessions-et-limites">1.3 Processus, signaux, sessions et limites</h2>
+<p>Un processus est un espace d'adressage, des descripteurs, un contexte de sécurité et un parent. Le noyau expose son état dans <code>/proc/&lt;pid&gt;</code> : <code>status</code> (UID, GID, threads, limites), <code>cmdline</code>, <code>environ</code>, <code>fd</code>, <code>maps</code>, <code>cgroup</code>, <code>limits</code>. <code>ps</code> et <code>top</code> agrègent ces informations ; <code>pidstat</code> et <code>perf</code> ajoutent le temps et les événements.</p>
+<pre><code class="language-bash">ps -eo pid,ppid,user,stat,wchan:24,comm,args | head -30
+cat /proc/$$/limits
+pgrep -a -u &quot;$USER&quot; ssh
+pstree -ap | head -40
+</code></pre>
+<p>Les <strong>signaux</strong> sont des notifications : <code>SIGTERM</code> (15) demande un arrêt propre, <code>SIGKILL</code> (9) tue sans permettre de nettoyage, <code>SIGHUP</code> (1) est souvent utilisé pour recharger une configuration, <code>SIGUSR1/2</code> sont libres. Un processus peut ignorer <code>SIGTERM</code> ou être bloqué en <code>D</code> (attente I/O non interruptible) ; <code>kill -9</code> ne libère pas un processus en <code>D</code> et peut laisser des fichiers temporaires ou des verrous. Préférez toujours <code>SIGTERM</code>, attendez, puis escaladez.</p>
+<p>Les <strong>limites</strong> (<code>ulimit</code>, <code>prlimit</code>, <code>/etc/security/limits.conf</code>, unités systemd) encadrent descripteurs, mémoire verrouillée, processus, taille de fichier. Un service qui échoue avec <code>Too many open files</code> a une limite <code>nofile</code> trop basse ou une fuite de descripteurs ; ne l'augmentez qu'après avoir confirmé la fuite.</p>
+<p>Les <strong>sessions</strong> et terminaux expliquent la propagation du signal : fermer un terminal envoie <code>SIGHUP</code> aux tâches non détachées, d'où l'usage de <code>nohup</code>, <code>setsid</code> ou, mieux, de <code>systemd</code>. <code>systemd</code> place chaque service dans un cgroup, suit son processus principal, collecte ses logs et peut le redémarrer.</p>
+<h2 id="14-unites-systemd-et-journalisation">1.4 Unités systemd et journalisation</h2>
+<p>Une unité de service décrit comment lancer un programme, ses dépendances, son utilisateur, ses limites et son isolation. Le mode le plus sûr est un processus <strong>au premier plan</strong> qui écrit sur stdout/stderr : <code>systemd</code> capture ces flux dans <code>journald</code>, redémarre selon <code>Restart=</code> et arrête avec <code>SIGTERM</code>.</p>
+<pre><code class="language-ini">[Unit]
+Description=Exemple de service durci
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=app
+Group=app
+ExecStart=/usr/local/bin/mon-app --config /etc/mon-app/config.toml
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/mon-app
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>Ce service s'exécute avec un utilisateur non privilégié, un <code>/tmp</code> privé, un système de fichiers en lecture seule sauf <code>/var/lib/mon-app</code>, sans possibilité de charger des modules ou de créer des namespaces. <code>ProtectSystem=strict</code> rend <code>/usr</code>, <code>/boot</code> et <code>/etc</code> en lecture seule ; toute écriture nécessaire doit être déclarée dans <code>ReadWritePaths=</code>. <code>Type=exec</code> vérifie que l'exécutable existe avant de réussir le démarrage ; <code>Type=simple</code> convient aussi pour un processus au premier plan, <code>Type=notify</code> si l'application implémente <code>sd_notify</code>.</p>
+<pre><code class="language-bash">systemd-analyze verify /etc/systemd/system/mon-app.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now mon-app.service
+systemctl status mon-app.service --no-pager
+journalctl -u mon-app.service -b --no-pager -n 100
+journalctl -u mon-app.service -f
+</code></pre>
+<p><strong>Méthode de diagnostic d'un service</strong> :</p>
+<ol>
+<li><code>systemctl status</code> : état, code de sortie, dernier signal, extrait de logs.</li>
+<li><code>journalctl -u &lt;unité&gt; -b</code> : logs de ce boot ; <code>-p warning</code> filtre par sévérité ; <code>-o json-pretty</code> pour les champs structurés.</li>
+<li><code>systemd-analyze verify</code> et <code>systemctl cat</code> : erreurs de syntaxe, chemins, dépendances, overrides.</li>
+<li><code>systemd-analyze security &lt;unité&gt;</code> : score et directives manquantes.</li>
+<li><code>ps -o pid,user,stat,wchan,args -p $(systemctl show -p MainPID --value &lt;unité&gt;)</code>, <code>ls /proc/&lt;pid&gt;/fd</code>, <code>strace -p &lt;pid&gt;</code> si nécessaire.</li>
+<li><code>systemctl show &lt;unité&gt; -p ExecMainStatus -p Result -p ExecMainCode</code> : résultat normalisé.</li>
+</ol>
+<p>Pour un override local, utilisez <code>systemctl edit &lt;unité&gt;</code> qui crée <code>/etc/systemd/system/&lt;unité&gt;.d/override.conf</code> ; ne modifiez pas les fichiers fournis par le paquet. Après modification, <code>daemon-reload</code> puis <code>restart</code>.</p>
+<h2 id="15-tp-1-service-durci-permissions-et-diagnostic-dun-processus">1.5 TP 1 — Service durci, permissions et diagnostic d'un processus</h2>
+<p><strong>Objectif</strong> : créer un service non privilégié, lui donner juste les droits nécessaires, le lancer avec <code>systemd</code>, puis diagnostiquer un échec volontaire.</p>
+<ol>
+<li>Créez l'utilisateur système et l'arborescence :</li>
+</ol>
+<pre><code class="language-bash">sudo useradd --system --no-create-home --shell /usr/sbin/nologin app
+sudo install -d -o app -g app -m 0750 /var/lib/mon-app /etc/mon-app
+sudo install -d -o root -g root -m 0755 /usr/local/lib/mon-app
+</code></pre>
+<ol start="2">
+<li>Écrivez un petit service Python qui écrit un fichier dans son répertoire de données et répond à <code>SIGTERM</code> :</li>
+</ol>
+<pre><code class="language-python">#!/usr/bin/env python3
+import os
+import signal
+import time
+from pathlib import Path
+
+stop = False
+
+def handler(signum, frame):
+    global stop
+    stop = True
+
+signal.signal(signal.SIGTERM, handler)
+path = Path(&quot;/var/lib/mon-app/etat.txt&quot;)
+i = 0
+while not stop:
+    path.write_text(f&quot;ticks={i}\n&quot;)
+    i += 1
+    time.sleep(1)
+</code></pre>
+<p>Installez-le avec <code>sudo install -o root -g root -m 0755 script.py /usr/local/lib/mon-app/app.py</code>, puis créez <code>/etc/systemd/system/mon-app.service</code> avec la configuration de la section 1.4 adaptée à <code>ExecStart=/usr/bin/python3 /usr/local/lib/mon-app/app.py</code>. Vérifiez avec <code>systemd-analyze verify</code>, démarrez, consultez <code>status</code> et <code>journalctl</code>. Prouvez que le processus tourne en <code>app</code>, que <code>/var/lib/mon-app/etat.txt</code> est mis à jour et que <code>kill -TERM &lt;MainPID&gt;</code> arrête proprement le service.</p>
+<ol start="3">
+<li>
+<p><strong>Panne 1 — permissions</strong>. Retirez le droit d'écriture sur <code>/var/lib/mon-app</code> (<code>sudo chmod 0550 /var/lib/mon-app</code>) et redémarrez. Relevez le message dans <code>journalctl</code>, corrigez avec <code>chmod 0750</code>, redémarrez. Expliquez pourquoi le service a échoué côté application et non côté systemd.</p>
+</li>
+<li>
+<p><strong>Panne 2 — chemin protégé</strong>. Ajoutez <code>ProtectSystem=strict</code> et essayez d'écrire dans <code>/etc/mon-app/etat.txt</code> ; observez <code>Read-only file system</code>. Déplacez la donnée dans <code>/var/lib/mon-app</code> ou ajoutez <code>ReadWritePaths=/etc/mon-app</code> en justifiant le risque. Comparez <code>systemd-analyze security mon-app.service</code> avant/après.</p>
+</li>
+<li>
+<p><strong>Panne 3 — descripteurs</strong>. Ajoutez temporairement un <code>ulimit -n 16</code> via <code>LimitNOFILE=16</code> et faites ouvrir 32 fichiers au service ; observez l'erreur. Revenez à une valeur raisonnable et expliquez pourquoi augmenter la limite sans corriger la fuite est une mauvaise réponse.</p>
+</li>
+<li>
+<p><strong>Observation</strong>. Pendant que le service tourne, relevez son cgroup, ses descripteurs, ses limites et ses threads :</p>
+</li>
+</ol>
+<pre><code class="language-bash">PID=$(systemctl show -p MainPID --value mon-app.service)
+cat /proc/$PID/cgroup
+ls -l /proc/$PID/fd
+cat /proc/$PID/limits
+ps -T -p $PID -o pid,tid,stat,wchan:24,comm
+</code></pre>
+<p><strong>Critères de réussite</strong> : le service démarre sans root, écrit uniquement dans son répertoire autorisé, s'arrête proprement sur <code>SIGTERM</code>, et vous savez expliquer chaque échec avec une preuve issue de <code>journalctl</code> ou <code>/proc</code>. Vous avez identifié au moins une directive d'isolation qui réduit la surface d'attaque sans casser le service.</p>
+<h2 id="16-quiz">1.6 Quiz</h2>
+<ol>
+<li>Pourquoi supprimer un gros fichier peut-il ne pas libérer d'espace disque ? Quelle commande le montre ?</li>
+<li>Quelle différence entre un lien physique et un lien symbolique vis-à-vis des inodes et des permissions ?</li>
+<li>Pourquoi <code>chmod 777</code> sur un répertoire de données est-il dangereux même si les fichiers ont des permissions restrictives ?</li>
+<li>Que faire avant <code>kill -9</code> et pourquoi <code>SIGKILL</code> peut-il aggraver un incident ?</li>
+<li>Pourquoi <code>ProtectSystem=strict</code> nécessite-t-il souvent <code>ReadWritePaths=</code> ?</li>
+<li>Quelles commandes utiliseriez-vous pour comprendre pourquoi un service <code>systemd</code> redémarre en boucle ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Parce qu'un processus garde un descripteur ouvert vers l'inode : les blocs restent alloués jusqu'à la fermeture. `lsof +L1` liste ces fichiers supprimés encore ouverts.
+2. Un lien physique partage le même inode et les mêmes métadonnées ; un lien symbolique est un fichier séparé qui contient un chemin et possède ses propres permissions. Supprimer la cible d'un lien symbolique le casse.
+3. Parce que supprimer ou renommer une entrée dépend des droits sur le répertoire : un utilisateur peut remplacer un fichier légitime par un autre et perturber le service.
+4. Envoyer d'abord `SIGTERM`, attendre un délai raisonnable, vérifier les logs et l'état du processus. `SIGKILL` empêche le nettoyage des fichiers temporaires, verrous, connexions et tampons ; le processus peut de plus rester bloqué en `D` et ignorer le signal.
+5. Parce que `ProtectSystem=strict` monte `/usr`, `/boot`, `/etc` et le reste en lecture seule ; `ReadWritePaths=` rouvre explicitement uniquement les chemins nécessaires, ce qui limite les dégâts en cas de compromission.
+6. `systemctl status`, `journalctl -u <unité> -b`, `systemctl cat`, `systemd-analyze verify`, `systemctl show -p Result -p ExecMainStatus`, puis lecture de `/proc/<MainPID>` et `strace` si le processus meurt trop vite.
+
+</details>
+
+<blockquote>
+<p><strong>À retenir</strong></p>
+<ul>
+<li><strong>Nom ≠ inode ≠ descripteur</strong> : un fichier supprimé peut rester ouvert ; un répertoire <code>777</code> permet de substituer des entrées.</li>
+<li><strong>Les privilèges se réduisent</strong> avec <code>systemd</code>, utilisateur dédié, capabilities et chemins en lecture seule ; testez avec <code>systemd-analyze security</code>.</li>
+<li><strong><code>systemd</code> + <code>journald</code></strong> donnent l'état, le code de sortie et les logs ; diagnostiquez avant de redémarrer en boucle.</li>
+</ul>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Privilèges, capabilities, namespaces et isolation →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Linux &amp; réseau en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

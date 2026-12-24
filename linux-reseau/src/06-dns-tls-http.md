@@ -1,0 +1,132 @@
+# Module 6 — DNS, TLS et HTTP de bout en bout
+
+> **Objectifs**
+>
+> - Comprendre la résolution de noms Linux : `nsswitch.conf`, `resolv.conf`, `systemd-resolved`, cache et TTL.
+> - Lire les enregistrements DNS et diagnostiquer NXDOMAIN, SERVFAIL, timeouts et boucles de résolution.
+> - Expliquer TLS 1.3, chaîne de certification, SNI, ALPN, mTLS et vérification d'un certificat.
+> - Diagnostiquer une requête HTTP avec `curl`, `openssl s_client`, `tcpdump` et les logs du serveur.
+
+**Durée** : 4 h · **Prérequis** : module 5 · **Atelier inclus**.
+
+## 6.1 La résolution de noms sur Linux
+
+Une application appelle `getaddrinfo()`. La glibc consulte `nsswitch.conf` (`hosts: files dns myhostname` selon la distribution), puis `/etc/hosts`, puis les résolveurs de `/etc/resolv.conf`. Avec `systemd-resolved`, `resolv.conf` pointe souvent vers `127.0.0.53` et le résolveur gère cache, DNS par lien et `resolvectl`. Un conteneur ou un service peut avoir un `resolv.conf` différent : vérifiez toujours celui du processus (`/proc/<pid>/root/etc/resolv.conf`) et pas seulement celui de votre shell.
+
+```bash
+cat /etc/nsswitch.conf | grep '^hosts'
+cat /etc/resolv.conf
+resolvectl status 2>/dev/null | head -40
+getent hosts example.com
+```
+
+Les options de `resolv.conf` comptent : `ndots:5` force l'essai des suffixes de recherche avant le nom absolu, ce qui génère des requêtes inutiles pour un FQDN sans point final ; `timeout` et `attempts` déterminent le temps avant échec ; `rotate` répartit les requêtes entre serveurs. Pour un nom externe, préférez un FQDN terminé par un point dans les scripts (`example.com.`) ou réglez `ndots` avec discernement.
+
+Les enregistrements utiles sont `A`/`AAAA` (adresse), `CNAME` (alias), `MX` (mail), `TXT` (SPF/DKIM/vérification), `SRV` (service/port/cible), `NS` (serveurs autoritaires), `SOA` (série, TTL négatif), `CAA` (autorités de certification autorisées). Le TTL indique combien de temps un cache peut conserver la réponse ; il est ignoré par les caches négatifs selon le `SOA` minimum.
+
+```bash
+dig example.com A +noall +answer
+dig example.com AAAA +short
+dig example.com MX +short
+dig +trace example.com 2>/dev/null | head -30
+dig @1.1.1.1 example.com A
+dig +norecurse @a.iana-servers.net example.com A
+```
+
+`SERVFAIL` indique que le résolveur a échoué (DNSSEC invalide, upstream injoignable, boucle) ; `NXDOMAIN` est une réponse autoritaire « le nom n'existe pas » ; un timeout n'est pas la même chose qu'un NXDOMAIN. `dig +trace` suit la délégation depuis la racine. `resolvectl query` peut montrer quel serveur a répondu.
+
+**Pièges** : un cache local (systemd-resolved, navigateur, résolveur applicatif) peut masquer un changement DNS ; `dig` interroge un serveur précis et ne prouve pas ce que voit l'application ; un `search` multiple et `ndots` élevé peuvent transformer un nom court en plusieurs requêtes ; les conteneurs Kubernetes ont un `ndots:5` et des suffixes `svc.cluster.local` qui expliquent des résolutions lentes.
+
+## 6.2 TLS : identité, chiffrement et vérification
+
+TLS protège l'intégrité et la confidentialité d'une connexion et authentifie le serveur par un certificat. Le client vérifie que le certificat est signé par une autorité de confiance (`/etc/ssl/certs`), que le nom demandé figure dans le `subjectAltName` (SAN) et que la date de validité est bonne. Le **SNI** permet à un serveur d'héberger plusieurs noms sur une même IP ; l'**ALPN** négocie le protocole applicatif (`h2`, `http/1.1`). TLS 1.3 réduit le handshake à un aller-retour (0-RTT possible mais avec des risques de rejeu).
+
+```bash
+openssl s_client -connect example.com:443 -servername example.com -alpn h2 </dev/null
+openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null | head -60
+openssl x509 -in /etc/ssl/certs/ca-certificates.crt -noout -subject -issuer 2>/dev/null | head
+```
+
+Dans la sortie de `s_client`, vérifiez `Verify return code: 0 (ok)`, `protocol`, `cipher`, `ALPN protocol` et la chaîne de certificats. Un certificat auto-signé échoue à la vérification sauf si sa CA est ajoutée explicitement (`--cacert` ou `SSL_CERT_FILE`). Ne désactivez pas la vérification en production (`curl -k`, `verify=False`) : cela masque une attaque par homme du milieu et empêche de détecter une expiration.
+
+**mTLS** ajoute un certificat client : le serveur demande et vérifie un certificat côté client. C'est utile pour les communications entre services et zéro confiance, mais il faut gérer la distribution, la rotation et la révocation (CRL/OCSP, ou certificats courts avec SPIFFE/SPIRE). Le nom du serveur peut différer de l'hôte contacté : vérifiez le SAN et utilisez `--resolve` ou un fichier `--connect-to` pour tester sans modifier `/etc/hosts`.
+
+## 6.3 HTTP en pratique : versions, proxy et timeouts
+
+`curl -v` montre la résolution, la connexion TCP, le handshake TLS, la requête et les en-têtes de réponse. Pour une URL HTTPS, `curl` utilise le proxy (`http_proxy`, `https_proxy`, `no_proxy`, `ALL_PROXY`) ou la configuration système ; un proxy mal configuré produit des erreurs `Failed to connect to ... port ...` ou des `407 Proxy Authentication Required`. Vérifiez le proxy effectif et la résolution séparément.
+
+```bash
+curl -v --max-time 10 https://example.com/ 2>&1 | head -60
+curl -sS -D - -o /dev/null https://example.com/
+curl --http1.1 -sS -o /dev/null -w '%{http_version} %{http_code} %{time_total}s\n' https://example.com/
+curl --http2 -sS -o /dev/null -w '%{http_version} %{http_code} %{time_total}s\n' https://example.com/
+curl --resolve example.com:443:93.184.216.34 https://example.com/ -o /dev/null
+```
+
+HTTP/1.1 utilise des connexions keep-alive ou une requête par connexion ; HTTP/2 multiplexe plusieurs flux sur une connexion TCP avec HPACK, mais peut souffrir du **head-of-line blocking TCP** ; HTTP/3 repose sur QUIC/UDP et réduit cette dépendance. Les timeouts (`--connect-timeout`, `--max-time`), la taille maximale de réponse et la gestion des redirections (`-L`) évitent des diagnostics interminables.
+
+Codes et symptômes : `401/403` (authentification/autorisation), `404` (ressource), `429` (rate limit), `502/503/504` (proxy/upstream), `timeout` (réseau, DNS, firewall ou application bloquée), `SSL certificate problem` (chaîne, SAN, date, magasin de confiance). Ne concluez jamais « c'est le réseau » avant d'avoir isolé : `getent hosts <nom>`, `nc -vz <ip> <port>`, `curl`, puis capture des paquets.
+
+## 6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre
+
+**Objectif** : suivre une panne de bout en bout avec des preuves.
+
+1. Vérifiez la résolution et la route indépendamment de l'application :
+
+```bash
+dig +short app.example.com
+getent ahosts app.example.com
+ip route get 198.51.100.20
+curl -v --connect-timeout 3 https://app.example.com/ 2>&1 | head -40
+```
+
+2. Générez un certificat auto-signé avec SAN et lancez un serveur TLS local pour comprendre la vérification :
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+  -keyout /tmp/lab.key -out /tmp/lab.crt \
+  -subj '/CN=lab.local' -addext 'subjectAltName=DNS:lab.local'
+openssl s_server -accept 8443 -cert /tmp/lab.crt -key /tmp/lab.key -www &
+SPID=$!
+sleep 1
+curl -v --resolve lab.local:8443:127.0.0.1 https://lab.local:8443/ --max-time 5 2>&1 | head -40
+curl -v --cacert /tmp/lab.crt --resolve lab.local:8443:127.0.0.1 https://lab.local:8443/ --max-time 5 2>&1 | head -20
+kill $SPID
+```
+
+Sans `--cacert`, `curl` doit refuser le certificat (auto-signé). Avec `--cacert`, il doit réussir si le SAN est `lab.local`. Regardez aussi `openssl s_client -connect 127.0.0.1:8443 -servername lab.local </dev/null` avant de tuer le serveur, ou relancez-le dans un autre terminal.
+
+3. Testez HTTP/1.1 et HTTP/2 sur un site public, puis comparez les temps de connexion, TLS et premier octet avec `curl -w` :
+
+```bash
+curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n' https://example.com/
+```
+
+4. **Scénario de panne** : un client reçoit `curl: (6) Could not resolve host`. Vérifiez `resolv.conf`, `getent`, `dig` vers le résolveur, puis `dig` directement vers un serveur public. Si `dig` public fonctionne mais pas le résolveur local, suspectez DNS local/policy/conteneur ; si rien ne fonctionne, vérifiez route, pare-feu UDP/TCP 53 et le proxy. Rédigez la séquence de commandes qui prouve chaque hypothèse.
+
+**Critères de réussite** : vous savez distinguer un échec DNS, un échec TCP (port fermé/filtré), un échec TLS (chaîne/SAN/date) et un échec HTTP applicatif, avec une commande et une preuve pour chaque couche.
+
+## 6.5 Quiz
+
+1. Pourquoi `getent hosts` et `dig` peuvent-ils donner des résultats différents ?
+2. Quelle différence entre `NXDOMAIN`, `SERVFAIL` et un timeout DNS ?
+3. Pourquoi un certificat valide pour `www.example.com` est-il refusé pour `api.example.com` ? Quel champ le contrôle ?
+4. À quoi servent SNI et ALPN lors d'un handshake TLS ?
+5. Pourquoi HTTP/2 peut-il être plus lent qu'HTTP/3 sur un réseau avec perte de paquets ?
+
+<details>
+<summary>Réponses</summary>
+
+1. `getent` suit `nsswitch.conf` (`/etc/hosts`, DNS, résolveur système) tandis que `dig` interroge directement un serveur DNS et ne consulte pas `/etc/hosts` par défaut ; leurs caches et options diffèrent.
+2. `NXDOMAIN` est une réponse autoritaire indiquant que le nom n'existe pas ; `SERVFAIL` indique un échec de résolution (DNSSEC, upstream, boucle) ; un timeout signifie qu'aucune réponse n'est revenue dans le délai.
+3. Parce que le nom demandé n'est pas dans le `subjectAltName` du certificat. `CN` seul n'est plus suffisant pour les navigateurs modernes ; il faut un SAN `DNS:api.example.com`.
+4. SNI indique au serveur quel nom de site le client cherche à joindre avant de présenter le certificat ; ALPN négocie le protocole applicatif (`h2`, `http/1.1`, `h3`) pendant le handshake.
+5. Parce que HTTP/2 multiplexe sur une seule connexion TCP : une perte de paquet bloque la livraison de tous les flux (head-of-line TCP), alors que QUIC/HTTP/3 gère chaque flux indépendamment au-dessus d'UDP.
+
+</details>
+
+> **À retenir**
+>
+> - **Séparez DNS, TCP, TLS et HTTP** : à chaque couche sa commande et sa preuve (`dig`/`getent`, `nc`/`ss`, `openssl s_client`, `curl -v`).
+> - **TLS vérifie une chaîne, un SAN et une date** ; `-k` ou `verify=False` masquent le problème au lieu de le résoudre.
+> - **`resolv.conf` et `nsswitch.conf`** varient selon le processus et le conteneur ; vérifiez ceux du service concerné.

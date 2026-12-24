@@ -1,0 +1,233 @@
+# Module 7 — Pare-feu, NAT, conntrack et nftables
+
+> **Objectifs**
+>
+> - Comprendre le chemin d'un paquet dans netfilter : hooks, priorités, tables et chaînes.
+> - Écrire un ensemble de règles `nftables` lisible, atomique et filtrable (`inet`), avec compteurs.
+> - Maîtriser `ct state` (`established`, `new`, `related`, `invalid`) et le NAT source/destination.
+> - Diagnostiquer un flux bloqué sans vider le ruleset de production.
+
+**Durée** : 4 h 30 · **Prérequis** : modules 4 et 5 · **TP associé** : TP 5.
+
+## 7.1 Netfilter et nftables : le modèle
+
+Netfilter est le cadre du noyau qui place des points d'accroche (**hooks**) sur le chemin des paquets :
+
+| Hook | Moment | Cas typique |
+|---|---|---|
+| `prerouting` | après réception, avant la décision de routage | DNAT, marquage, filtrage d'entrée brut |
+| `input` | paquet destiné à la machine locale | filtrer les services exposés |
+| `forward` | paquet routé vers une autre machine | filtrer le transit entre zones |
+| `output` | paquet produit par la machine | filtrer le trafic sortant |
+| `postrouting` | après routage, avant émission | SNAT/masquerade, QoS |
+
+`nftables` remplace `iptables`/`ip6tables`/`arptables`/`ebtables` par une unique syntaxe. Il utilise des **tables** (famille `ip`, `ip6`, `inet` pour IPv4+IPv6, `bridge`, `netdev`), des **chaînes** avec un hook et une priorité (`priority filter`, `mangle`, `srcnat`, `dstnat` ou un entier), et des **expressions** déclaratives. Un paquet traverse toutes les chaînes du même hook dans l'ordre de priorité. Un `accept` dans une chaîne n'arrête pas les autres chaînes du même hook ; seule la politique ou un verdict final décide.
+
+```bash
+sudo nft list ruleset
+sudo nft list tables
+sudo nft -a list chain inet filter input
+```
+
+Écrire un fichier `.nft` et l'appliquer avec `nft -f` est **atomique** : soit toutes les commandes passent, soit aucune. Utilisez `flush ruleset` uniquement dans un namespace ou une machine de lab ; en production, créez ou remplacez une table dédiée (`table inet mon_filtre`) et évitez de mélanger des règles `iptables-nft` et `nftables` sans inventaire. Les tables créées par Docker, Kubernetes/Cilium, libvirt ou fail2ban doivent être identifiées avant toute modification.
+
+Un ensemble `nft` de base :
+
+```nft
+table inet filter {
+  set admin_nets { type ipv4_addr; flags interval; elements = { 10.0.0.0/8, 192.168.10.0/24 } }
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr @admin_nets tcp dport 22 accept
+    meta l4proto icmp accept
+    counter comment "drops input"
+  }
+}
+```
+
+Les **sets** (listes, intervalles, adresses) sont indexés en O(1) ou logarithmique et se mettent à jour sans réécrire tout le ruleset (`nft add element ...`). Les **maps** et **verdict maps** associent une clé à une valeur ou à une décision (`accept`, `drop`, `jump`), utiles pour les listes noires ou les tables de routage par source. Les **compteurs** et le logging avec `limit rate` évitent de saturer les journaux. `nft monitor trace` et `meta nftrace set 1` dans une règle permettent de tracer un paquet.
+
+## 7.2 Conntrack et états
+
+`conntrack` suit les connexions et permet à `ct state` d'être efficace : une règle qui n'autorise que `established,related` laisse revenir les réponses sans ouvrir de port. Les états :
+
+- `new` : premier paquet d'une connexion (SYN TCP, premier UDP/ICMP) ;
+- `established` : connexion vue dans les deux sens ;
+- `related` : connexion associée (ICMP d'erreur, FTP, etc.) ;
+- `invalid` : paquet qui ne correspond à aucune entrée valide (souvent malformé ou hors fenêtre) ;
+- `untracked` : paquet explicitement non suivi (`raw`/`notrack`).
+
+La table de conntrack a une taille (`nf_conntrack_max`) et expire les entrées (`nf_conntrack_tcp_timeout_*`). Une table pleine fait chuter des paquets **avant** vos règles de filtrage : surveillez `conntrack -S` et `dmesg`. Les règles NAT créent des entrées conntrack ; un `drop` dans `forward` pour les paquets `invalid` évite de propager des paquets incohérents.
+
+```bash
+sudo conntrack -L 2>/dev/null | head
+sudo conntrack -S 2>/dev/null | head
+sysctl net.netfilter.nf_conntrack_max 2>/dev/null
+```
+
+**Asymétrie** : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas rétablir le NAT et le `forward` peut la rejeter. En multi-homing, utilisez des marques (`ct mark`, `meta mark`), des règles de routage ou évitez le NAT asymétrique.
+
+## 7.3 NAT source, destination et port forwarding
+
+Le **SNAT** réécrit l'adresse source à la sortie (`postrouting` ou `output`) ; `masquerade` choisit dynamiquement l'adresse de l'interface de sortie, utile quand l'IP publique change. Le **DNAT** réécrit la destination à l'entrée (`prerouting`), typiquement pour publier un service ou faire du port forwarding. Le suivi conntrack inverse automatiquement la réécriture dans l'autre sens.
+
+```nft
+table inet nat {
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    oifname "eth0" ip saddr 10.10.0.0/24 masquerade
+  }
+  chain prerouting {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname "eth0" tcp dport 2222 dnat ip to 10.10.0.10:22
+    iifname "eth0" tcp dport 8080 dnat ip to 10.10.0.20:80
+  }
+}
+```
+
+Le DNAT seul ne suffit pas : il faut que la machine route vers la destination réelle, que le `forward` l'autorise et que le retour soit routé correctement. Le **hairpin NAT** (un client interne qui accède au service via l'IP publique) exige souvent une règle supplémentaire de SNAT. Les règles de NAT s'appliquent une seule fois par flux, à la création de l'entrée conntrack ; modifier une règle ne casse pas forcément les flux existants (voir `conntrack -D` avec prudence).
+
+## 7.4 TP 5 — Filtrer et NATer un réseau de namespaces
+
+**Objectif** : router deux réseaux de namespaces, n'autoriser que le nécessaire et vérifier le NAT.
+
+1. Créez trois namespaces et deux paires `veth` :
+
+```bash
+sudo ip netns add ns-client
+sudo ip netns add ns-router
+sudo ip netns add ns-server
+sudo ip link add veth-c type veth peer name veth-c-r
+sudo ip link add veth-s type veth peer name veth-s-r
+sudo ip link set veth-c netns ns-client
+sudo ip link set veth-c-r netns ns-router
+sudo ip link set veth-s netns ns-server
+sudo ip link set veth-s-r netns ns-router
+```
+
+2. Configurez les adresses, les routes et le forwarding dans le routeur uniquement :
+
+```bash
+sudo ip netns exec ns-client ip link set lo up
+sudo ip netns exec ns-client ip addr add 10.10.1.2/24 dev veth-c
+sudo ip netns exec ns-client ip link set veth-c up
+sudo ip netns exec ns-client ip route add default via 10.10.1.1
+
+sudo ip netns exec ns-server ip link set lo up
+sudo ip netns exec ns-server ip addr add 10.10.2.2/24 dev veth-s
+sudo ip netns exec ns-server ip link set veth-s up
+sudo ip netns exec ns-server ip route add default via 10.10.2.1
+
+sudo ip netns exec ns-router ip link set lo up
+sudo ip netns exec ns-router ip addr add 10.10.1.1/24 dev veth-c-r
+sudo ip netns exec ns-router ip addr add 10.10.2.1/24 dev veth-s-r
+sudo ip netns exec ns-router ip link set veth-c-r up
+sudo ip netns exec ns-router ip link set veth-s-r up
+sudo ip netns exec ns-router sysctl -w net.ipv4.ip_forward=1
+sudo ip netns exec ns-router sysctl -w net.ipv4.conf.all.rp_filter=2
+```
+
+3. Lancez un serveur HTTP dans `ns-server` :
+
+```bash
+sudo ip netns exec ns-server python3 -m http.server 8080 --bind 0.0.0.0 >/tmp/http-lab.log 2>&1 &
+SERVER_PID=$!
+sleep 1
+```
+
+4. Écrivez le ruleset suivant dans `/tmp/lab.nft` et chargez-le **dans `ns-router`** :
+
+```nft
+flush ruleset
+
+table inet lab {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    ip protocol icmp accept
+  }
+
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ip saddr 10.10.1.2 ip daddr 10.10.2.2 tcp dport 8080 ct state new accept
+    ip protocol icmp accept
+    counter comment "forward drops"
+  }
+
+  chain output {
+    type filter hook output priority filter; policy accept;
+  }
+
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    ip saddr 10.10.1.0/24 oifname "veth-s-r" masquerade
+  }
+}
+```
+
+```bash
+sudo ip netns exec ns-router nft -f /tmp/lab.nft
+sudo ip netns exec ns-router nft list ruleset
+```
+
+5. Testez depuis `ns-client` :
+
+```bash
+sudo ip netns exec ns-client ping -c 2 10.10.2.2
+sudo ip netns exec ns-client curl -sS --max-time 5 http://10.10.2.2:8080/ | head -5
+sudo ip netns exec ns-client curl -sS --max-time 3 http://10.10.2.2:9999/ || echo "port 9999 bloqué"
+```
+
+Le ping et HTTP/8080 doivent fonctionner sans NAT visible côté client ; HTTP/9999 doit être bloqué par la politique `forward`. Dans `/tmp/http-lab.log`, l'adresse source vue par le serveur doit être `10.10.2.1` (le routeur), preuve du masquerade. Vérifiez les compteurs :
+
+```bash
+sudo ip netns exec ns-router nft -a list chain inet lab forward
+sudo ip netns exec ns-router nft list chain inet lab postrouting
+sudo ip netns exec ns-router wc -l /proc/net/nf_conntrack
+```
+
+6. **Exercice de panne** : remettez `forward` en `policy accept` et retirez la règle `ct state established,related accept`. Pourquoi le retour HTTP échoue-t-il malgré une règle qui accepte le trafic sortant du client ? Remettez les règles correctes. Ajoutez une règle de log limitée (`limit rate 5/second`) avant le `drop` et lisez `journalctl -k`.
+
+7. Nettoyez :
+
+```bash
+sudo ip netns pids ns-server | xargs -r sudo kill
+sudo ip netns pids ns-client | xargs -r sudo kill
+sudo ip netns pids ns-router | xargs -r sudo kill
+sudo ip netns del ns-client || true
+sudo ip netns del ns-router || true
+sudo ip netns del ns-server || true
+rm -f /tmp/http-lab.log /tmp/lab.nft
+```
+
+**Critères de réussite** : le client joint le serveur uniquement sur le port autorisé, le serveur voit l'adresse NATée, et vous savez expliquer le rôle de `conntrack`, de `postrouting` et de la politique `forward`.
+
+## 7.5 Quiz
+
+1. Pourquoi une règle `accept` dans une chaîne `input` n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?
+2. À quoi sert `ct state established,related accept` ? Pourquoi ne dispense-t-il pas d'une règle pour le trafic `new` ?
+3. Pourquoi le DNAT seul ne rend-il pas un service accessible depuis une autre machine ?
+4. Quelle différence entre `masquerade` et `snat to <ip>` ?
+5. Pourquoi `conntrack -L` peut-il montrer des flux qui ne correspondent plus à des connexions applicatives actives ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que les chaînes d'un même hook s'exécutent toutes dans l'ordre de priorité ; `accept` termine la chaîne courante mais continue le parcours, sauf verdict final ou politique. Pour arrêter immédiatement, on utilise un verdict adapté ou on structure les chaînes pour que le `drop` ne s'applique pas.
+2. Il autorise les paquets de retour d'une connexion déjà vue et les erreurs associées, ce qui est indispensable pour un pare-feu à politique `drop`. Il ne couvre pas le premier paquet d'une nouvelle connexion, qui doit être explicitement autorisé sinon elle ne sera jamais créée.
+3. Parce que le paquet réécrit doit être routé vers la destination réelle, traverser `forward` et que le retour doit être routé et filtré ; sans ces étapes, le service reste injoignable. Le DNAT ne fait que réécrire la destination à l'entrée.
+4. `snat to <ip>` fixe l'adresse source à une IP précise ; `masquerade` utilise l'adresse de l'interface de sortie et convient aux IP dynamiques (PPP, DHCP), avec un peu plus de surcoût.
+5. Parce que conntrack conserve des entrées selon des timeouts (TCP `TIME_WAIT`, UDP, ICMP) même après la fin de l'application, et peut garder des flux expirés ou orphelins jusqu'à leur purge.
+
+</details>
+
+> **À retenir**
+>
+> - **Politique `drop` + `established,related` + règles `new` explicites** : la base d'un filtrage lisible.
+> - **NAT = conntrack** : vérifiez `prerouting`/`postrouting`, le routage et le retour ; `masquerade` pour les IP dynamiques.
+> - **Ne videz jamais le ruleset en production** : isolez vos tables, appliquez de façon atomique et lisez les compteurs.

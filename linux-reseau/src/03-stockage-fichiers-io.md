@@ -1,0 +1,187 @@
+# Module 3 — Stockage, systèmes de fichiers et I/O
+
+> **Objectifs**
+>
+> - Relire les périphériques bloc, partitions, LVM, systèmes de fichiers et points de montage.
+> - Distinguer espace utilisé, espace réservé, inodes, fichiers supprimés ouverts et sparse files.
+> - Comprendre le chemin d'une écriture : page cache, writeback, `fsync`, `O_DIRECT`, files d'attente.
+> - Montrer un disque de façon persistante et propre avec `fstab` ou une unité `systemd.mount`.
+> - Mesurer les I/O avec `iostat`, `vmstat`, `iotop`, `fio` et diagnostiquer un disque saturé.
+
+**Durée** : 3 h 30 · **Prérequis** : module 1 · **TP associé** : TP 2.
+
+## 3.1 Du périphérique bloc au système de fichiers
+
+Un disque est exposé comme un périphérique bloc (`/dev/sda`, `/dev/nvme0n1`, `/dev/vda`), découpé éventuellement en partitions ou utilisé via LVM (`/dev/mapper/vg-lv`). Le noyau voit des **secteurs** ; le système de fichiers organise des blocs et des inodes. Un point de montage attache ce système de fichiers à l'arbre des noms.
+
+```bash
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
+blkid
+findmnt --real
+cat /proc/partitions
+ls -l /dev/disk/by-uuid/ /dev/disk/by-id/ | head -20
+```
+
+`lsblk` montre l'empilement (disque → partition → LVM → montage) ; `lsblk -f` affiche les UUID et types de systèmes de fichiers. Utilisez les **UUID** ou les labels dans `/etc/fstab`, jamais `/dev/sdX` qui peut changer d'ordre au redémarrage. `findmnt --real` masque les montages virtuels (`proc`, `sysfs`, `cgroup2`).
+
+On distingue les **systèmes de fichiers** : ext4 (stable, journalisation, réservation de blocs pour root, `fsck` après crash), XFS (journalisation, bon pour gros volumes, `xfs_repair`, pas de réduction), Btrfs/ZFS (snapshots, checksums, sous-volumes), tmpfs (RAM), overlay (conteneurs). Le choix dépend des besoins de snapshot, de croissance, de réparation et de performances ; ne formatez jamais un périphérique sans avoir vérifié `lsblk` et le point de montage.
+
+## 3.2 Espace, inodes, fichiers supprimés et sparse files
+
+`df -h` compte les blocs du système de fichiers ; `du` additionne la taille des fichiers visibles. Un écart important s'explique par :
+
+- des fichiers supprimés encore ouverts (`lsof +L1`) ;
+- des montages cachés sous un répertoire non vide ;
+- des inodes épuisés alors qu'il reste de l'espace (`df -i`) ;
+- des blocs réservés à root (`tune2fs -m`, défaut 5 % sur ext4) ;
+- des sparse files, qui ont une taille apparente grande mais peu de blocs réels (`du` vs `ls -s`).
+
+```bash
+df -h; df -i
+du -xhd1 /var 2>/dev/null | sort -h | tail -15
+find /var -xdev -type f -size +500M -printf '%s %p\n' 2>/dev/null | sort -n | tail
+lsof +L1
+du -h --apparent-size /tmp/sparse; du -h /tmp/sparse
+```
+
+`fallocate -l 10G /tmp/fichier` alloue réellement les blocs ; `truncate -s 10G` crée un fichier creux sans écrire les données. Les journaux applicatifs et snapshots sont des sources classiques de croissance ; `logrotate`, la rétention et les quotas (`quota`, `xfs_quota`, `systemd` `RuntimeMaxUse`) bornent l'espace.
+
+**Piège du montage caché** : si `/mnt/data` contient déjà des fichiers et qu'on monte un disque par-dessus, `du /mnt/data` après montage ne voit plus les fichiers d'origine. Démontez ou vérifiez avec `mount --bind` avant de conclure à une disparition.
+
+## 3.3 Le chemin d'une écriture : page cache, writeback, sync
+
+Par défaut, `write()` copie les données dans le **page cache** et rend la main avant que les données soient sur le disque. Le noyau écrit ensuite les pages sales (`dirty`) vers le périphérique via le **writeback** (`pdflush` historique, aujourd'hui `kworker`), selon `vm.dirty_background_ratio`, `vm.dirty_ratio` et `vm.dirty_expire_centisecs`. Un crash entre `write()` et le writeback perd les données non synchronisées ; un `fsync(fd)` force l'écriture des données et des métadonnées du fichier.
+
+```bash
+grep -E 'Dirty|Writeback|Cached' /proc/meminfo
+sysctl vm.dirty_background_ratio vm.dirty_ratio vm.dirty_expire_centisecs
+sync
+df -h /var; du -sh /var
+```
+
+`O_DIRECT` contourne le page cache pour les accès alignés (bases de données, certains stockages) ; il n'est pas magique : il peut être plus lent sans alignement et ne remplace pas `fsync`. `mmap` d'un fichier partage le page cache ; `msync` n'est pas une garantie complète sans `fsync` selon les cas. Pour un diagnostic, ne faites pas `echo 3 > /proc/sys/vm/drop_caches` en production : cela dégrade les performances et ne mesure pas ce que vous croyez.
+
+Les files d'attente et schedulers (mq-deadline, kyber, bfq, none) influencent la latence sous charge ; les disques NVMe et virtuels ont souvent `none` ou `mq-deadline`. Vérifiez :
+
+```bash
+for d in /sys/block/*/queue/scheduler; do echo -n "$d: "; cat "$d"; done
+cat /sys/block/nvme0n1/queue/nr_requests 2>/dev/null
+```
+
+## 3.4 Monter proprement et mesurer les I/O
+
+Une entrée `/etc/fstab` typique utilise UUID et options explicites :
+
+```text
+UUID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx /srv/data ext4 defaults,noatime,nofail 0 2
+```
+
+`noatime` évite de mettre à jour l'heure d'accès à chaque lecture ; `nofail` évite qu'une absence de disque bloque le boot (à utiliser avec discernement). Testez toujours avec `sudo mount -a` et `findmnt` avant de redémarrer. Pour un volume géré par systemd, une unité `data.mount` dans `/etc/systemd/system/` décrit `Where=`, `What=`, `Type=`, `Options=` et ses dépendances ; `systemctl daemon-reload` puis `systemctl start data.mount`. Les montages gérés par systemd sont visibles par `systemd-analyze verify` et journalisés.
+
+Mesurez les I/O avec :
+
+```bash
+iostat -xz 1 5
+vmstat 1 5
+iotop -o -P  # si installé, nécessite souvent root
+cat /proc/pressure/io
+```
+
+`iostat -x` montre `r/s`, `w/s`, `rkB/s`, `wkB/s`, `await` (latence moyenne), `aqu-sz` (profondeur de file) et `%util`. Un `%util` proche de 100 % sur un disque virtuel ne signifie pas toujours qu'il est saturé, mais un `await` élevé avec `aqu-sz` qui monte indique une contention. `vmstat` montre `bi/bo` et `wa` (temps d'attente I/O des CPU). `fio` permet un test reproductible :
+
+```bash
+fio --name=seqwrite --filename=/srv/data/test.bin --size=1G --bs=1M --rw=write --direct=1 --ioengine=libaio --iodepth=16 --group_reporting
+fio --name=randread --filename=/srv/data/test.bin --size=1G --bs=4k --rw=randread --direct=1 --ioengine=libaio --iodepth=32 --group_reporting
+rm -f /srv/data/test.bin
+```
+
+**Pièges** : tester sur un fichier qui tient dans le page cache fausse les résultats ; `dd` avec `conv=fdatasync` est un test simple mais limité ; les quotas et snapshots peuvent remplir un système de fichiers malgré `du` ; un disque en erreur (`dmesg`, `smartctl -a`) peut ralentir tout le système avant de tomber.
+
+## 3.5 TP 2 — Loop device, filesystem, montage persistant et I/O
+
+**Objectif** : créer un disque de test, le formater, le monter de façon persistante et observer les performances et l'espace.
+
+1. Créez une image disque de 2 GiB et attachez-la à un loop device :
+
+```bash
+truncate -s 2G /tmp/linux-lab.img
+LOOP=$(sudo losetup --find --show /tmp/linux-lab.img)
+echo "$LOOP"
+lsblk "$LOOP"
+```
+
+2. Créez une table de partitions et une partition ext4. Avec `parted` (non interactif) ou `sfdisk` :
+
+```bash
+echo 'label: dos
+,1,L' | sudo sfdisk "$LOOP"
+sudo partprobe "$LOOP" 2>/dev/null || true
+sudo mkfs.ext4 -L labdata "${LOOP}p1"
+```
+
+Si le noyau n'expose pas `${LOOP}p1`, utilisez `sudo kpartx -av "$LOOP"` puis `/dev/mapper/loop0p1`, ou formatez directement le loop device sans partition. Vérifiez avec `lsblk -f`.
+
+3. Montez-le et testez les métadonnées :
+
+```bash
+sudo mkdir -p /srv/labdata
+UUID=$(sudo blkid -s UUID -o value "${LOOP}p1" 2>/dev/null || sudo blkid -s UUID -o value "$LOOP")
+echo "$UUID"
+sudo mount -o noatime "UUID=$UUID" /srv/labdata
+findmnt /srv/labdata
+sudo touch /srv/labdata/hello && df -h /srv/labdata && df -i /srv/labdata
+```
+
+4. Rendez le montage persistant dans `/etc/fstab` avec `nofail` et l'UUID, puis testez `sudo mount -a` et `findmnt`. Attention : au redémarrage, le loop device créé à la main disparaît ; pour un TP persistant, créez une unité `systemd` ou documentez que ce montage est volontairement temporaire. Expliquez pourquoi `nofail` est utile sur un serveur mais peut masquer une panne.
+
+5. Testez l'espace, les inodes et les sparse files :
+
+```bash
+sudo fallocate -l 1G /srv/labdata/alloc.img
+sudo truncate -s 1G /srv/labdata/sparse.img
+du -h /srv/labdata/*.img; df -h /srv/labdata
+sudo rm -f /srv/labdata/alloc.img /srv/labdata/sparse.img
+```
+
+6. Comparez une écriture tamponnée et une écriture synchronisée avec `dd` :
+
+```bash
+sudo dd if=/dev/zero of=/srv/labdata/test.bin bs=1M count=512 conv=fsync status=progress
+sudo dd if=/srv/labdata/test.bin of=/dev/null bs=1M status=progress
+sudo rm -f /srv/labdata/test.bin
+```
+
+7. Démontez et nettoyez proprement :
+
+```bash
+sudo umount /srv/labdata
+sudo losetup -d "$LOOP"
+rm -f /tmp/linux-lab.img
+```
+
+**Critères de réussite** : vous savez créer et monter un système de fichiers sans réutiliser un mauvais périphérique, lire UUID et options effectives, distinguer `df` et `du`, et expliquer pourquoi un montage temporaire ne survit pas au reboot.
+
+## 3.6 Quiz
+
+1. Pourquoi utilise-t-on UUID ou label dans `fstab` plutôt que `/dev/sdb1` ?
+2. Un serveur affiche `No space left on device` alors que `df -h` montre 20 % libres. Citez trois causes.
+3. Quelle différence entre `write()` et `fsync()` ? Pourquoi `sync` seul ne suffit-il pas toujours à garantir une transaction applicative ?
+4. Pourquoi `iostat` peut-il montrer `%util` élevé sans que le disque soit réellement saturé ?
+5. Pourquoi `truncate -s 10G` ne réserve-t-il pas 10 Gio sur le disque ?
+
+<details>
+<summary>Réponses</summary>
+
+1. Parce que l'ordre des lettres `/dev/sdX` peut changer après ajout de disque ou redémarrage ; l'UUID/label identifie le système de fichiers de façon stable.
+2. Inodes épuisés (`df -i`), fichiers supprimés encore ouverts (`lsof +L1`), blocs réservés (`tune2fs -m`), quota, montage caché ou snapshot.
+3. `write()` place les données dans le page cache ; `fsync()` force l'écriture des données et métadonnées du fichier sur le stockage. `sync` agit sur le système global sans garantie de durabilité transactionnelle ; une application doit écrire, `fsync` et ordonner ses journaux selon son protocole.
+4. Sur les périphériques rapides ou virtuels, `%util` est une approximation du temps où la file est non vide, pas de la bande passante ; il faut lire `await`, `aqu-sz`, le débit et la latence applicative.
+5. Parce que `truncate` crée un fichier creux : seule la taille logique est modifiée, les blocs sont alloués à l'écriture.
+
+</details>
+
+> **À retenir**
+>
+> - **`df` pour les blocs, `du` pour les fichiers, `lsof +L1` pour les inodes retenus, `df -i` pour les inodes.**
+> - **UUID/label + `fstab`/systemd mount** : testez avec `mount -a` et `findmnt`, prévoyez le retour arrière.
+> - **Mesurez l'I/O** avec `iostat -xz`, `vmstat` et un test `fio` sur un volume dédié, pas sur un fichier en cache.
