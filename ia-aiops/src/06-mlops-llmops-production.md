@@ -6,6 +6,7 @@
 > - Choisir une stratégie de mise en production : shadow, canary, blue/green, A/B, feature flag, et définir des critères de rollback.
 > - Surveiller performance technique, qualité métier, dérive, coût et sécurité sans collecter de données sensibles.
 > - Dimensionner l'inférence (GPU, batching, quantification, TTFT, cache KV) et choisir entre capacité réservée et à la demande.
+> - Choisir une stack de serving pragmatique : un moteur, une plateforme K8s ou managée, des GPU et de l'observabilité, sans multiplier les outils.
 > - Organiser le réentraînement, la réindexation et les tests continus avec des seuils explicites.
 > - Réaliser un atelier de décision canary reproductible avec garde-fous et retour arrière.
 
@@ -58,6 +59,72 @@ Un service d'inférence LLM se dimensionne sur des **tokens**, pas sur des requ�
 Leviers de capacité : **batching continu** (regrouper les requêtes en cours de génération plutôt que d'attendre un lot complet), **cache de préfixes** (utile pour un prompt système long et stable), **quantification** (int8/int4 selon le moteur, avec mesure de la qualité), **distillation** ou modèle plus petit pour les tâches simples, **routage** (règle ou classifieur léger avant le LLM), mise en cache des réponses sûres, plafonds de tokens et de concurrence. Un moteur comme vLLM, TGI, SGLang ou llama.cpp/Ollama, selon le cas, implémente tout ou partie de ces mécanismes : vérifiez la version, les licences, la maturité et les correctifs de sécurité. Pour les embeddings, le batching et le stockage précalculé sont plus simples ; pour un reranker, le coût croît avec le nombre de candidats passés, d'où l'intérêt de limiter le top-k avant rerank.
 
 Le **scaling** doit suivre la file et le tokens/seconde, pas le CPU : une instance peut avoir un CPU bas et être saturée sur sa mémoire GPU ou son batch. Prévoyez le démarrage à froid (chargement des poids, compilation), les pics de trafic, la capacité de repli et les quotas par tenant. Un modèle réservé ou un nœud GPU dédié a un coût fixe même sans trafic ; l'inférence à la demande a un coût variable mais des limites de quota. Comparez les deux avec des mesures de charge réalistes (longueur de contexte, sortie, concurrence), pas avec un seul prompt court. Enfin, l'installation d'un modèle ou d'un moteur est un acte de supply chain : provenance, hash, licence, permissions et scan d'artefacts avant chargement (voir module 8).
+
+### 6.3.1 Choisir le moteur et la plateforme de serving
+
+Une stack de serving tient en trois choix séparés : le **moteur** exécute le modèle sur GPU, la **plateforme** expose, répartit et fait monter en charge les instances, l'**infrastructure** fournit les GPU, le stockage et l'observabilité. Ne mélangez pas les rôles : KServe n'accélère pas les tokens et vLLM ne gère pas les quotas multi-tenant à votre place.
+
+**Choix par défaut dans ce cours** : **vLLM** (API compatible OpenAI) + **KServe** sur Kubernetes, avec **NVIDIA GPU Operator**, **Karpenter** ou Cluster Autoscaler, **Prometheus/Grafana** et **Gateway API**. Pour un seul modèle et une seule équipe, un Deployment vLLM + Service + Gateway suffit : ajoutez KServe quand vous avez plusieurs modèles, du canary ou du multi-tenant à opérer. Si vous n'avez pas d'équipe infra ou de contrainte de souveraineté, une API managée (Bedrock, Vertex AI, Azure AI Foundry) est souvent le choix le plus rentable.
+
+**Comprendre ce que fait un moteur d'inférence.** Un moteur découpe la requête en deux phases. Le **prefill** traite tout le prompt en parallèle, calcule les matrices d'attention et remplit le **cache KV** (les clés et valeurs d'attention de chaque token). Le **decode** génère ensuite un token à la fois : chaque nouveau token relit le cache KV au lieu de recalculer tout le contexte. Le prefill est plutôt limité par le calcul GPU ; le decode est plutôt limité par la bande passante mémoire et par la taille du cache KV. C'est pour cela qu'une réponse peut avoir un TTFT correct et un TPOT médiocre, ou l'inverse.
+
+Le **batching continu** (continuous batching) consiste à ajouter et retirer des requêtes du lot à chaque pas de génération, au lieu d'attendre qu'un lot entier soit terminé. Il augmente le débit et l'utilisation GPU, mais partage la mémoire et les cycles entre plus de séquences : un lot trop agressif dégrade le temps par token. Le **cache de préfixes** réutilise le cache KV d'un prompt système ou d'un document déjà vu ; il est très utile pour un RAG où le même contexte est répété, mais il ne faut pas confondre cache de préfixes et cache de réponses complètes. Un routeur **KV-cache-aware** envoie les requêtes qui partagent un préfixe vers le même replica pour augmenter les hits, au prix d'un équilibrage de charge moins naïf.
+
+**La mémoire GPU gouverne le dimensionnement.** Un modèle en FP16 occupe environ `2 × paramètres` octets : un modèle de 8 milliards de paramètres pèse environ 16 Go, un 70 B environ 140 Go. Le cache KV s'ajoute : pour un modèle de type Llama 8B (32 couches, 8 têtes KV, dimension de tête 128) en FP16, chaque token coûte environ `2 × 32 × 8 × 128 × 2 ≈ 131 072` octets, soit 128 Kio par token ; une séquence de 8 192 tokens consomme donc environ 1 Gio de cache KV. Sur une GPU de 80 Go, après les poids, les activations et la fragmentation, il reste typiquement quelques dizaines de Gio pour le cache : le nombre de requêtes simultanées et la longueur de contexte sont donc des paramètres de capacité, pas des détails. Un modèle trop grand pour une GPU se répartit avec le **tensor parallel** (découper les matrices entre GPU d'un même nœud, avec NVLink de préférence) ou le **pipeline parallel** (découper les couches entre nœuds) ; le **data parallel** consiste simplement à dupliquer des replicas. Chaque parallélisme a un coût de communication et ne se devine pas sans mesure.
+
+La **quantification** réduit les poids et parfois le cache KV (FP8, INT8, INT4). Elle baisse la mémoire et augmente souvent le débit, mais elle change la qualité et la disponibilité des noyaux optimisés selon le modèle et le matériel. Testez la qualité sur votre suite d'évaluation avant de gagner de la mémoire. Pour le **prefill et decode séparés** (disaggregated serving), on dédie des pools de GPU au prefill et d'autres au decode : le prefill supporte mieux le calcul parallèle, le decode supporte mieux la mémoire et les longs contextes. C'est utile à très grande échelle, mais cela ajoute du transfert de cache KV sur le réseau et une orchestration complexe ; ne le mettez pas en place pour un seul modèle.
+
+| Moteur | Ce qu'il apporte | Quand le choisir, et à quelle condition |
+| --- | --- | --- |
+| **vLLM** | Batching continu, PagedAttention, cache de préfixes, API OpenAI-compatible, large support matériel | Choix par défaut pour une API LLM sur GPU ; vérifiez la version et le support de votre modèle. |
+| **SGLang** | Cache de préfixes (RadixAttention), débit élevé, bon support des sorties structurées | À tester si le prefix caching, les sorties structurées ou le débit sont votre goulot ; comparez sur votre charge réelle. |
+| **TensorRT-LLM** | Noyaux compilés pour NVIDIA, batching et quantification avancés | Stack 100 % NVIDIA et recherche de performance maximale ; intégration et débogage plus lourds. |
+| **TGI** | Moteur Hugging Face, batching continu, intégration à l'écosystème HF | Déjà dans une stack Hugging Face ou besoin de ses fonctionnalités ; vérifiez la feuille de route et les correctifs. |
+| **llama.cpp / Ollama** | Exécution locale, CPU/GPU modeste, prototypage rapide | Poste de développement, edge ou petite équipe ; pas un service multi-tenant à forte concurrence. |
+| **Triton Inference Server** | Serveur multi-modèles et multi-frameworks, backends NVIDIA | Déjà une plateforme NVIDIA avec plusieurs types de modèles ; ne l'ajoutez pas juste pour servir un LLM. |
+
+**Ce que la plateforme ajoute vraiment.** Le moteur sait calculer une requête ; il ne sait pas, tout seul, faire du canari, gérer des quotas multi-équipes, exposer une API stable, retirer un pod malade ou router selon le cache KV. **KServe** apporte des ressources Kubernetes (`InferenceService`), un contrôleur, des sondes, l'autoscaling et des mécanismes de déploiement progressif autour du conteneur vLLM. **Ray Serve** apporte une composition d'acteurs Python et un scaling applicatif, utile quand une requête traverse plusieurs modèles ou étapes (retrieval, rerank, agent). **llm-d** est une pile d'inférence distribuée native Kubernetes autour de vLLM : routage compatible Gateway API, prise en compte du cache KV et coordination multi-nœuds. **NVIDIA Dynamo** cible le serving distribué à grande échelle sur NVIDIA, notamment le prefill/decode séparé et le routage. Les API managées (Bedrock, Vertex AI, Azure AI Foundry) déplacent le moteur, les GPU et une partie de l'exploitation chez le fournisseur.
+
+| Situation | Choix pragmatique | Pourquoi, et quand changer |
+| --- | --- | --- |
+| POC local, prototype | vLLM en conteneur, ou Ollama/llama.cpp pour un poste | Valider le modèle et les prompts vite ; ne pas dimensionner une plateforme avant d'avoir mesuré. |
+| API interne sur K8s, un ou quelques modèles | **vLLM + KServe** | Standard K8s, exposition stable, autoscaling et canary ; passer à une plateforme distribuée seulement si un pod GPU ne suffit plus. |
+| Plusieurs nœuds GPU, TTFT/TPOT stricts, cache de préfixes | **llm-d** avec vLLM, ou **NVIDIA Dynamo** | Routage KV-cache-aware, parallélisme multi-nœuds, prefill/decode séparés ; complexité et coût opérationnel à justifier par la mesure. |
+| Pipeline RAG/agents avec plusieurs modèles et étapes Python | **Ray Serve** (souvent avec vLLM) | Compose les étapes et l'autoscaling applicatif ; Ray ajoute une couche à exploiter, réservez-le aux pipelines réels. |
+| Pas d'équipe infra, charge variable | API managée | Moins d'exploitation et élasticité ; vérifier résidence des données, coût par token et dépendance fournisseur. |
+
+**Stack Kubernetes de référence** :
+
+```text
+Client
+  → Gateway API ou Ingress (streaming, timeouts longs, retries limités)
+  → KServe InferenceService (ou routeur llm-d pour le multi-nœuds)
+  → Pods vLLM (1 GPU par pod, tensor parallel si le modèle dépasse la GPU)
+  → GPU Operator + DCGM Exporter
+  → Prometheus / Grafana + OpenTelemetry
+```
+
+- **Moteur** : image vLLM épinglée, modèle téléchargé depuis un stockage objet avec hash et licence, cache local NVMe pour le démarrage. Le temps de téléchargement et de compilation des noyaux fait partie du démarrage à froid : préchauffez les nœuds et gardez le modèle en cache si le démarrage est fréquent.
+- **Serving** : readiness qui attend le chargement complet du modèle ; canary et rollback au niveau KServe ; ne pas exposer vLLM directement sur Internet. Un Pod qui répond sur `/health` avant d'avoir chargé les poids envoie du trafic vers un backend inutilisable.
+- **GPU** : GPU Operator pour driver, container toolkit, device plugin et DCGM ; MIG si vous isolez des petits modèles sur une GPU découpée ; surveillez la mémoire, la température et le throttling.
+- **Scaling** : Karpenter pour les nœuds GPU, HPA/KEDA sur la file, les tokens/seconde ou le TTFT, jamais sur le CPU ; Kueue pour les quotas et les files d'attente multi-équipes. Un nœud GPU coûte cher même à vide : le scale-to-zero n'est réaliste que si le chargement du modèle reste acceptable.
+- **Réseau** : streaming sans buffering, timeouts supérieurs à la génération la plus longue, retries plafonnés, NetworkPolicy et mTLS entre composants. Un proxy qui bufferise la réponse détruit le TTFT perçu même si le moteur est rapide.
+- **Observabilité** : TTFT, TPOT/ITL, tokens/seconde, longueur de file, cache KV utilisé, GPU saturés, erreurs de validation et coût par requête. Les métriques doivent être par modèle, par version et par tenant si vous êtes multi-tenant.
+
+**Exemple minimal** pour valider un modèle sur une GPU avant de déployer :
+
+```bash
+vllm serve Qwen/Qwen2.5-7B-Instruct \
+  --served-model-name ops-llm \
+  --max-model-len 8192 \
+  --enable-prefix-caching
+```
+
+`--max-model-len` plafonne la longueur de contexte et donc le cache KV ; `--enable-prefix-caching` réutilise les préfixes communs. Ajoutez `--tensor-parallel-size 2` seulement si le modèle ne tient pas sur une GPU, et ajustez la concurrence avec les paramètres de batching du moteur. Testez avec des prompts et des sorties de longueur réaliste, puis reportez les métriques dans la plateforme. Un benchmark avec un prompt de 10 tokens ne prédit ni le TTFT ni la mémoire KV cache en production.
+
+**Chemin de progression pragmatique** : 1) vLLM sur une GPU avec un benchmark réaliste ; 2) vLLM + KServe sur K8s dès qu'il faut exposer, versionner et mettre à l'échelle ; 3) llm-d, Dynamo ou Ray Serve uniquement si le profil de charge montre un besoin de multi-nœuds, de routage KV-aware, de pipelines ou de prefill/decode séparés. Chaque couche ajoutée doit résoudre un problème mesuré, pas anticiper une échelle hypothétique.
+
+**Erreurs fréquentes** : autoscaler sur le CPU ou le nombre de requêtes HTTP alors que la saturation est dans la file GPU ; croire que KServe est un moteur ; lancer un modèle trop grand sur une seule GPU sans tensor parallel ; laisser un timeout de 60 s ou un proxy bufferiser le stream ; partager un namespace et une file sans quotas entre équipes ; benchmarker sans mesurer la queue ; installer un modèle ou une image sans vérifier provenance, hash et licence. Enfin, ne confondez pas **débit** (tokens/s agrégés) et **latence** (TTFT, TPOT) : un réglage qui améliore le premier peut dégrader le second, et inversement.
 
 ## 6.4 Observabilité et dérive
 
@@ -130,6 +197,7 @@ decide("canary-dégradé", {"requests": 2000, "errors": 62, "refusals": 135, "in
 3. Pourquoi un canary avec 50 requêtes est-il dangereux pour décider sur un taux d'erreur de 1 % ?
 4. Pourquoi un réentraînement automatique peut-il aggraver un incident ou une attaque ?
 5. Pourquoi un cache sémantique doit-il être filtré par version de politique et de prompt ?
+6. Pourquoi KServe n'est-il pas un moteur d'inférence, et quel problème résout-il ?
 
 <details>
 <summary>Réponses</summary>
@@ -139,6 +207,7 @@ decide("canary-dégradé", {"requests": 2000, "errors": 62, "refusals": 135, "in
 3. Parce que l'incertitude d'un taux d'erreur sur 50 requêtes est énorme : 0 ou 1 erreur change fortement le taux observé et ne permet pas de distinguer 1 % de 2 %. Il faut un volume minimal ou une méthode séquentielle/bayésienne pour décider sans se tromper.
 4. Parce qu'il peut apprendre des données empoisonnées, des étiquettes bruitées ou un concept drift temporaire, et propager une régression sans validation humaine. Il peut aussi amplifier une attaque si l'attaquant contrôle des données d'entraînement.
 5. Parce que la même question peut avoir une réponse différente selon la version du prompt, des documents ou de la politique ; une réponse en cache produite sous une ancienne politique peut être incorrecte, non conforme ou citer des sources obsolètes.
+6. KServe orchestre le service sur Kubernetes : déploiement, exposition, autoscaling, canary et multi-modèles. Le calcul des tokens est fait par le moteur (vLLM, SGLang, TensorRT-LLM) ; KServe pilote et expose ce moteur, il ne l'accélère pas.
 
 </details>
 
@@ -147,3 +216,4 @@ decide("canary-dégradé", {"requests": 2000, "errors": 62, "refusals": 135, "in
 > - **Versionnez le système complet** : données, modèle, prompt, index, politique, outils et évaluations.
 > - **Déployez petit, mesurez, revenez vite** : shadow/canary avec garde-fous, volume minimal et rollback testé.
 > - **La qualité dérive même quand le service est disponible** : surveillez performance, dérive, coût et sécurité, et gardez une porte d'évaluation.
+> - **Séparez moteur, plateforme et infrastructure** : commencez par vLLM + KServe, ajoutez llm-d, Dynamo ou Ray Serve seulement sur un besoin mesuré.

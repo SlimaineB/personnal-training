@@ -28,6 +28,8 @@ Rust vérifie `Send`/`Sync` à la compilation pour le code sûr. Si vous implém
 
 **Data races** : deux threads accèdent à la même donnée, au moins un écrit, sans synchronisation. Rust les interdit en code sûr grâce à l'aliasing et aux types de synchronisation ; les courses logiques (ordre des opérations, invariants applicatifs) restent possibles et nécessitent une conception (et des tests comme Loom pour les algorithmes concurrents).
 
+`Send` et `Sync` sont des **auto-traits** : le compilateur les implémente pour une structure si tous ses champs les implémentent, ce qui propage la propriété aux génériques (`Vec<T>: Send` si `T: Send`, `Arc<T>: Send + Sync` si `T: Send + Sync`). Les pointeurs bruts `*const T`/`*mut T` ne sont ni `Send` ni `Sync` ; un wrapper peut rétablir la propriété avec `unsafe impl Send for MonHandle` à condition de démontrer que l'accès interne est synchronisé. `Arc<T>` est `Send` et `Sync` dès que `T` l'est grâce à son compteur atomique, tandis que `Rc<T>` reste volontairement hors de cette famille. `PhantomData<T>` déclare qu'une structure se comporte comme si elle contenait un `T` sans en stocker la valeur ; il ajuste `Send`, `Sync` et la variance, à choisir avec soin dans les abstractions FFI.
+
 ## 3.2 Threads et canaux
 
 ```rust
@@ -45,7 +47,7 @@ drop(tx);
 for msg in rx { println!("{msg:?}"); }
 ```
 
-`std::sync::mpsc` est multi-producteur, mono-consommateur ; `channel` est non borné (risque de croissance mémoire), `sync_channel(n)` est borné (backpressure : `send` bloque quand le buffer est plein). Depuis Rust 1.67, `mpsc` est basé sur `crossbeam-channel` (performances améliorées). Pour des besoins avancés (MPMC, `select!`, timers, channels sans allocation), `crossbeam-channel`, `flume` ou `tokio::sync::mpsc` sont courants.
+`std::sync::mpsc` est multi-producteur, mono-consommateur ; `channel` est non borné (risque de croissance mémoire), `sync_channel(n)` est borné (backpressure : `send` bloque quand le buffer est plein). Depuis Rust 1.67, `mpsc` est basé sur `crossbeam-channel` (performances améliorées). Pour des besoins avancés (MPMC, `select!`, timers, channels sans allocation), `crossbeam-channel`, `flume` ou `tokio::sync::mpsc` sont courants. Le dimensionnement est simple : si un producteur émet 100 000 messages/s de 1 Kio et que le consommateur n'en traite que 20 000/s, une file non bornée absorbe 80 000 messages/s, soit 80 Mio/s, et épuise 1 Gio en une douzaine de secondes. Bornée à 1 000 messages, elle plafonne à environ 1 Mio et le producteur est ralenti ou reçoit un refus (`try_send`). La backpressure n'accélère pas le consommateur : elle déplace la décision (ralentir, rejeter, alerter) dans le code applicatif plutôt que dans l'OOM killer.
 
 **Scoped threads** :
 
@@ -70,6 +72,50 @@ Les handles renvoyés par `scope` sont joints automatiquement à la fin de la po
 **Atomiques** : `AtomicBool`, `AtomicUsize`, `AtomicU64`, `AtomicPtr`, etc., avec `Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). Un compteur global très sollicité crée de la contention de cache : préférez des compteurs par thread/shard, agrégés périodiquement. Pour un anneau SPSC, voir le Module 8 du cours HFT : indices `head`/`tail` alignés, `release`/`acquire` aux bons endroits.
 
 Les `Ordering` d'atomics ne sont pas interchangeables, et les choisir au hasard est une source de bugs subtils. `Relaxed` garantit seulement l'atomicité de l'accès (pas de déchirure), sans ordonner les autres accès mémoire ; il suffit pour un compteur de statistiques dont la valeur exacte importe peu, mais pas pour publier des données. `Release` sur une écriture garantit que les écritures précédentes du même thread sont visibles avant cette écriture ; `Acquire` sur une lecture garantit que les lectures/écritures suivantes voient les écritures publiées par un `Release` correspondant. C'est le schéma classique du producteur/consommateur : le producteur écrit les données, puis fait `store(true, Release)` sur un drapeau ; le consommateur fait `load(Acquire)` sur le drapeau et, s'il voit `true`, peut lire les données sans course. `SeqCst` ajoute un ordre total global et coûte plus cher ; il est parfois nécessaire pour un algorithme complexe, mais souvent remplaçable par `AcqRel` bien placé. Un `AtomicUsize` utilisé comme compteur global très sollicité crée de la contention de cache : chaque `fetch_add` invalide la ligne de cache chez les autres cœurs. Des compteurs par thread ou par shard, agrégés périodiquement, réduisent cette contention ; c'est un compromis entre exactitude instantanée et débit.
+
+### 3.3.1 Ordres mémoire : un schéma de publication
+
+Le schéma le plus utile à connaître est la **publication** d'une donnée par un producteur vers un consommateur. Le producteur écrit la donnée, puis publie un drapeau avec `Release` ; le consommateur lit le drapeau avec `Acquire` et, s'il le voit vrai, lit la donnée. Le `Release` empêche le compilateur et le CPU de remonter l'écriture du drapeau avant l'écriture de la donnée ; l'`Acquire` empêche de descendre la lecture de la donnée avant la lecture du drapeau. Le couple crée une relation *happens-before* : la donnée est garantie visible. Avec `Relaxed` des deux côtés, rien n'interdit au consommateur de voir le drapeau à `true` et une valeur encore ancienne ; sur x86 (modèle TSO) ce bug est rare et difficile à reproduire, sur ARM ou POWER il devient fréquent. Voici une version sans `unsafe` du schéma, où les deux valeurs sont des atomiques :
+
+```rust
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
+use std::thread;
+
+fn main() {
+    let pret = Arc::new(AtomicBool::new(false));
+    let valeur = Arc::new(AtomicU64::new(0));
+
+    let p_prod = Arc::clone(&pret);
+    let v_prod = Arc::clone(&valeur);
+    let producteur = thread::spawn(move || {
+        v_prod.store(42, Ordering::Relaxed);  // donnée avant la publication
+        p_prod.store(true, Ordering::Release); // publie tout ce qui précède
+    });
+
+    let p_cons = Arc::clone(&pret);
+    let v_cons = Arc::clone(&valeur);
+    let consommateur = thread::spawn(move || {
+        while !p_cons.load(Ordering::Acquire) {
+            std::hint::spin_loop();
+        }
+        v_cons.load(Ordering::Relaxed) // voit nécessairement 42
+    });
+
+    producteur.join().unwrap();
+    assert_eq!(consommateur.join().unwrap(), 42);
+}
+```
+
+Ici `Relaxed` suffit pour la donnée : l'atomicité garantit l'absence de valeur déchirée, et `Release`/`Acquire` ordonne les deux variables. Remplacer `Release` par `Relaxed` peut passer des millions de fois puis échouer sous charge ou sur une autre architecture. `SeqCst` fonctionne aussi mais impose un ordre total plus coûteux (`XCHG`/`MFENCE` sur x86) ; il n'est nécessaire que si plusieurs variables atomiques doivent être observées dans le même ordre par tous les threads. Règle pratique : `Relaxed` pour les statistiques indépendantes, `Acquire`/`Release` pour la publication et les drapeaux, `AcqRel` pour les lectures-modifications-écritures (`swap`, `fetch_add`), `SeqCst` seulement après preuve.
+
+### 3.3.2 Deadlock et diagnostic
+
+Un deadlock par verrous croisés tient en quelques lignes : le thread A verrouille `m1` puis `m2`, le thread B `m2` puis `m1` ; les deux attendent indéfiniment sans erreur. La prévention est une **discipline d'ordre global** : dériver un rang pour chaque verrou et toujours les acquérir dans cet ordre, ou éviter de tenir deux verrous en calculant hors verrou puis en publiant le résultat par un canal. En test, `try_lock` transforme l'attente infinie en erreur détectable. En production, un processus figé se diagnostique avec `gdb -p <pid>` puis `thread apply all bt` (threads bloqués dans `pthread_mutex_lock` ou `futex`), `perf lock`/`perf trace` pour le graphe des verrous, ou `/proc/<pid>/task/*/stack`. Un CPU inactif et un débit nul sous charge sont le symptôme typique.
+
+### 3.3.3 Faux partage et contention
+
+Les lignes de cache font typiquement 64 octets. Si deux threads incrémentent deux `AtomicU64` adjacents, chaque écriture invalide la ligne chez l'autre cœur même si les variables sont indépendantes : c'est le **faux partage**. Un compteur global unique subit le même sort avec en plus la sérialisation du `lock xadd`. La parade est d'espacer les compteurs (`#[repr(align(64))]` sur un wrapper) et de les agréger périodiquement, ou de sharder par thread. Le gain dépend de la fréquence : quelques dizaines de nanosecondes par écriture sur huit cœurs peuvent représenter plusieurs pour cent du temps CPU si le compteur est mis à jour par requête, et rien s'il l'est par minute. Mesurez avec `perf stat`, `perf c2c` et un benchmark multi-thread avant de complexifier.
 
 Les verrous ont un coût même sans contention : `Mutex` standard effectue un appel système ou une opération atomique pour verrouiller/déverrouiller, et le garde `MutexGuard` doit être relâché rapidement. Ne tenez jamais un verrou pendant une I/O, un appel réseau, un `sleep` ou un rappel inconnu ; cela transforme un verrou local en goulot d'étranglement et peut provoquer un deadlock si le rappel tente de reprendre le même verrou (les mutex standard ne sont pas réentrants). Préférez calculer hors verrou, puis mettre à jour une petite section critique ; ou passer par des messages/canaux pour éviter l'état partagé. Un `RwLock` n'est pas toujours plus rapide qu'un `Mutex` : avec beaucoup de lecteurs et peu d'écrivains, il peut aider, mais l'implémentation peut favoriser les écrivains et provoquer la famine des lecteurs (ou l'inverse selon la plateforme). Mesurez avec `perf lock` ou des benchmarks avant de remplacer un `Mutex` par un `RwLock` ou `parking_lot`. Enfin, après une panique dans un thread qui tenait un verrou, le mutex est « empoisonné » : `lock()` retourne une erreur, car l'invariant protégé peut être incohérent. Récupérer avec `into_inner()` n'est sûr que si vous savez que la structure reste valide ; sinon, propagez l'erreur ou terminez la tâche.
 

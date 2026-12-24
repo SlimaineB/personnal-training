@@ -18,6 +18,12 @@ La **cardinalité** est le nombre de combinaisons de labels distinctes. Elle exp
 
 Le tuning est un compromis entre **fraîcheur**, **précision**, **rétention** et **coût**. Un scrape de 15 s n'est pas nécessaire pour toutes les métriques ; une rétention de 12 mois à la seconde n'est pas nécessaire pour des dashboards de capacité ; un échantillonnage de traces à 100 % n'est pas nécessaire pour des requêtes normales. Fixez des objectifs par type de signal et mesurez l'impact de chaque changement. Toute modification de configuration doit être testée, déployée progressivement et réversible.
 
+### 8.0.1 Le coût d'une série, d'un échantillon et d'une requête
+
+Trois grandeurs suffisent à prévoir le coût d'une plateforme de métriques : le nombre de **séries actives** `S`, l'**intervalle de scrape** `Δ` et la **rétention** `R`. Le débit d'échantillons vaut `S / Δ`, le disque approximatif `S × (86 400 / Δ) × 1,7 octet × R`, et la mémoire du head block environ `S × 3 à 4 Ko`. Avec 500 000 séries scrapées toutes les 15 secondes, on ingère `500 000 / 15 ≈ 33 333` échantillons par seconde, soit 2,88 milliards par jour ; à 1,7 octet compressé, cela fait environ 4,9 Go par jour et 147 Go sur 30 jours, avec un head de l'ordre de 1,75 Go. Passer à un scrape de 60 secondes divise le disque et le CPU par quatre (1,22 Go par jour, 37 Go sur 30 jours), mais ne réduit pas le nombre de séries actives ni la mémoire du head. Réduire la cardinalité agit sur les trois à la fois ; allonger l'intervalle n'agit que sur les échantillons.
+
+Une requête coûte proportionnellement au nombre de séries balayées et au nombre de points dans la plage. Une requête sur 1 000 séries en `[5m]` avec un scrape de 15 s lit environ `1 000 × 20 = 20 000` échantillons ; la même requête en `[30d]` en lit `1 000 × 172 800 = 172,8 millions`, soit 8 640 fois plus. C'est pourquoi une plage de 30 jours sur un panneau de dashboard ou dans une règle évaluée chaque minute peut saturer le moteur sans qu'aucune métrique n'ait augmenté. Avant de tuner, écrivez la formule et mesurez la ligne de base ; après, mesurez le même indicateur.
+
 ## 8.1 Diagnostiquer avant de tuner
 
 Commencez par un inventaire des signaux de la plateforme elle-même :
@@ -32,6 +38,14 @@ Commencez par un inventaire des signaux de la plateforme elle-même :
 | **Loki/Tempo** | ingestion rate, chunk flush, querier latency, cache hit, discards | Le stockage et les requêtes tiennent-ils ? |
 
 Les outils d'audit complètent : `/api/v1/status/tsdb` (Prometheus), `promtool tsdb analyze`, `promtool query`, les dashboards de coût par namespace/tenant, et l'analyse des séries par métrique. Cherchez d'abord les **top contributeurs** : souvent quelques métriques (histogrammes, métriques d'infrastructure avec des labels de pod) représentent la majorité des séries. Une baisse de 30 % des séries peut améliorer la mémoire, la compaction et les requêtes simultanément.
+
+### 8.1.1 Lire les signaux internes sans se tromper de cause
+
+Une hausse régulière de `prometheus_tsdb_head_series` sans hausse proportionnelle du trafic signale une fuite de cardinalité : un label contient un identifiant, un pod est recréé avec un nouveau nom à chaque déploiement, ou une route non normalisée génère une valeur par URL. À l'inverse, un `scrape_samples_scraped` élevé sur une seule cible désigne un exportateur bavard ; vérifiez `scrape_series_added` : une cible qui ajoute des milliers de séries à chaque scrape est souvent le vrai coupable. Une cible qui dépasse une limite de taille ou échoue fait passer `up` à 0 et augmente `scrape_duration_seconds` ; regardez aussi `prometheus_target_scrapes_exceeded_sample_limit_total` et les erreurs de scrape, car une scrape échouée vaut mieux que des trous silencieux.
+
+Pour une lenteur de requête, distinguez le coût du moteur (`prometheus_engine_query_duration_seconds`), le nombre de requêtes concurrentes, la charge des règles (`prometheus_rule_evaluation_duration_seconds`) et la contention d'écriture ou de compaction (`prometheus_tsdb_compaction_duration_seconds`, latence du WAL sur disque). Un disque lent ne fait pas seulement ralentir les requêtes : au redémarrage, le rejeu du WAL peut prendre minutes, et pendant une panne de remote write, le WAL s'accumule même si la rétention supprime les vieux blocs. Surveillez l'espace disque et la profondeur de file autant que le CPU.
+
+Côté collecteur OTel, `otelcol_processor_refused_*` et les refus du `memory_limiter` indiquent une protection qui fonctionne mais qui perd du signal ; `otelcol_exporter_queue_size` et `otelcol_exporter_send_failed_*` indiquent que l'aval ne suit pas. Un conteneur collecteur limité en mémoire peut être tué par l'OOM avant que le `memory_limiter` n'agisse si ses seuils sont mal alignés sur la limite du conteneur. Un collecteur qui redémarre vide les files en mémoire : préférez une file persistante ou acceptez explicitement la perte, et corrigez d'abord la cause. Le bon ordre de diagnostic est toujours : symptôme, cible, collecteur, stockage et I/O, requête ; ajouter du CPU en premier masque souvent le problème sans le résoudre.
 
 ## 8.2 Réduire la cardinalité et le volume
 
@@ -56,6 +70,14 @@ metric_relabel_configs:
 ```
 
 Attention : supprimer un label utilisé par une alerte ou une jointure casse silencieusement une règle ; ajoutez des tests PromQL et vérifiez les erreurs d'évaluation. `metric_relabel_configs` s'applique après le scrape, donc le coût de collecte et de transfert existe encore ; pour les exporters qui produisent énormément de données, filtrez aussi à la source ou via `params`/configuration de l'exportateur.
+
+### 8.2.1 Ce que coûte vraiment une suppression de label ou de métrique
+
+La différence entre filtrer à la source et filtrer avec `metric_relabel_configs` est une différence de moment. À la source, l'exportateur n'émet pas la métrique ou le label : le réseau, le parsing, la mémoire de scrape et l'ingestion baissent tous ensemble. Dans `metric_relabel_configs`, Prometheus a déjà reçu et parsé le texte Prometheus, puis supprime l'échantillon avant de l'écrire ; on économise le stockage et la cardinalité en mémoire, pas la bande passante ni le coût de parsing. Pour un exportateur qui expose 20 000 séries dont 18 000 inutiles, le relabeling central est rapide à déployer et à faire évoluer, mais il ne dispense pas de réduire la source quand le scrape lui-même devient trop lourd.
+
+La suppression d'un label peut casser une jointure sans produire d'erreur visible. Par exemple, une règle qui fait `rate(http_requests_total[5m]) * on(instance) group_left(team) service_info` renvoie un résultat vide si `instance` a été supprimé, et une alerte `sum(rate(...)) == 0` ne se déclenche pas si la série a disparu : elle ne voit pas un zéro, elle ne voit rien. Les dashboards affichent « No data » au lieu d'une erreur, ce qui peut passer pour une absence de trafic. Ajoutez des alertes sur `absent()` pour les signaux critiques, testez les règles avec `promtool test rules`, et vérifiez les dashboard et alertes qui référencent le label avant de le retirer. Rappelez-vous aussi que les anciennes séries restent en mémoire et sur disque jusqu'à leur expiration ou la rétention : une suppression à l'ingestion soulage immédiatement les nouveaux échantillons, mais met des heures ou des jours à libérer la mémoire et le disque.
+
+Le calcul de cardinalité se fait par produit, pas par intuition. Une métrique avec 3 services, 2 méthodes, 3 codes et 2 000 valeurs de `user_id` produit `3 × 2 × 3 × 2 000 = 36 000` séries ; à 3,5 Ko par série active, cela représente environ 126 Mo pour une seule métrique. Avec un million de valeurs de `user_id`, on atteint `3 × 2 × 3 × 1 000 000 = 18 millions` de séries théoriques, soit environ 63 Go de head avant même les buckets et les autres métriques : le processus meurt bien avant d'avoir tout stocké. Pour les histogrammes, un histogramme à `N` bornes expose `N + 1` séries de bucket (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels ; passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins. Attention toutefois : modifier les bornes change les quantiles calculés et peut créer une transition visible sur les périodes qui chevauchent l'ancien et le nouveau découpage. Choisissez les bornes autour des seuils du SLO, gardez le bucket `+Inf`, et ne retirez jamais un label sans avoir vérifié ses consommateurs dans les règles, les jointures et les dashboards.
 
 ## 8.3 Tuner Prometheus, le stockage et les collecteurs
 
@@ -99,6 +121,14 @@ service:
 
 **Système** : vérifiez le DNS et la résolution des cibles, la bande passante, le MTU, les limites de fichiers ouverts, les IOPS et la contention CPU. Un collecteur qui partage son nœud avec une charge applicative saturée peut perdre des données même avec une configuration correcte : isolez-le ou donnez-lui des limites de ressources adaptées.
 
+### 8.3.1 Dimensionner la mémoire, les files et les passerelles OTel
+
+Pour Prometheus, la mémoire du head block est le poste le plus sensible : 1 million de séries à 3,5 Ko pèsent environ 3,5 Go, avant les buffers de requête, la compaction et le surcoût du runtime. Un nœud conçu pour 2 millions de séries doit donc prévoir bien plus que 7 Go de limite conteneur, et un OOMKill pendant une requête lourde coûte un redémarrage et un rejeu de WAL. Le disque a un piège analogue avec le remote write : quand le backend ralentit, les échantillons restent dans le WAL et la file d'envoi même si les vieux blocs sont supprimés par la rétention. Avec 1 million de séries scrapées toutes les 15 s, le débit est de 66 667 échantillons par seconde ; si le backend n'accepte que 20 000 échantillons par seconde, l'arriéré augmente de 46 667 par seconde. Une file de 5 millions d'échantillons se remplit en 107 secondes, et la métrique `queue_highest_sent_timestamp_seconds` retarde alors de plusieurs minutes. Augmenter la file sans bornes ne résout rien : cela retarde la détection de la perte et consomme la mémoire.
+
+Pour l'OpenTelemetry Collector, `memory_limiter` avec `limit_mib: 1024` et `spike_limit_mib: 256` fixe une limite souple autour de 768 Mio et une limite dure à 1 024 Mio ; la limite du conteneur doit rester au-dessus de 1 024 Mio pour laisser de la marge au runtime et éviter l'OOMKill avant le déclenchement du limiteur. Le processeur `batch` garde les données en mémoire jusqu'à 8 192 éléments ou 5 secondes, et une file de 5 000 lots peut retenir beaucoup de données en cas de panne aval ; `max_elapsed_time: 300s` plafonne les retries puis abandonne les données, ce qui est préférable à une croissance infinie mais doit être alerté. Vérifiez les métriques de refus et de perte, et activez une file persistante si la survie à un redémarrage est exigée.
+
+Le `tail_sampling` a une contrainte d'architecture : il doit voir tous les spans d'une trace pour décider. Sur une passerelle OTel unique, cela se dimensionne facilement ; sur plusieurs réplicas derrière un load balancer naïf, les spans d'une même trace sont dispersés et chaque réplica décide sur un fragment, ce qui produit des traces incomplètes ou des décisions incohérentes. Utilisez un exportateur de type load balancing qui route par `trace_id`, ou une seule passerelle avec suffisamment de mémoire. Le tampon de décision se chiffre : à 5 000 traces par seconde, 20 spans de 500 octets et 30 secondes d'attente, il faut environ `5 000 × 30 × 20 × 500 = 1,5 Go` avant même le surcoût Go. Pour Loki et Tempo, les limites d'ingestion, la taille des chunks et la longueur maximale des requêtes protègent le backend ; un tenant qui interroge 30 jours de logs sans filtre peut monopoliser les queriers même si son volume ingéré est faible.
+
 ## 8.4 Optimiser les requêtes et les dashboards
 
 Les requêtes coûteuses sont souvent dues à des plages trop larges, des regex non ancrées, des jointures inutiles, des agrégations après filtrage tardif ou des dashboards qui interrogent trop de séries. Optimisez dans cet ordre : **réduire la plage**, **filtrer tôt avec des labels indexés**, **agréger tôt**, **pré-calculer avec des recording rules**, **mettre en cache** au niveau de Grafana ou du moteur de requête.
@@ -114,6 +144,28 @@ sum by (service) (rate(http_requests_total{env="prod",code=~"5.."}[5m]))
 Pour les dashboards : limitez les `max_data_points`, utilisez la résolution la plus grossière acceptable, évitez les panneaux qui recalculent la même requête, mutualisez les variables et préférez des `recording rules` pour les ratios et p95 stables. Pour les règles d'alerte, évitez les expressions qui scannent des jours d'historique toutes les minutes ; pré-calculez l'indicateur et évaluez sur une fenêtre courte.
 
 Testez la performance avec un jeu de requêtes réaliste et une charge simultanée ; mesurez la latence p95/p99 et le coût CPU/mémoire par requête. Un dashboard qui met 30 secondes à s'afficher pendant un incident est un dashboard qui ne sera pas utilisé. Documentez les requêtes de référence et révisez-les lors des migrations de version.
+
+### 8.4.1 Coût d'une requête, recording rules et méthode de test
+
+Une fenêtre `rate(...[5m])` avec un scrape de 15 s contient environ 20 points par série ; une fenêtre `[1m]` n'en contient que 4 et peut produire des trous ou des variations si un scrape est manqué, tandis que `[1h]` en contient 240 et multiplie le travail par 12. La règle pratique est de choisir une fenêtre d'au moins quatre intervalles de scrape, et d'utiliser `$__rate_interval` côté Grafana pour que la fenêtre s'adapte au pas du graphique. Pour les quantiles, agrégez toujours les buckets par `le` avant `histogram_quantile` ; pour les ratios, agrégez numérateur et dénominateur séparément. Un panneau qui renvoie 5 000 séries au navigateur coûte aussi cher à rendre qu'à interroger : agrégation par service, route ou code, et `max_data_points` bornent la charge.
+
+Les recording rules déplacent ce calcul hors des requêtes interactives. Par exemple :
+
+```yaml
+groups:
+  - name: http
+    interval: 30s
+    rules:
+      - record: service:http_errors:ratio5m
+        expr: |
+          sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
+          /
+          sum by (service) (rate(http_requests_total[5m]))
+```
+
+Le dashboard lit alors une série agrégée par service au lieu de recalculer le ratio sur toutes les instances, et plusieurs panneaux ou alertes partagent le même résultat. Le prix est une latence d'évaluation (ici jusqu'à 30 s) et une série enregistrée supplémentaire par label : n'enregistrez pas une règle dont personne ne lit le résultat, et vérifiez qu'elle n'explose pas la cardinalité par un `by (...)` trop fin. Une règle en échec rend la série absente ou obsolète sans casser le dashboard ; surveillez les évaluations échouées et le temps d'évaluation.
+
+Testez avec le corpus de requêtes réel des dashboards, pas avec trois requêtes de démonstration : rejouez les panneaux, les règles et les alertes sur une copie de données ou un environnement de charge, mesurez latence p95/p99, CPU, mémoire et séries scannées, puis comparez avant/après. Vérifiez aussi l'équivalence fonctionnelle (mêmes valeurs à la tolérance près pour les quantiles), déployez la recording rule avant de basculer les dashboards, et prévoyez un retour arrière. Une optimisation qui change discrètement un calcul de SLO ou de seuil d'alerte est un incident en préparation.
 
 ## 8.5 Atelier — Auditer la cardinalité et réduire le coût
 

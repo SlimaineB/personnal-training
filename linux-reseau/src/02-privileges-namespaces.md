@@ -40,6 +40,12 @@ dmesg | grep -iE 'avc: denied|apparmor="DENIED"' | tail -20
 
 `seccomp` filtre les appels système ; un profil peut interdire `mount`, `ptrace`, `bpf`, `kexec_load` ou limiter les arguments. Docker et systemd l'utilisent (`SystemCallFilter=`). Un binaire bloqué par seccomp reçoit souvent `EPERM` ou `SIGSYS` sans message applicatif clair : `strace` et les logs d'audit permettent de le confirmer.
 
+### 2.1.1 Ensembles de capabilities et portée d'un filtre seccomp
+
+Chaque processus manipule cinq ensembles : **permitted** (ce qu'il peut activer), **effective** (ce qui est vérifié à chaque appel), **inheritable** (ce qui traverse un `execve`), **bounding** (plafond jamais regagné) et **ambient** (conservé par un exécutable non privilégié). À l'exécution, le noyau combine ces ensembles avec les file capabilities en attribut étendu. Un serveur sur le port 443 sans root n'a pas besoin de setuid : `setcap cap_net_bind_service=+ep /usr/local/bin/srv` lui donne uniquement ce droit, et `CapabilityBoundingSet=` plafonne le reste. `capsh --decode=0000000000000400` décode les masques de `/proc/<pid>/status`.
+
+Un filtre **seccomp** est un programme BPF attaché au processus, hérité par `fork()` et conservé à travers `execve()` selon l'option. Le mode `filter` renvoie `EPERM`, `ENOSYS` ou tue le processus (`SECCOMP_RET_KILL_PROCESS`), tandis que `strict` n'autorise que quatre appels. Le filtre s'applique avant l'appel système : bloquer `openat` casse une application même avec des permissions POSIX correctes, d'où un durcissement par étapes (`@system-service`, puis exclusion ciblée) testé dans les logs.
+
 ## 2.2 `sudo` et délégation : donner juste ce qu'il faut
 
 `/etc/sudoers` et `/etc/sudoers.d/*` définissent qui peut exécuter quoi, en tant que qui. Une règle `user ALL=(ALL) NOPASSWD: ALL` est une clé root permanente. Préférez des commandes précises, sans édition de shell, et vérifiez toujours la syntaxe avec `visudo -c`.
@@ -51,6 +57,10 @@ sudo -u app id
 ```
 
 Une règle `deploy ALL=(root) /usr/bin/systemctl restart mon-app.service` autorise uniquement ce redémarrage. Attention aux commandes qui lancent un shell ou un éditeur (`vim`, `less`, `find -exec`) : elles permettent souvent de s'échapper. Pour donner un droit réseau ciblé, une capability sur un binaire dédié peut être plus sûre qu'une règle sudo large.
+
+### 2.2.1 Mécanique de sudo et pièges de correspondance
+
+`sudo` retient la première règle correspondante ; les fichiers `/etc/sudoers.d/` inclus par `#includedir` doivent être en mode `0440` et sans point dans leur nom. `Defaults env_reset` et `secure_path` empêchent un `PATH` contrôlé par l'appelant de substituer un binaire. Un wildcard (`/usr/bin/systemctl *`) correspond aussi aux arguments : `systemctl edit`, `link` ou `set-property` peuvent écrire un fichier ou modifier des limites, donc équivaloir à root. Un éditeur ou un pager s'échappe par `:!sh`, un `find -exec` réexécute une commande arbitraire. `sudo -l -U <user>` et `journalctl -u sudo` donnent la carte réelle des privilèges ; `-k` invalide le timestamp mémorisé.
 
 ## 2.3 Namespaces : une vue privée du système
 
@@ -74,6 +84,12 @@ sudo unshare --net -- ip link
 
 Pour les conteneurs, le runtime crée un espace root (overlayfs, bind mounts), un namespace PID, un namespace réseau avec `veth`, un cgroup et un profil seccomp/AppArmor. `podman unshare` ou `docker run --rm --privileged` modifient ces règles ; en production, refusez `--privileged`, `--pid=host`, `--network=host` sans justification.
 
+### 2.3.1 Ce que voit réellement un processus isolé
+
+`ip netns add` crée un namespace réseau et le conserve par un montage sous `/var/run/netns/<nom>` ; `ip netns exec` et `nsenter -n` le retrouvent ainsi, et `ip netns del` supprime le montage. Un namespace réseau neuf n'a qu'une `lo` `DOWN` : sans `ip link set lo up`, même `127.0.0.1` ne répond pas. Déplacer une extrémité `veth` par `ip link set <nom> netns <cible>` la fait disparaître de la source et change son `ifindex` vu dans la cible.
+
+Dans un namespace utilisateur, `/proc/self/uid_map` s'écrit `ID_interne ID_externe longueur` : `0 1000 1` mappe l'UID 0 interne sur l'UID 1000 de l'hôte. Sans `newuidmap` ni plage subordonnée dans `/etc/subuid`, un utilisateur non privilégié ne mappe que son propre UID, et les capabilities obtenues ne valent que pour ce namespace (pas de montage arbitraire de l'hôte ni de modules noyau). Les montages se propagent en mode `shared`, `slave` ou `private` : un montage dans un namespace `shared` peut fuiter chez ses pairs lors d'un `pivot_root` de conteneur.
+
 ## 2.4 Cgroups v2 : compter et limiter les ressources
 
 Les **cgroups** organisent les processus en hiérarchie et appliquent des contrôleurs : CPU, mémoire, I/O, PID, hugetlb, devices. Pour l'isolation, un namespace décrit *ce que le processus voit* ; un cgroup décrit *ce qu'il peut consommer*. `systemd` place chaque service dans un cgroup (`/sys/fs/cgroup/system.slice/<unité>.service`), ce qui permet `MemoryMax=`, `CPUQuota=`, `TasksMax=`, `IOWeight=`.
@@ -86,6 +102,12 @@ cat /sys/fs/cgroup/system.slice/mon-app.service/memory.current
 ```
 
 Les contrôleurs ne sont disponibles pour les enfants que si le parent les a activés dans `cgroup.subtree_control`. Un cgroup ne peut pas contenir de processus internes et être en même temps parent d'enfants avec contrôleurs : c'est la règle « no internal processes ». En cas de doute, vérifiez `cgroup.controllers` et `cgroup.subtree_control` avant de créer des sous-cgroupes. Le module Mémoire & cgroups du portail approfondit le contrôleur mémoire, PSI et l'OOM ; ici, retenez que l'isolation réelle combine namespaces, cgroups, capabilities, seccomp et LSM.
+
+### 2.4.1 Lire les fichiers cgroup v2 et calculer une limite
+
+En v2, `memory.max` et `memory.current` sont en octets, `memory.events` compte `oom_kill` et `high`, `pids.max` borne les tâches, et `cpu.max` s'écrit `quota période` : `50000 100000` autorise 50 ms de CPU par tranche de 100 ms, soit 0,5 cœur. `cpu.weight` règle le partage relatif et `io.max` le débit/IOPS par périphérique. `memory.pressure` et `cpu.pressure` exposent `some` et `full` sur 10/60/300 s : une pression `some` élevée signale une contention sans limite forcément atteinte.
+
+Un cgroup est aussi une unité de comptabilité : `systemd` construit une hiérarchie `slice → scope/service` (`CPUAccounting=`, `MemoryAccounting=`, `IOAccounting=`). Un processus qui double-forke hors de son cgroup n'est plus compté, d'où `KillMode=` et les scopes transitoires (`systemd-run --scope`). Pour dimensionner `MemoryMax`, prenez le RSS sous charge, ajoutez cache de pages et tampons, puis laissez une marge ; `MemoryHigh` déclenche la réclamation avant que `MemoryMax` ne provoque l'OOM.
 
 ## 2.5 Atelier pratique — cartographier et réduire les privilèges
 

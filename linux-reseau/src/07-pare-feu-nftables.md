@@ -58,6 +58,12 @@ table inet filter {
 
 Les **sets** (listes, intervalles, adresses) sont indexés en O(1) ou logarithmique et se mettent à jour sans réécrire tout le ruleset (`nft add element ...`). Les **maps** et **verdict maps** associent une clé à une valeur ou à une décision (`accept`, `drop`, `jump`), utiles pour les listes noires ou les tables de routage par source. Les **compteurs** et le logging avec `limit rate` évitent de saturer les journaux. `nft monitor trace` et `meta nftrace set 1` dans une règle permettent de tracer un paquet.
 
+### 7.1.1 Ordre réel des hooks, verdicts et atomicité
+
+Les priorités numériques fixent l'ordre dans un même hook : `raw` (-300), `conntrack` (-200), `mangle` (-150), `dstnat` (-100), `filter` (0), `security` (50), `srcnat` (100). Un paquet entrant traverse ainsi `prerouting` (où conntrack le suit et où le DNAT peut réécrire la destination), puis la décision de routage choisit `input` s'il est local ou `forward` s'il transite, avant de finir en `postrouting` pour un éventuel SNAT. Un paquet généré localement passe par `output` puis `postrouting` ; conntrack voit aussi ce flux dans `output`. Comprendre cet ordre explique pourquoi une règle de filtrage placée avant le DNAT voit l'adresse d'origine, tandis qu'une règle placée après voit l'adresse traduite selon la chaîne concernée.
+
+Un verdict `accept` termine la chaîne courante mais ne stoppe pas le parcours des autres chaînes du même hook ni des hooks suivants : seule une politique `drop` en fin de chaîne ou un `drop` explicite rejette définitivement. `nft -f` charge un fichier comme une transaction unique identifiée par une génération : si une ligne échoue, l'ancien ruleset reste actif, ce qui évite un état intermédiaire ; à l'inverse, `flush ruleset` dans la même transaction peut tout effacer si le fichier est incomplet. En production, créez une table dédiée et remplacez-la (`add table` puis `delete table` dans un fichier atomique) plutôt que de vider l'ensemble. La famille `inet` compile les règles pour IPv4 et IPv6, mais un `ip saddr` reste spécifique à IPv4 ; utilisez `meta nfproto ipv4` ou des expressions adaptées pour un filtrage réellement bi-stack.
+
 ## 7.2 Conntrack et états
 
 `conntrack` suit les connexions et permet à `ct state` d'être efficace : une règle qui n'autorise que `established,related` laisse revenir les réponses sans ouvrir de port. Les états :
@@ -78,6 +84,12 @@ sysctl net.netfilter.nf_conntrack_max 2>/dev/null
 
 **Asymétrie** : si la réponse ne repasse pas par la machine qui a vu la connexion, conntrack ne peut pas rétablir le NAT et le `forward` peut la rejeter. En multi-homing, utilisez des marques (`ct mark`, `meta mark`), des règles de routage ou évitez le NAT asymétrique.
 
+### 7.2.1 Taille, timeouts et coût mémoire de conntrack
+
+Une entrée conntrack est indexée par le tuple de la connexion (adresses, protocoles, ports, zone) et stockée dans une table de hachage ; elle contient les tuples original et traduit, l'état, les compteurs et des marqueurs. Les timeouts par défaut sont généreux : `nf_conntrack_tcp_timeout_established` vaut souvent 432 000 s (5 jours), `close` 10 s, `syn_sent` 120 s, `udp` 30 s (120 s pour un flux UDP bidirectionnel), `icmp` 30 s. Un serveur qui voit beaucoup de connexions courtes ou de scans garde donc des entrées longtemps alors que l'application a fini ; dimensionnez ces timeouts selon le trafic réel.
+
+La table a une capacité `nf_conntrack_max` (souvent 262 144 sur une machine récente) et un nombre de buckets (`hashsize`) ; quand elle est pleine, le noyau **drop** les paquets nouveaux avant même d'atteindre vos règles nftables et journalise `table full, dropping packet`. `conntrack -S` expose `insert_failed`, `early_drop` et `drop` : ces compteurs qui montent sont une alerte plus fiable que le débit. Chaque entrée coûte quelques centaines d'octets : un million d'entrées représente plusieurs centaines de Mio, à arbitrer avec la RAM. Pour les flux sans état (DNS récursif interne, load balancer en mode transparent), `notrack` évite le coût ; pour les flux à NAT, conntrack reste indispensable.
+
 ## 7.3 NAT source, destination et port forwarding
 
 Le **SNAT** réécrit l'adresse source à la sortie (`postrouting` ou `output`) ; `masquerade` choisit dynamiquement l'adresse de l'interface de sortie, utile quand l'IP publique change. Le **DNAT** réécrit la destination à l'entrée (`prerouting`), typiquement pour publier un service ou faire du port forwarding. Le suivi conntrack inverse automatiquement la réécriture dans l'autre sens.
@@ -97,6 +109,12 @@ table inet nat {
 ```
 
 Le DNAT seul ne suffit pas : il faut que la machine route vers la destination réelle, que le `forward` l'autorise et que le retour soit routé correctement. Le **hairpin NAT** (un client interne qui accède au service via l'IP publique) exige souvent une règle supplémentaire de SNAT. Les règles de NAT s'appliquent une seule fois par flux, à la création de l'entrée conntrack ; modifier une règle ne casse pas forcément les flux existants (voir `conntrack -D` avec prudence).
+
+### 7.3.1 Réécriture, ports et cas limites du NAT
+
+Quand une règle NAT s'applique, le noyau réécrit l'adresse et parfois le port, ajuste les sommes de contrôle IP/TCP/UDP de façon incrémentale et mémorise la correspondance dans l'entrée conntrack ; au retour, il applique la traduction inverse avant que le paquet n'atteigne le routage ou le filtrage local. Le premier paquet d'un flux crée la correspondance : c'est pourquoi une règle `ct state new` dans une chaîne NAT ne voit ensuite plus les paquets `established`, et pourquoi modifier le ruleset laisse les flux existants sur leur ancienne traduction. `conntrack -D` casse donc les flux actifs ; préférez une purge ciblée et planifiée.
+
+`masquerade` choisit l'adresse de l'interface de sortie et alloue un port source dans la plage des ports éphémères ; en cas de collision de tuple, le noyau essaie un autre port. `snat to <ip>` fige l'adresse, utile quand la sortie doit être stable (allowlist distante), mais échoue si l'interface ou l'adresse change. Un retour mal routé est le piège principal : avec un DNAT vers un serveur interne, le serveur doit renvoyer sa réponse via le routeur NAT, sinon conntrack ne voit jamais le paquet retour et la connexion reste bloquée. Le hairpin ajoute un SNAT pour forcer ce retour par le routeur et éviter que le serveur réponde directement au client interne. En IPv6, le NAT est généralement évité au profit de préfixes routés et de NPTv6 pour la traduction de préfixe ; en IPv4, gardez la table NAT dans une chaîne `prerouting`/`postrouting` distincte du filtrage pour la lisibilité.
 
 ## 7.4 TP 5 — Filtrer et NATer un réseau de namespaces
 

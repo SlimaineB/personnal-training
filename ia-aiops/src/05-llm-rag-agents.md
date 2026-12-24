@@ -28,6 +28,12 @@ Un appel LLM en production n'est pas seulement `prompt → texte`. Le flux typiq
 
 **Prompt système et données** : séparez les instructions de la politique, la tâche et les preuves. Le prompt système n'est pas un coffre-fort : n'y mettez jamais de secrets et considérez qu'il peut être divulgué. Les documents, logs, tickets et sorties d'outils sont des **données non fiables** : délimitez-les, étiquetez leur source, et ne laissez pas leur contenu devenir une instruction. La défense réelle est architecturale (permissions, outils bornés, validation des sorties), pas une phrase magique dans le prompt.
 
+### 5.1.1 Validation, reprises et défaillances d'un appel LLM
+
+Un appel LLM peut échouer de quatre façons distinctes : indisponibilité ou timeout du service, réponse syntaxiquement invalide, réponse valide mais qui viole la politique (citation inexistante, champ hors enum, longueur excessive), ou réponse correcte mais trop coûteuse ou lente. Chacune appelle une réaction différente. Acquittez le coût et la latence même en cas d'échec ; un retry ne doit pas être déclenché par une réponse politiquement refusée ni par une erreur d'authentification. Séparez les retries **bornés** (2 ou 3 tentatives avec backoff exponentiel et jitter) des replis : message dégradé, modèle plus petit, réponse « impossible de conclure » avec les sources consultées. Fournissez l'erreur de schéma au modèle dans la seconde tentative, mais plafonnez la boucle et journalisez la dernière sortie invalide pour l'évaluation.
+
+Le **streaming** améliore la latence perçue mais complique la validation : un JSON partiel ne peut pas être validé avant la fin, et un client qui interrompt la connexion peut laisser une action commencée. Pour une action ou une sortie structurée, préférez une réponse complète validée avant exécution ; pour un affichage interactif, streamez le texte mais marquez l'état « non validé ». Enfin, rendez les requêtes idempotentes : un retry après timeout peut avoir déjà produit un effet. Une clé d'idempotence, un journal et une vérification de l'état avant de rejouer évitent les doubles tickets ou remboursements.
+
 ## 5.2 RAG : récupérer avant de générer
 
 Le **RAG** (Retrieval-Augmented Generation) répond à partir de documents récupérés. Ses avantages : fraîcheur (index mis à jour sans réentraîner le modèle), traçabilité (citations), contrôle d'accès par document. Ses limites : si le bon document n'est pas récupéré, le modèle ne peut pas répondre correctement ; s'il récupère un document piégé ou hors périmètre, il peut être manipulé ou fuiter. Séparez toujours l'évaluation de la **récupération** et celle de la **génération**.
@@ -42,6 +48,25 @@ Pipeline :
 6. **Génération** : le modèle répond uniquement à partir des extraits fournis, cite les `source_id`/sections, refuse si les extraits ne suffisent pas. Validez le schéma, les citations (les IDs cités existent-ils ?), les liens, la longueur.
 
 **Indexation et sécurité** : un index est une copie de données sensibles ; chiffrez-le, isolez les tenants, contrôlez les écritures (un attaquant qui peut écrire un document peut empoisonner les réponses), journalisez les accès. Les embeddings ne sont pas anonymes. Un document obsolète ou supprimé doit être retiré de l'index (politique de version, TTL, réindexation) ; sinon le RAG répond avec des runbooks périmés.
+
+### 5.2.1 Entonnoir de récupération, chunking et métriques
+
+Pensez la récupération comme un **entonnoir** avec un budget de latence et de contexte. Exemple réaliste : la requête interroge BM25 (top 50) et l'index vectoriel (top 50), déduplique à environ 60 candidats, un reranker en retient 10, et 4 à 6 chunks partent dans le prompt. L'embedding de la requête coûte quelques dizaines de millisecondes, la recherche ANN quelques dizaines, le rerank croît avec le nombre de candidats et la longueur de chaque paire : passer de 20 à 200 candidats peut multiplier le coût du rerank par dix sans améliorer le rappel si le bon document était déjà dans les 20 premiers. Le budget de contexte contraint le nombre et la taille des chunks : avec 4 000 tokens disponibles pour les preuves et des chunks de 600 tokens, vous en placez au plus six. Moins de chunks mais mieux classés battent souvent un top-20 bruité qui dilue l'attention et augmente le coût.
+
+Le **chunking** a un coût mesurable. Découper 1 000 tokens en morceaux de 400 avec 15 % de chevauchement produit environ trois chunks contenant 1 180 tokens utiles, soit 18 % de stockage et de coût d'embedding en plus, et fait remonter plusieurs fois le même passage dans le top-k. À l'inverse, un chunk de 100 tokens perd les titres, les conditions préalables et les références croisées. Conservez le titre, la section et la version dans les métadonnées de chaque chunk ; dédupliquez les quasi-doublons avant l'indexation ; appliquez les ACL **avant** de couper le top-k, sinon les documents interdits consomment des places et faussent le rappel. La fraîcheur se mesure aussi : temps entre la modification d'un document et sa disponibilité dans l'index, et taux de documents supprimés encore présents.
+
+Deux métriques ne se confondent pas : `recall@k` indique si le bon document est parmi les k premiers, indépendamment de l'ordre ; le **MRR** (*mean reciprocal rank*) valorise le rang du premier bon résultat (1 si premier, 0,5 si deuxième). Un système peut avoir un bon recall@10 mais un mauvais MRR, ce qui laisse le rerank et le budget de contexte faire le tri. Le script suivant calcule ces deux mesures sur deux requêtes jouet ; dans le TP, remplacez les identifiants par vos questions réelles et évaluez avant de régler l'index.
+
+```python
+def retrieval_metrics(ranked, expected, k=5):
+    top = ranked[:k]
+    rank = ranked.index(expected) + 1 if expected in ranked else None
+    return {"recall@k": expected in top, "mrr": round(1 / rank, 3) if rank else 0.0}
+
+for ranked, expected in [(["a", "b", "c", "d", "e"], "c"),
+                         (["a", "b", "d", "e", "f"], "z")]:
+    print(retrieval_metrics(ranked, expected))
+```
 
 ## 5.3 Agents, outils et MCP
 
@@ -63,6 +88,12 @@ Un exemple de schéma d'appel d'outil :
 ```
 
 Le code vérifie que `service` existe dans l'inventaire, que `window` est borné, que l'utilisateur a accès à ce service et que l'outil est autorisé dans le profil de l'agent. Le modèle ne voit jamais le jeton de la base de métriques ; l'outil exécute la requête côté serveur et renvoie un résumé filtré.
+
+### 5.3.1 Boucle d'agent : terminaison, erreurs et idempotence
+
+Une boucle d'agent doit être un automate borné, pas une conversation sans fin. Définissez un état initial (objectif, identité, budget), une étape de proposition, une validation **avant** exécution (outil autorisé, schéma des arguments, périmètre, quotas), une exécution avec timeout et identifiant d'idempotence, puis une observation nettoyée et tronquée avant de la remettre dans le contexte. Les conditions d'arrêt sont explicites : nombre maximal d'étapes (par exemple 8), budget de tokens, durée murale, nombre d'erreurs consécutives, ou détection d'une action répétée à l'identique. Sans ces bornes, un outil qui répond « aucune donnée » peut provoquer une recherche en boucle et une facture proportionnelle. Un agent qui ne peut pas conclure doit pouvoir rendre un état d'échec utile : « preuve insuffisante, outils essayés, dernière erreur », plutôt qu'inventer une cause.
+
+Les erreurs d'outils se traitent selon la nature de l'opération. Une lecture (`get_metric`, `search_logs`) peut être retentée avec backoff si l'erreur est un timeout ou un 5xx temporaire ; une écriture (`restart_service`, `open_ticket`) ne doit pas être rejouée à l'aveugle sans clé d'idempotence ni vérification de l'état. Séparez les erreurs 4xx (arguments invalides, accès refusé) des erreurs transitoires et renvoyez au modèle un message structuré et court, sans dump de secrets. Journez chaque étape avec l'identifiant d'appel, l'outil, les arguments hachés ou résumés, la décision de politique, la durée, le résultat tronqué et toute approbation. Ce journal permet d'expliquer une action trois semaines plus tard, de détecter un agent détourné par une injection et de reconstituer un incident sans conserver de données sensibles en clair.
 
 ## 5.4 TP 4 — RAG local évaluable avec citations
 
@@ -140,7 +171,7 @@ print("recall@2 moyen:", round(hits / len(QUERIES), 3))
 
 **Résultat attendu** : les trois questions retrouvent le bon runbook dans le top 2 ; un mot-clé retiré fait chuter le score ; une question hors corpus produit un score faible et doit être refusée plutôt que forcée. Le script ne génère pas de texte : il prépare le prompt avec citations et permet d'évaluer le retriever indépendamment du modèle.
 
-**Critères de réussite** : jeu de questions écrit avant le réglage, recall@k mesuré, seuil de refus discuté, prompt avec extraits délimités et citations, et conscience que la récupération d'un document ne garantit pas une réponse fidèle ni sûre (voir modules 7 et 8).
+**Critères de réussite** : jeu de questions écrit avant le réglage, recall@k mesuré, seuil de refus discuté, prompt avec extraits délimités et citations, et conscience que la récupération d'un document ne garantit pas une réponse fidèle ni sûre (voir modules 7 et 8). Le TP évalue un retriever TF-IDF, sensible aux mots-clés et insensible aux synonymes distants ou à la négation : un bon score sur cinq documents ne prouve pas la qualité sur un wiki réel où des passages proches partagent le même vocabulaire. Ajoutez une recherche vectorielle, des questions reformulées et séparez recall@k de la fidélité générée.
 
 ## 5.5 Quiz
 

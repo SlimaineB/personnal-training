@@ -730,6 +730,26 @@ build-backend = &quot;hatchling.build&quot;
 </tbody>
 </table></div>
 <p>Pour les bibliothèques, utilisez <code>uv init --lib</code> et le layout <code>src/</code>. Pour un script jetable, <code>uv init --script</code> et les dépendances inline (PEP 723) permettent un fichier autonome avec un en-tête <code># /// script</code>. Pour un monorepo, les <strong>workspaces</strong> uv déclarent plusieurs paquets dans un même lock : <code>[tool.uv.workspace] members = ["packages/*"]</code>, puis <code>uv sync --all-packages</code>. Les workspaces réduisent les versions divergentes mais ajoutent de la complexité : ne les adoptez que lorsque plusieurs paquets partagent réellement des dépendances et un cycle de release.</p>
+<h3 id="111-ce-que-uv-sync-fait-reellement-et-comment-diagnostiquer-une-resolution">1.1.1 Ce que <code>uv sync</code> fait réellement et comment diagnostiquer une résolution</h3>
+<p>La résolution et la synchronisation sont deux phases distinctes qu'il faut savoir séparer mentalement. La <strong>résolution</strong> part des contraintes de <code>pyproject.toml</code>, interroge les métadonnées de l'index, choisit une version pour chaque paquet direct et transitif, puis écrit le résultat dans <code>uv.lock</code>. Si deux contraintes sont incompatibles (par exemple <code>pydantic&gt;=2.8,&lt;3</code> dans votre projet et une bibliothèque qui exige <code>pydantic&lt;2.7</code>), la résolution échoue avant toute installation avec un graphe de dépendances expliquant le conflit. La <strong>synchronisation</strong> lit le lock et rend <code>.venv</code> conforme : elle crée ou met à jour <code>pyvenv.cfg</code>, relie l'interpréteur de base, installe les wheels dans <code>site-packages</code> en réutilisant le cache (souvent par lien physique ou reflink) et retire les paquets qui ne sont plus dans le lock.</p>
+<p>Le lock enregistre la source, les hashes des archives et des wheels, et des marqueurs (<code>sys_platform</code>, version de Python) qui donnent le même graphe sur Linux, macOS et Windows ; il peut donc contenir plusieurs entrées pour un même paquet. <code>uv sync --locked</code> échoue si le lock n'est pas cohérent avec <code>pyproject.toml</code>, <code>--frozen</code> l'utilise tel quel sans le vérifier et <code>uv run</code> synchronise implicitement par défaut. En CI, <code>--locked</code> détecte un <code>pyproject.toml</code> modifié sans <code>uv lock</code> au lieu de le corriger silencieusement ; <code>--no-sync</code> est réservé à un environnement déjà synchronisé.</p>
+<p>Pour diagnostiquer, affichez l'arbre effectif avec <code>uv tree</code>, vérifiez la cohérence avec <code>uv lock --check</code>, puis exécutez une commande sans resynchroniser pour confirmer l'environnement courant.</p>
+<pre><code class="language-bash">uv tree
+uv lock --check
+uv sync --locked --no-dev
+uv run --no-sync python -c &quot;import sys, pydantic; print(sys.prefix, pydantic.__version__)&quot;
+uv cache dir
+</code></pre>
+<p>Sous <code>uv run</code>, <code>sys.prefix</code> pointe vers le <code>.venv</code> du projet et <code>sys.base_prefix</code> vers l'interpréteur qui a servi à le créer ; hors environnement virtuel, les deux valeurs sont égales. Ce détail permet de distinguer un vrai problème de dépendance d'un simple lancement avec le mauvais interpréteur, cause fréquente de « ça marche dans mon terminal mais pas dans le job CI ». Le script suivant montre les trois informations à relever avant tout diagnostic : interpréteur, préfixes et chemins <code>site-packages</code> effectivement utilisés.</p>
+<pre><code class="language-python">import sys
+from pathlib import Path
+
+print(f&quot;executable={Path(sys.executable).name}&quot;)
+print(f&quot;prefix={Path(sys.prefix).name}&quot;)
+print(f&quot;base_prefix={Path(sys.base_prefix).name}&quot;)
+print(f&quot;venv_actif={sys.prefix != sys.base_prefix}&quot;)
+print(f&quot;site_packages={[p for p in sys.path if 'site-packages' in p or 'dist-packages' in p][:2]}&quot;)
+</code></pre>
 <h2 id="12-dependances-versions-et-reproductibilite">1.2 Dépendances, versions et reproductibilité</h2>
 <p>Déclarez des bornes raisonnables (<code>pydantic&gt;=2.8,&lt;3</code>) plutôt que des versions exactes dans <code>pyproject.toml</code>, et laissez le lock fixer les versions exactes. Pour une application déployée, le lock est la référence ; pour une bibliothèque publiée, des bornes larges mais testées évitent de bloquer les utilisateurs. Les extras (<code>[project.optional-dependencies]</code>) séparent les fonctionnalités optionnelles (par exemple <code>s3</code>, <code>dev</code>, <code>docs</code>), tandis que les groupes de dépendances (<code>[dependency-groups]</code>) sont destinés au développement et ne sont pas installés par les utilisateurs de la bibliothèque.</p>
 <p>Attention aux pièges classiques : installer un paquet avec <code>pip</code> dans le <code>.venv</code> géré par uv sans mettre à jour le lock ; modifier <code>pyproject.toml</code> à la main puis oublier <code>uv lock</code> ; committer <code>.venv/</code> ; utiliser <code>--no-sync</code> en CI et tester avec des versions différentes ; dépendre d'un index privé sans le déclarer dans <code>[[tool.uv.index]]</code> ; ou accepter une dépendance transitives sans licence compatible. Vérifiez les licences et les vulnérabilités dans la CI, et épinglez les versions de Python dans <code>.python-version</code> et dans la CI.</p>
@@ -742,10 +762,49 @@ uv run pytest
 uv build
 </code></pre>
 <p>En Docker, copiez d'abord <code>pyproject.toml</code> et <code>uv.lock</code>, installez uv, exécutez <code>uv sync --frozen --no-install-project</code>, copiez le code, puis <code>uv sync --frozen</code>. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (<code>--no-group dev</code>, <code>--no-editable</code>, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.</p>
+<h3 id="121-pourquoi-les-wheels-et-les-hashes-rendent-le-build-reproductible">1.2.1 Pourquoi les wheels et les hashes rendent le build reproductible</h3>
+<p>Un lock reproductible ne fixe pas seulement des numéros de version : il fixe aussi la provenance et l'intégrité des artefacts. Une <strong>wheel</strong> (<code>*.whl</code>) est une archive précompilée dont le nom encode l'implémentation Python, la version, l'ABI et la plateforme (<code>cp312-cp312-manylinux_2_17_x86_64</code>) ; son installation est rapide et ne nécessite pas de compilateur. Un <strong>sdist</strong> (<code>*.tar.gz</code>) contient les sources ; s'il n'existe pas de wheel compatible, uv le télécharge puis tente un build local, ce qui exige un compilateur, des en-têtes système et peut échouer ou produire un binaire différent selon la machine. C'est pour cette raison qu'un pipeline qui fonctionne sur un poste avec gcc peut échouer dans une image Docker minimale : le problème n'est pas Python mais l'absence de wheel pour la plateforme cible.</p>
+<p>Les hashes détectent une archive modifiée ou une réponse d'index inattendue ; ils ne garantissent ni l'absence de vulnérabilité, ni la qualité du paquet. Déclarez un index de confiance explicite et ne mélangez pas les sources sans règles de priorité claires. En cas de cache suspect, comparez <code>uv cache dir</code>, videz le cache concerné et relancez <code>uv sync --locked</code> ; ne désactivez pas le lock pour « que ça passe ».</p>
 <h2 id="13-outillage-integre-et-conventions-de-depot">1.3 Outillage intégré et conventions de dépôt</h2>
 <p>Un dépôt sain contient au minimum : <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>, <code>README.md</code>, un <code>.gitignore</code> excluant <code>.venv/</code>, <code>__pycache__/</code>, <code>.pytest_cache/</code>, <code>.mypy_cache/</code>, <code>.ruff_cache/</code>, <code>dist/</code> et les secrets locaux ; un dossier <code>src/&lt;paquet&gt;/</code> ; un dossier <code>tests/</code> ; un fichier de configuration de pré-commit ou des hooks CI. Les noms de paquets sont en <code>snake_case</code>, les modules aussi ; les classes en <code>PascalCase</code>, les fonctions et variables en <code>snake_case</code>, les constantes en <code>MAJ_CASE</code>. Évitez les modules fourre-tout (<code>utils.py</code>), les imports circulaires et les effets de bord à l'import.</p>
 <p><strong>ruff</strong> remplace flake8, isort, pyupgrade et une partie de pylint : lint rapide et formatage cohérent. <strong>pyright</strong> (ou mypy) vérifie les types ; commencez en mode standard sur <code>src/</code>, puis durcissez les modules critiques avec <code>strict</code>. <strong>pre-commit</strong> exécute lint, format, vérification de secrets et tests rapides avant chaque commit ; en CI, exécutez les mêmes outils pour ne pas dépendre de la discipline locale. <strong>pytest</strong> reste le standard de test, mais <code>unittest</code> de la bibliothèque suffit pour des scripts sans dépendance.</p>
 <p>Un point d'entrée déclaré dans <code>[project.scripts]</code> permet d'installer une commande (<code>order-pipeline</code>) qui appelle une fonction <code>main()</code>. La fonction <code>main()</code> doit être mince : parser les arguments, charger la configuration, appeler la logique métier, gérer les erreurs et retourner un code de sortie. Le module <code>cli.py</code> ne contient pas la logique de calcul ; il l'orchestre. Cette séparation facilite les tests et permet de réutiliser le pipeline depuis une API, un job ou un notebook.</p>
+<h3 id="131-ce-que-fait-linterpreteur-au-moment-dun-import">1.3.1 Ce que fait l'interpréteur au moment d'un import</h3>
+<p>Un <code>import</code> n'ouvre pas le fichier à chaque fois : Python cherche d'abord le nom dans <code>sys.modules</code>, un cache de modules déjà chargés. S'il n'y est pas, il parcourt <code>sys.meta_path</code> (dont le <code>PathFinder</code> standard), inspecte <code>sys.path</code> dans l'ordre, puis exécute le module une seule fois et l'inscrit dans <code>sys.modules</code>. C'est pour cela qu'un module qui lit une variable d'environnement ou ouvre une connexion au niveau supérieur ne le fait qu'une fois par processus, et que modifier un fichier pendant l'exécution ne change pas l'objet déjà importé sans <code>importlib.reload</code>. En contrepartie, un import circulaire ou un effet de bord à l'import crée des états partiels difficiles à reproduire en test. Le layout <code>src/</code> protège aussi de la collision entre le dossier courant et le paquet installé : sans lui, <code>python</code> peut importer un dossier local homonyme au lieu de la distribution. Les fichiers <code>__pycache__/*.pyc</code> contiennent du bytecode indexé par version de Python et invalidé selon la date et la taille de la source ; ne les versionnez pas et ne les copiez pas entre environnements.</p>
+<p>Le script suivant matérialise le cache <code>sys.modules</code> : après modification du fichier sur disque, un nouvel <code>import</code> renvoie le même objet, et seul un <code>reload</code> relit la source. Il montre aussi l'origine résolue par l'importeur, information précieuse quand un paquet installé masque un module local.</p>
+<pre><code class="language-python">import importlib
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    pkg = root / &quot;demo_pkg&quot;
+    pkg.mkdir()
+    (pkg / &quot;__init__.py&quot;).write_text(&quot;VERSION = 'v1'\n&quot;, encoding=&quot;utf-8&quot;)
+    (pkg / &quot;mod.py&quot;).write_text(&quot;VALUE = 1\n&quot;, encoding=&quot;utf-8&quot;)
+    sys.path.insert(0, str(root))
+    try:
+        first = importlib.import_module(&quot;demo_pkg.mod&quot;)
+        spec = importlib.util.find_spec(&quot;demo_pkg.mod&quot;)
+        assert spec is not None and spec.origin is not None
+        origin = Path(spec.origin).relative_to(root).as_posix()
+        (pkg / &quot;mod.py&quot;).write_text(&quot;VALUE = 2\n&quot;, encoding=&quot;utf-8&quot;)
+        cached = importlib.import_module(&quot;demo_pkg.mod&quot;)
+        valeur_cachee = cached.VALUE
+        reloaded = importlib.reload(cached)
+        print(f&quot;origine={origin} meme_objet={first is cached}&quot;)
+        print(f&quot;valeur_cachee={valeur_cachee} apres_reload={reloaded.VALUE}&quot;)
+    finally:
+        sys.path.remove(str(root))
+        sys.modules.pop(&quot;demo_pkg.mod&quot;, None)
+        sys.modules.pop(&quot;demo_pkg&quot;, None)
+</code></pre>
+<p>En cas de conflit d'import, <code>python -c "import module; print(module.__file__)"</code> et <code>sys.path</code> disent immédiatement quel fichier est chargé ; un paquet installé en mode éditable pointe vers <code>src/</code> via un fichier <code>.pth</code> ou un finder PEP 660, donc après ajout d'un nouveau module il faut parfois relancer l'outil ou invalider les caches.</p>
+<h3 id="132-du-build-backend-a-la-wheel-verifier-lartefact-reel">1.3.2 Du build backend à la wheel : vérifier l'artefact réel</h3>
+<p><code>uv build</code> ne compile pas votre code Python en binaire : il crée un environnement de build isolé, installe le backend déclaré dans <code>[build-system]</code> (par exemple <code>hatchling</code>), puis lui demande de produire une <strong>wheel</strong> et un <strong>sdist</strong>. La wheel est une archive ZIP contenant les modules du paquet, les métadonnées <code>*.dist-info/METADATA</code>, les dépendances, le <code>RECORD</code> avec les hashes et les points d'entrée générés depuis <code>[project.scripts]</code>. Le sdist contient les sources et doit pouvoir être reconstruit dans un environnement propre ; c'est lui qui vérifie que les fichiers non Python (templates, SQL, données) sont bien déclarés dans le paquet. Un backend qui n'inclut pas un dossier de données produit une wheel qui passe les tests depuis le dépôt mais échoue une fois installée : testez toujours <code>uv build</code> puis <code>uv pip install dist/*.whl</code> dans un <code>.venv</code> neuf.</p>
+<p>Les métadonnées de version et de compatibilité comptent autant que le code. <code>requires-python = "&gt;=3.11"</code> empêche <code>uv sync</code> d'installer le projet sur Python 3.10 ; une dépendance qui n'a pas de wheel pour la plateforme cible déclenche un build source, source d'échecs en CI. <code>version</code> doit être statique ou dérivée d'un fichier unique avec le plugin de version du backend, jamais recopiée à la main dans plusieurs fichiers. Pour un monorepo, chaque paquet du workspace produit sa propre wheel et ses versions doivent rester cohérentes. Enfin, vérifiez le contenu de l'artefact (<code>unzip -l dist/*.whl</code>) avant publication : un fichier <code>*.pyc</code>, un <code>.env</code> ou un secret embarqué dans le paquet ne se répare pas après publication, il faut révoquer le secret et publier une nouvelle version.</p>
 <h2 id="14-tp-1-initialiser-un-projet-uv-et-une-cli-minimale">1.4 TP 1 — Initialiser un projet uv et une CLI minimale</h2>
 <p><strong>Objectif</strong> : créer un projet <code>task-cli</code>, ajouter une commande, comprendre le lock et exécuter un premier script typé.</p>
 <p><strong>Étape 1 — commandes</strong> :</p>
@@ -868,6 +927,52 @@ def parse_status(raw: str) -&gt; Status:
 <li><strong><code>Final</code></strong> indique qu'une variable ou un attribut ne doit pas être réassigné ; le vérificateur le contrôle.</li>
 </ul>
 <p>Pour les structures de données, distinguez <code>tuple[int, str]</code> (hétérogène, longueur fixe), <code>tuple[int, ...]</code> (homogène), <code>list[int]</code> (mutable) et <code>Sequence[int]</code> (interface de lecture). Préférez <code>Sequence</code>, <code>Iterable</code>, <code>Mapping</code> dans les paramètres quand vous ne modifiez pas la collection : l'appelant peut passer une liste, un tuple ou une vue, et le contrat exprime mieux l'intention.</p>
+<h3 id="211-ce-que-le-verificateur-deduit-vraiment-et-ce-qui-echappe-aux-annotations">2.1.1 Ce que le vérificateur déduit vraiment, et ce qui échappe aux annotations</h3>
+<p>Le vérificateur propage les types à partir des annotations et des opérations qu'il comprend. Le <strong>rétrécissement</strong> (<em>narrowing</em>) intervient après <code>if value is not None:</code>, <code>if isinstance(raw, str):</code> ou un <code>match</code> sur un littéral : dans la branche vraie le type est restreint, dans la branche fausse il sort de l'union. Un test sur le contenu (<code>if raw:</code>) ne change pas le type statique d'un <code>str</code>, seulement sa vérité à l'exécution. Un <code>dict[str, int]</code> reste typé <code>int</code> à l'accès même après <code>if key in mapping:</code> : <code>mapping[key]</code> peut toujours lever <code>KeyError</code>, et <code>mapping.get(key)</code> renvoie <code>int | None</code>. Le typage ne remplace donc jamais la validation de présence et de valeur.</p>
+<p>Une valeur <code>Any</code> désactive localement la vérification dans les deux sens : elle est compatible avec tous les types à l'entrée comme à la sortie. Une fonction qui retourne <code>Any</code> (par exemple après <code>json.loads</code>) contamine toutes les variables qu'elle alimente ; les erreurs réapparaissent alors à l'exécution, loin de la frontière. À l'inverse, <code>object</code> est le type le plus large mais sûr : on ne peut presque rien faire dessus sans <code>isinstance</code> ou un protocole, ce qui force le rétrécissement. Quand vous hésitez entre <code>Any</code> et <code>object</code> pour une entrée inconnue, choisissez <code>object</code> puis validez explicitement ; vous transformerez une erreur silencieuse en erreur localisée. Pour inspecter ce que le vérificateur croit savoir, mypy et pyright reconnaissent <code>reveal_type(x)</code> (qui n'est pas exécutable tel quel) et <code>typing_extensions.assert_type</code> sert d'assertion statique dans les tests de typage.</p>
+<p>Les annotations restent des métadonnées à l'exécution : sans <code>from __future__ import annotations</code>, elles sont évaluées à la définition ; avec l'import futur, elles deviennent des chaînes et <code>typing.get_type_hints</code> résout les noms à la demande. C'est ce mécanisme qui permet les références circulaires et que Pydantic utilise pour reconstruire les types lors de la validation. Le script ci-dessous montre les deux visages : des annotations résolues par <code>get_type_hints</code>, et une fonction annotée <code>int</code> qui accepte pourtant une chaîne au runtime.</p>
+<pre><code class="language-python">from __future__ import annotations
+
+from typing import Literal, get_type_hints
+
+Status = Literal[&quot;pending&quot;, &quot;paid&quot;]
+
+
+def double(x: int) -&gt; int:
+    return x * 2
+
+
+def parse_status(raw: str) -&gt; Status:
+    if raw in (&quot;pending&quot;, &quot;paid&quot;):
+        return raw  # type: ignore[return-value]
+    raise ValueError(f&quot;statut inconnu: {raw!r}&quot;)
+
+
+print(f&quot;annotations_brutes={double.__annotations__}&quot;)
+print(f&quot;annotations_resolues={get_type_hints(double)}&quot;)
+print(f&quot;sans_controle_runtime={double('3')!r}&quot;)
+print(f&quot;statut={parse_status('paid')}&quot;)
+</code></pre>
+<h3 id="212-newtype-et-typeddict-des-contrats-statiques-sans-validation-runtime">2.1.2 NewType et TypedDict : des contrats statiques sans validation runtime</h3>
+<p>Deux types riches donnent une fausse impression de sécurité s'ils sont mal compris. <code>NewType("OrderId", str)</code> ne crée pas une classe ni un validateur : à l'exécution, <code>OrderId(x)</code> renvoie <code>x</code> tel quel, et <code>OrderId</code> est une fonction d'identité avec des métadonnées. Le gain est purement statique : mypy refusera de passer un <code>str</code> quelconque là où un <code>OrderId</code> est attendu, mais le constructeur n'interdit ni chaîne vide ni format invalide. Placez donc la validation dans une vraie fabrique (<code>parse_order_id(raw: str) -&gt; OrderId</code>) qui vérifie le format puis retourne <code>NewType</code> ; sinon la garantie s'arrête au premier <code>cast</code> ou import non typé.</p>
+<p><code>TypedDict</code> n'est pas une classe validante non plus : à l'exécution, une valeur annotée <code>OrderRow</code> reste un <code>dict</code> ordinaire. Un dictionnaire sans la clé obligatoire se construit sans erreur ; l'oubli se manifeste plus tard par un <code>KeyError</code>. Ses métadonnées <code>__required_keys__</code> et <code>__total__</code> servent surtout aux outils et aux générateurs de schéma. Pour des données venant d'un fichier ou d'une API, validez la présence et le type des clés explicitement, ou passez par Pydantic ; gardez <code>TypedDict</code> pour décrire un dictionnaire construit et maîtrisé à l'intérieur du programme.</p>
+<pre><code class="language-python">from typing import NewType, TypedDict
+
+OrderId = NewType(&quot;OrderId&quot;, str)
+
+
+class OrderRow(TypedDict):
+    id: str
+    amount_cents: int
+
+
+raw = &quot;o-1&quot;
+order_id = OrderId(raw)
+incomplete: OrderRow = {&quot;id&quot;: &quot;o-1&quot;}  # le vérificateur signale la clé manquante
+print(f&quot;identite_runtime={order_id is raw} type={type(order_id).__name__}&quot;)
+print(f&quot;cles_obligatoires={sorted(OrderRow.__required_keys__)}&quot;)
+print(f&quot;cle_absente_runtime={'amount_cents' in incomplete}&quot;)
+</code></pre>
 <h2 id="22-generiques-protocoles-et-fonctions-surchargees">2.2 Génériques, protocoles et fonctions surchargées</h2>
 <p>Un <strong>générique</strong> factorise un code sur des types tout en conservant l'information : <code>def first(items: Sequence[T]) -&gt; T</code>. Un <strong><code>TypeVar</code></strong> déclare le type variable ; avec <code>from __future__ import annotations</code>, il peut être utilisé dans les annotations. Un <strong><code>Protocol</code></strong> définit un type structurel : tout objet qui possède les méthodes/attributs requis est compatible, sans héritage explicite. C'est idéal pour découpler la logique d'une implémentation concrète (lecteur de fichier, client HTTP, dépôt de données) et pour les tests.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -907,10 +1012,67 @@ def load_all(repo: Repository[T], keys: Iterable[str]) -&gt; list[T]:
 </code></pre>
 <p><code>@overload</code> sert quand le type de retour dépend du type d'entrée (par exemple <code>parse(x: str) -&gt; int</code> et <code>parse(x: bytes) -&gt; int</code> ou un retour <code>None</code> selon un littéral booléen). Utilisez-le avec parcimonie : une fonction qui nécessite cinq surcharges est souvent le signe d'une API à repenser. Pour les unions, préférez un <strong>type discriminé</strong> (<code>{"kind": "card", ...}</code> avec <code>Literal</code>) à des unions ambiguës ; Pydantic et les <code>match</code>/<code>case</code> Python 3.10+ rendent ce style très lisible.</p>
 <p>La <strong>variance</strong> explique pourquoi <code>list[int]</code> n'est pas un <code>list[object]</code> (une liste mutable peut être modifiée), alors que <code>Sequence[int]</code> est compatible avec <code>Sequence[object]</code> (lecture seule). En pratique, utilisez des types immuables ou des interfaces de lecture dans les paramètres pour éviter les erreurs subtiles ; ne marquez <code>TypeVar(..., covariant=True)</code> que lorsque vous maîtrisez le contrat.</p>
+<h3 id="221-protocoles-structure-statique-verification-runtime-incomplete">2.2.1 Protocoles : structure statique, vérification runtime incomplète</h3>
+<p>Un <code>Protocol</code> décrit une interface par sa forme : un objet est compatible s'il possède les méthodes et attributs annoncés, avec des signatures compatibles. C'est du <strong>typage structurel</strong> ; l'implémentation n'a pas besoin d'hériter du protocole, ce qui permet d'adapter des classes existantes ou des objets de test sans les modifier. Le vérificateur contrôle les signatures et la variance des paramètres de méthode, mais Python ne le fait pas à l'exécution. Décorer un protocole avec <code>@runtime_checkable</code> autorise <code>isinstance</code> et <code>issubclass</code> (pour les protocoles sans membres de données), mais cette vérification ne contrôle que la <strong>présence</strong> de l'attribut : une méthode <code>close(self, force: bool)</code> satisfait un <code>SupportsClose.close(self)</code> aux yeux de <code>isinstance</code>, même si l'appel échouera ou se comportera mal. N'utilisez donc <code>runtime_checkable</code> que pour un filtrage grossier, jamais comme validation de schéma ; pour une vérification runtime complète, préférez une classe abstraite (<code>ABC</code>) ou une validation explicite des entrées. Un protocole ne s'instancie pas et ne doit pas contenir de logique ; les méthodes par défaut y sont possibles mais compliquent le contrat, préférez les placer dans une classe de base ou un helpers.</p>
+<pre><code class="language-python">from typing import Protocol, runtime_checkable
+
+
+@runtime_checkable
+class SupportsClose(Protocol):
+    def close(self) -&gt; None: ...
+
+
+class Socket:
+    def close(self) -&gt; None:
+        print(&quot;fermeture socket&quot;)
+
+
+class Broken:
+    def close(self, force: bool) -&gt; None:
+        print(&quot;fermeture forcee&quot;, force)
+
+
+socket, broken = Socket(), Broken()
+print(f&quot;socket_compatible={isinstance(socket, SupportsClose)}&quot;)
+print(f&quot;broken_compatible_runtime={isinstance(broken, SupportsClose)}&quot;)
+print(f&quot;appel_broken={broken.close(True)}&quot;)
+</code></pre>
+<p>Le second <code>isinstance</code> renvoie <code>True</code> alors que la signature diffère : c'est au vérificateur statique de refuser l'affectation, pas à Python à l'exécution. Autre conséquence de la variance des callbacks : un paramètre <code>Callable[[Dog], None]</code> n'accepte pas une fonction <code>Callable[[Animal], None]</code> selon les règles de contravariance ; les vérificateurs appliquent ces règles pour éviter qu'une fonction supposant un animal précis reçoive un autre animal.</p>
+<h3 id="222-paramspec-et-typeguard-outils-pour-les-decorateurs-et-le-retrecissement">2.2.2 ParamSpec et TypeGuard : outils pour les décorateurs et le rétrécissement</h3>
+<p>Les génériques classiques préservent le type de retour mais pas la <strong>signature</strong> d'une fonction décorée : un décorateur naïf <code>(Callable[..., R] -&gt; Callable[..., R])</code> efface les paramètres et empêche le vérificateur de détecter un mauvais argument. <code>ParamSpec</code> (Python 3.10+) capture la liste complète des paramètres positionnels et nommés, de sorte que le décorateur renvoyé conserve les noms et types d'origine ; <code>Concatenate</code> ajoute des paramètres fixes en tête. <code>TypeGuard[T]</code> (3.10+) annote une fonction booléenne qui rétrécit le type dans la branche vraie ; c'est le même mécanisme que <code>isinstance</code>, mais sans magie : la fonction doit réellement effectuer le contrôle annoncé, car à l'exécution <code>TypeGuard</code> n'existe plus et un <code>return True</code> mensonger ferait confiance au vérificateur pour un objet qui n'a pas le bon type. <code>TypeIs</code> (Python 3.13) est plus strict que <code>TypeGuard</code> car il rétrécit aussi la branche fausse et vérifie la cohérence des deux types.</p>
+<pre><code class="language-python">from typing import Callable, ParamSpec, TypeGuard, TypeVar
+
+P = ParamSpec(&quot;P&quot;)
+R = TypeVar(&quot;R&quot;)
+
+
+def traced(fn: Callable[P, R]) -&gt; Callable[P, R]:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -&gt; R:
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+@traced
+def add(a: int, b: int) -&gt; int:
+    return a + b
+
+
+def is_str_list(items: list[object]) -&gt; TypeGuard[list[str]]:
+    return all(isinstance(item, str) for item in items)
+
+
+print(f&quot;signature_conservee={add(2, 3) is add(a=2, b=3)} resultat={add(2, 3)}&quot;)
+print(f&quot;liste_valide={is_str_list(['a', 'b'])} liste_invalide={is_str_list(['a', 1])}&quot;)
+</code></pre>
+<p>En pratique, les erreurs de typage les plus coûteuses se concentrent aux entrées : <code>Any</code> venant de <code>json.loads</code>, de <code>os.environ</code> ou d'un stub manquant. Annotez ces frontières avec <code>object</code> ou un type explicite, validez avec Pydantic ou une fabrique, puis laissez les types riches circuler. Les outils comme <code>pyright --strict</code> détectent aussi les génériques nus, les overrides incompatibles et les attributs covariants ; activez-les d'abord sur les modules de domaine où leur valeur est maximale.</p>
 <h2 id="23-configurer-et-faire-progresser-le-typage">2.3 Configurer et faire progresser le typage</h2>
 <p>Pour pyright, un fichier <code>pyrightconfig.json</code> ou la section <code>[tool.pyright]</code> définit <code>include</code>, <code>exclude</code>, <code>pythonVersion</code>, <code>typeCheckingMode</code> (<code>off</code>, <code>basic</code>, <code>standard</code>, <code>strict</code>), <code>reportMissingTypeStubs</code>, etc. Pour mypy, <code>[tool.mypy]</code> avec <code>python_version</code>, <code>strict = true</code>, <code>warn_unused_ignores</code>, <code>disallow_untyped_defs</code>, <code>plugins</code> éventuels. Commencez par <code>src/</code>, laissez <code>tests/</code> moins strict au début, puis augmentez progressivement. En CI, exécutez le vérificateur sur tout le dépôt et faites échouer le build sur les nouvelles erreurs ; pour une migration legacy, utilisez une liste d'exclusions temporaire et un objectif de réduction.</p>
 <p>Politique des échappatoires : <code>Any</code> est autorisé aux frontières explicites et dans les tests de compatibilité, jamais comme solution de confort. <code>cast(T, value)</code> affirme un type au vérificateur sans vérification à l'exécution : à réserver aux endroits où une validation runtime a déjà eu lieu, avec un commentaire. <code># type: ignore[...]</code> doit citer le code d'erreur et une raison ; <code>warn_unused_ignores</code> détecte les commentaires devenus inutiles. <code>TYPE_CHECKING</code> permet d'importer des types uniquement pour le vérificateur et d'éviter des cycles à l'exécution.</p>
 <p>Les tests de typage existent : <code>pytest --mypy</code> (plugin), <code>pyright --verifytypes</code>, ou des fichiers <code>typing_extensions.assert_type</code> / <code>reveal_type</code>. Le plus utile reste un petit module de tests qui appelle les fonctions avec des cas valides et invalides et vérifie les erreurs attendues. Le typage statique ne remplace pas les tests d'exécution, mais il réduit fortement la classe d'erreurs « mauvais type » avant même de lancer la suite.</p>
+<h3 id="231-faire-progresser-un-depot-legacy-sans-le-bloquer">2.3.1 Faire progresser un dépôt legacy sans le bloquer</h3>
+<p>Sur un dépôt existant, activer <code>strict = true</code> partout du jour au lendemain produit des milliers d'erreurs et pousse à ajouter des <code># type: ignore</code> en masse. Procédez par paliers mesurables : mode <code>basic</code> ou <code>standard</code> sur <code>src/</code>, nombre d'erreurs de référence publié, puis réduction module par module en commençant par les frontières et le domaine. Des règles progressives par chemin sont possibles : <code>[[tool.mypy.overrides]]</code> avec <code>strict = true</code> sur une liste de modules, ou <code>executionEnvironments</code> avec pyright. En CI, échouer sur les nouvelles erreurs ou comparer au compteur précédent empêche la régression sans grand soir.</p>
+<p>Les exceptions doivent être traitées comme des dettes datées : un <code>cast(T, value)</code> n'est acceptable qu'après un contrôle runtime ou auprès d'une bibliothèque dont le stub est faux, avec un commentaire qui explique l'invariant ; un <code># type: ignore[code]</code> doit nommer le code et sa raison. Activez <code>warn_unused_ignores</code> pour supprimer les exceptions devenues inutiles, et évitez les configurations globales qui excluent tout un dossier sans plan de sortie. Mesurez aussi la qualité des annotations : un dépôt dont 40 % des fonctions sont non annotées donne une fausse sensation de sécurité, car les appels à ces fonctions retombent en <code>Any</code> implicite.</p>
 <h2 id="24-tp-2-contrats-types-et-protocoles">2.4 TP 2 — Contrats typés et protocoles</h2>
 <p><strong>Objectif</strong> : modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1114,6 +1276,63 @@ print([f.name for f in fields(RetryPolicy)])
 <li><strong><code>__post_init__</code> et <code>frozen</code></strong> : pour normaliser un champ dans un objet gelé, utilisez <code>object.__setattr__(self, "name", value)</code> avec parcimonie, ou préférez un <code>classmethod</code> de construction qui calcule les valeurs avant l'instanciation.</li>
 <li><strong><code>asdict</code> profond</strong> : <code>dataclasses.asdict</code> copie récursivement les objets ; sur de gros graphes ou des objets non-dataclass, il peut être coûteux ou surprenant. Écrivez une sérialisation explicite pour les API et les logs.</li>
 </ul>
+<h3 id="311-ce-que-le-decorateur-genere-a-lexecution">3.1.1 Ce que le décorateur génère à l'exécution</h3>
+<p><code>@dataclass</code> lit les annotations de la classe dans l'ordre de déclaration, crée un objet <code>Field</code> par attribut, puis ajoute des méthodes à la classe selon les options. L'ordre des champs est celui des annotations, pas celui de l'alphabétisation ni celui de l'héritage ; cet ordre détermine la signature de <code>__init__</code>, l'ordre de comparaison quand <code>order=True</code>, et le contenu de <code>__repr__</code>. En héritage, les champs de la classe mère précèdent ceux de la fille, ce qui explique les erreurs d'argument non par défaut après argument par défaut et justifie souvent <code>kw_only=True</code>. <code>InitVar</code> participe à <code>__init__</code> et à <code>__post_init__</code> mais n'est pas stocké ; <code>ClassVar</code> reste un attribut de classe et sort complètement du protocole généré.</p>
+<p>Les méthodes générées ont des conséquences précises. <code>__eq__</code> compare les tuples de champs marqués <code>compare=True</code> et exige le même type de classe ; <code>order=True</code> compare ces tuples dans l'ordre de déclaration, ce qui peut produire un ordre métier absurde si <code>id</code> précède <code>amount</code> (par exemple trier des commandes par identifiant avant le montant). <code>frozen=True</code> remplace <code>__setattr__</code> et <code>__delattr__</code> pour lever <code>FrozenInstanceError</code>, et comme l'égalité reste définie, Python autohash la classe à partir des champs gelés : deux instances égales ont le même hash et peuvent servir de clés. À l'inverse, une dataclass mutable avec <code>eq=True</code> a <code>__hash__ = None</code> et est volontairement non hachable, car modifier un champ après insertion casserait la table de hachage. Le script suivant vérifie ces propriétés à l'exécution : égalité et hash cohérents pour une valeur gelée, hash désactivé pour la version mutable, et unicité dans un ensemble.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Point:
+    x: int
+    y: int
+
+
+@dataclass
+class MutablePoint:
+    x: int
+    y: int
+
+
+p1, p2 = Point(1, 2), Point(1, 2)
+print(f&quot;egal={p1 == p2} hash_egal={hash(p1) == hash(p2)}&quot;)
+print(f&quot;hash_mutable={MutablePoint.__hash__}&quot;)
+print(f&quot;taille_set={len({p1, p2})}&quot;)
+print(f&quot;slots={Point.__slots__} dict_point={hasattr(p1, '__dict__')}&quot;)
+</code></pre>
+<p><code>slots=True</code> génère <code>__slots__</code> à partir des champs : l'instance n'a plus de dictionnaire par objet, seulement un emplacement par champ, ce qui économise des dizaines à une centaine d'octets par instance ; sur un million d'objets, cela pèse des dizaines de mégaoctets et améliore la localité mémoire. Le prix est qu'on ne peut plus ajouter d'attribut dynamique, que les références faibles exigent <code>weakref_slot=True</code> et que certaines bibliothèques supposent un <code>__dict__</code>. Mesurez avec <code>tracemalloc</code> avant de généraliser.</p>
+<p><code>__post_init__</code> s'exécute à la fin de l'<code>__init__</code> généré, après les affectations ; c'est le bon endroit pour normaliser puis valider, et il est rappelé sur chaque <code>replace</code>. Une normalisation dans un objet <code>frozen</code> exige <code>object.__setattr__</code> ; si la transformation est non triviale, calculez la valeur avant l'instanciation dans une <code>classmethod</code> dédiée. Un champ <code>init=False</code> ou une <code>property</code> évite aussi de stocker des valeurs dérivées.</p>
+<h3 id="312-memoire-reelle-dune-dataclass-ce-que-slotstrue-supprime">3.1.2 Mémoire réelle d'une dataclass : ce que <code>slots=True</code> supprime</h3>
+<p>Sans <code>slots</code>, chaque instance possède un dictionnaire <code>__dict__</code> qui associe les noms d'attributs à leurs valeurs. Ce dictionnaire est un objet Python à part entière, souvent plus volumineux que les champs eux-mêmes pour une petite valeur comme <code>Point(x, y)</code>, et il ajoute un niveau d'indirection à chaque accès. Avec <code>slots=True</code>, le décodeur crée des descripteurs de type <code>member_descriptor</code> stockés dans un tableau fixe sur l'instance : plus de <code>__dict__</code>, un accès direct à un emplacement, et une empreinte réduite d'un facteur typiquement 3 à 7 pour une classe de deux à cinq champs. Le gain en mémoire est mesurable, le gain CPU est réel mais secondaire face au choix algorithme/données. Le coût est structurel : impossible d'ajouter un attribut après construction, les bibliothèques qui inspectent <code>vars(obj)</code> ou copient via <code>__dict__</code> peuvent échouer, et l'héritage d'une classe sans <code>__slots__</code> recrée un <code>__dict__</code> chez l'enfant. <code>weakref_slot=True</code> ajoute un emplacement pour <code>weakref</code> (sinon une instance à slots n'est pas référençable faiblement) ; <code>pickle</code> et copie fonctionnent avec les slots générés, mais les champs à descripteurs personnalisés demandent un test.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from sys import getsizeof
+
+
+@dataclass
+class PointDict:
+    x: int
+    y: int
+
+
+@dataclass(slots=True)
+class PointSlots:
+    x: int
+    y: int
+
+
+with_dict = PointDict(1, 2)
+with_slots = PointSlots(1, 2)
+bytes_dict = getsizeof(with_dict) + getsizeof(with_dict.__dict__)
+bytes_slots = getsizeof(with_slots)
+print(f&quot;dict_octets={bytes_dict} slots_octets={bytes_slots} ratio={bytes_dict / bytes_slots:.1f}&quot;)
+print(f&quot;slots_sans_dict={not hasattr(with_slots, '__dict__')}&quot;)
+with_dict.z = 3
+try:
+    with_slots.z = 3
+except AttributeError as exc:
+    print(f&quot;attribut_dynamique_refuse={type(exc).__name__}&quot;)
+</code></pre>
+<p>Sur un million d'instances, passer de 300 à 56 octets économise environ 244 Mo, sans compter la pression sur le ramasse-miettes et la meilleure localité lors d'un parcours. Mesurez votre cas réel avec <code>tracemalloc</code> ou <code>sys.getsizeof</code> avant de généraliser, car une classe qui contient déjà de gros objets ne doit son gain qu'aux quelques dizaines d'octets de l'enveloppe.</p>
 <h2 id="32-invariants-validation-et-comportement">3.2 Invariants, validation et comportement</h2>
 <p>Une dataclass de domaine doit garantir ce qu'elle affirme. Si <code>Order</code> possède des lignes, elle ne doit pas pouvoir exister avec une liste vide ; si <code>Quantity</code> est un entier, elle ne doit pas accepter <code>-1</code> ; si un intervalle a un début et une fin, le début doit précéder la fin. Ces règles vont dans <code>__post_init__</code> ou dans des types dédiés (<code>Quantity</code>, <code>Money</code>, <code>DateRange</code>) qui centralisent la validation et rendent le domaine plus expressif.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1145,6 +1364,22 @@ print(f&quot;length={a.length} overlaps={a.overlaps(b)}&quot;)
 <p>Les méthodes et propriétés ajoutent du comportement sans transformer l'objet en fourre-tout : <code>length</code>, <code>overlaps</code>, <code>total_cents</code> sont des dérivations naturelles des champs. En revanche, une méthode qui appelle une base de données, écrit un fichier ou fait un appel HTTP ne devrait pas vivre dans une dataclass de domaine : elle appartient à un service ou à un adaptateur. Cette séparation rend les objets testables et indépendants de l'infrastructure.</p>
 <p>Pour la sérialisation, distinguez les besoins : un log ou un debug peut utiliser un <code>dict</code> explicite ; une API externe doit avoir un schéma stable et versionné ; un stockage interne peut préférer un format binaire ou colonnaire. <code>asdict</code> est pratique pour un debug rapide, mais pour une API, écrivez <code>to_dict()</code> avec les noms de champs publics et ne sérialisez pas les champs internes. À l'inverse, ne mettez pas de <code>from_dict</code> tolérant dans la dataclass si les données viennent de l'extérieur : faites valider par Pydantic, puis convertissez en dataclass de domaine.</p>
 <p><code>InitVar</code> permet de passer un paramètre d'initialisation non stocké, utile pour une validation contextuelle (par exemple un <code>clock</code> ou une liste de devises autorisées). Utilisez-le rarement : un paramètre qui n'est pas un état de l'objet est souvent le signe qu'il faut une fonction de construction ou un service. Les <code>ClassVar</code> ne sont pas des champs d'instance et ne participent pas à <code>__init__</code>, <code>__eq__</code> ou <code>asdict</code>.</p>
+<h3 id="321-representer-largent-et-arrondir-sans-derive-binaire">3.2.1 Représenter l'argent et arrondir sans dérive binaire</h3>
+<p>Un <code>float</code> IEEE-754 est un binaire à 53 bits de signification : <code>0.1</code> n'a pas de représentation exacte, comme <code>1/3</code> en décimal. Additionner cent fois <code>19.99</code> accumule donc une erreur d'arrondi, et comparer <code>total == 1999.00</code> peut échouer de façon incompréhensible ; en revanche, multiplier des centimes entiers (<code>1999 * 100</code>) est exact. Pour les montants, choisissez une unité entière documentée (centimes, micro-unités) ou <code>Decimal</code> avec un contexte et un mode d'arrondi explicites ; jamais <code>float</code> pour une comptabilité. <code>Decimal("0.1")</code> construit exactement le décimal demandé, mais reste un décimal <em>fini</em> : il faut définir combien de chiffres après la virgule sont conservés et comment les demi-centimes sont arrondis. Le mode par défaut <code>ROUND_HALF_EVEN</code> (arrondi bancaire) transforme <code>2.5</code> en <code>2</code> et <code>3.5</code> en <code>4</code>, tandis que le monde commercial utilise souvent <code>ROUND_HALF_UP</code>. Le choix n'est pas cosmétique : sur un million de lignes, une différence d'arrondi d'un centime représente 10 000 centimes d'écart.</p>
+<pre><code class="language-python">from decimal import Decimal, ROUND_HALF_UP
+
+float_total = sum([19.99] * 100)
+decimal_total = sum([Decimal(&quot;19.99&quot;)] * 100)
+cents_total = 1999 * 100
+print(f&quot;float={float_total!r} egal_attendu={float_total == 1999.0}&quot;)
+print(f&quot;decimal={decimal_total} cents={cents_total}&quot;)
+
+print(f&quot;round_python_2_5={round(2.5)} round_python_3_5={round(3.5)}&quot;)
+half_up = Decimal(&quot;2.5&quot;).quantize(Decimal(&quot;1&quot;), rounding=ROUND_HALF_UP)
+half_even = Decimal(&quot;2.5&quot;).quantize(Decimal(&quot;1&quot;))
+print(f&quot;half_up={half_up} half_even={half_even}&quot;)
+</code></pre>
+<p>Pour une remise, l'arrondi au centime le plus proche avec les demi-centimes vers le haut s'écrit sur des entiers positifs <code>(amount_cents * (100 - percent) + 50) // 100</code> ; pour les montants négatifs (avoirs), cette formule n'est plus symétrique et il faut décider d'une convention métier. Testez les bornes <code>percent = 0</code> et <code>100</code> (le total doit rester positif ou nul), vérifiez qu'une remise ne crée pas de montant négatif, et documentez si l'arrondi s'applique par ligne ou sur le total : les deux donnent des résultats différents. Un type de domaine <code>Money</code> avec devise et centimes entiers, ou un constructeur validant, évite de faire circuler des nombres nus dont l'unité change entre couches.</p>
 <h2 id="33-dataclass-namedtuple-attrs-pydantic-lequel-choisir">3.3 Dataclass, NamedTuple, attrs, Pydantic : lequel choisir ?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -1183,6 +1418,9 @@ print(f&quot;length={a.length} overlaps={a.overlaps(b)}&quot;)
 </tbody>
 </table></div>
 <p>La règle pratique : <strong>Pydantic à l'extérieur, dataclasses à l'intérieur</strong>. Un événement JSON devient un modèle Pydantic validé, puis est converti en dataclass de domaine (ou en objets métier) pour le traitement. Les résultats internes, les options de calcul et les valeurs métier sont des dataclasses. Si le projet est petit et que les frontières sont peu nombreuses, Pydantic partout peut être pragmatique ; si le domaine est riche et testé intensivement, les dataclasses immuables sont plus légères et plus explicites. Documentez la convention dans le projet pour éviter que chaque module invente la sienne.</p>
+<h3 id="331-convertir-sans-perdre-les-types-ni-les-invariants">3.3.1 Convertir sans perdre les types ni les invariants</h3>
+<p>Le passage de Pydantic au domaine n'est pas un simple <code>MyDataclass(**model.model_dump())</code> : cette écriture recrée les valeurs brutes sans validation et peut réintroduire des <code>str</code> à la place de <code>datetime</code>, des <code>dict</code> au lieu d'objets imbriqués ou des <code>None</code> interdits. Écrivez un convertisseur explicite, par exemple <code>to_domain(event: OrderEvent) -&gt; Order</code>, qui construit les types riches (<code>OrderId</code>, centimes, dates UTC) et laisse <code>__post_init__</code> vérifier les invariants. Convertissez chaque enfant, une seule fois à la frontière du lot, puis travaillez avec les dataclasses.</p>
+<p><code>replace</code> ne fait pas de copie profonde : un champ contenant une <code>list</code> resterait partagé entre l'ancienne et la nouvelle instance ; stockez des collections immuables si l'immutabilité profonde est un invariant. Pour sérialiser vers Pydantic, activez <code>from_attributes=True</code> et préférez un modèle de réponse dédié qui contrôle les champs exposés.</p>
 <h2 id="34-tp-3-domaine-commande-et-lignes-de-commande">3.4 TP 3 — Domaine commande et lignes de commande</h2>
 <p><strong>Objectif</strong> : modéliser une commande immuable avec lignes, invariants, total et remise, sans dépendance externe.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1336,6 +1574,78 @@ class Order(BaseModel):
 <p><code>ConfigDict</code> remplace la classe <code>Config</code> de v1. Options utiles : <code>extra="forbid"</code> pour refuser les champs inconnus (souvent souhaitable pour un contrat d'API), <code>extra="ignore"</code> pour tolérer des champs supplémentaires (utile pour un flux évolutif), <code>str_strip_whitespace=True</code>, <code>strict=True</code> pour désactiver la coercition implicite, <code>frozen=True</code> pour rendre l'instance immuable, <code>from_attributes=True</code> pour construire depuis un objet (ORM, dataclass), <code>populate_by_name=True</code> pour accepter noms de champs et alias, <code>validate_assignment=True</code> pour valider aussi les mutations.</p>
 <p><code>Field</code> porte les contraintes et les métadonnées : <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code>, <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>description</code>, <code>examples</code>, <code>alias</code>, <code>validation_alias</code>, <code>serialization_alias</code>, <code>exclude=True</code>. Les contraintes peuvent aussi s'exprimer avec <code>Annotated</code> et des types comme <code>StringConstraints</code>, <code>conint</code>, <code>condecimal</code> ou <code>Field</code> dans un alias de type ; <code>Annotated</code> est souvent plus réutilisable et plus lisible pour un type métier partagé. Pour les types spéciaux, Pydantic fournit <code>EmailStr</code>, <code>AnyUrl</code>, <code>IPvAnyAddress</code>, <code>SecretStr</code>, <code>HttpUrl</code>, <code>PaymentCardNumber</code>, etc. ; certains exigent des dépendances optionnelles (<code>EmailStr</code> nécessite <code>email-validator</code>), donc vérifiez vos dépendances et vos besoins de réseau.</p>
 <p>La <strong>coercition</strong> est le point à connaître : par défaut, Pydantic convertit certaines valeurs (<code>"12"</code> vers <code>12</code>, <code>"2026-12-24"</code> vers <code>datetime</code>, <code>"true"</code> vers <code>True</code> selon le mode). C'est pratique pour les formulaires et les CSV, mais dangereux pour un contrat strict où <code>1</code> et <code>"1"</code> ont des sens différents. Utilisez <code>strict=True</code> sur les modèles critiques ou des validateurs explicites pour refuser les conversions non voulues. En mode JSON, les dates ISO sont acceptées ; en mode Python strict, elles peuvent être refusées. Testez les deux chemins (<code>model_validate</code> et <code>model_validate_json</code>).</p>
+<h3 id="411-coercition-ce-que-le-mode-laxiste-accepte-silencieusement">4.1.1 Coercition : ce que le mode laxiste accepte silencieusement</h3>
+<p>Le tableau ci-dessous résume les conversions les plus fréquentes entre <code>model_validate</code> laxiste et strict ; vérifiez-les sur votre version de Pydantic. Un formulaire ou un import CSV peut vouloir la coercition ; un contrat d'API ou un événement financier gagne à être strict pour éviter qu'un booléen devienne un entier ou qu'une chaîne numérique masque un bug de schéma.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type déclaré</th>
+<th>Valeur entrante</th>
+<th>Mode Python laxiste</th>
+<th>Mode Python strict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>"2"</code></td>
+<td><code>2</code></td>
+<td>erreur <code>int_type</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>2.0</code> / <code>2.5</code></td>
+<td><code>2</code> / erreur <code>int_from_float</code></td>
+<td>erreur <code>int_type</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>True</code></td>
+<td><code>1</code></td>
+<td>erreur <code>int_type</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>"true"</code></td>
+<td><code>True</code></td>
+<td>erreur <code>bool_type</code></td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td><code>2</code></td>
+<td>erreur <code>string_type</code></td>
+<td>erreur <code>string_type</code></td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td><code>"2026-12-24"</code></td>
+<td><code>date(2026, 12, 24)</code></td>
+<td>erreur <code>date_type</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Deux subtilités expliquent l'essentiel. <code>bool</code> étant une sous-classe de <code>int</code>, <code>True</code> alimente un champ <code>int</code> en mode laxiste (<code>1</code>), alors que le mode strict refuse. Et comme JSON n'a pas de type date natif, une chaîne ISO est parsée en <code>date</code> même avec <code>strict=True</code> dans <code>model_validate_json</code>, alors que <code>model_validate</code> strict la refuse : testez les deux chemins. Le script suivant illustre la conversion laxiste et l'erreur structurée du mode strict.</p>
+<pre><code class="language-python">from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+
+class Lax(BaseModel):
+    quantity: int = Field(gt=0)
+    flag: bool = False
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(strict=True)
+    quantity: int = Field(gt=0)
+
+
+lax = Lax.model_validate({&quot;quantity&quot;: &quot;2&quot;, &quot;flag&quot;: &quot;true&quot;})
+print(f&quot;lax={lax.model_dump()}&quot;)
+try:
+    Strict.model_validate({&quot;quantity&quot;: &quot;2&quot;})
+except ValidationError as exc:
+    error = exc.errors()[0]
+    print(f&quot;strict_type={error['type']} loc={error['loc']} input={error['input']!r}&quot;)
+</code></pre>
 <h2 id="42-validateurs-unions-discriminees-et-typage-avance">4.2 Validateurs, unions discriminées et typage avancé</h2>
 <p>Les <strong>validateurs de champ</strong> s'exécutent sur un champ ; <code>mode="before"</code> reçoit la valeur brute, <code>mode="after"</code> la valeur déjà validée. Les <strong>validateurs de modèle</strong> s'exécutent après validation de tous les champs et peuvent vérifier des invariants croisés (<code>mode="after"</code>) ou prétraiter l'ensemble (<code>mode="before"</code>). Les validateurs doivent être des <code>classmethod</code> (sauf cas particuliers) et lever <code>ValueError</code> ou <code>PydanticCustomError</code> ; Pydantic transforme l'erreur en <code>ValidationError</code> avec un emplacement (<code>loc</code>) et un message.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1389,6 +1699,47 @@ print(f&quot;event={type(event).__name__} currency={event.currency} amount={even
 </code></pre>
 <p>Les <strong>unions discriminées</strong> sont indispensables dès qu'un champ <code>kind</code>/<code>type</code> existe : elles évitent des messages d'erreur confus et accélèrent la validation. Déclarez le champ discriminant comme <code>Literal</code> dans chaque variante. Pour les données hétérogènes sans discriminant naturel, utilisez <code>TypeAdapter</code> et testez les cas ambigus ; Pydantic essaie les variantes dans l'ordre et signale les erreurs. <code>RootModel</code> sert quand le modèle est une liste ou un scalaire à la racine (<code>RootModel[list[Item]]</code>) ; <code>TypeAdapter</code> est plus léger pour valider un type sans créer de classe.</p>
 <p>Les validateurs ne doivent pas contenir d'appels réseau, d'accès base ou d'effets de bord lents : ils font partie de la validation, doivent être déterministes et rapides. Pour une contrainte qui dépend d'une ressource externe (devise autorisée dans une base, stock disponible), validez la forme dans Pydantic puis faites la vérification métier dans un service, avec une erreur adaptée. Cela garde les modèles testables et réutilisables.</p>
+<h3 id="421-ordre-dexecution-des-validateurs-et-lecture-des-erreurs-composees">4.2.1 Ordre d'exécution des validateurs et lecture des erreurs composées</h3>
+<p>Pour un champ, Pydantic applique les validateurs <code>mode="before"</code> dans l'ordre de déclaration (valeur brute, normalisation), puis le type et les contraintes, puis les validateurs <code>mode="after"</code> (valeur convertie). Un <code>model_validator(mode="before")</code> reçoit le dictionnaire brut et peut ajouter ou renommer des clés ; un <code>mode="after"</code> ne s'exécute que si tous les champs ont réussi. En cas d'échec d'un champ, les validateurs <code>after</code> sont sautés : ne placez pas de normalisation indispensable dans un <code>after</code> si un champ peut être invalide. Un validateur ne doit pas modifier l'objet reçu en place, car l'appelant peut le partager et l'ordre des appels devient significatif.</p>
+<p>Les erreurs de <code>ValidationError</code> forment une liste d'entrées <code>type</code>, <code>loc</code>, <code>msg</code>, <code>input</code> et parfois <code>ctx</code>. Pour une liste imbriquée, <code>loc</code> vaut par exemple <code>("items", 0, "quantity")</code> ; pour une union discriminée, il pointe la variante et le champ fautif. Pilotez la logique avec <code>type</code> et <code>loc</code>, jamais avec <code>msg</code> qui change selon la version. Le script suivant trace l'ordre des validateurs et montre que l'échec d'un champ saute le validateur de modèle.</p>
+<pre><code class="language-python">from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+
+trace: list[str] = []
+
+
+class Line(BaseModel):
+    sku: str
+    quantity: int = Field(gt=0)
+
+    @field_validator(&quot;sku&quot;, mode=&quot;before&quot;)
+    @classmethod
+    def strip_sku(cls, value: object) -&gt; object:
+        trace.append(&quot;before:sku&quot;)
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator(&quot;sku&quot;, mode=&quot;after&quot;)
+    @classmethod
+    def check_sku(cls, value: str) -&gt; str:
+        trace.append(&quot;after:sku&quot;)
+        if not value:
+            raise ValueError(&quot;sku vide&quot;)
+        return value
+
+    @model_validator(mode=&quot;after&quot;)
+    def check_quantity(self) -&gt; &quot;Line&quot;:
+        trace.append(&quot;model:after&quot;)
+        return self
+
+
+line = Line.model_validate({&quot;sku&quot;: &quot; SKU-A &quot;, &quot;quantity&quot;: 2})
+print(f&quot;sku={line.sku!r} ordre={trace}&quot;)
+try:
+    Line.model_validate({&quot;sku&quot;: &quot;  &quot;, &quot;quantity&quot;: 2})
+except ValidationError as exc:
+    first = exc.errors()[0]
+    print(f&quot;erreur_loc={first['loc']} type={first['type']}&quot;)
+</code></pre>
+<p>Un validateur doit lever <code>ValueError</code> ou <code>PydanticCustomError</code> : une <code>TypeError</code> ou exception inattendue peut remonter et masquer l'erreur de champ. Pour un invariant croisé (total, cohérence de dates), vérifiez qu'il intervient après toutes les normalisations, sinon le résultat dépend de l'ordre des validateurs.</p>
 <h2 id="43-erreurs-serialisation-schema-et-configuration">4.3 Erreurs, sérialisation, schéma et configuration</h2>
 <p><code>ValidationError</code> expose <code>errors()</code> : une liste de dictionnaires avec <code>type</code>, <code>loc</code>, <code>msg</code>, <code>input</code>, <code>ctx</code> (selon le cas). Pour une API, convertissez ces erreurs en réponse structurée (code, champ, message) sans exposer de détails internes ou de valeurs sensibles. Ne loguez pas l'entrée complète en cas d'erreur si elle peut contenir des données personnelles ; loggez le type d'erreur, l'emplacement et un identifiant de corrélation. Pour un fichier de données, produisez un rapport par ligne avec les numéros de ligne et poursuivez le traitement si le métier l'exige.</p>
 <pre><code class="language-python">from pydantic import BaseModel, Field, ValidationError
@@ -1419,6 +1770,59 @@ class Settings(BaseSettings):
     api_token: SecretStr
     max_batch_size: int = 500
 </code></pre>
+<h3 id="431-copies-mutations-et-champs-fournis-les-portes-derobees-de-la-validation">4.3.1 Copies, mutations et champs fournis : les portes dérobées de la validation</h3>
+<p>Pydantic valide lors de la construction (<code>model_validate</code>, <code>model_validate_json</code>) et lors de l'affectation d'attribut seulement si <code>validate_assignment=True</code>. Deux méthodes échappent volontairement à cette règle : <code>model_copy(update={...})</code> fait une copie superficielle et remplace les champs sans revalider les valeurs, et <code>model_construct(...)</code> construit une instance sans validation ni coercition. Elles sont utiles pour cloner un objet avec un champ déjà validé ou reconstruire un modèle depuis une base de confiance, mais elles ne doivent jamais traiter une entrée externe. Utilisez plutôt <code>Model.model_validate({**model.model_dump(), "champ": nouvelle_valeur})</code> lorsque la mise à jour vient de l'extérieur, ou un modèle <code>frozen=True</code> pour rendre l'état immuable. Autre piège : <code>model_copy</code> ne copie pas profondément les listes et dictionnaires imbriqués ; modifier <code>copie.items.append(...)</code> peut changer l'original. Pour un objet partagé entre tâches ou threads, copiez explicitement avec <code>copy.deepcopy</code> ou rendez les collections immuables.</p>
+<p><code>model_fields_set</code> indique quels champs ont été réellement fournis à la validation, par opposition aux valeurs prises par défaut. C'est la base de <code>model_dump(exclude_unset=True)</code> pour un PATCH : envoyer <code>{"note": null}</code> doit distinguer « remettre à null » de « ne pas toucher au champ », ce que <code>model_dump(exclude_none=True)</code> ne fait pas. Attention : un champ avec une valeur par défaut et <code>validate_default=True</code> est validé même s'il n'est pas fourni, et un <code>default_factory</code> produit une nouvelle valeur par instance (Pydantic copie aussi les valeurs par défaut mutables, contrairement au piège dataclass).</p>
+<pre><code class="language-python">from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+
+class Account(BaseModel):
+    owner: str
+    balance: int = Field(default=0, ge=0)
+
+
+account = Account.model_validate({&quot;owner&quot;: &quot;alice&quot;})
+print(f&quot;fournis={sorted(account.model_fields_set)}&quot;)
+print(f&quot;partiel={account.model_dump(exclude_unset=True)}&quot;)
+
+copied = account.model_copy(update={&quot;balance&quot;: -5})
+print(f&quot;copie_sans_validation={copied.balance}&quot;)
+
+class Guarded(BaseModel):
+    model_config = ConfigDict(validate_assignment=True)
+    balance: int = Field(ge=0)
+
+
+guarded = Guarded(balance=10)
+try:
+    guarded.balance = -1
+except ValidationError as exc:
+    print(f&quot;affectation_refusee={exc.errors()[0]['type']}&quot;)
+print(f&quot;construct_sans_validation={Account.model_construct(owner='bob', balance=-99).balance}&quot;)
+</code></pre>
+<h3 id="432-secrets-erreurs-et-serialisation-ce-qui-fuit-dans-les-logs">4.3.2 Secrets, erreurs et sérialisation : ce qui fuit dans les logs</h3>
+<p><code>SecretStr</code> masque la valeur dans <code>repr</code>, <code>str</code> et la sérialisation JSON par défaut, mais ce n'est pas un coffre-fort : l'objet contient le secret en clair et <code>get_secret_value()</code> le rend à qui l'appelle. Ne le mettez pas dans un <code>model_dump()</code> destiné à un log sans contrôle, ne l'interpolez pas dans une f-string, et ne l'ajoutez pas à une réponse d'API. Deux fuites moins évidentes existent : <code>ValidationError.errors()</code> inclut dans <code>input</code> la valeur reçue, potentiellement un mot de passe ou un jeton en cas d'échec de validation ; et <code>model_dump(mode="json")</code> masque les champs <code>SecretStr</code>, mais un sérialiseur personnalisé ou un <code>dict()</code> récursif peut l'exposer. Avant de journaliser ou de renvoyer une erreur, extrayez uniquement <code>type</code>, <code>loc</code> et un message générique, sans <code>input</code> ni <code>ctx</code> brut.</p>
+<p>Séparez les modèles d'entrée et de sortie : un modèle d'entrée peut contenir un <code>password</code> ou un jeton, un modèle de réponse ne déclare que les champs publics (<code>id</code>, <code>status</code>, <code>created_at</code>). N'utilisez pas <code>exclude={"password"}</code> comme unique défense dispersée dans chaque route : un champ ajouté plus tard risque d'être exposé par défaut. <code>Field(exclude=True)</code> et <code>ConfigDict(extra="forbid")</code> limitent la surface, mais le contrat de réponse reste la garantie principale. Pour les erreurs d'API, <code>exc.error_count()</code> et la liste <code>loc</code>/<code>type</code> suffisent à guider le client sans révéler le contenu.</p>
+<pre><code class="language-python">from pydantic import BaseModel, Field, SecretStr, ValidationError
+
+
+class Credentials(BaseModel):
+    username: str
+    password: SecretStr = Field(min_length=8)
+
+
+creds = Credentials(username=&quot;alice&quot;, password=&quot;s3cr3t-value&quot;)
+print(f&quot;str={creds.password} json={creds.model_dump_json()}&quot;)
+print(f&quot;valeur_reelle={creds.password.get_secret_value() == 's3cr3t-value'}&quot;)
+print(f&quot;schema_password={Credentials.model_json_schema()['properties']['password']['type']}&quot;)
+
+try:
+    Credentials.model_validate({&quot;username&quot;: &quot;alice&quot;, &quot;password&quot;: &quot;court&quot;})
+except ValidationError as exc:
+    first = exc.errors()[0]
+    print(f&quot;type={first['type']} loc={first['loc']} input_expose={'court' in repr(first)}&quot;)
+</code></pre>
+<p>Le dernier <code>print</code> montre que <code>input</code> contient la valeur refusée : c'est acceptable dans un log interne contrôlé avec un identifiant de corrélation, pas dans une réponse HTTP ni dans un système où les logs sont largement accessibles. Pour un message utilisateur, écrivez « mot de passe trop court (minimum 8) » sans recopier la saisie.</p>
 <h2 id="44-tp-4-valider-des-evenements-json">4.4 TP 4 — Valider des événements JSON</h2>
 <p><strong>Objectif</strong> : définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1599,6 +2003,42 @@ print(enriched[[&quot;order_id&quot;, &quot;segment&quot;, &quot;revenue_cents&q
 </code></pre>
 <p><strong>Jointures</strong> : précisez <code>how</code> (<code>left</code>, <code>inner</code>, <code>outer</code>), <code>validate</code> (<code>one_to_one</code>, <code>many_to_one</code>, etc.) et vérifiez le nombre de lignes avant/après. Une jointure <code>many_to_many</code> non intentionnelle multiplie les lignes et fausse les agrégats. <strong>Valeurs manquantes</strong> : <code>NaN</code>, <code>None</code>, <code>pd.NA</code> et <code>NaT</code> se comportent différemment selon les types ; décidez si une valeur manquante est une erreur, une valeur à imputer ou une catégorie (<code>"inconnu"</code>). <strong>Temps</strong> : stockez en UTC, convertissez à l'affichage, attention aux changements d'heure et aux fuseaux lors des agrégations quotidiennes. <strong>Index</strong> : un index par défaut <code>RangeIndex</code> est souvent préférable après lecture ; réservez l'index à des accès par étiquette ou des séries temporelles, et réinitialisez-le avant d'écrire en Parquet.</p>
 <p><strong>Performance</strong> : profilez avant d'optimiser. Les gros gains viennent du choix des types, de la réduction des colonnes lues (<code>usecols</code>), du chargement par morceaux (<code>chunksize</code>), de la vectorisation, du filtrage précoce et du format Parquet au lieu de CSV. <code>pd.eval</code>/<code>query</code> peuvent aider sur de grandes expressions, mais restent moins lisibles ; mesurez. Attention à <code>df.copy()</code> massif et aux conversions <code>object -&gt; string</code> coûteuses. Pour les données qui ne tiennent pas en mémoire, Polars en mode <code>scan_parquet</code> + <code>collect</code>, DuckDB en SQL ou un moteur distribué (Spark, Dask) sont plus adaptés.</p>
+<h3 id="511-pourquoi-les-types-et-les-copies-changent-la-memoire-et-les-resultats">5.1.1 Pourquoi les types et les copies changent la mémoire et les résultats</h3>
+<p>Un DataFrame pandas est un ensemble de tableaux NumPy alignés sur un index : chaque colonne a un dtype unique et occupe un bloc contigu, ce qui rend les opérations vectorielles rapides mais impose des conversions dès qu'une valeur ne rentre pas dans le dtype. Un <code>int64</code> coûte 8 octets par ligne, donc 1 million de lignes ≈ 8 Mo ; un <code>float64</code> également 8 Mo ; un <code>bool</code> 1 octet. Une colonne <code>object</code> ne stocke que des pointeurs (8 octets par ligne) vers des objets Python : chaque chaîne a son propre en-tête d'environ 50 octets, si bien que 100 000 chaînes répétées peuvent dépasser 5 Mo alors qu'une colonne <code>category</code> qui stocke des codes entiers et un dictionnaire de catégories descend vers 0,1 Mo. La différence n'est pas qu'une question de mémoire : <code>category</code> et les dtypes numériques permettent aussi les comparaisons vectorisées et les statistiques Arrow.</p>
+<pre><code class="language-python">import pandas as pd
+
+texts = pd.Series([&quot;EU&quot;] * 100_000)
+category = texts.astype(&quot;category&quot;)
+print(f&quot;object_bytes={texts.memory_usage(deep=True)}&quot;)
+print(f&quot;category_bytes={category.memory_usage(deep=True)}&quot;)
+plain = pd.Series([1, None, 3], dtype=&quot;float64&quot;)
+nullable = plain.astype(&quot;Int64&quot;)
+print(f&quot;float_dtype={plain.dtype} valeurs={plain.tolist()}&quot;)
+print(f&quot;nullable_dtype={nullable.dtype} valeurs={nullable.tolist()}&quot;)
+</code></pre>
+<p>La gestion des valeurs manquantes découle du dtype. Un entier avec un trou devient <code>float64</code> par défaut, donc <code>1</code> devient <code>1.0</code> et les très grands entiers peuvent perdre de la précision au-delà de 2^53 ; l'extension <code>Int64</code> conserve des entiers et une sentinelle <code>pd.NA</code>. La sémantique de <code>NA</code> est en trois valeurs (<code>True</code>, <code>False</code>, inconnu) : une comparaison avec <code>pd.NA</code> ne renvoie pas <code>False</code> mais <code>pd.NA</code>, et une condition contenant <code>NA</code> peut lever une erreur dans un <code>if</code> ou un masque ambigu. Décidez donc par colonne si l'absence est une erreur, une valeur à imputer ou une catégorie explicite, et appliquez <code>fillna</code> ou un filtre de rejet avant les agrégats. <code>groupby</code> ignore les clés manquantes par défaut (<code>dropna=True</code>) : un <code>NaN</code> dans la région fait disparaître des lignes du total sans erreur, ce qui est une cause classique d'écart de chiffre d'affaires.</p>
+<p>Pour les copies et les vues, retenez le modèle mental suivant : une sélection peut renvoyer une vue partageant le bloc de données ou une copie, selon le type d'indexation et l'opération ; pandas ne garantit pas que vous puissiez modifier une sous-sélection en place. Le <code>SettingWithCopyWarning</code> signale une chaîne d'affectation ambiguë, mais son absence ne prouve pas que la modification atteint le DataFrame d'origine. La règle sûre est de ne jamais modifier une tranche filtrée sans <code>.copy()</code> explicite, ou mieux de produire une nouvelle colonne sur le DataFrame complet via <code>.assign()</code> ou le remplacement d'une colonne avec un masque <code>.loc[df["colonne"].isna(), "colonne"] = ...</code>. Les boucles <code>iterrows()</code> reconstruisent une <code>Series</code> par ligne et perdent le dtype de la colonne ; sur 1 million de lignes, elles sont typiquement des dizaines à des centaines de fois plus lentes qu'une opération vectorisée.</p>
+<h3 id="512-alignement-dindex-cles-manquantes-et-agregats-silencieusement-amputes">5.1.2 Alignement d'index, clés manquantes et agrégats silencieusement amputés</h3>
+<p>pandas n'opère pas sur des positions pour les <code>Series</code> mais sur les <strong>étiquettes d'index</strong> : <code>s1 + s2</code> apparie les valeurs portant la même étiquette, pas la même position, et insère <code>NaN</code> quand une étiquette manque d'un côté. Deux <code>Series</code> issues de filtres différents peuvent donc être désordonnées ou incomplètes sans erreur visible ; le résultat contient des <code>NaN</code> qui se propagent dans les sommes suivantes. Avant une soustraction ou une jointure, alignez explicitement avec <code>reindex</code>, vérifiez l'unicité de l'index (<code>index.is_unique</code>) et décidez si une clé absente doit valoir zéro ou signaler une anomalie. Les index dupliqués sont encore plus traîtres : certaines opérations lèvent une erreur de réindexation, d'autres produisent un produit cartésien de lignes. Un <code>reset_index(drop=True)</code> après un filtrage évite de traîner un vieil index incomplet par erreur.</p>
+<p>Même logique côté <code>groupby</code> : par défaut, les clés manquantes sont supprimées du résultat (<code>dropna=True</code>), et avec un dtype <code>category</code>, les catégories non observées ne créent pas de ligne sauf <code>observed=False</code> (ou <code>True</code> selon la version). Une région <code>NaN</code> peut ainsi disparaître d'un chiffre d'affaires sans avertissement : le total agrégé baisse alors que les lignes existent. Rendez le comportement explicite dans le code (<code>dropna=False</code>, <code>observed=True</code>, puis contrôle du nombre de lignes) et comparez toujours la somme des agrégats à la somme de la table source.</p>
+<pre><code class="language-python">import pandas as pd
+
+orders = pd.Series([1000, 2000], index=[&quot;o1&quot;, &quot;o2&quot;])
+payments = pd.Series([2000, 1000, 500], index=[&quot;o2&quot;, &quot;o1&quot;, &quot;o3&quot;])
+naive = orders - payments
+aligned = orders.reindex(payments.index, fill_value=0) - payments
+print(f&quot;index_brut={naive.to_dict()}&quot;)
+print(f&quot;index_aligne={aligned.to_dict()}&quot;)
+
+rows = pd.DataFrame({
+    &quot;region&quot;: [&quot;EU&quot;, &quot;EU&quot;, None, &quot;US&quot;],
+    &quot;amount_cents&quot;: [100, 200, 300, 400],
+})
+print(f&quot;total_source={int(rows['amount_cents'].sum())}&quot;)
+print(f&quot;total_groupby_defaut={int(rows.groupby('region')['amount_cents'].sum().sum())}&quot;)
+print(f&quot;groupby_avec_na={rows.groupby('region', dropna=False)['amount_cents'].sum().to_dict()}&quot;)
+</code></pre>
+<p>Le deuxième bloc illustre l'écart <code>1000</code> contre <code>700</code> : 300 centimes ont disparu du <code>groupby</code> par défaut. Ce type de perte silencieuse est plus difficile à détecter qu'une exception ; intégrez systématiquement un contrôle de conservation des totaux entre entrée et sortie d'agrégation.</p>
 <h2 id="52-polars-duckdb-parquet-et-architecture-de-pipeline">5.2 Polars, DuckDB, Parquet et architecture de pipeline</h2>
 <p><strong>Polars</strong> utilise des expressions paresseuses (<code>pl.scan_parquet(...).filter(...).group_by(...).collect()</code>) et un moteur multi-thread. Il évite les index et les pièges de copies de pandas ; son API est différente mais très lisible pour les transformations analytiques. <strong>DuckDB</strong> exécute du SQL sur des fichiers locaux (<code>SELECT region, sum(...) FROM 'orders/*.parquet' GROUP BY region</code>) et s'intègre bien avec pandas via Arrow. <strong>Parquet</strong> stocke les colonnes avec leurs types, compressées, avec des statistiques qui permettent le <em>predicate pushdown</em> ; préférez-le au CSV pour les données intermédiaires et les archives. <code>PyArrow</code> fournit les types (<code>int64</code>, <code>string</code>, <code>timestamp[ns, tz=UTC]</code>, <code>decimal128</code>) et permet de contrôler le schéma à l'écriture.</p>
 <p>Un pipeline typique :</p>
@@ -1611,6 +2051,40 @@ print(enriched[[&quot;order_id&quot;, &quot;segment&quot;, &quot;revenue_cents&q
 <li><strong>Contrôler</strong> les volumes, la fraîcheur, les schémas et les agrégats ; alerter si le taux de rejet ou la variation dépasse un seuil.</li>
 </ol>
 <p>Pour les <strong>contrats de données</strong>, définissez les colonnes obligatoires, les types, les plages, les valeurs autorisées, l'unicité et les règles de qualité. Les tests de pipeline doivent couvrir les cas normaux, les lignes invalides, les doublons, les valeurs nulles, les fuseaux horaires et les changements de schéma (colonne ajoutée, renommée, supprimée). Un pipeline qui échoue sur une colonne renommée est préférable à un pipeline qui produit silencieusement des zéros.</p>
+<h3 id="521-diagnostiquer-un-ecart-de-totaux-entre-deux-tables">5.2.1 Diagnostiquer un écart de totaux entre deux tables</h3>
+<p>Un écart de total n'est presque jamais un bug de <code>sum</code> : c'est une différence de périmètre ou de granularité. Procédez dans un ordre stable qui isole les causes plutôt que de comparer les sommes globales. Vérifiez d'abord que le motif de filtre est le même (bornes de dates incluses/exclues, fuseau, statuts, pays), puis le nombre de lignes à chaque étape et l'unicité de la clé avant toute jointure. Une jointure <code>many_to_one</code> validée garantit qu'une ligne de gauche n'est pas multipliée, mais une clé en double à droite la fait échouer explicitement, ce qui vaut mieux qu'un doublement silencieux. Ensuite contrôlez les clés orphelines dans les deux sens : une ligne de commande dont la commande n'existe pas, ou une commande sans ligne, doit apparaître comme un écart d'appariement et non disparaître dans un <code>inner join</code>. Enfin, regardez les types et les arrondis (centimes vs euros, <code>float</code> vs <code>int</code>), les devises mélangées et les lignes nulles supprimées par un agrégat.</p>
+<p>Le script ci-dessous fait cette réconciliation en réagrégeant d'abord la table de détail à la granularité de la table de référence, puis en comparant les deux avec une jointure externe et un indicateur. La ligne orpheline <code>o4</code> remonte avec un écart de -500, exactement là où un <code>inner join</code> l'aurait fait disparaître. En production, encapsulez ce contrôle dans une fonction qui retourne un rapport (clés manquantes, doublons, deltas au-delà d'une tolérance) et testez-le avec un jeu contenant volontairement un orphelin et un montant faux.</p>
+<pre><code class="language-python">import pandas as pd
+
+orders = pd.DataFrame({&quot;order_id&quot;: [&quot;o1&quot;, &quot;o2&quot;, &quot;o3&quot;], &quot;revenue_cents&quot;: [1000, 2000, 3000]})
+lines = pd.DataFrame({
+    &quot;order_id&quot;: [&quot;o1&quot;, &quot;o1&quot;, &quot;o2&quot;, &quot;o3&quot;, &quot;o4&quot;],
+    &quot;amount_cents&quot;: [400, 600, 2000, 3000, 500],
+})
+line_totals = lines.groupby(&quot;order_id&quot;, as_index=False)[&quot;amount_cents&quot;].sum()
+joined = orders.merge(line_totals, on=&quot;order_id&quot;, how=&quot;outer&quot;, indicator=True)
+joined[&quot;delta_cents&quot;] = joined[&quot;revenue_cents&quot;].fillna(0) - joined[&quot;amount_cents&quot;].fillna(0)
+print(f&quot;lignes={len(joined)} hors_appariement={int((joined['_merge'] != 'both').sum())}&quot;)
+print(joined.loc[joined[&quot;delta_cents&quot;] != 0, [&quot;order_id&quot;, &quot;delta_cents&quot;]].to_dict(&quot;records&quot;))
+</code></pre>
+<p>Sur de gros volumes, ce diagnostic se fait idéalement en SQL (DuckDB ou moteur de l'entrepôt) avec des <code>GROUP BY</code> et des <code>FULL OUTER JOIN</code>, et seuls les écarts sont rapatriés dans pandas pour l'enquête. Gardez le même ordre de tri ou triez explicitement les résultats avant comparaison : comparer deux agrégats dont l'ordre des clés diffère produit des faux écarts dans un diff naïf.</p>
+<h3 id="522-temps-fuseaux-et-journees-de-23-ou-25-heures">5.2.2 Temps, fuseaux et journées de 23 ou 25 heures</h3>
+<p>Stockez les instants en UTC (<code>datetime64[ns, UTC]</code>) et convertissez vers le fuseau métier uniquement au moment de l'affichage ou du découpage par jour local. Une journée civile en <code>Europe/Paris</code> ne dure pas toujours 24 heures : le passage à l'heure d'été supprime une heure (23 h le 29 mars 2026) et le retour à l'heure d'hiver en ajoute une (25 h le 25 octobre 2026). Si vous divisez un total quotidien par 86 400 secondes, vous surestimez ou sous-estimez le débit de 4 % environ ces jours-là ; pour un SLA ou une facturation horaire, calculez la durée réelle entre les bornes converties en UTC. De même, un événement à <code>23:30 UTC</code> le 24 décembre appartient au 25 décembre en heure de Paris (UTC+1) : grouper sur la date UTC déplace les ventes de fin de soirée vers le mauvais jour.</p>
+<p>Attention aux heures locales ambiguës lors du retour à l'heure d'hiver (02:30 peut exister deux fois, <code>fold=0</code> ou <code>1</code>) et inexistantes au printemps. Pour les agrégats, le découpage se fait en général sur l'instant UTC puis conversion de la clé de jour ; pour une règle métier « journée du magasin », fixez explicitement le fuseau et documentez le traitement des heures limites. Les opérations de conversion coûtent du CPU : convertissez une colonne entière avec <code>.dt.tz_convert(...)</code> plutôt que ligne par ligne dans une boucle Python.</p>
+<pre><code class="language-python">from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+paris = ZoneInfo(&quot;Europe/Paris&quot;)
+spring_start = datetime(2026, 3, 29, 0, tzinfo=paris).astimezone(timezone.utc)
+spring_end = datetime(2026, 3, 30, 0, tzinfo=paris).astimezone(timezone.utc)
+fall_start = datetime(2026, 10, 25, 0, tzinfo=paris).astimezone(timezone.utc)
+fall_end = datetime(2026, 10, 26, 0, tzinfo=paris).astimezone(timezone.utc)
+instant = datetime(2026, 12, 24, 23, 30, tzinfo=timezone.utc)
+local = instant.astimezone(paris)
+print(f&quot;printemps_h={(spring_end - spring_start) / timedelta(hours=1):.0f}&quot;)
+print(f&quot;automne_h={(fall_end - fall_start) / timedelta(hours=1):.0f}&quot;)
+print(f&quot;date_utc={instant.date()} date_locale={local.date()} heure_locale={local:%H:%M}&quot;)
+</code></pre>
 <h2 id="53-tp-5-etl-pandas-validation-pydantic-et-parquet">5.3 TP 5 — ETL pandas, validation Pydantic et Parquet</h2>
 <p><strong>Objectif</strong> : lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -1788,9 +2262,130 @@ class InvalidOrderError(InputError):
 </code></pre>
 <p>Une CLI doit mapper les erreurs vers des <strong>codes de sortie</strong> documentés : <code>0</code> succès, <code>1</code> erreur applicative attendue (fichier invalide, validation), <code>2</code> erreur d'usage (arguments invalides, géré par <code>argparse</code>), éventuellement <code>3</code> erreur temporaire. Le code de sortie fait partie du contrat d'automatisation ; ne changez pas sa signification sans raison. Pour les erreurs de validation par lot, décidez si la CLI continue et retourne un résumé avec code <code>1</code>, ou si elle s'arrête à la première erreur ; les deux sont valables, mais doivent être explicites et testés.</p>
 <p>Les messages doivent être <strong>actionnables</strong> : indiquez le fichier, la ligne, le champ et la correction attendue, sans exposer de secret ni de contenu sensible. Un message <code>invalid input</code> oblige l'utilisateur à ouvrir le code ; <code>ligne 42: quantity doit être &gt; 0</code> permet d'agir. Pour les erreurs techniques, ajoutez un identifiant de corrélation que l'on retrouve dans les logs.</p>
+<h3 id="621-chaine-des-exceptions-cause-contexte-et-fuite-dinformation">6.2.1 Chaîne des exceptions : cause, contexte et fuite d'information</h3>
+<p>Une exception Python transporte trois informations liées. <code>__context__</code> est l'exception en cours lorsqu'une nouvelle exception est levée implicitement dans un bloc <code>except</code> ; <code>__cause__</code> est celle que vous désignez explicitement avec <code>raise NewError(...) from exc</code>. Sans <code>from</code>, Python attache quand même le contexte et affiche « During handling of the above exception... », ce qui aide au debug mais peut aussi exposer une erreur interne si vous laissez la trace remonter jusqu'à l'utilisateur. <code>raise ... from exc</code> indique clairement « cette erreur est la conséquence de celle-ci » ; <code>raise ... from None</code> supprime l'affichage du contexte dans la trace tout en conservant <code>__context__</code> en mémoire. Utilisez <code>from exc</code> par défaut pour ne pas perdre l'information de diagnostic, et <code>from None</code> uniquement lorsque la cause est un détail d'implémentation sans intérêt pour l'appelant.</p>
+<pre><code class="language-python">class OrdersError(Exception):
+    pass
+
+
+class InputError(OrdersError):
+    pass
+
+
+def read_amount(raw: str) -&gt; int:
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise InputError(f&quot;montant invalide: {raw!r}&quot;) from exc
+
+
+def bad_read(raw: str) -&gt; int:
+    try:
+        return int(raw)
+    except ValueError:
+        raise InputError(&quot;echec lecture&quot;)
+
+
+try:
+    read_amount(&quot;12x&quot;)
+except InputError as exc:
+    print(f&quot;avec_from cause={type(exc.__cause__).__name__} contexte={type(exc.__context__).__name__}&quot;)
+
+try:
+    bad_read(&quot;12x&quot;)
+except InputError as exc:
+    print(f&quot;sans_from cause={exc.__cause__} contexte={type(exc.__context__).__name__}&quot;)
+</code></pre>
+<p>Le comportement ci-dessus montre que <code>from</code> renseigne à la fois la cause et le contexte, tandis que la version sans <code>from</code> laisse <code>__cause__</code> à <code>None</code> et ne conserve que le contexte implicite. En journalisation, <code>logger.exception(...)</code> dans un <code>except</code> enregistre la trace complète côté logs internes ; côté utilisateur, affichez seulement un message synthétique et l'identifiant de corrélation. Évitez de stocker durablement des objets exception riches (ils retiennent leurs frames et donc des variables locales) et ne faites jamais <code>except BaseException</code> : cela intercepterait aussi <code>KeyboardInterrupt</code>, <code>SystemExit</code> et <code>asyncio.CancelledError</code>, qui doivent se propager pour que l'arrêt et l'annulation fonctionnent. Pour nettoyer une ressource sans masquer l'erreur, préférez <code>try/finally</code> ou un gestionnaire de contexte à un <code>except</code> qui avale puis relance mal.</p>
 <h2 id="63-configuration-cli-et-logs-structures">6.3 Configuration, CLI et logs structurés</h2>
 <p><code>argparse</code> suffit pour une CLI simple et ne crée aucune dépendance. Pour une CLI riche (sous-commandes, complétion, aide colorée), <code>typer</code> ou <code>click</code> sont pratiques, mais ajoutez-les consciemment et épinglez-les. Quelle que soit la bibliothèque, gardez la logique dans une fonction ou un service testable et limitez la couche CLI à l'analyse des arguments, l'appel du cas d'usage et le formatage de la sortie.</p>
 <p>Les logs standard peuvent être formatés en JSON avec un <code>logging.Formatter</code> personnalisé. Utilisez <code>logger.info("ingestion terminee", extra={"extra_fields": {"lignes": 100, "rejets": 2}})</code> et un formateur qui fusionne ces champs. Évitez la concaténation de chaînes dans les messages (<code>f"..."</code>) : utilisez les arguments de formatage pour que le niveau désactivé ne coûte rien et pour garder des messages stables. En bibliothèque, créez un logger par module (<code>logging.getLogger(__name__)</code>) et n'appelez pas <code>basicConfig()</code> à l'import ; laissez l'entrypoint configurer le logging.</p>
+<h3 id="631-priorite-des-sources-de-configuration-et-validation-au-demarrage">6.3.1 Priorité des sources de configuration et validation au démarrage</h3>
+<p><code>pydantic-settings</code> construit un modèle à partir de plusieurs sources, et la précédence est déterministe : les arguments passés à l'instanciation gagnent sur les variables d'environnement, qui gagnent sur le fichier <code>.env</code>, qui gagne sur les secrets montés en fichiers, qui gagnent enfin sur les valeurs par défaut. Connaître cet ordre évite les surprises du type « le <code>.env</code> local écrase la variable de la CI » ou l'inverse ; en production, préférez les variables d'environnement ou un gestionnaire de secrets, et gardez <code>.env</code> pour le développement local. Le préfixe (<code>env_prefix="APP_"</code>) limite les collisions entre applications, et le séparateur imbriqué <code>__</code> permet de mapper une variable vers un sous-modèle sans coder un aplatissement manuel.</p>
+<p>La validation doit échouer avant que le service ne commence à traiter du travail : instanciez les settings dans <code>main()</code> ou au démarrage de l'application, pas à l'import d'un module utilitaire, et transformez l'échec en message clair avec le nom du champ. Attention aux traces : les erreurs de validation peuvent contenir la valeur d'entrée ; si un secret est concerné, extrayez seulement <code>loc</code>, <code>type</code> et un message générique au lieu de journaliser l'erreur complète. Le script suivant montre la précédence entre une valeur par défaut, un fichier <code>.env</code> et une variable d'environnement, ainsi que la possibilité de surcharger le fichier par argument.</p>
+<pre><code class="language-python">import os
+import tempfile
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix=&quot;DEMO_&quot;, env_file=&quot;.env&quot;, extra=&quot;ignore&quot;)
+
+    batch_size: int = Field(default=100, gt=0)
+    log_level: str = &quot;INFO&quot;
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    env_file = Path(tmp) / &quot;.env&quot;
+    env_file.write_text(&quot;DEMO_BATCH_SIZE=250\nDEMO_LOG_LEVEL=DEBUG\n&quot;, encoding=&quot;utf-8&quot;)
+    os.environ[&quot;DEMO_BATCH_SIZE&quot;] = &quot;500&quot;
+    try:
+        settings = Settings(_env_file=env_file)
+        print(f&quot;batch={settings.batch_size} level={settings.log_level}&quot;)
+    finally:
+        os.environ.pop(&quot;DEMO_BATCH_SIZE&quot;, None)
+</code></pre>
+<p>Dans ce scénario, <code>batch_size</code> vaut <code>500</code> (la variable d'environnement l'emporte sur le <code>.env</code> à <code>250</code>), tandis que <code>log_level</code> reste <code>DEBUG</code> car seul le fichier le définit. Pour tester la configuration, ne modifiez pas l'environnement global sans le restaurer : <code>monkeypatch.setenv</code> en pytest ou un <code>try/finally</code> comme ci-dessus évite qu'un test contamine les suivants. Testez aussi le cas invalide (<code>DEMO_BATCH_SIZE=0</code>) et vérifiez que l'instanciation lève une <code>ValidationError</code> pointant <code>batch_size</code>, avant tout effet de bord.</p>
+<h3 id="632-mecanique-de-logging-hierarchie-niveaux-et-cout-du-formatage">6.3.2 Mécanique de <code>logging</code> : hiérarchie, niveaux et coût du formatage</h3>
+<p>Le module <code>logging</code> organise les loggers en arbre par leur nom pointé : <code>orders.ingest</code> est un enfant de <code>orders</code>, lui-même enfant du logger racine. Quand un enregistrement est créé, son niveau effectif est comparé au niveau du logger (hérité du parent s'il n'est pas fixé) ; s'il passe, il est transmis aux handlers du logger puis, sauf <code>propagate=False</code>, à ceux de tous ses ancêtres. C'est pourquoi ajouter un handler au logger racine et un autre sur un enfant sans couper la propagation produit des lignes en double. Configurez les handlers au point d'entrée ou via <code>logging.config.dictConfig</code>, laissez les modules appeler <code>logging.getLogger(__name__)</code>, et ne créez pas de handler dans une bibliothèque. Un handler a aussi son propre niveau : un logger <code>DEBUG</code> dont le handler est <code>INFO</code> ne produit que les <code>INFO</code> et au-dessus, tandis qu'un logger <code>INFO</code> coupe un <code>DEBUG</code> avant même de créer l'enregistrement.</p>
+<p>Le formatage paresseux est un mécanisme de performance : <code>logger.info("ligne %s rejetee", line_no)</code> passe les arguments au logger, qui n'appelle <code>%</code> que si le niveau est actif. Une f-string <code>logger.info(f"ligne {line_no} ...")</code> est évaluée avant l'appel, même quand le niveau est désactivé, et peut déclencher des <code>__str__</code> coûteux ou des accès base. Pour un <code>debug</code> très coûteux, testez <code>logger.isEnabledFor(logging.DEBUG)</code> avant de construire la donnée. Enfin, la sémantique de <code>extra</code> réserve les clés standard (<code>name</code>, <code>msg</code>, <code>args</code>, etc.) : une collision lève <code>KeyError</code> au moment de l'émission ; préférez un sous-dictionnaire <code>extra_fields</code> comme dans l'atelier. Les handlers sont protégés par un verrou, mais cela ne rend pas vos propres formats et <code>extra</code> magiques : des objets mutables partagés peuvent apparaître sous deux formes dans les logs.</p>
+<pre><code class="language-python">import io
+import logging
+
+stream = io.StringIO()
+root = logging.getLogger()
+root.handlers.clear()
+root.setLevel(logging.INFO)
+handler = logging.StreamHandler(stream)
+handler.setFormatter(logging.Formatter(&quot;%(name)s|%(levelname)s|%(message)s&quot;))
+root.addHandler(handler)
+try:
+    app_logger = logging.getLogger(&quot;orders&quot;)
+    child = logging.getLogger(&quot;orders.ingest&quot;)
+    child.debug(&quot;ligne %s ignoree&quot;, &quot;debug&quot;)
+    child.info(&quot;ligne %s rejetee&quot;, 42)
+    child.info(&quot;lot %s&quot;, &quot;termine&quot;)
+    records = stream.getvalue().splitlines()
+    print(f&quot;nb_lignes={len(records)} premiere={records[0]}&quot;)
+finally:
+    root.removeHandler(handler)
+</code></pre>
+<p><code>child.debug</code> ne produit rien car le niveau effectif vient du parent racine à <code>INFO</code>. Pour un <code>logger.exception</code> dans un <code>except</code>, la trace complète reste côté logs internes ; ne loggez jamais le corps brut d'une requête ou le résultat de <code>get_secret_value()</code>, et ajoutez un identifiant de corrélation plutôt qu'un identifiant utilisateur si la politique de données l'interdit.</p>
+<h3 id="633-sortie-atomique-encodage-et-comportement-dune-cli-sous-pipeline">6.3.3 Sortie atomique, encodage et comportement d'une CLI sous pipeline</h3>
+<p>Une CLI bien élevée respecte trois contrats : le code de sortie, le flux et l'encodage. Les résultats lisibles par machine vont sur <code>stdout</code> avec un JSON ou un CSV stable ; les avertissements et erreurs vont sur <code>stderr</code>. Sans cette séparation, rediriger <code>stdout</code> vers un fichier capture aussi les logs et corrompt le format. Écrivez explicitement en UTF-8 (<code>encoding="utf-8"</code> pour les fichiers, <code>sys.stdout.reconfigure(encoding="utf-8")</code> si l'environnement peut être en locale exotique) et utilisez <code>newline=""</code> avec le module <code>csv</code> pour éviter les doubles retours à la ligne. Si le processus aval ferme le tube (<code>orders export | head -n 1</code>), Python lève <code>BrokenPipeError</code> à l'écriture ; attrapez-la pour sortir proprement sans trace intimidante, et videz les tampons avec <code>flush()</code> aux points importants.</p>
+<p>Un fichier de sortie partiel est souvent pire qu'une absence de fichier : un consommateur peut lire un JSON tronqué ou un Parquet incomplet. Écrivez dans un fichier temporaire du <strong>même répertoire</strong> (même système de fichiers), fermez-le, forcez la synchronisation si la durabilité compte, puis remplacez atomiquement la cible avec <code>os.replace</code>. En cas d'exception, supprimez le temporaire dans un <code>finally</code> ou un <code>except BaseException</code> qui relance. Pour des lots volumineux, préférez plusieurs partitions ou un manifeste pointant la version complète plutôt qu'un unique fichier réécrit. Enfin, sur <code>SIGTERM</code> ou <code>KeyboardInterrupt</code>, laissez le nettoyage s'exécuter et retournez un code non nul documenté ; un arrêt brutal au milieu d'une écriture ne doit pas laisser de fichier final corrompu.</p>
+<pre><code class="language-python">import os
+import tempfile
+from pathlib import Path
+
+
+def write_atomic(path: Path, content: str) -&gt; None:
+    fd, temp_name = tempfile.mkstemp(prefix=f&quot;.{path.name}.&quot;, dir=path.parent)
+    try:
+        with os.fdopen(fd, &quot;w&quot;, encoding=&quot;utf-8&quot;) as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    target = Path(tmp) / &quot;summary.json&quot;
+    target.write_text('{&quot;version&quot;: 1}', encoding=&quot;utf-8&quot;)
+    write_atomic(target, '{&quot;version&quot;: 2}')
+    try:
+        write_atomic(target, {&quot;version&quot;: 3})  # type: ignore[arg-type]
+    except TypeError as exc:
+        print(f&quot;echec_sans_corruption={type(exc).__name__}&quot;)
+    files = [p.name for p in Path(tmp).iterdir()]
+    print(f&quot;contenu_final={target.read_text(encoding='utf-8')} fichiers={files}&quot;)
+</code></pre>
 <h2 id="64-atelier-cli-configuree-erreurs-et-journalisation">6.4 Atelier — CLI configurée, erreurs et journalisation</h2>
 <p><strong>Objectif</strong> : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -2011,10 +2606,124 @@ async def main() -&gt; None:
 asyncio.run(main())
 </code></pre>
 <p>Pour un volume de calcul CPU pur, préférez <code>concurrent.futures.ProcessPoolExecutor</code> ou une bibliothèque vectorisée ; <code>to_thread</code> reste limité par le GIL. Pour des opérations de disque ou des appels réseau synchrones dans une application async, <code>to_thread</code> est souvent un bon compromis. Attention aux limites du pool de threads par défaut et à la taille des données échangées.</p>
+<h3 id="711-la-boucle-devenements-coroutine-tache-et-point-de-suspension">7.1.1 La boucle d'événements : coroutine, tâche et point de suspension</h3>
+<p>Une coroutine (<code>async def</code>) est un objet inerte tant qu'elle n'est pas attendue ou planifiée : l'appeler ne fait rien, elle ne démarre qu'au premier <code>await</code> ou lorsqu'un <code>Task</code> la prend en charge. La boucle d'événements maintient une file de tâches prêtes et un sélecteur d'I/O (epoll, kqueue, IOCP selon l'OS) avec des échéances ; quand une coroutine fait <code>await</code> sur un <code>sleep</code>, une socket ou une file, elle rend la main à la boucle qui exécute une autre tâche prête ou attend le prochain événement. C'est pourquoi la concurrence asynchrone ne réduit pas le temps CPU : elle recouvre les temps d'attente. Une coroutine qui ne contient aucun <code>await</code> réel (boucle de calcul, parsing lourd, appel synchrone) s'exécute jusqu'au bout et bloque toutes les autres ; <code>await asyncio.sleep(0)</code> force seulement un point de cession, il ne rend pas le calcul non bloquant.</p>
+<p>Le script ci-dessous compare trois attentes séquentielles et trois attentes lancées avec <code>gather</code> : le temps passe d'environ 60 ms à environ 20 ms, soit un facteur proche de 3, parce que les trois <code>sleep</code> se recouvrent. La mesure exacte varie avec la machine et la charge, mais le rapport illustre le mécanisme ; ne mettez pas de seuil absolu dans un test, testez plutôt qu'un ensemble de tâches s'exécute dans un temps borné et que les résultats sont complets.</p>
+<pre><code class="language-python">import asyncio
+import time
+
+
+async def pause(label: str) -&gt; str:
+    await asyncio.sleep(0.02)
+    return label
+
+
+async def main() -&gt; None:
+    start = time.perf_counter()
+    sequential = [await pause(&quot;a&quot;), await pause(&quot;b&quot;), await pause(&quot;c&quot;)]
+    seq_ms = (time.perf_counter() - start) * 1000
+    start = time.perf_counter()
+    concurrent = await asyncio.gather(pause(&quot;a&quot;), pause(&quot;b&quot;), pause(&quot;c&quot;))
+    par_ms = (time.perf_counter() - start) * 1000
+    print(f&quot;resultats_identiques={sequential == concurrent}&quot;)
+    print(f&quot;sequentiel_plus_lent={seq_ms &gt; par_ms}&quot;)
+    print(f&quot;ratio={seq_ms / par_ms:.1f}&quot;)
+
+
+asyncio.run(main())
+</code></pre>
+<p><code>gather</code> crée des tâches pour tous les awaitables fournis de façon avide : il faut donc le borner avec un sémaphore ou une file quand le nombre d'éléments est grand. Si une tâche lève une exception et que <code>return_exceptions</code> vaut <code>False</code>, <code>gather</code> la propage au premier échec mais les autres tâches continuent de tourner jusqu'à leur propre fin ou annulation ; conservez les références aux tâches et annulez-les explicitement dans un <code>finally</code> si vous quittez avant la fin. <code>asyncio.wait</code> et <code>as_completed</code> servent quand vous voulez traiter les résultats à mesure ou appliquer une condition d'arrêt ; <code>TaskGroup</code> (Python 3.11+) simplifie l'annulation structurée, mais le cours reste compatible 3.10 avec <code>gather</code> et des <code>try/finally</code> explicites. Un <code>Task</code> dont la référence est perdue peut être ramassé par le GC en cours d'exécution et son exception n'est alors jamais consommée : gardez les tâches dans une liste ou un ensemble jusqu'à leur <code>await</code>.</p>
+<h3 id="712-annulation-cooperative-exceptions-et-nettoyage-des-ressources">7.1.2 Annulation coopérative, exceptions et nettoyage des ressources</h3>
+<p>L'annulation asynchrone est <strong>coopérative</strong> : <code>task.cancel()</code> ne tue pas la coroutine, elle demande l'injection d'une <code>asyncio.CancelledError</code> au prochain point de suspension (<code>await</code>). Une coroutine qui ne fait aucun <code>await</code> pendant une longue boucle ne sera pas interrompue ; c'est au code de céder régulièrement la main ou de vérifier une condition d'arrêt. Depuis Python 3.8, <code>CancelledError</code> hérite de <code>BaseException</code> et non de <code>Exception</code> : un <code>except Exception</code> ne l'attrape pas, ce qui protège l'annulation des gestionnaires d'erreurs trop larges, mais un <code>except BaseException: pass</code> la casse. Si vous interceptez <code>CancelledError</code> pour libérer une ressource, <strong>relancez-la</strong> après le nettoyage, sinon la tâche semble réussir et <code>gather</code>/le superviseur croient l'opération terminée. <code>asyncio.wait_for(coro, timeout)</code> annule la coroutine interne et attend qu'elle se termine ; si elle ignore l'annulation, <code>wait_for</code> peut attendre plus longtemps que prévu. Pour une opération qui ne doit pas être interrompue (écriture atomique, libération), <code>asyncio.shield</code> protège l'awaitable mais laisse l'appelant recevoir l'annulation : encore faut-il suivre la tâche protégée.</p>
+<p><code>asyncio.gather</code> avec <code>return_exceptions=False</code> propage la première exception sans annuler automatiquement les autres tâches ; avec <code>return_exceptions=True</code>, il renvoie les exceptions comme résultats, ce qui est pratique pour un rapport par lot mais exige de les inspecter. Un <code>gather</code> sans limite matérialise toutes les tâches à la fois ; préférez un sémaphore pour limiter les connexions et un traitement incrémental via <code>as_completed</code> si la mémoire ou la pression sur le service compte.</p>
+<pre><code class="language-python">import asyncio
+
+
+async def worker(events: list[str]) -&gt; str:
+    try:
+        await asyncio.sleep(10)
+        return &quot;termine&quot;
+    except asyncio.CancelledError:
+        events.append(&quot;annulation_recue&quot;)
+        raise
+    finally:
+        events.append(&quot;nettoyage&quot;)
+
+
+async def run_cancel() -&gt; None:
+    events: list[str] = []
+    task = asyncio.create_task(worker(events))
+    await asyncio.sleep(0.01)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        events.append(&quot;annulation_confirmee&quot;)
+    print(f&quot;sequence={events}&quot;)
+
+
+async def run_gather() -&gt; None:
+    async def fail() -&gt; str:
+        await asyncio.sleep(0.01)
+        raise ValueError(&quot;boom&quot;)
+
+    async def slow() -&gt; str:
+        await asyncio.sleep(0.03)
+        return &quot;lente_ok&quot;
+
+    results = await asyncio.gather(fail(), slow(), return_exceptions=True)
+    labels = [type(item).__name__ if isinstance(item, BaseException) else item for item in results]
+    print(f&quot;resultats_gather={labels}&quot;)
+
+
+asyncio.run(run_cancel())
+asyncio.run(run_gather())
+</code></pre>
+<p>La séquence observée est <code>["annulation_recue", "nettoyage", "annulation_confirmee"]</code> : le <code>finally</code> s'exécute avant que <code>await task</code> ne relance l'annulation. Le second cas montre que <code>slow</code> va au bout même si <code>fail</code> lève : dans un traitement où une erreur doit arrêter le lot, conservez les tâches et annulez-les explicitement dans un <code>finally</code>, ou utilisez <code>TaskGroup</code> (Python 3.11+) qui annule les sœurs et regroupe les erreurs dans un <code>ExceptionGroup</code>.</p>
 <h2 id="72-threads-processus-timeouts-et-retries">7.2 Threads, processus, timeouts et retries</h2>
 <p><code>concurrent.futures.ThreadPoolExecutor</code> et <code>ProcessPoolExecutor</code> partagent une API simple (<code>submit</code>, <code>map</code>, <code>as_completed</code>). Les threads partagent la mémoire : protégez les structures mutées avec <code>threading.Lock</code>, ou mieux, évitez l'état partagé et faites communiquer les threads par files (<code>queue.Queue</code>). Les processus ne partagent pas la mémoire : les arguments et résultats sont sérialisés (pickle), ce qui a un coût et interdit les objets non sérialisables (connexions, lambdas). Les fonctions exécutées dans un processus doivent être importables au niveau module, surtout avec la méthode de démarrage <code>spawn</code> (macOS/Windows).</p>
 <p>Un <strong>timeout</strong> doit exister à chaque frontière réseau et ne doit pas être confondu avec un timeout de connexion : définissez un timeout de connexion, de lecture et global si le client le permet. Un <strong>retry</strong> ne s'applique qu'aux erreurs <strong>transitoires</strong> (timeout, 429, 502/503, coupure réseau) et jamais aux erreurs de validation ou d'authentification. Utilisez un nombre limité de tentatives, un backoff exponentiel avec <strong>jitter</strong> aléatoire pour éviter que tous les clients retentent au même instant, et respectez l'en-tête <code>Retry-After</code> quand il existe. Rendez les opérations <strong>idempotentes</strong> ou utilisez une clé d'idempotence, sinon un retry peut créer deux commandes ou deux paiements.</p>
+<h3 id="721-dimensionner-les-retries-amplification-deadline-et-budget">7.2.1 Dimensionner les retries : amplification, deadline et budget</h3>
+<p>Un retry n'est pas gratuit : chaque tentative consomme une connexion, du CPU côté serveur et un slot de concurrence. Modélisons un service qui reçoit un débit <code>λ = 100</code> requêtes/s avec un taux d'échec transitoire <code>p = 0,2</code> et au plus <code>N = 3</code> retries par requête. Le débit total tenté devient <code>λ × (1 + p + p² + p³) = 100 × (1 + 0,2 + 0,04 + 0,008) = 124,8</code> requêtes/s, soit +24,8 %. Si <code>p</code> monte à 0,5 et <code>N</code> à 5, le facteur dépasse 1,9 et un service déjà dégradé reçoit presque le double du trafic ; avec <code>p</code> proche de 1, les retries ne font qu'ajouter de la charge tant que la panne dure. D'où les garde-fous : un budget de retries (par exemple 10 % du débit normal), un backoff exponentiel plafonné, du jitter aléatoire pour désynchroniser les clients, et un circuit breaker qui cesse de retenter quand le taux d'échec dépasse un seuil pendant une fenêtre.</p>
+<p>Le script suivant calcule cette amplification pour trois et cinq tentatives ; les valeurs sont exactes pour le modèle simplifié et servent à discuter un dimensionnement, pas à prédire un système réel. Le calcul du budget d'erreur et le choix des codes retentables relèvent de la même logique : on retente une coupure réseau ou un <code>503</code>, jamais un <code>400</code>, un <code>401</code> ou une erreur de validation, et on ne retente une opération non idempotente que si une clé d'idempotence est acceptée en aval.</p>
+<pre><code class="language-python">def retry_load(rate: float, error_rate: float, retries: int) -&gt; dict[str, float]:
+    extra = sum(rate * (error_rate ** n) for n in range(1, retries + 1))
+    attempts = rate + extra
+    return {
+        &quot;tentatives_par_seconde&quot;: round(attempts, 2),
+        &quot;surcharge_pct&quot;: round((attempts / rate - 1) * 100, 2),
+    }
+
+
+print(retry_load(100, 0.2, 3))
+print(retry_load(100, 0.2, 5))
+</code></pre>
+<p>Le <strong>deadline</strong> est la notion complémentaire du timeout : au lieu de redonner un délai complet à chaque tentative, propagez l'échéance absolue (ou le temps restant) dans les appels imbriqués. Si une requête HTTP doit répondre en 2 s et qu'une tentative a déjà pris 1,8 s, le retry suivant ne doit pas recevoir 2 s de plus ; sinon la latence de bout en bout dérive et les ressources restent occupées longtemps après que le client a abandonné. En <code>asyncio</code>, on calcule <code>deadline = loop.time() + budget</code> puis on passe à chaque tentative <code>timeout=max(0, deadline - loop.time())</code> ; en pratique, contrôlez aussi le timeout de connexion et de lecture du client. Un timeout trop court déclenche des retries inutiles sur des requêtes lentes mais valides ; mesurez la distribution de latence (p50, p95, p99) avant de fixer une valeur.</p>
 <p>Pour un service distant, limitez la concurrence (<code>Semaphore</code>), appliquez un débit maximal (rate limiter) et mesurez : latence p50/p95/p99, taux d'erreur, nombre de retries, taille des files. Un retry qui transforme une panne en tempête de requêtes est pire que l'échec rapide. Le <strong>circuit breaker</strong> (ouvrir le circuit après N échecs, attendre, tester à nouveau) et le <strong>bulkhead</strong> (isoler les pools de ressources) sont des patrons utiles pour les systèmes critiques ; pour un petit script, des timeouts, des limites et des retries bornés suffisent souvent.</p>
+<h3 id="722-dimensionner-la-concurrence-et-les-pools-little-gil-et-files-bornees">7.2.2 Dimensionner la concurrence et les pools : Little, GIL et files bornées</h3>
+<p>La <strong>loi de Little</strong> relie le débit, la latence et le nombre d'opérations en vol : <code>concurrence = débit × latence</code>. Si un service doit traiter 500 requêtes/s avec une latence moyenne de 200 ms, il faut en moyenne 100 opérations simultanées ; avec une traite p99 à 1 s, le régime de pointe en demande 500. Un sémaphore trop petit plafonne le débit à <code>limite / latence</code> (20 req/s pour 100 et 5 s) et fait grossir la file d'attente ; un sémaphore trop grand sature les connexions, les threads du serveur et la mémoire. Fixez la limite à partir de la latence cible et de la capacité aval, ajoutez un timeout global et mesurez la latence <strong>vue par l'utilisateur</strong>, qui inclut l'attente dans la file. Une file bornée (<code>Queue(maxsize=...)</code>) transforme une surcharge silencieuse en attente bornée puis en refus rapide ou en backpressure ; sans borne, le producteur remplit la mémoire jusqu'à l'<code>OutOfMemory</code>.</p>
+<p>Côté threads, le GIL n'est libéré que pendant certains appels bloquants (I/O, <code>time.sleep</code>, parties C) et tous les ~5 ms par le commutateur de threads (<code>sys.getswitchinterval()</code>). Pour du calcul Python pur, ajouter des threads ajoute surtout du coût de changement de contexte ; un pool par défaut de <code>ThreadPoolExecutor</code> vaut <code>min(32, cpu_count + 4)</code>, adapté aux I/O, mais pas un nombre magique pour le CPU. Chaque thread consomme une pile (souvent 8 Mo d'espace d'adressage virtuel sur Linux, même si peu est résident) ; 1 000 threads réservent plusieurs gigaoctets d'espace virtuel et compliquent le débogage. Pour du CPU parallèle, utilisez des processus (ou des bibliothèques natives qui libèrent le GIL comme NumPy), en tenant compte du coût de sérialisation des arguments et du démarrage, et limitez le nombre de processus au nombre de cœurs disponibles.</p>
+<pre><code class="language-python">import os
+from concurrent.futures import ThreadPoolExecutor
+
+
+def required_concurrency(rate_per_s: float, latency_s: float) -&gt; float:
+    return rate_per_s * latency_s
+
+
+def pool_capacity(workers: int, service_s: float) -&gt; float:
+    return workers / service_s
+
+
+print(f&quot;moyenne={required_concurrency(500, 0.2):.0f} pointe={required_concurrency(500, 1.0):.0f}&quot;)
+print(f&quot;capacite_20_workers={pool_capacity(20, 0.5):.0f} req/s&quot;)
+print(f&quot;cpu={os.cpu_count()} threads_defaut={min(32, (os.cpu_count() or 1) + 4)}&quot;)
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results = list(pool.map(lambda n: n * n, range(8)))
+print(f&quot;pool_resultats={results}&quot;)
+</code></pre>
+<p>Enfin, les processus utilisent <code>pickle</code> pour transporter fonctions, arguments et résultats : une closure, une connexion ouverte ou un gros DataFrame ne se sérialisent pas ou coûtent cher. Le processus parent doit aussi protéger le point d'entrée <code>if __name__ == "__main__":</code> avec les méthodes de démarrage <code>spawn</code> ou <code>forkserver</code>, et éviter de mélanger <code>fork</code> avec des threads ou une boucle asyncio déjà démarrée. Mesurez le temps de transfert avant de découper un calcul en processus : pour un petit calcul, le coût de sérialisation dépasse le gain.</p>
 <h2 id="73-atelier-telechargements-concurrents-bornes">7.3 Atelier — Téléchargements concurrents bornés</h2>
 <p><strong>Objectif</strong> : simuler des appels réseau avec <code>asyncio</code>, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -2153,6 +2862,70 @@ def test_ecrit_le_rapport(tmp_path: Path) -&gt; None:
 <li>Sérialisation : aller-retour JSON/Parquet, schéma stable, champs optionnels.</li>
 </ol>
 <p><strong>Tests fragiles (flaky)</strong> : ils échouent aléatoirement à cause du temps, de l'ordre, du réseau, du fuseau horaire ou de l'état partagé. Injectez une horloge, un générateur aléatoire seedé, un répertoire temporaire et des clients factices. Utilisez des timeouts généreux pour les tests d'intégration et marquez-les pour ne pas les exécuter à chaque sauvegarde. Évitez les <code>sleep</code> dans les tests ; attendez un événement ou une condition avec une limite.</p>
+<h3 id="811-couverture-branches-et-mutation-ce-que-le-chiffre-cache">8.1.1 Couverture, branches et mutation : ce que le chiffre cache</h3>
+<p>La couverture de lignes compte les instructions exécutées par les tests. Sur une fonction de 100 lignes, 90 % de couverture signifie que 10 lignes n'ont jamais tourné ; si ces lignes contiennent le traitement d'une erreur de fichier ou d'une date limite, le pourcentage rassure à tort. La <strong>couverture de branches</strong> (<code>branch = true</code> dans la configuration) vérifie aussi que les deux issues d'un <code>if</code>, d'un <code>match</code> ou d'une expression booléenne ont été prises ; elle détecte par exemple un test qui ne couvre que la branche « valide » d'une validation. Un test sans assertion peut atteindre 100 % de couverture sans rien vérifier : la couverture mesure l'exécution, pas la qualité des oracles. Les tests de <strong>mutation</strong> (mutmut, cosmic-ray) changent volontairement le code (<code>&gt;</code> en <code>&gt;=</code>, <code>+</code> en <code>-</code>, <code>0</code> en <code>1</code>) et vérifient qu'au moins un test échoue ; un score de mutation faible révèle des assertions trop laxistes, même à couverture parfaite.</p>
+<p>En pratique, fixez des objectifs différenciés : un seuil élevé sur les modules de domaine et de validation, un seuil plus bas sur les adaptateurs et la CLI, et surtout une <strong>couverture des différences</strong> (diff coverage) élevée sur chaque pull request. Refusez les tests qui ne font qu'appeler le code pour faire monter le compteur ; vérifiez plutôt que chaque cas limite identifié dans la spécification a un test qui échoue si l'invariant est cassé. Pour les branches dépendant du temps, injectez une horloge plutôt que d'utiliser <code>datetime.now()</code> ou <code>sleep</code>, comme le montre l'exemple suivant : la validité d'un jeton est testée à la seconde limite et une seconde après, avec des dates UTC explicites.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Callable
+
+
+@dataclass(frozen=True, slots=True)
+class Token:
+    value: str
+    expires_at: datetime
+
+
+def is_valid(token: Token, clock: Callable[[], datetime]) -&gt; bool:
+    return clock() &lt; token.expires_at
+
+
+now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+
+
+def fixed_clock() -&gt; datetime:
+    return now
+
+
+token = Token(&quot;abc&quot;, now + timedelta(seconds=30))
+print(f&quot;valide_maintenant={is_valid(token, fixed_clock)}&quot;)
+print(f&quot;valide_apres_31s={is_valid(token, lambda: now + timedelta(seconds=31))}&quot;)
+</code></pre>
+<p>L'horloge injectée rend le test déterministe et rapide : <code>fixed_clock</code> retourne un instant fixe, et une lambda simule le futur sans attendre. Le même principe s'applique aux identifiants (générateur ou fonction <code>new_id</code> injectée), aux tirages aléatoires (<code>random.Random(seed)</code>), aux répertoires (<code>tmp_path</code>) et aux clients réseau (un faux client en mémoire). Si un test utilise <code>datetime.now()</code> sans fuseau, il peut échouer selon la machine ou le passage à l'heure d'été ; imposez des dates <code>timezone.utc</code> et des comparaisons sur des instants, pas sur des chaînes formatées localement.</p>
+<h3 id="812-doubles-de-test-fake-stub-mock-et-pieges-dautospec">8.1.2 Doubles de test : fake, stub, mock et pièges d'<code>autospec</code></h3>
+<p>Les termes se recouvrent mais recouvrent des contrats différents. Un <strong>dummy</strong> ne sert qu'à remplir un paramètre ; un <strong>stub</strong> renvoie des réponses prédéfinies ; un <strong>spy</strong> enregistre les appels pour qu'on les inspecte ; un <strong>mock</strong> combine réponses et attentes d'interaction ; un <strong>fake</strong> est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, client HTTP simulé, horloge contrôlée). Pour une dépendance métier (dépôt, client, horloge), préférez un <strong>fake</strong> : il se comporte comme l'interface, survit à l'évolution des méthodes internes et permet des tests de scénario lisibles. Gardez <code>Mock</code> pour vérifier un effet de bord précis vers l'extérieur (envoi d'email, appel à un webhook) et n'assertionnez les appels que lorsque l'interaction <strong>est</strong> le contrat, pas une implémentation choisie par hasard.</p>
+<p>Deux pièges sont fréquents. D'abord, <code>patch</code> doit cibler l'endroit où le nom est <strong>utilisé</strong>, pas où il est défini : si <code>orders.cli</code> importe <code>send_email</code> depuis <code>orders.email</code>, patchez <code>orders.cli.send_email</code> ; patcher <code>orders.email.send_email</code> ne remplace pas la référence déjà liée dans <code>orders.cli</code>. Ensuite, un <code>Mock</code> nu accepte n'importe quel argument et n'importe quelle signature : un test peut passer avec un appel faux qui échouerait en production. <code>create_autospec(Classe, instance=True)</code> ou <code>spec=</code> vérifie la signature à l'appel et refuse les méthodes inexistantes ; <code>spec_set=True</code> empêche aussi de créer un attribut fantôme que la vraie classe n'a pas. Les mocks sans spécification sont utiles pour les objets tiers dynamiques, pas pour votre propre code.</p>
+<pre><code class="language-python">from typing import Protocol
+from unittest.mock import Mock, create_autospec
+
+
+class Notifier(Protocol):
+    def send(self, order_id: str, total_cents: int) -&gt; None: ...
+
+
+class FakeNotifier:
+    def __init__(self) -&gt; None:
+        self.sent: list[tuple[str, int]] = []
+
+    def send(self, order_id: str, total_cents: int) -&gt; None:
+        self.sent.append((order_id, total_cents))
+
+
+loose = Mock()
+loose.send(&quot;o1&quot;, 100, &quot;argument_de_trop&quot;)
+
+strict = create_autospec(Notifier, instance=True)
+strict.send(&quot;o1&quot;, 100)
+try:
+    strict.send(&quot;o1&quot;, &quot;bad&quot;, &quot;argument_de_trop&quot;)
+except TypeError as exc:
+    print(f&quot;autospec_refuse={type(exc).__name__}&quot;)
+
+fake = FakeNotifier()
+fake.send(&quot;o1&quot;, 100)
+print(f&quot;mock_accepte_tout=True autospec_appels={len(strict.send.call_args_list)} fake={fake.sent}&quot;)
+</code></pre>
+<p>Le fake conserve un état lisible ; le mock typé garantit que l'appel respecte le contrat. Pour les objets aléatoires ou temporels, injectez une fonction (<code>clock</code>, <code>new_id</code>) ou un <code>random.Random(seed)</code> plutôt que de patcher <code>datetime</code>: le test reste déterministe et ne dépend pas d'un détail d'import.</p>
 <h2 id="82-qualite-pre-commit-et-ci">8.2 Qualité, pré-commit et CI</h2>
 <p><code>pyproject.toml</code> centralise la configuration des outils. Exemple minimal :</p>
 <pre><code class="language-toml">[tool.ruff]
@@ -2207,6 +2980,12 @@ jobs:
 </code></pre>
 <p><code>uv sync --frozen</code> installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, <code>uv lock</code> met à jour le lockfile après un changement de dépendances, et <code>uv run</code> synchronise l'environnement avant d'exécuter la commande. Pour la <strong>publication</strong>, <code>uv build</code> produit wheel et sdist, <code>uv publish</code> envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.</p>
 <p>La <strong>sécurité de la chaîne CI</strong> compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (<code>permissions: contents: read</code>), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (<code>pip-audit</code>, <code>uv x pip-audit</code> ou l'outil équivalent). Le module 9 approfondit ces aspects.</p>
+<h3 id="821-rendre-la-ci-rapide-et-reproductible-sans-masquer-les-echecs">8.2.1 Rendre la CI rapide et reproductible sans masquer les échecs</h3>
+<p>Une CI utile est <strong>courte sur le retour</strong> et <strong>fiable sur le verdict</strong>. Le cache uv doit être indexé par le contenu du lock et de la version de Python : réutiliser un cache d'environnement <code>.venv</code> entre versions ou entre branches peut produire des imports fantômes et des résultats non reproductibles. Préférez mettre en cache le répertoire de cache d'uv (téléchargements de wheels) et laisser <code>uv sync --locked --no-dev</code> reconstruire l'environnement à partir du lock ; c'est rapide et sûr. Une matrice de versions doit tester au minimum la version la plus ancienne supportée (<code>requires-python</code>) et la plus récente ciblée, avec <code>fail-fast: false</code> pour voir toutes les combinaisons en une exécution. Séparez les jobs : lint et typage (rapides, sans réseau), tests unitaires, tests d'intégration avec services éventuels, build de l'artefact. Le build de la wheel se fait une fois et l'artefact est réutilisé pour les tests d'installation et la publication, plutôt que d'être reconstruit à chaque étape.</p>
+<p>Les échecs doivent rester visibles : ne relancez pas automatiquement une suite entière pour masquer un test instable ; identifiez le test, marquez-le avec un lien vers le ticket et une échéance, ou corrigez la cause (horloge, ordre, ressource partagée, attente trop courte). Les tests réellement lents vont dans un job séparé déclenché sur la branche principale ou planifié, avec un budget de durée explicite. Enfin, stockez les rapports (JUnit, couverture, SBOM) comme artefacts avec une durée de rétention adaptée, et vérifiez que les permissions par défaut du workflow sont en lecture seule ; une CI qui peut publier ou écrire dans le dépôt depuis une pull request externe est une surface d'attaque, pas seulement un problème de configuration.</p>
+<h3 id="822-paralleliser-et-selectionner-les-tests-sans-casser-lisolement">8.2.2 Paralléliser et sélectionner les tests sans casser l'isolement</h3>
+<p>Le temps de CI se décompose en installation, collecte, exécution et publication des rapports. Pour 1 200 tests à 0,4 s, l'exécution série coûte 480 s ; avec quatre workers parfaits, on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures partagées porte souvent le gain réel à 2,5–3×, pas 4×. Parallélisez en priorité les tests unitaires sans état partagé (<code>pytest-xdist -n auto</code>), isolez les tests d'intégration qui partagent une base ou un port, et évitez que chaque worker recrée une image Docker coûteuse : une fixture de session ou un service éphémère par worker avec un schéma dédié est souvent le bon compromis. Le nombre de workers doit suivre les cœurs disponibles et la mémoire : quatre workers qui chargent chacun un DataFrame de 2 Go tuent la machine plus sûrement qu'ils n'accélèrent la suite.</p>
+<p>Séparez les suites par <strong>marqueurs</strong> (<code>unit</code>, <code>integration</code>, <code>slow</code>) et exécutez en pré-commit uniquement un sous-ensemble rapide et déterministe ; la CI complète tourne sur chaque pull request, et une suite lourde ou de mutation peut tourner la nuit ou sur la branche principale. Activez la randomisation de l'ordre (<code>pytest-randomly</code>) périodiquement pour détecter les dépendances d'ordre cachées, et combinez les rapports de couverture des workers (<code>coverage combine</code>) avant d'appliquer le seuil ; sinon chaque worker mesure un fragment et fait échouer un seuil global. Un test instable ne se corrige pas par un <code>retry</code> automatique systématique : mesurez sa fréquence, isolez la cause (course, horloge, port, cache) ou retirez-le du chemin bloquant avec un ticket et une date, en gardant une trace visible dans les rapports.</p>
 <h2 id="83-tp-6-suite-de-tests-qualite-et-ci">8.3 TP 6 — Suite de tests, qualité et CI</h2>
 <p><strong>Objectif</strong> : écrire une suite <code>unittest</code> exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -2351,10 +3130,139 @@ Des tests <strong>déterministes et ciblés</strong> protègent les comportement
 <p><strong>Chemins et fichiers</strong> : une entrée comme <code>../../etc/passwd</code> ou un chemin absolu peut sortir de la racine prévue. Normalisez avec <code>Path.resolve()</code> et vérifiez l'appartenance à la racine ; refusez les liens symboliques si nécessaire. Pour les archives ZIP/TAR, vérifiez que chaque membre reste dans le répertoire cible (zip slip) et limitez le nombre de fichiers et la taille décompressée. Écrivez les fichiers temporaires avec des permissions restrictives s'ils contiennent des données sensibles.</p>
 <p><strong>Secrets</strong> : ne mettez jamais de mot de passe, token, clé privée ou chaîne de connexion dans le code, les tests, les logs ou les arguments de commande visibles dans <code>ps</code>. Utilisez des variables d'environnement ou un gestionnaire de secrets, un type <code>SecretStr</code> qui masque la valeur dans <code>repr</code>, et des permissions de fichier minimales (<code>chmod 600</code>). Un secret commité doit être considéré comme compromis : révoquez-le et faites-le tourner, même après suppression du commit. Ajoutez une détection de secrets en pre-commit et en CI.</p>
 <p><strong>Réseau et privilèges</strong> : vérifiez TLS par défaut, ne désactivez pas <code>verify=False</code> en production, validez les URLs avant de faire une requête côté serveur (SSRF : bloquez les adresses privées, métadonnées cloud et schémas inattendus, ou utilisez une liste d'hôtes autorisés). Exécutez les services avec un utilisateur non root, un système de fichiers en lecture seule si possible, des capacités minimales et des limites de ressources (CPU, mémoire, timeouts). Un conteneur n'est pas une sandbox parfaite : la défense en profondeur reste nécessaire.</p>
+<h3 id="911-associer-chaque-frontiere-a-une-api-sure-plutot-qua-un-filtre">9.1.1 Associer chaque frontière à une API sûre plutôt qu'à un filtre</h3>
+<p>La défense la plus fiable consiste à ne pas construire soi-même la couche dangereuse. Le tableau ci-dessous associe les menaces les plus fréquentes aux API ou patrons à utiliser et à l'erreur typique à éviter ; il doit être lu comme une grille de revue de code, pas comme une liste exhaustive. Pour chaque entrée externe, demandez quel interpréteur ou quel consommateur va lire la donnée : SQL, shell, parseur YAML, désérialiseur, système de fichiers, moteur de template ou expression régulière. Si la donnée traverse un interpréteur, passez-la comme paramètre ou valeur plutôt que de la concaténer dans le code de cet interpréteur.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Frontière</th>
+<th>Menace typique</th>
+<th>API/patron sûr</th>
+<th>Erreur à éviter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL</td>
+<td>Injection par concaténation</td>
+<td>Requête paramétrée (<code>%s</code>, <code>?</code>)</td>
+<td><code>f"SELECT ... {user}"</code></td>
+</tr>
+<tr>
+<td>Shell</td>
+<td>Injection de commande</td>
+<td>Liste d'arguments, <code>shell=False</code></td>
+<td><code>shell=True</code> avec chaîne</td>
+</tr>
+<tr>
+<td>YAML</td>
+<td>Construction d'objet arbitraire</td>
+<td><code>yaml.safe_load</code></td>
+<td><code>yaml.load</code> sans loader sûr</td>
+</tr>
+<tr>
+<td>Désérialisation</td>
+<td>Exécution via <code>pickle</code></td>
+<td>JSON + validation Pydantic</td>
+<td><code>pickle.loads</code> sur source non fiable</td>
+</tr>
+<tr>
+<td>Chemin fichier</td>
+<td>Traversée, lien symbolique</td>
+<td><code>resolve()</code> + vérification de racine</td>
+<td><code>open(base + user_path)</code></td>
+</tr>
+<tr>
+<td>Expression Python</td>
+<td>Exécution arbitraire</td>
+<td><code>ast.literal_eval</code>, parseur dédié</td>
+<td><code>eval</code>/<code>exec</code></td>
+</tr>
+<tr>
+<td>XML</td>
+<td>Entités externes (XXE)</td>
+<td>Parser sans entités</td>
+<td>Parser XML par défaut permissif</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>Zip slip, bombe de décompression</td>
+<td>Vérifier chaque membre et les tailles</td>
+<td><code>extractall</code> sans limites</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le script ci-dessous illustre deux réflexes concrets : refuser toute expression qui n'est pas un littéral avec <code>ast.literal_eval</code>, et vérifier qu'un chemin résolu reste sous une racine. <code>ast.literal_eval</code> accepte les chaînes, nombres, tuples, listes, dicts, booléens et <code>None</code>, et rejette les appels, noms et opérateurs arbitraires ; il ne dispense pas de limiter la taille de l'entrée pour éviter une consommation mémoire ou une récursion excessive. Pour les chemins, <code>resolve()</code> suit les liens symboliques existants ; la comparaison doit utiliser <code>root in candidate.parents</code> ou <code>candidate.is_relative_to(root)</code> (Python 3.9+) et non un simple <code>startswith</code> sur une chaîne, qui accepterait <code>/srv/data-other</code> pour la racine <code>/srv/data</code>.</p>
+<pre><code class="language-python">import ast
+import tempfile
+from pathlib import Path
+
+
+def parse_config_literal(raw: str) -&gt; object:
+    try:
+        return ast.literal_eval(raw)
+    except (ValueError, SyntaxError) as exc:
+        raise ValueError(&quot;expression refusee&quot;) from exc
+
+
+sample = &quot;{'mode': 'strict', 'retries': 2}&quot;
+print(f&quot;litteral={parse_config_literal(sample)}&quot;)
+for payload in (&quot;__import__('os').system('id')&quot;, &quot;open('/etc/passwd')&quot;):
+    try:
+        parse_config_literal(payload)
+    except ValueError as exc:
+        print(f&quot;refuse={exc}&quot;)
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp).resolve()
+    candidate = (root / &quot;..&quot; / &quot;etc&quot; / &quot;passwd&quot;).resolve()
+    print(f&quot;hors_racine={candidate != root and root not in candidate.parents}&quot;)
+</code></pre>
+<p>Deux limites à connaître : la vérification <code>resolve()</code> puis ouverture séparée laisse une fenêtre de course (TOCTOU) si un attaquant peut modifier les liens entre les deux ; dans un contexte multi-utilisateur critique, ouvrez avec <code>os.open</code> et <code>O_NOFOLLOW</code> ou utilisez un répertoire de travail contrôlé. De même, une liste d'arguments protège de l'injection shell mais pas d'une option malveillante si le premier argument est un exécutable choisi par l'utilisateur ou si un argument commence par <code>-</code> et est interprété par le programme cible : fixez l'exécutable et utilisez <code>--</code> lorsque le programme cible le supporte. Pour les secrets, ne les passez jamais en argument de commande (visibles dans <code>ps</code>), préférez un fichier de permissions <code>600</code>, une variable d'environnement lue au démarrage ou un descripteur hérité.</p>
+<h3 id="912-ce-que-pickle-execute-reellement-demonstration-sans-charge-malveillante">9.1.2 Ce que <code>pickle</code> exécute réellement : démonstration sans charge malveillante</h3>
+<p>Le format <code>pickle</code> n'est pas un format de données passif comme JSON : c'est un langage d'instructions pour la machine virtuelle Python. Il peut référencer des modules et des globales par nom (<code>GLOBAL</code>, <code>STACK_GLOBAL</code>), reconstruire des objets et appeler des fonctions lors du chargement. Si une classe définit <code>__reduce__</code>, elle contrôle la paire <code>(callable, args)</code> exécutée par <code>pickle.loads</code> ; un attaquant peut donc provoquer un appel arbitraire, souvent via <code>os.system</code>, <code>subprocess</code> ou un constructeur détourné. Le même risque existe avec <code>shelve</code>, <code>marshal</code> (non conçu pour la sécurité), certains loaders YAML et les formats binaires qui désérialisent des classes arbitraires. <code>pickle.loads</code> n'a pas de mode « sûr » : même filtrer les imports est fragile et ne protège pas des bombes de décompression ou de récursion. Utilisez JSON, MessagePack, Avro/Protobuf avec schéma, ou une signature HMAC <strong>et</strong> un format validé si vous devez transporter des objets internes ; la signature protège l'intégrité, pas un émetteur compromis.</p>
+<p>La démonstration ci-dessous utilise un callable inoffensif (<code>print</code>) pour montrer que le chargement exécute du code sans qu'aucune méthode de la classe ne soit appelée explicitement. En production, <code>pickle.loads</code> sur un octet stream reçu d'un client ou d'un stockage non maîtrisé suffit à donner l'exécution de code dans le processus.</p>
+<pre><code class="language-python">import pickle
+
+
+class Payload:
+    def __reduce__(self) -&gt; tuple[object, tuple[str]]:
+        return (print, (&quot;pickle a execute un appel&quot;,))
+
+
+raw = pickle.dumps(Payload())
+print(f&quot;taille={len(raw)} octets&quot;)
+result = pickle.loads(raw)
+print(f&quot;resultat={result!r}&quot;)
+</code></pre>
+<p>Pour les entrées utilisateur, validez le schéma après désérialisation : <code>json.loads</code> peut lui-même consommer une mémoire excessive sur une structure très profonde ou un nombre énorme, et le JSON accepte des clés en double ou des types inattendus. Limitez la taille lue, la profondeur, le nombre d'éléments et le type attendu ; Pydantic ou un parseur strict fait ce travail, pas <code>pickle</code>.</p>
+<h3 id="913-ssrf-valider-la-resolution-les-redirections-et-le-schema">9.1.3 SSRF : valider la résolution, les redirections et le schéma</h3>
+<p>Une <strong>SSRF</strong> (Server-Side Request Forgery) consiste à faire appeler par le serveur une URL qu'il n'aurait pas dû atteindre : boucle locale (<code>127.0.0.1</code>, <code>::1</code>), réseau privé (<code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>, <code>fc00::/7</code>), lien-local (<code>169.254.0.0/16</code>, dont l'adresse de métadonnées cloud <code>169.254.169.254</code>), ou un service interne non authentifié. Une validation naïve du texte de l'URL (<code>"solve" in url</code>, rejet de <code>localhost</code>) ne suffit pas : un nom résout vers plusieurs adresses, les redirections HTTP peuvent basculer vers une IP interne, les schémas <code>file:</code>, <code>ftp:</code>, <code>gopher:</code> ou <code>data:</code> contournent les attentes, et une requête DNS peut changer entre la vérification et la connexion (rebinding). Défendez en profondeur : liste blanche de schémas et d'hôtes si le cas d'usage le permet, résolution DNS et rejet des adresses non globales, connexion épinglée sur l'adresse validée avec en-tête <code>Host</code> et SNI corrects, redirections vérifiées à chaque saut (ou désactivées), blocage des ports inhabituels, proxy sortant avec filtrage et limites de taille/temps de réponse.</p>
+<pre><code class="language-python">import ipaddress
+
+samples = [
+    &quot;127.0.0.1&quot;,
+    &quot;10.0.0.5&quot;,
+    &quot;169.254.169.254&quot;,
+    &quot;192.168.1.10&quot;,
+    &quot;8.8.8.8&quot;,
+    &quot;::1&quot;,
+    &quot;fc00::1&quot;,
+    &quot;2001:4860:4860::8888&quot;,
+]
+for raw in samples:
+    address = ipaddress.ip_address(raw)
+    verdict = &quot;autorise&quot; if address.is_global else &quot;refuse&quot;
+    print(f&quot;{raw:20} global={address.is_global} loopback={address.is_loopback} -&gt; {verdict}&quot;)
+</code></pre>
+<p><code>ipaddress</code> distingue les plages que les bibliothèques HTTP non standard n'isolent pas ; notez qu'une adresse peut changer de catégorie selon la version de Python et les registres IANA, donc vérifiez aussi derrière un pare-feu réseau. La validation URL côté application ne remplace pas une politique de sortie réseau : un conteneur ou un sous-réseau dédié qui n'a pas accès au réseau privé ni au service de métadonnées bloque la classe entière d'attaques.</p>
 <h2 id="92-supply-chain-et-ci-securisee">9.2 Supply chain et CI sécurisée</h2>
 <p>Le fichier <code>uv.lock</code> fixe les versions et les hashes des dépendances ; la CI doit utiliser <code>uv sync --frozen</code> pour refuser un environnement non verrouillé. Avant d'ajouter une dépendance, vérifiez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface d'attaque : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Utilisez un index de confiance, configurez les sources privées avec authentification et évitez les noms proches de paquets populaires (typosquatting).</p>
 <p>Les audits automatisés complètent la revue : <code>pip-audit</code> (ou <code>uv x pip-audit</code>) compare les dépendances aux bases de vulnérabilités, <code>safety</code> est une alternative, et les outils de SBOM (<code>syft</code>, <code>cyclonedx-py</code>) produisent un inventaire des composants. Un SBOM est utile pour répondre rapidement à une alerte « telle version de bibliothèque est compromise ». Les mises à jour doivent être régulières et testées ; Renovate ou Dependabot peuvent ouvrir des PR, mais la CI et la revue restent la barrière.</p>
 <p>En CI, appliquez le <strong>principe du moindre privilège</strong> : <code>permissions: contents: read</code> par défaut, secrets uniquement dans les jobs qui en ont besoin, pas de secrets exposés aux pull requests de forks, actions tierces épinglées par SHA plutôt que par tag mutable, et pas d'exécution de scripts téléchargés sans vérification. Séparez les workflows de test, de publication et de déploiement ; la publication doit être déclenchée par un tag ou une protection d'environnement, pas par n'importe quelle branche. Vérifiez les artefacts avant publication (<code>uv build</code>, inspection du contenu de la wheel, tests sur la wheel installée dans un environnement neuf).</p>
+<h3 id="921-provenance-scripts-dinstallation-et-confiance-dans-les-artefacts">9.2.1 Provenance, scripts d'installation et confiance dans les artefacts</h3>
+<p>Un lockfile prouve qu'une machine installe les mêmes versions et les mêmes hashes qu'une autre, pas que le paquet est sûr : si l'index ou le compte du mainteneur est compromis, le hash verrouillé correspondra simplement à l'artefact malveillant. La <strong>provenance</strong> ajoute la question « qui a construit quoi, depuis quel commit ? » : attestations de build (SLSA, Sigstore, PEP 740 sur PyPI), signatures détachées, publication depuis une CI épinglée. Vérifiez si votre écosystème fournit des attestations et si votre outil les contrôle, mais considérez-les comme un signal supplémentaire : un mainteneur compromis peut signer lui-même un artefact malveillant.</p>
+<p>Les dépendances transitives et les scripts d'installation sont les angles morts : 10 dépendances directes avec 5 dépendances moyennes chacune représentent 50 paquets, souvent mis à jour sans revue détaillée. Les wheels peuvent embarquer du code natif ou des scripts post-installation ; un sdist exécute le backend de build dans l'environnement de build, donc installer depuis les sources n'est pas « plus sûr » par défaut. Préférez un index de confiance, vérifiez les mainteneurs et l'âge des paquets, utilisez des hashes, et limitez les paquets autorisés par une politique (<code>allowlist</code> ou registre privé) pour les environnements sensibles. Un SBOM et un inventaire des composants avec licences et versions sont les documents à produire pour répondre à une alerte en quelques minutes plutôt qu'en jours.</p>
 <h2 id="93-performance-mesurer-avant-doptimiser">9.3 Performance : mesurer avant d'optimiser</h2>
 <p>Définissez d'abord l'objectif : par exemple « traiter 100 000 lignes en moins de 10 s avec moins de 512 Mo de mémoire », ou « p95 de la CLI sous 2 s ». Mesurez avec <code>time.perf_counter</code>, <code>timeit</code> pour les micro-benchmarks, <code>cProfile</code>/<code>pstats</code> pour le CPU, <code>tracemalloc</code> ou <code>memray</code> pour la mémoire, <code>py-spy</code> pour un processus en production. Pour un service, mesurez p50/p95/p99 et le débit, pas seulement la moyenne. Un benchmark doit être reproductible : même machine, même données, échauffement, plusieurs répétitions, médiane ou intervalle, et pas d'autres processus lourds en parallèle.</p>
 <p>Les leviers, du plus au moins rentable :</p>
@@ -2367,6 +3275,29 @@ Des tests <strong>déterministes et ciblés</strong> protègent les comportement
 <li><strong>Micro-optimisations</strong> : locales, compréhensions, fonctions natives, seulement après profil.</li>
 </ol>
 <p>Les caches sont puissants mais dangereux : <code>functools.lru_cache</code> garde les résultats en mémoire et peut servir des données périmées ; une clé doit inclure toutes les dimensions qui influencent le résultat. Ne mettez pas en cache des données personnelles sans contrôle d'accès et durée de vie. Pour les flux, préférez le streaming (<code>yield</code>, <code>iterparse</code>, <code>chunksize</code>, <code>scan_parquet</code>) plutôt que charger tout en mémoire ; pour les calculs répétés, mesurez le coût du cache avant de l'ajouter.</p>
+<h3 id="931-estimer-la-complexite-et-le-cout-memoire-avant-de-micro-optimiser">9.3.1 Estimer la complexité et le coût mémoire avant de micro-optimiser</h3>
+<p>Le levier principal reste la complexité algorithmique. Comparer une cible dans une liste de <code>n</code> éléments coûte <code>O(n)</code> par recherche ; faire <code>m</code> recherches coûte <code>O(n × m)</code>. Pour <code>n = 10 000</code> et <code>m = 2 000</code>, cela représente environ 20 millions de comparaisons, soit quelques dizaines de millisecondes en Python ; avec un <code>set</code>, chaque recherche est en moyenne <code>O(1)</code> et le coût tombe à quelques dixièmes de milliseconde, au prix d'un tableau de hachage qui consomme davantage de mémoire que la liste et ne préserve pas l'ordre. Le script suivant mesure ce rapport sur un jeu assez petit pour rester rapide ; les valeurs varient selon la machine, mais l'ordre de grandeur est stable. Un benchmark doit être répété, éventuellement avec <code>timeit</code>, et comparé à l'aide de la médiane plutôt qu'à partir d'une seule mesure.</p>
+<pre><code class="language-python">import time
+
+
+def lookup_time(values: list[int], targets: list[int]) -&gt; tuple[float, float]:
+    start = time.perf_counter()
+    found_list = sum(1 for target in targets if target in values)
+    list_ms = (time.perf_counter() - start) * 1000
+    value_set = set(values)
+    start = time.perf_counter()
+    found_set = sum(1 for target in targets if target in value_set)
+    set_ms = (time.perf_counter() - start) * 1000
+    assert found_list == found_set
+    return list_ms, set_ms
+
+
+values = list(range(10_000))
+targets = list(range(0, 10_000, 5))
+list_ms, set_ms = lookup_time(values, targets)
+print(f&quot;list_ms={list_ms:.1f} set_ms={set_ms:.1f} set_gagne={set_ms &lt; list_ms}&quot;)
+</code></pre>
+<p>Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la mesure : les constantes cachées (coût d'une compréhension, allocations, conversions de types, cache CPU) peuvent déplacer le seuil. Pour la mémoire, distinguez les structures de taille fixe, les conteneurs Python qui surallouent, et les données temporaires créées par les copies ou les conversions. Un générateur qui produit les éléments un par un a une empreinte <code>O(1)</code> en taille de lot, mais il ne peut être consommé qu'une fois et rend certains diagnostics plus difficiles ; une liste de 10 millions d'entiers Python occupe plusieurs centaines de mégaoctets alors qu'un tableau <code>array('q')</code> ou NumPy occupe environ 80 Mo. Utilisez <code>tracemalloc</code> avant/après pour attribuer les allocations, et <code>cProfile</code>/<code>pstats</code> pour distinguer le temps passé dans votre fonction (<code>tottime</code>) du temps des appels qu'elle déclenche (<code>cumtime</code>).</p>
 <h2 id="94-atelier-durcir-les-entrees-et-profiler-un-pipeline">9.4 Atelier — Durcir les entrées et profiler un pipeline</h2>
 <p><strong>Objectif</strong> : écrire des fonctions de sécurité élémentaires, lancer une commande sans shell, masquer un secret, agréger un jeu de données et profiler l'agrégation.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -2499,10 +3430,128 @@ La sécurité repose sur la <strong>validation aux frontières</strong>, des <st
 <li><strong>Parallélisation des lots</strong> : traitez un petit pourcentage de données avec le nouveau pipeline, comparez les métriques et les écarts, augmentez progressivement.</li>
 </ol>
 <p>La <strong>migration de données</strong> est souvent le point le plus risqué : sauvegarde vérifiée, script idempotent, répétition sur une copie, contrôle des volumes et des agrégats, période de lecture seule si nécessaire, rollback testé. Ne supprimez l'ancien système qu'après une période d'observation couvrant au moins un cycle métier complet (fin de mois, clôture comptable, pic saisonnier). Documentez le plan de bascule et les critères de succès avant de commencer.</p>
+<h3 id="1011-comparer-ancien-et-nouveau-systeme-sans-faux-positifs">10.1.1 Comparer ancien et nouveau système sans faux positifs</h3>
+<p>Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée — par exemple une règle d'arrondi corrigée — enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.</p>
+<p>Le script suivant compare deux dictionnaires de totaux par commande avec une tolérance paramétrable et liste les écarts ; il montre qu'une tolérance de 500 centimes masque l'écart de 500 de la commande orpheline, ce qui illustre pourquoi une tolérance doit être justifiée par un type de différence précis (arrondi, devise, date) et non appliquée à tous les champs. Dans un vrai comparateur, rapportez séparément les clés absentes d'un côté, les montants divergents et les lignes en double, et faites échouer la comparaison si le nombre d'écarts non connus dépasse zéro.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Diff:
+    order_id: str
+    legacy_cents: int
+    new_cents: int
+
+
+def compare(legacy: dict[str, int], new: dict[str, int], tolerance_cents: int = 0) -&gt; list[Diff]:
+    keys = sorted(set(legacy) | set(new))
+    diffs: list[Diff] = []
+    for key in keys:
+        old = legacy.get(key, 0)
+        cur = new.get(key, 0)
+        if abs(old - cur) &gt; tolerance_cents:
+            diffs.append(Diff(key, old, cur))
+    return diffs
+
+
+legacy = {&quot;o1&quot;: 2580, &quot;o2&quot;: 9108, &quot;o3&quot;: 4140}
+new = {&quot;o1&quot;: 2580, &quot;o2&quot;: 9108, &quot;o3&quot;: 4140, &quot;o4&quot;: 500}
+diffs = compare(legacy, new)
+print(f&quot;stricts={len(diffs)} tolerance_500={len(compare(legacy, new, 500))}&quot;)
+print(f&quot;premier_ecart={diffs[0]}&quot;)
+</code></pre>
+<p>Pour une migration progressive, faites tourner les deux systèmes en <strong>double lecture</strong> sur un échantillon (par exemple 1 % du trafic), journalisez le taux de divergence et les catégories d'écart, puis augmentez progressivement. Un taux de divergence de 0,1 % sur 100 000 commandes = 100 cas à inspecter, ce qui est gérable ; 5 % signale une différence de spécification à résoudre avant toute bascule. Ne comparez pas des systèmes qui ne voient pas le même lot au même moment : un décalage de fuseau ou de lot peut créer des faux positifs et masquer de vrais bugs. Si vous corrigez un bug historique, décidez explicitement si le nouveau système doit reproduire l'ancien comportement (compatibilité) ou s'en écarter (correction) et testez les deux catégories.</p>
+<h3 id="1012-dimensionner-un-canari-par-le-risque-pas-par-le-pourcentage">10.1.2 Dimensionner un canari par le risque, pas par le pourcentage</h3>
+<p>Un pourcentage de trafic ne dit pas grand-chose sans taille d'échantillon : 1 % de 10 000 commandes donne 100 observations, insuffisant pour affirmer qu'un taux de divergence de 1 % est acceptable ou détecter une différence de 0,5 %. L'incertitude d'une proportion observée <code>p</code> sur <code>n</code> échantillons est d'environ <code>1,96 × sqrt(p(1-p)/n)</code> à 95 % ; inversement, pour estimer une proportion <code>p</code> avec une marge <code>e</code>, il faut environ <code>n = z² × p(1-p) / e²</code> observations. Pour <code>p = 1 %</code> et une marge de 0,1 point, <code>n ≈ 1,96² × 0,01 × 0,99 / 0,001² ≈ 38 000</code> ; avec 1 000 observations, la marge est d'environ ±0,61 point, soit un intervalle de confiance de <code>[0,39 % ; 1,61 %]</code>. Observer zéro divergence n'est pas une preuve d'absence de risque : la <strong>règle de trois</strong> donne une borne supérieure approximative de 95 % à <code>3/n</code>, soit 0,3 % pour 1 000 observations et 0,03 % pour 10 000. Adaptez donc la durée et le volume du canari au risque que vous voulez détecter, et ne multipliez pas les inspections intermédiaires sans corriger le niveau de confiance.</p>
+<pre><code class="language-python">import math
+
+
+def rule_of_three_upper(n: int) -&gt; float:
+    return 3 / n
+
+
+def required_samples(p: float, margin: float, z: float = 1.96) -&gt; int:
+    return math.ceil(z * z * p * (1 - p) / (margin * margin))
+
+
+def confidence_interval(successes: int, n: int, z: float = 1.96) -&gt; tuple[float, float]:
+    p_hat = successes / n
+    half = z * math.sqrt(p_hat * (1 - p_hat) / n)
+    return max(0.0, p_hat - half), min(1.0, p_hat + half)
+
+
+for n in (100, 1000, 10000):
+    print(f&quot;n={n} borne_zero_divergence={rule_of_three_upper(n):.4%}&quot;)
+print(f&quot;n_pour_p1_marge0_1pct={required_samples(0.01, 0.001)}&quot;)
+low, high = confidence_interval(10, 1000)
+print(f&quot;observe_10_sur_1000_ic95=[{low:.2%}, {high:.2%}]&quot;)
+</code></pre>
+<p>Ces calculs supposent des observations indépendantes et le même trafic ; si le canari reçoit des utilisateurs ou des marchands particuliers, un biais de sélection peut rendre l'échantillon non représentatif. Pour les incidents rares et les dérives lentes, complétez par des alertes séquentielles ou des tests statistiques adaptés (par exemple un test binomial séquentiel) plutôt que de regarder une p-value à chaque heure.</p>
 <h2 id="102-packaging-deploiement-et-observabilite">10.2 Packaging, déploiement et observabilité</h2>
 <p>Un paquet Python se construit avec <code>uv build</code> : la wheel est l'artefact installable, le sdist la source. Le <code>pyproject.toml</code> déclare le nom, la version, les dépendances, l'entrypoint (<code>[project.scripts]</code>) et éventuellement les données statiques. Versionnez selon une convention claire (SemVer ou CalVer) et tenez un changelog ; construisez l'artefact en CI et promouvez-le tel quel. Testez la wheel dans un environnement neuf (<code>uv venv</code>, <code>uv pip install dist/*.whl</code>) : c'est le meilleur moyen de détecter un fichier manquant ou une dépendance implicite.</p>
 <p>Le déploiement dépend de la cible : CLI distribuée, job planifié, conteneur, service HTTP, fonction serverless. Les principes restent proches du <strong>12-factor</strong> : configuration par environnement, logs sur la sortie standard, processus sans état, arrêt propre sur <code>SIGTERM</code>, timeouts, démarrage échouant vite si la configuration est invalide. Pour un job, évitez les écritures partiellement visibles : écrivez dans un fichier temporaire puis renommez, ou dans une partition dédiée puis publiez un manifeste. Pour un service, exposez <code>/healthz</code> (processus vivant) et <code>/readyz</code> (dépendances prêtes) et ne mélangez pas les deux.</p>
 <p>Les <strong>signaux d'exploitation</strong> à définir : SLI (indicateurs de niveau de service) comme le taux de succès, la latence p95, la fraîcheur des données ; SLO (objectifs) comme « 99 % des lots traités en moins de 15 minutes » ; alertes sur la consommation du budget d'erreur. Loggez un identifiant de corrélation par requête/lot, des compteurs et des durées ; ne loggez pas les données personnelles. Un tableau de bord minimal vaut mieux qu'une forêt de métriques inutilisées. Préparez un runbook avec les cinq premiers diagnostics à faire et la décision de rollback.</p>
+<h3 id="1021-publier-sans-interruption-et-chiffrer-un-budget-derreur">10.2.1 Publier sans interruption et chiffrer un budget d'erreur</h3>
+<p>Une mise en production sans interruption se prépare au niveau du <strong>schéma</strong> et des <strong>artefacts</strong>. Pour un changement de base de données, appliquez le patron expand/contract : ajoutez d'abord la nouvelle colonne nullable ou avec valeur par défaut, déployez un code qui écrit les deux formats et lit l'ancien, remplissez l'historique par lots, basculez la lecture, puis supprimez l'ancienne colonne dans une version ultérieure. Ne rendez jamais une colonne obligatoire ou ne supprimez rien avant que toutes les instances de l'ancienne version aient disparu ; en déploiement bleu-vert ou canari, les deux versions coexistent pendant un moment. Pour les fichiers, écrivez dans un fichier temporaire du même système de fichiers, fermez-le, puis renommez atomiquement vers le nom final (ou vers un manifeste qui pointe la nouvelle version) ; un lecteur ne doit jamais voir un fichier partiellement écrit ou un lot sans manifeste. Vérifiez la compatibilité arrière des données : si le rollback applicatif tombe sur des données au nouveau format, il échoue lui aussi.</p>
+<p>Un <strong>budget d'erreur</strong> transforme un objectif de disponibilité en décision chiffrée. Un SLO de 99 % sur 30 jours autorise 1 % d'indisponibilité, soit <code>30 × 24 × 60 × 0,01 = 432 minutes</code>, environ 7 h 12 ; un SLO de 99,9 % n'autorise que 43,2 minutes. Le script suivant calcule ces budgets pour deux cibles et le rappelle dans les unités utiles. Utilisez ce budget pour arbitrer : tant qu'il reste consommé lentement, on peut prendre des risques maîtrisés (déploiements fréquents, expérimentations) ; si une heure de panne consomme une grande part du budget mensuel, gèlez les changements risqués et concentrez-vous sur la fiabilité. Une alerte multi-fenêtres compare par exemple le taux d'erreur récent au budget horaire et au budget restant du mois, ce qui détecte à la fois les pannes brutales et les dégradations lentes.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Slo:
+    target: float
+    window_days: int = 30
+
+    @property
+    def error_budget_minutes(self) -&gt; float:
+        return self.window_days * 24 * 60 * (1 - self.target)
+
+
+for target in (0.99, 0.999):
+    slo = Slo(target)
+    print(f&quot;slo={target} budget_min={slo.error_budget_minutes:.1f} budget_h={slo.error_budget_minutes / 60:.2f}&quot;)
+</code></pre>
+<p>Pour un canari, définissez des critères de succès observables avant de router du trafic : taux d'erreur, latence p95, taux de rejet métier, fraîcheur, et un seuil d'arrêt automatique. Routez 1 %, puis 10 %, puis 100 % avec des paliers assez longs pour couvrir un cycle de traitement, pas seulement quelques secondes. Préparez le rollback (version précédente de l'artefact, feature flag, procédure de données) et testez-le en staging : un rollback jamais exécuté n'est qu'une intention. Enfin, documentez dans le runbook les cinq premiers diagnostics (état du job, logs de corrélation, métriques de file, vérification de la source, décision de rollback) et la personne ou le canal à contacter.</p>
+<h3 id="1022-demarrage-signaux-et-arret-propre-le-cycle-de-vie-dun-processus">10.2.2 Démarrage, signaux et arrêt propre : le cycle de vie d'un processus</h3>
+<p>Un service ou un job se comporte comme une machine à états : chargement de la configuration et échec immédiat si elle est invalide, initialisation des connexions et de la télémétrie, puis ouverture du trafic (<code>readyz</code> passe à vrai). Le drapeau de vivacité (<code>/healthz</code>) répond tant que le processus n'est pas bloqué ; le drapeau de disponibilité (<code>/readyz</code>) ne passe à vrai qu'une fois les dépendances prêtes et repasse à faux pendant l'arrêt pour laisser le répartiteur de charge retirer l'instance. Ne faites pas dépendre <code>/healthz</code> de la base de données : sinon une base lente déclenche un redémarrage en boucle de tous les pods, ce qui aggrave la panne au lieu de la contenir.</p>
+<p>À l'arrêt, l'orchestrateur envoie généralement <code>SIGTERM</code>, attend un délai de grâce (par exemple 30 s), puis tue avec <code>SIGKILL</code>. Par défaut, Python n'installe aucun gestionnaire pour <code>SIGTERM</code> : le processus meurt immédiatement sans exécuter ses <code>finally</code> ni <code>atexit</code>. Pour un arrêt propre, installez un gestionnaire qui positionne un drapeau ou un <code>asyncio.Event</code>, arrêtez d'accepter de nouveaux messages, terminez les opérations en cours jusqu'à une échéance, videz les tampons et retournez un code cohérent. En <code>asyncio</code>, <code>loop.add_signal_handler(signal.SIGTERM, event.set)</code> évite les problèmes de fonctions non thread-safe dans un handler ; dans une application synchrone, un handler qui lève une exception dédiée ou positionne un <code>threading.Event</code> suffit. Un processus bloqué dans un appel non interruptible ne peut pas s'arrêter proprement : imposez des timeouts en aval et un délai maximal d'arrêt. Dans un conteneur, utilisez la forme <code>exec</code> pour que votre processus soit PID 1 et reçoive les signaux ; une forme shell (<code>sh -c "..."</code>) peut les absorber et provoquer un <code>SIGKILL</code> après le délai de grâce.</p>
+<pre><code class="language-python">import signal
+import subprocess
+import sys
+import textwrap
+
+child_code = textwrap.dedent(
+    &quot;&quot;&quot;
+    import signal
+    import time
+
+    stop = False
+
+    def handle(signum, frame):
+        global stop
+        stop = True
+
+    signal.signal(signal.SIGTERM, handle)
+    print(&quot;ready&quot;, flush=True)
+    while not stop:
+        time.sleep(0.01)
+    print(&quot;arret_propre&quot;, flush=True)
+    &quot;&quot;&quot;
+)
+
+with subprocess.Popen(
+    [sys.executable, &quot;-c&quot;, child_code],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True,
+) as proc:
+    assert proc.stdout is not None
+    ready = proc.stdout.readline().strip()
+    proc.terminate()
+    rest, err = proc.communicate(timeout=5)
+    print(f&quot;ready={ready!r} arret={rest.strip()!r} code={proc.returncode} stderr={err!r}&quot;)
+</code></pre>
+<p>Le parent observe <code>code=0</code> parce que l'enfant a traité <code>SIGTERM</code> et terminé sa boucle ; sans gestionnaire, le même <code>terminate()</code> donnerait le code <code>-15</code> (<code>128+15</code> côté shell) et <code>arret_propre</code> ne serait jamais écrit. Les jobs idempotents doivent en outre enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt, et les files doivent être vidées ou acquittées selon le contrat de livraison.</p>
 <h2 id="103-revue-de-code-et-gestion-de-la-dette">10.3 Revue de code et gestion de la dette</h2>
 <p>Une checklist de revue utile :</p>
 <ol>
@@ -3475,8 +4524,15 @@ class Settings(BaseSettings):
     log_level: str = &quot;INFO&quot;
     max_batch_size: int = 500
 </code></pre>
-<pre><code class="language-python">from pydantic import ValidationError
+<pre><code class="language-python">from pydantic import BaseModel, Field, ValidationError
 
+
+class OrderCreated(BaseModel):
+    order_id: str = Field(min_length=1)
+    amount_cents: int = Field(gt=0)
+
+
+raw_json = '{&quot;order_id&quot;: &quot;&quot;, &quot;amount_cents&quot;: -5}'
 try:
     model = OrderCreated.model_validate_json(raw_json)
 except ValidationError as exc:
@@ -3484,12 +4540,20 @@ except ValidationError as exc:
         print(error[&quot;loc&quot;], error[&quot;type&quot;], error[&quot;msg&quot;])
 </code></pre>
 <h2 id="d4-pandas-et-parquet">D.4 pandas et Parquet</h2>
-<pre><code class="language-python">from pathlib import Path
+<pre><code class="language-python">from io import StringIO
+from pathlib import Path
+import tempfile
 
 import pandas as pd
 
+raw_csv = &quot;&quot;&quot;order_id,customer_id,region,quantity,unit_price_cents,ordered_at
+o1,c1,eu,2,1290,2026-12-01
+o2,c2,us,1,9900,2026-12-02
+&quot;&quot;&quot;
+customers = pd.DataFrame({&quot;customer_id&quot;: [&quot;c1&quot;, &quot;c2&quot;], &quot;segment&quot;: [&quot;fidele&quot;, &quot;nouveau&quot;]})
+
 df = pd.read_csv(
-    &quot;orders.csv&quot;,
+    StringIO(raw_csv),
     dtype={&quot;order_id&quot;: &quot;string&quot;, &quot;quantity&quot;: &quot;Int64&quot;},
     parse_dates=[&quot;ordered_at&quot;],
     encoding=&quot;utf-8&quot;,
@@ -3509,13 +4573,19 @@ enriched = df.merge(
     how=&quot;left&quot;,
     validate=&quot;many_to_one&quot;,
 )
-df.to_parquet(&quot;out/orders.parquet&quot;, index=False, engine=&quot;pyarrow&quot;, compression=&quot;zstd&quot;)
-reloaded = pd.read_parquet(&quot;out/orders.parquet&quot;, engine=&quot;pyarrow&quot;, columns=[&quot;order_id&quot;, &quot;region&quot;])
 
-# Écriture atomique simple
-tmp = &quot;out/orders.tmp.parquet&quot;
-df.to_parquet(tmp, index=False, engine=&quot;pyarrow&quot;)
-Path(tmp).replace(&quot;out/orders.parquet&quot;)
+with tempfile.TemporaryDirectory() as tmp_dir:
+    out = Path(tmp_dir)
+    target = out / &quot;orders.parquet&quot;
+    df.to_parquet(target, index=False, engine=&quot;pyarrow&quot;, compression=&quot;zstd&quot;)
+    reloaded = pd.read_parquet(target, engine=&quot;pyarrow&quot;, columns=[&quot;order_id&quot;, &quot;region&quot;])
+
+    # Écriture atomique simple
+    tmp = out / &quot;orders.tmp.parquet&quot;
+    df.to_parquet(tmp, index=False, engine=&quot;pyarrow&quot;)
+    tmp.replace(target)
+
+print(f&quot;lignes={len(summary)} enrichies={len(enriched)} relues={len(reloaded)}&quot;)
 </code></pre>
 <p>Pour les gros volumes : <code>usecols</code>, <code>chunksize</code>, filtrage précoce, <code>scan_parquet</code> avec Polars, SQL avec DuckDB. Vérifiez les types avant écriture (<code>df.dtypes</code>) et n'utilisez pas <code>iterrows()</code> dans un chemin chaud.</p>
 <h2 id="d5-asyncio-threads-processus">D.5 asyncio, threads, processus</h2>

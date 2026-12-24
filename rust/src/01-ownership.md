@@ -53,6 +53,54 @@ La lecture du diagnostic est instructive : `rustc` nomme la variable, le type qu
 
 **Cloner** est explicite (`clone()`), ce qui rend le coût visible. `Copy` ne s'applique qu'aux types bon marché ; implémenter `Copy` sur un type qui possède une ressource (par exemple `String` ou un handle) serait incorrect.
 
+### 1.1.1 Layout, niches et ordre des grandeurs
+
+Les règles d'ownership deviennent plus concrètes quand on connaît la taille des valeurs. Sur une cible 64 bits, un `String` et un `Vec<u8>` occupent 24 octets sur la pile (pointeur, capacité, longueur), un `Box<u8>` 8 octets, une référence `&u8` ou `&mut u8` 8 octets, mais une `&str` ou une `&[u8]` 16 octets car ce sont des pointeurs épais (adresse + longueur). Un tableau `[u8; 32]` occupe les 32 octets directement dans la structure qui le contient : le déplacer copie les 32 octets, alors que déplacer un `Box<[u8; 32]>` ne copie que 8 octets et laisse le tableau sur le tas. C'est le premier arbitrage de layout : embarquer une petite valeur pour supprimer une allocation et une indirection, ou la boxer pour garder les structures petites et les déplacements bon marché.
+
+Le compilateur exploite aussi les **niches**, c'est-à-dire les valeurs invalides d'un type (un pointeur non nul, un `NonZeroU32`, un discriminant d'énumération) pour encoder un cas supplémentaire sans ajouter de mot. Ainsi `size_of::<Option<Box<u8>>>()` vaut 8 octets : `None` est représenté par le pointeur nul, sans discriminant séparé. En revanche `Option<u32>` occupe 8 octets car toutes les valeurs de `u32` sont valides et il faut un octet ou un mot de discriminant (aligné). `Option<NonZeroU32>` retombe à 4 octets. Le même mécanisme explique qu'un `enum` à variantes de tailles très différentes prenne la taille de la plus grande variante plus le discriminant : si une variante contient un `[u8; 1024]` et les autres un entier, toutes les valeurs de l'enum font plus de 1 Kio, même quand la variante courante est petite. Boxer la variante volumineuse (`Box<[u8; 1024]>`) ramène l'enum à la taille d'un pointeur, au prix d'une allocation uniquement quand cette variante est construite.
+
+```rust
+use std::mem::{align_of, size_of};
+
+#[repr(C)]
+struct LayoutC { a: u8, b: u64, c: u8 }
+
+#[derive(Default)]
+struct LayoutRust { a: u8, b: u64, c: u8 }
+
+fn main() {
+    println!("String={} Vec={} Box={} &str={}",
+        size_of::<String>(), size_of::<Vec<u8>>(),
+        size_of::<Box<u8>>(), size_of::<&str>());
+    println!("Option<Box<u8>>={} Option<u32>={} Option<NonZeroU32>={}",
+        size_of::<Option<Box<u8>>>(),
+        size_of::<Option<u32>>(),
+        size_of::<Option<std::num::NonZeroU32>>());
+    println!("LayoutC={} (align {}) LayoutRust={} (align {})",
+        size_of::<LayoutC>(), align_of::<LayoutC>(),
+        size_of::<LayoutRust>(), align_of::<LayoutRust>());
+}
+```
+
+Sur une cible 64 bits, ce programme affiche `LayoutC=24` et `LayoutRust=16` : `#[repr(C)]` impose l'ordre de déclaration et laisse 7 octets de bourrage entre `a` et `b` puis 7 après `c`, tandis que `#[repr(Rust)]` réordonne les champs en `(b, a, c)` et ne gaspille que 6 octets de fin. La taille n'est pas un détail d'implémentation quand on stocke des millions d'éléments dans un `Vec` : passer d'une structure de 24 à 16 octets économise un tiers de la bande passante mémoire et améliore le taux de remplissage du cache. Pour l'ABI et la FFI, en revanche, `#[repr(C)]` est obligatoire car le réordonnancement de `repr(Rust)` n'est pas stable d'une version du compilateur à l'autre.
+
+### 1.1.2 Déplacements partiels et types `Drop`
+
+Le déplacement ne porte pas toujours sur la valeur entière. Si une structure ne possède pas de `Drop`, on peut déplacer un champ isolé et continuer à utiliser les autres :
+
+```rust
+struct Paire { nom: String, id: u32 }
+
+fn main() {
+    let p = Paire { nom: String::from("capteur-7"), id: 7 };
+    let nom = p.nom;              // déplace seulement le champ `nom`
+    println!("id={} nom={nom}", p.id); // `p.id` est encore utilisable (Copy)
+    // println!("{}", p.nom);     // erreur : champ déjà déplacé (E0382)
+}
+```
+
+Ce mécanisme explique une erreur fréquente : un type qui implémente `Drop` interdit le déplacement partiel de ses champs (E0509), car son destructeur suppose que tous les champs sont encore valides. Pour extraire un champ d'un type avec `Drop`, on le remplace par une valeur de substitution (`mem::replace`, `Option::take`) plutôt que de le déplacer directement, ce qui laisse toujours un objet complet à détruire. C'est aussi pourquoi `Option<T>::take(&mut self)` est si courant dans les machines à états : il déplace l'ancienne valeur tout en laissant `None` à la place, sans `clone()` ni état « partiellement déplacé ».
+
 **Propriété et API** : une fonction qui prend `String` consomme la valeur (ownership transféré) ; si elle doit seulement lire, elle prend `&str` ; si elle doit modifier, `&mut String` ; si elle doit posséder pour stocker, `String`. Le choix appartient à l'appelant : une API qui clone inutilement impose un coût ; une API qui prend tout par `&` peut compliquer la vie quand la valeur doit être stockée.
 
 **Choisir le type de paramètre est un contrat d'API.** `fn parse_schema(s: &str)` accepte un littéral, un `String` emprunté et une slice d'un buffer réseau sans exiger d'allocation ni de transfert de propriété ; c'est le choix par défaut pour la lecture. `fn normalize(s: String) -> String` prend la propriété parce qu'elle peut transformer le buffer sur place (par exemple `make_ascii_uppercase`) et rendre l'original sans copie supplémentaire ; l'appelant sait alors qu'il perd son `String`. `fn store(s: &str)` oblige à appeler `.to_owned()` à l'intérieur si la valeur doit être conservée, ce qui cache l'allocation à l'appelant et empêche de la réutiliser. Enfin, retourner `&str` depuis une fonction qui a construit un `String` local est impossible : la référence sortirait avant le buffer. La règle pratique est de refléter dans la signature ce que la fonction fait réellement des données — lire (`&str`), modifier (`&mut str`/`&mut String`), consommer (`String`), ou produire une vue empruntant une entrée (`&'a str`).
@@ -96,6 +144,14 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
 Les corrections reflètent le problème réel : copier la valeur (`let first = v[0];` pour un `i32`), terminer la lecture avant la mutation, ou utiliser un indice plutôt qu'une référence si l'on doit modifier la collection ensuite. La même règle explique le refus classique de muter une collection pendant qu'on l'itère (`for x in &v { v.push(*x); }` échoue avec E0502) : l'itérateur détient un emprunt partagé pendant toute la boucle. Pour muter des éléments sans conflit, on utilise `iter_mut`, et pour obtenir deux sous-tranches mutables disjointes, `split_at_mut`. L'exclusivité de `&mut` autorise aussi `rustc` et LLVM à marquer la référence `noalias` : le compilateur peut optimiser des lectures et des écritures en supposant qu'aucune autre référence ne touche la donnée, ce qui serait invalide avec des pointeurs C aliasés.
 
 Un point souvent mal compris est qu'un `&mut T` n'est pas « un pointeur mutable » au sens C : c'est une **capacité temporaire exclusive** sur une donnée. On peut le déplacer, le réemprunter (`&mut *r` ou passage direct à une fonction, qui crée un nouveau loan de durée plus courte), le convertir en `&T`, mais on ne peut pas le dupliquer. Le réemprunt explique qu'une méthode prenant `&mut self` puisse appeler une autre méthode `&mut self` : le compilateur crée un emprunt imbriqué dont la portée est l'appel.
+
+**Deux-phase borrows.** Un cas qui surprend en arrivant d'autres langages est `v.push(v.len())` : l'expression semble emprunter `v` en mutable (`push`) et en partagé (`v.len()`) au même instant. Le compilateur accepte parce qu'il traite l'emprunt mutable comme *réservé* pendant l'évaluation des arguments, puis comme *activé* seulement au moment de l'appel. Pendant la phase de réservation, des lectures partagées restent autorisées ; elles doivent avoir cessé avant l'activation. Ce mécanisme est ce qui permet d'écrire des méthodes naturelles comme `trie.insert(trie.len())` ou `map.insert(k, map.len())` sans passer par une variable temporaire, tout en conservant la garantie d'exclusivité au moment où la mutation commence réellement.
+
+### 1.2.1 Variance : pourquoi `&'static str` se raccourcit mais pas `&mut T`
+
+Les lifetimes sont des paramètres génériques et Rust applique dessus des règles de sous-typage appelées **variance**. `&'a T` est *covariant* en `'a` et en `T` : une `&'static str` peut être passée là où une `&'a str` est attendue, et une `&'a &'static str` peut devenir `&'a &'a str`. C'est ce qui rend naturel le passage d'un littéral statique à une fonction qui n'en garde qu'une vue temporaire. `&'a mut T` est covariant en `'a` mais **invariant** en `T` : on peut raccourcir la durée de l'emprunt, mais pas remplacer le type pointé par un sous-type. La raison est qu'on peut lire *et écrire* à travers `&mut T` : une API qui écrirait un `&'static str` dans un emplacement vu comme `&'a str` laisserait une référence statique dans un conteneur de durée plus courte, ce qui est sans danger dans ce sens, mais la conversion inverse écrirait une référence courte dans un emplacement censé être statique. L'invariance bloque les deux sens par prudence.
+
+Cette règle apparaît dans les diagnostic quand on essaie de stocker une référence de durée courte dans une structure qui en attend une plus longue, ou quand un conteneur comme `Vec<&'a str>` est passé à une fonction attendant `Vec<&'static str>` : `Vec<T>` est covariant en `T` (via son pointeur possédé), donc `Vec<&'static str>` se raccourcit en `Vec<&'a str>`, mais pas l'inverse. Les types à mutabilité intérieure comme `Cell<&'a str>` ou `RefCell<&'a str>` sont invariants en `'a` car ils permettent d'écrire une référence à l'intérieur d'un emprunt partagé. Retenez le principe pratique : plus un type permet d'écrire dans un emplacement, moins ses paramètres sont flexibles. C'est aussi pour cela que les signatures avec `&mut` exigent souvent des lifetimes plus explicites que celles avec `&`.
 
 Conséquences pratiques :
 
@@ -165,6 +221,12 @@ Ici, `self.input` est lu de façon partagée et `self.pos` est modifié ; comme 
 **Indices plutôt que références.** Dans un graphe, un arbre ou un parseur avec des nœuds qui se pointent entre eux, stocker des `&Node` exige de prouver que tous les nœuds vivent plus longtemps que la structure, ce qui est rarement possible et mène aux cycles de `Rc<RefCell<_>>`. Stocker des `usize` ou des newtypes (`struct NodeId(u32);`, avec `#[derive(Copy, Clone, Eq, PartialEq, Hash)]`) dans un `Vec<Node>` centralise la propriété : les liens deviennent des indices, la suppression se fait par `swap_remove` ou par une arena générationnelle (`slotmap`, `generational-arena`) qui détecte les indices périmés. Le coût est une vérification de borne et un accès indirect à l'arène ; le gain est une structure `Send`, sans comptage de références ni panique d'emprunt runtime, qui reste facile à sérialiser et à tester. Pour les API publiques, un newtype d'indice empêche par ailleurs de mélanger un `NodeId` et un `EdgeId` — un bug de type classique qui compile avec des `usize` nus.
 
 **Ce que coûte `RefCell`.** `RefCell<T>` déplace la vérification des règles d'aliasing à l'exécution : `borrow()` renvoie un `Ref<T>` et `borrow_mut()` un `RefMut<T>` ; si un `borrow_mut` est demandé alors qu'un emprunt est actif, le programme panique. Cela permet d'écrire des structures où la relation de propriété n'est pas connue statiquement (par exemple un cache partagé dans un même thread), mais le contrat n'est plus garanti par le compilateur : un panique peut survenir sur un chemin d'exécution rare, et le type reste `!Sync`, donc inutilisable entre threads. `Rc<RefCell<T>>` ajoute les cycles de comptage (deux nœuds qui se référencent ne sont jamais libérés), les fuites mémoire et une perte de clarté sur qui possède quoi. Avant d'y recourir, se demander si les données peuvent être possédées par un parent unique avec des indices, si l'écriture peut être différée en collectant des commandes puis en les appliquant, ou si un canal vers un propriétaire unique (acteur) ne simplifie pas le modèle. `Mutex`/`RwLock` jouent le même rôle de vérification runtime mais avec synchronisation pour le multi-thread, et avec le même coût de panique/backpressure potentielle.
+
+### 1.3.1 Lire un diagnostic du borrow checker
+
+Un message E0502 (« cannot borrow as mutable because it is also borrowed as immutable ») se lit toujours de la même façon : d'abord la ligne marquée `mutable borrow occurs here`, puis celle marquée `immutable borrow later used here` (ou l'inverse). Ces deux annotations donnent les points exacts entre lesquels le compilateur considère que l'emprunt est vivant ; le remède consiste à raccourcir cet intervalle, pas à combattre le message. Trois cas reviennent en pratique. Si la référence partagée n'est utilisée qu'à une ligne, déplacer son utilisation avant la mutation ou copier la valeur (`let x = v[i];`) ferme la région. Si la mutation doit avoir lieu pendant la lecture, c'est que l'algorithme a besoin de deux phases séparées : collecter les modifications dans un petit `Vec`, puis les appliquer ; ou découper la collection avec `split_at_mut`. Si la référence est stockée dans une structure, le compilateur indique souvent `borrowed later used here` sur un `return` ou un `Drop` : le conflit est alors architectural et se résout par des indices, `Cow`, ou un partage de propriété explicite (`Arc`).
+
+Deux options aggravent presque toujours les choses. `clone()` supprime le symptôme en masquant le coût réel : dans une boucle qui traite 1 000 requêtes par seconde avec un buffer de 10 Kio, cloner une fois par requête copie 10 Mio/s ; si le buffer fait 1 Mio, on atteint 1 Gio/s de bande passante mémoire, ce qui peut dominer le temps CPU du service. `RefCell` déplace le refus de compilation vers une panique à l'exécution, ce qui transforme un bug détectable en incident de production sous charge. Un bon réflexe de diagnostic est donc de lire les deux extrémités de l'emprunt, d'estimer combien de temps la donnée doit réellement rester empruntée, puis de choisir la structure de données qui reflète cette durée (`&str` pour la durée de l'appel, indice ou `Arc<str>` pour une durée plus longue). `cargo clippy` signale en outre les `clone()` de types `Copy` ou les emprunts redondants qui brouillent cette lecture.
 
 ## 1.4 TP 1 — Parseur de tokens zéro-copie
 

@@ -185,8 +185,15 @@ class Settings(BaseSettings):
 ```
 
 ```python
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
+
+class OrderCreated(BaseModel):
+    order_id: str = Field(min_length=1)
+    amount_cents: int = Field(gt=0)
+
+
+raw_json = '{"order_id": "", "amount_cents": -5}'
 try:
     model = OrderCreated.model_validate_json(raw_json)
 except ValidationError as exc:
@@ -197,12 +204,20 @@ except ValidationError as exc:
 ## D.4 pandas et Parquet
 
 ```python
+from io import StringIO
 from pathlib import Path
+import tempfile
 
 import pandas as pd
 
+raw_csv = """order_id,customer_id,region,quantity,unit_price_cents,ordered_at
+o1,c1,eu,2,1290,2026-12-01
+o2,c2,us,1,9900,2026-12-02
+"""
+customers = pd.DataFrame({"customer_id": ["c1", "c2"], "segment": ["fidele", "nouveau"]})
+
 df = pd.read_csv(
-    "orders.csv",
+    StringIO(raw_csv),
     dtype={"order_id": "string", "quantity": "Int64"},
     parse_dates=["ordered_at"],
     encoding="utf-8",
@@ -222,13 +237,19 @@ enriched = df.merge(
     how="left",
     validate="many_to_one",
 )
-df.to_parquet("out/orders.parquet", index=False, engine="pyarrow", compression="zstd")
-reloaded = pd.read_parquet("out/orders.parquet", engine="pyarrow", columns=["order_id", "region"])
 
-# Écriture atomique simple
-tmp = "out/orders.tmp.parquet"
-df.to_parquet(tmp, index=False, engine="pyarrow")
-Path(tmp).replace("out/orders.parquet")
+with tempfile.TemporaryDirectory() as tmp_dir:
+    out = Path(tmp_dir)
+    target = out / "orders.parquet"
+    df.to_parquet(target, index=False, engine="pyarrow", compression="zstd")
+    reloaded = pd.read_parquet(target, engine="pyarrow", columns=["order_id", "region"])
+
+    # Écriture atomique simple
+    tmp = out / "orders.tmp.parquet"
+    df.to_parquet(tmp, index=False, engine="pyarrow")
+    tmp.replace(target)
+
+print(f"lignes={len(summary)} enrichies={len(enriched)} relues={len(reloaded)}")
 ```
 
 Pour les gros volumes : `usecols`, `chunksize`, filtrage précoce, `scan_parquet` avec Polars, SQL avec DuckDB. Vérifiez les types avant écriture (`df.dtypes`) et n'utilisez pas `iterrows()` dans un chemin chaud.

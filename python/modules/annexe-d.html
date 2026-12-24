@@ -681,8 +681,15 @@ class Settings(BaseSettings):
     log_level: str = &quot;INFO&quot;
     max_batch_size: int = 500
 </code></pre>
-<pre><code class="language-python">from pydantic import ValidationError
+<pre><code class="language-python">from pydantic import BaseModel, Field, ValidationError
 
+
+class OrderCreated(BaseModel):
+    order_id: str = Field(min_length=1)
+    amount_cents: int = Field(gt=0)
+
+
+raw_json = '{&quot;order_id&quot;: &quot;&quot;, &quot;amount_cents&quot;: -5}'
 try:
     model = OrderCreated.model_validate_json(raw_json)
 except ValidationError as exc:
@@ -690,12 +697,20 @@ except ValidationError as exc:
         print(error[&quot;loc&quot;], error[&quot;type&quot;], error[&quot;msg&quot;])
 </code></pre>
 <h2 id="d4-pandas-et-parquet">D.4 pandas et Parquet</h2>
-<pre><code class="language-python">from pathlib import Path
+<pre><code class="language-python">from io import StringIO
+from pathlib import Path
+import tempfile
 
 import pandas as pd
 
+raw_csv = &quot;&quot;&quot;order_id,customer_id,region,quantity,unit_price_cents,ordered_at
+o1,c1,eu,2,1290,2026-12-01
+o2,c2,us,1,9900,2026-12-02
+&quot;&quot;&quot;
+customers = pd.DataFrame({&quot;customer_id&quot;: [&quot;c1&quot;, &quot;c2&quot;], &quot;segment&quot;: [&quot;fidele&quot;, &quot;nouveau&quot;]})
+
 df = pd.read_csv(
-    &quot;orders.csv&quot;,
+    StringIO(raw_csv),
     dtype={&quot;order_id&quot;: &quot;string&quot;, &quot;quantity&quot;: &quot;Int64&quot;},
     parse_dates=[&quot;ordered_at&quot;],
     encoding=&quot;utf-8&quot;,
@@ -715,13 +730,19 @@ enriched = df.merge(
     how=&quot;left&quot;,
     validate=&quot;many_to_one&quot;,
 )
-df.to_parquet(&quot;out/orders.parquet&quot;, index=False, engine=&quot;pyarrow&quot;, compression=&quot;zstd&quot;)
-reloaded = pd.read_parquet(&quot;out/orders.parquet&quot;, engine=&quot;pyarrow&quot;, columns=[&quot;order_id&quot;, &quot;region&quot;])
 
-# Écriture atomique simple
-tmp = &quot;out/orders.tmp.parquet&quot;
-df.to_parquet(tmp, index=False, engine=&quot;pyarrow&quot;)
-Path(tmp).replace(&quot;out/orders.parquet&quot;)
+with tempfile.TemporaryDirectory() as tmp_dir:
+    out = Path(tmp_dir)
+    target = out / &quot;orders.parquet&quot;
+    df.to_parquet(target, index=False, engine=&quot;pyarrow&quot;, compression=&quot;zstd&quot;)
+    reloaded = pd.read_parquet(target, engine=&quot;pyarrow&quot;, columns=[&quot;order_id&quot;, &quot;region&quot;])
+
+    # Écriture atomique simple
+    tmp = out / &quot;orders.tmp.parquet&quot;
+    df.to_parquet(tmp, index=False, engine=&quot;pyarrow&quot;)
+    tmp.replace(target)
+
+print(f&quot;lignes={len(summary)} enrichies={len(enriched)} relues={len(reloaded)}&quot;)
 </code></pre>
 <p>Pour les gros volumes : <code>usecols</code>, <code>chunksize</code>, filtrage précoce, <code>scan_parquet</code> avec Polars, SQL avec DuckDB. Vérifiez les types avant écriture (<code>df.dtypes</code>) et n'utilisez pas <code>iterrows()</code> dans un chemin chaud.</p>
 <h2 id="d5-asyncio-threads-processus">D.5 asyncio, threads, processus</h2>

@@ -579,6 +579,9 @@ Contraintes : logs sans PII dans le prompt ; revue humaine avant escalade ; jour
 
 print(confusion([1, 0, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0]))
 </code></pre>
+<h3 id="121-cout-derreur-seuil-et-calibration">1.2.1 Coût d'erreur, seuil et calibration</h3>
+<p>Un score n'est pas encore une décision : entre les deux, il y a un <strong>seuil</strong> et un <strong>coût</strong>. Écrivez le coût attendu <code>C = c_FN × FN + c_FP × FP + c_action × alertes</code>, où <code>c_action</code> est le temps d'enquête par alerte. Sur 10 000 alertes contenant 100 incidents, avec <code>c_FN = 100</code>, <code>c_FP = 1</code> et <code>c_action = 1</code> : au seuil 0,5, 70 vrais positifs, 30 faux négatifs et 300 faux positifs coûtent <code>30×100 + 300 = 3 300</code> ; au seuil 0,2, 95 vrais positifs, 5 faux négatifs et 1 500 faux positifs coûtent <code>500 + 1 500 = 2 000</code>. La précision chute de 0,19 à 0,06, mais le coût baisse de 40 %. Choisissez donc le seuil selon le coût total et le volume d'alertes réellement traitable.</p>
+<p>Ce calcul suppose le score interprétable : un score de 0,8 signifie « 80 % de chances d'incident » seulement si le modèle est <strong>calibré</strong> sur la population cible (parmi les alertes notées 0,8, 80 % sont vraies). Mesurez la calibration sur la validation par tranches de score et score de Brier ; corrigez-la (Platt, isotonique) sur la validation, puis vérifiez sur le test. Un seuil réglé sur quelques dizaines d'incidents doit être revu quand la population change.</p>
 <h2 id="13-apprentissage-embeddings-et-llm">1.3 Apprentissage, embeddings et LLM</h2>
 <p>Un modèle supervisé apprend une fonction <code>f(x) → y</code> en minimisant une perte sur des exemples. Les <strong>features</strong> sont les variables observées (CPU, mémoire, latence, code HTTP, historique). Le <strong>sur-apprentissage</strong> apparaît quand le modèle mémorise le bruit : performance excellente en entraînement, mauvaise en test. Régularisation, validation croisée, jeux de données plus grands et modèles plus simples sont les remèdes de base. La <strong>dérive</strong> (<em>drift</em>) peut venir des données (<code>covariate shift</code>), des relations apprises (<code>concept drift</code>) ou des étiquettes ; elle exige une surveillance continue, pas seulement un test avant déploiement.</p>
 <p>Un <strong>embedding</strong> projette un texte, une image ou un identifiant dans un vecteur dense tel que des éléments sémantiquement proches aient un produit scalaire ou une similarité cosinus élevée. Les embeddings servent à la recherche sémantique, au clustering, à la déduplication et au RAG. Ils ne sont ni un oracle ni anonymes : ils peuvent mémoriser des données sensibles et leur similarité ne garantit pas la vérité. Pour la recherche documentaire, combinez souvent une recherche lexicale (BM25) et vectorielle (<strong>hybride</strong>), puis un <strong>reranker</strong> sur les meilleurs candidats.</p>
@@ -597,6 +600,26 @@ print(round(cosine(doc_a, doc_b), 3), round(cosine(doc_a, doc_c), 3))
 </code></pre>
 <p>Un <strong>LLM</strong> prédit la distribution du token suivant à partir d'un contexte de tokens (prompt, historique, documents récupérés). Il n'a pas de base de données interne fiable ni de notion garantie de vérité ; il génère du texte plausible. Le <strong>contexte</strong> est la fenêtre maximale (entrée + sortie) ; sa taille, son coût et sa qualité déterminent l'architecture. Les paramètres de décodage (<code>temperature</code>, <code>top_p</code>, <code>max_tokens</code>) contrôlent le compromis diversité/déterminisme : pour une extraction structurée ou une classification, température basse, schéma strict et validation ; pour une brainstorm, température plus élevée.</p>
 <p>Les limites sont structurelles : <strong>hallucination</strong> (affirmation fausse mais fluide), <strong>sensibilité au prompt</strong> (ordre, formulation, langue), <strong>fuite de contexte</strong> (données présentes dans le prompt peuvent être répétées), <strong>injection</strong> (un contenu externe peut contenir une instruction), <strong>biais</strong> (données d'entraînement), <strong>coût et latence</strong> (tokens, appels réseau, GPU). D'où les patterns de production : sorties structurées validées par schéma, récupération avec citations et contrôle d'accès, outils bornés, garde-fous déterministes, évaluations reproductibles et humain dans la boucle pour les décisions sensibles.</p>
+<h3 id="131-budget-de-contexte-et-cout-dun-appel-llm">1.3.1 Budget de contexte et coût d'un appel LLM</h3>
+<p>La fenêtre de contexte est un budget partagé entre l'entrée et la sortie : avec un modèle à 8 192 tokens et <code>max_tokens = 1024</code>, l'entrée est plafonnée à 7 168. Réservez ce plafond <strong>avant</strong> d'ajouter système, historique, question, extraits et sortie ; sinon le dépassement produit une erreur ou une troncature qui coupe la preuve attendue. Accents, code, UUID, JSON et ponctuation se découpent en plusieurs tokens : mesurez avec le tokenizer du modèle plutôt qu'en caractères.</p>
+<p>Le coût ne dépend pas seulement des tokens facturés : le <strong>préremplissage</strong> traite le prompt d'un coup, puis le décodage relit un cache de clés/valeurs proportionnel à sa longueur. Un contexte plus long allonge le temps jusqu'au premier token et occupe plus de mémoire GPU ; 3 000 tokens bien sélectionnés avec quatre extraits datés valent souvent mieux qu'un dump de 30 000 tokens. Le script suivant calcule la marge et le coût selon des tarifs d'entrée et de sortie distincts ; <code>max_out</code> borne le pire cas.</p>
+<pre><code class="language-python">CONTEXT_LIMIT = 8192
+system_tokens, history_tokens, question_tokens = 800, 600, 100
+chunks_tokens = [520, 480, 510]
+max_out = 400
+prompt_tokens = system_tokens + history_tokens + question_tokens + sum(chunks_tokens)
+print({
+    &quot;prompt_tokens&quot;: prompt_tokens,
+    &quot;reserve_sortie&quot;: max_out,
+    &quot;total_pire_cas&quot;: prompt_tokens + max_out,
+    &quot;marge&quot;: CONTEXT_LIMIT - prompt_tokens - max_out,
+})
+price_in_m, price_out_m = 0.50, 2.00
+worst_cost = (prompt_tokens * price_in_m + max_out * price_out_m) / 1_000_000
+typical_cost = (prompt_tokens * price_in_m + 180 * price_out_m) / 1_000_000
+print(round(worst_cost, 6), round(typical_cost, 6))
+</code></pre>
+<p>Le prompt occupe ici 3 010 tokens, la réservation 400 et il reste 4 782 tokens de marge ; le pire cas coûte 0,002305 EUR contre 0,001865 EUR pour 180 tokens de sortie. Une <code>max_tokens</code> trop grande allonge latence et coût, une limite trop petite tronque les JSON : réglez-la au niveau de la tâche, validez le schéma, et traitez une sortie à la limite comme incomplète.</p>
 <h2 id="14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier — Cadrer un cas d'usage et définir une baseline</h2>
 <p><strong>Objectif</strong> : transformer une demande vague en expérience mesurable.</p>
 <ol>
@@ -608,6 +631,45 @@ print(round(cosine(doc_a, doc_b), 3), round(cosine(doc_a, doc_c), 3))
 <li><strong>Livrable</strong> : fiche de cadrage, jeu de données anonymisé, résultats baseline, hypothèses de gain, risques, critère de succès et critère d'abandon (par exemple : « si le coût des faux négatifs dépasse celui de la règle, on abandonne »).</li>
 </ol>
 <p><strong>Critères de réussite</strong> : la cible est une décision mesurable, pas « utiliser l'IA » ; la baseline est reproductible ; les coûts d'erreur sont explicites ; les données de test ne sont pas utilisées pour le réglage.</p>
+<h3 id="141-choisir-la-complexite-minimale">1.4.1 Choisir la complexité minimale</h3>
+<p>Le tableau ci-dessous aide à trancher tôt entre règle, modèle classique, LLM et agent : il indique les conditions qui rendent chaque option défendable et le mode d'échec prioritaire.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Quand elle est adaptée</th>
+<th>Ce qu'elle exige pour être déployée</th>
+<th>Mode d'échec typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Règle déterministe</td>
+<td>Sortie bornée, logique connue, auditabilité forte</td>
+<td>Tests, revue des seuils, propriétaire</td>
+<td>Rigidité, cas nouveaux non couverts</td>
+</tr>
+<tr>
+<td>Modèle supervisé / statistique</td>
+<td>Décision répétitive avec exemples étiquetés</td>
+<td>Jeu représentatif, métrique et seuil, surveillance de dérive</td>
+<td>Étiquettes bruitées, fuite temporelle, dérive</td>
+</tr>
+<tr>
+<td>LLM + récupération</td>
+<td>Tâche textuelle ouverte, résumé, recherche, assistance</td>
+<td>RAG contrôlé, citations, validation, évaluation</td>
+<td>Hallucination, injection, coût incontrôlé</td>
+</tr>
+<tr>
+<td>Agent avec outils</td>
+<td>Enchaînement d'étapes et d'appels limités</td>
+<td>Moindre agence, outils bornés, approbations, journal</td>
+<td>Boucle, action interdite, exfiltration</td>
+</tr>
+</tbody>
+</table></div>
+<p>Avant de monter d'un niveau, vérifiez que l'option précédente ne suffit pas : un script de seuil ou une requête SQL résout souvent l'essentiel pour une fraction du coût, tandis qu'une règle sature l'astreinte dès que le problème est multi-dimensionnel. Corrigez la fiche avant de coder si la métrique change à chaque réunion, si le responsable de l'action est inconnu, si le test contient un champ créé après l'incident, ou si le gain n'est pas comparé à la baseline.</p>
 <h2 id="15-quiz">1.5 Quiz</h2>
 <ol>
 <li>Pourquoi l'accuracy peut-elle être trompeuse sur un jeu déséquilibré ? Donnez un exemple chiffré.</li>

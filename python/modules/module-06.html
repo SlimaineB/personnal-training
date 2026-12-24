@@ -580,9 +580,130 @@ class InvalidOrderError(InputError):
 </code></pre>
 <p>Une CLI doit mapper les erreurs vers des <strong>codes de sortie</strong> documentés : <code>0</code> succès, <code>1</code> erreur applicative attendue (fichier invalide, validation), <code>2</code> erreur d'usage (arguments invalides, géré par <code>argparse</code>), éventuellement <code>3</code> erreur temporaire. Le code de sortie fait partie du contrat d'automatisation ; ne changez pas sa signification sans raison. Pour les erreurs de validation par lot, décidez si la CLI continue et retourne un résumé avec code <code>1</code>, ou si elle s'arrête à la première erreur ; les deux sont valables, mais doivent être explicites et testés.</p>
 <p>Les messages doivent être <strong>actionnables</strong> : indiquez le fichier, la ligne, le champ et la correction attendue, sans exposer de secret ni de contenu sensible. Un message <code>invalid input</code> oblige l'utilisateur à ouvrir le code ; <code>ligne 42: quantity doit être &gt; 0</code> permet d'agir. Pour les erreurs techniques, ajoutez un identifiant de corrélation que l'on retrouve dans les logs.</p>
+<h3 id="621-chaine-des-exceptions-cause-contexte-et-fuite-dinformation">6.2.1 Chaîne des exceptions : cause, contexte et fuite d'information</h3>
+<p>Une exception Python transporte trois informations liées. <code>__context__</code> est l'exception en cours lorsqu'une nouvelle exception est levée implicitement dans un bloc <code>except</code> ; <code>__cause__</code> est celle que vous désignez explicitement avec <code>raise NewError(...) from exc</code>. Sans <code>from</code>, Python attache quand même le contexte et affiche « During handling of the above exception... », ce qui aide au debug mais peut aussi exposer une erreur interne si vous laissez la trace remonter jusqu'à l'utilisateur. <code>raise ... from exc</code> indique clairement « cette erreur est la conséquence de celle-ci » ; <code>raise ... from None</code> supprime l'affichage du contexte dans la trace tout en conservant <code>__context__</code> en mémoire. Utilisez <code>from exc</code> par défaut pour ne pas perdre l'information de diagnostic, et <code>from None</code> uniquement lorsque la cause est un détail d'implémentation sans intérêt pour l'appelant.</p>
+<pre><code class="language-python">class OrdersError(Exception):
+    pass
+
+
+class InputError(OrdersError):
+    pass
+
+
+def read_amount(raw: str) -&gt; int:
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise InputError(f&quot;montant invalide: {raw!r}&quot;) from exc
+
+
+def bad_read(raw: str) -&gt; int:
+    try:
+        return int(raw)
+    except ValueError:
+        raise InputError(&quot;echec lecture&quot;)
+
+
+try:
+    read_amount(&quot;12x&quot;)
+except InputError as exc:
+    print(f&quot;avec_from cause={type(exc.__cause__).__name__} contexte={type(exc.__context__).__name__}&quot;)
+
+try:
+    bad_read(&quot;12x&quot;)
+except InputError as exc:
+    print(f&quot;sans_from cause={exc.__cause__} contexte={type(exc.__context__).__name__}&quot;)
+</code></pre>
+<p>Le comportement ci-dessus montre que <code>from</code> renseigne à la fois la cause et le contexte, tandis que la version sans <code>from</code> laisse <code>__cause__</code> à <code>None</code> et ne conserve que le contexte implicite. En journalisation, <code>logger.exception(...)</code> dans un <code>except</code> enregistre la trace complète côté logs internes ; côté utilisateur, affichez seulement un message synthétique et l'identifiant de corrélation. Évitez de stocker durablement des objets exception riches (ils retiennent leurs frames et donc des variables locales) et ne faites jamais <code>except BaseException</code> : cela intercepterait aussi <code>KeyboardInterrupt</code>, <code>SystemExit</code> et <code>asyncio.CancelledError</code>, qui doivent se propager pour que l'arrêt et l'annulation fonctionnent. Pour nettoyer une ressource sans masquer l'erreur, préférez <code>try/finally</code> ou un gestionnaire de contexte à un <code>except</code> qui avale puis relance mal.</p>
 <h2 id="63-configuration-cli-et-logs-structures">6.3 Configuration, CLI et logs structurés</h2>
 <p><code>argparse</code> suffit pour une CLI simple et ne crée aucune dépendance. Pour une CLI riche (sous-commandes, complétion, aide colorée), <code>typer</code> ou <code>click</code> sont pratiques, mais ajoutez-les consciemment et épinglez-les. Quelle que soit la bibliothèque, gardez la logique dans une fonction ou un service testable et limitez la couche CLI à l'analyse des arguments, l'appel du cas d'usage et le formatage de la sortie.</p>
 <p>Les logs standard peuvent être formatés en JSON avec un <code>logging.Formatter</code> personnalisé. Utilisez <code>logger.info("ingestion terminee", extra={"extra_fields": {"lignes": 100, "rejets": 2}})</code> et un formateur qui fusionne ces champs. Évitez la concaténation de chaînes dans les messages (<code>f"..."</code>) : utilisez les arguments de formatage pour que le niveau désactivé ne coûte rien et pour garder des messages stables. En bibliothèque, créez un logger par module (<code>logging.getLogger(__name__)</code>) et n'appelez pas <code>basicConfig()</code> à l'import ; laissez l'entrypoint configurer le logging.</p>
+<h3 id="631-priorite-des-sources-de-configuration-et-validation-au-demarrage">6.3.1 Priorité des sources de configuration et validation au démarrage</h3>
+<p><code>pydantic-settings</code> construit un modèle à partir de plusieurs sources, et la précédence est déterministe : les arguments passés à l'instanciation gagnent sur les variables d'environnement, qui gagnent sur le fichier <code>.env</code>, qui gagne sur les secrets montés en fichiers, qui gagnent enfin sur les valeurs par défaut. Connaître cet ordre évite les surprises du type « le <code>.env</code> local écrase la variable de la CI » ou l'inverse ; en production, préférez les variables d'environnement ou un gestionnaire de secrets, et gardez <code>.env</code> pour le développement local. Le préfixe (<code>env_prefix="APP_"</code>) limite les collisions entre applications, et le séparateur imbriqué <code>__</code> permet de mapper une variable vers un sous-modèle sans coder un aplatissement manuel.</p>
+<p>La validation doit échouer avant que le service ne commence à traiter du travail : instanciez les settings dans <code>main()</code> ou au démarrage de l'application, pas à l'import d'un module utilitaire, et transformez l'échec en message clair avec le nom du champ. Attention aux traces : les erreurs de validation peuvent contenir la valeur d'entrée ; si un secret est concerné, extrayez seulement <code>loc</code>, <code>type</code> et un message générique au lieu de journaliser l'erreur complète. Le script suivant montre la précédence entre une valeur par défaut, un fichier <code>.env</code> et une variable d'environnement, ainsi que la possibilité de surcharger le fichier par argument.</p>
+<pre><code class="language-python">import os
+import tempfile
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix=&quot;DEMO_&quot;, env_file=&quot;.env&quot;, extra=&quot;ignore&quot;)
+
+    batch_size: int = Field(default=100, gt=0)
+    log_level: str = &quot;INFO&quot;
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    env_file = Path(tmp) / &quot;.env&quot;
+    env_file.write_text(&quot;DEMO_BATCH_SIZE=250\nDEMO_LOG_LEVEL=DEBUG\n&quot;, encoding=&quot;utf-8&quot;)
+    os.environ[&quot;DEMO_BATCH_SIZE&quot;] = &quot;500&quot;
+    try:
+        settings = Settings(_env_file=env_file)
+        print(f&quot;batch={settings.batch_size} level={settings.log_level}&quot;)
+    finally:
+        os.environ.pop(&quot;DEMO_BATCH_SIZE&quot;, None)
+</code></pre>
+<p>Dans ce scénario, <code>batch_size</code> vaut <code>500</code> (la variable d'environnement l'emporte sur le <code>.env</code> à <code>250</code>), tandis que <code>log_level</code> reste <code>DEBUG</code> car seul le fichier le définit. Pour tester la configuration, ne modifiez pas l'environnement global sans le restaurer : <code>monkeypatch.setenv</code> en pytest ou un <code>try/finally</code> comme ci-dessus évite qu'un test contamine les suivants. Testez aussi le cas invalide (<code>DEMO_BATCH_SIZE=0</code>) et vérifiez que l'instanciation lève une <code>ValidationError</code> pointant <code>batch_size</code>, avant tout effet de bord.</p>
+<h3 id="632-mecanique-de-logging-hierarchie-niveaux-et-cout-du-formatage">6.3.2 Mécanique de <code>logging</code> : hiérarchie, niveaux et coût du formatage</h3>
+<p>Le module <code>logging</code> organise les loggers en arbre par leur nom pointé : <code>orders.ingest</code> est un enfant de <code>orders</code>, lui-même enfant du logger racine. Quand un enregistrement est créé, son niveau effectif est comparé au niveau du logger (hérité du parent s'il n'est pas fixé) ; s'il passe, il est transmis aux handlers du logger puis, sauf <code>propagate=False</code>, à ceux de tous ses ancêtres. C'est pourquoi ajouter un handler au logger racine et un autre sur un enfant sans couper la propagation produit des lignes en double. Configurez les handlers au point d'entrée ou via <code>logging.config.dictConfig</code>, laissez les modules appeler <code>logging.getLogger(__name__)</code>, et ne créez pas de handler dans une bibliothèque. Un handler a aussi son propre niveau : un logger <code>DEBUG</code> dont le handler est <code>INFO</code> ne produit que les <code>INFO</code> et au-dessus, tandis qu'un logger <code>INFO</code> coupe un <code>DEBUG</code> avant même de créer l'enregistrement.</p>
+<p>Le formatage paresseux est un mécanisme de performance : <code>logger.info("ligne %s rejetee", line_no)</code> passe les arguments au logger, qui n'appelle <code>%</code> que si le niveau est actif. Une f-string <code>logger.info(f"ligne {line_no} ...")</code> est évaluée avant l'appel, même quand le niveau est désactivé, et peut déclencher des <code>__str__</code> coûteux ou des accès base. Pour un <code>debug</code> très coûteux, testez <code>logger.isEnabledFor(logging.DEBUG)</code> avant de construire la donnée. Enfin, la sémantique de <code>extra</code> réserve les clés standard (<code>name</code>, <code>msg</code>, <code>args</code>, etc.) : une collision lève <code>KeyError</code> au moment de l'émission ; préférez un sous-dictionnaire <code>extra_fields</code> comme dans l'atelier. Les handlers sont protégés par un verrou, mais cela ne rend pas vos propres formats et <code>extra</code> magiques : des objets mutables partagés peuvent apparaître sous deux formes dans les logs.</p>
+<pre><code class="language-python">import io
+import logging
+
+stream = io.StringIO()
+root = logging.getLogger()
+root.handlers.clear()
+root.setLevel(logging.INFO)
+handler = logging.StreamHandler(stream)
+handler.setFormatter(logging.Formatter(&quot;%(name)s|%(levelname)s|%(message)s&quot;))
+root.addHandler(handler)
+try:
+    app_logger = logging.getLogger(&quot;orders&quot;)
+    child = logging.getLogger(&quot;orders.ingest&quot;)
+    child.debug(&quot;ligne %s ignoree&quot;, &quot;debug&quot;)
+    child.info(&quot;ligne %s rejetee&quot;, 42)
+    child.info(&quot;lot %s&quot;, &quot;termine&quot;)
+    records = stream.getvalue().splitlines()
+    print(f&quot;nb_lignes={len(records)} premiere={records[0]}&quot;)
+finally:
+    root.removeHandler(handler)
+</code></pre>
+<p><code>child.debug</code> ne produit rien car le niveau effectif vient du parent racine à <code>INFO</code>. Pour un <code>logger.exception</code> dans un <code>except</code>, la trace complète reste côté logs internes ; ne loggez jamais le corps brut d'une requête ou le résultat de <code>get_secret_value()</code>, et ajoutez un identifiant de corrélation plutôt qu'un identifiant utilisateur si la politique de données l'interdit.</p>
+<h3 id="633-sortie-atomique-encodage-et-comportement-dune-cli-sous-pipeline">6.3.3 Sortie atomique, encodage et comportement d'une CLI sous pipeline</h3>
+<p>Une CLI bien élevée respecte trois contrats : le code de sortie, le flux et l'encodage. Les résultats lisibles par machine vont sur <code>stdout</code> avec un JSON ou un CSV stable ; les avertissements et erreurs vont sur <code>stderr</code>. Sans cette séparation, rediriger <code>stdout</code> vers un fichier capture aussi les logs et corrompt le format. Écrivez explicitement en UTF-8 (<code>encoding="utf-8"</code> pour les fichiers, <code>sys.stdout.reconfigure(encoding="utf-8")</code> si l'environnement peut être en locale exotique) et utilisez <code>newline=""</code> avec le module <code>csv</code> pour éviter les doubles retours à la ligne. Si le processus aval ferme le tube (<code>orders export | head -n 1</code>), Python lève <code>BrokenPipeError</code> à l'écriture ; attrapez-la pour sortir proprement sans trace intimidante, et videz les tampons avec <code>flush()</code> aux points importants.</p>
+<p>Un fichier de sortie partiel est souvent pire qu'une absence de fichier : un consommateur peut lire un JSON tronqué ou un Parquet incomplet. Écrivez dans un fichier temporaire du <strong>même répertoire</strong> (même système de fichiers), fermez-le, forcez la synchronisation si la durabilité compte, puis remplacez atomiquement la cible avec <code>os.replace</code>. En cas d'exception, supprimez le temporaire dans un <code>finally</code> ou un <code>except BaseException</code> qui relance. Pour des lots volumineux, préférez plusieurs partitions ou un manifeste pointant la version complète plutôt qu'un unique fichier réécrit. Enfin, sur <code>SIGTERM</code> ou <code>KeyboardInterrupt</code>, laissez le nettoyage s'exécuter et retournez un code non nul documenté ; un arrêt brutal au milieu d'une écriture ne doit pas laisser de fichier final corrompu.</p>
+<pre><code class="language-python">import os
+import tempfile
+from pathlib import Path
+
+
+def write_atomic(path: Path, content: str) -&gt; None:
+    fd, temp_name = tempfile.mkstemp(prefix=f&quot;.{path.name}.&quot;, dir=path.parent)
+    try:
+        with os.fdopen(fd, &quot;w&quot;, encoding=&quot;utf-8&quot;) as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    target = Path(tmp) / &quot;summary.json&quot;
+    target.write_text('{&quot;version&quot;: 1}', encoding=&quot;utf-8&quot;)
+    write_atomic(target, '{&quot;version&quot;: 2}')
+    try:
+        write_atomic(target, {&quot;version&quot;: 3})  # type: ignore[arg-type]
+    except TypeError as exc:
+        print(f&quot;echec_sans_corruption={type(exc).__name__}&quot;)
+    files = [p.name for p in Path(tmp).iterdir()]
+    print(f&quot;contenu_final={target.read_text(encoding='utf-8')} fichiers={files}&quot;)
+</code></pre>
 <h2 id="64-atelier-cli-configuree-erreurs-et-journalisation">6.4 Atelier — CLI configurée, erreurs et journalisation</h2>
 <p><strong>Objectif</strong> : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.</p>
 <pre><code class="language-python">from __future__ import annotations

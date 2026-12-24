@@ -38,6 +38,20 @@ Un descripteur de fichier (`fd`) est un entier par processus qui désigne un obj
 
 Les montages forment un arbre de noms par **namespace de montage**. `findmnt --target /chemin` indique le système de fichiers et les options effectives. Un service lancé avec `ProtectSystem=strict` ou `PrivateTmp=yes` peut voir une arborescence différente de la vôtre : ne concluez pas d'un `ls` dans votre shell à ce que voit le service.
 
+### 1.1.1 Résolution d'un chemin et cycle de vie d'un inode
+
+Quand une application ouvre `/var/lib/app/etat.txt`, le noyau avance composant par composant depuis la racine, vérifie le bit `x` sur chaque répertoire traversé et consulte les caches de dentries puis d'inodes. Un parent non traversable renvoie `EACCES` même si le fichier final est en `0666` ; `namei -l /var/lib/app/etat.txt` montre cette chaîne de contrôles. À l'ouverture, le noyau alloue un `struct file` et un numéro dans la table de descripteurs.
+
+Un lien physique ajoute une entrée de répertoire vers le même inode et incrémente son compteur de liens ; le noyau libère l'inode et ses blocs seulement lorsque ce compteur est nul **et** qu'aucun descripteur ne le référence, d'où les inodes orphelins comptés par `df`. Un lien symbolique possède son propre inode et stocke le chemin cible : sa résolution peut échouer en `ENOENT` ou en boucle (`ELOOP`, 40 traversées usuelles). Un inode ext4 occupe environ 256 octets : un million de fichiers vides épuise surtout les inodes.
+
+```bash
+touch /tmp/a
+stat -c 'inode=%i liens=%h nom=%n' /tmp/a
+ln /tmp/a /tmp/b
+stat -c 'inode=%i liens=%h nom=%n' /tmp/a /tmp/b
+rm /tmp/a && stat -c 'inode=%i liens=%h nom=%n' /tmp/b
+```
+
 ## 1.2 Permissions POSIX, ACL, umask et bits spéciaux
 
 Les neuf bits `rwx` s'appliquent à l'utilisateur propriétaire (`u`), au groupe propriétaire (`g`) et aux autres (`o`). Un répertoire a besoin de `x` pour être traversé, de `r` pour lister les noms et de `w` pour créer/supprimer des entrées — supprimer un fichier dépend des droits sur le répertoire, pas du fichier lui-même.
@@ -66,6 +80,12 @@ Les **capabilities** découpent les pouvoirs de root ; un binaire setuid-root qu
 
 **Pièges** : un répertoire en `777` permet à n'importe qui de remplacer un fichier exécuté par un service ; un script setuid est ignoré sur la plupart des noyaux (le bit est sans effet pour les interpréteurs) ; `chmod -R` sur un mauvais chemin peut casser les permissions de tout un système. Testez avec `namei -l /chemin/complet` pour voir chaque composant et ses droits.
 
+### 1.2.1 Ordre d'évaluation, umask et masque ACL
+
+Le noyau n'évalue pas les trois classes simultanément : si l'UID effectif est le propriétaire, seuls les bits `u` s'appliquent, même si le groupe ou « autres » accorde davantage ; sinon il teste l'appartenance au groupe (groupes supplémentaires compris), puis les bits `o`. Root outrepasse lecture et écriture, mais l'exécution d'un fichier exige encore un bit `x`. `namei -l` reproduit cette logique et montre les ACL : une entrée nommée s'intercale avant le groupe de base et un **mask** plafonne ses droits effectifs.
+
+À la création, le noyau part de `0666` (fichier) ou `0777` (répertoire) et applique `mode & ~umask` : avec `027`, on obtient `0640` et `0750`. Aucun umask n'ajoute `x` à un fichier ordinaire. Une ACL par défaut (`setfacl -d -m g:ops:rw- /srv/data`) est recopiée avec son masque dans chaque nouvel enfant. Enfin, le setuid n'est honoré que hors montage `nosuid`, et `chattr +i` bloque les écritures root mais reste retirable avec `CAP_LINUX_IMMUTABLE` : c'est une protection contre l'erreur, pas contre un attaquant root.
+
 ## 1.3 Processus, signaux, sessions et limites
 
 Un processus est un espace d'adressage, des descripteurs, un contexte de sécurité et un parent. Le noyau expose son état dans `/proc/<pid>` : `status` (UID, GID, threads, limites), `cmdline`, `environ`, `fd`, `maps`, `cgroup`, `limits`. `ps` et `top` agrègent ces informations ; `pidstat` et `perf` ajoutent le temps et les événements.
@@ -82,6 +102,12 @@ Les **signaux** sont des notifications : `SIGTERM` (15) demande un arrêt propre
 Les **limites** (`ulimit`, `prlimit`, `/etc/security/limits.conf`, unités systemd) encadrent descripteurs, mémoire verrouillée, processus, taille de fichier. Un service qui échoue avec `Too many open files` a une limite `nofile` trop basse ou une fuite de descripteurs ; ne l'augmentez qu'après avoir confirmé la fuite.
 
 Les **sessions** et terminaux expliquent la propagation du signal : fermer un terminal envoie `SIGHUP` aux tâches non détachées, d'où l'usage de `nohup`, `setsid` ou, mieux, de `systemd`. `systemd` place chaque service dans un cgroup, suit son processus principal, collecte ses logs et peut le redémarrer.
+
+### 1.3.1 États d'un processus, threads et récupération des enfants
+
+La colonne `STAT` de `ps` encode l'état réel : `R` runnable, `S` sommeil interruptible (réseau, minuteur), `D` attente d'I/O non interruptible, `Z` zombie, `T` arrêté, `I` thread noyau oisif. Un processus en `D` ne traite aucun signal tant que l'appel I/O n'a pas rendu la main : `kill -9` semble alors sans effet, et un stockage bloqué fige tous les processus qui l'attendent. Un zombie a libéré sa mémoire mais garde son `task_struct` et son PID jusqu'au `wait()` du parent ; un orphelin est réparenté vers PID 1, qui doit le récolter sinon la table des PIDs s'épuise.
+
+Un thread partage espace d'adressage et descripteurs (`clone()` avec `CLONE_VM`, `CLONE_FS`, `CLONE_FILES`) mais possède son propre `task_struct`, son TID et sa pile noyau, visibles dans `/proc/<pid>/task/<tid>` ; le `pid` de `ps` est le TGID. Côté signaux, chaque tâche tient un ensemble bloqué, un ensemble en attente et une disposition (`SIG_DFL`, `SIG_IGN`, handler). `SIGKILL` et `SIGSTOP` ne sont pas interceptables ; `SIGHUP`, `SIGINT` et `SIGTERM` le sont. `fork()` hérite des dispositions, `execve()` remet les handlers au défaut sauf les signaux ignorés.
 
 ## 1.4 Unités systemd et journalisation
 
@@ -140,6 +166,14 @@ journalctl -u mon-app.service -f
 6. `systemctl show <unité> -p ExecMainStatus -p Result -p ExecMainCode` : résultat normalisé.
 
 Pour un override local, utilisez `systemctl edit <unité>` qui crée `/etc/systemd/system/<unité>.d/override.conf` ; ne modifiez pas les fichiers fournis par le paquet. Après modification, `daemon-reload` puis `restart`.
+
+### 1.4.1 Démarrage, redémarrage et lecture du journal
+
+`Type=simple` considère le service démarré dès `fork()`/`exec()` ; `Type=exec` attend le chargement de l'exécutable et détecte un chemin invalide ; `Type=notify` attend `READY=1` via `sd_notify` et distingue démarrage et disponibilité. Avec `Type=simple`, un service qui meurt 50 ms après le lancement peut sembler actif le temps d'un cycle.
+
+`Restart=on-failure` redémarre sur code non nul, signal ou timeout, pas sur un arrêt propre ; `Restart=always` redémarre même après `systemctl stop`. `StartLimitIntervalSec=` et `StartLimitBurst=` (5 départs en 10 s par défaut selon la version) amortissent les boucles : au-delà, l'unité passe en `failed` avec `Result=start-limit-hit`. `systemctl show` expose `ExecMainStatus`, `ExecMainCode` et `Result` : un code 1 est une erreur applicative, 137 (`128+9`) un `SIGKILL`, 143 (`128+15`) un `SIGTERM`. `RestartSec=2s` évite de saturer CPU et journaux pendant un crash en boucle.
+
+Journald indexe les entrées par champs (`_PID`, `_COMM`, `_SYSTEMD_UNIT`, `_BOOT_ID`, `PRIORITY`, `SYSLOG_IDENTIFIER`) : `_PID=1234` retrouve un processus même après redémarrage de l'unité, `-b` filtre le boot courant. Sans `Storage=persistent`, le journal volatil dans `/run/log/journal` disparaît au reboot. Les directives de durcissement ont des effets précis : `PrivateTmp=yes` monte un `/tmp` privé par namespace, `ProtectSystem=strict` remonte le système en lecture seule, `NoNewPrivileges=yes` pose `PR_SET_NO_NEW_PRIVS`, `MemoryDenyWriteExecute=yes` interdit via seccomp les pages écrites et exécutées.
 
 ## 1.5 TP 1 — Service durci, permissions et diagnostic d'un processus
 

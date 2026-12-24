@@ -33,6 +33,74 @@ Quelques stratégies de migration :
 
 La **migration de données** est souvent le point le plus risqué : sauvegarde vérifiée, script idempotent, répétition sur une copie, contrôle des volumes et des agrégats, période de lecture seule si nécessaire, rollback testé. Ne supprimez l'ancien système qu'après une période d'observation couvrant au moins un cycle métier complet (fin de mois, clôture comptable, pic saisonnier). Documentez le plan de bascule et les critères de succès avant de commencer.
 
+### 10.1.1 Comparer ancien et nouveau système sans faux positifs
+
+Les tests de caractérisation ne servent à rien si la comparaison produit trop de bruit : l'équipe finit par ignorer les écarts. Normalisez donc les sorties avant comparaison. Triez les lignes par clé métier, excluez ou remplacez les identifiants générés et les horodatages d'exécution, fixez le fuseau en UTC, arrondissez les montants à l'unité de contrat (centimes), et documentez les champs volatils ignorés. Comparez d'abord les volumes et les totaux par groupe (région, statut, devise), puis les écarts ligne à ligne. Lorsqu'une différence est acceptée — par exemple une règle d'arrondi corrigée — enregistrez-la avec un identifiant, un propriétaire et une échéance dans une liste d'écarts connus, plutôt que de l'absorber dans une tolérance globale.
+
+Le script suivant compare deux dictionnaires de totaux par commande avec une tolérance paramétrable et liste les écarts ; il montre qu'une tolérance de 500 centimes masque l'écart de 500 de la commande orpheline, ce qui illustre pourquoi une tolérance doit être justifiée par un type de différence précis (arrondi, devise, date) et non appliquée à tous les champs. Dans un vrai comparateur, rapportez séparément les clés absentes d'un côté, les montants divergents et les lignes en double, et faites échouer la comparaison si le nombre d'écarts non connus dépasse zéro.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Diff:
+    order_id: str
+    legacy_cents: int
+    new_cents: int
+
+
+def compare(legacy: dict[str, int], new: dict[str, int], tolerance_cents: int = 0) -> list[Diff]:
+    keys = sorted(set(legacy) | set(new))
+    diffs: list[Diff] = []
+    for key in keys:
+        old = legacy.get(key, 0)
+        cur = new.get(key, 0)
+        if abs(old - cur) > tolerance_cents:
+            diffs.append(Diff(key, old, cur))
+    return diffs
+
+
+legacy = {"o1": 2580, "o2": 9108, "o3": 4140}
+new = {"o1": 2580, "o2": 9108, "o3": 4140, "o4": 500}
+diffs = compare(legacy, new)
+print(f"stricts={len(diffs)} tolerance_500={len(compare(legacy, new, 500))}")
+print(f"premier_ecart={diffs[0]}")
+```
+
+Pour une migration progressive, faites tourner les deux systèmes en **double lecture** sur un échantillon (par exemple 1 % du trafic), journalisez le taux de divergence et les catégories d'écart, puis augmentez progressivement. Un taux de divergence de 0,1 % sur 100 000 commandes = 100 cas à inspecter, ce qui est gérable ; 5 % signale une différence de spécification à résoudre avant toute bascule. Ne comparez pas des systèmes qui ne voient pas le même lot au même moment : un décalage de fuseau ou de lot peut créer des faux positifs et masquer de vrais bugs. Si vous corrigez un bug historique, décidez explicitement si le nouveau système doit reproduire l'ancien comportement (compatibilité) ou s'en écarter (correction) et testez les deux catégories.
+
+### 10.1.2 Dimensionner un canari par le risque, pas par le pourcentage
+
+Un pourcentage de trafic ne dit pas grand-chose sans taille d'échantillon : 1 % de 10 000 commandes donne 100 observations, insuffisant pour affirmer qu'un taux de divergence de 1 % est acceptable ou détecter une différence de 0,5 %. L'incertitude d'une proportion observée `p` sur `n` échantillons est d'environ `1,96 × sqrt(p(1-p)/n)` à 95 % ; inversement, pour estimer une proportion `p` avec une marge `e`, il faut environ `n = z² × p(1-p) / e²` observations. Pour `p = 1 %` et une marge de 0,1 point, `n ≈ 1,96² × 0,01 × 0,99 / 0,001² ≈ 38 000` ; avec 1 000 observations, la marge est d'environ ±0,61 point, soit un intervalle de confiance de `[0,39 % ; 1,61 %]`. Observer zéro divergence n'est pas une preuve d'absence de risque : la **règle de trois** donne une borne supérieure approximative de 95 % à `3/n`, soit 0,3 % pour 1 000 observations et 0,03 % pour 10 000. Adaptez donc la durée et le volume du canari au risque que vous voulez détecter, et ne multipliez pas les inspections intermédiaires sans corriger le niveau de confiance.
+
+```python
+import math
+
+
+def rule_of_three_upper(n: int) -> float:
+    return 3 / n
+
+
+def required_samples(p: float, margin: float, z: float = 1.96) -> int:
+    return math.ceil(z * z * p * (1 - p) / (margin * margin))
+
+
+def confidence_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    p_hat = successes / n
+    half = z * math.sqrt(p_hat * (1 - p_hat) / n)
+    return max(0.0, p_hat - half), min(1.0, p_hat + half)
+
+
+for n in (100, 1000, 10000):
+    print(f"n={n} borne_zero_divergence={rule_of_three_upper(n):.4%}")
+print(f"n_pour_p1_marge0_1pct={required_samples(0.01, 0.001)}")
+low, high = confidence_interval(10, 1000)
+print(f"observe_10_sur_1000_ic95=[{low:.2%}, {high:.2%}]")
+```
+
+Ces calculs supposent des observations indépendantes et le même trafic ; si le canari reçoit des utilisateurs ou des marchands particuliers, un biais de sélection peut rendre l'échantillon non représentatif. Pour les incidents rares et les dérives lentes, complétez par des alertes séquentielles ou des tests statistiques adaptés (par exemple un test binomial séquentiel) plutôt que de regarder une p-value à chaque heure.
+
 ## 10.2 Packaging, déploiement et observabilité
 
 Un paquet Python se construit avec `uv build` : la wheel est l'artefact installable, le sdist la source. Le `pyproject.toml` déclare le nom, la version, les dépendances, l'entrypoint (`[project.scripts]`) et éventuellement les données statiques. Versionnez selon une convention claire (SemVer ou CalVer) et tenez un changelog ; construisez l'artefact en CI et promouvez-le tel quel. Testez la wheel dans un environnement neuf (`uv venv`, `uv pip install dist/*.whl`) : c'est le meilleur moyen de détecter un fichier manquant ou une dépendance implicite.
@@ -40,6 +108,79 @@ Un paquet Python se construit avec `uv build` : la wheel est l'artefact installa
 Le déploiement dépend de la cible : CLI distribuée, job planifié, conteneur, service HTTP, fonction serverless. Les principes restent proches du **12-factor** : configuration par environnement, logs sur la sortie standard, processus sans état, arrêt propre sur `SIGTERM`, timeouts, démarrage échouant vite si la configuration est invalide. Pour un job, évitez les écritures partiellement visibles : écrivez dans un fichier temporaire puis renommez, ou dans une partition dédiée puis publiez un manifeste. Pour un service, exposez `/healthz` (processus vivant) et `/readyz` (dépendances prêtes) et ne mélangez pas les deux.
 
 Les **signaux d'exploitation** à définir : SLI (indicateurs de niveau de service) comme le taux de succès, la latence p95, la fraîcheur des données ; SLO (objectifs) comme « 99 % des lots traités en moins de 15 minutes » ; alertes sur la consommation du budget d'erreur. Loggez un identifiant de corrélation par requête/lot, des compteurs et des durées ; ne loggez pas les données personnelles. Un tableau de bord minimal vaut mieux qu'une forêt de métriques inutilisées. Préparez un runbook avec les cinq premiers diagnostics à faire et la décision de rollback.
+
+### 10.2.1 Publier sans interruption et chiffrer un budget d'erreur
+
+Une mise en production sans interruption se prépare au niveau du **schéma** et des **artefacts**. Pour un changement de base de données, appliquez le patron expand/contract : ajoutez d'abord la nouvelle colonne nullable ou avec valeur par défaut, déployez un code qui écrit les deux formats et lit l'ancien, remplissez l'historique par lots, basculez la lecture, puis supprimez l'ancienne colonne dans une version ultérieure. Ne rendez jamais une colonne obligatoire ou ne supprimez rien avant que toutes les instances de l'ancienne version aient disparu ; en déploiement bleu-vert ou canari, les deux versions coexistent pendant un moment. Pour les fichiers, écrivez dans un fichier temporaire du même système de fichiers, fermez-le, puis renommez atomiquement vers le nom final (ou vers un manifeste qui pointe la nouvelle version) ; un lecteur ne doit jamais voir un fichier partiellement écrit ou un lot sans manifeste. Vérifiez la compatibilité arrière des données : si le rollback applicatif tombe sur des données au nouveau format, il échoue lui aussi.
+
+Un **budget d'erreur** transforme un objectif de disponibilité en décision chiffrée. Un SLO de 99 % sur 30 jours autorise 1 % d'indisponibilité, soit `30 × 24 × 60 × 0,01 = 432 minutes`, environ 7 h 12 ; un SLO de 99,9 % n'autorise que 43,2 minutes. Le script suivant calcule ces budgets pour deux cibles et le rappelle dans les unités utiles. Utilisez ce budget pour arbitrer : tant qu'il reste consommé lentement, on peut prendre des risques maîtrisés (déploiements fréquents, expérimentations) ; si une heure de panne consomme une grande part du budget mensuel, gèlez les changements risqués et concentrez-vous sur la fiabilité. Une alerte multi-fenêtres compare par exemple le taux d'erreur récent au budget horaire et au budget restant du mois, ce qui détecte à la fois les pannes brutales et les dégradations lentes.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Slo:
+    target: float
+    window_days: int = 30
+
+    @property
+    def error_budget_minutes(self) -> float:
+        return self.window_days * 24 * 60 * (1 - self.target)
+
+
+for target in (0.99, 0.999):
+    slo = Slo(target)
+    print(f"slo={target} budget_min={slo.error_budget_minutes:.1f} budget_h={slo.error_budget_minutes / 60:.2f}")
+```
+
+Pour un canari, définissez des critères de succès observables avant de router du trafic : taux d'erreur, latence p95, taux de rejet métier, fraîcheur, et un seuil d'arrêt automatique. Routez 1 %, puis 10 %, puis 100 % avec des paliers assez longs pour couvrir un cycle de traitement, pas seulement quelques secondes. Préparez le rollback (version précédente de l'artefact, feature flag, procédure de données) et testez-le en staging : un rollback jamais exécuté n'est qu'une intention. Enfin, documentez dans le runbook les cinq premiers diagnostics (état du job, logs de corrélation, métriques de file, vérification de la source, décision de rollback) et la personne ou le canal à contacter.
+
+### 10.2.2 Démarrage, signaux et arrêt propre : le cycle de vie d'un processus
+
+Un service ou un job se comporte comme une machine à états : chargement de la configuration et échec immédiat si elle est invalide, initialisation des connexions et de la télémétrie, puis ouverture du trafic (`readyz` passe à vrai). Le drapeau de vivacité (`/healthz`) répond tant que le processus n'est pas bloqué ; le drapeau de disponibilité (`/readyz`) ne passe à vrai qu'une fois les dépendances prêtes et repasse à faux pendant l'arrêt pour laisser le répartiteur de charge retirer l'instance. Ne faites pas dépendre `/healthz` de la base de données : sinon une base lente déclenche un redémarrage en boucle de tous les pods, ce qui aggrave la panne au lieu de la contenir.
+
+À l'arrêt, l'orchestrateur envoie généralement `SIGTERM`, attend un délai de grâce (par exemple 30 s), puis tue avec `SIGKILL`. Par défaut, Python n'installe aucun gestionnaire pour `SIGTERM` : le processus meurt immédiatement sans exécuter ses `finally` ni `atexit`. Pour un arrêt propre, installez un gestionnaire qui positionne un drapeau ou un `asyncio.Event`, arrêtez d'accepter de nouveaux messages, terminez les opérations en cours jusqu'à une échéance, videz les tampons et retournez un code cohérent. En `asyncio`, `loop.add_signal_handler(signal.SIGTERM, event.set)` évite les problèmes de fonctions non thread-safe dans un handler ; dans une application synchrone, un handler qui lève une exception dédiée ou positionne un `threading.Event` suffit. Un processus bloqué dans un appel non interruptible ne peut pas s'arrêter proprement : imposez des timeouts en aval et un délai maximal d'arrêt. Dans un conteneur, utilisez la forme `exec` pour que votre processus soit PID 1 et reçoive les signaux ; une forme shell (`sh -c "..."`) peut les absorber et provoquer un `SIGKILL` après le délai de grâce.
+
+```python
+import signal
+import subprocess
+import sys
+import textwrap
+
+child_code = textwrap.dedent(
+    """
+    import signal
+    import time
+
+    stop = False
+
+    def handle(signum, frame):
+        global stop
+        stop = True
+
+    signal.signal(signal.SIGTERM, handle)
+    print("ready", flush=True)
+    while not stop:
+        time.sleep(0.01)
+    print("arret_propre", flush=True)
+    """
+)
+
+with subprocess.Popen(
+    [sys.executable, "-c", child_code],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True,
+) as proc:
+    assert proc.stdout is not None
+    ready = proc.stdout.readline().strip()
+    proc.terminate()
+    rest, err = proc.communicate(timeout=5)
+    print(f"ready={ready!r} arret={rest.strip()!r} code={proc.returncode} stderr={err!r}")
+```
+
+Le parent observe `code=0` parce que l'enfant a traité `SIGTERM` et terminé sa boucle ; sans gestionnaire, le même `terminate()` donnerait le code `-15` (`128+15` côté shell) et `arret_propre` ne serait jamais écrit. Les jobs idempotents doivent en outre enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt, et les files doivent être vidées ou acquittées selon le contrat de livraison.
 
 ## 10.3 Revue de code et gestion de la dette
 

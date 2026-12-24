@@ -46,6 +46,34 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 
 **Pointeurs bruts** : `*const T`, `*mut T` ; peuvent être nuls, non alignés, pendants (déréférencement UB). Créez les références seulement quand les conditions de validité/aliasing/durée de vie sont assurées ; ne créez pas deux `&mut` aliasés, même temporairement. `NonNull<T>` pour un pointeur non nul ; `ptr::addr_of!`/`addr_of_mut!` pour prendre l'adresse d'un champ sans créer de référence (utile pour les unions/structs non initialisées).
 
+### 6.1.1 Provenance, `MaybeUninit` et transfert de propriété
+
+Un pointeur brut porte une **provenance** : il n'est valide que pour l'allocation dont il est issu et pour les accès autorisés par l'opération qui l'a créé. Miri modélise ces règles avec Stacked Borrows/Tree Borrows et signale des accès qui « marchent » sur l'architecture mais violent le modèle mémoire de Rust : utiliser un pointeur après avoir créé une référence `&mut` sur la même allocation, ou calculer un pointeur par `offset` hors de son allocation. La conséquence pratique est que les pointeurs bruts ne se manipulent pas comme des entiers : conservez-les associés à une seule allocation, ne mélangez pas plusieurs pointeurs dérivés du même `Box` pour écrire concurremment, et repassez par les API standard dès que possible.
+
+Le motif le plus courant en code bas niveau est de construire une valeur non initialisée puis de la remplir avant de l'exposer. `MaybeUninit<T>` indique au compilateur que les octets peuvent être arbitraires ; écrire dans `MaybeUninit` ne crée pas de référence, et `assume_init()` n'est autorisé qu'après initialisation complète du type. Pour un type avec niches (référence, booléen, enum), lire des octets non initialisés comme `T` est immédiatement UB, même si la valeur n'est jamais utilisée. Voici deux opérations correctes et leurs contrats :
+
+```rust
+use std::mem::MaybeUninit;
+
+fn main() {
+    // SAFETY: on écrit une valeur entière avant de l'assumer.
+    let mut brut = MaybeUninit::<u32>::uninit();
+    brut.write(0xdead_beef);
+    let valeur = unsafe { brut.assume_init() };
+    assert_eq!(valeur, 0xdead_beef);
+
+    // Transfert de propriété à travers un pointeur brut, sans fuite.
+    let boite = Box::new([1u8, 2, 3]);
+    let brut_ptr = Box::into_raw(boite);
+    // SAFETY: le pointeur vient de Box::into_raw, n'a pas été libéré,
+    // et aucune autre référence n'existe pendant la reprise.
+    let boite = unsafe { Box::from_raw(brut_ptr) };
+    assert_eq!(*boite, [1, 2, 3]);
+}
+```
+
+`Box::into_raw` et `Box::from_raw` doivent toujours être appariés ; entre les deux, le pointeur est la seule propriété et l'allocation reste vivante même si la fonction retourne tôt. Pour `Vec`, `from_raw_parts(ptr, len, cap)` exige que `ptr` vienne de l'allocateur de `Vec`, que `len <= cap`, que les `len` premiers éléments soient initialisés et que `cap` corresponde à la capacité réelle ; `set_len` exige les mêmes conditions pour les nouveaux éléments. Une erreur sur ces invariants provoque UB, souvent bien après l'appel (au drop ou à la réallocation suivante). `ManuallyDrop` est l'outil symétrique quand on veut empêcher le destructeur de libérer ce qu'une API externe vient de prendre en charge.
+
 ## 6.2 `Pin`, `Unpin` et auto-référence
 
 `Pin<P>` garantit que la cible d'un pointeur ne bouge pas (sa veille) tant que le pin existe. Pourquoi ? Certains futurs (`async`) peuvent contenir des références vers leur propre contenu (générateurs auto-référencés) ; déplacer un tel futur invaliderait ces références. `Pin` empêche de déplacer la valeur (via les API immobilières) pour les types qui ne sont pas `Unpin`.
@@ -53,6 +81,8 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 - **`Unpin`** : la plupart des types ordinaires (sans auto-référence) l'implémentent automatiquement ; pour ceux-là, `Pin<&mut T>` ne restreint pas réellement les opérations (`T: Unpin` permet `Pin::into_inner`). Les futurs `async` générés peuvent ne pas être `Unpin` ; `Box::pin(future)` ou `tokio::spawn` gèrent cela.
 - **API** : `Pin::new(&mut x)` exige `P: DerefMut, P::Target: Unpin` ; pour un conteneur `Pin<Box<T>>`, vous pouvez `Box::pin(x)` sans exiger `Unpin`. Utilisez `pin!` (macro) ou `Box::pin`, et `Pin::as_mut()` pour repiner.
 - **`Future::poll`** prend `Pin<&mut Self>` ; une implémentation manuelle doit faire attention à ne pas déplacer les champs auto-référencés. Avec `async`/`await`, le compilateur gère la majeure partie ; vous rencontrez `Pin` en écrivant des futurs/combinators/streams bas niveau ou des structures auto-référencées. Les `unsafe` liés à `Pin` (projection) sont délicats : utilisez des crates (`pin-project`, `pin-project-lite`) plutôt que de réimplémenter la projection.
+
+**Contrat de `Pin` et projection.** `Pin<P>` ne protège pas magiquement n'importe quel type : il interdit le déplacement à travers un `Pin` seulement parce que les API qui créent un `Pin` exigent `T: Unpin` (cas sûr, où le déplacement est sans conséquence) ou sont `unsafe` (`Pin::new_unchecked`, avec pour contrat que la valeur ne bougera plus). `Pin::into_inner` exige `T: Unpin` ; `Pin::get_mut` aussi ; pour accéder à un champ d'un type épinglé non `Unpin`, il faut une **projection** qui préserve l'épinglage. La faire à la main avec `Pin::new_unchecked` est délicat car il faut garantir que les champs épinglés ne sont jamais déplacés, même lors d'un `Drop` ou d'un remplacement partiel du parent ; les crates `pin-project`/`pin-project-lite` génèrent cette projection et vérifient les conditions à la compilation. En pratique, on n'écrit de code `Pin` manuel que pour des primitives de runtime ou des wrappers FFI qui exposent une adresse stable à du code C ; dans tout autre cas, `Box::pin` et les macros de projection suffisent. Le prix de cette garantie est une contrainte d'API : `tokio::spawn` demande `Send + 'static`, et un futur qui emprunte des données locales ne peut pas être envoyé sur une tâche ainsi ; `thread::scope` n'a pas d'équivalent async, il faut soit posséder les données (`Arc`), soit rester dans la tâche parente avec `join!`.
 
 **FFI et `Pin`** : les objets C peuvent contenir des pointeurs vers eux-mêmes ou être enregistrés après leur création ; si un callback ou un handle conserve l'adresse, la valeur ne doit pas être déplacée (ou doit être allouée sur le tas). Documentez la durée de vie et la stabilité de l'adresse.
 
@@ -65,6 +95,40 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 **Mémoire et propriété** : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par `drop` de Rust, sauf API explicite (par exemple `foo_free`). Si Rust allocates pour C (`Box::into_raw`, `CString::into_raw`), la libération doit correspondre (reprendre le `Box`/`CString` via `from_raw` et drop). Ne mélangez pas les allocateurs (`malloc`/`free` vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.
 
 **Callbacks** : `extern "C" fn` (pas de closure capturante) ; passer un pointeur `void*`/`user_data` et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière `extern "C"` sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans `catch_unwind`, ou utilisez `extern "C-unwind"` seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (`Mutex`) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).
+
+### 6.3.1 Callbacks : `user_data` et frontière de panique
+
+Un callback C typique reçoit un pointeur `void*` fourni à l'enregistrement (`user_data`) et des arguments scalaires. Côté Rust, le callback doit être un `extern "C" fn` (une fermeture capturante ne peut pas être convertie en pointeur de fonction C) ; l'état est passé via `user_data`, alloué et libéré par l'appelant, avec un contrat clair sur sa durée de vie et son alignement. Le pointeur doit rester valide jusqu'au désenregistrement, ce qui interdit de le créer depuis une variable locale qui sort de portée avant que C n'ait fini d'appeler. Une panique dans le callback ne doit jamais remonter à travers l'ABI C : rattrapez-la à l'intérieur avec `catch_unwind` et renvoyez un code d'erreur ou journalisez-la. Le code suivant illustre les deux points :
+
+```rust
+use std::ffi::c_void;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+extern "C" fn traiter(user_data: *mut c_void, valeur: i32) {
+    let resultat = catch_unwind(AssertUnwindSafe(|| {
+        // SAFETY: l'appelant C garantit que user_data pointe vers un i32
+        // vivant pour toute la durée de l'appel.
+        let accumulateur = unsafe { &mut *(user_data as *mut i32) };
+        if valeur == 0 {
+            panic!("valeur interdite");
+        }
+        *accumulateur += valeur;
+    }));
+    if resultat.is_err() {
+        eprintln!("callback: panique rattrapée, valeur ignorée");
+    }
+}
+
+fn main() {
+    let mut accumulateur = 0i32;
+    let pointeur = (&mut accumulateur as *mut i32) as *mut c_void;
+    traiter(pointeur, 5);
+    traiter(pointeur, 0);
+    assert_eq!(accumulateur, 5);
+}
+```
+
+Le callback est déclaré `extern "C"` et ne capture rien ; l'état vit dans `accumulateur`, que `main` garde vivant pendant les appels. Si `traiter` était appelé depuis un autre thread, il faudrait garantir l'absence de course sur `accumulateur` (par exemple via un `Mutex` ou en n'appelant que depuis le thread propriétaire). Enfin, la signature doit correspondre exactement à celle attendue par C (`c_int`, `size_t`, `c_void`), et les codes de retour doivent être documentés pour que C sache distinguer succès, erreur d'entrée et panique rattrapée.
 
 **Erreurs** : conventions C (code de retour, `errno`, pointeur d'erreur) ; ne perdez pas le contexte. `std::io::Error::last_os_error()` pour `errno` ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.
 

@@ -39,9 +39,17 @@ mpstat -P ALL 1 5 2>/dev/null | tail -20
 
 `ethtool -S` expose les compteurs du driver (noms variables selon le matériel) : `rx_dropped`, `rx_fifo_errors`, `rx_missed_errors`, `tx_dropped`, `tx_timeout`. `ip -s link` donne la vue noyau. `tc -s qdisc` montre les paquets envoyés, perdus et la file `backlog`. `/proc/interrupts` indique sur quel CPU arrivent les IRQ de la NIC ; un `%soft` élevé sur un cœur unique alors que les autres sont idle est un signe classique.
 
+### 9.1.1 Lire les compteurs en deltas et relier le débit au coût CPU
+
+Un compteur absolu ne dit rien : ce qui compte est son **delta par seconde** sur une fenêtre et sa corrélation avec la charge. Prenez deux instantanés espacés de 10 à 60 s, ou utilisez `watch -d -n1`, et distinguez les étages. `rx_missed_errors` et `rx_fifo_errors` (noms selon le pilote) signalent que le ring n'a pas été vidé assez vite : le recouvrement arrive trop tard ou le CPU/PCIe ne suit pas. `rx_dropped` est plus ambigu : il peut venir du ring, mais aussi de la pile (filtrage, protocole inconnu, `netdev_max_backlog` dépassé) ; recoupez avec `nstat -az` (`IpInDiscards`, `IpOutDiscards`, `TcpExtListenOverflows`, `TcpRetransSegs`) et `/proc/softirqs` colonne `NET_RX`. `ethtool -S` est propre au pilote et change de noms après mise à jour : figez la version du pilote dans le rapport.
+
+Le débit de paquets, pas seulement les octets, dimensionne le CPU. Sur Ethernet, une trame minimale de 64 octets occupe 84 octets sur le fil (préambule 8 octets, trame 64, IFG 12) : à 1 Gb/s, cela fait `1e9 / (84*8) ≈ 1,49` million de trames par seconde, et à 10 Gb/s `≈ 14,9` Mpps. À 3 GHz, le budget est d'environ 2 µs par paquet à 1 Gb/s et 0,2 µs à 10 Gb/s : un seul cœur ne peut pas traiter la pile complète à 10 Gb/s, d'où l'importance de RSS, des offloads et du dimensionnement des queues. Un test `iperf3` en gros segments peut saturer 10 Gb/s avec peu de paquets ; un flux de petites requêtes DNS ou HTTP sature beaucoup plus tôt en paquets et en softirq.
+
+Pour le diagnostic, isolez deux mesures : `ethtool -S` et `ip -s link` côté NIC/ring, `nstat` et `/proc/softirqs` côté pile. Si `rx_missed_errors` monte mais que `NET_RX` est faible, cherchez la vitesse de recouvrement (IRQ, PCIe, ring) ; si `NET_RX` sature un cœur, cherchez la répartition (RSS/RPS, affinité, nombre de flux) ; si les compteurs restent propres mais que `ss -ti` montre des retransmissions, le problème est plus loin (qdisc, lien, pair).
+
 ## 9.2 Offloads, ring buffers, IRQ et multi-queue
 
-Les **offloads** déléguent au matériel des opérations coûteuses : checksum (`rx`/`tx`), segmentation (`TSO`/`GSO` pour l'envoi, `GRO` pour la réception), `LRO` (à éviter souvent car il peut casser le forwarding), `RSS` (répartition des flux sur plusieurs files). `ethtool -k` montre l'état après négociation ; `ethtool -K` le modifie. En virtualisation, certains offloads sont émulés ou limités par le hyperviseur ; désactiver `GRO`/`LRO` est parfois nécessaire pour un routeur ou un bridge, au prix du CPU.
+Les **offloads** déléguent au matériel des opérations coûteuses : checksum (`rx`/`tx`), segmentation (`TSO`/`GSO` pour l'envoi, `GRO` pour la réception), `LRO` (à éviter souvent car il peut casser le forwarding), `RSS` (répartition des flux sur plusieurs files). `ethtool -k` montre l'état après négociation ; `ethtool -K` le modifie. En virtualisation, certains offloads sont émulés ou limités par l'hyperviseur ; désactiver `GRO`/`LRO` est parfois nécessaire pour un routeur ou un bridge, au prix du CPU.
 
 ```bash
 ethtool -l eth0            # canaux disponibles/actifs
@@ -57,7 +65,15 @@ cat /sys/class/net/eth0/queues/rx-0/rps_cpus
 echo f > /sys/class/net/eth0/queues/rx-0/rps_cpus   # exemple : CPU 0-3
 ```
 
-Ces réglages sont puissants mais fragiles : mesurez `%soft`, le débit et la latence ; ne désactivez pas `irqbalance` sans plan d'affinité. Pour les charges virtuelles, vérifiez aussi `ethtool -k` sur l'interface et les limites du hyperviseur (virtio-net, vhost-net, SR-IOV) avant d'accuser Linux invité.
+Ces réglages sont puissants mais fragiles : mesurez `%soft`, le débit et la latence ; ne désactivez pas `irqbalance` sans plan d'affinité. Pour les charges virtuelles, vérifiez aussi `ethtool -k` sur l'interface et les limites de l'hyperviseur (virtio-net, vhost-net, SR-IOV) avant d'accuser Linux invité.
+
+### 9.2.1 Dimensionner rings, canaux et affinité IRQ
+
+Un ring de `N` descripteurs absorbe une rafale de `N` trames avant de perdre : avec 256 descripteurs et des trames de 1500 octets, cela représente 384 Ko, soit environ 307 µs de trafic à 10 Gb/s ou 3,1 ms à 1 Gb/s. Passer à 4096 descripteurs porte le tampon à 6,1 Mo, soit environ 4,9 ms à 10 Gb/s ; mais chaque descripteur pointe un buffer (souvent 2 Kio à une page) et le coût mémoire est de l'ordre de 8 Mio par anneau RX à 4096 entrées, à multiplier par le nombre de queues. Un ring trop petit perd en rafale ; un ring trop grand masque un CPU lent, ajoute de la latence et retarde la détection du goulot. `ethtool -g` montre le courant et le maximum ; `ethtool -G` applique, souvent avec une brève réinitialisation de la queue.
+
+Les **canaux** (`ethtool -l`/`-L`, mot-clé `combined` ou `rx`/`tx` séparés) créent plusieurs couples queue/IRQ. Le nombre de files utiles est borné par le pilote, la version de virtio-net et le nombre de CPU/vecteurs exposés par l'hyperviseur : demander `combined 8` sur une VM à 4 vCPU n'apporte que contention. Pour l'affinité, `/proc/irq/<n>/smp_affinity_list` accepte une liste de CPU (`1-3`, plus lisible que le masque hexadécimal de `smp_affinity`) ; vérifiez la correspondance IRQ/queue dans `/proc/interrupts` et `ethtool -S` (`rx_queue_N_*`). Sur un serveur NUMA, placez une queue et les IRQ associées sur le socket de la NIC (`cat /sys/class/net/eth0/device/numa_node`) et des processeurs proches.
+
+**RPS/RFS/XPS** complètent le matériel. Pour RPS, `rps_cpus` s'écrit en masque hexadécimal par file (`f` = CPU 0 à 3) ; RFS va plus loin en orientant les paquets vers le CPU où tourne l'application, mais exige `net.core.rps_sock_flow_entries` et un `rps_flow_cnt` non nul par file, avec une somme cohérente. XPS choisit la file TX selon le CPU émetteur (`xps_cpus`). Cas d'échec classiques : désactiver `irqbalance` sans distribuer les IRQ à la main, laisser toutes les files sur le CPU 0, ou changer le nombre de queues pendant un pic. Diagnostiquez avec `mpstat -P ALL 1` (colonnes `%soft` et `%irq`), `/proc/softirqs`, `perf top` sur `net_rx_action`/`napi_poll`, et `ethtool -S | grep -E 'queue|drop'`. Un `%soft` élevé sur un seul CPU alors que `NET_RX` y est concentré valide l'hypothèse ; avant/après, mesurez débit et latence, pas seulement l'équilibrage visuel.
 
 ## 9.3 Files d'attente, TCP et buffers
 
@@ -75,9 +91,40 @@ Les buffers TCP utiles sont `net.ipv4.tcp_rmem` / `tcp_wmem` (min, défaut, max)
 
 **Conntrack** et **netfilter** coûtent du CPU par paquet et par flux : des millions de connexions courtes peuvent saturer `softirq` ou la table conntrack. `nft` avec `notrack` et sets, ou une architecture sans NAT, réduisent ce coût. Les **gros MTU** (jumbo frames, 9000 octets) améliorent le débit CPU par octet mais exigent un chemin de bout en bout cohérent ; les tunnels réduisent la MTU utile (VXLAN, WireGuard, IPsec).
 
+### 9.3.1 BDP, buffers et file d'attente : chiffrer avant de régler
+
+La relation `débit ≤ fenêtre / RTT` se vérifie en unités cohérentes. Voici un calcul reproductible pour comparer un lien local et un lien longue distance :
+
+```python
+def bdp(rate_gbit: float, rtt_ms: float) -> float:
+    """Produit bande passante × délai en octets (débit en Gb/s, RTT en ms)."""
+    return rate_gbit * 1e9 / 8 * (rtt_ms / 1000)
+
+for rate, rtt in [(1, 20), (10, 10), (10, 100)]:
+    bytes_in_flight = bdp(rate, rtt)
+    print(f"{rate:>2} Gb/s, {rtt:>3} ms -> BDP = {bytes_in_flight/1e6:6.2f} Mo")
+
+# Une file de 1,5 Mo sur un lien bridé à 10 Mb/s (1,25 Mo/s)
+print(f"file 1,5 Mo à 10 Mb/s -> {1.5e6 / (10e6 / 8):.1f} s de latence ajoutée")
+```
+
+Les sorties attendues sont 2,50 Mo, 12,50 Mo, 125,00 Mo et 1,2 s. Un flux sur un lien 10 Gb/s à 100 ms de RTT a besoin de 125 Mo en vol pour atteindre le débit : `tcp_rmem`/`tcp_wmem` par défaut (souvent quelques Mo au maximum) plafonnent alors un flux unique à quelques centaines de Mb/s, et `SO_RCVBUF`/`SO_SNDBUF` sont bornés par `rmem_max`/`wmem_max`. Attention au coût mémoire : 1 000 flux qui poussent chacun leur buffer à 6 Mo représentent 6 Go de mémoire noyau, arbitrés par `net.ipv4.tcp_mem` (en pages) ; augmenter les maxima globaux n'est pas gratuit et peut provoquer des pressions mémoire ou des drops.
+
+Côté file, un **qdisc** qui retient 1 000 paquets de 1 500 octets stocke 1,5 Mo ; sur un lien limité à 10 Mb/s (1,25 Mo/s), cela ajoute jusqu'à 1,2 s de latence au dernier paquet. C'est le **bufferbloat** : une file profonde (ring, qdisc, buffer de switch) transforme une rafale en délai. `fq_codel` combat cela par un quantum d'équité et un marquage/drop précoce (`target` proche de 5 ms, `interval` proche de 100 ms) ; `fq` sert souvent de pacing à BBR ; `tbf`/`netem rate` imposent un débit mais leur `burst`/`latency` doit être borné. Pour ordonner un flux sans le casser : `tc qdisc replace dev eth0 root tbf rate 100mbit burst 32kbit latency 400ms`, puis comparez `tc -s qdisc` (drops, backlog, `maxpacket`) et la latence applicative. `tc -s` montre aussi les `overlimits` : des drops dans le qdisc sont parfois voulus par un shaping, alors que des drops dans le ring (`ethtool -S`) sont un défaut d'absorption.
+
+Côté MTU, un tunnel réduit la taille utile : VXLAN consomme environ 50 octets (IP externe, UDP, VXLAN, Ethernet interne), WireGuard environ 60 octets en IPv4 et 80 en IPv6, IPsec tunnel 50 à 73 octets selon le mode d'authentification. Pour 1500 octets d'interface externe, la MTU interne tombe autour de 1450, 1420 ou 1400, et le MSS TCP suit (`MSS = MTU - 40` sans options) : 1460 en natif, 1410 en VXLAN. Un MSS incohérent ou un ICMP « Fragmentation Needed » filtré produit un trou noir PMTU : les petits paquets passent, les gros disparaissent après le handshake ; `ping -M do -s <MTU-28>` et `tcp_mtu_probing=1` aident à le confirmer et à le contourner.
+
 ## 9.4 DNS, TLS et couche applicative
 
 Une part importante de la latence perçue vient du DNS, du TLS et des connexions répétées : cache DNS, connexions persistantes (`keep-alive`, HTTP/2), session TLS, `happy eyeballs` IPv4/IPv6, répartition géographique. Mesurez les phases avec `curl -w` (module 6) et `ss` (`rtt`), pas seulement le débit. Côté serveur, TLS ajoute du CPU (handshakes, chiffrement symétrique) ; `kTLS` ou les accélérateurs matériels peuvent aider, mais vérifiez la compatibilité. Les proxys et load balancers ajoutent des sauts, des timeouts et des files qu'il faut mesurer séparément (`X-Forwarded-For`, logs d'accès, `upstream_response_time`).
+
+### 9.4.1 Décomposer la latence perçue et le coût des connexions
+
+Pour une API qui répond en 150 ms côté serveur et dont chaque requête ouvre une connexion avec 20 ms de RTT, le handshake TCP coûte 1 RTT, le handshake TLS 1.3 1 RTT, soit 40 ms de plus par requête avant le premier octet ; avec TLS 1.2 ou une chaîne de certificats lourde, le coût monte facilement à 2 RTT TLS. À 100 requêtes/s, cela impose au moins 10 à 20 connexions en cours (loi de Little : `concurrence = débit × latence`) et autant de handshakes par seconde ; avec un pool keep-alive, on supprime TCP et souvent TLS (reprise de session) et on conserve la même concurrence pour le seul temps applicatif. Attention au dimensionnement du pool : si le proxy ferme les connexions inactives au bout de 60 s (`keepalive_timeout`) alors que le client les garde plus longtemps, la réutilisation échoue en `RST` et les requêtes non idempotentes ne doivent pas être rejouées à l'aveugle.
+
+Le coût CPU du handshake est loin d'être nul : un RSA-2048 signé coûte de l'ordre de la milliseconde de CPU par handshake, un ECDSA P-256 environ un ordre de grandeur moins, et le chiffrement symétrique AES-GCM avec AES-NI atteint plusieurs Go/s par cœur (sans accélération matérielle, on retombe à quelques centaines de Mo/s). À 5 000 connexions/s, les handshakes peuvent donc consommer plusieurs cœurs avant même de traiter une requête ; la reprise de session, les certificats courts ECDSA et un keep-alive bien réglé changent davantage le coût que le réglage fin d'un buffer TCP. `kTLS` déporte le chiffrement symétrique vers la carte quand le pilote et la pile le supportent, mais le handshake reste dans le noyau ou l'application.
+
+Mesurez par phase plutôt que globalement : `curl -w '%{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}'` sépare DNS, TCP, TLS et premier octet ; `ss -ti` donne `rtt`, `cwnd`, `bytes_acked` et parfois `delivery_rate`. Un `time_namelookup` élevé avec un cache vide ou un `ndots` important se corrige côté résolution (cache, `resolv.conf`, résolveur local) ; un `time_appconnect` élevé se diagnostique avec `openssl s_client -msg -state` (version, reprise, chaîne) et non en augmentant les buffers. Si IPv6 est mal routé, Happy Eyeballs attend souvent 250 ms avant de basculer en IPv4 : testez `curl -6` et `curl -4` séparément pour voir si la latence vient de là. Enfin, sur un load balancer, vérifiez que les tickets de session TLS sont partagés ou que la reprise n'est pas cassée par une rotation trop fréquente des clés : un taux de reprise nul peut expliquer une facture CPU et une latence inattendues.
 
 ## 9.5 Atelier — Profil de performance et test de charge reproductible
 
@@ -126,7 +173,7 @@ sudo ip netns exec perf-c tc qdisc del dev veth-c root
 sudo ip netns exec perf-s tc qdisc del dev veth-s root
 ```
 
-Avec 20 ms de RTT aller-retour, le débit d'un seul flux dépend de la fenêtre TCP ; augmentez `tcp_rmem`/`tcp_wmem` dans les namespaces **uniquement pour l'expérience** et comparez. Documéntez la valeur avant/après et revenez aux réglages initiaux. Si `iperf3` est installé, refaites la mesure avec `iperf3 -s -B 10.40.0.1 -D` dans `perf-s` et `iperf3 -c 10.40.0.1 -t 10 -P 4` dans `perf-c`, puis arrêtez le démon (`pkill -f 'iperf3 -s'`).
+Avec 20 ms de RTT aller-retour, le débit d'un seul flux dépend de la fenêtre TCP ; augmentez `tcp_rmem`/`tcp_wmem` dans les namespaces **uniquement pour l'expérience** et comparez. Documentez la valeur avant/après et revenez aux réglages initiaux. Si `iperf3` est installé, refaites la mesure avec `iperf3 -s -B 10.40.0.1 -D` dans `perf-s` et `iperf3 -c 10.40.0.1 -t 10 -P 4` dans `perf-c`, puis arrêtez le démon (`pkill -f 'iperf3 -s'`).
 
 4. **Charge CPU** : pendant un transfert, lancez `mpstat -P ALL 1 5`, `pidstat -r 1 3` (si installé) et `ss -ti` pour voir si le goulot est CPU, socket ou réseau. Sur une vraie NIC, relevez `ethtool -S` et `/proc/interrupts` avant/après ; sur un `veth`, les offloads matériels n'existent pas, expliquez-le dans le rapport.
 
@@ -138,6 +185,12 @@ sudo ip netns del perf-c || true
 sudo ip netns del perf-s || true
 rm -rf /tmp/perf-www /tmp/perf-http.log
 ```
+
+### 9.5.1 Interpréter les mesures et éviter les faux positifs
+
+Un seul essai ne prouve rien : faites un échauffement, puis au moins cinq mesures et rapportez médiane, p95 et p99 plutôt qu'une moyenne. Vérifiez que la machine est stable (gouverneur CPU, processus de fond, fréquence, autres namespaces), que le serveur et le client ne partagent pas le même cœur (`taskset` peut fixer les processus pour réduire le bruit), et ne changez qu'une variable à la fois. `iperf3 -P 4` teste l'agrégat de plusieurs flux ; un flux unique (`-P 1`) teste le BDP et la fenêtre ; `-R` inverse le sens et révèle une asymétrie ou un shaping côté serveur ; `wrk -t4 -c100 -d30s --latency` teste une application HTTP avec concurrence et donne les percentiles. Un test sur `lo` ou entre deux namespaces de la même machine mesure la pile TCP/IP et l'application, pas la NIC : il n'y a ni DMA, ni IRQ, ni offloads matériels, ni contention PCIe, et la MTU de `lo` (souvent 65536) change la segmentation. Sur `veth`, les offloads sont logiciels et les compteurs `ethtool -S` n'existent pas ou sont limités : ne concluez pas sur RSS/IRQ à partir de ce montage.
+
+Avec `netem`, précisez la distribution et le sens du délai : ajouter 10 ms sur l'egress du client et 10 ms sur celui du serveur crée 20 ms de RTT, mais un seul côté ne suffit pas à simuler un aller-retour. Les pertes (`loss 1%`) sont beaucoup plus destructrices pour TCP que 1 % de latence en plus, car elles effondrent `cwnd` et déclenchent des retransmissions ; testez séparément latence, gigue (`delay 10ms 2ms`) et perte. Enfin, un fichier servi depuis le page cache ou des requêtes HTTP sur un même hôte surestiment le débit applicatif : pour isoler le réseau, préférez `iperf3` en mémoire ou un générateur qui ne disque pas ; pour tester le stockage, faites un test séparé avec `fio --direct=1`.
 
 **Critères de réussite** : vous avez une mesure avant/après avec RTT, débit, compteurs et CPU ; vous savez expliquer pourquoi un test loopback surestime les performances et pourquoi un buffer plus grand n'améliore pas toujours la latence.
 

@@ -64,6 +64,82 @@ Les **cas à tester** pour un domaine ou un pipeline :
 
 **Tests fragiles (flaky)** : ils échouent aléatoirement à cause du temps, de l'ordre, du réseau, du fuseau horaire ou de l'état partagé. Injectez une horloge, un générateur aléatoire seedé, un répertoire temporaire et des clients factices. Utilisez des timeouts généreux pour les tests d'intégration et marquez-les pour ne pas les exécuter à chaque sauvegarde. Évitez les `sleep` dans les tests ; attendez un événement ou une condition avec une limite.
 
+### 8.1.1 Couverture, branches et mutation : ce que le chiffre cache
+
+La couverture de lignes compte les instructions exécutées par les tests. Sur une fonction de 100 lignes, 90 % de couverture signifie que 10 lignes n'ont jamais tourné ; si ces lignes contiennent le traitement d'une erreur de fichier ou d'une date limite, le pourcentage rassure à tort. La **couverture de branches** (`branch = true` dans la configuration) vérifie aussi que les deux issues d'un `if`, d'un `match` ou d'une expression booléenne ont été prises ; elle détecte par exemple un test qui ne couvre que la branche « valide » d'une validation. Un test sans assertion peut atteindre 100 % de couverture sans rien vérifier : la couverture mesure l'exécution, pas la qualité des oracles. Les tests de **mutation** (mutmut, cosmic-ray) changent volontairement le code (`>` en `>=`, `+` en `-`, `0` en `1`) et vérifient qu'au moins un test échoue ; un score de mutation faible révèle des assertions trop laxistes, même à couverture parfaite.
+
+En pratique, fixez des objectifs différenciés : un seuil élevé sur les modules de domaine et de validation, un seuil plus bas sur les adaptateurs et la CLI, et surtout une **couverture des différences** (diff coverage) élevée sur chaque pull request. Refusez les tests qui ne font qu'appeler le code pour faire monter le compteur ; vérifiez plutôt que chaque cas limite identifié dans la spécification a un test qui échoue si l'invariant est cassé. Pour les branches dépendant du temps, injectez une horloge plutôt que d'utiliser `datetime.now()` ou `sleep`, comme le montre l'exemple suivant : la validité d'un jeton est testée à la seconde limite et une seconde après, avec des dates UTC explicites.
+
+```python
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Callable
+
+
+@dataclass(frozen=True, slots=True)
+class Token:
+    value: str
+    expires_at: datetime
+
+
+def is_valid(token: Token, clock: Callable[[], datetime]) -> bool:
+    return clock() < token.expires_at
+
+
+now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+
+
+def fixed_clock() -> datetime:
+    return now
+
+
+token = Token("abc", now + timedelta(seconds=30))
+print(f"valide_maintenant={is_valid(token, fixed_clock)}")
+print(f"valide_apres_31s={is_valid(token, lambda: now + timedelta(seconds=31))}")
+```
+
+L'horloge injectée rend le test déterministe et rapide : `fixed_clock` retourne un instant fixe, et une lambda simule le futur sans attendre. Le même principe s'applique aux identifiants (générateur ou fonction `new_id` injectée), aux tirages aléatoires (`random.Random(seed)`), aux répertoires (`tmp_path`) et aux clients réseau (un faux client en mémoire). Si un test utilise `datetime.now()` sans fuseau, il peut échouer selon la machine ou le passage à l'heure d'été ; imposez des dates `timezone.utc` et des comparaisons sur des instants, pas sur des chaînes formatées localement.
+
+### 8.1.2 Doubles de test : fake, stub, mock et pièges d'`autospec`
+
+Les termes se recouvrent mais recouvrent des contrats différents. Un **dummy** ne sert qu'à remplir un paramètre ; un **stub** renvoie des réponses prédéfinies ; un **spy** enregistre les appels pour qu'on les inspecte ; un **mock** combine réponses et attentes d'interaction ; un **fake** est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, client HTTP simulé, horloge contrôlée). Pour une dépendance métier (dépôt, client, horloge), préférez un **fake** : il se comporte comme l'interface, survit à l'évolution des méthodes internes et permet des tests de scénario lisibles. Gardez `Mock` pour vérifier un effet de bord précis vers l'extérieur (envoi d'email, appel à un webhook) et n'assertionnez les appels que lorsque l'interaction **est** le contrat, pas une implémentation choisie par hasard.
+
+Deux pièges sont fréquents. D'abord, `patch` doit cibler l'endroit où le nom est **utilisé**, pas où il est défini : si `orders.cli` importe `send_email` depuis `orders.email`, patchez `orders.cli.send_email` ; patcher `orders.email.send_email` ne remplace pas la référence déjà liée dans `orders.cli`. Ensuite, un `Mock` nu accepte n'importe quel argument et n'importe quelle signature : un test peut passer avec un appel faux qui échouerait en production. `create_autospec(Classe, instance=True)` ou `spec=` vérifie la signature à l'appel et refuse les méthodes inexistantes ; `spec_set=True` empêche aussi de créer un attribut fantôme que la vraie classe n'a pas. Les mocks sans spécification sont utiles pour les objets tiers dynamiques, pas pour votre propre code.
+
+```python
+from typing import Protocol
+from unittest.mock import Mock, create_autospec
+
+
+class Notifier(Protocol):
+    def send(self, order_id: str, total_cents: int) -> None: ...
+
+
+class FakeNotifier:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, int]] = []
+
+    def send(self, order_id: str, total_cents: int) -> None:
+        self.sent.append((order_id, total_cents))
+
+
+loose = Mock()
+loose.send("o1", 100, "argument_de_trop")
+
+strict = create_autospec(Notifier, instance=True)
+strict.send("o1", 100)
+try:
+    strict.send("o1", "bad", "argument_de_trop")
+except TypeError as exc:
+    print(f"autospec_refuse={type(exc).__name__}")
+
+fake = FakeNotifier()
+fake.send("o1", 100)
+print(f"mock_accepte_tout=True autospec_appels={len(strict.send.call_args_list)} fake={fake.sent}")
+```
+
+Le fake conserve un état lisible ; le mock typé garantit que l'appel respecte le contrat. Pour les objets aléatoires ou temporels, injectez une fonction (`clock`, `new_id`) ou un `random.Random(seed)` plutôt que de patcher `datetime`: le test reste déterministe et ne dépend pas d'un détail d'import.
+
 ## 8.2 Qualité, pré-commit et CI
 
 `pyproject.toml` centralise la configuration des outils. Exemple minimal :
@@ -128,6 +204,18 @@ jobs:
 `uv sync --frozen` installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
 
 La **sécurité de la chaîne CI** compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read`), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (`pip-audit`, `uv x pip-audit` ou l'outil équivalent). Le module 9 approfondit ces aspects.
+
+### 8.2.1 Rendre la CI rapide et reproductible sans masquer les échecs
+
+Une CI utile est **courte sur le retour** et **fiable sur le verdict**. Le cache uv doit être indexé par le contenu du lock et de la version de Python : réutiliser un cache d'environnement `.venv` entre versions ou entre branches peut produire des imports fantômes et des résultats non reproductibles. Préférez mettre en cache le répertoire de cache d'uv (téléchargements de wheels) et laisser `uv sync --locked --no-dev` reconstruire l'environnement à partir du lock ; c'est rapide et sûr. Une matrice de versions doit tester au minimum la version la plus ancienne supportée (`requires-python`) et la plus récente ciblée, avec `fail-fast: false` pour voir toutes les combinaisons en une exécution. Séparez les jobs : lint et typage (rapides, sans réseau), tests unitaires, tests d'intégration avec services éventuels, build de l'artefact. Le build de la wheel se fait une fois et l'artefact est réutilisé pour les tests d'installation et la publication, plutôt que d'être reconstruit à chaque étape.
+
+Les échecs doivent rester visibles : ne relancez pas automatiquement une suite entière pour masquer un test instable ; identifiez le test, marquez-le avec un lien vers le ticket et une échéance, ou corrigez la cause (horloge, ordre, ressource partagée, attente trop courte). Les tests réellement lents vont dans un job séparé déclenché sur la branche principale ou planifié, avec un budget de durée explicite. Enfin, stockez les rapports (JUnit, couverture, SBOM) comme artefacts avec une durée de rétention adaptée, et vérifiez que les permissions par défaut du workflow sont en lecture seule ; une CI qui peut publier ou écrire dans le dépôt depuis une pull request externe est une surface d'attaque, pas seulement un problème de configuration.
+
+### 8.2.2 Paralléliser et sélectionner les tests sans casser l'isolement
+
+Le temps de CI se décompose en installation, collecte, exécution et publication des rapports. Pour 1 200 tests à 0,4 s, l'exécution série coûte 480 s ; avec quatre workers parfaits, on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures partagées porte souvent le gain réel à 2,5–3×, pas 4×. Parallélisez en priorité les tests unitaires sans état partagé (`pytest-xdist -n auto`), isolez les tests d'intégration qui partagent une base ou un port, et évitez que chaque worker recrée une image Docker coûteuse : une fixture de session ou un service éphémère par worker avec un schéma dédié est souvent le bon compromis. Le nombre de workers doit suivre les cœurs disponibles et la mémoire : quatre workers qui chargent chacun un DataFrame de 2 Go tuent la machine plus sûrement qu'ils n'accélèrent la suite.
+
+Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécutez en pré-commit uniquement un sous-ensemble rapide et déterministe ; la CI complète tourne sur chaque pull request, et une suite lourde ou de mutation peut tourner la nuit ou sur la branche principale. Activez la randomisation de l'ordre (`pytest-randomly`) périodiquement pour détecter les dépendances d'ordre cachées, et combinez les rapports de couverture des workers (`coverage combine`) avant d'appliquer le seuil ; sinon chaque worker mesure un fragment et fait échouer un seuil global. Un test instable ne se corrige pas par un `retry` automatique systématique : mesurez sa fréquence, isolez la cause (course, horloge, port, cache) ou retirez-le du chemin bloquant avec un ticket et une date, en gardant une trace visible dans les rapports.
 
 ## 8.3 TP 6 — Suite de tests, qualité et CI
 

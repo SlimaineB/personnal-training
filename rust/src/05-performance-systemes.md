@@ -31,6 +31,12 @@ Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allo
 
 **Zéro-copie** : parser des `&[u8]`/`&str` en produisant des slices ou des indices au lieu de `String` ; utiliser `memchr`, `nom`, `winnow`, `bytes::Bytes` (références comptées sur des buffers réseau), `serde` avec `#[serde(borrow)]`/`Cow` pour désérialiser sans copier quand le format le permet (attention aux échappements et validations). Les API `AsRef<[u8]>`/`BufRead` évitent de forcer une allocation.
 
+### 5.1.1 Coût réel de la croissance et du layout
+
+La croissance d'un `Vec` double généralement la capacité à chaque réallocation (politique `RawVec`). Partir de zéro et pousser 1 000 000 d'éléments provoque une vingtaine de réallocations (capacités 4, 8, 16, …, 1 048 576) et recopie au total environ 2 millions d'éléments, soit deux fois le contenu final ; avec `Vec::with_capacity(1_000_000)`, il n'y a qu'une allocation et aucune recopie. Le coût est réel quand l'élément est gros (une structure de 128 octets : environ 256 Mio copiés inutilement) ou quand la collection est construite dans une boucle chaude. À l'inverse, réserver une capacité surestimée gaspille de la mémoire : un vecteur de 100 éléments réservé à 1 million occupe 8 Mio (ou plus selon la taille d'élément) jusqu'à sa libération. Estimez la taille finale, ou utilisez `size_hint` d'un itérateur (par exemple `iter.collect::<Vec<_>>()` s'en sert pour une partie de la réservation).
+
+Le layout des éléments compte autant que le nombre d'allocations. Un `Vec<Enregistrement>` parcouru pour lire un seul champ charge en cache tous les autres ; un layout `SoA` (plusieurs `Vec` parallèles) ou un tableau d'indices améliore la localité. Une structure `u8, u64, u8` occupe 16 octets en `repr(Rust)` réordonné contre 24 en `repr(C)` : sur 10 millions d'entrées, l'écart représente 80 Mo. Mesurez les défauts de cache (`perf stat -e cache-misses,LLC-load-misses`) avant de réorganiser : un gain de 30 % sur la mémoire se traduit directement quand le traitement est limité par la bande passante.
+
 ## 5.2 Itérateurs, allocation et formatage
 
 Les itérateurs sont paresseux et composables (`map`, `filter`, `fold`, `find`, `zip`, `chunks`, `windows`) ; bien écrits, ils se compilent souvent en boucles efficaces. Pièges : `collect()` alloue une collection (parfois nécessaire) ; `collect::<Vec<_>>()` dans une boucle chaude alloue à chaque itération ; `format!` alloue ; `to_string()`/`clone()` sur des chaînes dans un hot path. Préférez :
@@ -40,6 +46,12 @@ Les itérateurs sont paresseux et composables (`map`, `filter`, `fold`, `find`, 
 - itérer sur des références (`iter()`), éviter `.clone()` pour satisfaire le borrow checker ;
 - utiliser `std::io::BufWriter`/`BufReader` pour les I/O, et des buffers de taille adaptée ; `write!` sur un `BufWriter` plutôt que `println!` dans une boucle ;
 - attention à `println!` qui verrouille stdout à chaque appel et peut être lent/contention ; pour les logs, utilisez une bibliothèque (`tracing`, `log`) avec filtrage et échantillonnage.
+
+### 5.2.1 Itérateurs et I/O tamponnée
+
+Un itérateur bien écrit ne coûte rien à l'exécution : `v.iter().filter(|x| **x > 10).map(|x| x * 2).sum::<i32>()` se compile en une boucle sans allocation, car les adaptateurs génériques s'inlinent et se fusionnent. Chaque `collect()` matérielise en revanche une collection et alloue ; `collect::<Vec<_>>()` dans une boucle interne est un signal à vérifier. `iter()` prête des références et laisse le compilateur optimiser, tandis que `into_iter()` consomme la collection et peut réutiliser son buffer. Les bornes (`v[i]`) restent vérifiées, mais le compilateur élimine souvent la vérification dans `for x in &v` ; `get_unchecked` doit être réservé à un profil qui montre ce coût. Les chaînes avec `zip`, `rev` ou certaines fermetures peuvent empêcher la vectorisation : comparez avec une boucle indexée sur les données réelles.
+
+L'I/O non tamponnée domine souvent une boucle apparemment légère. Chaque `println!` acquiert le verrou de `stdout` et effectue une écriture ; 100 000 lignes de 40 octets peuvent générer 100 000 appels système, alors qu'un `BufWriter` de 8 Kio n'en fait que quelques centaines. `BufReader` regroupe de même les lectures et `read_line` évite un `read` par ligne. Trop petit, le tampon multiplie les appels système ; trop grand, il gaspille la mémoire par connexion et retarde les petits messages. 8 à 64 Kio est un point de départ courant pour des lignes réseau, à ajuster selon la taille des messages et le nombre de connexions.
 
 **Mesurer les allocations** : `valgrind --tool=massif`, `heaptrack`, `dhat`, ou un allocateur global de comptage en test (wrapper autour de `System` avec `AtomicUsize` et `#[global_allocator]`) ; `criterion` pour les benchmarks, `perf stat`/`perf record`, `flamegraph` (`cargo flamegraph`). Ne mesurez pas avec `println!` dans la boucle ; séparez le warm-up, utilisez `std::hint::black_box` pour éviter les optimisations excessives, et répétez.
 
@@ -90,6 +102,12 @@ Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente
 - **`#[inline]`** : laissez le compilateur décider ; `#[inline(always)]` peut augmenter la taille et le temps de compilation ; `#[cold]` pour les chemins d'erreur, `#[inline(never)]` pour les mesures. Vérifiez l'assembleur avant de micro-optimiser.
 - **Panique et `panic = "abort"`** : en `no_std`/embarqué, ou pour réduire la taille ; en service, `panic = "unwind"` permet de rattraper (`catch_unwind`, tâches Tokio) mais ajoute du code et du coût. Ne comptez pas sur `catch_unwind` pour la logique normale ; documentez le comportement en cas de panique.
 - **LTO, codegen-units, target-cpu** : `lto = "thin"/true`, `codegen-units = 1`, `-C target-cpu=native` (ou un CPU baseline pour la portabilité) peuvent améliorer les performances ; à mesurer et à documenter dans la CI (binaire non portable si `native`). Attention à la reproductibilité et à la sécurité du build.
+
+### 5.3.1 Lire un profil avant d'optimiser
+
+`perf stat` répond d'abord à « où part le temps ? » : `task-clock` et `context-switches` distinguent un programme CPU-bound d'un programme qui attend ; `instructions` et `cycles` donnent l'IPC, un IPC très bas signalant des blocages mémoire ou des branches imprévues ; `cache-misses`, `branch-misses` et `page-faults` orientent vers le layout, les branchements ou l'allocation. Un IPC de 0,4 avec beaucoup de `LLC-load-misses` sur un parcours de `Vec` suggère un accès irrégulier ou un layout trop gros ; un IPC élevé avec peu de misses oriente vers du calcul pur. `perf record -g` et un flamegraph montrent les fonctions chaudes, `perf annotate` vérifie si les bornes, divisions ou appels subsistent. `strace -c` complète pour les appels système : un nombre élevé de `read`/`write`/`futex` pointe vers une I/O non tamponnée ou une contention invisible dans un profil CPU.
+
+Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure la moyenne masque les queues de latence ; en production, regardez médiane, p99 et p999, et évitez la *coordinated omission* (ne pas compter l'attente des requêtes non encore émises). Fixez la charge, la taille des données, les threads, le mode `--release`, faites un warm-up et plusieurs essais pour donner une dispersion. `criterion` fournit médianes et intervalles ; un harnais maison suffit avec `Instant`, `black_box` et plusieurs milliers d'itérations, à condition de ne pas chronométrer du code éliminé par le compilateur.
 
 ## 5.4 TP 5 — Benchmark et réduction des allocations
 

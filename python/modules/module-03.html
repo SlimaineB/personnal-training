@@ -599,6 +599,63 @@ print([f.name for f in fields(RetryPolicy)])
 <li><strong><code>__post_init__</code> et <code>frozen</code></strong> : pour normaliser un champ dans un objet gelé, utilisez <code>object.__setattr__(self, "name", value)</code> avec parcimonie, ou préférez un <code>classmethod</code> de construction qui calcule les valeurs avant l'instanciation.</li>
 <li><strong><code>asdict</code> profond</strong> : <code>dataclasses.asdict</code> copie récursivement les objets ; sur de gros graphes ou des objets non-dataclass, il peut être coûteux ou surprenant. Écrivez une sérialisation explicite pour les API et les logs.</li>
 </ul>
+<h3 id="311-ce-que-le-decorateur-genere-a-lexecution">3.1.1 Ce que le décorateur génère à l'exécution</h3>
+<p><code>@dataclass</code> lit les annotations de la classe dans l'ordre de déclaration, crée un objet <code>Field</code> par attribut, puis ajoute des méthodes à la classe selon les options. L'ordre des champs est celui des annotations, pas celui de l'alphabétisation ni celui de l'héritage ; cet ordre détermine la signature de <code>__init__</code>, l'ordre de comparaison quand <code>order=True</code>, et le contenu de <code>__repr__</code>. En héritage, les champs de la classe mère précèdent ceux de la fille, ce qui explique les erreurs d'argument non par défaut après argument par défaut et justifie souvent <code>kw_only=True</code>. <code>InitVar</code> participe à <code>__init__</code> et à <code>__post_init__</code> mais n'est pas stocké ; <code>ClassVar</code> reste un attribut de classe et sort complètement du protocole généré.</p>
+<p>Les méthodes générées ont des conséquences précises. <code>__eq__</code> compare les tuples de champs marqués <code>compare=True</code> et exige le même type de classe ; <code>order=True</code> compare ces tuples dans l'ordre de déclaration, ce qui peut produire un ordre métier absurde si <code>id</code> précède <code>amount</code> (par exemple trier des commandes par identifiant avant le montant). <code>frozen=True</code> remplace <code>__setattr__</code> et <code>__delattr__</code> pour lever <code>FrozenInstanceError</code>, et comme l'égalité reste définie, Python autohash la classe à partir des champs gelés : deux instances égales ont le même hash et peuvent servir de clés. À l'inverse, une dataclass mutable avec <code>eq=True</code> a <code>__hash__ = None</code> et est volontairement non hachable, car modifier un champ après insertion casserait la table de hachage. Le script suivant vérifie ces propriétés à l'exécution : égalité et hash cohérents pour une valeur gelée, hash désactivé pour la version mutable, et unicité dans un ensemble.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Point:
+    x: int
+    y: int
+
+
+@dataclass
+class MutablePoint:
+    x: int
+    y: int
+
+
+p1, p2 = Point(1, 2), Point(1, 2)
+print(f&quot;egal={p1 == p2} hash_egal={hash(p1) == hash(p2)}&quot;)
+print(f&quot;hash_mutable={MutablePoint.__hash__}&quot;)
+print(f&quot;taille_set={len({p1, p2})}&quot;)
+print(f&quot;slots={Point.__slots__} dict_point={hasattr(p1, '__dict__')}&quot;)
+</code></pre>
+<p><code>slots=True</code> génère <code>__slots__</code> à partir des champs : l'instance n'a plus de dictionnaire par objet, seulement un emplacement par champ, ce qui économise des dizaines à une centaine d'octets par instance ; sur un million d'objets, cela pèse des dizaines de mégaoctets et améliore la localité mémoire. Le prix est qu'on ne peut plus ajouter d'attribut dynamique, que les références faibles exigent <code>weakref_slot=True</code> et que certaines bibliothèques supposent un <code>__dict__</code>. Mesurez avec <code>tracemalloc</code> avant de généraliser.</p>
+<p><code>__post_init__</code> s'exécute à la fin de l'<code>__init__</code> généré, après les affectations ; c'est le bon endroit pour normaliser puis valider, et il est rappelé sur chaque <code>replace</code>. Une normalisation dans un objet <code>frozen</code> exige <code>object.__setattr__</code> ; si la transformation est non triviale, calculez la valeur avant l'instanciation dans une <code>classmethod</code> dédiée. Un champ <code>init=False</code> ou une <code>property</code> évite aussi de stocker des valeurs dérivées.</p>
+<h3 id="312-memoire-reelle-dune-dataclass-ce-que-slotstrue-supprime">3.1.2 Mémoire réelle d'une dataclass : ce que <code>slots=True</code> supprime</h3>
+<p>Sans <code>slots</code>, chaque instance possède un dictionnaire <code>__dict__</code> qui associe les noms d'attributs à leurs valeurs. Ce dictionnaire est un objet Python à part entière, souvent plus volumineux que les champs eux-mêmes pour une petite valeur comme <code>Point(x, y)</code>, et il ajoute un niveau d'indirection à chaque accès. Avec <code>slots=True</code>, le décodeur crée des descripteurs de type <code>member_descriptor</code> stockés dans un tableau fixe sur l'instance : plus de <code>__dict__</code>, un accès direct à un emplacement, et une empreinte réduite d'un facteur typiquement 3 à 7 pour une classe de deux à cinq champs. Le gain en mémoire est mesurable, le gain CPU est réel mais secondaire face au choix algorithme/données. Le coût est structurel : impossible d'ajouter un attribut après construction, les bibliothèques qui inspectent <code>vars(obj)</code> ou copient via <code>__dict__</code> peuvent échouer, et l'héritage d'une classe sans <code>__slots__</code> recrée un <code>__dict__</code> chez l'enfant. <code>weakref_slot=True</code> ajoute un emplacement pour <code>weakref</code> (sinon une instance à slots n'est pas référençable faiblement) ; <code>pickle</code> et copie fonctionnent avec les slots générés, mais les champs à descripteurs personnalisés demandent un test.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from sys import getsizeof
+
+
+@dataclass
+class PointDict:
+    x: int
+    y: int
+
+
+@dataclass(slots=True)
+class PointSlots:
+    x: int
+    y: int
+
+
+with_dict = PointDict(1, 2)
+with_slots = PointSlots(1, 2)
+bytes_dict = getsizeof(with_dict) + getsizeof(with_dict.__dict__)
+bytes_slots = getsizeof(with_slots)
+print(f&quot;dict_octets={bytes_dict} slots_octets={bytes_slots} ratio={bytes_dict / bytes_slots:.1f}&quot;)
+print(f&quot;slots_sans_dict={not hasattr(with_slots, '__dict__')}&quot;)
+with_dict.z = 3
+try:
+    with_slots.z = 3
+except AttributeError as exc:
+    print(f&quot;attribut_dynamique_refuse={type(exc).__name__}&quot;)
+</code></pre>
+<p>Sur un million d'instances, passer de 300 à 56 octets économise environ 244 Mo, sans compter la pression sur le ramasse-miettes et la meilleure localité lors d'un parcours. Mesurez votre cas réel avec <code>tracemalloc</code> ou <code>sys.getsizeof</code> avant de généraliser, car une classe qui contient déjà de gros objets ne doit son gain qu'aux quelques dizaines d'octets de l'enveloppe.</p>
 <h2 id="32-invariants-validation-et-comportement">3.2 Invariants, validation et comportement</h2>
 <p>Une dataclass de domaine doit garantir ce qu'elle affirme. Si <code>Order</code> possède des lignes, elle ne doit pas pouvoir exister avec une liste vide ; si <code>Quantity</code> est un entier, elle ne doit pas accepter <code>-1</code> ; si un intervalle a un début et une fin, le début doit précéder la fin. Ces règles vont dans <code>__post_init__</code> ou dans des types dédiés (<code>Quantity</code>, <code>Money</code>, <code>DateRange</code>) qui centralisent la validation et rendent le domaine plus expressif.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -630,6 +687,22 @@ print(f&quot;length={a.length} overlaps={a.overlaps(b)}&quot;)
 <p>Les méthodes et propriétés ajoutent du comportement sans transformer l'objet en fourre-tout : <code>length</code>, <code>overlaps</code>, <code>total_cents</code> sont des dérivations naturelles des champs. En revanche, une méthode qui appelle une base de données, écrit un fichier ou fait un appel HTTP ne devrait pas vivre dans une dataclass de domaine : elle appartient à un service ou à un adaptateur. Cette séparation rend les objets testables et indépendants de l'infrastructure.</p>
 <p>Pour la sérialisation, distinguez les besoins : un log ou un debug peut utiliser un <code>dict</code> explicite ; une API externe doit avoir un schéma stable et versionné ; un stockage interne peut préférer un format binaire ou colonnaire. <code>asdict</code> est pratique pour un debug rapide, mais pour une API, écrivez <code>to_dict()</code> avec les noms de champs publics et ne sérialisez pas les champs internes. À l'inverse, ne mettez pas de <code>from_dict</code> tolérant dans la dataclass si les données viennent de l'extérieur : faites valider par Pydantic, puis convertissez en dataclass de domaine.</p>
 <p><code>InitVar</code> permet de passer un paramètre d'initialisation non stocké, utile pour une validation contextuelle (par exemple un <code>clock</code> ou une liste de devises autorisées). Utilisez-le rarement : un paramètre qui n'est pas un état de l'objet est souvent le signe qu'il faut une fonction de construction ou un service. Les <code>ClassVar</code> ne sont pas des champs d'instance et ne participent pas à <code>__init__</code>, <code>__eq__</code> ou <code>asdict</code>.</p>
+<h3 id="321-representer-largent-et-arrondir-sans-derive-binaire">3.2.1 Représenter l'argent et arrondir sans dérive binaire</h3>
+<p>Un <code>float</code> IEEE-754 est un binaire à 53 bits de signification : <code>0.1</code> n'a pas de représentation exacte, comme <code>1/3</code> en décimal. Additionner cent fois <code>19.99</code> accumule donc une erreur d'arrondi, et comparer <code>total == 1999.00</code> peut échouer de façon incompréhensible ; en revanche, multiplier des centimes entiers (<code>1999 * 100</code>) est exact. Pour les montants, choisissez une unité entière documentée (centimes, micro-unités) ou <code>Decimal</code> avec un contexte et un mode d'arrondi explicites ; jamais <code>float</code> pour une comptabilité. <code>Decimal("0.1")</code> construit exactement le décimal demandé, mais reste un décimal <em>fini</em> : il faut définir combien de chiffres après la virgule sont conservés et comment les demi-centimes sont arrondis. Le mode par défaut <code>ROUND_HALF_EVEN</code> (arrondi bancaire) transforme <code>2.5</code> en <code>2</code> et <code>3.5</code> en <code>4</code>, tandis que le monde commercial utilise souvent <code>ROUND_HALF_UP</code>. Le choix n'est pas cosmétique : sur un million de lignes, une différence d'arrondi d'un centime représente 10 000 centimes d'écart.</p>
+<pre><code class="language-python">from decimal import Decimal, ROUND_HALF_UP
+
+float_total = sum([19.99] * 100)
+decimal_total = sum([Decimal(&quot;19.99&quot;)] * 100)
+cents_total = 1999 * 100
+print(f&quot;float={float_total!r} egal_attendu={float_total == 1999.0}&quot;)
+print(f&quot;decimal={decimal_total} cents={cents_total}&quot;)
+
+print(f&quot;round_python_2_5={round(2.5)} round_python_3_5={round(3.5)}&quot;)
+half_up = Decimal(&quot;2.5&quot;).quantize(Decimal(&quot;1&quot;), rounding=ROUND_HALF_UP)
+half_even = Decimal(&quot;2.5&quot;).quantize(Decimal(&quot;1&quot;))
+print(f&quot;half_up={half_up} half_even={half_even}&quot;)
+</code></pre>
+<p>Pour une remise, l'arrondi au centime le plus proche avec les demi-centimes vers le haut s'écrit sur des entiers positifs <code>(amount_cents * (100 - percent) + 50) // 100</code> ; pour les montants négatifs (avoirs), cette formule n'est plus symétrique et il faut décider d'une convention métier. Testez les bornes <code>percent = 0</code> et <code>100</code> (le total doit rester positif ou nul), vérifiez qu'une remise ne crée pas de montant négatif, et documentez si l'arrondi s'applique par ligne ou sur le total : les deux donnent des résultats différents. Un type de domaine <code>Money</code> avec devise et centimes entiers, ou un constructeur validant, évite de faire circuler des nombres nus dont l'unité change entre couches.</p>
 <h2 id="33-dataclass-namedtuple-attrs-pydantic-lequel-choisir">3.3 Dataclass, NamedTuple, attrs, Pydantic : lequel choisir ?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -668,6 +741,9 @@ print(f&quot;length={a.length} overlaps={a.overlaps(b)}&quot;)
 </tbody>
 </table></div>
 <p>La règle pratique : <strong>Pydantic à l'extérieur, dataclasses à l'intérieur</strong>. Un événement JSON devient un modèle Pydantic validé, puis est converti en dataclass de domaine (ou en objets métier) pour le traitement. Les résultats internes, les options de calcul et les valeurs métier sont des dataclasses. Si le projet est petit et que les frontières sont peu nombreuses, Pydantic partout peut être pragmatique ; si le domaine est riche et testé intensivement, les dataclasses immuables sont plus légères et plus explicites. Documentez la convention dans le projet pour éviter que chaque module invente la sienne.</p>
+<h3 id="331-convertir-sans-perdre-les-types-ni-les-invariants">3.3.1 Convertir sans perdre les types ni les invariants</h3>
+<p>Le passage de Pydantic au domaine n'est pas un simple <code>MyDataclass(**model.model_dump())</code> : cette écriture recrée les valeurs brutes sans validation et peut réintroduire des <code>str</code> à la place de <code>datetime</code>, des <code>dict</code> au lieu d'objets imbriqués ou des <code>None</code> interdits. Écrivez un convertisseur explicite, par exemple <code>to_domain(event: OrderEvent) -&gt; Order</code>, qui construit les types riches (<code>OrderId</code>, centimes, dates UTC) et laisse <code>__post_init__</code> vérifier les invariants. Convertissez chaque enfant, une seule fois à la frontière du lot, puis travaillez avec les dataclasses.</p>
+<p><code>replace</code> ne fait pas de copie profonde : un champ contenant une <code>list</code> resterait partagé entre l'ancienne et la nouvelle instance ; stockez des collections immuables si l'immutabilité profonde est un invariant. Pour sérialiser vers Pydantic, activez <code>from_attributes=True</code> et préférez un modèle de réponse dédié qui contrôle les champs exposés.</p>
 <h2 id="34-tp-3-domaine-commande-et-lignes-de-commande">3.4 TP 3 — Domaine commande et lignes de commande</h2>
 <p><strong>Objectif</strong> : modéliser une commande immuable avec lignes, invariants, total et remise, sans dépendance externe.</p>
 <pre><code class="language-python">from __future__ import annotations

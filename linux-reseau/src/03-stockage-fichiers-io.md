@@ -34,6 +34,12 @@ ls -l /dev/disk/by-uuid/ /dev/disk/by-id/ | head -20
 
 On distingue les **systèmes de fichiers** : ext4 (stable, journalisation, réservation de blocs pour root, `fsck` après crash), XFS (journalisation, bon pour gros volumes, `xfs_repair`, pas de réduction), Btrfs/ZFS (snapshots, checksums, sous-volumes), tmpfs (RAM), overlay (conteneurs). Le choix dépend des besoins de snapshot, de croissance, de réparation et de performances ; ne formatez jamais un périphérique sans avoir vérifié `lsblk` et le point de montage.
 
+### 3.1.1 Du disque aux blocs : secteurs, partitions et mapping
+
+Un disque est adressé en unités logiques (`LBA`), souvent 512 octets annoncés ou 4096 octets physiques (512e/4Kn). Une table de partitions (MBR limitée à 2 TiB, GPT au-delà) découpe cette plage, alignée en général sur 1 MiB. Le système de fichiers raisonne en blocs, typiquement 4096 octets : une écriture de 100 octets provoque une lecture-modification-écriture d'un bloc complet, plus l'inode et le journal. `blockdev --getss /dev/sda` et `dumpe2fs -h` montrent ces tailles effectives.
+
+Au-dessus, LVM crée un périphérique virtuel via `device-mapper` : les extents physiques (`PE`, souvent 4 MiB) sont assemblés en extents logiques et chaque bio est traduit vers le disque réel. `lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS` montre l'empilement : identifiez le niveau où se situe la limite avant d'agrandir.
+
 ## 3.2 Espace, inodes, fichiers supprimés et sparse files
 
 `df -h` compte les blocs du système de fichiers ; `du` additionne la taille des fichiers visibles. Un écart important s'explique par :
@@ -56,6 +62,12 @@ du -h --apparent-size /tmp/sparse; du -h /tmp/sparse
 
 **Piège du montage caché** : si `/mnt/data` contient déjà des fichiers et qu'on monte un disque par-dessus, `du /mnt/data` après montage ne voit plus les fichiers d'origine. Démontez ou vérifiez avec `mount --bind` avant de conclure à une disparition.
 
+### 3.2.1 Chiffrer les écarts et l'épuisement des inodes
+
+Un ext4 de 100 GiB avec la réservation root par défaut à 5 % réserve 5 GiB : `df` affiche environ 95 GiB utilisables et calcule le taux non-root sur cette base. La réservation protège les écritures système et la fragmentation ; `tune2fs -m 1` la réduit consciemment sur un volume de données. Un écart `df`/`du` sans fichier supprimé ouvert peut venir du journal ext4, de snapshots ou de fichiers alloués invisibles.
+
+L'épuisement des **inodes** est indépendant de l'espace : ext4 répartit environ un inode par 16 Kio au formatage, soit pour 100 GiB environ 6,5 millions d'inodes occupant ~1,6 Gio à 256 octets. Des millions de fichiers de 0 octet laissent `df -h` calme mais `df -i` à 100 % ; XFS alloue les inodes dynamiquement mais consomme alors de l'espace. Pour un fichier creux, `du -h` mesure les blocs réels tandis que `du --apparent-size` et `ls -l` montrent la taille logique : `truncate -s 10G` n'alloue rien jusqu'à l'écriture.
+
 ## 3.3 Le chemin d'une écriture : page cache, writeback, sync
 
 Par défaut, `write()` copie les données dans le **page cache** et rend la main avant que les données soient sur le disque. Le noyau écrit ensuite les pages sales (`dirty`) vers le périphérique via le **writeback** (`pdflush` historique, aujourd'hui `kworker`), selon `vm.dirty_background_ratio`, `vm.dirty_ratio` et `vm.dirty_expire_centisecs`. Un crash entre `write()` et le writeback perd les données non synchronisées ; un `fsync(fd)` force l'écriture des données et des métadonnées du fichier.
@@ -75,6 +87,12 @@ Les files d'attente et schedulers (mq-deadline, kyber, bfq, none) influencent la
 for d in /sys/block/*/queue/scheduler; do echo -n "$d: "; cat "$d"; done
 cat /sys/block/nvme0n1/queue/nr_requests 2>/dev/null
 ```
+
+### 3.3.1 Dimensionner le writeback et raisonner durabilité
+
+Sur une machine à 8 Gio de RAM, `vm.dirty_background_ratio=10` déclenche le writeback de fond vers 800 Mio de pages sales et `vm.dirty_ratio=20` freine les écrivains vers 1,6 Gio ; `dirty_expire_centisecs=3000` borne l'âge d'une page sale. Entre `write()` et `fsync()`, une panne peut donc perdre jusqu'à la fenêtre de writeback même si `write()` a réussi. Un WAL impose l'ordre : données, `fsync()`, journal, `fsync()` ; `fdatasync()` évite les métadonnées inutiles à la récupération. `sync` vide les caches du noyau mais n'ordonne pas une transaction applicative et ne remplace pas `fsync` ni le cache matériel.
+
+`O_DIRECT` contourne le page cache mais exige des tailles, offsets et adresses alignés sur le bloc logique (512 ou 4096 octets) ; un accès non aligné échoue ou retombe sur le cache, et la latence du dispositif devient directement visible. `fallocate` réserve des blocs (parfois non écrits) tandis que `truncate` n'étend que la taille logique. Pour diagnostiquer, observez `Dirty` dans `/proc/meminfo` plutôt que de vider globalement les caches.
 
 ## 3.4 Monter proprement et mesurer les I/O
 
@@ -104,6 +122,12 @@ rm -f /srv/data/test.bin
 ```
 
 **Pièges** : tester sur un fichier qui tient dans le page cache fausse les résultats ; `dd` avec `conv=fdatasync` est un test simple mais limité ; les quotas et snapshots peuvent remplir un système de fichiers malgré `du` ; un disque en erreur (`dmesg`, `smartctl -a`) peut ralentir tout le système avant de tomber.
+
+### 3.4.1 Interpréter `iostat` : débit, IOPS et loi de Little
+
+Si le disque traite 800 lectures et 1 200 écritures de 4 Kio par seconde, il fournit 2 000 IOPS et `2000 × 4 Kio = 8 Mio/s`. Avec un `await` moyen de 5 ms, la **loi de Little** donne `aqu-sz = débit × latence = 2000 × 0,005 = 10` requêtes en moyenne. Un `await` de 20 ms au même débit implique 40 requêtes en attente : la latence vient surtout de la file, pas du temps de service. Un test séquentiel en blocs de 1 Mio peut saturer la bande passante avec peu d'IOPS : un disque peut être saturé en IOPS sans l'être en débit, ou l'inverse.
+
+`%util` mesure le temps où la file est non vide ; sur un NVMe ou un disque virtuel, il peut afficher 100 % avec plusieurs requêtes parallèles et du débit encore disponible. Croisez donc `r/s`, `w/s`, `rkB/s`, `wkB/s`, `await`, `aqu-sz` et la latence applicative. Dans `fio`, `--bs=4k --rw=randread --iodepth=32` teste les IOPS aléatoires, `--bs=1M --rw=write --iodepth=16` le débit séquentiel, et `--direct=1` rend la mesure reproductible.
 
 ## 3.5 TP 2 — Loop device, filesystem, montage persistant et I/O
 

@@ -32,6 +32,16 @@ Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, s
 
 **Annotation** : définissez une rubrique claire, des exemples positifs/négatifs par score et un processus de double annotation sur un échantillon. Mesurez l'accord (par exemple kappa de Cohen) et discutez les désaccords. Stockez les désaccords : ils révèlent souvent une ambiguïté de la tâche ou une règle manquante. Pour les données sensibles, minimisez la collecte, contrôlez l'accès et prévoyez la suppression.
 
+### 7.1.1 Échantillonnage, strates et bruit d'annotation
+
+Choisissez l'**unité d'évaluation** avant de compter les cas : requête, conversation, ticket, session ou document. Deux tours d'une même conversation ne sont pas deux exemples indépendants ; découpez les ensembles par utilisateur, tenant ou période pour éviter qu'une même histoire ou le même document se retrouve des deux côtés du split. Un jeu de 500 questions tirées de 5 runbooks ne mesure pas la robustesse à un wiki de 5 000 documents : la diversité des sources compte plus que le nombre brut.
+
+Une population réelle est rarement équilibrée. Si la tranche « paiement » représente 2 % du trafic et que vous voulez 50 cas pour l'évaluer, il faut soit 2 500 cas tirés au hasard, soit sur-échantillonner la tranche et pondérer les résultats pour estimer la performance globale. Publiez les deux chiffres : le score pondéré reflète la production, le score par tranche évite de masquer la panne d'un segment minoritaire. Un jeu de test sans cas « sans réponse » ni tentative d'injection donne un faux sentiment de sécurité.
+
+L'annotation a son propre bruit. Faites annoter en double 10 à 20 % des cas (au moins une centaine) avec une rubrique versionnée, puis calculez l'accord au-delà du hasard, par exemple le **kappa de Cohen** : `κ = (p_observé - p_attendu) / (1 - p_attendu)`. Deux annotateurs d'accord sur 90 % des cas avec une classe positive à 50 % donnent `p_attendu ≈ 0,5` et `κ ≈ 0,8` ; les mêmes 90 % avec une classe positive à 5 % donnent `p_attendu ≈ 0,9` et `κ ≈ 0`, car l'accord porte presque uniquement sur des négatifs faciles. Le kappa est sensible à la prévalence : regardez toujours la matrice de désaccords et arbitrez les cas litigieux plutôt que de viser un chiffre magique.
+
+Enfin, un label faux à 5 % déplace la mesure d'environ 5 points et rend invisible une amélioration de 2 points. Si le désaccord entre annotateurs est élevé, le problème est la définition de la tâche avant d'être le modèle : précisez les cas limites dans la rubrique, testez le test-retest sur les mêmes cas à deux semaines d'intervalle, et gardez une trace des décisions d'arbitrage. Un jeu *held-out* doit être verrouillé (accès restreint, empreinte de version, pas de copie dans les dépôts de prompt) ; sinon il se contamine par les expédients successifs.
+
 ## 7.2 Métriques : classification, génération et sécurité
 
 **Classification / prédiction** : commencez par la matrice de confusion. La **précision** mesure la part de positifs prédits qui sont vrais ; le **rappel**, la part de positifs réels détectés ; le **F1**, leur moyenne harmonique. Le choix du seuil dépend du coût des faux positifs et faux négatifs : un détecteur d'incident critique privilégie le rappel, un filtre de spam peut privilégier la précision. La **courbe ROC** et l'**AUC-PR** résument le comportement sur tous les seuils ; l'AUC-PR est plus informative sur les classes déséquilibrées. La **calibration** vérifie que « 80 % de confiance » correspond à 80 % de réussite : utilisez un diagramme de fiabilité et le score de Brier. Un modèle performant mais mal calibré rend les seuils et la priorisation dangereux. Évaluez aussi par tranche : une moyenne de 95 % peut cacher 60 % sur un segment minoritaire.
@@ -48,6 +58,20 @@ Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, s
 
 **LLM juge** : un LLM peut noter des réponses à grande échelle, mais il a des biais : préférence pour la première ou la dernière réponse en comparaison par paires, préférence pour les réponses longues, auto-préférence, sensibilité au format, et tendance à noter sévèrement ou généreusement selon le prompt. Utilisez une **rubrique explicite** avec des ancrages, une sortie structurée, un ordre aléatoire en comparaison par paires, et un échantillon annoté humain pour calibrer. Mesurez l'accord juge/humain et l'accord entre juges. Pour les décisions critiques (sécurité, conformité, santé), gardez une revue humaine ; le juge est un filtre de tri, pas une autorité finale. Ne comparez pas des scores de juges différents sans recalibrage.
 
+### 7.2.1 Seuil, coût et calibration : un exemple chiffré
+
+Un seuil n'est pas neutre. Prenons 10 000 requêtes dont 100 incidents réels. Au seuil A, le détecteur donne 80 vrais positifs, 400 faux positifs et 20 faux négatifs : précision 16,7 %, rappel 80 %, F1 27,6 %. Au seuil B, il donne 90 vrais positifs, 1 400 faux positifs et 10 faux négatifs : précision 6 %, rappel 90 %, F1 11,3 %. Le second détecte dix incidents de plus mais ajoute 1 000 pages. Si une page coûte 10 minutes d'astreinte et un incident manqué coûte 2 heures de dégradation, le coût du seuil A est `400 × 10 min + 20 × 120 min ≈ 107 h`, celui du seuil B `1 400 × 10 min + 10 × 120 min ≈ 253 h` : le seuil A est préférable malgré un rappel plus faible. Le rappel seul ne décide pas ; c'est le coût des erreurs, estimé avec l'astreinte et la gravité, qui fixe le seuil. Pour un événement rare mais catastrophique, ce calcul en espérance ne suffit pas : une occurrence unique peut imposer un traitement « zéro tolérance » et un contrôle bloquant.
+
+La **calibration** s'ajoute à la discrimination. Si le modèle annonce 90 % de probabilité sur 200 cas et n'en réussit que 140, l'écart de calibration est de 0,20 (22 points) sur ce bac ; un score de Brier `moyenne((p - y)^2)` résume l'écart global. Un modèle avec une bonne AUC mais une pente mal calibrée produit des seuils automatiques faux : un seuil « on n'intervient qu'à partir de 0,8 » peut correspondre à 60 % de réussite réelle. Recalibrez sur un ensemble séparé (Platt, isotonique), réévaluez par tranche et datez la calibration : un changement de population ou de modèle la périme. Enfin, ne comparez pas F1 sur deux tranches de prévalence différente sans regarder la matrice de confusion ; sur des classes très déséquilibrées, privilégiez l'AUC-PR, le rappel à précision fixée ou le coût directement.
+
+### 7.2.2 Calibrer et auditer un juge LLM
+
+Un juge LLM est un instrument de mesure : il a une version, une rubrique, un échantillon d'étalonnage et une incertitude. Rédigez des critères séparés (exactitude, ancrage, citabilité, refus, sécurité) avec des ancrages explicites pour chaque niveau, par exemple 1 = affirmation non soutenue ou contradictoire, 3 = soutenue partiellement, 5 = chaque affirmation clé est soutenue et citée. Demandez une sortie structurée (JSON validé par schéma) avec la citation exacte de l'extrait justifiant la note, et évaluez la réponse dans un message distinct des instructions pour limiter l'injection du candidat dans le juge. Un score global unique invite le modèle à compenser une faille de sécurité par un bon style : gardez des critères et des portes indépendantes.
+
+Interrogez la stabilité : en comparaison par paires, changez l'ordre `A/B` et `B/A` sur les mêmes cas, comptez les inversions et appliquez une pénalité ou une revue humaine ; bornez la longueur évaluée ou normalisez-la, car un juge préfère souvent la réponse la plus longue et la plus assurée. Calibrez sur 100 à 200 cas annotés par des humains, stratifiés par tranche et par difficulté, en mesurant l'accord humain/juge et la matrice des désaccords (faux positifs coûteux, faux négatifs). Un accord brut de 85 % peut cacher 40 % d'accord seulement sur les cas difficiles. Refaites cette calibration à chaque changement de version de modèle, de prompt de juge ou de rubrique, et journalisez ces changements. Pour les décisions sensibles, le juge peut trier ou alerter, pas approuver : gardez un échantillon aléatoire revu par un humain et une règle de revue obligatoire sur les cas à faible marge ou à fort impact.
+
+Un juge coûte aussi des tokens et peut être piégé par le contenu évalué ; mesurez son coût par cas et son taux de sorties invalides, et préférez d'abord les contrôles déterministes (schéma, existence et correspondance de la citation, expressions interdites) avant l'appel sémantique. Cette séparation réduit le coût et rend les échecs plus explicables : un schéma invalide n'a pas besoin d'un LLM pour être rejeté.
+
 ## 7.3 Incertitude, portes de qualité et évaluation en ligne
 
 Un score sur 20 cas a une incertitude large : 18/20 ne prouve pas une différence avec 17/20. Calculez un **intervalle de confiance** (Wilson pour un taux, bootstrap pour une métrique complexe), utilisez des comparaisons **appariées** sur les mêmes cas et annoncez la taille de l'échantillon. Pour les événements rares (fuite de données, action dangereuse), un taux de 0 sur 100 cas ne garantit rien : dimensionnez le test ou traitez toute occurrence comme bloquante. Évitez de « p-hacker » en changeant le jeu ou le seuil jusqu'à obtenir le résultat voulu ; décidez des critères avant de voir les résultats.
@@ -60,6 +84,39 @@ Les **portes de non-régression** en CI combinent :
 4. **Reproductibilité** : mêmes versions de modèle, prompt, index, jeu ; plusieurs exécutions si la sortie est non déterministe.
 
 En ligne, surveillez les métriques techniques et produit, les retours utilisateurs, les taux de refus et de citations invalides, et faites évaluer un échantillon aléatoire par des humains. Le **A/B testing** compare deux versions sur des populations aléatoires avec une métrique décidée à l'avance, une durée et une puissance suffisantes ; attention aux effets de nouveauté, de saison et de réseau. Les retours utilisateurs (« pouce en bas ») sont biaisés et rares : utilisez-les comme signal d'investigation, pas comme vérité. Fermez la boucle : chaque incident ou cas échoué devient un cas de test ajouté au jeu de non-régression.
+
+### 7.3.1 Dimensionner une porte et éviter le bruit
+
+Deux scores ne se comparent pas sur un seul nombre. Sur 20 cas, 18 réussis (90 %) ont un intervalle de confiance à 95 % d'environ 70 à 97 %, et 17 réussis (85 %) d'environ 64 à 95 % : les intervalles se recouvrent, donc la différence n'est pas démontrée. Sur 1 000 cas, 800 réussis donnent environ 77 à 82 % ; une amélioration à 830 (83 %) est alors beaucoup plus crédible. Utilisez l'intervalle de Wilson pour un taux et un bootstrap par **cas appariés** pour une métrique composite, en rééchantillonnant les cas, pas les totaux. Les comparaisons appariées sont plus puissantes : si sur 200 cas le candidat gagne 2 cas que la référence rate et en perd 12 qu'elle réussissait, la baisse nette est de 10 points sur 200 cas mais les paires discordantes sont 14 contre 2, ce qui est un signal clair malgré un jeu modeste.
+
+Pour un A/B test, estimez la taille nécessaire avant de lancer : pour une base de 80 % et une différence cible de 3 points, il faut de l'ordre de 2 800 utilisateurs par bras à 80 % de puissance et 5 % de risque (formule approchée `2 × (1,96 + 0,84)² × p(1-p) / Δ²`). Avec 500 par bras, on ne détecte qu'une différence d'environ 7 points : un résultat « non significatif » ne prouve pas l'égalité. Ne regardez pas le test chaque jour sans correction de multiplicité ni règle d'arrêt : le risque de conclure à tort sur un pic augmente avec le nombre de regards. Définissez la métrique primaire, les tranches secondaires (avec correction ou confirmation), la durée minimale et la règle de décision avant l'expérience. Enfin, pour un seuil de non-régression sur une sortie non déterministe, exécutez plusieurs fois (par exemple trois passes), exigez qu'aucune passe ne viole un invariant de sécurité et comparez la médiane ou le pire cas à la référence : une porte qui échoue au hasard à 20 % sera rapidement désactivée par l'équipe.
+
+```python
+from math import sqrt
+
+def wilson(k, n, z=1.96):
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * sqrt((p * (1 - p) + z * z / (4 * n)) / n) / den
+    return round(100 * (centre - half), 1), round(100 * (centre + half), 1)
+
+def n_per_arm(p, delta, z_alpha=1.96, z_beta=0.84):
+    return round(2 * (z_alpha + z_beta) ** 2 * p * (1 - p) / delta ** 2)
+
+for k, n in [(18, 20), (17, 20), (800, 1000), (830, 1000)]:
+    print(f"{k}/{n}: IC95 Wilson = {wilson(k, n)}")
+print("n par bras (p=0,8, delta=3 pts):", n_per_arm(0.8, 0.03))
+print("borne haute 95 % pour 0 échec sur n:", {n: round(3 / n, 4) for n in (100, 1000, 3000)})
+```
+
+La règle du **trois** complète le tableau : si vous observez zéro échec sur `n` essais, la borne haute approximative à 95 % est d'environ `3/n`. Zéro sur 100 cas laisse donc possible un taux de 3 %, zéro sur 1 000 un taux de 0,3 %. Pour prétendre qu'un risque rare est sous 0,1 %, il faut de l'ordre de 3 000 cas propres, ou accepter de raisonner par scénario et de traiter toute occurrence comme bloquante. Ne tirez pas de conclusion de sécurité d'un « 0 échec sur 20 » obtenu avec un filtre par mots-clés.
+
+### 7.3.2 Évaluation en ligne, labels retardés et dérive du jeu
+
+Les signaux en ligne arrivent souvent tard et biaisés. Un ticket rouvert 7 jours après résolution n'est pas visible au moment de la décision ; un bouton « pouce en bas » n'est cliqué que par une petite fraction, souvent les utilisateurs mécontents ; les corrections d'un opérateur ne couvrent que les cas qu'il a regardés. Traitez ces signaux comme des échantillons non représentatifs : mesurez le taux de participation, stratifiez, et complétez par un échantillon aléatoire de sorties revues à la main (par exemple 100 par semaine) avec une rubrique courte. Un taux de correction qui monte peut venir d'une dérive du modèle, d'un changement de population, d'un nouveau runbook ou d'une modification de l'interface : corrélez-le avec les versions et les prédicteurs disponibles avant de conclure à une régression.
+
+Construisez une boucle : chaque incident ou cas échoué est miniaturisé en cas de test (entrée, sources, réponse attendue, critère sécurité), daté et ajouté au jeu de non-régression ; le jeu est rééchantillonné périodiquement pour suivre la population, mais les anciens cas critiques restent (sauf décision documentée). Liez les résultats hors ligne aux métriques de déploiement (taux de réouverture, escalade, annulation, coût par ticket) ; une amélioration du score hors ligne sans amélioration terrain indique peut-être que le jeu ne mesure pas la bonne tâche. À l'inverse, une baisse terrain sans baisse hors ligne signale un problème de couverture ou de distribution. Pour une évaluation en ligne, préférez un échantillon aléatoire continu à un grand lot ponctuel, suivez la dérive par tranche et par version d'index, et fixez à l'avance ce qui déclenche un retour arrière : par exemple une baisse de 3 points de la qualité revue sur deux semaines consécutives ou une hausse des citations invalides au-delà du seuil.
 
 ## 7.4 TP 5 — Suite d'évaluation et portes de non-régression
 

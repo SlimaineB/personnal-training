@@ -33,6 +33,12 @@ cat /proc/net/sockstat
 
 Le chemin d'un paquet sortant est : application → socket TCP → IP (choix de route, TTL, fragmentation interdite si DF) → voisin ARP/ND → interface → qdisc → driver/NIC. En entrée, l'ordre s'inverse : NIC → IRQ/softirq → pile IP → TCP → socket → application. Chaque étape a des compteurs et des points de chute : ring buffer, `netdev_max_backlog`, `somaxconn`, `tcp_max_syn_backlog`, `nf_conntrack`, règles `nftables`, `rp_filter`.
 
+### 5.1.1 Ce que mesurent réellement `send()` et les colonnes de `ss`
+
+Un appel `send()` copie les octets vers des buffers noyau (`sk_buff`) de la socket ; un retour positif signifie qu'ils sont acceptés localement, pas transmis ni acquittés. Si le buffer d'envoi est plein, l'appel bloque ou renvoie `EAGAIN` avec `MSG_DONTWAIT`. Le noyau émet des segments limités par la fenêtre de congestion et la fenêtre de réception du pair, puis libère les `sk_buff` au rythme des `ACK`. À l'arrivée, les octets sont mis en file dans l'ordre des numéros de séquence ; `recv()` les copie vers l'application et rouvre la fenêtre.
+
+Dans `ss -tn`, `Recv-Q` et `Send-Q` comptent les octets dans les files noyau ; sur une socket `LISTEN`, ils donnent le nombre de connexions en attente de `accept()` et la taille du backlog. La mémoire est comptée dans `/proc/net/sockstat` (`TCP: mem`) et bornée par les buffers (`SO_RCVBUF`/`SO_SNDBUF`, autotunés via `tcp_rmem`/`tcp_wmem`). Les ports éphémères viennent de `/proc/sys/net/ipv4/ip_local_port_range` (souvent 32768–60999, soit 28 232 ports) et dépendent du tuple complet : épuiser ports ou conntrack échoue les connexions même si le serveur est disponible.
+
 ## 5.2 Établissement, états et fermeture
 
 TCP établit une connexion par un **three-way handshake** : le client envoie `SYN`, le serveur répond `SYN-ACK`, le client renvoie `ACK`. Les nombres de séquence sont choisis aléatoirement. Ensuite les données sont découpées en segments, acquittées (`ACK`), retransmises si nécessaire, et la fenêtre de réception limite le débit.
@@ -54,6 +60,12 @@ grep -E 'ListenOverflows|ListenDrops|TCPBacklogDrop|TCPRetransFail' /proc/net/ne
 sysctl net.core.somaxconn net.ipv4.tcp_max_syn_backlog
 ```
 
+### 5.2.1 Files d'établissement, backlog et arithmétique de `TIME_WAIT`
+
+Le serveur distingue la **file SYN** des connexions semi-ouvertes (`SYN-RECV`), bornée par `tcp_max_syn_backlog` et les SYN cookies, et la **file d'acceptation** des connexions établies en attente de `accept()`, bornée par le `backlog` de `listen()` et plafonnée par `somaxconn`. Un serveur lent à accepter laisse `ss -lnt` montrer un `Recv-Q` proche de `Send-Q`, puis `ListenOverflows` augmente et les clients voient des connexions retardées ou réinitialisées ; augmenter le backlog ne remplace pas des `accept()` rapides.
+
+Le handshake échange les numéros de séquence initiaux (`SYN x`, `SYN-ACK y, ack x+1`, `ACK x+1,y+1`) et l'option `MSS` ; chaque octet de données consomme un numéro de séquence. En fermeture, le côté qui envoie le premier `FIN` reste `TIME_WAIT` pendant `2 × MSL` (60 s en pratique) pour absorber les segments retardés ; le côté passif passe par `CLOSE-WAIT` puis `LAST-ACK`. Avec 28 232 ports éphémères et 60 s de maintien, un client qui ferme activement chaque connexion vers une même destination plafonne à environ `28232 / 60 ≈ 470` connexions par seconde : réutilisez les connexions (`keep-alive`, pool) ou vérifiez qui ferme réellement.
+
 ## 5.3 Buffers, congestion, MTU et retransmissions
 
 La fenêtre de réception (`rwnd`) est bornée par le buffer de réception de la socket ; la fenêtre de congestion (`cwnd`) est adaptée par l'algorithme TCP (CUBIC par défaut sur Linux, BBR possible). Un débit qui plafonne alors que le réseau est libre peut venir d'un buffer trop petit, d'une latence élevée (bande passante × délai) ou de pertes. Les buffers sont réglés par `net.core.rmem_max`, `net.core.wmem_max` et les options de socket ; les valeurs par défaut sont souvent suffisantes sur un réseau local, mais un lien à haut débit et longue latence exige un dimensionnement.
@@ -67,6 +79,12 @@ sysctl net.ipv4.tcp_mtu_probing net.ipv4.tcp_retries2
 `tc`/`ip` permettent de voir les queues, mais le diagnostic TCP de base reste `ss -ti` : `retrans` qui augmente, `unacked` qui reste élevé, `cwnd` qui s'effondre. Un `tcpdump` montre les `retransmissions` et les `dup ACK`. La **MTU** intervient lorsque les paquets sont trop grands et que `DF` est positionné : le routeur renvoie `ICMP Fragmentation Needed`, et le client doit réduire le MSS. Si l'ICMP est filtré, la connexion se bloque après le handshake sur les gros paquets : c'est le classique « SSH se connecte mais se fige après l'authentification ».
 
 **UDP et QUIC** : UDP n'a ni handshake ni retransmission intégrée ; la fiabilité est déplacée dans l'application (QUIC, HTTP/3). `ss -lunp` liste les écoutes UDP, `nstat` et `tcpdump` les paquets. Pour QUIC, le port est souvent 443/UDP et le chiffrement masque les en-têtes ; utilisez `ss -u`, `tcpdump` sur le port et les logs applicatifs.
+
+### 5.3.1 BDP, fenêtre de congestion et choix de l'algorithme
+
+La quantité de données « en vol » maximale est le **produit bande passante × délai** (BDP). Pour 1 Gb/s (125 Mo/s) et 20 ms de RTT, `125 × 10⁶ × 0,020 = 2,5 Mo` : une fenêtre inférieure plafonne le débit à `fenêtre / RTT`, même sans perte. TCP négocie *window scale* pour dépasser les 64 Kio initiaux ; `rwnd` suit la mémoire disponible et l'autotuning, tandis que `cwnd` démarre vers 10 MSS (~14,6 Kio), double à chaque RTT en *slow start*, puis croît après `ssthresh`. Une perte est détectée par 3 `dup ACK` (retransmission rapide) ou par expiration du `RTO` (souvent ≥ 200 ms), et réduit `cwnd`.
+
+CUBIC adapte `cwnd` au temps écoulé depuis la dernière perte ; BBR estime débit et RTT minimal du goulot pour éviter de remplir les files. BBR aide sur les liens à forte perte ou grand BDP mais peut être plus agressif ; changez-le après mesure. Dans `ss -ti`, un `retrans` qui monte avec un `cwnd` qui s'effondre indique des pertes ; un `cwnd` élevé avec un débit faible oriente vers un `rwnd`/application lent ou une file saturée. Si `ICMP Fragmentation Needed` est filtré, le PMTUD échoue et les gros segments disparaissent (trou noir PMTU), d'où `tcp_mtu_probing`.
 
 ## 5.4 TP 4 — Serveur TCP, saturation contrôlée et capture
 

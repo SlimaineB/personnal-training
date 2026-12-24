@@ -59,6 +59,44 @@ class Order(BaseModel):
 
 La **coercition** est le point à connaître : par défaut, Pydantic convertit certaines valeurs (`"12"` vers `12`, `"2026-12-24"` vers `datetime`, `"true"` vers `True` selon le mode). C'est pratique pour les formulaires et les CSV, mais dangereux pour un contrat strict où `1` et `"1"` ont des sens différents. Utilisez `strict=True` sur les modèles critiques ou des validateurs explicites pour refuser les conversions non voulues. En mode JSON, les dates ISO sont acceptées ; en mode Python strict, elles peuvent être refusées. Testez les deux chemins (`model_validate` et `model_validate_json`).
 
+### 4.1.1 Coercition : ce que le mode laxiste accepte silencieusement
+
+Le tableau ci-dessous résume les conversions les plus fréquentes entre `model_validate` laxiste et strict ; vérifiez-les sur votre version de Pydantic. Un formulaire ou un import CSV peut vouloir la coercition ; un contrat d'API ou un événement financier gagne à être strict pour éviter qu'un booléen devienne un entier ou qu'une chaîne numérique masque un bug de schéma.
+
+| Type déclaré | Valeur entrante | Mode Python laxiste | Mode Python strict |
+|---|---|---|---|
+| `int` | `"2"` | `2` | erreur `int_type` |
+| `int` | `2.0` / `2.5` | `2` / erreur `int_from_float` | erreur `int_type` |
+| `int` | `True` | `1` | erreur `int_type` |
+| `bool` | `"true"` | `True` | erreur `bool_type` |
+| `str` | `2` | erreur `string_type` | erreur `string_type` |
+| `date` | `"2026-12-24"` | `date(2026, 12, 24)` | erreur `date_type` |
+
+Deux subtilités expliquent l'essentiel. `bool` étant une sous-classe de `int`, `True` alimente un champ `int` en mode laxiste (`1`), alors que le mode strict refuse. Et comme JSON n'a pas de type date natif, une chaîne ISO est parsée en `date` même avec `strict=True` dans `model_validate_json`, alors que `model_validate` strict la refuse : testez les deux chemins. Le script suivant illustre la conversion laxiste et l'erreur structurée du mode strict.
+
+```python
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+
+class Lax(BaseModel):
+    quantity: int = Field(gt=0)
+    flag: bool = False
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(strict=True)
+    quantity: int = Field(gt=0)
+
+
+lax = Lax.model_validate({"quantity": "2", "flag": "true"})
+print(f"lax={lax.model_dump()}")
+try:
+    Strict.model_validate({"quantity": "2"})
+except ValidationError as exc:
+    error = exc.errors()[0]
+    print(f"strict_type={error['type']} loc={error['loc']} input={error['input']!r}")
+```
+
 ## 4.2 Validateurs, unions discriminées et typage avancé
 
 Les **validateurs de champ** s'exécutent sur un champ ; `mode="before"` reçoit la valeur brute, `mode="after"` la valeur déjà validée. Les **validateurs de modèle** s'exécutent après validation de tous les champs et peuvent vérifier des invariants croisés (`mode="after"`) ou prétraiter l'ensemble (`mode="before"`). Les validateurs doivent être des `classmethod` (sauf cas particuliers) et lever `ValueError` ou `PydanticCustomError` ; Pydantic transforme l'erreur en `ValidationError` avec un emplacement (`loc`) et un message.
@@ -118,6 +156,53 @@ Les **unions discriminées** sont indispensables dès qu'un champ `kind`/`type` 
 
 Les validateurs ne doivent pas contenir d'appels réseau, d'accès base ou d'effets de bord lents : ils font partie de la validation, doivent être déterministes et rapides. Pour une contrainte qui dépend d'une ressource externe (devise autorisée dans une base, stock disponible), validez la forme dans Pydantic puis faites la vérification métier dans un service, avec une erreur adaptée. Cela garde les modèles testables et réutilisables.
 
+### 4.2.1 Ordre d'exécution des validateurs et lecture des erreurs composées
+
+Pour un champ, Pydantic applique les validateurs `mode="before"` dans l'ordre de déclaration (valeur brute, normalisation), puis le type et les contraintes, puis les validateurs `mode="after"` (valeur convertie). Un `model_validator(mode="before")` reçoit le dictionnaire brut et peut ajouter ou renommer des clés ; un `mode="after"` ne s'exécute que si tous les champs ont réussi. En cas d'échec d'un champ, les validateurs `after` sont sautés : ne placez pas de normalisation indispensable dans un `after` si un champ peut être invalide. Un validateur ne doit pas modifier l'objet reçu en place, car l'appelant peut le partager et l'ordre des appels devient significatif.
+
+Les erreurs de `ValidationError` forment une liste d'entrées `type`, `loc`, `msg`, `input` et parfois `ctx`. Pour une liste imbriquée, `loc` vaut par exemple `("items", 0, "quantity")` ; pour une union discriminée, il pointe la variante et le champ fautif. Pilotez la logique avec `type` et `loc`, jamais avec `msg` qui change selon la version. Le script suivant trace l'ordre des validateurs et montre que l'échec d'un champ saute le validateur de modèle.
+
+```python
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+
+trace: list[str] = []
+
+
+class Line(BaseModel):
+    sku: str
+    quantity: int = Field(gt=0)
+
+    @field_validator("sku", mode="before")
+    @classmethod
+    def strip_sku(cls, value: object) -> object:
+        trace.append("before:sku")
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("sku", mode="after")
+    @classmethod
+    def check_sku(cls, value: str) -> str:
+        trace.append("after:sku")
+        if not value:
+            raise ValueError("sku vide")
+        return value
+
+    @model_validator(mode="after")
+    def check_quantity(self) -> "Line":
+        trace.append("model:after")
+        return self
+
+
+line = Line.model_validate({"sku": " SKU-A ", "quantity": 2})
+print(f"sku={line.sku!r} ordre={trace}")
+try:
+    Line.model_validate({"sku": "  ", "quantity": 2})
+except ValidationError as exc:
+    first = exc.errors()[0]
+    print(f"erreur_loc={first['loc']} type={first['type']}")
+```
+
+Un validateur doit lever `ValueError` ou `PydanticCustomError` : une `TypeError` ou exception inattendue peut remonter et masquer l'erreur de champ. Pour un invariant croisé (total, cohérence de dates), vérifiez qu'il intervient après toutes les normalisations, sinon le résultat dépend de l'ordre des validateurs.
+
 ## 4.3 Erreurs, sérialisation, schéma et configuration
 
 `ValidationError` expose `errors()` : une liste de dictionnaires avec `type`, `loc`, `msg`, `input`, `ctx` (selon le cas). Pour une API, convertissez ces erreurs en réponse structurée (code, champ, message) sans exposer de détails internes ou de valeurs sensibles. Ne loguez pas l'entrée complète en cas d'erreur si elle peut contenir des données personnelles ; loggez le type d'erreur, l'emplacement et un identifiant de corrélation. Pour un fichier de données, produisez un rapport par ligne avec les numéros de ligne et poursuivez le traitement si le métier l'exige.
@@ -156,6 +241,70 @@ class Settings(BaseSettings):
     api_token: SecretStr
     max_batch_size: int = 500
 ```
+
+### 4.3.1 Copies, mutations et champs fournis : les portes dérobées de la validation
+
+Pydantic valide lors de la construction (`model_validate`, `model_validate_json`) et lors de l'affectation d'attribut seulement si `validate_assignment=True`. Deux méthodes échappent volontairement à cette règle : `model_copy(update={...})` fait une copie superficielle et remplace les champs sans revalider les valeurs, et `model_construct(...)` construit une instance sans validation ni coercition. Elles sont utiles pour cloner un objet avec un champ déjà validé ou reconstruire un modèle depuis une base de confiance, mais elles ne doivent jamais traiter une entrée externe. Utilisez plutôt `Model.model_validate({**model.model_dump(), "champ": nouvelle_valeur})` lorsque la mise à jour vient de l'extérieur, ou un modèle `frozen=True` pour rendre l'état immuable. Autre piège : `model_copy` ne copie pas profondément les listes et dictionnaires imbriqués ; modifier `copie.items.append(...)` peut changer l'original. Pour un objet partagé entre tâches ou threads, copiez explicitement avec `copy.deepcopy` ou rendez les collections immuables.
+
+`model_fields_set` indique quels champs ont été réellement fournis à la validation, par opposition aux valeurs prises par défaut. C'est la base de `model_dump(exclude_unset=True)` pour un PATCH : envoyer `{"note": null}` doit distinguer « remettre à null » de « ne pas toucher au champ », ce que `model_dump(exclude_none=True)` ne fait pas. Attention : un champ avec une valeur par défaut et `validate_default=True` est validé même s'il n'est pas fourni, et un `default_factory` produit une nouvelle valeur par instance (Pydantic copie aussi les valeurs par défaut mutables, contrairement au piège dataclass).
+
+```python
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+
+class Account(BaseModel):
+    owner: str
+    balance: int = Field(default=0, ge=0)
+
+
+account = Account.model_validate({"owner": "alice"})
+print(f"fournis={sorted(account.model_fields_set)}")
+print(f"partiel={account.model_dump(exclude_unset=True)}")
+
+copied = account.model_copy(update={"balance": -5})
+print(f"copie_sans_validation={copied.balance}")
+
+class Guarded(BaseModel):
+    model_config = ConfigDict(validate_assignment=True)
+    balance: int = Field(ge=0)
+
+
+guarded = Guarded(balance=10)
+try:
+    guarded.balance = -1
+except ValidationError as exc:
+    print(f"affectation_refusee={exc.errors()[0]['type']}")
+print(f"construct_sans_validation={Account.model_construct(owner='bob', balance=-99).balance}")
+```
+
+### 4.3.2 Secrets, erreurs et sérialisation : ce qui fuit dans les logs
+
+`SecretStr` masque la valeur dans `repr`, `str` et la sérialisation JSON par défaut, mais ce n'est pas un coffre-fort : l'objet contient le secret en clair et `get_secret_value()` le rend à qui l'appelle. Ne le mettez pas dans un `model_dump()` destiné à un log sans contrôle, ne l'interpolez pas dans une f-string, et ne l'ajoutez pas à une réponse d'API. Deux fuites moins évidentes existent : `ValidationError.errors()` inclut dans `input` la valeur reçue, potentiellement un mot de passe ou un jeton en cas d'échec de validation ; et `model_dump(mode="json")` masque les champs `SecretStr`, mais un sérialiseur personnalisé ou un `dict()` récursif peut l'exposer. Avant de journaliser ou de renvoyer une erreur, extrayez uniquement `type`, `loc` et un message générique, sans `input` ni `ctx` brut.
+
+Séparez les modèles d'entrée et de sortie : un modèle d'entrée peut contenir un `password` ou un jeton, un modèle de réponse ne déclare que les champs publics (`id`, `status`, `created_at`). N'utilisez pas `exclude={"password"}` comme unique défense dispersée dans chaque route : un champ ajouté plus tard risque d'être exposé par défaut. `Field(exclude=True)` et `ConfigDict(extra="forbid")` limitent la surface, mais le contrat de réponse reste la garantie principale. Pour les erreurs d'API, `exc.error_count()` et la liste `loc`/`type` suffisent à guider le client sans révéler le contenu.
+
+```python
+from pydantic import BaseModel, Field, SecretStr, ValidationError
+
+
+class Credentials(BaseModel):
+    username: str
+    password: SecretStr = Field(min_length=8)
+
+
+creds = Credentials(username="alice", password="s3cr3t-value")
+print(f"str={creds.password} json={creds.model_dump_json()}")
+print(f"valeur_reelle={creds.password.get_secret_value() == 's3cr3t-value'}")
+print(f"schema_password={Credentials.model_json_schema()['properties']['password']['type']}")
+
+try:
+    Credentials.model_validate({"username": "alice", "password": "court"})
+except ValidationError as exc:
+    first = exc.errors()[0]
+    print(f"type={first['type']} loc={first['loc']} input_expose={'court' in repr(first)}")
+```
+
+Le dernier `print` montre que `input` contient la valeur refusée : c'est acceptable dans un log interne contrôlé avec un identifiant de corrélation, pas dans une réponse HTTP ni dans un système où les logs sont largement accessibles. Pour un message utilisateur, écrivez « mot de passe trop court (minimum 8) » sans recopier la saisie.
 
 ## 4.4 TP 4 — Valider des événements JSON
 

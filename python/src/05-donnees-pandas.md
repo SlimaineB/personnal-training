@@ -65,6 +65,54 @@ print(enriched[["order_id", "segment", "revenue_cents"]].to_dict("records"))
 
 **Performance** : profilez avant d'optimiser. Les gros gains viennent du choix des types, de la réduction des colonnes lues (`usecols`), du chargement par morceaux (`chunksize`), de la vectorisation, du filtrage précoce et du format Parquet au lieu de CSV. `pd.eval`/`query` peuvent aider sur de grandes expressions, mais restent moins lisibles ; mesurez. Attention à `df.copy()` massif et aux conversions `object -> string` coûteuses. Pour les données qui ne tiennent pas en mémoire, Polars en mode `scan_parquet` + `collect`, DuckDB en SQL ou un moteur distribué (Spark, Dask) sont plus adaptés.
 
+### 5.1.1 Pourquoi les types et les copies changent la mémoire et les résultats
+
+Un DataFrame pandas est un ensemble de tableaux NumPy alignés sur un index : chaque colonne a un dtype unique et occupe un bloc contigu, ce qui rend les opérations vectorielles rapides mais impose des conversions dès qu'une valeur ne rentre pas dans le dtype. Un `int64` coûte 8 octets par ligne, donc 1 million de lignes ≈ 8 Mo ; un `float64` également 8 Mo ; un `bool` 1 octet. Une colonne `object` ne stocke que des pointeurs (8 octets par ligne) vers des objets Python : chaque chaîne a son propre en-tête d'environ 50 octets, si bien que 100 000 chaînes répétées peuvent dépasser 5 Mo alors qu'une colonne `category` qui stocke des codes entiers et un dictionnaire de catégories descend vers 0,1 Mo. La différence n'est pas qu'une question de mémoire : `category` et les dtypes numériques permettent aussi les comparaisons vectorisées et les statistiques Arrow.
+
+```python
+import pandas as pd
+
+texts = pd.Series(["EU"] * 100_000)
+category = texts.astype("category")
+print(f"object_bytes={texts.memory_usage(deep=True)}")
+print(f"category_bytes={category.memory_usage(deep=True)}")
+plain = pd.Series([1, None, 3], dtype="float64")
+nullable = plain.astype("Int64")
+print(f"float_dtype={plain.dtype} valeurs={plain.tolist()}")
+print(f"nullable_dtype={nullable.dtype} valeurs={nullable.tolist()}")
+```
+
+La gestion des valeurs manquantes découle du dtype. Un entier avec un trou devient `float64` par défaut, donc `1` devient `1.0` et les très grands entiers peuvent perdre de la précision au-delà de 2^53 ; l'extension `Int64` conserve des entiers et une sentinelle `pd.NA`. La sémantique de `NA` est en trois valeurs (`True`, `False`, inconnu) : une comparaison avec `pd.NA` ne renvoie pas `False` mais `pd.NA`, et une condition contenant `NA` peut lever une erreur dans un `if` ou un masque ambigu. Décidez donc par colonne si l'absence est une erreur, une valeur à imputer ou une catégorie explicite, et appliquez `fillna` ou un filtre de rejet avant les agrégats. `groupby` ignore les clés manquantes par défaut (`dropna=True`) : un `NaN` dans la région fait disparaître des lignes du total sans erreur, ce qui est une cause classique d'écart de chiffre d'affaires.
+
+Pour les copies et les vues, retenez le modèle mental suivant : une sélection peut renvoyer une vue partageant le bloc de données ou une copie, selon le type d'indexation et l'opération ; pandas ne garantit pas que vous puissiez modifier une sous-sélection en place. Le `SettingWithCopyWarning` signale une chaîne d'affectation ambiguë, mais son absence ne prouve pas que la modification atteint le DataFrame d'origine. La règle sûre est de ne jamais modifier une tranche filtrée sans `.copy()` explicite, ou mieux de produire une nouvelle colonne sur le DataFrame complet via `.assign()` ou le remplacement d'une colonne avec un masque `.loc[df["colonne"].isna(), "colonne"] = ...`. Les boucles `iterrows()` reconstruisent une `Series` par ligne et perdent le dtype de la colonne ; sur 1 million de lignes, elles sont typiquement des dizaines à des centaines de fois plus lentes qu'une opération vectorisée.
+
+### 5.1.2 Alignement d'index, clés manquantes et agrégats silencieusement amputés
+
+pandas n'opère pas sur des positions pour les `Series` mais sur les **étiquettes d'index** : `s1 + s2` apparie les valeurs portant la même étiquette, pas la même position, et insère `NaN` quand une étiquette manque d'un côté. Deux `Series` issues de filtres différents peuvent donc être désordonnées ou incomplètes sans erreur visible ; le résultat contient des `NaN` qui se propagent dans les sommes suivantes. Avant une soustraction ou une jointure, alignez explicitement avec `reindex`, vérifiez l'unicité de l'index (`index.is_unique`) et décidez si une clé absente doit valoir zéro ou signaler une anomalie. Les index dupliqués sont encore plus traîtres : certaines opérations lèvent une erreur de réindexation, d'autres produisent un produit cartésien de lignes. Un `reset_index(drop=True)` après un filtrage évite de traîner un vieil index incomplet par erreur.
+
+Même logique côté `groupby` : par défaut, les clés manquantes sont supprimées du résultat (`dropna=True`), et avec un dtype `category`, les catégories non observées ne créent pas de ligne sauf `observed=False` (ou `True` selon la version). Une région `NaN` peut ainsi disparaître d'un chiffre d'affaires sans avertissement : le total agrégé baisse alors que les lignes existent. Rendez le comportement explicite dans le code (`dropna=False`, `observed=True`, puis contrôle du nombre de lignes) et comparez toujours la somme des agrégats à la somme de la table source.
+
+```python
+import pandas as pd
+
+orders = pd.Series([1000, 2000], index=["o1", "o2"])
+payments = pd.Series([2000, 1000, 500], index=["o2", "o1", "o3"])
+naive = orders - payments
+aligned = orders.reindex(payments.index, fill_value=0) - payments
+print(f"index_brut={naive.to_dict()}")
+print(f"index_aligne={aligned.to_dict()}")
+
+rows = pd.DataFrame({
+    "region": ["EU", "EU", None, "US"],
+    "amount_cents": [100, 200, 300, 400],
+})
+print(f"total_source={int(rows['amount_cents'].sum())}")
+print(f"total_groupby_defaut={int(rows.groupby('region')['amount_cents'].sum().sum())}")
+print(f"groupby_avec_na={rows.groupby('region', dropna=False)['amount_cents'].sum().to_dict()}")
+```
+
+Le deuxième bloc illustre l'écart `1000` contre `700` : 300 centimes ont disparu du `groupby` par défaut. Ce type de perte silencieuse est plus difficile à détecter qu'une exception ; intégrez systématiquement un contrôle de conservation des totaux entre entrée et sortie d'agrégation.
+
 ## 5.2 Polars, DuckDB, Parquet et architecture de pipeline
 
 **Polars** utilise des expressions paresseuses (`pl.scan_parquet(...).filter(...).group_by(...).collect()`) et un moteur multi-thread. Il évite les index et les pièges de copies de pandas ; son API est différente mais très lisible pour les transformations analytiques. **DuckDB** exécute du SQL sur des fichiers locaux (`SELECT region, sum(...) FROM 'orders/*.parquet' GROUP BY region`) et s'intègre bien avec pandas via Arrow. **Parquet** stocke les colonnes avec leurs types, compressées, avec des statistiques qui permettent le *predicate pushdown* ; préférez-le au CSV pour les données intermédiaires et les archives. `PyArrow` fournit les types (`int64`, `string`, `timestamp[ns, tz=UTC]`, `decimal128`) et permet de contrôler le schéma à l'écriture.
@@ -79,6 +127,51 @@ Un pipeline typique :
 6. **Contrôler** les volumes, la fraîcheur, les schémas et les agrégats ; alerter si le taux de rejet ou la variation dépasse un seuil.
 
 Pour les **contrats de données**, définissez les colonnes obligatoires, les types, les plages, les valeurs autorisées, l'unicité et les règles de qualité. Les tests de pipeline doivent couvrir les cas normaux, les lignes invalides, les doublons, les valeurs nulles, les fuseaux horaires et les changements de schéma (colonne ajoutée, renommée, supprimée). Un pipeline qui échoue sur une colonne renommée est préférable à un pipeline qui produit silencieusement des zéros.
+
+### 5.2.1 Diagnostiquer un écart de totaux entre deux tables
+
+Un écart de total n'est presque jamais un bug de `sum` : c'est une différence de périmètre ou de granularité. Procédez dans un ordre stable qui isole les causes plutôt que de comparer les sommes globales. Vérifiez d'abord que le motif de filtre est le même (bornes de dates incluses/exclues, fuseau, statuts, pays), puis le nombre de lignes à chaque étape et l'unicité de la clé avant toute jointure. Une jointure `many_to_one` validée garantit qu'une ligne de gauche n'est pas multipliée, mais une clé en double à droite la fait échouer explicitement, ce qui vaut mieux qu'un doublement silencieux. Ensuite contrôlez les clés orphelines dans les deux sens : une ligne de commande dont la commande n'existe pas, ou une commande sans ligne, doit apparaître comme un écart d'appariement et non disparaître dans un `inner join`. Enfin, regardez les types et les arrondis (centimes vs euros, `float` vs `int`), les devises mélangées et les lignes nulles supprimées par un agrégat.
+
+Le script ci-dessous fait cette réconciliation en réagrégeant d'abord la table de détail à la granularité de la table de référence, puis en comparant les deux avec une jointure externe et un indicateur. La ligne orpheline `o4` remonte avec un écart de -500, exactement là où un `inner join` l'aurait fait disparaître. En production, encapsulez ce contrôle dans une fonction qui retourne un rapport (clés manquantes, doublons, deltas au-delà d'une tolérance) et testez-le avec un jeu contenant volontairement un orphelin et un montant faux.
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"order_id": ["o1", "o2", "o3"], "revenue_cents": [1000, 2000, 3000]})
+lines = pd.DataFrame({
+    "order_id": ["o1", "o1", "o2", "o3", "o4"],
+    "amount_cents": [400, 600, 2000, 3000, 500],
+})
+line_totals = lines.groupby("order_id", as_index=False)["amount_cents"].sum()
+joined = orders.merge(line_totals, on="order_id", how="outer", indicator=True)
+joined["delta_cents"] = joined["revenue_cents"].fillna(0) - joined["amount_cents"].fillna(0)
+print(f"lignes={len(joined)} hors_appariement={int((joined['_merge'] != 'both').sum())}")
+print(joined.loc[joined["delta_cents"] != 0, ["order_id", "delta_cents"]].to_dict("records"))
+```
+
+Sur de gros volumes, ce diagnostic se fait idéalement en SQL (DuckDB ou moteur de l'entrepôt) avec des `GROUP BY` et des `FULL OUTER JOIN`, et seuls les écarts sont rapatriés dans pandas pour l'enquête. Gardez le même ordre de tri ou triez explicitement les résultats avant comparaison : comparer deux agrégats dont l'ordre des clés diffère produit des faux écarts dans un diff naïf.
+
+### 5.2.2 Temps, fuseaux et journées de 23 ou 25 heures
+
+Stockez les instants en UTC (`datetime64[ns, UTC]`) et convertissez vers le fuseau métier uniquement au moment de l'affichage ou du découpage par jour local. Une journée civile en `Europe/Paris` ne dure pas toujours 24 heures : le passage à l'heure d'été supprime une heure (23 h le 29 mars 2026) et le retour à l'heure d'hiver en ajoute une (25 h le 25 octobre 2026). Si vous divisez un total quotidien par 86 400 secondes, vous surestimez ou sous-estimez le débit de 4 % environ ces jours-là ; pour un SLA ou une facturation horaire, calculez la durée réelle entre les bornes converties en UTC. De même, un événement à `23:30 UTC` le 24 décembre appartient au 25 décembre en heure de Paris (UTC+1) : grouper sur la date UTC déplace les ventes de fin de soirée vers le mauvais jour.
+
+Attention aux heures locales ambiguës lors du retour à l'heure d'hiver (02:30 peut exister deux fois, `fold=0` ou `1`) et inexistantes au printemps. Pour les agrégats, le découpage se fait en général sur l'instant UTC puis conversion de la clé de jour ; pour une règle métier « journée du magasin », fixez explicitement le fuseau et documentez le traitement des heures limites. Les opérations de conversion coûtent du CPU : convertissez une colonne entière avec `.dt.tz_convert(...)` plutôt que ligne par ligne dans une boucle Python.
+
+```python
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+paris = ZoneInfo("Europe/Paris")
+spring_start = datetime(2026, 3, 29, 0, tzinfo=paris).astimezone(timezone.utc)
+spring_end = datetime(2026, 3, 30, 0, tzinfo=paris).astimezone(timezone.utc)
+fall_start = datetime(2026, 10, 25, 0, tzinfo=paris).astimezone(timezone.utc)
+fall_end = datetime(2026, 10, 26, 0, tzinfo=paris).astimezone(timezone.utc)
+instant = datetime(2026, 12, 24, 23, 30, tzinfo=timezone.utc)
+local = instant.astimezone(paris)
+print(f"printemps_h={(spring_end - spring_start) / timedelta(hours=1):.0f}")
+print(f"automne_h={(fall_end - fall_start) / timedelta(hours=1):.0f}")
+print(f"date_utc={instant.date()} date_locale={local.date()} heure_locale={local:%H:%M}")
+```
 
 ## 5.3 TP 5 — ETL pandas, validation Pydantic et Parquet
 

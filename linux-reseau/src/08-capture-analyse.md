@@ -39,6 +39,12 @@ Les filtres BPF se combinent avec `and`, `or`, `not`, parenthèses : `src host`,
 
 **Privilèges** : la capture exige `CAP_NET_RAW` (et souvent `CAP_NET_ADMIN`). Plutôt que `sudo` pour tout, accordez la capability au binaire (`setcap cap_net_raw,cap_net_admin=eip /usr/bin/tcpdump`) ou utilisez un groupe dédié avec `dumpcap` (Wireshark). Une capture contient des données sensibles (Session cookies, identifiants en clair, télémetrie) : stockez-la dans un répertoire `0700`, chiffrez-la si elle quitte la machine, et supprimez-la après analyse.
 
+### 8.1.1 Ce que libpcap fait entre la carte et le fichier
+
+`tcpdump` ouvre une socket `AF_PACKET`, attache le filtre BPF compilé côté noyau, puis lit un tampon circulaire de paquets copiés depuis le ring de la NIC. Le filtre s'exécute **avant** la copie vers l'espace utilisateur : `tcp port 443` évite de remonter le reste, mais ne voit que les paquets arrivés jusqu'à la socket. `-s 96` tronque chaque paquet à 96 octets, assez pour IP/TCP et bien moins coûteux ; `-B` dimensionne le tampon. Si l'analyse ne suit pas le débit, libpcap compte des paquets perdus (`pcap_stats`) : ce n'est pas une preuve que le réseau les a perdus.
+
+Le mode promiscuous active `IFF_PROMISC` pour recevoir les trames non destinées sur un segment partagé ; sur un réseau commuté, le switch n'envoie que diffusions et trames pour votre MAC, sauf miroir/VLAN. Une même trame n'a ni la même forme ni le même horodatage sur `eth0` et sur le `veth` d'un conteneur. Les filtres se composent : `ip[6:2] & 0x1fff != 0` cible les fragments et `tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn` les `SYN` purs. `-Z` abandonne les privilèges après l'ouverture.
+
 ## 8.2 Lire une capture : TCP, ICMP, DNS, TLS
 
 Ouvrez la capture dans Wireshark/`tshark` pour les protocoles, mais sachez lire les lignes brutes :
@@ -62,6 +68,12 @@ Un flux TCP sain montre `SYN`, `SYN-ACK`, `ACK`, puis des segments de données a
 
 `tshark` applique des **display filters** (`-Y`) différents des filtres de capture (`-f`) : par exemple `tcp.port == 443 && tls.handshake.extensions_server_name == "example.com"`. Il peut déchiffrer TLS uniquement si vous fournissez la clé de session (`keylog_filename`, `SSLKEYLOGFILE` côté client) ; ne l'activez pas en production sans contrôle d'accès.
 
+### 8.2.1 Numéros de séquence, ACK et diagnostic des pertes
+
+TCP numérote les **octets**, pas les paquets : après un `SYN` de séquence initiale `x`, le premier octet de données porte `x+1` ; un segment de 1 448 octets `SEQ=x+1` est acquitté par `ACK=x+1+1448`. `SYN` et `FIN` consomment aussi un numéro. Wireshark affiche des numéros relatifs à partir de 0, mais `ACK = SEG.SEQ + SEG.LEN` reste la clé pour vérifier qu'aucun octet ne manque.
+
+Une **retransmission** réémet le même numéro de séquence avec les mêmes données, souvent après un `RTO` ou trois `dup ACK` ; un segment **hors séquence** porte un numéro plus élevé et est tamponné avant réassemblage, sans être forcément une perte définitive. Trois `dup ACK` (même `ACK` répété) déclenchent la retransmission rapide et les blocs SACK indiquent les plages reçues. `win=0` signifie que l'application réceptrice ne lit plus ; le pair sonde la fenêtre. Un `RST` peut venir d'un port fermé, d'un `reject` ou d'une application qui coupe ; des `SYN` répétés sans réponse signalent un `drop`, une route absente ou une MTU impossible. La *window scaling* négociée au handshake change la lecture de `win`.
+
 ## 8.3 Outils complémentaires : chemins, sockets, syscalls, noyau
 
 `mtr` combine `traceroute` et `ping` par saut ; `tracepath` découvre la PMTU ; `socat` relie des flux pour isoler un problème ; `strace` montre les appels réseau d'un processus ; `perf`/`bpftrace` attrapent des événements noyau sans capturer tout le trafic.
@@ -76,6 +88,12 @@ sudo ss -tinp state established '( sport = :9000 or dport = :9000 )'
 ```
 
 `mtr` distingue une perte locale d'une perte sur un saut intermédiaire (attention : les routeurs dépriorisent souvent ICMP). `strace` montre les `connect()`, `sendto()`, `recvfrom()`, `setsockopt()` et leurs codes d'erreur (`EAGAIN`, `ECONNREFUSED`, `ETIMEDOUT`). `bpftrace` exige le noyau avec BTF et des privilèges ; utilisez des scripts bornés et lisez la version de `bpftrace`. Ne laissez pas une sonde `kprobe` en production sans test de charge.
+
+### 8.3.1 Croiser les preuves sans se tromper de couche
+
+`strace` relie un appel système à son résultat : `ECONNREFUSED` correspond à un `RST` (port fermé ou `reject`), `ETIMEDOUT` à des `SYN` sans réponse (drop, route, MTU), et un `EAGAIN` sur `recvfrom()` à une socket non bloquante vide. Il ne voit ni les paquets perdus après émission ni le routage : corrélez avec `ss`, `tcpdump` et `ip route get`. Attention au coût de `ptrace` et à `CAP_SYS_PTRACE`/`yama.ptrace_scope`.
+
+`mtr` mesure la latence par saut ; une perte sur un routeur intermédiaire peut venir de son rate limiting ICMP alors que le trafic applicatif passe. La preuve reste la perte sur la destination et la retransmission dans la capture. `bpftrace`/`perf` observent le noyau sans copier les paquets, mais les kprobes varient selon la version et l'instrumentation coûte du CPU ; bornez les scripts et comparez à `ethtool -S` et `nstat`. Comparer deux machines exige des horloges synchronisées (NTP/chrony) ou une trace monotone locale.
 
 ## 8.4 Atelier — Réduire une panne réseau à une preuve
 

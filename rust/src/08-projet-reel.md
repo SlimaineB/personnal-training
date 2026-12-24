@@ -30,6 +30,77 @@ Un projet Rust lisible sépare **le domaine** (types et règles métier), **les 
 
 **Erreurs** : erreurs typées dans le domaine (`thiserror` ou enums manuels), contexte aux frontières (`anyhow` pour les binaires/outils, jamais pour une API de bibliothèque), conversion explicite vers les codes HTTP/exit codes, pas de panique pour une entrée utilisateur. Journalisez l'erreur avec son contexte et un identifiant de corrélation, sans secret.
 
+### 8.1.1 Workspace, direction des dépendances et frontières vérifiables
+
+Un workspace Cargo matérialise les frontières en crates : par exemple `crates/domaine` (types, règles, aucune I/O, aucune dépendance à Tokio), `crates/adaptateurs` (réseau, stockage, TLS, parseurs de transport), `crates/app` (binaire, configuration, câblage), `crates/ffi` (couche `unsafe` isolée). La règle de dépendance est unidirectionnelle : `domaine` ne connaît personne, `adaptateurs` dépend de `domaine`, `app` dépend des deux, et `ffi` est une feuille que l'on peut tester séparément. On peut alors mettre `#![forbid(unsafe_code)]` dans les crates hors FFI, restreindre leur arbre via `cargo tree -p domaine --edges normal`, et vérifier en CI qu'aucune crate de transport n'a fui dans le domaine. Le gain est autant de sûreté que de temps de compilation : une crate de domaine avec une dizaine de dépendances se teste en quelques secondes et se recompile sans reconstruire Tokio, TLS ou le pilote de base de données, alors que le binaire en embarque typiquement des centaines.
+
+L'orphan rule influence le découpage : un trait défini dans `domaine` peut être implémenté dans `adaptateurs` pour un type local à `adaptateurs` (le type est local), mais vous ne pouvez pas implémenter `serde::Serialize` pour un type de `sqlx` dans `domaine` si aucun des deux n'est local. Dans ce cas, un newtype dans l'adaptateur règle le problème et garde le type du domaine indépendant du format. Attention aux fuites d'infrastructure dans les signatures : exposer `tokio::sync::Mutex`, `sqlx::Error` ou `reqwest::Response` depuis le domaine couple les appelants au runtime et rend les tests lourds. Enfin, les features Cargo sont unifiées à l'échelle du build : activer une feature dans `app` peut modifier la compilation de `domaine` dans le même workspace, et `cargo test --workspace` peut compiler un ensemble différent de `cargo build -p app`. Le résolveur v2 et des features additives réduisent les surprises, mais testez ce que vous livrez, pas seulement la somme des crates.
+
+### 8.1.2 États invalides, typestate et taxonomie d'erreurs
+
+Le compilateur ne peut pas empêcher toutes les mauvaises utilisations si l'API expose trop d'états combinatoires. Le **typestate** encode une phase dans un paramètre de type : `Client<NonConnecte>` n'a pas de méthode `envoyer`, `authentifier(self, ...)` consomme le client non connecté et retourne un `Client<Connecte>`. Les marqueurs sont des types zéro taille (`PhantomData`), donc le coût à l'exécution est nul, et l'ordre des opérations est vérifié à la compilation :
+
+```rust
+use std::marker::PhantomData;
+
+struct NonConnecte;
+struct Connecte;
+
+struct Client<Etat> {
+    adresse: String,
+    jeton: Option<String>,
+    _etat: PhantomData<Etat>,
+}
+
+impl Client<NonConnecte> {
+    fn nouveau(adresse: &str) -> Self {
+        Self {
+            adresse: adresse.to_owned(),
+            jeton: None,
+            _etat: PhantomData,
+        }
+    }
+
+    fn authentifier(self, jeton: &str) -> Client<Connecte> {
+        Client {
+            adresse: self.adresse,
+            jeton: Some(jeton.to_owned()),
+            _etat: PhantomData,
+        }
+    }
+}
+
+impl Client<Connecte> {
+    fn envoyer(&self, requete: &str) -> String {
+        format!(
+            "{} -> {} (jeton {})",
+            self.adresse,
+            requete,
+            self.jeton.as_deref().unwrap_or("?")
+        )
+    }
+}
+
+fn main() {
+    let client = Client::nouveau("https://exemple.invalid");
+    // client.envoyer("GET /"); // ne compile pas : méthode absente sur Client<NonConnecte>
+    let client = client.authentifier("jeton-de-test");
+    assert!(client.envoyer("GET /").contains("GET /"));
+}
+```
+
+Ce motif est précieux pour un handshake, une transaction, un parseur ou une machine à états protocolaire où une transition hors séquence est un bug de sécurité. Ses coûts sont réels : les paramètres génériques envahissent les signatures et les messages d'erreur, on ne peut pas ranger des clients dans deux états dans un même `Vec` sans enum, et le dynamique (`dyn`) est difficile. Pour un état piloté par la configuration ou des entrées externes, un `enum` runtime avec validation au constructeur est plus simple et se teste plus facilement ; réservez le typestate aux invariants d'ordre critiques et exposez à la frontière un enum ou un constructeur validant.
+
+La taxonomie des erreurs mérite le même soin. Distinguez au minimum trois catégories, car leur traitement diffère :
+
+| Catégorie | Exemple | Représentation | Réponse et journal |
+|---|---|---|---|
+| Domaine | prix négatif, stock insuffisant | `enum` typée, sans détail interne | 4xx ou code de sortie dédié, message utilisateur maîtrisé |
+| Infra/dépendance | timeout base, TLS refusé, disque plein | erreur de l'adaptateur avec `source()` | 503/retry seulement si l'opération est idempotente, log avec corrélation |
+| Bug interne | invariant cassé, index hors borne | panique ou `Result` impossible à obtenir | 500, alerte, pas de retry automatique, pas de fuite de détail |
+
+Une bibliothèque expose des erreurs typées et ne doit pas imposer `anyhow` à ses appelants ; le binaire ou le handler HTTP ajoute le contexte, journalise la chaîne de causes et projette vers le protocole. Ne transformez pas `Err` en `500` indifférencié : vous perdez la distinction entre une requête invalide et une panne de dépendance, et vous poussez l'utilisateur à réessayer une requête qui ne réussira jamais. À l'inverse, ne réessayez pas une écriture non idempotente après un timeout dont vous ne savez pas si elle a abouti : soit vous utilisez une clé d'idempotence, soit vous rendez l'échec visible. Enfin, ne journalisez pas `?err` brut à la frontière s'il peut contenir un mot de passe dans une URL ou une requête SQL ; construisez un message sécurisé et gardez la cause technique dans le log interne.
+
 ## 8.2 Parsing zéro-copie et traitement de flux
 
 Pour un parseur (protocole, CSV, logs, messages binaires), délimitez les couches :
@@ -43,6 +114,14 @@ Pour un parseur (protocole, CSV, logs, messages binaires), délimitez les couche
 **Zéro-copie vs simplicité** : commencez par une version claire, mesurez, puis introduisez les vues/Cow là où le profiling montre des allocations dominantes. Un parseur zéro-copie est plus difficile à faire correctement (durées de vie, échappements, erreurs) ; gardez des tests différentiels contre une version naïve et du fuzzing. Ne conservez jamais une `&str` vers un buffer réutilisé.
 
 **Streaming et mémoire bornée** : traitez des fichiers/ensembles ligne par ligne ou par lots (`chunks`, `BufReader::lines` avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.
+
+### 8.2.1 Framing, partial reads et budget mémoire
+
+TCP est un flux d'octets : un `read` peut rendre un demi-en-tête, trois messages ou un octet du message suivant. Sans framing explicite, le parseur interprète des octets arbitraires comme des frontières et se désynchronise ; un attaquant peut exploiter cette confusion pour injecter un message ou provoquer une attente infinie. Trois familles de framing dominent : la **longueur préfixée** (un entier fixe indique la taille du corps, simple mais il faut valider la taille avant d'allouer), le **délimiteur** (ligne terminée par `\n`, CSV, protocole texte ; il faut gérer les échappements, les lignes vides et une longueur maximale), et la **taille fixe** (messages courts, mais gaspillage et évolution difficile). Un codec Tokio comme `Framed` avec `LengthDelimitedCodec` ou `LinesCodec` évite de réécrire l'état de découpage ; configurez toujours explicitement la taille maximale de trame ou de ligne, car la valeur par défaut n'est pas adaptée à votre budget mémoire.
+
+Le budget se calcule avant de choisir un codec. Si 10 000 connexions conservent chacune 16 Kio de buffer, cela fait 160 Mio rien qu'en buffers, sans compter les tâches, les structures de connexion et les buffers du noyau ; avec une limite de trame d'1 Mio et 1 000 connexions, on atteint 1 Gio. Une limite de trame ne protège donc que si le nombre de connexions simultanées est lui aussi borné (sémaphore, quota par IP, limite de tâches). Pour un grand nombre de petites requêtes, un buffer de 8 à 16 Kio et une trame maximale de quelques dizaines de Kio suffisent souvent ; pour un transfert de fichiers, préférez un flux borné ou un protocole de type `Content-Length` avec écriture en morceaux, plutôt que de charger la pièce en mémoire. Les réponses ont le même problème : `write_all` peut être partiellement effectué, et une écriture lente ne doit pas bloquer tous les clients ni accumuler des messages dans une file non bornée.
+
+Deux subtilités de concurrence frappent les adaptateurs réseau. D'abord, `read_exact` et les lectures en plusieurs morceaux ne sont pas des opérations atomiques du point de vue de l'annulation : si un timeout ou un `select!` abandonne le futur après avoir consommé une partie du flux, ces octets sont perdus pour l'appel suivant. Soit vous gardez l'état de lecture dans une structure qui survit à l'annulation, soit vous laissez la tâche de lecture propriétaire du flux et communiquez par canal, soit vous acceptez de fermer la connexion. Ensuite, une boucle qui lit des trames doit traiter tous les messages complets présents dans le buffer avant de relire (plusieurs trames par `read`), et refuser une trame de longueur nulle si elle n'a pas de sens métier, sous peine de boucle chaude ou de protocole désynchronisé. Testez avec des lectures fragmentées (un octet à la fois, `duplex`, `read_buf` aléatoire), des clients lents et des trames trop grandes. En production, instrumentez le nombre de trames rejetées, les octets bufferisés et le temps passé en attente d'un en-tête : une hausse de la mémoire par connexion ou des rejets `too large` précède souvent un incident plus grave.
 
 ### Exemple complet : parseur zéro-copie testable
 
@@ -102,7 +181,7 @@ cargo run --quiet
 cargo test --quiet
 ```
 
-La sortie de `cargo run` doit être `nom=mode valeur=prod`, et les deux tests doivent passer. Ce code n'alloue aucune `String` pour les champs : `Commande<'a>` emprunte le buffer d'entrée, et le compilateur refuse de retourner une `Commande` qui survivrait à la chaîne passée à `parser_ligne`. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipulate des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec `to_owned()` ou `String`. Pour un vrai service, remplacez `main` par un adaptateur qui lit des lignes avec `BufRead`, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez `parser_ligne` sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (`proptest`) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que `parser_ligne(format!("{nom}={valeur}"))` restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.
+La sortie de `cargo run` doit être `nom=mode valeur=prod`, et les deux tests doivent passer. Ce code n'alloue aucune `String` pour les champs : `Commande<'a>` emprunte le buffer d'entrée, et le compilateur refuse de retourner une `Commande` qui survivrait à la chaîne passée à `parser_ligne`. C'est exactement le contrat d'un parseur zéro-copie : le domaine manipule des vues tant que le buffer est vivant, et l'adaptateur (lecture fichier, socket, CLI) décide s'il doit conserver une copie avec `to_owned()` ou `String`. Pour un vrai service, remplacez `main` par un adaptateur qui lit des lignes avec `BufRead`, limite la taille de chaque ligne (par exemple 4 Kio), rejette les entrées trop longues et transforme les erreurs en réponse ou code de sortie ; gardez `parser_ligne` sans I/O pour qu'il reste testable et réutilisable. Ajoutez ensuite des tests de propriétés (`proptest`) qui vérifient qu'aucune entrée arbitraire ne provoque de panique et que `parser_ligne(format!("{nom}={valeur}"))` restitue les champs attendus. Ce petit exemple montre aussi pourquoi les lifetimes ne sont pas un obstacle : elles rendent explicite la durée de vie du buffer et empêchent une utilisation après libération, sans coût à l'exécution.
 
 ## 8.3 Réseau, concurrence et observabilité
 
@@ -114,6 +193,20 @@ La sortie de `cargo run` doit être `nom=mode valeur=prod`, et les deux tests do
 
 **Déploiement** : binaire statique ou image minimale (distroless), utilisateur non root, système de fichiers en lecture seule, limites CPU/mémoire/pids, healthchecks, arrêt propre, logs sur stdout/stderr, configuration par environnement/fichier, secrets montés et non dans l'image. Fournissez une procédure de rollback et des métriques de démarrage (version, config validée).
 
+### 8.3.1 Dimensionner la concurrence, la backpressure et l'arrêt
+
+La loi de Little donne un ordre de grandeur solide pour dimensionner un service : le nombre moyen de requêtes en vol `L` vaut le débit `λ` multiplié par le temps de séjour `W`. À 2 000 requêtes/s et 150 ms de traitement, il y a en moyenne 300 requêtes en cours ; un `Semaphore` fixé à 400 laisse 33 % de marge pour les pics et les queues. Si le débit entrant monte à 3 000/s alors que la capacité de service reste à 2 000/s, la file croît de 1 000 requêtes/s et un file non bornée finit par consommer toute la mémoire ; une file bornée transforme la saturation en refus contrôlé (503/429 avec `Retry-After`) ou en ralentissement du producteur. Le taux d'utilisation `ρ = λ × W / capacité` approche 1 quand la file explose : à 80 % de charge, le temps d'attente augmente déjà fortement, et les histogrammes de latence le montrent mieux que la moyenne. Côté CPU, si une requête consomme 2 ms de calcul et que le débit est de 2 000/s, il faut 4 cœurs à 100 % juste pour le calcul : un pool de 8 workers n'est pas un luxe, c'est la marge nécessaire aux pics et au ramasse-miettes des allocations.
+
+Les opérations bloquantes ont leur propre budget. `spawn_blocking` sort du pool async mais utilise un pool dont la taille par défaut est limitée (512 threads dans Tokio, selon configuration). Si 1 000 requêtes/s appellent une fonction C qui bloque 100 ms, il faut environ `1 000 × 0,1 = 100` threads bloquants simultanés ; à 5 000/s et 100 ms, on atteint 500 threads et le pool sature. Dans ce cas, la vraie réponse est de réduire le temps bloquant, d'augmenter un pool dédié avec borne, ou de passer par de l'I/O asynchrone, pas de lancer des threads sans limite. Pour un calcul CPU long, un pool dédié ou une file de travaux évite de voler les workers réseau qui doivent continuer à accepter et router les requêtes.
+
+L'arrêt propre suit une séquence précise : passer la sonde de readiness à échec pour retirer l'instance du load balancer, cesser d'accepter de nouvelles connexions, laisser les requêtes en cours terminer jusqu'à une échéance de drainage, puis forcer la fermeture et quitter. Dans Kubernetes, le délai de grâce est de 30 s par défaut : un drainage de 20 à 25 s laisse une marge avant le `SIGKILL`. Les requêtes en vol doivent déjà avoir leur propre budget (par exemple 2 s), sinon un client lent retient un worker pendant tout le drainage. Pour HTTP/2, la fermeture gracieuse envoie `GOAWAY` et attend la fin des flux ; pour un protocole maison, prévoyez une trame de fermeture ou un `CancellationToken` partagé. Attention aux tâches détachées : un `spawn` sans `JoinSet`, sans canal de résultat ni journal d'erreur n'est pas attendu par l'arrêt et peut disparaître au milieu d'une écriture. Les tests d'arrêt envoient `SIGTERM` sous charge, vérifient que les réponses en cours aboutissent, qu'aucune nouvelle connexion n'est acceptée et que le code de sortie est propre ; un second signal peut forcer la sortie immédiate. Enfin, l'annulation d'un `select!` ou d'un `timeout` abandonne le futur : une écriture partielle, une transaction ouverte ou un verrou doivent être nettoyés par un `Drop` correct ou rendus idempotents, sinon la reprise laisse un état incohérent.
+
+### 8.3.2 Observabilité : mesurer ce qui coûte et ce qui alerte
+
+Un service lisible en incident expose trois signaux complémentaires : des **logs structurés** avec des champs stables (`request_id`, route normalisée, statut, latence, version), des **métriques** agrégées peu cardinales (taux, erreurs, durées, saturation) et des **traces** corrélées par un identifiant propagé. Le volume se dimensionne : 3 000 requêtes/s avec deux lignes de 300 octets par requête produisent environ 1,8 Mo/s, soit 155 Go par jour avant indexation ; passer à une ligne par requête ou échantillonner les logs de debug change l'ordre de grandeur de la facture et du temps de recherche. Ne journalisez jamais les en-têtes d'autorisation, les corps de requête sensibles ou les jetons ; utilisez un identifiant de corrélation et un identifiant d'utilisateur opaque si nécessaire. En Rust, `tracing` avec `#[instrument(skip(secret))]` et des champs explicites évite les pièges du formatage libre ; vérifiez aussi que le `Debug` des structures journalisées ne contient pas de secret.
+
+La cardinalité des métriques est la principale cause d'explosion des coûts. Une métrique de latence étiquetée par route, statut et région peut avoir quelques milliers de séries, ce qui est gérable ; ajouter `user_id`, `request_id` ou une URL brute avec paramètres crée des millions de séries et fait échouer le stockage. Normalisez les routes (`/utilisateurs/{id}` plutôt que l'identifiant), bornez les valeurs des étiquettes et séparez les métriques des événements détaillés. Pour la latence, utilisez un histogramme avec des buckets adaptés à votre SLO (par exemple 5 ms à 2 s) et regardez p50, p99 et p999 ; la moyenne masque les queues. Un objectif de disponibilité à 99,9 % sur 30 jours autorise environ 43 minutes d'indisponibilité (0,001 × 43 200 minutes), et 99,95 % environ 21,6 minutes. Les alertes doivent viser les symptômes et la consommation du budget d'erreur (taux d'erreur et latence sur plusieurs fenêtres), pas seulement le CPU : un CPU élevé avec une latence normale peut être un service qui travaille bien, tandis qu'un CPU bas avec une latence qui explose signale un blocage, un verrou, une I/O ou une résolution DNS. Tracez les requêtes à un taux d'échantillonnage raisonnable (1 % en tête, conservation des erreurs en fin de chaîne si l'infrastructure le permet) et joignez l'identifiant de trace aux logs d'erreur : en incident, on veut relier la plainte utilisateur à une trace et à l'état d'une file, pas chercher dans des millions de lignes non corrélées. Journalisez aussi les paniques et les rejets de backpressure avec un compteur : ce sont souvent les premiers signes d'un problème de capacité.
+
 ## 8.4 Tests, revue et audit
 
 **Pyramide** : tests unitaires du domaine et du parseur (cas normaux, limites, erreurs), tests d'intégration du serveur (port éphémère, client réel, timeouts, arrêt), tests de propriétés (`proptest`) pour les parseurs/encodeurs (aller-retour, invariants, pas de panique), fuzzing (`cargo-fuzz`) aux frontières binaires/réseau, Miri pour les modules `unsafe`, sanitizers pour la FFI, tests de charge pour la latence/backpressure. Tests déterministes : horloge/timers injectés (`tokio::time::pause`), pas de `sleep` arbitraire, pas de dépendance à l'ordre des tests. Couverture utile (pas un objectif absolu) et tests de régression pour chaque bug.
@@ -124,11 +217,27 @@ La sortie de `cargo run` doit être `nom=mode valeur=prod`, et les deux tests do
 
 1. **Cartographier** : architecture, données sensibles, frontières de confiance, dépendances directes/transitives, zones `unsafe`/FFI, `build.rs`/proc-macros, points d'entrée réseau/fichier/CLI.
 2. **Outils** : `cargo audit`, `cargo deny check`, `cargo geiger` (si installé), `cargo tree -d`, `cargo metadata`, `cargo outdated` (information), Clippy, tests, Miri/sanitizers sur les zones concernées.
-3. **Revue manuelle ciblée** : validation des entrées, tailles/limites, crypto/RNG, secrets (`grep` ciblé, historique git, logs), permissions/déploiement, CI, gestion des erreurs/paniques, dependence `build.rs`.
+3. **Revue manuelle ciblée** : validation des entrées, tailles/limites, crypto/RNG, secrets (`grep` ciblé, historique git, logs), permissions/déploiement, CI, gestion des erreurs/paniques, dépendances et `build.rs`.
 4. **Dynamique** : fuzzing des parseurs, tests de charge/DoS (payloads profonds, grandes tailles), vérification des timeouts et de l'arrêt, observation des logs (pas de secrets).
 5. **Rapport** : constats classés par sévérité (critique/élevé/moyen/faible) avec preuve, impact, correctif, effort ; quick wins vs refontes ; plan de vérification et de suivi. Ne confondez pas absence de vulnérabilité signalée et absence de risque ; documentez les risques acceptés.
 
 Le corrigé du TP 6 (annexe E) fournit une grille de notation et un exemple de rapport.
+
+### 8.4.1 Ce que chaque test prouve, et combien il coûte
+
+Les tests unitaires du domaine et du parseur sont la base : ils sont rapides, déterministes et locally ciblés, mais ils ne voient ni la configuration, ni le réseau, ni le comportement sous charge. Les tests d'intégration du serveur, sur un port éphémère (`127.0.0.1:0`), vérifient le câblage réel, les timeouts et l'arrêt ; ils sont plus lents et doivent rester peu nombreux. Les tests de propriétés explorent des entrées générées et réduisent automatiquement un contre-exemple, ce qui est excellent pour un parseur ou un encodeur, mais ils ne valent que par l'oracle : un test qui compare l'encodeur et le décodeur de la même implémentation peut passer alors que les deux partagent le même bug. Ajoutez une implémentation de référence naïve et un test différentiel pour les formats délicats.
+
+Le fuzzing guidé par la couverture trouve des paniques, des débordements et des invariants violés sur des entrées que personne n'écrit à la main ; un fuzzer peut exécuter des milliers à des dizaines de milliers d'entrées par seconde selon le harnais, donc une nuit représente des centaines de millions d'exécutions, à condition de conserver le corpus et de le rejouer en régression. Il ne prouve pas l'absence de bug et ne trouve que ce que l'oracle exprime : si le parseur retourne une valeur fausse sans paniquer, ajoutez des assertions ou des tests de propriétés. Miri détecte l'UB, les violations d'aliasing et de provenance dans le code `unsafe`, mais il est souvent des dizaines à des centaines de fois plus lent, ignore le code C d'une FFI réelle et ne remplace pas les sanitizers (ASan/UBSan/TSan) exécutés sur des tests d'intégration. Pour un algorithme concurrent, Loom explore des entrelacements, au prix d'une explosion combinatoire : limitez le nombre de threads et d'opérations, ciblez les primitives critiques. Enfin, `cargo mutants` ou le test de mutation mesurent la qualité des assertions en modifiant le code et en vérifiant qu'un test échoue ; c'est coûteux à chaque commit, réservez-le à des modules critiques ou à des campagnes planifiées.
+
+La règle pratique est de répartir les coûts : tests unitaires et propriétés rapides à chaque PR (objectif de quelques minutes), fuzzing/Miri/sanitizers et charge en nightly ou avant release, tests de régression ajoutés pour chaque bug corrigé. Rendez les tests déterministes en injectant l'horloge (`tokio::time::pause`), en fixant les graines, en évitant les `sleep` arbitraires et en isolant les ports et répertoires temporaires. Un test qui échoue une fois sur dix en CI consomme plus de temps qu'il n'en économise : cherchez la course ou l'hypothèse sur l'ordonnancement avant de le marquer « flaky ».
+
+### 8.4.2 Revue de code : lire les frontières avant le style
+
+Une revue utile commence par la question « qu'est-ce qui a changé dans les frontières de confiance ? », pas par l'indentation. Lisez d'abord les types et signatures publics : un nouveau `pub`, un champ exposé, une erreur élargie ou un paramètre `&mut` modifient le contrat. Ensuite les points d'entrée : une entrée externe est-elle validée avant allocation ou indexation, les tailles et profondeurs sont-elles bornées, les conversions utilisent-elles `try_into` plutôt que `as`, les chemins et redirections sont-ils contrôlés ? Passez aux blocs `unsafe` et `extern "C"` : chaque bloc doit avoir un commentaire `SAFETY` qui énonce les invariants (alignement, initialisation, aliasing, durée de vie, `Send`), et la revue doit vérifier que ces invariants tiennent aussi en cas d'erreur ou de panique. Cherchez ensuite les signaux de concurrence : verrou standard tenu à travers un `.await`, tâche `spawn` sans supervision, `select!` qui annule une écriture partielle, `JoinHandle` ignoré, canal non borné, `RwLock` ou `Mutex` dans un chemin chaud.
+
+Côté dépendances, regardez le diff de `Cargo.lock`, l'arrivée d'un `build.rs` ou d'une proc-macro, l'activation d'une feature par défaut et toute modification de `.cargo/config.toml`. Une dépendance ajoutée pour économiser dix lignes de code peut valoir des centaines de milliers de lignes non auditées et un nouveau `build.rs` ; demandez pourquoi la bibliothèque standard ou une crate déjà présente ne suffit pas. Les signaux faibles dans le code applicatif méritent aussi une question : un `unwrap()` sur une valeur issue d'une entrée, un `clone()` ajouté dans une boucle chaude pour faire taire le borrow checker, un `#[allow(clippy::...)]` sans justification, un `let _ =` qui avale une erreur, un log qui ajoute un champ potentiellement sensible, une panique dans un callback FFI. Beaucoup de ces lignes compilent et passent les tests heureux ; elles ne se voient qu'en revue ou en incident.
+
+La taille de la revue compte : au-delà de quelques centaines de lignes, l'attention chute et les frontières se noient dans le bruit. Préférez des PR découpées par intention (types/domaine, adaptateur, tests, dépendances) et laissez l'outillage traiter le formatage, Clippy, l'audit et les tests pour concentrer la lecture humaine sur les invariants. Une revue de sécurité n'est pas une chasse aux fautes de style : elle doit pouvoir répondre à « quel est le pire scénario avec une entrée malveillante, un client lent ou une dépendance compromise, et où est la limite qui l'empêche ? ».
 
 ## 8.5 Vérifiez votre compréhension
 

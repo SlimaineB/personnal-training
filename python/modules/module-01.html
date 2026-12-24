@@ -627,6 +627,26 @@ build-backend = &quot;hatchling.build&quot;
 </tbody>
 </table></div>
 <p>Pour les bibliothèques, utilisez <code>uv init --lib</code> et le layout <code>src/</code>. Pour un script jetable, <code>uv init --script</code> et les dépendances inline (PEP 723) permettent un fichier autonome avec un en-tête <code># /// script</code>. Pour un monorepo, les <strong>workspaces</strong> uv déclarent plusieurs paquets dans un même lock : <code>[tool.uv.workspace] members = ["packages/*"]</code>, puis <code>uv sync --all-packages</code>. Les workspaces réduisent les versions divergentes mais ajoutent de la complexité : ne les adoptez que lorsque plusieurs paquets partagent réellement des dépendances et un cycle de release.</p>
+<h3 id="111-ce-que-uv-sync-fait-reellement-et-comment-diagnostiquer-une-resolution">1.1.1 Ce que <code>uv sync</code> fait réellement et comment diagnostiquer une résolution</h3>
+<p>La résolution et la synchronisation sont deux phases distinctes qu'il faut savoir séparer mentalement. La <strong>résolution</strong> part des contraintes de <code>pyproject.toml</code>, interroge les métadonnées de l'index, choisit une version pour chaque paquet direct et transitif, puis écrit le résultat dans <code>uv.lock</code>. Si deux contraintes sont incompatibles (par exemple <code>pydantic&gt;=2.8,&lt;3</code> dans votre projet et une bibliothèque qui exige <code>pydantic&lt;2.7</code>), la résolution échoue avant toute installation avec un graphe de dépendances expliquant le conflit. La <strong>synchronisation</strong> lit le lock et rend <code>.venv</code> conforme : elle crée ou met à jour <code>pyvenv.cfg</code>, relie l'interpréteur de base, installe les wheels dans <code>site-packages</code> en réutilisant le cache (souvent par lien physique ou reflink) et retire les paquets qui ne sont plus dans le lock.</p>
+<p>Le lock enregistre la source, les hashes des archives et des wheels, et des marqueurs (<code>sys_platform</code>, version de Python) qui donnent le même graphe sur Linux, macOS et Windows ; il peut donc contenir plusieurs entrées pour un même paquet. <code>uv sync --locked</code> échoue si le lock n'est pas cohérent avec <code>pyproject.toml</code>, <code>--frozen</code> l'utilise tel quel sans le vérifier et <code>uv run</code> synchronise implicitement par défaut. En CI, <code>--locked</code> détecte un <code>pyproject.toml</code> modifié sans <code>uv lock</code> au lieu de le corriger silencieusement ; <code>--no-sync</code> est réservé à un environnement déjà synchronisé.</p>
+<p>Pour diagnostiquer, affichez l'arbre effectif avec <code>uv tree</code>, vérifiez la cohérence avec <code>uv lock --check</code>, puis exécutez une commande sans resynchroniser pour confirmer l'environnement courant.</p>
+<pre><code class="language-bash">uv tree
+uv lock --check
+uv sync --locked --no-dev
+uv run --no-sync python -c &quot;import sys, pydantic; print(sys.prefix, pydantic.__version__)&quot;
+uv cache dir
+</code></pre>
+<p>Sous <code>uv run</code>, <code>sys.prefix</code> pointe vers le <code>.venv</code> du projet et <code>sys.base_prefix</code> vers l'interpréteur qui a servi à le créer ; hors environnement virtuel, les deux valeurs sont égales. Ce détail permet de distinguer un vrai problème de dépendance d'un simple lancement avec le mauvais interpréteur, cause fréquente de « ça marche dans mon terminal mais pas dans le job CI ». Le script suivant montre les trois informations à relever avant tout diagnostic : interpréteur, préfixes et chemins <code>site-packages</code> effectivement utilisés.</p>
+<pre><code class="language-python">import sys
+from pathlib import Path
+
+print(f&quot;executable={Path(sys.executable).name}&quot;)
+print(f&quot;prefix={Path(sys.prefix).name}&quot;)
+print(f&quot;base_prefix={Path(sys.base_prefix).name}&quot;)
+print(f&quot;venv_actif={sys.prefix != sys.base_prefix}&quot;)
+print(f&quot;site_packages={[p for p in sys.path if 'site-packages' in p or 'dist-packages' in p][:2]}&quot;)
+</code></pre>
 <h2 id="12-dependances-versions-et-reproductibilite">1.2 Dépendances, versions et reproductibilité</h2>
 <p>Déclarez des bornes raisonnables (<code>pydantic&gt;=2.8,&lt;3</code>) plutôt que des versions exactes dans <code>pyproject.toml</code>, et laissez le lock fixer les versions exactes. Pour une application déployée, le lock est la référence ; pour une bibliothèque publiée, des bornes larges mais testées évitent de bloquer les utilisateurs. Les extras (<code>[project.optional-dependencies]</code>) séparent les fonctionnalités optionnelles (par exemple <code>s3</code>, <code>dev</code>, <code>docs</code>), tandis que les groupes de dépendances (<code>[dependency-groups]</code>) sont destinés au développement et ne sont pas installés par les utilisateurs de la bibliothèque.</p>
 <p>Attention aux pièges classiques : installer un paquet avec <code>pip</code> dans le <code>.venv</code> géré par uv sans mettre à jour le lock ; modifier <code>pyproject.toml</code> à la main puis oublier <code>uv lock</code> ; committer <code>.venv/</code> ; utiliser <code>--no-sync</code> en CI et tester avec des versions différentes ; dépendre d'un index privé sans le déclarer dans <code>[[tool.uv.index]]</code> ; ou accepter une dépendance transitives sans licence compatible. Vérifiez les licences et les vulnérabilités dans la CI, et épinglez les versions de Python dans <code>.python-version</code> et dans la CI.</p>
@@ -639,10 +659,49 @@ uv run pytest
 uv build
 </code></pre>
 <p>En Docker, copiez d'abord <code>pyproject.toml</code> et <code>uv.lock</code>, installez uv, exécutez <code>uv sync --frozen --no-install-project</code>, copiez le code, puis <code>uv sync --frozen</code>. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (<code>--no-group dev</code>, <code>--no-editable</code>, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.</p>
+<h3 id="121-pourquoi-les-wheels-et-les-hashes-rendent-le-build-reproductible">1.2.1 Pourquoi les wheels et les hashes rendent le build reproductible</h3>
+<p>Un lock reproductible ne fixe pas seulement des numéros de version : il fixe aussi la provenance et l'intégrité des artefacts. Une <strong>wheel</strong> (<code>*.whl</code>) est une archive précompilée dont le nom encode l'implémentation Python, la version, l'ABI et la plateforme (<code>cp312-cp312-manylinux_2_17_x86_64</code>) ; son installation est rapide et ne nécessite pas de compilateur. Un <strong>sdist</strong> (<code>*.tar.gz</code>) contient les sources ; s'il n'existe pas de wheel compatible, uv le télécharge puis tente un build local, ce qui exige un compilateur, des en-têtes système et peut échouer ou produire un binaire différent selon la machine. C'est pour cette raison qu'un pipeline qui fonctionne sur un poste avec gcc peut échouer dans une image Docker minimale : le problème n'est pas Python mais l'absence de wheel pour la plateforme cible.</p>
+<p>Les hashes détectent une archive modifiée ou une réponse d'index inattendue ; ils ne garantissent ni l'absence de vulnérabilité, ni la qualité du paquet. Déclarez un index de confiance explicite et ne mélangez pas les sources sans règles de priorité claires. En cas de cache suspect, comparez <code>uv cache dir</code>, videz le cache concerné et relancez <code>uv sync --locked</code> ; ne désactivez pas le lock pour « que ça passe ».</p>
 <h2 id="13-outillage-integre-et-conventions-de-depot">1.3 Outillage intégré et conventions de dépôt</h2>
 <p>Un dépôt sain contient au minimum : <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>, <code>README.md</code>, un <code>.gitignore</code> excluant <code>.venv/</code>, <code>__pycache__/</code>, <code>.pytest_cache/</code>, <code>.mypy_cache/</code>, <code>.ruff_cache/</code>, <code>dist/</code> et les secrets locaux ; un dossier <code>src/&lt;paquet&gt;/</code> ; un dossier <code>tests/</code> ; un fichier de configuration de pré-commit ou des hooks CI. Les noms de paquets sont en <code>snake_case</code>, les modules aussi ; les classes en <code>PascalCase</code>, les fonctions et variables en <code>snake_case</code>, les constantes en <code>MAJ_CASE</code>. Évitez les modules fourre-tout (<code>utils.py</code>), les imports circulaires et les effets de bord à l'import.</p>
 <p><strong>ruff</strong> remplace flake8, isort, pyupgrade et une partie de pylint : lint rapide et formatage cohérent. <strong>pyright</strong> (ou mypy) vérifie les types ; commencez en mode standard sur <code>src/</code>, puis durcissez les modules critiques avec <code>strict</code>. <strong>pre-commit</strong> exécute lint, format, vérification de secrets et tests rapides avant chaque commit ; en CI, exécutez les mêmes outils pour ne pas dépendre de la discipline locale. <strong>pytest</strong> reste le standard de test, mais <code>unittest</code> de la bibliothèque suffit pour des scripts sans dépendance.</p>
 <p>Un point d'entrée déclaré dans <code>[project.scripts]</code> permet d'installer une commande (<code>order-pipeline</code>) qui appelle une fonction <code>main()</code>. La fonction <code>main()</code> doit être mince : parser les arguments, charger la configuration, appeler la logique métier, gérer les erreurs et retourner un code de sortie. Le module <code>cli.py</code> ne contient pas la logique de calcul ; il l'orchestre. Cette séparation facilite les tests et permet de réutiliser le pipeline depuis une API, un job ou un notebook.</p>
+<h3 id="131-ce-que-fait-linterpreteur-au-moment-dun-import">1.3.1 Ce que fait l'interpréteur au moment d'un import</h3>
+<p>Un <code>import</code> n'ouvre pas le fichier à chaque fois : Python cherche d'abord le nom dans <code>sys.modules</code>, un cache de modules déjà chargés. S'il n'y est pas, il parcourt <code>sys.meta_path</code> (dont le <code>PathFinder</code> standard), inspecte <code>sys.path</code> dans l'ordre, puis exécute le module une seule fois et l'inscrit dans <code>sys.modules</code>. C'est pour cela qu'un module qui lit une variable d'environnement ou ouvre une connexion au niveau supérieur ne le fait qu'une fois par processus, et que modifier un fichier pendant l'exécution ne change pas l'objet déjà importé sans <code>importlib.reload</code>. En contrepartie, un import circulaire ou un effet de bord à l'import crée des états partiels difficiles à reproduire en test. Le layout <code>src/</code> protège aussi de la collision entre le dossier courant et le paquet installé : sans lui, <code>python</code> peut importer un dossier local homonyme au lieu de la distribution. Les fichiers <code>__pycache__/*.pyc</code> contiennent du bytecode indexé par version de Python et invalidé selon la date et la taille de la source ; ne les versionnez pas et ne les copiez pas entre environnements.</p>
+<p>Le script suivant matérialise le cache <code>sys.modules</code> : après modification du fichier sur disque, un nouvel <code>import</code> renvoie le même objet, et seul un <code>reload</code> relit la source. Il montre aussi l'origine résolue par l'importeur, information précieuse quand un paquet installé masque un module local.</p>
+<pre><code class="language-python">import importlib
+import importlib.util
+import sys
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    pkg = root / &quot;demo_pkg&quot;
+    pkg.mkdir()
+    (pkg / &quot;__init__.py&quot;).write_text(&quot;VERSION = 'v1'\n&quot;, encoding=&quot;utf-8&quot;)
+    (pkg / &quot;mod.py&quot;).write_text(&quot;VALUE = 1\n&quot;, encoding=&quot;utf-8&quot;)
+    sys.path.insert(0, str(root))
+    try:
+        first = importlib.import_module(&quot;demo_pkg.mod&quot;)
+        spec = importlib.util.find_spec(&quot;demo_pkg.mod&quot;)
+        assert spec is not None and spec.origin is not None
+        origin = Path(spec.origin).relative_to(root).as_posix()
+        (pkg / &quot;mod.py&quot;).write_text(&quot;VALUE = 2\n&quot;, encoding=&quot;utf-8&quot;)
+        cached = importlib.import_module(&quot;demo_pkg.mod&quot;)
+        valeur_cachee = cached.VALUE
+        reloaded = importlib.reload(cached)
+        print(f&quot;origine={origin} meme_objet={first is cached}&quot;)
+        print(f&quot;valeur_cachee={valeur_cachee} apres_reload={reloaded.VALUE}&quot;)
+    finally:
+        sys.path.remove(str(root))
+        sys.modules.pop(&quot;demo_pkg.mod&quot;, None)
+        sys.modules.pop(&quot;demo_pkg&quot;, None)
+</code></pre>
+<p>En cas de conflit d'import, <code>python -c "import module; print(module.__file__)"</code> et <code>sys.path</code> disent immédiatement quel fichier est chargé ; un paquet installé en mode éditable pointe vers <code>src/</code> via un fichier <code>.pth</code> ou un finder PEP 660, donc après ajout d'un nouveau module il faut parfois relancer l'outil ou invalider les caches.</p>
+<h3 id="132-du-build-backend-a-la-wheel-verifier-lartefact-reel">1.3.2 Du build backend à la wheel : vérifier l'artefact réel</h3>
+<p><code>uv build</code> ne compile pas votre code Python en binaire : il crée un environnement de build isolé, installe le backend déclaré dans <code>[build-system]</code> (par exemple <code>hatchling</code>), puis lui demande de produire une <strong>wheel</strong> et un <strong>sdist</strong>. La wheel est une archive ZIP contenant les modules du paquet, les métadonnées <code>*.dist-info/METADATA</code>, les dépendances, le <code>RECORD</code> avec les hashes et les points d'entrée générés depuis <code>[project.scripts]</code>. Le sdist contient les sources et doit pouvoir être reconstruit dans un environnement propre ; c'est lui qui vérifie que les fichiers non Python (templates, SQL, données) sont bien déclarés dans le paquet. Un backend qui n'inclut pas un dossier de données produit une wheel qui passe les tests depuis le dépôt mais échoue une fois installée : testez toujours <code>uv build</code> puis <code>uv pip install dist/*.whl</code> dans un <code>.venv</code> neuf.</p>
+<p>Les métadonnées de version et de compatibilité comptent autant que le code. <code>requires-python = "&gt;=3.11"</code> empêche <code>uv sync</code> d'installer le projet sur Python 3.10 ; une dépendance qui n'a pas de wheel pour la plateforme cible déclenche un build source, source d'échecs en CI. <code>version</code> doit être statique ou dérivée d'un fichier unique avec le plugin de version du backend, jamais recopiée à la main dans plusieurs fichiers. Pour un monorepo, chaque paquet du workspace produit sa propre wheel et ses versions doivent rester cohérentes. Enfin, vérifiez le contenu de l'artefact (<code>unzip -l dist/*.whl</code>) avant publication : un fichier <code>*.pyc</code>, un <code>.env</code> ou un secret embarqué dans le paquet ne se répare pas après publication, il faut révoquer le secret et publier une nouvelle version.</p>
 <h2 id="14-tp-1-initialiser-un-projet-uv-et-une-cli-minimale">1.4 TP 1 — Initialiser un projet uv et une CLI minimale</h2>
 <p><strong>Objectif</strong> : créer un projet <code>task-cli</code>, ajouter une commande, comprendre le lock et exécuter un premier script typé.</p>
 <p><strong>Étape 1 — commandes</strong> :</p>

@@ -37,6 +37,14 @@ Un dashboard de service typique contient : disponibilité et budget d'erreur, ta
 
 Les dashboards doivent être **du code** : JSON ou configuration versionnée dans Git, revue, générée ou déployée par un pipeline. Évitez les modifications manuelles non tracées, qui divergent entre environnements et disparaissent à la reconstruction. Les variables de tableau de bord (service, env, région) réduisent le nombre de dashboards à maintenir.
 
+### 6.1.1 Densité, distributions et coût de lecture
+
+Un dashboard se juge à la vitesse avec laquelle un ingénieur réveillé à 3 h trouve la réponse, pas au nombre de panneaux. La première rangée doit tenir en un écran : disponibilité et budget d'erreur, débit, erreurs, latence, saturation, alertes actives et déploiements récents. Les panneaux suivants servent au diagnostic et doivent conserver la variable de service et la plage temporelle quand on clique : un lien de drilldown qui perd le filtre force à refaire le tri pendant l'incident.
+
+Les moyennes et les seuls p50/p95/p99 cachent parfois la forme de la distribution. Sur 1 000 requêtes dont 950 à 100 ms et 50 à 3 s, la moyenne vaut `(950 × 0,1 + 50 × 3) / 1000 = 245 ms`, le p50 vaut 100 ms et le p95 tombe à 3 s : un p50 rassurant masque une queue lente. Un heatmap des buckets d'histogramme montre si la distribution est bimodale, si une route précise dérive ou si la latence a changé de mode après un déploiement ; le quantile indique l'impact, le heatmap indique où creuser. De même, un panneau qui agrège `sum by (service, code)` évite de tracer 20 000 séries de pods et de rendre la requête lente au moment où l'on en a le plus besoin.
+
+Le coût de lecture est réel : 30 panneaux rafraîchis toutes les 5 secondes sur 24 heures interrogent le moteur en continu, alors qu'un rafraîchissement à 30 ou 60 secondes et une plage par défaut de 1 h ou 6 h suffisent. Limitez `max_data_points`, pré-calculez les ratios avec des recording rules et affichez un panneau de fraîcheur des données. Un dashboard entièrement vert peut aussi mentir par filtre : mauvaise variable `env`, division par un dénominateur vide, métrique absente ; vérifiez que les panneaux affichent « pas de données » plutôt qu'un zéro trompeur, et testez le dashboard sur un incident connu en recette.
+
 ## 6.2 Alerting : symptômes, SLO et Alertmanager
 
 Une bonne alerte primaire est généralement **basée sur un symptôme** : erreurs élevées, latence dégradée, indisponibilité d'un parcours, budget d'erreur consommé trop vite, ou absence de données quand on attend un heartbeat. Les alertes basées sur les causes (CPU, mémoire, redémarrage) sont utiles en **capacité** ou en **avertissement**, mais ne doivent pas réveiller l'astreinte sauf si elles annoncent une panne imminente et actionnable. Un disque à 85 % peut être un ticket ; un disque qui sera plein dans une heure est une page.
@@ -66,6 +74,53 @@ Les champs `group_wait`, `group_interval` et `repeat_interval` contrôlent le br
 
 Les **[runbooks]** contiennent : symptôme, impact utilisateur, métriques et logs à consulter, hypothèses fréquentes, étapes de diagnostic, actions de remédiation, rollback, escalade, et critères de résolution. Un runbook sans commandes testées est une checklist inutile. Les alertes peuvent inclure un lien direct vers le runbook et le dashboard filtré sur le service concerné.
 
+### 6.2.1 Burn rate : calculer les seuils au lieu de les deviner
+
+Pour un SLO de 99,9 % sur 30 jours, le budget est de 0,1 % de 720 heures, soit 43,2 minutes. Le burn rate est le rapport entre le taux d'échec observé et le taux d'échec autorisé : à 1 % d'erreurs il vaut `1 % / 0,1 % = 10`, à 100 % d'erreurs il vaut 1 000. La part du budget consommée par une fenêtre est `burn_rate × durée_fenêtre / durée_SLO`. Un burn de 14,4 pendant 1 heure consomme `14,4 × 1 / 720 = 2 %` du budget mensuel ; un burn de 6 pendant 6 heures en consomme `6 × 6 / 720 = 5 %` ; un burn de 1 pendant 3 jours en consomme 10 %. Les seuils usuels ne sont donc pas arbitraires : ils transforment une vitesse d'épuisement en délai de réaction. Pour un SLO de 99,95 %, le budget tombe à 21,6 minutes et un burn de 14,4 correspond à `14,4 × 0,0005 = 0,72 %` d'erreurs observées, pas 1,44 %.
+
+```yaml
+groups:
+  - name: checkout-slo
+    rules:
+      - alert: CheckoutHighErrorBurn
+        expr: |
+          (
+            sum(rate(http_requests_total{service="checkout",code=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{service="checkout"}[5m]))
+          ) > (14.4 * 0.001)
+          and on()
+          (
+            sum(rate(http_requests_total{service="checkout",code=~"5.."}[1h]))
+            /
+            sum(rate(http_requests_total{service="checkout"}[1h]))
+          ) > (14.4 * 0.001)
+          and on()
+          (
+            sum(rate(http_requests_total{service="checkout"}[5m])) > 10
+          )
+        for: 2m
+        labels:
+          severity: page
+          service: checkout
+        annotations:
+          summary: "Burn rate eleve sur checkout"
+          runbook_url: "https://runbooks.example/checkout-high-errors"
+          dashboard_url: "https://grafana.example/d/checkout?var-service=checkout"
+```
+
+Trois détails changent le comportement de cette règle. Le ratio est calculé en agrégeant d'abord numérateur et dénominateur, sinon une instance à faible trafic pèse autant qu'une instance à fort trafic. Les deux fenêtres sont combinées par ET : une erreur isolée crée une condition vraie quelques secondes sans satisfaire la fenêtre longue, et `for: 2m` ajoute une confirmation. Enfin, le garde-fou de volume évite de réveiller pour une seule erreur sur dix requêtes ; à 10 requêtes par seconde sur 5 minutes, on a 3 000 événements et un taux de 1,44 % représente environ 43 erreurs, ce qui est significatif, alors qu'à 0,1 requête par seconde une erreur suffit à franchir le ratio. Le dénominateur doit inclure tous les événements valides, y compris les timeouts, et exclure les mêmes sondes de santé que le SLO.
+
+Une alerte basée sur un SLO n'est utile que si son propriétaire sait quoi faire. Pour chaque palier, écrivez l'action attendue : vérifier le changement récent, basculer le trafic, désactiver une fonctionnalité, ouvrir un incident. Un `severity: page` pour un burn lent use l'astreinte sans urgence ; inversement, un ticket pour une panne aiguë retarde la réponse. Testez les seuils sur l'historique de production : rejouez les incidents passés et vérifiez combien de pages ils auraient produites et combien de faux positifs ils auraient générés.
+
+### 6.2.2 Lire et tester une configuration Alertmanager
+
+Le routage est un arbre : la première route dont les matchers sont vrais l'emporte, sauf si elle porte `continue: true`, qui poursuit l'évaluation des routes suivantes. Une route large placée en premier avale donc les routes spécifiques ; une route sans receveur ni `continue` peut aussi masquer une alerte. Les matchers d'une même route se combinent par ET, et les regex sont ancrées : `service=~"api"` ne correspond pas à `api-v2`. Utilisez un receveur vide dédié pour les alertes volontairement ignorées plutôt qu'un faux receveur, et gardez un receveur par défaut qui aboutit à une boîte surveillée.
+
+`group_wait` retarde le premier envoi d'un nouveau groupe pour laisser d'autres alertes le rejoindre ; `group_interval` s'applique entre deux lots d'un groupe déjà notifié ; `repeat_interval` rappelle une alerte toujours active. Augmenter `repeat_interval` réduit le bruit mais peut faire oublier une panne prolongée ; un `repeat_interval` trop court transforme une panne de 2 heures en dizaines de rappels. Dans une inhibition, les labels listés dans `equal` doivent exister des deux côtés et avoir la même valeur : si `service` manque sur la cible, l'inhibition ne s'applique pas. Vérifiez donc les labels ajoutés par les règles et par `alert_relabel_configs`.
+
+En haute disponibilité, plusieurs Alertmanager partagent silences et journal de notifications par gossip : un cluster mal appairé peut produire des doublons ou perdre un silence créé sur un autre réplica. Contrôlez `alertmanager_cluster_peers_*`, `alertmanager_notifications_failed_total` et testez la chaîne complète avec `amtool check-config`, `amtool config routes test --config.file=... severity=page service=api` et un webhook de test. Testez aussi les cas limites : alerte sans label `service`, silence expiré, inhibition source qui se résout avant la cible. Une règle YAML valide n'est pas une règle qui notifie la bonne personne.
+
 ## 6.3 Astreinte, incident et postmortem
 
 Une astreinte soutenable repose sur : une rotation claire (primaire/secondaire), un budget de pages par équipe, des alertes réellement actionnables, un accès fiable aux outils, une passation écrite, et un droit à l'erreur. Les métriques d'astreinte à suivre : pages par nuit et par semaine, ratio d'alertes acquittées sans action, temps d'acquittement, temps passé sur incident, incidents répétés. Si une alerte se déclenche plus de quelques fois par semaine sans action, elle doit être corrigée ou supprimée.
@@ -73,6 +128,14 @@ Une astreinte soutenable repose sur : une rotation claire (primaire/secondaire),
 Pendant un incident, adoptez une structure simple : un **commandant d'incident** qui coordonne et décide, un **responsable communication** qui informe les parties prenantes, des **opérations techniques** qui investiguent et agissent. Ouvrez un canal dédié, notez la chronologie, annoncez les changements et les hypothèses, et évitez que tout le monde parle en même temps. La communication doit être factuelle : impact, services touchés, début, mesures en cours, prochaine mise à jour. Ne promettez pas de délai de résolution que vous ne pouvez pas tenir.
 
 Après l'incident, rédigez un **postmortem sans blâme** : résumé, impact (utilisateurs, revenus, conformité), chronologie, causes contributives, ce qui a bien fonctionné, ce qui a manqué, actions préventives avec propriétaire et échéance. Les causes contributives sont multiples : un déploiement, une configuration, une alerte manquante, une procédure ambiguë, une dépendance, une charge. Le postmortem doit être partagé, pas enterré, et les actions doivent être suivies dans un outil visible. Un incident sans action est un incident qui se reproduira.
+
+### 6.3.1 Mesurer l'astreinte, structurer la passation et juger un postmortem
+
+Une astreinte soutenable se pilote avec quelques ratios, pas avec une impression. Pour une équipe de 6 ingénieurs à 15 pages par semaine, cela fait 2,5 pages par personne et par semaine ; si 30 % tombent hors heures ouvrées, environ 4,5 pages nocturnes ou de week-end pour l'équipe. Si la moitié de ces pages ne conduit à aucune action, le bruit devient un risque : les gens coupent les notifications ou acquittent machinalement. Suivez le nombre de pages par rotation, la proportion actionnable, le délai d'acquittement, le taux d'escalade et le temps passé sur incident. Fixez une cible de qualité (par exemple moins de 5 pages par semaine et plus de 80 % actionnables) et corrigez les alertes qui la ratent lors de la revue d'astreinte.
+
+La passation est un artefact court et daté : incidents ouverts, silences actifs avec leur date d'expiration, risques connus, changements planifiés, actions de postmortem en retard et liens vers les tableaux de bord. « Regarde Slack » n'est pas une passation. Faites-la à l'écrit avant la relève et prévoyez une escalade vers un secondaire joignable ; en cas d'incident majeur, le commandant d'incident coordonne et décide sans déboguer lui-même, ce qui l'empêche de tomber dans le tunnel d'une seule hypothèse. Un scribe horodate les décisions et les changements de piste, y compris les hypothèses écartées, car elles manquent souvent au postmortem.
+
+Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.
 
 ## 6.4 TP 6 — Règles d'alerte et simulation d'astreinte
 

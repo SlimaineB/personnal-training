@@ -16,7 +16,7 @@ Le **monitoring** répond à des questions connues à l'avance : le service rép
 
 Un **SLI** (*Service Level Indicator*) est une mesure quantitative de l'expérience ou de la santé d'un service : proportion de requêtes réussies, latence au p99, fraîcheur d'une donnée, taux de tickets traités correctement. Un **SLO** (*Service Level Objective*) est la cible interne que l'équipe s'engage à tenir sur une fenêtre (par exemple 99,9 % de disponibilité sur 30 jours glissants). Un **SLA** (*Service Level Agreement*) est un contrat externe avec des conséquences commerciales ; il doit être moins strict que le SLO interne pour laisser une marge de manœuvre. Le **budget d'erreur** est le complément du SLO : à 99,9 %, on peut échouer 0,1 % du temps. Il transforme la fiabilité en une ressource que l'on dépense, que l'on surveille et que l'on arbitre face à la vitesse de livraison.
 
-Les signaux se choisissent selon la question : les **golden signals** (latence, trafic, erreurs, saturation) décrivent un service ; la méthode **USE** (utilisation, saturation, erreurs) décrit une ressource ; la méthode **RED** (rate, errors, duration) décrit une requête ou une API. Le piège fréquent est d'alerter sur la cause (CPU à 90 %) sans savoir si l'utilisateur souffre, ou d'alerter sur un symptôme sans avoir les signaux de la ressource pour diagnostiquer. Le module construit ce vocabulaire avant d'aborder les métriques et les outils.
+Les signaux se choisissent selon la question : les **golden signals** (latence, trafic, erreurs, saturation) décrivent un service ; la méthode **USE** (utilisation, saturation, erreurs) décrit une ressource ; la méthode **RED** (rate, errors, duration) décrit une requête ou une API. Le piège fréquent est d'alerter sur la cause (CPU à 90 %) sans savoir si l'utilisateur souffre, ou d'alerter sur un symptôme sans avoir les signaux de la ressource pour diagnostiquer. L'exploitation enchaîne **détecter**, **diagnostiquer**, **rétablir** et **apprendre**. Le monitoring raccourcit la détection, les logs, traces et corrélations le diagnostic, les runbooks le rétablissement, les postmortems suivis la récidive. Ajouter des dashboards n'améliore donc pas le MTTR si personne ne sait quelle décision prendre.
 
 ## 1.1 La fiabilité se définit du point de vue de l'utilisateur
 
@@ -35,6 +35,12 @@ Quelques notions structurent le raisonnement :
 
 La disponibilité se décline souvent en « nines » : 99 % autorise environ 7 h 18 de panne par mois, 99,9 % environ 43 min, 99,99 % environ 4 min 22, 99,999 % environ 26 s. Ces chiffres ne sont pas une promesse marketing : ils doivent être calculés par service, par fenêtre et par parcours. Un service critique peut avoir plusieurs SLO (disponibilité, latence, fraîcheur) et des dépendances qui rendent ces cibles plus difficiles à tenir qu'elles n'en ont l'air.
 
+La cible dépend de l'unité et de la fenêtre : 99,9 % sur 30 jours (720 heures) autorise 43,2 minutes d'indisponibilité, contre 129,6 minutes sur 90 jours ; sur 10 millions de requêtes mensuelles, cela autorise 10 000 échecs. Une panne brève à fort trafic pèse sur le budget « requêtes », une panne nocturne à faible trafic sur le budget « temps » : choisissez l'unité qui reflète l'expérience réelle. De même, le MTTD mesure le délai entre début d'impact et détection, tandis que le temps de rétablissement court jusqu'à la fin de l'impact : sur un incident de 45 minutes détecté en 12 minutes et corrigé à 40 minutes, le MTTD vaut 12 minutes et l'impact total 45 minutes.
+
+### 1.1.1 Du temps mesuré au parcours perçu
+
+Un SLI mesuré côté serveur ignore les utilisateurs bloqués avant l'application (DNS, certificat, équilibreur) ou ceux qui reçoivent une réponse incomplète. Les compensations brouillent la mesure : un client qui réessaie transforme deux échecs en succès perçu, un cache CDN qui sert une donnée vieille de dix minutes renvoie 200 alors que la base est en panne. Le SLI doit préciser le code, la **fraîcheur** et le contenu attendus. On croise donc un SLI temporel (part du temps où le service est sain) et un SLI événementiel (part de requêtes ou parcours réussis), le second reflétant mieux l'impact par utilisateur.
+
 ## 1.2 SLI, SLO, SLA : écrire des objectifs utiles
 
 Un bon SLI est **défini précisément** : quel événement est « bon », sur quel ensemble d'événements, sur quelle fenêtre, avec quelle source de données. Par exemple : « proportion de requêtes HTTP `POST /orders` répondant en moins de 500 ms avec un code 2xx ou 3xx, mesurée par le proxy d'entrée sur 5 minutes ». Ce n'est pas « le service est disponible ». L'ensemble des requêtes doit inclure les échecs de connexion, les timeouts et les erreurs applicatives ; exclure les requêtes des sondes synthétiques fausse la mesure si elles masquent une panne réelle.
@@ -46,6 +52,10 @@ Un **SLA** est un contrat externe : il définit les engagements, les exclusions,
 > **Piège — le SLO qui ment**
 > Un SLO calculé sur les seules requêtes reçues par l'application ignore les utilisateurs qui n'arrivent jamais à se connecter (DNS, TLS, load balancer, réseau). Un SLO qui exclut les timeouts, les erreurs 5xx ou les réponses lentes transforme le tableau de bord en illusion. Mesurez au point où l'utilisateur rencontre le service, ou combinez plusieurs points de mesure.
 
+### 1.2.1 Dérouler un SLI jusqu'à la formule
+
+Un SLI se rédige comme une formule : **événement bon**, **population**, **source**, **fenêtre**. Exemple : « parmi les `POST /orders` reçues par le proxy (population), celles qui répondent en 2xx/3xx en moins de 800 ms (événement bon), sur 28 jours glissants, hors sondes de santé et trafic de test ». On calcule `SLI = bons_événements / événements_valides` sur des compteurs ou histogrammes, jamais sur une moyenne de moyennes. Exclure les timeouts du dénominateur est une erreur : une requête sans réponse est un échec. Définissez l'unité logique (une commande avec deux tentatives compte une fois) pour que les retries ne masquent pas la dégradation. Pour fixer la cible, mesurez la fiabilité sur 30 à 90 jours, puis retenez une valeur légèrement plus exigeante mais atteignable avec l'architecture et l'astreinte actuelles.
+
 ## 1.3 Budget d'erreur et politique d'erreur
 
 Le budget d'erreur se calcule simplement : pour un SLO de 99,9 % sur une fenêtre donnée, 0,1 % des événements (ou du temps) peut échouer. Si un service traite 10 millions de requêtes par mois, le budget est de 10 000 requêtes échouées. Si le SLO porte sur le temps, 30 jours représentent 43 200 minutes, et 0,1 % correspond à 43,2 minutes d'indisponibilité. Le budget doit être suivi par service et par SLI ; un service peut avoir consommé tout son budget de latence sans avoir perdu en disponibilité.
@@ -53,6 +63,10 @@ Le budget d'erreur se calcule simplement : pour un SLO de 99,9 % sur une fenêtr
 Le **burn rate** mesure la vitesse de consommation du budget : un burn rate de 1 consomme exactement le budget sur la fenêtre du SLO ; un burn rate de 10 le consomme en un dixième de la fenêtre. Les alertes multi-fenêtres (par exemple 2 % du budget en 1 heure et 5 % en 6 heures) détectent à la fois les pannes aiguës et les dégradations lentes, avec moins de bruit qu'un seuil fixe. Pour un SLO de 99,9 % sur 30 jours, un burn rate de 14,4 sur 1 heure consomme un peu plus de 2 % du budget mensuel ; les multiplicateurs dépendent de la fenêtre et du niveau de confiance choisi.
 
 La **politique d'erreur** est ce qui rend le budget utile : quand le budget est épuisé ou qu'un burn rate critique est atteint, on ralentit les changements non urgents, on priorise la fiabilité, on revoit les alertes et on planifie un postmortem. Cette politique doit être écrite, approuvée par la direction et connue des équipes ; sinon le budget reste un chiffre décoratif. Elle doit aussi prévoir des exceptions (incident de sécurité, obligation légale, correction critique) et la manière de les documenter.
+
+### 1.3.1 Relier burn rate, fenêtre et nombre d'erreurs
+
+Le burn rate se convertit en échecs : pour 10 millions de requêtes mensuelles à 99,9 %, le budget est de 10 000 échecs sur 720 heures, soit 13,9 par heure à burn rate 1. Un burn rate de 14,4 pendant 1 heure produit ~200 échecs (2 % du budget) ; un burn rate de 6 pendant 6 heures en produit 500 (5 %). Le seuil se déduit du budget accepté : `burn_rate = part_du_budget × (fenêtre_SLO / fenêtre_alerte)`. On combine deux fenêtres par ET (5 min et 1 h) pour ignorer les pics isolés sans retarder une vraie panne. Affichez le nombre d'échecs et le volume près du ratio : deux erreurs sur dix requêtes donnent un ratio énorme mais non significatif sur un trafic faible. La politique d'erreur associe enfin des actions aux paliers de budget restant (gel des changements non critiques, puis gel hors fiabilité et sécurité), avec exceptions documentées et recalcul après incident.
 
 ## 1.4 Choisir les signaux : golden signals, USE et RED
 
@@ -69,11 +83,17 @@ La méthode **USE** complète la vision ressource : pour chaque ressource (CPU, 
 
 Il faut aussi mesurer les **événements de changement** : déploiements, migrations, changements de configuration, bascule de trafic. Ils expliquent une grande partie des incidents et doivent être visibles sur les tableaux de bord et corrélés avec les alertes. Les métriques métier (commandes, paiements, tickets, fichiers traités) sont souvent les meilleurs signaux de bout en bout, car elles détectent les pannes silencieuses que les métriques techniques ne voient pas.
 
+### 1.4.1 Symptôme, cause et capacité : qui réveille qui
+
+Un **signal de symptôme** (latence, erreurs, échec de parcours, budget) décrit l'impact et justifie une page. Un **signal de cause** (CPU, mémoire, pool, disque, dépendance) explique le pourquoi et ne réveille que s'il annonce une panne imminente et actionnable. Un **signal de capacité** (tendance, temps avant saturation, quota) se traite en ticket. Dans une file, profondeur et temps d'attente augmentent avant le p99 : ce sont des signaux avancés ; erreurs et p99 sont retardés et confirment l'impact. Une chute de 30 % des commandes par rapport à la même heure la semaine précédente révèle enfin un paiement cassé alors que les codes HTTP restent verts. Le diagnostic remonte cette chaîne sans quitter le tableau de bord : quel signal a dérivé d'abord, quelle ressource s'est saturée, quel changement coïncide.
+
 ## 1.5 TP 1 — Définir SLI, SLO et politique d'erreur
 
 **Objectif** : calculer des SLI, un budget d'erreur et un burn rate sur des données de production synthétiques, puis proposer une politique d'erreur.
 
 Le script suivant simule 30 jours de requêtes par minute (43 200 points), avec un trafic variable, un taux d'erreur de base, un incident de 3 heures au jour 12 et quelques ralentissements. Il calcule la disponibilité, la latence sous 500 ms, le budget d'erreur et le burn rate sur les dernières 6 heures.
+
+Lecture : le budget est calculé sur le volume (`total × 0,001`), et le burn rate de la fenêtre est rapporté à la fenêtre de 30 jours : `burn = 0,73` signifie un rythme inférieur au rythme d'épuisement, pas un pourcentage du budget. `consomme_budget_6h` fait la conversion en fraction du budget mensuel.
 
 ```python
 import random

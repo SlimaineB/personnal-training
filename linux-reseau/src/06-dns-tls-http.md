@@ -45,6 +45,12 @@ dig +norecurse @a.iana-servers.net example.com A
 
 **Pièges** : un cache local (systemd-resolved, navigateur, résolveur applicatif) peut masquer un changement DNS ; `dig` interroge un serveur précis et ne prouve pas ce que voit l'application ; un `search` multiple et `ndots` élevé peuvent transformer un nom court en plusieurs requêtes ; les conteneurs Kubernetes ont un `ndots:5` et des suffixes `svc.cluster.local` qui expliquent des résolutions lentes.
 
+### 6.1.1 Anatomie d'une résolution récursive et rôle du cache
+
+Un résolveur **récursif** fait le travail pour le client : il demande au serveur racine la délégation du TLD (`NS`, parfois avec des enregistrements « glue »), interroge le serveur du TLD qui délègue le domaine, puis le serveur faisant autorité qui répond `A`/`AAAA`. Le client est un simple **stub** : une requête récursive, une réponse finale. Les serveurs racine sont répliqués par anycast sous une même adresse.
+
+Chaque réponse porte un **TTL** que le résolveur décrémente en cache ; une réponse négative (`NXDOMAIN`/`NODATA`) suit le `minimum` du `SOA` pour éviter de marteler les autorités. Les requêtes voyagent en UDP ; si la réponse est trop grande, le bit `TC` force un nouvel essai en TCP, et EDNS0 annonce une taille de buffer (souvent 1232 octets contre la fragmentation). `resolv.conf` essaie les résolveurs séquentiellement avec `timeout`/`attempts`, et `systemd-resolved` gère un DNS par lien avec des domaines de routage (`~corp.example`). Avec `ndots:5`, un nom sans point final déclenche d'abord les suffixes de `search`, ce qui multiplie les requêtes avant le FQDN absolu.
+
 ## 6.2 TLS : identité, chiffrement et vérification
 
 TLS protège l'intégrité et la confidentialité d'une connexion et authentifie le serveur par un certificat. Le client vérifie que le certificat est signé par une autorité de confiance (`/etc/ssl/certs`), que le nom demandé figure dans le `subjectAltName` (SAN) et que la date de validité est bonne. Le **SNI** permet à un serveur d'héberger plusieurs noms sur une même IP ; l'**ALPN** négocie le protocole applicatif (`h2`, `http/1.1`). TLS 1.3 réduit le handshake à un aller-retour (0-RTT possible mais avec des risques de rejeu).
@@ -58,6 +64,12 @@ openssl x509 -in /etc/ssl/certs/ca-certificates.crt -noout -subject -issuer 2>/d
 Dans la sortie de `s_client`, vérifiez `Verify return code: 0 (ok)`, `protocol`, `cipher`, `ALPN protocol` et la chaîne de certificats. Un certificat auto-signé échoue à la vérification sauf si sa CA est ajoutée explicitement (`--cacert` ou `SSL_CERT_FILE`). Ne désactivez pas la vérification en production (`curl -k`, `verify=False`) : cela masque une attaque par homme du milieu et empêche de détecter une expiration.
 
 **mTLS** ajoute un certificat client : le serveur demande et vérifie un certificat côté client. C'est utile pour les communications entre services et zéro confiance, mais il faut gérer la distribution, la rotation et la révocation (CRL/OCSP, ou certificats courts avec SPIFFE/SPIRE). Le nom du serveur peut différer de l'hôte contacté : vérifiez le SAN et utilisez `--resolve` ou un fichier `--connect-to` pour tester sans modifier `/etc/hosts`.
+
+### 6.2.1 TLS 1.3, chaîne de confiance et modes d'échec
+
+En TLS 1.3, le client envoie un `ClientHello` avec versions, part de clé éphémère (`key_share`), SNI et ALPN ; le serveur répond `ServerHello` avec sa part, puis certificat, preuve de possession de la clé et fin de handshake voyagent chiffrés. Le handshake tient en un aller-retour ; l'option 0-RTT autorise des données rejouables, donc à réserver aux requêtes idempotentes. Les clés de session dérivent d'un Diffie-Hellman éphémère (confidentialité persistante) et le chiffrement utilise AEAD (AES-GCM ou ChaCha20-Poly1305).
+
+La validation d'un certificat cumule quatre contrôles : chaîne signée jusqu'à une racine du magasin de confiance, nom présent dans le `subjectAltName`, dates `notBefore`/`notAfter` valides, et `extendedKeyUsage` autorisant `serverAuth`. Un certificat peut être cryptographiquement sain mais refusé si l'hôte omet l'intermédiaire : `openssl s_client -showcerts` montre la chaîne et `openssl verify -CAfile` la vérifie hors ligne. Une horloge décalée donne un faux « expiré », et un SAN `www.example.com` ne couvre pas `api.example.com` malgré un `CN` court. La révocation CRL/OCSP est souvent en échec ouvert : certificats courts et rotation automatisée limitent le risque.
 
 ## 6.3 HTTP en pratique : versions, proxy et timeouts
 
@@ -74,6 +86,12 @@ curl --resolve example.com:443:93.184.216.34 https://example.com/ -o /dev/null
 HTTP/1.1 utilise des connexions keep-alive ou une requête par connexion ; HTTP/2 multiplexe plusieurs flux sur une connexion TCP avec HPACK, mais peut souffrir du **head-of-line blocking TCP** ; HTTP/3 repose sur QUIC/UDP et réduit cette dépendance. Les timeouts (`--connect-timeout`, `--max-time`), la taille maximale de réponse et la gestion des redirections (`-L`) évitent des diagnostics interminables.
 
 Codes et symptômes : `401/403` (authentification/autorisation), `404` (ressource), `429` (rate limit), `502/503/504` (proxy/upstream), `timeout` (réseau, DNS, firewall ou application bloquée), `SSL certificate problem` (chaîne, SAN, date, magasin de confiance). Ne concluez jamais « c'est le réseau » avant d'avoir isolé : `getent hosts <nom>`, `nc -vz <ip> <port>`, `curl`, puis capture des paquets.
+
+### 6.3.1 Décomposer latence, proxy et multiplexage
+
+`curl -w` découpe le temps : `time_namelookup` (DNS), `time_connect` (TCP), `time_appconnect` (TLS), `time_pretransfer` et `time_starttransfer` (premier octet applicatif). Si `time_connect` domine, cherchez routage, SYN perdu ou pare-feu ; si `time_appconnect` domine, inspectez TLS et certificats ; si `time_starttransfer` domine, l'application ou une base en amont est lente. Un proxy HTTPS établit un tunnel `CONNECT hôte:443` : il voit la cible et le SNI, mais TLS reste de bout en bout ; vérifiez `https_proxy` et `no_proxy` séparément du DNS.
+
+HTTP/1.1 réutilise une connexion keep-alive mais traite une requête à la fois. HTTP/2 multiplexe des flux, compresse les en-têtes avec HPACK et applique un contrôle de flux par flux ; une perte TCP bloque tous les flux (head-of-line). HTTP/3 déplace ce multiplexage dans QUIC sur UDP, avec des flux indépendants et des handshakes plus courts. `--resolve` force une IP sans modifier DNS pour isoler un cache ou une répartition ; `--connect-timeout` et `--max-time` bornent les phases bloquantes.
 
 ## 6.4 Atelier — diagnostiquer DNS, TLS et HTTP dans l'ordre
 

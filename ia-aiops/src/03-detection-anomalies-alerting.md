@@ -41,6 +41,24 @@ Un seuil fixe est la baseline à battre : `latence_p99 > 500 ms pendant 5 min`, 
 
 **Détection multivariée et changements** : la **forêt d'isolement** (*isolation forest*), les auto-encodeurs ou les modèles de densité détectent des combinaisons inhabituelles (CPU normal, latence élevée, débit réduit). Ils demandent des données normalisées, un entraînement propre et une explication des features contributrices. **CUSUM** et les méthodes de *change point* détectent une rupture de niveau (déploiement, fuite mémoire, changement de configuration) que les détecteurs point par point manquent. Ne déployez un modèle complexe que si les features, les coûts et le cycle de réentraînement sont maîtrisés.
 
+### 3.2.1 Seuil statistique, multiplicité et confirmation
+
+Un seuil exprimé en nombre d'écarts-types a un taux de fausse alerte prévisible si les résidus sont approximativement gaussiens. Pour un seuil bilatéral `K = 3`, la queue normale vaut environ 0,27 % par point ; sur 1 000 séries échantillonnées toutes les 5 minutes (288 points par série et par jour), cela représente environ 778 alertes par jour **même sans aucune anomalie**. Les séries réelles sont corrélées et saisonnières, donc ce chiffre n'est pas une prédiction exacte, mais il explique pourquoi « z > 3 » mis à l'échelle d'un parc de métriques sature l'astreinte. Deux leviers changent l'économie : un seuil plus haut (`K = 5` divise la queue par environ 50) et une **confirmation** sur plusieurs points consécutifs, qui élève le taux de fausse alerte à la puissance du nombre de points mais ajoute un délai d'une fenêtre par point supplémentaire.
+
+```python
+import math
+
+def two_sided_tail(z):
+    return math.erfc(z / math.sqrt(2))
+
+points_per_day = 1000 * 288
+p_hit = two_sided_tail(3.0)
+print(round(p_hit, 5), round(points_per_day * p_hit, 1),
+      round(points_per_day * p_hit * p_hit, 1))
+```
+
+Avec confirmation sur 2 points, le calcul naïf ramène 778 alertes à environ 2 par jour, au prix d'un retard possible de 5 minutes. Ce calcul suppose l'indépendance ; l'autocorrélation d'une métrique lente, une saisonnalité mal retirée ou un changement de niveau non modélisé cassent l'hypothèse et produisent des rafales. Un détecteur doit donc publier son taux d'alertes réel par service et par jour, pas seulement son seuil théorique. Pour une métrique qui change lentement, préférez une confirmation temporelle ou un CUSUM ; pour une métrique de trafic très bruitée, une fenêtre longue et un seuil appris sur des résidus saisonniers.
+
 ## 3.3 Évaluer et exploiter un détecteur
 
 Sans étiquettes, on ne peut pas calculer la précision ; on peut mesurer la stabilité, le taux d'alertes, la distribution des scores et faire une revue humaine d'un échantillon. Construisez des étiquettes à partir des incidents, tickets, déploiements et retours d'astreinte, en documentant le **délai d'étiquetage** et les **incidents manqués**. Un jeu historique doit respecter l'ordre temporel : entraînez sur le passé, évaluez sur le futur (**backtesting**), pas de mélange aléatoire.
@@ -57,6 +75,18 @@ Métriques utiles :
 Le **groupement** change l'interprétation : un incident de 30 minutes peut produire 30 alertes point par point. Comptez les **épisodes** (alertes consécutives fusionnées) et évaluez la précision au niveau épisode (alerte pertinente) et la sensibilité au niveau point. Utilisez une fenêtre de confirmation (par exemple 2 points consécutifs), une hystérésis (`seuil_haut` pour ouvrir, `seuil_bas` pour fermer) et un délai de récupération pour éviter le battement.
 
 Pour l'**alerting**, préférez des alertes sur **SLO** (taux de brûlage du budget d'erreur), des règles multi-fenêtres (`5 min` et `1 h`), des regroupements par service et cause probable, et un lien vers un runbook. Toute alerte doit avoir un propriétaire, une sévérité, un canal et une action. L'IA peut classer, corréler, résumer ou proposer une cause, mais elle ne doit pas supprimer ni rétrograder automatiquement une alerte critique sans règle déterministe et journal.
+
+### 3.3.1 Fenêtres, délai de détection et arbitrage
+
+Un détecteur se juge aussi sur son **délai de détection** : le temps entre le début réel de l'anomalie et la première alerte utile. Les trois réglages qui le gouvernent sont la fenêtre de calcul, le nombre de points de confirmation et le seuil. Une fenêtre courte suit vite un pic mais amplifie le bruit ; une fenêtre longue stabilise mais dilue une anomalie brève et retarde l'alerte. Une confirmation sur 2 ou 3 points réduit mécaniquement les faux positifs, au prix d'un ou deux intervalles d'attente ; pour une latence mesurée toutes les minutes, cela ajoute 1 à 2 minutes au temps de détection. L'**hystérésis** répond à un autre problème : avec un seuil unique, une métrique qui oscille autour de la valeur déclenche et se résout en boucle. Ouvrez l'alerte au-dessus d'un seuil haut, fermez-la seulement sous un seuil bas, et attendez une période de récupération avant de réarmer.
+
+Le regroupement modifie les métriques : un incident de 30 minutes à un point par minute produit 30 alertes ponctuelles, mais un seul **épisode**. La précision par épisode répond à « avons-nous dérangé quelqu'un pour un vrai problème ? », la sensibilité par point répond à « avons-nous vu toutes les fenêtres de l'incident ? ». Il faut conserver l'horodatage de la première alerte pour mesurer le délai, même si l'équipe ne reçoit qu'une page groupée. Sur un service critique, on accepte parfois plus de faux positifs pour gagner du rappel ; sur un service bruyant, on exige une confirmation ou un burn rate élevé sur deux fenêtres. La décision doit être écrite et révisée avec les données d'astreinte, pas choisie pour faire taire un tableau de bord.
+
+### 3.3.2 Diagnostic : détecteur trop bruyant ou aveugle
+
+Un détecteur qui alerte trop a souvent un problème de données avant un problème de modèle. Vérifiez dans l'ordre l'unité et le fuseau, les valeurs manquantes remplacées par zéro (un exportateur qui tombe crée une chute parfaite puis un retour brutal), une baseline entraînée sur une période déjà anormale, une saisonnalité mal modélisée et un seuil choisi sur les données de test. Regardez aussi la multiplicité : dix séries corrélées peuvent produire dix alertes pour une seule cause ; regroupez par service, déploiement ou zone avant de conclure à dix incidents. Un changement de version ou de configuration déplace la baseline légitime : sans événement de changement, le détecteur attribue la nouvelle normale à une anomalie.
+
+Un détecteur aveugle se diagnostique symétriquement : trous de couverture, métrique supprimée par la cardinalité ou l'échantillonnage, label renommé qui éclate une série en deux, seuil trop haut, moyenne globale qui masque une dérive locale, ou alerte étouffée par une règle de suppression sans trace. Rejouez le détecteur sur des épisodes historiques étiquetés en faisant varier un seul paramètre à la fois et comparez précision, rappel, délai et nombre d'alertes. Si vous ne pouvez pas expliquer une baisse soudaine du nombre d'alertes, considérez-la comme une panne de détection, pas comme une amélioration.
 
 ## 3.4 TP 2 — Détecteur d'anomalies sur métriques synthétiques
 

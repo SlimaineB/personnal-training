@@ -34,6 +34,12 @@ ip -s link show dev eth0
 
 Chaque interface a une **MTU**. Ethernet standard : 1500 ; VXLAN : 1450 ou moins selon la surcharge ; WireGuard : 1420 typique ; loopback : 65536. Une MTU incohérente entre deux extrémités provoque des paquets perdus silencieusement ou des fragments. Vérifiez avec `ip link show dev eth0`, `ping -M do -s 1472` (1500 moins 20 IP et 8 ICMP) et `tracepath` (qui tente de découvrir la PMTU). Le champ `MSS` négocié en TCP vaut généralement MTU - 40.
 
+### 4.1.1 Route, voisinage et cycle de vie d'une entrée ARP
+
+La table de routage est consultée par **plus long préfixe** : pour `10.10.0.5`, une route `10.10.0.0/24 dev veth-a` l'emporte sur `10.0.0.0/8`, elle-même avant le défaut `0.0.0.0/0`. À préfixe égal, la métrique la plus basse gagne ; une route `link` indique que la destination est attachée directement à l'interface, sinon il faut une passerelle `via`. `ip route get 10.10.0.5` affiche la décision complète (interface, source, passerelle), ce qui évite de deviner en lisant `ip route` à plat.
+
+Quand la route pointe vers un voisin du même L2, le noyau consulte le cache ARP/ND : une entrée `REACHABLE` est utilisée directement, `STALE` déclenche une vérification, `DELAY`/`PROBE` envoie des sollicitations et `FAILED` signifie que la résolution n'a pas abouti. Une requête ARP est un broadcast limité au domaine de diffusion : un hôte ne résout jamais l'adresse MAC d'une machine située derrière un routeur, seulement celle de sa passerelle. Un voisin qui ne répond pas génère une file de paquets en attente puis un `FAILED` ; les entrées expirent et sont purgées par le ramasse-miettes du voisinage (`gc_stale_time`). Les compteurs `ip -s link` complètent la lecture : `RX dropped` peut venir d'un ring saturé ou d'un filtrage, tandis qu'une erreur CRC oriente vers le média ou la virtualisation.
+
 ## 4.2 Namespaces réseau et paires veth
 
 Un namespace réseau possède sa propre pile : interfaces, adresses, routes, règles `netfilter`, ports d'écoute, compteurs. Un processus dans un namespace ne voit que ses interfaces ; un processus hôte ne voit pas `lo` du namespace. C'est la base des conteneurs et de tout lab réseau isolé.
@@ -56,6 +62,12 @@ sudo ip netns exec lab-a ip addr add 10.10.0.1/24 dev veth-a
 ```
 
 Les extrémités doivent être dans le même sous-réseau ou reliées par des routes. Si vous déplacez une interface dans un namespace, elle disparaît de la vue de l'hôte ; c'est normal. Pour entrer dans le namespace avec un shell, `sudo nsenter -t <pid> -n -m -u -i -p bash` ou `sudo ip netns exec lab-a bash`.
+
+### 4.2.1 Ce que transporte réellement un veth
+
+Une paire `veth` relie deux `net_device` par leur fonction de transmission : une trame déposée sur une extrémité est remise à l'autre comme si elle arrivait d'un câble, avec les mêmes règles L2 (adresse destination, VLAN, MTU). Les deux extrémités doivent être `UP` **et** avoir un carrier ; une extrémité `DOWN` coupe le lien même si l'autre est configurée. Les compteurs `ip -s link` sont indépendants à chaque bout : un paquet émis sur `veth-a` incrémente `TX` côté `veth-a` et `RX` côté `veth-a-br`, ce qui permet de localiser une perte avant ou après le pont. Un `veth` peut fonctionner en point à point sans bridge, ou être rattaché à un bridge par `master br0` ; le nom de l'interface n'a aucune incidence sur le routage.
+
+Le namespace réseau isole aussi les sockets : un serveur qui écoute sur `0.0.0.0:8080` dans `ns-a` n'est pas joignable depuis l'hôte sans route ni adresse sur le lien correspondant. Un processus peut rester dans le namespace de montage de l'hôte tout en étant dans un namespace réseau différent ; l'identité se lit par l'inode de `/proc/<pid>/ns/net`, que `nsenter -n` utilise pour rattacher un shell à un conteneur.
 
 ## 4.3 Bridges, forwarding et tables de routage
 
@@ -81,6 +93,12 @@ ip -6 route get 2001:4860:4860::8888
 ```
 
 **Pièges classiques** : une route par défaut vers une passerelle qui n'est pas dans le même sous-réseau est ignorée (`Nexthop has invalid gateway`) ; deux interfaces dans le même sous-réseau créent des routes ambiguës ; le forwarding activé sans NAT n'offre pas Internet aux namespaces ; un bridge sans port `UP` ne commute rien ; il faut vérifier les deux extrémités d'un `veth` (une extrémité `DOWN` suffit à tout bloquer).
+
+### 4.3.1 Apprentissage du bridge, forwarding et règles de routage
+
+Un bridge Linux apprend en observant les trames : à chaque trame reçue, il enregistre le couple adresse source/port dans sa **FDB** (`bridge fdb show`) avec un temps de vieillissement. Si la MAC destination est connue, la trame est envoyée sur le seul port concerné ; sinon elle est **inondée** vers tous les autres ports (unknown unicast flooding), de même que les diffusions. Le STP n'est pas actif par défaut sur un bridge Linux (`stp_state 0`) : une boucle de câbles peut donc créer une tempête de trames. Le bridge commute au L2 ; pour qu'il serve de passerelle, il porte une adresse IP et le noyau route les paquets qui lui sont destinés, ou qui traversent ses ports si `ip_forward` est actif.
+
+Le chemin d'un paquet routé se décompose ainsi : décision de routage d'entrée, livraison locale si la destination est une adresse locale (table `local`, priorité 0), sinon transmission si `net.ipv4.ip_forward=1` et si la route de sortie existe, avec décrément du TTL. Les règles `ip rule` s'appliquent avant les tables : la règle 0 consulte `local`, la 32766 consulte `main`, la 32767 consulte `default` ; une règle `from 10.20.0.0/24 lookup 100` peut imposer une autre table pour une source donnée. `rp_filter=1` (strict) exige que la route de retour vers la source sorte par l'interface d'arrivée, `2` (lâche) vérifie seulement qu'une route de retour existe dans n'importe quelle interface, `0` désactive le contrôle. Sur un hôte multi-homed avec deux liens dans le même sous-réseau, le trafic retour peut emprunter le mauvais lien (asymétrie) : la strict reverse path le rejette et le client voit des réponses manquantes, alors que le `ping` sortant fonctionne.
 
 ## 4.4 TP 3 — Construire un réseau virtuel avec namespaces, veth et bridge
 

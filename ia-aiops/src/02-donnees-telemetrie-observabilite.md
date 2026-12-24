@@ -66,6 +66,22 @@ service:
 
 **Échantillonnage** : tracer 100 % d'un fort trafic est souvent trop coûteux. Échantillonnez par probabilité (tête), par queue selon les erreurs/latences, ou par trace complète pour les incidents ; conservez toujours les compteurs exacts dans les métriques et les logs critiques. Un échantillonnage tête trop agressif peut faire disparaître justement la requête lente ; combinez avec des règles de rétention et des déclencheurs.
 
+### 2.1.1 Types de métriques et pièges d'agrégation
+
+Le type d'une métrique détermine les requêtes correctes. Un **compteur** (`http_requests_total`) ne fait qu'augmenter : on l'interroge par `rate`/`increase`, en tenant compte des remises à zéro au redémarrage, sinon un redémarrage ressemble à une chute de trafic ou à une valeur négative. Une **jauge** (`temperature`, `queue_depth`, `working_set_bytes`) représente une valeur instantanée : on peut la moyenner dans le temps, mais pas la dériver comme un compteur. Un **histogramme** stocke des compteurs par seau (`_bucket`) plus `_sum` et `_count` ; il permet d'agréger plusieurs instances en fusionnant les seaux avant de calculer le quantile, mais un quantile déjà calculé (**summary** ou p95 pré-calculé) ne s'additionne pas et ne se moyenne pas. Deux instances dont les p95 valent 100 ms et 500 ms ne donnent pas un p95 global de 300 ms : le résultat dépend du volume et de la forme des distributions.
+
+```python
+def p95(xs):
+    xs = sorted(xs)
+    return xs[int(0.95 * (len(xs) - 1))]
+
+fast = [100] * 95 + [110] * 5
+slow = [500] * 95 + [510] * 5
+print(p95(fast), p95(slow), round((p95(fast) + p95(slow)) / 2, 1), p95(fast + slow))
+```
+
+Dans cet exemple, la moyenne des p95 donne 300 ms alors que le p95 global vaut 500 ms. Pour un tableau de bord fiable, conservez les seaux ou les séries brutes et agrégez avant de calculer le quantile ; pour un benchmark de modèle ou d'API, calculez le quantile sur l'ensemble des requêtes de la fenêtre. Les **exemplaires** (*exemplars*) relient une mesure agrégée à un `trace_id` : ils permettent de retrouver une requête lente sans transformer `trace_id` en label de métrique.
+
 ## 2.2 Cardinalité, schéma et qualité
 
 La **cardinalité** est le nombre de combinaisons de labels. Mettre `user_id`, `request_id`, `email`, `URL complète` ou `message d'erreur` en label de métrique explose le nombre de séries, le stockage et la latence des requêtes. Les identifiants vont dans les traces/logs (avec contrôle d'accès) ou dans des exemplaires, pas dans les labels de métriques. Utilisez des labels bornés (`service`, `route` normalisée, `status_class`, `region`, `environment`), des histogrammes et des agrégations.
@@ -83,11 +99,23 @@ Dimensions de **qualité des données** :
 
 Les **horloges** sont critiques : sans NTP/PTP, les traces et les logs ne se corrèlent pas. Stockez l'horodatage de l'événement et l'horodatage d'ingestion ; en cas de décalage, préférez l'horodatage source pour la chronologie et signalez l'écart. Ne mélangez pas les unités (ms vs s) : c'est l'une des causes les plus fréquentes de faux pics dans les détecteurs.
 
+### 2.2.1 Temps événement, retard et déduplication
+
+Distinguez le **temps événement** (quand la chose s'est produite, sur l'hôte source) du **temps d'ingestion** (quand le backend l'a reçue). Un retard de 20 minutes peut venir d'un exportateur qui accumule, d'une file saturée ou d'une horloge décalée ; sans les deux timestamps, on ne sait pas si l'incident est ancien ou si la télémétrie est en panne. Un agrégateur par fenêtres utilise un **watermark** (par exemple « je considère la fenêtre 10:00–10:05 complète après 10:07 ») : les événements plus tardifs sont soit gardés en tampon, soit comptés à part, soit rejetés. Si vous ignorez les rejets, un retard réseau se transforme en trou dans la courbe puis en faux pic quand le lot arrive.
+
+La livraison « au moins une fois » impose une **clé de déduplication** stable (`event_id`, ou `trace_id` + `span_id` + rôle) appliquée à l'ingestion ou au stockage. Un lot rejoué après erreur d'export double sinon les compteurs et les coûts. À l'inverse, une déduplication trop agressive sur un couple service + timestamp peut fusionner deux événements légitimes simultanés. En cas de trou suspect, vérifiez dans l'ordre l'horloge source, le `ingest_lag`, la file et les rejets du collecteur, les redémarrages d'exportateur, puis seulement le système observé.
+
 ## 2.3 Confidentialité, rétention et gouvernance des données
 
 La télémétrie contient souvent des données personnelles ou secrètes : URL avec paramètres, en-têtes `Authorization`, cookies, e-mails, identifiants clients, contenu de tickets, chemins de fichiers. Appliquez la **minimisation** dès la collecte : ne collectez pas ce qui n'est pas nécessaire, masquez ou hachez les identifiants, supprimez les en-têtes sensibles dans le collecteur, séparez les environnements et les tenants. Le masquage naïf par regex ne suffit pas : un jeton peut apparaître dans un message libre, un stack trace ou une URL encodée.
 
 Définissez une **politique de rétention** par signal : métriques agrégées 13 mois, traces détaillées 7 à 30 jours, logs d'audit plus longtemps, captures d'incident isolées et chiffrées. Le coût du stockage et la conformité (RGPD, secteur, contrats) imposent des durées et des accès différenciés. Chiffrez au repos et en transit, limitez les rôles, journalisez les accès aux données sensibles, et documentez les flux (qui envoie quoi à quel fournisseur de modèle). Pour les modèles hébergés hors de votre infrastructure, vérifiez la localisation, la rétention et l'usage des données par le fournisseur ; ne faites pas passer de secrets dans un prompt.
+
+### 2.3.1 Provenance et diagnostic du pipeline
+
+Chaque enregistrement doit pouvoir répondre à « d'où vient cette valeur et quelles transformations a-t-elle subies ? ». Conservez au minimum la source, le tenant, l'environnement, la version du collecteur et de la configuration, le timestamp d'origine, le timestamp d'ingestion et un indicateur de traitement (masqué, échantillonné, agrégé). Cette **provenance** n'est pas du remplissage : le jour où une alerte change de comportement, elle permet de distinguer une dérive du système d'un changement de pipeline, d'un nouveau nom de route ou d'une règle de masquage déployée la veille. Les transformations doivent être versionnées comme du code et testées sur un corpus de télémétrie contenant des secrets, des identifiants personnels, des entrées malformées et des unités incohérentes.
+
+Les modes de défaillance du pipeline se diagnostiquent par les métriques du pipeline lui-même, pas par celles de l'application : taux de dépassement du `memory_limiter`, lots rejetés par l'exportateur, taille de file, latence d'ingestion, taux de doublons, erreurs de validation de schéma, nombre de champs masqués. Un collecteur qui perd 5 % de ses lots crée des trous que les détecteurs interpréteront comme des baisses de trafic ; un exportateur qui rejoue des lots crée des doubles comptages ; un renommage de label casse silencieusement les jointures et les tableaux de bord. Ajoutez un contrôle de cohérence (`sum(rate)` par service ≈ volume du load balancer) et une alerte sur le pipeline lui-même avant de faire confiance aux analyses IA qui le consomment.
 
 ## 2.4 TP 1 — Pipeline de télémétrie reproductible et contrôle qualité
 

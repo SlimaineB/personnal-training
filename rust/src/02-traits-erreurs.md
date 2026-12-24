@@ -33,7 +33,19 @@ fn print_all<T: std::fmt::Display>(items: &[T]) {
 }
 ```
 
+### 2.1.1 Cohérence, règle de l'orphelin et implémentations génériques
+
+Rust garantit qu'à un type et un trait donnés il existe **au plus une implémentation** dans tout le graphe de dépendances ; sinon deux crates pourraient définir des comportements incompatibles et le résultat dépendrait de l'ordre de liaison. La **règle de l'orphelin** n'autorise `impl Trait for Type` que si le trait est local à la crate ou si le type est local (au moins l'un des deux, en tenant compte des paramètres génériques). On ne peut donc pas écrire `impl Display for Vec<String>` : `Display` et `Vec` viennent tous deux de la bibliothèque standard. La solution idiomatique est un **newtype** local, `struct Liste(Vec<String>)`, qui peut implémenter `Display` et `From<Vec<String>>` ; avec `#[repr(transparent)]` le coût à l'exécution est nul et le type gagne un nom métier et des invariants.
+
+Les **implémentations génériques** (`impl<T: Display> MonTrait for T`) sont globales : elles s'appliquent à tout type satisfaisant la borne, y compris les types futurs, et entrent en conflit avec toute implémentation spécifique ultérieure (`impl MonTrait for MonType` est refusé si `MonType: Display`). Les bibliothèques prudentes préfèrent donc des implémentations pour des types concrets ou utilisent le motif du **trait scellé** : un trait public qui hérite d'un trait privé non implémentable à l'extérieur, ce qui réserve l'ajout de variantes à la crate qui le définit.
+
 `impl Trait` en position d'argument est un sucre pour un paramètre générique (`fn f(x: impl Display)` = `fn f<T: Display>(x: T)`). En position de retour, `-> impl Iterator<Item = u32> + '_` cache le type concret tout en restant statique (pas de boxage), et la lifetime `'_` peut être nécessaire si l'itérateur emprunte. `impl Trait` en retour ne permet pas à l'appelant de choisir un type différent selon une condition ; pour cela, il faut un `enum` ou `dyn Trait`.
+
+### 2.1.2 Paramètre générique ou type associé
+
+Un trait peut placer un type soit en **paramètre générique** (`trait Convertir<T>`), soit en **type associé** (`trait Iterateur { type Item; }`). Le choix change la signature et la façon dont le compilateur résout les implémentations. Un type associé est unique pour une implémentation donnée : `Iterator::Item` dit « pour ce type, la séquence produite a un seul type d'élément », ce qui permet d'écrire `fn somme<I: Iterator<Item = u32>>(it: I)` sans ambiguïté et laisse le compilateur inférer `Item` depuis l'implémentation. Un paramètre générique signifie « ce type peut implémenter l'opération pour plusieurs types cibles » : `Add<Rhs>` peut s'implémenter pour plusieurs `Rhs`, et l'appelant doit alors préciser lequel (`a + b` infère `Rhs = B`, mais une méthode comme `from` de `From<T>` peut avoir plusieurs implémentations pour un même type cible). `From<T>` utilise justement un paramètre générique parce que `String` implémente `From<&str>`, `From<&mut str>`, `From<Box<str>>`, etc., alors qu'un type associé aurait interdit ces implémentations multiples.
+
+Le critère de choix est donc : type associé si la relation est fonctionnelle (un seul type de sortie par implémentation), paramètre générique si une implémentation doit piloter plusieurs types ou si l'appelant doit choisir. Un type associé fixé dans le trait objet (`dyn Iterator<Item = u32>`) facilite aussi l'object safety et l'inférence.
 
 **Traits dérivables** : `Debug`, `Display` (manuel), `Clone`, `Copy`, `PartialEq`/`Eq`, `PartialOrd`/`Ord`, `Hash`, `Default`, `Serialize`/`Deserialize` (serde). Attention à la sémantique de `Hash`/`Eq`/`Ord` (cohérence, clés mutables, NaN pour les floats, ordre total). Pour un type métier, implémentez les traits qui ont un sens et documentez les invariants (`new` validant, champs privés, `TryFrom` plutôt que `From` pour les conversions faillibles).
 
@@ -80,6 +92,12 @@ fn sauver(store: &mut dyn Stockage) -> std::io::Result<()> {
 
 Ici `Stockage` est object-safe : les méthodes prennent `&self`/`&mut self`, ne sont pas génériques et ne retournent pas `Self`. `sauver` peut recevoir n'importe quelle implémentation sans être générique, ce qui limite la duplication de code. À l'inverse, une méthode `fn charger<T: From<Vec<u8>>>(&self) -> T` rendrait le trait non object-safe ; il faudrait soit rendre la méthode générique hors du trait, soit utiliser un type concret ou un `enum`. Enfin, `dyn Trait` ajoute une indirection : `Box<dyn Stockage>` alloue le trait objet sur le tas et chaque appel passe par la vtable ; pour un petit nombre d'implémentations connues à la compilation, un `enum` ou un générique est souvent plus efficace. Mesurez avant de choisir, mais conceivez d'abord l'API en fonction de qui doit pouvoir l'étendre : une bibliothèque ouvre ses traits, une application ferme souvent ses variantes dans un `enum`.
 
+### 2.2.1 Ce que contient un trait objet
+
+Une référence `&dyn Stockage` ou un `Box<dyn Stockage>` est un **pointeur épais** de deux mots sur 64 bits : pointeur vers les données et pointeur vers la **vtable** du type concret. La vtable est une table statique qui contient le destructeur, la taille et l'alignement du type (nécessaires pour `Box`/`drop`), puis un pointeur de fonction par méthode. Un appel `store.ecrire(...)` charge le pointeur de méthode et saute à l'adresse, là où un appel générique monomorphisé peut être inliné. Le coût est de quelques nanosecondes par appel plus la perte d'optimisations inter-procédurales, pas un ordre de grandeur en soi ; dans une boucle de millions d'appels, l'écart devient visible et le prédicteur de branche indirect souffre si les types alternent. Le second coût est l'allocation : `Box<dyn Trait>` place la valeur sur le tas, alors qu'un générique ou un `enum` la garde souvent dans la pile.
+
+Cette représentation explique l'object safety : la vtable a une taille fixe pour un trait donné, donc elle ne peut pas contenir une entrée par type `T` pour une méthode générique, ni une méthode qui retourne `Self` par valeur (l'appelant ne connaît pas la taille de la valeur de retour). Une méthode `where Self: Sized` reste hors de la vtable et n'est appelable que sur un type concret ; `Iterator` s'en sert pour `map` ou `collect`, tandis que `next` reste appelable sur `dyn Iterator`. Mesurez d'abord le nombre d'appels dynamiques par requête : un routeur avec dix handlers appelés une fois chacun supporte très bien `Box<dyn Trait>` ; un parseur qui appelle une méthode virtuelle par octet préférera un `enum` ou un générique.
+
 **Pièges** : les génériques excessifs compliquent les signatures et augmentent le temps de compilation ; `Box<dyn Trait>` dans un hot path ajoute une indirection et empêche l'inlining ; `impl Trait` en retour peut masquer un type coûteux ; les traits avec beaucoup de méthodes par défaut deviennent difficiles à implémenter/mocker. Préférez des traits petits et composables (`Read`, `Write`, `Iterator`, `AsRef`, `Borrow`), et séparez les responsabilités.
 
 **Traits standards utiles** : `AsRef<T>`/`Borrow<T>` pour accepter plusieurs formes (`&str`, `String`, `&Path`, `PathBuf`), `Deref` (à utiliser avec parcimonie, il peut surprendre), `From`/`Into`, `TryFrom`/`TryInto`, `Iterator` (adaptateurs paresseux, `collect`), `ExactSizeIterator`, `DoubleEndedIterator`, `Extend`, `Display`/`Debug`, `Error`, `Send`/`Sync`, `Unpin`, `Future`. N'implémentez pas `Deref` pour simuler l'héritage ; préférez la composition et les traits explicites.
@@ -114,6 +132,67 @@ fn load(path: &str) -> Result<Config, ConfigError> {
 **`?`** : convertit l'erreur via `From` et retourne tôt. Pour ajouter du contexte sans perdre la source, utilisez `map_err`, `with_context` (anyhow) ou des variantes dédiées (thiserror). Ne transformez pas toutes les erreurs en `String` trop tôt : vous perdez le typage et la possibilité de réagir (retry, distinguer « introuvable » d'« interdit »). À la frontière d'un service (HTTP, CLI), convertissez vers un message/code stable, journalisez la source complète côté serveur, et ne divulguez pas de détails sensibles au client.
 
 **Bonnes pratiques** : dériver `Debug` ; implémenter `Display` pour le message utilisateur ; implémenter `Error::source` pour les causes ; éviter les erreurs trop larges ; documenter les erreurs publiques ; utiliser `Result<T>` avec un alias si le type d'erreur est unique ; ne pas utiliser `unwrap()`/`expect()` dans du code de production sauf invariant démontré et documenté ; pour les tests, `unwrap()` est acceptable.
+
+**Chaîner cause et contexte.** `Display` s'adresse à l'utilisateur ou au log de haut niveau ; `Error::source()` expose la cause technique pour qui veut réagir ou diagnostiquer. Voici un exemple sans dépendance qui montre les trois pièces (`Display`, `Error::source`, `From` pour `?`) :
+
+```rust
+use std::fmt;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum ConfigError {
+    CleManquante(&'static str),
+    PortInvalide(ParseIntError),
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ConfigError::CleManquante(c) => write!(f, "configuration incomplète : {c}"),
+            ConfigError::PortInvalide(e) => write!(f, "port invalide ({e})"),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            ConfigError::CleManquante(_) => None,
+            ConfigError::PortInvalide(e) => Some(e),
+        }
+    }
+}
+
+impl From<ParseIntError> for ConfigError {
+    fn from(e: ParseIntError) -> Self { ConfigError::PortInvalide(e) }
+}
+
+fn lire_port(ligne: &str) -> Result<u16, ConfigError> {
+    let (cle, valeur) = ligne.split_once('=').ok_or(ConfigError::CleManquante("séparateur '='"))?;
+    if cle != "port" { return Err(ConfigError::CleManquante("clé 'port'")); }
+    let port: u16 = valeur.parse()?; // conversion via From<ParseIntError>
+    if port == 0 { return Err(ConfigError::CleManquante("port non nul")); }
+    Ok(port)
+}
+
+fn main() {
+    for ligne in ["port=8080", "port=70000", "nom=x"] {
+        match lire_port(ligne) {
+            Ok(p) => println!("port={p}"),
+            Err(e) => {
+                println!("erreur: {e}");
+                let mut cause = std::error::Error::source(&e);
+                while let Some(c) = cause {
+                    println!("  cause: {c}");
+                    cause = c.source();
+                }
+            }
+        }
+    }
+}
+```
+
+L'intérêt de `source()` apparaît pour `port=70000` : le message de premier niveau reste lisible (`port invalide`) et la cause (`number too large to fit in target type`) reste disponible pour le log. Écraser l'erreur par un `String` trop tôt supprime cette chaîne ; remonter brut une erreur de bibliothèque expose des détails internes. Conservez le type dans les couches internes, ajoutez du contexte à la frontière, puis projetez à la sortie en journalisant la chaîne complète côté serveur : `anyhow::Context` pour un binaire, une enum comme ci-dessus pour une bibliothèque.
 
 **`From`/`TryFrom`** : `From<A> for B` doit être infaillible et préserver l'information ; `TryFrom` pour les conversions faillibles (validation, plage). `Into` vient avec `From` ; implémentez `From` quand c'est naturel, sinon `TryFrom`. Pour les newtypes (`struct Port(u16)`), un constructeur `Port::new(value) -> Result<Self, Error>` qui valide l'invariant, des getters, et `FromStr`/`Display` selon le besoin, rendent le type sûr.
 

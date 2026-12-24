@@ -84,6 +84,24 @@ cargo metadata --format-version 1 --no-deps > metadata.json
 
 **SBOM** : générez un inventaire des composants (`cargo cyclonedx`/`cargo sbom` selon outils, `cargo metadata`) avec les versions, licences et hashes ; stockez-le avec l'artefact pour la réponse aux incidents.
 
+### 7.2.1 Lire l'arbre réel : features, versions multiples et portée
+
+Le manifeste ne montre que les dépendances directes ; ce qui est compilé est la fermeture transitive. Une crate qui déclare 15 dépendances directes en embarque couramment 150 à 250, et chaque dépendance apporte son propre `build.rs`, ses proc-macros et ses features. Les features Cargo sont **additives et unifiées** pour une compilation donnée : si un crate active `rustls-tls` sur un client HTTP et qu'un autre active `native-tls`, les deux piles TLS peuvent être compilées et liées, avec leurs racines de certificats et leur code cryptographique. `default-features = false` réduit la surface, mais seulement si vous réactivez explicitement le strict nécessaire et vérifiez avec `cargo tree -e features` ce qui reste actif.
+
+Trois lectures complètent l'audit. `cargo tree -d` montre les **versions multiples** d'une même crate : deux versions de `syn`, `tokio` ou `ring` signifient deux copies compilées, deux surfaces à mettre à jour et parfois des types incompatibles entre bibliothèques. `cargo tree -i <crate>` remonte les parents d'une dépendance vulnérable et indique si elle est tirée par une dépendance de développement, une cible `cfg(windows)` ou le chemin de production. `cargo tree --edges normal` exclut les dépendances de build et de test pour voir ce qui est réellement lié au binaire ; attention toutefois, une dépendance de build s'exécute pendant la compilation et reste critique pour la CI. Sur un service qui embarque 30 dépendances directes et 300 transitives, une seule mise à jour de `Cargo.lock` peut changer des dizaines de versions : relisez le diff du lockfile en revue, pas seulement `Cargo.toml`.
+
+Le diagnostic d'un avis RustSec suit ce chemin : identifier la version touchée dans `Cargo.lock`, vérifier avec `cargo tree -i` quel parent l'impose et si l'arête est normale, build ou dev, puis vérifier si la fonctionnalité vulnérable est activée. Une dépendance transitive peut être absente de la cible de production (`--target x86_64-unknown-linux-gnu`) tout en restant présente dans le lockfile ; cela change la priorité, pas la nécessité de documenter et de planifier la mise à jour. À l'inverse, une dépendance de dev qui s'exécute en CI sur des runners avec secrets reste une surface d'attaque.
+
+### 7.2.2 Confiance, registre et curation des dépendances
+
+crates.io garantit qu'une version publiée n'est pas modifiée a posteriori (elle peut seulement être retirée de l'index par un *yank* pour les nouvelles résolutions), donc le contenu d'une version épinglée est stable ; le risque se déplace vers les **nouvelles versions** et la **prise de contrôle** d'un mainteneur ou d'un compte. Un attaquant peut publier une version malveillante d'un crate existant, ajouter un `build.rs` ou une proc-macro à une mise à jour mineure, ou créer un nom proche d'un crate populaire (typosquatting, suffixe `-rs`, variantes). Le délai d'adoption et la lecture du changelog réduisent ce risque, mais ne remplacent pas une politique : version épinglée dans le lockfile, mise à jour groupée et testée, revue des nouveaux `build.rs` et proc-macros, et liste blanche des sources.
+
+Une source peut aussi être détournée par configuration : un `.cargo/config.toml` versionné peut remplacer crates.io par un miroir ou un registre alternatif (`replace-with`, `registries`). Un dépôt ou une PR qui modifie cette configuration peut faire télécharger du code arbitraire à la CI ; revoyez ce fichier comme un fichier d'exécution, pas comme un réglage anodin. Pour les dépendances Git, épinglez un `rev` (SHA) et non une branche ; pour les builds hors ligne, `cargo vendor` copie les sources avec un `.cargo-checksum.json` vérifié par Cargo. `cargo deny` peut restreindre les registres autorisés (`[sources]`), et une revue du diff de `.cargo/config.toml` fait partie des contrôles de PR.
+
+`cargo vet` et `cargo crev` formalisent la **curation** : ils enregistrent qui a revu quelle version et avec quel niveau de confiance (`safe-to-deploy`, `safe-to-run`, exemptions, audits). Ils ne rendent pas une dépendance sûre ; ils rendent la décision auditable et obligent à traiter les changements de version. Le coût est humain et proportionnel au nombre de dépendances : commencez par les crates qui traitent les entrées, les secrets ou l'`unsafe`, utilisez les audits publiés par d'autres organisations quand vous leur faites confiance, et revoyez les exemptions à échéance. Les outils comme `cargo-geiger` donnent un indice de surface, pas un verdict : une crate sans `unsafe` peut avoir une faille logique, et une crate crypto réputée en contient pour de bonnes raisons.
+
+Enfin, `cargo install` en CI installe du code qui s'exécute avec les droits du job : épinglez la version et utilisez `--locked`, ou installez depuis un artefact vérifié. Les actions de workflow et les outils de build font partie de la même chaîne de confiance que les dépendances du projet.
+
 ## 7.3 Écrire du code sûr
 
 **Validation aux frontières** : validez toutes les entrées externes (réseau, fichiers, CLI, variables d'environnement, désérialisation) : tailles maximales, encodages, types, plages, nombre d'éléments, profondeur de structures imbriquées (éviter le stack overflow/DoS), timeouts. Utilisez des types qui représentent les invariants (newtypes, enums, `TryFrom`) plutôt que de revalider partout. Ne faites pas confiance aux données même internes si elles viennent d'un autre service.
@@ -97,6 +115,112 @@ cargo metadata --format-version 1 --no-deps > metadata.json
 **Paniques et déni de service** : une panique dans une tâche Tokio est isolée mais consomme des ressources ; dans un thread FFI, elle peut être catastrophique. `unwrap()` sur une entrée utilisateur, `expect()` non justifié, indexation directe, tranches non vérifiées, récursion non bornée, désérialisation de structures profondes, boucles sur des tailles fournies par l'utilisateur → DoS. Configurez `panic = "abort"` en production si vous préférez un crash propre à un état incohérent, ou gérez les paniques par tâche avec supervision ; dans tous les cas, testez et alertez.
 
 **Permissions et sandbox** : le processus doit tourner avec le minimum de privilèges (utilisateur non root, capabilities supprimées, seccomp/AppArmor/SELinux, système de fichiers en lecture seule, pas de réseau sortant si inutile). Pour les bibliothèques qui exécutent du code ou du WASM, utilisez un sandbox (Wasmtime avec limites de mémoire/CPU, isolation, pas d'accès OS par défaut). Rust n'est pas une sandbox par lui-même.
+
+### 7.3.1 Bornes, largeurs et amplification : valider avant d'allouer
+
+La règle qui évite la majorité des dénis de service applicatifs tient en une phrase : **ne jamais dimensionner une allocation ou une récursion à partir d'un entier non fiable sans borne supérieure**. Un préfixe de longueur codé sur 32 bits peut annoncer jusqu'à 4 294 967 295 octets : si le code fait `vec![0u8; longueur]`, une requête de 4 octets demande environ 4 Gio. Sur 64 connexions simultanées, cela fait 256 Gio avant même que le timeout ne se déclenche ; en pratique l'allocateur échoue et le processus s'arrête, car l'échec d'allocation n'est pas rattrapable par `catch_unwind`. L'amplification est du même ordre avec un payload compressé (1 Mio qui se décompresse en 1 Gio, ratio 1000:1) ou une structure récursive profonde (`[[[[...` de 10 000 niveaux) qui épuise la pile. `serde_json` impose par défaut une limite de profondeur pour cette raison ; ne la désactivez pas sur des entrées externes. Les formats binaires sans délimiteur de profondeur et les bibliothèques qui lisent une longueur avant d'allouer demandent la même vigilance.
+
+La validation doit donc se faire **en flux** : lire l'en-tête, vérifier la longueur contre un maximum métier et contre le budget mémoire restant, vérifier les débordements d'addition (`checked_add`), puis seulement lire ou allouer le corps. Voici un extracteur minimal qui ne panique pas sur un préfixe partiel, ne dépasse pas 8 Kio et distingue « en attente » de « erreur » :
+
+```rust
+const MAX_TRAME: usize = 8 * 1024;
+
+#[derive(Debug, PartialEq, Eq)]
+enum ErreurTrame {
+    TropGrande(usize),
+    Incoherente,
+}
+
+fn extraire_trame(buf: &[u8]) -> Result<Option<&[u8]>, ErreurTrame> {
+    if buf.len() < 4 {
+        return Ok(None);
+    }
+    let longueur = u32::from_be_bytes([buf[0], buf[1], buf[2], buf[3]]) as usize;
+    if longueur > MAX_TRAME {
+        return Err(ErreurTrame::TropGrande(longueur));
+    }
+    let fin = 4usize
+        .checked_add(longueur)
+        .ok_or(ErreurTrame::Incoherente)?;
+    if buf.len() < fin {
+        return Ok(None);
+    }
+    Ok(Some(&buf[4..fin]))
+}
+
+fn main() {
+    let mut buffer = Vec::new();
+    buffer.extend_from_slice(&3u32.to_be_bytes());
+    buffer.extend_from_slice(b"abc");
+    assert_eq!(extraire_trame(&buffer), Ok(Some(&b"abc"[..])));
+    assert_eq!(extraire_trame(&[0, 0]), Ok(None));
+    let annonce = u32::MAX.to_be_bytes();
+    assert_eq!(
+        extraire_trame(&annonce),
+        Err(ErreurTrame::TropGrande(u32::MAX as usize))
+    );
+    println!("trame valide");
+}
+```
+
+Le test `annonce` montre que le rejet a lieu avant toute allocation : `longueur` n'est qu'un entier comparé à `MAX_TRAME`. Le `checked_add` protège la borne supérieure sur les architectures 32 bits où l'addition pourrait déborder malgré la limite. Dans un vrai adaptateur, le buffer d'entrée doit lui-même être borné (par exemple ne grandir que jusqu'à `4 + MAX_TRAME`) et le code ne doit pas allouer la charge utile tant que la trame n'est pas complète ; `BytesMut::split_to` permet ensuite de découper la trame validée sans recopier tout le buffer. Les autres frontières suivent le même principe : refuser les chemins absolus et `..` après normalisation ou via `openat2`, vérifier les redirections et les noms d'hôtes pour le SSRF, utiliser `try_into()` plutôt que `as` pour les conversions de tailles et de signes, et borner le nombre d'en-têtes, de champs et d'éléments imbriqués.
+
+### 7.3.2 Secrets : fuites involontaires, effacement et rotation
+
+Un secret fuit rarement par un attaquant qui casse le chiffrement ; il fuit par un `#[derive(Debug)]` sur une structure de configuration, un message d'erreur qui inclut l'URL de connexion avec le mot de passe, un champ de log structuré, un core dump ou une variable d'environnement. Côté système, les arguments de ligne de commande sont visibles dans `ps` et `/proc/<pid>/cmdline`, l'environnement est lisible par le même utilisateur dans `/proc/<pid>/environ` et hérité par les sous-processus, et les fichiers de configuration doivent avoir des permissions restrictives (0600). Les secrets compilés dans le binaire sont extractibles avec `strings` : aucune clé de production ne doit être intégrée à l'image ou au dépôt.
+
+En mémoire, `String` et `Vec` ne sont pas effacés au `drop` : le contenu reste dans l'allocateur, peut être réutilisé par une autre allocation, copié dans un `Clone` ou un `format!`, et se retrouve éventuellement dans un core dump ou la swap. La crate `zeroize` écrit de façon volatile avec une barrière compilateur pour empêcher l'élimination par optimisation ; la crate `secrecy` enveloppe une valeur sensible, masque son `Debug` et limite l'accès à une méthode explicite d'exposition. Aucune des deux ne peut effacer les copies que vous avez créées vous-même (logs, chaînes intermédiaires, autres crates) : la discipline consiste à limiter le nombre de copies et leur durée de vie. Un type métier avec un `Debug` manuel et une méthode d'accès explicite suffit souvent à éviter l'affichage accidentel :
+
+```rust
+use std::fmt;
+
+struct Secret(String);
+
+impl Secret {
+    fn new(valeur: &str) -> Self {
+        Self(valeur.to_owned())
+    }
+
+    fn exposer(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Secret(<redacted>)")
+    }
+}
+
+fn main() {
+    let jeton = Secret::new("jeton-de-test-123");
+    assert_eq!(format!("{jeton:?}"), "Secret(<redacted>)");
+    assert!(!format!("{jeton:?}").contains("jeton-de-test-123"));
+    assert_eq!(jeton.exposer(), "jeton-de-test-123");
+}
+```
+
+Le test vérifie que le `Debug` ne contient pas la valeur ; il ne prétend pas effacer la mémoire, ce que `zeroize` fait mieux au prix d'une dépendance et de contraintes sur les types. En exploitation, ajoutez la **rotation** et la moindre exposition : jetons courts, clés par usage, identifiant de clé dans les journaux plutôt que la clé, coffre ou KMS pour les clés de production, désactivation des core dumps pour les processus qui manipulent des secrets. En cas de fuite, la rotation et l'invalidation des sessions priment sur le nettoyage des logs déjà copiés.
+
+### 7.3.3 Crypto applicative : nonces, dérivation de clés et comparaison
+
+La plupart des bugs crypto applicatifs ne viennent pas de l'algorithme mais de son **mode d'emploi**. Avec un chiffrement authentifié (AES-GCM, ChaCha20-Poly1305), la sécurité repose sur l'unicité du couple `(clé, nonce)` : réutiliser un nonce avec la même clé révèle le XOR des messages clairs et permet des attaques sur l'authentification, pas seulement une simple perte de confidentialité. Un compteur de nonces doit être persistant et réservé par instance ; après un redémarrage ou une restauration de snapshot, repartir de zéro avec la même clé reproduit le nonce. Si vous tirez les nonces au hasard sur 96 bits, le nombre de messages par clé est borné par le paradoxe des anniversaires : à 2^32 messages la probabilité de collision est d'environ 2^-33, et à 10 000 messages par seconde on atteint 2^32 en cinq jours. Utilisez un compteur 64 bits avec une clé par période, un nonce plus long (XChaCha20-Poly1305, 192 bits) ou changez de clé bien avant la limite. N'utilisez jamais un chiffrement non authentifié seul pour des données adverses, et n'agissez pas sur un message clair avant que la vérification d'authenticité ait réussi.
+
+Pour les mots de passe, un hash rapide comme SHA-256 se calcule des milliards de fois par seconde sur GPU ; utilisez une fonction lente et gourmande en mémoire (Argon2id, scrypt ou bcrypt selon les contraintes) avec un sel aléatoire unique par mot de passe et des paramètres calibrés sur votre matériel. Un Argon2id à 64 Mio et trois itérations coûte quelques centaines de millisecondes de CPU par tentative : c'est acceptable pour une connexion, mais 100 connexions par seconde exigent alors des dizaines de cœurs rien que pour le hachage, donc dimensionnez et limitez le débit avant d'augmenter les paramètres. Pour les jetons et les MAC, comparez en temps constant (`subtle`, `hmac::verify`) : une comparaison `==` qui s'arrête au premier octet différent fuit un préfixe, difficile à exploiter à travers le réseau mais exploitable en local, sur des services à forte répétition ou avec un attaquant qui mesure la variance. Pour l'aléa, `getrandom`/`OsRng` fournit la source système (clés, nonces, jetons) ; les générateurs reproductibles comme `StdRng` ou `SmallRng` sont réservés aux tests et aux simulations. Enfin, côté TLS, ne désactivez jamais la vérification du certificat et du nom d'hôte (`danger_accept_invalid_certs`, `NoCertificateVerification`) : ces options de test copiées en production annulent la protection. `rustls` avec un magasin de racines explicite, les versions TLS récentes et les suites par défaut est un bon point de départ ; `lingering` sur les clés et certificats reste un sujet d'exploitation à part entière.
+
+### 7.3.4 Débordements, paniques et limites d'exécution
+
+En mode `release`, Rust désactive par défaut la vérification des débordements d'entiers : une multiplication sur `u32` peut donc envelopper silencieusement. Un calcul de taille `largeur * hauteur * 4` avec `largeur = hauteur = 1 << 15` donne `4 294 967 296`, soit `2^32`, qui vaut `0` après enveloppement ; le code croit avoir alloué zéro octet puis écrit des mégaoctets, ce qui provoque une panique s'il reste en code sûr vérifié ou un dépassement mémoire en `unsafe`/FFI. Les tests en debug détectent le débordement, la production non. Utilisez `checked_mul`, `saturating_mul` si l'écrêtage est acceptable, `try_into()` pour les conversions, et activez `overflow-checks = true` dans le profil de release pour les services exposés à des entrées non fiables. Le coût est mesurable (souvent quelques pour cent, à vérifier au benchmark) ; le gain est qu'un bug arithmétique devient une erreur ou une panique au lieu d'une corruption silencieuse.
+
+Le choix de gestion des paniques est un arbitrage explicite. Avec `panic = "abort"`, une panique dans une tâche ou un thread termine le processus, ce qui évite de propager un état incohérent ou de dérouler à travers une frontière C, mais empêche aussi `catch_unwind` et la supervision d'une tâche Tokio de contenir l'incident. Avec `unwind`, Tokio capture la panique d'une tâche dans son `JoinHandle` et les verrous standard deviennent empoisonnés, ce qui oblige à traiter l'erreur ou à décider consciemment de récupérer. Une panique ne doit jamais traverser `extern "C"` : l'ABI C ne connaît pas l'unwinding et le résultat est un comportement indéfini ou un abort ; rattrapez-la dans le callback avec `catch_unwind` et renvoyez un code d'erreur. Les limites d'exécution complètent cette défense : timeouts de lecture/écriture, taille maximale de requête, nombre maximal de connexions, plafonds de tâches et de canaux, limites cgroups (mémoire, CPU, pids) et `ulimit` pour les fichiers ouverts. Sans timeout d'inactivité, 5 000 connexions lentes qui gardent chacune 16 Kio de buffer immobilisent environ 80 Mio et autant de sockets ; l'attaquant n'a qu'à ouvrir de nouvelles connexions si le plafond est absent. Un profil de release durci pour un service réseau ressemble à ceci, à valider par vos mesures :
+
+```toml
+[profile.release]
+overflow-checks = true
+panic = "abort"
+lto = "thin"
+codegen-units = 1
+```
 
 ## 7.4 CI/CD et build reproductible
 
@@ -137,6 +261,18 @@ jobs:
 ```
 
 Ce workflow n'est pas une garantie : il exécute du code de dépendances et de `build.rs` dans le runner. Pour un projet sensible, séparez les jobs, limitez les permissions (`permissions: contents: read`), n'utilisez pas `pull_request_target` avec du code non fiable, épinglez les actions tierces par SHA plutôt que par tag, et ne mettez aucun secret dans les jobs de PR. Pour la publication d'un binaire, ajoutez une signature/attestation de provenance et vérifiez que l'artefact publié correspond au commit testé. Enfin, mettez à jour la toolchain et les dépendances de façon planifiée (Renovate/Dependabot) : un projet sans vulnérabilité aujourd'hui peut en avoir une demain via une dépendance transitive, et un audit ponctuel ne remplace pas une surveillance continue.
+
+### 7.4.1 Reproductibilité, provenance et pièges du cache CI
+
+Un build est reproductible si deux constructions du même commit, avec les mêmes entrées, produisent des octets identiques. Les sources de non-déterminisme sont nombreuses : version de rustc, `Cargo.lock`, features activées, variables d'environnement lues par un `build.rs`, chemins absolus inscrits dans les messages de panique ou les informations de debug, horodatage injecté dans un binaire, ordre de parallélisme ou données téléchargées pendant la compilation. Fixez la toolchain (`rust-toolchain.toml` + version exacte), utilisez `cargo build --release --locked`, définissez `SOURCE_DATE_EPOCH` si votre outillage le respecte et `--remap-path-prefix` pour ne pas exposer le chemin de la machine de build. Puis vérifiez réellement le résultat : construisez deux fois dans deux conteneurs propres et comparez `sha256sum` des artefacts ; une différence localisée avec `diffoscope` révèle rapidement un chemin, un timestamp ou un fichier généré. La provenance (attestations SLSA/in-toto, signatures Sigstore/cosign) répond à une autre question : elle prouve quel commit et quel workflow ont produit l'artefact, à condition que la clé de signature ne soit pas accessible au job qui compile n'importe quelle PR.
+
+Le cache CI est une surface d'attaque souvent oubliée. Une clé de cache doit inclure `Cargo.lock`, la version de rustc et la cible ; un cache partagé entre branches ou entre PR non fiables peut contenir des dépendances ou des sorties de `build.rs` modifiées. Ne mettez jamais de secrets, de fichiers `~/.cargo/credentials` ni de répertoires `target` issus d'une exécution non fiable dans un job privilégié. Préférez des runners éphémères, des permissions minimales et des actions tierces épinglées par leur SHA de commit (un tag comme `@v4` est mutable). Le workflow donné plus haut peut servir de base, mais remplacez l'installation non épinglée des outils par des versions fixées et relisez le diff du lockfile avant de publier. Enfin, rappelez-vous que la CI exécute du code arbitraire de vos dépendances : un job de test qui détient un jeton de publication transforme une dépendance compromise en compromission de l'artefact publié.
+
+### 7.4.2 Réagir à un avis de sécurité sans improviser
+
+Lorsqu'un avis touche une de vos dépendances, la première question n'est pas « peut-on ignorer ? » mais « quelle version est verrouillée, qui la tire, et le code vulnérable est-il atteint ? ». Confirmez la plage de versions corrigée, inspectez `Cargo.toml`/`Cargo.lock` et `cargo tree -i`, puis vérifiez les features et les cibles concernées. Si l'avis porte sur un `build.rs` ou une proc-macro compromise publiée puis retirée, traitez la CI comme compromise : les secrets présents pendant la compilation (jetons de registre, clés cloud, variables d'environnement) doivent être révoqués et remplacés, pas seulement la dépendance mise à jour. Pour une vulnérabilité d'exécution, mettez à jour avec `cargo update -p <crate> --precise <version-corrigée>`, relisez le diff du lockfile, lancez les tests et l'audit, reconstruisez avec `--locked`, régénérez le SBOM et republiez un artefact signé.
+
+Si un correctif n'est pas disponible, un `[patch]` ou la désactivation temporaire d'une feature peut réduire l'exposition, mais doit être daté et suivi comme une dette ; une exception dans `deny.toml` n'est pas une correction et doit porter une justification, un propriétaire et une date de réévaluation. Documentez la décision dans le rapport d'incident avec l'empreinte des artefacts déployés et la liste des environnements touchés. Enfin, vérifiez qu'aucune version yankée ou vulnérable ne reste dans les images ou binaires en circulation : le SBOM stocké avec chaque artefact permet de retrouver les déploiements concernés sans reconstruire l'historique à la main.
 
 ## 7.5 TP associé — Audit complet (TP 6, Module 8)
 

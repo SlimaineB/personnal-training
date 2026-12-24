@@ -53,6 +53,63 @@ def parse_status(raw: str) -> Status:
 
 Pour les structures de données, distinguez `tuple[int, str]` (hétérogène, longueur fixe), `tuple[int, ...]` (homogène), `list[int]` (mutable) et `Sequence[int]` (interface de lecture). Préférez `Sequence`, `Iterable`, `Mapping` dans les paramètres quand vous ne modifiez pas la collection : l'appelant peut passer une liste, un tuple ou une vue, et le contrat exprime mieux l'intention.
 
+### 2.1.1 Ce que le vérificateur déduit vraiment, et ce qui échappe aux annotations
+
+Le vérificateur propage les types à partir des annotations et des opérations qu'il comprend. Le **rétrécissement** (*narrowing*) intervient après `if value is not None:`, `if isinstance(raw, str):` ou un `match` sur un littéral : dans la branche vraie le type est restreint, dans la branche fausse il sort de l'union. Un test sur le contenu (`if raw:`) ne change pas le type statique d'un `str`, seulement sa vérité à l'exécution. Un `dict[str, int]` reste typé `int` à l'accès même après `if key in mapping:` : `mapping[key]` peut toujours lever `KeyError`, et `mapping.get(key)` renvoie `int | None`. Le typage ne remplace donc jamais la validation de présence et de valeur.
+
+Une valeur `Any` désactive localement la vérification dans les deux sens : elle est compatible avec tous les types à l'entrée comme à la sortie. Une fonction qui retourne `Any` (par exemple après `json.loads`) contamine toutes les variables qu'elle alimente ; les erreurs réapparaissent alors à l'exécution, loin de la frontière. À l'inverse, `object` est le type le plus large mais sûr : on ne peut presque rien faire dessus sans `isinstance` ou un protocole, ce qui force le rétrécissement. Quand vous hésitez entre `Any` et `object` pour une entrée inconnue, choisissez `object` puis validez explicitement ; vous transformerez une erreur silencieuse en erreur localisée. Pour inspecter ce que le vérificateur croit savoir, mypy et pyright reconnaissent `reveal_type(x)` (qui n'est pas exécutable tel quel) et `typing_extensions.assert_type` sert d'assertion statique dans les tests de typage.
+
+Les annotations restent des métadonnées à l'exécution : sans `from __future__ import annotations`, elles sont évaluées à la définition ; avec l'import futur, elles deviennent des chaînes et `typing.get_type_hints` résout les noms à la demande. C'est ce mécanisme qui permet les références circulaires et que Pydantic utilise pour reconstruire les types lors de la validation. Le script ci-dessous montre les deux visages : des annotations résolues par `get_type_hints`, et une fonction annotée `int` qui accepte pourtant une chaîne au runtime.
+
+```python
+from __future__ import annotations
+
+from typing import Literal, get_type_hints
+
+Status = Literal["pending", "paid"]
+
+
+def double(x: int) -> int:
+    return x * 2
+
+
+def parse_status(raw: str) -> Status:
+    if raw in ("pending", "paid"):
+        return raw  # type: ignore[return-value]
+    raise ValueError(f"statut inconnu: {raw!r}")
+
+
+print(f"annotations_brutes={double.__annotations__}")
+print(f"annotations_resolues={get_type_hints(double)}")
+print(f"sans_controle_runtime={double('3')!r}")
+print(f"statut={parse_status('paid')}")
+```
+
+### 2.1.2 NewType et TypedDict : des contrats statiques sans validation runtime
+
+Deux types riches donnent une fausse impression de sécurité s'ils sont mal compris. `NewType("OrderId", str)` ne crée pas une classe ni un validateur : à l'exécution, `OrderId(x)` renvoie `x` tel quel, et `OrderId` est une fonction d'identité avec des métadonnées. Le gain est purement statique : mypy refusera de passer un `str` quelconque là où un `OrderId` est attendu, mais le constructeur n'interdit ni chaîne vide ni format invalide. Placez donc la validation dans une vraie fabrique (`parse_order_id(raw: str) -> OrderId`) qui vérifie le format puis retourne `NewType` ; sinon la garantie s'arrête au premier `cast` ou import non typé.
+
+`TypedDict` n'est pas une classe validante non plus : à l'exécution, une valeur annotée `OrderRow` reste un `dict` ordinaire. Un dictionnaire sans la clé obligatoire se construit sans erreur ; l'oubli se manifeste plus tard par un `KeyError`. Ses métadonnées `__required_keys__` et `__total__` servent surtout aux outils et aux générateurs de schéma. Pour des données venant d'un fichier ou d'une API, validez la présence et le type des clés explicitement, ou passez par Pydantic ; gardez `TypedDict` pour décrire un dictionnaire construit et maîtrisé à l'intérieur du programme.
+
+```python
+from typing import NewType, TypedDict
+
+OrderId = NewType("OrderId", str)
+
+
+class OrderRow(TypedDict):
+    id: str
+    amount_cents: int
+
+
+raw = "o-1"
+order_id = OrderId(raw)
+incomplete: OrderRow = {"id": "o-1"}  # le vérificateur signale la clé manquante
+print(f"identite_runtime={order_id is raw} type={type(order_id).__name__}")
+print(f"cles_obligatoires={sorted(OrderRow.__required_keys__)}")
+print(f"cle_absente_runtime={'amount_cents' in incomplete}")
+```
+
 ## 2.2 Génériques, protocoles et fonctions surchargées
 
 Un **générique** factorise un code sur des types tout en conservant l'information : `def first(items: Sequence[T]) -> T`. Un **`TypeVar`** déclare le type variable ; avec `from __future__ import annotations`, il peut être utilisé dans les annotations. Un **`Protocol`** définit un type structurel : tout objet qui possède les méthodes/attributs requis est compatible, sans héritage explicite. C'est idéal pour découpler la logique d'une implémentation concrète (lecteur de fichier, client HTTP, dépôt de données) et pour les tests.
@@ -98,6 +155,70 @@ def load_all(repo: Repository[T], keys: Iterable[str]) -> list[T]:
 
 La **variance** explique pourquoi `list[int]` n'est pas un `list[object]` (une liste mutable peut être modifiée), alors que `Sequence[int]` est compatible avec `Sequence[object]` (lecture seule). En pratique, utilisez des types immuables ou des interfaces de lecture dans les paramètres pour éviter les erreurs subtiles ; ne marquez `TypeVar(..., covariant=True)` que lorsque vous maîtrisez le contrat.
 
+### 2.2.1 Protocoles : structure statique, vérification runtime incomplète
+
+Un `Protocol` décrit une interface par sa forme : un objet est compatible s'il possède les méthodes et attributs annoncés, avec des signatures compatibles. C'est du **typage structurel** ; l'implémentation n'a pas besoin d'hériter du protocole, ce qui permet d'adapter des classes existantes ou des objets de test sans les modifier. Le vérificateur contrôle les signatures et la variance des paramètres de méthode, mais Python ne le fait pas à l'exécution. Décorer un protocole avec `@runtime_checkable` autorise `isinstance` et `issubclass` (pour les protocoles sans membres de données), mais cette vérification ne contrôle que la **présence** de l'attribut : une méthode `close(self, force: bool)` satisfait un `SupportsClose.close(self)` aux yeux de `isinstance`, même si l'appel échouera ou se comportera mal. N'utilisez donc `runtime_checkable` que pour un filtrage grossier, jamais comme validation de schéma ; pour une vérification runtime complète, préférez une classe abstraite (`ABC`) ou une validation explicite des entrées. Un protocole ne s'instancie pas et ne doit pas contenir de logique ; les méthodes par défaut y sont possibles mais compliquent le contrat, préférez les placer dans une classe de base ou un helpers.
+
+```python
+from typing import Protocol, runtime_checkable
+
+
+@runtime_checkable
+class SupportsClose(Protocol):
+    def close(self) -> None: ...
+
+
+class Socket:
+    def close(self) -> None:
+        print("fermeture socket")
+
+
+class Broken:
+    def close(self, force: bool) -> None:
+        print("fermeture forcee", force)
+
+
+socket, broken = Socket(), Broken()
+print(f"socket_compatible={isinstance(socket, SupportsClose)}")
+print(f"broken_compatible_runtime={isinstance(broken, SupportsClose)}")
+print(f"appel_broken={broken.close(True)}")
+```
+
+Le second `isinstance` renvoie `True` alors que la signature diffère : c'est au vérificateur statique de refuser l'affectation, pas à Python à l'exécution. Autre conséquence de la variance des callbacks : un paramètre `Callable[[Dog], None]` n'accepte pas une fonction `Callable[[Animal], None]` selon les règles de contravariance ; les vérificateurs appliquent ces règles pour éviter qu'une fonction supposant un animal précis reçoive un autre animal.
+
+### 2.2.2 ParamSpec et TypeGuard : outils pour les décorateurs et le rétrécissement
+
+Les génériques classiques préservent le type de retour mais pas la **signature** d'une fonction décorée : un décorateur naïf `(Callable[..., R] -> Callable[..., R])` efface les paramètres et empêche le vérificateur de détecter un mauvais argument. `ParamSpec` (Python 3.10+) capture la liste complète des paramètres positionnels et nommés, de sorte que le décorateur renvoyé conserve les noms et types d'origine ; `Concatenate` ajoute des paramètres fixes en tête. `TypeGuard[T]` (3.10+) annote une fonction booléenne qui rétrécit le type dans la branche vraie ; c'est le même mécanisme que `isinstance`, mais sans magie : la fonction doit réellement effectuer le contrôle annoncé, car à l'exécution `TypeGuard` n'existe plus et un `return True` mensonger ferait confiance au vérificateur pour un objet qui n'a pas le bon type. `TypeIs` (Python 3.13) est plus strict que `TypeGuard` car il rétrécit aussi la branche fausse et vérifie la cohérence des deux types.
+
+```python
+from typing import Callable, ParamSpec, TypeGuard, TypeVar
+
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+def traced(fn: Callable[P, R]) -> Callable[P, R]:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+@traced
+def add(a: int, b: int) -> int:
+    return a + b
+
+
+def is_str_list(items: list[object]) -> TypeGuard[list[str]]:
+    return all(isinstance(item, str) for item in items)
+
+
+print(f"signature_conservee={add(2, 3) is add(a=2, b=3)} resultat={add(2, 3)}")
+print(f"liste_valide={is_str_list(['a', 'b'])} liste_invalide={is_str_list(['a', 1])}")
+```
+
+En pratique, les erreurs de typage les plus coûteuses se concentrent aux entrées : `Any` venant de `json.loads`, de `os.environ` ou d'un stub manquant. Annotez ces frontières avec `object` ou un type explicite, validez avec Pydantic ou une fabrique, puis laissez les types riches circuler. Les outils comme `pyright --strict` détectent aussi les génériques nus, les overrides incompatibles et les attributs covariants ; activez-les d'abord sur les modules de domaine où leur valeur est maximale.
+
 ## 2.3 Configurer et faire progresser le typage
 
 Pour pyright, un fichier `pyrightconfig.json` ou la section `[tool.pyright]` définit `include`, `exclude`, `pythonVersion`, `typeCheckingMode` (`off`, `basic`, `standard`, `strict`), `reportMissingTypeStubs`, etc. Pour mypy, `[tool.mypy]` avec `python_version`, `strict = true`, `warn_unused_ignores`, `disallow_untyped_defs`, `plugins` éventuels. Commencez par `src/`, laissez `tests/` moins strict au début, puis augmentez progressivement. En CI, exécutez le vérificateur sur tout le dépôt et faites échouer le build sur les nouvelles erreurs ; pour une migration legacy, utilisez une liste d'exclusions temporaire et un objectif de réduction.
@@ -105,6 +226,12 @@ Pour pyright, un fichier `pyrightconfig.json` ou la section `[tool.pyright]` dé
 Politique des échappatoires : `Any` est autorisé aux frontières explicites et dans les tests de compatibilité, jamais comme solution de confort. `cast(T, value)` affirme un type au vérificateur sans vérification à l'exécution : à réserver aux endroits où une validation runtime a déjà eu lieu, avec un commentaire. `# type: ignore[...]` doit citer le code d'erreur et une raison ; `warn_unused_ignores` détecte les commentaires devenus inutiles. `TYPE_CHECKING` permet d'importer des types uniquement pour le vérificateur et d'éviter des cycles à l'exécution.
 
 Les tests de typage existent : `pytest --mypy` (plugin), `pyright --verifytypes`, ou des fichiers `typing_extensions.assert_type` / `reveal_type`. Le plus utile reste un petit module de tests qui appelle les fonctions avec des cas valides et invalides et vérifie les erreurs attendues. Le typage statique ne remplace pas les tests d'exécution, mais il réduit fortement la classe d'erreurs « mauvais type » avant même de lancer la suite.
+
+### 2.3.1 Faire progresser un dépôt legacy sans le bloquer
+
+Sur un dépôt existant, activer `strict = true` partout du jour au lendemain produit des milliers d'erreurs et pousse à ajouter des `# type: ignore` en masse. Procédez par paliers mesurables : mode `basic` ou `standard` sur `src/`, nombre d'erreurs de référence publié, puis réduction module par module en commençant par les frontières et le domaine. Des règles progressives par chemin sont possibles : `[[tool.mypy.overrides]]` avec `strict = true` sur une liste de modules, ou `executionEnvironments` avec pyright. En CI, échouer sur les nouvelles erreurs ou comparer au compteur précédent empêche la régression sans grand soir.
+
+Les exceptions doivent être traitées comme des dettes datées : un `cast(T, value)` n'est acceptable qu'après un contrôle runtime ou auprès d'une bibliothèque dont le stub est faux, avec un commentaire qui explique l'invariant ; un `# type: ignore[code]` doit nommer le code et sa raison. Activez `warn_unused_ignores` pour supprimer les exceptions devenues inutiles, et évitez les configurations globales qui excluent tout un dossier sans plan de sortie. Mesurez aussi la qualité des annotations : un dépôt dont 40 % des fonctions sont non annotées donne une fausse sensation de sécurité, car les appels à ces fonctions retombent en `Any` implicite.
 
 ## 2.4 TP 2 — Contrats typés et protocoles
 

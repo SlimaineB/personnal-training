@@ -88,11 +88,154 @@ Une CLI doit mapper les erreurs vers des **codes de sortie** documentés : `0` s
 
 Les messages doivent être **actionnables** : indiquez le fichier, la ligne, le champ et la correction attendue, sans exposer de secret ni de contenu sensible. Un message `invalid input` oblige l'utilisateur à ouvrir le code ; `ligne 42: quantity doit être > 0` permet d'agir. Pour les erreurs techniques, ajoutez un identifiant de corrélation que l'on retrouve dans les logs.
 
+### 6.2.1 Chaîne des exceptions : cause, contexte et fuite d'information
+
+Une exception Python transporte trois informations liées. `__context__` est l'exception en cours lorsqu'une nouvelle exception est levée implicitement dans un bloc `except` ; `__cause__` est celle que vous désignez explicitement avec `raise NewError(...) from exc`. Sans `from`, Python attache quand même le contexte et affiche « During handling of the above exception... », ce qui aide au debug mais peut aussi exposer une erreur interne si vous laissez la trace remonter jusqu'à l'utilisateur. `raise ... from exc` indique clairement « cette erreur est la conséquence de celle-ci » ; `raise ... from None` supprime l'affichage du contexte dans la trace tout en conservant `__context__` en mémoire. Utilisez `from exc` par défaut pour ne pas perdre l'information de diagnostic, et `from None` uniquement lorsque la cause est un détail d'implémentation sans intérêt pour l'appelant.
+
+```python
+class OrdersError(Exception):
+    pass
+
+
+class InputError(OrdersError):
+    pass
+
+
+def read_amount(raw: str) -> int:
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise InputError(f"montant invalide: {raw!r}") from exc
+
+
+def bad_read(raw: str) -> int:
+    try:
+        return int(raw)
+    except ValueError:
+        raise InputError("echec lecture")
+
+
+try:
+    read_amount("12x")
+except InputError as exc:
+    print(f"avec_from cause={type(exc.__cause__).__name__} contexte={type(exc.__context__).__name__}")
+
+try:
+    bad_read("12x")
+except InputError as exc:
+    print(f"sans_from cause={exc.__cause__} contexte={type(exc.__context__).__name__}")
+```
+
+Le comportement ci-dessus montre que `from` renseigne à la fois la cause et le contexte, tandis que la version sans `from` laisse `__cause__` à `None` et ne conserve que le contexte implicite. En journalisation, `logger.exception(...)` dans un `except` enregistre la trace complète côté logs internes ; côté utilisateur, affichez seulement un message synthétique et l'identifiant de corrélation. Évitez de stocker durablement des objets exception riches (ils retiennent leurs frames et donc des variables locales) et ne faites jamais `except BaseException` : cela intercepterait aussi `KeyboardInterrupt`, `SystemExit` et `asyncio.CancelledError`, qui doivent se propager pour que l'arrêt et l'annulation fonctionnent. Pour nettoyer une ressource sans masquer l'erreur, préférez `try/finally` ou un gestionnaire de contexte à un `except` qui avale puis relance mal.
+
 ## 6.3 Configuration, CLI et logs structurés
 
 `argparse` suffit pour une CLI simple et ne crée aucune dépendance. Pour une CLI riche (sous-commandes, complétion, aide colorée), `typer` ou `click` sont pratiques, mais ajoutez-les consciemment et épinglez-les. Quelle que soit la bibliothèque, gardez la logique dans une fonction ou un service testable et limitez la couche CLI à l'analyse des arguments, l'appel du cas d'usage et le formatage de la sortie.
 
 Les logs standard peuvent être formatés en JSON avec un `logging.Formatter` personnalisé. Utilisez `logger.info("ingestion terminee", extra={"extra_fields": {"lignes": 100, "rejets": 2}})` et un formateur qui fusionne ces champs. Évitez la concaténation de chaînes dans les messages (`f"..."`) : utilisez les arguments de formatage pour que le niveau désactivé ne coûte rien et pour garder des messages stables. En bibliothèque, créez un logger par module (`logging.getLogger(__name__)`) et n'appelez pas `basicConfig()` à l'import ; laissez l'entrypoint configurer le logging.
+
+### 6.3.1 Priorité des sources de configuration et validation au démarrage
+
+`pydantic-settings` construit un modèle à partir de plusieurs sources, et la précédence est déterministe : les arguments passés à l'instanciation gagnent sur les variables d'environnement, qui gagnent sur le fichier `.env`, qui gagne sur les secrets montés en fichiers, qui gagnent enfin sur les valeurs par défaut. Connaître cet ordre évite les surprises du type « le `.env` local écrase la variable de la CI » ou l'inverse ; en production, préférez les variables d'environnement ou un gestionnaire de secrets, et gardez `.env` pour le développement local. Le préfixe (`env_prefix="APP_"`) limite les collisions entre applications, et le séparateur imbriqué `__` permet de mapper une variable vers un sous-modèle sans coder un aplatissement manuel.
+
+La validation doit échouer avant que le service ne commence à traiter du travail : instanciez les settings dans `main()` ou au démarrage de l'application, pas à l'import d'un module utilitaire, et transformez l'échec en message clair avec le nom du champ. Attention aux traces : les erreurs de validation peuvent contenir la valeur d'entrée ; si un secret est concerné, extrayez seulement `loc`, `type` et un message générique au lieu de journaliser l'erreur complète. Le script suivant montre la précédence entre une valeur par défaut, un fichier `.env` et une variable d'environnement, ainsi que la possibilité de surcharger le fichier par argument.
+
+```python
+import os
+import tempfile
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="DEMO_", env_file=".env", extra="ignore")
+
+    batch_size: int = Field(default=100, gt=0)
+    log_level: str = "INFO"
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    env_file = Path(tmp) / ".env"
+    env_file.write_text("DEMO_BATCH_SIZE=250\nDEMO_LOG_LEVEL=DEBUG\n", encoding="utf-8")
+    os.environ["DEMO_BATCH_SIZE"] = "500"
+    try:
+        settings = Settings(_env_file=env_file)
+        print(f"batch={settings.batch_size} level={settings.log_level}")
+    finally:
+        os.environ.pop("DEMO_BATCH_SIZE", None)
+```
+
+Dans ce scénario, `batch_size` vaut `500` (la variable d'environnement l'emporte sur le `.env` à `250`), tandis que `log_level` reste `DEBUG` car seul le fichier le définit. Pour tester la configuration, ne modifiez pas l'environnement global sans le restaurer : `monkeypatch.setenv` en pytest ou un `try/finally` comme ci-dessus évite qu'un test contamine les suivants. Testez aussi le cas invalide (`DEMO_BATCH_SIZE=0`) et vérifiez que l'instanciation lève une `ValidationError` pointant `batch_size`, avant tout effet de bord.
+
+### 6.3.2 Mécanique de `logging` : hiérarchie, niveaux et coût du formatage
+
+Le module `logging` organise les loggers en arbre par leur nom pointé : `orders.ingest` est un enfant de `orders`, lui-même enfant du logger racine. Quand un enregistrement est créé, son niveau effectif est comparé au niveau du logger (hérité du parent s'il n'est pas fixé) ; s'il passe, il est transmis aux handlers du logger puis, sauf `propagate=False`, à ceux de tous ses ancêtres. C'est pourquoi ajouter un handler au logger racine et un autre sur un enfant sans couper la propagation produit des lignes en double. Configurez les handlers au point d'entrée ou via `logging.config.dictConfig`, laissez les modules appeler `logging.getLogger(__name__)`, et ne créez pas de handler dans une bibliothèque. Un handler a aussi son propre niveau : un logger `DEBUG` dont le handler est `INFO` ne produit que les `INFO` et au-dessus, tandis qu'un logger `INFO` coupe un `DEBUG` avant même de créer l'enregistrement.
+
+Le formatage paresseux est un mécanisme de performance : `logger.info("ligne %s rejetee", line_no)` passe les arguments au logger, qui n'appelle `%` que si le niveau est actif. Une f-string `logger.info(f"ligne {line_no} ...")` est évaluée avant l'appel, même quand le niveau est désactivé, et peut déclencher des `__str__` coûteux ou des accès base. Pour un `debug` très coûteux, testez `logger.isEnabledFor(logging.DEBUG)` avant de construire la donnée. Enfin, la sémantique de `extra` réserve les clés standard (`name`, `msg`, `args`, etc.) : une collision lève `KeyError` au moment de l'émission ; préférez un sous-dictionnaire `extra_fields` comme dans l'atelier. Les handlers sont protégés par un verrou, mais cela ne rend pas vos propres formats et `extra` magiques : des objets mutables partagés peuvent apparaître sous deux formes dans les logs.
+
+```python
+import io
+import logging
+
+stream = io.StringIO()
+root = logging.getLogger()
+root.handlers.clear()
+root.setLevel(logging.INFO)
+handler = logging.StreamHandler(stream)
+handler.setFormatter(logging.Formatter("%(name)s|%(levelname)s|%(message)s"))
+root.addHandler(handler)
+try:
+    app_logger = logging.getLogger("orders")
+    child = logging.getLogger("orders.ingest")
+    child.debug("ligne %s ignoree", "debug")
+    child.info("ligne %s rejetee", 42)
+    child.info("lot %s", "termine")
+    records = stream.getvalue().splitlines()
+    print(f"nb_lignes={len(records)} premiere={records[0]}")
+finally:
+    root.removeHandler(handler)
+```
+
+`child.debug` ne produit rien car le niveau effectif vient du parent racine à `INFO`. Pour un `logger.exception` dans un `except`, la trace complète reste côté logs internes ; ne loggez jamais le corps brut d'une requête ou le résultat de `get_secret_value()`, et ajoutez un identifiant de corrélation plutôt qu'un identifiant utilisateur si la politique de données l'interdit.
+
+### 6.3.3 Sortie atomique, encodage et comportement d'une CLI sous pipeline
+
+Une CLI bien élevée respecte trois contrats : le code de sortie, le flux et l'encodage. Les résultats lisibles par machine vont sur `stdout` avec un JSON ou un CSV stable ; les avertissements et erreurs vont sur `stderr`. Sans cette séparation, rediriger `stdout` vers un fichier capture aussi les logs et corrompt le format. Écrivez explicitement en UTF-8 (`encoding="utf-8"` pour les fichiers, `sys.stdout.reconfigure(encoding="utf-8")` si l'environnement peut être en locale exotique) et utilisez `newline=""` avec le module `csv` pour éviter les doubles retours à la ligne. Si le processus aval ferme le tube (`orders export | head -n 1`), Python lève `BrokenPipeError` à l'écriture ; attrapez-la pour sortir proprement sans trace intimidante, et videz les tampons avec `flush()` aux points importants.
+
+Un fichier de sortie partiel est souvent pire qu'une absence de fichier : un consommateur peut lire un JSON tronqué ou un Parquet incomplet. Écrivez dans un fichier temporaire du **même répertoire** (même système de fichiers), fermez-le, forcez la synchronisation si la durabilité compte, puis remplacez atomiquement la cible avec `os.replace`. En cas d'exception, supprimez le temporaire dans un `finally` ou un `except BaseException` qui relance. Pour des lots volumineux, préférez plusieurs partitions ou un manifeste pointant la version complète plutôt qu'un unique fichier réécrit. Enfin, sur `SIGTERM` ou `KeyboardInterrupt`, laissez le nettoyage s'exécuter et retournez un code non nul documenté ; un arrêt brutal au milieu d'une écriture ne doit pas laisser de fichier final corrompu.
+
+```python
+import os
+import tempfile
+from pathlib import Path
+
+
+def write_atomic(path: Path, content: str) -> None:
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    target = Path(tmp) / "summary.json"
+    target.write_text('{"version": 1}', encoding="utf-8")
+    write_atomic(target, '{"version": 2}')
+    try:
+        write_atomic(target, {"version": 3})  # type: ignore[arg-type]
+    except TypeError as exc:
+        print(f"echec_sans_corruption={type(exc).__name__}")
+    files = [p.name for p in Path(tmp).iterdir()]
+    print(f"contenu_final={target.read_text(encoding='utf-8')} fichiers={files}")
+```
 
 ## 6.4 Atelier — CLI configurée, erreurs et journalisation
 
