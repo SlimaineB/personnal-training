@@ -9,6 +9,14 @@
 
 **Durée** : 4 h 30 · **Prérequis** : modules 4 et 5 · **TP associé** : TP 5.
 
+## 7.0 Comprendre les concepts
+
+**Netfilter** est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. **nftables** est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.
+
+Le suivi de connexion (**conntrack**) enregistre l'état des flux (nouveau, établi, lié, invalide) et permet des règles stateful : autoriser les réponses d'une connexion sortante sans ouvrir tous les ports. **NAT** source réécrit l'adresse de sortie (masquerade), NAT destination redirige vers un service interne, et le port forwarding combine les deux. Le NAT dépend de conntrack et de l'ordre des hooks : une règle mal placée ou un paquet asymétrique peut casser une connexion.
+
+Un pare-feu utile combine une politique par défaut restrictive, des règles explicites pour les services nécessaires, du rate limiting, de la journalisation et une procédure de test. Les tables et ensembles nftables permettent de traiter de grands ensembles d'adresses ou de ports efficacement, mais la lisibilité et la réversibilité comptent : une règle appliquée à chaud peut couper l'accès d'administration. Le module montre comment lire les règles réellement chargées, suivre conntrack et diagnostiquer un paquet bloqué sans désactiver tout le filtrage.
+
 ## 7.1 Netfilter et nftables : le modèle
 
 Netfilter est le cadre du noyau qui place des points d'accroche (**hooks**) sur le chemin des paquets :

@@ -1,0 +1,186 @@
+# Module 2 — Métriques et PromQL
+
+> **Objectifs**
+>
+> - Choisir le bon type de métrique (counter, gauge, histogram, summary) et nommer correctement une métrique.
+> - Maîtriser les sélecteurs, les fenêtres, `rate`, `increase`, les agrégations et les jointures PromQL.
+> - Calculer des quantiles avec `histogram_quantile` et expliquer les limites d'un histogramme.
+> - Écrire des recording rules et des alerting rules testables avec `promtool`.
+> - Réaliser le TP 2 : calculer un taux d'erreur, un p95 et un burn rate à partir de séries synthétiques.
+
+**Durée** : 4 h · **Prérequis** : module 1, HTTP, notions de séries temporelles · **TP associé** : TP 2.
+
+## 2.0 Comprendre les concepts
+
+Une **série temporelle** Prometheus est identifiée par un nom de métrique et un ensemble de labels : `http_requests_total{service="api",method="GET",code="200"}`. Chaque échantillon associe un horodatage et une valeur flottante. Les labels servent à filtrer et à agréger ; ils ne doivent pas contenir de valeurs à forte cardinalité (identifiant utilisateur, trace, URL brute), car chaque combinaison crée une série distincte en mémoire et sur disque. La **cardinalité** est le nombre de séries actives ; c'est le principal facteur de coût et de fragilité d'une plateforme Prometheus.
+
+Les types de métriques expriment des choses différentes. Un **counter** ne fait qu'augmenter (ou être réinitialisé au redémarrage) : on l'utilise pour compter des requêtes, des erreurs, des octets, et on calcule un débit avec `rate()` ou `increase()`. Un **gauge** peut monter et descendre : température, mémoire utilisée, nombre de connexions, taille d'une file. Un **histogram** compte les observations dans des buckets cumulatifs (`le`), ce qui permet de calculer des quantiles agrégés côté serveur avec `histogram_quantile()` ; il consomme une série par bucket et par jeu de labels. Un **summary** calcule des quantiles côté client, ce qui coûte moins de séries mais ne permet pas d'agréger des quantiles entre instances. Le choix entre histogram et summary est donc un compromis entre agrégation, précision et coût.
+
+PromQL est un langage d'**interrogation** et non un langage de programmation généraliste. Une requête sélectionne des séries, applique des transformations temporelles (`rate`, `increase`, `avg_over_time`) et des opérations vectorielles (filtres, agrégations, jointures). Le résultat peut être instantané (une valeur par série à l'instant présent) ou une plage (`[5m]`) utilisée par les fonctions. Comprendre la différence entre une valeur instantanée et un vecteur de plage évite la plupart des erreurs de débutant, notamment `rate(metric)` sans intervalle.
+
+## 2.1 Types de métriques et bonnes pratiques d'exposition
+
+| Type | Usage | Exemple | Piège |
+|---|---|---|---|
+| **Counter** | Événements cumulatifs monotones | `http_requests_total`, `bytes_sent_total` | Ne jamais utiliser `delta()` pour un débit ; `rate()` gère les réinitialisations |
+| **Gauge** | Valeur instantanée | `node_memory_MemAvailable_bytes`, `queue_size` | Ne pas mettre d'horodatage dans un label ; éviter les valeurs dérivées redondantes |
+| **Histogram** | Distribution d'observations | `http_request_duration_seconds_bucket` | Choisir des buckets adaptés ; trop de buckets = cardinalité ; `le` doit être croissant |
+| **Summary** | Quantiles côté client | `request_duration_seconds{quantile="0.95"}` | Les quantiles ne s'additionnent pas entre instances |
+
+Les conventions de nommage et d'unités comptent : suffixe `_total` pour les counters, `_seconds` pour les durées, `_bytes` pour les tailles, pas d'unité cachée dans le nom sans le préciser. Une métrique doit être **instrumentée au plus près de la source** : le serveur HTTP mesure ses propres requêtes, l'exportateur mesure la ressource, le collecteur ne fabrique pas une métrique métier qu'il ne peut pas connaître. Les labels doivent être stables et de faible cardinalité : `service`, `method`, `code`, `instance`, `region`, `route` normalisée. Un code HTTP `200` est utile ; un `user_id` ou un `url` complet ne l'est pas dans une métrique.
+
+L'exposition Prometheus se fait en texte ou en protobuf sur un endpoint `/metrics`. Le format texte contient des lignes `# HELP`, `# TYPE` et des échantillons `nom{labels} valeur`. Les histogrammes exposent des buckets cumulatifs `le="..."`, un `_count` et un `_sum`. Il faut vérifier que les labels sont échappés correctement, que les valeurs ne sont pas `NaN` par accident et que l'endpoint ne dépend pas d'une base de données lente : un exportateur qui met 30 secondes à répondre fait échouer le scrape et crée des trous dans les séries.
+
+## 2.2 PromQL : sélectionner, agréger, corréler
+
+Les sélecteurs de base :
+
+```promql
+# Toutes les séries d'une métrique
+http_requests_total
+
+# Filtre exact, négatif et regex
+http_requests_total{service="api",code=~"5..",method!="OPTIONS"}
+
+# Vecteur de plage : les échantillons des 5 dernières minutes
+http_requests_total{service="api"}[5m]
+
+# Débit par série (gère les resets de counter)
+rate(http_requests_total{service="api"}[5m])
+
+# Erreurs par service et code sur 5 minutes
+sum by (service, code) (rate(http_requests_total{code=~"5.."}[5m]))
+```
+
+Les fonctions temporelles essentielles : `rate()` calcule la pente par seconde sur un counter ; `increase()` estime l'augmentation sur la fenêtre ; `irate()` utilise les deux derniers points (réactif mais bruité) ; `delta()` s'utilise pour un gauge ; `avg_over_time()`, `max_over_time()`, `min_over_time()` résument un gauge. Choisissez la fenêtre en fonction de la résolution de scrape et de la rapidité de l'événement : une fenêtre trop courte produit des zéros et du bruit, une fenêtre trop longue masque les pics.
+
+Les agrégations `sum`, `avg`, `min`, `max`, `count`, `quantile` s'appliquent avec `by` ou `without`. Attention aux **moyennes de ratios** : il faut d'abord calculer le ratio par série, puis moyenner les ratios pondérés par le trafic, ou agréger numérateur et dénominateur séparément. Une moyenne de pourcentages n'a souvent pas de sens.
+
+```promql
+# Ratio d'erreurs global sur 5 minutes (agrégation des compteurs avant division)
+sum(rate(http_requests_total{code=~"5.."}[5m]))
+/
+sum(rate(http_requests_total[5m]))
+
+# Top 5 des services par erreurs
+topk(5, sum by (service) (rate(http_requests_total{code=~"5.."}[5m])))
+
+# Absence de série attendue
+absent(up{job="api"} == 1)
+```
+
+Les jointures (`on`, `ignoring`, `group_left`, `group_right`) servent à enrichir ou comparer des séries. Elles sont puissantes mais fragiles : si les labels ne correspondent pas exactement, le résultat est vide. Préférez des labels cohérents et testez avec `promtool` ou l'API Prometheus. Pour les histogrammes, `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` calcule un p95 approximatif. Les buckets doivent couvrir la plage utile ; un p95 calculé sur des buckets grossiers est une estimation, pas une mesure exacte.
+
+## 2.3 Recording rules, alerting rules et tests
+
+Les **recording rules** pré-calculent des requêtes coûteuses ou fréquemment utilisées : ratios par service, p95, saturation, indicateurs SLO. Elles réduisent la charge de requête mais ajoutent de la latence (intervalle d'évaluation) et de la cardinalité (la métrique enregistrée). Nommez-les clairement (`job:http_errors:ratio5m`, `slo:availability:ratio30d`) et évitez d'enregistrer des séries à forte cardinalité ou des requêtes qui peuvent être calculées à la volée sans coût.
+
+Une **alerting rule** associe une expression PromQL, une durée `for`, des labels et des annotations. La durée `for` évite les alertes sur un pic instantané ; `keep_firing_for` (selon version) évite le clignotement. Les annotations doivent contenir le contexte utile : valeur observée, seuil, lien vers le runbook, tableau de bord, service, propriétaire. L'alerte doit être **actionnable** : si personne ne sait quoi faire, elle ne doit pas réveiller l'astreinte.
+
+```yaml
+groups:
+- name: api-slo
+  rules:
+  - record: job:http_error_ratio:rate5m
+    expr: |
+      sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+      /
+      sum by (job) (rate(http_requests_total[5m]))
+  - alert: APIHighErrorRate
+    expr: job:http_error_ratio:rate5m{job="api"} > 0.02
+    for: 2m
+    labels:
+      severity: page
+      team: payments
+    annotations:
+      summary: "Taux d'erreur API au-dessus de 2 %"
+      description: "Ratio actuel {{ $value | humanizePercentage }} sur 5 min."
+      runbook_url: "https://runbooks.example/api/high-error-rate"
+```
+
+`promtool check rules` vérifie la syntaxe, et `promtool test rules` permet d'écrire des tests avec des séries d'entrée et des résultats attendus. Toute règle d'alerte ou d'enregistrement critique devrait passer par ces tests en CI. Les règles qui dépendent d'une source de métriques non instrumentée doivent être revues régulièrement : une alerte qui ne se déclenche jamais peut être cassée, pas seulement calme.
+
+## 2.4 TP 2 — Requêtes PromQL et quantiles d'histogramme
+
+**Objectif** : écrire les requêtes PromQL d'un service et vérifier le calcul d'un p95 à partir de buckets cumulatifs.
+
+Le script suivant reproduit le calcul de `histogram_quantile` sur un histogramme cumulatif synthétique, puis calcule un taux d'erreur et un burn rate. Il permet de comprendre pourquoi le choix des buckets change la précision.
+
+```python
+from math import inf
+
+# Buckets cumulatifs : le = borne supérieure de la durée en secondes
+buckets = {
+    "0.1": 100,
+    "0.25": 300,
+    "0.5": 600,
+    "1.0": 900,
+    "2.0": 980,
+    "5.0": 995,
+    "+Inf": 1000,
+}
+
+def histogram_quantile(q, buckets):
+    total = buckets["+Inf"]
+    rank = q * total
+    prev_bound = 0.0
+    prev_count = 0
+    for label, cumulative in buckets.items():
+        bound = inf if label == "+Inf" else float(label)
+        if cumulative >= rank and label != "+Inf":
+            lower = prev_bound
+            upper = bound
+            count_in_bucket = cumulative - prev_count
+            if count_in_bucket == 0:
+                return upper
+            return lower + (upper - lower) * (rank - prev_count) / count_in_bucket
+        if label == "+Inf":
+            return prev_bound
+        prev_bound = bound
+        prev_count = cumulative
+    return prev_bound
+
+p95 = histogram_quantile(0.95, buckets)
+p50 = histogram_quantile(0.50, buckets)
+
+total_requests = 10000
+errors_5xx = 240
+timeout_errors = 80
+slo_target = 0.999
+window_hours = 1
+slo_window_hours = 30 * 24
+
+error_ratio = (errors_5xx + timeout_errors) / total_requests
+burn = error_ratio / (1 - slo_target)
+budget_consumed = burn * window_hours / slo_window_hours
+
+print(f"p50={p50:.3f}s p95={p95:.3f}s")
+print(f"error_ratio={error_ratio:.4f} burn={burn:.2f} budget_1h={budget_consumed * 100:.2f}%")
+print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))")
+```
+
+**Travail demandé** :
+
+1. Écrire les requêtes PromQL correspondantes : p95 par service, taux d'erreur 5xx par service, taux d'erreur global, top 3 des services par latence, burn rate sur 1 h et sur 6 h.
+2. Modifier les buckets pour que le p95 se situe dans un bucket plus fin (par exemple 1,5 s) et comparer le résultat.
+3. Écrire une recording rule pour le ratio d'erreur par service et une alerte sur un burn rate élevé, avec `for`, `severity`, `team` et annotations.
+4. Expliquer pourquoi `histogram_quantile` ne peut pas produire un résultat exact si les buckets sont trop larges, et pourquoi un summary ne permet pas d'agréger les p95 de plusieurs instances.
+
+**Résultat attendu** : `p50=0.417s p95=1.625s`, `error_ratio=0.0320 burn=32.00 budget_1h=4.44%`. Le ratio d'erreurs de 3,2 % pour un SLO de 99,9 % donne un burn rate de 32 : au rythme actuel, le budget mensuel serait consommé en moins d'un jour. Une alerte doit se déclencher bien avant ce niveau si la fenêtre et le seuil sont correctement choisis.
+
+### Dépannage
+
+- Si les valeurs de `histogram_quantile` vous surprennent, vérifiez que les buckets sont bien **cumulatifs** et que `le` est croissant.
+- `rate()` a besoin d'au moins deux échantillons dans la fenêtre ; avec un scrape de 30 s, une fenêtre de 1 m peut être trop courte.
+- Ne mélangez pas `rate()` et `irate()` dans une même alerte sans raison : `irate()` est plus réactif mais plus bruité.
+
+## 2.5 Quiz
+
+1. Pourquoi `rate()` est-il préférable à `delta()` pour un counter ?
+2. Quelle est la différence de coût et d'agrégation entre histogram et summary ?
+3. Pourquoi une moyenne de ratios par instance peut-elle être trompeuse ?
+4. À quoi sert `for` dans une règle d'alerte, et quel est son inconvénient ?
+5. Comment tester une règle d'alerte Prometheus avant de la déployer ?
+
+> **À retenir**
+> PromQL récompense la **cohérence des labels** et la **maîtrise des fenêtres**. Une bonne métrique est peu cardinale, correctement typée et mesurée au bon endroit ; une bonne alerte est une requête lisible, testée, associée à un seuil justifié et à une action.

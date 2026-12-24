@@ -11,6 +11,14 @@
 
 **Durée** : 3 h · **Prérequis** : Modules 2 et 6.
 
+## 7.0 Comprendre les concepts
+
+Un processeur ne tourne pas à une fréquence fixe. Il ajuste sa fréquence et sa tension par paliers (**P-states**) selon la charge, la température et les limites de puissance ; il peut aussi entrer dans des états de veille profonds (**C-states**) quand il est inactif. Un réveil depuis un C-state profond coûte du temps, et un turbo agressif peut augmenter le débit moyen tout en créant de la variabilité : en HFT, une fréquence stable est souvent préférable à une fréquence maximale qui oscille.
+
+La **fréquence uncore** (anneau, contrôleur mémoire, LLC) peut être réglée séparément des cœurs. Si elle baisse, la latence de la LLC et de la DRAM augmente même si les cœurs restent rapides : un benchmark qui ne regarde que la fréquence CPU peut manquer le goulot. Sur les CPU hybrides (P-cores/E-cores), les cœurs n'ont ni les mêmes performances ni les mêmes latences ; il faut vérifier que le thread critique ne migre pas vers un E-core.
+
+Le **BIOS/UEFI**, le microcode et les paramètres noyau déterminent une partie du comportement que Linux ne peut pas corriger : turbo, C-states, SMT, ASPM, NMI watchdog, SMM/management, IOMMU, alimentation mémoire. Chaque réglage a un compromis entre latence, jitter, énergie, sécurité et stabilité. Le module propose de raisonner en **profil de machine** : définir la charge, mesurer avant/après, documenter la décision et vérifier qu'une mise à jour de BIOS ou de microcode n'a pas modifié la baseline. La fréquence n'est qu'un paramètre parmi d'autres dans la recherche de déterminisme.
+
 ## 7.1 P-states, C-states et turbo
 
 **P-state** (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.

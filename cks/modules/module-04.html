@@ -335,6 +335,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cluster Setup</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
 <li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
 <li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
@@ -348,6 +349,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Cluster Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
 <li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
 <li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
@@ -359,6 +361,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — System Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
 <li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
 <li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
@@ -370,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 4 — Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
 <li><a href="#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
 <li><a href="#43-isolation-des-charges">4.3 Isolation des charges</a></li>
@@ -381,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
 <li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
 <li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
@@ -392,6 +397,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
 <li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
 <li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
@@ -461,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 — Minimiser les vulnérabilités des microservices</span></p>
 <h1 id="module-4-minimiser-les-vulnerabilites-des-microservices">Module 4 — Minimiser les vulnérabilités des microservices</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
 <li><a href="#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
 <li><a href="#43-isolation-des-charges">4.3 Isolation des charges</a></li>
 <li><a href="#44-chiffrement-pod-a-pod">4.4 Chiffrement Pod-à-Pod</a></li>
@@ -470,6 +477,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#47-quiz">4.7 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 <strong>Prérequis</strong> : modules 1 à 3.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<p>Sécuriser les microservices, c'est d'abord borner le <strong>rayon d'impact</strong> d'une compromission. Un Pod compromis peut tenter de lire des secrets, d'atteindre l'API Kubernetes, de parler à d'autres services ou de fuir vers Internet. Les <strong>Pod Security Standards</strong> et l'admission réduisent les privilèges et les montages dangereux ; les NetworkPolicy limitent les flux ; les ServiceAccounts et RBAC limitent ce que le Pod peut faire sur l'API ; et l'isolation multi-tenant (namespaces, politiques, runtimes sandbox) empêche un voisin de lire ou d'écraser les données d'un autre.</p>
+<p>Les <strong>secrets</strong> sont un point particulier : un secret Kubernetes est stocké dans etcd, monté dans le Pod et souvent visible de tout processus du conteneur. Il faut limiter les droits <code>get secrets</code>, chiffrer etcd, utiliser des gestionnaires externes (Vault, secrets cloud) avec des identités de charge de travail, faire tourner les identifiants et éviter de les mettre dans des variables d'environnement ou des images. Les volumes <code>emptyDir</code> en mémoire et les secrets montés doivent être nettoyés à la fin de vie du Pod.</p>
+<p>Le <strong>chiffrement Pod-à-Pod</strong> et le <strong>service mesh</strong> (mTLS, politiques L7, identité SPIFFE) protègent le transport et permettent des autorisations par identité, mais ils ne remplacent pas une application correctement authentifiée et autorisée. Le module montre comment combiner ces contrôles, comment les tester par des scénarios d'attaque (vol de jeton, accès inter-namespace, montage de secret, évasion) et comment mesurer le blast radius réel plutôt que de cocher une liste de fonctionnalités.</p>
 <h2 id="41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</h2>
 <p>Les PSS définissent ce qu'un Pod peut faire. Ils sont appliqués par <strong>Pod Security Admission</strong> (PSA), un admission controller intégré, via des labels de namespace. <code>privileged</code> n'impose rien ; <code>baseline</code> interdit les privilèges dangereux ; <code>restricted</code> exige les meilleures pratiques de durcissement.</p>
 <p>PSA est un contrôleur d'admission <strong>validating</strong> intégré à l'apiserver : il évalue le Pod au moment de sa création ou de sa mise à jour, avant son écriture dans etcd, et ne modifie rien. C'est une différence importante avec Kyverno ou les webhooks mutating : PSA ne peut pas corriger un <code>securityContext</code> manquant, il refuse ou signale le Pod tel qu'il a été soumis. Il évalue le Pod final, après mutation par les autres admission controllers, mais avant que kubelet ne le voie ; un contrôleur comme un Deployment crée un ReplicaSet qui crée un Pod, et c'est ce Pod-là qui est évalué. Un objet <code>Deployment</code> ou <code>DaemonSet</code> peut donc être accepté alors que les Pods qu'il engendre sont refusés : le contrôleur réessaiera en boucle et les événements du ReplicaSet ou du DaemonSet montreront les erreurs PSA. Les labels de namespace sont lus au moment de l'admission ; changer un label <code>enforce</code> ne réécrit pas les Pods existants, il faut les recréer pour qu'ils soient évalués avec le nouveau profil. De même, <code>*-version: latest</code> suit la version de l'apiserver et peut changer de comportement lors d'une mise à jour ; pour un cluster stable, épinglez la version du profil et testez la montée.</p>

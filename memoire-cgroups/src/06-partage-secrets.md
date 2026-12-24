@@ -10,6 +10,14 @@
 
 **Durée** : 3 h · **Prérequis** : Modules 1-5.
 
+## 6.0 Comprendre les concepts
+
+La mémoire partagée permet à plusieurs processus de voir les mêmes pages : `mmap(MAP_SHARED)`, `shm_open`, `memfd_create`, tmpfs et `/dev/shm`. Le noyau stocke ces pages dans le **shmem** (une forme de page cache) : elles peuvent être évincées vers le swap, mais elles ne disparaissent pas quand un mappeur se termine tant qu'un autre les utilise. Le **copy-on-write** après `fork` est un partage temporaire : les pages restent communes en lecture et deviennent privées à la première écriture. Le **KSM** (*Kernel Samepage Merging*) peut dédupliquer des pages anonymes identiques, ce qui économise de la RAM mais crée aussi un canal latéral et un coût CPU.
+
+Le partage a des conséquences de sécurité. Une page `shmem` est comptée dans le cgroup qui l'a allouée, même si un autre conteneur la mappe : un conteneur peut ainsi consommer la mémoire d'un autre ou observer indirectement son activité. Les secrets (clés, jetons, mots de passe) ne doivent pas être laissés dans des buffers partagés, des core dumps, du swap non chiffré ou des logs ; `mlock`/`mlockall` empêchent le swap mais pas les fuites applicatives, et `MADV_DONTDUMP` exclut une zone des core dumps. Les pages récupérées par le noyau sont normalement remises à zéro avant d'être réutilisées, mais une mauvaise gestion des tailles et des cycles de vie peut exposer des données résiduelles.
+
+Le module relie ainsi **performance** (éviter les copies), **comptabilité** (savoir quel cgroup paie) et **confidentialité** (limiter la durée de vie et la visibilité des secrets). Il faut penser au propriétaire de chaque segment, à sa durée de vie, à son nettoyage et aux permissions avant de choisir un mécanisme de partage.
+
 ## 6.1 Mémoire partagée : les mécanismes
 
 Plusieurs mécanismes permettent à des processus de partager de la mémoire :

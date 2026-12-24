@@ -355,6 +355,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-1-ownership-borrowing-lifetimes">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
+<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d'aliasing</a></li>
 <li><a href="#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
@@ -364,6 +365,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-2-traits-genericite-abstraction-zero-cout-et-erreurs">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
@@ -373,6 +375,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-3-concurrence-threads-canaux-verrous-et-atomiques">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
@@ -382,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-4-async-runtimes-et-io">Module 4 — Async, runtimes et I/O</a>
 <ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="#41-ce-quest-un-future">4.1 Ce qu'est un Future</a></li>
 <li><a href="#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
 <li><a href="#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
@@ -391,6 +395,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-5-memoire-performance-et-programmation-systemes">Module 5 — Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
+<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
 <li><a href="#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
 <li><a href="#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
@@ -400,6 +405,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-6-unsafe-ffi-pin-et-interoperabilite">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
+<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
@@ -408,6 +414,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-7-securite-supply-chain-et-chaine-doutils">Module 7 — Sécurité, supply chain et chaîne d'outils</a>
 <ul class="toc-sub">
+<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
 <li><a href="#72-dependances-et-build">7.2 Dépendances et build</a></li>
 <li><a href="#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
@@ -418,6 +425,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-8-concevoir-un-projet-rust-reel">Module 8 — Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
+<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
 <li><a href="#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
 <li><a href="#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
@@ -563,6 +571,10 @@ Les exemples <code>unsafe</code>, FFI, <code>mmap</code>, <code>io_uring</code>,
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : programmation systèmes · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p>L'<strong>ownership</strong> répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur <strong>déplace</strong> cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types <code>Copy</code> (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, <code>clone()</code> rend la copie explicite et visible dans le code.</p>
+<p>Un <strong>emprunt</strong> (<code>&amp;T</code> ou <code>&amp;mut T</code>) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une <strong>lifetime</strong> n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.</p>
+<p>Le réflexe utile est de voir les erreurs du borrow checker comme des questions de <strong>conception</strong> : qui doit posséder cette donnée ? Combien de temps ? L'appelant a-t-il besoin de la valeur après l'appel ? Faut-il emprunter, cloner, partager avec <code>Rc</code>/<code>Arc</code> ou utiliser un indice ? Le module construit ce modèle mental avant d'aborder les lifetimes explicites et les structs emprunteuses.</p>
 <h2 id="11-propriete-move-et-drop">1.1 Propriété, move et drop</h2>
 <p>En Rust, chaque valeur a un <strong>propriétaire</strong> unique. Quand le propriétaire sort de portée, la valeur est libérée (drop). Une affectation ou un passage par valeur <strong>déplace</strong> (move) la propriété, sauf pour les types <code>Copy</code> (entiers, bool, char, références partagées, tuples/tableaux de types <code>Copy</code>). Après un move, l'ancienne variable ne peut plus être utilisée : le compilateur le vérifie, ce qui empêche les doubles libérations, les pointeurs pendants et les utilisations après libération.</p>
 <pre><code class="language-rust">let s1 = String::from(&quot;hello&quot;);
@@ -751,6 +763,10 @@ enum Token&lt;'a&gt; {
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>Un <strong>trait</strong> est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le <strong>dispatch statique</strong> (génériques, <code>impl Trait</code>) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (<strong>monomorphisation</strong>), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le <strong>dispatch dynamique</strong> (<code>dyn Trait</code>, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.</p>
+<p><code>Result&lt;T, E&gt;</code> et <code>Option&lt;T&gt;</code> expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. <code>panic!</code> est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (<code>thiserror</code>, <code>anyhow</code>), conversion via <code>From</code> pour éviter les correspondances répétitives.</p>
+<p>Le module relie ainsi trois choix : <strong>abstraction</strong> (générique, dynamique ou enum), <strong>coût</strong> (taille du binaire, temps de compilation, indirection) et <strong>contrat d'erreur</strong> (ce que l'appelant doit savoir). Un bon design rend les cas d'erreur explicites et garde les frontières nettes entre logique métier, I/O et présentation.</p>
 <h2 id="21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</h2>
 <p>Les génériques en Rust sont compilés par <strong>monomorphisation</strong> : chaque utilisation concrète (<code>Vec&lt;u32&gt;</code>, <code>Vec&lt;String&gt;</code>, <code>foo::&lt;MyType&gt;</code>) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans <code>enum</code> ou <code>dyn Trait</code>.</p>
 <p>Concrètement, si vous écrivez <code>fn affiche&lt;T: Display&gt;(x: T) { println!("{x}"); }</code> et l'appelez avec <code>u32</code> puis <code>String</code>, le compilateur produit deux fonctions distinctes dans le binaire, chacune spécialisée pour son type. Il n'y a pas de dispatch à l'exécution : l'appel est direct, et le compilateur peut même intégrer (<code>inline</code>) le corps de la fonction dans l'appelant. C'est ce qui donne l'abstraction « zéro coût » : le code générique s'exécute comme du code écrit à la main pour chaque type. En contrepartie, un générique utilisé avec vingt types produit vingt versions, ce qui peut faire grossir le binaire et allonger la compilation ; les bibliothèques très génériques (comme <code>serde</code> ou <code>iterator</code>) sont particulièrement concernées. Le <code>dyn Trait</code> évite cette duplication en compilant une seule fois le code qui manipule un trait objet, au prix d'un appel indirect via une vtable et d'une perte d'inlining. Le choix n'est donc pas « statique = mieux » : pour un hot path avec un type connu, le générique est souvent préférable ; pour une collection hétérogène ou une frontière de plugin, <code>Box&lt;dyn Trait&gt;</code> est plus adapté. Un <code>enum</code> est une troisième option lorsqu'on connaît à l'avance l'ensemble des variantes : il évite à la fois la duplication et l'indirection, mais ferme l'extension à de nouveaux types.</p>
@@ -912,6 +928,10 @@ enum Session {
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p>La concurrence en Rust repose sur une distinction entre <strong>data race</strong> (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et <strong>race condition</strong> (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits <code>Send</code> (transférable entre threads) et <code>Sync</code> (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un <code>Mutex</code> protège l'accès, pas la cohérence métier de la séquence d'opérations.</p>
+<p>Les outils correspondent à des modèles différents. Un <strong>canal</strong> transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un <strong>Mutex</strong> protège une section critique et bloque les autres threads ; un <strong>RwLock</strong> autorise plusieurs lecteurs ou un seul écrivain ; les <strong>atomics</strong> permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (<code>Relaxed</code>, <code>Acquire</code>, <code>Release</code>, <code>SeqCst</code>) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la <strong>contention</strong>, les réveils et le temps passé sous verrou.</p>
+<p>Les threads natifs, les threads scopés, Rayon et les runtimes asynchrones répondent à des besoins différents. Le module insiste sur la conception : préférer l'immutabilité et le passage de messages, découper par clé, éviter de tenir un verrou pendant une I/O ou un appel inconnu, mesurer le débit et la latence de queue. Une implémentation sans verrou n'est pas automatiquement plus rapide : elle est souvent plus complexe et doit être prouvée par des tests, Miri, sanitizers et benchmarks.</p>
 <h2 id="31-send-sync-et-le-modele-de-propriete">3.1 <code>Send</code>, <code>Sync</code> et le modèle de propriété</h2>
 <ul>
 <li><strong><code>Send</code></strong> : un type peut être transféré entre threads (propriété déplacée). La plupart des types possèdent leurs données sont <code>Send</code> ; <code>Rc&lt;T&gt;</code>, les raw pointers et certains handles ne le sont pas.</li>
@@ -1039,6 +1059,10 @@ let sum: i32 = std::thread::scope(|s| {
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<p>Un <code>Future</code> n'est pas une tâche qui tourne en arrière-plan : c'est une <strong>machine à états</strong> qui ne fait rien tant qu'on ne la poll pas. Le runtime (Tokio, async-std, smol, etc.) appelle <code>poll()</code> sur les futures prêts, et le future enregistre un <strong>Waker</strong> pour être réveillé lorsqu'une ressource (socket, timer, canal) devient prête. Cette coopération signifie qu'un future qui bloque le thread (calcul long, I/O bloquante, verrou tenu longtemps) empêche les autres tâches du même runtime d'avancer : il faut déléguer à <code>spawn_blocking</code> ou à un pool dédié.</p>
+<p><code>async</code> décrit donc un <strong>modèle d'exécution</strong>, pas seulement une syntaxe. Le runtime fournit un ordonnanceur, des timers, des I/O non bloquantes et parfois plusieurs threads de travail ; spawner une tâche crée une unité indépendante que l'on peut annuler, attendre ou abandonner. L'<strong>annulation</strong> en Rust est coopérative et se produit quand un future est abandonné : toute opération partiellement commencée doit être conçue pour être interrompue sans laisser d'état incohérent (utiliser <code>select!</code> avec prudence, fermer les ressources dans <code>Drop</code>, éviter les effets de bord non idempotents).</p>
+<p>Enfin, l'asynchrone ne supprime pas la <strong>backpressure</strong> : si un producteur va plus vite que le consommateur, les buffers et les canaux grossissent jusqu'à épuiser la mémoire. Les canaux bornés, les sémaphores, les limites de concurrence et les timeouts font partie du contrat. Le module aide à choisir entre threads, async et parallélisme CPU (Rayon), et à mesurer ce que l'on gagne réellement.</p>
 <h2 id="41-ce-quest-un-future">4.1 Ce qu'est un <code>Future</code></h2>
 <p>Un <code>Future</code> est une valeur qui représente un calcul qui n'est pas encore terminé. Son trait central (simplifié) :</p>
 <pre><code class="language-rust">pub trait Future {
@@ -1185,6 +1209,10 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-4 · <strong>TP associé</strong> : TP 5.</p>
+<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<p>Comprendre la performance en Rust commence par le <strong>layout mémoire</strong> : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. <code>Vec&lt;T&gt;</code> et <code>String</code> possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. <code>Cow&lt;'a, T&gt;</code> représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et <code>&amp;str</code> sont des vues sans propriété, utiles pour éviter des copies.</p>
+<p>Les <strong>itérateurs</strong> sont une abstraction à coût nul dans le bon cas : le compilateur peut les transformer en boucles optimisées, mais la chaîne d'adaptateurs et les closures capturent parfois plus que prévu. <code>Box&lt;dyn Trait&gt;</code> entraîne une allocation et une indirection ; <code>enum</code> ou génériques peuvent l'éviter. La <strong>zéro-copie</strong> consiste à prêter des vues sur un buffer plutôt qu'à allouer de nouvelles chaînes, à condition de maîtriser les lifetimes et la durée de vie du buffer source.</p>
+<p>Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allocations, cache misses, tailles de structures, contention, latence de queue. Les benchmarks reproductibles comparent des distributions et non une seule moyenne ; les microbenchmarks doivent être isolés des optimisations trop agressives et vérifiés en assembleur ou avec <code>perf</code>. Enfin, les contraintes systèmes (alignement, <code>no_std</code>, absence d'allocateur, ABI) changent les choix : le module montre comment mesurer le coût réel plutôt que de croire qu'une abstraction Rust est gratuite par principe.</p>
 <h2 id="51-layout-et-cout-des-types">5.1 Layout et coût des types</h2>
 <ul>
 <li><strong><code>#[repr(Rust)]</code></strong> (par défaut) : le compilateur peut réordonner les champs pour réduire le padding ; ne vous en servez pas pour l'ABI/FFI. <strong><code>#[repr(C)]</code></strong> pour l'interopérabilité C, <strong><code>#[repr(transparent)]</code></strong> pour un newtype sans surcoût, <strong><code>#[repr(u8)]</code></strong> etc. pour les enums à discriminant contrôlé.</li>
@@ -1330,6 +1358,10 @@ fn main() {
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-5.</p>
+<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<p><code>unsafe</code> ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'<strong>invariants de sûreté</strong>. Un bloc <code>unsafe</code> est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.</p>
+<p>Les <strong>pointeurs bruts</strong> (<code>*const T</code>, <code>*mut T</code>) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. <strong><code>Pin</code></strong> répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. <code>ManuallyDrop</code> et <code>mem::forget</code> contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.</p>
+<p>La <strong>FFI</strong> ajoute une frontière de langage et d'ABI : types <code>#[repr(C)]</code>, conventions d'appel, propriété des allocations, codes d'erreur, callbacks qui doivent respecter <code>UnwindSafe</code>/pas de panique à travers la frontière, et gestion des threads. Le module recommande de réduire la surface <code>unsafe</code> au minimum, d'encapsuler chaque contrat dans une API sûre, et de vérifier avec Miri, sanitizers, tests et fuzzing. Un <code>unsafe</code> non testé n'est pas une optimisation, c'est une dette de sécurité.</p>
 <h2 id="61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h2>
 <p>En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). <code>unsafe</code> permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc <code>unsafe</code> peut appeler des fonctions <code>unsafe</code>, déréférencer des pointeurs bruts, accéder à des champs <code>union</code>, utiliser <code>transmute</code>, <code>from_raw_parts</code>, <code>get_unchecked</code>, implémenter des traits <code>unsafe</code> (<code>Send</code>, <code>Sync</code>), etc.</p>
 <p><strong>Un bloc <code>unsafe</code> n'est pas un checked-out magique</strong> : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les <strong>invariants de sûreté</strong> (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les conditions sont remplies ; une API <code>unsafe fn</code> doit documenter ses préconditions dans une section <code># Safety</code> (et Clippy <code>missing_safety_doc</code> le rappelle).</p>
@@ -1434,6 +1466,10 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-6.</p>
+<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<p>Une application Rust dépend de dizaines ou centaines de crates, chacune avec ses propres dépendances, scripts de build et macros procédurales. La <strong>supply chain</strong> ne se limite donc pas aux vulnérabilités connues : un crate peut être malveillant, un mainteneur peut être compromis, une version peut changer de comportement, et un <code>build.rs</code> ou une macro procédurale s'exécute pendant la compilation avec accès au système de fichiers et au réseau selon l'environnement. Le fichier <code>Cargo.lock</code> fixe les versions exactes ; encore faut-il l'auditer et le mettre à jour volontairement.</p>
+<p>Les outils complètent cette lecture : <code>cargo audit</code>/<code>cargo deny</code> signalent les avis et les licences, l'analyse de dépendances montre l'arbre, la curation et les délais d'adoption réduisent le risque de typosquatting ou de version piégée, et l'épinglage par hash/commit est utile pour les dépôts critiques. Les tests de sécurité ne suffisent pas : <strong>fuzzing</strong> cherche des crashs et des invariants, Miri/sanitizers cherchent les erreurs mémoire et de concurrence, et les tests de propriétés vérifient des comportements. La cryptographie doit venir de bibliothèques éprouvées, avec des clés gérées hors du code.</p>
+<p>Enfin, la chaîne de build fait partie du périmètre : CI, runners, caches, secrets, publication, signatures. Une dépendance compromise dans un job qui détient un jeton de publication peut transformer une bibliothèque en porte d'entrée. Le module relie donc <strong>choix des dépendances</strong>, <strong>outillage de vérification</strong>, <strong>gestion des secrets</strong> et <strong>séparation des identités</strong> dans une même démarche de moindre privilège.</p>
 <h2 id="71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</h2>
 <p>Rust élimine de nombreuses classes de bugs (débordements mémoire, UAF, data races en code sûr), mais pas :</p>
 <ul>
@@ -1562,6 +1598,10 @@ jobs:
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-7 · <strong>TP associé</strong> : TP 6.</p>
+<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<p>Un projet Rust réel se conçoit par <strong>frontières</strong> : quels modules possèdent les données, quels types traversent les couches, où se trouvent les erreurs et comment les tâches communiquent. L'ownership influence l'architecture plus qu'en C++ ou en Java : un buffer réseau peut être prêté à un parseur zéro-copie, mais il faut décider qui le conserve pendant la durée de vie des vues qu'il produit. Les types et les erreurs doivent rendre les états invalides difficiles à représenter, pas seulement compiler.</p>
+<p>Le <strong>runtime</strong> et le modèle de concurrence font partie du design. Un serveur Tokio, un pool de threads bloquants, un canal borné et un mécanisme d'annulation doivent être choisis ensemble ; les limites de concurrence et la backpressure évitent qu'un pic de trafic ne se transforme en saturation mémoire. Les erreurs sont catégorisées (erreur utilisateur, dépendance, bug interne) et enrichies à la frontière du service sans exposer de détails sensibles. L'observabilité (logs structurés, métriques, traces) est prévue dès le départ, car elle conditionne le diagnostic en production.</p>
+<p>Enfin, un projet se livre : tests unitaires, intégration, propriétés, fuzzing, benchmarks, revue de code, CI, packaging, vérification des dépendances et déploiement progressif. Le module propose une méthode de revue et de conception qui relie <strong>sûreté</strong>, <strong>performance</strong>, <strong>sécurité</strong> et <strong>exploitabilité</strong>. Rust n'est pas un objectif en soi : c'est un ensemble d'outils pour rendre les invariants explicites et vérifiables, y compris après le déploiement.</p>
 <h2 id="81-architecture-et-frontieres">8.1 Architecture et frontières</h2>
 <p>Un projet Rust lisible sépare <strong>le domaine</strong> (types et règles métier), <strong>les adaptateurs</strong> (réseau, stockage, CLI, FFI) et <strong>la composition</strong> (<code>main</code>, configuration, câblage). Les types du domaine ne dépendent pas de Tokio, de la base de données ni du format de transport : ils manipulent des données valides et expriment les invariants (newtypes, enums, constructeurs validants). Les adaptateurs traduisent les entrées externes en types du domaine et les erreurs du domaine en réponses/erreurs d'infrastructure.</p>
 <p><strong>Modules et visibilité</strong> : découpez par responsabilité, pas par type (<code>parser</code>, <code>orderbook</code>, <code>transport</code>, <code>config</code>, <code>telemetry</code>, <code>ffi</code>). Exposez une API minimale (<code>pub(crate)</code> par défaut, <code>pub</code> seulement pour ce qui doit l'être) ; les frontières de modules sont aussi des frontières de sûreté (concentrer <code>unsafe</code> dans un module). Utilisez des <strong>newtypes</strong> pour éviter de mélanger identifiants, unités et chaînes (<code>OrderId</code>, <code>Price</code>, <code>Quantity</code>, <code>ClientId</code>) et des <strong>enums</strong> pour les états/messages fermés. Les traits servent aux frontières qui doivent varier (stockage, horloge, transport) ou aux génériques de performance ; n'abusez pas des traits objets (<code>dyn</code>) dans les chemins chauds (indirection, vtable, allocations).</p>

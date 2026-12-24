@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP, ateliers et examen — Monitoring &amp;amp; SRE en pratique, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP, ateliers et examen — Monitoring &amp;amp; SRE en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Monitoring &amp; SRE en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations SRE et monitoring</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-la-fiabilite-se-definit-du-point-de-vue-de-lutilisateur">1.1 La fiabilité se définit du point de vue de l&#x27;utilisateur</a></li>
+<li><a href="module-01.html#12-sli-slo-sla-ecrire-des-objectifs-utiles">1.2 SLI, SLO, SLA : écrire des objectifs utiles</a></li>
+<li><a href="module-01.html#13-budget-derreur-et-politique-derreur">1.3 Budget d&#x27;erreur et politique d&#x27;erreur</a></li>
+<li><a href="module-01.html#14-choisir-les-signaux-golden-signals-use-et-red">1.4 Choisir les signaux : golden signals, USE et RED</a></li>
+<li><a href="module-01.html#15-tp-1-definir-sli-slo-et-politique-derreur">1.5 TP 1 — Définir SLI, SLO et politique d&#x27;erreur</a></li>
+<li><a href="module-01.html#16-quiz">1.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Métriques et PromQL</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-types-de-metriques-et-bonnes-pratiques-dexposition">2.1 Types de métriques et bonnes pratiques d&#x27;exposition</a></li>
+<li><a href="module-02.html#22-promql-selectionner-agreger-correler">2.2 PromQL : sélectionner, agréger, corréler</a></li>
+<li><a href="module-02.html#23-recording-rules-alerting-rules-et-tests">2.3 Recording rules, alerting rules et tests</a></li>
+<li><a href="module-02.html#24-tp-2-requetes-promql-et-quantiles-dhistogramme">2.4 TP 2 — Requêtes PromQL et quantiles d&#x27;histogramme</a></li>
+<li><a href="module-02.html#25-quiz">2.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Architecture de collecte et stockage</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</a></li>
+<li><a href="module-03.html#32-stockage-haute-disponibilite-et-longue-duree">3.2 Stockage, haute disponibilité et longue durée</a></li>
+<li><a href="module-03.html#33-tuning-capacite-et-fiabilite-du-pipeline">3.3 Tuning, capacité et fiabilité du pipeline</a></li>
+<li><a href="module-03.html#34-tp-3-dimensionner-un-pipeline-et-ecrire-un-collecteur">3.4 TP 3 — Dimensionner un pipeline et écrire un collecteur</a></li>
+<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Panorama des outils du marché</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-les-grandes-familles-doutils">4.1 Les grandes familles d&#x27;outils</a></li>
+<li><a href="module-04.html#42-construire-une-grille-de-selection">4.2 Construire une grille de sélection</a></li>
+<li><a href="module-04.html#43-cout-licences-verrouillage-et-migration">4.3 Coût, licences, verrouillage et migration</a></li>
+<li><a href="module-04.html#44-tp-4-matrice-de-choix-et-tco">4.4 TP 4 — Matrice de choix et TCO</a></li>
+<li><a href="module-04.html#45-quiz">4.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Logs, traces et profiling</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</a></li>
+<li><a href="module-05.html#52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</a></li>
+<li><a href="module-05.html#53-profiling-continu-et-evenements">5.3 Profiling continu et événements</a></li>
+<li><a href="module-05.html#54-tp-5-analyser-une-trace-et-correler-des-logs">5.4 TP 5 — Analyser une trace et corréler des logs</a></li>
+<li><a href="module-05.html#55-quiz">5.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Dashboards, alerting et astreinte</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-concevoir-un-dashboard-utile">6.1 Concevoir un dashboard utile</a></li>
+<li><a href="module-06.html#62-alerting-symptomes-slo-et-alertmanager">6.2 Alerting : symptômes, SLO et Alertmanager</a></li>
+<li><a href="module-06.html#63-astreinte-incident-et-postmortem">6.3 Astreinte, incident et postmortem</a></li>
+<li><a href="module-06.html#64-tp-6-regles-dalerte-et-simulation-dastreinte">6.4 TP 6 — Règles d&#x27;alerte et simulation d&#x27;astreinte</a></li>
+<li><a href="module-06.html#65-quiz">6.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Synthétique, RUM et SLO de bout en bout</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-surveillance-synthetique-blackbox-et-sondes-externes">7.1 Surveillance synthétique : Blackbox et sondes externes</a></li>
+<li><a href="module-07.html#72-rum-et-core-web-vitals">7.2 RUM et Core Web Vitals</a></li>
+<li><a href="module-07.html#73-slo-de-bout-en-bout-dependances-et-capacite">7.3 SLO de bout en bout, dépendances et capacité</a></li>
+<li><a href="module-07.html#74-atelier-parcours-utilisateur-et-slo-de-bout-en-bout">7.4 Atelier — Parcours utilisateur et SLO de bout en bout</a></li>
+<li><a href="module-07.html#75-quiz">7.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Tuning et performance de la plateforme</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-diagnostiquer-avant-de-tuner">8.1 Diagnostiquer avant de tuner</a></li>
+<li><a href="module-08.html#82-reduire-la-cardinalite-et-le-volume">8.2 Réduire la cardinalité et le volume</a></li>
+<li><a href="module-08.html#83-tuner-prometheus-le-stockage-et-les-collecteurs">8.3 Tuner Prometheus, le stockage et les collecteurs</a></li>
+<li><a href="module-08.html#84-optimiser-les-requetes-et-les-dashboards">8.4 Optimiser les requêtes et les dashboards</a></li>
+<li><a href="module-08.html#85-atelier-auditer-la-cardinalite-et-reduire-le-cout">8.5 Atelier — Auditer la cardinalité et réduire le coût</a></li>
+<li><a href="module-08.html#86-quiz">8.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Sécurité, gouvernance et coût de l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
+<li><a href="module-09.html#91-securiser-le-pipeline">9.1 Sécuriser le pipeline</a></li>
+<li><a href="module-09.html#92-gouvernance-conformite-et-cycle-de-vie">9.2 Gouvernance, conformité et cycle de vie</a></li>
+<li><a href="module-09.html#93-finops-de-lobservabilite">9.3 FinOps de l&#x27;observabilité</a></li>
+<li><a href="module-09.html#94-atelier-securiser-un-pipeline-et-maitriser-les-couts">9.4 Atelier — Sécuriser un pipeline et maîtriser les coûts</a></li>
+<li><a href="module-09.html#95-quiz">9.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Opérations SRE et maturité</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
+<li><a href="module-10.html#101-incidents-astreinte-et-apprentissage">10.1 Incidents, astreinte et apprentissage</a></li>
+<li><a href="module-10.html#102-fiabilite-proactive-game-days-chaos-capacite-changements">10.2 Fiabilité proactive : game days, chaos, capacité, changements</a></li>
+<li><a href="module-10.html#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
+<li><a href="module-10.html#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier — Retour d&#x27;incident et plan de maturité</a></li>
+<li><a href="module-10.html#105-quiz">10.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Monitoring &amp;amp; SRE en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 — QCM (20 questions, 1 point chacune)</a></li>
+<li><a href="examen.html#partie-2-exercices-4-exercices-20-points-chacun">Partie 2 — Exercices (4 exercices, 20 points chacun)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-fiabilite-et-sre">A.1 Fiabilité et SRE</a></li>
+<li><a href="annexe-a.html#a2-metriques-et-promql">A.2 Métriques et PromQL</a></li>
+<li><a href="annexe-a.html#a3-logs-traces-et-profils">A.3 Logs, traces et profils</a></li>
+<li><a href="annexe-a.html#a4-outils-exploitation-et-cout">A.4 Outils, exploitation et coût</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-fiche-de-slo">B.1 Fiche de SLO</a></li>
+<li><a href="annexe-b.html#b2-revue-dun-dashboard">B.2 Revue d&#x27;un dashboard</a></li>
+<li><a href="annexe-b.html#b3-revue-dune-alerte">B.3 Revue d&#x27;une alerte</a></li>
+<li><a href="annexe-b.html#b4-modele-de-runbook">B.4 Modèle de runbook</a></li>
+<li><a href="annexe-b.html#b5-modele-de-postmortem">B.5 Modèle de postmortem</a></li>
+<li><a href="annexe-b.html#b6-passation-dastreinte">B.6 Passation d&#x27;astreinte</a></li>
+<li><a href="annexe-b.html#b7-checklist-securite-dun-pipeline-dobservabilite">B.7 Checklist sécurité d&#x27;un pipeline d&#x27;observabilité</a></li>
+<li><a href="annexe-b.html#b8-checklist-finops-de-lobservabilite">B.8 Checklist FinOps de l&#x27;observabilité</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-sre-et-fiabilite">C.1 SRE et fiabilité</a></li>
+<li><a href="annexe-c.html#c2-metriques-prometheus-et-opentelemetry">C.2 Métriques, Prometheus et OpenTelemetry</a></li>
+<li><a href="annexe-c.html#c3-logs-traces-profils-et-visualisation">C.3 Logs, traces, profils et visualisation</a></li>
+<li><a href="annexe-c.html#c4-outils-du-marche">C.4 Outils du marché</a></li>
+<li><a href="annexe-c.html#c5-securite-conformite-et-cout">C.5 Sécurité, conformité et coût</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes, PromQL et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-promql-essentiel">D.1 PromQL essentiel</a></li>
+<li><a href="annexe-d.html#d2-relabeling-et-filtrage">D.2 Relabeling et filtrage</a></li>
+<li><a href="annexe-d.html#d3-configuration-prometheus-minimale">D.3 Configuration Prometheus minimale</a></li>
+<li><a href="annexe-d.html#d4-alertmanager">D.4 Alertmanager</a></li>
+<li><a href="annexe-d.html#d5-opentelemetry-collector">D.5 OpenTelemetry Collector</a></li>
+<li><a href="annexe-d.html#d6-outils-en-ligne-de-commande">D.6 Outils en ligne de commande</a></li>
+<li><a href="annexe-d.html#d7-formules-utiles">D.7 Formules utiles</a></li>
+<li><a href="annexe-d.html#d8-sources-de-metriques-internes-a-surveiller">D.8 Sources de métriques internes à surveiller</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 — SLI, SLO et politique d&#x27;erreur</a></li>
+<li><a href="#e2-tp-2-promql-et-histogramme">E.2 TP 2 — PromQL et histogramme</a></li>
+<li><a href="#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 — Dimensionnement et collecteur</a></li>
+<li><a href="#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 — Matrice de choix et TCO</a></li>
+<li><a href="#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 — Trace et corrélation de logs</a></li>
+<li><a href="#e6-tp-6-alertes-et-astreinte">E.6 TP 6 — Alertes et astreinte</a></li>
+<li><a href="#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 — SLO de parcours « ajout au panier »</a></li>
+<li><a href="#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 — Audit de cardinalité</a></li>
+<li><a href="#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 — Sécurité, gouvernance et coût</a></li>
+<li><a href="#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 — Incident et maturité</a></li>
+<li><a href="#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen — Partie 1 (QCM)</a></li>
+<li><a href="#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen — Partie 2</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP, ateliers et examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-ateliers-et-examen">Annexe E — Corrigés des TP, ateliers et examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 — SLI, SLO et politique d&#x27;erreur</a></li>
+<li><a href="#e2-tp-2-promql-et-histogramme">E.2 TP 2 — PromQL et histogramme</a></li>
+<li><a href="#e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 — Dimensionnement et collecteur</a></li>
+<li><a href="#e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 — Matrice de choix et TCO</a></li>
+<li><a href="#e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 — Trace et corrélation de logs</a></li>
+<li><a href="#e6-tp-6-alertes-et-astreinte">E.6 TP 6 — Alertes et astreinte</a></li>
+<li><a href="#e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 — SLO de parcours « ajout au panier »</a></li>
+<li><a href="#e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 — Audit de cardinalité</a></li>
+<li><a href="#e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 — Sécurité, gouvernance et coût</a></li>
+<li><a href="#e10-atelier-10-incident-et-maturite">E.10 Atelier 10 — Incident et maturité</a></li>
+<li><a href="#e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l&#x27;examen — Partie 1 (QCM)</a></li>
+<li><a href="#e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l&#x27;examen — Partie 2</a></li></ul></details>
+<p>Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.</p>
+<h2 id="e1-tp-1-sli-slo-et-politique-derreur">E.1 TP 1 — SLI, SLO et politique d'erreur</h2>
+<p><strong>Résultats du script</strong> :</p>
+<pre><code class="language-text">requetes=62198283 echecs=55071 lentes=350080
+availability=0.999115 latency_ok=0.994372
+budget_requetes=62198.3 utilise=55071 reste=7127.3
+burn_6h=0.73 consomme_budget_6h=0.61%
+decision=OK
+</code></pre>
+<p><strong>Analyse attendue</strong> :</p>
+<ol>
+<li>SLI mesurés : disponibilité HTTP (1 − échecs/total) et proportion de requêtes sous 500 ms. Il manque au minimum un SLI de latence au p95/p99, un SLI de succès métier (commande payée, réponse valide), et une mesure au point d'entrée utilisateur (DNS, TLS, load balancer). Les timeouts doivent être comptés comme échecs.</li>
+<li>Le SLO de 99,9 % est tenu sur 30 jours (0,999115 &gt; 0,999), avec 88,5 % du budget consommé. Le SLO de latence implicite de 99 % est tenu (99,44 %), mais avec une marge plus faible.</li>
+<li>Le burn rate des 6 dernières heures est de 0,73 : il ne justifie pas une page à lui seul. En revanche, il ne reste que 11,5 % du budget mensuel ; une politique prudentielle (gel à 10 % restants) ou un incident ayant consommé 88 % du budget doit déclencher une revue de fiabilité. Le script applique un seuil de gel à 5 % restants, d'où <code>decision=OK</code> ; il faut discuter ce seuil.</li>
+<li>Données nécessaires : logs d'accès et d'erreurs corrélés, traces des timeouts, métriques de la base et du réseau, statut des dépendances, taux d'erreur métier, et mesure synthétique externe. Un taux d'erreur applicatif de 0,08 % ne dit pas si les échecs sont des 500, des timeouts ou des réponses métier invalides.</li>
+</ol>
+<h2 id="e2-tp-2-promql-et-histogramme">E.2 TP 2 — PromQL et histogramme</h2>
+<p><strong>Résultats</strong> : <code>p50=0.417s p95=1.625s</code>, <code>error_ratio=0.0320 burn=32.00 budget_1h=4.44%</code>.</p>
+<p><strong>Requêtes attendues</strong> :</p>
+<pre><code class="language-promql"># p95 par service
+histogram_quantile(0.95,
+  sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))
+
+# Taux d'erreur 5xx par service
+sum by (service) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
+/
+sum by (service) (rate(http_requests_total[5m]))
+
+# Top 3 des services par p95
+topk(3, histogram_quantile(0.95,
+  sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))))
+
+# Burn rate sur 1 h (SLO 99,9 %)
+(
+  sum(rate(http_requests_total{code=~&quot;5..&quot;}[1h]))
+  /
+  sum(rate(http_requests_total[1h]))
+) / 0.001
+</code></pre>
+<p>Le p95 est une <strong>estimation par interpolation linéaire</strong> dans le bucket qui contient le rang 0,95 × total. Si le bucket est large, l'erreur augmente. Un summary calcule des quantiles côté client, mais les quantiles de plusieurs instances ne peuvent pas être agrégés correctement : il faut les moyenner ou les agréger approximativement, ce qui n'a pas le sens d'un quantile global. L'histogramme permet <code>sum by (le)</code> avant <code>histogram_quantile</code>, au prix d'une série par bucket.</p>
+<h2 id="e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 — Dimensionnement et collecteur</h2>
+<p><strong>Résultats</strong> : <code>series_actives=48200</code>, <code>echantillons_par_jour=277632000</code>, <code>disque_30j=17.7 GB</code>, <code>memoire_estimee=168.7 MB</code>, <code>scrape_samples_par_seconde=3213</code>, <code>alerte=ok</code>.</p>
+<p><strong>Points clés</strong> :</p>
+<ul>
+<li>Le disque estimé inclut 25 % de marge WAL/index et suppose 1,7 octet par échantillon compressé. En pratique, prévoyez 50 % de marge et mesurez sur vos données.</li>
+<li>Un pipeline OTel doit contenir au minimum <code>memory_limiter</code>, <code>batch</code>, une file bornée et des retries avec limites. L'exportateur ne doit jamais contenir de jeton en clair : utilisez <code>${env:...}</code> ou un gestionnaire de secrets.</li>
+<li>Le collecteur doit s'auto-surveiller : mémoire heap, taille de file, échecs d'envoi, refus du <code>memory_limiter</code>, latence d'export.</li>
+<li>Rétention proposée : métriques fines 15 jours dans Prometheus, agrégats 180 jours dans un stockage long terme ; logs 30 jours (audit selon obligation) ; traces 14 jours avec échantillonnage. Les paliers doivent être documentés et testés.</li>
+</ul>
+<h2 id="e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 — Matrice de choix et TCO</h2>
+<p><strong>Résultats</strong> : <code>self_hosted_mensuel=4110 USD</code>, <code>saas_mensuel=1570 USD</code>, <code>self_hosted_36m=147960 USD</code>, <code>saas_36m=56520 USD</code>, <code>ecart_36m=-91440 USD</code>, <code>decision=saaS</code>.</p>
+<p><strong>Analyse</strong> : l'écart vient principalement des 0,25 ETP d'exploitation (2 250 USD/mois) et du stockage. Si l'équipe est déjà dédiée, si le volume est plus faible, ou si le SaaS augmente ses prix à l'ingestion, la conclusion peut changer. Une matrice de choix doit inclure des critères éliminatoires (conformité, SSO, résidence des données), des critères pondérés, un pilote sur données réelles et une stratégie de sortie. Les prix sont illustratifs : ne les utilisez pas comme devis.</p>
+<h2 id="e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 — Trace et corrélation de logs</h2>
+<p><strong>Résultats</strong> : <code>trace_duree=1900ms spans=7 erreurs=3</code>, <code>chemin_critique=frontend/POST /orders -&gt; orders-api/create_order -&gt; payments/POST /authorize -&gt; payments/POST /authorize retry</code>, <code>span_le_plus_lent=create_order (1720ms)</code>, <code>log_correle=T-7842:retry sur payments</code>.</p>
+<p><strong>Analyse</strong> :</p>
+<ol>
+<li>Le span <code>order</code> dure 1 720 ms et contient le span <code>pay</code> de 1 600 ms : l'essentiel du temps est passé dans l'appel de paiement, pas dans le code de <code>orders-api</code>.</li>
+<li>L'erreur se situe dans <code>POST /authorize</code> et son retry ; le span <code>retry</code> (900 ms) suit un premier échec et porte le statut ERROR. Le span <code>INSERT payment</code> (300 ms) est un indice sur la base, mais la trace montre que le retry domine.</li>
+<li>Loki : <code>{app="payments"} |= "T-7842"</code> ou filtre structuré sur <code>trace_id</code> ; Elasticsearch : <code>trace_id: "T-7842"</code> et <code>span_id: "retry"</code>. Les champs <code>trace_id</code>, <code>span_id</code>, <code>service</code>, <code>level</code>, <code>ts</code> doivent être indexés ou extractibles.</li>
+<li>Un exemplaire relie un bucket d'histogramme à une trace ; il permet d'ouvrir directement une trace représentative d'un p95 élevé. Limite : tous les buckets ne portent pas d'exemplaire, et l'échantillonnage doit préserver les traces d'erreur.</li>
+<li>Politique : 100 % des erreurs et des requêtes &gt; 2 s, 5 % des succès ; conservation 14 jours pour les traces et 30 jours pour les logs d'erreur ; redaction des données sensibles ; vérification du taux de traces conservées.</li>
+</ol>
+<h2 id="e6-tp-6-alertes-et-astreinte">E.6 TP 6 — Alertes et astreinte</h2>
+<p><strong>Résultats</strong> : <code>groupes=[('DiskWillFillIn4Hours', 'node', 1), ('HighLatency', 'search', 1), ('ServiceDown', 'api', 1)]</code>, <code>inhibees=4 actives=3</code>, notifications : <code>HighLatency/search</code>, <code>ServiceDown/api</code>, <code>DiskWillFillIn4Hours/node</code>. Burn rates : <code>5m=32.0 action=page</code>, <code>1h=21.0 action=page</code>, <code>6h=4.2 action=none</code>, <code>24h=2.1 action=none</code>.</p>
+<p><strong>Analyse</strong> :</p>
+<ol>
+<li>Les trois instances de <code>HighErrorRate</code>/<code>api</code> sont regroupées par <code>(alertname, service)</code> ; comme <code>ServiceDown</code> est actif pour <code>api</code>, elles sont inhibées, ainsi que <code>HighLatency</code>/<code>api</code>. Seule la cause racine est notifiée.</li>
+<li>Pour limiter l'inhibition aux alertes de même sévérité, utilisez des règles distinctes ou des matchers plus précis (<code>severity="page"</code>), et vérifiez avec <code>amtool config routes test</code>. Testez toujours qu'une panne indépendante n'est pas masquée.</li>
+<li>Un <code>repeat_interval</code> de 4 h pour les pages et 24 h pour les tickets est un point de départ ; à ajuster selon la durée des incidents et la fatigue. Les tickets de capacité peuvent être groupés par équipe.</li>
+<li>Runbook attendu : vérifier le taux d'erreur par service et par code, consulter les logs/traces, vérifier les déploiements récents, tester la dépendance suspecte, rollback si le déploiement est corrélé, escalader après 15 min sans progrès, communiquer.</li>
+<li>Pour un SLO de 99,95 % sur 30 jours, le budget est de 0,05 % ; les seuils de burn rate doivent être recalibrés (par exemple page à 14,4× sur 1 h, ticket à 6× sur 6 h) et testés sur l'historique. Un seuil trop bas génère des faux positifs ; trop haut, il laisse le budget se consumer.</li>
+</ol>
+<h2 id="e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 — SLO de parcours « ajout au panier »</h2>
+<p><strong>Exemple de fiche</strong> : parcours « ajouter un produit au panier », propriétaire équipe produit checkout, source RUM + sonde synthétique navigateur + traces backend. SLI de succès : sessions où l'API <code>POST /cart/items</code> répond 2xx/3xx et la confirmation s'affiche / sessions commençant l'ajout. SLI de latence : sessions dont le p95 de bout en bout est &lt; 2,5 s. SLO indicatif : 99,5 % de succès et 99 % de latence sous 2,5 s sur 30 jours glissants. Exclusions : maintenance planifiée annoncée, comptes de test. Politique : page si burn rate &gt; 14,4× sur 1 h, ticket si &gt; 6× sur 6 h, revue de capacité si la tendance de latence augmente.</p>
+<p><strong>Points de correction</strong> : le SLI doit inclure les échecs de chargement de page et les erreurs JavaScript, pas seulement le code HTTP de l'API. Les dépendances (CDN, catalogue, panier, base) ont des budgets indicatifs ; le calcul de disponibilité composée n'est qu'un ordre de grandeur. Le scénario de base en lecture seule doit être testé : le panier peut-il fonctionner en mode dégradé ? Les messages utilisateur et le SLO doivent refléter ce mode.</p>
+<h2 id="e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 — Audit de cardinalité</h2>
+<p><strong>Résultats</strong> : <code>series_totales=37684</code>, <code>http_requests_total</code> domine avec 36 000 séries (<code>user_id</code> = 2 000), <code>container_cpu_usage_seconds_total</code> = 1 600 séries, <code>http_request_duration_seconds_bucket</code> = 84 séries ; après suppression de <code>user_id</code>, 1 702 séries et réduction de 95,5 %.</p>
+<p><strong>Réponse attendue</strong> : déplacer <code>user_id</code> dans les logs/traces ou l'agréger (par exemple par cohorte ou type d'utilisateur) ; normaliser <code>route</code> ; réduire les buckets à ceux utiles aux SLO ; supprimer les métriques non consommées ; ajuster les scrape intervals. Vérifier les alertes, dashboards et jointures avant suppression, tester avec <code>promtool</code> et comparer <code>prometheus_tsdb_head_series</code> avant/après. Le tuning des ressources (CPU, RAM) ne doit venir qu'après ces réductions.</p>
+<h2 id="e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 — Sécurité, gouvernance et coût</h2>
+<p><strong>Réponse attendue</strong> : analyse de menaces priorisée (fuite de données de paiement dans les logs, accès trop large à Grafana, collecteur compromis) ; architecture avec OIDC, RBAC, mTLS, redaction à la source, séparation des logs d'audit, quotas par tenant ; rétention opérationnelle courte, audit longue et immuable, agrégats de capacité longs ; allocation des coûts par labels <code>team</code>, <code>service</code>, <code>env</code> et revue mensuelle. Cinq actions de réduction : supprimer <code>user_id</code> des métriques, échantillonner les traces hors erreurs, réduire la rétention des logs de debug, migrer les métriques anciennes vers un stockage froid, renégocier ou revoir l'architecture SaaS. Chaque action doit avoir un gain estimé, un risque et une vérification.</p>
+<h2 id="e10-atelier-10-incident-et-maturite">E.10 Atelier 10 — Incident et maturité</h2>
+<p><strong>Corrigé indicatif</strong> :</p>
+<ol>
+<li><strong>Sévérité</strong> : SEV1 si le paiement est bloqué pour une large part des clients avec impact financier direct ; sinon SEV2 (dégradation significative d'un service critique). Dans le scénario, l'absence de contournement et le parcours critique justifient au minimum SEV2 avec communication direction, et SEV1 si les indicateurs confirment un blocage large. Rôles : commandant d'incident, opérations, communication, scribe ; support client et direction informés.</li>
+<li><strong>Causes contributives</strong> : déploiement sans canary ni test de calcul de taxe ; alerte trop lente (seuil/fenêtre inadaptés) ; alertes dupliquées par pod et absence de groupement ; runbook de rollback obsolète et non testé ; déploiement le vendredi soir sans garde-fou ; communication réactive (support informé par un client) ; actions du postmortem précédent non suivies ; absence d'annotation de déploiement sur les dashboards.</li>
+<li><strong>Six actions</strong> : (a) canary + rollback automatique sur burn rate — équipe plateforme — 30 jours — 100 % des déploiements critiques ; (b) tests de calcul de taxe et sonde synthétique checkout — équipe checkout — 14 jours — sonde couvre 5 scénarios ; (c) alerte SLO multi-fenêtres et groupement Alertmanager — SRE — 14 jours — MTTD &lt; 3 min, &lt; 10 notifications par incident ; (d) mise à jour et test du runbook de rollback — équipe checkout — 7 jours — game day réussi ; (e) politique de changement le vendredi et budget d'erreur — management + SRE — 30 jours — aucune modification non urgente sans canary ; (f) suivi des actions de postmortem — SRE — immédiat — 100 % des actions avec propriétaire et échéance.</li>
+<li><strong>Budget d'erreur</strong> : si le budget est sain, le déploiement peut être autorisé avec canary et rollback ; s'il est épuisé ou si le burn rate est critique, les changements non urgents sont gelés. Pour les trois prochains déploiements : canary 5 % → 25 % → 100 %, analyse automatique des erreurs/latence entre les paliers, rollback automatique si le burn rate dépasse le seuil, pas de déploiement majeur le vendredi sans astreinte renforcée.</li>
+<li><strong>Astreinte</strong> : mesurer le nombre de pages par garde, le taux d'alertes actionnables, le MTTA et le nombre de doublons par incident. Game day : simuler une régression de taxe en préproduction, déclencher le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, puis débriefer et mettre à jour les actions.</li>
+</ol>
+<h2 id="e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l'examen — Partie 1 (QCM)</h2>
+<ol>
+<li>B — 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.</li>
+<li>B — vitesse de consommation du budget d'erreur.</li>
+<li>C — counter.</li>
+<li>A — <code>rate</code> renvoie un débit par seconde et gère les resets.</li>
+<li>C — <code>user_id</code>.</li>
+<li>B — éviter de compter deux fois les mêmes séries.</li>
+<li>B — jobs batch de courte durée.</li>
+<li>B — chaîne de spans qui détermine la durée totale.</li>
+<li>B — un flux par trace explose l'index et le coût.</li>
+<li>B — conservation des traces en erreur/lentes après observation complète.</li>
+<li>A — regroupement des alertes similaires.</li>
+<li>B — masquage des alertes cibles par une source plus grave.</li>
+<li>B — taux d'échec ou latence du parcours dépassant le SLO.</li>
+<li>A — LCP, INP, CLS.</li>
+<li>B — détection externe indépendante du trafic réel.</li>
+<li>B — au début du pipeline, avant les processeurs coûteux.</li>
+<li>B — retarde la détection des pertes, consomme de la mémoire et masque une panne durable.</li>
+<li>B — OIDC/SSO avec RBAC par équipe et environnement.</li>
+<li>A — travail manuel répétitif sans valeur durable.</li>
+<li>B — actions avec propriétaire, échéance et critère de vérification.</li>
+</ol>
+<h2 id="e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l'examen — Partie 2</h2>
+<h3 id="exercice-1">Exercice 1</h3>
+<ol>
+<li>Budget = 20 000 000 × (1 − 0,999) = 20 000 requêtes. Taux observé = 4 000 / 20 000 000 = 0,0002 = 0,02 %. Budget consommé = 4 000 / 20 000 = 20 %. Reste = 16 000 requêtes (80 %).</li>
+<li>Burn rate = 0,08 / 0,001 = 80. À ce rythme, le budget mensuel serait consommé en 30 jours / 80 = 0,375 jour ≈ 9 heures. Il faut alerter immédiatement (page) et agir.</li>
+<li>Exemple pour 99,9 % sur 30 jours : page si burn rate &gt; 14,4 sur 1 h et &gt; 14,4 sur 5 min (environ 2 % du budget en 1 h) ; ticket si burn rate &gt; 6 sur 6 h et sur 24 h (environ 5 % en 6 h). Les seuils exacts se calent sur l'historique et la politique ; les fenêtres courtes détectent les pannes aiguës, les longues les dérives lentes.</li>
+<li>Actions : geler les changements non urgents ; ouvrir un incident et un postmortem ; prioriser les correctifs de fiabilité et revoir les alertes/SLO ; communiquer la décision et documenter les exceptions.</li>
+<li>Exemple : SLI = proportion de requêtes <code>POST /payments</code> dont la durée &lt; 800 ms ; SLO = 99 % sur 30 jours glissants ; source = proxy d'entrée/APM, avec mesure RUM en complément. Vérifier que les timeouts et erreurs sont comptés comme mauvais.</li>
+</ol>
+<h3 id="exercice-2">Exercice 2</h3>
+<ol>
+<li><code>sum by (service) (rate(http_requests_total{code=~"5.."}[5m])) / sum by (service) (rate(http_requests_total[5m]))</code>. Protéger contre la division par zéro si nécessaire (<code>and</code> sur le dénominateur &gt; 0).</li>
+<li><code>histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))</code>.</li>
+<li><code>topk(10, count by (__name__) ({__name__=~".+"}))</code> ; en production, préférer <code>/api/v1/status/tsdb</code> ou <code>promtool tsdb analyze</code> pour éviter une requête coûteuse.</li>
+<li>Recording rule et alerte :</li>
+</ol>
+<pre><code class="language-yaml">groups:
+- name: api-slo
+  rules:
+  - record: job:http_error_ratio:rate5m
+    expr: |
+      sum by (job) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
+      /
+      sum by (job) (rate(http_requests_total[5m]))
+  - alert: APIHighErrorRate
+    expr: job:http_error_ratio:rate5m{job=&quot;api&quot;} &gt; 0.02
+    for: 2m
+    labels:
+      severity: page
+      team: payments
+    annotations:
+      summary: &quot;Taux d'erreur API supérieur à 2 %&quot;
+      description: &quot;Ratio actuel {{ $value | humanizePercentage }} sur 5 min.&quot;
+      runbook_url: &quot;https://runbooks.example/api/high-error-rate&quot;
+</code></pre>
+<ol start="5">
+<li>Erreur : <code>avg</code> moyenne des ratios par série sans pondération par le trafic ; une instance à faible trafic pèse autant qu'une instance à fort trafic. Calculer d'abord <code>sum(rate(errors)) / sum(rate(total))</code>, éventuellement <code>by (service)</code>, puis agréger si nécessaire.</li>
+</ol>
+<h3 id="exercice-3">Exercice 3</h3>
+<ol>
+<li>Séries actives = 800 × 150 + 20 000 = 140 000. Débit = 140 000 / 15 = 9 333 échantillons/s. Échantillons/jour = 140 000 × 5 760 = 806 400 000. Disque pour 60 jours = 806 400 000 × 60 × 1,7 × 1,25 ≈ 102,8 milliards d'octets ≈ 103 GB (décimal), soit environ 96 GiB. Prévoir au moins 150 GB avec marge opérationnelle et mesurer la compression réelle.</li>
+<li>Actions : supprimer <code>user_id</code> des métriques (le déplacer dans logs/traces ou l'agréger) ; normaliser <code>route</code> (gabarit <code>/product/:id</code>) ; réduire les buckets de 25 à 8–12 adaptés aux SLO ; supprimer les métriques non consommées ; éventuellement augmenter le scrape interval des cibles peu critiques. Impact : la métrique dominante peut passer de plusieurs centaines de milliers de séries à quelques dizaines, avec baisse de la mémoire, du disque et de la latence de requête.</li>
+<li>Exemple : Prometheus local pour la collecte + VictoriaMetrics ou Mimir pour la longue durée et le multi-tenant. Critères : simplicité d'exploitation, coût de stockage/compression, support PromQL et multi-tenant, HA, compétences de l'équipe. Surveiller Prometheus (séries, WAL, compaction, remote write), le stockage long terme (ingestion, requêtes, cache, espace), les collecteurs (mémoire, files, erreurs), Alertmanager et Grafana.</li>
+<li>Rétention : métriques fines 15–30 jours, agrégats 6–12 mois ; logs applicatifs 7–30 jours, audit selon obligation ; traces 7–14 jours avec échantillonnage en queue. Garde-fous : limites de cardinalité et de débit par tenant, alertes de budget, rétention par palier, échantillonnage, suppression des données non consultées.</li>
+</ol>
+<h3 id="exercice-4">Exercice 4</h3>
+<ol>
+<li>Voir E.10 : SEV1 si paiement largement bloqué avec impact financier majeur, sinon SEV2 ; rôles commandant d'incident, opérations, communication, scribe ; direction et support informés dès la confirmation d'un impact client significatif.</li>
+<li>Causes : absence de canary et de test de taxe ; alerte trop lente ; 45 notifications pour 6 alertes (doublons par pod, pas de groupement) ; runbook de rollback obsolète ; changement le vendredi soir ; communication tardive et réactive ; actions du postmortem précédent non suivies ; absence d'annotation de déploiement.</li>
+<li>Voir les six actions de E.10, avec propriétaire, échéance et indicateur.</li>
+<li>Si le budget d'erreur est épuisé ou faible, appliquer la politique d'erreur : geler les changements non urgents, renforcer les tests et le canary. Pour les trois prochains déploiements : canary progressif, analyse automatique des SLO entre paliers, rollback automatique si le burn rate dépasse le seuil, éviter les déploiements majeurs le vendredi sans astreinte et plan de rollback testé.</li>
+<li>Améliorations mesurables : réduire les pages par garde et le taux de doublons ; augmenter le taux d'alertes actionnables et réduire le MTTA. Game day : simuler une régression de taxe en préproduction, dérouler le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, débriefer et mettre à jour les actions.</li>
+</ol>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire commandes, PromQL et configuration</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Monitoring &amp; SRE en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

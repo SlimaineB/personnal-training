@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : Module 1 · **TP associé** : TP 2.
 
+## 2.0 Comprendre les concepts
+
+Un **trait** est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le **dispatch statique** (génériques, `impl Trait`) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (**monomorphisation**), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le **dispatch dynamique** (`dyn Trait`, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.
+
+`Result<T, E>` et `Option<T>` expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. `panic!` est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (`thiserror`, `anyhow`), conversion via `From` pour éviter les correspondances répétitives.
+
+Le module relie ainsi trois choix : **abstraction** (générique, dynamique ou enum), **coût** (taille du binaire, temps de compilation, indirection) et **contrat d'erreur** (ce que l'appelant doit savoir). Un bon design rend les cas d'erreur explicites et garde les frontières nettes entre logique métier, I/O et présentation.
+
 ## 2.1 Généricité et monomorphisation
 
 Les génériques en Rust sont compilés par **monomorphisation** : chaque utilisation concrète (`Vec<u32>`, `Vec<String>`, `foo::<MyType>`) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans `enum` ou `dyn Trait`.

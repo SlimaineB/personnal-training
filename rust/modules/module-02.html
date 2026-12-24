@@ -333,6 +333,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
 <li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
@@ -342,6 +343,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
@@ -351,6 +353,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
@@ -360,6 +363,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
 <li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
 <li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
@@ -369,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
 <li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
 <li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
@@ -378,6 +383,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
@@ -386,6 +392,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
 <li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
 <li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
@@ -396,6 +403,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
 <li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
 <li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
@@ -459,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 — Traits, généricité, abstraction zéro coût et erreurs</span></p>
 <h1 id="module-2-traits-genericite-abstraction-zero-cout-et-erreurs">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
 <li><a href="#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 — Machine à états typée et CLI</a></li>
@@ -475,6 +484,10 @@ body.drawer-open{overflow:hidden}
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>Un <strong>trait</strong> est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le <strong>dispatch statique</strong> (génériques, <code>impl Trait</code>) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (<strong>monomorphisation</strong>), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le <strong>dispatch dynamique</strong> (<code>dyn Trait</code>, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.</p>
+<p><code>Result&lt;T, E&gt;</code> et <code>Option&lt;T&gt;</code> expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. <code>panic!</code> est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (<code>thiserror</code>, <code>anyhow</code>), conversion via <code>From</code> pour éviter les correspondances répétitives.</p>
+<p>Le module relie ainsi trois choix : <strong>abstraction</strong> (générique, dynamique ou enum), <strong>coût</strong> (taille du binaire, temps de compilation, indirection) et <strong>contrat d'erreur</strong> (ce que l'appelant doit savoir). Un bon design rend les cas d'erreur explicites et garde les frontières nettes entre logique métier, I/O et présentation.</p>
 <h2 id="21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</h2>
 <p>Les génériques en Rust sont compilés par <strong>monomorphisation</strong> : chaque utilisation concrète (<code>Vec&lt;u32&gt;</code>, <code>Vec&lt;String&gt;</code>, <code>foo::&lt;MyType&gt;</code>) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans <code>enum</code> ou <code>dyn Trait</code>.</p>
 <p>Concrètement, si vous écrivez <code>fn affiche&lt;T: Display&gt;(x: T) { println!("{x}"); }</code> et l'appelez avec <code>u32</code> puis <code>String</code>, le compilateur produit deux fonctions distinctes dans le binaire, chacune spécialisée pour son type. Il n'y a pas de dispatch à l'exécution : l'appel est direct, et le compilateur peut même intégrer (<code>inline</code>) le corps de la fonction dans l'appelant. C'est ce qui donne l'abstraction « zéro coût » : le code générique s'exécute comme du code écrit à la main pour chaque type. En contrepartie, un générique utilisé avec vingt types produit vingt versions, ce qui peut faire grossir le binaire et allonger la compilation ; les bibliothèques très génériques (comme <code>serde</code> ou <code>iterator</code>) sont particulièrement concernées. Le <code>dyn Trait</code> évite cette duplication en compilant une seule fois le code qui manipule un trait objet, au prix d'un appel indirect via une vtable et d'une perte d'inlining. Le choix n'est donc pas « statique = mieux » : pour un hot path avec un type connu, le générique est souvent préférable ; pour une collection hétérogène ou une frontière de plugin, <code>Box&lt;dyn Trait&gt;</code> est plus adapté. Un <code>enum</code> est une troisième option lorsqu'on connaît à l'avance l'ensemble des variantes : il évite à la fois la duplication et l'indirection, mais ferme l'extension à de nouveaux types.</p>

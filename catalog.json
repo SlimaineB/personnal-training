@@ -23,6 +23,10 @@
     {
       "id": "ia",
       "label": "IA & AIOps"
+    },
+    {
+      "id": "observabilite",
+      "label": "Observabilité & SRE"
     }
   ],
   "items": [
@@ -131,6 +135,36 @@
       "href": "ia-aiops/index.html",
       "full_href": "ia-aiops/cours-complet.html",
       "search": "ia & aiops en pratique ia & aiops cours intermédiaire à avancé ia & aiops ia aiops llm rag agents mlops sre sécurité finops cadrage et données, télémétrie et observabilité, détection d'anomalies, corrélation et rca, llm/rag/agents, mlops/llmops, évaluation, sécurité et confidentialité, slo/finops, gouvernance et conformité. cours ia & aiops pour l'exploitation : données et télémétrie, anomalies, rca, llm/rag/agents, mlops, évaluation, sécurité, slo, finops, gouvernance et conformité. ia-aiops"
+    },
+    {
+      "key": "monitoring-sre",
+      "kind": "Cours",
+      "title": "Monitoring & SRE en pratique",
+      "short_title": "Monitoring & SRE",
+      "category": "observabilite",
+      "category_label": "Observabilité & SRE",
+      "level": "Intermédiaire à avancé",
+      "tags": [
+        "Monitoring",
+        "Observabilité",
+        "SRE",
+        "Prometheus",
+        "PromQL",
+        "Grafana",
+        "OpenTelemetry",
+        "SLO",
+        "Astreinte",
+        "FinOps"
+      ],
+      "summary": "Fondations SRE et SLO, métriques et PromQL, architectures de collecte et stockage, outils du marché, logs/traces/profiling, dashboards et astreinte, synthétique et RUM, tuning, sécurité, gouvernance, coût et maturité opérationnelle.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "monitoring-sre/index.html",
+      "full_href": "monitoring-sre/cours-complet.html",
+      "search": "monitoring & sre en pratique monitoring & sre cours intermédiaire à avancé observabilité & sre monitoring observabilité sre prometheus promql grafana opentelemetry slo astreinte finops fondations sre et slo, métriques et promql, architectures de collecte et stockage, outils du marché, logs/traces/profiling, dashboards et astreinte, synthétique et rum, tuning, sécurité, gouvernance, coût et maturité opérationnelle. cours complet monitoring & sre : slo et budget d'erreur, promql, collecte et stockage, outils du marché, logs/traces/profils, dashboards, alerting et astreinte, synthétique/rum, tuning, sécurité, gouvernance, finops et maturité. monitoring-sre"
     },
     {
       "key": "rust",

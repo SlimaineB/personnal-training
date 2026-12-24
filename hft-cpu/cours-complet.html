@@ -357,6 +357,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-1-latence-debit-et-determinisme">Module 1 — Latence, débit et déterminisme</a>
 <ul class="toc-sub">
+<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="#11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</a></li>
 <li><a href="#12-la-chaine-tick-to-trade">1.2 La chaîne tick-to-trade</a></li>
 <li><a href="#13-les-metriques-qui-comptent">1.3 Les métriques qui comptent</a></li>
@@ -368,6 +369,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-2-microarchitecture-et-topologie">Module 2 — Microarchitecture et topologie</a>
 <ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="#21-ou-passent-les-cycles">2.1 Où passent les cycles</a></li>
 <li><a href="#22-ipc-frequence-et-latence">2.2 IPC, fréquence et latence</a></li>
 <li><a href="#23-lire-la-topologie-sockets-numa-smt-llc">2.3 Lire la topologie : sockets, NUMA, SMT, LLC</a></li>
@@ -379,6 +381,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-3-caches-et-localite">Module 3 — Caches et localité</a>
 <ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="#31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</a></li>
 <li><a href="#32-coherence-et-partage-entre-curs">3.2 Cohérence et partage entre cœurs</a></li>
 <li><a href="#33-concevoir-pour-le-cache">3.3 Concevoir pour le cache</a></li>
@@ -389,6 +392,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-4-tlb-pagination-et-huge-pages">Module 4 — TLB, pagination et huge pages</a>
 <ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="#41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</a></li>
 <li><a href="#42-les-niveaux-des-tables-de-pages">4.2 Les niveaux des tables de pages</a></li>
 <li><a href="#43-tlb-miss-page-walk-et-shootdowns">4.3 TLB miss, page walk et shootdowns</a></li>
@@ -400,6 +404,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-5-numa-allocation-et-politiques-memoire">Module 5 — NUMA, allocation et politiques mémoire</a>
 <ul class="toc-sub">
+<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="#51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</a></li>
 <li><a href="#52-first-touch-le-pare-feu-de-lallocation">5.2 First-touch : le pare-feu de l'allocation</a></li>
 <li><a href="#53-les-politiques-memoire-linux">5.3 Les politiques mémoire Linux</a></li>
@@ -411,6 +416,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-6-ordonnancement-isolation-et-interruptions">Module 6 — Ordonnancement, isolation et interruptions</a>
 <ul class="toc-sub">
+<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="#61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</a></li>
 <li><a href="#62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</a></li>
 <li><a href="#63-isolation-isolcpus-nohz_full-rcu_nocbs">6.3 Isolation : isolcpus, nohz_full, rcu_nocbs</a></li>
@@ -422,6 +428,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-7-frequence-energie-bios-et-politiques-cpu">Module 7 — Fréquence, énergie, BIOS et politiques CPU</a>
 <ul class="toc-sub">
+<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="#71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</a></li>
 <li><a href="#72-governors-et-reglages">7.2 Governors et réglages</a></li>
 <li><a href="#73-biosuefi-les-reglages-qui-comptent">7.3 BIOS/UEFI : les réglages qui comptent</a></li>
@@ -432,6 +439,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-8-coherence-concurrence-et-communication-inter-curs">Module 8 — Cohérence, concurrence et communication inter-cœurs</a>
 <ul class="toc-sub">
+<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="#81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</a></li>
 <li><a href="#82-verrous-atomiques-et-files">8.2 Verrous, atomiques et files</a></li>
 <li><a href="#83-anneau-spsc-en-pratique">8.3 Anneau SPSC en pratique</a></li>
@@ -442,6 +450,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-9-mesure-profilage-et-chasse-aux-latences">Module 9 — Mesure, profilage et chasse aux latences</a>
 <ul class="toc-sub">
+<li><a href="#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
 <li><a href="#91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu'on mesure et comment le mesurer</a></li>
 <li><a href="#92-boite-a-outils">9.2 Boîte à outils</a></li>
 <li><a href="#93-methode-de-chasse-aux-latences">9.3 Méthode de chasse aux latences</a></li>
@@ -452,6 +461,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-10-concevoir-et-exploiter-un-chemin-critique-hft">Module 10 — Concevoir et exploiter un chemin critique HFT</a>
 <ul class="toc-sub">
+<li><a href="#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
 <li><a href="#101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</a></li>
 <li><a href="#102-architecture-de-reference">10.2 Architecture de référence</a></li>
 <li><a href="#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
@@ -662,6 +672,10 @@ Les réglages présentés (isolation de cœurs, désactivation de C-states, <cod
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, notions de C/C++ et de réseau · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p>Ce module manipule quatre notions que l'on confond souvent : le <strong>débit</strong> (combien d'événements par seconde), la <strong>latence</strong> (combien de temps met un événement), la <strong>latence de queue</strong> (le temps des événements les plus lents) et le <strong>déterminisme</strong> (la régularité de ces temps). Un système peut traiter énormément d'événements en moyenne tout en étant inutilisable en HFT si 0,1 % de ses décisions arrivent trop tard. Pensez à un péage autoroutier : augmenter le nombre de voies améliore le débit, mais si un camion bloqué immobilise une voie pendant une minute, les voitures qui arrivent à ce moment subissent une latence de queue que la moyenne ne montre pas.</p>
+<p>La chaîne <strong>tick-to-trade</strong> est le chemin complet entre la réception d'un message de marché et l'envoi d'un ordre. Chaque étage (NIC, pile réseau, décodage, carnet, stratégie, risque, émission) ajoute sa propre latence et sa propre variabilité. Un budget en médianes ne donne qu'une intuition du coût typique : les queues de chaque étage se combinent et peuvent se déclencher ensemble lors d'une rafale. La <strong>loi de Little</strong> relie le nombre d'éléments en cours, le débit et le temps de séjour ; elle explique pourquoi un étage qui ralentit accumule une file même si le débit d'entrée n'a pas changé.</p>
+<p>Les percentiles décrivent la distribution : p50 est le cas typique, p99.9 les pires instants fréquents. Leur estimation dépend du nombre d'échantillons : mesurer un p99.9 sur 500 événements revient à regarder le hasard. Enfin, le <strong>coordinated omission</strong> est un biais de mesure : si le générateur attend la réponse avant d'envoyer l'événement suivant, il « omet » les événements qui auraient dû arriver pendant une pause et sous-estime gravement la queue. Le module apprend donc à définir la métrique, choisir le point de mesure et publier la distribution complète avant d'optimiser quoi que ce soit.</p>
 <h2 id="11-pourquoi-la-latence-gagne">1.1 Pourquoi la latence gagne</h2>
 <p>Dans un marché électronique, la valeur d'une information décroît avec le temps. Un signal qui prédit un mouvement de prix pendant quelques microsecondes ne vaut rien s'il est exploité après la disparition de l'opportunité. Pour un teneur de marché, être plus lent qu'un concurrent signifie :</p>
 <ul>
@@ -1015,6 +1029,10 @@ taskset -c 4 ./bench
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : aucun (à intégrer au TP 6).</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>Un cœur moderne fonctionne comme une chaîne de montage : le <strong>front-end</strong> fournit un flux d'instructions décodées, le <strong>renommage</strong> élimine les fausses dépendances, l'<strong>exécution hors ordre</strong> lance les opérations dès que leurs données sont prêtes, puis le <strong>retirement</strong> valide le résultat dans l'ordre du programme. Cette organisation explique pourquoi deux codes équivalents en nombre d'instructions peuvent avoir des temps très différents : ce qui compte est la <strong>chaîne de dépendances</strong> et la disponibilité des données, pas seulement l'IPC.</p>
+<p>La <strong>prédiction de branches</strong> évite d'attendre une décision conditionnelle ; quand elle se trompe, le pipeline est vidé et une branche imprévisible coûte des dizaines de cycles. L'<strong>IPC</strong> (instructions par cycle) est un symptôme utile mais pas une cible : un code à fort IPC peut être plus lent qu'un code plus court et bien parallélisé. L'analyse <strong>top-down</strong> classe le temps perdu en front-end, bad speculation, backend d'exécution ou mémoire, ce qui indique où agir.</p>
+<p>La <strong>topologie</strong> transforme ce modèle en contraintes physiques. Deux threads logiques SMT partagent un cœur et ses caches ; deux cœurs d'un même socket partagent la LLC ; deux sockets ont des mémoires locales distinctes (NUMA). Enfin, les <strong>mitigations</strong> matérielles (KPTI, Spectre, MDS) ont un coût qui dépend du nombre de transitions noyau/utilisateur et de changements de contexte : elles ne se résument pas à un pourcentage constant. Comprendre ces mécanismes permet de lire <code>perf</code> et <code>lscpu</code> comme une carte du système, pas comme une liste de réglages.</p>
 <h2 id="21-ou-passent-les-cycles">2.1 Où passent les cycles</h2>
 <p>Un cœur moderne n'exécute pas les instructions dans l'ordre du programme. Il découpe les instructions x86 en <strong>micro-opérations</strong> (µops), les renomme, les place dans une fenêtre d'exécution hors ordre (ROB, <em>reorder buffer</em>), les exécute dès que leurs opérandes sont prêtes sur des ports d'exécution parallèles, puis les valide dans l'ordre. Comprendre ce pipeline permet de savoir pourquoi deux codes qui « font la même chose » ont des latences différentes.</p>
 <p>Les grandes étapes :</p>
@@ -1239,6 +1257,10 @@ lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p>Un cache est une petite mémoire rapide qui garde une copie des données récemment ou bientôt utilisées. La hiérarchie L1/L2/L3/DRAM repose sur deux propriétés : la <strong>localité temporelle</strong> (une donnée relue a des chances d'être encore là) et la <strong>localité spatiale</strong> (lire un octet fait charger toute une <strong>ligne de cache</strong>, généralement 64 octets). Un accès qui « coûte 1 ns » en L1 peut coûter plusieurs centaines de cycles s'il part en DRAM : c'est pourquoi la disposition des données et l'ordre des accès pèsent souvent plus que le nombre d'opérations.</p>
+<p>Quand plusieurs cœurs lisent et écrivent les mêmes lignes, le matériel maintient la <strong>cohérence</strong> via un protocole comme MESI : une ligne passe d'un état partagé à exclusif ou modifié, et une écriture invalide les copies des autres cœurs. Deux variables indépendantes situées sur la même ligne et modifiées par deux threads créent du <strong>false sharing</strong> : le cache « ping-pongue » la ligne sans qu'il y ait de vraie dépendance logique. À l'inverse, le <strong>true sharing</strong> est un partage réel qu'il faut réduire par un découpage ou un passage de messages.</p>
+<p>Le <strong>prefetch</strong> matériel ou logiciel anticipe les accès séquentiels et les parcours de pointeurs réguliers, mais il peut aussi gaspiller de la bande passante. Les écritures non temporelles contournent le cache pour éviter de polluer la LLC. Pour concevoir, il faut donc penser en structures compactes, en tableaux contigus, en accès séquentiels et en alignement, puis vérifier avec des compteurs de cache plutôt que supposer que le compilateur a bien fait.</p>
 <h2 id="31-la-hierarchie-memoire-en-chiffres">3.1 La hiérarchie mémoire en chiffres</h2>
 <p>Les chiffres exacts varient selon le CPU, mais les ordres de grandeur sont stables et expliquent l'essentiel :</p>
 <div class="table-wrap"><table>
@@ -1520,6 +1542,10 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 3.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<p>La mémoire virtuelle est une indirection : un programme manipule des <strong>adresses virtuelles</strong>, et le processeur les traduit en adresses physiques grâce aux <strong>tables de pages</strong>. Cette indirection permet l'isolation entre processus, la protection mémoire, la pagination et le partage de pages. Sur x86-64, la traduction traverse généralement quatre niveaux (PML4, PUD, PMD, PTE), voire cinq avec LA57 ; chaque niveau ajoute une lecture mémoire si la traduction n'est pas déjà en cache.</p>
+<p>Le <strong>TLB</strong> est le cache des traductions. Quand il manque, le <strong>page walker</strong> parcourt les tables : quelques dizaines de cycles si les tables sont chaudes en cache, plusieurs centaines si elles sont en DRAM. Un accès aléatoire peut donc payer deux fois : un TLB miss pour trouver l'adresse physique, puis un cache miss pour lire la donnée. C'est la raison d'être des <strong>pages géantes</strong> : une page de 2 Mo ou 1 Go couvre beaucoup plus d'espace avec une seule entrée TLB et raccourcit le page walk.</p>
+<p>Les pages ont aussi un coût de gestion. Un <strong>page fault</strong> crée le mapping ou charge la page ; un <code>fork</code> peut utiliser le <strong>COW</strong> ; modifier un mapping partagé déclenche des <strong>TLB shootdowns</strong> sur les autres cœurs, qui reçoivent des interruptions. Les pages transparentes (THP) et les pages réservées (hugetlbfs) ont des compromis différents : THP est automatique mais peut compacter et créer des pauses, hugetlbfs est prévisible mais statique et doit être dimensionné par nœud NUMA. Comprendre ces mécanismes évite de voir les huge pages comme un simple « bouton magique ».</p>
 <h2 id="41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</h2>
 <p>Chaque accès mémoire dans un programme utilise une <strong>adresse virtuelle</strong>. Le CPU doit la traduire en adresse physique (ou en adresse de machine physique) avant de lire le cache ou la DRAM. La traduction se fait grâce aux <strong>tables de pages</strong>, maintenues par le noyau, et accélérée par un cache matériel : le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>).</p>
 <p>Sans TLB, chaque accès mémoire coûterait plusieurs accès mémoire supplémentaires pour lire les tables de pages : c'est prohibitif. Le TLB stocke les traductions récentes ; quand une traduction manque, le <strong>page walker</strong> matériel parcourt les niveaux de tables (4 ou 5 sur x86-64) jusqu'à la feuille, et remplit le TLB (sauf si la page est absente). Un <em>page walk</em> coûte typiquement <strong>plusieurs dizaines de cycles si les tables sont en cache, plusieurs centaines si elles sont en DRAM</strong>. Sur le chemin critique, un TLB miss peut coûter plus cher qu'un accès cache raté.</p>
@@ -1820,6 +1846,10 @@ perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 3-4 · <strong>TP associé</strong> : TP 4.</p>
+<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<p>Sur un serveur multi-socket, toute la mémoire n'est pas à la même distance du CPU. Chaque socket (ou groupe de cœurs) est un <strong>nœud NUMA</strong> avec son contrôleur mémoire : un accès local reste dans le socket, un accès distant traverse l'interconnexion et paie plus de latence et de bande passante partagée. La topologie n'est pas un détail de configuration : elle détermine où doivent vivre les threads, les buffers, les files de la NIC et les interruptions.</p>
+<p>La règle d'or est le <strong>first-touch</strong> : une page physique est allouée sur le nœud du cœur qui la touche en premier. Si un thread d'initialisation sur le nœud 0 remplit un tableau qui sera ensuite utilisé par un thread du nœud 1, le tableau est déjà « du mauvais côté » et chaque accès paiera le coût distant. Les politiques mémoire (<code>mbind</code>, <code>set_mempolicy</code>) et les interfaces comme <code>numactl</code> permettent de contrôler ce placement, mais elles doivent être pensées avec la durée de vie des threads et des buffers.</p>
+<p>La bande passante est elle aussi locale : saturer le contrôleur d'un nœud ralentit tous ses cœurs, même si l'autre nœud est libre. Le <strong>NUMA balancing</strong> du noyau tente de corriger les mauvais placements, mais il coûte des migrations et des protections de pages, donc de la variabilité. En HFT, on préfère un placement explicite, stable et mesuré : threads et buffers sur le même nœud, IRQ sur le nœud qui traite les données, pages géantes réparties correctement, et vérification avec <code>numastat</code> ou <code>perf</code>. L'objectif n'est pas seulement la moyenne, mais l'absence de migrations et de défauts de page sur le chemin critique.</p>
 <h2 id="51-pourquoi-numa-change-la-latence">5.1 Pourquoi NUMA change la latence</h2>
 <p>Sur un serveur multi-sockets (ou avec <em>sub-NUMA clustering</em>), chaque socket a son propre contrôleur mémoire et ses propres barrettes. Un cœur accède :</p>
 <ul>
@@ -2091,6 +2121,10 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 2-5 · <strong>TP associé</strong> : TP 5.</p>
+<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<p>L'ordonnanceur décide quel thread s'exécute sur quel cœur et pendant combien de temps. Un thread est <strong>runnable</strong> quand il est prêt à s'exécuter mais attend un cœur, et <strong>running</strong> quand il est sur un cœur. Plus le nombre de threads runnables dépasse le nombre de cœurs, plus la latence d'attente augmente et plus le système est imprévisible : c'est la source de <strong>jitter</strong> la plus banale, avant même de parler de code.</p>
+<p>Les ordonnanceurs modernes (EEVDF, CFS) cherchent l'équité et le débit ; le temps réel (SCHED_FIFO, SCHED_RR) privilégie la priorité et la prédictibilité, au prix du risque de faim des autres tâches. L'<strong>affinité</strong> (<code>taskset</code>, <code>cpuset</code>) force un thread sur un ensemble de cœurs, et l'<strong>isolation</strong> (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>) retire des cœurs du travail de fond du noyau. Mais isoler ne suffit pas : les interruptions, les RCU callbacks, les migrations et les IRQ peuvent encore toucher ces cœurs si on ne les configure pas.</p>
+<p>Les <strong>interruptions</strong> sont un autre ordonnanceur implicite. Une NIC qui interrompt le même cœur que le thread critique le préempte ; <code>irqbalance</code> ou l'affinité manuelle des IRQ permettent de les déplacer. Le polling (busy polling, <code>SO_BUSY_POLL</code>) échange du CPU contre de la latence de réveil. Il faut enfin distinguer <strong>isolation</strong> (ne pas être dérangé) et <strong>ordonnancement</strong> (être choisi au bon moment) : un thread temps réel sur un cœur non isolé subira quand même les interruptions. Le module fournit les outils pour observer, mesurer et réduire cette variabilité sans casser la stabilité du système.</p>
 <h2 id="61-ce-qui-peut-interrompre-votre-thread">6.1 Ce qui peut interrompre votre thread</h2>
 <p>Un thread en espace utilisateur croit souvent qu'il s'exécute en continu. En réalité, sur un cœur donné, il subit :</p>
 <ul>
@@ -2354,6 +2388,10 @@ grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 2 et 6.</p>
+<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<p>Un processeur ne tourne pas à une fréquence fixe. Il ajuste sa fréquence et sa tension par paliers (<strong>P-states</strong>) selon la charge, la température et les limites de puissance ; il peut aussi entrer dans des états de veille profonds (<strong>C-states</strong>) quand il est inactif. Un réveil depuis un C-state profond coûte du temps, et un turbo agressif peut augmenter le débit moyen tout en créant de la variabilité : en HFT, une fréquence stable est souvent préférable à une fréquence maximale qui oscille.</p>
+<p>La <strong>fréquence uncore</strong> (anneau, contrôleur mémoire, LLC) peut être réglée séparément des cœurs. Si elle baisse, la latence de la LLC et de la DRAM augmente même si les cœurs restent rapides : un benchmark qui ne regarde que la fréquence CPU peut manquer le goulot. Sur les CPU hybrides (P-cores/E-cores), les cœurs n'ont ni les mêmes performances ni les mêmes latences ; il faut vérifier que le thread critique ne migre pas vers un E-core.</p>
+<p>Le <strong>BIOS/UEFI</strong>, le microcode et les paramètres noyau déterminent une partie du comportement que Linux ne peut pas corriger : turbo, C-states, SMT, ASPM, NMI watchdog, SMM/management, IOMMU, alimentation mémoire. Chaque réglage a un compromis entre latence, jitter, énergie, sécurité et stabilité. Le module propose de raisonner en <strong>profil de machine</strong> : définir la charge, mesurer avant/après, documenter la décision et vérifier qu'une mise à jour de BIOS ou de microcode n'a pas modifié la baseline. La fréquence n'est qu'un paramètre parmi d'autres dans la recherche de déterminisme.</p>
 <h2 id="71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</h2>
 <p><strong>P-state</strong> (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.</p>
 <p>Le mécanisme physique sous-jacent est la mise à l'échelle dynamique de tension et de fréquence (DVFS). Pour tenir une fréquence plus élevée, il faut une tension plus élevée, et la puissance dynamique croît approximativement comme le produit de la capacité, de la tension au carré et de la fréquence. Une transition de P-state implique donc une séquence de changement de fréquence et de tension, avec un temps de stabilisation des verrous à retard de phase (PLL) ; le matériel ou le firmware peut refuser un couple fréquence/tension trop agressif. Le nombre de cœurs actifs intervient parce que le budget de puissance du paquet est partagé : un cœur seul peut monter à un turbo élevé, mais quand tous les cœurs travaillent, la limite PL1/PL2 ou la température impose une fréquence plus basse. Un benchmark mono-thread qui montre 4,5 GHz ne prédit donc pas la fréquence d'une charge qui occupe 16 cœurs. De même, la montée en fréquence après une période d'inactivité n'est pas instantanée : un thread qui sort d'un état de repos peut s'exécuter à une fréquence intermédiaire pendant quelques centaines de microsecondes avant que le turbo ne s'établisse, ce qui allonge les premiers événements d'une rafale. Dans un système HFT, on préfère souvent une fréquence plafonnée mais stable, ou un governor qui maintient la fréquence haute en continu, pour que le temps par cycle ne dépende pas de l'historique de charge.</p>
@@ -2521,6 +2559,10 @@ lscpu | grep -E 'Model name|MHz'
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 3-6.</p>
+<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<p>La <strong>cohérence</strong> est la règle qui garantit que tous les cœurs voient la même valeur pour une donnée partagée ; le <strong>modèle mémoire</strong> est le contrat qui dit dans quel ordre un thread peut observer les écritures des autres. Les deux ne sont pas la même chose : du matériel cohérent peut tout de même réordonner des accès du point de vue du programme, ce qui rend la synchronisation nécessaire. Les <strong>atomics</strong> et les ordres <code>Acquire</code>/<code>Release</code>/<code>SeqCst</code> servent à imposer les relations de visibilité dont le programme a besoin, sans payer une barrière globale inutile.</p>
+<p>Le coût de la concurrence vient de la communication entre caches. Une ligne partagée en écriture doit être déplacée d'un cœur à l'autre ; deux variables indépendantes sur la même ligne créent du <strong>false sharing</strong>, et un compteur global incrémenté par tous les cœurs sérialise le trafic. Les <strong>anneaux</strong> (ring buffers) à producteur unique et consommateur unique sont populaires parce qu'ils transforment un partage coûteux en un échange de messages avec des indices atomiques, souvent alignés sur des lignes séparées.</p>
+<p>Il faut aussi penser au <strong>DMA</strong> et aux périphériques : la NIC écrit dans des buffers mémoire sans passer par le CPU, ce qui nécessite des barrières et une gestion de propriété claire. Un verrou, un canal ou un anneau ne sont pas équivalents : le verrou protège un état, le canal transfère une responsabilité, l'anneau organise un flux. Le module aide à choisir le bon outil et à mesurer son coût réel : contention, latence de réveil, faux partage, migrations et réordonnancements.</p>
 <h2 id="81-le-modele-memoire-du-materiel-au-langage">8.1 Le modèle mémoire, du matériel au langage</h2>
 <p>Un compilateur peut réordonner des accès mémoire (tant que le comportement mono-thread est préservé), et le CPU peut exécuter des charges/stores dans un ordre différent de l'ordre du programme, en particulier sur x86 (où les stores peuvent être réordonnés avec des charges ultérieures : <em>store-load</em>). Les protocoles de cohérence garantissent qu'une fois qu'une écriture est visible, elle l'est pour tous les cœurs dans le même ordre par rapport à une même ligne, mais <strong>pas</strong> que deux écritures sur des lignes différentes arrivent dans l'ordre du programme pour un autre cœur.</p>
 <p>Le mécanisme matériel qui rend cela possible est le couple de buffers de store/load et le modèle mémoire x86-TSO. Un cœur peut retirer une écriture du pipeline vers son <em>store buffer</em> sans attendre que la ligne soit en cache ; une lecture ultérieure sur la même adresse peut être satisfaite par le store buffer (<em>store-to-load forwarding</em>), mais une lecture sur une autre adresse peut passer devant le store en attente. C'est pourquoi deux écritures A puis B dans un thread peuvent être observées B puis A par un autre cœur sur x86. Une instruction <code>mfence</code> ou une opération atomique <code>lock</code> draine le store buffer et impose l'ordre ; un <code>release</code> compile généralement en une barrière qui empêche les stores suivants de passer avant, tandis qu'un <code>acquire</code> en x86 est souvent gratuit à l'exécution (le matériel ne réordonne pas les lectures entre elles) mais reste une barrière de compilation. Sur ARM, les deux peuvent nécessiter des instructions <code>dmb</code>/<code>ldar</code> explicites. Ce détail explique un piège courant : un code testé sur x86 avec des accès <code>relaxed</code> peut sembler correct pendant des années puis échouer sur ARM ou après une compilation différente, car le compilateur a réordonné les accès ou le matériel a un modèle plus faible. Il faut donc raisonner selon le modèle C++11 et non selon le comportement accidentel d'une architecture. Un exemple classique de réordonnancement est l'algorithme de Dekker ou les drapeaux d'initialisation : sans barrières, le compilateur peut hisser la lecture d'une donnée avant la vérification du drapeau. Les barrières <code>acquire</code>/<code>release</code> sur un couple de variables atomiques sont plus faciles à raisonner qu'un ensemble de <code>fences</code> dispersées, et coûtent moins cher qu'un <code>seq_cst</code> global qui sérialise toutes les opérations atomiques.</p>
@@ -2808,6 +2850,10 @@ perf c2c report --stdio
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-8.</p>
+<h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<p>Mesurer un système, c'est observer un système qui continue de fonctionner : l'instrumentation elle-même consomme des cycles, remplit des caches, prend des verrous ou déclenche des interruptions. Deux stratégies se complètent : le <strong>comptage</strong> (PMU) donne des totaux matériels précis avec peu de perturbation, tandis que l'<strong>échantillonnage</strong> et le <strong>tracing</strong> reconstituent où le temps passe, au prix d'un surcoût et d'une résolution limités. Le bon outil dépend de la question : « combien de cache misses ? », « quelle fonction est chaude ? », « quel événement a précédé ce pic ? ».</p>
+<p>L'approche <strong>top-down</strong> (<code>perf stat --topdown</code>) classe les cycles en travail utile, mauvaise spéculation, front-end et back-end/mémoire. Elle oriente la recherche avant de descendre dans le code. Les tracepoints, <code>bpftrace</code>, <code>perf record</code> et les temporisations applicatives donnent ensuite la chronologie. Il faut toujours se demander si la mesure perturbe ce qu'elle mesure : un timer par événement peut coûter plus cher que l'événement ; un log synchrone déplace la queue qu'on cherche à observer.</p>
+<p>La méthodologie compte autant que l'outil : définir la question et la métrique, établir une <strong>baseline</strong> sur une charge représentative, ne changer qu'une variable, répéter, comparer les distributions et conserver les conditions de mesure (versions, fréquence, mitigations, topologie). Attention au <strong>coordinated omission</strong> et aux benchmarks en boucle fermée qui sous-estiment les pauses. Enfin, corréler plusieurs sources (PMU, traces, compteurs réseau, journaux) vaut mieux qu'un chiffre unique : une latence élevée est un symptôme, pas une cause.</p>
 <h2 id="91-ce-quon-mesure-et-comment-le-mesurer">9.1 Ce qu'on mesure et comment le mesurer</h2>
 <p>Avant d'ouvrir un profileur, clarifiez la question :</p>
 <ul>
@@ -2979,6 +3025,10 @@ perf annotate -i /tmp/perf.data --stdio --symbol=main
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-9 · <strong>TP associé</strong> : TP 6.</p>
+<h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<p>Un chemin critique HFT n'est pas une collection de micro-optimisations : c'est une <strong>architecture</strong> dont chaque étage a une propriété claire. Le flux entrant doit arriver avec un horodatage fiable, être décodé sans allocation, mettre à jour un carnet cohérent, déclencher une décision bornée, passer un contrôle de risque, puis sortir avec une latence maîtrisée. À chaque frontière, il faut savoir qui possède la donnée, quel est le budget de latence, quel est le mode de défaillance et comment le mesurer.</p>
+<p>Le <strong>kernel bypass</strong>, les NIC intelligentes, le polling, le matériel dédié et les horloges matérielles (PTP) réduisent des coûts réels, mais ils augmentent la complexité, diminuent la portée des outils standard et créent de nouveaux risques : perte de paquets dans un ring, désynchronisation d'horloges, panne d'un cœur isolé, comportement inattendu d'un firmware. Un système rapide mais difficile à observer ou à faire basculer n'est pas un bon système de production. La <strong>validation</strong> (tests de charge, injection de pannes, rollback, comparaison avec la baseline) fait partie de l'architecture au même titre que le choix du parseur.</p>
+<p>Enfin, sécurité et latence s'arbitrent explicitement. Désactiver une mitigation, le SMT ou un C-state peut gagner des microsecondes mais change le profil de risque et de stabilité ; il faut le documenter et le compenser. Le module invite à raisonner en <strong>budget de bout en bout</strong>, avec des hypothèses mesurées, des marges de queue et des preuves reproductibles, plutôt qu'à empiler des réglages trouvés en ligne.</p>
 <h2 id="101-du-besoin-metier-au-budget">10.1 Du besoin métier au budget</h2>
 <p>Une exigence « nous voulons être rapides » n'est pas une spécification. Un système HFT se conçoit à partir de contraintes mesurables :</p>
 <ul>

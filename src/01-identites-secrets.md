@@ -11,6 +11,14 @@
 
 **Durée** : 3 h 30 · **Prérequis** : Module 1 · **TP associé** : TP 2.
 
+## 2.0 Comprendre les concepts
+
+Il faut distinguer trois notions : une **identité** est une entité authentifiable (humain, job CI, Pod, agent) à qui l'on accorde des droits ; un **secret** est une donnée qui prouve cette identité ou donne accès à une ressource (mot de passe, clé, jeton, certificat) ; l'**autorisation** est ce que l'identité peut faire. La meilleure réduction du risque consiste à réduire le nombre de secrets et leur durée de vie, pas seulement à mieux les cacher. Les identités de charge de travail, la fédération **OIDC** et les secrets dynamiques remplacent les clés statiques par des identifiants éphémères et limités.
+
+Un jeton **OIDC** est un **JWT** signé qui décrit un contexte (émetteur, audience, dépôt, branche, environnement, workflow). Le consommateur vérifie la signature, l'audience, l'émetteur et les claims métier avant d'émettre des identifiants temporaires. Un jeton est **porteur** : quiconque le lit dans sa fenêtre de validité peut l'utiliser, donc il ne faut jamais le journaliser et il faut réduire sa portée et sa durée. La politique de confiance est le vrai contrôle : un `sub` trop large (`repo:acme/*`) ou une absence de condition d'environnement donne le rôle à trop de monde.
+
+Enfin, une fuite de secret dans Git se traite dans un ordre précis : révoquer d'abord, puis nettoyer l'historique si nécessaire, vérifier les usages et ajouter une prévention (scan, hooks, secrets manager). Un secret poussé est compromis même si le commit est supprimé : la rotation est la priorité. Le module relie identité, fédération, coffre, rotation et durcissement du fournisseur SCM.
+
 ## 2.1 Pourquoi les identités sont le vrai périmètre
 
 Ouvrez n'importe quel rapport d'incident de supply chain 2025-2026 : LiteLLM (octobre 2026), TanStack (mai 2026), tj-actions (mars 2025), Codecov (2021). Le point commun n'est presque jamais une faille cryptographique sophistiquée. C'est **un identifiant qui a servi au bon endroit à un moment où son propriétaire ne le voulait pas** : un jeton de mainteneur, un jeton de publication, un jeton OIDC lu dans la mémoire d'un runner, un PAT oublié dans un script.

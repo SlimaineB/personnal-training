@@ -10,6 +10,14 @@
 
 **Durée** : 5 h · **Prérequis** : Modules 1-5.
 
+## 6.0 Comprendre les concepts
+
+`unsafe` ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'**invariants de sûreté**. Un bloc `unsafe` est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.
+
+Les **pointeurs bruts** (`*const T`, `*mut T`) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. **`Pin`** répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. `ManuallyDrop` et `mem::forget` contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.
+
+La **FFI** ajoute une frontière de langage et d'ABI : types `#[repr(C)]`, conventions d'appel, propriété des allocations, codes d'erreur, callbacks qui doivent respecter `UnwindSafe`/pas de panique à travers la frontière, et gestion des threads. Le module recommande de réduire la surface `unsafe` au minimum, d'encapsuler chaque contrat dans une API sûre, et de vérifier avec Miri, sanitizers, tests et fuzzing. Un `unsafe` non testé n'est pas une optimisation, c'est une dette de sécurité.
+
 ## 6.1 Ce que signifie `unsafe`
 
 En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). `unsafe` permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc `unsafe` peut appeler des fonctions `unsafe`, déréférencer des pointeurs bruts, accéder à des champs `union`, utiliser `transmute`, `from_raw_parts`, `get_unchecked`, implémenter des traits `unsafe` (`Send`, `Sync`), etc.

@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 2, 4, 6 · **TP associé** : TP 8.
 
+## 8.0 Comprendre les concepts
+
+La sécurité runtime part d'une distinction entre **prévention** et **détection**. Les contrôles préventifs (admission, RBAC, NetworkPolicy, images signées, moindre privilège) réduisent la surface, mais une application légitime peut être compromise et agir avec ses droits. La détection observe les comportements : processus, syscalls, connexions, écritures, accès aux secrets et à l'API, et compare à une **baseline** pour distinguer l'activité normale de l'anomalie.
+
+La **détection engineering** consiste à écrire des règles actionnables, à les tester, à mesurer leur taux de faux positifs et à les maintenir. Les signaux viennent de sources complémentaires : journaux d'audit Kubernetes, événements, journaux applicatifs et réseau, agents eBPF/Falco, métriques. Les référentiels comme **MITRE ATT&CK** aident à couvrir les techniques plutôt qu'à empiler des règles isolées. Une alerte doit avoir un propriétaire, un contexte, un seuil et une procédure de triage.
+
+La **réponse à incident** suit un cycle : préparation, détection, qualification, confinement, collecte de preuves, éradication, restauration, postmortem. Il faut préserver les preuves avant de supprimer ou redémarrer, révoquer les identités compromises, isoler les charges et communiquer avec les parties prenantes. L'immutabilité des conteneurs et des nœuds facilite la récupération, mais elle n'excuse pas l'absence de sauvegardes et de tests de restauration. Le module entraîne à un exercice complet, de la télémétrie au rapport d'incident.
+
 ## 8.1 « Shift right » : détecter ce qui passe les contrôles
 
 Les contrôles préventifs échouent toujours quelque part : une image signée saine exécute une charge compromise, un jeton volé est utilisé depuis un pays inattendu, un mainteneur légitime publie une version malveillante, une PR de fork empoisonne un cache. La sécurité à l'exécution consiste à répondre à trois questions : **qu'est-ce qui est anormal ?**, **est-ce que je peux le prouver ?**, **que fait-on dans les 15 minutes ?**

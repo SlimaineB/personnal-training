@@ -73,6 +73,14 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 **Durée** : 4 h · **Prérequis** : Linux, notions de C/C++ et de réseau · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+Ce module manipule quatre notions que l'on confond souvent : le **débit** (combien d'événements par seconde), la **latence** (combien de temps met un événement), la **latence de queue** (le temps des événements les plus lents) et le **déterminisme** (la régularité de ces temps). Un système peut traiter énormément d'événements en moyenne tout en étant inutilisable en HFT si 0,1 % de ses décisions arrivent trop tard. Pensez à un péage autoroutier : augmenter le nombre de voies améliore le débit, mais si un camion bloqué immobilise une voie pendant une minute, les voitures qui arrivent à ce moment subissent une latence de queue que la moyenne ne montre pas.
+
+La chaîne **tick-to-trade** est le chemin complet entre la réception d'un message de marché et l'envoi d'un ordre. Chaque étage (NIC, pile réseau, décodage, carnet, stratégie, risque, émission) ajoute sa propre latence et sa propre variabilité. Un budget en médianes ne donne qu'une intuition du coût typique : les queues de chaque étage se combinent et peuvent se déclencher ensemble lors d'une rafale. La **loi de Little** relie le nombre d'éléments en cours, le débit et le temps de séjour ; elle explique pourquoi un étage qui ralentit accumule une file même si le débit d'entrée n'a pas changé.
+
+Les percentiles décrivent la distribution : p50 est le cas typique, p99.9 les pires instants fréquents. Leur estimation dépend du nombre d'échantillons : mesurer un p99.9 sur 500 événements revient à regarder le hasard. Enfin, le **coordinated omission** est un biais de mesure : si le générateur attend la réponse avant d'envoyer l'événement suivant, il « omet » les événements qui auraient dû arriver pendant une pause et sous-estime gravement la queue. Le module apprend donc à définir la métrique, choisir le point de mesure et publier la distribution complète avant d'optimiser quoi que ce soit.
+
 ## 1.1 Pourquoi la latence gagne
 
 Dans un marché électronique, la valeur d'une information décroît avec le temps. Un signal qui prédit un mouvement de prix pendant quelques microsecondes ne vaut rien s'il est exploité après la disparition de l'opportunité. Pour un teneur de marché, être plus lent qu'un concurrent signifie :
@@ -348,6 +356,14 @@ taskset -c 4 ./bench
 
 **Durée** : 3 h 30 · **Prérequis** : Module 1 · **TP associé** : aucun (à intégrer au TP 6).
 
+## 2.0 Comprendre les concepts
+
+Un cœur moderne fonctionne comme une chaîne de montage : le **front-end** fournit un flux d'instructions décodées, le **renommage** élimine les fausses dépendances, l'**exécution hors ordre** lance les opérations dès que leurs données sont prêtes, puis le **retirement** valide le résultat dans l'ordre du programme. Cette organisation explique pourquoi deux codes équivalents en nombre d'instructions peuvent avoir des temps très différents : ce qui compte est la **chaîne de dépendances** et la disponibilité des données, pas seulement l'IPC.
+
+La **prédiction de branches** évite d'attendre une décision conditionnelle ; quand elle se trompe, le pipeline est vidé et une branche imprévisible coûte des dizaines de cycles. L'**IPC** (instructions par cycle) est un symptôme utile mais pas une cible : un code à fort IPC peut être plus lent qu'un code plus court et bien parallélisé. L'analyse **top-down** classe le temps perdu en front-end, bad speculation, backend d'exécution ou mémoire, ce qui indique où agir.
+
+La **topologie** transforme ce modèle en contraintes physiques. Deux threads logiques SMT partagent un cœur et ses caches ; deux cœurs d'un même socket partagent la LLC ; deux sockets ont des mémoires locales distinctes (NUMA). Enfin, les **mitigations** matérielles (KPTI, Spectre, MDS) ont un coût qui dépend du nombre de transitions noyau/utilisateur et de changements de contexte : elles ne se résument pas à un pourcentage constant. Comprendre ces mécanismes permet de lire `perf` et `lscpu` comme une carte du système, pas comme une liste de réglages.
+
 ## 2.1 Où passent les cycles
 
 Un cœur moderne n'exécute pas les instructions dans l'ordre du programme. Il découpe les instructions x86 en **micro-opérations** (µops), les renomme, les place dans une fenêtre d'exécution hors ordre (ROB, *reorder buffer*), les exécute dès que leurs opérandes sont prêtes sur des ports d'exécution parallèles, puis les valide dans l'ordre. Comprendre ce pipeline permet de savoir pourquoi deux codes qui « font la même chose » ont des latences différentes.
@@ -537,6 +553,14 @@ La chaîne `x = x * ... + 1` est dépendante : chaque itération attend le résu
 > - Mesurer les cache misses et le false sharing avec `perf` et `perf c2c`, et corriger un microbenchmark contaminé.
 
 **Durée** : 4 h · **Prérequis** : Modules 1-2 · **TP associé** : TP 2.
+
+## 3.0 Comprendre les concepts
+
+Un cache est une petite mémoire rapide qui garde une copie des données récemment ou bientôt utilisées. La hiérarchie L1/L2/L3/DRAM repose sur deux propriétés : la **localité temporelle** (une donnée relue a des chances d'être encore là) et la **localité spatiale** (lire un octet fait charger toute une **ligne de cache**, généralement 64 octets). Un accès qui « coûte 1 ns » en L1 peut coûter plusieurs centaines de cycles s'il part en DRAM : c'est pourquoi la disposition des données et l'ordre des accès pèsent souvent plus que le nombre d'opérations.
+
+Quand plusieurs cœurs lisent et écrivent les mêmes lignes, le matériel maintient la **cohérence** via un protocole comme MESI : une ligne passe d'un état partagé à exclusif ou modifié, et une écriture invalide les copies des autres cœurs. Deux variables indépendantes situées sur la même ligne et modifiées par deux threads créent du **false sharing** : le cache « ping-pongue » la ligne sans qu'il y ait de vraie dépendance logique. À l'inverse, le **true sharing** est un partage réel qu'il faut réduire par un découpage ou un passage de messages.
+
+Le **prefetch** matériel ou logiciel anticipe les accès séquentiels et les parcours de pointeurs réguliers, mais il peut aussi gaspiller de la bande passante. Les écritures non temporelles contournent le cache pour éviter de polluer la LLC. Pour concevoir, il faut donc penser en structures compactes, en tableaux contigus, en accès séquentiels et en alignement, puis vérifier avec des compteurs de cache plutôt que supposer que le compilateur a bien fait.
 
 ## 3.1 La hiérarchie mémoire en chiffres
 
@@ -799,6 +823,14 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 > - Diagnostiquer un coût de pagination avec `perf` et `smaps_rollup`.
 
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 3.
+
+## 4.0 Comprendre les concepts
+
+La mémoire virtuelle est une indirection : un programme manipule des **adresses virtuelles**, et le processeur les traduit en adresses physiques grâce aux **tables de pages**. Cette indirection permet l'isolation entre processus, la protection mémoire, la pagination et le partage de pages. Sur x86-64, la traduction traverse généralement quatre niveaux (PML4, PUD, PMD, PTE), voire cinq avec LA57 ; chaque niveau ajoute une lecture mémoire si la traduction n'est pas déjà en cache.
+
+Le **TLB** est le cache des traductions. Quand il manque, le **page walker** parcourt les tables : quelques dizaines de cycles si les tables sont chaudes en cache, plusieurs centaines si elles sont en DRAM. Un accès aléatoire peut donc payer deux fois : un TLB miss pour trouver l'adresse physique, puis un cache miss pour lire la donnée. C'est la raison d'être des **pages géantes** : une page de 2 Mo ou 1 Go couvre beaucoup plus d'espace avec une seule entrée TLB et raccourcit le page walk.
+
+Les pages ont aussi un coût de gestion. Un **page fault** crée le mapping ou charge la page ; un `fork` peut utiliser le **COW** ; modifier un mapping partagé déclenche des **TLB shootdowns** sur les autres cœurs, qui reçoivent des interruptions. Les pages transparentes (THP) et les pages réservées (hugetlbfs) ont des compromis différents : THP est automatique mais peut compacter et créer des pauses, hugetlbfs est prévisible mais statique et doit être dimensionné par nœud NUMA. Comprendre ces mécanismes évite de voir les huge pages comme un simple « bouton magique ».
 
 ## 4.1 Pourquoi la pagination coûte
 
@@ -1105,6 +1137,14 @@ Sur une machine où THP est disponible, `thp` réduit généralement les `dTLB-l
 
 **Durée** : 4 h · **Prérequis** : Modules 3-4 · **TP associé** : TP 4.
 
+## 5.0 Comprendre les concepts
+
+Sur un serveur multi-socket, toute la mémoire n'est pas à la même distance du CPU. Chaque socket (ou groupe de cœurs) est un **nœud NUMA** avec son contrôleur mémoire : un accès local reste dans le socket, un accès distant traverse l'interconnexion et paie plus de latence et de bande passante partagée. La topologie n'est pas un détail de configuration : elle détermine où doivent vivre les threads, les buffers, les files de la NIC et les interruptions.
+
+La règle d'or est le **first-touch** : une page physique est allouée sur le nœud du cœur qui la touche en premier. Si un thread d'initialisation sur le nœud 0 remplit un tableau qui sera ensuite utilisé par un thread du nœud 1, le tableau est déjà « du mauvais côté » et chaque accès paiera le coût distant. Les politiques mémoire (`mbind`, `set_mempolicy`) et les interfaces comme `numactl` permettent de contrôler ce placement, mais elles doivent être pensées avec la durée de vie des threads et des buffers.
+
+La bande passante est elle aussi locale : saturer le contrôleur d'un nœud ralentit tous ses cœurs, même si l'autre nœud est libre. Le **NUMA balancing** du noyau tente de corriger les mauvais placements, mais il coûte des migrations et des protections de pages, donc de la variabilité. En HFT, on préfère un placement explicite, stable et mesuré : threads et buffers sur le même nœud, IRQ sur le nœud qui traite les données, pages géantes réparties correctement, et vérification avec `numastat` ou `perf`. L'objectif n'est pas seulement la moyenne, mais l'absence de migrations et de défauts de page sur le chemin critique.
+
 ## 5.1 Pourquoi NUMA change la latence
 
 Sur un serveur multi-sockets (ou avec *sub-NUMA clustering*), chaque socket a son propre contrôleur mémoire et ses propres barrettes. Un cœur accède :
@@ -1375,6 +1415,14 @@ Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les
 > - Réaliser le TP 5 : isoler un cœur et mesurer le bruit résiduel.
 
 **Durée** : 5 h · **Prérequis** : Modules 2-5 · **TP associé** : TP 5.
+
+## 6.0 Comprendre les concepts
+
+L'ordonnanceur décide quel thread s'exécute sur quel cœur et pendant combien de temps. Un thread est **runnable** quand il est prêt à s'exécuter mais attend un cœur, et **running** quand il est sur un cœur. Plus le nombre de threads runnables dépasse le nombre de cœurs, plus la latence d'attente augmente et plus le système est imprévisible : c'est la source de **jitter** la plus banale, avant même de parler de code.
+
+Les ordonnanceurs modernes (EEVDF, CFS) cherchent l'équité et le débit ; le temps réel (SCHED_FIFO, SCHED_RR) privilégie la priorité et la prédictibilité, au prix du risque de faim des autres tâches. L'**affinité** (`taskset`, `cpuset`) force un thread sur un ensemble de cœurs, et l'**isolation** (`isolcpus`, `nohz_full`, `rcu_nocbs`) retire des cœurs du travail de fond du noyau. Mais isoler ne suffit pas : les interruptions, les RCU callbacks, les migrations et les IRQ peuvent encore toucher ces cœurs si on ne les configure pas.
+
+Les **interruptions** sont un autre ordonnanceur implicite. Une NIC qui interrompt le même cœur que le thread critique le préempte ; `irqbalance` ou l'affinité manuelle des IRQ permettent de les déplacer. Le polling (busy polling, `SO_BUSY_POLL`) échange du CPU contre de la latence de réveil. Il faut enfin distinguer **isolation** (ne pas être dérangé) et **ordonnancement** (être choisi au bon moment) : un thread temps réel sur un cœur non isolé subira quand même les interruptions. Le module fournit les outils pour observer, mesurer et réduire cette variabilité sans casser la stabilité du système.
 
 ## 6.1 Ce qui peut interrompre votre thread
 
@@ -1668,6 +1716,14 @@ Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en
 
 **Durée** : 3 h · **Prérequis** : Modules 2 et 6.
 
+## 7.0 Comprendre les concepts
+
+Un processeur ne tourne pas à une fréquence fixe. Il ajuste sa fréquence et sa tension par paliers (**P-states**) selon la charge, la température et les limites de puissance ; il peut aussi entrer dans des états de veille profonds (**C-states**) quand il est inactif. Un réveil depuis un C-state profond coûte du temps, et un turbo agressif peut augmenter le débit moyen tout en créant de la variabilité : en HFT, une fréquence stable est souvent préférable à une fréquence maximale qui oscille.
+
+La **fréquence uncore** (anneau, contrôleur mémoire, LLC) peut être réglée séparément des cœurs. Si elle baisse, la latence de la LLC et de la DRAM augmente même si les cœurs restent rapides : un benchmark qui ne regarde que la fréquence CPU peut manquer le goulot. Sur les CPU hybrides (P-cores/E-cores), les cœurs n'ont ni les mêmes performances ni les mêmes latences ; il faut vérifier que le thread critique ne migre pas vers un E-core.
+
+Le **BIOS/UEFI**, le microcode et les paramètres noyau déterminent une partie du comportement que Linux ne peut pas corriger : turbo, C-states, SMT, ASPM, NMI watchdog, SMM/management, IOMMU, alimentation mémoire. Chaque réglage a un compromis entre latence, jitter, énergie, sécurité et stabilité. Le module propose de raisonner en **profil de machine** : définir la charge, mesurer avant/après, documenter la décision et vérifier qu'une mise à jour de BIOS ou de microcode n'a pas modifié la baseline. La fréquence n'est qu'un paramètre parmi d'autres dans la recherche de déterminisme.
+
 ## 7.1 P-states, C-states et turbo
 
 **P-state** (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.
@@ -1877,6 +1933,14 @@ Dans un autre terminal, lancez `turbostat --quiet --interval 1 --show Core,CPU,A
 > - Réaliser des mesures fiables de l'échange de messages entre deux cœurs.
 
 **Durée** : 4 h · **Prérequis** : Modules 3-6.
+
+## 8.0 Comprendre les concepts
+
+La **cohérence** est la règle qui garantit que tous les cœurs voient la même valeur pour une donnée partagée ; le **modèle mémoire** est le contrat qui dit dans quel ordre un thread peut observer les écritures des autres. Les deux ne sont pas la même chose : du matériel cohérent peut tout de même réordonner des accès du point de vue du programme, ce qui rend la synchronisation nécessaire. Les **atomics** et les ordres `Acquire`/`Release`/`SeqCst` servent à imposer les relations de visibilité dont le programme a besoin, sans payer une barrière globale inutile.
+
+Le coût de la concurrence vient de la communication entre caches. Une ligne partagée en écriture doit être déplacée d'un cœur à l'autre ; deux variables indépendantes sur la même ligne créent du **false sharing**, et un compteur global incrémenté par tous les cœurs sérialise le trafic. Les **anneaux** (ring buffers) à producteur unique et consommateur unique sont populaires parce qu'ils transforment un partage coûteux en un échange de messages avec des indices atomiques, souvent alignés sur des lignes séparées.
+
+Il faut aussi penser au **DMA** et aux périphériques : la NIC écrit dans des buffers mémoire sans passer par le CPU, ce qui nécessite des barrières et une gestion de propriété claire. Un verrou, un canal ou un anneau ne sont pas équivalents : le verrou protège un état, le canal transfère une responsabilité, l'anneau organise un flux. Le module aide à choisir le bon outil et à mesurer son coût réel : contention, latence de réveil, faux partage, migrations et réordonnancements.
 
 ## 8.1 Le modèle mémoire, du matériel au langage
 
@@ -2147,6 +2211,14 @@ Vérifiez d'abord que `ordre=ok` et que le débit est stable sur plusieurs exéc
 
 **Durée** : 5 h · **Prérequis** : Modules 1-8.
 
+## 9.0 Comprendre les concepts
+
+Mesurer un système, c'est observer un système qui continue de fonctionner : l'instrumentation elle-même consomme des cycles, remplit des caches, prend des verrous ou déclenche des interruptions. Deux stratégies se complètent : le **comptage** (PMU) donne des totaux matériels précis avec peu de perturbation, tandis que l'**échantillonnage** et le **tracing** reconstituent où le temps passe, au prix d'un surcoût et d'une résolution limités. Le bon outil dépend de la question : « combien de cache misses ? », « quelle fonction est chaude ? », « quel événement a précédé ce pic ? ».
+
+L'approche **top-down** (`perf stat --topdown`) classe les cycles en travail utile, mauvaise spéculation, front-end et back-end/mémoire. Elle oriente la recherche avant de descendre dans le code. Les tracepoints, `bpftrace`, `perf record` et les temporisations applicatives donnent ensuite la chronologie. Il faut toujours se demander si la mesure perturbe ce qu'elle mesure : un timer par événement peut coûter plus cher que l'événement ; un log synchrone déplace la queue qu'on cherche à observer.
+
+La méthodologie compte autant que l'outil : définir la question et la métrique, établir une **baseline** sur une charge représentative, ne changer qu'une variable, répéter, comparer les distributions et conserver les conditions de mesure (versions, fréquence, mitigations, topologie). Attention au **coordinated omission** et aux benchmarks en boucle fermée qui sous-estiment les pauses. Enfin, corréler plusieurs sources (PMU, traces, compteurs réseau, journaux) vaut mieux qu'un chiffre unique : une latence élevée est un symptôme, pas une cause.
+
 ## 9.1 Ce qu'on mesure et comment le mesurer
 
 Avant d'ouvrir un profileur, clarifiez la question :
@@ -2348,6 +2420,14 @@ Le profil doit concentrer les échantillons sur l'accès `acc += p[...]` et ses 
 > - Préparer la suite : TP 6 (audit + budget), examen final.
 
 **Durée** : 5 h · **Prérequis** : Modules 1-9 · **TP associé** : TP 6.
+
+## 10.0 Comprendre les concepts
+
+Un chemin critique HFT n'est pas une collection de micro-optimisations : c'est une **architecture** dont chaque étage a une propriété claire. Le flux entrant doit arriver avec un horodatage fiable, être décodé sans allocation, mettre à jour un carnet cohérent, déclencher une décision bornée, passer un contrôle de risque, puis sortir avec une latence maîtrisée. À chaque frontière, il faut savoir qui possède la donnée, quel est le budget de latence, quel est le mode de défaillance et comment le mesurer.
+
+Le **kernel bypass**, les NIC intelligentes, le polling, le matériel dédié et les horloges matérielles (PTP) réduisent des coûts réels, mais ils augmentent la complexité, diminuent la portée des outils standard et créent de nouveaux risques : perte de paquets dans un ring, désynchronisation d'horloges, panne d'un cœur isolé, comportement inattendu d'un firmware. Un système rapide mais difficile à observer ou à faire basculer n'est pas un bon système de production. La **validation** (tests de charge, injection de pannes, rollback, comparaison avec la baseline) fait partie de l'architecture au même titre que le choix du parseur.
+
+Enfin, sécurité et latence s'arbitrent explicitement. Désactiver une mitigation, le SMT ou un C-state peut gagner des microsecondes mais change le profil de risque et de stabilité ; il faut le documenter et le compenser. Le module invite à raisonner en **budget de bout en bout**, avec des hypothèses mesurées, des marges de queue et des preuves reproductibles, plutôt qu'à empiler des réglages trouvés en ligne.
 
 ## 10.1 Du besoin métier au budget
 

@@ -3,6 +3,14 @@
 **Durée** : 7 h · **Objectif** : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 **Prérequis** : modules 1 à 3.
 
+## 4.0 Comprendre les concepts
+
+Sécuriser les microservices, c'est d'abord borner le **rayon d'impact** d'une compromission. Un Pod compromis peut tenter de lire des secrets, d'atteindre l'API Kubernetes, de parler à d'autres services ou de fuir vers Internet. Les **Pod Security Standards** et l'admission réduisent les privilèges et les montages dangereux ; les NetworkPolicy limitent les flux ; les ServiceAccounts et RBAC limitent ce que le Pod peut faire sur l'API ; et l'isolation multi-tenant (namespaces, politiques, runtimes sandbox) empêche un voisin de lire ou d'écraser les données d'un autre.
+
+Les **secrets** sont un point particulier : un secret Kubernetes est stocké dans etcd, monté dans le Pod et souvent visible de tout processus du conteneur. Il faut limiter les droits `get secrets`, chiffrer etcd, utiliser des gestionnaires externes (Vault, secrets cloud) avec des identités de charge de travail, faire tourner les identifiants et éviter de les mettre dans des variables d'environnement ou des images. Les volumes `emptyDir` en mémoire et les secrets montés doivent être nettoyés à la fin de vie du Pod.
+
+Le **chiffrement Pod-à-Pod** et le **service mesh** (mTLS, politiques L7, identité SPIFFE) protègent le transport et permettent des autorisations par identité, mais ils ne remplacent pas une application correctement authentifiée et autorisée. Le module montre comment combiner ces contrôles, comment les tester par des scénarios d'attaque (vol de jeton, accès inter-namespace, montage de secret, évasion) et comment mesurer le blast radius réel plutôt que de cocher une liste de fonctionnalités.
+
 ## 4.1 Pod Security Standards en profondeur
 
 Les PSS définissent ce qu'un Pod peut faire. Ils sont appliqués par **Pod Security Admission** (PSA), un admission controller intégré, via des labels de namespace. `privileged` n'impose rien ; `baseline` interdit les privilèges dangereux ; `restricted` exige les meilleures pratiques de durcissement.

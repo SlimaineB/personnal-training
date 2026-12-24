@@ -9,6 +9,14 @@
 
 **Durée** : 4 h 30 · **Prérequis** : module 4 · **TP associé** : TP 4.
 
+## 5.0 Comprendre les concepts
+
+Un **socket** est l'interface entre un processus et la pile réseau : il abstrait un flux ou un datagramme et permet au noyau de gérer la fiabilité, l'ordre, le contrôle de flux et la congestion. **TCP** établit une connexion par un triple handshake, numérote les octets, acquitte les réceptions, retransmet les segments perdus et adapte son débit via le contrôle de congestion. **UDP** ne fournit ni connexion ni fiabilité : il est léger et adapté aux usages qui gèrent eux-mêmes pertes et latence (DNS, streaming, QUIC).
+
+Le comportement de TCP dépend de nombreux états et paramètres : fenêtre de réception, fenêtre de congestion, buffers, **MTU/MSS**, algorithme de congestion (CUBIC, BBR), retransmissions, SACK, keepalive, backlog d'écoute, `TIME_WAIT`. Un serveur qui accepte trop lentement remplit son backlog ; une application qui ne lit pas assez vite remplit le buffer de réception et finit par faire baisser la fenêtre ; un MTU mal découvert provoque des paquets perdus ou fragmentés ; un `TIME_WAIT` massif peut épuiser les ports éphémères.
+
+Les outils `ss`, `nstat`, `/proc/net/snmp`, `tcpdump` et `perf` permettent de relier les symptômes (latence, retransmissions, connexions refusées, débits faibles) à un mécanisme. Il faut distinguer une perte réseau d'une lenteur applicative, et une saturation de débit d'une latence de file. Le module propose une démarche : identifier le flux, lire les états et compteurs, capturer un échantillon, puis modifier un paramètre à la fois en mesurant l'effet.
+
 ## 5.1 Du `socket()` au paquet : le chemin complet
 
 Une application crée une socket (`socket()`), l'attache à une adresse et un port (`bind()`), écoute (`listen()`) ou se connecte (`connect()`). Le noyau gère deux files par socket TCP : la **receive queue** (données reçues, non encore lues par l'application) et la **send queue** (données écrites, non encore acquittées ou non encore envoyées). Un `send()` peut donc réussir alors que l'application distante n'a rien lu : les octets sont dans le socket buffer et la fenêtre TCP.

@@ -11,6 +11,14 @@
 
 **Durée** : 5 h · **Prérequis** : Modules 2-5 · **TP associé** : TP 5.
 
+## 6.0 Comprendre les concepts
+
+L'ordonnanceur décide quel thread s'exécute sur quel cœur et pendant combien de temps. Un thread est **runnable** quand il est prêt à s'exécuter mais attend un cœur, et **running** quand il est sur un cœur. Plus le nombre de threads runnables dépasse le nombre de cœurs, plus la latence d'attente augmente et plus le système est imprévisible : c'est la source de **jitter** la plus banale, avant même de parler de code.
+
+Les ordonnanceurs modernes (EEVDF, CFS) cherchent l'équité et le débit ; le temps réel (SCHED_FIFO, SCHED_RR) privilégie la priorité et la prédictibilité, au prix du risque de faim des autres tâches. L'**affinité** (`taskset`, `cpuset`) force un thread sur un ensemble de cœurs, et l'**isolation** (`isolcpus`, `nohz_full`, `rcu_nocbs`) retire des cœurs du travail de fond du noyau. Mais isoler ne suffit pas : les interruptions, les RCU callbacks, les migrations et les IRQ peuvent encore toucher ces cœurs si on ne les configure pas.
+
+Les **interruptions** sont un autre ordonnanceur implicite. Une NIC qui interrompt le même cœur que le thread critique le préempte ; `irqbalance` ou l'affinité manuelle des IRQ permettent de les déplacer. Le polling (busy polling, `SO_BUSY_POLL`) échange du CPU contre de la latence de réveil. Il faut enfin distinguer **isolation** (ne pas être dérangé) et **ordonnancement** (être choisi au bon moment) : un thread temps réel sur un cœur non isolé subira quand même les interruptions. Le module fournit les outils pour observer, mesurer et réduire cette variabilité sans casser la stabilité du système.
+
 ## 6.1 Ce qui peut interrompre votre thread
 
 Un thread en espace utilisateur croit souvent qu'il s'exécute en continu. En réalité, sur un cœur donné, il subit :

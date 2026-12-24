@@ -355,6 +355,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-1-modele-memoire-linux-et-comptabilite">Module 1 — Modèle mémoire Linux et comptabilité</a>
 <ul class="toc-sub">
+<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="#11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l'adresse virtuelle à la page physique</a></li>
 <li><a href="#12-lire-la-memoire-dun-processus">1.2 Lire la mémoire d'un processus</a></li>
 <li><a href="#13-vue-systeme-procmeminfo-free-et-overcommit">1.3 Vue système : /proc/meminfo, free et overcommit</a></li>
@@ -364,6 +365,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-2-page-cache-mmap-writeback-et-swap">Module 2 — Page cache, mmap, writeback et swap</a>
 <ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="#21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d'une page de fichier</a></li>
 <li><a href="#22-readwrite-mmap-o_direct-io_uring">2.2 read/write, mmap, O_DIRECT, io_uring</a></li>
 <li><a href="#23-swap-zswap-zram-et-pression">2.3 Swap, zswap, zram et pression</a></li>
@@ -373,6 +375,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-3-allocateurs-fragmentation-et-grandes-pages">Module 3 — Allocateurs, fragmentation et grandes pages</a>
 <ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="#31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d'une allocation en espace utilisateur</a></li>
 <li><a href="#32-fragmentation-trois-niveaux">3.2 Fragmentation : trois niveaux</a></li>
 <li><a href="#33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</a></li>
@@ -382,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-4-cgroups-v2-architecture-delegation-et-controleurs">Module 4 — cgroups v2 : architecture, délégation et contrôleurs</a>
 <ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="#41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</a></li>
 <li><a href="#42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</a></li>
 <li><a href="#43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</a></li>
@@ -391,6 +395,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-5-limites-memoire-reclaim-pression-et-oom">Module 5 — Limites mémoire, reclaim, pression et OOM</a>
 <ul class="toc-sub">
+<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="#51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</a></li>
 <li><a href="#52-limites-de-cgroup-semantique-exacte">5.2 Limites de cgroup : sémantique exacte</a></li>
 <li><a href="#53-pression-psi-et-indicateurs">5.3 Pression : PSI et indicateurs</a></li>
@@ -401,6 +406,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-6-memoire-partagee-tmpfs-shmem-et-secrets">Module 6 — Mémoire partagée, tmpfs, shmem et secrets</a>
 <ul class="toc-sub">
+<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="#61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</a></li>
 <li><a href="#62-fuites-doubles-comptages-et-diagnostic">6.2 Fuites, doubles comptages et diagnostic</a></li>
 <li><a href="#63-secrets-en-memoire-menaces-et-defenses">6.3 Secrets en mémoire : menaces et défenses</a></li>
@@ -411,6 +417,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-7-conteneurs-kubernetes-et-isolation-memoire">Module 7 — Conteneurs, Kubernetes et isolation mémoire</a>
 <ul class="toc-sub">
+<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="#71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</a></li>
 <li><a href="#72-diagnostiquer-un-oomkilled">7.2 Diagnostiquer un OOMKilled</a></li>
 <li><a href="#73-isolation-multi-tenant-et-pieges">7.3 Isolation multi-tenant et pièges</a></li>
@@ -420,6 +427,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#module-8-dimensionner-exploiter-securiser-et-auditer">Module 8 — Dimensionner, exploiter, sécuriser et auditer</a>
 <ul class="toc-sub">
+<li><a href="#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="#81-construire-un-budget-memoire">8.1 Construire un budget mémoire</a></li>
 <li><a href="#82-alertes-et-supervision">8.2 Alertes et supervision</a></li>
 <li><a href="#83-exploitation-et-securite-memoire">8.3 Exploitation et sécurité mémoire</a></li>
@@ -557,6 +565,10 @@ Les commandes et réglages présentés (<code>sysctl</code>, <code>echo</code> d
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux en production · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p>La mémoire virtuelle est une <strong>indirection</strong> : un processus manipule des adresses virtuelles, et le processeur les traduit en adresses physiques via les tables de pages. Cette indirection permet à chaque processus de croire qu'il dispose d'un espace contigu, tout en partageant la RAM physique avec les autres et en protégeant les zones auxquelles il n'a pas droit. Une adresse virtuelle n'est pas une page physique : tant qu'elle n'est pas touchée, elle peut ne correspondre à rien. Le <strong>page fault</strong> est le mécanisme qui crée ce lien à la demande, en chargeant une page depuis un fichier, en allouant une page anonyme ou en copiant une page après un <code>fork</code> (<strong>copy-on-write</strong>).</p>
+<p>Les chiffres que l'on lit dans <code>ps</code>, <code>top</code> ou <code>smaps</code> répondent à des questions différentes. Le <strong>RSS</strong> compte les pages résidentes mappées par le processus, y compris les pages partagées : additionner les RSS de dix processus qui partagent le même fichier compte donc dix fois les mêmes pages. Le <strong>PSS</strong> divise chaque page partagée par le nombre de mappeurs, et l'<strong>USS</strong> ne garde que les pages privées, celles qui disparaîtraient si le processus mourait. Un <code>free</code> avec peu de mémoire « libre » mais beaucoup de <code>buff/cache</code> n'est pas forcément un problème : le page cache est récupérable.</p>
+<p>Le <strong>cgroup</strong> ajoute une autre comptabilité : il facture les pages au groupe qui les a allouées ou chargées, pas nécessairement à celui qui les mappe. Comprendre ces périmètres évite les diagnostics faux : une page shmem peut être visible dans le RSS de plusieurs processus mais ne compter que dans la limite d'un seul cgroup. Le module construit ce modèle mental avant d'aborder les limites et l'OOM.</p>
 <h2 id="11-de-ladresse-virtuelle-a-la-page-physique">1.1 De l'adresse virtuelle à la page physique</h2>
 <p>Chaque processus possède un espace virtuel découpé en <strong>VMA</strong> (<em>Virtual Memory Areas</em>) : des plages contiguës de même protection (lecture/écriture/exécution) et de même origine (fichier, anonyme, pile, tas, mapping). <code>cat /proc/&lt;pid&gt;/maps</code> les montre ; <code>smaps</code> et <code>smaps_rollup</code> ajoutent les statistiques par VMA.</p>
 <p>Une adresse virtuelle n'a pas de page physique tant qu'elle n'est pas touchée (allocation paresseuse). Le <strong>page fault</strong> (défaut de page) intervient :</p>
@@ -840,6 +852,10 @@ rm -f /dev/shm/memdemo /tmp/memdemo.bin
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>Le <strong>page cache</strong> est la mémoire que le noyau consacre aux fichiers : quand un programme lit un fichier, le noyau garde les pages lues pour servir les accès suivants sans repasser par le disque. Ce cache n'est pas « perdu » : une page propre peut être évincée immédiatement si de la mémoire est nécessaire, tandis qu'une page <strong>dirty</strong> (modifiée en mémoire) doit d'abord être écrite sur le stockage par le <strong>writeback</strong>. C'est pourquoi <code>fsync</code> et les politiques de writeback ont un coût direct sur la latence et la durabilité.</p>
+<p><code>read</code>/<code>write</code> passent par le page cache et copient les données entre l'espace noyau et l'espace utilisateur. <code>mmap</code> mappe directement les pages du fichier dans l'espace du processus : il évite une copie, mais il expose le programme aux défauts de page, au writeback et aux signaux <code>SIGBUS</code> si le fichier est tronqué. <code>O_DIRECT</code> contourne le page cache et impose des contraintes d'alignement ; <code>io_uring</code> permet de soumettre plusieurs I/O de façon asynchrone. Aucun mode n'est universellement meilleur : tout dépend de la taille des accès, du partage et de la latence acceptable.</p>
+<p>Quand la RAM manque, le noyau récupère d'abord les pages propres, puis peut écrire les pages anonymes dans le <strong>swap</strong> ou les compresser avec <strong>zswap</strong>/<strong>zram</strong>. Ces mécanismes évitent l'OOM mais ajoutent de la latence et de la pression ; la <strong>PSI</strong> (<em>pressure stall information</em>) mesure le temps perdu à attendre la mémoire, ce qui est souvent plus parlant qu'un taux d'occupation. Le module apprend à lire ces signaux sans confondre cache utile, mémoire récupérable et fuite réelle.</p>
 <h2 id="21-le-cycle-de-vie-dune-page-de-fichier">2.1 Le cycle de vie d'une page de fichier</h2>
 <p>Quand un processus lit un fichier, le noyau tente de servir la demande depuis le <strong>page cache</strong>. S'il manque des pages, il déclenche des lectures (et souvent un <strong>readahead</strong> prédictif). Les pages lues deviennent propres (<em>clean</em>) ; une écriture via <code>write</code> ou <code>mmap</code> les marque <em>dirty</em>. Le noyau les écrit sur le stockage selon des seuils (<code>dirty_background_ratio</code>, <code>dirty_ratio</code>, <code>dirty_bytes</code>, <code>dirty_background_bytes</code>, <code>dirty_expire_centisecs</code>, <code>dirty_writeback_centisecs</code>) par les threads de writeback (flusher) et les filesystems. Une fois écrites, les pages restent dans le cache jusqu'à ce qu'elles soient évincées (<strong>reclaim</strong>) ou que le fichier soit tronqué.</p>
 <p><strong>Reclaim</strong> : sous pression mémoire, le noyau récupère d'abord les pages propres (cache fichier) sans I/O ; les pages anonymes nécessitent du swap (ou de la compression zswap/zram) ; les pages shmem suivent le même chemin que l'anonyme (swap) ; les pages sales doivent être écrites avant d'être libérées. Si aucune page récupérable ne suffit, le noyau peut déclencher compaction, reclaim direct, puis OOM.</p>
@@ -1139,6 +1155,10 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p>Entre le programme et le noyau, il y a les <strong>allocateurs</strong> : <code>malloc</code>/<code>free</code> dans la libc, les arènes par thread, les caches de taille, puis les appels <code>brk</code>/<code>sbrk</code> et <code>mmap</code>/<code>munmap</code> pour obtenir des pages. Un programme qui appelle <code>free</code> ne rend pas forcément la mémoire au système : l'allocateur garde souvent les blocs pour les réutiliser, ce qui explique qu'un RSS reste élevé après un pic d'allocation. Inversement, un <code>malloc</code> peut réserver une grande plage virtuelle (<strong>VSZ</strong>) sans toucher les pages, donc sans consommer de RAM résidente.</p>
+<p>La <strong>fragmentation interne</strong> est de l'espace perdu à l'intérieur d'un bloc alloué (par exemple un allocateur qui arrondit à une classe de taille) ; la <strong>fragmentation externe</strong> est de l'espace libre morcelé qui ne satisfait plus une demande plus grande. Les allocateurs modernes (jemalloc, tcmalloc, mimalloc) utilisent des arènes, des classes de taille et parfois des pages transparentes pour limiter ces effets, mais aucun ne supprime le problème : un mélange de petites allocations durables et de gros objets temporaires fragmente les arènes.</p>
+<p>Les <strong>grandes pages</strong> réduisent la pression sur le TLB et les entrées de tables de pages, mais elles augmentent la granularité de la mémoire perdue et peuvent déclencher de la compaction. Un RSS qui monte n'est donc pas automatiquement une fuite : il faut distinguer cache, arènes, fragmentation et objets réellement retenus. Le module propose de mesurer avec <code>smaps</code>, les compteurs de l'allocateur et des profils d'allocation, puis de choisir entre pools, réutilisation, allocateur alternatif et politique de libération.</p>
 <h2 id="31-le-chemin-dune-allocation-en-espace-utilisateur">3.1 Le chemin d'une allocation en espace utilisateur</h2>
 <p><code>malloc(size)</code> dans glibc ne fait pas toujours un appel système :</p>
 <ul>
@@ -1350,6 +1370,10 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<p>Un <strong>cgroup</strong> n'est ni un namespace ni un conteneur : c'est un groupe de processus auquel le noyau applique des <strong>contrôleurs</strong> (mémoire, CPU, I/O, pids, etc.) et dont il tient la comptabilité. En cgroup v2, les groupes forment une hiérarchie unique : chaque processus appartient à une feuille, les limites et les poids se combinent le long du chemin, et un contrôleur doit être activé dans les parents avant de pouvoir être utilisé dans les enfants. La <strong>délégation</strong> permet de laisser un gestionnaire (systemd, runtime de conteneurs, orchestrateur) créer et piloter ses propres sous-groupes sans donner accès à toute la hiérarchie.</p>
+<p>Le contrôleur mémoire expose des fichiers qui n'ont pas tous le même rôle : <code>memory.current</code> est l'usage courant, <code>memory.min</code>/<code>low</code> protègent une quantité en cas de pression, <code>memory.high</code> déclenche un throttling avant la limite, <code>memory.max</code> est la limite dure qui peut mener à l'OOM, et <code>memory.stat</code> détaille anon, file, shmem, slab, etc. Comprendre cette différence évite de confondre « protéger » et « plafonner » : <code>low</code> influence le reclaim, <code>max</code> tue ou refuse l'allocation.</p>
+<p>La comptabilité mémoire d'un cgroup inclut des pages de fichier et de la mémoire noyau selon les versions et les réglages ; elle ne se résume pas à la somme des RSS des processus. Un conteneur peut donc voir <code>memory.current</code> augmenter à cause du page cache d'un fichier qu'il lit, sans fuite applicative. Le module montre comment lire la hiérarchie, vérifier quel contrôleur s'applique, déléguer proprement et diagnostiquer un dépassement avec <code>memory.events</code> plutôt qu'avec le seul <code>dmesg</code>.</p>
 <h2 id="41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</h2>
 <p>cgroups v2 organise les processus en une <strong>arborescence unique</strong> montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont listés dans <code>cgroup.procs</code> (threads : <code>cgroup.threads</code>), et ses enfants dans les sous-répertoires. Les <strong>contrôleurs</strong> (cpu, memory, io, pids, cpuset, hugetlb, freezer, devices via eBPF, etc.) sont listés dans <code>cgroup.controllers</code> (disponibles) et activés dans les enfants via <code>cgroup.subtree_control</code>.</p>
 <p>Règles fondamentales :</p>
@@ -1648,6 +1672,10 @@ sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 2
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-4 · <strong>TP associé</strong> : TP 5.</p>
+<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<p>Quand la mémoire manque, le noyau ne « supprime » pas au hasard : il tente d'abord de <strong>réclamer</strong> (<em>reclaim</em>) des pages récupérables. Les pages de fichier propres peuvent être jetées, les pages sales doivent être écrites, les pages anonymes peuvent aller dans le swap. Le <strong>swappiness</strong> oriente ce choix, mais il ne décrit pas une quantité de swap : il exprime une préférence relative entre réclamer du file-backed et de l'anonyme. Si la récupération échoue ou coûte trop cher, le noyau peut throttler les allocations ou déclencher l'<strong>OOM killer</strong>.</p>
+<p>L'<strong>overcommit</strong> permet d'accepter des allocations virtuelles au-delà de la RAM disponible, en pariant que tout le monde ne touchera pas tout en même temps. Le mode heuristique, le mode strict et le mode « toujours » changent le risque : en mode strict, <code>malloc</code> peut échouer plus tôt au lieu de laisser l'OOM tuer plus tard. L'<strong>OOM score</strong> classe les processus à sacrifier selon leur consommation, leur durée de vie et les réglages (<code>oom_score_adj</code>). Dans un cgroup, l'OOM peut être local au groupe : le noyau tue un processus du cgroup fautif plutôt que de prendre une victime globale, ce qui est essentiel en multi-tenant.</p>
+<p>La <strong>PSI</strong> mesure le temps où les tâches sont bloquées par la pression mémoire (<code>some</code>/<code>full</code>), ce qui distingue une machine « pleine » d'une machine « lente ». Le module apprend à relier ces signaux : page faults, reclaim, swap, compaction, <code>memory.events</code>, OOM et throttling. Le bon réflexe est de prévenir par le dimensionnement et les limites, pas de subir un OOM et de chercher le coupable après coup.</p>
 <h2 id="51-ce-que-fait-le-noyau-quand-la-memoire-manque">5.1 Ce que fait le noyau quand la mémoire manque</h2>
 <p>Quand une allocation ne trouve pas de page libre, le noyau tente de <strong>récupérer</strong> (reclaim) des pages :</p>
 <ol>
@@ -1860,6 +1888,10 @@ systemctl status oomdemo --no-pager
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 1-5.</p>
+<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<p>La mémoire partagée permet à plusieurs processus de voir les mêmes pages : <code>mmap(MAP_SHARED)</code>, <code>shm_open</code>, <code>memfd_create</code>, tmpfs et <code>/dev/shm</code>. Le noyau stocke ces pages dans le <strong>shmem</strong> (une forme de page cache) : elles peuvent être évincées vers le swap, mais elles ne disparaissent pas quand un mappeur se termine tant qu'un autre les utilise. Le <strong>copy-on-write</strong> après <code>fork</code> est un partage temporaire : les pages restent communes en lecture et deviennent privées à la première écriture. Le <strong>KSM</strong> (<em>Kernel Samepage Merging</em>) peut dédupliquer des pages anonymes identiques, ce qui économise de la RAM mais crée aussi un canal latéral et un coût CPU.</p>
+<p>Le partage a des conséquences de sécurité. Une page <code>shmem</code> est comptée dans le cgroup qui l'a allouée, même si un autre conteneur la mappe : un conteneur peut ainsi consommer la mémoire d'un autre ou observer indirectement son activité. Les secrets (clés, jetons, mots de passe) ne doivent pas être laissés dans des buffers partagés, des core dumps, du swap non chiffré ou des logs ; <code>mlock</code>/<code>mlockall</code> empêchent le swap mais pas les fuites applicatives, et <code>MADV_DONTDUMP</code> exclut une zone des core dumps. Les pages récupérées par le noyau sont normalement remises à zéro avant d'être réutilisées, mais une mauvaise gestion des tailles et des cycles de vie peut exposer des données résiduelles.</p>
+<p>Le module relie ainsi <strong>performance</strong> (éviter les copies), <strong>comptabilité</strong> (savoir quel cgroup paie) et <strong>confidentialité</strong> (limiter la durée de vie et la visibilité des secrets). Il faut penser au propriétaire de chaque segment, à sa durée de vie, à son nettoyage et aux permissions avant de choisir un mécanisme de partage.</p>
 <h2 id="61-memoire-partagee-les-mecanismes">6.1 Mémoire partagée : les mécanismes</h2>
 <p>Plusieurs mécanismes permettent à des processus de partager de la mémoire :</p>
 <div class="table-wrap"><table>
@@ -2057,6 +2089,10 @@ rm -f /dev/shm/demo_secret
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-6.</p>
+<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<p>Un conteneur n'est pas une petite VM : c'est un processus Linux isolé par des <strong>namespaces</strong> (ce qu'il voit) et limité par des <strong>cgroups</strong> (ce qu'il peut consommer). Tous les conteneurs d'un nœud partagent le même noyau, donc une fuite mémoire, un OOM ou une faille noyau ne restent pas forcément confinés. Kubernetes ajoute une couche de politique : <code>requests</code> sert au dimensionnement et à la QoS, <code>limits</code> est traduit en limite de cgroup, et la <strong>QoS</strong> (Guaranteed, Burstable, BestEffort) influence les décisions d'éviction en cas de pression sur le nœud.</p>
+<p>Il faut distinguer plusieurs fins de vie. Un conteneur peut être tué par l'<strong>OOM killer du cgroup</strong> parce qu'il dépasse sa limite mémoire (<code>OOMKilled</code>), ou être <strong>évincé</strong> par le kubelet parce que le nœud manque de mémoire (<code>Evicted</code>). Un pod peut aussi être en <code>Pending</code> parce que le scheduler ne trouve pas de nœud avec assez de ressources <em>request</em>. Le page cache, les volumes <code>emptyDir</code> en mémoire (<code>medium: Memory</code>) et les buffers du runtime compliquent la lecture de <code>kubectl top</code>, qui ne montre qu'une partie de la comptabilité.</p>
+<p>Enfin, les limites ne sont pas une allocation garantie : un <code>limit</code> élevé autorise le pic, mais ne protège pas du voisin bruyant si le nœud est surchargé. Le module propose de raisonner en <strong>classe de charge</strong> (latence critique, batch, cache), en marge de sécurité et en métriques de pression (PSI, <code>memory.events</code>, <code>oom_kill</code>), plutôt qu'à partir d'un seul chiffre de RSS. Il montre aussi comment auditer les réglages du runtime et du kubelet qui déterminent la réalité des limites.</p>
 <h2 id="71-de-la-requete-kubernetes-au-cgroup">7.1 De la requête Kubernetes au cgroup</h2>
 <p>Dans Kubernetes, chaque pod est un ensemble de conteneurs partageant un cgroup de pod (et un namespace réseau, IPC, etc.). Le kubelet, via le CRI (containerd/CRI-O), crée :</p>
 <ul>
@@ -2198,6 +2234,10 @@ kubectl delete pod mem-oom-demo
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-7 · <strong>TP associé</strong> : TP 6.</p>
+<h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<p>Dimensionner n'est pas « prendre le pic observé et ajouter 20 % ». Il faut d'abord comprendre le <strong>working set</strong> : les pages réellement nécessaires pour que l'application garde ses performances, par opposition aux pages de cache que le noyau peut récupérer. Un service qui a besoin de 1 Go de tas et de 3 Go de page cache peut très bien fonctionner avec une limite de 2 Go si le cache est froid, mais ralentira fortement si le cache est essentiel à son débit. On dimensionne donc par classe de charge et par marge de queue, pas seulement par moyenne.</p>
+<p>L'audit mémoire consiste à croiser plusieurs vues : consommation par cgroup, pression PSI, défauts de page majeurs, swap, récupération, fragmentation, statistiques de l'allocateur et journaux d'OOM. Une fuite se reconnaît à une croissance monotone de la mémoire anonyme ou d'un type d'objet, pas à un RSS élevé ; une fragmentation se voit dans les échecs d'allocation ou de compaction malgré de la RAM libre ; un pic de latence peut venir du reclaim ou de la compaction et non d'une fuite.</p>
+<p>Le module insiste enfin sur le <strong>cycle de vie</strong> : prévoir la montée en charge, les redémarrages, les déploiements, les sauvegardes et les pics de trafic. Les alertes utiles combinent seuil d'usage, vitesse de croissance, PSI et compteurs d'événements, avec un runbook qui dit quoi regarder et quelle action prendre. Un système bien dimensionné n'est pas celui qui ne souffre jamais, c'est celui dont on comprend la marge et dont les dégradations restent bornées et observables.</p>
 <h2 id="81-construire-un-budget-memoire">8.1 Construire un budget mémoire</h2>
 <p>Un budget mémoire crédible part de mesures sous charge, pas d'une moyenne historique. Pour chaque service, établissez :</p>
 <div class="table-wrap"><table>

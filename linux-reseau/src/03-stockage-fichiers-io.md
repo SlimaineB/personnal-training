@@ -10,6 +10,14 @@
 
 **Durée** : 3 h 30 · **Prérequis** : module 1 · **TP associé** : TP 2.
 
+## 3.0 Comprendre les concepts
+
+Un **périphérique bloc** expose des blocs adressables ; un **système de fichiers** organise ces blocs en fichiers, répertoires, inodes et métadonnées. Entre les deux, il peut y avoir du RAID, du LVM, du chiffrement, du cache ou un loop device. **Monter** un système de fichiers consiste à l'attacher à un point de montage de l'arborescence ; les options de montage (`ro`, `noatime`, `nosuid`, `nodev`, `noexec`, tailles de journal) changent le comportement et la sécurité. Un système de fichiers monté « sale » ou non démonté proprement peut nécessiter une vérification avant d'être utilisé.
+
+Le chemin d'une écriture passe par le **page cache**, puis par le **writeback** vers le stockage. `fsync`/`fdatasync` forcent la durabilité ; `sync` vide les tampons ; un crash avant le writeback peut perdre des données si l'application n'a pas synchronisé ce qu'elle considérait comme durable. Les fichiers **sparse** réservent de l'espace logique sans allouer tous les blocs physiques ; les **inodes** peuvent manquer avant l'espace disque, et un fichier supprimé mais encore ouvert continue d'occuper de l'espace.
+
+Les I/O se mesurent avec la latence, le débit, les IOPS, la taille des requêtes, la profondeur de file et l'utilisation du stockage. `iostat`, `vmstat`, `iotop`, `/proc/diskstats` et `blktrace`/`bpftrace` donnent des vues complémentaires. Le module apprend à distinguer un problème de capacité, de fragmentation, de saturation, de journalisation ou de latence applicative, et à choisir les options de montage et de système de fichiers en fonction du besoin réel.
+
 ## 3.1 Du périphérique bloc au système de fichiers
 
 Un disque est exposé comme un périphérique bloc (`/dev/sda`, `/dev/nvme0n1`, `/dev/vda`), découpé éventuellement en partitions ou utilisé via LVM (`/dev/mapper/vg-lv`). Le noyau voit des **secteurs** ; le système de fichiers organise des blocs et des inodes. Un point de montage attache ce système de fichiers à l'arbre des noms.

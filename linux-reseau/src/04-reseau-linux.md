@@ -9,6 +9,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 1 et 2, notions d'adressage IP · **TP associé** : TP 3.
 
+## 4.0 Comprendre les concepts
+
+Le réseau Linux s'organise en couches : une **interface** porte une adresse et des routes ; le voisinage (ARP en IPv4, NDP en IPv6) associe une adresse IP à une adresse MAC ; la table de routage choisit le prochain saut ; le forwarding transmet les paquets entre interfaces. Une route par défaut ne s'applique que si aucune route plus spécifique ne correspond ; les métriques, les tables multiples et les règles de politique permettent de router selon la source, le type de service ou l'interface.
+
+Un **namespace réseau** isole interfaces, routes, voisinage, sockets et règles ; une paire **veth** est un câble virtuel entre deux namespaces ; un **bridge** relie plusieurs ports en L2 et apprend les MAC. Un conteneur ou une VM repose souvent sur ces primitives : l'interface du conteneur est une extrémité du veth, l'autre est rattachée au bridge ou au datapath du CNI. Comprendre ce montage permet de lire `ip addr`, `ip route`, `ip neigh`, `bridge fdb` et `conntrack` sans mélanger les couches.
+
+Le diagnostic doit suivre le paquet : quelle interface, quelle source, quelle destination, quelle route, quelle passerelle, quel voisin, quel NAT, quel filtrage ? Une route absente, un `rp_filter` strict, un forwarding désactivé, un MTU trop grand ou un bridge sans adresse de passerelle expliquent la plupart des pannes. Le module construit un laboratoire avec network namespaces et montre comment reproduire, observer et corriger un chemin réseau de bout en bout.
+
 ## 4.1 Interfaces, adresses et voisinage
 
 Le noyau Linux représente chaque interface par un objet `net_device` : `lo`, `eth0`, `ens3`, `veth...`, `br...`, `vxlan...`, `tun...`. Une interface peut être `UP` (administrativement activée) et `LOWER_UP` (support/carrier présent). Elle peut porter plusieurs adresses, IPv4 et IPv6, des routes, des règles de filtrage et des files d'attente.

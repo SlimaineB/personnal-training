@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 4.
 
+## 4.0 Comprendre les concepts
+
+La CI/CD est une **zone de confiance** : du code peut y être exécuté automatiquement avec des identités de publication, des secrets, un accès réseau et un cache partagé. Un attaquant n'a pas besoin de compromettre GitHub ou le registre : il suffit qu'une contribution non fiable (PR, issue, dépendance) rencontre une identité privilégiée dans le même job. Comprendre les **événements** (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`) et les permissions associées est donc essentiel : `pull_request_target` s'exécute dans le contexte du dépôt de base, et un `checkout` du code de la PR transforme ce contexte privilégié en exécution de code non fiable.
+
+Les mécanismes d'attaque classiques sont le **pwn request**, l'**injection d'expression** (une expression `${{ ... }}` est substituée dans le script avant le shell), l'empoisonnement de **cache** ou d'artefacts, la réécriture de tags d'actions, le vol de jeton OIDC dans la mémoire du runner et l'abus d'un canal de publication légitime. Les défenses sont architecturales : permissions minimales, séparation des jobs non fiables et privilégiés, pas de secrets dans les jobs de PR, épinglage des actions par digest, runners isolés, sorties validées.
+
+Le principe **build once, promote by digest** réduit la surface : on construit un artefact unique, on le signe et on le promeut sans reconstruire à chaque environnement. Les **SBOM**, la **provenance** (SLSA), les signatures et les attestations permettent de vérifier ce qui a été construit, par qui et comment — mais une signature valide ne rend pas un build sain si le pipeline est compromis. Le module entraîne à auditer un pipeline et à écrire un workflow de release défendable.
+
 ## 4.1 Pourquoi la CI/CD est devenue la cible principale
 
 La CI/CD concentre tout ce qu'un attaquant recherche : du code exécuté automatiquement, des identités à privilèges (publication de paquets, poussée d'images, rôles cloud, déploiement en production), de la connectivité réseau, et souvent une segmentation faible entre « PR » et « release ». Compromettre un runner ou un jeton de publication permet de diffuser du code malveillant **signé et approuvé** à tous les consommateurs : c'est le point de levier maximal.

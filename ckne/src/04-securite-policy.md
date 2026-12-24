@@ -3,6 +3,14 @@
 **Durée** : 7 h · **Objectif** : appliquer le moindre privilège réseau, chiffrer les communications, sécuriser Gateway API avec TLS et mettre en place l'identité des charges.
 **Prérequis** : modules 1 à 3, TLS/PKI, notions de mTLS et OIDC.
 
+## 4.0 Comprendre les concepts
+
+La sécurité réseau Kubernetes part d'un principe : **deny par défaut, autoriser explicitement**. Une **NetworkPolicy** sélectionne des Pods et définit ce qui peut entrer ou sortir en L3/L4. Dès qu'une politique sélectionne un Pod dans une direction, tout le reste est refusé dans cette direction ; plusieurs politiques qui sélectionnent le même Pod s'additionnent (union des règles), et l'ordre de création n'a aucune importance. Les sélecteurs `podSelector`, `namespaceSelector` et `ipBlock` se combinent avec des règles booléennes qu'il faut lire attentivement : plusieurs éléments d'une liste sont en OU, mais deux sélecteurs dans un même élément sont en ET.
+
+L'objet NetworkPolicy n'est qu'une **intention** : ce sont les contrôleurs du CNI (Calico, Cilium, Antrea, etc.) qui traduisent les politiques en règles dans le datapath (eBPF, iptables/nftables). Un CNI qui ignore les NetworkPolicy peut afficher des objets sans filtrer aucun paquet. Les politiques s'appliquent au trafic des Pods, pas automatiquement aux nœuds, aux Services ou au trafic hors cluster ; les politiques d'administration (AdminNetworkPolicy, CiliumNetworkPolicy) et les politiques d'egress complètent le modèle.
+
+La **confidentialité** du transport ne remplace pas l'identité ni l'autorisation. IPsec ou WireGuard chiffrent le lien entre nœuds ou Pods, mTLS/SPIFFE authentifient les charges et permettent des politiques par identité, et TLS sur la Gateway protège l'exposition externe. L'authentification et l'autorisation des charges (ServiceAccounts, jetons, mTLS, autorisation L7) sont des couches distinctes. Le module montre comment tester à la fois ce qui est autorisé et ce qui est refusé, et comment éviter les pièges de sélecteurs, de DNS ou d'IP de Service.
+
 ## 4.1 NetworkPolicy : le modèle et ses pièges
 
 Une `NetworkPolicy` s'applique aux Pods **sélectionnés** dans son namespace. Dès qu'une politique sélectionne un Pod pour une direction (Ingress ou Egress), ce Pod devient **isolé** pour cette direction : seul le trafic explicitement autorisé passe. Une politique qui ne sélectionne aucun Pod n'a aucun effet.

@@ -9,6 +9,7 @@ CATEGORIES = [
     {"id": "kubernetes", "label": "Kubernetes & réseau"},
     {"id": "securite", "label": "Sécurité & chaîne logicielle"},
     {"id": "ia", "label": "IA & AIOps"},
+    {"id": "observabilite", "label": "Observabilité & SRE"},
 ]
 
 CATALOG = [
@@ -107,6 +108,30 @@ CATALOG = [
         "format": "Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page",
         "prereqs": "Python, HTTP/JSON, ligne de commande Linux, statistiques de base, notions d'observabilité",
         "description": "Cours IA & AIOps pour l'exploitation : données et télémétrie, anomalies, RCA, LLM/RAG/agents, MLOps, évaluation, sécurité, SLO, FinOps, gouvernance et conformité.",
+    },
+    {
+        "key": "monitoring-sre",
+        "builder": "course",
+        "kind": "Cours",
+        "title": "Monitoring & SRE en pratique",
+        "short_title": "Monitoring & SRE",
+        "category": "observabilite",
+        "level": "Intermédiaire à avancé",
+        "tags": ["Monitoring", "Observabilité", "SRE", "Prometheus", "PromQL", "Grafana", "OpenTelemetry", "SLO", "Astreinte", "FinOps"],
+        "summary": "Fondations SRE et SLO, métriques et PromQL, architectures de collecte et stockage, outils du marché, logs/traces/profiling, dashboards et astreinte, synthétique et RUM, tuning, sécurité, gouvernance, coût et maturité opérationnelle.",
+        "stats": ["10 modules", "6 TP", "Examen 2 h"],
+        "href": "monitoring-sre/index.html",
+        "full_href": "monitoring-sre/cours-complet.html",
+        "brand": "Monitoring &amp; SRE en pratique",
+        "course_title": "Monitoring &amp; SRE en pratique",
+        "eyebrow": "Observabilité &amp; SRE &middot; Niveau intermédiaire à avancé",
+        "title_html": "Monitoring &amp; SRE<br><span>en pratique</span>",
+        "subtitle": "Des SLI/SLO au tuning de Prometheus, OpenTelemetry et Loki : outils du marché, alerting, astreinte, sécurité, coût et pratiques SRE pour la production.",
+        "chips": '<span class="chip">Avant-propos + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span>',
+        "audience": "SRE, DevOps, platform engineers, ingénieurs production et responsables d'astreinte",
+        "format": "Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page",
+        "prereqs": "Linux, réseau de base (DNS, HTTP, TCP), conteneurs/Kubernetes, notions de programmation et de statistiques descriptives",
+        "description": "Cours complet Monitoring & SRE : SLO et budget d'erreur, PromQL, collecte et stockage, outils du marché, logs/traces/profils, dashboards, alerting et astreinte, synthétique/RUM, tuning, sécurité, gouvernance, FinOps et maturité.",
     },
     {
         "key": "rust",

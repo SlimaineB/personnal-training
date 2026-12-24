@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 4.
 
+## 4.0 Comprendre les concepts
+
+Un `Future` n'est pas une tâche qui tourne en arrière-plan : c'est une **machine à états** qui ne fait rien tant qu'on ne la poll pas. Le runtime (Tokio, async-std, smol, etc.) appelle `poll()` sur les futures prêts, et le future enregistre un **Waker** pour être réveillé lorsqu'une ressource (socket, timer, canal) devient prête. Cette coopération signifie qu'un future qui bloque le thread (calcul long, I/O bloquante, verrou tenu longtemps) empêche les autres tâches du même runtime d'avancer : il faut déléguer à `spawn_blocking` ou à un pool dédié.
+
+`async` décrit donc un **modèle d'exécution**, pas seulement une syntaxe. Le runtime fournit un ordonnanceur, des timers, des I/O non bloquantes et parfois plusieurs threads de travail ; spawner une tâche crée une unité indépendante que l'on peut annuler, attendre ou abandonner. L'**annulation** en Rust est coopérative et se produit quand un future est abandonné : toute opération partiellement commencée doit être conçue pour être interrompue sans laisser d'état incohérent (utiliser `select!` avec prudence, fermer les ressources dans `Drop`, éviter les effets de bord non idempotents).
+
+Enfin, l'asynchrone ne supprime pas la **backpressure** : si un producteur va plus vite que le consommateur, les buffers et les canaux grossissent jusqu'à épuiser la mémoire. Les canaux bornés, les sémaphores, les limites de concurrence et les timeouts font partie du contrat. Le module aide à choisir entre threads, async et parallélisme CPU (Rayon), et à mesurer ce que l'on gagne réellement.
+
 ## 4.1 Ce qu'est un `Future`
 
 Un `Future` est une valeur qui représente un calcul qui n'est pas encore terminé. Son trait central (simplifié) :

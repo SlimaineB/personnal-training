@@ -3,6 +3,14 @@
 **Durée** : 5 h · **Objectif** : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 **Prérequis** : module 1, notions d'authentification et d'autorisation, TLS.
 
+## 2.0 Comprendre les concepts
+
+Toute requête vers l'API Kubernetes traverse trois questions distinctes : **authentification** (qui parle ?), **autorisation** (cette identité a-t-elle le droit ?) et **admission** (la requête est-elle valide et conforme aux politiques ?). Un `401` signifie que l'identité n'a pas été acceptée ; un `403` qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.
+
+**RBAC** est exclusivement additif : il n'existe pas de règle `deny`, seulement l'union des droits accordés par les bindings. Un `RoleBinding` limite les règles à un namespace, même s'il référence un `ClusterRole` ; un `ClusterRoleBinding` accorde les droits dans tout le cluster. Les **ServiceAccounts** sont des identités namespacées, avec des noms comme `system:serviceaccount:<ns>:<nom>` ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : `create pods` peut permettre de monter un secret ou un volume, `pods/exec`, `serviceaccounts/token`, `impersonate`, `escalate` et `bind` sont des droits sensibles. `resourceNames` ne restreint pas `list`, `watch` ou `create`.
+
+Enfin, la mise à niveau fait partie du durcissement : versions, CVE, composants retirés, certificats et journaux d'audit. Un cluster sûr n'est pas seulement bien configuré le jour de l'installation, il est maintenu, observé et capable de prouver qui a fait quoi. Le module montre comment auditer les droits effectifs plutôt que les intentions.
+
 ## 2.1 Le modèle d'accès à l'API
 
 Toute requête vers le kube-apiserver suit trois étapes :

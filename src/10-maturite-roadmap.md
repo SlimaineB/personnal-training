@@ -11,6 +11,14 @@
 
 **Durée** : 3 h + examen · **Prérequis** : l'ensemble des modules.
 
+## 11.0 Comprendre les concepts
+
+Mesurer la sécurité d'une organisation ne consiste pas à compter les scanners installés. Les **métriques de résultat** (temps de détection, temps de rétablissement, incidents, vulnérabilités critiques ouvertes, couverture des contrôles) disent ce qui se passe réellement ; les **métriques d'activité** (nombre de scans, de tickets, de formations) décrivent l'effort mais pas l'effet. Les métriques **avancées** (leading) prédisent (dérive de configuration, dépendances non maintenues, dette de tests), les métriques **retardées** (lagging) constatent (incident, audit). Les deux sont utiles si elles sont reliées à une décision.
+
+Le modèle **DORA** (fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement) relie sécurité et performance de livraison : on peut être rapide et instable, ou lent et fragile. La **maturité** n'est pas une échelle abstraite : elle décrit des capacités (inventaire, politiques, automatisation, détection, réponse, mesure) et des comportements (revue, apprentissage, propriété). Une feuille de route doit prioriser quelques améliorations à fort effet, avec un propriétaire, une échéance et une mesure, plutôt qu'un catalogue de bonnes pratiques.
+
+Enfin, la sécurité est un **système socio-technique** : la culture, la charge de travail, la qualité des alertes et la clarté des responsabilités comptent autant que les outils. Le module propose de construire un tableau de bord limité, de relier les indicateurs aux risques, et de planifier des itérations courtes avec des critères de sortie vérifiables.
+
 ## 11.1 Mesurer ce qui compte
 
 Un tableau de bord DevSecOps utile répond à trois questions : **allons-nous plus vite ou plus lentement ?**, **la surface d'attaque diminue-t-elle ?**, **sommes-nous capables de détecter et de réagir ?**. Le reste est du bruit.

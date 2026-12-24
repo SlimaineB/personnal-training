@@ -335,6 +335,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cluster Setup</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
 <li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
 <li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
@@ -348,6 +349,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 2 — Cluster Hardening</a>
 <ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
 <li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
 <li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
@@ -359,6 +361,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — System Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
 <li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
 <li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
@@ -370,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
 <li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
 <li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
@@ -381,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
 <li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
 <li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
@@ -392,6 +397,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
 <li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
 <li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
@@ -461,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 — Cluster Hardening</span></p>
 <h1 id="module-2-cluster-hardening">Module 2 — Cluster Hardening</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
 <li><a href="#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
 <li><a href="#23-serviceaccounts">2.3 ServiceAccounts</a></li>
 <li><a href="#24-restreindre-lacces-a-lapi">2.4 Restreindre l&#x27;accès à l&#x27;API</a></li>
@@ -470,6 +477,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#27-quiz">2.7 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 <strong>Prérequis</strong> : module 1, notions d'authentification et d'autorisation, TLS.</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>Toute requête vers l'API Kubernetes traverse trois questions distinctes : <strong>authentification</strong> (qui parle ?), <strong>autorisation</strong> (cette identité a-t-elle le droit ?) et <strong>admission</strong> (la requête est-elle valide et conforme aux politiques ?). Un <code>401</code> signifie que l'identité n'a pas été acceptée ; un <code>403</code> qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.</p>
+<p><strong>RBAC</strong> est exclusivement additif : il n'existe pas de règle <code>deny</code>, seulement l'union des droits accordés par les bindings. Un <code>RoleBinding</code> limite les règles à un namespace, même s'il référence un <code>ClusterRole</code> ; un <code>ClusterRoleBinding</code> accorde les droits dans tout le cluster. Les <strong>ServiceAccounts</strong> sont des identités namespacées, avec des noms comme <code>system:serviceaccount:&lt;ns&gt;:&lt;nom&gt;</code> ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : <code>create pods</code> peut permettre de monter un secret ou un volume, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code> sont des droits sensibles. <code>resourceNames</code> ne restreint pas <code>list</code>, <code>watch</code> ou <code>create</code>.</p>
+<p>Enfin, la mise à niveau fait partie du durcissement : versions, CVE, composants retirés, certificats et journaux d'audit. Un cluster sûr n'est pas seulement bien configuré le jour de l'installation, il est maintenu, observé et capable de prouver qui a fait quoi. Le module montre comment auditer les droits effectifs plutôt que les intentions.</p>
 <h2 id="21-le-modele-dacces-a-lapi">2.1 Le modèle d'accès à l'API</h2>
 <p>Toute requête vers le kube-apiserver suit trois étapes :</p>
 <ol>

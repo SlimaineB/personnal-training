@@ -9,6 +9,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 5, 8 et notions de performance Linux · **Atelier inclus**.
 
+## 9.0 Comprendre les concepts
+
+La performance réseau se raisonne comme un **chemin** : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.
+
+Les **interruptions** et le **polling** déterminent comment les paquets rejoignent le CPU : coalescence, RSS/RPS/RFS/XPS, affinité des IRQ, `napi`, `busy polling` et `SO_BUSY_POLL` échangent du CPU contre de la latence de réveil. Les **offloads** (checksum, TSO/GSO, GRO) réduisent le coût CPU mais peuvent fausser une capture ou compliquer le diagnostic. Les files `qdisc` (fq, fq_codel, pfifo_fast), les buffers `tcp_rmem`/`tcp_wmem`, la taille des rings et les paramètres de congestion ont des effets différents sur le débit et sur la queue de latence.
+
+La méthode compte plus que les réglages : définir la charge, mesurer avant/après avec des outils fiables (`iperf3`, `wrk`, `perf`, `ss`, `nstat`, `ethtool -S`), changer une variable, vérifier la stabilité et documenter. Le tuning n'est pas une liste de `sysctl` à copier : c'est un arbitrage entre sécurité, stabilité, débit, latence et coût CPU. Le module montre comment construire un profil de performance reproductible et reconnaître les réglages qui aident réellement.
+
 ## 9.1 Où passe le temps d'un paquet
 
 Le chemin simplifié d'un paquet entrant est : NIC → DMA dans le **ring buffer** → interruption (ou polling NAPI) → softirq `NET_RX` → pile IP/TCP → file de la socket → réveil de l'application. En sortie : application → socket → TCP/IP → qdisc → driver → NIC (DMA). Chaque étape peut devenir le goulot :

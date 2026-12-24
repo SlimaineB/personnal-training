@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 6 · **TP associé** : TP 5.
 
+## 7.0 Comprendre les concepts
+
+Une **évaluation** n'est pas une impression : c'est une mesure sur un jeu de données représentatif, avec des questions, des réponses attendues et des critères explicites. Pour un classifieur, on regarde précision, rappel, F1, matrice de confusion et performance par segment ; pour une génération, on peut évaluer exactitude, fidélité aux sources, complétude, format et sécurité, avec une grille claire. Un **LLM-as-judge** peut aider à passer à l'échelle, mais il doit être étalonné sur des annotations humaines, testé pour ses biais (ordre, longueur, style) et utilisé avec prudence pour les décisions sensibles.
+
+Un jeu d'évaluation doit couvrir les cas normaux, les cas limites, les questions sans réponse et les tentatives d'injection. Il faut séparer développement et test pour éviter de surapprendre aux exemples, et mesurer l'**incertitude** : un score sur 20 exemples n'a pas la même valeur qu'un score sur 2 000, et un intervalle de confiance ou un bootstrap donne une idée de la précision. Les **portes de qualité** définissent ce qui est acceptable pour déployer ou poursuivre un déploiement : une baisse significative sur un segment bloque.
+
+L'évaluation hors ligne ne remplace pas l'observation en production (feedback utilisateur, taux de corrections, incidents, A/B tests). Le module montre comment construire une suite reproductible, versionner les cas, automatiser les comparaisons entre versions et détecter les régressions. La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision.
+
 ## 7.1 Construire un jeu d'évaluation crédible
 
 Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, sur une population, avec un seuil de risque. Le jeu d'évaluation doit refléter cette réalité. Partez des **décisions** que le système doit prendre ou des **réponses** qu'il doit fournir, puis échantillonnez des cas réels anonymisés et des cas synthétiques contrôlés. Un bon jeu contient :

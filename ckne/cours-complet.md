@@ -48,6 +48,14 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 **Durée** : 5 h · **Objectif** : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
 **Prérequis** : niveau CKA, Linux réseau, `ip`, `iptables`/`nftables`, `tcpdump`, `nsenter`.
 
+## 1.0 Comprendre les concepts
+
+Le modèle réseau de Kubernetes repose sur une promesse simple : chaque **Pod** reçoit une adresse IP propre et peut joindre les autres Pods sans NAT. Pour tenir cette promesse, le cluster superpose trois plans d'adresses qui ne doivent jamais se chevaucher : le **Pod CIDR** (adresses des Pods, découpé par nœud ou par pool IPAM), le **Service CIDR** (adresses virtuelles des Services) et le **Node CIDR** (adresses des machines). Un chevauchement crée des routes ambiguës : un paquet destiné à un service ou à un Pod peut partir vers le mauvais réseau.
+
+Le **CNI** (*Container Network Interface*) est un contrat entre le kubelet et un plugin réseau : à la création d'une sandbox, le kubelet appelle `ADD` avec un identifiant de sandbox ; le plugin crée les interfaces, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes. `DEL` libère l'interface et l'adresse. Le plugin peut utiliser des primitives Linux (namespaces, veth, bridges, iptables/nftables, routes) ou un datapath eBPF, et il délègue souvent l'attribution des adresses à un **IPAM** (par nœud, par pool, par CRD). Le Pod n'est donc pas « dans Kubernetes » : c'est un processus dans un namespace réseau Linux, relié aux autres par un câble virtuel et des routes.
+
+Comprendre ce chemin est indispensable au diagnostic. Un Pod sans connectivité peut avoir un problème d'IPAM épuisé, de CNI non installé, de route absente, de politique réseau, de DNS ou de MTU d'encapsulation. Le module suit le paquet couche par couche et montre comment lire les interfaces, les routes, les voisinages et les compteurs côté nœud et côté Pod. Les Pods multi-interfaces (Multus) ajoutent plusieurs attachements CNI, chacun avec son réseau et ses politiques : il faut alors savoir quelle interface porte quel trafic.
+
 ## 1.1 Le modèle réseau de Kubernetes
 
 Kubernetes impose quatre règles : chaque Pod a une **adresse IP unique dans le cluster**, chaque Pod peut joindre tous les autres **sans NAT**, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la **même adresse**.
@@ -606,6 +614,14 @@ EOF
 **Durée** : 7 h · **Objectif** : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
 **Prérequis** : module 1, notions de TCP/UDP, TLS, HTTP.
 
+## 2.0 Comprendre les concepts
+
+Un **Service** Kubernetes n'est pas un serveur : c'est une adresse IP virtuelle stable et un ensemble de règles qui traduisent cette adresse vers des backends (Pods). Aucun processus n'écoute sur la ClusterIP ; le datapath du nœud (iptables, nftables, IPVS ou eBPF selon kube-proxy/CNI) intercepte le paquet, choisit un endpoint prêt et effectue un DNAT, tandis que **conntrack** mémorise la traduction pour réécrire la réponse. Le client ne connaît donc jamais les IPs des Pods, mais il dépend du datapath de son nœud : des règles désynchronisées peuvent produire des comportements différents pour le même Service.
+
+Les **EndpointSlices** sont la source de vérité des backends : elles portent les IPs, ports, zones et états (`ready`, `serving`, `terminating`). Un Service sélectionne des Pods par labels ; un `targetPort` erroné ou une readiness qui échoue retire le backend du trafic, même si le Service existe. Un Service **headless** (`clusterIP: None`) ne fait pas de DNAT : le DNS renvoie directement les IPs des Pods, ce qui convient aux StatefulSets et aux clients qui veulent choisir leurs instances, mais reporte la logique de retrait et de cache DNS côté client.
+
+Le **DNS** est le point d'entrée habituel : CoreDNS résout les noms de Services et de Pods, avec des règles de `ndots`, de recherche et de cache qui expliquent beaucoup de lenteurs ou d'échecs. Au-dessus, la **Gateway API** (Gateway, HTTPRoute, etc.) gère l'exposition L4/L7, le TLS, le routage par en-tête ou chemin et les timeouts. Il faut distinguer le plan de contrôle (objets et contrôleurs) du plan de données (règles réellement installées) : un objet `Accepted` ne garantit pas que le trafic passe. Le module fournit une méthode de diagnostic du nom jusqu'au paquet.
+
 ## 2.1 Service : une adresse virtuelle, pas un serveur
 
 Un Service Kubernetes ne crée pas de processus : il fournit une **adresse IP virtuelle stable** (ClusterIP), un nom DNS et un ensemble de règles de traduction/équilibrage vers des backends (Pods). Quatre types :
@@ -1077,6 +1093,14 @@ curl -sI -H 'Host: web.example.com' http://127.0.0.1:8080/
 **Durée** : 6 h · **Objectif** : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 **Prérequis** : modules 1 et 2, notions BGP, HTTP, TLS.
 
+## 3.0 Comprendre les concepts
+
+Les charges modernes, notamment l'inférence **LLM**, ne se comportent pas comme du HTTP court. Une requête peut durer plusieurs minutes et être **streamée** (SSE, HTTP/2, gRPC) ; le temps jusqu'au premier token (**TTFT**) dépend du prefill, de la file d'attente et du routage, tandis que le temps par token (**TPOT**) dépend du GPU, de la mémoire et du réseau. Un proxy qui bufferise la réponse, applique un timeout web de 60 secondes ou réessaie automatiquement une requête coûteuse peut dégrader l'expérience ou multiplier la facture sans afficher d'erreur explicite.
+
+Le routage doit donc être conscient de la **session**, du **cache** (préfixe ou KV cache) et de la charge : envoyer une conversation au même backend peut améliorer le cache hit mais concentrer le trafic et compliquer le basculement ; répartir uniformément peut recalculer le préfixe à chaque fois. Les algorithmes de type least-request, power-of-two choices, les limites de concurrence et les files bornées sont des contrôles de trafic, pas de simples optimisations.
+
+Au niveau infrastructure, **BGP** permet d'annoncer des routes de Pods ou de Services à un réseau L3 sous-jacent (Calico, Cilium, MetalLB, routeurs), l'**egress gateway** centralise et contrôle les sorties, et les solutions **multi-cluster** (MCS, Cluster Mesh, Submariner) relient des clusters sans exposer tout le réseau. Chaque mécanisme a un mode de défaillance : boucle de routage, route non annoncée, NAT asymétrique, MTU, DNS inter-cluster. Le module aide à choisir la solution selon le besoin (performance, isolation, conformité) et à vérifier le trafic réel.
+
 ## 3.1 Trafic LLM et charges modernes
 
 Les charges d'inférence LLM se distinguent du HTTP classique par plusieurs traits : requêtes longues et **streamées** (SSE, HTTP/2, gRPC), **TTFT** (time to first token) critique pour la perception utilisateur, **TPOT** (time per output token) sensible au débit de sortie, très gros payloads (prompts, embeddings, images), connexions persistantes, et une **mémoire KV cache** coûteuse qui rend le routage « au hasard » sous-optimal.
@@ -1487,6 +1511,14 @@ Le rôle des composants se lit dans le trafic : `submariner-gateway` termine les
 **Durée** : 7 h · **Objectif** : appliquer le moindre privilège réseau, chiffrer les communications, sécuriser Gateway API avec TLS et mettre en place l'identité des charges.
 **Prérequis** : modules 1 à 3, TLS/PKI, notions de mTLS et OIDC.
 
+## 4.0 Comprendre les concepts
+
+La sécurité réseau Kubernetes part d'un principe : **deny par défaut, autoriser explicitement**. Une **NetworkPolicy** sélectionne des Pods et définit ce qui peut entrer ou sortir en L3/L4. Dès qu'une politique sélectionne un Pod dans une direction, tout le reste est refusé dans cette direction ; plusieurs politiques qui sélectionnent le même Pod s'additionnent (union des règles), et l'ordre de création n'a aucune importance. Les sélecteurs `podSelector`, `namespaceSelector` et `ipBlock` se combinent avec des règles booléennes qu'il faut lire attentivement : plusieurs éléments d'une liste sont en OU, mais deux sélecteurs dans un même élément sont en ET.
+
+L'objet NetworkPolicy n'est qu'une **intention** : ce sont les contrôleurs du CNI (Calico, Cilium, Antrea, etc.) qui traduisent les politiques en règles dans le datapath (eBPF, iptables/nftables). Un CNI qui ignore les NetworkPolicy peut afficher des objets sans filtrer aucun paquet. Les politiques s'appliquent au trafic des Pods, pas automatiquement aux nœuds, aux Services ou au trafic hors cluster ; les politiques d'administration (AdminNetworkPolicy, CiliumNetworkPolicy) et les politiques d'egress complètent le modèle.
+
+La **confidentialité** du transport ne remplace pas l'identité ni l'autorisation. IPsec ou WireGuard chiffrent le lien entre nœuds ou Pods, mTLS/SPIFFE authentifient les charges et permettent des politiques par identité, et TLS sur la Gateway protège l'exposition externe. L'authentification et l'autorisation des charges (ServiceAccounts, jetons, mTLS, autorisation L7) sont des couches distinctes. Le module montre comment tester à la fois ce qui est autorisé et ce qui est refusé, et comment éviter les pièges de sélecteurs, de DNS ou d'IP de Service.
+
 ## 4.1 NetworkPolicy : le modèle et ses pièges
 
 Une `NetworkPolicy` s'applique aux Pods **sélectionnés** dans son namespace. Dès qu'une politique sélectionne un Pod pour une direction (Ingress ou Egress), ce Pod devient **isolé** pour cette direction : seul le trafic explicitement autorisé passe. Une politique qui ne sélectionne aucun Pod n'a aucun effet.
@@ -1875,6 +1907,14 @@ kubectl auth can-i --as=system:serviceaccount:app:web get pods -n app
 
 **Durée** : 4 h · **Objectif** : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
 **Prérequis** : modules 1 à 4, Prometheus/PromQL de base, notions de tracing distribué.
+
+## 5.0 Comprendre les concepts
+
+L'observabilité réseau repose sur trois signaux complémentaires : les **métriques** (compteurs, débits, latences, erreurs), les **logs** (événements, décisions, refus) et les **traces** (chemin d'une requête à travers les composants). Une métrique répond à « combien et à quelle vitesse ? », une trace à « par où est passée cette requête et où a-t-elle attendu ? », un log à « que s'est-il passé à cet instant ? ». Aucun des trois ne suffit seul : un taux d'erreur élevé sans trace donne le symptôme, une trace sans métrique ne dit pas l'ampleur.
+
+Dans Kubernetes, il faut instrumenter des couches différentes : nœuds et CNI, Services et EndpointSlices, CoreDNS, kube-proxy/eBPF, Gateway, applications. Les conventions **OpenTelemetry** (métriques, logs, traces, contexte de propagation) permettent de corréler les signaux, mais le coût et la **cardinalité** explosent vite : une étiquette `pod` ou `user_id` multipliée par des chemins et des codes peut créer des millions de séries. Il faut choisir les dimensions utiles, agréger au bon endroit et échantillonner les traces sans perdre les erreurs.
+
+Le diagnostic doit être une **méthode**, pas une collection de commandes : partir du symptôme, délimiter le périmètre (un Pod, un nœud, un Service, un namespace), vérifier le DNS, les EndpointSlices, les politiques, le datapath, les routes et le MTU, puis corréler avec les changements récents. Les tableaux de bord doivent guider cette enquête (golden signals, saturation, erreurs par Service) plutôt qu'afficher des dizaines de graphes sans hiérarchie. Le module entraîne à formuler une hypothèse, choisir la preuve suivante et conclure sans confondre corrélation et cause.
 
 ## 5.1 Les trois signaux, appliqués au réseau
 

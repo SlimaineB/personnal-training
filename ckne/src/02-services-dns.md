@@ -3,6 +3,14 @@
 **Durée** : 7 h · **Objectif** : maîtriser la publication d'applications, du Service L4 à Gateway API, et diagnostiquer DNS et équilibrage de charge.
 **Prérequis** : module 1, notions de TCP/UDP, TLS, HTTP.
 
+## 2.0 Comprendre les concepts
+
+Un **Service** Kubernetes n'est pas un serveur : c'est une adresse IP virtuelle stable et un ensemble de règles qui traduisent cette adresse vers des backends (Pods). Aucun processus n'écoute sur la ClusterIP ; le datapath du nœud (iptables, nftables, IPVS ou eBPF selon kube-proxy/CNI) intercepte le paquet, choisit un endpoint prêt et effectue un DNAT, tandis que **conntrack** mémorise la traduction pour réécrire la réponse. Le client ne connaît donc jamais les IPs des Pods, mais il dépend du datapath de son nœud : des règles désynchronisées peuvent produire des comportements différents pour le même Service.
+
+Les **EndpointSlices** sont la source de vérité des backends : elles portent les IPs, ports, zones et états (`ready`, `serving`, `terminating`). Un Service sélectionne des Pods par labels ; un `targetPort` erroné ou une readiness qui échoue retire le backend du trafic, même si le Service existe. Un Service **headless** (`clusterIP: None`) ne fait pas de DNAT : le DNS renvoie directement les IPs des Pods, ce qui convient aux StatefulSets et aux clients qui veulent choisir leurs instances, mais reporte la logique de retrait et de cache DNS côté client.
+
+Le **DNS** est le point d'entrée habituel : CoreDNS résout les noms de Services et de Pods, avec des règles de `ndots`, de recherche et de cache qui expliquent beaucoup de lenteurs ou d'échecs. Au-dessus, la **Gateway API** (Gateway, HTTPRoute, etc.) gère l'exposition L4/L7, le TLS, le routage par en-tête ou chemin et les timeouts. Il faut distinguer le plan de contrôle (objets et contrôleurs) du plan de données (règles réellement installées) : un objet `Accepted` ne garantit pas que le trafic passe. Le module fournit une méthode de diagnostic du nom jusqu'au paquet.
+
 ## 2.1 Service : une adresse virtuelle, pas un serveur
 
 Un Service Kubernetes ne crée pas de processus : il fournit une **adresse IP virtuelle stable** (ClusterIP), un nom DNS et un ensemble de règles de traduction/équilibrage vers des backends (Pods). Quatre types :

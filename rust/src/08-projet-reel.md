@@ -10,6 +10,14 @@
 
 **Durée** : 5 h · **Prérequis** : Modules 1-7 · **TP associé** : TP 6.
 
+## 8.0 Comprendre les concepts
+
+Un projet Rust réel se conçoit par **frontières** : quels modules possèdent les données, quels types traversent les couches, où se trouvent les erreurs et comment les tâches communiquent. L'ownership influence l'architecture plus qu'en C++ ou en Java : un buffer réseau peut être prêté à un parseur zéro-copie, mais il faut décider qui le conserve pendant la durée de vie des vues qu'il produit. Les types et les erreurs doivent rendre les états invalides difficiles à représenter, pas seulement compiler.
+
+Le **runtime** et le modèle de concurrence font partie du design. Un serveur Tokio, un pool de threads bloquants, un canal borné et un mécanisme d'annulation doivent être choisis ensemble ; les limites de concurrence et la backpressure évitent qu'un pic de trafic ne se transforme en saturation mémoire. Les erreurs sont catégorisées (erreur utilisateur, dépendance, bug interne) et enrichies à la frontière du service sans exposer de détails sensibles. L'observabilité (logs structurés, métriques, traces) est prévue dès le départ, car elle conditionne le diagnostic en production.
+
+Enfin, un projet se livre : tests unitaires, intégration, propriétés, fuzzing, benchmarks, revue de code, CI, packaging, vérification des dépendances et déploiement progressif. Le module propose une méthode de revue et de conception qui relie **sûreté**, **performance**, **sécurité** et **exploitabilité**. Rust n'est pas un objectif en soi : c'est un ensemble d'outils pour rendre les invariants explicites et vérifiables, y compris après le déploiement.
+
 ## 8.1 Architecture et frontières
 
 Un projet Rust lisible sépare **le domaine** (types et règles métier), **les adaptateurs** (réseau, stockage, CLI, FFI) et **la composition** (`main`, configuration, câblage). Les types du domaine ne dépendent pas de Tokio, de la base de données ni du format de transport : ils manipulent des données valides et expriment les invariants (newtypes, enums, constructeurs validants). Les adaptateurs traduisent les entrées externes en types du domaine et les erreurs du domaine en réponses/erreurs d'infrastructure.

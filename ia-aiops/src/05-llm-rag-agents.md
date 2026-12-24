@@ -10,6 +10,14 @@
 
 **Durée** : 4 h 30 · **Prérequis** : modules 1 à 4, HTTP/JSON · **TP associé** : TP 4.
 
+## 5.0 Comprendre les concepts
+
+Une application LLM combine un modèle, un **contexte** (instructions, historique, documents), des outils éventuels et une couche de validation. Le modèle ne « sait » pas ce qui n'est pas dans ses paramètres ou dans son contexte : il prédit des tokens plausibles. Un **RAG** (*Retrieval-Augmented Generation*) ajoute une étape de recherche : on découpe les documents en morceaux (**chunks**), on calcule des **embeddings**, on retrouve les passages pertinents pour la question, puis on les fournit au modèle avec des citations. La qualité dépend donc de l'ingestion, du découpage, de la recherche, du classement et de la façon dont le modèle utilise les sources.
+
+Un **agent** va plus loin : il planifie, choisit des outils et exécute des actions (lire un fichier, appeler une API, créer une PR). Les outils et les serveurs **MCP** (*Model Context Protocol*) augmentent les capacités mais aussi la surface d'attaque : une injection dans un document ou un résultat d'outil peut détourner le plan. Le principe de **moindre agence** s'applique : ne donnez au modèle que les outils nécessaires, validez les arguments dans du code déterministe, exigez une approbation pour les actions sensibles et limitez l'accès réseau et les secrets.
+
+Enfin, une application LLM se mesure : qualité des réponses, taux de citations valides, refus corrects, latence, coût par requête, sécurité. Il faut traiter les sorties comme des entrées non fiables (pas d'`eval`, pas de SQL ou de shell interpolé) et prévoir des tests d'injection, de fuite et de régression. Le module construit un RAG local évaluable et un agent borné, avec des garde-fous architecturaux plutôt que des promesses dans le prompt.
+
 ## 5.1 Anatomie d'une application LLM
 
 Un appel LLM en production n'est pas seulement `prompt → texte`. Le flux typique : authentification et quota → récupération de contexte autorisé → construction du prompt (instructions système, tâche, données, format) → appel modèle avec timeout/retry → validation de la sortie → filtrage/DLP → journalisation → réponse. Chaque étape a un coût et un mode de défaillance. Le modèle peut être local (meilleur contrôle, coût GPU, confidentialité) ou hébergé (intégration rapide, dépendance réseau et fournisseur, données hors site) ; choisissez selon la sensibilité, la latence, le volume, le budget et les obligations.

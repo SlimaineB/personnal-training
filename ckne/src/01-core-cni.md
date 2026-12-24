@@ -3,6 +3,14 @@
 **Durée** : 5 h · **Objectif** : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
 **Prérequis** : niveau CKA, Linux réseau, `ip`, `iptables`/`nftables`, `tcpdump`, `nsenter`.
 
+## 1.0 Comprendre les concepts
+
+Le modèle réseau de Kubernetes repose sur une promesse simple : chaque **Pod** reçoit une adresse IP propre et peut joindre les autres Pods sans NAT. Pour tenir cette promesse, le cluster superpose trois plans d'adresses qui ne doivent jamais se chevaucher : le **Pod CIDR** (adresses des Pods, découpé par nœud ou par pool IPAM), le **Service CIDR** (adresses virtuelles des Services) et le **Node CIDR** (adresses des machines). Un chevauchement crée des routes ambiguës : un paquet destiné à un service ou à un Pod peut partir vers le mauvais réseau.
+
+Le **CNI** (*Container Network Interface*) est un contrat entre le kubelet et un plugin réseau : à la création d'une sandbox, le kubelet appelle `ADD` avec un identifiant de sandbox ; le plugin crée les interfaces, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes. `DEL` libère l'interface et l'adresse. Le plugin peut utiliser des primitives Linux (namespaces, veth, bridges, iptables/nftables, routes) ou un datapath eBPF, et il délègue souvent l'attribution des adresses à un **IPAM** (par nœud, par pool, par CRD). Le Pod n'est donc pas « dans Kubernetes » : c'est un processus dans un namespace réseau Linux, relié aux autres par un câble virtuel et des routes.
+
+Comprendre ce chemin est indispensable au diagnostic. Un Pod sans connectivité peut avoir un problème d'IPAM épuisé, de CNI non installé, de route absente, de politique réseau, de DNS ou de MTU d'encapsulation. Le module suit le paquet couche par couche et montre comment lire les interfaces, les routes, les voisinages et les compteurs côté nœud et côté Pod. Les Pods multi-interfaces (Multus) ajoutent plusieurs attachements CNI, chacun avec son réseau et ses politiques : il faut alors savoir quelle interface porte quel trafic.
+
 ## 1.1 Le modèle réseau de Kubernetes
 
 Kubernetes impose quatre règles : chaque Pod a une **adresse IP unique dans le cluster**, chaque Pod peut joindre tous les autres **sans NAT**, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la **même adresse**.

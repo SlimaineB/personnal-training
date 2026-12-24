@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 1-2 · **TP associé** : TP 3.
 
+## 3.0 Comprendre les concepts
+
+Le code sécurisé repose sur des **invariants** plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le **BOLA** (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.
+
+Les outils ont des angles morts complémentaires. **SAST** analyse le code mais comprend mal les flux dynamiques et les configurations ; **SCA** trouve les dépendances vulnérables mais pas un `postinstall` malveillant ; **DAST** teste l'application en cours mais seulement les chemins exposés ; le **fuzzing** trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.
+
+La **chaîne de dépendances** est une surface d'exécution : lockfiles, scripts d'installation, confusion de dépendances, typosquatting, actions CI épinglées par digest, curation et délai d'adoption. Enfin, la revue de code et les assistants IA sont des outils, pas des autorités : ils peuvent suggérer du code vulnérable ou exposer des secrets. Le module apprend à conduire une revue orientée sécurité et à gérer les exceptions de façon traçable.
+
 ## 3.1 Pourquoi le code et les dépendances restent la première surface
 
 En 2026, une application typique contient **beaucoup plus de code tiers que de code écrit par l'équipe**. Une API de quelques milliers de lignes embarque des centaines de paquets directs et transitifs, des images de base, des actions de CI et des générateurs. Le risque ne se limite donc pas aux erreurs de vos développeurs : il inclut **tout code exécuté à votre place**, y compris pendant l'installation et la construction.

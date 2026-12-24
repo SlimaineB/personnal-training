@@ -3,6 +3,14 @@
 **Durée** : 4 h · **Objectif** : réduire la surface d'attaque des nœuds et des Pods : hôte minimal, identités, réseau, AppArmor, seccomp et capabilities.
 **Prérequis** : modules 1 et 2, Linux (systemd, permissions, noyau).
 
+## 3.0 Comprendre les concepts
+
+Un nœud Kubernetes est une machine Linux complète : kubelet, runtime, CNI et agents s'y exécutent souvent avec des privilèges élevés. Réduire l'empreinte de l'hôte (image minimale, services inutiles, SSH restreint, mises à jour, fichiers sensibles protégés, socket du runtime inaccessible aux Pods) réduit ce qu'un attaquant trouve après une évasion. Un nœud immuable facilite la reproductibilité mais complique le débogage : le compromis doit être explicite et outillé.
+
+Les **capabilities** découpent les pouvoirs de root en privilèges nommés ; un conteneur n'a pas besoin de `CAP_SYS_ADMIN`, `CAP_NET_ADMIN` ou `CAP_SYS_PTRACE` dans la plupart des cas. Les **LSM** ajoutent une politique obligatoire : **AppArmor** raisonne par chemins et opérations, **SELinux** par étiquettes et types. Un profil AppArmor `RuntimeDefault` ou local restreint les fichiers, montages et capacités ; un profil `Unconfined` désactive le confinement. **seccomp** filtre les appels système : un profil qui n'autorise que les syscalls nécessaires réduit drastiquement la surface d'exploitation du noyau, même s'il faut tester finement pour ne pas casser l'application.
+
+Les **Pod Security Standards** combinent plusieurs de ces contrôles au niveau de l'admission : Restricted impose notamment l'absence de privilèges, un seccomp profilé et des capacités limitées. Enfin, les runtimes sandbox (gVisor, Kata) ajoutent une couche d'isolation lorsque le risque multi-tenant ou l'exécution de code non fiable le justifie. Le module montre que ces couches se complètent : aucune ne remplace les autres.
+
 ## 3.1 Réduire l'empreinte de l'hôte
 
 Un nœud Kubernetes est une machine Linux complète : tout service, paquet setuid, port ouvert ou compte privilégié est une surface d'attaque si le conteneur s'échappe ou si un attaquant obtient un accès SSH.

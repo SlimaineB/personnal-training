@@ -49,6 +49,14 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 **Durée** : 3 h 30 · **Prérequis** : Python, statistiques de base · **Atelier associé** : cadrage et baseline.
 
+## 1.0 Comprendre les concepts
+
+Il faut distinguer plusieurs mots souvent employés comme synonymes. L'**intelligence artificielle** est le domaine général ; le **machine learning** regroupe les méthodes qui apprennent des régularités à partir de données ; le **deep learning** utilise des réseaux de neurones à nombreuses couches ; un **LLM** est un grand modèle de langage entraîné à prédire des tokens et utilisé pour générer, résumer, classer ou dialoguer. Une règle métier déterministe n'est pas de l'IA : elle est souvent plus fiable, moins chère et plus explicable pour un besoin borné.
+
+Un modèle apprend à partir d'exemples (**features**, **labels**), puis généralise à des données qu'il n'a pas vues. En exploitation, on distingue l'**entraînement** (coûteux, hors ligne) de l'**inférence** (servir le modèle en production). Pour un LLM, l'inférence passe par une tokenisation, un **contexte** limité et un calcul d'attention qui produit le token suivant ; c'est pour cela que le coût, la latence et la fenêtre de contexte sont des contraintes d'architecture. Un **embedding** transforme un texte ou un objet en vecteur pour mesurer une proximité sémantique, ce qui sert à la recherche et au RAG.
+
+L'ingénieur doit partir du problème, pas du modèle : quel décision veut-on améliorer, quel est le **baseline** (règle simple, recherche exacte, humain), quelle erreur est acceptable, comment mesure-t-on le succès, quelles données sont disponibles et à jour ? Un modèle qui n'améliore pas le baseline sur un jeu représentatif n'a pas de raison d'être déployé. Le module construit ce vocabulaire et cette méthode de cadrage avant d'aborder la télémétrie et les détecteurs.
+
 ## 1.1 Qu'est-ce que l'IA en ingénierie ?
 
 L'**IA symbolique** applique des règles explicites (« si latence > 500 ms et taux d'erreur > 5 %, alerter »). Elle est prévisible, auditable et rapide, mais rigide face à la variété. Le **machine learning (ML)** apprend une fonction à partir d'exemples : un modèle supervisé prédit une étiquette (`panne`/`pas panne`, `fraude`/`normal`), un modèle non supervisé cherche des structures ou des anomalies, un modèle de génération produit du texte ou du code. Le **deep learning** utilise des réseaux de neurones à plusieurs couches, adaptés aux données non structurées (texte, images, signaux). Les **LLM** (Large Language Models) sont des modèles probabilistes de suites de tokens, entraînés sur de grands corpus ; les **agents** ajoutent une boucle de décision et des outils (recherche, API, shell) autour du modèle.
@@ -170,6 +178,14 @@ Les limites sont structurelles : **hallucination** (affirmation fausse mais flui
 > - Construire un jeu de données reproductible pour l'AIOps et distinguer télémétrie et vérité terrain.
 
 **Durée** : 3 h 30 · **Prérequis** : module 1, Linux et HTTP/JSON · **TP associé** : TP 1.
+
+## 2.0 Comprendre les concepts
+
+L'observabilité repose sur des **signaux** : métriques (séries temporelles), logs (événements), traces (parcours distribués) et parfois profils ou événements métier. Une métrique est peu coûteuse à agréger mais perd le détail ; un log garde le contexte mais coûte cher en stockage et en indexation ; une trace relie les étapes d'une requête mais doit être échantillonnée. La qualité et la cohérence de ces signaux comptent plus que leur volume : un mauvais horodatage, un schéma instable ou une étiquette incohérente rendent les analyses fausses.
+
+La **cardinalité** est le nombre de combinaisons d'étiquettes d'une métrique. Mettre `user_id`, `trace_id` ou un chemin d'URL non normalisé dans une métrique peut créer des millions de séries et faire exploser la mémoire et le coût. Il faut choisir des dimensions agrégées (service, endpoint, code, région), stocker le détail dans les logs ou traces, et normaliser les valeurs. Les **labels** d'une trace ou d'un log doivent suivre des conventions (OpenTelemetry, noms de services, environnements) pour permettre la corrélation.
+
+Un pipeline de télémétrie comporte des producteurs, des collecteurs, de l'échantillonnage, du filtrage, du routage et une rétention. La **confidentialité** et la gouvernance des données s'appliquent dès la collecte : ne pas ingérer de secrets, minimiser les données personnelles, limiter la durée de vie, contrôler les accès et documenter les usages. Le module montre comment concevoir un pipeline reproductible et contrôler sa qualité avant de construire des alertes ou des modèles par-dessus.
 
 ## 2.1 Les signaux de l'observabilité
 
@@ -366,6 +382,14 @@ print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
 
 **Durée** : 4 h · **Prérequis** : modules 1 et 2 · **TP associé** : TP 2.
 
+## 3.0 Comprendre les concepts
+
+Une **anomalie** n'est pas définie par un algorithme : c'est un écart par rapport à un comportement attendu qui a une conséquence pour un utilisateur ou pour le système. Une valeur extrême peut être normale (un pic de trafic planifié), et une valeur ordinaire peut être dangereuse (une latence stable mais trop élevée). Avant de choisir une méthode, il faut définir la **baseline**, la saisonnalité, la fenêtre d'observation et le coût d'une fausse alerte versus d'une alerte manquée.
+
+Les méthodes statistiques robustes (médiane, **MAD**, z-score, quantiles, lissage exponentiel, CUSUM, changepoint) sont souvent suffisantes et faciles à expliquer. Un modèle plus complexe (isolation forest, autoencodeur, clustering) n'est utile que s'il apporte un gain mesurable sur des données réelles et reste interprétable par l'équipe qui doit réagir. On évalue un détecteur avec **précision** (part des alertes vraies), **rappel** (part des incidents détectés), le délai de détection, le taux de faux positifs par jour et le coût opérationnel, pas avec une accuracy globale.
+
+Enfin, l'alerte est un produit : elle doit être actionnable, avoir un propriétaire, un seuil justifié, un contexte et un runbook. Trop d'alertes créent de la fatigue et poussent à ignorer les vraies. Le module montre comment transformer une détection en alerte fiable : évaluer hors ligne, backtester sur l'historique, déployer progressivement, mesurer le taux de faux positifs et réviser les seuils avec les données d'incident.
+
 ## 3.1 Définir l'anomalie avant de choisir l'algorithme
 
 Une **anomalie** est un écart par rapport à un comportement attendu qui justifie une action ou une investigation. Elle est donc **contextuelle** : un pic de trafic à 15 h peut être normal, le même pic à 3 h peut être une attaque ; une latence de 200 ms peut être normale pour une recherche, anormale pour un cache local. Précisez :
@@ -532,6 +556,14 @@ print("première alerte:", alerts[:3], "...")
 > - Encadrer l'usage d'un LLM pour résumer ou proposer des causes : citations, sorties structurées, revue humaine, pas d'action automatique non bornée.
 
 **Durée** : 4 h · **Prérequis** : modules 2 et 3 · **TP associé** : TP 3.
+
+## 4.0 Comprendre les concepts
+
+Une **topologie** décrit qui dépend de qui : services, bases, files, caches, nœuds, zones. Un **graphe de services** rend ces dépendances explicites, avec le sens des appels et parfois les volumes. Quand une panne survient, la topologie permet de voir quels composants sont en aval d'un symptôme et lesquels peuvent propager l'erreur. Sans cette carte, on confond facilement la cause avec la première victime visible.
+
+**Corrélation** signifie que deux signaux évoluent ensemble ; **causalité** signifie que l'un produit l'autre. La corrélation est facile à calculer et souvent trompeuse : deux services peuvent ralentir à cause d'une cause commune (un nœud, une base, un déploiement), ou un service en aval peut sembler innocent alors qu'il sature. L'analyse de cause racine combine plusieurs preuves : chronologie, changements récents, traces, métriques par instance, logs, saturation des ressources et topologie. Il faut formuler des hypothèses concurrentes et chercher à les réfuter.
+
+Un **LLM** peut aider à résumer, reformuler ou proposer des hypothèses, mais il ne doit pas inventer de preuve : chaque affirmation doit citer les données observées, et l'humain reste responsable de la conclusion. Le module montre comment construire un rapport RCA reproductible : symptôme, impact, chronologie, hypothèses, preuves, cause racine, actions correctives et préventives. L'objectif est de réduire le temps de rétablissement et d'éviter la répétition, pas de produire un récit plausible.
 
 ## 4.1 Topologie et graphe de services
 
@@ -708,6 +740,14 @@ print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp
 
 **Durée** : 4 h 30 · **Prérequis** : modules 1 à 4, HTTP/JSON · **TP associé** : TP 4.
 
+## 5.0 Comprendre les concepts
+
+Une application LLM combine un modèle, un **contexte** (instructions, historique, documents), des outils éventuels et une couche de validation. Le modèle ne « sait » pas ce qui n'est pas dans ses paramètres ou dans son contexte : il prédit des tokens plausibles. Un **RAG** (*Retrieval-Augmented Generation*) ajoute une étape de recherche : on découpe les documents en morceaux (**chunks**), on calcule des **embeddings**, on retrouve les passages pertinents pour la question, puis on les fournit au modèle avec des citations. La qualité dépend donc de l'ingestion, du découpage, de la recherche, du classement et de la façon dont le modèle utilise les sources.
+
+Un **agent** va plus loin : il planifie, choisit des outils et exécute des actions (lire un fichier, appeler une API, créer une PR). Les outils et les serveurs **MCP** (*Model Context Protocol*) augmentent les capacités mais aussi la surface d'attaque : une injection dans un document ou un résultat d'outil peut détourner le plan. Le principe de **moindre agence** s'applique : ne donnez au modèle que les outils nécessaires, validez les arguments dans du code déterministe, exigez une approbation pour les actions sensibles et limitez l'accès réseau et les secrets.
+
+Enfin, une application LLM se mesure : qualité des réponses, taux de citations valides, refus corrects, latence, coût par requête, sécurité. Il faut traiter les sorties comme des entrées non fiables (pas d'`eval`, pas de SQL ou de shell interpolé) et prévoir des tests d'injection, de fuite et de régression. Le module construit un RAG local évaluable et un agent borné, avec des garde-fous architecturaux plutôt que des promesses dans le prompt.
+
 ## 5.1 Anatomie d'une application LLM
 
 Un appel LLM en production n'est pas seulement `prompt → texte`. Le flux typique : authentification et quota → récupération de contexte autorisé → construction du prompt (instructions système, tâche, données, format) → appel modèle avec timeout/retry → validation de la sortie → filtrage/DLP → journalisation → réponse. Chaque étape a un coût et un mode de défaillance. Le modèle peut être local (meilleur contrôle, coût GPU, confidentialité) ou hébergé (intégration rapide, dépendance réseau et fournisseur, données hors site) ; choisissez selon la sensibilité, la latence, le volume, le budget et les obligations.
@@ -870,6 +910,14 @@ print("recall@2 moyen:", round(hits / len(QUERIES), 3))
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 5 · **Atelier** : décision canary.
 
+## 6.0 Comprendre les concepts
+
+**MLOps** et **LLMOps** appliquent les principes du génie logiciel au cycle de vie des systèmes d'IA : versionner, tester, déployer, observer et revenir en arrière. Un système d'IA n'est pas seulement un poids de modèle : c'est une combinaison de code, de données, de modèle, de prompt, d'index de recherche, de configuration et de dépendances. Reproductibilité signifie pouvoir recréer une prédiction ou une réponse à partir d'une version identifiée de chacun de ces éléments.
+
+Les stratégies de déploiement (blue/green, canary, shadow, A/B) permettent de réduire le risque, mais elles doivent être adaptées : un canary sur un modèle peut comparer qualité, latence et coût, pas seulement le taux d'erreur HTTP. Il faut savoir **revenir en arrière** rapidement et de façon atomique : version de modèle, prompt, index et configuration doivent être coordonnés. Le serving ajoute ses propres contraintes : GPU, batching, quantification, mémoire du KV cache, files d'attente, timeouts et capacité ; une optimisation de débit peut dégrader la latence de queue.
+
+En production, on surveille la **dérive** des données et des prédictions, la qualité des réponses, les coûts, les latences et les incidents. Un changement de distribution (nouveau fournisseur, nouvelle saison, nouveau comportement utilisateur) peut dégrader le modèle sans erreur technique. Le module montre comment construire un registre, des portes de déploiement, un plan de rollback et une observabilité qui relie une décision métier à une version précise du système.
+
 ## 6.1 Versionner tout le système, pas seulement le modèle
 
 Un système d'IA en production est un ensemble de composants qui évoluent séparément : code applicatif, données d'entraînement, pipeline de features, poids du modèle ou adaptateurs LoRA, tokenizer, prompts système, schémas de sortie, index de documents, embeddings, outils et politiques d'agents. Si vous versionnez seulement le modèle, vous ne pouvez pas expliquer pourquoi une réponse a changé mardi : le prompt a été modifié, l'index a été réindexé avec un nouvel embedding, ou un runbook a été mis à jour.
@@ -1010,6 +1058,14 @@ decide("canary-dégradé", {"requests": 2000, "errors": 62, "refusals": 135, "in
 > - Mettre en place des portes de non-régression en CI et une évaluation en ligne, avec un TP exécutable.
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 6 · **TP associé** : TP 5.
+
+## 7.0 Comprendre les concepts
+
+Une **évaluation** n'est pas une impression : c'est une mesure sur un jeu de données représentatif, avec des questions, des réponses attendues et des critères explicites. Pour un classifieur, on regarde précision, rappel, F1, matrice de confusion et performance par segment ; pour une génération, on peut évaluer exactitude, fidélité aux sources, complétude, format et sécurité, avec une grille claire. Un **LLM-as-judge** peut aider à passer à l'échelle, mais il doit être étalonné sur des annotations humaines, testé pour ses biais (ordre, longueur, style) et utilisé avec prudence pour les décisions sensibles.
+
+Un jeu d'évaluation doit couvrir les cas normaux, les cas limites, les questions sans réponse et les tentatives d'injection. Il faut séparer développement et test pour éviter de surapprendre aux exemples, et mesurer l'**incertitude** : un score sur 20 exemples n'a pas la même valeur qu'un score sur 2 000, et un intervalle de confiance ou un bootstrap donne une idée de la précision. Les **portes de qualité** définissent ce qui est acceptable pour déployer ou poursuivre un déploiement : une baisse significative sur un segment bloque.
+
+L'évaluation hors ligne ne remplace pas l'observation en production (feedback utilisateur, taux de corrections, incidents, A/B tests). Le module montre comment construire une suite reproductible, versionner les cas, automatiser les comparaisons entre versions et détecter les régressions. La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision.
 
 ## 7.1 Construire un jeu d'évaluation crédible
 
@@ -1188,6 +1244,14 @@ print(f"GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, saf
 
 **Durée** : 4 h · **Prérequis** : modules 5 à 7 · **Atelier** : threat model et tests RAG. Pour les cadres OWASP, MCP et la supply chain IA, voir aussi le module IA du parcours DevSecOps : ce module insiste sur l'exploitation et la confidentialité.
 
+## 8.0 Comprendre les concepts
+
+La sécurité d'un système d'IA commence par un **modèle de menace** : quels actifs (données, modèle, clés, décisions), quels acteurs (utilisateur, contenu externe, fournisseur, insider), quelles entrées (prompts, documents, résultats d'outils) et quels effets de bord (réseau, fichiers, argent, réputation). Les risques ne sont pas seulement techniques : fuite de données personnelles, biais discriminant, décisions non expliquées, dépendance à un fournisseur et conformité réglementaire en font partie.
+
+Les attaques classiques sont **injection de prompt** (directe ou indirecte via un document, un ticket, une page web), **empoisonnement** de données ou d'index, **fuite d'informations** sensibles, **extraction de modèle**, **abus d'outils** et **confusion d'identité** entre utilisateur, agent et service. Les défenses sont architecturales : séparer les données non fiables, limiter les outils et les droits, valider les sorties dans du code, isoler les index par tenant, ne jamais mettre de secrets dans un prompt, surveiller les accès et les coûts, et prévoir une réponse à incident.
+
+Pour le **RAG**, le contrôle d'accès doit être appliqué avant la récupération : un document ne doit pas être récupéré si l'utilisateur n'a pas le droit de le lire, même si le modèle ne voit que des extraits. Les journaux et traces peuvent contenir des données sensibles : il faut les minimiser, les chiffrer et les purger. Enfin, la **conformité** (AI Act, RGPD, ISO/IEC 42001, NIST AI RMF) demande de documenter les finalités, les risques, les contrôles et les preuves. Le module propose une démarche de threat modeling et des tests concrets pour les défenses.
+
 ## 8.1 Modèle de menace d'un système d'IA
 
 Commencez par les **actifs** : données d'entraînement, documents indexés, embeddings, prompts, poids du modèle, secrets et jetons, outils et permissions, sorties et décisions, journaux, modèles voisins et fournisseurs. Puis les **acteurs** : utilisateur malveillant, utilisateur légitime induit en erreur, contenu externe manipulé (page, ticket, log, email), fournisseur ou dépendance compromise, initié, adversaire qui empoisonne le corpus. Les **frontières de confiance** sont : entrée utilisateur → application, document récupéré → contexte modèle, sortie modèle → code/outil, agent → systèmes internes, service → fournisseur externe. Presque toutes les attaques traversent une de ces frontières.
@@ -1307,6 +1371,14 @@ for label, acl, screen in [("naïf", False, False), ("ACL seule", True, False), 
 > - Réaliser un atelier de calcul de burn rate, de décision d'alerte et de coût unitaire.
 
 **Durée** : 4 h · **Prérequis** : modules 2, 3, 6 et 7 · **Atelier** : SLO et coût.
+
+## 9.0 Comprendre les concepts
+
+**AIOps** recouvre deux usages complémentaires : utiliser l'IA pour exploiter des systèmes (détection, corrélation, copilotes) et exploiter des systèmes d'IA (serving, qualité, sécurité, coût). Les deux doivent être gouvernés par les mêmes principes SRE : **SLI** (ce que l'on mesure), **SLO** (l'objectif), budget d'erreur et gestion des incidents. Pour un service IA, les SLI ne se limitent pas à la disponibilité et à la latence : il faut aussi mesurer la qualité des réponses, le taux de refus, la fraîcheur de l'index, le temps de traitement et le coût par requête.
+
+Un **SLO** doit être compréhensible et actionnable : par exemple « 99 % des requêtes RAG répondent avec une citation valide en moins de 3 s » ou « le coût médian par ticket traité reste sous X ». Le **burn rate** compare la consommation du budget d'erreur au rythme acceptable et déclenche des alertes avant l'épuisement. Une alerte doit être liée à une conséquence utilisateur et à une action, pas à un seuil arbitraire de CPU ou de tokens.
+
+La **FinOps** pour l'IA suit le coût unitaire (par requête, par utilisateur, par document indexé) et le relie à la valeur rendue. Les leviers sont techniques (cache, batching, quantification, modèle plus petit, retrieval plus précis, arrêt des générations inutiles), organisationnels (quotas, budgets, tags, propriétaires) et architecturaux (fallback, dégradation contrôlée, fournisseurs). Enfin, la fiabilité exige des modes de repli : si le modèle ou le fournisseur tombe, que voit l'utilisateur ? Le module construit un tableau de bord et un exercice de burn rate, de coût et de dégradation.
 
 ## 9.1 AIOps : deux significations complémentaires
 
@@ -1441,6 +1513,14 @@ print("coût/ticket sans cache:", f"{resolved_ticket_cost(10000, 120, 1200, 180,
 > - Conduire un exercice d'incident et produire un dossier de risque exploitable avec un TP outillé.
 
 **Durée** : 4 h · **Prérequis** : modules 5 à 9 · **TP associé** : TP 6.
+
+## 10.0 Comprendre les concepts
+
+La **gouvernance** d'un système d'IA n'est pas un classeur rempli une fois : c'est un ensemble de rôles, de décisions et de preuves qui rendent le système responsable et contrôlable tout au long de son cycle de vie. Il faut un **inventaire** des systèmes et des modèles, un propriétaire métier et technique, une finalité, des utilisateurs, des données, des fournisseurs, des dépendances et une classification de risque. Sans inventaire, on ne peut ni prioriser les contrôles ni répondre à un audit.
+
+La **gestion des risques** relie une menace ou un impact à un contrôle et à une preuve. Pour un système d'IA, on considère les risques pour les personnes (biais, discrimination, sécurité), pour l'organisation (fuite, fraude, réputation, coût) et pour la conformité (RGPD, AI Act, sectoriel, contractuel). Les cadres comme **NIST AI RMF**, **ISO/IEC 42001** ou l'**AI Act** ne remplacent pas le jugement : ils fournissent un vocabulaire et des attentes, qu'il faut traduire en contrôles concrets (validation des données, évaluation, documentation, surveillance, incident, fournisseur, rétention).
+
+Les **preuves** sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées. Elles doivent être conservées et accessibles, mais aussi protégées. Un incident sur un système d'IA exige une réponse adaptée : détecter, contenir (désactiver le modèle, bloquer un outil, retirer un index), corriger, informer et apprendre. Le module entraîne à produire un dossier de risque et à conduire un exercice d'incident.
 
 ## 10.1 Gouvernance : des rôles et des portes, pas un document mort
 

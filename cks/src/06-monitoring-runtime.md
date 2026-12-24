@@ -3,6 +3,14 @@
 **Durée** : 4 h · **Objectif** : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 **Prérequis** : modules 1 à 5, Linux (processus, `/proc`, `strace`), notions de réponse à incident.
 
+## 6.0 Comprendre les concepts
+
+La sécurité runtime part d'une distinction : **prévenir** (empêcher une action dangereuse) et **détecter** (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.
+
+Les sources de télémétrie sont complémentaires : les **journaux d'audit Kubernetes** racontent qui a fait quelle action sur l'API ; les événements de kubelet et du runtime montrent les créations, suppressions et échecs ; **Falco** ou les agents eBPF observent les syscalls et les comportements avec des règles ; les métriques et traces applicatives donnent le contexte métier. Une **baseline** comportementale permet de distinguer l'activité normale (un processus qui lit ses fichiers de config) d'une anomalie (un shell lancé dans un conteneur, une connexion vers une IP inconnue, un montage de `/proc`).
+
+La détection doit s'intégrer à une **réponse à incident** : triage, qualification, confinement (isoler le Pod, révoquer un jeton, bloquer un flux), collecte de preuves, éradication et postmortem. Les journaux doivent être protégés contre la modification (append-only, export hors du cluster, horodatage fiable). L'immutabilité des conteneurs et des nœuds facilite la détection et la récupération. Enfin, les alertes doivent être utiles : trop de faux positifs tuent la détection aussi sûrement qu'une absence de règles. Le module entraîne à écrire des règles, à les tester et à mener une investigation complète.
+
 ## 6.1 Journal d'audit Kubernetes
 
 Le journal d'audit de l'apiserver enregistre les requêtes : qui (`user`, `groups`, `serviceAccount`), quoi (`verb`, `resource`, `namespace`, `name`), quand, depuis où (`sourceIPs`), et le résultat (`responseStatus`). Il ne journalise pas l'intérieur des conteneurs ; c'est le rôle des journaux applicatifs, de l'audit Linux et des sondes runtime.

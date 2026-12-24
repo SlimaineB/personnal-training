@@ -333,6 +333,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
+<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
 <li><a href="#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
@@ -342,6 +343,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
@@ -351,6 +353,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
@@ -360,6 +363,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
 <li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
 <li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
@@ -369,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
 <li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
 <li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
@@ -378,6 +383,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
@@ -386,6 +392,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
 <li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
 <li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
@@ -396,6 +403,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
 <li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
 <li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
@@ -459,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 — Ownership, borrowing, lifetimes</span></p>
 <h1 id="module-1-ownership-borrowing-lifetimes">Module 1 — Ownership, borrowing, lifetimes</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
 <li><a href="#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
 <li><a href="#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</a></li>
@@ -475,6 +484,10 @@ body.drawer-open{overflow:hidden}
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : programmation systèmes · <strong>TP associé</strong> : TP 1.</p>
+<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p>L'<strong>ownership</strong> répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur <strong>déplace</strong> cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types <code>Copy</code> (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, <code>clone()</code> rend la copie explicite et visible dans le code.</p>
+<p>Un <strong>emprunt</strong> (<code>&amp;T</code> ou <code>&amp;mut T</code>) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une <strong>lifetime</strong> n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.</p>
+<p>Le réflexe utile est de voir les erreurs du borrow checker comme des questions de <strong>conception</strong> : qui doit posséder cette donnée ? Combien de temps ? L'appelant a-t-il besoin de la valeur après l'appel ? Faut-il emprunter, cloner, partager avec <code>Rc</code>/<code>Arc</code> ou utiliser un indice ? Le module construit ce modèle mental avant d'aborder les lifetimes explicites et les structs emprunteuses.</p>
 <h2 id="11-propriete-move-et-drop">1.1 Propriété, move et drop</h2>
 <p>En Rust, chaque valeur a un <strong>propriétaire</strong> unique. Quand le propriétaire sort de portée, la valeur est libérée (drop). Une affectation ou un passage par valeur <strong>déplace</strong> (move) la propriété, sauf pour les types <code>Copy</code> (entiers, bool, char, références partagées, tuples/tableaux de types <code>Copy</code>). Après un move, l'ancienne variable ne peut plus être utilisée : le compilateur le vérifie, ce qui empêche les doubles libérations, les pointeurs pendants et les utilisations après libération.</p>
 <pre><code class="language-rust">let s1 = String::from(&quot;hello&quot;);

@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 5 à 7 · **Atelier** : threat model et tests RAG. Pour les cadres OWASP, MCP et la supply chain IA, voir aussi le module IA du parcours DevSecOps : ce module insiste sur l'exploitation et la confidentialité.
 
+## 8.0 Comprendre les concepts
+
+La sécurité d'un système d'IA commence par un **modèle de menace** : quels actifs (données, modèle, clés, décisions), quels acteurs (utilisateur, contenu externe, fournisseur, insider), quelles entrées (prompts, documents, résultats d'outils) et quels effets de bord (réseau, fichiers, argent, réputation). Les risques ne sont pas seulement techniques : fuite de données personnelles, biais discriminant, décisions non expliquées, dépendance à un fournisseur et conformité réglementaire en font partie.
+
+Les attaques classiques sont **injection de prompt** (directe ou indirecte via un document, un ticket, une page web), **empoisonnement** de données ou d'index, **fuite d'informations** sensibles, **extraction de modèle**, **abus d'outils** et **confusion d'identité** entre utilisateur, agent et service. Les défenses sont architecturales : séparer les données non fiables, limiter les outils et les droits, valider les sorties dans du code, isoler les index par tenant, ne jamais mettre de secrets dans un prompt, surveiller les accès et les coûts, et prévoir une réponse à incident.
+
+Pour le **RAG**, le contrôle d'accès doit être appliqué avant la récupération : un document ne doit pas être récupéré si l'utilisateur n'a pas le droit de le lire, même si le modèle ne voit que des extraits. Les journaux et traces peuvent contenir des données sensibles : il faut les minimiser, les chiffrer et les purger. Enfin, la **conformité** (AI Act, RGPD, ISO/IEC 42001, NIST AI RMF) demande de documenter les finalités, les risques, les contrôles et les preuves. Le module propose une démarche de threat modeling et des tests concrets pour les défenses.
+
 ## 8.1 Modèle de menace d'un système d'IA
 
 Commencez par les **actifs** : données d'entraînement, documents indexés, embeddings, prompts, poids du modèle, secrets et jetons, outils et permissions, sorties et décisions, journaux, modèles voisins et fournisseurs. Puis les **acteurs** : utilisateur malveillant, utilisateur légitime induit en erreur, contenu externe manipulé (page, ticket, log, email), fournisseur ou dépendance compromise, initié, adversaire qui empoisonne le corpus. Les **frontières de confiance** sont : entrée utilisateur → application, document récupéré → contexte modèle, sortie modèle → code/outil, agent → systèmes internes, service → fournisseur externe. Presque toutes les attaques traversent une de ces frontières.

@@ -334,6 +334,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
 <li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
 <li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
@@ -347,6 +348,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
 <li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
 <li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
@@ -358,6 +360,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 3 — Gestion avancée du trafic</a>
 <ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
 <li><a href="#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
 <li><a href="#33-egress-gateways">3.3 Egress gateways</a></li>
@@ -368,6 +371,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Sécurité réseau et politiques</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
 <li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
 <li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
@@ -380,6 +384,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Observabilité réseau</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
 <li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
 <li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
@@ -452,7 +457,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 — Gestion avancée du trafic</span></p>
 <h1 id="module-3-gestion-avancee-du-trafic">Module 3 — Gestion avancée du trafic</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
 <li><a href="#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
 <li><a href="#33-egress-gateways">3.3 Egress gateways</a></li>
 <li><a href="#34-multi-cluster-decouverte-et-equilibrage">3.4 Multi-cluster : découverte et équilibrage</a></li>
@@ -460,6 +466,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#36-quiz">3.6 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 <strong>Prérequis</strong> : modules 1 et 2, notions BGP, HTTP, TLS.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p>Les charges modernes, notamment l'inférence <strong>LLM</strong>, ne se comportent pas comme du HTTP court. Une requête peut durer plusieurs minutes et être <strong>streamée</strong> (SSE, HTTP/2, gRPC) ; le temps jusqu'au premier token (<strong>TTFT</strong>) dépend du prefill, de la file d'attente et du routage, tandis que le temps par token (<strong>TPOT</strong>) dépend du GPU, de la mémoire et du réseau. Un proxy qui bufferise la réponse, applique un timeout web de 60 secondes ou réessaie automatiquement une requête coûteuse peut dégrader l'expérience ou multiplier la facture sans afficher d'erreur explicite.</p>
+<p>Le routage doit donc être conscient de la <strong>session</strong>, du <strong>cache</strong> (préfixe ou KV cache) et de la charge : envoyer une conversation au même backend peut améliorer le cache hit mais concentrer le trafic et compliquer le basculement ; répartir uniformément peut recalculer le préfixe à chaque fois. Les algorithmes de type least-request, power-of-two choices, les limites de concurrence et les files bornées sont des contrôles de trafic, pas de simples optimisations.</p>
+<p>Au niveau infrastructure, <strong>BGP</strong> permet d'annoncer des routes de Pods ou de Services à un réseau L3 sous-jacent (Calico, Cilium, MetalLB, routeurs), l'<strong>egress gateway</strong> centralise et contrôle les sorties, et les solutions <strong>multi-cluster</strong> (MCS, Cluster Mesh, Submariner) relient des clusters sans exposer tout le réseau. Chaque mécanisme a un mode de défaillance : boucle de routage, route non annoncée, NAT asymétrique, MTU, DNS inter-cluster. Le module aide à choisir la solution selon le besoin (performance, isolation, conformité) et à vérifier le trafic réel.</p>
 <h2 id="31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</h2>
 <p>Les charges d'inférence LLM se distinguent du HTTP classique par plusieurs traits : requêtes longues et <strong>streamées</strong> (SSE, HTTP/2, gRPC), <strong>TTFT</strong> (time to first token) critique pour la perception utilisateur, <strong>TPOT</strong> (time per output token) sensible au débit de sortie, très gros payloads (prompts, embeddings, images), connexions persistantes, et une <strong>mémoire KV cache</strong> coûteuse qui rend le routage « au hasard » sous-optimal.</p>
 <p>Pour un ingénieur réseau, la différence tient au découpage temporel d'une requête. Le serveur d'inférence reçoit le prompt, exécute une phase de <strong>prefill</strong> qui traite tous les tokens d'entrée et remplit le KV cache, puis génère les tokens de sortie un par un (phase de <strong>decode</strong>). Le TTFT mesure l'attente jusqu'au premier token : il inclut la file d'attente dans le proxy ou le serveur, le temps de prefill et le trajet réseau initial. Le TPOT mesure le rythme entre deux tokens : il dépend du débit du GPU, de la bande passante mémoire et du réseau si les tokens traversent plusieurs sauts. Une requête peut donc avoir un excellent TTFB et un très mauvais temps total, ou l'inverse. Le streaming (SSE, HTTP/2, gRPC) change aussi la forme du trafic : une réponse de plusieurs minutes reste une seule connexion persistante, et le proxy doit transmettre chaque chunk dès qu'il arrive. Un équilibreur qui raisonne en requêtes HTTP classiques, avec un timeout court ou une mise en tampon, casse ce comportement sans afficher d'erreur explicite. Enfin, la taille des prompts et des réponses rend la MTU, la compression et la mémoire des proxys significatives : un buffer qui retient une réponse entière peut coûter des gigaoctets sur un pool de requêtes concurrentes.</p>

@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 1-4 · **TP associé** : TP 5.
 
+## 5.0 Comprendre les concepts
+
+Comprendre la performance en Rust commence par le **layout mémoire** : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. `Vec<T>` et `String` possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. `Cow<'a, T>` représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et `&str` sont des vues sans propriété, utiles pour éviter des copies.
+
+Les **itérateurs** sont une abstraction à coût nul dans le bon cas : le compilateur peut les transformer en boucles optimisées, mais la chaîne d'adaptateurs et les closures capturent parfois plus que prévu. `Box<dyn Trait>` entraîne une allocation et une indirection ; `enum` ou génériques peuvent l'éviter. La **zéro-copie** consiste à prêter des vues sur un buffer plutôt qu'à allouer de nouvelles chaînes, à condition de maîtriser les lifetimes et la durée de vie du buffer source.
+
+Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allocations, cache misses, tailles de structures, contention, latence de queue. Les benchmarks reproductibles comparent des distributions et non une seule moyenne ; les microbenchmarks doivent être isolés des optimisations trop agressives et vérifiés en assembleur ou avec `perf`. Enfin, les contraintes systèmes (alignement, `no_std`, absence d'allocateur, ABI) changent les choix : le module montre comment mesurer le coût réel plutôt que de croire qu'une abstraction Rust est gratuite par principe.
+
 ## 5.1 Layout et coût des types
 
 - **`#[repr(Rust)]`** (par défaut) : le compilateur peut réordonner les champs pour réduire le padding ; ne vous en servez pas pour l'ABI/FFI. **`#[repr(C)]`** pour l'interopérabilité C, **`#[repr(transparent)]`** pour un newtype sans surcoût, **`#[repr(u8)]`** etc. pour les enums à discriminant contrôlé.

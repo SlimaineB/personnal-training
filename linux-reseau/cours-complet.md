@@ -47,6 +47,14 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 **Durée** : 4 h · **Prérequis** : savoir se déplacer en shell et utiliser `grep`, `less`, `ps` · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+Un fichier n'est pas son nom : le nom est une entrée dans un répertoire qui pointe vers un **inode**, et l'inode contient les métadonnées, les permissions et les pointeurs vers les blocs de données. Un **lien physique** est un second nom vers le même inode ; un **lien symbolique** est un fichier qui contient un chemin, donc une indirection qui peut devenir pendante. Un processus ouvert possède des **descripteurs de fichiers** qui désignent des objets (fichier, socket, pipe) indépendamment du nom : supprimer un fichier encore ouvert libère l'inode seulement quand le dernier descripteur est fermé. Ces distinctions expliquent les énigmes classiques de disque plein, de fichiers « disparus » et de permissions.
+
+Les permissions POSIX combinent utilisateur, groupe et autres, avec des bits spéciaux (`setuid`, `setgid`, sticky). Les **ACL** ajoutent des permissions fines pour des utilisateurs ou groupes supplémentaires, et l'**umask** détermine les permissions par défaut des fichiers créés. Un processus hérite de l'identité et des descripteurs de son parent ; les **signaux** sont des notifications asynchrones, et les **sessions**/groupes de processus organisent le contrôle du terminal et des jobs.
+
+**systemd** modélise les services comme des unités avec des dépendances, des redémarrages, des limites et des journaux. Comprendre le cycle de vie d'un service (unités, `ExecStart`, `Restart`, cgroup, `journal`) permet de diagnostiquer un service mort, un redémarrage en boucle ou un processus orphelin. Le module relie ces mécanismes aux commandes d'observation et aux pièges de permissions, de descripteurs et de signaux.
+
 ## 1.1 Le fichier n'est pas le nom : inode, liens et descripteurs
 
 Un nom de fichier pointe vers une entrée de répertoire qui référence un **inode**. L'inode contient les métadonnées (type, propriétaire, groupe, permissions, taille, dates, blocs) et les pointeurs vers les données ; le nom n'est qu'un chemin d'accès. Deux noms peuvent pointer vers le même inode (lien physique), alors qu'un lien symbolique est un fichier distinct contenant un chemin texte.
@@ -265,6 +273,14 @@ ps -T -p $PID -o pid,tid,stat,wchan:24,comm
 
 **Durée** : 4 h · **Prérequis** : module 1, droits `sudo` sur une VM de test.
 
+## 2.0 Comprendre les concepts
+
+Sur Linux, root n'est pas un simple booléen : c'est un UID avec des **capabilities** qui découpent ses pouvoirs (administrer le réseau, monter un système de fichiers, tracer un processus, etc.). Un processus peut être root sans posséder toutes les capabilities, et un processus non root peut en recevoir certaines. Les **LSM** (SELinux, AppArmor) ajoutent une politique obligatoire par dessus les permissions classiques. Réduire les privilèges consiste donc à baisser les UID, retirer les capabilities inutiles, restreindre `sudo` à des commandes précises et appliquer un profil LSM.
+
+Un **namespace** isole ce qu'un processus voit : PID, réseau, montages, noms d'hôtes, IPC, utilisateurs. Un **cgroup** contrôle ce qu'il consomme : CPU, mémoire, I/O, nombre de processus. Les deux sont complémentaires et souvent confondus : un conteneur est un processus avec des namespaces, des cgroups, un système de fichiers et des capabilities limitées, pas une machine virtuelle. Les **user namespaces** permettent même de mapper un UID non privilégié de l'hôte vers root à l'intérieur du namespace, ce qui réduit le risque mais ne supprime pas les surfaces d'attaque du noyau.
+
+`sudo` et la délégation doivent être pensés comme des contrats : qui peut lancer quoi, sous quelle identité, avec quelles variables d'environnement et quels fichiers ? Une règle `NOPASSWD: ALL` ou un binaire modifiable par l'utilisateur annulent la protection. Le module montre comment cartographier les privilèges réels d'un processus, d'un conteneur ou d'un utilisateur, puis comment les réduire sans casser le service.
+
 ## 2.1 Root n'est plus un booléen : UID, capabilities et LSM
 
 Sur Linux, l'UID 0 contourne de nombreuses vérifications de permissions, mais les opérations sensibles sont découpées en **capabilities**. `CAP_NET_BIND_SERVICE` permet d'écouter sous le port 1024, `CAP_NET_RAW` d'ouvrir une socket brute (ping, tcpdump), `CAP_SYS_ADMIN` ouvre presque tout (montages, namespaces, administration système), `CAP_SYS_PTRACE` permet de lire la mémoire d'autres processus. Un processus root possède toutes les capabilities de son espace de noms ; un processus non root n'en possède aucune par défaut, sauf celles attachées à son binaire (`setcap`) ou héritées.
@@ -412,6 +428,14 @@ getpcaps $(systemctl show -p MainPID --value mon-app.service)
 > - Mesurer les I/O avec `iostat`, `vmstat`, `iotop`, `fio` et diagnostiquer un disque saturé.
 
 **Durée** : 3 h 30 · **Prérequis** : module 1 · **TP associé** : TP 2.
+
+## 3.0 Comprendre les concepts
+
+Un **périphérique bloc** expose des blocs adressables ; un **système de fichiers** organise ces blocs en fichiers, répertoires, inodes et métadonnées. Entre les deux, il peut y avoir du RAID, du LVM, du chiffrement, du cache ou un loop device. **Monter** un système de fichiers consiste à l'attacher à un point de montage de l'arborescence ; les options de montage (`ro`, `noatime`, `nosuid`, `nodev`, `noexec`, tailles de journal) changent le comportement et la sécurité. Un système de fichiers monté « sale » ou non démonté proprement peut nécessiter une vérification avant d'être utilisé.
+
+Le chemin d'une écriture passe par le **page cache**, puis par le **writeback** vers le stockage. `fsync`/`fdatasync` forcent la durabilité ; `sync` vide les tampons ; un crash avant le writeback peut perdre des données si l'application n'a pas synchronisé ce qu'elle considérait comme durable. Les fichiers **sparse** réservent de l'espace logique sans allouer tous les blocs physiques ; les **inodes** peuvent manquer avant l'espace disque, et un fichier supprimé mais encore ouvert continue d'occuper de l'espace.
+
+Les I/O se mesurent avec la latence, le débit, les IOPS, la taille des requêtes, la profondeur de file et l'utilisation du stockage. `iostat`, `vmstat`, `iotop`, `/proc/diskstats` et `blktrace`/`bpftrace` donnent des vues complémentaires. Le module apprend à distinguer un problème de capacité, de fragmentation, de saturation, de journalisation ou de latence applicative, et à choisir les options de montage et de système de fichiers en fonction du besoin réel.
 
 ## 3.1 Du périphérique bloc au système de fichiers
 
@@ -600,6 +624,14 @@ rm -f /tmp/linux-lab.img
 
 **Durée** : 4 h · **Prérequis** : modules 1 et 2, notions d'adressage IP · **TP associé** : TP 3.
 
+## 4.0 Comprendre les concepts
+
+Le réseau Linux s'organise en couches : une **interface** porte une adresse et des routes ; le voisinage (ARP en IPv4, NDP en IPv6) associe une adresse IP à une adresse MAC ; la table de routage choisit le prochain saut ; le forwarding transmet les paquets entre interfaces. Une route par défaut ne s'applique que si aucune route plus spécifique ne correspond ; les métriques, les tables multiples et les règles de politique permettent de router selon la source, le type de service ou l'interface.
+
+Un **namespace réseau** isole interfaces, routes, voisinage, sockets et règles ; une paire **veth** est un câble virtuel entre deux namespaces ; un **bridge** relie plusieurs ports en L2 et apprend les MAC. Un conteneur ou une VM repose souvent sur ces primitives : l'interface du conteneur est une extrémité du veth, l'autre est rattachée au bridge ou au datapath du CNI. Comprendre ce montage permet de lire `ip addr`, `ip route`, `ip neigh`, `bridge fdb` et `conntrack` sans mélanger les couches.
+
+Le diagnostic doit suivre le paquet : quelle interface, quelle source, quelle destination, quelle route, quelle passerelle, quel voisin, quel NAT, quel filtrage ? Une route absente, un `rp_filter` strict, un forwarding désactivé, un MTU trop grand ou un bridge sans adresse de passerelle expliquent la plupart des pannes. Le module construit un laboratoire avec network namespaces et montre comment reproduire, observer et corriger un chemin réseau de bout en bout.
+
 ## 4.1 Interfaces, adresses et voisinage
 
 Le noyau Linux représente chaque interface par un objet `net_device` : `lo`, `eth0`, `ens3`, `veth...`, `br...`, `vxlan...`, `tun...`. Une interface peut être `UP` (administrativement activée) et `LOWER_UP` (support/carrier présent). Elle peut porter plusieurs adresses, IPv4 et IPv6, des routes, des règles de filtrage et des files d'attente.
@@ -774,6 +806,14 @@ sudo ip link del br-b || true
 
 **Durée** : 4 h 30 · **Prérequis** : module 4 · **TP associé** : TP 4.
 
+## 5.0 Comprendre les concepts
+
+Un **socket** est l'interface entre un processus et la pile réseau : il abstrait un flux ou un datagramme et permet au noyau de gérer la fiabilité, l'ordre, le contrôle de flux et la congestion. **TCP** établit une connexion par un triple handshake, numérote les octets, acquitte les réceptions, retransmet les segments perdus et adapte son débit via le contrôle de congestion. **UDP** ne fournit ni connexion ni fiabilité : il est léger et adapté aux usages qui gèrent eux-mêmes pertes et latence (DNS, streaming, QUIC).
+
+Le comportement de TCP dépend de nombreux états et paramètres : fenêtre de réception, fenêtre de congestion, buffers, **MTU/MSS**, algorithme de congestion (CUBIC, BBR), retransmissions, SACK, keepalive, backlog d'écoute, `TIME_WAIT`. Un serveur qui accepte trop lentement remplit son backlog ; une application qui ne lit pas assez vite remplit le buffer de réception et finit par faire baisser la fenêtre ; un MTU mal découvert provoque des paquets perdus ou fragmentés ; un `TIME_WAIT` massif peut épuiser les ports éphémères.
+
+Les outils `ss`, `nstat`, `/proc/net/snmp`, `tcpdump` et `perf` permettent de relier les symptômes (latence, retransmissions, connexions refusées, débits faibles) à un mécanisme. Il faut distinguer une perte réseau d'une lenteur applicative, et une saturation de débit d'une latence de file. Le module propose une démarche : identifier le flux, lire les états et compteurs, capturer un échantillon, puis modifier un paramètre à la fois en mesurant l'effet.
+
 ## 5.1 Du `socket()` au paquet : le chemin complet
 
 Une application crée une socket (`socket()`), l'attache à une adresse et un port (`bind()`), écoute (`listen()`) ou se connecte (`connect()`). Le noyau gère deux files par socket TCP : la **receive queue** (données reçues, non encore lues par l'application) et la **send queue** (données écrites, non encore acquittées ou non encore envoyées). Un `send()` peut donc réussir alors que l'application distante n'a rien lu : les octets sont dans le socket buffer et la fenêtre TCP.
@@ -923,6 +963,14 @@ sudo tcpdump -ni lo -w /tmp/tcp-9000.pcap 'tcp port 9000'
 
 **Durée** : 4 h · **Prérequis** : module 5 · **Atelier inclus**.
 
+## 6.0 Comprendre les concepts
+
+Le **DNS** est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur **TTL**. Sur Linux, `/etc/resolv.conf`, `nsswitch.conf` et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; `ndots`, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.
+
+**TLS** fournit confidentialité, intégrité et authentification du serveur via un certificat et une chaîne de confiance (CA racine, intermédiaires, nom, dates, usages). Le handshake négocie version, suites cryptographiques et clés de session ; **mTLS** ajoute l'authentification du client. Les erreurs classiques viennent d'une chaîne incomplète, d'un nom différent (SNI, SAN), d'une horloge décalée ou d'une révocation non vérifiée. TLS ne protège que le transport : il ne remplace pas l'autorisation applicative.
+
+**HTTP** ajoute méthodes, en-têtes, statuts, corps, keep-alive, compression et versions (HTTP/1.1, HTTP/2, HTTP/3/QUIC). Un proxy ou un load balancer peut modifier les timeouts, la taille des en-têtes, le buffering et la réutilisation de connexions. Le diagnostic doit suivre l'ordre : résolution DNS, connectivité TCP, handshake TLS, requête HTTP, réponse et temps par étape. Le module montre comment utiliser `dig`, `curl`, `openssl` et les journaux pour localiser précisément la couche fautive.
+
 ## 6.1 La résolution de noms sur Linux
 
 Une application appelle `getaddrinfo()`. La glibc consulte `nsswitch.conf` (`hosts: files dns myhostname` selon la distribution), puis `/etc/hosts`, puis les résolveurs de `/etc/resolv.conf`. Avec `systemd-resolved`, `resolv.conf` pointe souvent vers `127.0.0.53` et le résolveur gère cache, DNS par lien et `resolvectl`. Un conteneur ou un service peut avoir un `resolv.conf` différent : vérifiez toujours celui du processus (`/proc/<pid>/root/etc/resolv.conf`) et pas seulement celui de votre shell.
@@ -1055,6 +1103,14 @@ curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_
 > - Diagnostiquer un flux bloqué sans vider le ruleset de production.
 
 **Durée** : 4 h 30 · **Prérequis** : modules 4 et 5 · **TP associé** : TP 5.
+
+## 7.0 Comprendre les concepts
+
+**Netfilter** est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. **nftables** est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.
+
+Le suivi de connexion (**conntrack**) enregistre l'état des flux (nouveau, établi, lié, invalide) et permet des règles stateful : autoriser les réponses d'une connexion sortante sans ouvrir tous les ports. **NAT** source réécrit l'adresse de sortie (masquerade), NAT destination redirige vers un service interne, et le port forwarding combine les deux. Le NAT dépend de conntrack et de l'ordre des hooks : une règle mal placée ou un paquet asymétrique peut casser une connexion.
+
+Un pare-feu utile combine une politique par défaut restrictive, des règles explicites pour les services nécessaires, du rate limiting, de la journalisation et une procédure de test. Les tables et ensembles nftables permettent de traiter de grands ensembles d'adresses ou de ports efficacement, mais la lisibilité et la réversibilité comptent : une règle appliquée à chaud peut couper l'accès d'administration. Le module montre comment lire les règles réellement chargées, suivre conntrack et diagnostiquer un paquet bloqué sans désactiver tout le filtrage.
 
 ## 7.1 Netfilter et nftables : le modèle
 
@@ -1290,6 +1346,14 @@ rm -f /tmp/http-lab.log /tmp/lab.nft
 
 **Durée** : 3 h 30 · **Prérequis** : modules 4, 5 et 6 · **Atelier inclus**.
 
+## 8.0 Comprendre les concepts
+
+Capturer des paquets, c'est choisir un **point d'observation** : quelle interface, quel namespace, quel hook, avec quel filtre et quel horodatage. Un paquet vu sur `eth0` côté hôte n'est pas forcément le même que celui vu dans le namespace du conteneur, et une capture sur un bridge ou un tunnel montre une encapsulation différente. La **promiscuité** permet de voir le trafic qui ne vous est pas destiné sur un segment, mais elle ne garantit pas de voir tout le trafic dans un réseau commuté ou encapsulé.
+
+Une capture est une chronologie de paquets, pas une explication. Il faut lire les couches : Ethernet, IP, TCP/UDP, DNS, TLS (sans déchiffrer le contenu), et reconnaître les symptômes (retransmissions, dup ACK, zero window, RST, ICMP unreachable, fragmentation, MTU). Les filtres de capture BPF réduisent le volume, mais un filtre trop étroit peut masquer la cause ; les fichiers **pcap** avec rotation et taille bornée évitent de remplir le disque, et les horodatages doivent être comparés avec la même base de temps.
+
+La capture se combine avec d'autres preuves : sockets (`ss`), conntrack, routes, voisinage, journaux applicatifs, traces et compteurs noyau. L'analyse doit respecter la confidentialité et le cadre légal : une capture peut contenir des données personnelles ou des secrets ; chiffrez-la, limitez sa rétention et contrôlez l'accès. Le module entraîne à formuler une hypothèse, capturer au bon endroit, lire la preuve et distinguer un problème réseau d'un problème applicatif.
+
 ## 8.1 Capturer proprement avec tcpdump
 
 `tcpdump` utilise libpcap et un filtre BPF compilé dans le noyau pour ne remonter que les paquets utiles. Les options essentielles :
@@ -1428,6 +1492,14 @@ sudo tc qdisc del dev lo root 2>/dev/null || true
 > - Mener un test de charge reproductible et distinguer bande passante, latence, pertes et CPU.
 
 **Durée** : 4 h · **Prérequis** : modules 5, 8 et notions de performance Linux · **Atelier inclus**.
+
+## 9.0 Comprendre les concepts
+
+La performance réseau se raisonne comme un **chemin** : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.
+
+Les **interruptions** et le **polling** déterminent comment les paquets rejoignent le CPU : coalescence, RSS/RPS/RFS/XPS, affinité des IRQ, `napi`, `busy polling` et `SO_BUSY_POLL` échangent du CPU contre de la latence de réveil. Les **offloads** (checksum, TSO/GSO, GRO) réduisent le coût CPU mais peuvent fausser une capture ou compliquer le diagnostic. Les files `qdisc` (fq, fq_codel, pfifo_fast), les buffers `tcp_rmem`/`tcp_wmem`, la taille des rings et les paramètres de congestion ont des effets différents sur le débit et sur la queue de latence.
+
+La méthode compte plus que les réglages : définir la charge, mesurer avant/après avec des outils fiables (`iperf3`, `wrk`, `perf`, `ss`, `nstat`, `ethtool -S`), changer une variable, vérifier la stabilité et documenter. Le tuning n'est pas une liste de `sysctl` à copier : c'est un arbitrage entre sécurité, stabilité, débit, latence et coût CPU. Le module montre comment construire un profil de performance reproductible et reconnaître les réglages qui aident réellement.
 
 ## 9.1 Où passe le temps d'un paquet
 
@@ -1588,6 +1660,14 @@ rm -rf /tmp/perf-www /tmp/perf-http.log
 > - Mettre en place une hygiène d'audit durable : journal persistant, rétention, alertes, changements tracés.
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 9 · **TP associé** : TP 6.
+
+## 10.0 Comprendre les concepts
+
+**Auditer** consiste à enregistrer des événements de sécurité de façon fiable et exploitable ; **observer** consiste à mesurer l'état du système ; **répondre à un incident** consiste à détecter, qualifier, contenir, éradiquer, récupérer et apprendre. Les trois se complètent : `auditd` peut tracer les appels système et les accès aux fichiers, `journald` collecte les journaux, les métriques montrent les anomalies, et les journaux réseau/application donnent le contexte. Il faut savoir quel événement est enregistré, où, avec quel horodatage et quelle rétention.
+
+Une piste d'audit utile est **intègre** : les journaux sont exportés hors de la machine compromise, protégés en écriture, horodatés et corrélés par un identifiant de requête ou de session. `auditd` a un coût et peut manquer des événements si les règles sont trop larges ; il faut cibler les fichiers sensibles, les exécutions, les changements de privilèges et les appels réseau pertinents. Une alerte sans procédure est du bruit : chaque règle doit avoir un propriétaire, un seuil et une action.
+
+Un incident suit un cycle : préparation, détection, confinement, collecte de preuves, éradication, restauration, postmortem. Les preuves doivent être collectées avant de redémarrer ou de nettoyer (mémoire, disque, processus, connexions, journaux), avec une chaîne de conservation. Le postmortem sans blâme identifie les causes systémiques et les actions correctives, pas seulement le coupable. Le module entraîne à un exercice complet : détecter une compromission simulée, préserver les preuves, contenir et rédiger un rapport exploitable.
 
 ## 10.1 Que collecter et dans quel ordre
 

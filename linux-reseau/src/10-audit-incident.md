@@ -9,6 +9,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 9 · **TP associé** : TP 6.
 
+## 10.0 Comprendre les concepts
+
+**Auditer** consiste à enregistrer des événements de sécurité de façon fiable et exploitable ; **observer** consiste à mesurer l'état du système ; **répondre à un incident** consiste à détecter, qualifier, contenir, éradiquer, récupérer et apprendre. Les trois se complètent : `auditd` peut tracer les appels système et les accès aux fichiers, `journald` collecte les journaux, les métriques montrent les anomalies, et les journaux réseau/application donnent le contexte. Il faut savoir quel événement est enregistré, où, avec quel horodatage et quelle rétention.
+
+Une piste d'audit utile est **intègre** : les journaux sont exportés hors de la machine compromise, protégés en écriture, horodatés et corrélés par un identifiant de requête ou de session. `auditd` a un coût et peut manquer des événements si les règles sont trop larges ; il faut cibler les fichiers sensibles, les exécutions, les changements de privilèges et les appels réseau pertinents. Une alerte sans procédure est du bruit : chaque règle doit avoir un propriétaire, un seuil et une action.
+
+Un incident suit un cycle : préparation, détection, confinement, collecte de preuves, éradication, restauration, postmortem. Les preuves doivent être collectées avant de redémarrer ou de nettoyer (mémoire, disque, processus, connexions, journaux), avec une chaîne de conservation. Le postmortem sans blâme identifie les causes systémiques et les actions correctives, pas seulement le coupable. Le module entraîne à un exercice complet : détecter une compromission simulée, préserver les preuves, contenir et rédiger un rapport exploitable.
+
 ## 10.1 Que collecter et dans quel ordre
 
 En réponse à incident, l'ordre de volatilité guide la collecte : registres CPU, mémoire, état réseau, processus, fichiers temporaires, disque, logs, sauvegardes. Un redémarrage ou un `kill -9` prématuré détruit des preuves ; un `nft flush ruleset` peut rouvrir une porte ou effacer des compteurs. **Isolez d'abord** (réseau, compte, conteneur), **capturez ensuite** ce qui risque de disparaître, puis **analysez**.

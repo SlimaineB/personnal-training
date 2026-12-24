@@ -46,6 +46,14 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 **Durée** : 4 h · **Prérequis** : programmation systèmes · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+L'**ownership** répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur **déplace** cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types `Copy` (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, `clone()` rend la copie explicite et visible dans le code.
+
+Un **emprunt** (`&T` ou `&mut T`) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une **lifetime** n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.
+
+Le réflexe utile est de voir les erreurs du borrow checker comme des questions de **conception** : qui doit posséder cette donnée ? Combien de temps ? L'appelant a-t-il besoin de la valeur après l'appel ? Faut-il emprunter, cloner, partager avec `Rc`/`Arc` ou utiliser un indice ? Le module construit ce modèle mental avant d'aborder les lifetimes explicites et les structs emprunteuses.
+
 ## 1.1 Propriété, move et drop
 
 En Rust, chaque valeur a un **propriétaire** unique. Quand le propriétaire sort de portée, la valeur est libérée (drop). Une affectation ou un passage par valeur **déplace** (move) la propriété, sauf pour les types `Copy` (entiers, bool, char, références partagées, tuples/tableaux de types `Copy`). Après un move, l'ancienne variable ne peut plus être utilisée : le compilateur le vérifie, ce qui empêche les doubles libérations, les pointeurs pendants et les utilisations après libération.
@@ -262,6 +270,14 @@ enum Token<'a> {
 
 **Durée** : 4 h · **Prérequis** : Module 1 · **TP associé** : TP 2.
 
+## 2.0 Comprendre les concepts
+
+Un **trait** est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le **dispatch statique** (génériques, `impl Trait`) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (**monomorphisation**), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le **dispatch dynamique** (`dyn Trait`, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.
+
+`Result<T, E>` et `Option<T>` expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. `panic!` est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (`thiserror`, `anyhow`), conversion via `From` pour éviter les correspondances répétitives.
+
+Le module relie ainsi trois choix : **abstraction** (générique, dynamique ou enum), **coût** (taille du binaire, temps de compilation, indirection) et **contrat d'erreur** (ce que l'appelant doit savoir). Un bon design rend les cas d'erreur explicites et garde les frontières nettes entre logique métier, I/O et présentation.
+
 ## 2.1 Généricité et monomorphisation
 
 Les génériques en Rust sont compilés par **monomorphisation** : chaque utilisation concrète (`Vec<u32>`, `Vec<String>`, `foo::<MyType>`) génère une version spécialisée du code. Avantages : pas de coût d'indirection, inlining et optimisations inter-types possibles. Inconvénients : augmentation de la taille du binaire (code bloat), compilation plus lente, et impossibilité de stocker des types différents dans une même collection sans `enum` ou `dyn Trait`.
@@ -431,6 +447,14 @@ enum Session {
 
 **Durée** : 4 h · **Prérequis** : Modules 1-2 · **TP associé** : TP 3.
 
+## 3.0 Comprendre les concepts
+
+La concurrence en Rust repose sur une distinction entre **data race** (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et **race condition** (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits `Send` (transférable entre threads) et `Sync` (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un `Mutex` protège l'accès, pas la cohérence métier de la séquence d'opérations.
+
+Les outils correspondent à des modèles différents. Un **canal** transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un **Mutex** protège une section critique et bloque les autres threads ; un **RwLock** autorise plusieurs lecteurs ou un seul écrivain ; les **atomics** permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (`Relaxed`, `Acquire`, `Release`, `SeqCst`) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la **contention**, les réveils et le temps passé sous verrou.
+
+Les threads natifs, les threads scopés, Rayon et les runtimes asynchrones répondent à des besoins différents. Le module insiste sur la conception : préférer l'immutabilité et le passage de messages, découper par clé, éviter de tenir un verrou pendant une I/O ou un appel inconnu, mesurer le débit et la latence de queue. Une implémentation sans verrou n'est pas automatiquement plus rapide : elle est souvent plus complexe et doit être prouvée par des tests, Miri, sanitizers et benchmarks.
+
 ## 3.1 `Send`, `Sync` et le modèle de propriété
 
 - **`Send`** : un type peut être transféré entre threads (propriété déplacée). La plupart des types possèdent leurs données sont `Send` ; `Rc<T>`, les raw pointers et certains handles ne le sont pas.
@@ -553,6 +577,14 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 > - Réaliser le TP 4 : un serveur TCP line-based avec limites, timeouts et instrumentation.
 
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 4.
+
+## 4.0 Comprendre les concepts
+
+Un `Future` n'est pas une tâche qui tourne en arrière-plan : c'est une **machine à états** qui ne fait rien tant qu'on ne la poll pas. Le runtime (Tokio, async-std, smol, etc.) appelle `poll()` sur les futures prêts, et le future enregistre un **Waker** pour être réveillé lorsqu'une ressource (socket, timer, canal) devient prête. Cette coopération signifie qu'un future qui bloque le thread (calcul long, I/O bloquante, verrou tenu longtemps) empêche les autres tâches du même runtime d'avancer : il faut déléguer à `spawn_blocking` ou à un pool dédié.
+
+`async` décrit donc un **modèle d'exécution**, pas seulement une syntaxe. Le runtime fournit un ordonnanceur, des timers, des I/O non bloquantes et parfois plusieurs threads de travail ; spawner une tâche crée une unité indépendante que l'on peut annuler, attendre ou abandonner. L'**annulation** en Rust est coopérative et se produit quand un future est abandonné : toute opération partiellement commencée doit être conçue pour être interrompue sans laisser d'état incohérent (utiliser `select!` avec prudence, fermer les ressources dans `Drop`, éviter les effets de bord non idempotents).
+
+Enfin, l'asynchrone ne supprime pas la **backpressure** : si un producteur va plus vite que le consommateur, les buffers et les canaux grossissent jusqu'à épuiser la mémoire. Les canaux bornés, les sémaphores, les limites de concurrence et les timeouts font partie du contrat. Le module aide à choisir entre threads, async et parallélisme CPU (Rayon), et à mesurer ce que l'on gagne réellement.
 
 ## 4.1 Ce qu'est un `Future`
 
@@ -692,6 +724,14 @@ Un serveur async sans limites peut accepter des milliers de connexions, accumule
 
 **Durée** : 4 h · **Prérequis** : Modules 1-4 · **TP associé** : TP 5.
 
+## 5.0 Comprendre les concepts
+
+Comprendre la performance en Rust commence par le **layout mémoire** : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. `Vec<T>` et `String` possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. `Cow<'a, T>` représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et `&str` sont des vues sans propriété, utiles pour éviter des copies.
+
+Les **itérateurs** sont une abstraction à coût nul dans le bon cas : le compilateur peut les transformer en boucles optimisées, mais la chaîne d'adaptateurs et les closures capturent parfois plus que prévu. `Box<dyn Trait>` entraîne une allocation et une indirection ; `enum` ou génériques peuvent l'éviter. La **zéro-copie** consiste à prêter des vues sur un buffer plutôt qu'à allouer de nouvelles chaînes, à condition de maîtriser les lifetimes et la durée de vie du buffer source.
+
+Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allocations, cache misses, tailles de structures, contention, latence de queue. Les benchmarks reproductibles comparent des distributions et non une seule moyenne ; les microbenchmarks doivent être isolés des optimisations trop agressives et vérifiés en assembleur ou avec `perf`. Enfin, les contraintes systèmes (alignement, `no_std`, absence d'allocateur, ABI) changent les choix : le module montre comment mesurer le coût réel plutôt que de croire qu'une abstraction Rust est gratuite par principe.
+
 ## 5.1 Layout et coût des types
 
 - **`#[repr(Rust)]`** (par défaut) : le compilateur peut réordonner les champs pour réduire le padding ; ne vous en servez pas pour l'ABI/FFI. **`#[repr(C)]`** pour l'interopérabilité C, **`#[repr(transparent)]`** pour un newtype sans surcoût, **`#[repr(u8)]`** etc. pour les enums à discriminant contrôlé.
@@ -822,6 +862,14 @@ Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente
 > - Tester et sécuriser : Miri, ASan/UBSan, fuzzing, revue des invariants et frontières de confiance.
 
 **Durée** : 5 h · **Prérequis** : Modules 1-5.
+
+## 6.0 Comprendre les concepts
+
+`unsafe` ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'**invariants de sûreté**. Un bloc `unsafe` est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.
+
+Les **pointeurs bruts** (`*const T`, `*mut T`) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. **`Pin`** répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. `ManuallyDrop` et `mem::forget` contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.
+
+La **FFI** ajoute une frontière de langage et d'ABI : types `#[repr(C)]`, conventions d'appel, propriété des allocations, codes d'erreur, callbacks qui doivent respecter `UnwindSafe`/pas de panique à travers la frontière, et gestion des threads. Le module recommande de réduire la surface `unsafe` au minimum, d'encapsuler chaque contrat dans une API sûre, et de vérifier avec Miri, sanitizers, tests et fuzzing. Un `unsafe` non testé n'est pas une optimisation, c'est une dette de sécurité.
 
 ## 6.1 Ce que signifie `unsafe`
 
@@ -957,6 +1005,14 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 > - Réaliser l'audit de sécurité d'un projet (lien avec le TP 6).
 
 **Durée** : 4 h · **Prérequis** : Modules 1-6.
+
+## 7.0 Comprendre les concepts
+
+Une application Rust dépend de dizaines ou centaines de crates, chacune avec ses propres dépendances, scripts de build et macros procédurales. La **supply chain** ne se limite donc pas aux vulnérabilités connues : un crate peut être malveillant, un mainteneur peut être compromis, une version peut changer de comportement, et un `build.rs` ou une macro procédurale s'exécute pendant la compilation avec accès au système de fichiers et au réseau selon l'environnement. Le fichier `Cargo.lock` fixe les versions exactes ; encore faut-il l'auditer et le mettre à jour volontairement.
+
+Les outils complètent cette lecture : `cargo audit`/`cargo deny` signalent les avis et les licences, l'analyse de dépendances montre l'arbre, la curation et les délais d'adoption réduisent le risque de typosquatting ou de version piégée, et l'épinglage par hash/commit est utile pour les dépôts critiques. Les tests de sécurité ne suffisent pas : **fuzzing** cherche des crashs et des invariants, Miri/sanitizers cherchent les erreurs mémoire et de concurrence, et les tests de propriétés vérifient des comportements. La cryptographie doit venir de bibliothèques éprouvées, avec des clés gérées hors du code.
+
+Enfin, la chaîne de build fait partie du périmètre : CI, runners, caches, secrets, publication, signatures. Une dépendance compromise dans un job qui détient un jeton de publication peut transformer une bibliothèque en porte d'entrée. Le module relie donc **choix des dépendances**, **outillage de vérification**, **gestion des secrets** et **séparation des identités** dans une même démarche de moindre privilège.
 
 ## 7.1 Menaces sur un projet Rust
 
@@ -1114,6 +1170,14 @@ Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open sour
 > - Réaliser le TP 6 : audit d'un projet Rust réel et plan de remédiation.
 
 **Durée** : 5 h · **Prérequis** : Modules 1-7 · **TP associé** : TP 6.
+
+## 8.0 Comprendre les concepts
+
+Un projet Rust réel se conçoit par **frontières** : quels modules possèdent les données, quels types traversent les couches, où se trouvent les erreurs et comment les tâches communiquent. L'ownership influence l'architecture plus qu'en C++ ou en Java : un buffer réseau peut être prêté à un parseur zéro-copie, mais il faut décider qui le conserve pendant la durée de vie des vues qu'il produit. Les types et les erreurs doivent rendre les états invalides difficiles à représenter, pas seulement compiler.
+
+Le **runtime** et le modèle de concurrence font partie du design. Un serveur Tokio, un pool de threads bloquants, un canal borné et un mécanisme d'annulation doivent être choisis ensemble ; les limites de concurrence et la backpressure évitent qu'un pic de trafic ne se transforme en saturation mémoire. Les erreurs sont catégorisées (erreur utilisateur, dépendance, bug interne) et enrichies à la frontière du service sans exposer de détails sensibles. L'observabilité (logs structurés, métriques, traces) est prévue dès le départ, car elle conditionne le diagnostic en production.
+
+Enfin, un projet se livre : tests unitaires, intégration, propriétés, fuzzing, benchmarks, revue de code, CI, packaging, vérification des dépendances et déploiement progressif. Le module propose une méthode de revue et de conception qui relie **sûreté**, **performance**, **sécurité** et **exploitabilité**. Rust n'est pas un objectif en soi : c'est un ensemble d'outils pour rendre les invariants explicites et vérifiables, y compris après le déploiement.
 
 ## 8.1 Architecture et frontières
 

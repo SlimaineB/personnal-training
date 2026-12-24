@@ -10,6 +10,14 @@
 
 **Durée** : 5 h · **Prérequis** : Modules 1-4 · **TP associé** : TP 5.
 
+## 5.0 Comprendre les concepts
+
+Quand la mémoire manque, le noyau ne « supprime » pas au hasard : il tente d'abord de **réclamer** (*reclaim*) des pages récupérables. Les pages de fichier propres peuvent être jetées, les pages sales doivent être écrites, les pages anonymes peuvent aller dans le swap. Le **swappiness** oriente ce choix, mais il ne décrit pas une quantité de swap : il exprime une préférence relative entre réclamer du file-backed et de l'anonyme. Si la récupération échoue ou coûte trop cher, le noyau peut throttler les allocations ou déclencher l'**OOM killer**.
+
+L'**overcommit** permet d'accepter des allocations virtuelles au-delà de la RAM disponible, en pariant que tout le monde ne touchera pas tout en même temps. Le mode heuristique, le mode strict et le mode « toujours » changent le risque : en mode strict, `malloc` peut échouer plus tôt au lieu de laisser l'OOM tuer plus tard. L'**OOM score** classe les processus à sacrifier selon leur consommation, leur durée de vie et les réglages (`oom_score_adj`). Dans un cgroup, l'OOM peut être local au groupe : le noyau tue un processus du cgroup fautif plutôt que de prendre une victime globale, ce qui est essentiel en multi-tenant.
+
+La **PSI** mesure le temps où les tâches sont bloquées par la pression mémoire (`some`/`full`), ce qui distingue une machine « pleine » d'une machine « lente ». Le module apprend à relier ces signaux : page faults, reclaim, swap, compaction, `memory.events`, OOM et throttling. Le bon réflexe est de prévenir par le dimensionnement et les limites, pas de subir un OOM et de chercher le coupable après coup.
+
 ## 5.1 Ce que fait le noyau quand la mémoire manque
 
 Quand une allocation ne trouve pas de page libre, le noyau tente de **récupérer** (reclaim) des pages :

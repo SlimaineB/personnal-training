@@ -333,6 +333,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
 <li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
@@ -342,6 +343,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
@@ -351,6 +353,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
@@ -360,6 +363,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
 <li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
 <li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
@@ -369,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
 <li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
 <li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
@@ -378,6 +383,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
@@ -386,6 +392,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
 <li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
 <li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
@@ -396,6 +403,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
 <li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
 <li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
@@ -459,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 — Concurrence : threads, canaux, verrous et atomiques</span></p>
 <h1 id="module-3-concurrence-threads-canaux-verrous-et-atomiques">Module 3 — Concurrence : threads, canaux, verrous et atomiques</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
 <li><a href="#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 — Pool de workers avec file bornée</a></li>
@@ -475,6 +484,10 @@ body.drawer-open{overflow:hidden}
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p>La concurrence en Rust repose sur une distinction entre <strong>data race</strong> (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et <strong>race condition</strong> (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits <code>Send</code> (transférable entre threads) et <code>Sync</code> (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un <code>Mutex</code> protège l'accès, pas la cohérence métier de la séquence d'opérations.</p>
+<p>Les outils correspondent à des modèles différents. Un <strong>canal</strong> transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un <strong>Mutex</strong> protège une section critique et bloque les autres threads ; un <strong>RwLock</strong> autorise plusieurs lecteurs ou un seul écrivain ; les <strong>atomics</strong> permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (<code>Relaxed</code>, <code>Acquire</code>, <code>Release</code>, <code>SeqCst</code>) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la <strong>contention</strong>, les réveils et le temps passé sous verrou.</p>
+<p>Les threads natifs, les threads scopés, Rayon et les runtimes asynchrones répondent à des besoins différents. Le module insiste sur la conception : préférer l'immutabilité et le passage de messages, découper par clé, éviter de tenir un verrou pendant une I/O ou un appel inconnu, mesurer le débit et la latence de queue. Une implémentation sans verrou n'est pas automatiquement plus rapide : elle est souvent plus complexe et doit être prouvée par des tests, Miri, sanitizers et benchmarks.</p>
 <h2 id="31-send-sync-et-le-modele-de-propriete">3.1 <code>Send</code>, <code>Sync</code> et le modèle de propriété</h2>
 <ul>
 <li><strong><code>Send</code></strong> : un type peut être transféré entre threads (propriété déplacée). La plupart des types possèdent leurs données sont <code>Send</code> ; <code>Rc&lt;T&gt;</code>, les raw pointers et certains handles ne le sont pas.</li>

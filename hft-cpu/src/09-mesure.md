@@ -11,6 +11,14 @@
 
 **Durée** : 5 h · **Prérequis** : Modules 1-8.
 
+## 9.0 Comprendre les concepts
+
+Mesurer un système, c'est observer un système qui continue de fonctionner : l'instrumentation elle-même consomme des cycles, remplit des caches, prend des verrous ou déclenche des interruptions. Deux stratégies se complètent : le **comptage** (PMU) donne des totaux matériels précis avec peu de perturbation, tandis que l'**échantillonnage** et le **tracing** reconstituent où le temps passe, au prix d'un surcoût et d'une résolution limités. Le bon outil dépend de la question : « combien de cache misses ? », « quelle fonction est chaude ? », « quel événement a précédé ce pic ? ».
+
+L'approche **top-down** (`perf stat --topdown`) classe les cycles en travail utile, mauvaise spéculation, front-end et back-end/mémoire. Elle oriente la recherche avant de descendre dans le code. Les tracepoints, `bpftrace`, `perf record` et les temporisations applicatives donnent ensuite la chronologie. Il faut toujours se demander si la mesure perturbe ce qu'elle mesure : un timer par événement peut coûter plus cher que l'événement ; un log synchrone déplace la queue qu'on cherche à observer.
+
+La méthodologie compte autant que l'outil : définir la question et la métrique, établir une **baseline** sur une charge représentative, ne changer qu'une variable, répéter, comparer les distributions et conserver les conditions de mesure (versions, fréquence, mitigations, topologie). Attention au **coordinated omission** et aux benchmarks en boucle fermée qui sous-estiment les pauses. Enfin, corréler plusieurs sources (PMU, traces, compteurs réseau, journaux) vaut mieux qu'un chiffre unique : une latence élevée est un symptôme, pas une cause.
+
 ## 9.1 Ce qu'on mesure et comment le mesurer
 
 Avant d'ouvrir un profileur, clarifiez la question :

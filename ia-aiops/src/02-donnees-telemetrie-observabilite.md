@@ -10,6 +10,14 @@
 
 **Durée** : 3 h 30 · **Prérequis** : module 1, Linux et HTTP/JSON · **TP associé** : TP 1.
 
+## 2.0 Comprendre les concepts
+
+L'observabilité repose sur des **signaux** : métriques (séries temporelles), logs (événements), traces (parcours distribués) et parfois profils ou événements métier. Une métrique est peu coûteuse à agréger mais perd le détail ; un log garde le contexte mais coûte cher en stockage et en indexation ; une trace relie les étapes d'une requête mais doit être échantillonnée. La qualité et la cohérence de ces signaux comptent plus que leur volume : un mauvais horodatage, un schéma instable ou une étiquette incohérente rendent les analyses fausses.
+
+La **cardinalité** est le nombre de combinaisons d'étiquettes d'une métrique. Mettre `user_id`, `trace_id` ou un chemin d'URL non normalisé dans une métrique peut créer des millions de séries et faire exploser la mémoire et le coût. Il faut choisir des dimensions agrégées (service, endpoint, code, région), stocker le détail dans les logs ou traces, et normaliser les valeurs. Les **labels** d'une trace ou d'un log doivent suivre des conventions (OpenTelemetry, noms de services, environnements) pour permettre la corrélation.
+
+Un pipeline de télémétrie comporte des producteurs, des collecteurs, de l'échantillonnage, du filtrage, du routage et une rétention. La **confidentialité** et la gouvernance des données s'appliquent dès la collecte : ne pas ingérer de secrets, minimiser les données personnelles, limiter la durée de vie, contrôler les accès et documenter les usages. Le module montre comment concevoir un pipeline reproductible et contrôler sa qualité avant de construire des alertes ou des modèles par-dessus.
+
 ## 2.1 Les signaux de l'observabilité
 
 Un système AIOps consomme quatre familles de signaux :

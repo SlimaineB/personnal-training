@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : Linux, notions de C/C++ et de réseau · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+Ce module manipule quatre notions que l'on confond souvent : le **débit** (combien d'événements par seconde), la **latence** (combien de temps met un événement), la **latence de queue** (le temps des événements les plus lents) et le **déterminisme** (la régularité de ces temps). Un système peut traiter énormément d'événements en moyenne tout en étant inutilisable en HFT si 0,1 % de ses décisions arrivent trop tard. Pensez à un péage autoroutier : augmenter le nombre de voies améliore le débit, mais si un camion bloqué immobilise une voie pendant une minute, les voitures qui arrivent à ce moment subissent une latence de queue que la moyenne ne montre pas.
+
+La chaîne **tick-to-trade** est le chemin complet entre la réception d'un message de marché et l'envoi d'un ordre. Chaque étage (NIC, pile réseau, décodage, carnet, stratégie, risque, émission) ajoute sa propre latence et sa propre variabilité. Un budget en médianes ne donne qu'une intuition du coût typique : les queues de chaque étage se combinent et peuvent se déclencher ensemble lors d'une rafale. La **loi de Little** relie le nombre d'éléments en cours, le débit et le temps de séjour ; elle explique pourquoi un étage qui ralentit accumule une file même si le débit d'entrée n'a pas changé.
+
+Les percentiles décrivent la distribution : p50 est le cas typique, p99.9 les pires instants fréquents. Leur estimation dépend du nombre d'échantillons : mesurer un p99.9 sur 500 événements revient à regarder le hasard. Enfin, le **coordinated omission** est un biais de mesure : si le générateur attend la réponse avant d'envoyer l'événement suivant, il « omet » les événements qui auraient dû arriver pendant une pause et sous-estime gravement la queue. Le module apprend donc à définir la métrique, choisir le point de mesure et publier la distribution complète avant d'optimiser quoi que ce soit.
+
 ## 1.1 Pourquoi la latence gagne
 
 Dans un marché électronique, la valeur d'une information décroît avec le temps. Un signal qui prédit un mouvement de prix pendant quelques microsecondes ne vaut rien s'il est exploité après la disparition de l'opportunité. Pour un teneur de marché, être plus lent qu'un concurrent signifie :

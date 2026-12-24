@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 2 et 3 · **TP associé** : TP 3.
 
+## 4.0 Comprendre les concepts
+
+Une **topologie** décrit qui dépend de qui : services, bases, files, caches, nœuds, zones. Un **graphe de services** rend ces dépendances explicites, avec le sens des appels et parfois les volumes. Quand une panne survient, la topologie permet de voir quels composants sont en aval d'un symptôme et lesquels peuvent propager l'erreur. Sans cette carte, on confond facilement la cause avec la première victime visible.
+
+**Corrélation** signifie que deux signaux évoluent ensemble ; **causalité** signifie que l'un produit l'autre. La corrélation est facile à calculer et souvent trompeuse : deux services peuvent ralentir à cause d'une cause commune (un nœud, une base, un déploiement), ou un service en aval peut sembler innocent alors qu'il sature. L'analyse de cause racine combine plusieurs preuves : chronologie, changements récents, traces, métriques par instance, logs, saturation des ressources et topologie. Il faut formuler des hypothèses concurrentes et chercher à les réfuter.
+
+Un **LLM** peut aider à résumer, reformuler ou proposer des hypothèses, mais il ne doit pas inventer de preuve : chaque affirmation doit citer les données observées, et l'humain reste responsable de la conclusion. Le module montre comment construire un rapport RCA reproductible : symptôme, impact, chronologie, hypothèses, preuves, cause racine, actions correctives et préventives. L'objectif est de réduire le temps de rétablissement et d'éviter la répétition, pas de produire un récit plausible.
+
 ## 4.1 Topologie et graphe de services
 
 Un **graphe de services** représente les dépendances observées : nœuds = services, bases, files, fonctions, fournisseurs externes ; arêtes = appels avec latence, taux d'erreur et volume. On le construit à partir des traces (service parent → service enfant), des métriques d'appels sortants, de la configuration (Kubernetes Services, Ingress, Service Mesh) et du registre de dépendances. Les traces donnent la topologie **réelle** à un instant donné ; la configuration donne la topologie **intentionnelle**. L'écart entre les deux est souvent un signal : appel non documenté, service orphelin, routage inattendu, dépendance vers Internet.

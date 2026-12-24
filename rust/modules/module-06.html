@@ -333,6 +333,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
 <li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
 <li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
@@ -342,6 +343,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
 <li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
 <li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
@@ -351,6 +353,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
 <li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
 <li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
@@ -360,6 +363,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
 <li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
 <li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
@@ -369,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
 <li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
 <li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
@@ -378,6 +383,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
 <ul class="toc-sub">
+<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
@@ -386,6 +392,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
 <ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
 <li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
 <li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
 <li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
@@ -396,6 +403,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
 <ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
 <li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
 <li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
 <li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
@@ -459,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 — Unsafe, FFI, Pin et interopérabilité</span></p>
 <h1 id="module-6-unsafe-ffi-pin-et-interoperabilite">Module 6 — Unsafe, FFI, Pin et interopérabilité</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
 <li><a href="#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
 <li><a href="#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
 <li><a href="#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li></ul></details>
@@ -474,6 +483,10 @@ body.drawer-open{overflow:hidden}
 </ul>
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 1-5.</p>
+<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<p><code>unsafe</code> ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'<strong>invariants de sûreté</strong>. Un bloc <code>unsafe</code> est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.</p>
+<p>Les <strong>pointeurs bruts</strong> (<code>*const T</code>, <code>*mut T</code>) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. <strong><code>Pin</code></strong> répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. <code>ManuallyDrop</code> et <code>mem::forget</code> contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.</p>
+<p>La <strong>FFI</strong> ajoute une frontière de langage et d'ABI : types <code>#[repr(C)]</code>, conventions d'appel, propriété des allocations, codes d'erreur, callbacks qui doivent respecter <code>UnwindSafe</code>/pas de panique à travers la frontière, et gestion des threads. Le module recommande de réduire la surface <code>unsafe</code> au minimum, d'encapsuler chaque contrat dans une API sûre, et de vérifier avec Miri, sanitizers, tests et fuzzing. Un <code>unsafe</code> non testé n'est pas une optimisation, c'est une dette de sécurité.</p>
 <h2 id="61-ce-que-signifie-unsafe">6.1 Ce que signifie <code>unsafe</code></h2>
 <p>En Rust, le code sûr garantit l'absence de comportement indéfini (UB : data races, accès hors bornes, lectures non initialisées, aliasing invalide, etc.). <code>unsafe</code> permet d'effectuer certaines opérations que le compilateur ne peut pas vérifier, sans désactiver le vérificateur de manière globale. Un bloc <code>unsafe</code> peut appeler des fonctions <code>unsafe</code>, déréférencer des pointeurs bruts, accéder à des champs <code>union</code>, utiliser <code>transmute</code>, <code>from_raw_parts</code>, <code>get_unchecked</code>, implémenter des traits <code>unsafe</code> (<code>Send</code>, <code>Sync</code>), etc.</p>
 <p><strong>Un bloc <code>unsafe</code> n'est pas un checked-out magique</strong> : le compilateur continue de vérifier le borrow checker, les types et les lifetimes. Vous devez garantir les <strong>invariants de sûreté</strong> (safety invariants) que le code sûr attend. Chaque bloc doit avoir un commentaire <code>// SAFETY:</code> expliquant pourquoi les conditions sont remplies ; une API <code>unsafe fn</code> doit documenter ses préconditions dans une section <code># Safety</code> (et Clippy <code>missing_safety_doc</code> le rappelle).</p>

@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 4-5 · **TP associé** : TP 6.
 
+## 6.0 Comprendre les concepts
+
+Un conteneur n'est pas une VM : c'est un processus Linux isolé par des **namespaces** et limité par des **cgroups**, partageant le noyau de l'hôte. Cette légèreté est sa force et sa fragilité : une évasion du conteneur atteint le nœud, et tous les conteneurs d'un nœud partagent le même noyau. Les couches d'une image contiennent le système de fichiers, mais aussi d'éventuels secrets oubliés, binaires inutiles et vulnérabilités ; une image minimale, non root, sans outils de compilation et épinglée par digest réduit la surface.
+
+Kubernetes ajoute un plan de contrôle et de nombreuses couches de sécurité : **admission** (Pod Security, politiques), **RBAC** et ServiceAccounts, **NetworkPolicy**, gestion des secrets, limites de ressources, isolation par namespace, runtime class (gVisor, Kata) et chiffrement. Chaque contrôle a une sémantique précise : une NetworkPolicy est additive et appliquée par le CNI ; un Pod `privileged`, un montage `hostPath`, un socket de runtime ou un jeton trop large peuvent annuler une grande partie des protections. Il faut tester ce qui est autorisé et ce qui est refusé, pas seulement vérifier que l'objet existe.
+
+L'observabilité et la réponse à incident sont aussi des contrôles de sécurité : journaux d'audit, événements, détection runtime, capacité à isoler un Pod et à révoquer une identité. Le module suit le cycle de vie d'une charge, de l'image à l'exécution, et montre comment réduire le rayon d'impact d'une compromission.
+
 ## 6.1 Le modèle de menace d'un cluster
 
 Un cluster Kubernetes est un système distribué avec plusieurs couches de confiance : le plan de contrôle (API server, etcd, scheduler, contrôleurs), les nœuds (kubelet, runtime de conteneurs, OS), les charges (Pods, ServiceAccounts, volumes) et la chaîne de déploiement (GitOps, admission, registre). Un attaquant qui obtient l'exécution dans un Pod cherche généralement à :

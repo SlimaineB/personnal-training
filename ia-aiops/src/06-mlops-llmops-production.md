@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 1 à 5 · **Atelier** : décision canary.
 
+## 6.0 Comprendre les concepts
+
+**MLOps** et **LLMOps** appliquent les principes du génie logiciel au cycle de vie des systèmes d'IA : versionner, tester, déployer, observer et revenir en arrière. Un système d'IA n'est pas seulement un poids de modèle : c'est une combinaison de code, de données, de modèle, de prompt, d'index de recherche, de configuration et de dépendances. Reproductibilité signifie pouvoir recréer une prédiction ou une réponse à partir d'une version identifiée de chacun de ces éléments.
+
+Les stratégies de déploiement (blue/green, canary, shadow, A/B) permettent de réduire le risque, mais elles doivent être adaptées : un canary sur un modèle peut comparer qualité, latence et coût, pas seulement le taux d'erreur HTTP. Il faut savoir **revenir en arrière** rapidement et de façon atomique : version de modèle, prompt, index et configuration doivent être coordonnés. Le serving ajoute ses propres contraintes : GPU, batching, quantification, mémoire du KV cache, files d'attente, timeouts et capacité ; une optimisation de débit peut dégrader la latence de queue.
+
+En production, on surveille la **dérive** des données et des prédictions, la qualité des réponses, les coûts, les latences et les incidents. Un changement de distribution (nouveau fournisseur, nouvelle saison, nouveau comportement utilisateur) peut dégrader le modèle sans erreur technique. Le module montre comment construire un registre, des portes de déploiement, un plan de rollback et une observabilité qui relie une décision métier à une version précise du système.
+
 ## 6.1 Versionner tout le système, pas seulement le modèle
 
 Un système d'IA en production est un ensemble de composants qui évoluent séparément : code applicatif, données d'entraînement, pipeline de features, poids du modèle ou adaptateurs LoRA, tokenizer, prompts système, schémas de sortie, index de documents, embeddings, outils et politiques d'agents. Si vous versionnez seulement le modèle, vous ne pouvez pas expliquer pourquoi une réponse a changé mardi : le prompt a été modifié, l'index a été réindexé avec un nouvel embedding, ou un runbook a été mis à jour.

@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 1-9 · **TP associé** : TP 10.
 
+## 10.0 Comprendre les concepts
+
+La **gouvernance** de la sécurité transforme des intentions en décisions traçables : qui possède quoi, quelles règles s'appliquent, qui peut déroger, comment on vérifie et comment on rend compte. Elle ne se réduit pas à un référentiel : une politique sans contrôle est un vœu, un contrôle sans preuve est une affirmation. Les référentiels (ISO 27001, NIST CSF, SOC 2, réglementations sectorielles, AI Act) fournissent un vocabulaire et des attentes ; l'organisation doit les traduire en contrôles adaptés à ses risques et à ses obligations.
+
+La **gestion des risques** relie actifs, menaces, vulnérabilités, impacts et contrôles. Tous les risques n'ont pas le même poids : on priorise selon l'impact métier, la probabilité, l'exposition et l'efficacité du contrôle. Les **exceptions** doivent être explicites, limitées dans le temps, approuvées et compensées ; sinon elles deviennent des dettes invisibles. Les tiers (fournisseurs, services cloud, composants open source) font partie du périmètre : il faut connaître leurs dépendances, leurs engagements et leurs modes de défaillance.
+
+La **résilience** complète la prévention : sauvegardes testées, plans de continuité, exercices d'incident, capacité à revenir en arrière et à communiquer. Les métriques doivent mesurer ce qui compte (temps de détection, temps de correction, couverture des contrôles, dette) sans devenir des indicateurs de vitrine. Le module aide à construire un cadre de gouvernance qui produit des preuves utiles et s'améliore avec les incidents.
+
 ## 10.1 La conformité comme conséquence de l'ingénierie
 
 Une organisation conforme par accident (parce qu'un audit annuel a coûté cher) n'est pas résiliente. L'objectif est que chaque exigence réglementaire soit satisfaite par un **contrôle technique** ou un **processus documenté**, dont la **preuve** est produite en continu par la chaîne d'outils. Le même travail sert alors plusieurs cadres : une politique de vulnérabilités alimente le CRA, NIS2, ISO 27001, SOC 2 et les questionnaires clients.

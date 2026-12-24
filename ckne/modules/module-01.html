@@ -334,6 +334,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 1 — Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
+<li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
 <li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
 <li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
@@ -347,6 +348,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
 <li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
 <li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
@@ -358,6 +360,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — Gestion avancée du trafic</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
 <li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
 <li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
@@ -368,6 +371,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Sécurité réseau et politiques</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
 <li><a href="module-04.html#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
 <li><a href="module-04.html#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
@@ -380,6 +384,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Observabilité réseau</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
 <li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
 <li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
@@ -452,7 +457,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 1 — Cœur réseau, CNI et IPAM</span></p>
 <h1 id="module-1-cur-reseau-cni-et-ipam">Module 1 — Cœur réseau, CNI et IPAM</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
 <li><a href="#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
 <li><a href="#13-la-specification-cni">1.3 La spécification CNI</a></li>
 <li><a href="#14-les-plugins-cni-choisir-et-verifier">1.4 Les plugins CNI : choisir et vérifier</a></li>
@@ -463,6 +469,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#19-quiz">1.9 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : comprendre et administrer le réseau des Pods, du namespace Linux au plugin CNI, jusqu'aux Pods multi-interfaces.
 <strong>Prérequis</strong> : niveau CKA, Linux réseau, <code>ip</code>, <code>iptables</code>/<code>nftables</code>, <code>tcpdump</code>, <code>nsenter</code>.</p>
+<h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p>Le modèle réseau de Kubernetes repose sur une promesse simple : chaque <strong>Pod</strong> reçoit une adresse IP propre et peut joindre les autres Pods sans NAT. Pour tenir cette promesse, le cluster superpose trois plans d'adresses qui ne doivent jamais se chevaucher : le <strong>Pod CIDR</strong> (adresses des Pods, découpé par nœud ou par pool IPAM), le <strong>Service CIDR</strong> (adresses virtuelles des Services) et le <strong>Node CIDR</strong> (adresses des machines). Un chevauchement crée des routes ambiguës : un paquet destiné à un service ou à un Pod peut partir vers le mauvais réseau.</p>
+<p>Le <strong>CNI</strong> (<em>Container Network Interface</em>) est un contrat entre le kubelet et un plugin réseau : à la création d'une sandbox, le kubelet appelle <code>ADD</code> avec un identifiant de sandbox ; le plugin crée les interfaces, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes. <code>DEL</code> libère l'interface et l'adresse. Le plugin peut utiliser des primitives Linux (namespaces, veth, bridges, iptables/nftables, routes) ou un datapath eBPF, et il délègue souvent l'attribution des adresses à un <strong>IPAM</strong> (par nœud, par pool, par CRD). Le Pod n'est donc pas « dans Kubernetes » : c'est un processus dans un namespace réseau Linux, relié aux autres par un câble virtuel et des routes.</p>
+<p>Comprendre ce chemin est indispensable au diagnostic. Un Pod sans connectivité peut avoir un problème d'IPAM épuisé, de CNI non installé, de route absente, de politique réseau, de DNS ou de MTU d'encapsulation. Le module suit le paquet couche par couche et montre comment lire les interfaces, les routes, les voisinages et les compteurs côté nœud et côté Pod. Les Pods multi-interfaces (Multus) ajoutent plusieurs attachements CNI, chacun avec son réseau et ses politiques : il faut alors savoir quelle interface porte quel trafic.</p>
 <h2 id="11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</h2>
 <p>Kubernetes impose quatre règles : chaque Pod a une <strong>adresse IP unique dans le cluster</strong>, chaque Pod peut joindre tous les autres <strong>sans NAT</strong>, les nœuds peuvent joindre les Pods (et inversement selon les politiques), et un Pod voit son propre trafic sortant et entrant avec la <strong>même adresse</strong>.</p>
 <p>Le cluster superpose trois plans d'adresses distincts.</p>

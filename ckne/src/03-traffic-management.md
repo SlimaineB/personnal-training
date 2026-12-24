@@ -3,6 +3,14 @@
 **Durée** : 6 h · **Objectif** : acheminer le trafic sensible à la latence et au débit (LLM/IA), exposer des réseaux avec BGP, contrôler les sorties et relier plusieurs clusters.
 **Prérequis** : modules 1 et 2, notions BGP, HTTP, TLS.
 
+## 3.0 Comprendre les concepts
+
+Les charges modernes, notamment l'inférence **LLM**, ne se comportent pas comme du HTTP court. Une requête peut durer plusieurs minutes et être **streamée** (SSE, HTTP/2, gRPC) ; le temps jusqu'au premier token (**TTFT**) dépend du prefill, de la file d'attente et du routage, tandis que le temps par token (**TPOT**) dépend du GPU, de la mémoire et du réseau. Un proxy qui bufferise la réponse, applique un timeout web de 60 secondes ou réessaie automatiquement une requête coûteuse peut dégrader l'expérience ou multiplier la facture sans afficher d'erreur explicite.
+
+Le routage doit donc être conscient de la **session**, du **cache** (préfixe ou KV cache) et de la charge : envoyer une conversation au même backend peut améliorer le cache hit mais concentrer le trafic et compliquer le basculement ; répartir uniformément peut recalculer le préfixe à chaque fois. Les algorithmes de type least-request, power-of-two choices, les limites de concurrence et les files bornées sont des contrôles de trafic, pas de simples optimisations.
+
+Au niveau infrastructure, **BGP** permet d'annoncer des routes de Pods ou de Services à un réseau L3 sous-jacent (Calico, Cilium, MetalLB, routeurs), l'**egress gateway** centralise et contrôle les sorties, et les solutions **multi-cluster** (MCS, Cluster Mesh, Submariner) relient des clusters sans exposer tout le réseau. Chaque mécanisme a un mode de défaillance : boucle de routage, route non annoncée, NAT asymétrique, MTU, DNS inter-cluster. Le module aide à choisir la solution selon le besoin (performance, isolation, conformité) et à vérifier le trafic réel.
+
 ## 3.1 Trafic LLM et charges modernes
 
 Les charges d'inférence LLM se distinguent du HTTP classique par plusieurs traits : requêtes longues et **streamées** (SSE, HTTP/2, gRPC), **TTFT** (time to first token) critique pour la perception utilisateur, **TPOT** (time per output token) sensible au débit de sortie, très gros payloads (prompts, embeddings, images), connexions persistantes, et une **mémoire KV cache** coûteuse qui rend le routage « au hasard » sous-optimal.

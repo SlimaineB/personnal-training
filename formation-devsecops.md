@@ -5,6 +5,7 @@
   - [Les dix principes directeurs](#les-dix-principes-directeurs)
   - [Préparer son environnement de TP](#preparer-son-environnement-de-tp)
 - [Module 1 — Stratégie, risque et fondations DevSecOps](#module-1-strategie-risque-et-fondations-devsecops)
+  - [1.0 Comprendre les concepts](#10-comprendre-les-concepts)
   - [1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons](#11-ce-qui-se-joue-vraiment-quatre-attaques-quatre-lecons)
   - [1.2 Pourquoi DevSecOps échoue souvent](#12-pourquoi-devsecops-echoue-souvent)
   - [1.3 Anatomie d'une chaîne de valeur logicielle](#13-anatomie-dune-chaine-de-valeur-logicielle)
@@ -15,6 +16,7 @@
   - [1.8 TP 1 — Modèle de menace d'une plateforme CI/CD](#18-tp-1-modele-de-menace-dune-plateforme-cicd)
   - [1.9 Vérifiez votre compréhension](#19-verifiez-votre-comprehension)
 - [Module 2 — Identités, secrets et accès : le socle](#module-2-identites-secrets-et-acces-le-socle)
+  - [2.0 Comprendre les concepts](#20-comprendre-les-concepts)
   - [2.1 Pourquoi les identités sont le vrai périmètre](#21-pourquoi-les-identites-sont-le-vrai-perimetre)
   - [2.2 Comment fonctionne OIDC : le mécanisme expliqué](#22-comment-fonctionne-oidc-le-mecanisme-explique)
   - [2.3 Identités humaines : le minimum vital en 2026](#23-identites-humaines-le-minimum-vital-en-2026)
@@ -24,6 +26,7 @@
   - [2.7 TP 2 — De la clé statique à l'identité éphémère](#27-tp-2-de-la-cle-statique-a-lidentite-ephemere)
   - [2.8 Vérifiez votre compréhension](#28-verifiez-votre-comprehension)
 - [Module 3 — Code sécurisé, dépendances et revue](#module-3-code-securise-dependances-et-revue)
+  - [3.0 Comprendre les concepts](#30-comprendre-les-concepts)
   - [3.1 Pourquoi le code et les dépendances restent la première surface](#31-pourquoi-le-code-et-les-dependances-restent-la-premiere-surface)
   - [3.2 OWASP Top 10:2025 et ASVS 5.0 : les utiliser pour de vrai](#32-owasp-top-102025-et-asvs-50-les-utiliser-pour-de-vrai)
   - [3.3 Comment fonctionnent réellement les outils d'analyse](#33-comment-fonctionnent-reellement-les-outils-danalyse)
@@ -32,6 +35,7 @@
   - [3.6 TP 3 — Pipeline d'analyse avec bruit maîtrisé](#36-tp-3-pipeline-danalyse-avec-bruit-maitrise)
   - [3.7 Vérifiez votre compréhension](#37-verifiez-votre-comprehension)
 - [Module 4 — Sécurité de la CI/CD et du build](#module-4-securite-de-la-cicd-et-du-build)
+  - [4.0 Comprendre les concepts](#40-comprendre-les-concepts)
   - [4.1 Pourquoi la CI/CD est devenue la cible principale](#41-pourquoi-la-cicd-est-devenue-la-cible-principale)
   - [4.2 Le modèle d'exécution de GitHub Actions](#42-le-modele-dexecution-de-github-actions)
   - [4.3 OWASP Top 10 CI/CD : grille de lecture](#43-owasp-top-10-cicd-grille-de-lecture)
@@ -40,6 +44,7 @@
   - [4.6 TP 4 — Durcir un pipeline compromettable](#46-tp-4-durcir-un-pipeline-compromettable)
   - [4.7 Vérifiez votre compréhension](#47-verifiez-votre-comprehension)
 - [Module 5 — Supply chain : SBOM, VEX, provenance et signature](#module-5-supply-chain-sbom-vex-provenance-et-signature)
+  - [5.0 Comprendre les concepts](#50-comprendre-les-concepts)
   - [5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction](#51-pourquoi-la-confiance-dans-la-chaine-dapprovisionnement-est-devenue-un-sujet-de-direction)
   - [5.2 SBOM : formats, génération, qualité, exploitation](#52-sbom-formats-generation-qualite-exploitation)
   - [5.3 VEX : parler le langage de l'exploitabilité](#53-vex-parler-le-langage-de-lexploitabilite)
@@ -48,6 +53,7 @@
   - [5.6 TP 5 — De l'image au consommateur qui vérifie](#56-tp-5-de-limage-au-consommateur-qui-verifie)
   - [5.7 Vérifiez votre compréhension](#57-verifiez-votre-comprehension)
 - [Module 6 — Conteneurs et Kubernetes : de l'image à l'exécution](#module-6-conteneurs-et-kubernetes-de-limage-a-lexecution)
+  - [6.0 Comprendre les concepts](#60-comprendre-les-concepts)
   - [6.1 Le modèle de menace d'un cluster](#61-le-modele-de-menace-dun-cluster)
   - [6.2 Image : réduire la surface et prouver l'intégrité](#62-image-reduire-la-surface-et-prouver-lintegrite)
   - [6.3 Kubernetes : le socle de sécurité](#63-kubernetes-le-socle-de-securite)
@@ -58,12 +64,14 @@
   - [6.8 TP 6 — Cluster durci de bout en bout](#68-tp-6-cluster-durci-de-bout-en-bout)
   - [6.9 Vérifiez votre compréhension](#69-verifiez-votre-comprehension)
 - [Module 7 — Infrastructure, cloud et IaC : la sécurité par la configuration](#module-7-infrastructure-cloud-et-iac-la-securite-par-la-configuration)
+  - [7.0 Comprendre les concepts](#70-comprendre-les-concepts)
   - [7.1 L'IaC est une surface d'attaque](#71-liac-est-une-surface-dattaque)
   - [7.2 Socle cloud : les contrôles qui comptent](#72-socle-cloud-les-controles-qui-comptent)
   - [7.3 Post-quantique : ce qu'un senior DevOps doit préparer maintenant](#73-post-quantique-ce-quun-senior-devops-doit-preparer-maintenant)
   - [7.4 TP 7 — Garde-fous IaC et inventaire crypto](#74-tp-7-garde-fous-iac-et-inventaire-crypto)
   - [7.5 Vérifiez votre compréhension](#75-verifiez-votre-comprehension)
 - [Module 8 — Runtime, détection et réponse à incident](#module-8-runtime-detection-et-reponse-a-incident)
+  - [8.0 Comprendre les concepts](#80-comprendre-les-concepts)
   - [8.1 « Shift right » : détecter ce qui passe les contrôles](#81-shift-right-detecter-ce-qui-passe-les-controles)
   - [8.2 Playbooks : les cinq scénarios qui comptent](#82-playbooks-les-cinq-scenarios-qui-comptent)
   - [8.3 Notifications réglementaires : la matrice à connaître](#83-notifications-reglementaires-la-matrice-a-connaitre)
@@ -71,6 +79,7 @@
   - [8.5 TP 8 — Playbook, exercice sur table et détection](#85-tp-8-playbook-exercice-sur-table-et-detection)
   - [8.6 Vérifiez votre compréhension](#86-verifiez-votre-comprehension)
 - [Module 9 — IA, LLM et agents : sécuriser la nouvelle chaîne](#module-9-ia-llm-et-agents-securiser-la-nouvelle-chaine)
+  - [9.0 Comprendre les concepts](#90-comprendre-les-concepts)
   - [9.1 Deux problèmes distincts, à ne pas confondre](#91-deux-problemes-distincts-a-ne-pas-confondre)
   - [9.2 OWASP Top 10 for LLM Applications 2025](#92-owasp-top-10-for-llm-applications-2025)
   - [9.3 OWASP Agentic Top 10 (2026)](#93-owasp-agentic-top-10-2026)
@@ -80,6 +89,7 @@
   - [9.7 TP 9 — Modèle de menace et garde-fous d'un agent de code](#97-tp-9-modele-de-menace-et-garde-fous-dun-agent-de-code)
   - [9.8 Vérifiez votre compréhension](#98-verifiez-votre-comprehension)
 - [Module 10 — Gouvernance, conformité et résilience](#module-10-gouvernance-conformite-et-resilience)
+  - [10.0 Comprendre les concepts](#100-comprendre-les-concepts)
   - [10.1 La conformité comme conséquence de l'ingénierie](#101-la-conformite-comme-consequence-de-lingenierie)
   - [10.2 CRA : ce que « produit avec éléments numériques » implique](#102-cra-ce-que-produit-avec-elements-numeriques-implique)
   - [10.3 NIS2 et DORA : gouvernance, tiers et résilience](#103-nis2-et-dora-gouvernance-tiers-et-resilience)
@@ -89,6 +99,7 @@
   - [10.7 TP 10 — Dossier de conformité et politique de vulnérabilités](#107-tp-10-dossier-de-conformite-et-politique-de-vulnerabilites)
   - [10.8 Vérifiez votre compréhension](#108-verifiez-votre-comprehension)
 - [Module 11 — Métriques, maturité et feuille de route](#module-11-metriques-maturite-et-feuille-de-route)
+  - [11.0 Comprendre les concepts](#110-comprendre-les-concepts)
   - [11.1 Mesurer ce qui compte](#111-mesurer-ce-qui-compte)
   - [11.2 Évaluer la maturité](#112-evaluer-la-maturite)
   - [11.3 Feuille de route en trois horizons](#113-feuille-de-route-en-trois-horizons)
@@ -238,6 +249,14 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 > - Organiser la fonction sécurité autour de *guardrails*, de *security champions* et de preuves automatisées.
 
 **Durée** : 3 h 30 · **Prérequis** : expérience de la CI/CD en production · **TP associé** : TP 1.
+
+## 1.0 Comprendre les concepts
+
+**DevSecOps** n'est pas « ajouter un scanner à la fin » : c'est l'intégration de la sécurité dans le flux de valeur logicielle, avec des responsabilités partagées entre développement, sécurité et exploitation. Le principe du **shift left** consiste à détecter les problèmes le plus tôt possible (conception, code, dépendances), tandis que le **shift right** observe le comportement réel en production (runtime, incidents, télémétrie). Les deux sont nécessaires : un contrôle de conception ne voit pas une compromission runtime, et une détection runtime arrive trop tard pour éviter une faille de code.
+
+La **chaîne de valeur** va de l'idée au code, aux dépendances, au build, aux artefacts, au déploiement et à l'exploitation. Chaque étape introduit des acteurs, des identités et des confiances : un dépôt, un runner, un registre, un cloud, un cluster. Le **threat modeling** (par exemple STRIDE) aide à identifier les actifs, les menaces et les chemins d'attaque avant de choisir des contrôles. Tous les risques ne se valent pas : on priorise selon l'impact, l'exposition, la facilité d'exploitation et l'efficacité du contrôle, pas seulement selon un score CVSS.
+
+Un contrôle n'existe vraiment que s'il est **prouvé** : politique versionnée, test automatisé, journal, exception documentée, métrique de couverture et responsable. La sécurité réussit quand elle est une propriété de la plateforme et des boucles de feedback, pas quand elle dépend de la vigilance individuelle. Le module pose ce cadre : modèle de menace, référentiels, priorisation et modèle opératoire (plateforme, champions, preuves) qui sera décliné dans tout le cours.
 
 ## 1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons
 
@@ -628,6 +647,14 @@ Répondez à l'oral :
 > - Durcir les accès au fournisseur SCM et les workflows au regard des risques 2026 (jetons OIDC, actions tierces, cache CI).
 
 **Durée** : 3 h 30 · **Prérequis** : Module 1 · **TP associé** : TP 2.
+
+## 2.0 Comprendre les concepts
+
+Il faut distinguer trois notions : une **identité** est une entité authentifiable (humain, job CI, Pod, agent) à qui l'on accorde des droits ; un **secret** est une donnée qui prouve cette identité ou donne accès à une ressource (mot de passe, clé, jeton, certificat) ; l'**autorisation** est ce que l'identité peut faire. La meilleure réduction du risque consiste à réduire le nombre de secrets et leur durée de vie, pas seulement à mieux les cacher. Les identités de charge de travail, la fédération **OIDC** et les secrets dynamiques remplacent les clés statiques par des identifiants éphémères et limités.
+
+Un jeton **OIDC** est un **JWT** signé qui décrit un contexte (émetteur, audience, dépôt, branche, environnement, workflow). Le consommateur vérifie la signature, l'audience, l'émetteur et les claims métier avant d'émettre des identifiants temporaires. Un jeton est **porteur** : quiconque le lit dans sa fenêtre de validité peut l'utiliser, donc il ne faut jamais le journaliser et il faut réduire sa portée et sa durée. La politique de confiance est le vrai contrôle : un `sub` trop large (`repo:acme/*`) ou une absence de condition d'environnement donne le rôle à trop de monde.
+
+Enfin, une fuite de secret dans Git se traite dans un ordre précis : révoquer d'abord, puis nettoyer l'historique si nécessaire, vérifier les usages et ajouter une prévention (scan, hooks, secrets manager). Un secret poussé est compromis même si le commit est supprimé : la rotation est la priorité. Le module relie identité, fédération, coffre, rotation et durcissement du fournisseur SCM.
 
 ## 2.1 Pourquoi les identités sont le vrai périmètre
 
@@ -1371,6 +1398,14 @@ Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un p
 
 **Durée** : 4 h · **Prérequis** : Modules 1-2 · **TP associé** : TP 3.
 
+## 3.0 Comprendre les concepts
+
+Le code sécurisé repose sur des **invariants** plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le **BOLA** (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.
+
+Les outils ont des angles morts complémentaires. **SAST** analyse le code mais comprend mal les flux dynamiques et les configurations ; **SCA** trouve les dépendances vulnérables mais pas un `postinstall` malveillant ; **DAST** teste l'application en cours mais seulement les chemins exposés ; le **fuzzing** trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.
+
+La **chaîne de dépendances** est une surface d'exécution : lockfiles, scripts d'installation, confusion de dépendances, typosquatting, actions CI épinglées par digest, curation et délai d'adoption. Enfin, la revue de code et les assistants IA sont des outils, pas des autorités : ils peuvent suggérer du code vulnérable ou exposer des secrets. Le module apprend à conduire une revue orientée sécurité et à gérer les exceptions de façon traçable.
+
 ## 3.1 Pourquoi le code et les dépendances restent la première surface
 
 En 2026, une application typique contient **beaucoup plus de code tiers que de code écrit par l'équipe**. Une API de quelques milliers de lignes embarque des centaines de paquets directs et transitifs, des images de base, des actions de CI et des générateurs. Le risque ne se limite donc pas aux erreurs de vos développeurs : il inclut **tout code exécuté à votre place**, y compris pendant l'installation et la construction.
@@ -1893,6 +1928,14 @@ Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), r�
 > - Auditer un pipeline existant en moins de 30 minutes et écrire un workflow de release défendable.
 
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 4.
+
+## 4.0 Comprendre les concepts
+
+La CI/CD est une **zone de confiance** : du code peut y être exécuté automatiquement avec des identités de publication, des secrets, un accès réseau et un cache partagé. Un attaquant n'a pas besoin de compromettre GitHub ou le registre : il suffit qu'une contribution non fiable (PR, issue, dépendance) rencontre une identité privilégiée dans le même job. Comprendre les **événements** (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`) et les permissions associées est donc essentiel : `pull_request_target` s'exécute dans le contexte du dépôt de base, et un `checkout` du code de la PR transforme ce contexte privilégié en exécution de code non fiable.
+
+Les mécanismes d'attaque classiques sont le **pwn request**, l'**injection d'expression** (une expression `${{ ... }}` est substituée dans le script avant le shell), l'empoisonnement de **cache** ou d'artefacts, la réécriture de tags d'actions, le vol de jeton OIDC dans la mémoire du runner et l'abus d'un canal de publication légitime. Les défenses sont architecturales : permissions minimales, séparation des jobs non fiables et privilégiés, pas de secrets dans les jobs de PR, épinglage des actions par digest, runners isolés, sorties validées.
+
+Le principe **build once, promote by digest** réduit la surface : on construit un artefact unique, on le signe et on le promeut sans reconstruire à chaque environnement. Les **SBOM**, la **provenance** (SLSA), les signatures et les attestations permettent de vérifier ce qui a été construit, par qui et comment — mais une signature valide ne rend pas un build sain si le pipeline est compromis. Le module entraîne à auditer un pipeline et à écrire un workflow de release défendable.
 
 ## 4.1 Pourquoi la CI/CD est devenue la cible principale
 
@@ -2425,6 +2468,14 @@ Rédigez cinq règles d'alerte (voir section 4.4) avec pour chacune : source (jo
 
 **Durée** : 4 h · **Prérequis** : Module 4 · **TP associé** : TP 5.
 
+## 5.0 Comprendre les concepts
+
+La **supply chain** logicielle est l'ensemble des composants et des étapes qui produisent un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. Une **SBOM** (*Software Bill of Materials*) est l'inventaire des composants d'un artefact, avec leurs versions et leurs relations ; elle permet de savoir si une nouvelle vulnérabilité concerne un produit, mais elle ne dit pas si cette vulnérabilité est exploitable dans votre contexte. Le **VEX** documente précisément le statut d'une vulnérabilité (affectée, non affectée, sous analyse) et les justifications.
+
+La **provenance** (SLSA, in-toto) décrit comment un artefact a été construit : dépôt, commit, workflow, builder, entrées et sorties. Une **signature** (Sigstore/cosign) lie un artefact à une identité et à un contenu ; un journal de transparence permet de vérifier la publication. Le **digest** (hash) identifie le contenu exact, contrairement à un tag mutable. La confiance doit être une décision explicite : quels registres sont autorisés, quelles identités peuvent signer, quelles politiques d'admission vérifient signatures et provenance, et comment révoquer un artefact compromis.
+
+Les attaques de chaîne d'approvisionnement exploitent la confiance dans les noms et les canaux : confusion de dépendances, typosquatting, mainteneurs compromis, actions réécrites, images de base piégées. La défense combine curation, épinglage, vérification, isolation des builds, moindre privilège et capacité de réponse. Le module montre comment construire une politique de confiance et l'appliquer jusqu'au déploiement.
+
 ## 5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction
 
 En 2026, la question n'est plus « avons-nous un SBOM ? » mais « pouvons-nous répondre en moins d'une heure à : cette image déployée chez un client contient-elle le composant X, en quelle version, construite par quel pipeline, et cette vulnérabilité l'affecte-t-elle vraiment ? ». Trois évolutions convergent.
@@ -2938,6 +2989,14 @@ Testez : un pod avec l'image signée passe, un pod avec l'image non signée est 
 > - Appliquer ces contrôles dans un cluster local et **prouver chaque refus**.
 
 **Durée** : 4 h · **Prérequis** : Modules 4-5 · **TP associé** : TP 6.
+
+## 6.0 Comprendre les concepts
+
+Un conteneur n'est pas une VM : c'est un processus Linux isolé par des **namespaces** et limité par des **cgroups**, partageant le noyau de l'hôte. Cette légèreté est sa force et sa fragilité : une évasion du conteneur atteint le nœud, et tous les conteneurs d'un nœud partagent le même noyau. Les couches d'une image contiennent le système de fichiers, mais aussi d'éventuels secrets oubliés, binaires inutiles et vulnérabilités ; une image minimale, non root, sans outils de compilation et épinglée par digest réduit la surface.
+
+Kubernetes ajoute un plan de contrôle et de nombreuses couches de sécurité : **admission** (Pod Security, politiques), **RBAC** et ServiceAccounts, **NetworkPolicy**, gestion des secrets, limites de ressources, isolation par namespace, runtime class (gVisor, Kata) et chiffrement. Chaque contrôle a une sémantique précise : une NetworkPolicy est additive et appliquée par le CNI ; un Pod `privileged`, un montage `hostPath`, un socket de runtime ou un jeton trop large peuvent annuler une grande partie des protections. Il faut tester ce qui est autorisé et ce qui est refusé, pas seulement vérifier que l'objet existe.
+
+L'observabilité et la réponse à incident sont aussi des contrôles de sécurité : journaux d'audit, événements, détection runtime, capacité à isoler un Pod et à révoquer une identité. Le module suit le cycle de vie d'une charge, de l'image à l'exécution, et montre comment réduire le rayon d'impact d'une compromission.
 
 ## 6.1 Le modèle de menace d'un cluster
 
@@ -3722,6 +3781,14 @@ Installez Argo CD (version épinglée), désactivez l'admin local, configurez SS
 
 **Durée** : 4 h · **Prérequis** : Modules 4-6 · **TP associé** : TP 7.
 
+## 7.0 Comprendre les concepts
+
+Dans le cloud, l'infrastructure est décrite par du **code** (Terraform, CloudFormation, Pulumi, Helm, Kustomize) et pilotée par des API. La sécurité devient donc une propriété de la **configuration** et des **identités** : qui peut créer, modifier ou supprimer quoi, depuis où et avec quelles conditions. Le **moindre privilège IAM** consiste à accorder des actions précises sur des ressources précises, avec des conditions (MFA, réseau, tags), plutôt qu'un rôle administrateur partagé. Les rôles de service et les identités de charge de travail remplacent les clés statiques.
+
+L'**IaC** introduit un décalage entre l'état désiré (le code) et l'état réel (les ressources cloud). Le **drift** peut venir d'une modification manuelle, d'un contrôleur ou d'une ressource non gérée ; il faut le détecter, le comprendre et décider s'il faut importer, corriger ou accepter. Le **state** Terraform contient des données sensibles et des dépendances : il doit être stocké dans un backend verrouillé, chiffré, avec accès restreint et historique. Les secrets ne doivent pas être en clair dans le code ou les variables d'environnement ; utilisez un coffre et des références.
+
+La **politique as code** (OPA/Rego, Conftest, Kyverno, Sentinel) permet de vérifier les plans avant application : chiffrement, réseau, tags, tailles, exposition publique, IAM. Le **CSPM** détecte les dérives et les mauvaises configurations en continu, mais il ne remplace pas la revue des identités et des chemins d'attaque. Le module montre comment intégrer plan, politiques, détection et réponse dans un cycle cloud reproductible.
+
 ## 7.1 L'IaC est une surface d'attaque
 
 Terraform/OpenTofu, Pulumi, Helm, Kustomize, Argo CD/Flux : toute l'infrastructure est décrite par du code qui finit par être exécuté avec des privilèges élevés. Un changement de trois lignes dans un module peut ouvrir un bucket au public, créer un rôle d'administration ou désactiver la journalisation. Le modèle de menace couvre six zones.
@@ -4271,6 +4338,14 @@ Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plu
 
 **Durée** : 4 h · **Prérequis** : Modules 2, 4, 6 · **TP associé** : TP 8.
 
+## 8.0 Comprendre les concepts
+
+La sécurité runtime part d'une distinction entre **prévention** et **détection**. Les contrôles préventifs (admission, RBAC, NetworkPolicy, images signées, moindre privilège) réduisent la surface, mais une application légitime peut être compromise et agir avec ses droits. La détection observe les comportements : processus, syscalls, connexions, écritures, accès aux secrets et à l'API, et compare à une **baseline** pour distinguer l'activité normale de l'anomalie.
+
+La **détection engineering** consiste à écrire des règles actionnables, à les tester, à mesurer leur taux de faux positifs et à les maintenir. Les signaux viennent de sources complémentaires : journaux d'audit Kubernetes, événements, journaux applicatifs et réseau, agents eBPF/Falco, métriques. Les référentiels comme **MITRE ATT&CK** aident à couvrir les techniques plutôt qu'à empiler des règles isolées. Une alerte doit avoir un propriétaire, un contexte, un seuil et une procédure de triage.
+
+La **réponse à incident** suit un cycle : préparation, détection, qualification, confinement, collecte de preuves, éradication, restauration, postmortem. Il faut préserver les preuves avant de supprimer ou redémarrer, révoquer les identités compromises, isoler les charges et communiquer avec les parties prenantes. L'immutabilité des conteneurs et des nœuds facilite la récupération, mais elle n'excuse pas l'absence de sauvegardes et de tests de restauration. Le module entraîne à un exercice complet, de la télémétrie au rapport d'incident.
+
 ## 8.1 « Shift right » : détecter ce qui passe les contrôles
 
 Les contrôles préventifs échouent toujours quelque part : une image signée saine exécute une charge compromise, un jeton volé est utilisé depuis un pays inattendu, un mainteneur légitime publie une version malveillante, une PR de fork empoisonne un cache. La sécurité à l'exécution consiste à répondre à trois questions : **qu'est-ce qui est anormal ?**, **est-ce que je peux le prouver ?**, **que fait-on dans les 15 minutes ?**
@@ -4637,6 +4712,14 @@ Ajoutez un test pour un faux positif probable (publication manuelle approuvée) 
 > - Produire dans le TP un dossier de sécurité d'agent : menaces, matrice outils, politique exécutable, bac à sable, AI-BOM, tests d'attaque.
 
 **Durée** : 4 h · **Prérequis** : Modules 3-4 · **TP associé** : TP 9.
+
+## 9.0 Comprendre les concepts
+
+Il faut séparer deux problèmes : **sécuriser les systèmes d'IA** (modèles, RAG, agents, données, fournisseurs) et **utiliser l'IA pour la sécurité** (assistants de code, triage, revue, détection). Les deux convergent avec les **agents** et les serveurs **MCP**, qui lisent des données, appellent des outils et agissent : ils combinent les risques applicatifs, d'identité non humaine et de supply chain. Le modèle mental utile est celui de l'agent comme un **nouvel utilisateur privilégié** : il a un contexte, des outils, une mémoire, une identité et des sorties qui déclenchent des effets.
+
+La **prompt injection** est le risque emblématique : le modèle ne distingue pas matériellement une instruction d'une donnée, et un contenu externe (fichier, ticket, page web, résultat d'outil) peut détourner son plan. Les filtres d'entrée et les consignes système ne suffisent pas ; les contrôles efficaces sont architecturaux : **moindre agence**, validation des arguments dans du code déterministe, approbation humaine pour les actions sensibles, bac à sable, séparation des données et des outils, contrôle des sorties. Le **RAG** doit appliquer les ACL avant la récupération et ne jamais donner au modèle des données qu'un utilisateur ne peut pas voir.
+
+Les risques couvrent aussi l'empoisonnement des données, la fuite d'informations sensibles, la consommation illimitée, la supply chain des modèles et des MCP, et les questions de gouvernance (AI Act, ISO/IEC 42001, NIST AI RMF). Le module s'appuie sur l'OWASP Top 10 LLM et Agentic pour construire un dossier de sécurité d'agent : menaces, matrice d'outils, politique exécutable, AI-BOM et tests d'attaque.
 
 ## 9.1 Deux problèmes distincts, à ne pas confondre
 
@@ -5061,6 +5144,14 @@ Rédigez une synthèse d'une page pour le comité d'architecture : décision (d�
 
 **Durée** : 4 h · **Prérequis** : Modules 1-9 · **TP associé** : TP 10.
 
+## 10.0 Comprendre les concepts
+
+La **gouvernance** de la sécurité transforme des intentions en décisions traçables : qui possède quoi, quelles règles s'appliquent, qui peut déroger, comment on vérifie et comment on rend compte. Elle ne se réduit pas à un référentiel : une politique sans contrôle est un vœu, un contrôle sans preuve est une affirmation. Les référentiels (ISO 27001, NIST CSF, SOC 2, réglementations sectorielles, AI Act) fournissent un vocabulaire et des attentes ; l'organisation doit les traduire en contrôles adaptés à ses risques et à ses obligations.
+
+La **gestion des risques** relie actifs, menaces, vulnérabilités, impacts et contrôles. Tous les risques n'ont pas le même poids : on priorise selon l'impact métier, la probabilité, l'exposition et l'efficacité du contrôle. Les **exceptions** doivent être explicites, limitées dans le temps, approuvées et compensées ; sinon elles deviennent des dettes invisibles. Les tiers (fournisseurs, services cloud, composants open source) font partie du périmètre : il faut connaître leurs dépendances, leurs engagements et leurs modes de défaillance.
+
+La **résilience** complète la prévention : sauvegardes testées, plans de continuité, exercices d'incident, capacité à revenir en arrière et à communiquer. Les métriques doivent mesurer ce qui compte (temps de détection, temps de correction, couverture des contrôles, dette) sans devenir des indicateurs de vitrine. Le module aide à construire un cadre de gouvernance qui produit des preuves utiles et s'améliore avec les incidents.
+
 ## 10.1 La conformité comme conséquence de l'ingénierie
 
 Une organisation conforme par accident (parce qu'un audit annuel a coûté cher) n'est pas résiliente. L'objectif est que chaque exigence réglementaire soit satisfaite par un **contrôle technique** ou un **processus documenté**, dont la **preuve** est produite en continu par la chaîne d'outils. Le même travail sert alors plusieurs cadres : une politique de vulnérabilités alimente le CRA, NIS2, ISO 27001, SOC 2 et les questionnaires clients.
@@ -5339,6 +5430,14 @@ Simulez une divulgation : un chercheur envoie un e-mail à `security@acme.exampl
 > - Valider ses acquis avec l'examen final.
 
 **Durée** : 3 h + examen · **Prérequis** : l'ensemble des modules.
+
+## 11.0 Comprendre les concepts
+
+Mesurer la sécurité d'une organisation ne consiste pas à compter les scanners installés. Les **métriques de résultat** (temps de détection, temps de rétablissement, incidents, vulnérabilités critiques ouvertes, couverture des contrôles) disent ce qui se passe réellement ; les **métriques d'activité** (nombre de scans, de tickets, de formations) décrivent l'effort mais pas l'effet. Les métriques **avancées** (leading) prédisent (dérive de configuration, dépendances non maintenues, dette de tests), les métriques **retardées** (lagging) constatent (incident, audit). Les deux sont utiles si elles sont reliées à une décision.
+
+Le modèle **DORA** (fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement) relie sécurité et performance de livraison : on peut être rapide et instable, ou lent et fragile. La **maturité** n'est pas une échelle abstraite : elle décrit des capacités (inventaire, politiques, automatisation, détection, réponse, mesure) et des comportements (revue, apprentissage, propriété). Une feuille de route doit prioriser quelques améliorations à fort effet, avec un propriétaire, une échéance et une mesure, plutôt qu'un catalogue de bonnes pratiques.
+
+Enfin, la sécurité est un **système socio-technique** : la culture, la charge de travail, la qualité des alertes et la clarté des responsabilités comptent autant que les outils. Le module propose de construire un tableau de bord limité, de relier les indicateurs aux risques, et de planifier des itérations courtes avec des critères de sortie vérifiables.
 
 ## 11.1 Mesurer ce qui compte
 

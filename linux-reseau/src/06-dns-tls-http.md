@@ -9,6 +9,14 @@
 
 **Durée** : 4 h · **Prérequis** : module 5 · **Atelier inclus**.
 
+## 6.0 Comprendre les concepts
+
+Le **DNS** est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur **TTL**. Sur Linux, `/etc/resolv.conf`, `nsswitch.conf` et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; `ndots`, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.
+
+**TLS** fournit confidentialité, intégrité et authentification du serveur via un certificat et une chaîne de confiance (CA racine, intermédiaires, nom, dates, usages). Le handshake négocie version, suites cryptographiques et clés de session ; **mTLS** ajoute l'authentification du client. Les erreurs classiques viennent d'une chaîne incomplète, d'un nom différent (SNI, SAN), d'une horloge décalée ou d'une révocation non vérifiée. TLS ne protège que le transport : il ne remplace pas l'autorisation applicative.
+
+**HTTP** ajoute méthodes, en-têtes, statuts, corps, keep-alive, compression et versions (HTTP/1.1, HTTP/2, HTTP/3/QUIC). Un proxy ou un load balancer peut modifier les timeouts, la taille des en-têtes, le buffering et la réutilisation de connexions. Le diagnostic doit suivre l'ordre : résolution DNS, connectivité TCP, handshake TLS, requête HTTP, réponse et temps par étape. Le module montre comment utiliser `dig`, `curl`, `openssl` et les journaux pour localiser précisément la couche fautive.
+
 ## 6.1 La résolution de noms sur Linux
 
 Une application appelle `getaddrinfo()`. La glibc consulte `nsswitch.conf` (`hosts: files dns myhostname` selon la distribution), puis `/etc/hosts`, puis les résolveurs de `/etc/resolv.conf`. Avec `systemd-resolved`, `resolv.conf` pointe souvent vers `127.0.0.53` et le résolveur gère cache, DNS par lien et `resolvectl`. Un conteneur ou un service peut avoir un `resolv.conf` différent : vérifiez toujours celui du processus (`/proc/<pid>/root/etc/resolv.conf`) et pas seulement celui de votre shell.

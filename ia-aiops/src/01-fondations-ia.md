@@ -10,6 +10,14 @@
 
 **Durée** : 3 h 30 · **Prérequis** : Python, statistiques de base · **Atelier associé** : cadrage et baseline.
 
+## 1.0 Comprendre les concepts
+
+Il faut distinguer plusieurs mots souvent employés comme synonymes. L'**intelligence artificielle** est le domaine général ; le **machine learning** regroupe les méthodes qui apprennent des régularités à partir de données ; le **deep learning** utilise des réseaux de neurones à nombreuses couches ; un **LLM** est un grand modèle de langage entraîné à prédire des tokens et utilisé pour générer, résumer, classer ou dialoguer. Une règle métier déterministe n'est pas de l'IA : elle est souvent plus fiable, moins chère et plus explicable pour un besoin borné.
+
+Un modèle apprend à partir d'exemples (**features**, **labels**), puis généralise à des données qu'il n'a pas vues. En exploitation, on distingue l'**entraînement** (coûteux, hors ligne) de l'**inférence** (servir le modèle en production). Pour un LLM, l'inférence passe par une tokenisation, un **contexte** limité et un calcul d'attention qui produit le token suivant ; c'est pour cela que le coût, la latence et la fenêtre de contexte sont des contraintes d'architecture. Un **embedding** transforme un texte ou un objet en vecteur pour mesurer une proximité sémantique, ce qui sert à la recherche et au RAG.
+
+L'ingénieur doit partir du problème, pas du modèle : quel décision veut-on améliorer, quel est le **baseline** (règle simple, recherche exacte, humain), quelle erreur est acceptable, comment mesure-t-on le succès, quelles données sont disponibles et à jour ? Un modèle qui n'améliore pas le baseline sur un jeu représentatif n'a pas de raison d'être déployé. Le module construit ce vocabulaire et cette méthode de cadrage avant d'aborder la télémétrie et les détecteurs.
+
 ## 1.1 Qu'est-ce que l'IA en ingénierie ?
 
 L'**IA symbolique** applique des règles explicites (« si latence > 500 ms et taux d'erreur > 5 %, alerter »). Elle est prévisible, auditable et rapide, mais rigide face à la variété. Le **machine learning (ML)** apprend une fonction à partir d'exemples : un modèle supervisé prédit une étiquette (`panne`/`pas panne`, `fraude`/`normal`), un modèle non supervisé cherche des structures ou des anomalies, un modèle de génération produit du texte ou du code. Le **deep learning** utilise des réseaux de neurones à plusieurs couches, adaptés aux données non structurées (texte, images, signaux). Les **LLM** (Large Language Models) sont des modèles probabilistes de suites de tokens, entraînés sur de grands corpus ; les **agents** ajoutent une boucle de décision et des outils (recherche, API, shell) autour du modèle.

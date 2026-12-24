@@ -107,6 +107,14 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 
 **Durée** : 3 h 30 · **Prérequis** : expérience de la CI/CD en production · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+**DevSecOps** n'est pas « ajouter un scanner à la fin » : c'est l'intégration de la sécurité dans le flux de valeur logicielle, avec des responsabilités partagées entre développement, sécurité et exploitation. Le principe du **shift left** consiste à détecter les problèmes le plus tôt possible (conception, code, dépendances), tandis que le **shift right** observe le comportement réel en production (runtime, incidents, télémétrie). Les deux sont nécessaires : un contrôle de conception ne voit pas une compromission runtime, et une détection runtime arrive trop tard pour éviter une faille de code.
+
+La **chaîne de valeur** va de l'idée au code, aux dépendances, au build, aux artefacts, au déploiement et à l'exploitation. Chaque étape introduit des acteurs, des identités et des confiances : un dépôt, un runner, un registre, un cloud, un cluster. Le **threat modeling** (par exemple STRIDE) aide à identifier les actifs, les menaces et les chemins d'attaque avant de choisir des contrôles. Tous les risques ne se valent pas : on priorise selon l'impact, l'exposition, la facilité d'exploitation et l'efficacité du contrôle, pas seulement selon un score CVSS.
+
+Un contrôle n'existe vraiment que s'il est **prouvé** : politique versionnée, test automatisé, journal, exception documentée, métrique de couverture et responsable. La sécurité réussit quand elle est une propriété de la plateforme et des boucles de feedback, pas quand elle dépend de la vigilance individuelle. Le module pose ce cadre : modèle de menace, référentiels, priorisation et modèle opératoire (plateforme, champions, preuves) qui sera décliné dans tout le cours.
+
 ## 1.1 Ce qui se joue vraiment : quatre attaques, quatre leçons
 
 Avant de parler d'outils, prenons le temps de comprendre **comment** les attaquants ont réellement gagné ces dernières années. Tout le programme de la formation découle de ces modes opératoires.

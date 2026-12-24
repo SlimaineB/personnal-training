@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Modules 4-6 · **TP associé** : TP 7.
 
+## 7.0 Comprendre les concepts
+
+Dans le cloud, l'infrastructure est décrite par du **code** (Terraform, CloudFormation, Pulumi, Helm, Kustomize) et pilotée par des API. La sécurité devient donc une propriété de la **configuration** et des **identités** : qui peut créer, modifier ou supprimer quoi, depuis où et avec quelles conditions. Le **moindre privilège IAM** consiste à accorder des actions précises sur des ressources précises, avec des conditions (MFA, réseau, tags), plutôt qu'un rôle administrateur partagé. Les rôles de service et les identités de charge de travail remplacent les clés statiques.
+
+L'**IaC** introduit un décalage entre l'état désiré (le code) et l'état réel (les ressources cloud). Le **drift** peut venir d'une modification manuelle, d'un contrôleur ou d'une ressource non gérée ; il faut le détecter, le comprendre et décider s'il faut importer, corriger ou accepter. Le **state** Terraform contient des données sensibles et des dépendances : il doit être stocké dans un backend verrouillé, chiffré, avec accès restreint et historique. Les secrets ne doivent pas être en clair dans le code ou les variables d'environnement ; utilisez un coffre et des références.
+
+La **politique as code** (OPA/Rego, Conftest, Kyverno, Sentinel) permet de vérifier les plans avant application : chiffrement, réseau, tags, tailles, exposition publique, IAM. Le **CSPM** détecte les dérives et les mauvaises configurations en continu, mais il ne remplace pas la revue des identités et des chemins d'attaque. Le module montre comment intégrer plan, politiques, détection et réponse dans un cycle cloud reproductible.
+
 ## 7.1 L'IaC est une surface d'attaque
 
 Terraform/OpenTofu, Pulumi, Helm, Kustomize, Argo CD/Flux : toute l'infrastructure est décrite par du code qui finit par être exécuté avec des privilèges élevés. Un changement de trois lignes dans un module peut ouvrir un bucket au public, créer un rôle d'administration ou désactiver la journalisation. Le modèle de menace couvre six zones.

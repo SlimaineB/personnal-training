@@ -334,6 +334,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cœur réseau, CNI et IPAM</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-le-modele-reseau-de-kubernetes">1.1 Le modèle réseau de Kubernetes</a></li>
 <li><a href="module-01.html#12-les-primitives-linux-sous-jacentes">1.2 Les primitives Linux sous-jacentes</a></li>
 <li><a href="module-01.html#13-la-specification-cni">1.3 La spécification CNI</a></li>
@@ -347,6 +348,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Service Networking, DNS et Gateway API</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-service-une-adresse-virtuelle-pas-un-serveur">2.1 Service : une adresse virtuelle, pas un serveur</a></li>
 <li><a href="module-02.html#22-kube-proxy-et-les-datapaths-alternatifs">2.2 kube-proxy et les datapaths alternatifs</a></li>
 <li><a href="module-02.html#23-dns-dans-kubernetes">2.3 DNS dans Kubernetes</a></li>
@@ -358,6 +360,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — Gestion avancée du trafic</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-trafic-llm-et-charges-modernes">3.1 Trafic LLM et charges modernes</a></li>
 <li><a href="module-03.html#32-exposer-des-reseaux-avec-bgp-et-metallb">3.2 Exposer des réseaux avec BGP et MetalLB</a></li>
 <li><a href="module-03.html#33-egress-gateways">3.3 Egress gateways</a></li>
@@ -368,6 +371,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 4 — Sécurité réseau et politiques</a>
 <ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
 <li><a href="#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
 <li><a href="#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
@@ -380,6 +384,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Observabilité réseau</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-les-trois-signaux-appliques-au-reseau">5.1 Les trois signaux, appliqués au réseau</a></li>
 <li><a href="module-05.html#52-prometheus-et-promql-pour-le-reseau">5.2 Prometheus et PromQL pour le réseau</a></li>
 <li><a href="module-05.html#53-tracing-de-bout-en-bout">5.3 Tracing de bout en bout</a></li>
@@ -452,7 +457,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 — Sécurité réseau et politiques</span></p>
 <h1 id="module-4-securite-reseau-et-politiques">Module 4 — Sécurité réseau et politiques</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="#41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</a></li>
 <li><a href="#42-au-dela-de-networkpolicy-adminnetworkpolicy-et-politiques-l7">4.2 Au-delà de NetworkPolicy : AdminNetworkPolicy et politiques L7</a></li>
 <li><a href="#43-chiffrement-au-niveau-nud-et-pod">4.3 Chiffrement au niveau nœud et Pod</a></li>
 <li><a href="#44-tls-pour-gateway-api">4.4 TLS pour Gateway API</a></li>
@@ -462,6 +468,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#48-quiz">4.8 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : appliquer le moindre privilège réseau, chiffrer les communications, sécuriser Gateway API avec TLS et mettre en place l'identité des charges.
 <strong>Prérequis</strong> : modules 1 à 3, TLS/PKI, notions de mTLS et OIDC.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<p>La sécurité réseau Kubernetes part d'un principe : <strong>deny par défaut, autoriser explicitement</strong>. Une <strong>NetworkPolicy</strong> sélectionne des Pods et définit ce qui peut entrer ou sortir en L3/L4. Dès qu'une politique sélectionne un Pod dans une direction, tout le reste est refusé dans cette direction ; plusieurs politiques qui sélectionnent le même Pod s'additionnent (union des règles), et l'ordre de création n'a aucune importance. Les sélecteurs <code>podSelector</code>, <code>namespaceSelector</code> et <code>ipBlock</code> se combinent avec des règles booléennes qu'il faut lire attentivement : plusieurs éléments d'une liste sont en OU, mais deux sélecteurs dans un même élément sont en ET.</p>
+<p>L'objet NetworkPolicy n'est qu'une <strong>intention</strong> : ce sont les contrôleurs du CNI (Calico, Cilium, Antrea, etc.) qui traduisent les politiques en règles dans le datapath (eBPF, iptables/nftables). Un CNI qui ignore les NetworkPolicy peut afficher des objets sans filtrer aucun paquet. Les politiques s'appliquent au trafic des Pods, pas automatiquement aux nœuds, aux Services ou au trafic hors cluster ; les politiques d'administration (AdminNetworkPolicy, CiliumNetworkPolicy) et les politiques d'egress complètent le modèle.</p>
+<p>La <strong>confidentialité</strong> du transport ne remplace pas l'identité ni l'autorisation. IPsec ou WireGuard chiffrent le lien entre nœuds ou Pods, mTLS/SPIFFE authentifient les charges et permettent des politiques par identité, et TLS sur la Gateway protège l'exposition externe. L'authentification et l'autorisation des charges (ServiceAccounts, jetons, mTLS, autorisation L7) sont des couches distinctes. Le module montre comment tester à la fois ce qui est autorisé et ce qui est refusé, et comment éviter les pièges de sélecteurs, de DNS ou d'IP de Service.</p>
 <h2 id="41-networkpolicy-le-modele-et-ses-pieges">4.1 NetworkPolicy : le modèle et ses pièges</h2>
 <p>Une <code>NetworkPolicy</code> s'applique aux Pods <strong>sélectionnés</strong> dans son namespace. Dès qu'une politique sélectionne un Pod pour une direction (Ingress ou Egress), ce Pod devient <strong>isolé</strong> pour cette direction : seul le trafic explicitement autorisé passe. Une politique qui ne sélectionne aucun Pod n'a aucun effet.</p>
 <p>Le modèle est volontairement additif et directionnel. Il n'existe pas de politique « DENY » prioritaire dans l'API standard : une politique isole, puis toutes les politiques qui sélectionnent le Pod ajoutent des autorisations. Un Pod peut donc être sélectionné par deux politiques, l'une autorisant les frontends sur 8080 et l'autre la supervision sur 9100, sans qu'aucune n'annule l'autre. En revanche, une politique qui sélectionne le Pod en Ingress avec une liste <code>ingress</code> vide isole complètement ce Pod en entrée : c'est le <code>default-deny</code> par sélection. Cette sémantique surprend souvent : ajouter une politique plus permissive ne restaure pas le trafic si une autre politique isole déjà le Pod dans une direction où elle n'autorise rien. Pour un débogage, listez <strong>toutes</strong> les politiques du namespace et vérifiez celles qui sélectionnent le Pod, pas seulement celle que vous venez de créer. Le modèle ne connaît ni les noms DNS ni les Services : il raisonne sur des labels de Pods, des namespaces et des blocs d'IP. Enfin, l'application est déléguée au CNI : kube-apiserver accepte toujours l'objet, même si le CNI ne l'implémente pas ou l'implémente partiellement. Vérifiez donc le support réel de votre CNI et ses logs avant de conclure qu'une politique a produit un effet.</p>

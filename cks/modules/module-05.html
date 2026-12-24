@@ -335,6 +335,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cluster Setup</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
 <li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
 <li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
@@ -348,6 +349,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Cluster Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
 <li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
 <li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
@@ -359,6 +361,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — System Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
 <li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
 <li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
@@ -370,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
 <li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
 <li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
@@ -381,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
+<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
 <li><a href="#52-images-minimales">5.2 Images minimales</a></li>
 <li><a href="#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
@@ -392,6 +397,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-06.html">Module 6 — Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="module-06.html#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
 <li><a href="module-06.html#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
 <li><a href="module-06.html#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
@@ -461,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</span></p>
 <h1 id="module-5-securite-de-la-chaine-dapprovisionnement">Module 5 — Sécurité de la chaîne d'approvisionnement</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
 <li><a href="#52-images-minimales">5.2 Images minimales</a></li>
 <li><a href="#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
 <li><a href="#54-signer-et-verifier-les-artefacts">5.4 Signer et vérifier les artefacts</a></li>
@@ -470,6 +477,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#57-quiz">5.7 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
 <strong>Prérequis</strong> : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.</p>
+<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<p>La <strong>chaîne d'approvisionnement</strong> couvre tout ce qui entre dans un cluster : images de base, dépendances, binaires, configurations, artefacts de build et outils de CI. Une image est une pile de couches ; une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de <strong>réduire la surface</strong> : images minimales ou distroless, pas de compilateurs ni de gestionnaires de paquets dans l'image finale, utilisateur non root, système de fichiers en lecture seule quand c'est possible, et suppression des secrets de l'image.</p>
+<p>Les artefacts doivent être <strong>identifiables et vérifiables</strong> : un digest SHA-256 fixe le contenu exact, un <strong>SBOM</strong> (SPDX/CycloneDX) liste les composants et leurs versions, une <strong>attestation de provenance</strong> (SLSA, in-toto) décrit le build, et une signature (cosign/Sigstore) permet de vérifier l'origine et l'intégrité. Un <strong>VEX</strong> documente les vulnérabilités non exploitables dans un contexte donné. Mais une signature valide ne garantit pas que le build était sain : elle prouve seulement qui a signé quoi. Si le pipeline est compromis, l'artefact est signé et malveillant.</p>
+<p>Les <strong>registres</strong> doivent être de confiance, avec authentification, scans et politiques de rétention ; l'<strong>admission</strong> (Kyverno, OPA Gatekeeper, politiques Sigstore) doit vérifier signatures, provenance, registres autorisés et absence de tags mutables. Enfin, la détection des vulnérabilités ne suffit pas : il faut gérer les exceptions, les mises à jour et la traçabilité jusqu'au déploiement. Le module construit une chaîne vérifiable de bout en bout, de la dépendance au Pod en passant par le build et la promotion.</p>
 <h2 id="51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</h2>
 <p>Une image qui arrive dans le cluster a traversé : le dépôt de code, les dépendances, le build, le registre, le cache CI, le scanner, le pipeline de déploiement. Chaque étape peut être compromise ou mal configurée.</p>
 <div class="table-wrap"><table>

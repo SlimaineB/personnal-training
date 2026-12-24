@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : Module 1 · **TP associé** : TP 2.
 
+## 2.0 Comprendre les concepts
+
+Le **page cache** est la mémoire que le noyau consacre aux fichiers : quand un programme lit un fichier, le noyau garde les pages lues pour servir les accès suivants sans repasser par le disque. Ce cache n'est pas « perdu » : une page propre peut être évincée immédiatement si de la mémoire est nécessaire, tandis qu'une page **dirty** (modifiée en mémoire) doit d'abord être écrite sur le stockage par le **writeback**. C'est pourquoi `fsync` et les politiques de writeback ont un coût direct sur la latence et la durabilité.
+
+`read`/`write` passent par le page cache et copient les données entre l'espace noyau et l'espace utilisateur. `mmap` mappe directement les pages du fichier dans l'espace du processus : il évite une copie, mais il expose le programme aux défauts de page, au writeback et aux signaux `SIGBUS` si le fichier est tronqué. `O_DIRECT` contourne le page cache et impose des contraintes d'alignement ; `io_uring` permet de soumettre plusieurs I/O de façon asynchrone. Aucun mode n'est universellement meilleur : tout dépend de la taille des accès, du partage et de la latence acceptable.
+
+Quand la RAM manque, le noyau récupère d'abord les pages propres, puis peut écrire les pages anonymes dans le **swap** ou les compresser avec **zswap**/**zram**. Ces mécanismes évitent l'OOM mais ajoutent de la latence et de la pression ; la **PSI** (*pressure stall information*) mesure le temps perdu à attendre la mémoire, ce qui est souvent plus parlant qu'un taux d'occupation. Le module apprend à lire ces signaux sans confondre cache utile, mémoire récupérable et fuite réelle.
+
 ## 2.1 Le cycle de vie d'une page de fichier
 
 Quand un processus lit un fichier, le noyau tente de servir la demande depuis le **page cache**. S'il manque des pages, il déclenche des lectures (et souvent un **readahead** prédictif). Les pages lues deviennent propres (*clean*) ; une écriture via `write` ou `mmap` les marque *dirty*. Le noyau les écrit sur le stockage selon des seuils (`dirty_background_ratio`, `dirty_ratio`, `dirty_bytes`, `dirty_background_bytes`, `dirty_expire_centisecs`, `dirty_writeback_centisecs`) par les threads de writeback (flusher) et les filesystems. Une fois écrites, les pages restent dans le cache jusqu'à ce qu'elles soient évincées (**reclaim**) ou que le fichier soit tronqué.

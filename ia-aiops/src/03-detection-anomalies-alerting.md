@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 1 et 2 · **TP associé** : TP 2.
 
+## 3.0 Comprendre les concepts
+
+Une **anomalie** n'est pas définie par un algorithme : c'est un écart par rapport à un comportement attendu qui a une conséquence pour un utilisateur ou pour le système. Une valeur extrême peut être normale (un pic de trafic planifié), et une valeur ordinaire peut être dangereuse (une latence stable mais trop élevée). Avant de choisir une méthode, il faut définir la **baseline**, la saisonnalité, la fenêtre d'observation et le coût d'une fausse alerte versus d'une alerte manquée.
+
+Les méthodes statistiques robustes (médiane, **MAD**, z-score, quantiles, lissage exponentiel, CUSUM, changepoint) sont souvent suffisantes et faciles à expliquer. Un modèle plus complexe (isolation forest, autoencodeur, clustering) n'est utile que s'il apporte un gain mesurable sur des données réelles et reste interprétable par l'équipe qui doit réagir. On évalue un détecteur avec **précision** (part des alertes vraies), **rappel** (part des incidents détectés), le délai de détection, le taux de faux positifs par jour et le coût opérationnel, pas avec une accuracy globale.
+
+Enfin, l'alerte est un produit : elle doit être actionnable, avoir un propriétaire, un seuil justifié, un contexte et un runbook. Trop d'alertes créent de la fatigue et poussent à ignorer les vraies. Le module montre comment transformer une détection en alerte fiable : évaluer hors ligne, backtester sur l'historique, déployer progressivement, mesurer le taux de faux positifs et réviser les seuils avec les données d'incident.
+
 ## 3.1 Définir l'anomalie avant de choisir l'algorithme
 
 Une **anomalie** est un écart par rapport à un comportement attendu qui justifie une action ou une investigation. Elle est donc **contextuelle** : un pic de trafic à 15 h peut être normal, le même pic à 3 h peut être une attaque ; une latence de 200 ms peut être normale pour une recherche, anormale pour un cache local. Précisez :

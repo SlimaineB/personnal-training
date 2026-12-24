@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : programmation systèmes · **TP associé** : TP 1.
 
+## 1.0 Comprendre les concepts
+
+L'**ownership** répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur **déplace** cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types `Copy` (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, `clone()` rend la copie explicite et visible dans le code.
+
+Un **emprunt** (`&T` ou `&mut T`) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une **lifetime** n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.
+
+Le réflexe utile est de voir les erreurs du borrow checker comme des questions de **conception** : qui doit posséder cette donnée ? Combien de temps ? L'appelant a-t-il besoin de la valeur après l'appel ? Faut-il emprunter, cloner, partager avec `Rc`/`Arc` ou utiliser un indice ? Le module construit ce modèle mental avant d'aborder les lifetimes explicites et les structs emprunteuses.
+
 ## 1.1 Propriété, move et drop
 
 En Rust, chaque valeur a un **propriétaire** unique. Quand le propriétaire sort de portée, la valeur est libérée (drop). Une affectation ou un passage par valeur **déplace** (move) la propriété, sauf pour les types `Copy` (entiers, bool, char, références partagées, tuples/tableaux de types `Copy`). Après un move, l'ancienne variable ne peut plus être utilisée : le compilateur le vérifie, ce qui empêche les doubles libérations, les pointeurs pendants et les utilisations après libération.

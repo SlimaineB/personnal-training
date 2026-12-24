@@ -11,6 +11,14 @@
 
 **Durée** : 4 h · **Prérequis** : Module 4 · **TP associé** : TP 5.
 
+## 5.0 Comprendre les concepts
+
+La **supply chain** logicielle est l'ensemble des composants et des étapes qui produisent un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. Une **SBOM** (*Software Bill of Materials*) est l'inventaire des composants d'un artefact, avec leurs versions et leurs relations ; elle permet de savoir si une nouvelle vulnérabilité concerne un produit, mais elle ne dit pas si cette vulnérabilité est exploitable dans votre contexte. Le **VEX** documente précisément le statut d'une vulnérabilité (affectée, non affectée, sous analyse) et les justifications.
+
+La **provenance** (SLSA, in-toto) décrit comment un artefact a été construit : dépôt, commit, workflow, builder, entrées et sorties. Une **signature** (Sigstore/cosign) lie un artefact à une identité et à un contenu ; un journal de transparence permet de vérifier la publication. Le **digest** (hash) identifie le contenu exact, contrairement à un tag mutable. La confiance doit être une décision explicite : quels registres sont autorisés, quelles identités peuvent signer, quelles politiques d'admission vérifient signatures et provenance, et comment révoquer un artefact compromis.
+
+Les attaques de chaîne d'approvisionnement exploitent la confiance dans les noms et les canaux : confusion de dépendances, typosquatting, mainteneurs compromis, actions réécrites, images de base piégées. La défense combine curation, épinglage, vérification, isolation des builds, moindre privilège et capacité de réponse. Le module montre comment construire une politique de confiance et l'appliquer jusqu'au déploiement.
+
 ## 5.1 Pourquoi la confiance dans la chaîne d'approvisionnement est devenue un sujet de direction
 
 En 2026, la question n'est plus « avons-nous un SBOM ? » mais « pouvons-nous répondre en moins d'une heure à : cette image déployée chez un client contient-elle le composant X, en quelle version, construite par quel pipeline, et cette vulnérabilité l'affecte-t-elle vraiment ? ». Trois évolutions convergent.

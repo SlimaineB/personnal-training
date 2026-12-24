@@ -10,6 +10,14 @@
 
 **Durée** : 4 h · **Prérequis** : modules 5 à 9 · **TP associé** : TP 6.
 
+## 10.0 Comprendre les concepts
+
+La **gouvernance** d'un système d'IA n'est pas un classeur rempli une fois : c'est un ensemble de rôles, de décisions et de preuves qui rendent le système responsable et contrôlable tout au long de son cycle de vie. Il faut un **inventaire** des systèmes et des modèles, un propriétaire métier et technique, une finalité, des utilisateurs, des données, des fournisseurs, des dépendances et une classification de risque. Sans inventaire, on ne peut ni prioriser les contrôles ni répondre à un audit.
+
+La **gestion des risques** relie une menace ou un impact à un contrôle et à une preuve. Pour un système d'IA, on considère les risques pour les personnes (biais, discrimination, sécurité), pour l'organisation (fuite, fraude, réputation, coût) et pour la conformité (RGPD, AI Act, sectoriel, contractuel). Les cadres comme **NIST AI RMF**, **ISO/IEC 42001** ou l'**AI Act** ne remplacent pas le jugement : ils fournissent un vocabulaire et des attentes, qu'il faut traduire en contrôles concrets (validation des données, évaluation, documentation, surveillance, incident, fournisseur, rétention).
+
+Les **preuves** sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées. Elles doivent être conservées et accessibles, mais aussi protégées. Un incident sur un système d'IA exige une réponse adaptée : détecter, contenir (désactiver le modèle, bloquer un outil, retirer un index), corriger, informer et apprendre. Le module entraîne à produire un dossier de risque et à conduire un exercice d'incident.
+
 ## 10.1 Gouvernance : des rôles et des portes, pas un document mort
 
 La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemble de **responsabilités**, de **portes de décision** et de **preuves** tout au long du cycle de vie. Pour chaque usage, désignez :

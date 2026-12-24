@@ -335,6 +335,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-01.html">Module 1 — Cluster Setup</a>
 <ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
 <li><a href="module-01.html#11-cartographier-la-surface-dattaque">1.1 Cartographier la surface d&#x27;attaque</a></li>
 <li><a href="module-01.html#12-networkpolicy-restreindre-lacces-au-niveau-cluster">1.2 NetworkPolicy : restreindre l&#x27;accès au niveau cluster</a></li>
 <li><a href="module-01.html#13-cis-benchmark-et-kube-bench">1.3 CIS Benchmark et kube-bench</a></li>
@@ -348,6 +349,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-02.html">Module 2 — Cluster Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
 <li><a href="module-02.html#21-le-modele-dacces-a-lapi">2.1 Le modèle d&#x27;accès à l&#x27;API</a></li>
 <li><a href="module-02.html#22-rbac-principes-et-pieges">2.2 RBAC : principes et pièges</a></li>
 <li><a href="module-02.html#23-serviceaccounts">2.3 ServiceAccounts</a></li>
@@ -359,6 +361,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-03.html">Module 3 — System Hardening</a>
 <ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
 <li><a href="module-03.html#31-reduire-lempreinte-de-lhote">3.1 Réduire l&#x27;empreinte de l&#x27;hôte</a></li>
 <li><a href="module-03.html#32-apparmor">3.2 AppArmor</a></li>
 <li><a href="module-03.html#33-seccomp">3.3 seccomp</a></li>
@@ -370,6 +373,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-04.html">Module 4 — Minimiser les vulnérabilités des microservices</a>
 <ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
 <li><a href="module-04.html#41-pod-security-standards-en-profondeur">4.1 Pod Security Standards en profondeur</a></li>
 <li><a href="module-04.html#42-secrets-protection-de-bout-en-bout">4.2 Secrets : protection de bout en bout</a></li>
 <li><a href="module-04.html#43-isolation-des-charges">4.3 Isolation des charges</a></li>
@@ -381,6 +385,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="module-05.html">Module 5 — Sécurité de la chaîne d&#x27;approvisionnement</a>
 <ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
 <li><a href="module-05.html#51-le-modele-de-menace-de-la-chaine-logistique">5.1 Le modèle de menace de la chaîne logistique</a></li>
 <li><a href="module-05.html#52-images-minimales">5.2 Images minimales</a></li>
 <li><a href="module-05.html#53-comprendre-et-produire-la-chaine-sbom-et-provenance">5.3 Comprendre et produire la chaîne : SBOM et provenance</a></li>
@@ -392,6 +397,7 @@ body.drawer-open{overflow:hidden}
 </li>
 <li><a href="#top">Module 6 — Monitoring, logging et sécurité runtime</a>
 <ul class="toc-sub">
+<li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
 <li><a href="#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
 <li><a href="#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
 <li><a href="#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
@@ -461,7 +467,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 6 — Monitoring, logging et sécurité runtime</span></p>
 <h1 id="module-6-monitoring-logging-et-securite-runtime">Module 6 — Monitoring, logging et sécurité runtime</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="#61-journal-daudit-kubernetes">6.1 Journal d&#x27;audit Kubernetes</a></li>
 <li><a href="#62-detection-runtime-falco">6.2 Détection runtime : Falco</a></li>
 <li><a href="#63-analyse-comportementale-et-investigation">6.3 Analyse comportementale et investigation</a></li>
 <li><a href="#64-immuabilite-et-integrite">6.4 Immuabilité et intégrité</a></li>
@@ -469,6 +476,10 @@ body.drawer-open{overflow:hidden}
 <li><a href="#66-quiz">6.6 Quiz</a></li></ul></details>
 <p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 <strong>Prérequis</strong> : modules 1 à 5, Linux (processus, <code>/proc</code>, <code>strace</code>), notions de réponse à incident.</p>
+<h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<p>La sécurité runtime part d'une distinction : <strong>prévenir</strong> (empêcher une action dangereuse) et <strong>détecter</strong> (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.</p>
+<p>Les sources de télémétrie sont complémentaires : les <strong>journaux d'audit Kubernetes</strong> racontent qui a fait quelle action sur l'API ; les événements de kubelet et du runtime montrent les créations, suppressions et échecs ; <strong>Falco</strong> ou les agents eBPF observent les syscalls et les comportements avec des règles ; les métriques et traces applicatives donnent le contexte métier. Une <strong>baseline</strong> comportementale permet de distinguer l'activité normale (un processus qui lit ses fichiers de config) d'une anomalie (un shell lancé dans un conteneur, une connexion vers une IP inconnue, un montage de <code>/proc</code>).</p>
+<p>La détection doit s'intégrer à une <strong>réponse à incident</strong> : triage, qualification, confinement (isoler le Pod, révoquer un jeton, bloquer un flux), collecte de preuves, éradication et postmortem. Les journaux doivent être protégés contre la modification (append-only, export hors du cluster, horodatage fiable). L'immutabilité des conteneurs et des nœuds facilite la détection et la récupération. Enfin, les alertes doivent être utiles : trop de faux positifs tuent la détection aussi sûrement qu'une absence de règles. Le module entraîne à écrire des règles, à les tester et à mener une investigation complète.</p>
 <h2 id="61-journal-daudit-kubernetes">6.1 Journal d'audit Kubernetes</h2>
 <p>Le journal d'audit de l'apiserver enregistre les requêtes : qui (<code>user</code>, <code>groups</code>, <code>serviceAccount</code>), quoi (<code>verb</code>, <code>resource</code>, <code>namespace</code>, <code>name</code>), quand, depuis où (<code>sourceIPs</code>), et le résultat (<code>responseStatus</code>). Il ne journalise pas l'intérieur des conteneurs ; c'est le rôle des journaux applicatifs, de l'audit Linux et des sondes runtime.</p>
 <p>Le pipeline d'audit comporte plusieurs étages : l'apiserver reçoit la requête et émet un événement à <code>RequestReceived</code>, puis selon la politique, il émet un événement à <code>ResponseStarted</code> et/ou <code>ResponseComplete</code>. Chaque événement traverse les règles de la politique dans l'ordre ; la <strong>première règle qui correspond</strong> détermine le niveau et les champs enregistrés, puis le traitement s'arrête (sauf si la règle a un <code>level: None</code> qui ignore l'événement). C'est pour cela que l'ordre des règles est important : une règle générale <code>level: Metadata</code> placée avant une règle spécifique <code>level: Request</code> pour les Secrets ou les Pods l'emportera et empêchera la règle spécifique de s'appliquer. Les événements sont ensuite mis en tampon et envoyés vers un backend : fichier local (<code>--audit-log-path</code>), webhook (<code>--audit-webhook-config-file</code>), ou les deux. Le tampon a une taille limitée ; si le backend est lent ou indisponible, l'apiserver peut perdre des événements ou, selon la configuration, bloquer les requêtes (<code>--audit-webhook-batch-max-wait</code>, <code>--audit-webhook-mode</code>). Un audit bien configuré doit donc surveiller les erreurs de backend, la taille des fichiers et l'espace disque : les journaux d'audit peuvent être volumineux, surtout avec <code>RequestResponse</code>, et un disque plein peut empêcher l'apiserver de démarrer ou de fonctionner.</p>
