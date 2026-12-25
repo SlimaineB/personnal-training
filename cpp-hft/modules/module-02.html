@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 2 — Types, layout et zéro allocation — C/C++ pour le HFT en pratique, édition décembre 2026.">
+<title>Module 2 — Types, layout et zéro allocation — C/C++ pour le HFT en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-c-premiers-pas.html">Les bases de C — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ — passage au C++ moderne</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
+<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
+<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
+<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
+<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
+<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité</a></li>
+<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 2 — Types, layout et zéro allocation</a>
+<ul class="toc-sub">
+<li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
+<li><a href="#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
+<li><a href="#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
+<li><a href="#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
+<li><a href="#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
+<li><a href="#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 — Structures compactes et arène d&#x27;ordres</a></li>
+<li><a href="#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Optimisation, compilateur et microarchitecture</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
+<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
+<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
+<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
+<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
+<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 — Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Mémoire, caches, TLB et NUMA</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
+<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
+<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
+<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
+<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
+<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 — False sharing, arène et placement NUMA</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Concurrence, atomics et lock-free</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
+<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
+<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
+<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
+<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 — File SPSC sans verrou et test de stress</a></li>
+<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Réseau, sockets et I/O faible latence</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
+<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
+<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
+<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
+<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
+<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
+<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Décodage binaire, carnet et risque</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
+<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
+<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
+<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
+<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 — Parseur, carnet et portail de risque</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Mesure, benchmark et performance en CI</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
+<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
+<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
+<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
+<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Architecture HFT et exploitation DevOps</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
+<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
+<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
+<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
+<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
+<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Projet final guidé : mini moteur HFT</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
+<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
+<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
+<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
+<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
+<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
+<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
+<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — C/C++ pour le HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 — QCM (20 questions, 1 point chacune)</a></li>
+<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 — Questions courtes (5 questions, 4 points chacune)</a></li>
+<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 — Décodage et validation (20 points)</a></li>
+<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 — Risque et concurrence (20 points)</a></li>
+<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 — DevOps, build et diagnostic (20 points)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
+<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
+<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
+<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
+<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
+<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
+<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
+<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
+<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
+<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
+<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
+<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
+<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
+<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
+<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
+<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
+<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
+<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes, code et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
+<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
+<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
+<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
+<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
+<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
+<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
+<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 — Décodage et validation</a></li>
+<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 — Risque et concurrence</a></li>
+<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 — DevOps, build et diagnostic</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 2 — Types, layout et zéro allocation</span></p>
+<h1 id="module-2-types-layout-et-zero-allocation">Module 2 — Types, layout et zéro allocation</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
+<li><a href="#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
+<li><a href="#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
+<li><a href="#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
+<li><a href="#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
+<li><a href="#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 — Structures compactes et arène d&#x27;ordres</a></li>
+<li><a href="#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Choisir des types de largeur fixe et un layout mémoire explicite pour les messages et structures chaudes.</li>
+<li>Comprendre padding, alignement, <code>offsetof</code>, <code>static_assert</code>, endianness et représentations binaires.</li>
+<li>Concevoir des structures compactes (AoS/SoA, hot/cold) qui tiennent dans les caches.</li>
+<li>Remplacer les allocations dynamiques du hot path par des arènes, pools et buffers pré-alloués.</li>
+<li>Maîtriser <code>std::array</code>, <code>std::span</code>, <code>std::bit_cast</code>, <code>placement new</code> et les règles de durée de vie.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : bases C/C++ · <strong>TP associé</strong> : TP 2.</p>
+<h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p>En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : un accès L1 coûte quelques cycles, un accès DRAM des centaines de cycles, un défaut de page ou un appel à l'allocateur des milliers de cycles avec une queue imprévisible. Le layout des données et la politique d'allocation déterminent donc directement la latence et le déterminisme.</p>
+<p>Le <strong>zéro allocation</strong> ne signifie pas « ne jamais allouer » : il signifie <strong>aucune allocation dynamique non bornée pendant le traitement d'un événement critique</strong>. On alloue au démarrage ou lors d'une phase de préparation : buffers réseau, carnets, tables d'ordres, arènes de décodage. Pendant la session, les événements réutilisent ces zones et ne dépendent ni de <code>malloc</code> ni du ramasse-miettes (C/C++ n'en a pas, mais <code>new</code> et les conteneurs peuvent allouer).</p>
+<p>Un autre principe est la <strong>séparation chaud/froid</strong> : les champs lus à chaque message (prix, quantité, identifiant, side) doivent être proches et compacts ; les champs rarement utilisés (commentaire, identifiant de session, timestamp de debug) vont dans une structure annexe ou un tableau séparé. On évite ainsi de charger des lignes de cache inutiles et de gaspiller de la bande passante mémoire.</p>
+<h2 id="21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</h2>
+<p>Pour les données du marché et les messages réseau, n'utilisez pas <code>int</code>, <code>long</code> ou <code>unsigned</code> sans certitude sur leur taille. Utilisez <code>&lt;cstdint&gt;</code> : <code>std::uint8_t</code>, <code>std::uint16_t</code>, <code>std::uint32_t</code>, <code>std::uint64_t</code>, <code>std::int64_t</code>. Définissez des unités explicites : centimes, nanosecondes, quantités entières, identifiants d'instrument.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;type_traits&gt;
+
+struct MarketUpdate {
+    std::uint64_t sequence;
+    std::uint32_t instrument_id;
+    std::uint32_t quantity;
+    std::int64_t price_cents;
+    std::uint64_t timestamp_ns;
+};
+
+static_assert(std::is_trivially_copyable_v&lt;MarketUpdate&gt;);
+static_assert(sizeof(MarketUpdate) == 32, &quot;layout attendu: 32 octets&quot;);
+static_assert(offsetof(MarketUpdate, price_cents) == 16);
+static_assert(offsetof(MarketUpdate, timestamp_ns) == 24);
+
+int main() {
+    std::printf(&quot;sizeof=%zu\n&quot;, sizeof(MarketUpdate));
+    return 0;
+}
+</code></pre>
+<p>Le layout dépend de l'ABI et de la plateforme. Si un format réseau impose un ordonnancement ou un endianness précis, définissez un format filaire (<code>wire format</code>) documenté et convertissez explicitement. Sur x86-64, les entiers sont généralement little-endian, mais le code portable utilise <code>std::endian</code> et des fonctions de conversion ou une sérialisation octet par octet.</p>
+<pre><code class="language-cpp">#include &lt;bit&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+
+static std::uint32_t lire_u32_be(const std::uint8_t* p) {
+    return (static_cast&lt;std::uint32_t&gt;(p[0]) &lt;&lt; 24) |
+           (static_cast&lt;std::uint32_t&gt;(p[1]) &lt;&lt; 16) |
+           (static_cast&lt;std::uint32_t&gt;(p[2]) &lt;&lt; 8) |
+           static_cast&lt;std::uint32_t&gt;(p[3]);
+}
+
+int main() {
+    std::uint8_t buf[4] = {0x00, 0x01, 0xE2, 0x40};
+    std::printf(&quot;valeur=%u endian_native=%s\n&quot;,
+                lire_u32_be(buf), std::endian::native == std::endian::little ? &quot;little&quot; : &quot;big&quot;);
+    return 0;
+}
+</code></pre>
+<p>N'utilisez pas <code>reinterpret_cast</code> d'un buffer <code>char*</code> vers une structure si l'alignement n'est pas garanti ou si le compilateur peut supposer l'aliasing strict. Lisez champ par champ avec <code>std::memcpy</code> ou découpez les octets, puis validez les bornes avant d'accéder.</p>
+<h2 id="22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</h2>
+<p>Le compilateur insère du padding pour que chaque champ soit aligné sur sa taille naturelle. L'ordre des champs change la taille totale. Placez les champs les plus alignés en premier, ou regroupez-les par taille, puis vérifiez avec <code>static_assert</code>.</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+
+struct Mauvais {
+    std::uint8_t side;
+    std::uint64_t id;
+    std::uint8_t venue;
+    std::uint32_t qty;
+};
+
+struct Bon {
+    std::uint64_t id;
+    std::uint32_t qty;
+    std::uint8_t side;
+    std::uint8_t venue;
+};
+
+int main() {
+    std::printf(&quot;mauvais=%zu bon=%zu\n&quot;, sizeof(Mauvais), sizeof(Bon));
+    return 0;
+}
+</code></pre>
+<p>Sur une ABI 64 bits classique, <code>Mauvais</code> occupe souvent 32 octets et <code>Bon</code> 16. Pour un tableau de millions d'ordres, cela divise par deux la mémoire et les lignes de cache touchées. Utilisez <code>alignas(64)</code> sur une structure qui doit occuper une ligne de cache complète (par exemple un compteur par cœur) et vérifiez la taille avec <code>sizeof</code>.</p>
+<h2 id="23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</h2>
+<p>En <strong>AoS</strong> (<em>array of structures</em>), chaque élément contient tous ses champs. En <strong>SoA</strong> (<em>structure of arrays</em>), chaque champ a son propre tableau. AoS est pratique pour traiter un objet complet ; SoA est souvent meilleur quand un traitement ne lit qu'un sous-ensemble de champs ou quand on veut vectoriser.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+struct TickAoS {
+    std::uint64_t ts;
+    std::int64_t price;
+    std::uint32_t qty;
+};
+
+struct TicksSoA {
+    std::array&lt;std::uint64_t, 4&gt; ts{};
+    std::array&lt;std::int64_t, 4&gt; price{};
+    std::array&lt;std::uint32_t, 4&gt; qty{};
+};
+
+int main() {
+    std::array&lt;TickAoS, 4&gt; aos{};
+    TicksSoA soa{};
+    aos[0] = {1, 10010, 50};
+    soa.ts[0] = 1;
+    soa.price[0] = 10010;
+    soa.qty[0] = 50;
+    std::cout &lt;&lt; &quot;AoS=&quot; &lt;&lt; sizeof(TickAoS) * aos.size()
+              &lt;&lt; &quot; SoA~=&quot; &lt;&lt; sizeof(soa) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Pour un carnet d'ordres, on peut garder un tableau compact de niveaux de prix (prix, quantité, nombre d'ordres) et une structure séparée pour les métadonnées rares. Pour les journaux ou l'audit, stockez les événements dans un ring buffer AoS compact ; pour les calculs vectorisés, préférez SoA.</p>
+<h2 id="24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</h2>
+<p>Une <strong>arène</strong> est un grand bloc alloué une fois ; chaque allocation incrémente un pointeur et retourne une zone alignée. On ne libère pas individuellement : on réinitialise toute l'arène à la fin d'une phase ou d'un événement. Un <strong>pool</strong> gère des blocs de taille fixe avec une liste libre, utile pour des objets de même taille.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;new&gt;
+#include &lt;utility&gt;
+
+class Arena {
+public:
+    explicit Arena(std::size_t taille) : buffer_(static_cast&lt;std::byte*&gt;(std::malloc(taille))), taille_(taille) {
+        if (!buffer_) throw std::bad_alloc();
+    }
+    ~Arena() { std::free(buffer_); }
+    Arena(const Arena&amp;) = delete;
+    Arena&amp; operator=(const Arena&amp;) = delete;
+
+    template &lt;typename T, typename... Args&gt;
+    T* emplace(Args&amp;&amp;... args) {
+        const std::size_t align = alignof(T);
+        const std::size_t offset = (position_ + align - 1) &amp; ~(align - 1);
+        if (offset + sizeof(T) &gt; taille_) {
+            throw std::bad_alloc();
+        }
+        T* objet = new (buffer_ + offset) T(std::forward&lt;Args&gt;(args)...);
+        position_ = offset + sizeof(T);
+        return objet;
+    }
+
+    void reset() noexcept { position_ = 0; }
+    std::size_t utilise() const noexcept { return position_; }
+
+private:
+    std::byte* buffer_;
+    std::size_t taille_;
+    std::size_t position_{0};
+};
+
+struct Order {
+    std::uint64_t id;
+    std::int64_t prix;
+};
+
+int main() {
+    Arena arena(1024);
+    for (std::uint64_t i = 0; i &lt; 10; ++i) {
+        arena.emplace&lt;Order&gt;(i, static_cast&lt;std::int64_t&gt;(10000 + i));
+    }
+    std::cout &lt;&lt; &quot;utilise=&quot; &lt;&lt; arena.utilise() &lt;&lt; &quot;\n&quot;;
+    arena.reset();
+    return 0;
+}
+</code></pre>
+<p><code>emplace</code> utilise le <em>placement new</em> et aligne le pointeur. Les objets construits doivent être détruits avant de réutiliser la mémoire s'ils ont un destructeur non trivial (ce n'est pas le cas de <code>Order</code>). Dans une arène réelle, stockez aussi une liste de destructeurs ou limitez l'arène à des types triviaux. Pour les performances, pré-allouez avec <code>mmap</code>/<code>mlock</code>, pré-touchez les pages et surveillez les défauts de page (module 4).</p>
+<h2 id="25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</h2>
+<p><code>std::array</code> stocke ses éléments directement (pas d'allocation), <code>std::span</code> est une vue non propriétaire sur une zone contiguë, <code>std::string_view</code> est une vue sur des caractères. Utilisez-les pour les API qui ne possèdent pas les données. Attention à la durée de vie : une vue ne prolonge pas la vie du buffer sous-jacent.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;span&gt;
+
+struct Message {
+    std::uint32_t type;
+    std::uint32_t length;
+    std::array&lt;std::byte, 32&gt; payload{};
+};
+
+static std::uint32_t lire_type(std::span&lt;const std::byte&gt; octets) {
+    if (octets.size() &lt; 4) return 0;
+    return static_cast&lt;std::uint32_t&gt;(octets[0]) |
+           (static_cast&lt;std::uint32_t&gt;(octets[1]) &lt;&lt; 8) |
+           (static_cast&lt;std::uint32_t&gt;(octets[2]) &lt;&lt; 16) |
+           (static_cast&lt;std::uint32_t&gt;(octets[3]) &lt;&lt; 24);
+}
+
+int main() {
+    Message m{};
+    m.type = 7;
+    m.length = 4;
+    m.payload[0] = std::byte{7};
+    std::cout &lt;&lt; &quot;type=&quot; &lt;&lt; lire_type(std::span&lt;const std::byte&gt;{m.payload.data(), 4}) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Pour convertir entre représentations binaires de même taille, <code>std::bit_cast&lt;T&gt;</code> (C++20) est plus sûr que <code>memcpy</code>/<code>reinterpret_cast</code> quand le type est trivially copyable et de même taille. Vérifiez <code>sizeof</code> à la compilation.</p>
+<h2 id="26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 — Structures compactes et arène d'ordres</h2>
+<p><strong>Objectif</strong> : concevoir un modèle d'ordre compact et une arène capable de stocker un million d'ordres sans allocation pendant le traitement.</p>
+<p><strong>Étapes</strong> :</p>
+<ol>
+<li>Définissez <code>Order</code> avec identifiant 64 bits, prix 64 bits signé (centimes), quantité 32 bits, side 8 bits et venue 8 bits. Réordonnez les champs pour obtenir la taille minimale et ajoutez des <code>static_assert</code>.</li>
+<li>Ajoutez un <code>static_assert(sizeof(Order) == 24)</code> ou expliquez pourquoi la taille diffère sur votre ABI.</li>
+<li>Implémentez <code>Arena::allocate&lt;T&gt;()</code> avec alignement, compteur d'occupation et calcul du gaspillage ; refusez une allocation qui dépasse la capacité sans lancer d'exception dans le hot path (retournez <code>nullptr</code>).</li>
+<li>Créez un tableau de 1 000 000 d'ordres via l'arène et mesurez le temps d'initialisation, puis le temps d'insertion de 100 000 ordres par un pool fixe.</li>
+<li>Comparez avec <code>std::vector&lt;Order&gt;</code> qui grandit dynamiquement : nombre d'allocations, temps, taille mémoire, nombre de défauts de page (<code>/usr/bin/time -v</code>).</li>
+<li>Ajoutez un test qui vérifie l'alignement (<code>reinterpret_cast&lt;std::uintptr_t&gt;(ptr) % alignof(T) == 0</code>) et les bornes.</li>
+</ol>
+<p><strong>Critères de réussite</strong> : aucune allocation dynamique après l'initialisation de l'arène ; assertions de layout documentées ; rapport avec mesures avant/après et limites (CPU, cache chaud, charge).</p>
+<h2 id="27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</h2>
+<ol>
+<li>Pourquoi <code>reinterpret_cast</code> d'un buffer réseau vers une <code>struct</code> peut-il être un comportement indéfini ?</li>
+<li>Quels sont les avantages et inconvénients d'un tableau SoA pour un carnet d'ordres ?</li>
+<li>Pourquoi une arène n'a-t-elle pas besoin de libérer chaque objet ?</li>
+<li>Quand un <code>std::span</code> devient-il dangereux ?</li>
+<li>Pourquoi <code>static_assert</code> est-il préférable à un commentaire pour un layout binaire ?</li>
+</ol>
+<p><strong>Éléments de réponse</strong></p>
+<ol>
+<li>Alignement insuffisant, aliasing strict, accès à des champs non initialisés ou représentation invalide (booléen, pointeur) : le comportement n'est pas garanti. Lisez avec <code>memcpy</code> ou découpez les octets.</li>
+<li>SoA améliore la localité et la vectorisation des traitements par champ, mais complique les accès par objet complet et le code générique. AoS est plus simple pour un événement traité en bloc.</li>
+<li>Les objets alloués dans l'arène ont une durée de vie liée à la phase ; on détruit ou réinitialise en bloc. C'est valable pour des types triviaux ou avec destruction explicite.</li>
+<li>Quand le buffer sous-jacent est détruit, réalloué ou réutilisé avant la fin de vie de la vue ; <code>span</code> ne possède pas la mémoire.</li>
+<li>Une assertion de compilation échoue immédiatement si le layout change, tandis qu'un commentaire peut devenir faux sans alerte.</li>
+</ol>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-01.html"><small>Chapitre précédent</small>← Module 1 — Outillage, build reproductible et DevOps C/C++</a><a class="next" href="module-03.html"><small>Chapitre suivant</small>Module 3 — Optimisation, compilateur et microarchitecture →</a></nav>
+  </main>
+  <p class="print-hint"><strong>C/C++ pour le HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

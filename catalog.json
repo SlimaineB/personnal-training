@@ -277,6 +277,32 @@
       "search": "rust en pratique pour ingénieurs systèmes rust en pratique cours débutant à avancé langages & ingénierie rust systèmes concurrence ffi sécurité mémoire préliminaires bases inclus, ownership, borrowing et lifetimes, abstraction zéro coût, concurrence et async, performance et allocation, unsafe et ffi, sécurité de la chaîne d'outils, patterns d'architecture et études de cas. cours rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, cargo, ownership, concurrence, unsafe, ffi, performance, supply chain et patterns d'architecture. rust"
     },
     {
+      "key": "cpp-hft",
+      "kind": "Cours",
+      "title": "C/C++ pour le HFT en pratique",
+      "short_title": "C/C++ & HFT",
+      "category": "langages",
+      "category_label": "Langages & ingénierie",
+      "level": "Débutant à avancé",
+      "tags": [
+        "C",
+        "C++",
+        "HFT",
+        "Performance",
+        "DevOps",
+        "Latence"
+      ],
+      "summary": "Bases C et C++ moderne incluses, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/TLB/NUMA, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et DevOps d'exploitation.",
+      "stats": [
+        "10 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "cpp-hft/index.html",
+      "full_href": "cpp-hft/cours-complet.html",
+      "search": "c/c++ pour le hft en pratique c/c++ & hft cours débutant à avancé langages & ingénierie c c++ hft performance devops latence bases c et c++ moderne incluses, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/tlb/numa, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et devops d'exploitation. cours c et c++ orienté performance hft, avec préliminaires pour débutants : bases du langage, outillage et devops, layout mémoire, microarchitecture, caches, numa, concurrence, réseau, décodage, carnet, risque, mesure et architecture. cpp-hft"
+    },
+    {
       "key": "devsecops",
       "kind": "Parcours",
       "title": "DevSecOps en pratique",

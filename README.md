@@ -2,7 +2,7 @@
 
 Site : https://slimaineb.github.io/personnal-training/
 
-Douze cours approfondis en français, chacun disponible en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
+Treize cours approfondis en français, chacun disponible en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
 
 ## Cours disponibles
 
@@ -17,13 +17,14 @@ Douze cours approfondis en français, chacun disponible en version complète imp
 | **Monitoring & SRE en pratique** | https://slimaineb.github.io/personnal-training/monitoring-sre/index.html | https://slimaineb.github.io/personnal-training/monitoring-sre/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
 | **Python moderne en pratique** | https://slimaineb.github.io/personnal-training/python/index.html | https://slimaineb.github.io/personnal-training/python/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
 | **Rust en pratique pour ingénieurs systèmes** | https://slimaineb.github.io/personnal-training/rust/index.html | https://slimaineb.github.io/personnal-training/rust/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
+| **C/C++ pour le HFT en pratique** | https://slimaineb.github.io/personnal-training/cpp-hft/index.html | https://slimaineb.github.io/personnal-training/cpp-hft/cours-complet.html | Avant-propos + bases C et C++ + 10 modules, 6 TP, examen 2 h |
 | **DevSecOps en pratique** | https://slimaineb.github.io/personnal-training/modules/index.html | https://slimaineb.github.io/personnal-training/formation-devsecops.html | Avant-propos + 11 modules, 10 TP, examen |
 | **Kubernetes Networking — préparation CKNE** | https://slimaineb.github.io/personnal-training/ckne/index.html | https://slimaineb.github.io/personnal-training/ckne/cours-complet.html | Avant-propos + 5 modules, 5 TP, examen blanc 2 h |
 | **CKS — Kubernetes Security Specialist** | https://slimaineb.github.io/personnal-training/cks/index.html | https://slimaineb.github.io/personnal-training/cks/cours-complet.html | Avant-propos + 6 modules, 6 TP, examen blanc 2 h |
 
 Portail : https://slimaineb.github.io/personnal-training/
 
-Total : 12 cours, 108 modules, 75 TP, 12 examens finaux.
+Total : 13 cours, 118 modules, 81 TP, 13 examens finaux.
 
 Le portail propose une recherche plein texte, des filtres par catégorie et un menu latéral groupé et recherchable. Le catalogue est exporté dans `catalog.json`.
 
@@ -33,7 +34,7 @@ Le portail propose une recherche plein texte, des filtres par catégorie et un m
 - `index.html` : portail de la plateforme (généré).
 - `catalog.json` : export JSON du catalogue (généré).
 - `build.py` : génère le cours DevSecOps (`formation-devsecops.html`, `formation-devsecops.md`, `modules/`), le portail `index.html` et `catalog.json`.
-- `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `ckne`, `cks`) : page d'accueil, pages par chapitre et version complète.
+- `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`) : page d'accueil, pages par chapitre et version complète.
 - `<cours>/src/*.md` : sources Markdown, un H1 par fichier (module, examen ou annexe).
 - `<cours>/modules/*.html` : pages générées par chapitre.
 - `<cours>/cours-complet.html` et `.md` : version complète générée.
@@ -62,6 +63,7 @@ ia-aiops: 17 chapitres + index, 47818 mots, 386 Ko (complet)
 monitoring-sre: 17 chapitres + index, 38111 mots, 326 Ko (complet)
 python: 18 chapitres + index, 52461 mots, 464 Ko (complet)
 rust: 16 chapitres + index, 48185 mots, 416 Ko (complet)
+cpp-hft: 19 chapitres + index, 30670 mots, 283 Ko (complet)
 ckne: 12 chapitres + index, 36147 mots, 310 Ko (complet)
 cks: 13 chapitres + index, 46287 mots, 403 Ko (complet)
 PAGES: modules/ (19 chapitres + index)
@@ -75,7 +77,7 @@ MD   : formation-devsecops.md (578 Ko)
 - `python3 -m py_compile build.py build_course.py catalog.py`
 - Vérifier que chaque page HTML n'a pas d'ID dupliqué, de lien local cassé, d'ancre manquante, de balise non équilibrée ni de fence Markdown brute.
 - Extraire chaque bloc `<script>` inline et le valider avec `node --check`.
-- Vérifier les sources : un seul H1 par fichier pour les cours `hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `ckne`, `cks`, fences équilibrées, pas de caractères CJK parasites.
+- Vérifier les sources : un seul H1 par fichier pour les cours `hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, fences équilibrées, pas de caractères CJK parasites.
 - Vérifier `catalog.json` et le portail : compteurs, cartes, filtres, recherche et absence de placeholders `__...__`.
 
 ## Publication
