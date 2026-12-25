@@ -297,12 +297,22 @@ Sur une machine où THP est disponible, `thp` réduit généralement les `dTLB-l
 
 **Éléments de réponse**
 
-1. Parce qu'avant de charger la donnée, le CPU doit parcourir les niveaux de tables de pages pour retrouver la traduction ; si les tables ne sont pas en cache, ces accès s'ajoutent en série au chargement de la donnée.
-2. Une invalidation de traduction sur tous les cœurs (IPI) déclenchée par une modification de tables de pages (`munmap`, `mprotect`, `mremap`, changement de mapping) ; elle peut venir d'allocations/libérations, de forks, de protections modifiées ou d'appels `madvise`/`mprotect` dans le hot path.
-3. THP est automatique/transparent mais peut dépendre de la compaction, de khugepaged et de la fragmentation, ce qui crée de la variabilité ; hugetlbfs utilise un pool pré-réservé, plus déterministe mais à dimensionner et à gérer (épuisement, NUMA, overcommit).
+1. Parce qu'avant de charger la donnée, le CPU doit parcourir les niveaux de tables de pages pour retrouver la traduction :
+    - Si les tables ne sont pas en cache, ces accès s'ajoutent en série au chargement de la donnée.
+
+2. Une invalidation de traduction sur tous les cœurs (IPI) déclenchée par une modification de tables de pages (`munmap`, `mprotect`, `mremap`, changement de mapping)
+    - Elle peut venir d'allocations/libérations, de forks, de protections modifiées ou d'appels `madvise`/`mprotect` dans le hot path.
+
+3. THP est automatique/transparent mais peut dépendre de la compaction, de khugepaged et de la fragmentation, ce qui crée de la variabilité :
+    - Hugetlbfs utilise un pool pré-réservé, plus déterministe mais à dimensionner et à gérer (épuisement, NUMA, overcommit).
+
 4. Parce que la page géante ne réduit pas la latence NUMA : un accès distant sur une page de 2 Mo reste distant, avec en plus une granularité de migration/allocation grossière et un risque de monopoliser de la mémoire distante.
-5. Il demande au noyau de replier immédiatement une région en huge page, ce qui peut coûter cher (copie, compaction) ; à faire au démarrage ou hors chemin critique.
+
+5. Il demande au noyau de replier immédiatement une région en huge page, ce qui peut coûter cher (copie, compaction) :
+    - À faire au démarrage ou hors chemin critique.
+
 6. En lisant `smaps_rollup` (`AnonHugePages`, `HugetlbPages`), `/proc/meminfo`, les compteurs `perf` de TLB/page walks et les statistiques `vmstat` (`thp_*`).
+
 
 > **À retenir**
 > - Le TLB est un cache de traductions ; sa portée en 4 Ko est petite (quelques Mo), d'où l'intérêt des **pages de 2 Mo et 1 Go**.

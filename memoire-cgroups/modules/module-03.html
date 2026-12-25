@@ -668,11 +668,37 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que l'allocateur garde des arènes/bins pour réutiliser la mémoire, ou que <code>munmap</code> n'est pas appelé ; le RSS reste élevé même si la mémoire est libre pour le processus.</li>
-<li>La première concerne les blocs gérés par l'allocateur (interne/externe) ; la seconde concerne l'incapacité du noyau à trouver des pages physiques contiguës d'un ordre donné, même avec de la mémoire libre fragmentée.</li>
-<li>Parce que l'allocation de 2 Mo peut exiger une compaction synchrone, <code>khugepaged</code>, ou être scindée/reformée, ce qui introduit des blocages et de la variabilité ; en conteneur, la limite et la fragmentation aggravent le phénomène.</li>
-<li>Parce que le pool est pré-réservé et fixe ; sans pages libres de la bonne taille, <code>mmap</code> échoue (ou recourt à l'overcommit si activé). On le dimensionne selon le pic d'usage, par nœud, avec une marge, et on surveille <code>HugePages_Free</code>.</li>
-<li>Parce que <code>mlock</code> empêche le swap/l'expulsion mais les pages restent comptées dans la limite du cgroup et dans la mémoire du nœud ; si la limite est dépassée, l'OOM cgroup peut tuer le processus (et des pages verrouillées ne sont pas récupérables).</li>
+<li>
+<p>Parce que l'allocateur garde des arènes/bins pour réutiliser la mémoire, ou que <code>munmap</code> n'est pas appelé :</p>
+<ul>
+<li>Le RSS reste élevé même si la mémoire est libre pour le processus.</li>
+</ul>
+</li>
+<li>
+<p>La première concerne les blocs gérés par l'allocateur (interne/externe) :</p>
+<ul>
+<li>La seconde concerne l'incapacité du noyau à trouver des pages physiques contiguës d'un ordre donné, même avec de la mémoire libre fragmentée.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'allocation de 2 Mo peut exiger une compaction synchrone, <code>khugepaged</code>, ou être scindée/reformée, ce qui introduit des blocages et de la variabilité</p>
+<ul>
+<li>En conteneur, la limite et la fragmentation aggravent le phénomène.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le pool est pré-réservé et fixe :</p>
+<ul>
+<li>Sans pages libres de la bonne taille, <code>mmap</code> échoue (ou recourt à l'overcommit si activé).</li>
+<li>On le dimensionne selon le pic d'usage, par nœud, avec une marge, et on surveille <code>HugePages_Free</code>.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>mlock</code> empêche le swap/l'expulsion mais les pages restent comptées dans la limite du cgroup et dans la mémoire du nœud :</p>
+<ul>
+<li>Si la limite est dépassée, l'OOM cgroup peut tuer le processus (et des pages verrouillées ne sont pas récupérables).</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

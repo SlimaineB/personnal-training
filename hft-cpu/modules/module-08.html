@@ -787,12 +787,43 @@ perf c2c report --stdio
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que sans relation happens-before, le consommateur pourrait voir l'index avant que les données ne soient visibles, ou le compilateur/CPU pourrait réordonner les accès ; <code>release</code> publie les écritures précédentes, <code>acquire</code> garantit que le consommateur les voit après avoir lu l'index.</li>
-<li>Parce que <code>volatile</code> ne garantit ni atomicité, ni ordonnancement entre threads, ni synchronisation ; il ne fait qu'empêcher certaines optimisations. Il faut <code>std::atomic</code> (ou équivalent) avec des ordres adaptés.</li>
-<li>Parce que plusieurs producteurs doivent se coordonner pour réserver des emplacements sans se marcher dessus (CAS, ABA, mémoire réutilisée), ce qui ajoute de la contention et de la complexité ; en HFT, on préfère des files SPSC par paire de threads, du sharding ou un unique propriétaire de l'état.</li>
-<li>Parce que tous les cœurs écrivent la même ligne de cache, ce qui provoque des invalidations et des transferts à chaque incrément ; on utilise des compteurs par cœur (shardés) agrégés hors du hot path.</li>
-<li>Parce que le producteur écrit <code>head</code> et le consommateur écrit <code>tail</code> ; sur la même ligne, chaque écriture invalide la ligne chez l'autre, créant du false sharing et des ralentissements.</li>
-<li>Il mesure le coût d'un aller-retour de communication et de cohérence entre deux cœurs ; il ne mesure pas la latence applicative de bout en bout, le débit, ni le coût du traitement des messages.</li>
+<li>
+<p>Parce que sans relation happens-before, le consommateur pourrait voir l'index avant que les données ne soient visibles, ou le compilateur/CPU pourrait réordonner les accès</p>
+<ul>
+<li><code>release</code> publie les écritures précédentes, <code>acquire</code> garantit que le consommateur les voit après avoir lu l'index.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>volatile</code> ne garantit ni atomicité, ni ordonnancement entre threads, ni synchronisation :</p>
+<ul>
+<li>Il ne fait qu'empêcher certaines optimisations.</li>
+<li>Il faut <code>std::atomic</code> (ou équivalent) avec des ordres adaptés.</li>
+</ul>
+</li>
+<li>
+<p>Parce que plusieurs producteurs doivent se coordonner pour réserver des emplacements sans se marcher dessus (CAS, ABA, mémoire réutilisée), ce qui ajoute de la contention et de la complexité</p>
+<ul>
+<li>En HFT, on préfère des files SPSC par paire de threads, du sharding ou un unique propriétaire de l'état.</li>
+</ul>
+</li>
+<li>
+<p>Parce que tous les cœurs écrivent la même ligne de cache, ce qui provoque des invalidations et des transferts à chaque incrément :</p>
+<ul>
+<li>On utilise des compteurs par cœur (shardés) agrégés hors du hot path.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le producteur écrit <code>head</code> et le consommateur écrit <code>tail</code> :</p>
+<ul>
+<li>Sur la même ligne, chaque écriture invalide la ligne chez l'autre, créant du false sharing et des ralentissements.</li>
+</ul>
+</li>
+<li>
+<p>Il mesure le coût d'un aller-retour de communication et de cohérence entre deux cœurs :</p>
+<ul>
+<li>Il ne mesure pas la latence applicative de bout en bout, le débit, ni le coût du traitement des messages.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

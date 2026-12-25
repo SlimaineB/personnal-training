@@ -267,11 +267,20 @@ EOF
 
 **Éléments de réponse**
 
-1. Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) ; sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.
-2. Parce que `memory.current` inclut le page cache récupérable, qui peut être élevé sans impact sur la performance ; le working set mesure la mémoire réellement engagée pour le fonctionnement du service.
-3. Parce que les requests servent à la planification et à la protection ; les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.
-4. Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps) ; un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.
+1. Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) :
+    - Sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.
+
+2. Parce que `memory.current` inclut le page cache récupérable, qui peut être élevé sans impact sur la performance :
+    - Le working set mesure la mémoire réellement engagée pour le fonctionnement du service.
+
+3. Parce que les requests servent à la planification et à la protection :
+    - Les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.
+
+4. Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps)
+    - Un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.
+
 5. Une montée progressive jusqu'à la saturation/OOM dans un cgroup, des rafales, un traitement de gros fichier en streaming, une saturation de `/dev/shm`/volumes mémoire, une pression multi-tenant sur le nœud, et la vérification des alertes, du redémarrage et de la récupération.
+
 
 > **À retenir**
 > - **Dimensionner avec le working set et les pics, pas avec une moyenne** ; garder des marges et tester la rafale.

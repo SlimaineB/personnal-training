@@ -2661,7 +2661,14 @@ WantedBy=multi-user.target
 - les limites de l'audit : journal volatile par défaut, absence de collecte distante, règles `auditd` non configurées, absence de hash des preuves, compte partagé, etc. ;
 - les actions préventives : `Storage=persistent`, export `journald`/`auditd`, règles ciblées, rétention, alertes, revue des unités/timers/crons/clés, procédure de confinement documentée.
 
-**Pièges** : supprimer le service avant d'avoir collecté ; `nft flush ruleset` en production ; laisser la table `inet lab_incident` ou le fichier `/tmp/audit-lab` ; oublier de remettre le journal ou les réglages modifiés. Un bon rendu cite au moins une commande de preuve par affirmation.
+**Pièges**
+
+- Supprimer le service avant d'avoir collecté
+- `nft flush ruleset` en production
+- Laisser la table `inet lab_incident` ou le fichier `/tmp/audit-lab`
+- Oublier de remettre le journal ou les réglages modifiés.
+- Un bon rendu cite au moins une commande de preuve par affirmation.
+
 
 ## E.7 Corrigés des ateliers des modules 2, 6, 8 et 9
 
@@ -2672,16 +2679,59 @@ WantedBy=multi-user.target
 
 ## E.8 Corrigé de l'examen — Partie 1
 
-1. **Fichier supprimé encore ouvert** : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (`/proc/PID/fd`). `lsof +L1` (ou `lsof | grep deleted`) montre ces fichiers ; libérer l'espace exige de fermer le fd ou d'arrêter/recharger le processus (sans le tuer en production sans précaution). Vérifier aussi les montages cachés, inodes épuisés et snapshots.
-2. **`CAP_NET_BIND_SERVICE`** : capability accordée à un processus/binaire pour écouter sur un port privilégié (< 1024), sans devenir root ; le reste du processus reste non privilégié. **`setuid root`** : le binaire s'exécute avec l'UID 0 complet, surface d'attaque maximale (toute faille = root). **`sudo`** : élévation contrôlée, journalisée, par utilisateur et par commande, avec politique `sudoers` ; préférable pour l'administration interactive, mais à restreindre et auditer. Pour un service, préférez utilisateur dédié + capability minimale, ou port > 1024 derrière un proxy.
-3. **`write()`** copie dans le page cache et rend la main ; un crash avant le **writeback** perd les pages sales. `fsync(fd)` force l'écriture des données et métadonnées du fichier sur le stockage ; pour une transaction, l'application doit écrire les données, les synchroniser et respecter un ordre (journal/WAL, `fsync` du répertoire pour les créations/renommages). `sync` global n'est pas une barrière transactionnelle par fichier et peut être coûteux.
-4. **Namespace avec `lo` seul** : il n'a ni interface de sortie, ni route vers un réseau externe, ni voisin/ passerelle ; `CAP_NET_ADMIN` dans ce namespace ne crée pas de connectivité. Il faut au minimum une paire `veth` (une extrémité dans le namespace, l'autre dans un bridge/hôte), une adresse IP, une route par défaut via la passerelle, et côté hôte le forwarding + NAT/route de retour ; vérifier `ip route get` et `ip neigh`.
-5. **Route par défaut** : indique où envoyer un paquet dont la destination n'est pas dans une route plus spécifique ; elle ne fait pas traverser un paquet par la machine. **`ip_forward=1`** autorise le noyau à recevoir et retransmettre un paquet qui ne lui est pas destiné. Router entre deux namespaces exige les deux : les routes des extrémités (ou du routeur) et le forwarding sur la machine qui fait le transit, plus le retour.
-6. **`CLOSE-WAIT`** : le pair a envoyé `FIN`, le noyau local a acquitté, mais l'application n'a pas appelé `close()` (souvent elle ne lit pas jusqu'à `EOF` ou fuit la socket). C'est un problème applicatif, pas réseau ; `ss -tnp state close-wait` identifie le PID, les logs/code révèlent la boucle non fermée ; corriger la lecture/fermeture et redéployer. Ne pas régler par un timeout noyau.
-7. **Certificat** : le nom demandé doit figurer dans le `subjectAltName` (SAN) ; `www.example.com` seul ne couvre pas `api.example.com` (les navigateurs ne se fient plus au `CN`). Tester avec `curl --resolve api.example.com:443:<ip> https://api.example.com/` (sans modifier `/etc/hosts`) ou `openssl s_client -servername api.example.com` et vérifier `Verify return code` + SAN. Un SAN d'API ou un certificat wildcard correct (`*.example.com`) résout le problème.
-8. **`ct state established,related accept`** : dans un `input`/`forward` à politique `drop`, il laisse revenir les réponses des connexions déjà vues par conntrack et les erreurs associées (ICMP), sans ouvrir de nouveaux flux. Il ne suffit pas pour une nouvelle connexion entrante car le premier paquet est `new` et doit être autorisé explicitement (port, source, protocole) ; sinon il est supprimé et la connexion ne s'établit jamais.
-9. **`SYN` sans réponse** : perte ou filtrage en `drop` (route absente, pare-feu, MTU/ICMP, serveur saturé, ARP) ; à corréler avec `ip route get`, `nft` compteurs, `tcpdump` aux deux extrémités. **`RST` immédiat** : port fermé (aucun écouteur) ou rejet explicite (`reject`) par un pare-feu/une application ; vérifier `ss -lntp` et les règles. `RST` indique une réponse active, pas un silence réseau.
-10. **`journalctl -b`** ne montre que le boot courant ; si le journal est volatile (`Storage=auto` sans `/var/log/journal`), les entrées disparaissent au reboot. Rendre persistant : créer `/var/log/journal` (ou `Storage=persistent` dans `/etc/systemd/journald.conf`), `systemctl restart systemd-journald`, vérifier `journalctl --disk-usage`, borner `SystemMaxUse`/`MaxRetentionSec`, et exporter vers un collecteur distant pour résister à une compromission locale.
+1. **Fichier supprimé encore ouvert** : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (`/proc/PID/fd`).
+    - `lsof +L1` (ou `lsof | grep deleted`) montre ces fichiers
+    - Libérer l'espace exige de fermer le fd ou d'arrêter/recharger le processus (sans le tuer en production sans précaution).
+    - Vérifier aussi les montages cachés, inodes épuisés et snapshots.
+
+2. **`CAP_NET_BIND_SERVICE`** : capability accordée à un processus/binaire pour écouter sur un port privilégié (< 1024), sans devenir root :
+    - Le reste du processus reste non privilégié.
+    - **`setuid root`** : le binaire s'exécute avec l'UID 0 complet, surface d'attaque maximale (toute faille = root).
+    - **`sudo`** : élévation contrôlée, journalisée, par utilisateur et par commande, avec politique `sudoers`
+    - Préférable pour l'administration interactive, mais à restreindre et auditer.
+    - Pour un service, préférez utilisateur dédié + capability minimale, ou port > 1024 derrière un proxy.
+
+3. **`write()`** copie dans le page cache et rend la main :
+    - Un crash avant le **writeback** perd les pages sales.
+    - `fsync(fd)` force l'écriture des données et métadonnées du fichier sur le stockage
+    - Pour une transaction, l'application doit écrire les données, les synchroniser et respecter un ordre (journal/WAL, `fsync` du répertoire pour les créations/renommages).
+    - `sync` global n'est pas une barrière transactionnelle par fichier et peut être coûteux.
+
+4. **Namespace avec `lo` seul** : il n'a ni interface de sortie, ni route vers un réseau externe, ni voisin/ passerelle :
+    - `CAP_NET_ADMIN` dans ce namespace ne crée pas de connectivité.
+    - Il faut au minimum une paire `veth` (une extrémité dans le namespace, l'autre dans un bridge/hôte), une adresse IP, une route par défaut via la passerelle, et côté hôte le forwarding + NAT/route de retour
+    - Vérifier `ip route get` et `ip neigh`.
+
+5. **Route par défaut** : indique où envoyer un paquet dont la destination n'est pas dans une route plus spécifique :
+    - Elle ne fait pas traverser un paquet par la machine.
+    - **`ip_forward=1`** autorise le noyau à recevoir et retransmettre un paquet qui ne lui est pas destiné.
+    - Router entre deux namespaces exige les deux : les routes des extrémités (ou du routeur) et le forwarding sur la machine qui fait le transit, plus le retour.
+
+6. **`CLOSE-WAIT`** : le pair a envoyé `FIN`, le noyau local a acquitté, mais l'application n'a pas appelé `close()` (souvent elle ne lit pas jusqu'à `EOF` ou fuit la socket).
+    - C'est un problème applicatif, pas réseau
+    - `ss -tnp state close-wait` identifie le PID, les logs/code révèlent la boucle non fermée
+    - Corriger la lecture/fermeture et redéployer.
+    - Ne pas régler par un timeout noyau.
+
+7. **Certificat** : le nom demandé doit figurer dans le `subjectAltName` (SAN) :
+    - `www.example.com` seul ne couvre pas `api.example.com` (les navigateurs ne se fient plus au `CN`).
+    - Tester avec `curl --resolve api.example.com:443:<ip> https://api.example.com/` (sans modifier `/etc/hosts`) ou `openssl s_client -servername api.example.com` et vérifier `Verify return code` + SAN.
+    - Un SAN d'API ou un certificat wildcard correct (`*.example.com`) résout le problème.
+
+8. **`ct state established,related accept`** : dans un `input`/`forward` à politique `drop`, il laisse revenir les réponses des connexions déjà vues par conntrack et les erreurs associées (ICMP), sans ouvrir de nouveaux flux.
+    - Il ne suffit pas pour une nouvelle connexion entrante car le premier paquet est `new` et doit être autorisé explicitement (port, source, protocole)
+    - Sinon il est supprimé et la connexion ne s'établit jamais.
+
+9. **`SYN` sans réponse** : perte ou filtrage en `drop` (route absente, pare-feu, MTU/ICMP, serveur saturé, ARP) :
+    - À corréler avec `ip route get`, `nft` compteurs, `tcpdump` aux deux extrémités.
+    - **`RST` immédiat** : port fermé (aucun écouteur) ou rejet explicite (`reject`) par un pare-feu/une application
+    - Vérifier `ss -lntp` et les règles.
+    - `RST` indique une réponse active, pas un silence réseau.
+
+10. **`journalctl -b`** ne montre que le boot courant :
+    - Si le journal est volatile (`Storage=auto` sans `/var/log/journal`), les entrées disparaissent au reboot.
+    - Rendre persistant : créer `/var/log/journal` (ou `Storage=persistent` dans `/etc/systemd/journald.conf`), `systemctl restart systemd-journald`, vérifier `journalctl --disk-usage`, borner `SystemMaxUse`/`MaxRetentionSec`, et exporter vers un collecteur distant pour résister à une compromission locale.
+
 
 ## E.9 Corrigé de l'examen — Partie 2
 
@@ -2729,15 +2779,41 @@ WantedBy=multi-user.target
 
 ### Exercice 2.2 — Routage, nftables et NAT (8 points)
 
-1. La règle `new` n'autorise que le premier paquet client → serveur ; les paquets de retour serveur → client sont `established` et ne correspondent pas à `ip saddr 10.20.0.0/24 ...`, donc la politique `drop` les supprime. Ajouter dans `forward`, **avant** la règle `new` : `ct state established,related accept`. On peut aussi restreindre la règle `new` à `ct state new` et garder un `counter`.
-2. `net.ipv4.ip_forward=1` sur le routeur ; le client doit avoir une route vers `10.30.0.0/24` via `10.20.0.1` (ou une route par défaut) et le serveur une route vers `10.20.0.0/24` via `10.30.0.1` ; vérifier `ip route get` des deux côtés, `rp_filter` compatible et l'absence d'un autre pare-feu. Les deux réseaux sont directement connectés sur le routeur.
-3. **Hairpin NAT** : un client interne qui accède au service par l'IP publique du routeur voit le paquet DNATé vers le serveur ; si le serveur répond directement au client (même sous-réseau ou route directe), la réponse ne repasse pas par le routeur et conntrack ne peut pas inverser le NAT. Ajouter un SNAT/masquerade pour le flux hairpin (par exemple dans `postrouting`, `ip saddr 10.20.0.0/24 ip daddr 10.30.0.0/24 ct status dnat masquerade`, ou une règle spécifique après DNAT) pour forcer le retour par le routeur ; tester avec `conntrack -L` et une capture. Documenter le coût et l'asymétrie.
+1. La règle `new` n'autorise que le premier paquet client → serveur :
+    - Les paquets de retour serveur → client sont `established` et ne correspondent pas à `ip saddr 10.20.0.0/24 ...`, donc la politique `drop` les supprime.
+    - Ajouter dans `forward`, **avant** la règle `new` : `ct state established,related accept`.
+    - On peut aussi restreindre la règle `new` à `ct state new` et garder un `counter`.
+
+2. `net.ipv4.ip_forward=1` sur le routeur :
+    - Le client doit avoir une route vers `10.30.0.0/24` via `10.20.0.1` (ou une route par défaut) et le serveur une route vers `10.20.0.0/24` via `10.30.0.1`
+    - Vérifier `ip route get` des deux côtés, `rp_filter` compatible et l'absence d'un autre pare-feu.
+    - Les deux réseaux sont directement connectés sur le routeur.
+
+3. **Hairpin NAT** : un client interne qui accède au service par l'IP publique du routeur voit le paquet DNATé vers le serveur :
+    - Si le serveur répond directement au client (même sous-réseau ou route directe), la réponse ne repasse pas par le routeur et conntrack ne peut pas inverser le NAT.
+    - Ajouter un SNAT/masquerade pour le flux hairpin (par exemple dans `postrouting`, `ip saddr 10.20.0.0/24 ip daddr 10.30.0.0/24 ct status dnat masquerade`, ou une règle spécifique après DNAT) pour forcer le retour par le routeur
+    - Tester avec `conntrack -L` et une capture.
+    - Documenter le coût et l'asymétrie.
+
 
 ### Exercice 2.3 — Enquête sur 504 (10 points)
 
-1. Séquence : **client** `getent hosts api.exemple.local` + `dig` (DNS, TTL) ; `ip route get <ip>` (route/interface) ; `nc -vz`/`curl -v --max-time` (TCP/TLS/HTTP) ; **proxy** `ss -tn` vers backend, `ss -lnt`, logs (`upstream timed out`, temps), `journalctl -u proxy` ; **backend** `ss -lntp`, logs, `curl -v http://127.0.0.1:<port>/health` local ; `tcpdump` ciblé client↔proxy et proxy↔backend si nécessaire. Preuves : réponse DNS + TTL, `ip route get` cohérent, port ouvert (`ss`), handshake TLS valide (`openssl`), code HTTP et temps par phase (`curl -w`), logs corrélés par heure.
-2. `SYN-SENT` nombreux vers le backend : le proxy tente d'ouvrir des connexions qui n'aboutissent pas (backend saturé, port fermé/filtré, backlog plein, mauvais DNS/route) ; `Recv-Q` saturé sur le port d'écoute du proxy indique que le proxy n'accepte pas assez vite (surcharge CPU/I/O, blocage, backlog trop petit). Actions : vérifier `ss -lntp`/logs backend, `ListenOverflows`, saturation CPU/mémoire, augmenter le backlog de l'application (`somaxconn` + `listen()`), ajouter des workers, timeouts et circuit breaker, redémarrer/recycler si nécessaire.
-3. Backend rapide en local mais 504 : côté réseau, un pare-feu `drop`/asymétrie/MTU ou une perte entre proxy et backend, ou un DNS qui résout vers une autre instance ; côté applicatif, pool de connexions épuisé, timeout trop court, verrou/queue dans le proxy, réponse lente uniquement sous charge. Trancher : `curl -v` local puis via l'IP du backend depuis le proxy, `ss -tn`/`ss -ti`, `tcpdump` sur le lien proxy↔backend, logs du proxy avec temps `upstream_connect`/`upstream_response`, métriques de pool.
+1. Séquence : **client** `getent hosts api.exemple.local` + `dig` (DNS, TTL) :
+    - `ip route get <ip>` (route/interface)
+    - `nc -vz`/`curl -v --max-time` (TCP/TLS/HTTP)
+    - **proxy** `ss -tn` vers backend, `ss -lnt`, logs (`upstream timed out`, temps), `journalctl -u proxy`
+    - **backend** `ss -lntp`, logs, `curl -v http://127.0.0.1:<port>/health` local
+    - `tcpdump` ciblé client↔proxy et proxy↔backend si nécessaire.
+    - Preuves : réponse DNS + TTL, `ip route get` cohérent, port ouvert (`ss`), handshake TLS valide (`openssl`), code HTTP et temps par phase (`curl -w`), logs corrélés par heure.
+
+2. `SYN-SENT` nombreux vers le backend : le proxy tente d'ouvrir des connexions qui n'aboutissent pas (backend saturé, port fermé/filtré, backlog plein, mauvais DNS/route)
+    - `Recv-Q` saturé sur le port d'écoute du proxy indique que le proxy n'accepte pas assez vite (surcharge CPU/I/O, blocage, backlog trop petit).
+    - Actions : vérifier `ss -lntp`/logs backend, `ListenOverflows`, saturation CPU/mémoire, augmenter le backlog de l'application (`somaxconn` + `listen()`), ajouter des workers, timeouts et circuit breaker, redémarrer/recycler si nécessaire.
+
+3. Backend rapide en local mais 504 : côté réseau, un pare-feu `drop`/asymétrie/MTU ou une perte entre proxy et backend, ou un DNS qui résout vers une autre instance
+    - Côté applicatif, pool de connexions épuisé, timeout trop court, verrou/queue dans le proxy, réponse lente uniquement sous charge.
+    - Trancher : `curl -v` local puis via l'IP du backend depuis le proxy, `ss -tn`/`ss -ti`, `tcpdump` sur le lien proxy↔backend, logs du proxy avec temps `upstream_connect`/`upstream_response`, métriques de pool.
+
 
 ## E.10 Corrigé de l'examen — Partie 3
 
@@ -2754,12 +2830,27 @@ WantedBy=multi-user.target
 **Plan ordonné** :
 
 1. Capturer l'état : date des changements, `openssl s_client` pour les deux noms, `curl -v`/`-w` depuis client, `nft list ruleset` + compteurs, `ss -tn`/`-tin` sur proxy et backend, `ip -s link`, `ethtool -S`, `tc -s qdisc`, `mpstat`.
+
 2. Vérifier DNS : `dig` depuis client et résolveur, TTL, cohérence des IP, `getent ahosts`.
+
 3. Corriger d'abord les évidences sûres et réversibles : ajouter `ct state established,related accept` en `input` (sauvegarde du ruleset, `nft -f` atomique), réémettre le certificat avec SAN complet et tester `s_client`.
-4. Traiter ensuite la capacité : si `dropped`/ring/qdisc/NIC sont confirmés, ajuster ring buffers/qdisc après mesure, ajouter des connexions keep-alive, répartir la charge, vérifier MTU/tunnels ; ne pas empiler les `sysctl` sans preuve.
+
+4. Traiter ensuite la capacité : si `dropped`/ring/qdisc/NIC sont confirmés, ajuster ring buffers/qdisc après mesure, ajouter des connexions keep-alive, répartir la charge, vérifier MTU/tunnels
+    - Ne pas empiler les `sysctl` sans preuve.
+
 5. Valider : tests depuis plusieurs clients, les deux noms, handshake et HTTP, compteurs de drop/retrans en baisse, charge stable, logs sans `upstream timed out`, puis canary/monitoring et retour arrière documenté (ancien certificat/config, règles `nft` sauvegardées).
 
-**Indicateurs/tests** : sonde TLS (`openssl s_client`/blackbox exporter) pour chaque SAN avec date d'expiration et alerte J-30 ; tests synthétiques HTTP par nom et par région ; tableau de bord `retrans`, `unacked`, drops NIC/qdisc, `conntrack`, `%soft`, latence p95/p99 ; test de charge représentatif après changement ; canary sur une instance ; runbook de renouvellement de certificat et de retour arrière ; revue de configuration avant déploiement.
+
+**Indicateurs/tests**
+
+- Sonde TLS (`openssl s_client`/blackbox exporter) pour chaque SAN avec date d'expiration et alerte J-30
+- Tests synthétiques HTTP par nom et par région
+- Tableau de bord `retrans`, `unacked`, drops NIC/qdisc, `conntrack`, `%soft`, latence p95/p99
+- Test de charge représentatif après changement
+- Canary sur une instance
+- Runbook de renouvellement de certificat et de retour arrière
+- Revue de configuration avant déploiement.
+
 
 ### Cas 2 — Bastion d'accès durci et observable (20 points)
 

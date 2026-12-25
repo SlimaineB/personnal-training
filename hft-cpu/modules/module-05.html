@@ -772,12 +772,36 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que Linux alloue les pages physiques au premier toucher, sur le nœud du CPU qui écrit ; pour garantir un placement, allouer/toucher depuis le thread du nœud cible ou appliquer <code>mbind</code>/<code>set_mempolicy</code> avant le first-touch.</li>
-<li><code>MPOL_BIND</code> restreint l'allocation aux nœuds listés et peut échouer si elles sont indisponibles ; <code>MPOL_PREFERRED</code> se rabat sur un autre nœud si le nœud préféré est plein, au prix d'une localité non garantie.</li>
-<li>Parce qu'il migre pages et threads en réaction à des défauts distants, ce qui introduit des TLB shootdowns, des migrations et de la variabilité au moment où la latence doit être déterministe.</li>
-<li>Parce que <code>mlock</code> empêche le swap/l'expulsion mais ne choisit pas le nœud physique des pages ; un buffer verrouillé peut rester sur un nœud distant.</li>
-<li>Parce que <code>MLOCK_ONFAULT</code> laisse les pages non résidentes jusqu'au premier accès sur le chemin critique, ce qui provoque des défauts de page et des latences imprévisibles.</li>
-<li>Parce que le pool est global par défaut et que les pages peuvent être allouées sur un nœud différent de celui où tourne le thread ; il faut répartir le pool par nœud et mapper/toucher localement.</li>
+<li>
+<p>Parce que Linux alloue les pages physiques au premier toucher, sur le nœud du CPU qui écrit :</p>
+<ul>
+<li>Pour garantir un placement, allouer/toucher depuis le thread du nœud cible ou appliquer <code>mbind</code>/<code>set_mempolicy</code> avant le first-touch.</li>
+</ul>
+</li>
+<li>
+<p><code>MPOL_BIND</code> restreint l'allocation aux nœuds listés et peut échouer si elles sont indisponibles :</p>
+<ul>
+<li><code>MPOL_PREFERRED</code> se rabat sur un autre nœud si le nœud préféré est plein, au prix d'une localité non garantie.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il migre pages et threads en réaction à des défauts distants, ce qui introduit des TLB shootdowns, des migrations et de la variabilité au moment où la latence doit être déterministe.</p>
+</li>
+<li>
+<p>Parce que <code>mlock</code> empêche le swap/l'expulsion mais ne choisit pas le nœud physique des pages :</p>
+<ul>
+<li>Un buffer verrouillé peut rester sur un nœud distant.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>MLOCK_ONFAULT</code> laisse les pages non résidentes jusqu'au premier accès sur le chemin critique, ce qui provoque des défauts de page et des latences imprévisibles.</p>
+</li>
+<li>
+<p>Parce que le pool est global par défaut et que les pages peuvent être allouées sur un nœud différent de celui où tourne le thread :</p>
+<ul>
+<li>Il faut répartir le pool par nœud et mapper/toucher localement.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

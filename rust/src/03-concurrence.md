@@ -163,11 +163,22 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 
 **Éléments de réponse**
 
-1. Parce que `Rc` utilise un compteur de références non atomique, ce qui provoquerait des data races entre threads ; `Arc` utilise des atomiques, et `T` doit être `Send + Sync` pour être partagé/sûr entre threads.
-2. `spawn` exige `'static` car le thread peut survivre à la portée ; `scope` garantit que tous les threads sont joints avant la fin de la portée, permettant d'emprunter des données locales en toute sécurité.
-3. Parce qu'un producteur plus rapide que les consommateurs fait croître la file jusqu'à épuiser la mémoire ; un canal borné bloque (ou échoue selon l'API) quand il est plein, ce qui ralentit le producteur et stabilise la mémoire (backpressure).
-4. Parce que tous les threads écrivent la même ligne de cache et le RMW atomique (lock xadd) sérialise et provoque des invalidations ; des compteurs par thread/shard agrégés plus tard évitent cette contention.
-5. Parce qu'une panique pendant qu'un thread détient le verrou laisse les données potentiellement incohérentes ; `lock()` renvoie alors `Err(PoisonError)`. Décidez explicitement : propager l'erreur/redémarrer, ou récupérer les données après avoir vérifié/restauré l'invariant (pas de récupération aveugle).
+1. Parce que `Rc` utilise un compteur de références non atomique, ce qui provoquerait des data races entre threads :
+    - `Arc` utilise des atomiques, et `T` doit être `Send + Sync` pour être partagé/sûr entre threads.
+
+2. `spawn` exige `'static` car le thread peut survivre à la portée :
+    - `scope` garantit que tous les threads sont joints avant la fin de la portée, permettant d'emprunter des données locales en toute sécurité.
+
+3. Parce qu'un producteur plus rapide que les consommateurs fait croître la file jusqu'à épuiser la mémoire :
+    - Un canal borné bloque (ou échoue selon l'API) quand il est plein, ce qui ralentit le producteur et stabilise la mémoire (backpressure).
+
+4. Parce que tous les threads écrivent la même ligne de cache et le RMW atomique (lock xadd) sérialise et provoque des invalidations :
+    - Des compteurs par thread/shard agrégés plus tard évitent cette contention.
+
+5. Parce qu'une panique pendant qu'un thread détient le verrou laisse les données potentiellement incohérentes :
+    - `lock()` renvoie alors `Err(PoisonError)`.
+    - Décidez explicitement : propager l'erreur/redémarrer, ou récupérer les données après avoir vérifié/restauré l'invariant (pas de récupération aveugle).
+
 
 > **À retenir**
 > - **`Send`/`Sync` encodent la sûreté au type** ; les data races sont interdites en code sûr, mais les courses logiques restent votre responsabilité.

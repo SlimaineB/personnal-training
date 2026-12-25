@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Cours Python moderne et bonnes pratiques : uv, typage, dataclasses, Pydantic v2, pandas/Parquet, architecture, CLI, logs, asyncio, tests, qualité, CI/CD, sécurité, supply chain et performance.">
+<meta name="description" content="Cours Python moderne et bonnes pratiques, avec préliminaires pour découvrir le langage : bases, uv, typage, dataclasses, Pydantic v2, pandas/Parquet, architecture, CLI, logs, asyncio, tests, qualité, CI/CD, sécurité, supply chain et performance.">
 <title>Python moderne en pratique — Édition 2026</title>
 <style>
 :root{
@@ -329,15 +329,15 @@ body.drawer-open{overflow:hidden}
 <div class="page">
   <header class="cover">
     <div>
-      <span class="eyebrow">Langages &amp; ingénierie &middot; Niveau intermédiaire à avancé</span>
+      <span class="eyebrow">Langages &amp; ingénierie &middot; Niveau débutant à avancé</span>
       <h1 class="cover-title">Python moderne<br><span>en pratique</span></h1>
-      <p class="cover-sub">Des scripts jetables aux projets maintenables : uv, typage, dataclasses, Pydantic v2, data et Parquet, CLI, asyncio, tests, CI/CD, sécurité et performance.</p>
-      <div class="cover-chips"><span class="chip">Avant-propos + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
+      <p class="cover-sub">Des bases du langage aux projets maintenables : préliminaires débutant, uv, typage, dataclasses, Pydantic v2, data et Parquet, CLI, asyncio, tests, CI/CD, sécurité et performance.</p>
+      <div class="cover-chips"><span class="chip">Avant-propos + bases + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
     </div>
     <div class="cover-bottom">
-      <div><strong>Public</strong>Développeurs Python, data engineers, SRE/DevOps et ingénieurs backend</div>
-      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page</div>
-      <div><strong>Prérequis</strong>Syntaxe Python, fonctions, classes, modules, exceptions, ligne de commande, notions de JSON et de SQL, Git</div>
+      <div><strong>Public</strong>Débutants motivés, développeurs Python, data engineers, SRE/DevOps et ingénieurs backend</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + bases 6-8 h + examen blanc 2 h &middot; par chapitre ou une page</div>
+      <div><strong>Prérequis</strong>Aucun prérequis Python avec les préliminaires « Les bases » ; terminal, Git et notions de JSON et de SQL utiles</div>
     </div>
   </header>
 
@@ -352,6 +352,24 @@ body.drawer-open{overflow:hidden}
 <li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
 <li><a href="#outils-et-perimetre">Outils et périmètre</a></li>
+</ul>
+</li>
+<li><a href="#les-bases-de-python-premiers-pas">Les bases de Python — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="#p1-comment-python-sexecute">P.1 Comment Python s'exécute</a></li>
+<li><a href="#p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</a></li>
+<li><a href="#p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</a></li>
+<li><a href="#p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</a></li>
+<li><a href="#p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</a></li>
+<li><a href="#p6-fonctions-et-portee">P.6 Fonctions et portée</a></li>
+<li><a href="#p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</a></li>
+<li><a href="#p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</a></li>
+<li><a href="#p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</a></li>
+<li><a href="#p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</a></li>
+<li><a href="#p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="#p12-exercices-guides">P.12 Exercices guidés</a></li>
+<li><a href="#p13-corriges-des-exercices">P.13 Corrigés des exercices</a></li>
+<li><a href="#p14-ou-continuer">P.14 Où continuer</a></li>
 </ul>
 </li>
 <li><a href="#module-1-projet-python-moderne-et-uv">Module 1 — Projet Python moderne et uv</a>
@@ -525,13 +543,14 @@ body.drawer-open{overflow:hidden}
 
   <main class="content">
 <h1 id="avant-propos-mode-demploi">Avant-propos — mode d'emploi</h1>
-<p>Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui écrivent déjà du Python et veulent passer d'un code « qui marche » à un <strong>projet maintenable, typé, testé, packagé, sécurisé et reproductible</strong>. Il met l'accent sur les bonnes pratiques de développement modernes : projet <code>uv</code>, typage statique, dataclasses, validation de frontières avec <strong>Pydantic v2</strong>, manipulation de données avec <strong>pandas</strong> (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.</p>
+<p>Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui veulent passer d'un code « qui marche » à un <strong>projet maintenable, typé, testé, packagé, sécurisé et reproductible</strong>. Il met l'accent sur les bonnes pratiques de développement modernes : projet <code>uv</code>, typage statique, dataclasses, validation de frontières avec <strong>Pydantic v2</strong>, manipulation de données avec <strong>pandas</strong> (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.</p>
+<p>Si vous découvrez Python, commencez par le chapitre <strong>Les bases de Python — premiers pas</strong> placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.</p>
 <p>Le fil rouge est un <strong>projet de traitement de commandes</strong> : des fichiers et événements JSON arrivent de plusieurs sources, doivent être validés, transformés, agrégés, stockés au format Parquet et exposés via une CLI. Chaque module ajoute une couche de qualité et explique pourquoi elle existe, quels pièges elle évite et comment la vérifier. Les exemples sont exécutables avec Python 3.10 ou plus récent ; les recommandations visent Python 3.12/3.13 et les versions actuelles de l'écosystème (Pydantic 2.x, pandas 2.x, uv 0.7+). Vérifiez toujours la documentation de votre version.</p>
 <blockquote>
 <p><strong>Avertissement</strong>
 Les commandes de ce cours créent des environnements virtuels, téléchargent des dépendances, modifient des fichiers de projet, exécutent des tests et parfois des conteneurs. Travaillez dans un dépôt de formation, lisez un <code>pyproject.toml</code> avant de l'exécuter, épinglez vos dépendances avec un fichier de verrouillage et n'installez jamais un paquet sur un interpréteur système de production. Les exemples de sécurité offensifs sont limités aux tests locaux et à des données fictives.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 40 heures de contenu structuré, TP inclus, plus 2 heures d'examen blanc. <strong>Niveau</strong> : intermédiaire à avancé. <strong>Prérequis</strong> : syntaxe Python, fonctions, classes, modules, exceptions, ligne de commande, notions de JSON et de SQL, et un peu de Git. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.</p>
+<p><strong>Durée</strong> : environ 40 heures de contenu structuré, TP inclus, plus 6 à 8 heures pour les préliminaires si vous débutez, plus 2 heures d'examen blanc. <strong>Niveau</strong> : débutant à avancé. <strong>Prérequis</strong> : aucune connaissance préalable de Python si vous suivez le chapitre « Les bases de Python » ; sinon, syntaxe Python, fonctions, classes, modules et exceptions. Dans les deux cas, savoir utiliser la ligne de commande et Git, et avoir des notions de JSON et de SQL, est utile. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -542,6 +561,11 @@ Les commandes de ce cours créent des environnements virtuels, téléchargent de
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Préliminaires — Les bases de Python</strong></td>
+<td>Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés</td>
+<td>Exercices guidés et corrigés</td>
+</tr>
 <tr>
 <td><strong>1 — Projet Python moderne et uv</strong></td>
 <td>Environnements, <code>pyproject.toml</code>, <code>uv init/add/sync/lock/run</code>, groupes de dépendances, workspaces, scripts, build, outillage</td>
@@ -611,6 +635,567 @@ Les commandes de ce cours créent des environnements virtuels, téléchargent de
 <h2 id="outils-et-perimetre">Outils et périmètre</h2>
 <p>Le cours utilise <strong>uv</strong> pour l'environnement et les dépendances, <strong>ruff</strong> pour le lint et le formatage, <strong>pyright</strong> ou <strong>mypy</strong> pour le typage, <strong>pytest</strong> ou <code>unittest</code> pour les tests, <strong>Pydantic v2</strong> et <strong>pydantic-settings</strong> pour la validation et la configuration, <strong>pandas</strong> (avec mention de <strong>Polars</strong> et <strong>DuckDB</strong>) pour les données, <strong>PyArrow/Parquet</strong> pour le stockage colonnaire, et les outils standards de la bibliothèque Python (<code>dataclasses</code>, <code>argparse</code>, <code>logging</code>, <code>asyncio</code>, <code>pathlib</code>, <code>json</code>, <code>csv</code>). Les scripts fournis sont volontairement compatibles Python 3.10 pour être exécutables largement ; les recommandations signalent les fonctionnalités plus récentes (Python 3.11/3.12/3.13) et les compromis de compatibilité.</p>
 <p>À la fin du cours, vous devez être capable de créer un dépôt Python propre depuis zéro, de choisir entre dataclass et modèle Pydantic, d'écrire des types et des tests utiles, de construire un pipeline de données robuste, de sécuriser et packager le projet, et de conduire une revue de code exigeante mais pragmatique.</p>
+<h1 id="les-bases-de-python-premiers-pas">Les bases de Python — premiers pas</h1>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Installer un interpréteur et exécuter du code dans un terminal ou dans un script.</li>
+<li>Comprendre les variables, les types, les collections, les conditions, les boucles et les fonctions.</li>
+<li>Lire et écrire des fichiers, manipuler du JSON, organiser du code en modules et gérer les erreurs.</li>
+<li>Reconnaître les pièges fréquents sans découvrir les bonnes pratiques une par une par accident.</li>
+<li>Savoir où enchaîner avec le module 1 pour passer d'exemples isolés à un projet maintenable.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 6 à 8 heures en prenant le temps de taper et modifier les exemples. <strong>Public</strong> : débutant en Python, avec l'habitude d'utiliser un terminal. <strong>Prérequis</strong> : savoir créer un dossier, lancer une commande et éditer un fichier texte. Aucune connaissance préalable de Python n'est nécessaire.</p>
+<p>Ce chapitre est volontairement autonome. Il ne remplace pas les modules avancés sur <code>uv</code>, le typage, Pydantic, les données ou l'asyncio, mais il donne les fondations nécessaires pour les lire sans sauter des lignes. Le fil rouge reste le même que dans le reste du cours : des commandes clients, des montants en centimes et des fichiers JSON à valider.</p>
+<h2 id="p1-comment-python-sexecute">P.1 Comment Python s'exécute</h2>
+<p>Python est un <strong>langage interprété</strong> : vous écrivez un fichier <code>.py</code>, puis un interpréteur (le plus souvent CPython, lancé par la commande <code>python3</code>) le lit, le compile en bytecode et exécute ce bytecode sur une machine virtuelle. Le bytecode n'est pas le code machine du processeur ; c'est un format intermédiaire que CPython interprète. Vous n'avez donc pas d'étape de compilation séparée comme en C ou en Rust, mais le code est tout de même analysé et compilé avant de tourner.</p>
+<p>Trois conséquences pratiques :</p>
+<ul>
+<li><strong>L'indentation fait partie de la syntaxe.</strong> Quatre espaces par niveau sont la convention, et un mélange tabulations/espaces provoque une erreur ou un comportement difficile à lire. Utilisez un éditeur qui affiche les espaces.</li>
+<li><strong>Les variables ne sont pas déclarées avec un type.</strong> <code>x = 10</code> crée un nom qui pointe vers un entier ; plus tard, <code>x = "dix"</code> pointe vers une chaîne. Le type appartient à la valeur, pas au nom.</li>
+<li><strong>Le typage est dynamique mais fort.</strong> Une chaîne <code>"10"</code> et un entier <code>10</code> ne s'additionnent pas implicitement : <code>"10" + 1</code> lève une <code>TypeError</code>. Il faut convertir explicitement avec <code>int(...)</code>, <code>str(...)</code>, etc.</li>
+</ul>
+<p>Pour exécuter un script, enregistrez par exemple <code>bonjour.py</code> :</p>
+<pre><code class="language-python">def main():
+    print(&quot;Bonjour, Python&quot;)
+    print(2 + 3)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<p>Puis lancez <code>python3 bonjour.py</code>. La condition <code>if __name__ == "__main__":</code> exécute <code>main()</code> seulement lorsque le fichier est lancé directement. Si le fichier est importé par un autre module, il expose ses fonctions et classes sans lancer le traitement principal. C'est une convention utile pour garder un module testable.</p>
+<p>Le <strong>REPL</strong> (read-eval-print loop) s'obtient avec <code>python3</code> sans argument : chaque expression est évaluée et affichée immédiatement. Il est pratique pour tester une expression courte, mais un script devient rapidement plus lisible qu'une longue session interactive. Utilisez le REPL pour explorer, et le fichier pour conserver et relire.</p>
+<h3 id="environnement-et-paquets">Environnement et paquets</h3>
+<p>Pour un projet, évitez d'installer des paquets dans l'interpréteur système. Créez un environnement virtuel : un dossier isolé qui contient sa propre copie de Python et ses propres paquets. Les commandes minimales sont :</p>
+<pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install pydantic
+python3 mon_script.py
+deactivate
+</code></pre>
+<p>Sous Windows, l'activation se fait avec <code>.venv\Scripts\activate</code>. Le module 1 montre comment <code>uv</code> remplace avantageusement cette suite de commandes avec <code>pyproject.toml</code>, <code>uv.lock</code> et des commandes reproductibles. Pour l'instant, retenez la règle : <strong>un projet, un environnement ; pas de paquets installés globalement par accident</strong>.</p>
+<h2 id="p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</h2>
+<p>Les types de base à connaître sont <code>int</code> (entiers), <code>float</code> (nombres à virgule flottante), <code>bool</code> (<code>True</code>/<code>False</code>), <code>str</code> (chaînes de caractères) et <code>None</code> (absence de valeur). Les collections (<code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>) sont présentées juste après.</p>
+<pre><code class="language-python">age = 42
+prix = 19.99
+actif = True
+nom = &quot;Ada&quot;
+rien = None
+
+print(type(age).__name__, type(prix).__name__, type(actif).__name__, type(nom).__name__, rien)
+print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)
+print(0.1 + 0.2, 0.1 + 0.2 == 0.3, round(0.1 + 0.2, 2))
+
+a = [1, 2]
+b = a
+b.append(3)
+print(a, a is b)
+</code></pre>
+<p>Points importants :</p>
+<ul>
+<li><code>/</code> produit toujours un <code>float</code> (<code>7 / 2</code> vaut <code>3.5</code>), <code>//</code> est la division entière, <code>%</code> le reste et <code>**</code> la puissance.</li>
+<li>Les nombres <code>float</code> respectent la norme binaire et ne représentent pas exactement <code>0.1</code> ou <code>0.2</code>. Pour comparer des montants, utilisez des <strong>entiers en centimes</strong> ou le module <code>decimal</code>, jamais <code>==</code> sur des calculs flottants.</li>
+<li><code>a = [1, 2]</code> ne copie pas la liste : <code>b = a</code> crée un second nom qui pointe vers le même objet. Modifier <code>b</code> modifie donc <code>a</code>. On verra comment copier plus bas.</li>
+<li><code>==</code> compare les valeurs ; <code>is</code> compare les identités d'objets. <code>is</code> sert surtout à comparer avec <code>None</code> (<code>x is None</code>), pas à comparer des nombres ou des chaînes.</li>
+<li>Une valeur possède une <strong>vérité</strong> : <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>None</code> et <code>False</code> sont faux ; presque tout le reste est vrai. Écrivez <code>if not liste:</code> plutôt que <code>if len(liste) == 0:</code> quand le sens est clair.</li>
+</ul>
+<p>L'assignation multiple et l'échange de valeurs sont pratiques :</p>
+<pre><code class="language-python">x, y = 1, 2
+x, y = y, x
+print(x, y)
+
+valeurs = [1, 2, 3]
+premier, *reste = valeurs
+print(premier, reste)
+</code></pre>
+<p>Les noms doivent être descriptifs et suivre <code>snake_case</code> pour les variables et fonctions (<code>total_cents</code>, <code>parser_commande</code>), <code>PascalCase</code> pour les classes (<code>CommandeClient</code>) et <code>MAJUSCULES</code> pour les constantes. Un nom court comme <code>x</code> est acceptable dans une formule locale, pas pour un paramètre métier.</p>
+<h2 id="p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</h2>
+<p>Une chaîne <code>str</code> est une séquence <strong>immuable</strong> de caractères Unicode. On ne modifie pas une chaîne en place : toute opération qui semble la modifier renvoie une nouvelle chaîne. Les méthodes les plus utiles sont <code>strip()</code>, <code>lower()</code>, <code>upper()</code>, <code>split()</code>, <code>join()</code>, <code>replace()</code>, <code>startswith()</code>, <code>endswith()</code> et <code>find()</code>.</p>
+<pre><code class="language-python">s = &quot;  Bonjour, Python  &quot;
+print(repr(s))
+print(s.strip(), s.strip().lower(), len(s))
+print(s[2:9], s[::-1])
+print(&quot;un,deux,trois&quot;.split(&quot;,&quot;), &quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]))
+print(&quot; 42 &quot;.strip().isdigit())
+</code></pre>
+<p>L'<strong>indexation</strong> commence à zéro : <code>s[0]</code> est le premier caractère, <code>s[-1]</code> le dernier. Le découpage <code>s[debut:fin]</code> inclut <code>debut</code> et exclut <code>fin</code> ; <code>s[::-1]</code> inverse la chaîne. Une chaîne vide est fausse, ce qui permet <code>if not nom:</code> pour tester une saisie absente.</p>
+<p>Les <strong>f-strings</strong> sont la façon recommandée de formater un texte : elles sont lisibles et gardent les expressions près du texte.</p>
+<pre><code class="language-python">nom = &quot;Ada&quot;
+version = &quot;3.13&quot;
+montant_cents = 1290
+print(f&quot;{nom} utilise Python {version}&quot;)
+print(f&quot;Montant : {montant_cents / 100:.2f} EUR&quot;)
+print(f&quot;Nom entre guillemets : {nom!r}&quot;)
+print(f&quot;Expression : {2 + 3 = }&quot;)
+</code></pre>
+<p>Trois règles évitent des bugs fréquents :</p>
+<ul>
+<li>Pour un fichier ou un réseau, précisez toujours l'<strong>encodage</strong> : <code>open(..., encoding="utf-8")</code>. La valeur par défaut dépend du système et peut différer entre votre poste et le serveur.</li>
+<li>N'utilisez pas la concaténation dans une boucle pour construire un long texte ; accumulatez dans une liste puis faites <code>"".join(morceaux)</code>.</li>
+<li>Pour comparer des chaînes destinées à un identifiant, normalisez explicitement (<code>strip()</code>, <code>lower()</code> ou une bibliothèque de normalisation) et documentez la règle. <code>café</code> et <code>cafe\u0301</code> ne sont pas la même suite de codes Unicode.</li>
+</ul>
+<h2 id="p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</h2>
+<p>Python fournit quatre collections fondamentales. Choisir la bonne est souvent plus important que d'optimiser une boucle.</p>
+<ul>
+<li><strong><code>list</code></strong> : séquence ordonnée et <strong>mutable</strong>. <code>append</code>, <code>extend</code>, <code>insert</code>, <code>pop</code>, <code>remove</code>, tri, parcours par index.</li>
+<li><strong><code>tuple</code></strong> : séquence ordonnée et <strong>immuable</strong>. Pratique pour une coordonnée, une clé composite ou un retour multiple de fonction.</li>
+<li><strong><code>dict</code></strong> : table associative clé → valeur, ordonnée par ordre d'insertion depuis Python 3.7. Les clés doivent être hashables (entiers, chaînes, tuples d'éléments hashables).</li>
+<li><strong><code>set</code></strong> : ensemble non ordonné d'éléments uniques. Utile pour les appartenances et les opérations d'union, d'intersection et de différence.</li>
+</ul>
+<pre><code class="language-python">commandes = [&quot;cmd-1&quot;, &quot;cmd-2&quot;]
+commandes.append(&quot;cmd-3&quot;)
+print(commandes, commandes[0], commandes[-1], len(commandes))
+print(sorted(commandes), &quot;cmd-2&quot; in commandes)
+
+coordonnees = (48.85, 2.35)
+print(coordonnees[0])
+
+stock = {&quot;pomme&quot;: 3, &quot;banane&quot;: 5}
+stock[&quot;pomme&quot;] += 1
+print(stock.get(&quot;cerise&quot;, 0), list(stock.items()))
+for nom, quantite in stock.items():
+    print(nom, quantite)
+
+tags = {&quot;urgent&quot;, &quot;client&quot;, &quot;urgent&quot;}
+print(len(tags), &quot;urgent&quot; in tags)
+print(tags | {&quot;nouveau&quot;}, tags &amp; {&quot;client&quot;})
+</code></pre>
+<h3 id="mutable-immuable-et-copies">Mutable, immuable et copies</h3>
+<p>La mutabilité explique beaucoup de bugs débutants. Une liste, un dictionnaire ou un ensemble peut être modifié après création ; un tuple, une chaîne ou un entier ne le peut pas. Un tuple peut contenir une liste mutable : l'immuabilité du tuple protège les <strong>références</strong>, pas le contenu des objets référencés.</p>
+<pre><code class="language-python">original = [[1, 2], [3]]
+copie_superficielle = original.copy()
+copie_superficielle[0].append(99)
+print(original)
+
+from copy import deepcopy
+original2 = [[1, 2], [3]]
+copie_profonde = deepcopy(original2)
+copie_profonde[0].append(99)
+print(original2, copie_profonde)
+</code></pre>
+<p><code>.copy()</code> (ou <code>list(original)</code>) crée une <strong>copie superficielle</strong> : la nouvelle liste contient les mêmes références vers les sous-listes. <code>deepcopy</code> copie récursivement. Pour un dictionnaire de valeurs immuables, <code>.copy()</code> suffit ; pour un dictionnaire de listes, décidez si vous voulez partager ou copier les listes.</p>
+<p>Pour transformer une séquence, préférez les compréhensions de liste, plus lisibles qu'une boucle avec <code>append</code> :</p>
+<pre><code class="language-python">prix_cents = [1200, 500, 2300, 90]
+ttc = [round(p * 1.20) for p in prix_cents]
+gros = [p for p in prix_cents if p &gt;= 1000]
+print(ttc, gros)
+
+# Générateur : ne matérialise pas toute la liste en mémoire
+somme = sum(p * 2 for p in prix_cents if p &gt; 0)
+print(somme)
+</code></pre>
+<p>Un générateur (<code>(expression for ...)</code>) est utile pour un flux volumineux ou un calcul intermédiaire. Une compréhension de liste matérialise le résultat ; un générateur le produit à la demande. Ne transformez pas tout en compréhension : dès qu'il y a plusieurs conditions imbriquées ou des effets de bord, une boucle avec un nom explicite est plus maintenable.</p>
+<h2 id="p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</h2>
+<p>Les conditions utilisent <code>if</code>, <code>elif</code> et <code>else</code>. Contrairement à certains langages, il n'y a pas de <code>switch</code> historique ; depuis Python 3.10, <code>match</code>/<code>case</code> permet le <strong>pattern matching structurel</strong>. Il peut décomposer des tuples, des listes, des dictionnaires et des classes.</p>
+<pre><code class="language-python">montant = 1290
+if montant &lt;= 0:
+    categorie = &quot;invalide&quot;
+elif montant &lt; 1000:
+    categorie = &quot;petit&quot;
+elif montant &lt; 10000:
+    categorie = &quot;moyen&quot;
+else:
+    categorie = &quot;grand&quot;
+print(categorie)
+
+for i in range(1, 4):
+    print(&quot;tour&quot;, i)
+
+for index, commande in enumerate([&quot;a&quot;, &quot;b&quot;], start=1):
+    print(index, commande)
+
+for nom, quantite in zip([&quot;pomme&quot;, &quot;banane&quot;], [2, 3]):
+    print(nom, quantite)
+
+n = 0
+while n &lt; 3:
+    n += 1
+    if n == 2:
+        continue
+    print(n)
+
+statut = &quot;ok&quot;
+match statut:
+    case &quot;ok&quot;:
+        print(&quot;succès&quot;)
+    case &quot;erreur&quot;:
+        print(&quot;échec&quot;)
+    case _:
+        print(&quot;inconnu&quot;)
+</code></pre>
+<p><code>range(debut, fin, pas)</code> exclut <code>fin</code>. <code>enumerate</code> fournit l'indice et l'élément sans gérer un compteur à la main. <code>zip</code> parcourt plusieurs séquences en parallèle ; depuis Python 3.10, <code>zip(..., strict=True)</code> lève une erreur si les longueurs diffèrent, ce qui évite de tronquer silencieusement.</p>
+<p>Une boucle <code>for</code> peut avoir un <code>else</code> exécuté si elle se termine sans <code>break</code>. C'est rarement nécessaire ; un booléen ou une fonction avec <code>return</code> est souvent plus clair. Évitez de modifier une liste pendant que vous la parcourez (<code>for x in liste: liste.remove(x)</code> saute des éléments) ; construisez une nouvelle liste ou parcourez une copie.</p>
+<p><code>match</code> n'est pas un <code>switch</code> qui compare seulement des valeurs : il peut capturer et décomposer.</p>
+<pre><code class="language-python">def decrire(reponse):
+    match reponse:
+        case {&quot;ok&quot;: True, &quot;data&quot;: data}:
+            return f&quot;succès: {data}&quot;
+        case {&quot;ok&quot;: False, &quot;error&quot;: message}:
+            return f&quot;échec: {message}&quot;
+        case [premier, *reste]:
+            return f&quot;liste: {premier} + {len(reste)} autre(s)&quot;
+        case _:
+            return &quot;format inconnu&quot;
+
+
+print(decrire({&quot;ok&quot;: True, &quot;data&quot;: 42}))
+print(decrire({&quot;ok&quot;: False, &quot;error&quot;: &quot;timeout&quot;}))
+print(decrire([1, 2, 3]))
+</code></pre>
+<p>Un motif <code>case</code> capture large : l'ordre des cas compte. Placez les cas les plus spécifiques avant le cas générique <code>_</code>. Le pattern matching reste une construction de contrôle de flux ; pour valider des données externes, un modèle Pydantic avec messages d'erreur structurés sera souvent préférable (module 4).</p>
+<h2 id="p6-fonctions-et-portee">P.6 Fonctions et portée</h2>
+<p>Une fonction se définit avec <code>def</code>, reçoit des paramètres et renvoie une valeur avec <code>return</code>. Sans <code>return</code>, elle renvoie <code>None</code>. Les paramètres peuvent avoir une valeur par défaut, être nommés à l'appel, ou être variables.</p>
+<pre><code class="language-python">def prix_ttc(prix_ht, tva=0.20):
+    return round(prix_ht * (1 + tva), 2)
+
+
+def total(*montants, remise=0.0, **options):
+    resultat = sum(montants) * (1 - remise)
+    if options.get(&quot;arrondi&quot;) == &quot;centimes&quot;:
+        return round(resultat)
+    return resultat
+
+
+print(prix_ttc(100))
+print(prix_ttc(100, tva=0.055))
+print(total(10, 20, remise=0.1, arrondi=&quot;centimes&quot;))
+</code></pre>
+<p><code>*montants</code> collecte les arguments positionnels restants dans un tuple ; <code>**options</code> collecte les arguments nommés inconnus dans un dictionnaire. Utilisez-les avec parcimonie : une signature explicite est plus facile à découvrir et à vérifier par les outils de typage. En particulier, un <code>**options</code> fourre-tout masque les fautes de frappe (<code>remis=0.1</code> au lieu de <code>remise=0.1</code>) et complique la documentation.</p>
+<p>Les paramètres <strong>keyword-only</strong> se placent après <code>*</code> et obligent l'appelant à les nommer :</p>
+<pre><code class="language-python">def appliquer_remise(prix, *, pourcentage, arrondir=True):
+    resultat = prix * (1 - pourcentage / 100)
+    return round(resultat) if arrondir else resultat
+
+
+print(appliquer_remise(1000, pourcentage=10))
+</code></pre>
+<h3 id="portee-et-piege-des-valeurs-par-defaut-mutables">Portée et piège des valeurs par défaut mutables</h3>
+<p>Une variable créée dans une fonction est <strong>locale</strong> sauf si elle est déclarée <code>global</code> ou <code>nonlocal</code>. Une fonction peut lire une variable globale, mais la modifier avec une assignation crée une variable locale. Évitez les variables globales mutables : passez les dépendances en paramètres et retournez un résultat.</p>
+<p>Le piège classique est la valeur par défaut mutable :</p>
+<pre><code class="language-python">def ajouter_mauvais(element, liste=[]):
+    liste.append(element)
+    return liste
+
+
+def ajouter_bon(element, liste=None):
+    if liste is None:
+        liste = []
+    liste.append(element)
+    return liste
+
+
+print(ajouter_mauvais(&quot;a&quot;), ajouter_mauvais(&quot;b&quot;))
+print(ajouter_bon(&quot;a&quot;), ajouter_bon(&quot;b&quot;))
+</code></pre>
+<p>La liste par défaut est créée <strong>une seule fois</strong>, à la définition de la fonction, et partagée entre tous les appels. Utilisez <code>None</code> comme sentinelle et créez la liste dans le corps. Le même piège existe pour un dictionnaire ou un ensemble.</p>
+<h3 id="fonctions-anonymes-et-fonctions-comme-valeurs">Fonctions anonymes et fonctions comme valeurs</h3>
+<p><code>lambda</code> crée une fonction anonyme courte. Elle est pratique pour une clé de tri, pas pour contenir une logique métier.</p>
+<pre><code class="language-python">commandes = [
+    {&quot;id&quot;: &quot;c1&quot;, &quot;total&quot;: 1200},
+    {&quot;id&quot;: &quot;c2&quot;, &quot;total&quot;: 450},
+    {&quot;id&quot;: &quot;c3&quot;, &quot;total&quot;: 900},
+]
+commandes_triees = sorted(commandes, key=lambda c: c[&quot;total&quot;], reverse=True)
+print([c[&quot;id&quot;] for c in commandes_triees])
+</code></pre>
+<p>Depuis Python 3.10, vous pouvez annoter les fonctions (<code>def prix_ttc(prix_ht: float, tva: float = 0.20) -&gt; float:</code>). Les annotations ne sont pas vérifiées à l'exécution par Python ; elles servent aux lecteurs, aux éditeurs et aux analyseurs comme mypy ou pyright. Le module 2 montre comment les exploiter sérieusement, notamment avec <code>Protocol</code>, <code>TypedDict</code> et les types génériques.</p>
+<h2 id="p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</h2>
+<p>Un fichier <code>.py</code> est un <strong>module</strong>. Un dossier contenant des modules devient un <strong>paquet</strong> ; les imports permettent de réutiliser du code sans copier-coller. Les formes courantes sont :</p>
+<pre><code class="language-python">import math
+from pathlib import Path
+from datetime import date
+import json as json_module
+
+print(math.sqrt(16))
+print(Path(&quot;.&quot;).is_dir())
+print(date(2026, 12, 25).isoformat())
+print(json_module.dumps({&quot;ok&quot;: True}))
+</code></pre>
+<p>Évitez <code>from module import *</code> : il pollue l'espace de noms et rend l'origine des symboles difficile à retrouver. Préférez des imports explicites. Les imports sont exécutés à l'importation du module ; évitez donc de lancer un traitement long, d'ouvrir une connexion réseau ou de lire un secret au niveau supérieur d'un fichier. Mettez ces effets dans une fonction et appelez-la depuis <code>main()</code> ou depuis le point d'entrée de l'application.</p>
+<p>Pour un petit projet, une structure lisible est :</p>
+<pre><code class="language-text">mon_projet/
+├── pyproject.toml
+├── src/
+│   └── mon_projet/
+│       ├── __init__.py
+│       ├── cli.py
+│       ├── modele.py
+│       └── stockage.py
+└── tests/
+    └── test_modele.py
+</code></pre>
+<p>Le dossier <code>src/</code> évite d'importer accidentellement le dossier courant au lieu du paquet installé. Le module 1 détaille <code>pyproject.toml</code>, <code>uv</code>, les groupes de dépendances, les scripts, le build et les workspaces. Pour les exercices de ce chapitre, un ou deux fichiers dans un dossier suffisent.</p>
+<p>Quelques règles pour les imports :</p>
+<ul>
+<li>Importez d'abord la bibliothèque standard, puis les bibliothèques tierces, puis les modules du projet, avec une ligne vide entre les groupes.</li>
+<li>Utilisez des imports absolus (<code>from mon_projet.modele import Commande</code>) plutôt que des imports relatifs obscurs. Les imports relatifs sont réservés aux paquets et doivent rester explicites (<code>from .modele import Commande</code>).</li>
+<li>Ne mettez pas de code exécutable dans <code>__init__.py</code> ; il doit rester léger et exposer l'API publique du paquet.</li>
+<li>Si deux modules s'importent mutuellement, déplacez les éléments partagés dans un troisième module ou utilisez une importation locale. Un cycle d'imports est souvent le signe d'une mauvaise séparation des responsabilités.</li>
+</ul>
+<h2 id="p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</h2>
+<p>Une erreur non gérée affiche une <strong>traceback</strong> qui remonte la pile d'appels. Lisez-la de bas en haut : la dernière ligne donne le type et le message, les lignes au-dessus montrent le chemin. Pour gérer un cas attendu, utilisez <code>try</code>/<code>except</code> ; pour signaler un problème à l'appelant, levez une exception avec <code>raise</code>.</p>
+<pre><code class="language-python">def parse_age(valeur):
+    try:
+        age = int(valeur)
+    except ValueError as exc:
+        raise ValueError(f&quot;âge invalide : {valeur!r}&quot;) from exc
+    if age &lt; 0:
+        raise ValueError(&quot;âge négatif&quot;)
+    return age
+
+
+for valeur in [&quot;42&quot;, &quot;abc&quot;, &quot;-1&quot;]:
+    try:
+        print(parse_age(valeur))
+    except ValueError as erreur:
+        print(&quot;erreur :&quot;, erreur)
+</code></pre>
+<p><code>from exc</code> préserve la cause d'origine dans la chaîne d'exceptions, ce qui facilite le diagnostic. Une exception personnalisée se définit en héritant d'<code>Exception</code> :</p>
+<pre><code class="language-python">class ErreurValidation(ValueError):
+    pass
+
+
+def valider_montant(montant_cents):
+    if not isinstance(montant_cents, int):
+        raise ErreurValidation(&quot;le montant doit être un entier&quot;)
+    if montant_cents &lt;= 0:
+        raise ErreurValidation(&quot;le montant doit être positif&quot;)
+    return montant_cents
+
+
+try:
+    valider_montant(-10)
+except ErreurValidation as erreur:
+    print(&quot;validation :&quot;, erreur)
+</code></pre>
+<p>Les règles de base :</p>
+<ul>
+<li><strong>N'attrapez pas tout</strong> avec <code>except Exception: pass</code>. Vous masquez les bugs et perdez le contexte. Attrapez le type d'exception que vous savez traiter, et laissez remonter le reste.</li>
+<li>Utilisez <code>else</code> pour le code qui doit s'exécuter seulement si aucune exception n'a été levée, et <code>finally</code> pour le nettoyage (fermeture de fichier, libération de verrou). Le gestionnaire de contexte <code>with</code> fait souvent mieux.</li>
+<li>Ne transformez pas une erreur de programmation en message silencieux. Une <code>KeyError</code> ou une <code>TypeError</code> sur un bug interne doit rester visible ; une entrée utilisateur invalide doit produire un message clair et, si nécessaire, un code de sortie non nul.</li>
+<li>Validez aux frontières (fichier, API, ligne de commande, variable d'environnement). À l'intérieur, faites confiance aux objets déjà validés.</li>
+</ul>
+<p>Le module 4 montre Pydantic pour valider et normaliser des données externes avec des erreurs détaillées. En attendant, une fonction de parsing qui lève <code>ValueError</code> avec un message précis est déjà une bonne frontière.</p>
+<h2 id="p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</h2>
+<p><code>open()</code> ouvre un fichier, mais il faut le fermer. Le mot-clé <code>with</code> garantit la fermeture même en cas d'exception. Utilisez <code>pathlib.Path</code> pour les chemins : il gère les séparateurs, les jointures et les opérations courantes sans concaténer des chaînes.</p>
+<pre><code class="language-python">import json
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as dossier:
+    chemin = Path(dossier) / &quot;commandes.json&quot;
+    commandes = [{&quot;id&quot;: &quot;cmd-1&quot;, &quot;total_cents&quot;: 1290}]
+    chemin.write_text(json.dumps(commandes, ensure_ascii=False), encoding=&quot;utf-8&quot;)
+    lues = json.loads(chemin.read_text(encoding=&quot;utf-8&quot;))
+    print(lues[0][&quot;id&quot;], chemin.suffix, chemin.exists())
+</code></pre>
+<p>Pour un fichier texte, <code>chemin.read_text(encoding="utf-8")</code> et <code>chemin.write_text(..., encoding="utf-8")</code> suffisent pour les petits fichiers. Pour un gros fichier, ouvrez-le en mode ligne par ligne et n'accumulez pas tout en mémoire :</p>
+<pre><code class="language-python">from pathlib import Path
+import tempfile
+
+with tempfile.TemporaryDirectory() as dossier:
+    chemin = Path(dossier) / &quot;lignes.txt&quot;
+    chemin.write_text(&quot;alpha\nbeta\n&quot;, encoding=&quot;utf-8&quot;)
+    with chemin.open(&quot;r&quot;, encoding=&quot;utf-8&quot;) as fichier:
+        for numero, ligne in enumerate(fichier, start=1):
+            print(numero, ligne.rstrip(&quot;\n&quot;))
+</code></pre>
+<p>Pour écrire un fichier de façon robuste, écrivez dans un fichier temporaire du même dossier puis renommez-le atomiquement (<code>chemin_tmp.replace(chemin_cible)</code>). Cela évite de laisser un fichier tronqué si le processus s'arrête pendant l'écriture. Pour les CSV, utilisez le module <code>csv</code> et ses lecteurs/écrivains plutôt que <code>split(",")</code>, qui casse dès qu'un champ contient une virgule ou un guillemet. Le module 5 traite pandas, Polars, DuckDB et Parquet pour les volumes plus importants.</p>
+<h2 id="p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</h2>
+<p>Une classe regroupe des données et des comportements. <code>__init__</code> initialise une instance, <code>self</code> représente l'instance courante, et <code>__repr__</code> produit une représentation utile pour le débogage.</p>
+<pre><code class="language-python">class Commande:
+    def __init__(self, identifiant, total_cents):
+        self.identifiant = identifiant
+        self.total_cents = total_cents
+
+    def total_eur(self):
+        return self.total_cents / 100
+
+    def __repr__(self):
+        return f&quot;Commande({self.identifiant!r}, {self.total_cents})&quot;
+
+
+commande = Commande(&quot;cmd-1&quot;, 1290)
+print(commande, commande.total_eur())
+</code></pre>
+<p>Pour une classe qui porte surtout des données, une <strong>dataclass</strong> évite le code répétitif de <code>__init__</code>, <code>__repr__</code> et <code>__eq__</code>. Le module 3 montre <code>frozen</code>, <code>slots</code>, <code>kw_only</code>, les invariants dans <code>__post_init__</code> et la comparaison avec Pydantic.</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class LigneCommande:
+    produit: str
+    quantite: int
+    prix_unitaire_cents: int
+
+    @property
+    def total_cents(self):
+        return self.quantite * self.prix_unitaire_cents
+
+
+ligne = LigneCommande(&quot;pomme&quot;, 3, 150)
+print(ligne, ligne.total_cents)
+</code></pre>
+<p>Retenez la distinction : une classe ou une dataclass décrit un objet interne déjà valide ; Pydantic décrit une frontière qui reçoit des données non fiables et doit les valider, les normaliser et produire des erreurs. Les deux peuvent cohabiter dans un même projet.</p>
+<h2 id="p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</h2>
+<ul>
+<li><strong>Indentation et deux-points.</strong> Chaque bloc <code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>, <code>class</code>, <code>try</code> se termine par <code>:</code> et son corps est indenté. Un mélange d'espaces et de tabulations est une source d'erreurs difficiles à voir.</li>
+<li><strong>Valeurs par défaut mutables.</strong> <code>def f(x, cache={})</code> partage le même dictionnaire entre les appels. Utilisez <code>None</code> et créez l'objet dans la fonction.</li>
+<li><strong>Copie superficielle.</strong> <code>b = a</code> et <code>a.copy()</code> ne se comportent pas comme une copie profonde. Pour des structures imbriquées, utilisez <code>deepcopy</code> ou concevez des objets immuables.</li>
+<li><strong>Comparaison de flottants.</strong> Ne comparez pas des montants calculés avec <code>==</code>. Utilisez des centimes entiers ou <code>Decimal</code>.</li>
+<li><strong><code>except</code> trop large.</strong> <code>except Exception: pass</code> cache les bugs. Attrapez le type attendu, ajoutez du contexte et laissez remonter le reste.</li>
+<li><strong>Encodage implicite.</strong> Précisez <code>encoding="utf-8"</code> pour les fichiers texte, et normalisez les chaînes qui viennent de l'extérieur.</li>
+<li><strong><code>is</code> au lieu de <code>==</code>.</strong> <code>is</code> compare l'identité, pas la valeur. Réservez-le à <code>None</code> et aux sentinelles.</li>
+<li><strong><code>eval</code>, <code>exec</code>, <code>pickle</code> sur des entrées non fiables.</strong> Un contenu externe ne doit jamais être exécuté ou désérialisé avec un format qui peut exécuter du code. Préférez JSON et une validation explicite.</li>
+<li><strong>Mutation pendant l'itération.</strong> Supprimer ou ajouter des éléments dans une liste en la parcourant produit des sauts ou des comportements inattendus. Parcourez une copie ou construisez une nouvelle collection.</li>
+<li><strong>Code au niveau supérieur d'un module.</strong> Un import ne doit pas déclencher un traitement, un appel réseau ou une lecture de secret. Mettez l'effet dans une fonction et utilisez <code>if __name__ == "__main__":</code>.</li>
+<li><strong>Secrets dans le code.</strong> Ne mettez jamais un mot de passe ou une clé dans un fichier versionné ; utilisez une variable d'environnement ou un coffre, et ne journalisez pas les valeurs sensibles.</li>
+</ul>
+<h2 id="p12-exercices-guides">P.12 Exercices guidés</h2>
+<p>Les exercices utilisent uniquement la bibliothèque standard. Tapez-les, exécutez-les, puis modifiez-les pour tester les cas limites.</p>
+<h3 id="exercice-1-total-par-client">Exercice 1 — Total par client</h3>
+<p>Écrivez une fonction <code>total_par_client(commandes)</code> qui reçoit une liste de dictionnaires <code>{"client": ..., "montant_cents": ...}</code> et renvoie un dictionnaire <code>client -&gt; total_cents</code>. Les montants négatifs ou les clients absents doivent être ignorés, sans faire échouer tout le traitement.</p>
+<h3 id="exercice-2-compter-les-mots">Exercice 2 — Compter les mots</h3>
+<p>Écrivez une fonction <code>compter_mots(texte)</code> qui renvoie un dictionnaire des mots normalisés en minuscules et débarrassés de la ponctuation simple, trié par fréquence décroissante puis par ordre alphabétique. Testez avec <code>"Bonjour, le monde ! Le monde est grand."</code>.</p>
+<h3 id="exercice-3-lire-des-lignes-json-avec-erreurs">Exercice 3 — Lire des lignes JSON avec erreurs</h3>
+<p>Écrivez une fonction <code>lire_commandes(lignes)</code> qui reçoit une liste de chaînes JSON. Chaque ligne valide doit devenir un dictionnaire ; une ligne invalide doit être ignorée et son numéro ajouté à une liste d'erreurs. La fonction renvoie <code>(commandes_valides, numeros_en_erreur)</code>.</p>
+<h3 id="exercice-4-modele-de-domaine">Exercice 4 — Modèle de domaine</h3>
+<p>Définissez une dataclass gelée <code>Commande</code> avec <code>identifiant</code>, <code>client</code>, <code>montant_cents</code>. Ajoutez une méthode <code>montant_eur()</code> et vérifiez qu'une commande ne peut pas être modifiée après création. Ajoutez une fonction <code>valider(commandes)</code> qui lève <code>ValueError</code> si un identifiant est vide ou si un montant est négatif.</p>
+<h2 id="p13-corriges-des-exercices">P.13 Corrigés des exercices</h2>
+<h3 id="corrige-1-total-par-client">Corrigé 1 — Total par client</h3>
+<pre><code class="language-python">def total_par_client(commandes):
+    totaux = {}
+    for commande in commandes:
+        client = (commande.get(&quot;client&quot;) or &quot;&quot;).strip()
+        montant = commande.get(&quot;montant_cents&quot;)
+        if not client or not isinstance(montant, int) or montant &lt; 0:
+            continue
+        totaux[client] = totaux.get(client, 0) + montant
+    return totaux
+
+
+assert total_par_client([
+    {&quot;client&quot;: &quot;alice&quot;, &quot;montant_cents&quot;: 1200},
+    {&quot;client&quot;: &quot; bob &quot;, &quot;montant_cents&quot;: 500},
+    {&quot;client&quot;: &quot;alice&quot;, &quot;montant_cents&quot;: 800},
+    {&quot;client&quot;: &quot;&quot;, &quot;montant_cents&quot;: 999},
+    {&quot;client&quot;: &quot;bob&quot;, &quot;montant_cents&quot;: -1},
+]) == {&quot;alice&quot;: 2000, &quot;bob&quot;: 500}
+print(&quot;exercice 1 ok&quot;)
+</code></pre>
+<ul>
+<li>Le nettoyage de <code>client</code> est fait à la frontière : une chaîne vide ou absente est ignorée.</li>
+<li><code>isinstance(montant, int)</code> refuse aussi les booléens ? En Python, <code>bool</code> est une sous-classe de <code>int</code> ; si vous voulez refuser <code>True</code>, ajoutez <code>type(montant) is int</code>. Le choix dépend du contrat ; l'important est de l'écrire et de le tester.</li>
+<li><code>totaux.get(client, 0)</code> évite un <code>KeyError</code> au premier passage.</li>
+</ul>
+<h3 id="corrige-2-compter-les-mots">Corrigé 2 — Compter les mots</h3>
+<pre><code class="language-python">import re
+from collections import Counter
+
+
+def compter_mots(texte):
+    mots = re.findall(r&quot;[a-zàâçéèêëîïôûùüÿñæœ]+&quot;, texte.lower())
+    compteur = Counter(mots)
+    return dict(sorted(compteur.items(), key=lambda item: (-item[1], item[0])))
+
+
+resultat = compter_mots(&quot;Bonjour, le monde ! Le monde est grand.&quot;)
+assert resultat == {&quot;le&quot;: 2, &quot;monde&quot;: 2, &quot;bonjour&quot;: 1, &quot;est&quot;: 1, &quot;grand&quot;: 1}
+print(&quot;exercice 2 ok&quot;)
+</code></pre>
+<ul>
+<li>L'expression régulière garde les lettres accentuées courantes et ignore la ponctuation. Pour un traitement multilingue sérieux, utilisez une bibliothèque de tokenisation ou <code>unicodedata</code> pour normaliser.</li>
+<li><code>Counter</code> est un dictionnaire spécialisé pour compter.</li>
+<li>Le tri <code>(-frequence, mot)</code> donne fréquence décroissante puis ordre alphabétique. Un tri par fréquence seule ne serait pas stable pour les ex æquo si l'ordre d'insertion changeait.</li>
+</ul>
+<h3 id="corrige-3-lignes-json">Corrigé 3 — Lignes JSON</h3>
+<pre><code class="language-python">import json
+
+
+def lire_commandes(lignes):
+    valides = []
+    erreurs = []
+    for numero, ligne in enumerate(lignes, start=1):
+        try:
+            valeur = json.loads(ligne)
+        except json.JSONDecodeError:
+            erreurs.append(numero)
+            continue
+        if isinstance(valeur, dict) and &quot;id&quot; in valeur:
+            valides.append(valeur)
+        else:
+            erreurs.append(numero)
+    return valides, erreurs
+
+
+valides, erreurs = lire_commandes([
+    '{&quot;id&quot;: &quot;cmd-1&quot;, &quot;total_cents&quot;: 1200}',
+    '{pas du json}',
+    '[&quot;pas&quot;, &quot;un&quot;, &quot;objet&quot;]',
+    '{&quot;id&quot;: &quot;cmd-2&quot;, &quot;total_cents&quot;: 500}',
+])
+assert [v[&quot;id&quot;] for v in valides] == [&quot;cmd-1&quot;, &quot;cmd-2&quot;]
+assert erreurs == [2, 3]
+print(&quot;exercice 3 ok&quot;)
+</code></pre>
+<ul>
+<li>On attrape <code>JSONDecodeError</code>, pas <code>Exception</code> : une erreur de programmation dans le reste de la boucle doit rester visible.</li>
+<li>La validation de forme (<code>dict</code> avec <code>id</code>) est séparée de la lecture JSON. Dans un vrai projet, Pydantic ou une dataclass validée irait plus loin (types, champs obligatoires, bornes).</li>
+<li>Conserver le numéro de ligne permet de rapporter l'erreur à l'utilisateur sans tout arrêter.</li>
+</ul>
+<h3 id="corrige-4-modele-de-domaine">Corrigé 4 — Modèle de domaine</h3>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Commande:
+    identifiant: str
+    client: str
+    montant_cents: int
+
+    def montant_eur(self):
+        return self.montant_cents / 100
+
+
+def valider(commandes):
+    for commande in commandes:
+        if not commande.identifiant.strip():
+            raise ValueError(&quot;identifiant vide&quot;)
+        if not isinstance(commande.montant_cents, int) or commande.montant_cents &lt; 0:
+            raise ValueError(f&quot;montant invalide pour {commande.identifiant}&quot;)
+    return commandes
+
+
+commandes = valider([Commande(&quot;cmd-1&quot;, &quot;alice&quot;, 1290)])
+assert commandes[0].montant_eur() == 12.9
+assert commandes[0].identifiant == &quot;cmd-1&quot;
+try:
+    commandes[0].identifiant = &quot;cmd-2&quot;
+except Exception as erreur:
+    print(type(erreur).__name__)
+print(&quot;exercice 4 ok&quot;)
+</code></pre>
+<ul>
+<li><code>frozen=True</code> empêche la réaffectation des attributs après construction. Cela ne rend pas les objets imbriqués immuables : si un champ est une liste, elle reste modifiable.</li>
+<li>La validation est une fonction séparée ; on pourrait aussi la placer dans <code>__post_init__</code>, mais il faut alors décider si l'objet peut exister dans un état invalide. Le module 3 discute ce compromis.</li>
+<li>Le prix est stocké en centimes entiers et converti en euros seulement à l'affichage, ce qui évite les erreurs d'arrondi des flottants.</li>
+</ul>
+<h2 id="p14-ou-continuer">P.14 Où continuer</h2>
+<p>Vous savez maintenant écrire un script Python lisible, manipuler les types et collections de base, organiser quelques fonctions, gérer les erreurs et lire/écrire des fichiers. Le module 1 reprend ces bases dans un cadre de projet réel : <code>uv</code>, <code>pyproject.toml</code>, <code>uv.lock</code>, groupes de dépendances, scripts et build. Le module 2 ajoute le typage statique, le module 3 les dataclasses et invariants, le module 4 Pydantic pour les frontières, puis les modules suivants traitent les données, la structure, l'asyncio, les tests, la sécurité et la performance.</p>
+<p>Si vous débutez, ne sautez pas le module 1 sous prétexte que « ça marche » avec un script isolé : la reproductibilité, le verrouillage des dépendances et les tests sont ce qui distingue un exemple d'un outil que quelqu'un d'autre peut maintenir. Si vous connaissez déjà un autre langage, lisez rapidement les sections sur les collections, la mutabilité, les valeurs par défaut et les exceptions : ce sont les endroits où les habitudes d'un autre langage se transposent le moins directement.</p>
+<blockquote>
+<p><strong>À retenir</strong></p>
+<ul>
+<li>Un nom Python pointe vers une valeur typée ; l'indentation et la lisibilité font partie du langage.</li>
+<li>Listes et dictionnaires sont mutables ; une copie superficielle ne copie pas les objets imbriqués.</li>
+<li>Préférez des fonctions courtes, des noms explicites, des erreurs typées et des valeurs par défaut non mutables.</li>
+<li>Validez aux frontières, écrivez des tests pour les cas limites et laissez remonter les erreurs que vous ne savez pas traiter.</li>
+<li>Un projet réel commence par un environnement isolé et un fichier de dépendances verrouillé : voir module 1.</li>
+</ul>
+</blockquote>
 <h1 id="module-1-projet-python-moderne-et-uv">Module 1 — Projet Python moderne et uv</h1>
 <blockquote>
 <p><strong>Objectifs</strong></p>
@@ -4736,7 +5321,9 @@ result = subprocess.run(
 print(result.returncode, result.stdout.strip())
 </code></pre>
 <h1 id="annexe-e-corriges-des-tp-ateliers-et-examen">Annexe E — Corrigés des TP, ateliers et examen</h1>
-<p>Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables. Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.</p>
+<p>Les corrigés donnent les résultats attendus et les points clés d'analyse.
+- Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
+- Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.</p>
 <h2 id="e1-tp-1-projet-uv-et-cli-minimale">E.1 TP 1 — Projet uv et CLI minimale</h2>
 <p><strong>Résultats du script</strong> :</p>
 <pre><code class="language-text">{&quot;title&quot;: &quot;relire le code&quot;, &quot;priority&quot;: 1, &quot;done&quot;: false}
@@ -4744,11 +5331,35 @@ print(result.returncode, result.stdout.strip())
 </code></pre>
 <p><strong>Points clés</strong> :</p>
 <ol>
-<li><code>uv init --app --python 3.12 task-cli</code> crée le projet, <code>pyproject.toml</code>, <code>.python-version</code> et un module d'exemple. <code>uv add --dev ruff pyright pytest</code> met à jour <code>pyproject.toml</code>, <code>uv.lock</code> et l'environnement.</li>
-<li><code>[project.scripts] task-cli = "task_cli.cli:main"</code> expose la commande ; <code>uv run task-cli ...</code> exécute le paquet installé en mode éditable. <code>.venv/</code> ne doit pas être versionné ; <code>uv.lock</code> doit l'être.</li>
-<li><code>Task</code> est une dataclass gelée et à slots : immuable, sans <code>__dict__</code>, sérialisable avec <code>asdict</code>. <code>argparse</code> valide les choix de priorité et fournit une aide.</li>
-<li>La démo par défaut permet d'exécuter le bloc sans arguments ; dans un vrai CLI, <code>main()</code> lit <code>sys.argv[1:]</code> et ne contient pas de valeur par défaut de démonstration.</li>
-<li>Vérifications : <code>uv lock --check</code> retourne 0, <code>uv run ruff check .</code> et <code>uv run pyright</code> ne signalent rien, et la wheel produite par <code>uv build</code> s'installe dans un environnement neuf.</li>
+<li>
+<p><code>uv init --app --python 3.12 task-cli</code> crée le projet, <code>pyproject.toml</code>, <code>.python-version</code> et un module d'exemple.</p>
+<ul>
+<li><code>uv add --dev ruff pyright pytest</code> met à jour <code>pyproject.toml</code>, <code>uv.lock</code> et l'environnement.</li>
+</ul>
+</li>
+<li>
+<p><code>[project.scripts] task-cli = "task_cli.cli:main"</code> expose la commande :</p>
+<ul>
+<li><code>uv run task-cli ...</code> exécute le paquet installé en mode éditable.</li>
+<li><code>.venv/</code> ne doit pas être versionné</li>
+<li><code>uv.lock</code> doit l'être.</li>
+</ul>
+</li>
+<li>
+<p><code>Task</code> est une dataclass gelée et à slots : immuable, sans <code>__dict__</code>, sérialisable avec <code>asdict</code>.</p>
+<ul>
+<li><code>argparse</code> valide les choix de priorité et fournit une aide.</li>
+</ul>
+</li>
+<li>
+<p>La démo par défaut permet d'exécuter le bloc sans arguments :</p>
+<ul>
+<li>Dans un vrai CLI, <code>main()</code> lit <code>sys.argv[1:]</code> et ne contient pas de valeur par défaut de démonstration.</li>
+</ul>
+</li>
+<li>
+<p>Vérifications : <code>uv lock --check</code> retourne 0, <code>uv run ruff check .</code> et <code>uv run pyright</code> ne signalent rien, et la wheel produite par <code>uv build</code> s'installe dans un environnement neuf.</p>
+</li>
 </ol>
 <h2 id="e2-tp-2-contrats-types-et-protocoles">E.2 TP 2 — Contrats typés et protocoles</h2>
 <p><strong>Résultats</strong> :</p>
@@ -4758,11 +5369,42 @@ erreur_attendue=amount_cents doit être positif
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Le total vaut <code>1290 + 450 + 990 = 2730</code> centimes. Les montants par statut sont <code>pending = 450</code>, <code>paid = 1290 + 990 = 2280</code>, <code>cancelled = 0</code>. <code>parse_order</code> rejette un <code>amount_cents &lt;= 0</code> en levant une erreur explicite.</li>
-<li><code>apply_discount(order, percent)</code> vérifie <code>0 &lt;= percent &lt;= 100</code>, calcule le nouveau total avec un arrondi documenté et retourne <code>replace(order, amount_cents=...)</code> ; l'original reste inchangé.</li>
-<li><code>FileRepository</code> n'hérite pas de <code>MemoryRepository</code> : il implémente <code>save</code> et <code>get</code> avec les bonnes signatures. Le typage structurel de <code>Protocol</code> fait qu'il est accepté partout où <code>Repository[Order]</code> est attendu. On peut tester la logique avec un faux dépôt en mémoire sans toucher au disque.</li>
-<li>Retourner un <code>TypedDict</code> ou une dataclass <code>ParseError</code> oblige l'appelant à traiter explicitement le cas d'erreur ; c'est adapté au traitement par lot où l'on veut accumuler les erreurs. Lever une exception est plus direct pour une CLI qui doit échouer vite. Les deux compromis doivent être testés ; ne jamais retourner <code>None</code> sans documenter.</li>
-<li>Les trois tests couvrent le cas nominal, le montant négatif et le statut inconnu. Le typeur vérifie la cohérence des annotations et des protocoles ; les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.</li>
+<li>
+<p>Le total vaut <code>1290 + 450 + 990 = 2730</code> centimes.</p>
+<ul>
+<li>Les montants par statut sont <code>pending = 450</code>, <code>paid = 1290 + 990 = 2280</code>, <code>cancelled = 0</code>.</li>
+<li><code>parse_order</code> rejette un <code>amount_cents &lt;= 0</code> en levant une erreur explicite.</li>
+</ul>
+</li>
+<li>
+<p><code>apply_discount(order, percent)</code> vérifie <code>0 &lt;= percent &lt;= 100</code>, calcule le nouveau total avec un arrondi documenté et retourne <code>replace(order, amount_cents=...)</code></p>
+<ul>
+<li>L'original reste inchangé.</li>
+</ul>
+</li>
+<li>
+<p><code>FileRepository</code> n'hérite pas de <code>MemoryRepository</code> : il implémente <code>save</code> et <code>get</code> avec les bonnes signatures.</p>
+<ul>
+<li>Le typage structurel de <code>Protocol</code> fait qu'il est accepté partout où <code>Repository[Order]</code> est attendu.</li>
+<li>On peut tester la logique avec un faux dépôt en mémoire sans toucher au disque.</li>
+</ul>
+</li>
+<li>
+<p>Retourner un <code>TypedDict</code> ou une dataclass <code>ParseError</code> oblige l'appelant à traiter explicitement le cas d'erreur :</p>
+<ul>
+<li>C'est adapté au traitement par lot où l'on veut accumuler les erreurs.</li>
+<li>Lever une exception est plus direct pour une CLI qui doit échouer vite.</li>
+<li>Les deux compromis doivent être testés</li>
+<li>Ne jamais retourner <code>None</code> sans documenter.</li>
+</ul>
+</li>
+<li>
+<p>Les trois tests couvrent le cas nominal, le montant négatif et le statut inconnu.</p>
+<ul>
+<li>Le typeur vérifie la cohérence des annotations et des protocoles</li>
+<li>Les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e3-tp-3-domaine-commande-et-lignes-de-commande">E.3 TP 3 — Domaine commande et lignes de commande</h2>
 <p><strong>Résultats</strong> :</p>
@@ -4773,11 +5415,40 @@ erreur_attendue=quantite doit etre positive
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>with_discount</code> construit une nouvelle commande avec <code>replace</code> ; <code>order</code> reste inchangée car <code>frozen=True</code> interdit toute réaffectation et la méthode ne mute pas la liste. <code>coupon</code> change uniquement sur la nouvelle instance. Pour une vraie immutabilité profonde, <code>lines</code> est un <code>tuple</code>, pas une <code>list</code>.</li>
-<li><code>add_line(line)</code> vérifie qu'aucune ligne ne porte déjà le même <code>sku</code>, puis retourne <code>replace(self, lines=self.lines + (line,))</code> ; elle lève une erreur métier si le SKU est dupliqué.</li>
-<li><code>quantity_total</code> est une propriété calculée (<code>sum(line.quantity for line in self.lines)</code>) ; <code>summary()</code> formate les informations utiles sans exposer la structure interne brute.</li>
-<li>Un objet <code>Discount(kind: Literal["percent", "fixed"], value: int)</code> valide ses invariants dans <code>__post_init__</code> (<code>0 &lt;= percent &lt;= 100</code>, <code>fixed &gt;= 0</code>). La remise s'applique au total ou par ligne selon une règle documentée ; les arrondis doivent être testés sur des cas limites (0 %, 100 %, montant impair).</li>
-<li><code>Order</code> ne doit pas devenir un modèle Pydantic par défaut. Pour l'API, créez un modèle de réponse explicite (ou une fonction <code>to_response</code>) qui expose les champs publics, arrondit les montants et versionne le schéma ; ne sérialisez pas directement les champs internes.</li>
+<li>
+<p><code>with_discount</code> construit une nouvelle commande avec <code>replace</code> :</p>
+<ul>
+<li><code>order</code> reste inchangée car <code>frozen=True</code> interdit toute réaffectation et la méthode ne mute pas la liste.</li>
+<li><code>coupon</code> change uniquement sur la nouvelle instance.</li>
+<li>Pour une vraie immutabilité profonde, <code>lines</code> est un <code>tuple</code>, pas une <code>list</code>.</li>
+</ul>
+</li>
+<li>
+<p><code>add_line(line)</code> vérifie qu'aucune ligne ne porte déjà le même <code>sku</code>, puis retourne <code>replace(self, lines=self.lines + (line,))</code> :</p>
+<ul>
+<li>Elle lève une erreur métier si le SKU est dupliqué.</li>
+</ul>
+</li>
+<li>
+<p><code>quantity_total</code> est une propriété calculée (<code>sum(line.quantity for line in self.lines)</code>) :</p>
+<ul>
+<li><code>summary()</code> formate les informations utiles sans exposer la structure interne brute.</li>
+</ul>
+</li>
+<li>
+<p>Un objet <code>Discount(kind: Literal["percent", "fixed"], value: int)</code> valide ses invariants dans <code>__post_init__</code> (<code>0 &lt;= percent &lt;= 100</code>, <code>fixed &gt;= 0</code>).</p>
+<ul>
+<li>La remise s'applique au total ou par ligne selon une règle documentée</li>
+<li>Les arrondis doivent être testés sur des cas limites (0 %, 100 %, montant impair).</li>
+</ul>
+</li>
+<li>
+<p><code>Order</code> ne doit pas devenir un modèle Pydantic par défaut.</p>
+<ul>
+<li>Pour l'API, créez un modèle de réponse explicite (ou une fonction <code>to_response</code>) qui expose les champs publics, arrondit les montants et versionne le schéma</li>
+<li>Ne sérialisez pas directement les champs internes.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e4-tp-4-valider-des-evenements-json">E.4 TP 4 — Valider des événements JSON</h2>
 <p><strong>Résultats</strong> :</p>
@@ -4788,11 +5459,39 @@ json_schema_champs=4
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>" eur "</code> est normalisé par le validateur <code>mode="before"</code> (<code>strip().upper()</code>), avant la validation <code>Literal</code>. Sans ce validateur, <code>" eur "</code> échouerait car <code>Literal</code> est sensible à la casse et aux espaces.</li>
-<li>Ajoutez <code>pattern=r"^[A-Z0-9-]+$"</code> sur <code>sku</code> et <code>coupon: str | None = Field(default=None, max_length=32)</code>. Le JSON Schema contient la contrainte <code>pattern</code>, <code>maxLength</code> et le champ optionnel ; vérifiez-le avec <code>model_json_schema()</code>.</li>
-<li>Utilisez <code>event_id: str = Field(alias="eventId")</code> et <code>order_id: str = Field(alias="orderId")</code>, avec <code>populate_by_name=True</code> pour accepter aussi les noms Python en entrée. En sortie, <code>model_dump()</code> utilise <code>order_id</code> par défaut ; <code>by_alias=True</code> produirait <code>orderId</code>. Le nom de sortie se choisit explicitement avec <code>serialization_alias</code>.</li>
-<li><code>CancelledEvent</code> possède <code>kind: Literal["cancelled"]</code> et <code>reason: str</code> obligatoire. Un <code>kind</code> inconnu lève une <code>ValidationError</code> de type <code>union_tag_not_found</code>/<code>union_tag_invalid</code> avec un <code>loc</code> pointant le champ discriminant et la liste des tags attendus.</li>
-<li><code>parse_orders</code> parcourt les lignes, ignore les lignes vides, appelle <code>model_validate_json</code>, collecte les modèles valides et, pour chaque <code>ValidationError</code>, ajoute un rapport <code>{ligne, erreurs}</code> sans interrompre le lot. Les erreurs JSON mal formées sont aussi des <code>ValidationError</code> (<code>json_invalid</code>).</li>
+<li>
+<p><code>" eur "</code> est normalisé par le validateur <code>mode="before"</code> (<code>strip().upper()</code>), avant la validation <code>Literal</code>.</p>
+<ul>
+<li>Sans ce validateur, <code>" eur "</code> échouerait car <code>Literal</code> est sensible à la casse et aux espaces.</li>
+</ul>
+</li>
+<li>
+<p>Ajoutez <code>pattern=r"^[A-Z0-9-]+$"</code> sur <code>sku</code> et <code>coupon: str | None = Field(default=None, max_length=32)</code>.</p>
+<ul>
+<li>Le JSON Schema contient la contrainte <code>pattern</code>, <code>maxLength</code> et le champ optionnel</li>
+<li>Vérifiez-le avec <code>model_json_schema()</code>.</li>
+</ul>
+</li>
+<li>
+<p>Utilisez <code>event_id: str = Field(alias="eventId")</code> et <code>order_id: str = Field(alias="orderId")</code>, avec <code>populate_by_name=True</code> pour accepter aussi les noms Python en entrée.</p>
+<ul>
+<li>En sortie, <code>model_dump()</code> utilise <code>order_id</code> par défaut</li>
+<li><code>by_alias=True</code> produirait <code>orderId</code>.</li>
+<li>Le nom de sortie se choisit explicitement avec <code>serialization_alias</code>.</li>
+</ul>
+</li>
+<li>
+<p><code>CancelledEvent</code> possède <code>kind: Literal["cancelled"]</code> et <code>reason: str</code> obligatoire.</p>
+<ul>
+<li>Un <code>kind</code> inconnu lève une <code>ValidationError</code> de type <code>union_tag_not_found</code>/<code>union_tag_invalid</code> avec un <code>loc</code> pointant le champ discriminant et la liste des tags attendus.</li>
+</ul>
+</li>
+<li>
+<p><code>parse_orders</code> parcourt les lignes, ignore les lignes vides, appelle <code>model_validate_json</code>, collecte les modèles valides et, pour chaque <code>ValidationError</code>, ajoute un rapport <code>{ligne, erreurs}</code> sans interrompre le lot.</p>
+<ul>
+<li>Les erreurs JSON mal formées sont aussi des <code>ValidationError</code> (<code>json_invalid</code>).</li>
+</ul>
+</li>
 </ol>
 <h2 id="e5-tp-5-etl-pandas-validation-et-parquet">E.5 TP 5 — ETL pandas, validation et Parquet</h2>
 <p><strong>Résultats</strong> :</p>
@@ -4803,11 +5502,45 @@ parquet_ok=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>o4</code> est rejetée car <code>quantity = 0</code> viole <code>gt=0</code> ; <code>o5</code> est rejetée car <code>currency = "GBP"</code> n'appartient pas à <code>{"EUR", "USD"}</code>. Les lignes 5 et 6 correspondent au numéro de ligne du CSV en comptant l'en-tête.</li>
-<li>Calcul : <code>o1 = 2 × 1290 = 2580</code> centimes EUR ; <code>o2 = 9900 × 0,92 = 9108</code> ; <code>o3 = 4500 × 0,92 = 4140</code> ; total <code>= 15828</code>. Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>. Aucune ligne valide pour <code>APAC</code>.</li>
-<li>Écrivez un CSV de quarantaine avec les colonnes <code>ligne</code>, <code>order_id</code>, <code>champ</code>, <code>motif</code>. Pour un rapport complet, parcourez <code>exc.errors()</code> au lieu de ne prendre que la première erreur ; conservez l'identifiant du lot pour l'audit.</li>
-<li><code>ordered_month</code> s'obtient avec <code>df["ordered_at"].dt.strftime("%Y-%m")</code>. Pour les doublons, deux politiques sont possibles : échouer explicitement (plus sûr pour les paiements) ou dédupliquer après tri selon une règle documentée (par exemple garder l'événement le plus récent). Testez les deux cas.</li>
-<li>Un taux de rejet de 2/5 = 40 % doit faire échouer le pipeline si le seuil est 10 %. En production, un seuil unique n'a pas de sens : pour des données financières, un rejet inattendu peut être critique ; pour une source bruitée, on tolère un seuil et on alerte sur la dérive. Configurez le seuil par source et testez-le.</li>
+<li>
+<p><code>o4</code> est rejetée car <code>quantity = 0</code> viole <code>gt=0</code> :</p>
+<ul>
+<li><code>o5</code> est rejetée car <code>currency = "GBP"</code> n'appartient pas à <code>{"EUR", "USD"}</code>.</li>
+<li>Les lignes 5 et 6 correspondent au numéro de ligne du CSV en comptant l'en-tête.</li>
+</ul>
+</li>
+<li>
+<p>Calcul : <code>o1 = 2 × 1290 = 2580</code> centimes EUR :</p>
+<ul>
+<li><code>o2 = 9900 × 0,92 = 9108</code></li>
+<li><code>o3 = 4500 × 0,92 = 4140</code></li>
+<li>Total <code>= 15828</code>.</li>
+<li>Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>.</li>
+<li>Aucune ligne valide pour <code>APAC</code>.</li>
+</ul>
+</li>
+<li>
+<p>Écrivez un CSV de quarantaine avec les colonnes <code>ligne</code>, <code>order_id</code>, <code>champ</code>, <code>motif</code>.</p>
+<ul>
+<li>Pour un rapport complet, parcourez <code>exc.errors()</code> au lieu de ne prendre que la première erreur</li>
+<li>Conservez l'identifiant du lot pour l'audit.</li>
+</ul>
+</li>
+<li>
+<p><code>ordered_month</code> s'obtient avec <code>df["ordered_at"].dt.strftime("%Y-%m")</code>.</p>
+<ul>
+<li>Pour les doublons, deux politiques sont possibles : échouer explicitement (plus sûr pour les paiements) ou dédupliquer après tri selon une règle documentée (par exemple garder l'événement le plus récent).</li>
+<li>Testez les deux cas.</li>
+</ul>
+</li>
+<li>
+<p>Un taux de rejet de 2/5 = 40 % doit faire échouer le pipeline si le seuil est 10 %.</p>
+<ul>
+<li>En production, un seuil unique n'a pas de sens : pour des données financières, un rejet inattendu peut être critique</li>
+<li>Pour une source bruitée, on tolère un seuil et on alerte sur la dérive.</li>
+<li>Configurez le seuil par source et testez-le.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e6-tp-6-suite-de-tests-qualite-et-ci">E.6 TP 6 — Suite de tests, qualité et CI</h2>
 <p><strong>Résultat</strong> :</p>
@@ -4815,11 +5548,44 @@ parquet_ok=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Regrouper des assertions dans un même test garde le contexte et réduit le coût de mise en place ; <code>subTest</code> exécute chaque cas séparément, continue après un échec et affiche le cas fautif, ce qui est utile pour les boucles de paramètres.</li>
-<li>Un total négatif doit lever <code>InvalidOrderError</code> ; un grand entier est accepté par Python, mais si la valeur dépasse <code>int64</code> elle ne survivra pas à un stockage Parquet sans type adapté. Un pourcentage flottant <code>10.0</code> passe la comparaison <code>0 &lt;= percent &lt;= 100</code> et produit un résultat flottant avec <code>//</code> ; il faut refuser les non-entiers (<code>isinstance(percent, int) and not isinstance(percent, bool)</code>) ou utiliser <code>Decimal</code> avec une règle d'arrondi explicite.</li>
-<li><code>pytest.mark.parametrize</code> donne des identifiants de cas lisibles, des rapports par ligne et des fixtures injectées ; <code>unittest</code> fournit des classes, <code>subTest</code> et une bibliothèque standard. Le comportement doit rester identique ; ne mélangez pas les styles sans raison.</li>
-<li>Le test d'intégration écrit un JSONL temporaire, appelle <code>main(["ingest", str(path)])</code>, capture <code>stdout</code>/<code>stderr</code> et vérifie le code de sortie et le résumé ; ajoutez le cas fichier absent et le cas fichier vide. Utilisez un répertoire temporaire et nettoyez-le automatiquement.</li>
-<li>Un seuil raisonnable est 80 % de couverture globale avec branches, et un seuil plus élevé (90 % ou plus) sur le domaine et la validation. Pour une équipe de 5 personnes : CI sur chaque PR avec lint, typage et tests rapides ; tests d'intégration et build en nightly ou sur <code>main</code> ; publication sur tag protégé. Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.</li>
+<li>
+<p>Regrouper des assertions dans un même test garde le contexte et réduit le coût de mise en place :</p>
+<ul>
+<li><code>subTest</code> exécute chaque cas séparément, continue après un échec et affiche le cas fautif, ce qui est utile pour les boucles de paramètres.</li>
+</ul>
+</li>
+<li>
+<p>Un total négatif doit lever <code>InvalidOrderError</code> :</p>
+<ul>
+<li>Un grand entier est accepté par Python, mais si la valeur dépasse <code>int64</code> elle ne survivra pas à un stockage Parquet sans type adapté.</li>
+<li>Un pourcentage flottant <code>10.0</code> passe la comparaison <code>0 &lt;= percent &lt;= 100</code> et produit un résultat flottant avec <code>//</code></li>
+<li>Il faut refuser les non-entiers (<code>isinstance(percent, int) and not isinstance(percent, bool)</code>) ou utiliser <code>Decimal</code> avec une règle d'arrondi explicite.</li>
+</ul>
+</li>
+<li>
+<p><code>pytest.mark.parametrize</code> donne des identifiants de cas lisibles, des rapports par ligne et des fixtures injectées :</p>
+<ul>
+<li><code>unittest</code> fournit des classes, <code>subTest</code> et une bibliothèque standard.</li>
+<li>Le comportement doit rester identique</li>
+<li>Ne mélangez pas les styles sans raison.</li>
+</ul>
+</li>
+<li>
+<p>Le test d'intégration écrit un JSONL temporaire, appelle <code>main(["ingest", str(path)])</code>, capture <code>stdout</code>/<code>stderr</code> et vérifie le code de sortie et le résumé</p>
+<ul>
+<li>Ajoutez le cas fichier absent et le cas fichier vide.</li>
+<li>Utilisez un répertoire temporaire et nettoyez-le automatiquement.</li>
+</ul>
+</li>
+<li>
+<p>Un seuil raisonnable est 80 % de couverture globale avec branches, et un seuil plus élevé (90 % ou plus) sur le domaine et la validation.</p>
+<ul>
+<li>Pour une équipe de 5 personnes : CI sur chaque PR avec lint, typage et tests rapides</li>
+<li>Tests d'intégration et build en nightly ou sur <code>main</code></li>
+<li>Publication sur tag protégé.</li>
+<li>Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e7-atelier-6-cli-configuree-erreurs-et-journalisation">E.7 Atelier 6 — CLI configurée, erreurs et journalisation</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -4830,11 +5596,38 @@ exit_absent=1
 <p>Les logs JSON sont sur <code>stderr</code> : un <code>warning</code> avec <code>ligne=2</code> et <code>erreurs=1</code>, un <code>info</code> avec <code>valides=2, rejets=1</code>, puis un <code>error</code> avec <code>code=INPUT_ERROR</code> pour le fichier absent.</p>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>stdout</code> porte le résultat machine redirigeable vers un fichier ou un pipe ; <code>stderr</code> porte les diagnostics. Mélanger les deux casserait les consommateurs qui parsent <code>stdout</code>.</li>
-<li>Le préfixe <code>ATELIER_</code> transforme <code>ATELIER_BATCH_SIZE</code> en <code>batch_size</code>. Une valeur non entière ou négative fait échouer la validation au démarrage ; l'application retourne un code d'usage et n'effectue aucun traitement.</li>
-<li>Un formateur texte peut être choisi par <code>log_level</code> ou une variable dédiée ; pour éviter les doublons, videz les handlers ou configurez uniquement le logger racine, et posez <code>propagate=False</code> sur le logger applicatif.</li>
-<li>Une <code>NotFoundError</code> distincte permet un code de sortie différent (par exemple 3) et un message ciblé ; documentez les codes dans <code>--help</code> et dans le README.</li>
-<li>Testez <code>ingest</code> avec un <code>Mock</code> de logger, un fichier temporaire valide, vide, avec rejets, et un chemin absent ; vérifiez le résumé, les appels de log et les exceptions.</li>
+<li>
+<p><code>stdout</code> porte le résultat machine redirigeable vers un fichier ou un pipe :</p>
+<ul>
+<li><code>stderr</code> porte les diagnostics.</li>
+<li>Mélanger les deux casserait les consommateurs qui parsent <code>stdout</code>.</li>
+</ul>
+</li>
+<li>
+<p>Le préfixe <code>ATELIER_</code> transforme <code>ATELIER_BATCH_SIZE</code> en <code>batch_size</code>.</p>
+<ul>
+<li>Une valeur non entière ou négative fait échouer la validation au démarrage</li>
+<li>L'application retourne un code d'usage et n'effectue aucun traitement.</li>
+</ul>
+</li>
+<li>
+<p>Un formateur texte peut être choisi par <code>log_level</code> ou une variable dédiée :</p>
+<ul>
+<li>Pour éviter les doublons, videz les handlers ou configurez uniquement le logger racine, et posez <code>propagate=False</code> sur le logger applicatif.</li>
+</ul>
+</li>
+<li>
+<p>Une <code>NotFoundError</code> distincte permet un code de sortie différent (par exemple 3) et un message ciblé :</p>
+<ul>
+<li>Documentez les codes dans <code>--help</code> et dans le README.</li>
+</ul>
+</li>
+<li>
+<p>Testez <code>ingest</code> avec un <code>Mock</code> de logger, un fichier temporaire valide, vide, avec rejets, et un chemin absent :</p>
+<ul>
+<li>Vérifiez le résumé, les appels de log et les exceptions.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e8-atelier-7-telechargements-concurrents-bornes">E.8 Atelier 7 — Téléchargements concurrents bornés</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -4845,11 +5638,39 @@ total_tentatives=5
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>o3</code> dépasse le timeout de 50 ms et le code ne retente pas les timeouts ; c'est un choix simplificateur. En production, un timeout sur une lecture idempotente peut être retenté avec un budget et un backoff ; un timeout sur une écriture non idempotente ne doit être retenté qu'avec une clé d'idempotence.</li>
-<li>Le backoff exponentiel avec jitter s'implémente avec <code>delay = min(cap, base * 2**attempt)</code> puis un aléa borné. Pour tester sans fragilité, injectez une fonction <code>sleep</code> factice et un générateur aléatoire seedé, ou testez la formule séparément.</li>
-<li>Une file bornée découple producteur et consommateur ; quand le producteur va plus vite, il attend ou rejette selon la politique, ce qui évite une croissance mémoire et fournit une backpressure explicite.</li>
-<li>Le temps total est proche du timeout de <code>o3</code>, pas de la somme des durées. Le gain n'est pas linéaire à cause des limites de débit, du nombre de cœurs, des timeouts et du coût de coordination ; mesurez avec différentes limites.</li>
-<li><code>time.sleep</code> bloque la boucle et sérialise tout ; remplacez par <code>await asyncio.sleep</code> ou, pour un appel bloquant réel, <code>await asyncio.to_thread(...)</code>.</li>
+<li>
+<p><code>o3</code> dépasse le timeout de 50 ms et le code ne retente pas les timeouts :</p>
+<ul>
+<li>C'est un choix simplificateur.</li>
+<li>En production, un timeout sur une lecture idempotente peut être retenté avec un budget et un backoff</li>
+<li>Un timeout sur une écriture non idempotente ne doit être retenté qu'avec une clé d'idempotence.</li>
+</ul>
+</li>
+<li>
+<p>Le backoff exponentiel avec jitter s'implémente avec <code>delay = min(cap, base * 2**attempt)</code> puis un aléa borné.</p>
+<ul>
+<li>Pour tester sans fragilité, injectez une fonction <code>sleep</code> factice et un générateur aléatoire seedé, ou testez la formule séparément.</li>
+</ul>
+</li>
+<li>
+<p>Une file bornée découple producteur et consommateur :</p>
+<ul>
+<li>Quand le producteur va plus vite, il attend ou rejette selon la politique, ce qui évite une croissance mémoire et fournit une backpressure explicite.</li>
+</ul>
+</li>
+<li>
+<p>Le temps total est proche du timeout de <code>o3</code>, pas de la somme des durées.</p>
+<ul>
+<li>Le gain n'est pas linéaire à cause des limites de débit, du nombre de cœurs, des timeouts et du coût de coordination</li>
+<li>Mesurez avec différentes limites.</li>
+</ul>
+</li>
+<li>
+<p><code>time.sleep</code> bloque la boucle et sérialise tout :</p>
+<ul>
+<li>Remplacez par <code>await asyncio.sleep</code> ou, pour un appel bloquant réel, <code>await asyncio.to_thread(...)</code>.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e9-atelier-9-durcir-les-entrees-et-profiler">E.9 Atelier 9 — Durcir les entrées et profiler</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -4865,11 +5686,40 @@ mesure_ms=&lt;variable&gt;
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>safe_join</code> résout la racine et le chemin candidat, puis vérifie que le candidat est la racine ou l'un de ses descendants. <code>../secret.txt</code> et <code>/etc/passwd</code> sortent de la racine. Si la racine est un lien symbolique, <code>resolve()</code> suit le lien ; un lien interne pointant vers l'extérieur est également refusé car le candidat résolu sort de la racine.</li>
-<li><code>shell=True</code> avec une chaîne contenant une entrée utilisateur permet l'injection de métacaractères (<code>;</code>, <code>|</code>, <code>$()</code>). Utilisez une liste d'arguments, <code>shell=False</code>, validez les valeurs et n'acceptez pas de commande arbitraire.</li>
-<li><code>yaml.safe_load</code> refuse les balises personnalisées dangereuses ; <code>pickle.loads</code> sur une source non fiable doit être refusé avant chargement. Produisez une erreur métier explicite et journalisez la source sans le contenu sensible.</li>
-<li>Un générateur ou un traitement par lots évite de matérialiser toute la table ; pour 100 millions de lignes, utilisez Polars/DuckDB en flux ou un moteur distribué, avec des fichiers Parquet partitionnés, plutôt qu'un seul DataFrame en mémoire.</li>
-<li><code>cProfile</code> et <code>pstats</code> identifient les fonctions à <code>tottime</code>/<code>cumtime</code> élevés ; confirmez avec <code>timeit</code>/<code>perf_counter</code> répété et <code>tracemalloc</code>/<code>memray</code> pour la mémoire. Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.</li>
+<li>
+<p><code>safe_join</code> résout la racine et le chemin candidat, puis vérifie que le candidat est la racine ou l'un de ses descendants.</p>
+<ul>
+<li><code>../secret.txt</code> et <code>/etc/passwd</code> sortent de la racine.</li>
+<li>Si la racine est un lien symbolique, <code>resolve()</code> suit le lien</li>
+<li>Un lien interne pointant vers l'extérieur est également refusé car le candidat résolu sort de la racine.</li>
+</ul>
+</li>
+<li>
+<p><code>shell=True</code> avec une chaîne contenant une entrée utilisateur permet l'injection de métacaractères (<code>;</code>, <code>|</code>, <code>$()</code>).</p>
+<ul>
+<li>Utilisez une liste d'arguments, <code>shell=False</code>, validez les valeurs et n'acceptez pas de commande arbitraire.</li>
+</ul>
+</li>
+<li>
+<p><code>yaml.safe_load</code> refuse les balises personnalisées dangereuses :</p>
+<ul>
+<li><code>pickle.loads</code> sur une source non fiable doit être refusé avant chargement.</li>
+<li>Produisez une erreur métier explicite et journalisez la source sans le contenu sensible.</li>
+</ul>
+</li>
+<li>
+<p>Un générateur ou un traitement par lots évite de matérialiser toute la table :</p>
+<ul>
+<li>Pour 100 millions de lignes, utilisez Polars/DuckDB en flux ou un moteur distribué, avec des fichiers Parquet partitionnés, plutôt qu'un seul DataFrame en mémoire.</li>
+</ul>
+</li>
+<li>
+<p><code>cProfile</code> et <code>pstats</code> identifient les fonctions à <code>tottime</code>/<code>cumtime</code> élevés :</p>
+<ul>
+<li>Confirmez avec <code>timeit</code>/<code>perf_counter</code> répété et <code>tracemalloc</code>/<code>memray</code> pour la mémoire.</li>
+<li>Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e10-atelier-final-pipeline-de-bout-en-bout">E.10 Atelier final — Pipeline de bout en bout</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -4878,11 +5728,40 @@ idempotent=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Dédoublonnez sur <code>event_id</code> après avoir défini une règle de priorité déterministe (par exemple conserver l'événement avec le <code>ordered_at</code> le plus récent, puis le plus grand <code>event_id</code> en cas d'égalité). En cas de montants divergents, journalisez le conflit ou refusez le lot ; ne laissez pas l'ordre du fichier décider silencieusement.</li>
-<li>Écrivez chaque partition dans un répertoire temporaire, vérifiez volumes et schéma, puis publiez un manifeste ou un marqueur de commit ; les lecteurs ne lisent que les partitions référencées par le manifeste. Un lot partiel n'est jamais visible.</li>
-<li>Configurez <code>max_reject_rate</code> par source ; si le taux dépasse le seuil, levez <code>PipelineError</code> avant de publier le lot. Stockez les rejets dans une zone de quarantaine partitionnée (JSONL ou Parquet) avec ligne, charge utile ou hash, motif et identifiant de lot.</li>
-<li>Le README doit contenir les commandes uv, les variables, le format d'entrée/sortie, les codes de sortie, les métriques et le rollback. Les métriques minimales : taux de rejet, volume de lignes, durée, fraîcheur de la dernière partition, taille et cohérence des agrégats.</li>
-<li>Risques typiques : absence de dédoublonnage, écriture non atomique, accumulation en mémoire, absence de timeout/retry HTTP, logs sans corrélation, schéma non versionné, dépendance manquante. Améliorations : découper domaine/application/adaptateurs, externaliser la configuration, remplacer les listes par des générateurs, ajouter un manifeste et des contrôles de qualité. Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.</li>
+<li>
+<p>Dédoublonnez sur <code>event_id</code> après avoir défini une règle de priorité déterministe (par exemple conserver l'événement avec le <code>ordered_at</code> le plus récent, puis le plus grand <code>event_id</code> en cas d'égalité).</p>
+<ul>
+<li>En cas de montants divergents, journalisez le conflit ou refusez le lot</li>
+<li>Ne laissez pas l'ordre du fichier décider silencieusement.</li>
+</ul>
+</li>
+<li>
+<p>Écrivez chaque partition dans un répertoire temporaire, vérifiez volumes et schéma, puis publiez un manifeste ou un marqueur de commit :</p>
+<ul>
+<li>Les lecteurs ne lisent que les partitions référencées par le manifeste.</li>
+<li>Un lot partiel n'est jamais visible.</li>
+</ul>
+</li>
+<li>
+<p>Configurez <code>max_reject_rate</code> par source :</p>
+<ul>
+<li>Si le taux dépasse le seuil, levez <code>PipelineError</code> avant de publier le lot.</li>
+<li>Stockez les rejets dans une zone de quarantaine partitionnée (JSONL ou Parquet) avec ligne, charge utile ou hash, motif et identifiant de lot.</li>
+</ul>
+</li>
+<li>
+<p>Le README doit contenir les commandes uv, les variables, le format d'entrée/sortie, les codes de sortie, les métriques et le rollback.</p>
+<ul>
+<li>Les métriques minimales : taux de rejet, volume de lignes, durée, fraîcheur de la dernière partition, taille et cohérence des agrégats.</li>
+</ul>
+</li>
+<li>
+<p>Risques typiques : absence de dédoublonnage, écriture non atomique, accumulation en mémoire, absence de timeout/retry HTTP, logs sans corrélation, schéma non versionné, dépendance manquante.</p>
+<ul>
+<li>Améliorations : découper domaine/application/adaptateurs, externaliser la configuration, remplacer les listes par des générateurs, ajouter un manifeste et des contrôles de qualité.</li>
+<li>Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e11-examen-final-corrige">E.11 Examen final — Corrigé</h2>
 <h3 id="partie-1-qcm-20-points">Partie 1 — QCM (20 points)</h3>
@@ -4999,35 +5878,182 @@ idempotent=True
 </table></div>
 <h3 id="partie-2-exercice-1-20-points">Partie 2 — Exercice 1 (20 points)</h3>
 <ol>
-<li>Commandes : <code>uv init --app --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>. Le script <code>[project.scripts] orders = "orders.cli:main"</code> est déclaré dans <code>pyproject.toml</code>. (5 pts)</li>
-<li><code>OrderRepository</code> est un <code>Protocol</code> avec <code>save</code> et <code>get</code>. <code>register</code> interroge <code>get</code> : s'il existe, retourne <code>False</code> ; sinon <code>save</code> et retourne <code>True</code>. On peut injecter un dépôt en mémoire dans les tests, sans base ni fichiers, et tester les deux branches. (5 pts)</li>
-<li>La dataclass est un conteneur de domaine léger avec invariants simples ; Pydantic parse, valide, normalise et sérialise des données externes. (a) dataclass pour <code>Order</code> ; (b) modèle Pydantic pour l'événement JSON, puis conversion explicite en <code>Order</code>. (4 pts)</li>
-<li><code>@dataclass(frozen=True, slots=True)</code> avec <code>__post_init__</code> vérifiant <code>sku</code>, <code>quantity &gt; 0</code>, <code>unit_price_cents &gt;= 0</code> et propriété <code>total_cents</code>. Piège : <code>frozen</code> ne gèle pas une liste interne ; utilisez des types immuables ou copiez défensivement. (3 pts)</li>
-<li>Options : <code>strict = true</code>, <code>disallow_untyped_defs = true</code>, <code>warn_unused_ignores = true</code>, <code>no_implicit_optional = true</code>. Erreurs détectées : paramètres/retours non annotés, accès à <code>None</code> sans narrowing, incompatibilité de <code>Protocol</code> ou de types. (3 pts)</li>
+<li>
+<p>Commandes : <code>uv init --app --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>.</p>
+<ul>
+<li>Le script <code>[project.scripts] orders = "orders.cli:main"</code> est déclaré dans <code>pyproject.toml</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>OrderRepository</code> est un <code>Protocol</code> avec <code>save</code> et <code>get</code>.</p>
+<ul>
+<li><code>register</code> interroge <code>get</code> : s'il existe, retourne <code>False</code></li>
+<li>Sinon <code>save</code> et retourne <code>True</code>.</li>
+<li>On peut injecter un dépôt en mémoire dans les tests, sans base ni fichiers, et tester les deux branches.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>La dataclass est un conteneur de domaine léger avec invariants simples :</p>
+<ul>
+<li>Pydantic parse, valide, normalise et sérialise des données externes.</li>
+<li>(a) dataclass pour <code>Order</code></li>
+<li>(b) modèle Pydantic pour l'événement JSON, puis conversion explicite en <code>Order</code>.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>@dataclass(frozen=True, slots=True)</code> avec <code>__post_init__</code> vérifiant <code>sku</code>, <code>quantity &gt; 0</code>, <code>unit_price_cents &gt;= 0</code> et propriété <code>total_cents</code>.</p>
+<ul>
+<li>Piège : <code>frozen</code> ne gèle pas une liste interne</li>
+<li>Utilisez des types immuables ou copiez défensivement.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
+<li>
+<p>Options : <code>strict = true</code>, <code>disallow_untyped_defs = true</code>, <code>warn_unused_ignores = true</code>, <code>no_implicit_optional = true</code>.</p>
+<ul>
+<li>Erreurs détectées : paramètres/retours non annotés, accès à <code>None</code> sans narrowing, incompatibilité de <code>Protocol</code> ou de types.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-2-20-points">Partie 2 — Exercice 2 (20 points)</h3>
 <ol>
-<li><code>LineItem</code> avec <code>alias="unitPriceCents"</code>, <code>quantity: int = Field(gt=0)</code>, <code>unit_price_cents: int = Field(ge=0, alias="unitPriceCents")</code> ; <code>OrderCreated</code> avec <code>event_id = Field(alias="eventId")</code>, <code>order_id = Field(alias="orderId")</code>, <code>currency: Literal["EUR", "USD"]</code>, <code>items: list[LineItem] = Field(min_length=1)</code>, <code>extra="forbid"</code> et validateur <code>before</code> qui normalise la devise. (5 pts)</li>
-<li>Trois erreurs : <code>extra</code> (champ inconnu à la racine), <code>items[1].quantity</code> (0 non &gt; 0), <code>items[1].unit_price_cents</code> (-5 &lt; 0). <code>"eur"</code> est normalisé en <code>"EUR"</code> avant la validation <code>Literal</code>, donc aucune erreur de devise. (4 pts)</li>
-<li><code>@model_validator(mode="after")</code> calcule la somme des <code>total_cents</code> et lève <code>ValueError</code> si elle dépasse 10 000 000. Il doit être <code>after</code> car il a besoin des champs validés et typés ; en <code>before</code>, les éléments ne sont pas encore garantis. (4 pts)</li>
-<li><code>PaymentEvent(kind: Literal["payment"], ...)</code> et <code>RefundEvent(kind: Literal["refund"], ...)</code>, puis <code>Event = Annotated[PaymentEvent | RefundEvent, Field(discriminator="kind")]</code> et <code>TypeAdapter(list[Event])</code> pour la liste. Un <code>kind</code> inconnu produit une erreur de tag d'union localisée sur <code>kind</code>, avec les tags attendus. (4 pts)</li>
-<li>Le modèle d'entrée peut contenir des champs internes, des alias ou des données sensibles ; utilisez un modèle de réponse dédié ou <code>model_dump(exclude=..., by_alias=..., exclude_none=True)</code>, et ne logguez jamais les secrets. <code>extra="ignore"</code> masque les champs inconnus et peut cacher une dérive de contrat ou une faute de frappe ; il se justifie pour une compatibilité ascendante versionnée et surveillée, sinon <code>forbid</code> est plus sûr. (3 pts)</li>
+<li>
+<p><code>LineItem</code> avec <code>alias="unitPriceCents"</code>, <code>quantity: int = Field(gt=0)</code>, <code>unit_price_cents: int = Field(ge=0, alias="unitPriceCents")</code> :</p>
+<ul>
+<li><code>OrderCreated</code> avec <code>event_id = Field(alias="eventId")</code>, <code>order_id = Field(alias="orderId")</code>, <code>currency: Literal["EUR", "USD"]</code>, <code>items: list[LineItem] = Field(min_length=1)</code>, <code>extra="forbid"</code> et validateur <code>before</code> qui normalise la devise.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Trois erreurs : <code>extra</code> (champ inconnu à la racine), <code>items[1].quantity</code> (0 non &gt; 0), <code>items[1].unit_price_cents</code> (-5 &lt; 0).</p>
+<ul>
+<li><code>"eur"</code> est normalisé en <code>"EUR"</code> avant la validation <code>Literal</code>, donc aucune erreur de devise.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>@model_validator(mode="after")</code> calcule la somme des <code>total_cents</code> et lève <code>ValueError</code> si elle dépasse 10 000 000.</p>
+<ul>
+<li>Il doit être <code>after</code> car il a besoin des champs validés et typés</li>
+<li>En <code>before</code>, les éléments ne sont pas encore garantis.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>PaymentEvent(kind: Literal["payment"], ...)</code> et <code>RefundEvent(kind: Literal["refund"], ...)</code>, puis <code>Event = Annotated[PaymentEvent | RefundEvent, Field(discriminator="kind")]</code> et <code>TypeAdapter(list[Event])</code> pour la liste.</p>
+<ul>
+<li>Un <code>kind</code> inconnu produit une erreur de tag d'union localisée sur <code>kind</code>, avec les tags attendus.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Le modèle d'entrée peut contenir des champs internes, des alias ou des données sensibles :</p>
+<ul>
+<li>Utilisez un modèle de réponse dédié ou <code>model_dump(exclude=..., by_alias=..., exclude_none=True)</code>, et ne logguez jamais les secrets.</li>
+<li><code>extra="ignore"</code> masque les champs inconnus et peut cacher une dérive de contrat ou une faute de frappe</li>
+<li>Il se justifie pour une compatibilité ascendante versionnée et surveillée, sinon <code>forbid</code> est plus sûr.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-3-20-points">Partie 2 — Exercice 3 (20 points)</h3>
 <ol>
-<li><code>o4</code> est rejetée (<code>quantity = 0</code>) et <code>o5</code> est rejetée (<code>currency = GBP</code>). Il reste 3 lignes valides. (4 pts)</li>
-<li><code>o1 = 2 × 1290 = 2580</code> ; <code>o2 = 9900 × 0,92 = 9108</code> ; <code>o3 = 4500 × 0,92 = 4140</code>. Total <code>= 15828</code> centimes d'euros. Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>. (5 pts)</li>
-<li>Code : <code>df["revenue_cents"] = df["quantity"] * df["unit_price_cents"]</code> ; <code>df["revenue_eur_cents"] = (df["revenue_cents"] * df["currency"].map({"EUR": 1.0, "USD": 0.92})).round().astype("int64")</code> ; <code>groupby("region").agg(...)</code> ; écriture dans <code>.tmp.parquet</code> puis <code>Path.replace</code>. (5 pts)</li>
-<li><code>validate="many_to_one"</code> vérifie que la clé de droite est unique et évite les multiplications involontaires. Contrôles : nombre de lignes avant/après, unicité des clés, clés nulles ou non appariées, réconciliation des totaux. (3 pts)</li>
-<li>Idempotence : écrasement atomique de la partition avec clé unique ou upsert, manifeste de lot, déduplication par clé ; en cas de retry, le même lot produit le même résultat. Les rejets vont dans une quarantaine partitionnée avec ligne, motif et identifiant de lot, sans bloquer le reste. (3 pts)</li>
+<li>
+<p><code>o4</code> est rejetée (<code>quantity = 0</code>) et <code>o5</code> est rejetée (<code>currency = GBP</code>).</p>
+<ul>
+<li>Il reste 3 lignes valides.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>o1 = 2 × 1290 = 2580</code> :</p>
+<ul>
+<li><code>o2 = 9900 × 0,92 = 9108</code></li>
+<li><code>o3 = 4500 × 0,92 = 4140</code>.</li>
+<li>Total <code>= 15828</code> centimes d'euros.</li>
+<li>Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Code : <code>df["revenue_cents"] = df["quantity"] * df["unit_price_cents"]</code> :</p>
+<ul>
+<li><code>df["revenue_eur_cents"] = (df["revenue_cents"] * df["currency"].map({"EUR": 1.0, "USD": 0.92})).round().astype("int64")</code></li>
+<li><code>groupby("region").agg(...)</code></li>
+<li>Écriture dans <code>.tmp.parquet</code> puis <code>Path.replace</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>validate="many_to_one"</code> vérifie que la clé de droite est unique et évite les multiplications involontaires.</p>
+<ul>
+<li>Contrôles : nombre de lignes avant/après, unicité des clés, clés nulles ou non appariées, réconciliation des totaux.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
+<li>
+<p>Idempotence : écrasement atomique de la partition avec clé unique ou upsert, manifeste de lot, déduplication par clé :</p>
+<ul>
+<li>En cas de retry, le même lot produit le même résultat.</li>
+<li>Les rejets vont dans une quarantaine partitionnée avec ligne, motif et identifiant de lot, sans bloquer le reste.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-4-20-points">Partie 2 — Exercice 4 (20 points)</h3>
 <ol>
-<li>Couches : <code>domain</code> (dataclasses, invariants), <code>application</code> (cas d'usage, orchestration, interfaces), <code>adapters</code> (HTTP, JSONL, Parquet, logs), <code>config</code>, <code>cli</code>. Les dépendances pointent vers le domaine ; le domaine n'importe ni Pydantic, ni pandas, ni HTTP. Pydantic est à la frontière, dataclasses dans le domaine, pandas dans la transformation/adaptateur de stockage, HTTP dans un adaptateur. (4 pts)</li>
-<li>Tests : unitaire invariant de domaine, unitaire validation d'un JSON invalide ; intégration avec JSONL temporaire, faux client HTTP et relecture Parquet ; sécurité sur un chemin <code>../</code> ou un pickle refusé. Simulez les frontières réseau avec un faux client, pas la logique métier ; utilisez des répertoires temporaires, une horloge fixe et pas de <code>sleep</code> pour garantir le déterminisme. (5 pts)</li>
-<li>Quatre risques et contre-mesures : path traversal → <code>safe_join</code> et refus des chemins hors racine ; secret exposé → <code>SecretStr</code>/variables d'environnement et redaction des logs ; injection shell/SQL → listes d'arguments, requêtes paramétrées ; désérialisation → JSON/<code>yaml.safe_load</code>, jamais <code>pickle</code> non fiable ; SSRF/TLS → liste d'hôtes autorisés, vérification TLS et timeouts ; supply chain → lockfile, <code>pip-audit</code>, actions épinglées. (4 pts)</li>
-<li>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --frozen --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf. Reproductibilité : lockfile figé et matrice de versions ; moindre exposition : permissions <code>contents: read</code>, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks. (4 pts)</li>
-<li>Métriques : taux de rejet, volume traité, durée, fraîcheur, erreurs, latence p95. Leviers : profiler CPU/mémoire/I/O, puis optimiser algorithme, traitement par lots, streaming/Parquet et concurrence bornée ; mesurer avant/après. Revue : justesse et cas limites, frontières/types/erreurs, tests, sécurité, exploitabilité. Rollback : arrêter/pauser le job, redéployer la version précédente ou republier le manifeste précédent, vérifier volumes, cohérence et SLO avant reprise. (3 pts)</li>
+<li>
+<p>Couches : <code>domain</code> (dataclasses, invariants), <code>application</code> (cas d'usage, orchestration, interfaces), <code>adapters</code> (HTTP, JSONL, Parquet, logs), <code>config</code>, <code>cli</code>.</p>
+<ul>
+<li>Les dépendances pointent vers le domaine</li>
+<li>Le domaine n'importe ni Pydantic, ni pandas, ni HTTP.</li>
+<li>Pydantic est à la frontière, dataclasses dans le domaine, pandas dans la transformation/adaptateur de stockage, HTTP dans un adaptateur.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Tests : unitaire invariant de domaine, unitaire validation d'un JSON invalide :</p>
+<ul>
+<li>Intégration avec JSONL temporaire, faux client HTTP et relecture Parquet</li>
+<li>Sécurité sur un chemin <code>../</code> ou un pickle refusé.</li>
+<li>Simulez les frontières réseau avec un faux client, pas la logique métier</li>
+<li>Utilisez des répertoires temporaires, une horloge fixe et pas de <code>sleep</code> pour garantir le déterminisme.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Quatre risques et contre-mesures : path traversal → <code>safe_join</code> et refus des chemins hors racine :</p>
+<ul>
+<li>Secret exposé → <code>SecretStr</code>/variables d'environnement et redaction des logs</li>
+<li>Injection shell/SQL → listes d'arguments, requêtes paramétrées</li>
+<li>Désérialisation → JSON/<code>yaml.safe_load</code>, jamais <code>pickle</code> non fiable</li>
+<li>SSRF/TLS → liste d'hôtes autorisés, vérification TLS et timeouts</li>
+<li>Supply chain → lockfile, <code>pip-audit</code>, actions épinglées.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --frozen --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf.</p>
+<ul>
+<li>Reproductibilité : lockfile figé et matrice de versions</li>
+<li>Moindre exposition : permissions <code>contents: read</code>, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Métriques : taux de rejet, volume traité, durée, fraîcheur, erreurs, latence p95.</p>
+<ul>
+<li>Leviers : profiler CPU/mémoire/I/O, puis optimiser algorithme, traitement par lots, streaming/Parquet et concurrence bornée</li>
+<li>Mesurer avant/après.</li>
+<li>Revue : justesse et cas limites, frontières/types/erreurs, tests, sécurité, exploitabilité.</li>
+<li>Rollback : arrêter/pauser le job, redéployer la version précédente ou republier le manifeste précédent, vérifier volumes, cohérence et SLO avant reprise.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
   </main>
 

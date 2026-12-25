@@ -202,12 +202,25 @@ Dans un autre terminal, lancez `turbostat --quiet --interval 1 --show Core,CPU,A
 
 **Éléments de réponse**
 
-1. La fréquence dépend du governor, de HWP, du turbo (nombre de cœurs actifs, température, limites de puissance PL1/PL2/PPT), du throttling thermique et de la qualité du silicium ; un cœur seul peut atteindre une fréquence supérieure à tous les cœurs chargés.
-2. Un cœur qui poll reste actif en C0/C1 et n'a pas de réveil depuis un sommeil profond ; mais les autres cœurs (IRQ, noyau, autres services) bénéficient toujours des C-states, et un thread non poll qui dort subit leur coût.
-3. Parce que SMT partage L1/L2, TLB et unités d'exécution entre threads frères ; un thread frère non contrôlé crée de la contention et des fuites de cache. Si SMT est conservé, il faut isoler et contrôler les deux threads frères ou accepter la variabilité.
-4. Parce que les limites de puissance et la température réduisent la fréquence soutenue ; les mesures à froid ne représentent pas la charge continue, et la latence augmente quand la fréquence baisse.
-5. Il active l'IOMMU en mode passthrough : les traductions DMA utilisent l'identité pour les périphériques assignés, ce qui réduit le surcoût tout en gardant l'isolation ; utilisé pour VFIO, DPDK, AF_XDP et l'assignation de périphériques, selon la plateforme et la politique de sécurité.
-6. Parce que KPTI et les autres mitigations ajoutent du travail aux transitions utilisateur/noyau et aux changements de contexte ; la bonne approche est de réduire les appels système sur le hot path, de garder les mitigations activées par défaut, et de n'évaluer une désactivation que sur un système strictement dédié avec analyse de risque documentée.
+1. La fréquence dépend du governor, de HWP, du turbo (nombre de cœurs actifs, température, limites de puissance PL1/PL2/PPT), du throttling thermique et de la qualité du silicium
+    - Un cœur seul peut atteindre une fréquence supérieure à tous les cœurs chargés.
+
+2. Un cœur qui poll reste actif en C0/C1 et n'a pas de réveil depuis un sommeil profond :
+    - Mais les autres cœurs (IRQ, noyau, autres services) bénéficient toujours des C-states, et un thread non poll qui dort subit leur coût.
+
+3. Parce que SMT partage L1/L2, TLB et unités d'exécution entre threads frères :
+    - Un thread frère non contrôlé crée de la contention et des fuites de cache.
+    - Si SMT est conservé, il faut isoler et contrôler les deux threads frères ou accepter la variabilité.
+
+4. Parce que les limites de puissance et la température réduisent la fréquence soutenue :
+    - Les mesures à froid ne représentent pas la charge continue, et la latence augmente quand la fréquence baisse.
+
+5. Il active l'IOMMU en mode passthrough : les traductions DMA utilisent l'identité pour les périphériques assignés, ce qui réduit le surcoût tout en gardant l'isolation
+    - Utilisé pour VFIO, DPDK, AF_XDP et l'assignation de périphériques, selon la plateforme et la politique de sécurité.
+
+6. Parce que KPTI et les autres mitigations ajoutent du travail aux transitions utilisateur/noyau et aux changements de contexte :
+    - La bonne approche est de réduire les appels système sur le hot path, de garder les mitigations activées par défaut, et de n'évaluer une désactivation que sur un système strictement dédié avec analyse de risque documentée.
+
 
 > **À retenir**
 > - **Fréquence stable > fréquence maximale** : préférez un governor `performance`, un turbo maîtrisé ou une fréquence fixe, et surveillez le throttling.

@@ -1188,14 +1188,56 @@ jobs:
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application ; il peut être obfusqué, charger du code à distance ou lire l'environnement. Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
-<li>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) ; l'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
-<li>Parce qu'il fixe exactement l'arbre résolu. Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
-<li>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) ; le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
-<li>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction. On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
-<li>Une gate où seuls les constats certains, nouveaux et actionnables bloquent ; le reste est averti et suivi avec un SLA. Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
-<li>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue. Un test nominal passe même quand l'autorisation est absente.</li>
-<li>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante. Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+<li>
+<p>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application :</p>
+<ul>
+<li>Il peut être obfusqué, charger du code à distance ou lire l'environnement.</li>
+<li>Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
+</ul>
+</li>
+<li>
+<p>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) :</p>
+<ul>
+<li>L'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il fixe exactement l'arbre résolu.</p>
+<ul>
+<li>Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
+</ul>
+</li>
+<li>
+<p>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) :</p>
+<ul>
+<li>Le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
+</ul>
+</li>
+<li>
+<p>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction.</p>
+<ul>
+<li>On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
+</ul>
+</li>
+<li>
+<p>Une gate où seuls les constats certains, nouveaux et actionnables bloquent :</p>
+<ul>
+<li>Le reste est averti et suivi avec un SLA.</li>
+<li>Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue.</p>
+<ul>
+<li>Un test nominal passe même quand l'autorisation est absente.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante.</p>
+<ul>
+<li>Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

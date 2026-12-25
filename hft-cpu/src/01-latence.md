@@ -268,12 +268,22 @@ taskset -c 4 ./bench
 
 **Éléments de réponse**
 
-1. Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité ; des pics rares peuvent dominer le P&L alors que la moyenne reste basse.
-2. Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées ; il faut mesurer en boucle ouverte ou enregistrer l'écart entre l'échéance prévue et l'événement traité.
-3. Le TSC suit une fréquence de référence constante, tandis que le cœur peut changer de fréquence (turbo, P-states). Convertir des cycles en ns exige la fréquence effective, ou mesurer en cycles et documenter la fréquence.
+1. Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité :
+    - Des pics rares peuvent dominer le P&L alors que la moyenne reste basse.
+
+2. Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées :
+    - Il faut mesurer en boucle ouverte ou enregistrer l'écart entre l'échéance prévue et l'événement traité.
+
+3. Le TSC suit une fréquence de référence constante, tandis que le cœur peut changer de fréquence (turbo, P-states).
+    - Convertir des cycles en ns exige la fréquence effective, ou mesurer en cycles et documenter la fréquence.
+
 4. Parce que le p99.9 tomberait sur la 1re ou 2e valeur extrême d'une série trop courte : c'est un maximum déguisé, très instable statistiquement.
-5. Le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour ; à débit constant, une hausse de la latence fait croître la file, ce qui permet de dimensionner les buffers et de détecter les points de saturation.
+
+5. Le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour :
+    - À débit constant, une hausse de la latence fait croître la file, ce qui permet de dimensionner les buffers et de détecter les points de saturation.
+
 6. Matériel/BIOS/microcode, version du noyau et paramètres de boot, politiques CPU (governor, C-states, turbo), options de compilation, charge et méthode de mesure, fréquence effective, point de mesure et nombre d'échantillons.
+
 
 > **À retenir**
 > - Optimisez **la distribution**, pas la moyenne : p50, p99, p99.9, p99.99, jitter, et le contexte de mesure.

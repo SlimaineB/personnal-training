@@ -2,17 +2,20 @@
 
 Ce cours s'adresse aux **ingénieurs C/C++, Go, systèmes, backend, performance et sécurité** qui veulent écrire du Rust de niveau production : comprendre l'ownership sans réciter des règles, concevoir des abstractions réellement sans surcoût, maîtriser la concurrence et l'async, utiliser `unsafe` et la FFI avec méthode, et sécuriser la chaîne d'outils.
 
+Si vous découvrez Rust, commencez par le chapitre **Les bases de Rust — premiers pas** placé juste après cet avant-propos : il couvre Cargo, les variables et types, les fonctions, les boucles, les collections, les structures et énumérations, le pattern matching, les erreurs avec `Result`, un premier contact avec l'ownership et des exercices corrigés. Vous pouvez ensuite attaquer le module 1 sans prérequis de syntaxe implicite. Si vous connaissez déjà un langage systèmes, lisez ce chapitre en diagonale pour repérer les différences de propriété, de mutabilité et de conversions, puis enchaînez sur le module 1.
+
 Le fil rouge : **la sûreté mémoire et la concurrence sont des propriétés du code, pas des espoirs d'exécution**. Le compilateur Rust les vérifie à la compilation ; là où il faut passer outre (`unsafe`, FFI, `Pin`, `Send`/`Sync` manuels), vous devez savoir exactement quels invariants sont en jeu et comment les tester.
 
 > **Avertissement**
 > Les exemples `unsafe`, FFI, `mmap`, `io_uring`, code réseau ou cryptographique doivent être testés et audités dans votre contexte. Ne copiez pas du `unsafe` sans comprendre ses invariants, ne désactivez pas les vérifications (Miri, Clippy, tests) pour gagner du temps, et n'utilisez pas de crypto « maison ». Les versions de Rust, de crates et de noyaux évoluent : vérifiez la documentation et les notes de sécurité.
 
-**Durée** : environ 34 heures de contenu structuré, TP inclus (4 à 5 jours selon le rythme), plus 1 h 30 d'examen. **Niveau** : avancé. **Prérequis** : programmation systèmes, notions de mémoire et de concurrence, Linux, ligne de commande.
+**Durée** : environ 34 heures de contenu structuré, TP inclus (4 à 5 jours selon le rythme), plus 8 à 10 heures pour les préliminaires si vous débutez, plus 1 h 30 d'examen. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de Rust si vous suivez le chapitre « Les bases de Rust » ; une expérience de programmation dans un autre langage (C, Go, Python, Java...) et des notions de mémoire et de concurrence facilitent la suite. Linux et la ligne de commande sont utiles pour les TP.
 
 ## Parcours et travaux pratiques
 
 | Module | Contenu | TP |
 |---|---|---|
+| **Préliminaires — Les bases de Rust** | Cargo, variables et types, fonctions, contrôle de flux, ownership et emprunts (premier contact), structs, enums, pattern matching, collections, modules, `Result`, outils et exercices corrigés | Exercices guidés et corrigés |
 | **1 — Ownership, borrowing, lifetimes** | Move, Copy, borrow checker, slices, lifetimes explicites, structs emprunteuses, choix de design | TP 1 : parseur de tokens emprunteur sans copie |
 | **2 — Traits, généricité et erreurs** | Monomorphisation, dispatch statique/dynamique, traits associés, `Result`/`Option`, erreurs, `From`/`thiserror`/`anyhow`, API | TP 2 : machine à états et CLI typée |
 | **3 — Concurrence** | Threads, `Send`/`Sync`, canaux, `Mutex`/`RwLock`, atomics, scoped threads, Rayon, contention | TP 3 : pool de workers et files bornées |

@@ -192,11 +192,26 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 
 **Éléments de réponse**
 
-1. Parce que `transmute` peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure ; il ignore aussi les tailles et l'alignement.
-2. `mem::forget` consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) ; `ManuallyDrop` enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via `ManuallyDrop::drop` ou `into_inner`. Les deux peuvent fuir si mal utilisés ; `ManuallyDrop` est plus contrôlable dans les structures.
-3. Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs ; déplacer la valeur invaliderait ces pointeurs. `Pin` empêche le déplacement (via les API pertinentes) pour les types non-`Unpin`. La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement `Unpin`.
-4. Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust. Un `CString::into_raw` doit être repris par `CString::from_raw` (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.
-5. Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust ; traverser la frontière peut provoquer un comportement indéfini ou un abort. Il faut rattraper (`catch_unwind`) ou garantir l'absence de panique dans le code appelé depuis C.
+1. Parce que `transmute` peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure
+    - Il ignore aussi les tailles et l'alignement.
+
+2. `mem::forget` consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) :
+    - `ManuallyDrop` enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via `ManuallyDrop::drop` ou `into_inner`.
+    - Les deux peuvent fuir si mal utilisés
+    - `ManuallyDrop` est plus contrôlable dans les structures.
+
+3. Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs :
+    - Déplacer la valeur invaliderait ces pointeurs.
+    - `Pin` empêche le déplacement (via les API pertinentes) pour les types non-`Unpin`.
+    - La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement `Unpin`.
+
+4. Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust.
+    - Un `CString::into_raw` doit être repris par `CString::from_raw` (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.
+
+5. Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust :
+    - Traverser la frontière peut provoquer un comportement indéfini ou un abort.
+    - Il faut rattraper (`catch_unwind`) ou garantir l'absence de panique dans le code appelé depuis C.
+
 
 > **À retenir**
 > - **`unsafe` = contrat d'invariants** : commentaire `SAFETY`, API `unsafe` documentée, tests ciblés.

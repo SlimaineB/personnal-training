@@ -481,74 +481,382 @@ body.drawer-open{overflow:hidden}
 <li>Les défauts de page : <code>VmRSS</code> ne bouge pas avant le toucher ; <code>minflt</code> augmente au toucher (allocation zéro + PTE) ; <code>majflt</code> apparaît si le fichier doit être lu. <code>perf stat -e page-faults,minor-faults,major-faults</code> le confirme.</li>
 <li><code>MADV_HUGEPAGE</code> : <code>AnonHugePages</code> augmente si THP est en <code>always</code>/<code>madvise</code> et si l'allocation réussit ; les défauts mineurs diminuent souvent (une page 2 Mo au lieu de 512 pages de 4 Ko), mais cela dépend de la compaction.</li>
 </ul>
-<p><strong>Pièges</strong> : RSS lu avant que les pages soient touchées ; <code>smaps_rollup</code> ne montre pas tout ; le double comptage du shmem entre processus ; le compilateur qui supprime les écritures.</p>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>RSS lu avant que les pages soient touchées</li>
+<li><code>smaps_rollup</code> ne montre pas tout</li>
+<li>Le double comptage du shmem entre processus</li>
+<li>Le compilateur qui supprime les écritures.</li>
+</ul>
 <h2 id="e2-tp-2-mmap-page-cache-et-reclaim">E.2 TP 2 — <code>mmap</code>, page cache et reclaim</h2>
-<p><strong>Lecture</strong> : <code>mmap</code> sans <code>MAP_POPULATE</code> génère des défauts de page mineurs au parcours ; avec <code>MAP_POPULATE</code>, les pages sont préchargées au mapping (coût déplacé au début). <code>read</code> copie dans le buffer utilisateur et peut déclencher readahead ; les défauts de page sont moins visibles mais la copie coûte. Pour un accès séquentiel unique, les deux peuvent être proches ; pour un accès aléatoire répété sur des pages chaudes, <code>mmap</code> évite les copies. <code>MADV_RANDOM</code> désactive/limite le readahead et peut améliorer ou dégrader selon le motif.</p>
-<p><strong>Écriture</strong> : <code>write</code> copie dans le page cache et marque les pages sales ; <code>Dirty</code> augmente jusqu'à ce que le writeback (ou <code>fsync</code>) les écrive. <code>mmap</code> <code>MAP_SHARED</code> + écriture salit les pages de la même façon ; <code>msync(MS_SYNC)</code> force l'écriture. <code>MAP_PRIVATE</code> ne propage pas au fichier.</p>
-<p><strong>Sous pression</strong> : dans un cgroup avec <code>memory.max</code>, le page cache compté est récupéré en premier s'il est propre ; les pages sales peuvent bloquer le reclaim (writeback). Si le cgroup est rempli d'anonyme non swappable (<code>swap.max=0</code>), le cache ne suffit pas et l'OOM approche. <code>posix_fadvise(DONTNEED)</code> ou <code>madvise(DONTNEED)</code> peut réduire la résidence du fichier et le compteur <code>file</code> ; <code>MADV_FREE</code> marque l'anonyme libérable paresseusement ; <code>MADV_PAGEOUT</code> nécessite du swap et est coûteux.</p>
-<p><strong>Pièges</strong> : <code>drop_caches</code> global non représentatif ; mesurer le fichier encore en page cache chaud après le premier passage ; confondre <code>DONTNEED</code> sur anon (contenu perdu) et sur fichier (cache) ; oublier que tmpfs/shmem est swappable.</p>
+<p><strong>Lecture</strong></p>
+<ul>
+<li><code>mmap</code> sans <code>MAP_POPULATE</code> génère des défauts de page mineurs au parcours</li>
+<li>Avec <code>MAP_POPULATE</code>, les pages sont préchargées au mapping (coût déplacé au début).</li>
+<li><code>read</code> copie dans le buffer utilisateur et peut déclencher readahead</li>
+<li>Les défauts de page sont moins visibles mais la copie coûte.</li>
+<li>Pour un accès séquentiel unique, les deux peuvent être proches</li>
+<li>Pour un accès aléatoire répété sur des pages chaudes, <code>mmap</code> évite les copies.</li>
+<li><code>MADV_RANDOM</code> désactive/limite le readahead et peut améliorer ou dégrader selon le motif.</li>
+</ul>
+<p><strong>Écriture</strong></p>
+<ul>
+<li><code>write</code> copie dans le page cache et marque les pages sales</li>
+<li><code>Dirty</code> augmente jusqu'à ce que le writeback (ou <code>fsync</code>) les écrive.</li>
+<li><code>mmap</code> <code>MAP_SHARED</code> + écriture salit les pages de la même façon</li>
+<li><code>msync(MS_SYNC)</code> force l'écriture.</li>
+<li><code>MAP_PRIVATE</code> ne propage pas au fichier.</li>
+</ul>
+<p><strong>Sous pression</strong></p>
+<ul>
+<li>Dans un cgroup avec <code>memory.max</code>, le page cache compté est récupéré en premier s'il est propre</li>
+<li>Les pages sales peuvent bloquer le reclaim (writeback).</li>
+<li>Si le cgroup est rempli d'anonyme non swappable (<code>swap.max=0</code>), le cache ne suffit pas et l'OOM approche.</li>
+<li><code>posix_fadvise(DONTNEED)</code> ou <code>madvise(DONTNEED)</code> peut réduire la résidence du fichier et le compteur <code>file</code></li>
+<li><code>MADV_FREE</code> marque l'anonyme libérable paresseusement</li>
+<li><code>MADV_PAGEOUT</code> nécessite du swap et est coûteux.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li><code>drop_caches</code> global non représentatif</li>
+<li>Mesurer le fichier encore en page cache chaud après le premier passage</li>
+<li>Confondre <code>DONTNEED</code> sur anon (contenu perdu) et sur fichier (cache)</li>
+<li>Oublier que tmpfs/shmem est swappable.</li>
+</ul>
 <h2 id="e3-tp-3-fragmentation-thp-hugetlbfs">E.3 TP 3 — Fragmentation, THP, hugetlbfs</h2>
-<p><strong>Fragmentation</strong> : après allocation de nombreux blocs de 4 Ko puis libération d'un sur deux, <code>/proc/buddyinfo</code> montre peu de blocs d'ordre élevé (9 pour 2 Mo) alors que la mémoire libre totale reste importante. Tenter une allocation contiguë de 2 Mo peut déclencher une compaction (<code>compact_stall</code> augmente) ou échouer (<code>compact_fail</code>), ou réussir après migration. Le temps d'allocation est plus élevé. Les allocateurs utilisateur (malloc) peuvent réutiliser des blocs libérés sans rendre au noyau, ce qui masque la fragmentation physique ; tester avec des <code>mmap</code>/huge pages est plus direct.</p>
-<p><strong>THP</strong> : sans <code>MADV_HUGEPAGE</code> ou avec <code>enabled=never</code>, <code>AnonHugePages</code> peut rester bas. Avec <code>madvise</code> + <code>MADV_HUGEPAGE</code> (ou <code>always</code>), une allocation alignée et pré-touchée peut obtenir des pages 2 Mo ; <code>thp_fault_alloc</code> augmente. <code>MADV_COLLAPSE</code> force le repliement synchrone (coût). <code>MADV_NOHUGEPAGE</code> l'évite. Un échec de compaction laisse des pages 4 Ko ; le résultat dépend de la fragmentation et de la pression. Sous cgroup avec <code>memory.max</code>, la compaction peut être limitée par la limite et échouer, ou provoquer des pics.</p>
-<p><strong>Hugetlbfs</strong> : si <code>nr_hugepages=0</code> ou pool insuffisant, <code>mmap(MAP_HUGETLB)</code> échoue (<code>ENOMEM</code>). Après réservation par nœud, le mapping réussi montre <code>HugetlbPages</code> dans <code>smaps_rollup</code>, <code>HugePages_Free</code> diminue, et <code>numastat -m</code> montre la répartition. Une page hugetlb sur le nœud distant reste distante.</p>
-<p><strong>Pièges</strong> : <code>nr_hugepages</code> global ne se répartit pas toujours également ; réservation à chaud peut échouer si la mémoire est fragmentée ; un cgroup sans autorisation hugetlb peut ne pas pouvoir consommer le pool ; <code>mlockall</code> peut échouer sur <code>RLIMIT_MEMLOCK</code>.</p>
+<p><strong>Fragmentation</strong></p>
+<ul>
+<li>Après allocation de nombreux blocs de 4 Ko puis libération d'un sur deux, <code>/proc/buddyinfo</code> montre peu de blocs d'ordre élevé (9 pour 2 Mo) alors que la mémoire libre totale reste importante.</li>
+<li>Tenter une allocation contiguë de 2 Mo peut déclencher une compaction (<code>compact_stall</code> augmente) ou échouer (<code>compact_fail</code>), ou réussir après migration.</li>
+<li>Le temps d'allocation est plus élevé.</li>
+<li>Les allocateurs utilisateur (malloc) peuvent réutiliser des blocs libérés sans rendre au noyau, ce qui masque la fragmentation physique</li>
+<li>Tester avec des <code>mmap</code>/huge pages est plus direct.</li>
+</ul>
+<p><strong>THP</strong></p>
+<ul>
+<li>Sans <code>MADV_HUGEPAGE</code> ou avec <code>enabled=never</code>, <code>AnonHugePages</code> peut rester bas.</li>
+<li>Avec <code>madvise</code> + <code>MADV_HUGEPAGE</code> (ou <code>always</code>), une allocation alignée et pré-touchée peut obtenir des pages 2 Mo</li>
+<li><code>thp_fault_alloc</code> augmente.</li>
+<li><code>MADV_COLLAPSE</code> force le repliement synchrone (coût).</li>
+<li><code>MADV_NOHUGEPAGE</code> l'évite.</li>
+<li>Un échec de compaction laisse des pages 4 Ko</li>
+<li>Le résultat dépend de la fragmentation et de la pression.</li>
+<li>Sous cgroup avec <code>memory.max</code>, la compaction peut être limitée par la limite et échouer, ou provoquer des pics.</li>
+</ul>
+<p><strong>Hugetlbfs</strong></p>
+<ul>
+<li>Si <code>nr_hugepages=0</code> ou pool insuffisant, <code>mmap(MAP_HUGETLB)</code> échoue (<code>ENOMEM</code>).</li>
+<li>Après réservation par nœud, le mapping réussi montre <code>HugetlbPages</code> dans <code>smaps_rollup</code>, <code>HugePages_Free</code> diminue, et <code>numastat -m</code> montre la répartition.</li>
+<li>Une page hugetlb sur le nœud distant reste distante.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li><code>nr_hugepages</code> global ne se répartit pas toujours également</li>
+<li>Réservation à chaud peut échouer si la mémoire est fragmentée</li>
+<li>Un cgroup sans autorisation hugetlb peut ne pas pouvoir consommer le pool</li>
+<li><code>mlockall</code> peut échouer sur <code>RLIMIT_MEMLOCK</code>.</li>
+</ul>
 <h2 id="e4-tp-4-cgroups-v2">E.4 TP 4 — cgroups v2</h2>
-<p><strong>Création</strong> : <code>stat -fc %T /sys/fs/cgroup</code> doit afficher <code>cgroup2fs</code>. Activer <code>+memory</code> dans <code>cgroup.subtree_control</code> du parent pour rendre le contrôleur disponible aux enfants. Un cgroup qui distribue des contrôleurs ne peut pas avoir de processus (règle no internal processes) : déplacer les processus dans un enfant ou retirer le contrôleur. <code>systemd-run --scope -p MemoryMax=...</code> crée un scope avec les limites et un cgroup propre ; <code>systemctl show -p ControlGroup</code> donne le chemin ; <code>systemd-cgls</code> le montre.</p>
-<p><strong>Délégation</strong> : <code>Delegate=yes</code> dans l'unité (ou <code>chown</code> du répertoire et des fichiers de contrôle) permet à l'utilisateur du service de créer des sous-cgroupes et d'écrire <code>cgroup.subtree_control</code> ; les contrôleurs disponibles dépendent de ce que le parent a activé. Un processus non privilégié ne peut pas écrire dans les cgroups de l'hôte hors de son sous-arbre délégué.</p>
-<p><strong>Pièges</strong> : cgroup v1/hybride ; chemin réel différent de celui attendu ; processus restants empêchant <code>rmdir</code> ; <code>cgroup.kill</code> brutal ; <code>memory.max</code> sur le parent qui s'applique aussi aux enfants ; ne pas oublier <code>memory.swap.max</code>.</p>
+<p><strong>Création</strong></p>
+<ul>
+<li><code>stat -fc %T /sys/fs/cgroup</code> doit afficher <code>cgroup2fs</code>.</li>
+<li>Activer <code>+memory</code> dans <code>cgroup.subtree_control</code> du parent pour rendre le contrôleur disponible aux enfants.</li>
+<li>Un cgroup qui distribue des contrôleurs ne peut pas avoir de processus (règle no internal processes) : déplacer les processus dans un enfant ou retirer le contrôleur.</li>
+<li><code>systemd-run --scope -p MemoryMax=...</code> crée un scope avec les limites et un cgroup propre</li>
+<li><code>systemctl show -p ControlGroup</code> donne le chemin</li>
+<li><code>systemd-cgls</code> le montre.</li>
+</ul>
+<p><strong>Délégation</strong></p>
+<ul>
+<li><code>Delegate=yes</code> dans l'unité (ou <code>chown</code> du répertoire et des fichiers de contrôle) permet à l'utilisateur du service de créer des sous-cgroupes et d'écrire <code>cgroup.subtree_control</code></li>
+<li>Les contrôleurs disponibles dépendent de ce que le parent a activé.</li>
+<li>Un processus non privilégié ne peut pas écrire dans les cgroups de l'hôte hors de son sous-arbre délégué.</li>
+</ul>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Cgroup v1/hybride</li>
+<li>Chemin réel différent de celui attendu</li>
+<li>Processus restants empêchant <code>rmdir</code></li>
+<li><code>cgroup.kill</code> brutal</li>
+<li><code>memory.max</code> sur le parent qui s'applique aussi aux enfants</li>
+<li>Ne pas oublier <code>memory.swap.max</code>.</li>
+</ul>
 <h2 id="e5-tp-5-pression-et-oom">E.5 TP 5 — Pression et OOM</h2>
-<p><strong>Chronologie attendue</strong> : <code>memory.current</code> augmente jusqu'à <code>memory.max</code> ; le reclaim tente de récupérer du cache ; s'il n'y a que de l'anonyme non swappable (<code>swap.max=0</code>), <code>memory.events</code> <code>max</code> augmente, puis <code>oom</code>/<code>oom_kill</code> (et <code>oom_group_kill</code> si <code>oom.group=1</code>). Le processus est tué (<code>SIGKILL</code>, code 137). <code>memory.peak</code> reste au pic. <code>memory.pressure</code> <code>some</code>/<code>full</code> augmentent pendant la pression.</p>
-<p>Avec <code>memory.high</code> plus bas que <code>max</code>, les allocations sont ralenties/reclaim agressif avant d'atteindre <code>max</code> ; <code>memory.events high</code> s'incrémente ; le programme ralentit fortement, mais aucun OOM direct n'est provoqué. Si la pression persiste et que <code>max</code> est fixé, l'OOM peut quand même survenir ; sans <code>max</code>, le cgroup peut consommer jusqu'à ce que le parent/nœud réagisse.</p>
-<p>Avec du page cache, <code>memory.stat</code> <code>file</code> monte et le reclaim peut l'évincer sans OOM ; les pages sales peuvent bloquer. Avec <code>memory.min/low</code> sur un cgroup protégé, le reclaim des parents épargne ce cgroup ; le cgroup agresseur non protégé est récupéré en premier. <code>memory.reclaim</code> réduit <code>file</code> (ou l'anonyme swappable) de manière proactive ; demander plus que le récupérable ne peut pas créer de mémoire.</p>
-<p><strong>Dimensionnement du service exemple</strong> : working set 120 Mo, pic 180 Mo, fichiers 200 Mo de cache : <code>memory.max</code> au moins 180 Mo + marge (par exemple 256-300 Mo) pour absorber le pic et le cache actif ; <code>memory.high</code> vers 200-240 Mo pour lisser ; <code>swap.max=0</code> si la latence ne tolère pas le swap ; <code>oom.group=1</code> pour le pod ; surveiller <code>file_dirty</code>/<code>file_writeback</code> et PSI.</p>
+<p><strong>Chronologie attendue</strong></p>
+<ul>
+<li><code>memory.current</code> augmente jusqu'à <code>memory.max</code></li>
+<li>Le reclaim tente de récupérer du cache</li>
+<li>S'il n'y a que de l'anonyme non swappable (<code>swap.max=0</code>), <code>memory.events</code> <code>max</code> augmente, puis <code>oom</code>/<code>oom_kill</code> (et <code>oom_group_kill</code> si <code>oom.group=1</code>).</li>
+<li>Le processus est tué (<code>SIGKILL</code>, code 137).</li>
+<li><code>memory.peak</code> reste au pic.</li>
+<li><code>memory.pressure</code> <code>some</code>/<code>full</code> augmentent pendant la pression.</li>
+</ul>
+<p>Avec <code>memory.high</code> plus bas que <code>max</code>, les allocations sont ralenties/reclaim agressif avant d'atteindre <code>max</code>
+- <code>memory.events high</code> s'incrémente
+- Le programme ralentit fortement, mais aucun OOM direct n'est provoqué.
+- Si la pression persiste et que <code>max</code> est fixé, l'OOM peut quand même survenir
+- Sans <code>max</code>, le cgroup peut consommer jusqu'à ce que le parent/nœud réagisse.</p>
+<p>Avec du page cache, <code>memory.stat</code> <code>file</code> monte et le reclaim peut l'évincer sans OOM
+- Les pages sales peuvent bloquer.
+- Avec <code>memory.min/low</code> sur un cgroup protégé, le reclaim des parents épargne ce cgroup
+- Le cgroup agresseur non protégé est récupéré en premier.
+- <code>memory.reclaim</code> réduit <code>file</code> (ou l'anonyme swappable) de manière proactive
+- Demander plus que le récupérable ne peut pas créer de mémoire.</p>
+<p><strong>Dimensionnement du service exemple</strong></p>
+<ul>
+<li>Working set 120 Mo, pic 180 Mo, fichiers 200 Mo de cache : <code>memory.max</code> au moins 180 Mo + marge (par exemple 256-300 Mo) pour absorber le pic et le cache actif</li>
+<li><code>memory.high</code> vers 200-240 Mo pour lisser</li>
+<li><code>swap.max=0</code> si la latence ne tolère pas le swap</li>
+<li><code>oom.group=1</code> pour le pod</li>
+<li>Surveiller <code>file_dirty</code>/<code>file_writeback</code> et PSI.</li>
+</ul>
 <h2 id="e6-tp-6-audit-et-dimensionnement">E.6 TP 6 — Audit et dimensionnement</h2>
-<p>Un bon rapport contient l'inventaire (noyau, cgroup v2, swap, overcommit, THP, KSM, huge pages, dirty ratios, réservations Kubernetes), les mesures par service et par nœud sur une fenêtre représentative, l'analyse des risques, un dimensionnement justifié (requests, limits, high, swap.max, tmpfs/emptyDir) et un scénario de saturation testé. Points de correction : confondre working set et usage total ; ignorer le cache sale ou les sidecars ; proposer une limite égale au pic sans marge ; ne pas vérifier les limites du nœud et les DaemonSets ; oublier la sécurité (secrets, core dumps, KSM, tmpfs, privilèges).</p>
+<p>Un bon rapport contient :
+- L'inventaire : noyau, cgroup v2, swap, overcommit, THP, KSM, huge pages, dirty ratios, réservations Kubernetes.
+- Les mesures par service et par nœud sur une fenêtre représentative.
+- L'analyse des risques.
+- Un dimensionnement justifié : requests, limits, high, swap.max, tmpfs/emptyDir.
+- Un scénario de saturation testé.</p>
+<p>Erreurs fréquentes à corriger :
+- Confondre working set et usage total.
+- Ignorer le cache sale ou les sidecars.
+- Proposer une limite égale au pic sans marge.
+- Ne pas vérifier les limites du nœud et les DaemonSets.
+- Oublier la sécurité : secrets, core dumps, KSM, tmpfs, privilèges.</p>
 <hr>
 <h2 id="e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l'examen — Partie 1</h2>
 <ol>
-<li><strong>Somme des RSS &gt; mémoire physique</strong> : les pages partagées (page cache mappé, shmem, bibliothèques) sont comptées dans le RSS de chaque processus ; le RSS inclut aussi des pages récupérables. Indicateurs : PSS, USS, <code>memory.current</code>/<code>memory.stat</code> par cgroup, <code>MemAvailable</code>, page cache réellement utilisé, cartographie <code>smaps</code>.</li>
-<li><strong>Types</strong> : anon privé → compté dans le cgroup du processus, récupérable via swap (sinon OOM) ; shmem → compté dans le cgroup créateur, récupérable via swap, visible dans RSS des mappeurs ; page cache fichier → compté dans le cgroup qui a chargé la page (règles de réattribution), récupérable s'il est propre, writeback s'il est sale ; slab noyau → partiellement récupérable (<code>SReclaimable</code>), le reste (<code>SUnreclaim</code>) non attribué directement aux processus, compté selon les cas dans le cgroup/kernel.</li>
-<li><strong><code>free</code></strong> : <code>used</code> inclut une partie du cache/shmem ; <code>MemAvailable</code> estime la mémoire récupérable sans swap. Une application qui lit beaucoup de fichiers peut avoir un cache élevé (sain), mais si elle dépend de ce cache pour ses performances, son éviction peut dégrader la latence ; un cache sale peut aussi bloquer le reclaim.</li>
-<li><strong><code>memory.high</code> vs <code>max</code></strong> : <code>high</code> déclenche throttling et reclaim agressif sans OOM direct ; les allocations sont ralenties, la latence augmente, les pages sont récupérées ; <code>max</code> est la limite dure qui mène à l'OOM si le reclaim échoue. Un <code>high</code> trop bas dégrade le service même sans tuer de processus.</li>
-<li><strong>OOM avec page cache</strong> : seules les pages récupérables peuvent être libérées : page cache propre, anonyme avec swap disponible, slab récupérable. Ne sont pas récupérables ou le sont difficilement : anonyme sans swap (<code>swap.max=0</code>), <code>mlock</code>, <code>unevictable</code>, shmem sans swap, pages sales en cours d'écriture, hugetlb, slab non récupérable, structures noyau. Si <code>memory.current</code> est dominé par ces pages, le reclaim échoue et l'OOM survient.</li>
-<li><strong>No internal processes</strong> : un cgroup qui active des contrôleurs dans <code>subtree_control</code> ne peut pas contenir de processus (hors root), car les ressources doivent être réparties entre ses enfants ; mettre des processus dans un tel cgroup rendrait la répartition ambiguë. Les processus vont dans les feuilles ou dans des cgroups sans contrôleurs distribués.</li>
-<li><strong><code>/dev/shm</code> et swap</strong> : tmpfs utilise shmem, qui est éligible au swap comme l'anonyme ; si le swap est actif et autorisé dans le cgroup, des pages de <code>/dev/shm</code> peuvent être écrites sur le disque de swap. Pour un secret : risque de fuite sur disque ; utiliser swap chiffré, <code>mlock</code>/<code>memfd_secret</code>, limiter la durée de vie, éviter les core dumps.</li>
-<li><strong><code>memory.current</code> après lecture</strong> : le page cache des fichiers lus est compté dans le cgroup (selon les règles de comptabilité) ; <code>memory.current</code> augmente sans allocation anonyme. Le reclaim peut le récupérer, mais il peut aussi causer de la pression et des latences.</li>
-<li><strong>Requests</strong> : elles servent à la planification et à certaines protections (<code>memory.min/low</code>), mais ne plafonnent pas l'usage ; les limites du nœud, l'éviction kubelet, les OOM de pod/nœud, les sidecars et la sursouscription peuvent tuer un pod même si ses requests sont respectées.</li>
-<li><strong>Fragmentation</strong> : <code>MemAvailable</code> compte les pages libres, pas leur contiguïté ; une huge page exige un bloc physiquement contigu (ordre 9 pour 2 Mo), que la fragmentation peut empêcher, déclenchant compaction ou échec malgré une mémoire libre abondante.</li>
+<li>
+<p><strong>Somme des RSS &gt; mémoire physique</strong> : les pages partagées (page cache mappé, shmem, bibliothèques) sont comptées dans le RSS de chaque processus</p>
+<ul>
+<li>Le RSS inclut aussi des pages récupérables.</li>
+<li>Indicateurs : PSS, USS, <code>memory.current</code>/<code>memory.stat</code> par cgroup, <code>MemAvailable</code>, page cache réellement utilisé, cartographie <code>smaps</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Types</strong> : anon privé → compté dans le cgroup du processus, récupérable via swap (sinon OOM) :</p>
+<ul>
+<li>Shmem → compté dans le cgroup créateur, récupérable via swap, visible dans RSS des mappeurs</li>
+<li>Page cache fichier → compté dans le cgroup qui a chargé la page (règles de réattribution), récupérable s'il est propre, writeback s'il est sale</li>
+<li>Slab noyau → partiellement récupérable (<code>SReclaimable</code>), le reste (<code>SUnreclaim</code>) non attribué directement aux processus, compté selon les cas dans le cgroup/kernel.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>free</code></strong> : <code>used</code> inclut une partie du cache/shmem :</p>
+<ul>
+<li><code>MemAvailable</code> estime la mémoire récupérable sans swap.</li>
+<li>Une application qui lit beaucoup de fichiers peut avoir un cache élevé (sain), mais si elle dépend de ce cache pour ses performances, son éviction peut dégrader la latence</li>
+<li>Un cache sale peut aussi bloquer le reclaim.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>memory.high</code> vs <code>max</code></strong> : <code>high</code> déclenche throttling et reclaim agressif sans OOM direct :</p>
+<ul>
+<li>Les allocations sont ralenties, la latence augmente, les pages sont récupérées</li>
+<li><code>max</code> est la limite dure qui mène à l'OOM si le reclaim échoue.</li>
+<li>Un <code>high</code> trop bas dégrade le service même sans tuer de processus.</li>
+</ul>
+</li>
+<li>
+<p><strong>OOM avec page cache</strong> : seules les pages récupérables peuvent être libérées : page cache propre, anonyme avec swap disponible, slab récupérable.</p>
+<ul>
+<li>Ne sont pas récupérables ou le sont difficilement : anonyme sans swap (<code>swap.max=0</code>), <code>mlock</code>, <code>unevictable</code>, shmem sans swap, pages sales en cours d'écriture, hugetlb, slab non récupérable, structures noyau.</li>
+<li>Si <code>memory.current</code> est dominé par ces pages, le reclaim échoue et l'OOM survient.</li>
+</ul>
+</li>
+<li>
+<p><strong>No internal processes</strong> : un cgroup qui active des contrôleurs dans <code>subtree_control</code> ne peut pas contenir de processus (hors root), car les ressources doivent être réparties entre ses enfants</p>
+<ul>
+<li>Mettre des processus dans un tel cgroup rendrait la répartition ambiguë.</li>
+<li>Les processus vont dans les feuilles ou dans des cgroups sans contrôleurs distribués.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>/dev/shm</code> et swap</strong> : tmpfs utilise shmem, qui est éligible au swap comme l'anonyme :</p>
+<ul>
+<li>Si le swap est actif et autorisé dans le cgroup, des pages de <code>/dev/shm</code> peuvent être écrites sur le disque de swap.</li>
+<li>Pour un secret : risque de fuite sur disque</li>
+<li>Utiliser swap chiffré, <code>mlock</code>/<code>memfd_secret</code>, limiter la durée de vie, éviter les core dumps.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>memory.current</code> après lecture</strong> : le page cache des fichiers lus est compté dans le cgroup (selon les règles de comptabilité) :</p>
+<ul>
+<li><code>memory.current</code> augmente sans allocation anonyme.</li>
+<li>Le reclaim peut le récupérer, mais il peut aussi causer de la pression et des latences.</li>
+</ul>
+</li>
+<li>
+<p><strong>Requests</strong> : elles servent à la planification et à certaines protections (<code>memory.min/low</code>), mais ne plafonnent pas l'usage :</p>
+<ul>
+<li>Les limites du nœud, l'éviction kubelet, les OOM de pod/nœud, les sidecars et la sursouscription peuvent tuer un pod même si ses requests sont respectées.</li>
+</ul>
+</li>
+<li>
+<p><strong>Fragmentation</strong> : <code>MemAvailable</code> compte les pages libres, pas leur contiguïté :</p>
+<ul>
+<li>Une huge page exige un bloc physiquement contigu (ordre 9 pour 2 Mo), que la fragmentation peut empêcher, déclenchant compaction ou échec malgré une mémoire libre abondante.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l'examen — Partie 2</h2>
 <h3 id="exercice-21">Exercice 2.1</h3>
 <ol>
-<li><code>memory.current</code> à 510M/512M est proche de la limite, mais la composition montre <code>file=220M</code> (dont <code>file_dirty=40M</code>, <code>file_writeback=20M</code>) et <code>anon=260M</code>, <code>shmem=30M</code>, <code>slab=12M</code>, <code>unevictable=8M</code>. Le cache propre est récupérable ; le cache sale nécessite un writeback et peut ralentir le reclaim. <code>max=120</code> signifie que le cgroup a atteint <code>memory.max</code> 120 fois et a dû récupérer/allouer sous pression, pas qu'il a tué un processus ; <code>oom=0</code> indique qu'aucun OOM n'a eu lieu pour l'instant. Ce n'est pas un danger immédiat si le reclaim du cache propre suffit, mais la marge est très faible et les pages sales peuvent bloquer.</li>
-<li>Priorité : <code>file</code> propre (éviction immédiate) ; le <code>file</code> sale doit être écrit (writeback) avant libération ; <code>anon</code> est non swappable ici (<code>swap.max=0</code>) donc non récupérable ; <code>shmem=30M</code> non swappable non plus ; <code>slab</code> partiellement récupérable ; <code>unevictable=8M</code> non récupérable. Si le service lit en continu des fichiers (cache qui grossit) tout en allouant de l'anonyme, l'anonyme ne peut pas être récupéré et la limite est vite atteinte ; le page cache est évincé au profit de l'anonyme puis l'OOM survient quand l'anonyme dépasse la capacité restante.</li>
-<li>Actions sans changer la limite : réduire le working set anonyme (pools, streaming, libérer les buffers, corriger une fuite), limiter/réduire le cache sale (écritures plus régulières, <code>fsync</code> groupé, ralentir le débit), éviter de lire des fichiers inutiles, <code>posix_fadvise(DONTNEED)</code> après usage, passer en streaming pour les gros fichiers. Dimensionnement : augmenter <code>memory.max</code> selon le pic de working set + marge ; si l'anonyme augmente vraiment, aucune limite ne suffira sans corriger la fuite/le besoin ; ajouter <code>swap.max</code> si la latence le tolère (pas pour un service critique), et surveiller <code>memory.events</code>/PSI.</li>
+<li>
+<p><code>memory.current</code> à 510M/512M est proche de la limite, mais la composition montre <code>file=220M</code> (dont <code>file_dirty=40M</code>, <code>file_writeback=20M</code>) et <code>anon=260M</code>, <code>shmem=30M</code>, <code>slab=12M</code>, <code>unevictable=8M</code>.</p>
+<ul>
+<li>Le cache propre est récupérable</li>
+<li>Le cache sale nécessite un writeback et peut ralentir le reclaim.</li>
+<li><code>max=120</code> signifie que le cgroup a atteint <code>memory.max</code> 120 fois et a dû récupérer/allouer sous pression, pas qu'il a tué un processus</li>
+<li><code>oom=0</code> indique qu'aucun OOM n'a eu lieu pour l'instant.</li>
+<li>Ce n'est pas un danger immédiat si le reclaim du cache propre suffit, mais la marge est très faible et les pages sales peuvent bloquer.</li>
+</ul>
+</li>
+<li>
+<p>Priorité : <code>file</code> propre (éviction immédiate) :</p>
+<ul>
+<li>Le <code>file</code> sale doit être écrit (writeback) avant libération</li>
+<li><code>anon</code> est non swappable ici (<code>swap.max=0</code>) donc non récupérable</li>
+<li><code>shmem=30M</code> non swappable non plus</li>
+<li><code>slab</code> partiellement récupérable</li>
+<li><code>unevictable=8M</code> non récupérable.</li>
+<li>Si le service lit en continu des fichiers (cache qui grossit) tout en allouant de l'anonyme, l'anonyme ne peut pas être récupéré et la limite est vite atteinte</li>
+<li>Le page cache est évincé au profit de l'anonyme puis l'OOM survient quand l'anonyme dépasse la capacité restante.</li>
+</ul>
+</li>
+<li>
+<p>Actions sans changer la limite : réduire le working set anonyme (pools, streaming, libérer les buffers, corriger une fuite), limiter/réduire le cache sale (écritures plus régulières, <code>fsync</code> groupé, ralentir le débit), éviter de lire des fichiers inutiles, <code>posix_fadvise(DONTNEED)</code> après usage, passer en streaming pour les gros fichiers.</p>
+<ul>
+<li>Dimensionnement : augmenter <code>memory.max</code> selon le pic de working set + marge</li>
+<li>Si l'anonyme augmente vraiment, aucune limite ne suffira sans corriger la fuite/le besoin</li>
+<li>Ajouter <code>swap.max</code> si la latence le tolère (pas pour un service critique), et surveiller <code>memory.events</code>/PSI.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-22">Exercice 2.2</h3>
 <ol>
-<li>Le cgroup pod <code>P</code> a une limite de 500M ; <code>A</code> (280M) + <code>B</code> (60M) = 340M, donc pas au niveau du pod immédiatement, sauf si d'autres conteneurs (sidecar) ou page cache/slab complètent. Hypothèses : <code>B</code> a dépassé sa propre limite (200M) et a été tué (mais <code>A</code> aussi est mort → OOM du pod ou du parent) ; le pod a atteint sa limite (cache/slab/anon) et <code>oom.group=1</code> a tué tout le pod ; un parent (QoS/slice) ou le nœud est en pression et tue les deux, ou le nœud évince le pod. Vérifier : <code>memory.events</code> du pod (oom/oom_group_kill), des conteneurs et des parents ; <code>kubectl describe pod</code>/événements, <code>kubectl describe node</code>, <code>dmesg</code>, logs kubelet, métriques working set/limites sur la fenêtre, limites réelles du pod (sum vs configuré).</li>
-<li>Avec <code>oom.group=1</code> sur le pod, un OOM cgroup du pod tue tous les processus du pod (événement <code>oom_group_kill</code>), évitant un état incohérent ; sans, le noyau tue un ou plusieurs processus selon les scores (souvent le plus gros), et un sidecar ou un conteneur peut survivre. Si l'OOM vient d'un conteneur seul, <code>oom.group</code> du pod peut ne pas s'appliquer à ce niveau ; vérifiez la configuration effective.</li>
-<li>Donner des requests réalistes à <code>A</code> et <code>B</code> (par exemple <code>A</code> 300M, <code>B</code> 80M) et des limites au-dessus des pics ; utiliser <code>memory.min/low</code> pour protéger la mémoire garantie de <code>B</code> contre le reclaim du parent (mais pas contre la limite propre de <code>B</code>) ; <code>memory.high</code> sur <code>A</code> pour le throttler avant la limite du pod ; <code>memory.oom.group=1</code> pour un redémarrage propre de tout le pod ; séparer les charges critiques dans des pods/nœuds dédiés ; vérifier la somme des limites du pod et la capacité du nœud.</li>
+<li>
+<p>Le cgroup pod <code>P</code> a une limite de 500M :</p>
+<ul>
+<li><code>A</code> (280M) + <code>B</code> (60M) = 340M, donc pas au niveau du pod immédiatement, sauf si d'autres conteneurs (sidecar) ou page cache/slab complètent.</li>
+<li>Hypothèses : <code>B</code> a dépassé sa propre limite (200M) et a été tué (mais <code>A</code> aussi est mort → OOM du pod ou du parent)</li>
+<li>Le pod a atteint sa limite (cache/slab/anon) et <code>oom.group=1</code> a tué tout le pod</li>
+<li>Un parent (QoS/slice) ou le nœud est en pression et tue les deux, ou le nœud évince le pod.</li>
+<li>Vérifier : <code>memory.events</code> du pod (oom/oom_group_kill), des conteneurs et des parents</li>
+<li><code>kubectl describe pod</code>/événements, <code>kubectl describe node</code>, <code>dmesg</code>, logs kubelet, métriques working set/limites sur la fenêtre, limites réelles du pod (sum vs configuré).</li>
+</ul>
+</li>
+<li>
+<p>Avec <code>oom.group=1</code> sur le pod, un OOM cgroup du pod tue tous les processus du pod (événement <code>oom_group_kill</code>), évitant un état incohérent :</p>
+<ul>
+<li>Sans, le noyau tue un ou plusieurs processus selon les scores (souvent le plus gros), et un sidecar ou un conteneur peut survivre.</li>
+<li>Si l'OOM vient d'un conteneur seul, <code>oom.group</code> du pod peut ne pas s'appliquer à ce niveau</li>
+<li>Vérifiez la configuration effective.</li>
+</ul>
+</li>
+<li>
+<p>Donner des requests réalistes à <code>A</code> et <code>B</code> (par exemple <code>A</code> 300M, <code>B</code> 80M) et des limites au-dessus des pics :</p>
+<ul>
+<li>Utiliser <code>memory.min/low</code> pour protéger la mémoire garantie de <code>B</code> contre le reclaim du parent (mais pas contre la limite propre de <code>B</code>)</li>
+<li><code>memory.high</code> sur <code>A</code> pour le throttler avant la limite du pod</li>
+<li><code>memory.oom.group=1</code> pour un redémarrage propre de tout le pod</li>
+<li>Séparer les charges critiques dans des pods/nœuds dédiés</li>
+<li>Vérifier la somme des limites du pod et la capacité du nœud.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-23">Exercice 2.3</h3>
 <ol>
-<li><code>MemAvailable</code> bas et PSI global <code>some=40</code>, <code>full=10</code> indiquent une pression mémoire réelle au niveau du nœud. Les cgroups <code>S1</code>/<code>S2</code> peuvent afficher <code>full=0</code> si leur propre hiérarchie n'est pas directement throttlée (le reclaim global ou un autre cgroup/noyau subit la pression) ou si les métriques PSI par cgroup ne capturent pas le temps d'attente global ; les limites du nœud, DaemonSets, noyau, ou la pression vient d'autres cgroups/du swap. Vérifier <code>/proc/pressure/memory</code> du nœud, les PSI des cgroups, le swap, <code>Slab</code>, <code>PageTables</code>, les DaemonSets, et l'évolution temporelle.</li>
-<li>Alertes : PSI global <code>some/full</code> sur le nœud, <code>MemAvailable</code> sous seuil avec tendance, swap et I/O, OOM/évictions, <code>MemoryPressure</code> Kubernetes, working set/limite des services, page cache sale, noyau non récupérable. Actions : identifier le consommateur (cgroups, DaemonSets, cache sale, noyau, fuite), réduire le cache sale/écritures, augmenter la capacité ou déplacer des charges, ajuster les limites/requests et protections, vérifier la fuite, ajouter de la marge ; une alerte <code>usage &gt; 80 %</code> serait trop bruyante avec le page cache et ne dirait pas si le service souffre (PSI), tout en pouvant manquer une pression réelle à 70 % avec beaucoup de non-récupérable.</li>
+<li>
+<p><code>MemAvailable</code> bas et PSI global <code>some=40</code>, <code>full=10</code> indiquent une pression mémoire réelle au niveau du nœud.</p>
+<ul>
+<li>Les cgroups <code>S1</code>/<code>S2</code> peuvent afficher <code>full=0</code> si leur propre hiérarchie n'est pas directement throttlée (le reclaim global ou un autre cgroup/noyau subit la pression) ou si les métriques PSI par cgroup ne capturent pas le temps d'attente global</li>
+<li>Les limites du nœud, DaemonSets, noyau, ou la pression vient d'autres cgroups/du swap.</li>
+<li>Vérifier <code>/proc/pressure/memory</code> du nœud, les PSI des cgroups, le swap, <code>Slab</code>, <code>PageTables</code>, les DaemonSets, et l'évolution temporelle.</li>
+</ul>
+</li>
+<li>
+<p>Alertes : PSI global <code>some/full</code> sur le nœud, <code>MemAvailable</code> sous seuil avec tendance, swap et I/O, OOM/évictions, <code>MemoryPressure</code> Kubernetes, working set/limite des services, page cache sale, noyau non récupérable.</p>
+<ul>
+<li>Actions : identifier le consommateur (cgroups, DaemonSets, cache sale, noyau, fuite), réduire le cache sale/écritures, augmenter la capacité ou déplacer des charges, ajuster les limites/requests et protections, vérifier la fuite, ajouter de la marge</li>
+<li>Une alerte <code>usage &gt; 80 %</code> serait trop bruyante avec le page cache et ne dirait pas si le service souffre (PSI), tout en pouvant manquer une pression réelle à 70 % avec beaucoup de non-récupérable.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l'examen — Partie 3</h2>
 <h3 id="cas-1-conteneur-tue-chaque-nuit">Cas 1 — Conteneur tué chaque nuit</h3>
 <ol>
-<li>Causes : (a) <strong>limite conteneur trop basse</strong> : working set jusqu'à 1,8 Go &gt; limite 1,5 Go les jours de forte volumétrie (cause principale) ; (b) <strong>volume <code>emptyDir</code> mémoire 256 Mo</strong> compté dans le pod/conteneur et consommant le budget ; (c) <strong>sidecar 50 Mo</strong> et traitements batch qui ajoutent de la mémoire non comptée dans le seul RSS du processus ; (d) <strong>cache applicatif/index</strong> qui n'est pas libéré ou qui grandit avec la volumétrie (fuite/besoin non borné) ; (e) <strong>pression du nœud</strong> : d'autres pods/évictions/OOM de nœud peuvent tuer le conteneur, mais un <code>OOMKilled</code> avec limite conteneur pointe d'abord la limite ; (f) <strong>QoS Burstable sans request</strong> : mauvaise planification/protection et éviction possible en pression ; (g) lecture de CSV en mémoire (chargement complet) au lieu de streaming ; (h) page cache compté / shmem / <code>/dev/shm</code> si utilisé.</li>
-<li>Diagnostic : <code>kubectl describe pod</code> (raison, code, événements), <code>kubectl get pod -o yaml</code> (limites/QoS/volumes), logs du conteneur et du sidecar, <code>journalctl -u kubelet</code> autour de 3 h, <code>dmesg</code> du nœud, <code>kubectl describe node</code> (conditions, capacité, allocated), métriques cAdvisor/Prometheus sur la fenêtre (working set, usage, cache, rss, limite, swap, sidecar, pod), <code>memory.events</code>/<code>memory.stat</code> du cgroup si accessible. Corréler l'heure de l'OOM avec le début du batch, la volumétrie du jour, les déploiements. Ne pas relancer le batch en production pour reproduire ; utiliser un environnement de test avec la même volumétrie.</li>
-<li>Court terme : augmenter la limite/les requests au-dessus du pic observé (par exemple 1,8-2,2 Go pour le conteneur + marge, pod en conséquence), passer en Guaranteed ou au moins donner des requests réalistes, supprimer/réduire le <code>emptyDir</code> mémoire s'il n'est pas nécessaire, donner une limite au sidecar, limiter la mémoire de l'index/cache, traiter les CSV en streaming (lecture par blocs, index externe ou compressé, libération après chaque lot), ajouter un checkpoint et une reprise. Refonte : pipeline stream/MapReduce local, index sur disque mappé/compact, traitement par partitions avec borne mémoire, pools réutilisés, mesure de la mémoire par lot, tests de volumétrie, dimensionnement par le pire cas.</li>
-<li>Vérification : rejouer la nuit de forte volumétrie en pré-production avec les nouvelles limites, surveiller working set/limite, <code>memory.events</code>, PSI, durée et résultats ; s'assurer que le pic reste sous la limite avec marge et que l'OOM ne se produit plus ; test de non-régression : test de charge avec volumétrie max, seuil d'alerte sur working set/limite, revue de code sur les allocations, test de reprise après crash, monitoring du sidecar et du volume.</li>
+<li>
+<p>Causes : (a) <strong>limite conteneur trop basse</strong> : working set jusqu'à 1,8 Go &gt; limite 1,5 Go les jours de forte volumétrie (cause principale) :</p>
+<ul>
+<li>(b) <strong>volume <code>emptyDir</code> mémoire 256 Mo</strong> compté dans le pod/conteneur et consommant le budget</li>
+<li>(c) <strong>sidecar 50 Mo</strong> et traitements batch qui ajoutent de la mémoire non comptée dans le seul RSS du processus</li>
+<li>(d) <strong>cache applicatif/index</strong> qui n'est pas libéré ou qui grandit avec la volumétrie (fuite/besoin non borné)</li>
+<li>(e) <strong>pression du nœud</strong> : d'autres pods/évictions/OOM de nœud peuvent tuer le conteneur, mais un <code>OOMKilled</code> avec limite conteneur pointe d'abord la limite</li>
+<li>(f) <strong>QoS Burstable sans request</strong> : mauvaise planification/protection et éviction possible en pression</li>
+<li>(g) lecture de CSV en mémoire (chargement complet) au lieu de streaming</li>
+<li>(h) page cache compté / shmem / <code>/dev/shm</code> si utilisé.</li>
+</ul>
+</li>
+<li>
+<p>Diagnostic : <code>kubectl describe pod</code> (raison, code, événements), <code>kubectl get pod -o yaml</code> (limites/QoS/volumes), logs du conteneur et du sidecar, <code>journalctl -u kubelet</code> autour de 3 h, <code>dmesg</code> du nœud, <code>kubectl describe node</code> (conditions, capacité, allocated), métriques cAdvisor/Prometheus sur la fenêtre (working set, usage, cache, rss, limite, swap, sidecar, pod), <code>memory.events</code>/<code>memory.stat</code> du cgroup si accessible.</p>
+<ul>
+<li>Corréler l'heure de l'OOM avec le début du batch, la volumétrie du jour, les déploiements.</li>
+<li>Ne pas relancer le batch en production pour reproduire</li>
+<li>Utiliser un environnement de test avec la même volumétrie.</li>
+</ul>
+</li>
+<li>
+<p>Court terme : augmenter la limite/les requests au-dessus du pic observé (par exemple 1,8-2,2 Go pour le conteneur + marge, pod en conséquence), passer en Guaranteed ou au moins donner des requests réalistes, supprimer/réduire le <code>emptyDir</code> mémoire s'il n'est pas nécessaire, donner une limite au sidecar, limiter la mémoire de l'index/cache, traiter les CSV en streaming (lecture par blocs, index externe ou compressé, libération après chaque lot), ajouter un checkpoint et une reprise.</p>
+<ul>
+<li>Refonte : pipeline stream/MapReduce local, index sur disque mappé/compact, traitement par partitions avec borne mémoire, pools réutilisés, mesure de la mémoire par lot, tests de volumétrie, dimensionnement par le pire cas.</li>
+</ul>
+</li>
+<li>
+<p>Vérification : rejouer la nuit de forte volumétrie en pré-production avec les nouvelles limites, surveiller working set/limite, <code>memory.events</code>, PSI, durée et résultats</p>
+<ul>
+<li>S'assurer que le pic reste sous la limite avec marge et que l'OOM ne se produit plus</li>
+<li>Test de non-régression : test de charge avec volumétrie max, seuil d'alerte sur working set/limite, revue de code sur les allocations, test de reprise après crash, monitoring du sidecar et du volume.</li>
+</ul>
+</li>
 </ol>
 <h3 id="cas-2-la-memoire-nest-pas-utilisee-mais-le-service-sarrete">Cas 2 — « La mémoire n'est pas utilisée mais le service s'arrête »</h3>
 <ol>
-<li>Le service peut être tué parce que : (a) la limite conteneur de 1 Go est atteinte en comptant le page cache (250 Mo) et la mémoire noyau, même si le RSS du processus principal est 700 Mo ; (b) le <strong>pod</strong> a une limite agrégée (workers, sidecar) ; (c) le <strong>nœud</strong> est en pression (MemoryPressure intermittent, DaemonSet de logs, autres pods) et le kubelet évince ou l'OOM global survient ; (d) les workers <code>multiprocessing</code> multiplient la mémoire (chaque worker a son propre espace, le RSS du processus parent ne montre pas tout) ; (e) le cache applicatif non borné croît jusqu'à la limite ; (f) <code>kubectl top</code>/métriques sont arrondis/échantillonnés et ne montrent pas le pic exact.</li>
-<li>Effet du page cache : récupérable s'il est propre, mais sale il bloque le reclaim et compte dans <code>memory.current</code> ; il peut augmenter la latence de reclaim et déclencher l'OOM si l'anonyme ne peut être swappé. Le cache applicatif non borné est de l'anonyme non récupérable (sans swap) et contribue directement au working set. Les distinguer dans <code>memory.stat</code> (<code>file</code> vs <code>anon</code>), <code>memory.usage</code>/<code>cache</code>/<code>rss</code> (cAdvisor), <code>smaps_rollup</code> par processus, et la courbe d'évolution (cache applicatif croît avec les requêtes, pas le page cache).</li>
-<li>Stratégie : mesurer le working set total (tous workers + sidecar) sur un cycle, fixer <code>requests</code> réalistes et <code>limits</code> avec marge (par exemple 1,3-1,5 Go si le pic est 1,1 Go), borner le cache applicatif (LRU, TTL, taille max), limiter le nombre de workers et la mémoire par worker, éviter de dupliquer les données entre workers (partage en lecture seule, shmem maîtrisé, streaming), utiliser <code>memory.high</code> pour throttler avant <code>max</code>, surveiller PSI/<code>events</code>, et vérifier la somme des limites du pod/nœud. Alerter sur working set/limite et tendance, pas sur <code>usage &gt; 80 %</code>.</li>
-<li>Sécurité : vérifier que les secrets ne sont pas dans les logs/env/l’image, utiliser des volumes secret et la rotation ; <code>RLIMIT_CORE=0</code>/coredump filter, <code>PR_SET_DUMPABLE=0</code>, pas de core dumps accessibles ; swap chiffré ou désactivé ; KSM désactivé ou <code>MADV_UNMERGEABLE</code> pour les secrets ; <code>/dev/shm</code> et <code>emptyDir</code> mémoire de taille limitée et non partagés avec l'hôte ; conteneur non-root, capabilities minimales, <code>readOnlyRootFilesystem</code>, seccomp/AppArmor/SELinux, pas de <code>hostPID</code>/<code>hostIPC</code>/<code>hostPath</code> sensible ; vérifier <code>memfd_secret</code> si utilisé et les accès aux cgroups.</li>
+<li>
+<p>Le service peut être tué parce que : (a) la limite conteneur de 1 Go est atteinte en comptant le page cache (250 Mo) et la mémoire noyau, même si le RSS du processus principal est 700 Mo</p>
+<ul>
+<li>(b) le <strong>pod</strong> a une limite agrégée (workers, sidecar)</li>
+<li>(c) le <strong>nœud</strong> est en pression (MemoryPressure intermittent, DaemonSet de logs, autres pods) et le kubelet évince ou l'OOM global survient</li>
+<li>(d) les workers <code>multiprocessing</code> multiplient la mémoire (chaque worker a son propre espace, le RSS du processus parent ne montre pas tout)</li>
+<li>(e) le cache applicatif non borné croît jusqu'à la limite</li>
+<li>(f) <code>kubectl top</code>/métriques sont arrondis/échantillonnés et ne montrent pas le pic exact.</li>
+</ul>
+</li>
+<li>
+<p>Effet du page cache : récupérable s'il est propre, mais sale il bloque le reclaim et compte dans <code>memory.current</code> :</p>
+<ul>
+<li>Il peut augmenter la latence de reclaim et déclencher l'OOM si l'anonyme ne peut être swappé.</li>
+<li>Le cache applicatif non borné est de l'anonyme non récupérable (sans swap) et contribue directement au working set.</li>
+<li>Les distinguer dans <code>memory.stat</code> (<code>file</code> vs <code>anon</code>), <code>memory.usage</code>/<code>cache</code>/<code>rss</code> (cAdvisor), <code>smaps_rollup</code> par processus, et la courbe d'évolution (cache applicatif croît avec les requêtes, pas le page cache).</li>
+</ul>
+</li>
+<li>
+<p>Stratégie : mesurer le working set total (tous workers + sidecar) sur un cycle, fixer <code>requests</code> réalistes et <code>limits</code> avec marge (par exemple 1,3-1,5 Go si le pic est 1,1 Go), borner le cache applicatif (LRU, TTL, taille max), limiter le nombre de workers et la mémoire par worker, éviter de dupliquer les données entre workers (partage en lecture seule, shmem maîtrisé, streaming), utiliser <code>memory.high</code> pour throttler avant <code>max</code>, surveiller PSI/<code>events</code>, et vérifier la somme des limites du pod/nœud.</p>
+<ul>
+<li>Alerter sur working set/limite et tendance, pas sur <code>usage &gt; 80 %</code>.</li>
+</ul>
+</li>
+<li>
+<p>Sécurité : vérifier que les secrets ne sont pas dans les logs/env/l’image, utiliser des volumes secret et la rotation :</p>
+<ul>
+<li><code>RLIMIT_CORE=0</code>/coredump filter, <code>PR_SET_DUMPABLE=0</code>, pas de core dumps accessibles</li>
+<li>Swap chiffré ou désactivé</li>
+<li>KSM désactivé ou <code>MADV_UNMERGEABLE</code> pour les secrets</li>
+<li><code>/dev/shm</code> et <code>emptyDir</code> mémoire de taille limitée et non partagés avec l'hôte</li>
+<li>Conteneur non-root, capabilities minimales, <code>readOnlyRootFilesystem</code>, seccomp/AppArmor/SELinux, pas de <code>hostPID</code>/<code>hostIPC</code>/<code>hostPath</code> sensible</li>
+<li>Vérifier <code>memfd_secret</code> si utilisé et les accès aux cgroups.</li>
+</ul>
+</li>
 </ol>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Formulaire et aide-mémoire</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
   </main>

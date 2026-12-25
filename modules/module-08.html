@@ -1036,14 +1036,54 @@ sigma convert -t sentinel rules/package_publish_outside_release.yml | head -30
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) ; chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même <code>run_id</code>, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.</li>
-<li>Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces. Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.</li>
-<li>Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts). On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.</li>
-<li>Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée ; l'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration. Il faut révoquer les sessions dérivées et les secrets exposés.</li>
-<li>Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications. Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.</li>
-<li>Le délai de 4 h court à partir de la <strong>classification</strong> de l'incident comme majeur ; le délai de 24 h court à partir de la <strong>connaissance</strong> de l'incident. La notification initiale doit intervenir au plus tard au premier des deux termes.</li>
-<li>Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.</li>
-<li>Parce qu'un tabletop sans actions datées ne change rien ; les actions transforment les constats en améliorations mesurables. Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.</li>
+<li>
+<p>Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) :</p>
+<ul>
+<li>Chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même <code>run_id</code>, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces.</p>
+<ul>
+<li>Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.</li>
+</ul>
+</li>
+<li>
+<p>Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts).</p>
+<ul>
+<li>On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée :</p>
+<ul>
+<li>L'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration.</li>
+<li>Il faut révoquer les sessions dérivées et les secrets exposés.</li>
+</ul>
+</li>
+<li>
+<p>Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications.</p>
+<ul>
+<li>Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.</li>
+</ul>
+</li>
+<li>
+<p>Le délai de 4 h court à partir de la <strong>classification</strong> de l'incident comme majeur :</p>
+<ul>
+<li>Le délai de 24 h court à partir de la <strong>connaissance</strong> de l'incident.</li>
+<li>La notification initiale doit intervenir au plus tard au premier des deux termes.</li>
+</ul>
+</li>
+<li>
+<p>Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.</p>
+</li>
+<li>
+<p>Parce qu'un tabletop sans actions datées ne change rien :</p>
+<ul>
+<li>Les actions transforment les constats en améliorations mesurables.</li>
+<li>Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

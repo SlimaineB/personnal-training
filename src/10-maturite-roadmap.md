@@ -167,14 +167,35 @@ La feuille de route échoue rarement pour des raisons techniques. Elle échoue p
 
 **Éléments de réponse**
 
-1. *Leading* : pourcentage de builds attestés ou délai d'adoption d'un correctif ; cela permet d'agir avant l'incident. *Lagging* : temps de correction moyen après incident ou coût des incidents ; cela valide les résultats mais ne se pilote pas au quotidien.
-2. Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe. Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre. On agrège après avoir mesuré au bon niveau.
-3. En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture. Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.
-4. SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux ; Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build. Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.
-5. Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite. Par exemple : MFA partout, zéro secret statique critique, zéro `pull_request_target` dangereux, un test de restauration réussi, un test à froid de notification.
-6. Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données. Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.
-7. Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse. À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.
-8. Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience). Les traiter à part crée un programme parallèle coûteux ; les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.
+1. *Leading* : pourcentage de builds attestés ou délai d'adoption d'un correctif :
+    - Cela permet d'agir avant l'incident.
+    - *Lagging* : temps de correction moyen après incident ou coût des incidents
+    - Cela valide les résultats mais ne se pilote pas au quotidien.
+
+2. Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe.
+    - Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre.
+    - On agrège après avoir mesuré au bon niveau.
+
+3. En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture.
+    - Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.
+
+4. SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux :
+    - Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build.
+    - Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.
+
+5. Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite.
+    - Par exemple : MFA partout, zéro secret statique critique, zéro `pull_request_target` dangereux, un test de restauration réussi, un test à froid de notification.
+
+6. Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données.
+    - Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.
+
+7. Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse.
+    - À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.
+
+8. Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience).
+    - Les traiter à part crée un programme parallèle coûteux
+    - Les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.
+
 
 ## 11.7 Examen final
 

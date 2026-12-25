@@ -764,12 +764,39 @@ grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que <code>isolcpus</code> ne retire que le placement automatique des tâches ; les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, <code>nohz_full</code>, <code>rcu_nocbs</code>, etc.).</li>
-<li>Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids ; un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.</li>
-<li><code>nohz_full</code> arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer ; <code>rcu_nocbs</code> déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.</li>
-<li>Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés ; elle survient lors de modifications de mappings (<code>munmap</code>, <code>mprotect</code>, <code>fork</code>, etc.).</li>
-<li>Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions ; coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.</li>
-<li>En regardant <code>/proc/interrupts</code> par CPU, <code>/proc/softirqs</code>, l'affinité des IRQ (<code>/proc/irq/*/smp_affinity_list</code>), et les threads présents sur le cœur (<code>ps -eo psr,cls,comm</code>), complété par du tracing.</li>
+<li>
+<p>Parce que <code>isolcpus</code> ne retire que le placement automatique des tâches :</p>
+<ul>
+<li>Les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, <code>nohz_full</code>, <code>rcu_nocbs</code>, etc.).</li>
+</ul>
+</li>
+<li>
+<p>Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids :</p>
+<ul>
+<li>Un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.</li>
+</ul>
+</li>
+<li>
+<p><code>nohz_full</code> arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer :</p>
+<ul>
+<li><code>rcu_nocbs</code> déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés :</p>
+<ul>
+<li>Elle survient lors de modifications de mappings (<code>munmap</code>, <code>mprotect</code>, <code>fork</code>, etc.).</li>
+</ul>
+</li>
+<li>
+<p>Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions :</p>
+<ul>
+<li>Coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.</li>
+</ul>
+</li>
+<li>
+<p>En regardant <code>/proc/interrupts</code> par CPU, <code>/proc/softirqs</code>, l'affinité des IRQ (<code>/proc/irq/*/smp_affinity_list</code>), et les threads présents sur le cœur (<code>ps -eo psr,cls,comm</code>), complété par du tracing.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

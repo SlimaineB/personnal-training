@@ -790,12 +790,39 @@ if total &gt; budget_us:
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un budget global ne dit pas où agir ; la décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure.</li>
-<li>Buffers, files, structures de carnet, pools, pages de sortie, journaux ; pour éviter les défauts de page, allocations, <code>mmap</code>/<code>munmap</code>, TLB shootdowns, compaction et contention au moment critique.</li>
-<li>Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique ; la journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément.</li>
-<li>Il réduit les interruptions, copies et couches noyau, mais impose du matériel/pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation ; il se justifie par un gain mesuré et une maîtrise opérationnelle.</li>
-<li>Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire ; être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.</li>
-<li>L'inventaire matériel/firmware, la configuration système, la topologie, les commandes exécutées, la charge et la durée, les résultats détaillés (distributions, compteurs), les limites et les recommandations, le tout daté et versionné.</li>
+<li>
+<p>Parce qu'un budget global ne dit pas où agir :</p>
+<ul>
+<li>La décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure.</li>
+</ul>
+</li>
+<li>
+<p>Buffers, files, structures de carnet, pools, pages de sortie, journaux :</p>
+<ul>
+<li>Pour éviter les défauts de page, allocations, <code>mmap</code>/<code>munmap</code>, TLB shootdowns, compaction et contention au moment critique.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique :</p>
+<ul>
+<li>La journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément.</li>
+</ul>
+</li>
+<li>
+<p>Il réduit les interruptions, copies et couches noyau, mais impose du matériel/pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation</p>
+<ul>
+<li>Il se justifie par un gain mesuré et une maîtrise opérationnelle.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire :</p>
+<ul>
+<li>Être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.</li>
+</ul>
+</li>
+<li>
+<p>L'inventaire matériel/firmware, la configuration système, la topologie, les commandes exécutées, la charge et la durée, les résultats détaillés (distributions, compteurs), les limites et les recommandations, le tout daté et versionné.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

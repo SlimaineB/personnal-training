@@ -152,11 +152,22 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 
 **Éléments de réponse**
 
-1. Parce qu'un `async fn` retourne un `Future` paresseux : il ne fait rien tant qu'un runtime ne le poll pas ; sans `.await` ou `spawn`, le futur est simplement droppé sans exécution.
-2. Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads ; une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser. Il faut `spawn_blocking` ou un pool dédié.
-3. L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources ; pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, `select!` qui annule des branches déjà avancées.
-4. Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit ; un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.
-5. Quand le verrou doit être tenu à travers un `.await` (par exemple pour protéger un état utilisé pendant une I/O asynchrone) ; sinon `std::sync::Mutex` est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.
+1. Parce qu'un `async fn` retourne un `Future` paresseux : il ne fait rien tant qu'un runtime ne le poll pas :
+    - Sans `.await` ou `spawn`, le futur est simplement droppé sans exécution.
+
+2. Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads :
+    - Une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser.
+    - Il faut `spawn_blocking` ou un pool dédié.
+
+3. L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources :
+    - Pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, `select!` qui annule des branches déjà avancées.
+
+4. Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit :
+    - Un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.
+
+5. Quand le verrou doit être tenu à travers un `.await` (par exemple pour protéger un état utilisé pendant une I/O asynchrone) :
+    - Sinon `std::sync::Mutex` est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.
+
 
 > **À retenir**
 > - **Future = machine à états paresseuse ; le runtime poll et réveille via wakers.**

@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -619,11 +636,37 @@ async fn main() -&gt; std::io::Result&lt;()&gt; {
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un <code>async fn</code> retourne un <code>Future</code> paresseux : il ne fait rien tant qu'un runtime ne le poll pas ; sans <code>.await</code> ou <code>spawn</code>, le futur est simplement droppé sans exécution.</li>
-<li>Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads ; une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser. Il faut <code>spawn_blocking</code> ou un pool dédié.</li>
-<li>L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources ; pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, <code>select!</code> qui annule des branches déjà avancées.</li>
-<li>Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit ; un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.</li>
-<li>Quand le verrou doit être tenu à travers un <code>.await</code> (par exemple pour protéger un état utilisé pendant une I/O asynchrone) ; sinon <code>std::sync::Mutex</code> est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.</li>
+<li>
+<p>Parce qu'un <code>async fn</code> retourne un <code>Future</code> paresseux : il ne fait rien tant qu'un runtime ne le poll pas :</p>
+<ul>
+<li>Sans <code>.await</code> ou <code>spawn</code>, le futur est simplement droppé sans exécution.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le runtime exécute de nombreuses tâches sur un pool limité de threads :</p>
+<ul>
+<li>Une opération bloquante (sleep, I/O bloquante, calcul long) occupe un thread worker et empêche les autres tâches de progresser.</li>
+<li>Il faut <code>spawn_blocking</code> ou un pool dédié.</li>
+</ul>
+</li>
+<li>
+<p>L'annulation est le drop du futur : le runtime cesse de le poller et Drop libère les ressources :</p>
+<ul>
+<li>Pièges : opérations partielles (écritures, transactions) laissées dans un état intermédiaire, ressources non libérées si mal gérées, futurs non annulables ou partagés, <code>select!</code> qui annule des branches déjà avancées.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il applique la backpressure : le producteur attend quand la file est pleine, ce qui borne la mémoire et régule le débit :</p>
+<ul>
+<li>Un canal non borné peut accumuler indéfiniment si le consommateur est plus lent.</li>
+</ul>
+</li>
+<li>
+<p>Quand le verrou doit être tenu à travers un <code>.await</code> (par exemple pour protéger un état utilisé pendant une I/O asynchrone) :</p>
+<ul>
+<li>Sinon <code>std::sync::Mutex</code> est plus rapide et suffit, à condition de ne pas le tenir à travers un point d'attente async.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

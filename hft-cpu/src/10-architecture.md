@@ -251,12 +251,23 @@ Le TP 6 clôt la partie pratique ; l'examen final propose des études de cas et 
 
 **Éléments de réponse**
 
-1. Parce qu'un budget global ne dit pas où agir ; la décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure.
-2. Buffers, files, structures de carnet, pools, pages de sortie, journaux ; pour éviter les défauts de page, allocations, `mmap`/`munmap`, TLB shootdowns, compaction et contention au moment critique.
-3. Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique ; la journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément.
-4. Il réduit les interruptions, copies et couches noyau, mais impose du matériel/pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation ; il se justifie par un gain mesuré et une maîtrise opérationnelle.
-5. Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire ; être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.
+1. Parce qu'un budget global ne dit pas où agir :
+    - La décomposition identifie l'étage dominant, les pics et les leviers, et permet de valider chaque hypothèse par la mesure.
+
+2. Buffers, files, structures de carnet, pools, pages de sortie, journaux :
+    - Pour éviter les défauts de page, allocations, `mmap`/`munmap`, TLB shootdowns, compaction et contention au moment critique.
+
+3. Parce que l'I/O, les verrous, les copies et les syscalls introduisent des latences imprévisibles et bloquent le thread critique :
+    - La journalisation doit être asynchrone, bufferisée, hors hot path, avec récupération et durabilité gérées séparément.
+
+4. Il réduit les interruptions, copies et couches noyau, mais impose du matériel/pilotes compatibles, plus de complexité, des contraintes d'isolation (huge pages, IOMMU, CPU pinnés) et des compétences d'exploitation
+    - Il se justifie par un gain mesuré et une maîtrise opérationnelle.
+
+5. Parce que la latence de propagation et de commutation est un plancher physique que le logiciel ne peut pas réduire :
+    - Être plus proche du venue et sur un switch à faible latence peut dominer des gains de quelques microsecondes dans le code.
+
 6. L'inventaire matériel/firmware, la configuration système, la topologie, les commandes exécutées, la charge et la durée, les résultats détaillés (distributions, compteurs), les limites et les recommandations, le tout daté et versionné.
+
 
 > **À retenir**
 > - **Un budget mesuré, pas une intuition** : chaque étage, chaque pic, chaque marge.

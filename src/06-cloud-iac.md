@@ -540,14 +540,33 @@ Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plu
 
 **Éléments de réponse**
 
-1. L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés ; une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies. Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.
-2. Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées). L'artefact de plan relu et évalué par les politiques doit être celui appliqué.
-3. Le scanner couvre un large catalogue de mauvaises configurations connues ; la politique exprime les règles et exceptions propres à l'organisation. Le scanner apporte la couverture, la politique la décision et la traçabilité.
-4. Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion). Protéger l'audit par IAM locale ne résiste pas à un admin compromis.
-5. Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques. Elle ne remplace pas le moindre privilège.
-6. SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud. Risque : un sélecteur trop large (par exemple `unix:uid:0`) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources ; l'attestation doit être spécifique et testée.
-7. Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique. Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.
-8. Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie. L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.
+1. L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés :
+    - Une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies.
+    - Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.
+
+2. Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées).
+    - L'artefact de plan relu et évalué par les politiques doit être celui appliqué.
+
+3. Le scanner couvre un large catalogue de mauvaises configurations connues :
+    - La politique exprime les règles et exceptions propres à l'organisation.
+    - Le scanner apporte la couverture, la politique la décision et la traçabilité.
+
+4. Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion).
+    - Protéger l'audit par IAM locale ne résiste pas à un admin compromis.
+
+5. Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques.
+    - Elle ne remplace pas le moindre privilège.
+
+6. SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud.
+    - Risque : un sélecteur trop large (par exemple `unix:uid:0`) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources
+    - L'attestation doit être spécifique et testée.
+
+7. Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique.
+    - Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.
+
+8. Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie.
+    - L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.
+
 
 > **À retenir**
 > - L'IaC concentre des privilèges : **état protégé, plan relu, apply isolé, dérive surveillée**.

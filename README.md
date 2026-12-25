@@ -15,8 +15,8 @@ Douze cours approfondis en français, chacun disponible en version complète imp
 | **Linux & réseau en pratique** | https://slimaineb.github.io/personnal-training/linux-reseau/index.html | https://slimaineb.github.io/personnal-training/linux-reseau/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen |
 | **IA & AIOps en pratique** | https://slimaineb.github.io/personnal-training/ia-aiops/index.html | https://slimaineb.github.io/personnal-training/ia-aiops/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
 | **Monitoring & SRE en pratique** | https://slimaineb.github.io/personnal-training/monitoring-sre/index.html | https://slimaineb.github.io/personnal-training/monitoring-sre/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
-| **Python moderne en pratique** | https://slimaineb.github.io/personnal-training/python/index.html | https://slimaineb.github.io/personnal-training/python/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
-| **Rust en pratique pour ingénieurs systèmes** | https://slimaineb.github.io/personnal-training/rust/index.html | https://slimaineb.github.io/personnal-training/rust/cours-complet.html | Avant-propos + 8 modules, 6 TP, examen |
+| **Python moderne en pratique** | https://slimaineb.github.io/personnal-training/python/index.html | https://slimaineb.github.io/personnal-training/python/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
+| **Rust en pratique pour ingénieurs systèmes** | https://slimaineb.github.io/personnal-training/rust/index.html | https://slimaineb.github.io/personnal-training/rust/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
 | **DevSecOps en pratique** | https://slimaineb.github.io/personnal-training/modules/index.html | https://slimaineb.github.io/personnal-training/formation-devsecops.html | Avant-propos + 11 modules, 10 TP, examen |
 | **Kubernetes Networking — préparation CKNE** | https://slimaineb.github.io/personnal-training/ckne/index.html | https://slimaineb.github.io/personnal-training/ckne/cours-complet.html | Avant-propos + 5 modules, 5 TP, examen blanc 2 h |
 | **CKS — Kubernetes Security Specialist** | https://slimaineb.github.io/personnal-training/cks/index.html | https://slimaineb.github.io/personnal-training/cks/cours-complet.html | Avant-propos + 6 modules, 6 TP, examen blanc 2 h |
@@ -53,20 +53,20 @@ python3 build.py                        # reconstruit DevSecOps, le portail et c
 Sorties attendues (édition décembre 2026) :
 
 ```text
-hft-cpu: 17 chapitres + index, 54006 mots, 439 Ko (complet)
-low-latency-network: 17 chapitres + index, 44611 mots, 376 Ko (complet)
-trading-market-data: 17 chapitres + index, 43695 mots, 379 Ko (complet)
-memoire-cgroups: 15 chapitres + index, 41700 mots, 361 Ko (complet)
+hft-cpu: 17 chapitres + index, 54006 mots, 443 Ko (complet)
+low-latency-network: 17 chapitres + index, 44604 mots, 377 Ko (complet)
+trading-market-data: 17 chapitres + index, 43697 mots, 379 Ko (complet)
+memoire-cgroups: 15 chapitres + index, 41700 mots, 364 Ko (complet)
 linux-reseau: 17 chapitres + index, 38589 mots, 343 Ko (complet)
-ia-aiops: 17 chapitres + index, 47818 mots, 385 Ko (complet)
-monitoring-sre: 17 chapitres + index, 38111 mots, 324 Ko (complet)
-python: 17 chapitres + index, 47239 mots, 418 Ko (complet)
-rust: 15 chapitres + index, 43535 mots, 376 Ko (complet)
-ckne: 12 chapitres + index, 36123 mots, 308 Ko (complet)
-cks: 13 chapitres + index, 46287 mots, 402 Ko (complet)
+ia-aiops: 17 chapitres + index, 47818 mots, 386 Ko (complet)
+monitoring-sre: 17 chapitres + index, 38111 mots, 326 Ko (complet)
+python: 18 chapitres + index, 52461 mots, 464 Ko (complet)
+rust: 16 chapitres + index, 48185 mots, 416 Ko (complet)
+ckne: 12 chapitres + index, 36147 mots, 310 Ko (complet)
+cks: 13 chapitres + index, 46287 mots, 403 Ko (complet)
 PAGES: modules/ (19 chapitres + index)
 PLATEFORME: index.html
-HTML : formation-devsecops.html (694 Ko)
+HTML : formation-devsecops.html (696 Ko)
 MD   : formation-devsecops.md (578 Ko)
 ```
 

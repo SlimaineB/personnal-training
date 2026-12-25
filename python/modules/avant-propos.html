@@ -332,6 +332,24 @@ body.drawer-open{overflow:hidden}
 <li><a href="#outils-et-perimetre">Outils et périmètre</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-python-premiers-pas.html">Les bases de Python — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-python-premiers-pas.html#p1-comment-python-sexecute">P.1 Comment Python s&#x27;exécute</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p6-fonctions-et-portee">P.6 Fonctions et portée</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p12-exercices-guides">P.12 Exercices guidés</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p13-corriges-des-exercices">P.13 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p14-ou-continuer">P.14 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Projet Python moderne et uv</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -506,13 +524,14 @@ body.drawer-open{overflow:hidden}
 <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
 <li><a href="#outils-et-perimetre">Outils et périmètre</a></li></ul></details>
-<p>Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui écrivent déjà du Python et veulent passer d'un code « qui marche » à un <strong>projet maintenable, typé, testé, packagé, sécurisé et reproductible</strong>. Il met l'accent sur les bonnes pratiques de développement modernes : projet <code>uv</code>, typage statique, dataclasses, validation de frontières avec <strong>Pydantic v2</strong>, manipulation de données avec <strong>pandas</strong> (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.</p>
+<p>Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui veulent passer d'un code « qui marche » à un <strong>projet maintenable, typé, testé, packagé, sécurisé et reproductible</strong>. Il met l'accent sur les bonnes pratiques de développement modernes : projet <code>uv</code>, typage statique, dataclasses, validation de frontières avec <strong>Pydantic v2</strong>, manipulation de données avec <strong>pandas</strong> (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.</p>
+<p>Si vous découvrez Python, commencez par le chapitre <strong>Les bases de Python — premiers pas</strong> placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.</p>
 <p>Le fil rouge est un <strong>projet de traitement de commandes</strong> : des fichiers et événements JSON arrivent de plusieurs sources, doivent être validés, transformés, agrégés, stockés au format Parquet et exposés via une CLI. Chaque module ajoute une couche de qualité et explique pourquoi elle existe, quels pièges elle évite et comment la vérifier. Les exemples sont exécutables avec Python 3.10 ou plus récent ; les recommandations visent Python 3.12/3.13 et les versions actuelles de l'écosystème (Pydantic 2.x, pandas 2.x, uv 0.7+). Vérifiez toujours la documentation de votre version.</p>
 <blockquote>
 <p><strong>Avertissement</strong>
 Les commandes de ce cours créent des environnements virtuels, téléchargent des dépendances, modifient des fichiers de projet, exécutent des tests et parfois des conteneurs. Travaillez dans un dépôt de formation, lisez un <code>pyproject.toml</code> avant de l'exécuter, épinglez vos dépendances avec un fichier de verrouillage et n'installez jamais un paquet sur un interpréteur système de production. Les exemples de sécurité offensifs sont limités aux tests locaux et à des données fictives.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 40 heures de contenu structuré, TP inclus, plus 2 heures d'examen blanc. <strong>Niveau</strong> : intermédiaire à avancé. <strong>Prérequis</strong> : syntaxe Python, fonctions, classes, modules, exceptions, ligne de commande, notions de JSON et de SQL, et un peu de Git. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.</p>
+<p><strong>Durée</strong> : environ 40 heures de contenu structuré, TP inclus, plus 6 à 8 heures pour les préliminaires si vous débutez, plus 2 heures d'examen blanc. <strong>Niveau</strong> : débutant à avancé. <strong>Prérequis</strong> : aucune connaissance préalable de Python si vous suivez le chapitre « Les bases de Python » ; sinon, syntaxe Python, fonctions, classes, modules et exceptions. Dans les deux cas, savoir utiliser la ligne de commande et Git, et avoir des notions de JSON et de SQL, est utile. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -523,6 +542,11 @@ Les commandes de ce cours créent des environnements virtuels, téléchargent de
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Préliminaires — Les bases de Python</strong></td>
+<td>Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés</td>
+<td>Exercices guidés et corrigés</td>
+</tr>
 <tr>
 <td><strong>1 — Projet Python moderne et uv</strong></td>
 <td>Environnements, <code>pyproject.toml</code>, <code>uv init/add/sync/lock/run</code>, groupes de dépendances, workspaces, scripts, build, outillage</td>
@@ -592,7 +616,7 @@ Les commandes de ce cours créent des environnements virtuels, téléchargent de
 <h2 id="outils-et-perimetre">Outils et périmètre</h2>
 <p>Le cours utilise <strong>uv</strong> pour l'environnement et les dépendances, <strong>ruff</strong> pour le lint et le formatage, <strong>pyright</strong> ou <strong>mypy</strong> pour le typage, <strong>pytest</strong> ou <code>unittest</code> pour les tests, <strong>Pydantic v2</strong> et <strong>pydantic-settings</strong> pour la validation et la configuration, <strong>pandas</strong> (avec mention de <strong>Polars</strong> et <strong>DuckDB</strong>) pour les données, <strong>PyArrow/Parquet</strong> pour le stockage colonnaire, et les outils standards de la bibliothèque Python (<code>dataclasses</code>, <code>argparse</code>, <code>logging</code>, <code>asyncio</code>, <code>pathlib</code>, <code>json</code>, <code>csv</code>). Les scripts fournis sont volontairement compatibles Python 3.10 pour être exécutables largement ; les recommandations signalent les fonctionnalités plus récentes (Python 3.11/3.12/3.13) et les compromis de compatibilité.</p>
 <p>À la fin du cours, vous devez être capable de créer un dépôt Python propre depuis zéro, de choisir entre dataclass et modèle Pydantic, d'écrire des types et des tests utiles, de construire un pipeline de données robuste, de sécuriser et packager le projet, et de conduire une revue de code exigeante mais pragmatique.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Projet Python moderne et uv →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="les-bases-de-python-premiers-pas.html"><small>Chapitre suivant</small>Les bases de Python — premiers pas →</a></nav>
   </main>
   <p class="print-hint"><strong>Python moderne en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

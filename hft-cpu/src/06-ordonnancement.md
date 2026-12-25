@@ -285,12 +285,23 @@ Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en
 
 **Éléments de réponse**
 
-1. Parce que `isolcpus` ne retire que le placement automatique des tâches ; les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, `nohz_full`, `rcu_nocbs`, etc.).
-2. Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids ; un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.
-3. `nohz_full` arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer ; `rcu_nocbs` déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.
-4. Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés ; elle survient lors de modifications de mappings (`munmap`, `mprotect`, `fork`, etc.).
-5. Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions ; coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.
+1. Parce que `isolcpus` ne retire que le placement automatique des tâches :
+    - Les IRQ, timers, kthreads, RCU et IPI peuvent encore s'exécuter sur ces cœurs, et il faut une configuration complémentaire (affinité IRQ, `nohz_full`, `rcu_nocbs`, etc.).
+
+2. Un thread réveillé dort jusqu'à une IRQ/timer, ce qui ajoute la latence de réveil, du scheduler et des caches froids :
+    - Un thread qui poll reste actif, supprime ce coût mais consomme 100 % d'un cœur et nécessite une sortie sûre.
+
+3. `nohz_full` arrête le tick sur les cœurs isolés pour éliminer les interruptions de timer :
+    - `rcu_nocbs` déporte les callbacks RCU sur des kthreads dédiés pour que ces cœurs ne soient pas réveillés par RCU.
+
+4. Parce qu'une invalidation de TLB est envoyée par IPI aux cœurs qui ont le mm actif, même isolés :
+    - Elle survient lors de modifications de mappings (`munmap`, `mprotect`, `fork`, etc.).
+
+5. Ils permettent à l'application de poller la NIC ou les files sans dépendre des IRQ, réduisant la latence de réveil et les interruptions :
+    - Coûts : CPU brûlé, configuration matérielle/pilote, complexité, et un cœur par flux critique.
+
 6. En regardant `/proc/interrupts` par CPU, `/proc/softirqs`, l'affinité des IRQ (`/proc/irq/*/smp_affinity_list`), et les threads présents sur le cœur (`ps -eo psr,cls,comm`), complété par du tracing.
+
 
 > **À retenir**
 > - **Un cœur, un thread critique** : `isolcpus`, affinité stricte, IRQ ailleurs, kthreads déportés.

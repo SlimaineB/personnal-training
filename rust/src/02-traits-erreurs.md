@@ -242,11 +242,21 @@ enum Session {
 
 **Éléments de réponse**
 
-1. Parce que la monomorphisation génère une version du code par type concret ; `dyn Trait` donne un seul code avec vtable, utile pour des types hétérogènes ou réduire la taille, au prix d'une indirection et d'optimisations moindres.
-2. `thiserror` génère des implémentations d'erreurs typées pour bibliothèques/domaines ; `anyhow` fournit une erreur effacée avec contexte pour applications/tests. Utilisez `thiserror` dans les API publiques pour permettre aux appelants de réagir, `anyhow` aux frontières applicatives où le typage détaillé n'est pas nécessaire.
+1. Parce que la monomorphisation génère une version du code par type concret :
+    - `dyn Trait` donne un seul code avec vtable, utile pour des types hétérogènes ou réduire la taille, au prix d'une indirection et d'optimisations moindres.
+
+2. `thiserror` génère des implémentations d'erreurs typées pour bibliothèques/domaines :
+    - `anyhow` fournit une erreur effacée avec contexte pour applications/tests.
+    - Utilisez `thiserror` dans les API publiques pour permettre aux appelants de réagir, `anyhow` aux frontières applicatives où le typage détaillé n'est pas nécessaire.
+
 3. Parce qu'une entrée invalide est un cas prévu et récupérable : la fonction doit retourner une erreur typée pour que l'appelant ou le CLI l'affiche et continue, sans faire tomber le processus ni révéler de détails internes.
-4. Quand la conversion peut échouer (plage, validation, format) ; `From` doit être infaillible et totale, sinon `TryFrom`/`TryInto` avec un type d'erreur.
-5. Parce que l'ensemble des cas est fermé, le `match` exhaustif garantit qu'aucun cas n'est oublié et le compilateur optimise le discriminant ; un trait est ouvert et adapté à l'extensibilité par des types extérieurs, mais ne donne pas cette exhaustivité.
+
+4. Quand la conversion peut échouer (plage, validation, format) :
+    - `From` doit être infaillible et totale, sinon `TryFrom`/`TryInto` avec un type d'erreur.
+
+5. Parce que l'ensemble des cas est fermé, le `match` exhaustif garantit qu'aucun cas n'est oublié et le compilateur optimise le discriminant :
+    - Un trait est ouvert et adapté à l'extensibilité par des types extérieurs, mais ne donne pas cette exhaustivité.
+
 
 > **À retenir**
 > - **Génériques = performance et types forts ; `dyn` = flexibilité et code plus petit** : choisissez selon l'usage et mesurez.

@@ -33,7 +33,15 @@ pub fn tokenize(input: &str) -> Result<Vec<Spanned<'_>>, ParseError> { todo!() }
 - Erreurs avec position, sans panique : caractère inattendu, chaîne non terminée, entrée vide, nombre invalide (selon le lexer), profondeur/anomalies.
 - Tests : cas normaux, entrée vide, token en fin de flux, ponctuation adjacente, Unicode, chaîne avec échappement/NUL, très longue entrée (mémoire stable), propriétés (`proptest`/fuzzing) : pas de panique, positions croissantes et bornées, concaténation des spans cohérente.
 
-**Pièges** : lifetimes trop restrictives sur les helpers (`fn skip_ws(s: &str) -> &str` pour renvoyer le reste emprunté) ; utilisation de `split_whitespace` qui perd la ponctuation ; `char` vs octet ; allouer `String` dans une boucle chaude ; parser une chaîne avec `trim()` qui invalide le span. Comparez avec une version naïve pour valider les résultats.
+**Pièges**
+
+- Lifetimes trop restrictives sur les helpers (`fn skip_ws(s: &str) -> &str` pour renvoyer le reste emprunté)
+- Utilisation de `split_whitespace` qui perd la ponctuation
+- `char` vs octet
+- Allouer `String` dans une boucle chaude
+- Parser une chaîne avec `trim()` qui invalide le span.
+- Comparez avec une version naïve pour valider les résultats.
+
 
 ## E.2 TP 2 — Machine à états typée et CLI
 
@@ -61,7 +69,10 @@ impl State {
 - Erreurs : `thiserror` pour une bibliothèque, `anyhow` avec contexte pour le binaire ; ne perdez pas la cause ; ne journalisez pas les secrets.
 - Tests : toutes les transitions valides/invalides, séquences, `clap` avec arguments manquants/invalides (tests d'intégration ou `try_parse_from`), entrées/sorties de fichiers, codes de sortie ; propriétés : toute séquence d'événements produit un état valide ou une erreur, pas de panique.
 
-**Pièges** : états incohérents (`Running` avec `attempts=0`), transitions partielles, mutations avant validation (laissez `self` être remplacé atomiquement), `unwrap` sur les arguments, erreurs qui affichent des valeurs sensibles.
+**Pièges**
+
+- États incohérents (`Running` avec `attempts=0`), transitions partielles, mutations avant validation (laissez `self` être remplacé atomiquement), `unwrap` sur les arguments, erreurs qui affichent des valeurs sensibles.
+
 
 ## E.3 TP 3 — Pool de workers avec file bornée
 
@@ -80,11 +91,17 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - Gestion des paniques : un worker qui panique doit être détecté (compteur `JoinHandle`/supervision) ; attrapez les paniques au niveau tâche (`catch_unwind` si le travail est `UnwindSafe`, ou isolez le worker) et remplacez-le/alertez plutôt que de laisser le pool silencieusement mort. Ne masquez pas les paniques en production sans log.
 - Tests : `N` tâches de durée variable, file pleine (vérifier backpressure), arrêt pendant le traitement, panique d'une tâche, métriques exactes, pas de deadlock ; stress test avec comptage (chaque tâche produit exactement un résultat), Miri/loom pour les primitives maison.
 
-**Pièges** : file non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, `Arc<Mutex<Receiver>>` (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.
+**Pièges**
+
+- File non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, `Arc<Mutex<Receiver>>` (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.
+
 
 ## E.4 TP 4 — Serveur TCP line-based avec limites
 
-**Attendu** : serveur Tokio avec framing ligne limité (4 Ko), `Semaphore` de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.
+**Attendu**
+
+- Serveur Tokio avec framing ligne limité (4 Ko), `Semaphore` de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.
+
 
 - **Lecture** : `BufReader::read_until(b'\n', &mut buf)` avec borne ; ne pas utiliser `lines()` sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer `\r\n`/`\n` proprement ; gérer UTF-8 invalide (octets) selon le protocole.
 - **Écriture** : `write_all` sous `timeout` ; un client qui ne lit pas remplit le buffer TCP puis bloque l'écriture → le timeout libère le worker/la tâche. Limiter le budget par connexion et la taille des réponses.
@@ -92,7 +109,15 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - **Arrêt** : `tokio::signal::ctrl_c()`/`unix::signal(SignalKind::terminate())`, `CancellationToken` ; arrêter d'accepter, annuler les tâches en cours ou les laisser finir avec un délai (`timeout`), joindre, journaliser le nombre restant.
 - **Mesures/tests** : client ligne de 1 Mo (rejet, RSS stable), client muet (timeout), client qui ferme brutalement (pas de panique), 200 connexions (limite tenue), SIGTERM (sortie < délai), charge soutenue (RSS/latence). Tests unitaires du framing (plusieurs lignes dans un read, ligne partielle, limite exacte), test d'intégration TCP sur port éphémère.
 
-**Erreurs fréquentes** : bloquer dans une tâche (`std::thread::sleep`, traitement CPU long, `std::io` bloquant) ; spawn sans limite ; pas de timeout d'écriture ; compter les octets mais pas la taille de ligne ; oublier `shutdown` ; annuler une écriture partielle sans politique de reprise.
+**Erreurs fréquentes**
+
+- Bloquer dans une tâche (`std::thread::sleep`, traitement CPU long, `std::io` bloquant)
+- Spawn sans limite
+- Pas de timeout d'écriture
+- Compter les octets mais pas la taille de ligne
+- Oublier `shutdown`
+- Annuler une écriture partielle sans politique de reprise.
+
 
 ## E.5 TP 5 — Benchmark et réduction des allocations
 
@@ -117,22 +142,66 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 | Constats | Sévérité justifiée, preuve reproductible, impact, correctif, effort | Liste de symptômes sans priorisation |
 | Plan | Quick wins puis refontes, tests de non-régression, propriétaires/échéances, risques acceptés documentés | Recommandations générales |
 
-**Exemples de constats attendus** : taille de ligne/frame non bornée (DoS mémoire), `unwrap` sur entrée réseau, `Cargo.lock` absent ou build CI sans `--locked`, dépendance critique non maintenue/avec `build.rs` réseau, secret dans un log ou l'historique git, `unsafe` sans `SAFETY`/Miri, tâche Tokio non supervisée, absence de timeout/backpressure, crypto maison ou RNG non cryptographique, désérialisation non bornée, permissions de conteneur excessives, workflow CI `pull_request_target` avec secrets.
+**Exemples de constats attendus**
 
-**Ce qui fait échouer l'audit** : rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/`unsafe`, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.
+- Taille de ligne/frame non bornée (DoS mémoire), `unwrap` sur entrée réseau, `Cargo.lock` absent ou build CI sans `--locked`, dépendance critique non maintenue/avec `build.rs` réseau, secret dans un log ou l'historique git, `unsafe` sans `SAFETY`/Miri, tâche Tokio non supervisée, absence de timeout/backpressure, crypto maison ou RNG non cryptographique, désérialisation non bornée, permissions de conteneur excessives, workflow CI `pull_request_target` avec secrets.
+
+
+**Ce qui fait échouer l'audit**
+
+- Rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/`unsafe`, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.
+
 
 ## E.7 Corrigé de l'examen — Partie 1
 
-1. **Borrow** : `w` emprunte `s` (référence immutable) puis `s.clear()` exige un emprunt mutable alors que `w` est encore utilisé par `println!`. Corrections : (a) rendre `w` possédé (`let w = first_word(&s).to_owned();`) ou utiliser un index/`String` ; (b) limiter la portée de `w`/utiliser `w` avant `clear` (`let n = first_word(&s).len();` puis clear) ou ne pas muter `s` ; changer la signature en `fn first_word(s: &str) -> &str` est une bonne pratique mais ne résout pas le conflit d'utilisation.
-2. **Rc/Arc** : `Rc` incrémente un compteur non atomique, ce qui serait une data race entre threads → `!Send`/`!Sync` ; `Arc` rend le comptage sûr mais `Arc<T>` ne donne que des références partagées immuables à `T` ; pour muter, il faut une intériorité mutable (`Mutex`, `RwLock`, atomiques) avec ses coûts et règles.
-3. **RwLock** : utile quand lectures concurrentes nombreuses et écritures rares (plusieurs lecteurs simultanés). Pièges : coût des primitives, risque de famine (lecteurs ou écrivain selon politique/OS), poison si un détenteur panique, sous-optimal si écritures fréquentes ou sections courtes ; attention au cache-line bouncing et à l'absence de récursivité.
-4. **Future paresseux** : un `async fn` construit une machine à états sans l'exécuter ; sans `.await`/`spawn`, `f` est droppé sans progresser. Le compilateur émet un avertissement `unused_must_use` (le type `impl Future` est `#[must_use]`) ; avec `let _ = f;`, l'avertissement peut disparaître mais rien n'est exécuté.
-5. **Annulation** : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources ; `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans `.await` continue). Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger ; il faut idempotence, framing, transaction ou terminaison explicite.
-6. **Vec vs futur auto-référencé** : déplacer un `Vec` ne déplace que le triplet pointeur/capacité/longueur ; le buffer tas reste à la même adresse, donc les éléments ne bougent pas. Un futur `async` peut contenir des références vers ses propres champs ; le déplacer invaliderait ces références. `Pin` empêche de déplacer la valeur (pour les types non-`Unpin`) en n'exposant pas de `&mut` permettant un move.
-7. **Transmute invalide** : un `bool` doit valoir 0 ou 1 ; les autres motifs sont des valeurs invalides, et produire une valeur invalide est immédiatement UB même sans la lire. Autres exemples : référence nulle (`transmute::<usize, &T>(0)`), discriminant d'enum hors variantes, `char` hors scalaire Unicode (par exemple surrogate `0xD800`), `NonZeroU32` à zéro.
-8. **`build.rs`** : exécuté à la compilation avec les droits de l'utilisateur/CI, il peut lire des secrets, écrire des fichiers, accéder au réseau, lancer des processus ; une dépendance compromise peut exfiltrer ou altérer le binaire. Mesures : CI éphémère et isolée, pas de secrets exposés aux builds de PR, réseau sortant restreint ou miroir/vendor contrôlé, revue/`cargo vet` des crates critiques, épinglage, SBOM, absence de `pull_request_target` dangereux, exécution des builds non fiables dans un conteneur sans privilèges.
-9. **Angles morts de `cargo audit`** : vulnérabilités non encore publiées/inconnues ; bugs logiques, configuration, secrets et permissions ; crates malveillantes ou typosquatting ; `unsafe`/FFI incorrect ; code soumis à des features non activées ou dépendances de build ; absence de mesures dynamiques (fuzzing, Miri, charge). Il compare aussi un lock à une base, pas le comportement à l'exécution.
-10. **Debug et secrets** : `#[derive(Debug)]` affiche les champs, qui peuvent finir dans les logs, traces, erreurs ou dumps. Concevez un newtype sans `Debug` dérivé ou avec une implémentation manuelle redacted (`Token(***)`), utilisez `secrecy`/`zeroize`, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.
+1. **Borrow** : `w` emprunte `s` (référence immutable) puis `s.clear()` exige un emprunt mutable alors que `w` est encore utilisé par `println!`.
+    - Corrections : (a) rendre `w` possédé (`let w = first_word(&s).to_owned();`) ou utiliser un index/`String`
+    - (b) limiter la portée de `w`/utiliser `w` avant `clear` (`let n = first_word(&s).len();` puis clear) ou ne pas muter `s`
+    - Changer la signature en `fn first_word(s: &str) -> &str` est une bonne pratique mais ne résout pas le conflit d'utilisation.
+
+2. **Rc/Arc** : `Rc` incrémente un compteur non atomique, ce qui serait une data race entre threads → `!Send`/`!Sync` :
+    - `Arc` rend le comptage sûr mais `Arc<T>` ne donne que des références partagées immuables à `T`
+    - Pour muter, il faut une intériorité mutable (`Mutex`, `RwLock`, atomiques) avec ses coûts et règles.
+
+3. **RwLock** : utile quand lectures concurrentes nombreuses et écritures rares (plusieurs lecteurs simultanés).
+    - Pièges : coût des primitives, risque de famine (lecteurs ou écrivain selon politique/OS), poison si un détenteur panique, sous-optimal si écritures fréquentes ou sections courtes
+    - Attention au cache-line bouncing et à l'absence de récursivité.
+
+4. **Future paresseux** : un `async fn` construit une machine à états sans l'exécuter :
+    - Sans `.await`/`spawn`, `f` est droppé sans progresser.
+    - Le compilateur émet un avertissement `unused_must_use` (le type `impl Future` est `#[must_use]`)
+    - Avec `let _ = f;`, l'avertissement peut disparaître mais rien n'est exécuté.
+
+5. **Annulation** : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources :
+    - `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans `.await` continue).
+    - Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger
+    - Il faut idempotence, framing, transaction ou terminaison explicite.
+
+6. **Vec vs futur auto-référencé** : déplacer un `Vec` ne déplace que le triplet pointeur/capacité/longueur :
+    - Le buffer tas reste à la même adresse, donc les éléments ne bougent pas.
+    - Un futur `async` peut contenir des références vers ses propres champs
+    - Le déplacer invaliderait ces références.
+    - `Pin` empêche de déplacer la valeur (pour les types non-`Unpin`) en n'exposant pas de `&mut` permettant un move.
+
+7. **Transmute invalide** : un `bool` doit valoir 0 ou 1 :
+    - Les autres motifs sont des valeurs invalides, et produire une valeur invalide est immédiatement UB même sans la lire.
+    - Autres exemples : référence nulle (`transmute::<usize, &T>(0)`), discriminant d'enum hors variantes, `char` hors scalaire Unicode (par exemple surrogate `0xD800`), `NonZeroU32` à zéro.
+
+8. **`build.rs`** : exécuté à la compilation avec les droits de l'utilisateur/CI, il peut lire des secrets, écrire des fichiers, accéder au réseau, lancer des processus
+    - Une dépendance compromise peut exfiltrer ou altérer le binaire.
+    - Mesures : CI éphémère et isolée, pas de secrets exposés aux builds de PR, réseau sortant restreint ou miroir/vendor contrôlé, revue/`cargo vet` des crates critiques, épinglage, SBOM, absence de `pull_request_target` dangereux, exécution des builds non fiables dans un conteneur sans privilèges.
+
+9. **Angles morts de `cargo audit`** : vulnérabilités non encore publiées/inconnues :
+    - Bugs logiques, configuration, secrets et permissions
+    - Crates malveillantes ou typosquatting
+    - `unsafe`/FFI incorrect
+    - Code soumis à des features non activées ou dépendances de build
+    - Absence de mesures dynamiques (fuzzing, Miri, charge).
+    - Il compare aussi un lock à une base, pas le comportement à l'exécution.
+
+10. **Debug et secrets** : `#[derive(Debug)]` affiche les champs, qui peuvent finir dans les logs, traces, erreurs ou dumps.
+    - Concevez un newtype sans `Debug` dérivé ou avec une implémentation manuelle redacted (`Token(***)`), utilisez `secrecy`/`zeroize`, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.
+
 
 ## E.8 Corrigé de l'examen — Partie 2
 
@@ -180,21 +249,66 @@ pub fn parse_rs(s: &str) -> Result<ResultStruct, ParseError> {
 }
 ```
 
-Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec la longueur appropriée (naissance inclut `\0`) ; si C peut échouer après avoir partiellement écrit, ne pas lire `out`. Documenter `parse` (C ne retient pas `s`, n'écrit que sur succès, etc.). Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire `out`), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind ; si le wrapper a de l'`unsafe` en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.
+Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec la longueur appropriée (naissance inclut `\0`)
+- Si C peut échouer après avoir partiellement écrit, ne pas lire `out`.
+- Documenter `parse` (C ne retient pas `s`, n'écrit que sur succès, etc.).
+- Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire `out`), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind
+- Si le wrapper a de l'`unsafe` en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.
+
 
 ## E.9 Corrigé de l'examen — Partie 3
 
 ### E.9.1 Service de parsing
 
-**Problèmes** : (1) lignes non bornées → `BufReader::lines`/read alloue une ligne de 10 Mo (voire infinie) par connexion × N connexions → OOM ; (2) `serde_json::Value` alloue une arborescence pour chaque message et sans borne de profondeur/taille ; (3) `Arc<Mutex<Vec<Message>>>` accumule un historique non borné, et le verrou global sérialise/sert de point de contention, voire tenu pendant la sérialisation HTTP ; (4) endpoint qui renvoie l'historique complet = amplification mémoire/réseau, pas de pagination/streaming ; (5) 5 000 connexions sans `Semaphore` ni limite de tâches ; (6) clients qui ne lisent pas → écritures bloquantes sans timeout, buffers TCP en growth ; (7) `unwrap()` sur parsing utilisateur → panique, tâche morte, logs de panique, éventuelle indisponibilité ; (8) `JoinHandle` Tokio ignoré → paniques/annulations non observées, tâches zombies ; (9) pas de backpressure ni métriques de saturation, arrêt non maîtrisé.
+**Problèmes**
 
-**Architecture/correctifs** : framing avec `LinesCodec`/`LengthDelimitedCodec` et taille max (par exemple 64 Ko) → rejet/fermeture ; parser en types métier `#[derive(Deserialize)]` avec limites, parsing dans un pool CPU si nécessaire, pas de `Value` dans le hot path ; stockage borné (ring buffer/NDJSON sur disque/base) ou stream direct sans historique, ou limite par client avec rejet ; ne pas stocker sous un unique `Mutex` : acteur avec canal borné, ou stockage par connexion ; endpoint HTTP paginé/streamé avec taille max ; `Semaphore` de connexions et de requêtes, timeouts lecture/écriture/idle, `JoinSet` supervisé, limitation de concurrence par client ; gestion d'erreurs `Result` sans panique, réponse d'erreur et fermeture propre ; métriques (connexions, octets, refus, latence de parse, taille d'historique, saturation), logs structurés sans contenu sensible ; arrêt propre (SIGTERM, drain, annulation). Invariants : mémoire O(connexions × taille max buffer) + stockage borné ; toute entrée invalide produit une erreur, jamais une panique ; aucune tâche non supervisée.
+- (1) lignes non bornées → `BufReader::lines`/read alloue une ligne de 10 Mo (voire infinie) par connexion × N connexions → OOM
+- (2) `serde_json::Value` alloue une arborescence pour chaque message et sans borne de profondeur/taille
+- (3) `Arc<Mutex<Vec<Message>>>` accumule un historique non borné, et le verrou global sérialise/sert de point de contention, voire tenu pendant la sérialisation HTTP
+- (4) endpoint qui renvoie l'historique complet = amplification mémoire/réseau, pas de pagination/streaming
+- (5) 5 000 connexions sans `Semaphore` ni limite de tâches
+- (6) clients qui ne lisent pas → écritures bloquantes sans timeout, buffers TCP en growth
+- (7) `unwrap()` sur parsing utilisateur → panique, tâche morte, logs de panique, éventuelle indisponibilité
+- (8) `JoinHandle` Tokio ignoré → paniques/annulations non observées, tâches zombies
+- (9) pas de backpressure ni métriques de saturation, arrêt non maîtrisé.
 
-**Tests/mesures** : tests unitaires du framing (ligne partielle, 10 Mo, limite exacte, plusieurs lignes), parsing (JSON malformé, profond, noms inconnus, UTF-8), propriétés/fuzzing (pas de panique, bornes respectées) ; tests d'intégration Tokio (`duplex`/port éphémère, client lent, 5 000 connexions en environnement de test avec limite attendue, SIGTERM) ; charge réelle avec mémoire RSS bornée, latence p99, débit, refus ; test d'annulation (`select!`/timeout/abort) ; vérifier logs/métriques et absence de secrets. Comparer avant/après avec un budget mémoire explicite par connexion.
+
+**Architecture/correctifs**
+
+- Framing avec `LinesCodec`/`LengthDelimitedCodec` et taille max (par exemple 64 Ko) → rejet/fermeture
+- Parser en types métier `#[derive(Deserialize)]` avec limites, parsing dans un pool CPU si nécessaire, pas de `Value` dans le hot path
+- Stockage borné (ring buffer/NDJSON sur disque/base) ou stream direct sans historique, ou limite par client avec rejet
+- Ne pas stocker sous un unique `Mutex` : acteur avec canal borné, ou stockage par connexion
+- Endpoint HTTP paginé/streamé avec taille max
+- `Semaphore` de connexions et de requêtes, timeouts lecture/écriture/idle, `JoinSet` supervisé, limitation de concurrence par client
+- Gestion d'erreurs `Result` sans panique, réponse d'erreur et fermeture propre
+- Métriques (connexions, octets, refus, latence de parse, taille d'historique, saturation), logs structurés sans contenu sensible
+- Arrêt propre (SIGTERM, drain, annulation).
+- Invariants : mémoire O(connexions × taille max buffer) + stockage borné
+- Toute entrée invalide produit une erreur, jamais une panique
+- Aucune tâche non supervisée.
+
+
+**Tests/mesures**
+
+- Tests unitaires du framing (ligne partielle, 10 Mo, limite exacte, plusieurs lignes), parsing (JSON malformé, profond, noms inconnus, UTF-8), propriétés/fuzzing (pas de panique, bornes respectées)
+- Tests d'intégration Tokio (`duplex`/port éphémère, client lent, 5 000 connexions en environnement de test avec limite attendue, SIGTERM)
+- Charge réelle avec mémoire RSS bornée, latence p99, débit, refus
+- Test d'annulation (`select!`/timeout/abort)
+- Vérifier logs/métriques et absence de secrets.
+- Comparer avant/après avec un budget mémoire explicite par connexion.
+
 
 ### E.9.2 Crate `fastbuf`
 
-**Risques** : (a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer ; (b) `into_parts` consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction ; (c) panique traversant `extern "C"` → comportement indéfini/abort (selon version), service interrompu ; (d) `from_raw_parts(null, 0)` est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison ; (e) `build.rs` télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.
+**Risques**
+
+- (a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer
+- (b) `into_parts` consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction
+- (c) panique traversant `extern "C"` → comportement indéfini/abort (selon version), service interrompu
+- (d) `from_raw_parts(null, 0)` est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison
+- (e) `build.rs` télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.
+
 
 **Refonte** : préférer un constructeur sûr en Rust (`FastBuf::from_vec(Vec<u8>)`, `from_boxed`) et une API FFI explicite :
 

@@ -332,6 +332,24 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-python-premiers-pas.html">Les bases de Python — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-python-premiers-pas.html#p1-comment-python-sexecute">P.1 Comment Python s&#x27;exécute</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p6-fonctions-et-portee">P.6 Fonctions et portée</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p12-exercices-guides">P.12 Exercices guidés</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p13-corriges-des-exercices">P.13 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-python-premiers-pas.html#p14-ou-continuer">P.14 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Projet Python moderne et uv</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -514,7 +532,9 @@ body.drawer-open{overflow:hidden}
 <li><a href="#e9-atelier-9-durcir-les-entrees-et-profiler">E.9 Atelier 9 — Durcir les entrées et profiler</a></li>
 <li><a href="#e10-atelier-final-pipeline-de-bout-en-bout">E.10 Atelier final — Pipeline de bout en bout</a></li>
 <li><a href="#e11-examen-final-corrige">E.11 Examen final — Corrigé</a></li></ul></details>
-<p>Les corrigés donnent les résultats attendus et les points clés d'analyse. Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables. Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.</p>
+<p>Les corrigés donnent les résultats attendus et les points clés d'analyse.
+- Pour les exercices ouverts, plusieurs réponses sont acceptables si elles sont justifiées, cohérentes avec les définitions et mesurables.
+- Les scripts des modules 1 à 10 sont exécutables avec Python 3.10 et les dépendances indiquées dans le cours.</p>
 <h2 id="e1-tp-1-projet-uv-et-cli-minimale">E.1 TP 1 — Projet uv et CLI minimale</h2>
 <p><strong>Résultats du script</strong> :</p>
 <pre><code class="language-text">{&quot;title&quot;: &quot;relire le code&quot;, &quot;priority&quot;: 1, &quot;done&quot;: false}
@@ -522,11 +542,35 @@ body.drawer-open{overflow:hidden}
 </code></pre>
 <p><strong>Points clés</strong> :</p>
 <ol>
-<li><code>uv init --app --python 3.12 task-cli</code> crée le projet, <code>pyproject.toml</code>, <code>.python-version</code> et un module d'exemple. <code>uv add --dev ruff pyright pytest</code> met à jour <code>pyproject.toml</code>, <code>uv.lock</code> et l'environnement.</li>
-<li><code>[project.scripts] task-cli = "task_cli.cli:main"</code> expose la commande ; <code>uv run task-cli ...</code> exécute le paquet installé en mode éditable. <code>.venv/</code> ne doit pas être versionné ; <code>uv.lock</code> doit l'être.</li>
-<li><code>Task</code> est une dataclass gelée et à slots : immuable, sans <code>__dict__</code>, sérialisable avec <code>asdict</code>. <code>argparse</code> valide les choix de priorité et fournit une aide.</li>
-<li>La démo par défaut permet d'exécuter le bloc sans arguments ; dans un vrai CLI, <code>main()</code> lit <code>sys.argv[1:]</code> et ne contient pas de valeur par défaut de démonstration.</li>
-<li>Vérifications : <code>uv lock --check</code> retourne 0, <code>uv run ruff check .</code> et <code>uv run pyright</code> ne signalent rien, et la wheel produite par <code>uv build</code> s'installe dans un environnement neuf.</li>
+<li>
+<p><code>uv init --app --python 3.12 task-cli</code> crée le projet, <code>pyproject.toml</code>, <code>.python-version</code> et un module d'exemple.</p>
+<ul>
+<li><code>uv add --dev ruff pyright pytest</code> met à jour <code>pyproject.toml</code>, <code>uv.lock</code> et l'environnement.</li>
+</ul>
+</li>
+<li>
+<p><code>[project.scripts] task-cli = "task_cli.cli:main"</code> expose la commande :</p>
+<ul>
+<li><code>uv run task-cli ...</code> exécute le paquet installé en mode éditable.</li>
+<li><code>.venv/</code> ne doit pas être versionné</li>
+<li><code>uv.lock</code> doit l'être.</li>
+</ul>
+</li>
+<li>
+<p><code>Task</code> est une dataclass gelée et à slots : immuable, sans <code>__dict__</code>, sérialisable avec <code>asdict</code>.</p>
+<ul>
+<li><code>argparse</code> valide les choix de priorité et fournit une aide.</li>
+</ul>
+</li>
+<li>
+<p>La démo par défaut permet d'exécuter le bloc sans arguments :</p>
+<ul>
+<li>Dans un vrai CLI, <code>main()</code> lit <code>sys.argv[1:]</code> et ne contient pas de valeur par défaut de démonstration.</li>
+</ul>
+</li>
+<li>
+<p>Vérifications : <code>uv lock --check</code> retourne 0, <code>uv run ruff check .</code> et <code>uv run pyright</code> ne signalent rien, et la wheel produite par <code>uv build</code> s'installe dans un environnement neuf.</p>
+</li>
 </ol>
 <h2 id="e2-tp-2-contrats-types-et-protocoles">E.2 TP 2 — Contrats typés et protocoles</h2>
 <p><strong>Résultats</strong> :</p>
@@ -536,11 +580,42 @@ erreur_attendue=amount_cents doit être positif
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Le total vaut <code>1290 + 450 + 990 = 2730</code> centimes. Les montants par statut sont <code>pending = 450</code>, <code>paid = 1290 + 990 = 2280</code>, <code>cancelled = 0</code>. <code>parse_order</code> rejette un <code>amount_cents &lt;= 0</code> en levant une erreur explicite.</li>
-<li><code>apply_discount(order, percent)</code> vérifie <code>0 &lt;= percent &lt;= 100</code>, calcule le nouveau total avec un arrondi documenté et retourne <code>replace(order, amount_cents=...)</code> ; l'original reste inchangé.</li>
-<li><code>FileRepository</code> n'hérite pas de <code>MemoryRepository</code> : il implémente <code>save</code> et <code>get</code> avec les bonnes signatures. Le typage structurel de <code>Protocol</code> fait qu'il est accepté partout où <code>Repository[Order]</code> est attendu. On peut tester la logique avec un faux dépôt en mémoire sans toucher au disque.</li>
-<li>Retourner un <code>TypedDict</code> ou une dataclass <code>ParseError</code> oblige l'appelant à traiter explicitement le cas d'erreur ; c'est adapté au traitement par lot où l'on veut accumuler les erreurs. Lever une exception est plus direct pour une CLI qui doit échouer vite. Les deux compromis doivent être testés ; ne jamais retourner <code>None</code> sans documenter.</li>
-<li>Les trois tests couvrent le cas nominal, le montant négatif et le statut inconnu. Le typeur vérifie la cohérence des annotations et des protocoles ; les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.</li>
+<li>
+<p>Le total vaut <code>1290 + 450 + 990 = 2730</code> centimes.</p>
+<ul>
+<li>Les montants par statut sont <code>pending = 450</code>, <code>paid = 1290 + 990 = 2280</code>, <code>cancelled = 0</code>.</li>
+<li><code>parse_order</code> rejette un <code>amount_cents &lt;= 0</code> en levant une erreur explicite.</li>
+</ul>
+</li>
+<li>
+<p><code>apply_discount(order, percent)</code> vérifie <code>0 &lt;= percent &lt;= 100</code>, calcule le nouveau total avec un arrondi documenté et retourne <code>replace(order, amount_cents=...)</code></p>
+<ul>
+<li>L'original reste inchangé.</li>
+</ul>
+</li>
+<li>
+<p><code>FileRepository</code> n'hérite pas de <code>MemoryRepository</code> : il implémente <code>save</code> et <code>get</code> avec les bonnes signatures.</p>
+<ul>
+<li>Le typage structurel de <code>Protocol</code> fait qu'il est accepté partout où <code>Repository[Order]</code> est attendu.</li>
+<li>On peut tester la logique avec un faux dépôt en mémoire sans toucher au disque.</li>
+</ul>
+</li>
+<li>
+<p>Retourner un <code>TypedDict</code> ou une dataclass <code>ParseError</code> oblige l'appelant à traiter explicitement le cas d'erreur :</p>
+<ul>
+<li>C'est adapté au traitement par lot où l'on veut accumuler les erreurs.</li>
+<li>Lever une exception est plus direct pour une CLI qui doit échouer vite.</li>
+<li>Les deux compromis doivent être testés</li>
+<li>Ne jamais retourner <code>None</code> sans documenter.</li>
+</ul>
+</li>
+<li>
+<p>Les trois tests couvrent le cas nominal, le montant négatif et le statut inconnu.</p>
+<ul>
+<li>Le typeur vérifie la cohérence des annotations et des protocoles</li>
+<li>Les tests vérifient les invariants à l'exécution, les messages et le comportement de parsing.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e3-tp-3-domaine-commande-et-lignes-de-commande">E.3 TP 3 — Domaine commande et lignes de commande</h2>
 <p><strong>Résultats</strong> :</p>
@@ -551,11 +626,40 @@ erreur_attendue=quantite doit etre positive
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>with_discount</code> construit une nouvelle commande avec <code>replace</code> ; <code>order</code> reste inchangée car <code>frozen=True</code> interdit toute réaffectation et la méthode ne mute pas la liste. <code>coupon</code> change uniquement sur la nouvelle instance. Pour une vraie immutabilité profonde, <code>lines</code> est un <code>tuple</code>, pas une <code>list</code>.</li>
-<li><code>add_line(line)</code> vérifie qu'aucune ligne ne porte déjà le même <code>sku</code>, puis retourne <code>replace(self, lines=self.lines + (line,))</code> ; elle lève une erreur métier si le SKU est dupliqué.</li>
-<li><code>quantity_total</code> est une propriété calculée (<code>sum(line.quantity for line in self.lines)</code>) ; <code>summary()</code> formate les informations utiles sans exposer la structure interne brute.</li>
-<li>Un objet <code>Discount(kind: Literal["percent", "fixed"], value: int)</code> valide ses invariants dans <code>__post_init__</code> (<code>0 &lt;= percent &lt;= 100</code>, <code>fixed &gt;= 0</code>). La remise s'applique au total ou par ligne selon une règle documentée ; les arrondis doivent être testés sur des cas limites (0 %, 100 %, montant impair).</li>
-<li><code>Order</code> ne doit pas devenir un modèle Pydantic par défaut. Pour l'API, créez un modèle de réponse explicite (ou une fonction <code>to_response</code>) qui expose les champs publics, arrondit les montants et versionne le schéma ; ne sérialisez pas directement les champs internes.</li>
+<li>
+<p><code>with_discount</code> construit une nouvelle commande avec <code>replace</code> :</p>
+<ul>
+<li><code>order</code> reste inchangée car <code>frozen=True</code> interdit toute réaffectation et la méthode ne mute pas la liste.</li>
+<li><code>coupon</code> change uniquement sur la nouvelle instance.</li>
+<li>Pour une vraie immutabilité profonde, <code>lines</code> est un <code>tuple</code>, pas une <code>list</code>.</li>
+</ul>
+</li>
+<li>
+<p><code>add_line(line)</code> vérifie qu'aucune ligne ne porte déjà le même <code>sku</code>, puis retourne <code>replace(self, lines=self.lines + (line,))</code> :</p>
+<ul>
+<li>Elle lève une erreur métier si le SKU est dupliqué.</li>
+</ul>
+</li>
+<li>
+<p><code>quantity_total</code> est une propriété calculée (<code>sum(line.quantity for line in self.lines)</code>) :</p>
+<ul>
+<li><code>summary()</code> formate les informations utiles sans exposer la structure interne brute.</li>
+</ul>
+</li>
+<li>
+<p>Un objet <code>Discount(kind: Literal["percent", "fixed"], value: int)</code> valide ses invariants dans <code>__post_init__</code> (<code>0 &lt;= percent &lt;= 100</code>, <code>fixed &gt;= 0</code>).</p>
+<ul>
+<li>La remise s'applique au total ou par ligne selon une règle documentée</li>
+<li>Les arrondis doivent être testés sur des cas limites (0 %, 100 %, montant impair).</li>
+</ul>
+</li>
+<li>
+<p><code>Order</code> ne doit pas devenir un modèle Pydantic par défaut.</p>
+<ul>
+<li>Pour l'API, créez un modèle de réponse explicite (ou une fonction <code>to_response</code>) qui expose les champs publics, arrondit les montants et versionne le schéma</li>
+<li>Ne sérialisez pas directement les champs internes.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e4-tp-4-valider-des-evenements-json">E.4 TP 4 — Valider des événements JSON</h2>
 <p><strong>Résultats</strong> :</p>
@@ -566,11 +670,39 @@ json_schema_champs=4
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>" eur "</code> est normalisé par le validateur <code>mode="before"</code> (<code>strip().upper()</code>), avant la validation <code>Literal</code>. Sans ce validateur, <code>" eur "</code> échouerait car <code>Literal</code> est sensible à la casse et aux espaces.</li>
-<li>Ajoutez <code>pattern=r"^[A-Z0-9-]+$"</code> sur <code>sku</code> et <code>coupon: str | None = Field(default=None, max_length=32)</code>. Le JSON Schema contient la contrainte <code>pattern</code>, <code>maxLength</code> et le champ optionnel ; vérifiez-le avec <code>model_json_schema()</code>.</li>
-<li>Utilisez <code>event_id: str = Field(alias="eventId")</code> et <code>order_id: str = Field(alias="orderId")</code>, avec <code>populate_by_name=True</code> pour accepter aussi les noms Python en entrée. En sortie, <code>model_dump()</code> utilise <code>order_id</code> par défaut ; <code>by_alias=True</code> produirait <code>orderId</code>. Le nom de sortie se choisit explicitement avec <code>serialization_alias</code>.</li>
-<li><code>CancelledEvent</code> possède <code>kind: Literal["cancelled"]</code> et <code>reason: str</code> obligatoire. Un <code>kind</code> inconnu lève une <code>ValidationError</code> de type <code>union_tag_not_found</code>/<code>union_tag_invalid</code> avec un <code>loc</code> pointant le champ discriminant et la liste des tags attendus.</li>
-<li><code>parse_orders</code> parcourt les lignes, ignore les lignes vides, appelle <code>model_validate_json</code>, collecte les modèles valides et, pour chaque <code>ValidationError</code>, ajoute un rapport <code>{ligne, erreurs}</code> sans interrompre le lot. Les erreurs JSON mal formées sont aussi des <code>ValidationError</code> (<code>json_invalid</code>).</li>
+<li>
+<p><code>" eur "</code> est normalisé par le validateur <code>mode="before"</code> (<code>strip().upper()</code>), avant la validation <code>Literal</code>.</p>
+<ul>
+<li>Sans ce validateur, <code>" eur "</code> échouerait car <code>Literal</code> est sensible à la casse et aux espaces.</li>
+</ul>
+</li>
+<li>
+<p>Ajoutez <code>pattern=r"^[A-Z0-9-]+$"</code> sur <code>sku</code> et <code>coupon: str | None = Field(default=None, max_length=32)</code>.</p>
+<ul>
+<li>Le JSON Schema contient la contrainte <code>pattern</code>, <code>maxLength</code> et le champ optionnel</li>
+<li>Vérifiez-le avec <code>model_json_schema()</code>.</li>
+</ul>
+</li>
+<li>
+<p>Utilisez <code>event_id: str = Field(alias="eventId")</code> et <code>order_id: str = Field(alias="orderId")</code>, avec <code>populate_by_name=True</code> pour accepter aussi les noms Python en entrée.</p>
+<ul>
+<li>En sortie, <code>model_dump()</code> utilise <code>order_id</code> par défaut</li>
+<li><code>by_alias=True</code> produirait <code>orderId</code>.</li>
+<li>Le nom de sortie se choisit explicitement avec <code>serialization_alias</code>.</li>
+</ul>
+</li>
+<li>
+<p><code>CancelledEvent</code> possède <code>kind: Literal["cancelled"]</code> et <code>reason: str</code> obligatoire.</p>
+<ul>
+<li>Un <code>kind</code> inconnu lève une <code>ValidationError</code> de type <code>union_tag_not_found</code>/<code>union_tag_invalid</code> avec un <code>loc</code> pointant le champ discriminant et la liste des tags attendus.</li>
+</ul>
+</li>
+<li>
+<p><code>parse_orders</code> parcourt les lignes, ignore les lignes vides, appelle <code>model_validate_json</code>, collecte les modèles valides et, pour chaque <code>ValidationError</code>, ajoute un rapport <code>{ligne, erreurs}</code> sans interrompre le lot.</p>
+<ul>
+<li>Les erreurs JSON mal formées sont aussi des <code>ValidationError</code> (<code>json_invalid</code>).</li>
+</ul>
+</li>
 </ol>
 <h2 id="e5-tp-5-etl-pandas-validation-et-parquet">E.5 TP 5 — ETL pandas, validation et Parquet</h2>
 <p><strong>Résultats</strong> :</p>
@@ -581,11 +713,45 @@ parquet_ok=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>o4</code> est rejetée car <code>quantity = 0</code> viole <code>gt=0</code> ; <code>o5</code> est rejetée car <code>currency = "GBP"</code> n'appartient pas à <code>{"EUR", "USD"}</code>. Les lignes 5 et 6 correspondent au numéro de ligne du CSV en comptant l'en-tête.</li>
-<li>Calcul : <code>o1 = 2 × 1290 = 2580</code> centimes EUR ; <code>o2 = 9900 × 0,92 = 9108</code> ; <code>o3 = 4500 × 0,92 = 4140</code> ; total <code>= 15828</code>. Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>. Aucune ligne valide pour <code>APAC</code>.</li>
-<li>Écrivez un CSV de quarantaine avec les colonnes <code>ligne</code>, <code>order_id</code>, <code>champ</code>, <code>motif</code>. Pour un rapport complet, parcourez <code>exc.errors()</code> au lieu de ne prendre que la première erreur ; conservez l'identifiant du lot pour l'audit.</li>
-<li><code>ordered_month</code> s'obtient avec <code>df["ordered_at"].dt.strftime("%Y-%m")</code>. Pour les doublons, deux politiques sont possibles : échouer explicitement (plus sûr pour les paiements) ou dédupliquer après tri selon une règle documentée (par exemple garder l'événement le plus récent). Testez les deux cas.</li>
-<li>Un taux de rejet de 2/5 = 40 % doit faire échouer le pipeline si le seuil est 10 %. En production, un seuil unique n'a pas de sens : pour des données financières, un rejet inattendu peut être critique ; pour une source bruitée, on tolère un seuil et on alerte sur la dérive. Configurez le seuil par source et testez-le.</li>
+<li>
+<p><code>o4</code> est rejetée car <code>quantity = 0</code> viole <code>gt=0</code> :</p>
+<ul>
+<li><code>o5</code> est rejetée car <code>currency = "GBP"</code> n'appartient pas à <code>{"EUR", "USD"}</code>.</li>
+<li>Les lignes 5 et 6 correspondent au numéro de ligne du CSV en comptant l'en-tête.</li>
+</ul>
+</li>
+<li>
+<p>Calcul : <code>o1 = 2 × 1290 = 2580</code> centimes EUR :</p>
+<ul>
+<li><code>o2 = 9900 × 0,92 = 9108</code></li>
+<li><code>o3 = 4500 × 0,92 = 4140</code></li>
+<li>Total <code>= 15828</code>.</li>
+<li>Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>.</li>
+<li>Aucune ligne valide pour <code>APAC</code>.</li>
+</ul>
+</li>
+<li>
+<p>Écrivez un CSV de quarantaine avec les colonnes <code>ligne</code>, <code>order_id</code>, <code>champ</code>, <code>motif</code>.</p>
+<ul>
+<li>Pour un rapport complet, parcourez <code>exc.errors()</code> au lieu de ne prendre que la première erreur</li>
+<li>Conservez l'identifiant du lot pour l'audit.</li>
+</ul>
+</li>
+<li>
+<p><code>ordered_month</code> s'obtient avec <code>df["ordered_at"].dt.strftime("%Y-%m")</code>.</p>
+<ul>
+<li>Pour les doublons, deux politiques sont possibles : échouer explicitement (plus sûr pour les paiements) ou dédupliquer après tri selon une règle documentée (par exemple garder l'événement le plus récent).</li>
+<li>Testez les deux cas.</li>
+</ul>
+</li>
+<li>
+<p>Un taux de rejet de 2/5 = 40 % doit faire échouer le pipeline si le seuil est 10 %.</p>
+<ul>
+<li>En production, un seuil unique n'a pas de sens : pour des données financières, un rejet inattendu peut être critique</li>
+<li>Pour une source bruitée, on tolère un seuil et on alerte sur la dérive.</li>
+<li>Configurez le seuil par source et testez-le.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e6-tp-6-suite-de-tests-qualite-et-ci">E.6 TP 6 — Suite de tests, qualité et CI</h2>
 <p><strong>Résultat</strong> :</p>
@@ -593,11 +759,44 @@ parquet_ok=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Regrouper des assertions dans un même test garde le contexte et réduit le coût de mise en place ; <code>subTest</code> exécute chaque cas séparément, continue après un échec et affiche le cas fautif, ce qui est utile pour les boucles de paramètres.</li>
-<li>Un total négatif doit lever <code>InvalidOrderError</code> ; un grand entier est accepté par Python, mais si la valeur dépasse <code>int64</code> elle ne survivra pas à un stockage Parquet sans type adapté. Un pourcentage flottant <code>10.0</code> passe la comparaison <code>0 &lt;= percent &lt;= 100</code> et produit un résultat flottant avec <code>//</code> ; il faut refuser les non-entiers (<code>isinstance(percent, int) and not isinstance(percent, bool)</code>) ou utiliser <code>Decimal</code> avec une règle d'arrondi explicite.</li>
-<li><code>pytest.mark.parametrize</code> donne des identifiants de cas lisibles, des rapports par ligne et des fixtures injectées ; <code>unittest</code> fournit des classes, <code>subTest</code> et une bibliothèque standard. Le comportement doit rester identique ; ne mélangez pas les styles sans raison.</li>
-<li>Le test d'intégration écrit un JSONL temporaire, appelle <code>main(["ingest", str(path)])</code>, capture <code>stdout</code>/<code>stderr</code> et vérifie le code de sortie et le résumé ; ajoutez le cas fichier absent et le cas fichier vide. Utilisez un répertoire temporaire et nettoyez-le automatiquement.</li>
-<li>Un seuil raisonnable est 80 % de couverture globale avec branches, et un seuil plus élevé (90 % ou plus) sur le domaine et la validation. Pour une équipe de 5 personnes : CI sur chaque PR avec lint, typage et tests rapides ; tests d'intégration et build en nightly ou sur <code>main</code> ; publication sur tag protégé. Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.</li>
+<li>
+<p>Regrouper des assertions dans un même test garde le contexte et réduit le coût de mise en place :</p>
+<ul>
+<li><code>subTest</code> exécute chaque cas séparément, continue après un échec et affiche le cas fautif, ce qui est utile pour les boucles de paramètres.</li>
+</ul>
+</li>
+<li>
+<p>Un total négatif doit lever <code>InvalidOrderError</code> :</p>
+<ul>
+<li>Un grand entier est accepté par Python, mais si la valeur dépasse <code>int64</code> elle ne survivra pas à un stockage Parquet sans type adapté.</li>
+<li>Un pourcentage flottant <code>10.0</code> passe la comparaison <code>0 &lt;= percent &lt;= 100</code> et produit un résultat flottant avec <code>//</code></li>
+<li>Il faut refuser les non-entiers (<code>isinstance(percent, int) and not isinstance(percent, bool)</code>) ou utiliser <code>Decimal</code> avec une règle d'arrondi explicite.</li>
+</ul>
+</li>
+<li>
+<p><code>pytest.mark.parametrize</code> donne des identifiants de cas lisibles, des rapports par ligne et des fixtures injectées :</p>
+<ul>
+<li><code>unittest</code> fournit des classes, <code>subTest</code> et une bibliothèque standard.</li>
+<li>Le comportement doit rester identique</li>
+<li>Ne mélangez pas les styles sans raison.</li>
+</ul>
+</li>
+<li>
+<p>Le test d'intégration écrit un JSONL temporaire, appelle <code>main(["ingest", str(path)])</code>, capture <code>stdout</code>/<code>stderr</code> et vérifie le code de sortie et le résumé</p>
+<ul>
+<li>Ajoutez le cas fichier absent et le cas fichier vide.</li>
+<li>Utilisez un répertoire temporaire et nettoyez-le automatiquement.</li>
+</ul>
+</li>
+<li>
+<p>Un seuil raisonnable est 80 % de couverture globale avec branches, et un seuil plus élevé (90 % ou plus) sur le domaine et la validation.</p>
+<ul>
+<li>Pour une équipe de 5 personnes : CI sur chaque PR avec lint, typage et tests rapides</li>
+<li>Tests d'intégration et build en nightly ou sur <code>main</code></li>
+<li>Publication sur tag protégé.</li>
+<li>Gardez hors de pre-commit les tests lents, réseau/base, l'audit de dépendances complet et les tests de packaging.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e7-atelier-6-cli-configuree-erreurs-et-journalisation">E.7 Atelier 6 — CLI configurée, erreurs et journalisation</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -608,11 +807,38 @@ exit_absent=1
 <p>Les logs JSON sont sur <code>stderr</code> : un <code>warning</code> avec <code>ligne=2</code> et <code>erreurs=1</code>, un <code>info</code> avec <code>valides=2, rejets=1</code>, puis un <code>error</code> avec <code>code=INPUT_ERROR</code> pour le fichier absent.</p>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>stdout</code> porte le résultat machine redirigeable vers un fichier ou un pipe ; <code>stderr</code> porte les diagnostics. Mélanger les deux casserait les consommateurs qui parsent <code>stdout</code>.</li>
-<li>Le préfixe <code>ATELIER_</code> transforme <code>ATELIER_BATCH_SIZE</code> en <code>batch_size</code>. Une valeur non entière ou négative fait échouer la validation au démarrage ; l'application retourne un code d'usage et n'effectue aucun traitement.</li>
-<li>Un formateur texte peut être choisi par <code>log_level</code> ou une variable dédiée ; pour éviter les doublons, videz les handlers ou configurez uniquement le logger racine, et posez <code>propagate=False</code> sur le logger applicatif.</li>
-<li>Une <code>NotFoundError</code> distincte permet un code de sortie différent (par exemple 3) et un message ciblé ; documentez les codes dans <code>--help</code> et dans le README.</li>
-<li>Testez <code>ingest</code> avec un <code>Mock</code> de logger, un fichier temporaire valide, vide, avec rejets, et un chemin absent ; vérifiez le résumé, les appels de log et les exceptions.</li>
+<li>
+<p><code>stdout</code> porte le résultat machine redirigeable vers un fichier ou un pipe :</p>
+<ul>
+<li><code>stderr</code> porte les diagnostics.</li>
+<li>Mélanger les deux casserait les consommateurs qui parsent <code>stdout</code>.</li>
+</ul>
+</li>
+<li>
+<p>Le préfixe <code>ATELIER_</code> transforme <code>ATELIER_BATCH_SIZE</code> en <code>batch_size</code>.</p>
+<ul>
+<li>Une valeur non entière ou négative fait échouer la validation au démarrage</li>
+<li>L'application retourne un code d'usage et n'effectue aucun traitement.</li>
+</ul>
+</li>
+<li>
+<p>Un formateur texte peut être choisi par <code>log_level</code> ou une variable dédiée :</p>
+<ul>
+<li>Pour éviter les doublons, videz les handlers ou configurez uniquement le logger racine, et posez <code>propagate=False</code> sur le logger applicatif.</li>
+</ul>
+</li>
+<li>
+<p>Une <code>NotFoundError</code> distincte permet un code de sortie différent (par exemple 3) et un message ciblé :</p>
+<ul>
+<li>Documentez les codes dans <code>--help</code> et dans le README.</li>
+</ul>
+</li>
+<li>
+<p>Testez <code>ingest</code> avec un <code>Mock</code> de logger, un fichier temporaire valide, vide, avec rejets, et un chemin absent :</p>
+<ul>
+<li>Vérifiez le résumé, les appels de log et les exceptions.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e8-atelier-7-telechargements-concurrents-bornes">E.8 Atelier 7 — Téléchargements concurrents bornés</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -623,11 +849,39 @@ total_tentatives=5
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>o3</code> dépasse le timeout de 50 ms et le code ne retente pas les timeouts ; c'est un choix simplificateur. En production, un timeout sur une lecture idempotente peut être retenté avec un budget et un backoff ; un timeout sur une écriture non idempotente ne doit être retenté qu'avec une clé d'idempotence.</li>
-<li>Le backoff exponentiel avec jitter s'implémente avec <code>delay = min(cap, base * 2**attempt)</code> puis un aléa borné. Pour tester sans fragilité, injectez une fonction <code>sleep</code> factice et un générateur aléatoire seedé, ou testez la formule séparément.</li>
-<li>Une file bornée découple producteur et consommateur ; quand le producteur va plus vite, il attend ou rejette selon la politique, ce qui évite une croissance mémoire et fournit une backpressure explicite.</li>
-<li>Le temps total est proche du timeout de <code>o3</code>, pas de la somme des durées. Le gain n'est pas linéaire à cause des limites de débit, du nombre de cœurs, des timeouts et du coût de coordination ; mesurez avec différentes limites.</li>
-<li><code>time.sleep</code> bloque la boucle et sérialise tout ; remplacez par <code>await asyncio.sleep</code> ou, pour un appel bloquant réel, <code>await asyncio.to_thread(...)</code>.</li>
+<li>
+<p><code>o3</code> dépasse le timeout de 50 ms et le code ne retente pas les timeouts :</p>
+<ul>
+<li>C'est un choix simplificateur.</li>
+<li>En production, un timeout sur une lecture idempotente peut être retenté avec un budget et un backoff</li>
+<li>Un timeout sur une écriture non idempotente ne doit être retenté qu'avec une clé d'idempotence.</li>
+</ul>
+</li>
+<li>
+<p>Le backoff exponentiel avec jitter s'implémente avec <code>delay = min(cap, base * 2**attempt)</code> puis un aléa borné.</p>
+<ul>
+<li>Pour tester sans fragilité, injectez une fonction <code>sleep</code> factice et un générateur aléatoire seedé, ou testez la formule séparément.</li>
+</ul>
+</li>
+<li>
+<p>Une file bornée découple producteur et consommateur :</p>
+<ul>
+<li>Quand le producteur va plus vite, il attend ou rejette selon la politique, ce qui évite une croissance mémoire et fournit une backpressure explicite.</li>
+</ul>
+</li>
+<li>
+<p>Le temps total est proche du timeout de <code>o3</code>, pas de la somme des durées.</p>
+<ul>
+<li>Le gain n'est pas linéaire à cause des limites de débit, du nombre de cœurs, des timeouts et du coût de coordination</li>
+<li>Mesurez avec différentes limites.</li>
+</ul>
+</li>
+<li>
+<p><code>time.sleep</code> bloque la boucle et sérialise tout :</p>
+<ul>
+<li>Remplacez par <code>await asyncio.sleep</code> ou, pour un appel bloquant réel, <code>await asyncio.to_thread(...)</code>.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e9-atelier-9-durcir-les-entrees-et-profiler">E.9 Atelier 9 — Durcir les entrées et profiler</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -643,11 +897,40 @@ mesure_ms=&lt;variable&gt;
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li><code>safe_join</code> résout la racine et le chemin candidat, puis vérifie que le candidat est la racine ou l'un de ses descendants. <code>../secret.txt</code> et <code>/etc/passwd</code> sortent de la racine. Si la racine est un lien symbolique, <code>resolve()</code> suit le lien ; un lien interne pointant vers l'extérieur est également refusé car le candidat résolu sort de la racine.</li>
-<li><code>shell=True</code> avec une chaîne contenant une entrée utilisateur permet l'injection de métacaractères (<code>;</code>, <code>|</code>, <code>$()</code>). Utilisez une liste d'arguments, <code>shell=False</code>, validez les valeurs et n'acceptez pas de commande arbitraire.</li>
-<li><code>yaml.safe_load</code> refuse les balises personnalisées dangereuses ; <code>pickle.loads</code> sur une source non fiable doit être refusé avant chargement. Produisez une erreur métier explicite et journalisez la source sans le contenu sensible.</li>
-<li>Un générateur ou un traitement par lots évite de matérialiser toute la table ; pour 100 millions de lignes, utilisez Polars/DuckDB en flux ou un moteur distribué, avec des fichiers Parquet partitionnés, plutôt qu'un seul DataFrame en mémoire.</li>
-<li><code>cProfile</code> et <code>pstats</code> identifient les fonctions à <code>tottime</code>/<code>cumtime</code> élevés ; confirmez avec <code>timeit</code>/<code>perf_counter</code> répété et <code>tracemalloc</code>/<code>memray</code> pour la mémoire. Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.</li>
+<li>
+<p><code>safe_join</code> résout la racine et le chemin candidat, puis vérifie que le candidat est la racine ou l'un de ses descendants.</p>
+<ul>
+<li><code>../secret.txt</code> et <code>/etc/passwd</code> sortent de la racine.</li>
+<li>Si la racine est un lien symbolique, <code>resolve()</code> suit le lien</li>
+<li>Un lien interne pointant vers l'extérieur est également refusé car le candidat résolu sort de la racine.</li>
+</ul>
+</li>
+<li>
+<p><code>shell=True</code> avec une chaîne contenant une entrée utilisateur permet l'injection de métacaractères (<code>;</code>, <code>|</code>, <code>$()</code>).</p>
+<ul>
+<li>Utilisez une liste d'arguments, <code>shell=False</code>, validez les valeurs et n'acceptez pas de commande arbitraire.</li>
+</ul>
+</li>
+<li>
+<p><code>yaml.safe_load</code> refuse les balises personnalisées dangereuses :</p>
+<ul>
+<li><code>pickle.loads</code> sur une source non fiable doit être refusé avant chargement.</li>
+<li>Produisez une erreur métier explicite et journalisez la source sans le contenu sensible.</li>
+</ul>
+</li>
+<li>
+<p>Un générateur ou un traitement par lots évite de matérialiser toute la table :</p>
+<ul>
+<li>Pour 100 millions de lignes, utilisez Polars/DuckDB en flux ou un moteur distribué, avec des fichiers Parquet partitionnés, plutôt qu'un seul DataFrame en mémoire.</li>
+</ul>
+</li>
+<li>
+<p><code>cProfile</code> et <code>pstats</code> identifient les fonctions à <code>tottime</code>/<code>cumtime</code> élevés :</p>
+<ul>
+<li>Confirmez avec <code>timeit</code>/<code>perf_counter</code> répété et <code>tracemalloc</code>/<code>memray</code> pour la mémoire.</li>
+<li>Une optimisation n'est retenue que si le gain est mesuré et le code reste lisible.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e10-atelier-final-pipeline-de-bout-en-bout">E.10 Atelier final — Pipeline de bout en bout</h2>
 <p><strong>Résultat attendu</strong> :</p>
@@ -656,11 +939,40 @@ idempotent=True
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>Dédoublonnez sur <code>event_id</code> après avoir défini une règle de priorité déterministe (par exemple conserver l'événement avec le <code>ordered_at</code> le plus récent, puis le plus grand <code>event_id</code> en cas d'égalité). En cas de montants divergents, journalisez le conflit ou refusez le lot ; ne laissez pas l'ordre du fichier décider silencieusement.</li>
-<li>Écrivez chaque partition dans un répertoire temporaire, vérifiez volumes et schéma, puis publiez un manifeste ou un marqueur de commit ; les lecteurs ne lisent que les partitions référencées par le manifeste. Un lot partiel n'est jamais visible.</li>
-<li>Configurez <code>max_reject_rate</code> par source ; si le taux dépasse le seuil, levez <code>PipelineError</code> avant de publier le lot. Stockez les rejets dans une zone de quarantaine partitionnée (JSONL ou Parquet) avec ligne, charge utile ou hash, motif et identifiant de lot.</li>
-<li>Le README doit contenir les commandes uv, les variables, le format d'entrée/sortie, les codes de sortie, les métriques et le rollback. Les métriques minimales : taux de rejet, volume de lignes, durée, fraîcheur de la dernière partition, taille et cohérence des agrégats.</li>
-<li>Risques typiques : absence de dédoublonnage, écriture non atomique, accumulation en mémoire, absence de timeout/retry HTTP, logs sans corrélation, schéma non versionné, dépendance manquante. Améliorations : découper domaine/application/adaptateurs, externaliser la configuration, remplacer les listes par des générateurs, ajouter un manifeste et des contrôles de qualité. Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.</li>
+<li>
+<p>Dédoublonnez sur <code>event_id</code> après avoir défini une règle de priorité déterministe (par exemple conserver l'événement avec le <code>ordered_at</code> le plus récent, puis le plus grand <code>event_id</code> en cas d'égalité).</p>
+<ul>
+<li>En cas de montants divergents, journalisez le conflit ou refusez le lot</li>
+<li>Ne laissez pas l'ordre du fichier décider silencieusement.</li>
+</ul>
+</li>
+<li>
+<p>Écrivez chaque partition dans un répertoire temporaire, vérifiez volumes et schéma, puis publiez un manifeste ou un marqueur de commit :</p>
+<ul>
+<li>Les lecteurs ne lisent que les partitions référencées par le manifeste.</li>
+<li>Un lot partiel n'est jamais visible.</li>
+</ul>
+</li>
+<li>
+<p>Configurez <code>max_reject_rate</code> par source :</p>
+<ul>
+<li>Si le taux dépasse le seuil, levez <code>PipelineError</code> avant de publier le lot.</li>
+<li>Stockez les rejets dans une zone de quarantaine partitionnée (JSONL ou Parquet) avec ligne, charge utile ou hash, motif et identifiant de lot.</li>
+</ul>
+</li>
+<li>
+<p>Le README doit contenir les commandes uv, les variables, le format d'entrée/sortie, les codes de sortie, les métriques et le rollback.</p>
+<ul>
+<li>Les métriques minimales : taux de rejet, volume de lignes, durée, fraîcheur de la dernière partition, taille et cohérence des agrégats.</li>
+</ul>
+</li>
+<li>
+<p>Risques typiques : absence de dédoublonnage, écriture non atomique, accumulation en mémoire, absence de timeout/retry HTTP, logs sans corrélation, schéma non versionné, dépendance manquante.</p>
+<ul>
+<li>Améliorations : découper domaine/application/adaptateurs, externaliser la configuration, remplacer les listes par des générateurs, ajouter un manifeste et des contrôles de qualité.</li>
+<li>Tests manquants : doublon, JSON invalide, fichier vide, échec partiel d'écriture, relecture Parquet et idempotence.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e11-examen-final-corrige">E.11 Examen final — Corrigé</h2>
 <h3 id="partie-1-qcm-20-points">Partie 1 — QCM (20 points)</h3>
@@ -777,35 +1089,182 @@ idempotent=True
 </table></div>
 <h3 id="partie-2-exercice-1-20-points">Partie 2 — Exercice 1 (20 points)</h3>
 <ol>
-<li>Commandes : <code>uv init --app --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>. Le script <code>[project.scripts] orders = "orders.cli:main"</code> est déclaré dans <code>pyproject.toml</code>. (5 pts)</li>
-<li><code>OrderRepository</code> est un <code>Protocol</code> avec <code>save</code> et <code>get</code>. <code>register</code> interroge <code>get</code> : s'il existe, retourne <code>False</code> ; sinon <code>save</code> et retourne <code>True</code>. On peut injecter un dépôt en mémoire dans les tests, sans base ni fichiers, et tester les deux branches. (5 pts)</li>
-<li>La dataclass est un conteneur de domaine léger avec invariants simples ; Pydantic parse, valide, normalise et sérialise des données externes. (a) dataclass pour <code>Order</code> ; (b) modèle Pydantic pour l'événement JSON, puis conversion explicite en <code>Order</code>. (4 pts)</li>
-<li><code>@dataclass(frozen=True, slots=True)</code> avec <code>__post_init__</code> vérifiant <code>sku</code>, <code>quantity &gt; 0</code>, <code>unit_price_cents &gt;= 0</code> et propriété <code>total_cents</code>. Piège : <code>frozen</code> ne gèle pas une liste interne ; utilisez des types immuables ou copiez défensivement. (3 pts)</li>
-<li>Options : <code>strict = true</code>, <code>disallow_untyped_defs = true</code>, <code>warn_unused_ignores = true</code>, <code>no_implicit_optional = true</code>. Erreurs détectées : paramètres/retours non annotés, accès à <code>None</code> sans narrowing, incompatibilité de <code>Protocol</code> ou de types. (3 pts)</li>
+<li>
+<p>Commandes : <code>uv init --app --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>.</p>
+<ul>
+<li>Le script <code>[project.scripts] orders = "orders.cli:main"</code> est déclaré dans <code>pyproject.toml</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>OrderRepository</code> est un <code>Protocol</code> avec <code>save</code> et <code>get</code>.</p>
+<ul>
+<li><code>register</code> interroge <code>get</code> : s'il existe, retourne <code>False</code></li>
+<li>Sinon <code>save</code> et retourne <code>True</code>.</li>
+<li>On peut injecter un dépôt en mémoire dans les tests, sans base ni fichiers, et tester les deux branches.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>La dataclass est un conteneur de domaine léger avec invariants simples :</p>
+<ul>
+<li>Pydantic parse, valide, normalise et sérialise des données externes.</li>
+<li>(a) dataclass pour <code>Order</code></li>
+<li>(b) modèle Pydantic pour l'événement JSON, puis conversion explicite en <code>Order</code>.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>@dataclass(frozen=True, slots=True)</code> avec <code>__post_init__</code> vérifiant <code>sku</code>, <code>quantity &gt; 0</code>, <code>unit_price_cents &gt;= 0</code> et propriété <code>total_cents</code>.</p>
+<ul>
+<li>Piège : <code>frozen</code> ne gèle pas une liste interne</li>
+<li>Utilisez des types immuables ou copiez défensivement.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
+<li>
+<p>Options : <code>strict = true</code>, <code>disallow_untyped_defs = true</code>, <code>warn_unused_ignores = true</code>, <code>no_implicit_optional = true</code>.</p>
+<ul>
+<li>Erreurs détectées : paramètres/retours non annotés, accès à <code>None</code> sans narrowing, incompatibilité de <code>Protocol</code> ou de types.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-2-20-points">Partie 2 — Exercice 2 (20 points)</h3>
 <ol>
-<li><code>LineItem</code> avec <code>alias="unitPriceCents"</code>, <code>quantity: int = Field(gt=0)</code>, <code>unit_price_cents: int = Field(ge=0, alias="unitPriceCents")</code> ; <code>OrderCreated</code> avec <code>event_id = Field(alias="eventId")</code>, <code>order_id = Field(alias="orderId")</code>, <code>currency: Literal["EUR", "USD"]</code>, <code>items: list[LineItem] = Field(min_length=1)</code>, <code>extra="forbid"</code> et validateur <code>before</code> qui normalise la devise. (5 pts)</li>
-<li>Trois erreurs : <code>extra</code> (champ inconnu à la racine), <code>items[1].quantity</code> (0 non &gt; 0), <code>items[1].unit_price_cents</code> (-5 &lt; 0). <code>"eur"</code> est normalisé en <code>"EUR"</code> avant la validation <code>Literal</code>, donc aucune erreur de devise. (4 pts)</li>
-<li><code>@model_validator(mode="after")</code> calcule la somme des <code>total_cents</code> et lève <code>ValueError</code> si elle dépasse 10 000 000. Il doit être <code>after</code> car il a besoin des champs validés et typés ; en <code>before</code>, les éléments ne sont pas encore garantis. (4 pts)</li>
-<li><code>PaymentEvent(kind: Literal["payment"], ...)</code> et <code>RefundEvent(kind: Literal["refund"], ...)</code>, puis <code>Event = Annotated[PaymentEvent | RefundEvent, Field(discriminator="kind")]</code> et <code>TypeAdapter(list[Event])</code> pour la liste. Un <code>kind</code> inconnu produit une erreur de tag d'union localisée sur <code>kind</code>, avec les tags attendus. (4 pts)</li>
-<li>Le modèle d'entrée peut contenir des champs internes, des alias ou des données sensibles ; utilisez un modèle de réponse dédié ou <code>model_dump(exclude=..., by_alias=..., exclude_none=True)</code>, et ne logguez jamais les secrets. <code>extra="ignore"</code> masque les champs inconnus et peut cacher une dérive de contrat ou une faute de frappe ; il se justifie pour une compatibilité ascendante versionnée et surveillée, sinon <code>forbid</code> est plus sûr. (3 pts)</li>
+<li>
+<p><code>LineItem</code> avec <code>alias="unitPriceCents"</code>, <code>quantity: int = Field(gt=0)</code>, <code>unit_price_cents: int = Field(ge=0, alias="unitPriceCents")</code> :</p>
+<ul>
+<li><code>OrderCreated</code> avec <code>event_id = Field(alias="eventId")</code>, <code>order_id = Field(alias="orderId")</code>, <code>currency: Literal["EUR", "USD"]</code>, <code>items: list[LineItem] = Field(min_length=1)</code>, <code>extra="forbid"</code> et validateur <code>before</code> qui normalise la devise.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Trois erreurs : <code>extra</code> (champ inconnu à la racine), <code>items[1].quantity</code> (0 non &gt; 0), <code>items[1].unit_price_cents</code> (-5 &lt; 0).</p>
+<ul>
+<li><code>"eur"</code> est normalisé en <code>"EUR"</code> avant la validation <code>Literal</code>, donc aucune erreur de devise.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>@model_validator(mode="after")</code> calcule la somme des <code>total_cents</code> et lève <code>ValueError</code> si elle dépasse 10 000 000.</p>
+<ul>
+<li>Il doit être <code>after</code> car il a besoin des champs validés et typés</li>
+<li>En <code>before</code>, les éléments ne sont pas encore garantis.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>PaymentEvent(kind: Literal["payment"], ...)</code> et <code>RefundEvent(kind: Literal["refund"], ...)</code>, puis <code>Event = Annotated[PaymentEvent | RefundEvent, Field(discriminator="kind")]</code> et <code>TypeAdapter(list[Event])</code> pour la liste.</p>
+<ul>
+<li>Un <code>kind</code> inconnu produit une erreur de tag d'union localisée sur <code>kind</code>, avec les tags attendus.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Le modèle d'entrée peut contenir des champs internes, des alias ou des données sensibles :</p>
+<ul>
+<li>Utilisez un modèle de réponse dédié ou <code>model_dump(exclude=..., by_alias=..., exclude_none=True)</code>, et ne logguez jamais les secrets.</li>
+<li><code>extra="ignore"</code> masque les champs inconnus et peut cacher une dérive de contrat ou une faute de frappe</li>
+<li>Il se justifie pour une compatibilité ascendante versionnée et surveillée, sinon <code>forbid</code> est plus sûr.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-3-20-points">Partie 2 — Exercice 3 (20 points)</h3>
 <ol>
-<li><code>o4</code> est rejetée (<code>quantity = 0</code>) et <code>o5</code> est rejetée (<code>currency = GBP</code>). Il reste 3 lignes valides. (4 pts)</li>
-<li><code>o1 = 2 × 1290 = 2580</code> ; <code>o2 = 9900 × 0,92 = 9108</code> ; <code>o3 = 4500 × 0,92 = 4140</code>. Total <code>= 15828</code> centimes d'euros. Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>. (5 pts)</li>
-<li>Code : <code>df["revenue_cents"] = df["quantity"] * df["unit_price_cents"]</code> ; <code>df["revenue_eur_cents"] = (df["revenue_cents"] * df["currency"].map({"EUR": 1.0, "USD": 0.92})).round().astype("int64")</code> ; <code>groupby("region").agg(...)</code> ; écriture dans <code>.tmp.parquet</code> puis <code>Path.replace</code>. (5 pts)</li>
-<li><code>validate="many_to_one"</code> vérifie que la clé de droite est unique et évite les multiplications involontaires. Contrôles : nombre de lignes avant/après, unicité des clés, clés nulles ou non appariées, réconciliation des totaux. (3 pts)</li>
-<li>Idempotence : écrasement atomique de la partition avec clé unique ou upsert, manifeste de lot, déduplication par clé ; en cas de retry, le même lot produit le même résultat. Les rejets vont dans une quarantaine partitionnée avec ligne, motif et identifiant de lot, sans bloquer le reste. (3 pts)</li>
+<li>
+<p><code>o4</code> est rejetée (<code>quantity = 0</code>) et <code>o5</code> est rejetée (<code>currency = GBP</code>).</p>
+<ul>
+<li>Il reste 3 lignes valides.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>o1 = 2 × 1290 = 2580</code> :</p>
+<ul>
+<li><code>o2 = 9900 × 0,92 = 9108</code></li>
+<li><code>o3 = 4500 × 0,92 = 4140</code>.</li>
+<li>Total <code>= 15828</code> centimes d'euros.</li>
+<li>Par région : <code>EU = 2580 + 9108 = 11688</code>, <code>US = 4140</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Code : <code>df["revenue_cents"] = df["quantity"] * df["unit_price_cents"]</code> :</p>
+<ul>
+<li><code>df["revenue_eur_cents"] = (df["revenue_cents"] * df["currency"].map({"EUR": 1.0, "USD": 0.92})).round().astype("int64")</code></li>
+<li><code>groupby("region").agg(...)</code></li>
+<li>Écriture dans <code>.tmp.parquet</code> puis <code>Path.replace</code>.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p><code>validate="many_to_one"</code> vérifie que la clé de droite est unique et évite les multiplications involontaires.</p>
+<ul>
+<li>Contrôles : nombre de lignes avant/après, unicité des clés, clés nulles ou non appariées, réconciliation des totaux.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
+<li>
+<p>Idempotence : écrasement atomique de la partition avec clé unique ou upsert, manifeste de lot, déduplication par clé :</p>
+<ul>
+<li>En cas de retry, le même lot produit le même résultat.</li>
+<li>Les rejets vont dans une quarantaine partitionnée avec ligne, motif et identifiant de lot, sans bloquer le reste.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercice-4-20-points">Partie 2 — Exercice 4 (20 points)</h3>
 <ol>
-<li>Couches : <code>domain</code> (dataclasses, invariants), <code>application</code> (cas d'usage, orchestration, interfaces), <code>adapters</code> (HTTP, JSONL, Parquet, logs), <code>config</code>, <code>cli</code>. Les dépendances pointent vers le domaine ; le domaine n'importe ni Pydantic, ni pandas, ni HTTP. Pydantic est à la frontière, dataclasses dans le domaine, pandas dans la transformation/adaptateur de stockage, HTTP dans un adaptateur. (4 pts)</li>
-<li>Tests : unitaire invariant de domaine, unitaire validation d'un JSON invalide ; intégration avec JSONL temporaire, faux client HTTP et relecture Parquet ; sécurité sur un chemin <code>../</code> ou un pickle refusé. Simulez les frontières réseau avec un faux client, pas la logique métier ; utilisez des répertoires temporaires, une horloge fixe et pas de <code>sleep</code> pour garantir le déterminisme. (5 pts)</li>
-<li>Quatre risques et contre-mesures : path traversal → <code>safe_join</code> et refus des chemins hors racine ; secret exposé → <code>SecretStr</code>/variables d'environnement et redaction des logs ; injection shell/SQL → listes d'arguments, requêtes paramétrées ; désérialisation → JSON/<code>yaml.safe_load</code>, jamais <code>pickle</code> non fiable ; SSRF/TLS → liste d'hôtes autorisés, vérification TLS et timeouts ; supply chain → lockfile, <code>pip-audit</code>, actions épinglées. (4 pts)</li>
-<li>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --frozen --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf. Reproductibilité : lockfile figé et matrice de versions ; moindre exposition : permissions <code>contents: read</code>, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks. (4 pts)</li>
-<li>Métriques : taux de rejet, volume traité, durée, fraîcheur, erreurs, latence p95. Leviers : profiler CPU/mémoire/I/O, puis optimiser algorithme, traitement par lots, streaming/Parquet et concurrence bornée ; mesurer avant/après. Revue : justesse et cas limites, frontières/types/erreurs, tests, sécurité, exploitabilité. Rollback : arrêter/pauser le job, redéployer la version précédente ou republier le manifeste précédent, vérifier volumes, cohérence et SLO avant reprise. (3 pts)</li>
+<li>
+<p>Couches : <code>domain</code> (dataclasses, invariants), <code>application</code> (cas d'usage, orchestration, interfaces), <code>adapters</code> (HTTP, JSONL, Parquet, logs), <code>config</code>, <code>cli</code>.</p>
+<ul>
+<li>Les dépendances pointent vers le domaine</li>
+<li>Le domaine n'importe ni Pydantic, ni pandas, ni HTTP.</li>
+<li>Pydantic est à la frontière, dataclasses dans le domaine, pandas dans la transformation/adaptateur de stockage, HTTP dans un adaptateur.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Tests : unitaire invariant de domaine, unitaire validation d'un JSON invalide :</p>
+<ul>
+<li>Intégration avec JSONL temporaire, faux client HTTP et relecture Parquet</li>
+<li>Sécurité sur un chemin <code>../</code> ou un pickle refusé.</li>
+<li>Simulez les frontières réseau avec un faux client, pas la logique métier</li>
+<li>Utilisez des répertoires temporaires, une horloge fixe et pas de <code>sleep</code> pour garantir le déterminisme.</li>
+<li>(5 pts)</li>
+</ul>
+</li>
+<li>
+<p>Quatre risques et contre-mesures : path traversal → <code>safe_join</code> et refus des chemins hors racine :</p>
+<ul>
+<li>Secret exposé → <code>SecretStr</code>/variables d'environnement et redaction des logs</li>
+<li>Injection shell/SQL → listes d'arguments, requêtes paramétrées</li>
+<li>Désérialisation → JSON/<code>yaml.safe_load</code>, jamais <code>pickle</code> non fiable</li>
+<li>SSRF/TLS → liste d'hôtes autorisés, vérification TLS et timeouts</li>
+<li>Supply chain → lockfile, <code>pip-audit</code>, actions épinglées.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --frozen --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf.</p>
+<ul>
+<li>Reproductibilité : lockfile figé et matrice de versions</li>
+<li>Moindre exposition : permissions <code>contents: read</code>, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks.</li>
+<li>(4 pts)</li>
+</ul>
+</li>
+<li>
+<p>Métriques : taux de rejet, volume traité, durée, fraîcheur, erreurs, latence p95.</p>
+<ul>
+<li>Leviers : profiler CPU/mémoire/I/O, puis optimiser algorithme, traitement par lots, streaming/Parquet et concurrence bornée</li>
+<li>Mesurer avant/après.</li>
+<li>Revue : justesse et cas limites, frontières/types/erreurs, tests, sécurité, exploitabilité.</li>
+<li>Rollback : arrêter/pauser le job, redéployer la version précédente ou republier le manifeste précédent, vérifier volumes, cohérence et SLO avant reprise.</li>
+<li>(3 pts)</li>
+</ul>
+</li>
 </ol>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire commandes, code et configuration</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
   </main>

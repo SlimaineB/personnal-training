@@ -1213,14 +1213,58 @@ gh attestation verify &quot;oci://$IMAGE&quot; --repo acme/app
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Un tag est une référence mutable : son propriétaire (ou un attaquant ayant compromis le dépôt ou le jeton de publication) peut le déplacer vers un autre commit. Seul un SHA complet, ou un lockfile vérifié, fige le code exécuté.</li>
-<li><code>pull_request</code> de fork s'exécute sans secrets et avec un jeton en lecture seule ; <code>pull_request_target</code> s'exécute dans le contexte du dépôt de base, avec accès aux secrets et à un jeton potentiellement en écriture, tout en permettant de référencer le code de la PR.</li>
-<li>Il supprime les permissions par défaut du jeton. Il ne suffit pas car il ne contrôle ni les actions tierces, ni le code exécuté, ni les événements, ni les runners, ni les caches, ni les secrets d'environnement.</li>
-<li>Une PR ou un événement non fiable conduit à exécuter du code attaquant dans un contexte privilégié. Variantes : <code>workflow_run</code> qui télécharge et exécute un artefact de PR ; <code>issue_comment</code> qui exécute le contenu d'un commentaire ; <code>pull_request_target</code> qui installe les dépendances de la PR sans checkout explicite ; script de build modifié par la PR appelé par la release.</li>
-<li>Parce que le contenu du cache est réinjecté dans le job de confiance (modules, binaires, fichiers de config) et peut être exécuté ou chargé sans vérification. Le cache doit être traité comme une entrée non fiable.</li>
-<li><code>job_workflow_ref</code> restreint l'usage du rôle aux workflows d'un dépôt central, ce qui empêche un autre workflow ou dépôt d'assumer le rôle. Le <code>sub</code> immuable (identifiants numériques du propriétaire et du dépôt) empêche qu'un renommage ou transfert de dépôt réutilise une politique existante ; il faut mettre à jour les politiques et vérifier le format pour les dépôts anciens.</li>
-<li>Parce que l'attestation prouve l'origine (workflow, commit, inputs) mais pas l'absence de code malveillant dans les entrées : dépendances compromises, cache empoisonné, script de build détourné produisent une attestation valide. Il faut vérifier le contenu (SBOM, scan, revue du diff), la politique du workflow et l'identité du signataire.</li>
-<li>Pour que le code de build non fiable n'ait pas accès aux identités de publication et que le job de publication n'exécute pas de code arbitraire. L'artefact qui les relie reste une donnée non fiable : scannez-le avant publication, transportez-le dans une frontière de confiance, référencez-le par digest et vérifiez sa signature/provenance.</li>
+<li>
+<p>Un tag est une référence mutable : son propriétaire (ou un attaquant ayant compromis le dépôt ou le jeton de publication) peut le déplacer vers un autre commit.</p>
+<ul>
+<li>Seul un SHA complet, ou un lockfile vérifié, fige le code exécuté.</li>
+</ul>
+</li>
+<li>
+<p><code>pull_request</code> de fork s'exécute sans secrets et avec un jeton en lecture seule :</p>
+<ul>
+<li><code>pull_request_target</code> s'exécute dans le contexte du dépôt de base, avec accès aux secrets et à un jeton potentiellement en écriture, tout en permettant de référencer le code de la PR.</li>
+</ul>
+</li>
+<li>
+<p>Il supprime les permissions par défaut du jeton.</p>
+<ul>
+<li>Il ne suffit pas car il ne contrôle ni les actions tierces, ni le code exécuté, ni les événements, ni les runners, ni les caches, ni les secrets d'environnement.</li>
+</ul>
+</li>
+<li>
+<p>Une PR ou un événement non fiable conduit à exécuter du code attaquant dans un contexte privilégié.</p>
+<ul>
+<li>Variantes : <code>workflow_run</code> qui télécharge et exécute un artefact de PR</li>
+<li><code>issue_comment</code> qui exécute le contenu d'un commentaire</li>
+<li><code>pull_request_target</code> qui installe les dépendances de la PR sans checkout explicite</li>
+<li>Script de build modifié par la PR appelé par la release.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le contenu du cache est réinjecté dans le job de confiance (modules, binaires, fichiers de config) et peut être exécuté ou chargé sans vérification.</p>
+<ul>
+<li>Le cache doit être traité comme une entrée non fiable.</li>
+</ul>
+</li>
+<li>
+<p><code>job_workflow_ref</code> restreint l'usage du rôle aux workflows d'un dépôt central, ce qui empêche un autre workflow ou dépôt d'assumer le rôle.</p>
+<ul>
+<li>Le <code>sub</code> immuable (identifiants numériques du propriétaire et du dépôt) empêche qu'un renommage ou transfert de dépôt réutilise une politique existante</li>
+<li>Il faut mettre à jour les politiques et vérifier le format pour les dépôts anciens.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'attestation prouve l'origine (workflow, commit, inputs) mais pas l'absence de code malveillant dans les entrées : dépendances compromises, cache empoisonné, script de build détourné produisent une attestation valide.</p>
+<ul>
+<li>Il faut vérifier le contenu (SBOM, scan, revue du diff), la politique du workflow et l'identité du signataire.</li>
+</ul>
+</li>
+<li>
+<p>Pour que le code de build non fiable n'ait pas accès aux identités de publication et que le job de publication n'exécute pas de code arbitraire.</p>
+<ul>
+<li>L'artefact qui les relie reste une donnée non fiable : scannez-le avant publication, transportez-le dans une frontière de confiance, référencez-le par digest et vérifiez sa signature/provenance.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

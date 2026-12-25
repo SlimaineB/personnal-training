@@ -183,12 +183,23 @@ La chaîne `x = x * ... + 1` est dépendante : chaque itération attend le résu
 
 **Éléments de réponse**
 
-1. Une mauvaise prédiction vide le pipeline et coûte de l'ordre de 15 à 25 cycles ; si la branche est aléatoire et que le calcul évité est court, le misprediction coûte plus que le calcul.
-2. Le CPU attend des données ou des ports d'exécution : c'est fréquent dans les parseurs, carnets d'ordres et accès aux grosses structures ; les cache/TLB misses et la bande passante mémoire dominent.
-3. Parce que la numérotation logique est arbitraire et que SMT expose deux threads logiques par cœur physique ; deux threads frères se disputent L1/L2 et les ports.
+1. Une mauvaise prédiction vide le pipeline et coûte de l'ordre de 15 à 25 cycles :
+    - Si la branche est aléatoire et que le calcul évité est court, le misprediction coûte plus que le calcul.
+
+2. Le CPU attend des données ou des ports d'exécution : c'est fréquent dans les parseurs, carnets d'ordres et accès aux grosses structures :
+    - Les cache/TLB misses et la bande passante mémoire dominent.
+
+3. Parce que la numérotation logique est arbitraire et que SMT expose deux threads logiques par cœur physique :
+    - Deux threads frères se disputent L1/L2 et les ports.
+
 4. Si le code plus long a moins de dépendances, moins de branches mal prédites, moins de cache misses ou un meilleur parallélisme, il consomme moins de cycles réels que le code court mais bloqué sur une chaîne de dépendances ou un accès mémoire.
-5. Parce que le serveur reste exposé à du code tiers, aux données externes et aux futures failles, et que des exigences de sécurité, de conformité ou de colocation peuvent s'appliquer ; il faut une décision de risque documentée et des compensations.
-6. Par exemple C-states profonds, turbo/power caps, SMT, ASPM ou SMI/IPMI ; vérifier avec `turbostat`, `cpupower idle-info`, les logs de fréquence, et des benchmarks de réveil/jitter.
+
+5. Parce que le serveur reste exposé à du code tiers, aux données externes et aux futures failles, et que des exigences de sécurité, de conformité ou de colocation peuvent s'appliquer
+    - Il faut une décision de risque documentée et des compensations.
+
+6. Par exemple C-states profonds, turbo/power caps, SMT, ASPM ou SMI/IPMI :
+    - Vérifier avec `turbostat`, `cpupower idle-info`, les logs de fréquence, et des benchmarks de réveil/jitter.
+
 
 > **À retenir**
 > - La latence se joue sur les **dépendances, branches, accès mémoire et topologie**, pas sur le seul nombre d'instructions.

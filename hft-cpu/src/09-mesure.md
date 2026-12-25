@@ -196,12 +196,23 @@ Le profil doit concentrer les échantillons sur l'accès `acc += p[...]` et ses 
 
 **Éléments de réponse**
 
-1. Parce que la queue de distribution (p99, p99.9, max) détermine l'expérience et le risque ; une moyenne basse peut cacher des pics coûteux ou des événements manqués.
-2. C'est le biais qui consiste à ne mesurer que les événements traités à temps et à ignorer les retards : on sous-estime la queue. On corrige en horodatant l'arrivée prévue et la sortie réelle, en comptant les événements en retard/manqués et en incluant leur latence.
-3. Pour un diagnostic macro et des ratios agrégés (IPC, misses, context switches, migrations) sans vouloir l'attribution par fonction ; `perf record` est préférable pour trouver où le temps est passé.
-4. Parce que chaque appel système intercepté est ralenti et génère des événements, ce qui dégrade fortement le chemin critique et peut créer les problèmes observés ; on l'utilise ponctuellement, avec un résumé ou sur un banc.
+1. Parce que la queue de distribution (p99, p99.9, max) détermine l'expérience et le risque :
+    - Une moyenne basse peut cacher des pics coûteux ou des événements manqués.
+
+2. C'est le biais qui consiste à ne mesurer que les événements traités à temps et à ignorer les retards : on sous-estime la queue.
+    - On corrige en horodatant l'arrivée prévue et la sortie réelle, en comptant les événements en retard/manqués et en incluant leur latence.
+
+3. Pour un diagnostic macro et des ratios agrégés (IPC, misses, context switches, migrations) sans vouloir l'attribution par fonction :
+    - `perf record` est préférable pour trouver où le temps est passé.
+
+4. Parce que chaque appel système intercepté est ralenti et génère des événements, ce qui dégrade fortement le chemin critique et peut créer les problèmes observés
+    - On l'utilise ponctuellement, avec un résumé ou sur un banc.
+
 5. En corrélant la latence avec les compteurs : CPU saturé, run queue, context switches, attentes de verrou/futex, I/O (`iowait`, PSI I/O), réseau (pertes, retransmissions, bufferbloat), et le tracing sched/block/net.
-6. Parce qu'on ne peut pas attribuer l'effet à l'un ou l'autre paramètre ; il faut modifier une variable à la fois et randomiser l'ordre des essais.
+
+6. Parce qu'on ne peut pas attribuer l'effet à l'un ou l'autre paramètre :
+    - Il faut modifier une variable à la fois et randomiser l'ordre des essais.
+
 
 > **À retenir**
 > - **Une question, une métrique, une charge représentative** : la queue et la stabilité avant la moyenne.

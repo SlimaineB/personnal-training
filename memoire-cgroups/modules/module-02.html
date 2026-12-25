@@ -756,11 +756,35 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que <code>mmap</code> crée seulement un mapping virtuel ; les pages sont lues à la demande lors des défauts de page (sauf <code>MAP_POPULATE</code>, et encore, sans garantie de non-éviction ultérieure).</li>
-<li><code>write</code> copie les données dans le page cache et marque les pages sales ; <code>fsync</code> force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.</li>
-<li>Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression ; un secret en <code>/dev/shm</code> peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (<code>mlock</code>, <code>memfd_secret</code>, swap chiffré).</li>
-<li><code>MADV_DONTNEED</code> sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) ; sur fichier, il réduit la résidence sans supprimer le page cache ; <code>MADV_FREE</code> marque les pages anonymes libérables paresseusement (contenu non garanti après pression) ; <code>posix_fadvise(DONTNEED)</code> libère le cache d'un fichier après usage (indice, pas garanti).</li>
-<li>Parce qu'il détruit les caches utiles, ne libère pas les pages sales, fausse les mesures de performance, peut créer des pics et n'adresse pas la cause de la pression mémoire.</li>
+<li>
+<p>Parce que <code>mmap</code> crée seulement un mapping virtuel :</p>
+<ul>
+<li>Les pages sont lues à la demande lors des défauts de page (sauf <code>MAP_POPULATE</code>, et encore, sans garantie de non-éviction ultérieure).</li>
+</ul>
+</li>
+<li>
+<p><code>write</code> copie les données dans le page cache et marque les pages sales :</p>
+<ul>
+<li><code>fsync</code> force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.</li>
+</ul>
+</li>
+<li>
+<p>Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression :</p>
+<ul>
+<li>Un secret en <code>/dev/shm</code> peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (<code>mlock</code>, <code>memfd_secret</code>, swap chiffré).</li>
+</ul>
+</li>
+<li>
+<p><code>MADV_DONTNEED</code> sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) :</p>
+<ul>
+<li>Sur fichier, il réduit la résidence sans supprimer le page cache</li>
+<li><code>MADV_FREE</code> marque les pages anonymes libérables paresseusement (contenu non garanti après pression)</li>
+<li><code>posix_fadvise(DONTNEED)</code> libère le cache d'un fichier après usage (indice, pas garanti).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il détruit les caches utiles, ne libère pas les pages sales, fausse les mesures de performance, peut créer des pics et n'adresse pas la cause de la pression mémoire.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

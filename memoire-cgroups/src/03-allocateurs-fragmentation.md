@@ -215,11 +215,22 @@ sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 
 **Éléments de réponse**
 
-1. Parce que l'allocateur garde des arènes/bins pour réutiliser la mémoire, ou que `munmap` n'est pas appelé ; le RSS reste élevé même si la mémoire est libre pour le processus.
-2. La première concerne les blocs gérés par l'allocateur (interne/externe) ; la seconde concerne l'incapacité du noyau à trouver des pages physiques contiguës d'un ordre donné, même avec de la mémoire libre fragmentée.
-3. Parce que l'allocation de 2 Mo peut exiger une compaction synchrone, `khugepaged`, ou être scindée/reformée, ce qui introduit des blocages et de la variabilité ; en conteneur, la limite et la fragmentation aggravent le phénomène.
-4. Parce que le pool est pré-réservé et fixe ; sans pages libres de la bonne taille, `mmap` échoue (ou recourt à l'overcommit si activé). On le dimensionne selon le pic d'usage, par nœud, avec une marge, et on surveille `HugePages_Free`.
-5. Parce que `mlock` empêche le swap/l'expulsion mais les pages restent comptées dans la limite du cgroup et dans la mémoire du nœud ; si la limite est dépassée, l'OOM cgroup peut tuer le processus (et des pages verrouillées ne sont pas récupérables).
+1. Parce que l'allocateur garde des arènes/bins pour réutiliser la mémoire, ou que `munmap` n'est pas appelé :
+    - Le RSS reste élevé même si la mémoire est libre pour le processus.
+
+2. La première concerne les blocs gérés par l'allocateur (interne/externe) :
+    - La seconde concerne l'incapacité du noyau à trouver des pages physiques contiguës d'un ordre donné, même avec de la mémoire libre fragmentée.
+
+3. Parce que l'allocation de 2 Mo peut exiger une compaction synchrone, `khugepaged`, ou être scindée/reformée, ce qui introduit des blocages et de la variabilité
+    - En conteneur, la limite et la fragmentation aggravent le phénomène.
+
+4. Parce que le pool est pré-réservé et fixe :
+    - Sans pages libres de la bonne taille, `mmap` échoue (ou recourt à l'overcommit si activé).
+    - On le dimensionne selon le pic d'usage, par nœud, avec une marge, et on surveille `HugePages_Free`.
+
+5. Parce que `mlock` empêche le swap/l'expulsion mais les pages restent comptées dans la limite du cgroup et dans la mémoire du nœud :
+    - Si la limite est dépassée, l'OOM cgroup peut tuer le processus (et des pages verrouillées ne sont pas récupérables).
+
 
 > **À retenir**
 > - **Allocation = arènes, mmap, slab** : le RSS apparent ne dit pas tout ; libérez et réglez selon votre charge.

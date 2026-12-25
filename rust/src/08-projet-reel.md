@@ -249,11 +249,23 @@ La taille de la revue compte : au-delà de quelques centaines de lignes, l'atten
 
 **Éléments de réponse**
 
-1. Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure ; les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux. Les adaptateurs traduisent les entrées/sorties.
-2. Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant. Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.
-3. Parce que les dépendances d'une crate `core` sans I/O sont plus petites et plus faciles à auditer ; les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations ; la crate `unsafe`/FFI peut être isolée et testée séparément.
-4. Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si `unsafe` ; parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.
-5. Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un `cargo audit` ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les `build.rs` malveillants ou l'absence de limites ; Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.
+1. Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure :
+    - Les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux.
+    - Les adaptateurs traduisent les entrées/sorties.
+
+2. Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant.
+    - Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.
+
+3. Parce que les dépendances d'une crate `core` sans I/O sont plus petites et plus faciles à auditer :
+    - Les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations
+    - La crate `unsafe`/FFI peut être isolée et testée séparément.
+
+4. Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si `unsafe`
+    - Parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.
+
+5. Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un `cargo audit` ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les `build.rs` malveillants ou l'absence de limites
+    - Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.
+
 
 > **À retenir**
 > - **Domaine au centre, adaptateurs autour, dépendances minimales et verrouillées.**

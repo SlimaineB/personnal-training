@@ -288,11 +288,21 @@ Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open sour
 
 **Éléments de réponse**
 
-1. Parce qu'il fixe les versions exactes des dépendances transitives, assurant des builds reproductibles et évitant qu'une mise à jour surprenante introduise une régression ou une vulnérabilité ; `--locked` échoue si le lock n'est pas à jour ou si Cargo devrait le modifier, garantissant que la CI teste exactement les versions verrouillées.
-2. Parce qu'il s'exécute à la compilation avec les droits de l'utilisateur/CI et peut exécuter du code arbitraire, lire des secrets, écrire des fichiers, accéder au réseau ; limitez les dépendances qui en contiennent, auditez-les, isolez la CI, minimisez les secrets et utilisez des environnements éphémères.
-3. Parce qu'il ne connaît que les avis publiés dans la base RustSec ; une vulnérabilité non encore signalée, une crate malveillante, un bug logique, un `unsafe` incorrect ou une mauvaise configuration ne sont pas détectés.
-4. Parce que la crypto est facile à mal implémenter (nonces, padding, constant-time, aléa, side-channels) et que les erreurs sont souvent invisibles ; utilisez des bibliothèques éprouvées, vérifiez les versions/avis, l'usage correct des API (AEAD, RNG cryptographique, gestion des nonces/clés), les tests et la documentation.
-5. Parce qu'une entrée peut demander des allocations énormes, une récursion profonde, des structures complexes ou un temps de calcul excessif ; limitez les tailles/profondeur, utilisez des lecteurs bornés, validez avant d'allouer, configurez des timeouts et des limites de ressources, testez avec fuzzing.
+1. Parce qu'il fixe les versions exactes des dépendances transitives, assurant des builds reproductibles et évitant qu'une mise à jour surprenante introduise une régression ou une vulnérabilité
+    - `--locked` échoue si le lock n'est pas à jour ou si Cargo devrait le modifier, garantissant que la CI teste exactement les versions verrouillées.
+
+2. Parce qu'il s'exécute à la compilation avec les droits de l'utilisateur/CI et peut exécuter du code arbitraire, lire des secrets, écrire des fichiers, accéder au réseau
+    - Limitez les dépendances qui en contiennent, auditez-les, isolez la CI, minimisez les secrets et utilisez des environnements éphémères.
+
+3. Parce qu'il ne connaît que les avis publiés dans la base RustSec :
+    - Une vulnérabilité non encore signalée, une crate malveillante, un bug logique, un `unsafe` incorrect ou une mauvaise configuration ne sont pas détectés.
+
+4. Parce que la crypto est facile à mal implémenter (nonces, padding, constant-time, aléa, side-channels) et que les erreurs sont souvent invisibles
+    - Utilisez des bibliothèques éprouvées, vérifiez les versions/avis, l'usage correct des API (AEAD, RNG cryptographique, gestion des nonces/clés), les tests et la documentation.
+
+5. Parce qu'une entrée peut demander des allocations énormes, une récursion profonde, des structures complexes ou un temps de calcul excessif :
+    - Limitez les tailles/profondeur, utilisez des lecteurs bornés, validez avant d'allouer, configurez des timeouts et des limites de ressources, testez avec fuzzing.
+
 
 > **À retenir**
 > - **La sûreté mémoire de Rust ne protège pas des dépendances, de la logique, des secrets ni de la chaîne de build.**

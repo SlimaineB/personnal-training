@@ -1,18 +1,21 @@
 # Avant-propos — mode d'emploi
 
-Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui écrivent déjà du Python et veulent passer d'un code « qui marche » à un **projet maintenable, typé, testé, packagé, sécurisé et reproductible**. Il met l'accent sur les bonnes pratiques de développement modernes : projet `uv`, typage statique, dataclasses, validation de frontières avec **Pydantic v2**, manipulation de données avec **pandas** (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.
+Ce cours s'adresse aux développeurs, data engineers, SRE/DevOps et ingénieurs backend qui veulent passer d'un code « qui marche » à un **projet maintenable, typé, testé, packagé, sécurisé et reproductible**. Il met l'accent sur les bonnes pratiques de développement modernes : projet `uv`, typage statique, dataclasses, validation de frontières avec **Pydantic v2**, manipulation de données avec **pandas** (et alternatives comme Polars ou DuckDB), structure de code, gestion d'erreurs, configuration, tests, qualité, CI/CD, sécurité de la chaîne d'outils et performance.
+
+Si vous découvrez Python, commencez par le chapitre **Les bases de Python — premiers pas** placé juste après cet avant-propos : il couvre l'exécution d'un script, les types, les collections, les fonctions, les modules, les erreurs, les fichiers et les classes avec des exercices corrigés. Vous pouvez ensuite enchaîner sur le module 1 sans prérequis de syntaxe implicite. Si vous écrivez déjà du Python, parcourez rapidement ce chapitre pour vérifier les pièges (mutabilité, valeurs par défaut, encodage, exceptions) puis attaquez directement le module 1.
 
 Le fil rouge est un **projet de traitement de commandes** : des fichiers et événements JSON arrivent de plusieurs sources, doivent être validés, transformés, agrégés, stockés au format Parquet et exposés via une CLI. Chaque module ajoute une couche de qualité et explique pourquoi elle existe, quels pièges elle évite et comment la vérifier. Les exemples sont exécutables avec Python 3.10 ou plus récent ; les recommandations visent Python 3.12/3.13 et les versions actuelles de l'écosystème (Pydantic 2.x, pandas 2.x, uv 0.7+). Vérifiez toujours la documentation de votre version.
 
 > **Avertissement**
 > Les commandes de ce cours créent des environnements virtuels, téléchargent des dépendances, modifient des fichiers de projet, exécutent des tests et parfois des conteneurs. Travaillez dans un dépôt de formation, lisez un `pyproject.toml` avant de l'exécuter, épinglez vos dépendances avec un fichier de verrouillage et n'installez jamais un paquet sur un interpréteur système de production. Les exemples de sécurité offensifs sont limités aux tests locaux et à des données fictives.
 
-**Durée** : environ 40 heures de contenu structuré, TP inclus, plus 2 heures d'examen blanc. **Niveau** : intermédiaire à avancé. **Prérequis** : syntaxe Python, fonctions, classes, modules, exceptions, ligne de commande, notions de JSON et de SQL, et un peu de Git. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.
+**Durée** : environ 40 heures de contenu structuré, TP inclus, plus 6 à 8 heures pour les préliminaires si vous débutez, plus 2 heures d'examen blanc. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de Python si vous suivez le chapitre « Les bases de Python » ; sinon, syntaxe Python, fonctions, classes, modules et exceptions. Dans les deux cas, savoir utiliser la ligne de commande et Git, et avoir des notions de JSON et de SQL, est utile. Aucune expérience préalable de Pydantic, d'uv ou de pandas avancé n'est nécessaire.
 
 ## Parcours et travaux pratiques
 
 | Module | Contenu | TP / atelier |
 |---|---|---|
+| **Préliminaires — Les bases de Python** | Interpréteur, variables et types, chaînes, collections, conditions, boucles, fonctions, modules, import, erreurs, fichiers/JSON, classes, pièges et exercices corrigés | Exercices guidés et corrigés |
 | **1 — Projet Python moderne et uv** | Environnements, `pyproject.toml`, `uv init/add/sync/lock/run`, groupes de dépendances, workspaces, scripts, build, outillage | TP 1 : initialiser un projet uv et une CLI minimale |
 | **2 — Typage statique et contrats** | Annotations, `Optional`/`Union`, génériques, `Protocol`, `TypedDict`, `Literal`, `Annotated`, `NewType`, mypy/pyright, frontières | TP 2 : contrats typés et protocoles |
 | **3 — Dataclasses et modèles de domaine** | `@dataclass`, `frozen`, `slots`, `kw_only`, `field`, `__post_init__`, invariants, immutabilité, comparaison avec Pydantic | TP 3 : domaine commande et lignes de commande |

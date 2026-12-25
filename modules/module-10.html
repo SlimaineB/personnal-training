@@ -1025,14 +1025,52 @@ Un fabricant qui publie un SBOM incomplet ou un VEX <code>not_affected</code> no
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident. L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.</li>
-<li>Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave ; signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.</li>
-<li>NIS2 : 24 h / 72 h / 1 mois (rapport final). CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave). DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.</li>
-<li>Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API). Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.</li>
-<li>Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.</li>
-<li>Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi). La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.</li>
-<li>Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services. Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.</li>
-<li>Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis. Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.</li>
+<li>
+<p>Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident.</p>
+<ul>
+<li>L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.</li>
+</ul>
+</li>
+<li>
+<p>Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave</p>
+<ul>
+<li>Signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.</li>
+</ul>
+</li>
+<li>
+<p>NIS2 : 24 h / 72 h / 1 mois (rapport final).</p>
+<ul>
+<li>CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave).</li>
+<li>DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.</li>
+</ul>
+</li>
+<li>
+<p>Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API).</p>
+<ul>
+<li>Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.</li>
+</ul>
+</li>
+<li>
+<p>Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.</p>
+</li>
+<li>
+<p>Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi).</p>
+<ul>
+<li>La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services.</p>
+<ul>
+<li>Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis.</p>
+<ul>
+<li>Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

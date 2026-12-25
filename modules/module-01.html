@@ -1253,14 +1253,54 @@ Un modèle de menace qui tient sur 12 pages ne sera pas relu. Tenez-le sur une p
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu. La revue vérifie le code, pas l'intégrité de la transformation code → artefact.</li>
-<li>Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance. Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.</li>
-<li>Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version. Le SHA complet est immuable.</li>
-<li>SLSA garantit des propriétés sur le processus de build et la provenance ; il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.</li>
-<li>CVSS mesure la gravité théorique ; EPSS la probabilité d'exploitation à 30 jours ; KEV l'exploitation active observée. Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée ; CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.</li>
-<li>Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.</li>
-<li>Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs. Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.</li>
-<li>Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster. La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.</li>
+<li>
+<p>Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu.</p>
+<ul>
+<li>La revue vérifie le code, pas l'intégrité de la transformation code → artefact.</li>
+</ul>
+</li>
+<li>
+<p>Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance.</p>
+<ul>
+<li>Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version.</p>
+<ul>
+<li>Le SHA complet est immuable.</li>
+</ul>
+</li>
+<li>
+<p>SLSA garantit des propriétés sur le processus de build et la provenance :</p>
+<ul>
+<li>Il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.</li>
+</ul>
+</li>
+<li>
+<p>CVSS mesure la gravité théorique :</p>
+<ul>
+<li>EPSS la probabilité d'exploitation à 30 jours</li>
+<li>KEV l'exploitation active observée.</li>
+<li>Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée</li>
+<li>CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.</li>
+</ul>
+</li>
+<li>
+<p>Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.</p>
+</li>
+<li>
+<p>Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs.</p>
+<ul>
+<li>Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.</li>
+</ul>
+</li>
+<li>
+<p>Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster.</p>
+<ul>
+<li>La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

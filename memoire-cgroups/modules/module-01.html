@@ -740,11 +740,36 @@ rm -f /dev/shm/memdemo /tmp/memdemo.bin
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que les pages partagées (page cache, shmem) sont comptées dans le RSS de chaque processus qui les mappe ; PSS divise par le nombre de mappeurs et USS ne retient que le privé.</li>
-<li>Dans le cgroup qui a alloué/créé la page shmem (premier écrivain/allocateur), et elle apparaît aussi dans le RSS des processus qui la mappent ; son éviction/reclaim suit les règles shmem/swap.</li>
-<li>Parce que <code>buff/cache</code> contient du page cache récupérable et du slab récupérable ; <code>MemAvailable</code> estime ce qui peut être récupéré sans swapper.</li>
-<li>Il accepte presque toutes les réservations virtuelles ; les pages physiques sont allouées au fault, ce qui peut provoquer un OOM imprévu si la charge réelle dépasse la RAM (ou un échec d'allocation plus tard).</li>
-<li>Parce qu'il peut être tué par un OOM de cgroup, par un <code>SIGKILL</code> explicite, ou ne pas être éligible selon le contexte ; et protéger un processus trop gourmand peut faire tuer les autres.</li>
+<li>
+<p>Parce que les pages partagées (page cache, shmem) sont comptées dans le RSS de chaque processus qui les mappe :</p>
+<ul>
+<li>PSS divise par le nombre de mappeurs et USS ne retient que le privé.</li>
+</ul>
+</li>
+<li>
+<p>Dans le cgroup qui a alloué/créé la page shmem (premier écrivain/allocateur), et elle apparaît aussi dans le RSS des processus qui la mappent</p>
+<ul>
+<li>Son éviction/reclaim suit les règles shmem/swap.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>buff/cache</code> contient du page cache récupérable et du slab récupérable :</p>
+<ul>
+<li><code>MemAvailable</code> estime ce qui peut être récupéré sans swapper.</li>
+</ul>
+</li>
+<li>
+<p>Il accepte presque toutes les réservations virtuelles :</p>
+<ul>
+<li>Les pages physiques sont allouées au fault, ce qui peut provoquer un OOM imprévu si la charge réelle dépasse la RAM (ou un échec d'allocation plus tard).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il peut être tué par un OOM de cgroup, par un <code>SIGKILL</code> explicite, ou ne pas être éligible selon le contexte :</p>
+<ul>
+<li>Et protéger un processus trop gourmand peut faire tuer les autres.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

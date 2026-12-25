@@ -59,16 +59,42 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 
 ### Partie 1 — Questions
 
-1. `hostNetwork` partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports. En `restricted`, il est interdit ; une exception doit être justifiée et isolée.
-2. `Role` est limité à un namespace ; `ClusterRole` définit des permissions valables au niveau cluster ou réutilisables. Un `RoleBinding` peut référencer un `ClusterRole` et n'accorder ses permissions que dans le namespace du RoleBinding ; un `ClusterRoleBinding` accorde partout. Les ressources cluster-scoped (Nodes, CRD, PV) ne sont pas limitées par un RoleBinding.
-3. Sans jeton monté, un attaquant qui obtient un accès au conteneur ne récupère pas directement un jeton de ServiceAccount pour appeler l'API ; le Pod n'en a pas besoin s'il n'appelle pas l'API. Si le Pod doit appeler l'API, montez un jeton de durée courte et un SA aux droits minimaux.
-4. `EncryptionConfiguration` chiffre les ressources au repos dans etcd (dont les Secrets) selon les clés configurées. Il ne protège pas les accès autorisés via l'API, les Secrets montés dans les Pods, les journaux qui les divulgueraient, les sauvegardes non chiffrées, ni les accès directs à etcd avec les certificats/clés.
-5. Un Secret immutable ne peut pas être modifié par erreur ou par un attaquant ayant un accès limité ; mais il faut le supprimer/recréer ou changer de nom pour le mettre à jour, et organiser la rotation et le redéploiement des consommateurs.
-6. Le deny par défaut bloque tout egress, y compris les requêtes DNS des Pods vers CoreDNS (port 53 UDP/TCP), donc les noms ne se résolvent plus. Ajouter une politique egress autorisant 53 vers les Pods `kube-dns` de `kube-system`, puis vérifier `getent`/`dig` et les autres flux nécessaires.
-7. `RuntimeDefault` applique le profil seccomp par défaut du runtime, qui filtre les appels système dangereux et est portable. `Unconfined` n'applique aucun filtre seccomp, augmentant la surface d'attaque du noyau.
-8. Vérifier la source et la réputation de l'image, l'utilisateur (non-root), les paquets et la taille, la présence d'un digest, la signature et l'identité du signataire, la SBOM et les vulnérabilités, le registre et le pull policy. La scanner avec Trivy/Grype et l'analyser avec KubeLinter/Kubesec avant de l'admettre.
-9. L'audit de l'apiserver journalise les appels API (qui, quoi, quand, résultat), pas les appels système à l'intérieur des conteneurs, les processus, les fichiers ou les connexions réseau internes. Falco observe le runtime et détecte des comportements (shell, écriture, réseau) que l'audit ne voit pas ; inversement, l'audit voit les actions API que Falco ne couvre pas.
-10. Un attaquant peut créer des objets persistants (DaemonSet, CronJob, webhook, rôles, secrets) ou modifier l'audit/Falco pour rester et effacer ses traces. Vérifier les objets récemment créés et les webhooks empêche de supprimer le Pod tout en laissant la porte d'entrée ouverte.
+1. `hostNetwork` partage la pile réseau et les ports du nœud : le Pod peut écouter sur des ports de l'hôte, joindre les métadonnées et les services locaux, contourner certaines NetworkPolicy (selon CNI), et entre en conflit de ports.
+    - En `restricted`, il est interdit
+    - Une exception doit être justifiée et isolée.
+
+2. `Role` est limité à un namespace :
+    - `ClusterRole` définit des permissions valables au niveau cluster ou réutilisables.
+    - Un `RoleBinding` peut référencer un `ClusterRole` et n'accorder ses permissions que dans le namespace du RoleBinding
+    - Un `ClusterRoleBinding` accorde partout.
+    - Les ressources cluster-scoped (Nodes, CRD, PV) ne sont pas limitées par un RoleBinding.
+
+3. Sans jeton monté, un attaquant qui obtient un accès au conteneur ne récupère pas directement un jeton de ServiceAccount pour appeler l'API :
+    - Le Pod n'en a pas besoin s'il n'appelle pas l'API.
+    - Si le Pod doit appeler l'API, montez un jeton de durée courte et un SA aux droits minimaux.
+
+4. `EncryptionConfiguration` chiffre les ressources au repos dans etcd (dont les Secrets) selon les clés configurées.
+    - Il ne protège pas les accès autorisés via l'API, les Secrets montés dans les Pods, les journaux qui les divulgueraient, les sauvegardes non chiffrées, ni les accès directs à etcd avec les certificats/clés.
+
+5. Un Secret immutable ne peut pas être modifié par erreur ou par un attaquant ayant un accès limité :
+    - Mais il faut le supprimer/recréer ou changer de nom pour le mettre à jour, et organiser la rotation et le redéploiement des consommateurs.
+
+6. Le deny par défaut bloque tout egress, y compris les requêtes DNS des Pods vers CoreDNS (port 53 UDP/TCP), donc les noms ne se résolvent plus.
+    - Ajouter une politique egress autorisant 53 vers les Pods `kube-dns` de `kube-system`, puis vérifier `getent`/`dig` et les autres flux nécessaires.
+
+7. `RuntimeDefault` applique le profil seccomp par défaut du runtime, qui filtre les appels système dangereux et est portable.
+    - `Unconfined` n'applique aucun filtre seccomp, augmentant la surface d'attaque du noyau.
+
+8. Vérifier la source et la réputation de l'image, l'utilisateur (non-root), les paquets et la taille, la présence d'un digest, la signature et l'identité du signataire, la SBOM et les vulnérabilités, le registre et le pull policy.
+    - La scanner avec Trivy/Grype et l'analyser avec KubeLinter/Kubesec avant de l'admettre.
+
+9. L'audit de l'apiserver journalise les appels API (qui, quoi, quand, résultat), pas les appels système à l'intérieur des conteneurs, les processus, les fichiers ou les connexions réseau internes.
+    - Falco observe le runtime et détecte des comportements (shell, écriture, réseau) que l'audit ne voit pas
+    - Inversement, l'audit voit les actions API que Falco ne couvre pas.
+
+10. Un attaquant peut créer des objets persistants (DaemonSet, CronJob, webhook, rôles, secrets) ou modifier l'audit/Falco pour rester et effacer ses traces.
+    - Vérifier les objets récemment créés et les webhooks empêche de supprimer le Pod tout en laissant la porte d'entrée ouverte.
+
 
 ### Partie 2 — Exercices
 
@@ -96,12 +122,40 @@ Les corrigés proposent une démarche et des commandes représentatives. Les nom
 
 **Cas A**
 
-1. Périmètre : Pod `front`, ServiceAccount `default` (jeton monté), nœud (CPU saturé, possible évasion/conteneur privilégié), image `front:latest` (Docker Hub), autres charges sur le nœud, secrets accessibles. À vérifier avant suppression : DaemonSets/CronJobs/webhooks/CRD créés récemment, Roles/RoleBindings/ClusterRoleBindings, Secrets/ConfigMaps, journaux d'audit et Falco, accès au socket/runtime, état du nœud (processus, unités systemd, clés SSH, binaires modifiés), NetworkPolicy et images.
-2. Collecte/confinement : `kubectl get pod -o yaml`, `describe`, événements, logs ; `exec` pour `ps auxf`, `ss -lntup`, fichiers récents, `id`, `cat /proc/self/status` ; copier l'audit et les logs Falco ; `tcpdump` sur l'IP du Pod ; `crictl inspect/logs` ; snapshot du volume/disque si possible. Confiner par NetworkPolicy deny (garder DNS si nécessaire pour l'enquête), `cordon` le nœud et retirer-le du load balancer ; ne pas supprimer le Pod tout de suite.
-3. Éradication : reconstruire le nœud ou le recréer (ne pas faire confiance à un nœud potentiellement compromis) ; supprimer les charges et objets persistants identifiés ; révoquer/rotationner les tokens du SA `default`, les Secrets et clés accessibles ; reconstruire l'image depuis une source saine, la scanner, la signer, épingler par digest ; supprimer `default` token mount ; appliquer PSS, admission, deny réseau, Falco, audit et alertes ; examiner comment l'accès a été obtenu.
+1. Périmètre : Pod `front`, ServiceAccount `default` (jeton monté), nœud (CPU saturé, possible évasion/conteneur privilégié), image `front:latest` (Docker Hub), autres charges sur le nœud, secrets accessibles.
+    - À vérifier avant suppression : DaemonSets/CronJobs/webhooks/CRD créés récemment, Roles/RoleBindings/ClusterRoleBindings, Secrets/ConfigMaps, journaux d'audit et Falco, accès au socket/runtime, état du nœud (processus, unités systemd, clés SSH, binaires modifiés), NetworkPolicy et images.
+
+2. Collecte/confinement : `kubectl get pod -o yaml`, `describe`, événements, logs :
+    - `exec` pour `ps auxf`, `ss -lntup`, fichiers récents, `id`, `cat /proc/self/status`
+    - Copier l'audit et les logs Falco
+    - `tcpdump` sur l'IP du Pod
+    - `crictl inspect/logs`
+    - Snapshot du volume/disque si possible.
+    - Confiner par NetworkPolicy deny (garder DNS si nécessaire pour l'enquête), `cordon` le nœud et retirer-le du load balancer
+    - Ne pas supprimer le Pod tout de suite.
+
+3. Éradication : reconstruire le nœud ou le recréer (ne pas faire confiance à un nœud potentiellement compromis) :
+    - Supprimer les charges et objets persistants identifiés
+    - Révoquer/rotationner les tokens du SA `default`, les Secrets et clés accessibles
+    - Reconstruire l'image depuis une source saine, la scanner, la signer, épingler par digest
+    - Supprimer `default` token mount
+    - Appliquer PSS, admission, deny réseau, Falco, audit et alertes
+    - Examiner comment l'accès a été obtenu.
+
 
 **Cas B**
 
-1. L'apiserver ne démarre pas : `hostPath` pointe vers un répertoire qui ne contient pas la politique ou le volume n'est pas monté au bon endroit ; les flags peuvent aussi être invalides. `kubectl` échoue car l'API est indisponible. Accéder aux logs par `crictl ps -a`/`crictl logs <id>` sur le nœud du plan de contrôle, `journalctl -u kubelet`, logs du conteneur apiserver si visible, et examiner le manifeste statique. Vérifier aussi l'espace disque et les permissions du fichier.
-2. Corriger le `hostPath` (ou déplacer la politique dans le répertoire monté), vérifier que le fichier est lisible par le conteneur, que le volume est monté sur `/etc/kubernetes/audit` et que les flags pointent vers ce chemin. Kubelet recrée le conteneur après modification ; vérifier `crictl ps`, `kubectl get --raw=/readyz` et les logs. Ne pas réinitialiser le cluster.
-3. Mesures : tester les modifications en lab, valider la politique avec un outil ou un apiserver de test, sauvegarder le manifeste avant édition, vérifier les chemins/volumes et la syntaxe, surveiller l'espace disque et la rotation. Après rétablissement, générer une action (créer un ConfigMap) et vérifier sa présence dans `/var/log/kubernetes/audit.log` avec `jq` ; vérifier que les Secrets ne sont pas journalisés en clair et que la rotation fonctionne.
+1. L'apiserver ne démarre pas : `hostPath` pointe vers un répertoire qui ne contient pas la politique ou le volume n'est pas monté au bon endroit
+    - Les flags peuvent aussi être invalides.
+    - `kubectl` échoue car l'API est indisponible.
+    - Accéder aux logs par `crictl ps -a`/`crictl logs <id>` sur le nœud du plan de contrôle, `journalctl -u kubelet`, logs du conteneur apiserver si visible, et examiner le manifeste statique.
+    - Vérifier aussi l'espace disque et les permissions du fichier.
+
+2. Corriger le `hostPath` (ou déplacer la politique dans le répertoire monté), vérifier que le fichier est lisible par le conteneur, que le volume est monté sur `/etc/kubernetes/audit` et que les flags pointent vers ce chemin.
+    - Kubelet recrée le conteneur après modification
+    - Vérifier `crictl ps`, `kubectl get --raw=/readyz` et les logs.
+    - Ne pas réinitialiser le cluster.
+
+3. Mesures : tester les modifications en lab, valider la politique avec un outil ou un apiserver de test, sauvegarder le manifeste avant édition, vérifier les chemins/volumes et la syntaxe, surveiller l'espace disque et la rotation.
+    - Après rétablissement, générer une action (créer un ConfigMap) et vérifier sa présence dans `/var/log/kubernetes/audit.log` avec `jq`
+    - Vérifier que les Secrets ne sont pas journalisés en clair et que la rotation fonctionne.

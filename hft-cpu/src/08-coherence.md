@@ -262,12 +262,25 @@ Vérifiez d'abord que `ordre=ok` et que le débit est stable sur plusieurs exéc
 
 **Éléments de réponse**
 
-1. Parce que sans relation happens-before, le consommateur pourrait voir l'index avant que les données ne soient visibles, ou le compilateur/CPU pourrait réordonner les accès ; `release` publie les écritures précédentes, `acquire` garantit que le consommateur les voit après avoir lu l'index.
-2. Parce que `volatile` ne garantit ni atomicité, ni ordonnancement entre threads, ni synchronisation ; il ne fait qu'empêcher certaines optimisations. Il faut `std::atomic` (ou équivalent) avec des ordres adaptés.
-3. Parce que plusieurs producteurs doivent se coordonner pour réserver des emplacements sans se marcher dessus (CAS, ABA, mémoire réutilisée), ce qui ajoute de la contention et de la complexité ; en HFT, on préfère des files SPSC par paire de threads, du sharding ou un unique propriétaire de l'état.
-4. Parce que tous les cœurs écrivent la même ligne de cache, ce qui provoque des invalidations et des transferts à chaque incrément ; on utilise des compteurs par cœur (shardés) agrégés hors du hot path.
-5. Parce que le producteur écrit `head` et le consommateur écrit `tail` ; sur la même ligne, chaque écriture invalide la ligne chez l'autre, créant du false sharing et des ralentissements.
-6. Il mesure le coût d'un aller-retour de communication et de cohérence entre deux cœurs ; il ne mesure pas la latence applicative de bout en bout, le débit, ni le coût du traitement des messages.
+1. Parce que sans relation happens-before, le consommateur pourrait voir l'index avant que les données ne soient visibles, ou le compilateur/CPU pourrait réordonner les accès
+    - `release` publie les écritures précédentes, `acquire` garantit que le consommateur les voit après avoir lu l'index.
+
+2. Parce que `volatile` ne garantit ni atomicité, ni ordonnancement entre threads, ni synchronisation :
+    - Il ne fait qu'empêcher certaines optimisations.
+    - Il faut `std::atomic` (ou équivalent) avec des ordres adaptés.
+
+3. Parce que plusieurs producteurs doivent se coordonner pour réserver des emplacements sans se marcher dessus (CAS, ABA, mémoire réutilisée), ce qui ajoute de la contention et de la complexité
+    - En HFT, on préfère des files SPSC par paire de threads, du sharding ou un unique propriétaire de l'état.
+
+4. Parce que tous les cœurs écrivent la même ligne de cache, ce qui provoque des invalidations et des transferts à chaque incrément :
+    - On utilise des compteurs par cœur (shardés) agrégés hors du hot path.
+
+5. Parce que le producteur écrit `head` et le consommateur écrit `tail` :
+    - Sur la même ligne, chaque écriture invalide la ligne chez l'autre, créant du false sharing et des ralentissements.
+
+6. Il mesure le coût d'un aller-retour de communication et de cohérence entre deux cœurs :
+    - Il ne mesure pas la latence applicative de bout en bout, le débit, ni le coût du traitement des messages.
+
 
 > **À retenir**
 > - **Un écrivain par donnée**, et des messages plutôt que des états partagés mutables.

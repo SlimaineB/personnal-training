@@ -272,11 +272,23 @@ enum Token<'a> {
 
 **Éléments de réponse**
 
-1. Parce que `String` possède un buffer alloué : le move transfère la propriété pour éviter une double libération ; un entier est `Copy`, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.
-2. Un `&T` peut être dupliqué tant que la donnée n'est pas modifiée ; un `&mut T` est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie. Le compilateur (borrow checker) l'applique statiquement.
-3. Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique ; `'static` pour une référence : valable toute la durée du programme ; pour un type `T: 'static` : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références `'static`).
-4. Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de `Rc` fuient, et que cela complique la concurrence et le raisonnement. Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou `Arc` sans `RefCell` si mutable partagé nécessaire.
-5. Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection ; si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.
+1. Parce que `String` possède un buffer alloué : le move transfère la propriété pour éviter une double libération :
+    - Un entier est `Copy`, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.
+
+2. Un `&T` peut être dupliqué tant que la donnée n'est pas modifiée :
+    - Un `&mut T` est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie.
+    - Le compilateur (borrow checker) l'applique statiquement.
+
+3. Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique :
+    - `'static` pour une référence : valable toute la durée du programme
+    - Pour un type `T: 'static` : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références `'static`).
+
+4. Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de `Rc` fuient, et que cela complique la concurrence et le raisonnement.
+    - Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou `Arc` sans `RefCell` si mutable partagé nécessaire.
+
+5. Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection :
+    - Si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.
+
 
 > **À retenir**
 > - **Propriété unique, emprunts aliasés suivis par le compilateur** : move, `Copy`, drop sont vos outils de base.

@@ -223,11 +223,21 @@ Le compteur `oom_kill` de `memory.events` augmente et le service finit en échec
 
 **Éléments de réponse**
 
-1. `high` déclenche du throttling et un reclaim plus agressif sans tuer directement ; `max` est une limite dure qui déclenche reclaim puis OOM du cgroup si la mémoire ne peut être récupérée.
-2. Parce que `memory.current` inclut le page cache, shmem, slab, sockets, tables de pages et piles comptabilisés dans le cgroup ; lire ou mapper un fichier augmente le cache compté dans le groupe.
+1. `high` déclenche du throttling et un reclaim plus agressif sans tuer directement :
+    - `max` est une limite dure qui déclenche reclaim puis OOM du cgroup si la mémoire ne peut être récupérée.
+
+2. Parce que `memory.current` inclut le page cache, shmem, slab, sockets, tables de pages et piles comptabilisés dans le cgroup :
+    - Lire ou mapper un fichier augmente le cache compté dans le groupe.
+
 3. Parce que PSI mesure le temps réel perdu à cause de la pression (reclaim, attentes), alors que le taux d'occupation ne dit pas si le système souffre : un cache élevé peut être sain, une pression élevée est un problème direct.
-4. Parce qu'un pod est une unité de vie ; laisser survivre un processus secondaire après la mort du processus principal crée un état incohérent. Tuer tout le groupe simplifie le redémarrage et la cohérence.
-5. Parce que les limites du parent ou du nœud peuvent être atteintes, ou un OOM global peut survenir ; les pages comptées dans d'autres cgroups (shmem partagé) ou la contrainte de nœud peuvent aussi affecter le processus.
+
+4. Parce qu'un pod est une unité de vie :
+    - Laisser survivre un processus secondaire après la mort du processus principal crée un état incohérent.
+    - Tuer tout le groupe simplifie le redémarrage et la cohérence.
+
+5. Parce que les limites du parent ou du nœud peuvent être atteintes, ou un OOM global peut survenir :
+    - Les pages comptées dans d'autres cgroups (shmem partagé) ou la contrainte de nœud peuvent aussi affecter le processus.
+
 
 > **À retenir**
 > - **`high` lisse et throttlé, `max` tue, `low/min` protègent, `swap.max` borne le swap, `oom.group` tue le groupe.**

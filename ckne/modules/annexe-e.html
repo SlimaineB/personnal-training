@@ -467,51 +467,202 @@ body.drawer-open{overflow:hidden}
 <h2 id="e1-corrige-du-tp-1-rayons-x-dun-pod-cni-multus-et-capture">E.1 Corrigé du TP 1 — Rayons X d'un Pod, CNI, Multus et capture</h2>
 <h3 id="partie-a">Partie A</h3>
 <ol>
-<li>Les Pods sont dans <code>tp1</code> ; <code>kubectl get pods -o wide</code> donne l'IP et le nœud. Le CNI est identifié par les DaemonSets de <code>kube-system</code> (Calico, Cilium, Flannel, etc.) et par <code>/etc/cni/net.d/</code> sur le nœud.</li>
-<li>Le CIDR des Pods vient de <code>kubectl get nodes -o custom-columns=...</code> et de la configuration du CNI (IPPools Calico, <code>cilium-config</code>). Les plages Service et Pod ne doivent pas se chevaucher.</li>
-<li><code>ip -br addr</code> montre <code>eth0</code> et <code>lo</code> ; la passerelle est l'IP du bridge ou du next-hop fourni par le CNI. Le DNS pointe vers le ClusterIP de <code>kube-dns</code>. La MTU des veth/bridges est souvent celle du nœud ou réduite de l'encapsulation ; on la compare avec <code>ip link show</code>.</li>
-<li>Si le ping ICMP passe mais <code>ping -M do -s 1472</code> échoue : la MTU effective est inférieure à 1500 ou l'ICMP de fragmentation est filtré. Testez 1432 (VXLAN) ou 1372 (WireGuard + surcharge), et vérifiez la MTU du CNI et de l'interface physique.</li>
-<li>La capture côté nœud montre ICMP echo request/reply entre l'IP du client et celle du serveur. Pour capturer dans le namespace, utilisez <code>nsenter -t &lt;pid&gt; -n tcpdump -ni eth0</code> ; le PID est celui du conteneur pause ou du sandbox. Un paquet visible côté hôte mais pas dans le namespace indique un problème d'interface/bridge/filtrage avant le namespace.</li>
-<li>En supprimant <code>server</code>, l'EndpointSlice passe à zéro backend prêt (ou supprime l'adresse) après la mise à jour de l'objet Pod/EndpointSlice. Un Service survit avec zéro endpoint : les connexions échouent jusqu'au retour d'un Pod prêt.</li>
+<li>
+<p>Les Pods sont dans <code>tp1</code> :</p>
+<ul>
+<li><code>kubectl get pods -o wide</code> donne l'IP et le nœud.</li>
+<li>Le CNI est identifié par les DaemonSets de <code>kube-system</code> (Calico, Cilium, Flannel, etc.) et par <code>/etc/cni/net.d/</code> sur le nœud.</li>
+</ul>
+</li>
+<li>
+<p>Le CIDR des Pods vient de <code>kubectl get nodes -o custom-columns=...</code> et de la configuration du CNI (IPPools Calico, <code>cilium-config</code>).</p>
+<ul>
+<li>Les plages Service et Pod ne doivent pas se chevaucher.</li>
+</ul>
+</li>
+<li>
+<p><code>ip -br addr</code> montre <code>eth0</code> et <code>lo</code> :</p>
+<ul>
+<li>La passerelle est l'IP du bridge ou du next-hop fourni par le CNI.</li>
+<li>Le DNS pointe vers le ClusterIP de <code>kube-dns</code>.</li>
+<li>La MTU des veth/bridges est souvent celle du nœud ou réduite de l'encapsulation</li>
+<li>On la compare avec <code>ip link show</code>.</li>
+</ul>
+</li>
+<li>
+<p>Si le ping ICMP passe mais <code>ping -M do -s 1472</code> échoue : la MTU effective est inférieure à 1500 ou l'ICMP de fragmentation est filtré.</p>
+<ul>
+<li>Testez 1432 (VXLAN) ou 1372 (WireGuard + surcharge), et vérifiez la MTU du CNI et de l'interface physique.</li>
+</ul>
+</li>
+<li>
+<p>La capture côté nœud montre ICMP echo request/reply entre l'IP du client et celle du serveur.</p>
+<ul>
+<li>Pour capturer dans le namespace, utilisez <code>nsenter -t &lt;pid&gt; -n tcpdump -ni eth0</code></li>
+<li>Le PID est celui du conteneur pause ou du sandbox.</li>
+<li>Un paquet visible côté hôte mais pas dans le namespace indique un problème d'interface/bridge/filtrage avant le namespace.</li>
+</ul>
+</li>
+<li>
+<p>En supprimant <code>server</code>, l'EndpointSlice passe à zéro backend prêt (ou supprime l'adresse) après la mise à jour de l'objet Pod/EndpointSlice.</p>
+<ul>
+<li>Un Service survit avec zéro endpoint : les connexions échouent jusqu'au retour d'un Pod prêt.</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-b">Partie B</h3>
 <ol start="7">
-<li>La NAD doit être dans le namespace du Pod ou référencée explicitement. <code>master: eth0</code> est un exemple : sur un nœud réel, l'interface parente doit exister et supporter macvlan ; en kind, les interfaces virtuelles ne supportent pas toujours macvlan. Adaptez ou utilisez un bridge/NAD plus simple selon le lab.</li>
-<li>L'annotation <code>network-status</code> liste les interfaces et IPs. <code>ip -br addr</code> montre <code>eth0</code> (réseau Kubernetes) et <code>net1</code> (macvlan). La route par défaut reste sur <code>eth0</code> : pour router <code>172.30.0.0/24</code> via <code>net1</code>, ajoutez une route dans le Pod (<code>ip route add 172.30.0.0/24 dev net1</code>) ou configurez-la via le plugin CNI (routes dans la NAD) ; le retour depuis les autres nœuds exige une route vers l'IP du Pod sur <code>net1</code> (ou un routeur qui la connaît).</li>
-<li>Documentez : CNI, mode (VXLAN/IPIP/eBPF), CIDR, MTU, captures, erreurs. Un Pod <code>ContainerCreating</code> avec <code>failed to find network attachment definition</code> = NAD absente ou mauvais namespace ; <code>failed to create sandbox</code> = CNI/IPAM/noyau.</li>
+<li>
+<p>La NAD doit être dans le namespace du Pod ou référencée explicitement.</p>
+<ul>
+<li><code>master: eth0</code> est un exemple : sur un nœud réel, l'interface parente doit exister et supporter macvlan</li>
+<li>En kind, les interfaces virtuelles ne supportent pas toujours macvlan.</li>
+<li>Adaptez ou utilisez un bridge/NAD plus simple selon le lab.</li>
+</ul>
+</li>
+<li>
+<p>L'annotation <code>network-status</code> liste les interfaces et IPs.</p>
+<ul>
+<li><code>ip -br addr</code> montre <code>eth0</code> (réseau Kubernetes) et <code>net1</code> (macvlan).</li>
+<li>La route par défaut reste sur <code>eth0</code> : pour router <code>172.30.0.0/24</code> via <code>net1</code>, ajoutez une route dans le Pod (<code>ip route add 172.30.0.0/24 dev net1</code>) ou configurez-la via le plugin CNI (routes dans la NAD)</li>
+<li>Le retour depuis les autres nœuds exige une route vers l'IP du Pod sur <code>net1</code> (ou un routeur qui la connaît).</li>
+</ul>
+</li>
+<li>
+<p>Documentez : CNI, mode (VXLAN/IPIP/eBPF), CIDR, MTU, captures, erreurs.</p>
+<ul>
+<li>Un Pod <code>ContainerCreating</code> avec <code>failed to find network attachment definition</code> = NAD absente ou mauvais namespace</li>
+<li><code>failed to create sandbox</code> = CNI/IPAM/noyau.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e2-corrige-du-tp-2-publier-une-application-dns-et-gateway-api">E.2 Corrigé du TP 2 — Publier une application, DNS et Gateway API</h2>
 <h3 id="partie-a_1">Partie A</h3>
 <ol>
-<li>Le Service <code>web</code> a un ClusterIP, un ou plusieurs EndpointSlices avec les 3 IP de Pods et le port 80.</li>
-<li><code>curl</code> et <code>dig</code> depuis le Pod <code>client</code> fonctionnent.</li>
-<li><strong>Panne 1</strong> : selector <code>app: broken</code> → aucun Pod sélectionné → EndpointSlices sans adresses prêtes. <code>curl</code> échoue (timeout ou connexion refusée selon le datapath). Correctif : rétablir <code>app: web</code>. Preuve : EndpointSlices et <code>curl</code> OK.</li>
-<li><strong>Panne 2</strong> : <code>targetPort</code> vers un port fermé → EndpointSlices pointent sur un port sans écouteur. <code>curl</code> reçoit une connexion refusée (ou un timeout si le datapath/iptables rejette selon le cas). Vérifier l'écoute avec <code>kubectl exec &lt;pod&gt; -- ss -lntp</code>. Correctif : <code>targetPort: 80</code>.</li>
-<li><strong>Panne 3</strong> : la NetworkPolicy <code>default-deny</code> isole les Pods ; sans règle ingress, <code>client</code> échoue aussi. La règle autorisant <code>namespaceSelector</code> <code>tp2</code> + port TCP 80 rétablit le trafic local du namespace. Un Pod d'un autre namespace échoue tant qu'aucune règle ne l'autorise. Vérifier que le DNS n'est pas oublié (Egress 53).</li>
-<li><code>dnsPolicy: None</code> avec un <code>nameserver</code> invalide → <code>dig</code>/<code>getent</code> échouent ; avec un nameserver correct dans <code>dnsConfig</code>, la résolution fonctionne. Un Service headless retourne les A des Pods prêts ; en supprimant les Pods, les réponses disparaissent ou changent. Le Service headless n'a pas de ClusterIP.</li>
-<li>Le Corefile montre les plugins ; les logs CoreDNS peuvent montrer les requêtes et erreurs. Un plugin <code>loop</code> détecte les boucles ; un <code>forward</code> vers un résolveur mort fait échouer les noms externes.</li>
+<li>
+<p>Le Service <code>web</code> a un ClusterIP, un ou plusieurs EndpointSlices avec les 3 IP de Pods et le port 80.</p>
+</li>
+<li>
+<p><code>curl</code> et <code>dig</code> depuis le Pod <code>client</code> fonctionnent.</p>
+</li>
+<li>
+<p><strong>Panne 1</strong> : selector <code>app: broken</code> → aucun Pod sélectionné → EndpointSlices sans adresses prêtes.</p>
+<ul>
+<li><code>curl</code> échoue (timeout ou connexion refusée selon le datapath).</li>
+<li>Correctif : rétablir <code>app: web</code>.</li>
+<li>Preuve : EndpointSlices et <code>curl</code> OK.</li>
+</ul>
+</li>
+<li>
+<p><strong>Panne 2</strong> : <code>targetPort</code> vers un port fermé → EndpointSlices pointent sur un port sans écouteur.</p>
+<ul>
+<li><code>curl</code> reçoit une connexion refusée (ou un timeout si le datapath/iptables rejette selon le cas).</li>
+<li>Vérifier l'écoute avec <code>kubectl exec &lt;pod&gt; -- ss -lntp</code>.</li>
+<li>Correctif : <code>targetPort: 80</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Panne 3</strong> : la NetworkPolicy <code>default-deny</code> isole les Pods :</p>
+<ul>
+<li>Sans règle ingress, <code>client</code> échoue aussi.</li>
+<li>La règle autorisant <code>namespaceSelector</code> <code>tp2</code> + port TCP 80 rétablit le trafic local du namespace.</li>
+<li>Un Pod d'un autre namespace échoue tant qu'aucune règle ne l'autorise.</li>
+<li>Vérifier que le DNS n'est pas oublié (Egress 53).</li>
+</ul>
+</li>
+<li>
+<p><code>dnsPolicy: None</code> avec un <code>nameserver</code> invalide → <code>dig</code>/<code>getent</code> échouent :</p>
+<ul>
+<li>Avec un nameserver correct dans <code>dnsConfig</code>, la résolution fonctionne.</li>
+<li>Un Service headless retourne les A des Pods prêts</li>
+<li>En supprimant les Pods, les réponses disparaissent ou changent.</li>
+<li>Le Service headless n'a pas de ClusterIP.</li>
+</ul>
+</li>
+<li>
+<p>Le Corefile montre les plugins :</p>
+<ul>
+<li>Les logs CoreDNS peuvent montrer les requêtes et erreurs.</li>
+<li>Un plugin <code>loop</code> détecte les boucles</li>
+<li>Un <code>forward</code> vers un résolveur mort fait échouer les noms externes.</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-b_1">Partie B</h3>
 <ol start="8">
-<li>Le Gateway n'est effectif que si <code>gatewayClassName</code> correspond à une GatewayClass acceptée et si le contrôleur tourne. Conditions attendues : <code>Accepted: True</code>, <code>Programmed: True</code>, adresse dans <code>status.addresses</code>.</li>
-<li>L'HTTPRoute doit être <code>Accepted: True</code> et <code>ResolvedRefs: True</code> ; le Service <code>web</code> doit exister dans le même namespace (ou être autorisé par <code>ReferenceGrant</code>), et le port doit correspondre. La redirection HTTP→HTTPS se fait par un HTTPRoute sur le listener HTTP avec <code>RequestRedirect scheme: https</code>. Le listener HTTPS doit avoir une route valide pour le même hostname, sinon boucle ou erreur.</li>
-<li>Si la route pointe vers un Service inexistant, <code>ResolvedRefs: False</code> (<code>BackendNotFound</code>). Si <code>allowedRoutes</code> ou le namespace l'interdit, <code>Accepted: False</code> (<code>NotAllowedByListeners</code>). Sans certificat valide, le listener HTTPS est <code>InvalidCertificateRef</code> ou le handshake échoue.</li>
-<li><code>kubectl delete ns tp2</code> et vérification des ressources de test restantes ; le contrôleur Gateway peut rester installé si vous en avez besoin pour d'autres TPs.</li>
+<li>
+<p>Le Gateway n'est effectif que si <code>gatewayClassName</code> correspond à une GatewayClass acceptée et si le contrôleur tourne.</p>
+<ul>
+<li>Conditions attendues : <code>Accepted: True</code>, <code>Programmed: True</code>, adresse dans <code>status.addresses</code>.</li>
+</ul>
+</li>
+<li>
+<p>L'HTTPRoute doit être <code>Accepted: True</code> et <code>ResolvedRefs: True</code> :</p>
+<ul>
+<li>Le Service <code>web</code> doit exister dans le même namespace (ou être autorisé par <code>ReferenceGrant</code>), et le port doit correspondre.</li>
+<li>La redirection HTTP→HTTPS se fait par un HTTPRoute sur le listener HTTP avec <code>RequestRedirect scheme: https</code>.</li>
+<li>Le listener HTTPS doit avoir une route valide pour le même hostname, sinon boucle ou erreur.</li>
+</ul>
+</li>
+<li>
+<p>Si la route pointe vers un Service inexistant, <code>ResolvedRefs: False</code> (<code>BackendNotFound</code>).</p>
+<ul>
+<li>Si <code>allowedRoutes</code> ou le namespace l'interdit, <code>Accepted: False</code> (<code>NotAllowedByListeners</code>).</li>
+<li>Sans certificat valide, le listener HTTPS est <code>InvalidCertificateRef</code> ou le handshake échoue.</li>
+</ul>
+</li>
+<li>
+<p><code>kubectl delete ns tp2</code> et vérification des ressources de test restantes :</p>
+<ul>
+<li>Le contrôleur Gateway peut rester installé si vous en avez besoin pour d'autres TPs.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e3-corrige-du-tp-3-egress-bgp-et-multi-cluster">E.3 Corrigé du TP 3 — Egress, BGP et multi-cluster</h2>
 <h3 id="partie-a_2">Partie A</h3>
-<p>Une politique Cilium <code>CiliumEgressGatewayPolicy</code> sélectionne les Pods <code>app: payment</code> et un nœud étiqueté <code>egress.cilium.io=true</code>. Vérifications : <code>kubectl get ciliumegressgatewaypolicies</code>, <code>cilium status | grep -i egress</code>, capture/observation de l'IP source depuis un service externe (l'IP doit être celle du nœud egress), et vérification que <code>batch</code> sort avec une autre IP. En cas d'échec : politique non supportée par le mode Cilium, nœud non étiqueté/inapte, CIDR destination mal ciblé, routage de retour absent.</p>
+<p>Une politique Cilium <code>CiliumEgressGatewayPolicy</code> sélectionne les Pods <code>app: payment</code> et un nœud étiqueté <code>egress.cilium.io=true</code>.
+- Vérifications : <code>kubectl get ciliumegressgatewaypolicies</code>, <code>cilium status | grep -i egress</code>, capture/observation de l'IP source depuis un service externe (l'IP doit être celle du nœud egress), et vérification que <code>batch</code> sort avec une autre IP.
+- En cas d'échec : politique non supportée par le mode Cilium, nœud non étiqueté/inapte, CIDR destination mal ciblé, routage de retour absent.</p>
 <h3 id="partie-b_2">Partie B</h3>
-<p>MetalLB BGP : pool + <code>BGPAdvertisement</code> + <code>BGPPeer</code> (versions à vérifier). Le Service <code>LoadBalancer</code> reçoit une IP du pool ; le routeur doit apprendre le préfixe via la session BGP et le next-hop doit être joignable pour le retour. Vérifier <code>kubectl -n metallb-system logs ds/speaker</code>, les sessions sur le routeur (<code>show ip bgp summary</code>), et la route chez le client. Sans route de retour, le Service est injoignable de l'extérieur même si la session est <code>Established</code>.</p>
+<p>MetalLB BGP : pool + <code>BGPAdvertisement</code> + <code>BGPPeer</code> (versions à vérifier).
+- Le Service <code>LoadBalancer</code> reçoit une IP du pool
+- Le routeur doit apprendre le préfixe via la session BGP et le next-hop doit être joignable pour le retour.
+- Vérifier <code>kubectl -n metallb-system logs ds/speaker</code>, les sessions sur le routeur (<code>show ip bgp summary</code>), et la route chez le client.
+- Sans route de retour, le Service est injoignable de l'extérieur même si la session est <code>Established</code>.</p>
 <h3 id="partie-c">Partie C</h3>
-<p>Avec Cilium Cluster Mesh : clusters aux CIDR disjoints, certificats partagés (ou CA commune), <code>cluster.name</code>/<code>cluster.id</code> uniques, connectivité entre nœuds. <code>cilium clustermesh status</code> doit montrer les clusters connectés. Un Service annoté <code>service.cilium.io/global: "true"</code> est résolu/joint depuis l'autre cluster ; l'affinité (<code>service.cilium.io/affinity: local</code>) privilégie le cluster local. En cas de panne, vérifier les tunnels, l'état des agents et les EndpointSlices distants. Avec MCS/Submariner : <code>ServiceExport</code>/<code>ServiceImport</code>, DNS <code>clusterset.local</code>, pods <code>submariner-gateway</code>/<code>route-agent</code>/<code>lighthouse</code> en bonne santé.</p>
+<p>Avec Cilium Cluster Mesh : clusters aux CIDR disjoints, certificats partagés (ou CA commune), <code>cluster.name</code>/<code>cluster.id</code> uniques, connectivité entre nœuds.
+- <code>cilium clustermesh status</code> doit montrer les clusters connectés.
+- Un Service annoté <code>service.cilium.io/global: "true"</code> est résolu/joint depuis l'autre cluster
+- L'affinité (<code>service.cilium.io/affinity: local</code>) privilégie le cluster local.
+- En cas de panne, vérifier les tunnels, l'état des agents et les EndpointSlices distants.
+- Avec MCS/Submariner : <code>ServiceExport</code>/<code>ServiceImport</code>, DNS <code>clusterset.local</code>, pods <code>submariner-gateway</code>/<code>route-agent</code>/<code>lighthouse</code> en bonne santé.</p>
 <h2 id="e4-corrige-du-tp-4-zero-confiance-tls-et-identite">E.4 Corrigé du TP 4 — Zéro confiance, TLS et identité</h2>
 <h3 id="partie-a_3">Partie A</h3>
-<p>Un <code>default-deny</code> Ingress/Egress dans <code>app</code> isole tous les Pods. Le DNS casse jusqu'à l'ajout d'une règle Egress vers <code>kube-system</code> (UDP et TCP 53). L'Ingress vers <code>web</code> est autorisé depuis <code>front</code> sur le port du conteneur ; <code>data</code> échoue. L'Egress de <code>db</code> est limité vers <code>web</code> et le DNS ; le reste échoue. Les politiques s'additionnent : retirer une règle ou ajouter une nouvelle politique ne « remplace » pas les précédentes. <code>ipBlock</code> autorise une plage d'IP externes, pas des labels Kubernetes ; le trafic des Pods vers un nœud peut être traduit par NAT selon le CNI, ce qui complique l'usage d'<code>ipBlock</code> pour du Pod-à-Pod inter-nœuds.</p>
+<p>Un <code>default-deny</code> Ingress/Egress dans <code>app</code> isole tous les Pods.
+- Le DNS casse jusqu'à l'ajout d'une règle Egress vers <code>kube-system</code> (UDP et TCP 53).
+- L'Ingress vers <code>web</code> est autorisé depuis <code>front</code> sur le port du conteneur
+- <code>data</code> échoue.
+- L'Egress de <code>db</code> est limité vers <code>web</code> et le DNS
+- Le reste échoue.
+- Les politiques s'additionnent : retirer une règle ou ajouter une nouvelle politique ne « remplace » pas les précédentes.
+- <code>ipBlock</code> autorise une plage d'IP externes, pas des labels Kubernetes
+- Le trafic des Pods vers un nœud peut être traduit par NAT selon le CNI, ce qui complique l'usage d'<code>ipBlock</code> pour du Pod-à-Pod inter-nœuds.</p>
 <h3 id="partie-b_3">Partie B</h3>
-<p>Le certificat auto-signé doit contenir <code>subjectAltName=DNS:web.example.com</code> et être placé dans un Secret TLS du namespace du Gateway. <code>curl --resolve web.example.com:443:&lt;ip&gt; https://web.example.com</code> avec <code>-k</code> (ou <code>--cacert</code>) vérifie le handshake. <code>openssl s_client</code> montre la chaîne, les dates et les SAN. Sans le SAN ou avec un certificat expiré, le client échoue. La redirection HTTP→HTTPS : le listener HTTP a une route avec filtre <code>RequestRedirect</code> et le listener HTTPS a une route vers le backend ; s'il n'y a qu'une route de redirection ou si elle matche aussi le listener HTTPS, boucle ou échec. Vérifiez les conditions et les logs du contrôleur.</p>
+<p>Le certificat auto-signé doit contenir <code>subjectAltName=DNS:web.example.com</code> et être placé dans un Secret TLS du namespace du Gateway.
+- <code>curl --resolve web.example.com:443:&lt;ip&gt; https://web.example.com</code> avec <code>-k</code> (ou <code>--cacert</code>) vérifie le handshake.
+- <code>openssl s_client</code> montre la chaîne, les dates et les SAN.
+- Sans le SAN ou avec un certificat expiré, le client échoue.
+- La redirection HTTP→HTTPS : le listener HTTP a une route avec filtre <code>RequestRedirect</code> et le listener HTTPS a une route vers le backend
+- S'il n'y a qu'une route de redirection ou si elle matche aussi le listener HTTPS, boucle ou échec.
+- Vérifiez les conditions et les logs du contrôleur.</p>
 <h3 id="partie-c_1">Partie C</h3>
-<p>Avec un maillage : <code>PeerAuthentication</code> en <code>STRICT</code> impose mTLS ; <code>AuthorizationPolicy</code> en <code>ALLOW</code> limite aux principaux <code>cluster.local/ns/front/sa/front</code> et aux méthodes/chemins. Un appel avec un autre ServiceAccount reçoit un refus (403 ou connexion fermée selon le cas) et les logs du proxy montrent l'identité refusée. Vérifiez que le sidecar/ztunnel est injecté et que le port est capturé. Sans maillage, SPIRE : les sélecteurs <code>k8s:ns</code>, <code>k8s:sa</code>, labels attestent le Pod ; l'application lit la Workload API montée. Un certificat d'un autre trust domain échoue à la vérification.</p>
+<p>Avec un maillage : <code>PeerAuthentication</code> en <code>STRICT</code> impose mTLS
+- <code>AuthorizationPolicy</code> en <code>ALLOW</code> limite aux principaux <code>cluster.local/ns/front/sa/front</code> et aux méthodes/chemins.
+- Un appel avec un autre ServiceAccount reçoit un refus (403 ou connexion fermée selon le cas) et les logs du proxy montrent l'identité refusée.
+- Vérifiez que le sidecar/ztunnel est injecté et que le port est capturé.
+- Sans maillage, SPIRE : les sélecteurs <code>k8s:ns</code>, <code>k8s:sa</code>, labels attestent le Pod
+- L'application lit la Workload API montée.
+- Un certificat d'un autre trust domain échoue à la vérification.</p>
 <h2 id="e5-corrige-du-tp-5-incidents-et-postmortem">E.5 Corrigé du TP 5 — Incidents et postmortem</h2>
 <ul>
 <li><strong>Panne DNS</strong> : <code>dig</code> vers le Service DNS et vers l'IP du Service DNS, <code>/etc/resolv.conf</code>, logs CoreDNS, capture UDP/TCP 53. La politique bloquant 53 est visible dans les logs de refus (CNI) et le correctif est d'autoriser UDP et TCP 53 vers <code>kube-system</code>.</li>
@@ -523,16 +674,73 @@ body.drawer-open{overflow:hidden}
 <h2 id="e6-corrige-de-lexamen-blanc">E.6 Corrigé de l'examen blanc</h2>
 <h3 id="partie-1-questions">Partie 1 — Questions</h3>
 <ol>
-<li>Le ClusterIP est une adresse virtuelle sans interface ; les paquets sont interceptés sur le nœud (iptables/nftables/eBPF) et DNATés vers une IP:port de Pod prête sélectionnée par EndpointSlice, puis routés par le CNI. Le retour passe par conntrack.</li>
-<li>Le Pod est isolé en Ingress : tout trafic entrant est refusé. Les sondes kubelet peuvent parfois être exemptées ou non selon le CNI ; vérifiez aussi qu'aucune autre politique n'ajoute d'autorisation.</li>
-<li>Les Pods StatefulSet ont des noms stables et nécessitent une découverte individuelle ; un Service headless publie les A/AAAA par Pod. DNS : <code>db-0.db.data.svc.cluster.local</code>.</li>
-<li>Egress gateway (Cilium/Calico) ou passerelle L7 avec NAT/SNAT via un nœud/IP fixe, ou NAT infra dédié. Vérifier la politique sélective, le nœud egress healthy, l'IP source observée par le partenaire, la route de retour et les logs/refus.</li>
-<li>WireGuard de nœud chiffre les paquets entre nœuds et ne fournit pas d'identité applicative ni de chiffrement intra-nœud. mTLS authentifie et chiffre de bout en bout entre charges, mais ne remplace pas l'autorisation ni le chiffrement de tous les flux non instrumentés. Ensemble, ils couvrent mieux : chiffrement + identité + politique.</li>
-<li>Secret absent/mauvais namespace ou mauvaise clé, certificat expiré, SAN ne correspondant pas au nom, CA non reconnue. Vérifier <code>kubectl describe gateway</code>, logs du contrôleur, <code>openssl s_client</code>.</li>
-<li>Avec moins de 5 points, le résolveur essaie chaque suffixe de recherche avant le nom absolu, générant des requêtes NXDOMAIN et de la latence. Le constater avec <code>dig</code> (montrer les tentatives), <code>tcpdump port 53</code>, ou les logs CoreDNS.</li>
-<li><code>ResolvedRefs: False</code> : la référence backend/TLS/Service est introuvable ou invalide ; <code>Accepted: False</code> : la route n'est pas acceptée par le listener/parent (namespace non autorisé, hostname incompatible, parent absent).</li>
-<li>EndpointSlice : bons ports, adresses prêtes ; politique réseau (client et backend) ; règles kube-proxy/eBPF et conntrack ; routage/CNI et MTU ; le Pod écoute-t-il réellement (<code>ss -lntp</code>).</li>
-<li>Causes : interface/veth non connectée au bon bridge, netns incorrect, bridge down, filtrage local, mauvais pair veth, ou le trafic observé n'est pas celui du Pod (IP source/destination). Confirmer avec <code>ip -d link</code>, <code>iflink</code>, <code>bridge link</code>, compteurs de l'interface, capture dans le namespace par <code>nsenter</code>.</li>
+<li>
+<p>Le ClusterIP est une adresse virtuelle sans interface :</p>
+<ul>
+<li>Les paquets sont interceptés sur le nœud (iptables/nftables/eBPF) et DNATés vers une IP:port de Pod prête sélectionnée par EndpointSlice, puis routés par le CNI.</li>
+<li>Le retour passe par conntrack.</li>
+</ul>
+</li>
+<li>
+<p>Le Pod est isolé en Ingress : tout trafic entrant est refusé.</p>
+<ul>
+<li>Les sondes kubelet peuvent parfois être exemptées ou non selon le CNI</li>
+<li>Vérifiez aussi qu'aucune autre politique n'ajoute d'autorisation.</li>
+</ul>
+</li>
+<li>
+<p>Les Pods StatefulSet ont des noms stables et nécessitent une découverte individuelle :</p>
+<ul>
+<li>Un Service headless publie les A/AAAA par Pod.</li>
+<li>DNS : <code>db-0.db.data.svc.cluster.local</code>.</li>
+</ul>
+</li>
+<li>
+<p>Egress gateway (Cilium/Calico) ou passerelle L7 avec NAT/SNAT via un nœud/IP fixe, ou NAT infra dédié.</p>
+<ul>
+<li>Vérifier la politique sélective, le nœud egress healthy, l'IP source observée par le partenaire, la route de retour et les logs/refus.</li>
+</ul>
+</li>
+<li>
+<p>WireGuard de nœud chiffre les paquets entre nœuds et ne fournit pas d'identité applicative ni de chiffrement intra-nœud.</p>
+<ul>
+<li>MTLS authentifie et chiffre de bout en bout entre charges, mais ne remplace pas l'autorisation ni le chiffrement de tous les flux non instrumentés.</li>
+<li>Ensemble, ils couvrent mieux : chiffrement + identité + politique.</li>
+</ul>
+</li>
+<li>
+<p>Secret absent/mauvais namespace ou mauvaise clé, certificat expiré, SAN ne correspondant pas au nom, CA non reconnue.</p>
+<ul>
+<li>Vérifier <code>kubectl describe gateway</code>, logs du contrôleur, <code>openssl s_client</code>.</li>
+</ul>
+</li>
+<li>
+<p>Avec moins de 5 points, le résolveur essaie chaque suffixe de recherche avant le nom absolu, générant des requêtes NXDOMAIN et de la latence.</p>
+<ul>
+<li>Le constater avec <code>dig</code> (montrer les tentatives), <code>tcpdump port 53</code>, ou les logs CoreDNS.</li>
+</ul>
+</li>
+<li>
+<p><code>ResolvedRefs: False</code> : la référence backend/TLS/Service est introuvable ou invalide :</p>
+<ul>
+<li><code>Accepted: False</code> : la route n'est pas acceptée par le listener/parent (namespace non autorisé, hostname incompatible, parent absent).</li>
+</ul>
+</li>
+<li>
+<p>EndpointSlice : bons ports, adresses prêtes :</p>
+<ul>
+<li>Politique réseau (client et backend)</li>
+<li>Règles kube-proxy/eBPF et conntrack</li>
+<li>Routage/CNI et MTU</li>
+<li>Le Pod écoute-t-il réellement (<code>ss -lntp</code>).</li>
+</ul>
+</li>
+<li>
+<p>Causes : interface/veth non connectée au bon bridge, netns incorrect, bridge down, filtrage local, mauvais pair veth, ou le trafic observé n'est pas celui du Pod (IP source/destination).</p>
+<ul>
+<li>Confirmer avec <code>ip -d link</code>, <code>iflink</code>, <code>bridge link</code>, compteurs de l'interface, capture dans le namespace par <code>nsenter</code>.</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-exercices">Partie 2 — Exercices</h3>
 <h4 id="exercice-1">Exercice 1</h4>
@@ -588,7 +796,13 @@ spec:
     - { protocol: UDP, port: 53 }
     - { protocol: TCP, port: 53 }
 </code></pre>
-<p>Preuves : <code>kubectl -n front exec &lt;client&gt; -- curl http://api.ex1.svc.cluster.local</code> OK ; un Pod <code>role=other</code> dans <code>front</code> échoue ; un Pod <code>ex1</code> non marqué échoue ; <code>dig</code> depuis <code>api</code> vers <code>kubernetes.default</code> ou un nom externe fonctionne (UDP). La politique <code>api</code> s'ajoute au <code>default-deny</code>, elle ne le remplace pas. Attention : si le client DNS de <code>api</code> est CoreDNS, l'Egress vers <code>kube-system</code> doit être autorisé ; vérifiez aussi que les Pods <code>api</code> n'ont pas besoin d'autres sorties.</p>
+<p>Preuves : <code>kubectl -n front exec &lt;client&gt; -- curl http://api.ex1.svc.cluster.local</code> OK
+- Un Pod <code>role=other</code> dans <code>front</code> échoue
+- Un Pod <code>ex1</code> non marqué échoue
+- <code>dig</code> depuis <code>api</code> vers <code>kubernetes.default</code> ou un nom externe fonctionne (UDP).
+- La politique <code>api</code> s'ajoute au <code>default-deny</code>, elle ne le remplace pas.
+- Attention : si le client DNS de <code>api</code> est CoreDNS, l'Egress vers <code>kube-system</code> doit être autorisé
+- Vérifiez aussi que les Pods <code>api</code> n'ont pas besoin d'autres sorties.</p>
 <h4 id="exercice-2">Exercice 2</h4>
 <p>Diagnostic DNS :</p>
 <pre><code class="language-bash">kubectl -n ex2 exec &lt;client&gt; -- cat /etc/resolv.conf
@@ -599,26 +813,111 @@ kubectl -n kube-system get pods -l k8s-app=kube-dns
 kubectl -n kube-system logs deploy/coredns --tail=50
 kubectl -n kube-system get cm coredns -o yaml | grep -A25 Corefile
 </code></pre>
-<p>On vérifie dans l'ordre : DNS configuré côté client, nom résolu avec le search path, EndpointSlices prêtes, CoreDNS prêt et répondant, logs/Corefile, politique réseau autorisant 53 et flux vers CoreDNS. Un nom de Service inexistant donne NXDOMAIN ; un Service sans endpoints peut donner NXDOMAIN ou une IP sans réponse selon la configuration (<code>publishNotReadyAddresses</code>), ne pas confondre.</p>
-<p>TLS HTTPS : générer une clé et un certificat avec <code>openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout tls.key -out tls.crt -subj '/CN=app.ex2.example' -addext 'subjectAltName=DNS:app.ex2.example'</code>, créer le Secret <code>kubectl -n ex2 create secret tls app-tls --cert=tls.crt --key=tls.key</code>, créer le <code>Gateway</code> HTTPS (certificat <code>app-tls</code>) et un <code>HTTPRoute</code> pour <code>app.ex2.example</code> vers Service <code>web:80</code>. Tester avec <code>curl -vk --resolve app.ex2.example:443:&lt;ip&gt; https://app.ex2.example/</code> et <code>openssl s_client</code>. Ajouter un listener HTTP ou un HTTPRoute de redirection avec <code>RequestRedirect</code>; vérifier que le listener HTTPS a une route correspondante et que les <code>allowedRoutes</code>/hostnames matchent, sinon boucle ou 404.</p>
+<p>On vérifie dans l'ordre :
+- DNS configuré côté client
+- Nom résolu avec le search path
+- EndpointSlices prêtes
+- CoreDNS prêt et répondant
+- Logs et Corefile
+- Politique réseau autorisant le port 53 et les flux vers CoreDNS</p>
+<p>À ne pas confondre :
+- Un nom de Service inexistant donne NXDOMAIN.
+- Un Service sans endpoints peut donner NXDOMAIN ou une IP sans réponse selon la configuration (<code>publishNotReadyAddresses</code>).</p>
+<p>TLS HTTPS :
+- Générer une clé et un certificat avec <code>openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout tls.key -out tls.crt -subj '/CN=app.ex2.example' -addext 'subjectAltName=DNS:app.ex2.example'</code>.
+- Créer le Secret avec <code>kubectl -n ex2 create secret tls app-tls --cert=tls.crt --key=tls.key</code>.
+- Créer le <code>Gateway</code> HTTPS avec le certificat <code>app-tls</code> et un <code>HTTPRoute</code> pour <code>app.ex2.example</code> vers le Service <code>web:80</code>.
+- Tester avec <code>curl -vk --resolve app.ex2.example:443:&lt;ip&gt; https://app.ex2.example/</code> et <code>openssl s_client</code>.
+- Ajouter un listener HTTP ou un <code>HTTPRoute</code> de redirection avec <code>RequestRedirect</code>.
+- Vérifier que le listener HTTPS a une route correspondante et que les <code>allowedRoutes</code> et hostnames correspondent, sinon boucle ou 404.</p>
 <h4 id="exercice-3">Exercice 3</h4>
 <ol>
-<li>Politique Cilium egress (voir TP3) ou politique du CNI installé. Preuves : IP source observée via un echo externe = IP du nœud egress ; <code>cilium bpf egress list</code>/logs montrent l'entrée ; un Pod non sélectionné sort par une autre IP. Vérifier la route de retour et le nœud éligible.</li>
-<li>Requêtes : latence DNS p99 (<code>histogram_quantile(0.99, sum(rate(coredns_dns_request_duration_seconds_bucket[5m])) by (le))</code>), taux non NOERROR (<code>sum(rate(coredns_dns_responses_total{rcode!="NOERROR"}[5m])) / clamp_min(sum(rate(coredns_dns_requests_total[5m])),1)</code>), endpoints nuls (<code>kube_endpoint_address_available{namespace!~"kube-system"} == 0</code>). Fenêtres de 5 à 10 min pour lisser le scrape ; seuils à ajuster sur la baseline, alerte sur une durée (<code>for</code>) pour éviter les faux positifs.</li>
+<li>
+<p>Politique Cilium egress (voir TP3) ou politique du CNI installé.</p>
+<ul>
+<li>Preuves : IP source observée via un echo externe = IP du nœud egress</li>
+<li><code>cilium bpf egress list</code>/logs montrent l'entrée</li>
+<li>Un Pod non sélectionné sort par une autre IP.</li>
+<li>Vérifier la route de retour et le nœud éligible.</li>
+</ul>
+</li>
+<li>
+<p>Requêtes :</p>
+<ul>
+<li>Latence DNS p99 : <code>histogram_quantile(0.99, sum(rate(coredns_dns_request_duration_seconds_bucket[5m])) by (le))</code></li>
+<li>Taux non NOERROR : <code>sum(rate(coredns_dns_responses_total{rcode!="NOERROR"}[5m])) / clamp_min(sum(rate(coredns_dns_requests_total[5m])),1)</code></li>
+<li>Endpoints nuls : <code>kube_endpoint_address_available{namespace!~"kube-system"} == 0</code></li>
+<li>Fenêtres de 5 à 10 min pour lisser le scrape</li>
+<li>Seuils à ajuster sur la baseline, alerte sur une durée (<code>for</code>) pour éviter les faux positifs.</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-3-cas-dincident">Partie 3 — Cas d'incident</h3>
 <h4 id="cas-a-le-service-repond-une-fois-sur-deux">Cas A — « Le Service répond une fois sur deux »</h4>
 <p>Hypothèses probables :</p>
 <ol>
-<li><strong>Politique réseau</strong> sélective sur certains Pods ou certains nœuds (politique appliquée à un sous-ensemble, ou flux de retour bloqué). Vérifier les politiques dans le namespace serveur et client, les labels des Pods, et tester depuis un Pod client vers chaque IP de Pod. Correctif : corriger la politique ou les labels ; preuve : EndpointSlices et <code>curl</code> vers toutes les IP.</li>
-<li><strong>Problème de datapath / règle kube-proxy</strong> sur un nœud (règle absente, conntrack, table pleine, MTU, asymétrie) alors que la synchronisation « réussit ». Vérifier les règles pour le ClusterIP, <code>conntrack -S</code>, <code>dmesg</code>, <code>nstat</code>, captures sur les nœuds ; comparer les nœuds. Correctif : réparer le nœud/la règle, redémarrer kube-proxy/CNI si nécessaire ; preuve : tests répétés par nœud.</li>
-<li><strong>Backend défaillant</strong> (un ou plusieurs Pods ne répondent pas, port/application, probe) ou <strong>répartition inégale</strong> (certains Pods lents/timeouts). Vérifier <code>curl</code> vers chaque IP de Pod, <code>ss -lntp</code>, logs applicatifs, <code>kubectl describe pod</code> et événements, probes. Correctif : corriger le Pod/Deployment, rollout, preuve : chaque IP répond.</li>
+<li>
+<p><strong>Politique réseau</strong> sélective sur certains Pods ou certains nœuds (politique appliquée à un sous-ensemble, ou flux de retour bloqué).</p>
+<ul>
+<li>Vérifier les politiques dans le namespace serveur et client, les labels des Pods, et tester depuis un Pod client vers chaque IP de Pod.</li>
+<li>Correctif : corriger la politique ou les labels</li>
+<li>Preuve : EndpointSlices et <code>curl</code> vers toutes les IP.</li>
+</ul>
+</li>
+<li>
+<p><strong>Problème de datapath / règle kube-proxy</strong> sur un nœud (règle absente, conntrack, table pleine, MTU, asymétrie) alors que la synchronisation « réussit ».</p>
+<ul>
+<li>Vérifier les règles pour le ClusterIP, <code>conntrack -S</code>, <code>dmesg</code>, <code>nstat</code>, captures sur les nœuds</li>
+<li>Comparer les nœuds.</li>
+<li>Correctif : réparer le nœud/la règle, redémarrer kube-proxy/CNI si nécessaire</li>
+<li>Preuve : tests répétés par nœud.</li>
+</ul>
+</li>
+<li>
+<p><strong>Backend défaillant</strong> (un ou plusieurs Pods ne répondent pas, port/application, probe) ou <strong>répartition inégale</strong> (certains Pods lents/timeouts).</p>
+<ul>
+<li>Vérifier <code>curl</code> vers chaque IP de Pod, <code>ss -lntp</code>, logs applicatifs, <code>kubectl describe pod</code> et événements, probes.</li>
+<li>Correctif : corriger le Pod/Deployment, rollout, preuve : chaque IP répond.</li>
+</ul>
+</li>
 </ol>
-<p>Commandes : <code>kubectl get endpointslice -l ... -o yaml</code>, <code>kubectl get pods -o wide --show-labels</code>, <code>kubectl get networkpolicies -n ... -o yaml</code>, <code>kubectl exec client -- sh -c 'for ip in ...; do curl ...; done'</code>, <code>kubectl -n kube-system logs ds/kube-proxy</code>, <code>sudo iptables-save -t nat | grep &lt;clusterip&gt;</code>, <code>sudo conntrack -S</code>, <code>kubectl top pods</code>, <code>kubectl logs</code>, <code>sudo tcpdump</code> sur les nœuds. Un test par IP de backend et par nœud localise rapidement la couche.</p>
+<p>Commandes utiles :
+- <code>kubectl get endpointslice -l ... -o yaml</code>
+- <code>kubectl get pods -o wide --show-labels</code>
+- <code>kubectl get networkpolicies -n ... -o yaml</code>
+- <code>kubectl exec client -- sh -c 'for ip in ...; do curl ...; done'</code>
+- <code>kubectl -n kube-system logs ds/kube-proxy</code>
+- <code>sudo iptables-save -t nat | grep &lt;clusterip&gt;</code>
+- <code>sudo conntrack -S</code>
+- <code>kubectl top pods</code>, <code>kubectl logs</code>
+- <code>sudo tcpdump</code> sur les nœuds</p>
+<p>Un test par IP de backend et par nœud localise rapidement la couche.</p>
 <h4 id="cas-b-llm-lent-a-demarrer-rapide-ensuite">Cas B — « LLM lent à démarrer, rapide ensuite »</h4>
-<p>Causes côté proxy/équilibrage : buffering de réponse (le proxy attend des données avant de renvoyer), mauvais algorithme d'équilibrage (round-robin vers un backend saturé), file d'attente/limite de concurrence, timeouts/retries qui retardent le premier octet, keepalive/connexions froides ou DNS lent, routage vers un backend distant ou froid (cache vide). Côté backend : chargement du modèle/warmup, cache de préfixe/KV non réutilisé, GPU saturé, file d'attente interne, taille du prompt.</p>
-<p>Observations décisives : comparer TTFB avec et sans proxy (en appelant directement le Service/Pod), regarder si les chunks arrivent immédiatement (stream) ou seulement à la fin (buffering), métriques de latence de queue et de concurrence par backend, traces (span Gateway vs span backend), logs du proxy avec temps d'attente et taille de buffer, <code>curl -N</code> et <code>time_starttransfer</code>. Un TTFB élevé avec span backend court = proxy/file/réseau ; TTFB élevé avec span backend long = backend/file.</p>
-<p>Changements : désactiver le buffering et augmenter les timeouts de lecture/écriture ; adopter un équilibrage sensible à la charge/least-request et une affinité ou un routage conscient du cache ; augmenter les réplicas/limites selon le goulot. Test A/B : même prompt, même backend, 20 à 50 requêtes, mesurer TTFB p50/p95 et débit de tokens avant/après, en contrôlant la charge.</p>
+<p>Causes côté proxy/équilibrage :
+- Buffering de réponse : le proxy attend des données avant de renvoyer.
+- Mauvais algorithme d'équilibrage : round-robin vers un backend saturé.
+- File d'attente ou limite de concurrence.
+- Timeouts et retries qui retardent le premier octet.
+- Keepalive, connexions froides ou DNS lent.
+- Routage vers un backend distant ou froid (cache vide).</p>
+<p>Côté backend :
+- Chargement du modèle et warmup.
+- Cache de préfixe/KV non réutilisé.
+- GPU saturé ou file d'attente interne.
+- Taille du prompt.</p>
+<p>Observations décisives :
+- Comparer le TTFB avec et sans proxy, en appelant directement le Service ou le Pod.
+- Regarder si les chunks arrivent immédiatement (stream) ou seulement à la fin (buffering).
+- Consulter les métriques de latence de queue et de concurrence par backend.
+- Comparer les traces : span Gateway contre span backend.
+- Lire les logs du proxy : temps d'attente et taille de buffer.
+- Utiliser <code>curl -N</code> et <code>time_starttransfer</code>.
+- Un TTFB élevé avec span backend court = proxy/file/réseau
+- TTFB élevé avec span backend long = backend/file.</p>
+<p>Changements : désactiver le buffering et augmenter les timeouts de lecture/écriture
+- Adopter un équilibrage sensible à la charge/least-request et une affinité ou un routage conscient du cache
+- Augmenter les réplicas/limites selon le goulot.
+- Test A/B : même prompt, même backend, 20 à 50 requêtes, mesurer TTFB p50/p95 et débit de tokens avant/après, en contrôlant la charge.</p>
 <nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
   </main>
   <p class="print-hint"><strong>Kubernetes Networking — Préparation CKNE &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>

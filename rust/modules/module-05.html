@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -617,11 +634,36 @@ fn main() {
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'il évite les réallocations multiples pendant la croissance de la collection ; inutile si la capacité par défaut suffit pour peu d'éléments ou si la collection est petite/rare, et une capacité surestimée gaspille la mémoire.</li>
-<li>Parce qu'il permet d'emprunter l'entrée sans copie et de posséder seulement quand une transformation est nécessaire ; pièges : durée de vie liée au buffer d'entrée, échappements (JSON, CSV) qui nécessitent une copie, types qui ne peuvent pas emprunter (données générées), et complexité accrue.</li>
-<li>Parce que chaque appel passe par une vtable (indirection) et empêche souvent l'inlining et les optimisations inter-types ; de plus, allouer un <code>Box</code> par élément ajoute une allocation et une indirection mémoire.</li>
-<li>Pour empêcher le compilateur de supprimer ou de plier le calcul mesuré (participe à la mesure sans que le résultat soit optimisé) ; il force une barrière d'optimisation.</li>
-<li>Parce que Miri détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées, UB dans le code exécuté) et ASan/UBSan détectent des erreurs en FFI/C sur les chemins testés ; ils ne prouvent pas l'absence de bugs, ne couvrent pas tous les chemins et ne détectent pas les courses logiques ou les erreurs de spécification.</li>
+<li>
+<p>Parce qu'il évite les réallocations multiples pendant la croissance de la collection :</p>
+<ul>
+<li>Inutile si la capacité par défaut suffit pour peu d'éléments ou si la collection est petite/rare, et une capacité surestimée gaspille la mémoire.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il permet d'emprunter l'entrée sans copie et de posséder seulement quand une transformation est nécessaire :</p>
+<ul>
+<li>Pièges : durée de vie liée au buffer d'entrée, échappements (JSON, CSV) qui nécessitent une copie, types qui ne peuvent pas emprunter (données générées), et complexité accrue.</li>
+</ul>
+</li>
+<li>
+<p>Parce que chaque appel passe par une vtable (indirection) et empêche souvent l'inlining et les optimisations inter-types :</p>
+<ul>
+<li>De plus, allouer un <code>Box</code> par élément ajoute une allocation et une indirection mémoire.</li>
+</ul>
+</li>
+<li>
+<p>Pour empêcher le compilateur de supprimer ou de plier le calcul mesuré (participe à la mesure sans que le résultat soit optimisé) :</p>
+<ul>
+<li>Il force une barrière d'optimisation.</li>
+</ul>
+</li>
+<li>
+<p>Parce que Miri détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées, UB dans le code exécuté) et ASan/UBSan détectent des erreurs en FFI/C sur les chemins testés</p>
+<ul>
+<li>Ils ne prouvent pas l'absence de bugs, ne couvrent pas tous les chemins et ne détectent pas les courses logiques ou les erreurs de spécification.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

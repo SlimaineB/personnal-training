@@ -264,12 +264,22 @@ Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les
 
 **Éléments de réponse**
 
-1. Parce que Linux alloue les pages physiques au premier toucher, sur le nœud du CPU qui écrit ; pour garantir un placement, allouer/toucher depuis le thread du nœud cible ou appliquer `mbind`/`set_mempolicy` avant le first-touch.
-2. `MPOL_BIND` restreint l'allocation aux nœuds listés et peut échouer si elles sont indisponibles ; `MPOL_PREFERRED` se rabat sur un autre nœud si le nœud préféré est plein, au prix d'une localité non garantie.
+1. Parce que Linux alloue les pages physiques au premier toucher, sur le nœud du CPU qui écrit :
+    - Pour garantir un placement, allouer/toucher depuis le thread du nœud cible ou appliquer `mbind`/`set_mempolicy` avant le first-touch.
+
+2. `MPOL_BIND` restreint l'allocation aux nœuds listés et peut échouer si elles sont indisponibles :
+    - `MPOL_PREFERRED` se rabat sur un autre nœud si le nœud préféré est plein, au prix d'une localité non garantie.
+
 3. Parce qu'il migre pages et threads en réaction à des défauts distants, ce qui introduit des TLB shootdowns, des migrations et de la variabilité au moment où la latence doit être déterministe.
-4. Parce que `mlock` empêche le swap/l'expulsion mais ne choisit pas le nœud physique des pages ; un buffer verrouillé peut rester sur un nœud distant.
+
+4. Parce que `mlock` empêche le swap/l'expulsion mais ne choisit pas le nœud physique des pages :
+    - Un buffer verrouillé peut rester sur un nœud distant.
+
 5. Parce que `MLOCK_ONFAULT` laisse les pages non résidentes jusqu'au premier accès sur le chemin critique, ce qui provoque des défauts de page et des latences imprévisibles.
-6. Parce que le pool est global par défaut et que les pages peuvent être allouées sur un nœud différent de celui où tourne le thread ; il faut répartir le pool par nœud et mapper/toucher localement.
+
+6. Parce que le pool est global par défaut et que les pages peuvent être allouées sur un nœud différent de celui où tourne le thread :
+    - Il faut répartir le pool par nœud et mapper/toucher localement.
+
 
 > **À retenir**
 > - **First-touch** détermine le placement réel : allouez et touchez là où le thread travaille.

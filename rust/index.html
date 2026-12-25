@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Cours avancé Rust pour ingénieurs systèmes : ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d'architecture.">
+<meta name="description" content="Cours Rust pour ingénieurs systèmes, avec préliminaires pour découvrir le langage : bases, Cargo, ownership, concurrence, unsafe, FFI, performance, supply chain et patterns d'architecture.">
 <title>Rust en pratique pour ingénieurs systèmes — Sommaire par chapitre</title>
 <style>
 :root{
@@ -329,6 +329,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="modules/avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="modules/les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="modules/module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="modules/module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -464,14 +481,14 @@ body.drawer-open{overflow:hidden}
 <div class="page">
   <header class="cover home-hero">
     <div>
-      <span class="eyebrow">Langages &amp; systèmes &middot; Niveau senior</span>
+      <span class="eyebrow">Langages &amp; systèmes &middot; Niveau débutant à avancé</span>
       <h1 class="cover-title">Rust<br><span>en pratique</span></h1>
-      <p class="cover-sub">Ownership, borrowing et lifetimes sans mystère, abstraction zéro coût, concurrence, unsafe et FFI, performance, sécurité de la chaîne d'outils et architecture de projets réels.</p>
-      <div class="cover-chips"><span class="chip">Avant-propos + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span></div>
+      <p class="cover-sub">Des bases du langage à la maîtrise de l'ownership : préliminaires débutant, Cargo, types, collections, Result, abstraction zéro coût, concurrence, unsafe et FFI, performance, sécurité et architecture.</p>
+      <div class="cover-chips"><span class="chip">Avant-propos + bases + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span></div>
     </div>
     <div class="cover-bottom">
-      <div><strong>Public</strong>Ingénieurs C/C++, Go, systèmes, backend, sécurité et performance</div>
-      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; par chapitre ou une page</div>
+      <div><strong>Public</strong>Débutants motivés, ingénieurs C/C++, Go, systèmes, backend, sécurité et performance</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 34 h + bases 8-10 h + examen 1 h 30 &middot; par chapitre ou une page</div>
       <div><strong>Version complète</strong><a href="cours-complet.html" style="color:#8fe4ec">Une seule page, imprimable A4</a></div>
     </div>
   </header>
@@ -480,6 +497,7 @@ body.drawer-open{overflow:hidden}
     <h2>Avant-propos et modules</h2>
 <div class="chapter-grid">
 <a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/les-bases-de-rust-premiers-pas.html"><span class="card-kicker">Les bases de Rust</span><strong>Premiers pas</strong><span class="card-meta">13 sections</span></a>
 <a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Ownership, borrowing, lifetimes</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Traits, généricité, abstraction zéro coût et erreurs</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Concurrence : threads, canaux, verrous et atomiques</strong><span class="card-meta">6 sections</span></a>

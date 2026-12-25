@@ -735,14 +735,34 @@ Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un p
 
 **Éléments de réponse**
 
-1. Un en-tête (algorithme, clé), une charge utile de *claims* (émetteur, audience, sujet, contexte, expiration) et une signature. Le contenu est lisible par quiconque détient le jeton ; le journaliser ou l'exposer équivaut à le donner à l'attaquant.
-2. Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle. Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.
-3. Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance. Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).
-4. Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration. La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.
-5. Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité ; ne jamais donner un rôle « administrateur de service » par confort.
-6. Un `Secret` Kubernetes est stocké (base64) dans etcd et projeté dans le cluster ; un secret Vault `kv` est stocké dans le coffre et lu via une authentification et une politique ; un secret dynamique est **généré à la demande** pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.
-7. Révoquer/désactiver la clé (rotation) ; ouvrir l'incident et consigner la référence ; examiner les journaux d'audit cloud pour détecter un usage depuis la création ; chercher la propagation (nouvelles clés, rôles, ressources, données) ; nettoyer l'historique et ajouter une détection en dernier.
+1. Un en-tête (algorithme, clé), une charge utile de *claims* (émetteur, audience, sujet, contexte, expiration) et une signature.
+    - Le contenu est lisible par quiconque détient le jeton
+    - Le journaliser ou l'exposer équivaut à le donner à l'attaquant.
+
+2. Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle.
+    - Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.
+
+3. Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance.
+    - Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).
+
+4. Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration.
+    - La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.
+
+5. Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité
+    - Ne jamais donner un rôle « administrateur de service » par confort.
+
+6. Un `Secret` Kubernetes est stocké (base64) dans etcd et projeté dans le cluster :
+    - Un secret Vault `kv` est stocké dans le coffre et lu via une authentification et une politique
+    - Un secret dynamique est **généré à la demande** pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.
+
+7. Révoquer/désactiver la clé (rotation) :
+    - Ouvrir l'incident et consigner la référence
+    - Examiner les journaux d'audit cloud pour détecter un usage depuis la création
+    - Chercher la propagation (nouvelles clés, rôles, ressources, données)
+    - Nettoyer l'historique et ajouter une détection en dernier.
+
 8. Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.
+
 
 > **À retenir**
 > - **SSO, MFA résistante au phishing, moindre privilège, JIT, revue d'accès** pour les humains ; **identités éphémères, OIDC, secrets dynamiques, inventaire** pour les machines.

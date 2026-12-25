@@ -725,12 +725,39 @@ lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Une mauvaise prédiction vide le pipeline et coûte de l'ordre de 15 à 25 cycles ; si la branche est aléatoire et que le calcul évité est court, le misprediction coûte plus que le calcul.</li>
-<li>Le CPU attend des données ou des ports d'exécution : c'est fréquent dans les parseurs, carnets d'ordres et accès aux grosses structures ; les cache/TLB misses et la bande passante mémoire dominent.</li>
-<li>Parce que la numérotation logique est arbitraire et que SMT expose deux threads logiques par cœur physique ; deux threads frères se disputent L1/L2 et les ports.</li>
-<li>Si le code plus long a moins de dépendances, moins de branches mal prédites, moins de cache misses ou un meilleur parallélisme, il consomme moins de cycles réels que le code court mais bloqué sur une chaîne de dépendances ou un accès mémoire.</li>
-<li>Parce que le serveur reste exposé à du code tiers, aux données externes et aux futures failles, et que des exigences de sécurité, de conformité ou de colocation peuvent s'appliquer ; il faut une décision de risque documentée et des compensations.</li>
-<li>Par exemple C-states profonds, turbo/power caps, SMT, ASPM ou SMI/IPMI ; vérifier avec <code>turbostat</code>, <code>cpupower idle-info</code>, les logs de fréquence, et des benchmarks de réveil/jitter.</li>
+<li>
+<p>Une mauvaise prédiction vide le pipeline et coûte de l'ordre de 15 à 25 cycles :</p>
+<ul>
+<li>Si la branche est aléatoire et que le calcul évité est court, le misprediction coûte plus que le calcul.</li>
+</ul>
+</li>
+<li>
+<p>Le CPU attend des données ou des ports d'exécution : c'est fréquent dans les parseurs, carnets d'ordres et accès aux grosses structures :</p>
+<ul>
+<li>Les cache/TLB misses et la bande passante mémoire dominent.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la numérotation logique est arbitraire et que SMT expose deux threads logiques par cœur physique :</p>
+<ul>
+<li>Deux threads frères se disputent L1/L2 et les ports.</li>
+</ul>
+</li>
+<li>
+<p>Si le code plus long a moins de dépendances, moins de branches mal prédites, moins de cache misses ou un meilleur parallélisme, il consomme moins de cycles réels que le code court mais bloqué sur une chaîne de dépendances ou un accès mémoire.</p>
+</li>
+<li>
+<p>Parce que le serveur reste exposé à du code tiers, aux données externes et aux futures failles, et que des exigences de sécurité, de conformité ou de colocation peuvent s'appliquer</p>
+<ul>
+<li>Il faut une décision de risque documentée et des compensations.</li>
+</ul>
+</li>
+<li>
+<p>Par exemple C-states profonds, turbo/power caps, SMT, ASPM ou SMI/IPMI :</p>
+<ul>
+<li>Vérifier avec <code>turbostat</code>, <code>cpupower idle-info</code>, les logs de fréquence, et des benchmarks de réveil/jitter.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

@@ -288,11 +288,22 @@ Puis lisez `file`, `anon`, `inactive_file`, `active_file` dans `memory.stat` pen
 
 **Éléments de réponse**
 
-1. Parce que `mmap` crée seulement un mapping virtuel ; les pages sont lues à la demande lors des défauts de page (sauf `MAP_POPULATE`, et encore, sans garantie de non-éviction ultérieure).
-2. `write` copie les données dans le page cache et marque les pages sales ; `fsync` force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.
-3. Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression ; un secret en `/dev/shm` peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (`mlock`, `memfd_secret`, swap chiffré).
-4. `MADV_DONTNEED` sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) ; sur fichier, il réduit la résidence sans supprimer le page cache ; `MADV_FREE` marque les pages anonymes libérables paresseusement (contenu non garanti après pression) ; `posix_fadvise(DONTNEED)` libère le cache d'un fichier après usage (indice, pas garanti).
+1. Parce que `mmap` crée seulement un mapping virtuel :
+    - Les pages sont lues à la demande lors des défauts de page (sauf `MAP_POPULATE`, et encore, sans garantie de non-éviction ultérieure).
+
+2. `write` copie les données dans le page cache et marque les pages sales :
+    - `fsync` force leur écriture et la mise à jour des métadonnées (selon le FS), garantissant la persistance.
+
+3. Parce que shmem/tmpfs utilise le page cache et est éligible au swap sous pression :
+    - Un secret en `/dev/shm` peut finir sur le disque de swap, ce qui impose de le chiffrer ou d'utiliser des mécanismes dédiés (`mlock`, `memfd_secret`, swap chiffré).
+
+4. `MADV_DONTNEED` sur anon privé libère immédiatement les pages (contenu perdu, remis à zéro) :
+    - Sur fichier, il réduit la résidence sans supprimer le page cache
+    - `MADV_FREE` marque les pages anonymes libérables paresseusement (contenu non garanti après pression)
+    - `posix_fadvise(DONTNEED)` libère le cache d'un fichier après usage (indice, pas garanti).
+
 5. Parce qu'il détruit les caches utiles, ne libère pas les pages sales, fausse les mesures de performance, peut créer des pics et n'adresse pas la cause de la pression mémoire.
+
 
 > **À retenir**
 > - **Page cache = vitesse, pas gaspillage** ; il est récupérable, mais les pages sales et le writeback ont un coût.

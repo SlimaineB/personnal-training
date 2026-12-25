@@ -755,11 +755,33 @@ sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 2
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués ; sinon la sémantique de répartition serait ambiguë.</li>
-<li><code>cgroup.controllers</code> liste les contrôleurs disponibles pour ce cgroup (hérités du parent) ; <code>cgroup.subtree_control</code> liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).</li>
-<li>Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus ; mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.</li>
-<li>Par délégation : le parent active les contrôleurs et donne les droits sur les fichiers de contrôle et <code>cgroup.procs</code>/<code>subtree_control</code> de son sous-arbre (ou via systemd <code>Delegate=yes</code>).</li>
-<li>Parce que <code>memory.current</code> inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS ; certains pages partagées sont comptées une seule fois ou dans un autre cgroup.</li>
+<li>
+<p>Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués</p>
+<ul>
+<li>Sinon la sémantique de répartition serait ambiguë.</li>
+</ul>
+</li>
+<li>
+<p><code>cgroup.controllers</code> liste les contrôleurs disponibles pour ce cgroup (hérités du parent) :</p>
+<ul>
+<li><code>cgroup.subtree_control</code> liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus :</p>
+<ul>
+<li>Mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.</li>
+</ul>
+</li>
+<li>
+<p>Par délégation : le parent active les contrôleurs et donne les droits sur les fichiers de contrôle et <code>cgroup.procs</code>/<code>subtree_control</code> de son sous-arbre (ou via systemd <code>Delegate=yes</code>).</p>
+</li>
+<li>
+<p>Parce que <code>memory.current</code> inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS</p>
+<ul>
+<li>Certains pages partagées sont comptées une seule fois ou dans un autre cgroup.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

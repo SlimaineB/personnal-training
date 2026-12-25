@@ -514,14 +514,32 @@ Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), r�
 
 **Éléments de réponse**
 
-1. Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application ; il peut être obfusqué, charger du code à distance ou lire l'environnement. Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.
-2. L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) ; l'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).
-3. Parce qu'il fixe exactement l'arbre résolu. Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.
-4. Le typosquatting imite un nom existant (par exemple `reqeusts`) ; le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.
-5. Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction. On les autorise explicitement un par un (par exemple via `onlyBuiltDependencies`), avec version épinglée, revue et reconstruction dans un environnement sans secrets.
-6. Une gate où seuls les constats certains, nouveaux et actionnables bloquent ; le reste est averti et suivi avec un SLA. Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.
-7. Parce qu'il prouve que le contrôle est **effectif** : si quelqu'un le retire ou l'oublie, le test échoue. Un test nominal passe même quand l'autorisation est absente.
-8. Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si `pull_request_target`, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante. Il faut contrôler le workflow, l'isolation et le contenu publié.
+1. Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application :
+    - Il peut être obfusqué, charger du code à distance ou lire l'environnement.
+    - Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.
+
+2. L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) :
+    - L'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).
+
+3. Parce qu'il fixe exactement l'arbre résolu.
+    - Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.
+
+4. Le typosquatting imite un nom existant (par exemple `reqeusts`) :
+    - Le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.
+
+5. Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction.
+    - On les autorise explicitement un par un (par exemple via `onlyBuiltDependencies`), avec version épinglée, revue et reconstruction dans un environnement sans secrets.
+
+6. Une gate où seuls les constats certains, nouveaux et actionnables bloquent :
+    - Le reste est averti et suivi avec un SLA.
+    - Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.
+
+7. Parce qu'il prouve que le contrôle est **effectif** : si quelqu'un le retire ou l'oublie, le test échoue.
+    - Un test nominal passe même quand l'autorisation est absente.
+
+8. Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si `pull_request_target`, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante.
+    - Il faut contrôler le workflow, l'isolation et le contenu publié.
+
 
 > **À retenir**
 > - Le code sécurisé s'obtient par des **invariants** et des tests, pas par une liste d'outils.

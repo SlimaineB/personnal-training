@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -687,11 +704,38 @@ cargo test --quiet
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure ; les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux. Les adaptateurs traduisent les entrées/sorties.</li>
-<li>Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant. Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.</li>
-<li>Parce que les dépendances d'une crate <code>core</code> sans I/O sont plus petites et plus faciles à auditer ; les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations ; la crate <code>unsafe</code>/FFI peut être isolée et testée séparément.</li>
-<li>Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si <code>unsafe</code> ; parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.</li>
-<li>Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un <code>cargo audit</code> ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les <code>build.rs</code> malveillants ou l'absence de limites ; Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.</li>
+<li>
+<p>Parce que le domaine doit rester testable, réutilisable et indépendant des choix d'infrastructure :</p>
+<ul>
+<li>Les dépendances I/O/runtime dans le domaine couplent la logique métier à un runtime et rendent les tests plus lourds et les changements plus coûteux.</li>
+<li>Les adaptateurs traduisent les entrées/sorties.</li>
+</ul>
+</li>
+<li>
+<p>Parce que TCP est un flux d'octets sans frontières de messages : les lectures peuvent contenir un message partiel, plusieurs messages ou des octets d'un message suivant.</p>
+<ul>
+<li>Sans framing (longueur, délimiteur, codec), le parseur ne sait pas où commence/finit un message et peut désynchroniser ou allouer sans limite.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les dépendances d'une crate <code>core</code> sans I/O sont plus petites et plus faciles à auditer :</p>
+<ul>
+<li>Les frontières empêchent les dépendances lourdes (Tokio, TLS, base) de contaminer le domaine, réduisent les features et découpent les compilations</li>
+<li>La crate <code>unsafe</code>/FFI peut être isolée et testée séparément.</li>
+</ul>
+</li>
+<li>
+<p>Des tests de propriétés (aller-retour, invariants, absence de panique sur entrées arbitraires), du fuzzing avec corpus et comparaison à une implémentation de référence, des tests de cas limites et de tailles invalides, et Miri/sanitizers si <code>unsafe</code></p>
+<ul>
+<li>Parce que les parseurs binaires sont exposés à des entrées malformées et que les bugs y sont souvent des cas limites ou des dépassements.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'ils ne détectent que les problèmes connus ou certains motifs : un <code>cargo audit</code> ne voit pas les vulnérabilités inconnues, la logique, les secrets, les mauvaises configurations, les <code>build.rs</code> malveillants ou l'absence de limites</p>
+<ul>
+<li>Clippy analyse la forme du code, pas les exigences de sécurité ni le comportement à l'exécution.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

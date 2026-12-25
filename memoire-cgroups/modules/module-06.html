@@ -655,11 +655,36 @@ rm -f /dev/shm/demo_secret
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que tmpfs/shmem est éligible au swap (comme l'anonyme) si le swap est actif et autorisé dans le cgroup ; un secret peut alors être écrit sur le disque de swap, d'où le besoin de swap chiffré, <code>mlock</code>/<code>memfd_secret</code> ou désactivation du swap.</li>
-<li>Dans le cgroup qui a alloué/créé la page (premier écrivain/allocateur), selon les règles de comptabilité shmem ; elle apparaît aussi dans le RSS des mappeurs, mais n'est pas comptée dix fois dans les cgroups.</li>
-<li>Parce que le tmpfs a sa propre limite (<code>size=</code>, ou valeur par défaut) et que l'espace affiché est celui du montage ; la limite du cgroup (<code>memory.max</code>) s'applique à la somme de la mémoire du conteneur, y compris les pages shmem déjà écrites, qui peuvent avoir été comptées et non encore récupérées.</li>
-<li><code>memfd_secret</code> retire la mémoire du direct map du noyau et la rend non swappable/non dumpable par défaut, ce qui limite les fuites par le noyau ou les dumps ; limites : support noyau/arch/config, privilèges/capabilities, pas de partage facile avec d'autres processus, taille limitée, ne protège pas contre un processus compromis ayant les mêmes droits que le propriétaire du secret.</li>
-<li>Parce que KSM crée des pages partagées entre processus qui peuvent être contrôlés par des locataires différents ; les canaux auxiliaires (timing, accès, écriture) peuvent permettre de déduire la présence ou le contenu de données, et le coût CPU/latence n'est pas nul.</li>
+<li>
+<p>Parce que tmpfs/shmem est éligible au swap (comme l'anonyme) si le swap est actif et autorisé dans le cgroup :</p>
+<ul>
+<li>Un secret peut alors être écrit sur le disque de swap, d'où le besoin de swap chiffré, <code>mlock</code>/<code>memfd_secret</code> ou désactivation du swap.</li>
+</ul>
+</li>
+<li>
+<p>Dans le cgroup qui a alloué/créé la page (premier écrivain/allocateur), selon les règles de comptabilité shmem :</p>
+<ul>
+<li>Elle apparaît aussi dans le RSS des mappeurs, mais n'est pas comptée dix fois dans les cgroups.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le tmpfs a sa propre limite (<code>size=</code>, ou valeur par défaut) et que l'espace affiché est celui du montage :</p>
+<ul>
+<li>La limite du cgroup (<code>memory.max</code>) s'applique à la somme de la mémoire du conteneur, y compris les pages shmem déjà écrites, qui peuvent avoir été comptées et non encore récupérées.</li>
+</ul>
+</li>
+<li>
+<p><code>memfd_secret</code> retire la mémoire du direct map du noyau et la rend non swappable/non dumpable par défaut, ce qui limite les fuites par le noyau ou les dumps</p>
+<ul>
+<li>Limites : support noyau/arch/config, privilèges/capabilities, pas de partage facile avec d'autres processus, taille limitée, ne protège pas contre un processus compromis ayant les mêmes droits que le propriétaire du secret.</li>
+</ul>
+</li>
+<li>
+<p>Parce que KSM crée des pages partagées entre processus qui peuvent être contrôlés par des locataires différents :</p>
+<ul>
+<li>Les canaux auxiliaires (timing, accès, écriture) peuvent permettre de déduire la présence ou le contenu de données, et le coût CPU/latence n'est pas nul.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

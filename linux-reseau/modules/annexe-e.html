@@ -604,7 +604,14 @@ WantedBy=multi-user.target
 <li>les limites de l'audit : journal volatile par défaut, absence de collecte distante, règles <code>auditd</code> non configurées, absence de hash des preuves, compte partagé, etc. ;</li>
 <li>les actions préventives : <code>Storage=persistent</code>, export <code>journald</code>/<code>auditd</code>, règles ciblées, rétention, alertes, revue des unités/timers/crons/clés, procédure de confinement documentée.</li>
 </ul>
-<p><strong>Pièges</strong> : supprimer le service avant d'avoir collecté ; <code>nft flush ruleset</code> en production ; laisser la table <code>inet lab_incident</code> ou le fichier <code>/tmp/audit-lab</code> ; oublier de remettre le journal ou les réglages modifiés. Un bon rendu cite au moins une commande de preuve par affirmation.</p>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Supprimer le service avant d'avoir collecté</li>
+<li><code>nft flush ruleset</code> en production</li>
+<li>Laisser la table <code>inet lab_incident</code> ou le fichier <code>/tmp/audit-lab</code></li>
+<li>Oublier de remettre le journal ou les réglages modifiés.</li>
+<li>Un bon rendu cite au moins une commande de preuve par affirmation.</li>
+</ul>
 <h2 id="e7-corriges-des-ateliers-des-modules-2-6-8-et-9">E.7 Corrigés des ateliers des modules 2, 6, 8 et 9</h2>
 <ul>
 <li><strong>Module 2 (privilèges/namespaces)</strong> : <code>unshare --user --map-root-user --mount --pid --fork --net</code> crée un environnement isolé ; <code>lsns</code>, <code>nsenter -t PID -m -n -u -i -p</code>, <code>/proc/PID/status</code> (<code>CapEff</code>, <code>NoNewPrivs</code>, <code>Seccomp</code>), <code>cat /proc/PID/cgroup</code>. Un processus dans un user namespace peut sembler root <strong>dans</strong> le namespace sans l'être sur l'hôte ; les capabilities sont limitées au namespace et aux fichiers possédés par l'UID mappé. Vérifiez <code>CapBnd</code>/<code>CapEff</code>, les LSM (<code>getenforce</code>/<code>aa-status</code>) et les cgroups v2 (<code>memory.max</code>, <code>pids.max</code>, <code>cpu.max</code>). Réduire les privilèges : supprimer les capabilities inutiles, utiliser <code>NoNewPrivileges</code>, un utilisateur dédié, des namespaces et des limites ; tester que le service fonctionne toujours.</li>
@@ -614,16 +621,89 @@ WantedBy=multi-user.target
 </ul>
 <h2 id="e8-corrige-de-lexamen-partie-1">E.8 Corrigé de l'examen — Partie 1</h2>
 <ol>
-<li><strong>Fichier supprimé encore ouvert</strong> : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (<code>/proc/PID/fd</code>). <code>lsof +L1</code> (ou <code>lsof | grep deleted</code>) montre ces fichiers ; libérer l'espace exige de fermer le fd ou d'arrêter/recharger le processus (sans le tuer en production sans précaution). Vérifier aussi les montages cachés, inodes épuisés et snapshots.</li>
-<li><strong><code>CAP_NET_BIND_SERVICE</code></strong> : capability accordée à un processus/binaire pour écouter sur un port privilégié (&lt; 1024), sans devenir root ; le reste du processus reste non privilégié. <strong><code>setuid root</code></strong> : le binaire s'exécute avec l'UID 0 complet, surface d'attaque maximale (toute faille = root). <strong><code>sudo</code></strong> : élévation contrôlée, journalisée, par utilisateur et par commande, avec politique <code>sudoers</code> ; préférable pour l'administration interactive, mais à restreindre et auditer. Pour un service, préférez utilisateur dédié + capability minimale, ou port &gt; 1024 derrière un proxy.</li>
-<li><strong><code>write()</code></strong> copie dans le page cache et rend la main ; un crash avant le <strong>writeback</strong> perd les pages sales. <code>fsync(fd)</code> force l'écriture des données et métadonnées du fichier sur le stockage ; pour une transaction, l'application doit écrire les données, les synchroniser et respecter un ordre (journal/WAL, <code>fsync</code> du répertoire pour les créations/renommages). <code>sync</code> global n'est pas une barrière transactionnelle par fichier et peut être coûteux.</li>
-<li><strong>Namespace avec <code>lo</code> seul</strong> : il n'a ni interface de sortie, ni route vers un réseau externe, ni voisin/ passerelle ; <code>CAP_NET_ADMIN</code> dans ce namespace ne crée pas de connectivité. Il faut au minimum une paire <code>veth</code> (une extrémité dans le namespace, l'autre dans un bridge/hôte), une adresse IP, une route par défaut via la passerelle, et côté hôte le forwarding + NAT/route de retour ; vérifier <code>ip route get</code> et <code>ip neigh</code>.</li>
-<li><strong>Route par défaut</strong> : indique où envoyer un paquet dont la destination n'est pas dans une route plus spécifique ; elle ne fait pas traverser un paquet par la machine. <strong><code>ip_forward=1</code></strong> autorise le noyau à recevoir et retransmettre un paquet qui ne lui est pas destiné. Router entre deux namespaces exige les deux : les routes des extrémités (ou du routeur) et le forwarding sur la machine qui fait le transit, plus le retour.</li>
-<li><strong><code>CLOSE-WAIT</code></strong> : le pair a envoyé <code>FIN</code>, le noyau local a acquitté, mais l'application n'a pas appelé <code>close()</code> (souvent elle ne lit pas jusqu'à <code>EOF</code> ou fuit la socket). C'est un problème applicatif, pas réseau ; <code>ss -tnp state close-wait</code> identifie le PID, les logs/code révèlent la boucle non fermée ; corriger la lecture/fermeture et redéployer. Ne pas régler par un timeout noyau.</li>
-<li><strong>Certificat</strong> : le nom demandé doit figurer dans le <code>subjectAltName</code> (SAN) ; <code>www.example.com</code> seul ne couvre pas <code>api.example.com</code> (les navigateurs ne se fient plus au <code>CN</code>). Tester avec <code>curl --resolve api.example.com:443:&lt;ip&gt; https://api.example.com/</code> (sans modifier <code>/etc/hosts</code>) ou <code>openssl s_client -servername api.example.com</code> et vérifier <code>Verify return code</code> + SAN. Un SAN d'API ou un certificat wildcard correct (<code>*.example.com</code>) résout le problème.</li>
-<li><strong><code>ct state established,related accept</code></strong> : dans un <code>input</code>/<code>forward</code> à politique <code>drop</code>, il laisse revenir les réponses des connexions déjà vues par conntrack et les erreurs associées (ICMP), sans ouvrir de nouveaux flux. Il ne suffit pas pour une nouvelle connexion entrante car le premier paquet est <code>new</code> et doit être autorisé explicitement (port, source, protocole) ; sinon il est supprimé et la connexion ne s'établit jamais.</li>
-<li><strong><code>SYN</code> sans réponse</strong> : perte ou filtrage en <code>drop</code> (route absente, pare-feu, MTU/ICMP, serveur saturé, ARP) ; à corréler avec <code>ip route get</code>, <code>nft</code> compteurs, <code>tcpdump</code> aux deux extrémités. <strong><code>RST</code> immédiat</strong> : port fermé (aucun écouteur) ou rejet explicite (<code>reject</code>) par un pare-feu/une application ; vérifier <code>ss -lntp</code> et les règles. <code>RST</code> indique une réponse active, pas un silence réseau.</li>
-<li><strong><code>journalctl -b</code></strong> ne montre que le boot courant ; si le journal est volatile (<code>Storage=auto</code> sans <code>/var/log/journal</code>), les entrées disparaissent au reboot. Rendre persistant : créer <code>/var/log/journal</code> (ou <code>Storage=persistent</code> dans <code>/etc/systemd/journald.conf</code>), <code>systemctl restart systemd-journald</code>, vérifier <code>journalctl --disk-usage</code>, borner <code>SystemMaxUse</code>/<code>MaxRetentionSec</code>, et exporter vers un collecteur distant pour résister à une compromission locale.</li>
+<li>
+<p><strong>Fichier supprimé encore ouvert</strong> : le nom est retiré du répertoire et le lien est décrémenté, mais l'inode et ses blocs restent alloués tant qu'un processus détient un descripteur ouvert (<code>/proc/PID/fd</code>).</p>
+<ul>
+<li><code>lsof +L1</code> (ou <code>lsof | grep deleted</code>) montre ces fichiers</li>
+<li>Libérer l'espace exige de fermer le fd ou d'arrêter/recharger le processus (sans le tuer en production sans précaution).</li>
+<li>Vérifier aussi les montages cachés, inodes épuisés et snapshots.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>CAP_NET_BIND_SERVICE</code></strong> : capability accordée à un processus/binaire pour écouter sur un port privilégié (&lt; 1024), sans devenir root :</p>
+<ul>
+<li>Le reste du processus reste non privilégié.</li>
+<li><strong><code>setuid root</code></strong> : le binaire s'exécute avec l'UID 0 complet, surface d'attaque maximale (toute faille = root).</li>
+<li><strong><code>sudo</code></strong> : élévation contrôlée, journalisée, par utilisateur et par commande, avec politique <code>sudoers</code></li>
+<li>Préférable pour l'administration interactive, mais à restreindre et auditer.</li>
+<li>Pour un service, préférez utilisateur dédié + capability minimale, ou port &gt; 1024 derrière un proxy.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>write()</code></strong> copie dans le page cache et rend la main :</p>
+<ul>
+<li>Un crash avant le <strong>writeback</strong> perd les pages sales.</li>
+<li><code>fsync(fd)</code> force l'écriture des données et métadonnées du fichier sur le stockage</li>
+<li>Pour une transaction, l'application doit écrire les données, les synchroniser et respecter un ordre (journal/WAL, <code>fsync</code> du répertoire pour les créations/renommages).</li>
+<li><code>sync</code> global n'est pas une barrière transactionnelle par fichier et peut être coûteux.</li>
+</ul>
+</li>
+<li>
+<p><strong>Namespace avec <code>lo</code> seul</strong> : il n'a ni interface de sortie, ni route vers un réseau externe, ni voisin/ passerelle :</p>
+<ul>
+<li><code>CAP_NET_ADMIN</code> dans ce namespace ne crée pas de connectivité.</li>
+<li>Il faut au minimum une paire <code>veth</code> (une extrémité dans le namespace, l'autre dans un bridge/hôte), une adresse IP, une route par défaut via la passerelle, et côté hôte le forwarding + NAT/route de retour</li>
+<li>Vérifier <code>ip route get</code> et <code>ip neigh</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Route par défaut</strong> : indique où envoyer un paquet dont la destination n'est pas dans une route plus spécifique :</p>
+<ul>
+<li>Elle ne fait pas traverser un paquet par la machine.</li>
+<li><strong><code>ip_forward=1</code></strong> autorise le noyau à recevoir et retransmettre un paquet qui ne lui est pas destiné.</li>
+<li>Router entre deux namespaces exige les deux : les routes des extrémités (ou du routeur) et le forwarding sur la machine qui fait le transit, plus le retour.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>CLOSE-WAIT</code></strong> : le pair a envoyé <code>FIN</code>, le noyau local a acquitté, mais l'application n'a pas appelé <code>close()</code> (souvent elle ne lit pas jusqu'à <code>EOF</code> ou fuit la socket).</p>
+<ul>
+<li>C'est un problème applicatif, pas réseau</li>
+<li><code>ss -tnp state close-wait</code> identifie le PID, les logs/code révèlent la boucle non fermée</li>
+<li>Corriger la lecture/fermeture et redéployer.</li>
+<li>Ne pas régler par un timeout noyau.</li>
+</ul>
+</li>
+<li>
+<p><strong>Certificat</strong> : le nom demandé doit figurer dans le <code>subjectAltName</code> (SAN) :</p>
+<ul>
+<li><code>www.example.com</code> seul ne couvre pas <code>api.example.com</code> (les navigateurs ne se fient plus au <code>CN</code>).</li>
+<li>Tester avec <code>curl --resolve api.example.com:443:&lt;ip&gt; https://api.example.com/</code> (sans modifier <code>/etc/hosts</code>) ou <code>openssl s_client -servername api.example.com</code> et vérifier <code>Verify return code</code> + SAN.</li>
+<li>Un SAN d'API ou un certificat wildcard correct (<code>*.example.com</code>) résout le problème.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>ct state established,related accept</code></strong> : dans un <code>input</code>/<code>forward</code> à politique <code>drop</code>, il laisse revenir les réponses des connexions déjà vues par conntrack et les erreurs associées (ICMP), sans ouvrir de nouveaux flux.</p>
+<ul>
+<li>Il ne suffit pas pour une nouvelle connexion entrante car le premier paquet est <code>new</code> et doit être autorisé explicitement (port, source, protocole)</li>
+<li>Sinon il est supprimé et la connexion ne s'établit jamais.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>SYN</code> sans réponse</strong> : perte ou filtrage en <code>drop</code> (route absente, pare-feu, MTU/ICMP, serveur saturé, ARP) :</p>
+<ul>
+<li>À corréler avec <code>ip route get</code>, <code>nft</code> compteurs, <code>tcpdump</code> aux deux extrémités.</li>
+<li><strong><code>RST</code> immédiat</strong> : port fermé (aucun écouteur) ou rejet explicite (<code>reject</code>) par un pare-feu/une application</li>
+<li>Vérifier <code>ss -lntp</code> et les règles.</li>
+<li><code>RST</code> indique une réponse active, pas un silence réseau.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>journalctl -b</code></strong> ne montre que le boot courant :</p>
+<ul>
+<li>Si le journal est volatile (<code>Storage=auto</code> sans <code>/var/log/journal</code>), les entrées disparaissent au reboot.</li>
+<li>Rendre persistant : créer <code>/var/log/journal</code> (ou <code>Storage=persistent</code> dans <code>/etc/systemd/journald.conf</code>), <code>systemctl restart systemd-journald</code>, vérifier <code>journalctl --disk-usage</code>, borner <code>SystemMaxUse</code>/<code>MaxRetentionSec</code>, et exporter vers un collecteur distant pour résister à une compromission locale.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e9-corrige-de-lexamen-partie-2">E.9 Corrigé de l'examen — Partie 2</h2>
 <h3 id="exercice-21-service-systemd-durci-12-points">Exercice 2.1 — Service systemd durci (12 points)</h3>
@@ -668,15 +748,59 @@ WantedBy=multi-user.target
 </ul>
 <h3 id="exercice-22-routage-nftables-et-nat-8-points">Exercice 2.2 — Routage, nftables et NAT (8 points)</h3>
 <ol>
-<li>La règle <code>new</code> n'autorise que le premier paquet client → serveur ; les paquets de retour serveur → client sont <code>established</code> et ne correspondent pas à <code>ip saddr 10.20.0.0/24 ...</code>, donc la politique <code>drop</code> les supprime. Ajouter dans <code>forward</code>, <strong>avant</strong> la règle <code>new</code> : <code>ct state established,related accept</code>. On peut aussi restreindre la règle <code>new</code> à <code>ct state new</code> et garder un <code>counter</code>.</li>
-<li><code>net.ipv4.ip_forward=1</code> sur le routeur ; le client doit avoir une route vers <code>10.30.0.0/24</code> via <code>10.20.0.1</code> (ou une route par défaut) et le serveur une route vers <code>10.20.0.0/24</code> via <code>10.30.0.1</code> ; vérifier <code>ip route get</code> des deux côtés, <code>rp_filter</code> compatible et l'absence d'un autre pare-feu. Les deux réseaux sont directement connectés sur le routeur.</li>
-<li><strong>Hairpin NAT</strong> : un client interne qui accède au service par l'IP publique du routeur voit le paquet DNATé vers le serveur ; si le serveur répond directement au client (même sous-réseau ou route directe), la réponse ne repasse pas par le routeur et conntrack ne peut pas inverser le NAT. Ajouter un SNAT/masquerade pour le flux hairpin (par exemple dans <code>postrouting</code>, <code>ip saddr 10.20.0.0/24 ip daddr 10.30.0.0/24 ct status dnat masquerade</code>, ou une règle spécifique après DNAT) pour forcer le retour par le routeur ; tester avec <code>conntrack -L</code> et une capture. Documenter le coût et l'asymétrie.</li>
+<li>
+<p>La règle <code>new</code> n'autorise que le premier paquet client → serveur :</p>
+<ul>
+<li>Les paquets de retour serveur → client sont <code>established</code> et ne correspondent pas à <code>ip saddr 10.20.0.0/24 ...</code>, donc la politique <code>drop</code> les supprime.</li>
+<li>Ajouter dans <code>forward</code>, <strong>avant</strong> la règle <code>new</code> : <code>ct state established,related accept</code>.</li>
+<li>On peut aussi restreindre la règle <code>new</code> à <code>ct state new</code> et garder un <code>counter</code>.</li>
+</ul>
+</li>
+<li>
+<p><code>net.ipv4.ip_forward=1</code> sur le routeur :</p>
+<ul>
+<li>Le client doit avoir une route vers <code>10.30.0.0/24</code> via <code>10.20.0.1</code> (ou une route par défaut) et le serveur une route vers <code>10.20.0.0/24</code> via <code>10.30.0.1</code></li>
+<li>Vérifier <code>ip route get</code> des deux côtés, <code>rp_filter</code> compatible et l'absence d'un autre pare-feu.</li>
+<li>Les deux réseaux sont directement connectés sur le routeur.</li>
+</ul>
+</li>
+<li>
+<p><strong>Hairpin NAT</strong> : un client interne qui accède au service par l'IP publique du routeur voit le paquet DNATé vers le serveur :</p>
+<ul>
+<li>Si le serveur répond directement au client (même sous-réseau ou route directe), la réponse ne repasse pas par le routeur et conntrack ne peut pas inverser le NAT.</li>
+<li>Ajouter un SNAT/masquerade pour le flux hairpin (par exemple dans <code>postrouting</code>, <code>ip saddr 10.20.0.0/24 ip daddr 10.30.0.0/24 ct status dnat masquerade</code>, ou une règle spécifique après DNAT) pour forcer le retour par le routeur</li>
+<li>Tester avec <code>conntrack -L</code> et une capture.</li>
+<li>Documenter le coût et l'asymétrie.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-23-enquete-sur-504-10-points">Exercice 2.3 — Enquête sur 504 (10 points)</h3>
 <ol>
-<li>Séquence : <strong>client</strong> <code>getent hosts api.exemple.local</code> + <code>dig</code> (DNS, TTL) ; <code>ip route get &lt;ip&gt;</code> (route/interface) ; <code>nc -vz</code>/<code>curl -v --max-time</code> (TCP/TLS/HTTP) ; <strong>proxy</strong> <code>ss -tn</code> vers backend, <code>ss -lnt</code>, logs (<code>upstream timed out</code>, temps), <code>journalctl -u proxy</code> ; <strong>backend</strong> <code>ss -lntp</code>, logs, <code>curl -v http://127.0.0.1:&lt;port&gt;/health</code> local ; <code>tcpdump</code> ciblé client↔proxy et proxy↔backend si nécessaire. Preuves : réponse DNS + TTL, <code>ip route get</code> cohérent, port ouvert (<code>ss</code>), handshake TLS valide (<code>openssl</code>), code HTTP et temps par phase (<code>curl -w</code>), logs corrélés par heure.</li>
-<li><code>SYN-SENT</code> nombreux vers le backend : le proxy tente d'ouvrir des connexions qui n'aboutissent pas (backend saturé, port fermé/filtré, backlog plein, mauvais DNS/route) ; <code>Recv-Q</code> saturé sur le port d'écoute du proxy indique que le proxy n'accepte pas assez vite (surcharge CPU/I/O, blocage, backlog trop petit). Actions : vérifier <code>ss -lntp</code>/logs backend, <code>ListenOverflows</code>, saturation CPU/mémoire, augmenter le backlog de l'application (<code>somaxconn</code> + <code>listen()</code>), ajouter des workers, timeouts et circuit breaker, redémarrer/recycler si nécessaire.</li>
-<li>Backend rapide en local mais 504 : côté réseau, un pare-feu <code>drop</code>/asymétrie/MTU ou une perte entre proxy et backend, ou un DNS qui résout vers une autre instance ; côté applicatif, pool de connexions épuisé, timeout trop court, verrou/queue dans le proxy, réponse lente uniquement sous charge. Trancher : <code>curl -v</code> local puis via l'IP du backend depuis le proxy, <code>ss -tn</code>/<code>ss -ti</code>, <code>tcpdump</code> sur le lien proxy↔backend, logs du proxy avec temps <code>upstream_connect</code>/<code>upstream_response</code>, métriques de pool.</li>
+<li>
+<p>Séquence : <strong>client</strong> <code>getent hosts api.exemple.local</code> + <code>dig</code> (DNS, TTL) :</p>
+<ul>
+<li><code>ip route get &lt;ip&gt;</code> (route/interface)</li>
+<li><code>nc -vz</code>/<code>curl -v --max-time</code> (TCP/TLS/HTTP)</li>
+<li><strong>proxy</strong> <code>ss -tn</code> vers backend, <code>ss -lnt</code>, logs (<code>upstream timed out</code>, temps), <code>journalctl -u proxy</code></li>
+<li><strong>backend</strong> <code>ss -lntp</code>, logs, <code>curl -v http://127.0.0.1:&lt;port&gt;/health</code> local</li>
+<li><code>tcpdump</code> ciblé client↔proxy et proxy↔backend si nécessaire.</li>
+<li>Preuves : réponse DNS + TTL, <code>ip route get</code> cohérent, port ouvert (<code>ss</code>), handshake TLS valide (<code>openssl</code>), code HTTP et temps par phase (<code>curl -w</code>), logs corrélés par heure.</li>
+</ul>
+</li>
+<li>
+<p><code>SYN-SENT</code> nombreux vers le backend : le proxy tente d'ouvrir des connexions qui n'aboutissent pas (backend saturé, port fermé/filtré, backlog plein, mauvais DNS/route)</p>
+<ul>
+<li><code>Recv-Q</code> saturé sur le port d'écoute du proxy indique que le proxy n'accepte pas assez vite (surcharge CPU/I/O, blocage, backlog trop petit).</li>
+<li>Actions : vérifier <code>ss -lntp</code>/logs backend, <code>ListenOverflows</code>, saturation CPU/mémoire, augmenter le backlog de l'application (<code>somaxconn</code> + <code>listen()</code>), ajouter des workers, timeouts et circuit breaker, redémarrer/recycler si nécessaire.</li>
+</ul>
+</li>
+<li>
+<p>Backend rapide en local mais 504 : côté réseau, un pare-feu <code>drop</code>/asymétrie/MTU ou une perte entre proxy et backend, ou un DNS qui résout vers une autre instance</p>
+<ul>
+<li>Côté applicatif, pool de connexions épuisé, timeout trop court, verrou/queue dans le proxy, réponse lente uniquement sous charge.</li>
+<li>Trancher : <code>curl -v</code> local puis via l'IP du backend depuis le proxy, <code>ss -tn</code>/<code>ss -ti</code>, <code>tcpdump</code> sur le lien proxy↔backend, logs du proxy avec temps <code>upstream_connect</code>/<code>upstream_response</code>, métriques de pool.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e10-corrige-de-lexamen-partie-3">E.10 Corrigé de l'examen — Partie 3</h2>
 <h3 id="cas-1-le-serveur-est-lent-depuis-la-mise-a-jour-tls-20-points">Cas 1 — « Le serveur est lent depuis la mise à jour TLS » (20 points)</h3>
@@ -690,13 +814,35 @@ WantedBy=multi-user.target
 </ul>
 <p><strong>Plan ordonné</strong> :</p>
 <ol>
-<li>Capturer l'état : date des changements, <code>openssl s_client</code> pour les deux noms, <code>curl -v</code>/<code>-w</code> depuis client, <code>nft list ruleset</code> + compteurs, <code>ss -tn</code>/<code>-tin</code> sur proxy et backend, <code>ip -s link</code>, <code>ethtool -S</code>, <code>tc -s qdisc</code>, <code>mpstat</code>.</li>
-<li>Vérifier DNS : <code>dig</code> depuis client et résolveur, TTL, cohérence des IP, <code>getent ahosts</code>.</li>
-<li>Corriger d'abord les évidences sûres et réversibles : ajouter <code>ct state established,related accept</code> en <code>input</code> (sauvegarde du ruleset, <code>nft -f</code> atomique), réémettre le certificat avec SAN complet et tester <code>s_client</code>.</li>
-<li>Traiter ensuite la capacité : si <code>dropped</code>/ring/qdisc/NIC sont confirmés, ajuster ring buffers/qdisc après mesure, ajouter des connexions keep-alive, répartir la charge, vérifier MTU/tunnels ; ne pas empiler les <code>sysctl</code> sans preuve.</li>
-<li>Valider : tests depuis plusieurs clients, les deux noms, handshake et HTTP, compteurs de drop/retrans en baisse, charge stable, logs sans <code>upstream timed out</code>, puis canary/monitoring et retour arrière documenté (ancien certificat/config, règles <code>nft</code> sauvegardées).</li>
+<li>
+<p>Capturer l'état : date des changements, <code>openssl s_client</code> pour les deux noms, <code>curl -v</code>/<code>-w</code> depuis client, <code>nft list ruleset</code> + compteurs, <code>ss -tn</code>/<code>-tin</code> sur proxy et backend, <code>ip -s link</code>, <code>ethtool -S</code>, <code>tc -s qdisc</code>, <code>mpstat</code>.</p>
+</li>
+<li>
+<p>Vérifier DNS : <code>dig</code> depuis client et résolveur, TTL, cohérence des IP, <code>getent ahosts</code>.</p>
+</li>
+<li>
+<p>Corriger d'abord les évidences sûres et réversibles : ajouter <code>ct state established,related accept</code> en <code>input</code> (sauvegarde du ruleset, <code>nft -f</code> atomique), réémettre le certificat avec SAN complet et tester <code>s_client</code>.</p>
+</li>
+<li>
+<p>Traiter ensuite la capacité : si <code>dropped</code>/ring/qdisc/NIC sont confirmés, ajuster ring buffers/qdisc après mesure, ajouter des connexions keep-alive, répartir la charge, vérifier MTU/tunnels</p>
+<ul>
+<li>Ne pas empiler les <code>sysctl</code> sans preuve.</li>
+</ul>
+</li>
+<li>
+<p>Valider : tests depuis plusieurs clients, les deux noms, handshake et HTTP, compteurs de drop/retrans en baisse, charge stable, logs sans <code>upstream timed out</code>, puis canary/monitoring et retour arrière documenté (ancien certificat/config, règles <code>nft</code> sauvegardées).</p>
+</li>
 </ol>
-<p><strong>Indicateurs/tests</strong> : sonde TLS (<code>openssl s_client</code>/blackbox exporter) pour chaque SAN avec date d'expiration et alerte J-30 ; tests synthétiques HTTP par nom et par région ; tableau de bord <code>retrans</code>, <code>unacked</code>, drops NIC/qdisc, <code>conntrack</code>, <code>%soft</code>, latence p95/p99 ; test de charge représentatif après changement ; canary sur une instance ; runbook de renouvellement de certificat et de retour arrière ; revue de configuration avant déploiement.</p>
+<p><strong>Indicateurs/tests</strong></p>
+<ul>
+<li>Sonde TLS (<code>openssl s_client</code>/blackbox exporter) pour chaque SAN avec date d'expiration et alerte J-30</li>
+<li>Tests synthétiques HTTP par nom et par région</li>
+<li>Tableau de bord <code>retrans</code>, <code>unacked</code>, drops NIC/qdisc, <code>conntrack</code>, <code>%soft</code>, latence p95/p99</li>
+<li>Test de charge représentatif après changement</li>
+<li>Canary sur une instance</li>
+<li>Runbook de renouvellement de certificat et de retour arrière</li>
+<li>Revue de configuration avant déploiement.</li>
+</ul>
 <h3 id="cas-2-bastion-dacces-durci-et-observable-20-points">Cas 2 — Bastion d'accès durci et observable (20 points)</h3>
 <p><strong>Architecture attendue</strong> :</p>
 <ul>

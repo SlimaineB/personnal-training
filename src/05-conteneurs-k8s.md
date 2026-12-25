@@ -774,14 +774,34 @@ Installez Argo CD (version épinglée), désactivez l'admin local, configurez SS
 
 **Éléments de réponse**
 
-1. Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation. Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.
-2. `privileged` n'impose aucune restriction ; `baseline` interdit les capacités dangereuses, `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés et quelques champs ; `restricted` ajoute `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, etc.
-3. Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques ; c'est une escalade horizontale et verticale.
-4. Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants ; et un SA sans droits reste utile pour découvrir l'API si le montage est activé. Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.
+1. Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation.
+    - Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.
+
+2. `privileged` n'impose aucune restriction :
+    - `baseline` interdit les capacités dangereuses, `hostPath`, `hostNetwork`, `hostPID`, conteneurs privilégiés et quelques champs
+    - `restricted` ajoute `runAsNonRoot`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, `seccompProfile: RuntimeDefault`, etc.
+
+3. Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques
+    - C'est une escalade horizontale et verticale.
+
+4. Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants
+    - Et un SA sans droits reste utile pour découvrir l'API si le montage est activé.
+    - Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.
+
 5. Le mode `Enforce`, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.
-6. Parce que l'application des NetworkPolicy dépend du CNI ; certains CNI ignorent ces objets. Il faut un CNI qui les supporte et vérifier par un test réel.
-7. Avantage : signal simple et à faible bruit pour détecter un shell interactif. Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (`sh -c`), un `exec` sans TTY ; les équipes utilisent `kubectl exec` en exploitation, d'où le bruit ; il faut corréler avec l'audit et le comportement.
-8. Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair. Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.
+
+6. Parce que l'application des NetworkPolicy dépend du CNI :
+    - Certains CNI ignorent ces objets.
+    - Il faut un CNI qui les supporte et vérifier par un test réel.
+
+7. Avantage : signal simple et à faible bruit pour détecter un shell interactif.
+    - Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (`sh -c`), un `exec` sans TTY
+    - Les équipes utilisent `kubectl exec` en exploitation, d'où le bruit
+    - Il faut corréler avec l'audit et le comportement.
+
+8. Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair.
+    - Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.
+
 
 > **À retenir**
 > - **Image minimale, non-root, en lecture seule, par digest, signée** : le socle.

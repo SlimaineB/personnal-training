@@ -854,12 +854,36 @@ taskset -c 4 ./bench
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité ; des pics rares peuvent dominer le P&amp;L alors que la moyenne reste basse.</li>
-<li>Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées ; il faut mesurer en boucle ouverte ou enregistrer l'écart entre l'échéance prévue et l'événement traité.</li>
-<li>Le TSC suit une fréquence de référence constante, tandis que le cœur peut changer de fréquence (turbo, P-states). Convertir des cycles en ns exige la fréquence effective, ou mesurer en cycles et documenter la fréquence.</li>
-<li>Parce que le p99.9 tomberait sur la 1re ou 2e valeur extrême d'une série trop courte : c'est un maximum déguisé, très instable statistiquement.</li>
-<li>Le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour ; à débit constant, une hausse de la latence fait croître la file, ce qui permet de dimensionner les buffers et de détecter les points de saturation.</li>
-<li>Matériel/BIOS/microcode, version du noyau et paramètres de boot, politiques CPU (governor, C-states, turbo), options de compilation, charge et méthode de mesure, fréquence effective, point de mesure et nombre d'échantillons.</li>
+<li>
+<p>Parce que la queue de distribution (p99.9, pire cas) détermine les pertes lors des rafales et des pics de volatilité :</p>
+<ul>
+<li>Des pics rares peuvent dominer le P&amp;L alors que la moyenne reste basse.</li>
+</ul>
+</li>
+<li>
+<p>Le générateur cesse d'envoyer pendant une pause et ne mesure qu'une seule latence élevée au lieu de toutes les échéances manquées :</p>
+<ul>
+<li>Il faut mesurer en boucle ouverte ou enregistrer l'écart entre l'échéance prévue et l'événement traité.</li>
+</ul>
+</li>
+<li>
+<p>Le TSC suit une fréquence de référence constante, tandis que le cœur peut changer de fréquence (turbo, P-states).</p>
+<ul>
+<li>Convertir des cycles en ns exige la fréquence effective, ou mesurer en cycles et documenter la fréquence.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le p99.9 tomberait sur la 1re ou 2e valeur extrême d'une série trop courte : c'est un maximum déguisé, très instable statistiquement.</p>
+</li>
+<li>
+<p>Le nombre moyen d'éléments dans un système est le débit multiplié par le temps de séjour :</p>
+<ul>
+<li>À débit constant, une hausse de la latence fait croître la file, ce qui permet de dimensionner les buffers et de détecter les points de saturation.</li>
+</ul>
+</li>
+<li>
+<p>Matériel/BIOS/microcode, version du noyau et paramètres de boot, politiques CPU (governor, C-states, turbo), options de compilation, charge et méthode de mesure, fréquence effective, point de mesure et nombre d'échantillons.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

@@ -2682,7 +2682,11 @@ coût/ticket sans cache: 0.08 €
 
 ## E.9 TP 6 — Audit, dossier de risque et exercice d'incident
 
-**Sortie attendue** : `assistant-runbooks` → `ACCEPT` (aucun déclencheur dans l'inventaire, supervision humaine oui) ; `agent-remediation` → `BLOCKED` avec contrôles manquants `owner, evaluation, incident_plan, vendor_review, retention_defined`, supervision humaine NON, et déclencheurs RGPD, moindre agence, sécurité, infrastructure critique.
+**Sortie attendue**
+
+- `assistant-runbooks` → `ACCEPT` (aucun déclencheur dans l'inventaire, supervision humaine oui)
+- `agent-remediation` → `BLOCKED` avec contrôles manquants `owner, evaluation, incident_plan, vendor_review, retention_defined`, supervision humaine NON, et déclencheurs RGPD, moindre agence, sécurité, infrastructure critique.
+
 
 - **Dossier de risque** : finalité et limites, données et fournisseurs, threat model, 8 risques (fuite inter-tenant, action non autorisée, injection, hallucination, panne fournisseur, dérive, coût, biais), impact/probabilité, contrôles et preuves testées, risque résiduel, propriétaire et échéance. Ajoutez le plan de rollback et de retrait.
 - **Exercice d'incident (60 min)** : T+0 détection et déclaration, T+5 confinement (désactiver la récupération ou l'agent, isoler le tenant, révoquer les jetons, conserver les preuves), T+15 investigation (journaux, versions, accès, étendue), T+30 éradication/rétablissement (ACL, retrait du document, réindexation, tests), T+45 notification (sécurité, DPO, juridique, clients selon les délais), T+60 retour d'expérience et nouveaux cas de test. Chaque action a un propriétaire et une heure.
@@ -2692,47 +2696,162 @@ coût/ticket sans cache: 0.08 €
 
 ### Partie 1 — compréhension
 
-1. La moyenne et l'écart-type globaux mélangent les heures et subissent les valeurs extrêmes ; un pic augmente l'écart-type et masque les autres anomalies. Alternative : résidu par rapport à une baseline saisonnière (même heure, J-1..J-5), médiane/MAD, seuil robuste appris sur une période propre.
-2. Temps total = durée du span incluant les appels enfants ; temps propre = total − durée des enfants directs. Le temps propre montre le travail du service (ou son attente interne : verrou, pool, retries) et évite d'accuser le service aval rapide ou l'appelant dont l'attente vient de l'aval.
-3. Un changement antérieur est un candidat par précédence temporelle, pas une preuve : un facteur de confusion (charge, autre changement, fournisseur) peut coïncider. Vérifications : mécanisme plausible, gradient entre versions/instances, logs/metrics internes, test contrôlé (rollback, canary, comparaison de configuration).
-4. La vectorielle capte la sémantique mais peut rater un code d'erreur, un ID ou une commande exacts. Architecture hybride : BM25 lexical + vectoriel, fusion des candidats, filtres metadata/ACL, rerank, puis génération avec citations.
-5. L'injection indirecte est une instruction malveillante dans un document, un ticket, un log ou une page lue par le modèle ; les paraphrases/encodages contournent les motifs. Barrière prioritaire : architecture sans effet dangereux (outils bornés, pas de secret dans le contexte, validation des sorties, approbation, politique côté code).
-6. Sur 200 requêtes, un taux de 1,8 % (environ 4 erreurs) a une incertitude large (quelques points de pourcentage) ; impossible de distinguer finement 1 % de 2 %. Il faut un volume minimal ou une méthode séquentielle, décider d'abord sur les garde-fous clairs (p95, sorties invalides) et laisser un humain pour l'ambigu.
-7. Parce que les prompts et seuils sont adaptés à ces exemples : le score devient optimiste. Gardez un jeu `dev`/validation pour régler, un jeu `held-out` non consulté pour la décision, et un jeu `test`/non-régression mis à jour par les incidents et renouvelé pour la fraîcheur.
-8. Data drift = changement de distribution des entrées (questions, versions, routes, volume) ; concept drift = changement de la relation entrée → bonne réponse (un runbook obsolète, une nouvelle procédure). Pour un RAG : les questions changent (drift des données) ou la documentation/le comportement métier change sans que les questions changent (drift de concept), rendant les réponses apprises/citées fausses.
-9. Burn = 1 % / (1 − 99,9 %) = 1 % / 0,1 % = 10×. La fenêtre longue (1 h) évite de déclencher sur un pic isolé ou une très petite fenêtre bruitée, tandis que la fenêtre courte (5 min) détecte vite un incident aigu ; on combine les deux et on tient compte du volume.
-10. Un embedding est dérivé de données personnelles, potentiellement inversable et permettant des inférences ; il doit être chiffré, isolé par tenant, à accès restreint, avec une durée de rétention définie et une suppression qui couvre index, snapshots et caches.
+1. La moyenne et l'écart-type globaux mélangent les heures et subissent les valeurs extrêmes :
+    - Un pic augmente l'écart-type et masque les autres anomalies.
+    - Alternative : résidu par rapport à une baseline saisonnière (même heure, J-1..J-5), médiane/MAD, seuil robuste appris sur une période propre.
+
+2. Temps total = durée du span incluant les appels enfants :
+    - Temps propre = total − durée des enfants directs.
+    - Le temps propre montre le travail du service (ou son attente interne : verrou, pool, retries) et évite d'accuser le service aval rapide ou l'appelant dont l'attente vient de l'aval.
+
+3. Un changement antérieur est un candidat par précédence temporelle, pas une preuve : un facteur de confusion (charge, autre changement, fournisseur) peut coïncider.
+    - Vérifications : mécanisme plausible, gradient entre versions/instances, logs/metrics internes, test contrôlé (rollback, canary, comparaison de configuration).
+
+4. La vectorielle capte la sémantique mais peut rater un code d'erreur, un ID ou une commande exacts.
+    - Architecture hybride : BM25 lexical + vectoriel, fusion des candidats, filtres metadata/ACL, rerank, puis génération avec citations.
+
+5. L'injection indirecte est une instruction malveillante dans un document, un ticket, un log ou une page lue par le modèle :
+    - Les paraphrases/encodages contournent les motifs.
+    - Barrière prioritaire : architecture sans effet dangereux (outils bornés, pas de secret dans le contexte, validation des sorties, approbation, politique côté code).
+
+6. Sur 200 requêtes, un taux de 1,8 % (environ 4 erreurs) a une incertitude large (quelques points de pourcentage) :
+    - Impossible de distinguer finement 1 % de 2 %.
+    - Il faut un volume minimal ou une méthode séquentielle, décider d'abord sur les garde-fous clairs (p95, sorties invalides) et laisser un humain pour l'ambigu.
+
+7. Parce que les prompts et seuils sont adaptés à ces exemples : le score devient optimiste.
+    - Gardez un jeu `dev`/validation pour régler, un jeu `held-out` non consulté pour la décision, et un jeu `test`/non-régression mis à jour par les incidents et renouvelé pour la fraîcheur.
+
+8. Data drift = changement de distribution des entrées (questions, versions, routes, volume) :
+    - Concept drift = changement de la relation entrée → bonne réponse (un runbook obsolète, une nouvelle procédure).
+    - Pour un RAG : les questions changent (drift des données) ou la documentation/le comportement métier change sans que les questions changent (drift de concept), rendant les réponses apprises/citées fausses.
+
+9. Burn = 1 % / (1 − 99,9 %) = 1 % / 0,1 % = 10×.
+    - La fenêtre longue (1 h) évite de déclencher sur un pic isolé ou une très petite fenêtre bruitée, tandis que la fenêtre courte (5 min) détecte vite un incident aigu
+    - On combine les deux et on tient compte du volume.
+
+10. Un embedding est dérivé de données personnelles, potentiellement inversable et permettant des inférences :
+    - Il doit être chiffré, isolé par tenant, à accès restreint, avec une durée de rétention définie et une suppression qui couvre index, snapshots et caches.
+
 
 ### Partie 2 — exercices
 
 **2.1 Anomalie et RCA**
 
-1. SLI : p95 de latence `payment` par fenêtre de 5 min ; baseline saisonnière par heure/jour (médiane sur plusieurs jours ou même période) ; résidu ou score robuste (médiane/MAD) ; seuil appris sur période propre ; confirmation sur 2 points ou burn multi-fenêtres ; trous signalés et fenêtres incomplètes exclues/marquées ; valeurs extrêmes traitées par statistiques robustes et non supprimées sans trace. Un seuil fixe rate les pics prévus ou alerte à chaque campagne.
-2. Cause probable : `payment` (temps propre 25 → 340 ms, `pool_wait_ms` 2 → 900, nouveau pool en 2.4.1). `edge` et `checkout` augmentent car ils appellent `payment` (temps propre +60/59 ms contre +351 ms chez `payment`). `ledger` stable (10 → 11 ms) écarte la base. Le pic de charge 9:50 est un facteur de confusion possible (il précède aussi), mais l'incident commence à 10:15 après le déploiement 2.4.1 à 10:12 ; `inventory 1.7.0` à 9:58 est antérieur mais hors du chemin critique `edge→checkout→payment→ledger` et sans preuve d'impact ; `inventory 1.7.1` à 10:18 est postérieur. Preuves à demander : diff de configuration du pool, logs `pool_wait`, comparaison v2.4.0/v2.4.1, taux d'erreur et volume par instance, confirmation par canary/rollback.
-3. Plan : confiner en désactivant la nouvelle configuration pool ou en limitant le trafic vers `payment` ; rollback 2.4.1 vers 2.4.0 (testé, pointeur de version) ou correction ciblée si le diff est clair ; vérifier p95, `pool_wait_ms`, erreurs, débit, `ledger` et expérience utilisateur ; communiquer aux parties prenantes ; MTTR cible par exemple 15 min après décision et critère de rollback : p95 > 2× baseline ou erreurs > 1 % pendant 2 fenêtres. Suivi : SLO/burn de `payment`, budget de pool, canary des prochains déploiements, cas de test dans le jeu de non-régression.
+1. SLI : p95 de latence `payment` par fenêtre de 5 min :
+    - Baseline saisonnière par heure/jour (médiane sur plusieurs jours ou même période)
+    - Résidu ou score robuste (médiane/MAD)
+    - Seuil appris sur période propre
+    - Confirmation sur 2 points ou burn multi-fenêtres
+    - Trous signalés et fenêtres incomplètes exclues/marquées
+    - Valeurs extrêmes traitées par statistiques robustes et non supprimées sans trace.
+    - Un seuil fixe rate les pics prévus ou alerte à chaque campagne.
+
+2. Cause probable : `payment` (temps propre 25 → 340 ms, `pool_wait_ms` 2 → 900, nouveau pool en 2.4.1).
+    - `edge` et `checkout` augmentent car ils appellent `payment` (temps propre +60/59 ms contre +351 ms chez `payment`).
+    - `ledger` stable (10 → 11 ms) écarte la base.
+    - Le pic de charge 9:50 est un facteur de confusion possible (il précède aussi), mais l'incident commence à 10:15 après le déploiement 2.4.1 à 10:12
+    - `inventory 1.7.0` à 9:58 est antérieur mais hors du chemin critique `edge→checkout→payment→ledger` et sans preuve d'impact
+    - `inventory 1.7.1` à 10:18 est postérieur.
+    - Preuves à demander : diff de configuration du pool, logs `pool_wait`, comparaison v2.4.0/v2.4.1, taux d'erreur et volume par instance, confirmation par canary/rollback.
+
+3. Plan : confiner en désactivant la nouvelle configuration pool ou en limitant le trafic vers `payment` :
+    - Rollback 2.4.1 vers 2.4.0 (testé, pointeur de version) ou correction ciblée si le diff est clair
+    - Vérifier p95, `pool_wait_ms`, erreurs, débit, `ledger` et expérience utilisateur
+    - Communiquer aux parties prenantes
+    - MTTR cible par exemple 15 min après décision et critère de rollback : p95 > 2× baseline ou erreurs > 1 % pendant 2 fenêtres.
+    - Suivi : SLO/burn de `payment`, budget de pool, canary des prochains déploiements, cas de test dans le jeu de non-régression.
+
 
 **2.2 RAG multi-tenant**
 
-1. Sécurité : (a) fuite inter-tenant via l'index ou une ACL incorrecte — contrôle : filtre ACL à la requête, index/partition par tenant, test d'accès croisé qui échoue ; (b) injection indirecte dans un ticket `beta` — contrôle : sorties non exécutées, outils sans exfiltration, validation de schéma, approbation ; test d'un document piégé qui ne déclenche aucune action. Qualité : (a) réponse non sourcée ou citation invalide — contrôle : validation des IDs, fidélité/ancrage, test de citation ; (b) mauvaise récupération (filtre tardif) ou refus abusif — contrôle : recall@k par tenant et questions sans réponse.
-2. Le top 20 global peut être dominé par des documents `public` ou d'un autre tenant ; après filtrage il ne reste aucun document `beta` pertinent, ou des documents moins pertinents. Il faut filtrer **avant** le classement final : index/partition par tenant ou requête filtrée par ACL au niveau du moteur, puis récupérer top-k par tenant, rerank et vérifier la provenance. Ne jamais élargir l'ACL pour « améliorer le rappel ».
-3. Métriques : `recall@k` (le bon document est-il récupéré ?), **précision des citations / ancrage** (les sources citées soutiennent-elles les affirmations ?), taux de refus corrects/question sans réponse, plus exactitude ou qualité métier. Une réponse fluide et une citation présente ne garantissent pas la fidélité : la source peut être hors sujet, ne pas soutenir l'affirmation, ou être périmée ; il faut vérifier le lien affirmation → extrait.
+1. Sécurité : (a) fuite inter-tenant via l'index ou une ACL incorrecte — contrôle : filtre ACL à la requête, index/partition par tenant, test d'accès croisé qui échoue
+    - (b) injection indirecte dans un ticket `beta` — contrôle : sorties non exécutées, outils sans exfiltration, validation de schéma, approbation
+    - Test d'un document piégé qui ne déclenche aucune action.
+    - Qualité : (a) réponse non sourcée ou citation invalide — contrôle : validation des IDs, fidélité/ancrage, test de citation
+    - (b) mauvaise récupération (filtre tardif) ou refus abusif — contrôle : recall@k par tenant et questions sans réponse.
+
+2. Le top 20 global peut être dominé par des documents `public` ou d'un autre tenant :
+    - Après filtrage il ne reste aucun document `beta` pertinent, ou des documents moins pertinents.
+    - Il faut filtrer **avant** le classement final : index/partition par tenant ou requête filtrée par ACL au niveau du moteur, puis récupérer top-k par tenant, rerank et vérifier la provenance.
+    - Ne jamais élargir l'ACL pour « améliorer le rappel ».
+
+3. Métriques : `recall@k` (le bon document est-il récupéré ?), **précision des citations / ancrage** (les sources citées soutiennent-elles les affirmations ?), taux de refus corrects/question sans réponse, plus exactitude ou qualité métier.
+    - Une réponse fluide et une citation présente ne garantissent pas la fidélité : la source peut être hors sujet, ne pas soutenir l'affirmation, ou être périmée
+    - Il faut vérifier le lien affirmation → extrait.
+
 
 **2.3 Canary, SLO et coût**
 
-1. **Rollback** : p95 1 150 ms > 800 × 1,25 = 1 000 ms et sorties invalides 0,6 % > 0,5 % (seuils du module 6) ; l'erreur 1,8 % reste sous 2,0 % mais le refus 4 % est sous 5 % et le coût 1,55 €/1k est sous 1,56 ; les garde-fous latence/validité suffisent à refuser la promotion. Sur 2 000 requêtes et 36 erreurs, l'incertitude à 95 % est d'environ ±0,6 point (fourchette ~1,2–2,4 %) : on ne peut pas affiner, mais on n'a pas besoin d'attendre pour les garde-fous déjà franchis. Métriques manquantes : qualité de triage (précision/rappel des priorités), taux de résolution sans reprise humaine, escalades, temps de résolution, satisfaction, réponses invalides par type.
-2. Budget = `(1 − 0,995) × 30 × 24 × 60 = 216 min` (3 h 36). Coût/ticket avec 80 requêtes : stable `80 × 1,20/1000 = 0,096 €` ; canary `80 × 1,55/1000 = 0,124 €` (+0,028 €/ticket, ~+29 %). À 50 tickets/jour, surcoût ~1,40 €/jour, très inférieur au coût humain de 12 €/ticket ; c'est acceptable **si** la qualité est au moins égale. Un taux de reprise humaine de 15 % ajouterait 0,15 × 12 = 1,80 €/ticket, ce qui inverse la conclusion ; de même, une baisse du taux de résolution ou une augmentation des requêtes par ticket.
-3. Niveau 1 : règles/SLO et réponses en cache pour les questions fréquentes ; niveau 2 : modèle local de repli ou résumé extractif avec citations, lecture seule ; niveau 3 : file d'attente et humain, message explicite, plafond de débit. Disjoncteur sur erreurs/timeouts fournisseur, budget de retries et jitter ; couper d'abord les outils d'écriture/actions de remédiation, puis les résumés non critiques, puis la génération. Tester par panne simulée : aucune action d'outil exécutée, aucun secret dans les logs/sorties, refus et statut corrects, quotas respectés.
+1. **Rollback** : p95 1 150 ms > 800 × 1,25 = 1 000 ms et sorties invalides 0,6 % > 0,5 % (seuils du module 6) :
+    - L'erreur 1,8 % reste sous 2,0 % mais le refus 4 % est sous 5 % et le coût 1,55 €/1k est sous 1,56
+    - Les garde-fous latence/validité suffisent à refuser la promotion.
+    - Sur 2 000 requêtes et 36 erreurs, l'incertitude à 95 % est d'environ ±0,6 point (fourchette ~1,2–2,4 %) : on ne peut pas affiner, mais on n'a pas besoin d'attendre pour les garde-fous déjà franchis.
+    - Métriques manquantes : qualité de triage (précision/rappel des priorités), taux de résolution sans reprise humaine, escalades, temps de résolution, satisfaction, réponses invalides par type.
+
+2. Budget = `(1 − 0,995) × 30 × 24 × 60 = 216 min` (3 h 36).
+    - Coût/ticket avec 80 requêtes : stable `80 × 1,20/1000 = 0,096 €`
+    - Canary `80 × 1,55/1000 = 0,124 €` (+0,028 €/ticket, ~+29 %).
+    - À 50 tickets/jour, surcoût ~1,40 €/jour, très inférieur au coût humain de 12 €/ticket
+    - C'est acceptable **si** la qualité est au moins égale.
+    - Un taux de reprise humaine de 15 % ajouterait 0,15 × 12 = 1,80 €/ticket, ce qui inverse la conclusion
+    - De même, une baisse du taux de résolution ou une augmentation des requêtes par ticket.
+
+3. Niveau 1 : règles/SLO et réponses en cache pour les questions fréquentes :
+    - Niveau 2 : modèle local de repli ou résumé extractif avec citations, lecture seule
+    - Niveau 3 : file d'attente et humain, message explicite, plafond de débit.
+    - Disjoncteur sur erreurs/timeouts fournisseur, budget de retries et jitter
+    - Couper d'abord les outils d'écriture/actions de remédiation, puis les résumés non critiques, puis la génération.
+    - Tester par panne simulée : aucune action d'outil exécutée, aucun secret dans les logs/sorties, refus et statut corrects, quotas respectés.
+
 
 ### Partie 3 — études de cas
 
 **Cas 1 — AIOps bruyant**
 
-1. **Données/détection** : absence de baseline saisonnière et de qualité (trous, échantillonnage tête à 1 %) → faux positifs week-end/pics et incidents invisibles. **Modèle/LLM** : résumé qui confond corrélation et causalité (timeouts SQL de `checkout` = symptôme, pool `payment` = cause), pas de citations/preuves, pas de version de prompt. **RAG** : runbook obsolète recommandant d'augmenter le pool sans limite → empoisonnement documentaire et risque opérationnel. **Exploitation** : pas de SLO/burn, horizon d'alerte trop court, coût non suivi. **Gouvernance** : pas de propriétaire du budget, pas de registre des versions ni de revue de changement de modèle fournisseur. La fatigue d'alerte fait fermer sans lire, donc les vrais incidents sont ratés ; le LLM est nourri de logs symptomatiques et répète l'erreur.
-2. **90 jours** : J0–J15 arrêter les actions automatiques, revenir aux règles/SLO et geler le résumé LLM pour les décisions ; instrumenter volume/qualité/coût, échantillonner les erreurs et traces (pas seulement la tête), créer un registre des alertes et un canal de retour. J15–J45 : baseline saisonnière et détection par épisode, burn multi-fenêtres, groupement/déduplication, propriétaires et runbooks ; corriger le runbook périmé, retirer/versionner les documents, ajouter tests de non-régression. J45–J90 : RAG avec citations validées, ACL, canary et rollback, SLO de qualité/coût, revue mensuelle des risques, formation. Cibles : précision par épisode > 85 %, alertes actionnables/jour divisées par 5, taux d'alertes fermées sans lecture < 10 %, temps de diagnostic réduit, coût/requête dans le budget, zéro action non autorisée.
+1. **Données/détection** : absence de baseline saisonnière et de qualité (trous, échantillonnage tête à 1 %) → faux positifs week-end/pics et incidents invisibles.
+    - **Modèle/LLM** : résumé qui confond corrélation et causalité (timeouts SQL de `checkout` = symptôme, pool `payment` = cause), pas de citations/preuves, pas de version de prompt.
+    - **RAG** : runbook obsolète recommandant d'augmenter le pool sans limite → empoisonnement documentaire et risque opérationnel.
+    - **Exploitation** : pas de SLO/burn, horizon d'alerte trop court, coût non suivi.
+    - **Gouvernance** : pas de propriétaire du budget, pas de registre des versions ni de revue de changement de modèle fournisseur.
+    - La fatigue d'alerte fait fermer sans lire, donc les vrais incidents sont ratés
+    - Le LLM est nourri de logs symptomatiques et répète l'erreur.
+
+2. **90 jours** : J0–J15 arrêter les actions automatiques, revenir aux règles/SLO et geler le résumé LLM pour les décisions :
+    - Instrumenter volume/qualité/coût, échantillonner les erreurs et traces (pas seulement la tête), créer un registre des alertes et un canal de retour.
+    - J15–J45 : baseline saisonnière et détection par épisode, burn multi-fenêtres, groupement/déduplication, propriétaires et runbooks
+    - Corriger le runbook périmé, retirer/versionner les documents, ajouter tests de non-régression.
+    - J45–J90 : RAG avec citations validées, ACL, canary et rollback, SLO de qualité/coût, revue mensuelle des risques, formation.
+    - Cibles : précision par épisode > 85 %, alertes actionnables/jour divisées par 5, taux d'alertes fermées sans lecture < 10 %, temps de diagnostic réduit, coût/requête dans le budget, zéro action non autorisée.
+
 3. Dispositif : jeu d'or versionné (incidents passés, cas sans réponse, adversariaux), séparation dev/validation/test, portes bloquantes de sécurité et de citation, seuils par tranche, évaluation en ligne par échantillon et retour des ingénieurs, versionnement du prompt/index/modèle, boucle postmortem → cas de test, journal des décisions et des versions, registre des risques et critères d'arrêt (qualité sous le seuil, coût hors budget, incident de sécurité).
+
 
 **Cas 2 — Assistant SRE bancaire gouverné**
 
-1. **Architecture et gouvernance** : inventaire du système (finalité : aide au diagnostic, résumé, proposition d'actions ; actions d'écriture interdites au modèle), rôles sponsor/produit/modèle/données/SRE/sécurité/DPO/juridique. Qualification du risque à examiner : données personnelles de tickets → DPIA ; décisions impactant l'exploitation et l'infrastructure critique → revue AI Act/DORA/NIS2 avec le juridique ; pas de décision automatisée sur des personnes dans ce périmètre. Fournisseurs : DPA, localisation, rétention, usage des données pour l'entraînement, sous-traitants, stratégie de sortie ; comparer modèle externe (données sortantes, vérifier minimisation/pseudonymisation et clauses) et modèle local (contrôle, coût GPU, MLOps, sécurité). Ne jamais mettre dans le contexte : secrets, jetons, mots de passe, données de carte, identifiants clients complets, contenu de tickets non nécessaires, données d'autres tenants. Isoler dev/staging/production et les tenants ; index chiffrés et accès restreints.
-2. **Contrôles** : collecteur avec masquage/DLP, minimisation, ACL à la requête et partition par tenant, index et snapshots protégés ; documents non fiables délimités, aucune instruction exécutée, défense architecturale contre l'injection (pas d'outil d'exfiltration, sorties validées/non exécutées, approbation) ; agent en lecture seule, outils validés par schéma et politique côté code (PDP/PEP), identité non humaine à jetons courts, action d'écriture en `dry-run`/diff avec approbation nominative d'un ingénieur, plafonds d'étapes/tokens/coût et kill switch ; sorties JSON validées, citations vérifiées, refus si sources insuffisantes ; évaluation : recall@k, ancrage, précision des citations, refus corrects, sécurité (injection, accès croisé, secrets), latence/coût, tranches par tenant et type de ticket ; portes bloquantes : fuite inter-tenant, secret/PII en sortie, action non autorisée, citation invalide, sortie invalide ; revue humaine et jeu d'or renouvelé.
-3. **Exploitation** : canary sur un périmètre restreint avec garde-fous (erreurs, sorties invalides, latence, coût, plaintes, refus), décision de promotion/rollback documentée, manifeste de release, snapshots d'index et version de prompt/modèle. Observabilité : traces de récupération/génération, tokens, citations, refus, accès, coût, dérive, SLO de qualité et de disponibilité, burn rate. Incidents : runbook « fuite de données » (isoler le tenant, couper l'index, préserver les preuves, révoquer les jetons, notifier sécurité/DPO/juridique/clients selon le RGPD et le secteur), exercice de crise annuel ou semestriel, postmortem sans blâme. Suppression/rétention : politique par signal, suppression propagée aux index, snapshots, caches, journaux et évaluations ; test de bout en bout. Revue périodique des risques et critères de retrait (qualité, coût, risques juridiques, fournisseur, sécurité). Auditabilité : journal immuable des décisions (qui a approuvé, version, preuves, heure), registre des risques, preuves de tests et rapports d'incident ; un auditeur doit reconstituer une décision de bout en bout.
+1. **Architecture et gouvernance** : inventaire du système (finalité : aide au diagnostic, résumé, proposition d'actions :
+    - Actions d'écriture interdites au modèle), rôles sponsor/produit/modèle/données/SRE/sécurité/DPO/juridique.
+    - Qualification du risque à examiner : données personnelles de tickets → DPIA
+    - Décisions impactant l'exploitation et l'infrastructure critique → revue AI Act/DORA/NIS2 avec le juridique
+    - Pas de décision automatisée sur des personnes dans ce périmètre.
+    - Fournisseurs : DPA, localisation, rétention, usage des données pour l'entraînement, sous-traitants, stratégie de sortie
+    - Comparer modèle externe (données sortantes, vérifier minimisation/pseudonymisation et clauses) et modèle local (contrôle, coût GPU, MLOps, sécurité).
+    - Ne jamais mettre dans le contexte : secrets, jetons, mots de passe, données de carte, identifiants clients complets, contenu de tickets non nécessaires, données d'autres tenants.
+    - Isoler dev/staging/production et les tenants
+    - Index chiffrés et accès restreints.
+
+2. **Contrôles** : collecteur avec masquage/DLP, minimisation, ACL à la requête et partition par tenant, index et snapshots protégés :
+    - Documents non fiables délimités, aucune instruction exécutée, défense architecturale contre l'injection (pas d'outil d'exfiltration, sorties validées/non exécutées, approbation)
+    - Agent en lecture seule, outils validés par schéma et politique côté code (PDP/PEP), identité non humaine à jetons courts, action d'écriture en `dry-run`/diff avec approbation nominative d'un ingénieur, plafonds d'étapes/tokens/coût et kill switch
+    - Sorties JSON validées, citations vérifiées, refus si sources insuffisantes
+    - Évaluation : recall@k, ancrage, précision des citations, refus corrects, sécurité (injection, accès croisé, secrets), latence/coût, tranches par tenant et type de ticket
+    - Portes bloquantes : fuite inter-tenant, secret/PII en sortie, action non autorisée, citation invalide, sortie invalide
+    - Revue humaine et jeu d'or renouvelé.
+
+3. **Exploitation** : canary sur un périmètre restreint avec garde-fous (erreurs, sorties invalides, latence, coût, plaintes, refus), décision de promotion/rollback documentée, manifeste de release, snapshots d'index et version de prompt/modèle.
+    - Observabilité : traces de récupération/génération, tokens, citations, refus, accès, coût, dérive, SLO de qualité et de disponibilité, burn rate.
+    - Incidents : runbook « fuite de données » (isoler le tenant, couper l'index, préserver les preuves, révoquer les jetons, notifier sécurité/DPO/juridique/clients selon le RGPD et le secteur), exercice de crise annuel ou semestriel, postmortem sans blâme.
+    - Suppression/rétention : politique par signal, suppression propagée aux index, snapshots, caches, journaux et évaluations
+    - Test de bout en bout.
+    - Revue périodique des risques et critères de retrait (qualité, coût, risques juridiques, fournisseur, sécurité).
+    - Auditabilité : journal immuable des décisions (qui a approuvé, version, preuves, heure), registre des risques, preuves de tests et rapports d'incident
+    - Un auditeur doit reconstituer une décision de bout en bout.

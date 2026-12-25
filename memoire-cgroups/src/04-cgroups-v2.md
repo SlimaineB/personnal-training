@@ -259,11 +259,20 @@ sudo sh -c 'echo $$ > /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 220 
 
 **Éléments de réponse**
 
-1. Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués ; sinon la sémantique de répartition serait ambiguë.
-2. `cgroup.controllers` liste les contrôleurs disponibles pour ce cgroup (hérités du parent) ; `cgroup.subtree_control` liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).
-3. Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus ; mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.
+1. Parce que la règle « no internal processes » garantit que les ressources d'un cgroup sont réparties uniquement entre ses enfants lorsque des contrôleurs y sont distribués
+    - Sinon la sémantique de répartition serait ambiguë.
+
+2. `cgroup.controllers` liste les contrôleurs disponibles pour ce cgroup (hérités du parent) :
+    - `cgroup.subtree_control` liste ceux que ce cgroup a activés pour ses enfants (et qui deviennent disponibles pour eux).
+
+3. Parce qu'il permet de throttler et de déclencher du reclaim avant d'atteindre une limite dure, lissant la pression sans tuer de processus :
+    - Mais il peut réduire fortement les performances, donc il se choisit avec des mesures et des marges.
+
 4. Par délégation : le parent active les contrôleurs et donne les droits sur les fichiers de contrôle et `cgroup.procs`/`subtree_control` de son sous-arbre (ou via systemd `Delegate=yes`).
-5. Parce que `memory.current` inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS ; certains pages partagées sont comptées une seule fois ou dans un autre cgroup.
+
+5. Parce que `memory.current` inclut aussi la comptabilité du noyau (slab, piles, tables de pages, sockets), le page cache, shmem, et applique des règles de comptabilité différentes du RSS
+    - Certains pages partagées sont comptées une seule fois ou dans un autre cgroup.
+
 
 > **À retenir**
 > - **Hiérarchie unique, contrôleurs distribués** : comprendre `controllers`/`subtree_control` et la règle des processus internes.

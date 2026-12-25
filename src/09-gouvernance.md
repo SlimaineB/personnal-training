@@ -271,14 +271,30 @@ Simulez une divulgation : un chercheur envoie un e-mail à `security@acme.exampl
 
 **Éléments de réponse**
 
-1. Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident. L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.
-2. Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave ; signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.
-3. NIS2 : 24 h / 72 h / 1 mois (rapport final). CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave). DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.
-4. Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API). Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.
+1. Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident.
+    - L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.
+
+2. Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave
+    - Signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.
+
+3. NIS2 : 24 h / 72 h / 1 mois (rapport final).
+    - CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave).
+    - DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.
+
+4. Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API).
+    - Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.
+
 5. Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.
-6. Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi). La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.
-7. Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services. Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.
-8. Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis. Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.
+
+6. Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi).
+    - La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.
+
+7. Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services.
+    - Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.
+
+8. Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis.
+    - Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.
+
 
 > **À retenir**
 > - CRA, NIS2, DORA et AI Act convergent vers : **inventaire, gestion des vulnérabilités, preuves, notification, résilience**.

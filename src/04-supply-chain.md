@@ -506,14 +506,36 @@ Testez : un pod avec l'image signée passe, un pod avec l'image non signée est 
 
 **Éléments de réponse**
 
-1. Le SBOM décrit la composition ; la provenance décrit l'origine et le processus de construction ; la signature prouve l'émission/approbation par une identité ; l'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan ; le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.
+1. Le SBOM décrit la composition :
+    - La provenance décrit l'origine et le processus de construction
+    - La signature prouve l'émission/approbation par une identité
+    - L'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan
+    - Le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.
+
 2. Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.
-3. Que la vulnérabilité n'affecte pas le produit. Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible ; il faut lier le VEX au digest, documenter la méthode et le maintenir.
-4. L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build. L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build. L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.
-5. Parce que l'attestation prouve le processus, pas la propreté du code. Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné ; aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).
-6. Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée. Il faut fixer `--certificate-identity` (ou une regex précise) et `--certificate-oidc-issuer`, ou vérifier une clé publique explicitement approuvée.
-7. Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé. On vérifie et déploie par digest (`image@sha256:...`), ce qui lie la vérification et l'exécution au même artefact.
-8. L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027. Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes ; attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.
+
+3. Que la vulnérabilité n'affecte pas le produit.
+    - Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible
+    - Il faut lier le VEX au digest, documenter la méthode et le maintenir.
+
+4. L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build.
+    - L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build.
+    - L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.
+
+5. Parce que l'attestation prouve le processus, pas la propreté du code.
+    - Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné
+    - Aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).
+
+6. Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée.
+    - Il faut fixer `--certificate-identity` (ou une regex précise) et `--certificate-oidc-issuer`, ou vérifier une clé publique explicitement approuvée.
+
+7. Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé.
+    - On vérifie et déploie par digest (`image@sha256:...`), ce qui lie la vérification et l'exécution au même artefact.
+
+8. L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027.
+    - Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes
+    - Attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.
+
 
 > **À retenir**
 > - **SBOM = inventaire** ; **VEX = décision d'exploitabilité** ; **provenance = origine et processus** ; **signature = authenticité** ; **SLSA = niveau de garantie vérifiable**.

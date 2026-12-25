@@ -760,11 +760,33 @@ EOF
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) ; sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.</li>
-<li>Parce que <code>memory.current</code> inclut le page cache récupérable, qui peut être élevé sans impact sur la performance ; le working set mesure la mémoire réellement engagée pour le fonctionnement du service.</li>
-<li>Parce que les requests servent à la planification et à la protection ; les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.</li>
-<li>Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps) ; un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.</li>
-<li>Une montée progressive jusqu'à la saturation/OOM dans un cgroup, des rafales, un traitement de gros fichier en streaming, une saturation de <code>/dev/shm</code>/volumes mémoire, une pression multi-tenant sur le nœud, et la vérification des alertes, du redémarrage et de la récupération.</li>
+<li>
+<p>Parce que les pics futurs varient (rafales, cache, fuites, traitements batch) :</p>
+<ul>
+<li>Sans marge, le premier dépassement déclenche reclaim/OOM, et la limite ne laisse aucun espace pour la variabilité.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>memory.current</code> inclut le page cache récupérable, qui peut être élevé sans impact sur la performance :</p>
+<ul>
+<li>Le working set mesure la mémoire réellement engagée pour le fonctionnement du service.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les requests servent à la planification et à la protection :</p>
+<ul>
+<li>Les sous-estimer conduit à surcharger les nœuds, à déclencher de la pression, des évictions et des OOM, même si les limites semblent tenir sur le papier.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la mémoire contient des secrets, des données d'autres locataires et des mécanismes partagés (KSM, shmem, cgroups, swap, core dumps)</p>
+<ul>
+<li>Un audit qui ignore la sécurité peut recommander des réglages qui exposent des données ou augmentent la surface d'attaque.</li>
+</ul>
+</li>
+<li>
+<p>Une montée progressive jusqu'à la saturation/OOM dans un cgroup, des rafales, un traitement de gros fichier en streaming, une saturation de <code>/dev/shm</code>/volumes mémoire, une pression multi-tenant sur le nœud, et la vérification des alertes, du redémarrage et de la récupération.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

@@ -477,14 +477,32 @@ Répondez à l'oral :
 
 **Éléments de réponse**
 
-1. Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu. La revue vérifie le code, pas l'intégrité de la transformation code → artefact.
-2. Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance. Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.
-3. Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version. Le SHA complet est immuable.
-4. SLSA garantit des propriétés sur le processus de build et la provenance ; il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.
-5. CVSS mesure la gravité théorique ; EPSS la probabilité d'exploitation à 30 jours ; KEV l'exploitation active observée. Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée ; CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.
+1. Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu.
+    - La revue vérifie le code, pas l'intégrité de la transformation code → artefact.
+
+2. Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance.
+    - Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.
+
+3. Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version.
+    - Le SHA complet est immuable.
+
+4. SLSA garantit des propriétés sur le processus de build et la provenance :
+    - Il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.
+
+5. CVSS mesure la gravité théorique :
+    - EPSS la probabilité d'exploitation à 30 jours
+    - KEV l'exploitation active observée.
+    - Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée
+    - CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.
+
 6. Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.
-7. Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs. Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.
-8. Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster. La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.
+
+7. Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs.
+    - Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.
+
+8. Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster.
+    - La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.
+
 
 > **À retenir**
 > - La surface d'attaque prioritaire est la **chaîne** : SCM, CI, registre, déploiement.

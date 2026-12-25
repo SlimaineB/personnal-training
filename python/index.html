@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Cours Python moderne et bonnes pratiques : uv, typage, dataclasses, Pydantic v2, pandas/Parquet, architecture, CLI, logs, asyncio, tests, qualité, CI/CD, sécurité, supply chain et performance.">
+<meta name="description" content="Cours Python moderne et bonnes pratiques, avec préliminaires pour découvrir le langage : bases, uv, typage, dataclasses, Pydantic v2, pandas/Parquet, architecture, CLI, logs, asyncio, tests, qualité, CI/CD, sécurité, supply chain et performance.">
 <title>Python moderne en pratique — Sommaire par chapitre</title>
 <style>
 :root{
@@ -330,6 +330,24 @@ body.drawer-open{overflow:hidden}
 <li><a href="modules/avant-propos.html#outils-et-perimetre">Outils et périmètre</a></li>
 </ul>
 </li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html">Les bases de Python — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p1-comment-python-sexecute">P.1 Comment Python s&#x27;exécute</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p2-variables-types-et-operateurs">P.2 Variables, types et opérateurs</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p3-chaines-de-caracteres-et-formatage">P.3 Chaînes de caractères et formatage</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p4-collections-listes-tuples-dictionnaires-et-ensembles">P.4 Collections : listes, tuples, dictionnaires et ensembles</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p5-conditions-boucles-et-pattern-matching">P.5 Conditions, boucles et pattern matching</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p6-fonctions-et-portee">P.6 Fonctions et portée</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p7-modules-imports-et-organisation">P.7 Modules, imports et organisation</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p8-erreurs-exceptions-et-validation">P.8 Erreurs, exceptions et validation</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p9-fichiers-json-et-chemins">P.9 Fichiers, JSON et chemins</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p10-classes-objets-et-dataclasses-survol">P.10 Classes, objets et dataclasses (survol)</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p11-pieges-frequents-et-bonnes-habitudes">P.11 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p12-exercices-guides">P.12 Exercices guidés</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p13-corriges-des-exercices">P.13 Corrigés des exercices</a></li>
+<li><a href="modules/les-bases-de-python-premiers-pas.html#p14-ou-continuer">P.14 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="modules/module-01.html">Module 1 — Projet Python moderne et uv</a>
 <ul class="toc-sub">
 <li><a href="modules/module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -500,14 +518,14 @@ body.drawer-open{overflow:hidden}
 <div class="page">
   <header class="cover home-hero">
     <div>
-      <span class="eyebrow">Langages &amp; ingénierie &middot; Niveau intermédiaire à avancé</span>
+      <span class="eyebrow">Langages &amp; ingénierie &middot; Niveau débutant à avancé</span>
       <h1 class="cover-title">Python moderne<br><span>en pratique</span></h1>
-      <p class="cover-sub">Des scripts jetables aux projets maintenables : uv, typage, dataclasses, Pydantic v2, data et Parquet, CLI, asyncio, tests, CI/CD, sécurité et performance.</p>
-      <div class="cover-chips"><span class="chip">Avant-propos + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
+      <p class="cover-sub">Des bases du langage aux projets maintenables : préliminaires débutant, uv, typage, dataclasses, Pydantic v2, data et Parquet, CLI, asyncio, tests, CI/CD, sécurité et performance.</p>
+      <div class="cover-chips"><span class="chip">Avant-propos + bases + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
     </div>
     <div class="cover-bottom">
-      <div><strong>Public</strong>Développeurs Python, data engineers, SRE/DevOps et ingénieurs backend</div>
-      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page</div>
+      <div><strong>Public</strong>Débutants motivés, développeurs Python, data engineers, SRE/DevOps et ingénieurs backend</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + bases 6-8 h + examen blanc 2 h &middot; par chapitre ou une page</div>
       <div><strong>Version complète</strong><a href="cours-complet.html" style="color:#8fe4ec">Une seule page, imprimable A4</a></div>
     </div>
   </header>
@@ -516,6 +534,7 @@ body.drawer-open{overflow:hidden}
     <h2>Avant-propos et modules</h2>
 <div class="chapter-grid">
 <a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">3 sections</span></a>
+<a class="chapter-card" href="modules/les-bases-de-python-premiers-pas.html"><span class="card-kicker">Les bases de Python</span><strong>Premiers pas</strong><span class="card-meta">14 sections</span></a>
 <a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Projet Python moderne et uv</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Typage statique et contrats</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Dataclasses et modèles de domaine</strong><span class="card-meta">6 sections</span></a>

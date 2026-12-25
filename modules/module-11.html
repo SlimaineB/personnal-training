@@ -758,14 +758,59 @@ Dès qu'une métrique devient un objectif, elle est optimisée au détriment du 
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li><em>Leading</em> : pourcentage de builds attestés ou délai d'adoption d'un correctif ; cela permet d'agir avant l'incident. <em>Lagging</em> : temps de correction moyen après incident ou coût des incidents ; cela valide les résultats mais ne se pilote pas au quotidien.</li>
-<li>Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe. Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre. On agrège après avoir mesuré au bon niveau.</li>
-<li>En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture. Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.</li>
-<li>SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux ; Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build. Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.</li>
-<li>Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite. Par exemple : MFA partout, zéro secret statique critique, zéro <code>pull_request_target</code> dangereux, un test de restauration réussi, un test à froid de notification.</li>
-<li>Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données. Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.</li>
-<li>Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse. À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.</li>
-<li>Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience). Les traiter à part crée un programme parallèle coûteux ; les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.</li>
+<li>
+<p><em>Leading</em> : pourcentage de builds attestés ou délai d'adoption d'un correctif :</p>
+<ul>
+<li>Cela permet d'agir avant l'incident.</li>
+<li><em>Lagging</em> : temps de correction moyen après incident ou coût des incidents</li>
+<li>Cela valide les résultats mais ne se pilote pas au quotidien.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe.</p>
+<ul>
+<li>Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre.</li>
+<li>On agrège après avoir mesuré au bon niveau.</li>
+</ul>
+</li>
+<li>
+<p>En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture.</p>
+<ul>
+<li>Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.</li>
+</ul>
+</li>
+<li>
+<p>SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux :</p>
+<ul>
+<li>Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build.</li>
+<li>Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.</li>
+</ul>
+</li>
+<li>
+<p>Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite.</p>
+<ul>
+<li>Par exemple : MFA partout, zéro secret statique critique, zéro <code>pull_request_target</code> dangereux, un test de restauration réussi, un test à froid de notification.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données.</p>
+<ul>
+<li>Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.</li>
+</ul>
+</li>
+<li>
+<p>Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse.</p>
+<ul>
+<li>À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience).</p>
+<ul>
+<li>Les traiter à part crée un programme parallèle coûteux</li>
+<li>Les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.</li>
+</ul>
+</li>
 </ol>
 <h2 id="117-examen-final">11.7 Examen final</h2>
 <p><strong>Consignes</strong> : 1 h 30, sans documents pour les QCM, notes autorisées pour les deux études de cas. QCM : une seule bonne réponse par question (2 points). Études de cas : 25 points chacune. Total 100 points ; seuil de réussite indicatif : 70/100. Les corrigés détaillés sont en <strong>annexe G</strong>.</p>

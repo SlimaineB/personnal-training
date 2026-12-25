@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -617,11 +634,41 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que <code>transmute</code> peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure ; il ignore aussi les tailles et l'alignement.</li>
-<li><code>mem::forget</code> consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) ; <code>ManuallyDrop</code> enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via <code>ManuallyDrop::drop</code> ou <code>into_inner</code>. Les deux peuvent fuir si mal utilisés ; <code>ManuallyDrop</code> est plus contrôlable dans les structures.</li>
-<li>Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs ; déplacer la valeur invaliderait ces pointeurs. <code>Pin</code> empêche le déplacement (via les API pertinentes) pour les types non-<code>Unpin</code>. La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement <code>Unpin</code>.</li>
-<li>Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust. Un <code>CString::into_raw</code> doit être repris par <code>CString::from_raw</code> (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.</li>
-<li>Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust ; traverser la frontière peut provoquer un comportement indéfini ou un abort. Il faut rattraper (<code>catch_unwind</code>) ou garantir l'absence de panique dans le code appelé depuis C.</li>
+<li>
+<p>Parce que <code>transmute</code> peut produire une valeur invalide pour le type cible (booléen hors 0/1, référence nulle, enum hors variante, niches) ce qui est immédiatement un comportement indéfini, indépendamment de son utilisation ultérieure</p>
+<ul>
+<li>Il ignore aussi les tailles et l'alignement.</li>
+</ul>
+</li>
+<li>
+<p><code>mem::forget</code> consomme la valeur et empêche son drop (fuite volontaire ou transfert vers FFI) :</p>
+<ul>
+<li><code>ManuallyDrop</code> enveloppe la valeur et empêche le drop automatique, mais vous pouvez toujours utiliser/dropper explicitement via <code>ManuallyDrop::drop</code> ou <code>into_inner</code>.</li>
+<li>Les deux peuvent fuir si mal utilisés</li>
+<li><code>ManuallyDrop</code> est plus contrôlable dans les structures.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un futur ou une structure auto-référencée peut contenir des pointeurs vers ses propres champs :</p>
+<ul>
+<li>Déplacer la valeur invaliderait ces pointeurs.</li>
+<li><code>Pin</code> empêche le déplacement (via les API pertinentes) pour les types non-<code>Unpin</code>.</li>
+<li>La plupart des types ne contiennent pas d'auto-références, donc implémentent automatiquement <code>Unpin</code>.</li>
+</ul>
+</li>
+<li>
+<p>Un pointeur alloué par une bibliothèque C doit être libéré par la fonction de libération fournie par cette bibliothèque (ou selon sa documentation), pas par l'allocateur Rust.</p>
+<ul>
+<li>Un <code>CString::into_raw</code> doit être repris par <code>CString::from_raw</code> (ou libéré par le mécanisme prévu) car la mémoire vient de l'allocateur Rust.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'ABI C ne prévoit pas le déroulement (unwinding) des paniques Rust :</p>
+<ul>
+<li>Traverser la frontière peut provoquer un comportement indéfini ou un abort.</li>
+<li>Il faut rattraper (<code>catch_unwind</code>) ou garantir l'absence de panique dans le code appelé depuis C.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

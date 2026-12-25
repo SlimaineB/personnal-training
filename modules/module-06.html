@@ -1245,14 +1245,56 @@ kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=50 | grep 
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation. Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.</li>
-<li><code>privileged</code> n'impose aucune restriction ; <code>baseline</code> interdit les capacités dangereuses, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, conteneurs privilégiés et quelques champs ; <code>restricted</code> ajoute <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>, etc.</li>
-<li>Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques ; c'est une escalade horizontale et verticale.</li>
-<li>Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants ; et un SA sans droits reste utile pour découvrir l'API si le montage est activé. Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.</li>
-<li>Le mode <code>Enforce</code>, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.</li>
-<li>Parce que l'application des NetworkPolicy dépend du CNI ; certains CNI ignorent ces objets. Il faut un CNI qui les supporte et vérifier par un test réel.</li>
-<li>Avantage : signal simple et à faible bruit pour détecter un shell interactif. Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (<code>sh -c</code>), un <code>exec</code> sans TTY ; les équipes utilisent <code>kubectl exec</code> en exploitation, d'où le bruit ; il faut corréler avec l'audit et le comportement.</li>
-<li>Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair. Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.</li>
+<li>
+<p>Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation.</p>
+<ul>
+<li>Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.</li>
+</ul>
+</li>
+<li>
+<p><code>privileged</code> n'impose aucune restriction :</p>
+<ul>
+<li><code>baseline</code> interdit les capacités dangereuses, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, conteneurs privilégiés et quelques champs</li>
+<li><code>restricted</code> ajoute <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>, etc.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques</p>
+<ul>
+<li>C'est une escalade horizontale et verticale.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants</p>
+<ul>
+<li>Et un SA sans droits reste utile pour découvrir l'API si le montage est activé.</li>
+<li>Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.</li>
+</ul>
+</li>
+<li>
+<p>Le mode <code>Enforce</code>, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.</p>
+</li>
+<li>
+<p>Parce que l'application des NetworkPolicy dépend du CNI :</p>
+<ul>
+<li>Certains CNI ignorent ces objets.</li>
+<li>Il faut un CNI qui les supporte et vérifier par un test réel.</li>
+</ul>
+</li>
+<li>
+<p>Avantage : signal simple et à faible bruit pour détecter un shell interactif.</p>
+<ul>
+<li>Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (<code>sh -c</code>), un <code>exec</code> sans TTY</li>
+<li>Les équipes utilisent <code>kubectl exec</code> en exploitation, d'où le bruit</li>
+<li>Il faut corréler avec l'audit et le comportement.</li>
+</ul>
+</li>
+<li>
+<p>Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair.</p>
+<ul>
+<li>Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

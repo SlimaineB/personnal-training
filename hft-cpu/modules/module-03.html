@@ -781,12 +781,43 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que le cache travaille par lignes de 64 octets : deux variables sur la même ligne sont invalidées mutuellement quand deux cœurs écrivent. On le détecte avec <code>perf c2c</code> (HITM) ou un microbenchmark, on corrige par <code>alignas(64)</code>, le padding ou la séparation des structures par cœur.</li>
-<li>Une adresse est répartie entre ensemble, tag et offset ; deux adresses distantes d'un multiple de la taille du cache (ou d'un pas critiquement aligné) peuvent viser le même ensemble et s'évincer mutuellement malgré des voies libres ailleurs.</li>
-<li>Chaque pointeur ajoute un accès dépendant et souvent imprévisible ; un indice compact dans un tableau contigu améliore la localité, permet le préchargement et réduit les lignes nécessaires.</li>
-<li>Pour de gros volumes écrits une fois et non relus (journaux, copies), afin d'éviter de polluer les caches et les RFO ; pièges : alignement requis, <code>sfence</code> de visibilité, et forte dégradation si la donnée est relue rapidement.</li>
-<li>Le préfetcheur matériel détecte des motifs réguliers ; une liste chaînée a des adresses dépendantes imprévisibles. On peut aplatir la structure en tableau contigu, utiliser un prefetch logiciel à distance, ou précharger par lots.</li>
-<li>Il échantillonne les accès et repère les lignes modifiées partagées entre cœurs ; il faut vérifier que l'échantillonnage est suffisant, que les threads sont bien placés et que le coût observé est réellement dans le chemin critique.</li>
+<li>
+<p>Parce que le cache travaille par lignes de 64 octets : deux variables sur la même ligne sont invalidées mutuellement quand deux cœurs écrivent.</p>
+<ul>
+<li>On le détecte avec <code>perf c2c</code> (HITM) ou un microbenchmark, on corrige par <code>alignas(64)</code>, le padding ou la séparation des structures par cœur.</li>
+</ul>
+</li>
+<li>
+<p>Une adresse est répartie entre ensemble, tag et offset :</p>
+<ul>
+<li>Deux adresses distantes d'un multiple de la taille du cache (ou d'un pas critiquement aligné) peuvent viser le même ensemble et s'évincer mutuellement malgré des voies libres ailleurs.</li>
+</ul>
+</li>
+<li>
+<p>Chaque pointeur ajoute un accès dépendant et souvent imprévisible :</p>
+<ul>
+<li>Un indice compact dans un tableau contigu améliore la localité, permet le préchargement et réduit les lignes nécessaires.</li>
+</ul>
+</li>
+<li>
+<p>Pour de gros volumes écrits une fois et non relus (journaux, copies), afin d'éviter de polluer les caches et les RFO :</p>
+<ul>
+<li>Pièges : alignement requis, <code>sfence</code> de visibilité, et forte dégradation si la donnée est relue rapidement.</li>
+</ul>
+</li>
+<li>
+<p>Le préfetcheur matériel détecte des motifs réguliers :</p>
+<ul>
+<li>Une liste chaînée a des adresses dépendantes imprévisibles.</li>
+<li>On peut aplatir la structure en tableau contigu, utiliser un prefetch logiciel à distance, ou précharger par lots.</li>
+</ul>
+</li>
+<li>
+<p>Il échantillonne les accès et repère les lignes modifiées partagées entre cœurs :</p>
+<ul>
+<li>Il faut vérifier que l'échantillonnage est suffisant, que les threads sont bien placés et que le coût observé est réellement dans le chemin critique.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

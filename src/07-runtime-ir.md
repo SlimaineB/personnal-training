@@ -358,14 +358,32 @@ Ajoutez un test pour un faux positif probable (publication manuelle approuvée) 
 
 **Éléments de réponse**
 
-1. Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) ; chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même `run_id`, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.
-2. Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces. Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.
-3. Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts). On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.
-4. Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée ; l'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration. Il faut révoquer les sessions dérivées et les secrets exposés.
-5. Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications. Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.
-6. Le délai de 4 h court à partir de la **classification** de l'incident comme majeur ; le délai de 24 h court à partir de la **connaissance** de l'incident. La notification initiale doit intervenir au plus tard au premier des deux termes.
+1. Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) :
+    - Chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même `run_id`, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.
+
+2. Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces.
+    - Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.
+
+3. Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts).
+    - On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.
+
+4. Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée :
+    - L'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration.
+    - Il faut révoquer les sessions dérivées et les secrets exposés.
+
+5. Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications.
+    - Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.
+
+6. Le délai de 4 h court à partir de la **classification** de l'incident comme majeur :
+    - Le délai de 24 h court à partir de la **connaissance** de l'incident.
+    - La notification initiale doit intervenir au plus tard au premier des deux termes.
+
 7. Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.
-8. Parce qu'un tabletop sans actions datées ne change rien ; les actions transforment les constats en améliorations mesurables. Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.
+
+8. Parce qu'un tabletop sans actions datées ne change rien :
+    - Les actions transforment les constats en améliorations mesurables.
+    - Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.
+
 
 > **À retenir**
 > - Détecter suppose de **corréler** SCM, CI, registre, cloud et runtime, avec des journaux intègres et conservés.

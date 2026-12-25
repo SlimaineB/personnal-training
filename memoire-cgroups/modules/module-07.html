@@ -639,11 +639,38 @@ kubectl delete pod mem-oom-demo
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que la limite du pod (agrégée), celle du nœud, l'OOM global ou l'éviction du kubelet peuvent survenir avant la limite de son conteneur ; le sidecar ou un autre conteneur du pod peut aussi consommer le budget.</li>
-<li><code>container_memory_working_set_bytes</code> (working set), <code>container_memory_usage_bytes</code>, <code>container_memory_rss</code>, <code>container_memory_cache</code>, les limites (<code>container_spec_memory_limit_bytes</code>), <code>container_memory_swap</code>, et les événements/dmesg. L'usage inclut le page cache récupérable, donc un usage proche de la limite peut être sain si le working set est bas, et inversement un working set sous-estimé peut cacher la pression.</li>
-<li>Parce que les fichiers tmpfs/shmem sont stockés en RAM et comptés dans la mémoire du conteneur/pod ; écrire dans <code>/dev/shm</code> ou un volume <code>emptyDir</code> mémoire consomme le budget <code>memory.max</code> et peut déclencher le reclaim/l'OOM.</li>
-<li>Parce que les DaemonSets s'exécutent sur chaque nœud et consomment de la mémoire hors des pods applicatifs ; la mémoire noyau (slab, sockets, conntrack, buffers) peut être importante et n'est pas entièrement attribuée aux pods ; il faut réserver (<code>kube-reserved</code>/<code>system-reserved</code>) et surveiller.</li>
-<li>Parce que les requests servent à la planification et à certaines protections (<code>memory.min/low</code>) mais pas à plafonner l'usage ; en cas de pression du nœud, les pods Burstable/BestEffort peuvent être évincés, et les OOM de pod/nœud ou les dépassements de limites peuvent tuer des processus. Les requests ne sont pas des garanties absolues de mémoire physique.</li>
+<li>
+<p>Parce que la limite du pod (agrégée), celle du nœud, l'OOM global ou l'éviction du kubelet peuvent survenir avant la limite de son conteneur</p>
+<ul>
+<li>Le sidecar ou un autre conteneur du pod peut aussi consommer le budget.</li>
+</ul>
+</li>
+<li>
+<p><code>container_memory_working_set_bytes</code> (working set), <code>container_memory_usage_bytes</code>, <code>container_memory_rss</code>, <code>container_memory_cache</code>, les limites (<code>container_spec_memory_limit_bytes</code>), <code>container_memory_swap</code>, et les événements/dmesg.</p>
+<ul>
+<li>L'usage inclut le page cache récupérable, donc un usage proche de la limite peut être sain si le working set est bas, et inversement un working set sous-estimé peut cacher la pression.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les fichiers tmpfs/shmem sont stockés en RAM et comptés dans la mémoire du conteneur/pod :</p>
+<ul>
+<li>Écrire dans <code>/dev/shm</code> ou un volume <code>emptyDir</code> mémoire consomme le budget <code>memory.max</code> et peut déclencher le reclaim/l'OOM.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les DaemonSets s'exécutent sur chaque nœud et consomment de la mémoire hors des pods applicatifs :</p>
+<ul>
+<li>La mémoire noyau (slab, sockets, conntrack, buffers) peut être importante et n'est pas entièrement attribuée aux pods</li>
+<li>Il faut réserver (<code>kube-reserved</code>/<code>system-reserved</code>) et surveiller.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les requests servent à la planification et à certaines protections (<code>memory.min/low</code>) mais pas à plafonner l'usage :</p>
+<ul>
+<li>En cas de pression du nœud, les pods Burstable/BestEffort peuvent être évincés, et les OOM de pod/nœud ou les dépassements de limites peuvent tuer des processus.</li>
+<li>Les requests ne sont pas des garanties absolues de mémoire physique.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

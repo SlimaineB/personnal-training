@@ -4774,7 +4774,11 @@ capture_gbps=0.384
 budget_us=1500 reste_us=300 marge_pct=20.0
 verdict=OK
 </code></pre>
-<p>Le p99 est plus utile qu'une moyenne car il décrit la queue. Une moyenne de 810 µs peut cacher 1 % de messages à 1 200 µs. Un p999 et un compteur de dépassements complètent l'analyse ; avec 12 échantillons, le p999 n'a pas de sens statistique. Un budget doit être versionné et accompagné de la méthode de percentile, de la fenêtre et du point de mesure.</p>
+<p>Le p99 est plus utile qu'une moyenne car il décrit la queue.
+- Une moyenne de 810 µs peut cacher 1 % de messages à 1 200 µs.
+- Un p999 et un compteur de dépassements complètent l'analyse
+- Avec 12 échantillons, le p999 n'a pas de sens statistique.
+- Un budget doit être versionné et accompagné de la méthode de percentile, de la fenêtre et du point de mesure.</p>
 <h2 id="e2-tp-2-audit-rss-irq">E.2 TP 2 — Audit RSS, IRQ</h2>
 <p>Sortie attendue :</p>
 <pre><code class="language-text">total_paquets=2580000 cpus_utilises=3/8
@@ -4783,25 +4787,36 @@ cpu_chaud=0 desequilibre_pct=95.3
 cible_par_cpu=322500
 affinite_proposee={'eth0-TxRx-0': 0, 'eth0-TxRx-1': 1, 'eth0-TxRx-2': 2, 'eth0-TxRx-3': 3}
 </code></pre>
-<p>Deux queues sur le même CPU créent un déséquilibre même si la NIC a quatre queues : RSS choisit la queue, mais l'affinité des IRQ décide du CPU. Une politique raisonnable réserve des cœurs aux IRQ, un ou deux au polling, et place l'application sur des cœurs isolés, avec une NUMA cohérente. Les drops avec CPU à 40 % peuvent venir d'un ring trop petit, d'une rafale, de pause frames ou d'un NAPI mal réglé.</p>
+<p>Deux queues sur le même CPU créent un déséquilibre même si la NIC a quatre queues : RSS choisit la queue, mais l'affinité des IRQ décide du CPU.
+- Une politique raisonnable réserve des cœurs aux IRQ, un ou deux au polling, et place l'application sur des cœurs isolés, avec une NUMA cohérente.
+- Les drops avec CPU à 40 % peuvent venir d'un ring trop petit, d'une rafale, de pause frames ou d'un NAPI mal réglé.</p>
 <h2 id="e3-tp-3-bdp-et-buffers">E.3 TP 3 — BDP et buffers</h2>
 <p>Sortie attendue :</p>
 <pre><code class="language-text">colo: bdp_bytes=100000 buffer_bytes=200000 paquets_en_vol=67
 wan: bdp_bytes=3125000 buffer_bytes=6250000 paquets_en_vol=2084
 </code></pre>
-<p>Le buffer de 2 × BDP est un point de départ, pas une règle : il doit être partagé entre flux, cohérent avec la fenêtre TCP et les rings, et ne pas créer de bufferbloat. Un buffer trop grand ajoute de la latence de queue et masque la congestion. Pour un ordre de 200 octets, <code>TCP_NODELAY</code> et un buffer borné sont pertinents ; l'horodatage doit être vérifié avec <code>ethtool -T</code>.</p>
+<p>Le buffer de 2 × BDP est un point de départ, pas une règle : il doit être partagé entre flux, cohérent avec la fenêtre TCP et les rings, et ne pas créer de bufferbloat.
+- Un buffer trop grand ajoute de la latence de queue et masque la congestion.
+- Pour un ordre de 200 octets, <code>TCP_NODELAY</code> et un buffer borné sont pertinents
+- L'horodatage doit être vérifié avec <code>ethtool -T</code>.</p>
 <h2 id="e4-tp-4-capacite-poll-mode">E.4 TP 4 — Capacité poll-mode</h2>
 <p>Sortie attendue :</p>
 <pre><code class="language-text">kernel: pps_par_coeur=2.67M coeurs_necessaires=6 utilisation=65.6%
 af_xdp: pps_par_coeur=9.14M coeurs_necessaires=2 utilisation=19.1%
 dpdk: pps_par_coeur=17.78M coeurs_necessaires=1 utilisation=9.8%
 </code></pre>
-<p>Le profil kernel inclut interruptions, copies, pile réseau et changements de contexte. Le bypass supprime une partie de ces coûts mais déplace la complexité vers l'application. La capacité réelle peut être inférieure à cause des accès mémoire, du PCIe, des batches, du parsing, des drops et de la NUMA. Gardez toujours des cœurs de réserve et un plan d'observabilité.</p>
+<p>Le profil kernel inclut interruptions, copies, pile réseau et changements de contexte.
+- Le bypass supprime une partie de ces coûts mais déplace la complexité vers l'application.
+- La capacité réelle peut être inférieure à cause des accès mémoire, du PCIe, des batches, du parsing, des drops et de la NUMA.
+- Gardez toujours des cœurs de réserve et un plan d'observabilité.</p>
 <h2 id="e5-tp-5-offsets-et-derive">E.5 TP 5 — Offsets et dérive</h2>
 <p>Sortie attendue :</p>
 <pre><code class="language-text">n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK
 </code></pre>
-<p>Une dérive de 1 ppm vaut 1 µs/s, soit 3,6 ms/h ; quelques ppm suffisent à fausser une mesure horaire. Pour une latence d'ingestion, comparez des timestamps du même domaine ou convertissez-les explicitement. Si le grandmaster disparaît, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil métier.</p>
+<p>Une dérive de 1 ppm vaut 1 µs/s, soit 3,6 ms/h
+- Quelques ppm suffisent à fausser une mesure horaire.
+- Pour une latence d'ingestion, comparez des timestamps du même domaine ou convertissez-les explicitement.
+- Si le grandmaster disparaît, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil métier.</p>
 <h2 id="e6-tp-6-capacite-et-latence-de-queue">E.6 TP 6 — Capacité et latence de queue</h2>
 <p>Sortie attendue :</p>
 <pre><code class="language-text">rho=0.50 lambda_pps=83,333 attente_p99_us=46.9 statut=OK
@@ -4810,7 +4825,11 @@ rho=0.80 lambda_pps=133,333 attente_p99_us=131.5 statut=OK
 rho=0.90 lambda_pps=150,000 attente_p99_us=270.0 statut=DEPASSEMENT
 rho=0.95 lambda_pps=158,333 attente_p99_us=546.5 statut=DEPASSEMENT
 </code></pre>
-<p>Avec un budget de 250 µs, la charge de 0,80 est la dernière à passer dans ce modèle. Il faut encore retirer une marge pour les rafales et les erreurs. Une file finie introduit des drops quand elle est pleine ; un benchmark en charge fermée peut sous-estimer la latence. En saturation, le système doit ralentir l'amont, borner les files et alerter, pas s'effondrer.</p>
+<p>Avec un budget de 250 µs, la charge de 0,80 est la dernière à passer dans ce modèle.
+- Il faut encore retirer une marge pour les rafales et les erreurs.
+- Une file finie introduit des drops quand elle est pleine
+- Un benchmark en charge fermée peut sous-estimer la latence.
+- En saturation, le système doit ralentir l'amont, borner les files et alerter, pas s'effondrer.</p>
 <h2 id="e7-ateliers">E.7 Ateliers</h2>
 <h3 id="atelier-6-trace-synthetique">Atelier 6 — Trace synthétique</h3>
 <pre><code class="language-text">paquets=10 gaps=[12, 11, 12, 15, 20, 25, 35, 50, 70]
@@ -4818,7 +4837,10 @@ gap_max_us=70 jitter_us=19.26 retards=[20, 25, 35, 50, 70]
 sequences_manquantes=[(1007, 1007)]
 diagnostic=gap de sequence
 </code></pre>
-<p>Un gap de séquence indique une perte ou un saut de traitement ; l'application doit détecter, journaliser et récupérer via snapshot/replay. Une arrivée tardive peut être tolérable si la décision n'est pas prise sur une donnée périmée. Vérifiez les timestamps matériels, les drops NIC, les IRQ et la charge du cœur avant d'accuser le réseau.</p>
+<p>Un gap de séquence indique une perte ou un saut de traitement
+- L'application doit détecter, journaliser et récupérer via snapshot/replay.
+- Une arrivée tardive peut être tolérable si la décision n'est pas prise sur une donnée périmée.
+- Vérifiez les timestamps matériels, les drops NIC, les IRQ et la charge du cœur avant d'accuser le réseau.</p>
 <h3 id="atelier-7-audit-de-conception">Atelier 7 — Audit de conception</h3>
 <pre><code class="language-text">constats=7 bdp_bytes=100000
 - NUMA: NIC et application sur des noeuds differents
@@ -4829,7 +4851,9 @@ diagnostic=gap de sequence
 - Securite: firewall stateful sur le chemin critique
 - Buffer: surdimensionne par rapport au BDP
 </code></pre>
-<p>Priorisez la redondance, le temps et l'isolation ; un firewall stateful peut être déporté hors du chemin critique avec une politique adaptée. Testez le basculement et le rollback avant de considérer la conception comme validée.</p>
+<p>À retenir :
+- Priorisez la redondance, le temps et l'isolation ; un firewall stateful peut être déporté hors du chemin critique avec une politique adaptée.
+- Testez le basculement et le rollback avant de considérer la conception comme validée.</p>
 <h3 id="atelier-8-durcissement">Atelier 8 — Durcissement</h3>
 <pre><code class="language-text">[haute] IOMMU desactive avec acces direct au peripherique
 [haute] application en root
@@ -4840,7 +4864,8 @@ diagnostic=gap de sequence
 [moyenne] seccomp absent
 total=7
 </code></pre>
-<p>Remédiations : utilisateur dédié et capabilities minimales, IOMMU si VFIO, secrets dans un coffre, journalisation asynchrone bornée, dépendances épinglées et kill switch testé hors production. Le chiffrement et le durcissement doivent être mesurés, pas supposés gratuits.</p>
+<p>Remédiations : utilisateur dédié et capabilities minimales, IOMMU si VFIO, secrets dans un coffre, journalisation asynchrone bornée, dépendances épinglées et kill switch testé hors production.
+- Le chiffrement et le durcissement doivent être mesurés, pas supposés gratuits.</p>
 <h3 id="atelier-10-validation-finale">Atelier 10 — Validation finale</h3>
 <pre><code class="language-text">latence=OK
 drops=OK
@@ -4852,36 +4877,160 @@ runbook=OK
 marge=OK
 verdict=PRET
 </code></pre>
-<p>Un p99 sous budget ne suffit pas : il faut aussi zéro drop sur la durée définie, un offset PTP sous seuil, un basculement et un rollback testés, une revue sécurité sans constat bloquant et un runbook complet. Le verdict doit être confirmé par une revue humaine.</p>
+<p>Un p99 sous budget ne suffit pas :
+- Zéro drop sur la durée définie.
+- Offset PTP sous seuil.
+- Basculement et rollback testés.
+- Revue sécurité sans constat bloquant.
+- Runbook complet.</p>
+<p>Le verdict doit être confirmé par une revue humaine.</p>
 <h2 id="e8-corrige-de-lexamen">E.8 Corrigé de l'examen</h2>
 <h3 id="partie-1-elements-de-reponse">Partie 1 — Éléments de réponse</h3>
 <ol>
-<li>Une moyenne basse cache une queue ; un p99 de 5 ms signifie que 1 % des ordres sont très lents. Suivez p99/p999, le taux de dépassement, les drops, le jitter et la latence par étage.</li>
-<li>RSS distribue côté NIC ; RPS le fait en software ; RFS ajoute la localité applicative ; XPS choisit le CPU d'émission. Utilisez-les selon le matériel et le profil de flux.</li>
-<li>Le coalescing regroupe les paquets et réduit les IRQ, mais retarde le premier paquet. Mesurez p50/p99 avec et sans, à charge égale, et vérifiez les drops et le CPU.</li>
-<li>Un buffer trop grand crée de la latence de queue et peut masquer la congestion. Mesurez l'occupation, les drops, <code>ss -ti</code>, et comparez plusieurs tailles à charge contrôlée.</li>
-<li>AF_XDP : bon compromis, intégration kernel ; DPDK : très performant mais complexe et moins observable ; RDMA : latence très faible, configuration et sécurité plus délicates.</li>
-<li>Le timestamp matériel date au plus près de la NIC et évite le réveil, les copies et l'ordonnanceur. Il faut une NIC/pilote compatible, <code>SO_TIMESTAMPING</code>, une conversion vers l'horloge applicative et une synchronisation PTP.</li>
-<li>Offset = écart instantané ; dérive = variation lente ; jitter = variation rapide. Un offset constant est facile à corriger ; une dérive fausse les mesures longues ; un jitter élevé crée des pics.</li>
-<li>Une capture permanente coûte du CPU, du disque et expose des données. Préférez des compteurs, des traces déclenchées, un snaplen réduit et une capture bornée avec accès contrôlé.</li>
-<li>Causes : perte dans le switch, gap de séquence, filtrage, buffer applicatif, déséquencement, ou capture incomplète. Vérifiez les compteurs NIC/switch, les séquences, les logs et la charge.</li>
-<li>Un basculement non testé peut perdre les sessions, hasher sur le mauvais lien ou ne pas converger. Vérifiez les timeouts, l'état des sessions, le hash de bonding, les routes et le temps de convergence.</li>
+<li>
+<p>Une moyenne basse cache une queue :</p>
+<ul>
+<li>Un p99 de 5 ms signifie que 1 % des ordres sont très lents.</li>
+<li>Suivez p99/p999, le taux de dépassement, les drops, le jitter et la latence par étage.</li>
+</ul>
+</li>
+<li>
+<p>RSS distribue côté NIC :</p>
+<ul>
+<li>RPS le fait en software</li>
+<li>RFS ajoute la localité applicative</li>
+<li>XPS choisit le CPU d'émission.</li>
+<li>Utilisez-les selon le matériel et le profil de flux.</li>
+</ul>
+</li>
+<li>
+<p>Le coalescing regroupe les paquets et réduit les IRQ, mais retarde le premier paquet.</p>
+<ul>
+<li>Mesurez p50/p99 avec et sans, à charge égale, et vérifiez les drops et le CPU.</li>
+</ul>
+</li>
+<li>
+<p>Un buffer trop grand crée de la latence de queue et peut masquer la congestion.</p>
+<ul>
+<li>Mesurez l'occupation, les drops, <code>ss -ti</code>, et comparez plusieurs tailles à charge contrôlée.</li>
+</ul>
+</li>
+<li>
+<p>AF_XDP : bon compromis, intégration kernel :</p>
+<ul>
+<li>DPDK : très performant mais complexe et moins observable</li>
+<li>RDMA : latence très faible, configuration et sécurité plus délicates.</li>
+</ul>
+</li>
+<li>
+<p>Le timestamp matériel date au plus près de la NIC et évite le réveil, les copies et l'ordonnanceur.</p>
+<ul>
+<li>Il faut une NIC/pilote compatible, <code>SO_TIMESTAMPING</code>, une conversion vers l'horloge applicative et une synchronisation PTP.</li>
+</ul>
+</li>
+<li>
+<p>Offset = écart instantané :</p>
+<ul>
+<li>Dérive = variation lente</li>
+<li>Jitter = variation rapide.</li>
+<li>Un offset constant est facile à corriger</li>
+<li>Une dérive fausse les mesures longues</li>
+<li>Un jitter élevé crée des pics.</li>
+</ul>
+</li>
+<li>
+<p>Une capture permanente coûte du CPU, du disque et expose des données.</p>
+<ul>
+<li>Préférez des compteurs, des traces déclenchées, un snaplen réduit et une capture bornée avec accès contrôlé.</li>
+</ul>
+</li>
+<li>
+<p>Causes : perte dans le switch, gap de séquence, filtrage, buffer applicatif, déséquencement, ou capture incomplète.</p>
+<ul>
+<li>Vérifiez les compteurs NIC/switch, les séquences, les logs et la charge.</li>
+</ul>
+</li>
+<li>
+<p>Un basculement non testé peut perdre les sessions, hasher sur le mauvais lien ou ne pas converger.</p>
+<ul>
+<li>Vérifiez les timeouts, l'état des sessions, le hash de bonding, les routes et le temps de convergence.</li>
+</ul>
+</li>
 </ol>
 <h3 id="partie-2-calculs">Partie 2 — Calculs</h3>
 <p><strong>2.1</strong> BDP = <code>10e9/8 × 120e-6 = 150 000</code> octets ; <code>150 000/1500 = 100</code> paquets. Buffer de départ : 300 000 octets (2 × BDP). Marge : <code>(1500-1420)/1500 = 5,33 %</code>, insuffisante pour une rafale ou un changement de charge. Un buffer à 10 × BDP peut créer du bufferbloat ; testez 2 × BDP, mesurez la queue et vérifiez le switch et le qdisc.</p>
 <p><strong>2.2</strong> DPDK : <code>3,2e9/180 = 17,78 Mpps</code> par cœur ; kernel : <code>3,2e9/1200 = 2,67 Mpps</code>. Pour 12 Mpps : DPDK 1 cœur, kernel 5 cœurs. Gardez au moins un cœur de réserve et testez la capacité réelle. Les écarts viennent de la mémoire, du PCIe, des batches, du parsing, des drops et de la NUMA.</p>
 <p><strong>2.3</strong> Moyenne = <code>(10+8+6+4+2+0-2-4)/8 = 3 µs</code> ; max absolu = 10 µs ; dérive = <code>(-4-10)/60 = -0,233 ppm</code>. Statut OK car <code>0,233 &lt; 1</code> et <code>10 &lt; 50</code>. Si le grandmaster disparaît 10 minutes, passez en holdover, alertez, surveillez la dérive et suspendez les décisions si l'offset dépasse le seuil.</p>
 <h3 id="partie-3-etudes-de-cas">Partie 3 — Études de cas</h3>
-<p><strong>Cas 1</strong> : causes probables : IRQ concentrées sur un cœur déjà chargé, ring/queue mal réglé, buffer socket trop grand, capture permanente, coalescing, NUMA, switch saturé, gap multicast. Plan : vérifier <code>/proc/interrupts</code>, <code>ethtool -S</code>, <code>ss -ti</code>, les compteurs du switch, l'offset PTP, la charge par cœur, puis tester un changement à la fois. Corrections : répartir les IRQ, isoler les cœurs, réduire la capture, ajuster les buffers/rings, ajouter une récupération de gap, tester le rollback.</p>
-<p><strong>Cas 2</strong> : la médiane peut baisser car le chemin moyen est plus court, tandis que le p99 se dégrade à cause des batches, de la mémoire, des drops, des queues ou d'un cœur saturé. Les facteurs négligés sont l'observabilité, la sécurité, la maintenance, la compatibilité, le rollback et les compétences. Plan de retour : geler les changements, restaurer la version précédente, vérifier les sessions et les flux, comparer les métriques, documenter l'incident. Recommandations : budget de latence, benchmark réaliste, observabilité dès la conception, revue sécurité, rollback testé et formation.</p>
+<p><strong>Cas 1</strong></p>
+<ul>
+<li>Causes probables : IRQ concentrées sur un cœur déjà chargé, ring/queue mal réglé, buffer socket trop grand, capture permanente, coalescing, NUMA, switch saturé, gap multicast.</li>
+<li>Plan : vérifier <code>/proc/interrupts</code>, <code>ethtool -S</code>, <code>ss -ti</code>, les compteurs du switch, l'offset PTP, la charge par cœur, puis tester un changement à la fois.</li>
+<li>Corrections : répartir les IRQ, isoler les cœurs, réduire la capture, ajuster les buffers/rings, ajouter une récupération de gap, tester le rollback.</li>
+</ul>
+<p><strong>Cas 2</strong></p>
+<ul>
+<li>La médiane peut baisser car le chemin moyen est plus court, tandis que le p99 se dégrade à cause des batches, de la mémoire, des drops, des queues ou d'un cœur saturé.</li>
+<li>Les facteurs négligés sont l'observabilité, la sécurité, la maintenance, la compatibilité, le rollback et les compétences.</li>
+<li>Plan de retour : geler les changements, restaurer la version précédente, vérifier les sessions et les flux, comparer les métriques, documenter l'incident.</li>
+<li>Recommandations : budget de latence, benchmark réaliste, observabilité dès la conception, revue sécurité, rollback testé et formation.</li>
+</ul>
 <h2 id="e9-corriges-des-questions-de-synthese">E.9 Corrigés des questions de synthèse</h2>
 <ol>
-<li><strong>Gaps multicast à 2 % aux heures de pointe.</strong> Niveau réseau : vérifier les compteurs des switches (drops par queue, PFC/ECN, saturation des liens, table multicast), la congruence de l'arbre et les micro-rafales. Niveau hôte : <code>ethtool -S</code>, <code>softnet_stat</code>, drops de ring/backlog, affinité IRQ, CPU par cœur, coalescing. Niveau application : détection des gaps, profondeur de file, temps de traitement, politique de récupération. La métrique qui tranche : corrélation temporelle entre les gaps et les compteurs de drop du switch d'une part, et entre les gaps et les drops/CPU de l'hôte d'autre part. Si les gaps sont vus par plusieurs abonnés au même instant, suspecter switch ou émetteur ; si un seul abonné est touché, regarder son hôte et sa session.</li>
-<li><strong>Migration vers un bypass kernel.</strong> Étape 1 : benchmark en environnement de référence avec le trafic réel, en charge ouverte, en comparant p50/p99, drops, CPU, mémoire et capacité. Étape 2 : validation de l'observabilité (compteurs, traces, captures déclenchées) et de la sécurité (isolation, VFIO/IOMMU, capabilities, mises à jour). Étape 3 : déploiement canari ou shadow avec comparaison de métriques et réconciliation. Critères d'arrêt : p99 au-delà du budget, drops non nuls, perte d'observabilité critique, échec de test de basculement ou de rollback. Rollback : version kernel précédente conservée, configuration figée, sessions drainées, vérification des flux et des ordres en vol.</li>
-<li><strong>Dégradation après activation de mTLS.</strong> Mesurer séparément le handshake (nouvelles connexions par seconde, durée de handshake, CPU) et le coût par paquet (taille des records, chiffrement, latence d'émission). Vérifier si les sessions sont réutilisées ou si le taux de renégociation explose, si le handshake se fait sur un cœur déjà chargé, et si le certificat ou la vérification de chaîne ajoute une dépendance. Une dégradation du p99 avec un handshake coûteux mais rare évoque un problème de nouvelle connexion ou de renégociation ; une dégradation proportionnelle au débit évoque le coût de chiffrement par paquet ou une copie supplémentaire.</li>
-<li><strong>Preuve que la capture n'a pas faussé le diagnostic.</strong> Expérience témoin : mesurez p99, drops et CPU sans capture, puis avec la même charge et la même durée, avec un filtre et un snaplen identiques à ceux du diagnostic. Si l'écart est négligeable devant l'effet étudié, la capture n'explique pas le phénomène. Complétez par un test sur machine de référence, vérifiez que le disque de capture ne sature pas, que le ring buffer de capture ne perd pas d'événements et que la capture ne partage pas les cœurs critiques. Consignez les deux séries et la variance.</li>
-<li><strong>Suppression de la redondance PTP.</strong> Argumenter en trois temps : le coût direct évité ; le risque d'offset, de holdover et de décisions prises sur une horloge non fiable ; le coût d'un incident (ordres erronés, mesures invalides, perte de confiance). Proposer des alternatives chiffrées : second grandmaster mutualisé, surveillance de l'offset, séparation des domaines, horloge locale de secours avec seuil de suspension des décisions. Une décision d'acceptation du risque doit être écrite, datée et limitée dans le temps.</li>
-<li><strong>Post-mortem de 40 minutes.</strong> Actions vérifiables : (a) réduire le délai de détection par une alerte sur le précurseur mesuré (p99, file, offset) testée en injection ; (b) ajouter au runbook la procédure manquante et la faire tester par un tiers ; (c) corriger et tester le rollback avec données réelles ; (d) ajouter un exercice de basculement trimestriel avec mesure du temps de retour ; (e) revoir la cause racine technique et la supervision associée. Chaque action a un propriétaire, une échéance et un test.</li>
+<li>
+<p><strong>Gaps multicast à 2 % aux heures de pointe.</strong> Niveau réseau : vérifier les compteurs des switches (drops par queue, PFC/ECN, saturation des liens, table multicast), la congruence de l'arbre et les micro-rafales.</p>
+<ul>
+<li>Niveau hôte : <code>ethtool -S</code>, <code>softnet_stat</code>, drops de ring/backlog, affinité IRQ, CPU par cœur, coalescing.</li>
+<li>Niveau application : détection des gaps, profondeur de file, temps de traitement, politique de récupération.</li>
+<li>La métrique qui tranche : corrélation temporelle entre les gaps et les compteurs de drop du switch d'une part, et entre les gaps et les drops/CPU de l'hôte d'autre part.</li>
+<li>Si les gaps sont vus par plusieurs abonnés au même instant, suspecter switch ou émetteur</li>
+<li>Si un seul abonné est touché, regarder son hôte et sa session.</li>
+</ul>
+</li>
+<li>
+<p><strong>Migration vers un bypass kernel.</strong> Étape 1 : benchmark en environnement de référence avec le trafic réel, en charge ouverte, en comparant p50/p99, drops, CPU, mémoire et capacité.</p>
+<ul>
+<li>Étape 2 : validation de l'observabilité (compteurs, traces, captures déclenchées) et de la sécurité (isolation, VFIO/IOMMU, capabilities, mises à jour).</li>
+<li>Étape 3 : déploiement canari ou shadow avec comparaison de métriques et réconciliation.</li>
+<li>Critères d'arrêt : p99 au-delà du budget, drops non nuls, perte d'observabilité critique, échec de test de basculement ou de rollback.</li>
+<li>Rollback : version kernel précédente conservée, configuration figée, sessions drainées, vérification des flux et des ordres en vol.</li>
+</ul>
+</li>
+<li>
+<p><strong>Dégradation après activation de mTLS.</strong> Mesurer séparément le handshake (nouvelles connexions par seconde, durée de handshake, CPU) et le coût par paquet (taille des records, chiffrement, latence d'émission).</p>
+<ul>
+<li>Vérifier si les sessions sont réutilisées ou si le taux de renégociation explose, si le handshake se fait sur un cœur déjà chargé, et si le certificat ou la vérification de chaîne ajoute une dépendance.</li>
+<li>Une dégradation du p99 avec un handshake coûteux mais rare évoque un problème de nouvelle connexion ou de renégociation</li>
+<li>Une dégradation proportionnelle au débit évoque le coût de chiffrement par paquet ou une copie supplémentaire.</li>
+</ul>
+</li>
+<li>
+<p><strong>Preuve que la capture n'a pas faussé le diagnostic.</strong> Expérience témoin : mesurez p99, drops et CPU sans capture, puis avec la même charge et la même durée, avec un filtre et un snaplen identiques à ceux du diagnostic.</p>
+<ul>
+<li>Si l'écart est négligeable devant l'effet étudié, la capture n'explique pas le phénomène.</li>
+<li>Complétez par un test sur machine de référence, vérifiez que le disque de capture ne sature pas, que le ring buffer de capture ne perd pas d'événements et que la capture ne partage pas les cœurs critiques.</li>
+<li>Consignez les deux séries et la variance.</li>
+</ul>
+</li>
+<li>
+<p><strong>Suppression de la redondance PTP.</strong> Argumenter en trois temps : le coût direct évité :</p>
+<ul>
+<li>Le risque d'offset, de holdover et de décisions prises sur une horloge non fiable</li>
+<li>Le coût d'un incident (ordres erronés, mesures invalides, perte de confiance).</li>
+<li>Proposer des alternatives chiffrées : second grandmaster mutualisé, surveillance de l'offset, séparation des domaines, horloge locale de secours avec seuil de suspension des décisions.</li>
+<li>Une décision d'acceptation du risque doit être écrite, datée et limitée dans le temps.</li>
+</ul>
+</li>
+<li>
+<p><strong>Post-mortem de 40 minutes.</strong> Actions vérifiables : (a) réduire le délai de détection par une alerte sur le précurseur mesuré (p99, file, offset) testée en injection</p>
+<ul>
+<li>(b) ajouter au runbook la procédure manquante et la faire tester par un tiers</li>
+<li>(c) corriger et tester le rollback avec données réelles</li>
+<li>(d) ajouter un exercice de basculement trimestriel avec mesure du temps de retour</li>
+<li>(e) revoir la cause racine technique et la supervision associée.</li>
+<li>Chaque action a un propriétaire, une échéance et un test.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e10-cas-supplementaires-elements-de-corrige">E.10 Cas supplémentaires — éléments de corrigé</h2>
 <p><strong>Cas A — Fuite de secret et rotation en échec.</strong> L'audit révèle un secret dans l'environnement d'un processus et une rotation qui ne s'applique pas. Éléments attendus : contenir (révoquer le secret, isoler l'hôte si nécessaire, préserver les preuves), comprendre pourquoi la rotation n'a pas été prise en compte (cache, variable d'environnement, configuration statique, dépendance), corriger en déplaçant le secret vers un coffre et en rechargeant à chaud, ajouter une alerte sur l'échec de rotation et un test régulier. Vérifier l'absence du secret dans les journaux, les images, les dépôts et les sauvegardes, et documenter l'impact (fenêtre d'exposition, actions effectuées avec le secret).</p>

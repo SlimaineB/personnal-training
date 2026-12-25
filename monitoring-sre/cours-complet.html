@@ -2940,10 +2940,34 @@ decision=OK
 </code></pre>
 <p><strong>Analyse attendue</strong> :</p>
 <ol>
-<li>SLI mesurés : disponibilité HTTP (1 − échecs/total) et proportion de requêtes sous 500 ms. Il manque au minimum un SLI de latence au p95/p99, un SLI de succès métier (commande payée, réponse valide), et une mesure au point d'entrée utilisateur (DNS, TLS, load balancer). Les timeouts doivent être comptés comme échecs.</li>
-<li>Le SLO de 99,9 % est tenu sur 30 jours (0,999115 &gt; 0,999), avec 88,5 % du budget consommé. Le SLO de latence implicite de 99 % est tenu (99,44 %), mais avec une marge plus faible.</li>
-<li>Le burn rate des 6 dernières heures est de 0,73 : il ne justifie pas une page à lui seul. En revanche, il ne reste que 11,5 % du budget mensuel ; une politique prudentielle (gel à 10 % restants) ou un incident ayant consommé 88 % du budget doit déclencher une revue de fiabilité. Le script applique un seuil de gel à 5 % restants, d'où <code>decision=OK</code> ; il faut discuter ce seuil.</li>
-<li>Données nécessaires : logs d'accès et d'erreurs corrélés, traces des timeouts, métriques de la base et du réseau, statut des dépendances, taux d'erreur métier, et mesure synthétique externe. Un taux d'erreur applicatif de 0,08 % ne dit pas si les échecs sont des 500, des timeouts ou des réponses métier invalides.</li>
+<li>
+<p>SLI mesurés : disponibilité HTTP (1 − échecs/total) et proportion de requêtes sous 500 ms.</p>
+<ul>
+<li>Il manque au minimum un SLI de latence au p95/p99, un SLI de succès métier (commande payée, réponse valide), et une mesure au point d'entrée utilisateur (DNS, TLS, load balancer).</li>
+<li>Les timeouts doivent être comptés comme échecs.</li>
+</ul>
+</li>
+<li>
+<p>Le SLO de 99,9 % est tenu sur 30 jours (0,999115 &gt; 0,999), avec 88,5 % du budget consommé.</p>
+<ul>
+<li>Le SLO de latence implicite de 99 % est tenu (99,44 %), mais avec une marge plus faible.</li>
+</ul>
+</li>
+<li>
+<p>Le burn rate des 6 dernières heures est de 0,73 : il ne justifie pas une page à lui seul.</p>
+<ul>
+<li>En revanche, il ne reste que 11,5 % du budget mensuel</li>
+<li>Une politique prudentielle (gel à 10 % restants) ou un incident ayant consommé 88 % du budget doit déclencher une revue de fiabilité.</li>
+<li>Le script applique un seuil de gel à 5 % restants, d'où <code>decision=OK</code></li>
+<li>Il faut discuter ce seuil.</li>
+</ul>
+</li>
+<li>
+<p>Données nécessaires : logs d'accès et d'erreurs corrélés, traces des timeouts, métriques de la base et du réseau, statut des dépendances, taux d'erreur métier, et mesure synthétique externe.</p>
+<ul>
+<li>Un taux d'erreur applicatif de 0,08 % ne dit pas si les échecs sont des 500, des timeouts ou des réponses métier invalides.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e2-tp-2-promql-et-histogramme">E.2 TP 2 — PromQL et histogramme</h2>
 <p><strong>Résultats</strong> : <code>p50=0.417s p95=1.625s</code>, <code>error_ratio=0.0320 burn=32.00 budget_1h=4.44%</code>.</p>
@@ -2968,7 +2992,10 @@ topk(3, histogram_quantile(0.95,
   sum(rate(http_requests_total[1h]))
 ) / 0.001
 </code></pre>
-<p>Le p95 est une <strong>estimation par interpolation linéaire</strong> dans le bucket qui contient le rang 0,95 × total. Si le bucket est large, l'erreur augmente. Un summary calcule des quantiles côté client, mais les quantiles de plusieurs instances ne peuvent pas être agrégés correctement : il faut les moyenner ou les agréger approximativement, ce qui n'a pas le sens d'un quantile global. L'histogramme permet <code>sum by (le)</code> avant <code>histogram_quantile</code>, au prix d'une série par bucket.</p>
+<p>Le p95 est une <strong>estimation par interpolation linéaire</strong> dans le bucket qui contient le rang 0,95 × total.
+- Si le bucket est large, l'erreur augmente.
+- Un summary calcule des quantiles côté client, mais les quantiles de plusieurs instances ne peuvent pas être agrégés correctement : il faut les moyenner ou les agréger approximativement, ce qui n'a pas le sens d'un quantile global.
+- L'histogramme permet <code>sum by (le)</code> avant <code>histogram_quantile</code>, au prix d'une série par bucket.</p>
 <h2 id="e3-tp-3-dimensionnement-et-collecteur">E.3 TP 3 — Dimensionnement et collecteur</h2>
 <p><strong>Résultats</strong> : <code>series_actives=48200</code>, <code>echantillons_par_jour=277632000</code>, <code>disque_30j=17.7 GB</code>, <code>memoire_estimee=168.7 MB</code>, <code>scrape_samples_par_seconde=3213</code>, <code>alerte=ok</code>.</p>
 <p><strong>Points clés</strong> :</p>
@@ -2980,82 +3007,311 @@ topk(3, histogram_quantile(0.95,
 </ul>
 <h2 id="e4-tp-4-matrice-de-choix-et-tco">E.4 TP 4 — Matrice de choix et TCO</h2>
 <p><strong>Résultats</strong> : <code>self_hosted_mensuel=4110 USD</code>, <code>saas_mensuel=1570 USD</code>, <code>self_hosted_36m=147960 USD</code>, <code>saas_36m=56520 USD</code>, <code>ecart_36m=-91440 USD</code>, <code>decision=saaS</code>.</p>
-<p><strong>Analyse</strong> : l'écart vient principalement des 0,25 ETP d'exploitation (2 250 USD/mois) et du stockage. Si l'équipe est déjà dédiée, si le volume est plus faible, ou si le SaaS augmente ses prix à l'ingestion, la conclusion peut changer. Une matrice de choix doit inclure des critères éliminatoires (conformité, SSO, résidence des données), des critères pondérés, un pilote sur données réelles et une stratégie de sortie. Les prix sont illustratifs : ne les utilisez pas comme devis.</p>
+<p><strong>Analyse</strong></p>
+<ul>
+<li>L'écart vient principalement des 0,25 ETP d'exploitation (2 250 USD/mois) et du stockage.</li>
+<li>Si l'équipe est déjà dédiée, si le volume est plus faible, ou si le SaaS augmente ses prix à l'ingestion, la conclusion peut changer.</li>
+<li>Une matrice de choix doit inclure des critères éliminatoires (conformité, SSO, résidence des données), des critères pondérés, un pilote sur données réelles et une stratégie de sortie.</li>
+<li>Les prix sont illustratifs : ne les utilisez pas comme devis.</li>
+</ul>
 <h2 id="e5-tp-5-trace-et-correlation-de-logs">E.5 TP 5 — Trace et corrélation de logs</h2>
-<p><strong>Résultats</strong> : <code>trace_duree=1900ms spans=7 erreurs=3</code>, <code>chemin_critique=frontend/POST /orders -&gt; orders-api/create_order -&gt; payments/POST /authorize -&gt; payments/POST /authorize retry</code>, <code>span_le_plus_lent=create_order (1720ms)</code>, <code>log_correle=T-7842:retry sur payments</code>.</p>
+<p><strong>Résultats</strong></p>
+<ul>
+<li><code>trace_duree=1900ms spans=7 erreurs=3</code>, <code>chemin_critique=frontend/POST /orders -&gt; orders-api/create_order -&gt; payments/POST /authorize -&gt; payments/POST /authorize retry</code>, <code>span_le_plus_lent=create_order (1720ms)</code>, <code>log_correle=T-7842:retry sur payments</code>.</li>
+</ul>
 <p><strong>Analyse</strong> :</p>
 <ol>
-<li>Le span <code>order</code> dure 1 720 ms et contient le span <code>pay</code> de 1 600 ms : l'essentiel du temps est passé dans l'appel de paiement, pas dans le code de <code>orders-api</code>.</li>
-<li>L'erreur se situe dans <code>POST /authorize</code> et son retry ; le span <code>retry</code> (900 ms) suit un premier échec et porte le statut ERROR. Le span <code>INSERT payment</code> (300 ms) est un indice sur la base, mais la trace montre que le retry domine.</li>
-<li>Loki : <code>{app="payments"} |= "T-7842"</code> ou filtre structuré sur <code>trace_id</code> ; Elasticsearch : <code>trace_id: "T-7842"</code> et <code>span_id: "retry"</code>. Les champs <code>trace_id</code>, <code>span_id</code>, <code>service</code>, <code>level</code>, <code>ts</code> doivent être indexés ou extractibles.</li>
-<li>Un exemplaire relie un bucket d'histogramme à une trace ; il permet d'ouvrir directement une trace représentative d'un p95 élevé. Limite : tous les buckets ne portent pas d'exemplaire, et l'échantillonnage doit préserver les traces d'erreur.</li>
-<li>Politique : 100 % des erreurs et des requêtes &gt; 2 s, 5 % des succès ; conservation 14 jours pour les traces et 30 jours pour les logs d'erreur ; redaction des données sensibles ; vérification du taux de traces conservées.</li>
+<li>
+<p>Le span <code>order</code> dure 1 720 ms et contient le span <code>pay</code> de 1 600 ms : l'essentiel du temps est passé dans l'appel de paiement, pas dans le code de <code>orders-api</code>.</p>
+</li>
+<li>
+<p>L'erreur se situe dans <code>POST /authorize</code> et son retry :</p>
+<ul>
+<li>Le span <code>retry</code> (900 ms) suit un premier échec et porte le statut ERROR.</li>
+<li>Le span <code>INSERT payment</code> (300 ms) est un indice sur la base, mais la trace montre que le retry domine.</li>
+</ul>
+</li>
+<li>
+<p>Loki : <code>{app="payments"} |= "T-7842"</code> ou filtre structuré sur <code>trace_id</code> :</p>
+<ul>
+<li>Elasticsearch : <code>trace_id: "T-7842"</code> et <code>span_id: "retry"</code>.</li>
+<li>Les champs <code>trace_id</code>, <code>span_id</code>, <code>service</code>, <code>level</code>, <code>ts</code> doivent être indexés ou extractibles.</li>
+</ul>
+</li>
+<li>
+<p>Un exemplaire relie un bucket d'histogramme à une trace :</p>
+<ul>
+<li>Il permet d'ouvrir directement une trace représentative d'un p95 élevé.</li>
+<li>Limite : tous les buckets ne portent pas d'exemplaire, et l'échantillonnage doit préserver les traces d'erreur.</li>
+</ul>
+</li>
+<li>
+<p>Politique : 100 % des erreurs et des requêtes &gt; 2 s, 5 % des succès :</p>
+<ul>
+<li>Conservation 14 jours pour les traces et 30 jours pour les logs d'erreur</li>
+<li>Redaction des données sensibles</li>
+<li>Vérification du taux de traces conservées.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e6-tp-6-alertes-et-astreinte">E.6 TP 6 — Alertes et astreinte</h2>
-<p><strong>Résultats</strong> : <code>groupes=[('DiskWillFillIn4Hours', 'node', 1), ('HighLatency', 'search', 1), ('ServiceDown', 'api', 1)]</code>, <code>inhibees=4 actives=3</code>, notifications : <code>HighLatency/search</code>, <code>ServiceDown/api</code>, <code>DiskWillFillIn4Hours/node</code>. Burn rates : <code>5m=32.0 action=page</code>, <code>1h=21.0 action=page</code>, <code>6h=4.2 action=none</code>, <code>24h=2.1 action=none</code>.</p>
+<p><strong>Résultats</strong></p>
+<ul>
+<li><code>groupes=[('DiskWillFillIn4Hours', 'node', 1), ('HighLatency', 'search', 1), ('ServiceDown', 'api', 1)]</code>, <code>inhibees=4 actives=3</code>, notifications : <code>HighLatency/search</code>, <code>ServiceDown/api</code>, <code>DiskWillFillIn4Hours/node</code>.</li>
+<li>Burn rates : <code>5m=32.0 action=page</code>, <code>1h=21.0 action=page</code>, <code>6h=4.2 action=none</code>, <code>24h=2.1 action=none</code>.</li>
+</ul>
 <p><strong>Analyse</strong> :</p>
 <ol>
-<li>Les trois instances de <code>HighErrorRate</code>/<code>api</code> sont regroupées par <code>(alertname, service)</code> ; comme <code>ServiceDown</code> est actif pour <code>api</code>, elles sont inhibées, ainsi que <code>HighLatency</code>/<code>api</code>. Seule la cause racine est notifiée.</li>
-<li>Pour limiter l'inhibition aux alertes de même sévérité, utilisez des règles distinctes ou des matchers plus précis (<code>severity="page"</code>), et vérifiez avec <code>amtool config routes test</code>. Testez toujours qu'une panne indépendante n'est pas masquée.</li>
-<li>Un <code>repeat_interval</code> de 4 h pour les pages et 24 h pour les tickets est un point de départ ; à ajuster selon la durée des incidents et la fatigue. Les tickets de capacité peuvent être groupés par équipe.</li>
-<li>Runbook attendu : vérifier le taux d'erreur par service et par code, consulter les logs/traces, vérifier les déploiements récents, tester la dépendance suspecte, rollback si le déploiement est corrélé, escalader après 15 min sans progrès, communiquer.</li>
-<li>Pour un SLO de 99,95 % sur 30 jours, le budget est de 0,05 % ; les seuils de burn rate doivent être recalibrés (par exemple page à 14,4× sur 1 h, ticket à 6× sur 6 h) et testés sur l'historique. Un seuil trop bas génère des faux positifs ; trop haut, il laisse le budget se consumer.</li>
+<li>
+<p>Les trois instances de <code>HighErrorRate</code>/<code>api</code> sont regroupées par <code>(alertname, service)</code> :</p>
+<ul>
+<li>Comme <code>ServiceDown</code> est actif pour <code>api</code>, elles sont inhibées, ainsi que <code>HighLatency</code>/<code>api</code>.</li>
+<li>Seule la cause racine est notifiée.</li>
+</ul>
+</li>
+<li>
+<p>Pour limiter l'inhibition aux alertes de même sévérité, utilisez des règles distinctes ou des matchers plus précis (<code>severity="page"</code>), et vérifiez avec <code>amtool config routes test</code>.</p>
+<ul>
+<li>Testez toujours qu'une panne indépendante n'est pas masquée.</li>
+</ul>
+</li>
+<li>
+<p>Un <code>repeat_interval</code> de 4 h pour les pages et 24 h pour les tickets est un point de départ :</p>
+<ul>
+<li>À ajuster selon la durée des incidents et la fatigue.</li>
+<li>Les tickets de capacité peuvent être groupés par équipe.</li>
+</ul>
+</li>
+<li>
+<p>Runbook attendu : vérifier le taux d'erreur par service et par code, consulter les logs/traces, vérifier les déploiements récents, tester la dépendance suspecte, rollback si le déploiement est corrélé, escalader après 15 min sans progrès, communiquer.</p>
+</li>
+<li>
+<p>Pour un SLO de 99,95 % sur 30 jours, le budget est de 0,05 % :</p>
+<ul>
+<li>Les seuils de burn rate doivent être recalibrés (par exemple page à 14,4× sur 1 h, ticket à 6× sur 6 h) et testés sur l'historique.</li>
+<li>Un seuil trop bas génère des faux positifs</li>
+<li>Trop haut, il laisse le budget se consumer.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e7-atelier-7-slo-de-parcours-ajout-au-panier">E.7 Atelier 7 — SLO de parcours « ajout au panier »</h2>
-<p><strong>Exemple de fiche</strong> : parcours « ajouter un produit au panier », propriétaire équipe produit checkout, source RUM + sonde synthétique navigateur + traces backend. SLI de succès : sessions où l'API <code>POST /cart/items</code> répond 2xx/3xx et la confirmation s'affiche / sessions commençant l'ajout. SLI de latence : sessions dont le p95 de bout en bout est &lt; 2,5 s. SLO indicatif : 99,5 % de succès et 99 % de latence sous 2,5 s sur 30 jours glissants. Exclusions : maintenance planifiée annoncée, comptes de test. Politique : page si burn rate &gt; 14,4× sur 1 h, ticket si &gt; 6× sur 6 h, revue de capacité si la tendance de latence augmente.</p>
-<p><strong>Points de correction</strong> : le SLI doit inclure les échecs de chargement de page et les erreurs JavaScript, pas seulement le code HTTP de l'API. Les dépendances (CDN, catalogue, panier, base) ont des budgets indicatifs ; le calcul de disponibilité composée n'est qu'un ordre de grandeur. Le scénario de base en lecture seule doit être testé : le panier peut-il fonctionner en mode dégradé ? Les messages utilisateur et le SLO doivent refléter ce mode.</p>
+<p><strong>Exemple de fiche</strong></p>
+<ul>
+<li>Parcours « ajouter un produit au panier », propriétaire équipe produit checkout, source RUM + sonde synthétique navigateur + traces backend.</li>
+<li>SLI de succès : sessions où l'API <code>POST /cart/items</code> répond 2xx/3xx et la confirmation s'affiche / sessions commençant l'ajout.</li>
+<li>SLI de latence : sessions dont le p95 de bout en bout est &lt; 2,5 s.</li>
+<li>SLO indicatif : 99,5 % de succès et 99 % de latence sous 2,5 s sur 30 jours glissants.</li>
+<li>Exclusions : maintenance planifiée annoncée, comptes de test.</li>
+<li>Politique : page si burn rate &gt; 14,4× sur 1 h, ticket si &gt; 6× sur 6 h, revue de capacité si la tendance de latence augmente.</li>
+</ul>
+<p><strong>Points de correction</strong></p>
+<ul>
+<li>Le SLI doit inclure les échecs de chargement de page et les erreurs JavaScript, pas seulement le code HTTP de l'API.</li>
+<li>Les dépendances (CDN, catalogue, panier, base) ont des budgets indicatifs</li>
+<li>Le calcul de disponibilité composée n'est qu'un ordre de grandeur.</li>
+<li>Le scénario de base en lecture seule doit être testé : le panier peut-il fonctionner en mode dégradé ?</li>
+<li>Les messages utilisateur et le SLO doivent refléter ce mode.</li>
+</ul>
 <h2 id="e8-atelier-8-audit-de-cardinalite">E.8 Atelier 8 — Audit de cardinalité</h2>
-<p><strong>Résultats</strong> : <code>series_totales=37684</code>, <code>http_requests_total</code> domine avec 36 000 séries (<code>user_id</code> = 2 000), <code>container_cpu_usage_seconds_total</code> = 1 600 séries, <code>http_request_duration_seconds_bucket</code> = 84 séries ; après suppression de <code>user_id</code>, 1 702 séries et réduction de 95,5 %.</p>
-<p><strong>Réponse attendue</strong> : déplacer <code>user_id</code> dans les logs/traces ou l'agréger (par exemple par cohorte ou type d'utilisateur) ; normaliser <code>route</code> ; réduire les buckets à ceux utiles aux SLO ; supprimer les métriques non consommées ; ajuster les scrape intervals. Vérifier les alertes, dashboards et jointures avant suppression, tester avec <code>promtool</code> et comparer <code>prometheus_tsdb_head_series</code> avant/après. Le tuning des ressources (CPU, RAM) ne doit venir qu'après ces réductions.</p>
+<p><strong>Résultats</strong></p>
+<ul>
+<li><code>series_totales=37684</code>, <code>http_requests_total</code> domine avec 36 000 séries (<code>user_id</code> = 2 000), <code>container_cpu_usage_seconds_total</code> = 1 600 séries, <code>http_request_duration_seconds_bucket</code> = 84 séries</li>
+<li>Après suppression de <code>user_id</code>, 1 702 séries et réduction de 95,5 %.</li>
+</ul>
+<p><strong>Réponse attendue</strong></p>
+<ul>
+<li>Déplacer <code>user_id</code> dans les logs/traces ou l'agréger (par exemple par cohorte ou type d'utilisateur)</li>
+<li>Normaliser <code>route</code></li>
+<li>Réduire les buckets à ceux utiles aux SLO</li>
+<li>Supprimer les métriques non consommées</li>
+<li>Ajuster les scrape intervals.</li>
+<li>Vérifier les alertes, dashboards et jointures avant suppression, tester avec <code>promtool</code> et comparer <code>prometheus_tsdb_head_series</code> avant/après.</li>
+<li>Le tuning des ressources (CPU, RAM) ne doit venir qu'après ces réductions.</li>
+</ul>
 <h2 id="e9-atelier-9-securite-gouvernance-et-cout">E.9 Atelier 9 — Sécurité, gouvernance et coût</h2>
-<p><strong>Réponse attendue</strong> : analyse de menaces priorisée (fuite de données de paiement dans les logs, accès trop large à Grafana, collecteur compromis) ; architecture avec OIDC, RBAC, mTLS, redaction à la source, séparation des logs d'audit, quotas par tenant ; rétention opérationnelle courte, audit longue et immuable, agrégats de capacité longs ; allocation des coûts par labels <code>team</code>, <code>service</code>, <code>env</code> et revue mensuelle. Cinq actions de réduction : supprimer <code>user_id</code> des métriques, échantillonner les traces hors erreurs, réduire la rétention des logs de debug, migrer les métriques anciennes vers un stockage froid, renégocier ou revoir l'architecture SaaS. Chaque action doit avoir un gain estimé, un risque et une vérification.</p>
+<p><strong>Réponse attendue</strong></p>
+<ul>
+<li>Analyse de menaces priorisée (fuite de données de paiement dans les logs, accès trop large à Grafana, collecteur compromis)</li>
+<li>Architecture avec OIDC, RBAC, mTLS, redaction à la source, séparation des logs d'audit, quotas par tenant</li>
+<li>Rétention opérationnelle courte, audit longue et immuable, agrégats de capacité longs</li>
+<li>Allocation des coûts par labels <code>team</code>, <code>service</code>, <code>env</code> et revue mensuelle.</li>
+<li>Cinq actions de réduction : supprimer <code>user_id</code> des métriques, échantillonner les traces hors erreurs, réduire la rétention des logs de debug, migrer les métriques anciennes vers un stockage froid, renégocier ou revoir l'architecture SaaS.</li>
+<li>Chaque action doit avoir un gain estimé, un risque et une vérification.</li>
+</ul>
 <h2 id="e10-atelier-10-incident-et-maturite">E.10 Atelier 10 — Incident et maturité</h2>
 <p><strong>Corrigé indicatif</strong> :</p>
 <ol>
-<li><strong>Sévérité</strong> : SEV1 si le paiement est bloqué pour une large part des clients avec impact financier direct ; sinon SEV2 (dégradation significative d'un service critique). Dans le scénario, l'absence de contournement et le parcours critique justifient au minimum SEV2 avec communication direction, et SEV1 si les indicateurs confirment un blocage large. Rôles : commandant d'incident, opérations, communication, scribe ; support client et direction informés.</li>
-<li><strong>Causes contributives</strong> : déploiement sans canary ni test de calcul de taxe ; alerte trop lente (seuil/fenêtre inadaptés) ; alertes dupliquées par pod et absence de groupement ; runbook de rollback obsolète et non testé ; déploiement le vendredi soir sans garde-fou ; communication réactive (support informé par un client) ; actions du postmortem précédent non suivies ; absence d'annotation de déploiement sur les dashboards.</li>
-<li><strong>Six actions</strong> : (a) canary + rollback automatique sur burn rate — équipe plateforme — 30 jours — 100 % des déploiements critiques ; (b) tests de calcul de taxe et sonde synthétique checkout — équipe checkout — 14 jours — sonde couvre 5 scénarios ; (c) alerte SLO multi-fenêtres et groupement Alertmanager — SRE — 14 jours — MTTD &lt; 3 min, &lt; 10 notifications par incident ; (d) mise à jour et test du runbook de rollback — équipe checkout — 7 jours — game day réussi ; (e) politique de changement le vendredi et budget d'erreur — management + SRE — 30 jours — aucune modification non urgente sans canary ; (f) suivi des actions de postmortem — SRE — immédiat — 100 % des actions avec propriétaire et échéance.</li>
-<li><strong>Budget d'erreur</strong> : si le budget est sain, le déploiement peut être autorisé avec canary et rollback ; s'il est épuisé ou si le burn rate est critique, les changements non urgents sont gelés. Pour les trois prochains déploiements : canary 5 % → 25 % → 100 %, analyse automatique des erreurs/latence entre les paliers, rollback automatique si le burn rate dépasse le seuil, pas de déploiement majeur le vendredi sans astreinte renforcée.</li>
-<li><strong>Astreinte</strong> : mesurer le nombre de pages par garde, le taux d'alertes actionnables, le MTTA et le nombre de doublons par incident. Game day : simuler une régression de taxe en préproduction, déclencher le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, puis débriefer et mettre à jour les actions.</li>
+<li>
+<p><strong>Sévérité</strong> : SEV1 si le paiement est bloqué pour une large part des clients avec impact financier direct :</p>
+<ul>
+<li>Sinon SEV2 (dégradation significative d'un service critique).</li>
+<li>Dans le scénario, l'absence de contournement et le parcours critique justifient au minimum SEV2 avec communication direction, et SEV1 si les indicateurs confirment un blocage large.</li>
+<li>Rôles : commandant d'incident, opérations, communication, scribe</li>
+<li>Support client et direction informés.</li>
+</ul>
+</li>
+<li>
+<p><strong>Causes contributives</strong> : déploiement sans canary ni test de calcul de taxe :</p>
+<ul>
+<li>Alerte trop lente (seuil/fenêtre inadaptés)</li>
+<li>Alertes dupliquées par pod et absence de groupement</li>
+<li>Runbook de rollback obsolète et non testé</li>
+<li>Déploiement le vendredi soir sans garde-fou</li>
+<li>Communication réactive (support informé par un client)</li>
+<li>Actions du postmortem précédent non suivies</li>
+<li>Absence d'annotation de déploiement sur les dashboards.</li>
+</ul>
+</li>
+<li>
+<p><strong>Six actions</strong> : (a) canary + rollback automatique sur burn rate — équipe plateforme — 30 jours — 100 % des déploiements critiques :</p>
+<ul>
+<li>(b) tests de calcul de taxe et sonde synthétique checkout — équipe checkout — 14 jours — sonde couvre 5 scénarios</li>
+<li>(c) alerte SLO multi-fenêtres et groupement Alertmanager — SRE — 14 jours — MTTD &lt; 3 min, &lt; 10 notifications par incident</li>
+<li>(d) mise à jour et test du runbook de rollback — équipe checkout — 7 jours — game day réussi</li>
+<li>(e) politique de changement le vendredi et budget d'erreur — management + SRE — 30 jours — aucune modification non urgente sans canary</li>
+<li>(f) suivi des actions de postmortem — SRE — immédiat — 100 % des actions avec propriétaire et échéance.</li>
+</ul>
+</li>
+<li>
+<p><strong>Budget d'erreur</strong> : si le budget est sain, le déploiement peut être autorisé avec canary et rollback :</p>
+<ul>
+<li>S'il est épuisé ou si le burn rate est critique, les changements non urgents sont gelés.</li>
+<li>Pour les trois prochains déploiements : canary 5 % → 25 % → 100 %, analyse automatique des erreurs/latence entre les paliers, rollback automatique si le burn rate dépasse le seuil, pas de déploiement majeur le vendredi sans astreinte renforcée.</li>
+</ul>
+</li>
+<li>
+<p><strong>Astreinte</strong> : mesurer le nombre de pages par garde, le taux d'alertes actionnables, le MTTA et le nombre de doublons par incident.</p>
+<ul>
+<li>Game day : simuler une régression de taxe en préproduction, déclencher le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, puis débriefer et mettre à jour les actions.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e11-corrige-de-lexamen-partie-1-qcm">E.11 Corrigé de l'examen — Partie 1 (QCM)</h2>
 <ol>
-<li>B — 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.</li>
-<li>B — vitesse de consommation du budget d'erreur.</li>
-<li>C — counter.</li>
-<li>A — <code>rate</code> renvoie un débit par seconde et gère les resets.</li>
-<li>C — <code>user_id</code>.</li>
-<li>B — éviter de compter deux fois les mêmes séries.</li>
-<li>B — jobs batch de courte durée.</li>
-<li>B — chaîne de spans qui détermine la durée totale.</li>
-<li>B — un flux par trace explose l'index et le coût.</li>
-<li>B — conservation des traces en erreur/lentes après observation complète.</li>
-<li>A — regroupement des alertes similaires.</li>
-<li>B — masquage des alertes cibles par une source plus grave.</li>
-<li>B — taux d'échec ou latence du parcours dépassant le SLO.</li>
-<li>A — LCP, INP, CLS.</li>
-<li>B — détection externe indépendante du trafic réel.</li>
-<li>B — au début du pipeline, avant les processeurs coûteux.</li>
-<li>B — retarde la détection des pertes, consomme de la mémoire et masque une panne durable.</li>
-<li>B — OIDC/SSO avec RBAC par équipe et environnement.</li>
-<li>A — travail manuel répétitif sans valeur durable.</li>
-<li>B — actions avec propriétaire, échéance et critère de vérification.</li>
+<li>
+<p>B — 99,9 % de 30 jours = 0,1 % × 43 200 min = 43,2 min.</p>
+</li>
+<li>
+<p>B — vitesse de consommation du budget d'erreur.</p>
+</li>
+<li>
+<p>C — counter.</p>
+</li>
+<li>
+<p>A — <code>rate</code> renvoie un débit par seconde et gère les resets.</p>
+</li>
+<li>
+<p>C — <code>user_id</code>.</p>
+</li>
+<li>
+<p>B — éviter de compter deux fois les mêmes séries.</p>
+</li>
+<li>
+<p>B — jobs batch de courte durée.</p>
+</li>
+<li>
+<p>B — chaîne de spans qui détermine la durée totale.</p>
+</li>
+<li>
+<p>B — un flux par trace explose l'index et le coût.</p>
+</li>
+<li>
+<p>B — conservation des traces en erreur/lentes après observation complète.</p>
+</li>
+<li>
+<p>A — regroupement des alertes similaires.</p>
+</li>
+<li>
+<p>B — masquage des alertes cibles par une source plus grave.</p>
+</li>
+<li>
+<p>B — taux d'échec ou latence du parcours dépassant le SLO.</p>
+</li>
+<li>
+<p>A — LCP, INP, CLS.</p>
+</li>
+<li>
+<p>B — détection externe indépendante du trafic réel.</p>
+</li>
+<li>
+<p>B — au début du pipeline, avant les processeurs coûteux.</p>
+</li>
+<li>
+<p>B — retarde la détection des pertes, consomme de la mémoire et masque une panne durable.</p>
+</li>
+<li>
+<p>B — OIDC/SSO avec RBAC par équipe et environnement.</p>
+</li>
+<li>
+<p>A — travail manuel répétitif sans valeur durable.</p>
+</li>
+<li>
+<p>B — actions avec propriétaire, échéance et critère de vérification.</p>
+</li>
 </ol>
 <h2 id="e12-corrige-de-lexamen-partie-2">E.12 Corrigé de l'examen — Partie 2</h2>
 <h3 id="exercice-1">Exercice 1</h3>
 <ol>
-<li>Budget = 20 000 000 × (1 − 0,999) = 20 000 requêtes. Taux observé = 4 000 / 20 000 000 = 0,0002 = 0,02 %. Budget consommé = 4 000 / 20 000 = 20 %. Reste = 16 000 requêtes (80 %).</li>
-<li>Burn rate = 0,08 / 0,001 = 80. À ce rythme, le budget mensuel serait consommé en 30 jours / 80 = 0,375 jour ≈ 9 heures. Il faut alerter immédiatement (page) et agir.</li>
-<li>Exemple pour 99,9 % sur 30 jours : page si burn rate &gt; 14,4 sur 1 h et &gt; 14,4 sur 5 min (environ 2 % du budget en 1 h) ; ticket si burn rate &gt; 6 sur 6 h et sur 24 h (environ 5 % en 6 h). Les seuils exacts se calent sur l'historique et la politique ; les fenêtres courtes détectent les pannes aiguës, les longues les dérives lentes.</li>
-<li>Actions : geler les changements non urgents ; ouvrir un incident et un postmortem ; prioriser les correctifs de fiabilité et revoir les alertes/SLO ; communiquer la décision et documenter les exceptions.</li>
-<li>Exemple : SLI = proportion de requêtes <code>POST /payments</code> dont la durée &lt; 800 ms ; SLO = 99 % sur 30 jours glissants ; source = proxy d'entrée/APM, avec mesure RUM en complément. Vérifier que les timeouts et erreurs sont comptés comme mauvais.</li>
+<li>
+<p>Budget = 20 000 000 × (1 − 0,999) = 20 000 requêtes.</p>
+<ul>
+<li>Taux observé = 4 000 / 20 000 000 = 0,0002 = 0,02 %.</li>
+<li>Budget consommé = 4 000 / 20 000 = 20 %.</li>
+<li>Reste = 16 000 requêtes (80 %).</li>
+</ul>
+</li>
+<li>
+<p>Burn rate = 0,08 / 0,001 = 80.</p>
+<ul>
+<li>À ce rythme, le budget mensuel serait consommé en 30 jours / 80 = 0,375 jour ≈ 9 heures.</li>
+<li>Il faut alerter immédiatement (page) et agir.</li>
+</ul>
+</li>
+<li>
+<p>Exemple pour 99,9 % sur 30 jours : page si burn rate &gt; 14,4 sur 1 h et &gt; 14,4 sur 5 min (environ 2 % du budget en 1 h) :</p>
+<ul>
+<li>Ticket si burn rate &gt; 6 sur 6 h et sur 24 h (environ 5 % en 6 h).</li>
+<li>Les seuils exacts se calent sur l'historique et la politique</li>
+<li>Les fenêtres courtes détectent les pannes aiguës, les longues les dérives lentes.</li>
+</ul>
+</li>
+<li>
+<p>Actions : geler les changements non urgents :</p>
+<ul>
+<li>Ouvrir un incident et un postmortem</li>
+<li>Prioriser les correctifs de fiabilité et revoir les alertes/SLO</li>
+<li>Communiquer la décision et documenter les exceptions.</li>
+</ul>
+</li>
+<li>
+<p>Exemple : SLI = proportion de requêtes <code>POST /payments</code> dont la durée &lt; 800 ms :</p>
+<ul>
+<li>SLO = 99 % sur 30 jours glissants</li>
+<li>Source = proxy d'entrée/APM, avec mesure RUM en complément.</li>
+<li>Vérifier que les timeouts et erreurs sont comptés comme mauvais.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-2">Exercice 2</h3>
 <ol>
-<li><code>sum by (service) (rate(http_requests_total{code=~"5.."}[5m])) / sum by (service) (rate(http_requests_total[5m]))</code>. Protéger contre la division par zéro si nécessaire (<code>and</code> sur le dénominateur &gt; 0).</li>
-<li><code>histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))</code>.</li>
-<li><code>topk(10, count by (__name__) ({__name__=~".+"}))</code> ; en production, préférer <code>/api/v1/status/tsdb</code> ou <code>promtool tsdb analyze</code> pour éviter une requête coûteuse.</li>
-<li>Recording rule et alerte :</li>
+<li>
+<p><code>sum by (service) (rate(http_requests_total{code=~"5.."}[5m])) / sum by (service) (rate(http_requests_total[5m]))</code>.</p>
+<ul>
+<li>Protéger contre la division par zéro si nécessaire (<code>and</code> sur le dénominateur &gt; 0).</li>
+</ul>
+</li>
+<li>
+<p><code>histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))</code>.</p>
+</li>
+<li>
+<p><code>topk(10, count by (__name__) ({__name__=~".+"}))</code> :</p>
+<ul>
+<li>En production, préférer <code>/api/v1/status/tsdb</code> ou <code>promtool tsdb analyze</code> pour éviter une requête coûteuse.</li>
+</ul>
+</li>
+<li>
+<p>Recording rule et alerte :</p>
+</li>
 </ol>
 <pre><code class="language-yaml">groups:
 - name: api-slo
@@ -3077,22 +3333,86 @@ topk(3, histogram_quantile(0.95,
       runbook_url: &quot;https://runbooks.example/api/high-error-rate&quot;
 </code></pre>
 <ol start="5">
-<li>Erreur : <code>avg</code> moyenne des ratios par série sans pondération par le trafic ; une instance à faible trafic pèse autant qu'une instance à fort trafic. Calculer d'abord <code>sum(rate(errors)) / sum(rate(total))</code>, éventuellement <code>by (service)</code>, puis agréger si nécessaire.</li>
+<li>Erreur : <code>avg</code> moyenne des ratios par série sans pondération par le trafic :<ul>
+<li>Une instance à faible trafic pèse autant qu'une instance à fort trafic.</li>
+<li>Calculer d'abord <code>sum(rate(errors)) / sum(rate(total))</code>, éventuellement <code>by (service)</code>, puis agréger si nécessaire.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-3">Exercice 3</h3>
 <ol>
-<li>Séries actives = 800 × 150 + 20 000 = 140 000. Débit = 140 000 / 15 = 9 333 échantillons/s. Échantillons/jour = 140 000 × 5 760 = 806 400 000. Disque pour 60 jours = 806 400 000 × 60 × 1,7 × 1,25 ≈ 102,8 milliards d'octets ≈ 103 GB (décimal), soit environ 96 GiB. Prévoir au moins 150 GB avec marge opérationnelle et mesurer la compression réelle.</li>
-<li>Actions : supprimer <code>user_id</code> des métriques (le déplacer dans logs/traces ou l'agréger) ; normaliser <code>route</code> (gabarit <code>/product/:id</code>) ; réduire les buckets de 25 à 8–12 adaptés aux SLO ; supprimer les métriques non consommées ; éventuellement augmenter le scrape interval des cibles peu critiques. Impact : la métrique dominante peut passer de plusieurs centaines de milliers de séries à quelques dizaines, avec baisse de la mémoire, du disque et de la latence de requête.</li>
-<li>Exemple : Prometheus local pour la collecte + VictoriaMetrics ou Mimir pour la longue durée et le multi-tenant. Critères : simplicité d'exploitation, coût de stockage/compression, support PromQL et multi-tenant, HA, compétences de l'équipe. Surveiller Prometheus (séries, WAL, compaction, remote write), le stockage long terme (ingestion, requêtes, cache, espace), les collecteurs (mémoire, files, erreurs), Alertmanager et Grafana.</li>
-<li>Rétention : métriques fines 15–30 jours, agrégats 6–12 mois ; logs applicatifs 7–30 jours, audit selon obligation ; traces 7–14 jours avec échantillonnage en queue. Garde-fous : limites de cardinalité et de débit par tenant, alertes de budget, rétention par palier, échantillonnage, suppression des données non consultées.</li>
+<li>
+<p>Séries actives = 800 × 150 + 20 000 = 140 000.</p>
+<ul>
+<li>Débit = 140 000 / 15 = 9 333 échantillons/s.</li>
+<li>Échantillons/jour = 140 000 × 5 760 = 806 400 000.</li>
+<li>Disque pour 60 jours = 806 400 000 × 60 × 1,7 × 1,25 ≈ 102,8 milliards d'octets ≈ 103 GB (décimal), soit environ 96 GiB.</li>
+<li>Prévoir au moins 150 GB avec marge opérationnelle et mesurer la compression réelle.</li>
+</ul>
+</li>
+<li>
+<p>Actions : supprimer <code>user_id</code> des métriques (le déplacer dans logs/traces ou l'agréger) :</p>
+<ul>
+<li>Normaliser <code>route</code> (gabarit <code>/product/:id</code>)</li>
+<li>Réduire les buckets de 25 à 8–12 adaptés aux SLO</li>
+<li>Supprimer les métriques non consommées</li>
+<li>Éventuellement augmenter le scrape interval des cibles peu critiques.</li>
+<li>Impact : la métrique dominante peut passer de plusieurs centaines de milliers de séries à quelques dizaines, avec baisse de la mémoire, du disque et de la latence de requête.</li>
+</ul>
+</li>
+<li>
+<p>Exemple : Prometheus local pour la collecte + VictoriaMetrics ou Mimir pour la longue durée et le multi-tenant.</p>
+<ul>
+<li>Critères : simplicité d'exploitation, coût de stockage/compression, support PromQL et multi-tenant, HA, compétences de l'équipe.</li>
+<li>Surveiller Prometheus (séries, WAL, compaction, remote write), le stockage long terme (ingestion, requêtes, cache, espace), les collecteurs (mémoire, files, erreurs), Alertmanager et Grafana.</li>
+</ul>
+</li>
+<li>
+<p>Rétention : métriques fines 15–30 jours, agrégats 6–12 mois :</p>
+<ul>
+<li>Logs applicatifs 7–30 jours, audit selon obligation</li>
+<li>Traces 7–14 jours avec échantillonnage en queue.</li>
+<li>Garde-fous : limites de cardinalité et de débit par tenant, alertes de budget, rétention par palier, échantillonnage, suppression des données non consultées.</li>
+</ul>
+</li>
 </ol>
 <h3 id="exercice-4">Exercice 4</h3>
 <ol>
-<li>Voir E.10 : SEV1 si paiement largement bloqué avec impact financier majeur, sinon SEV2 ; rôles commandant d'incident, opérations, communication, scribe ; direction et support informés dès la confirmation d'un impact client significatif.</li>
-<li>Causes : absence de canary et de test de taxe ; alerte trop lente ; 45 notifications pour 6 alertes (doublons par pod, pas de groupement) ; runbook de rollback obsolète ; changement le vendredi soir ; communication tardive et réactive ; actions du postmortem précédent non suivies ; absence d'annotation de déploiement.</li>
-<li>Voir les six actions de E.10, avec propriétaire, échéance et indicateur.</li>
-<li>Si le budget d'erreur est épuisé ou faible, appliquer la politique d'erreur : geler les changements non urgents, renforcer les tests et le canary. Pour les trois prochains déploiements : canary progressif, analyse automatique des SLO entre paliers, rollback automatique si le burn rate dépasse le seuil, éviter les déploiements majeurs le vendredi sans astreinte et plan de rollback testé.</li>
-<li>Améliorations mesurables : réduire les pages par garde et le taux de doublons ; augmenter le taux d'alertes actionnables et réduire le MTTA. Game day : simuler une régression de taxe en préproduction, dérouler le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, débriefer et mettre à jour les actions.</li>
+<li>
+<p>Voir E.10 : SEV1 si paiement largement bloqué avec impact financier majeur, sinon SEV2 :</p>
+<ul>
+<li>Rôles commandant d'incident, opérations, communication, scribe</li>
+<li>Direction et support informés dès la confirmation d'un impact client significatif.</li>
+</ul>
+</li>
+<li>
+<p>Causes : absence de canary et de test de taxe :</p>
+<ul>
+<li>Alerte trop lente</li>
+<li>45 notifications pour 6 alertes (doublons par pod, pas de groupement)</li>
+<li>Runbook de rollback obsolète</li>
+<li>Changement le vendredi soir</li>
+<li>Communication tardive et réactive</li>
+<li>Actions du postmortem précédent non suivies</li>
+<li>Absence d'annotation de déploiement.</li>
+</ul>
+</li>
+<li>
+<p>Voir les six actions de E.10, avec propriétaire, échéance et indicateur.</p>
+</li>
+<li>
+<p>Si le budget d'erreur est épuisé ou faible, appliquer la politique d'erreur : geler les changements non urgents, renforcer les tests et le canary.</p>
+<ul>
+<li>Pour les trois prochains déploiements : canary progressif, analyse automatique des SLO entre paliers, rollback automatique si le burn rate dépasse le seuil, éviter les déploiements majeurs le vendredi sans astreinte et plan de rollback testé.</li>
+</ul>
+</li>
+<li>
+<p>Améliorations mesurables : réduire les pages par garde et le taux de doublons :</p>
+<ul>
+<li>Augmenter le taux d'alertes actionnables et réduire le MTTA.</li>
+<li>Game day : simuler une régression de taxe en préproduction, dérouler le runbook, mesurer MTTD/MTTR, vérifier la communication et le rollback, débriefer et mettre à jour les actions.</li>
+</ul>
+</li>
 </ol>
   </main>
 

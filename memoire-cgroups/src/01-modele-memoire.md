@@ -267,11 +267,21 @@ Pour mesurer les défauts de page, relancez avec `perf stat -e page-faults,minor
 
 **Éléments de réponse**
 
-1. Parce que les pages partagées (page cache, shmem) sont comptées dans le RSS de chaque processus qui les mappe ; PSS divise par le nombre de mappeurs et USS ne retient que le privé.
-2. Dans le cgroup qui a alloué/créé la page shmem (premier écrivain/allocateur), et elle apparaît aussi dans le RSS des processus qui la mappent ; son éviction/reclaim suit les règles shmem/swap.
-3. Parce que `buff/cache` contient du page cache récupérable et du slab récupérable ; `MemAvailable` estime ce qui peut être récupéré sans swapper.
-4. Il accepte presque toutes les réservations virtuelles ; les pages physiques sont allouées au fault, ce qui peut provoquer un OOM imprévu si la charge réelle dépasse la RAM (ou un échec d'allocation plus tard).
-5. Parce qu'il peut être tué par un OOM de cgroup, par un `SIGKILL` explicite, ou ne pas être éligible selon le contexte ; et protéger un processus trop gourmand peut faire tuer les autres.
+1. Parce que les pages partagées (page cache, shmem) sont comptées dans le RSS de chaque processus qui les mappe :
+    - PSS divise par le nombre de mappeurs et USS ne retient que le privé.
+
+2. Dans le cgroup qui a alloué/créé la page shmem (premier écrivain/allocateur), et elle apparaît aussi dans le RSS des processus qui la mappent
+    - Son éviction/reclaim suit les règles shmem/swap.
+
+3. Parce que `buff/cache` contient du page cache récupérable et du slab récupérable :
+    - `MemAvailable` estime ce qui peut être récupéré sans swapper.
+
+4. Il accepte presque toutes les réservations virtuelles :
+    - Les pages physiques sont allouées au fault, ce qui peut provoquer un OOM imprévu si la charge réelle dépasse la RAM (ou un échec d'allocation plus tard).
+
+5. Parce qu'il peut être tué par un OOM de cgroup, par un `SIGKILL` explicite, ou ne pas être éligible selon le contexte :
+    - Et protéger un processus trop gourmand peut faire tuer les autres.
+
 
 > **À retenir**
 > - **Type de page + propriétaire + cgroup** : trois questions avant tout diagnostic mémoire.

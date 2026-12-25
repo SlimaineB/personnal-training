@@ -800,12 +800,36 @@ perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'avant de charger la donnée, le CPU doit parcourir les niveaux de tables de pages pour retrouver la traduction ; si les tables ne sont pas en cache, ces accès s'ajoutent en série au chargement de la donnée.</li>
-<li>Une invalidation de traduction sur tous les cœurs (IPI) déclenchée par une modification de tables de pages (<code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, changement de mapping) ; elle peut venir d'allocations/libérations, de forks, de protections modifiées ou d'appels <code>madvise</code>/<code>mprotect</code> dans le hot path.</li>
-<li>THP est automatique/transparent mais peut dépendre de la compaction, de khugepaged et de la fragmentation, ce qui crée de la variabilité ; hugetlbfs utilise un pool pré-réservé, plus déterministe mais à dimensionner et à gérer (épuisement, NUMA, overcommit).</li>
-<li>Parce que la page géante ne réduit pas la latence NUMA : un accès distant sur une page de 2 Mo reste distant, avec en plus une granularité de migration/allocation grossière et un risque de monopoliser de la mémoire distante.</li>
-<li>Il demande au noyau de replier immédiatement une région en huge page, ce qui peut coûter cher (copie, compaction) ; à faire au démarrage ou hors chemin critique.</li>
-<li>En lisant <code>smaps_rollup</code> (<code>AnonHugePages</code>, <code>HugetlbPages</code>), <code>/proc/meminfo</code>, les compteurs <code>perf</code> de TLB/page walks et les statistiques <code>vmstat</code> (<code>thp_*</code>).</li>
+<li>
+<p>Parce qu'avant de charger la donnée, le CPU doit parcourir les niveaux de tables de pages pour retrouver la traduction :</p>
+<ul>
+<li>Si les tables ne sont pas en cache, ces accès s'ajoutent en série au chargement de la donnée.</li>
+</ul>
+</li>
+<li>
+<p>Une invalidation de traduction sur tous les cœurs (IPI) déclenchée par une modification de tables de pages (<code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, changement de mapping)</p>
+<ul>
+<li>Elle peut venir d'allocations/libérations, de forks, de protections modifiées ou d'appels <code>madvise</code>/<code>mprotect</code> dans le hot path.</li>
+</ul>
+</li>
+<li>
+<p>THP est automatique/transparent mais peut dépendre de la compaction, de khugepaged et de la fragmentation, ce qui crée de la variabilité :</p>
+<ul>
+<li>Hugetlbfs utilise un pool pré-réservé, plus déterministe mais à dimensionner et à gérer (épuisement, NUMA, overcommit).</li>
+</ul>
+</li>
+<li>
+<p>Parce que la page géante ne réduit pas la latence NUMA : un accès distant sur une page de 2 Mo reste distant, avec en plus une granularité de migration/allocation grossière et un risque de monopoliser de la mémoire distante.</p>
+</li>
+<li>
+<p>Il demande au noyau de replier immédiatement une région en huge page, ce qui peut coûter cher (copie, compaction) :</p>
+<ul>
+<li>À faire au démarrage ou hors chemin critique.</li>
+</ul>
+</li>
+<li>
+<p>En lisant <code>smaps_rollup</code> (<code>AnonHugePages</code>, <code>HugetlbPages</code>), <code>/proc/meminfo</code>, les compteurs <code>perf</code> de TLB/page walks et les statistiques <code>vmstat</code> (<code>thp_*</code>).</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>

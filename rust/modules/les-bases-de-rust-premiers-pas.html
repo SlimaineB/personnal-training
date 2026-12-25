@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Les bases de Rust — premiers pas — Rust en pratique pour ingénieurs systèmes, édition décembre 2026.">
+<title>Les bases de Rust — premiers pas — Rust en pratique pour ingénieurs systèmes</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Rust en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="#top">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-propriete-move-et-drop">1.1 Propriété, move et drop</a></li>
+<li><a href="module-01.html#12-emprunts-et-regles-daliasing">1.2 Emprunts et règles d&#x27;aliasing</a></li>
+<li><a href="module-01.html#13-concevoir-avec-le-borrow-checker">1.3 Concevoir avec le borrow checker</a></li>
+<li><a href="module-01.html#14-tp-1-parseur-de-tokens-zero-copie">1.4 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="module-01.html#15-verifiez-votre-comprehension">1.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Traits, généricité, abstraction zéro coût et erreurs</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-genericite-et-monomorphisation">2.1 Généricité et monomorphisation</a></li>
+<li><a href="module-02.html#22-dispatch-statique-dynamique-et-enums">2.2 Dispatch statique, dynamique et enums</a></li>
+<li><a href="module-02.html#23-erreurs-result-typage-et-contexte">2.3 Erreurs : Result, typage et contexte</a></li>
+<li><a href="module-02.html#24-tp-2-machine-a-etats-typee-et-cli">2.4 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="module-02.html#25-verifiez-votre-comprehension">2.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Concurrence : threads, canaux, verrous et atomiques</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-send-sync-et-le-modele-de-propriete">3.1 Send, Sync et le modèle de propriété</a></li>
+<li><a href="module-03.html#32-threads-et-canaux">3.2 Threads et canaux</a></li>
+<li><a href="module-03.html#33-verrous-atomiques-et-contention">3.3 Verrous, atomiques et contention</a></li>
+<li><a href="module-03.html#34-tp-3-pool-de-workers-avec-file-bornee">3.4 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="module-03.html#35-verifiez-votre-comprehension">3.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Async, runtimes et I/O</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-ce-quest-un-future">4.1 Ce qu&#x27;est un Future</a></li>
+<li><a href="module-04.html#42-tokio-en-pratique">4.2 Tokio en pratique</a></li>
+<li><a href="module-04.html#43-backpressure-limites-et-robustesse">4.3 Backpressure, limites et robustesse</a></li>
+<li><a href="module-04.html#44-tp-4-serveur-tcp-line-based-avec-limites">4.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="module-04.html#45-verifiez-votre-comprehension">4.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Mémoire, performance et programmation systèmes</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-layout-et-cout-des-types">5.1 Layout et coût des types</a></li>
+<li><a href="module-05.html#52-iterateurs-allocation-et-formatage">5.2 Itérateurs, allocation et formatage</a></li>
+<li><a href="module-05.html#53-systemes-no_std-mmap-io-unsafe-controle">5.3 Systèmes : no_std, mmap, I/O, unsafe contrôlé</a></li>
+<li><a href="module-05.html#54-tp-5-benchmark-et-reduction-des-allocations">5.4 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="module-05.html#55-verifiez-votre-comprehension">5.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Unsafe, FFI, Pin et interopérabilité</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-ce-que-signifie-unsafe">6.1 Ce que signifie unsafe</a></li>
+<li><a href="module-06.html#62-pin-unpin-et-auto-reference">6.2 Pin, Unpin et auto-référence</a></li>
+<li><a href="module-06.html#63-interoperabilite-c">6.3 Interopérabilité C</a></li>
+<li><a href="module-06.html#64-verifiez-votre-comprehension">6.4 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Sécurité, supply chain et chaîne d&#x27;outils</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-menaces-sur-un-projet-rust">7.1 Menaces sur un projet Rust</a></li>
+<li><a href="module-07.html#72-dependances-et-build">7.2 Dépendances et build</a></li>
+<li><a href="module-07.html#73-ecrire-du-code-sur">7.3 Écrire du code sûr</a></li>
+<li><a href="module-07.html#74-cicd-et-build-reproductible">7.4 CI/CD et build reproductible</a></li>
+<li><a href="module-07.html#75-tp-associe-audit-complet-tp-6-module-8">7.5 TP associé — Audit complet (TP 6, Module 8)</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Concevoir un projet Rust réel</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-architecture-et-frontieres">8.1 Architecture et frontières</a></li>
+<li><a href="module-08.html#82-parsing-zero-copie-et-traitement-de-flux">8.2 Parsing zéro-copie et traitement de flux</a></li>
+<li><a href="module-08.html#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
+<li><a href="module-08.html#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
+<li><a href="module-08.html#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Rust en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</a></li>
+<li><a href="examen.html#partie-2-analyse-et-code-30-points">Partie 2 — Analyse et code (30 points)</a></li>
+<li><a href="examen.html#partie-3-etudes-de-cas-40-points">Partie 3 — Études de cas (40 points)</a></li>
+<li><a href="examen.html#grille-devaluation">Grille d&#x27;évaluation</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-revue-de-code-rust">B.1 Revue de code Rust</a></li>
+<li><a href="annexe-b.html#b2-checklist-daudit-de-securite-dun-projet-rust-tp-6">B.2 Checklist d&#x27;audit de sécurité d&#x27;un projet Rust (TP 6)</a></li>
+<li><a href="annexe-b.html#b3-modele-de-rapport-de-constat">B.3 Modèle de rapport de constat</a></li>
+<li><a href="annexe-b.html#b4-modele-de-safety-pour-ffi">B.4 Modèle de SAFETY pour FFI</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-revue-dune-dependance-critique">B.5 Checklist de revue d&#x27;une dépendance critique</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#documentation-rust-officielle">Documentation Rust officielle</a></li>
+<li><a href="annexe-c.html#securite-et-supply-chain">Sécurité et supply chain</a></li>
+<li><a href="annexe-c.html#systemes-performance-et-concurrence">Systèmes, performance et concurrence</a></li>
+<li><a href="annexe-c.html#securite-logicielle-generale-et-culture">Sécurité logicielle générale et culture</a></li>
+<li><a href="annexe-c.html#outils-a-connaitre">Outils à connaître</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Formulaire et aide-mémoire</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-ordres-de-grandeur-a-verifier-sur-votre-materiel">D.1 Ordres de grandeur (à vérifier sur votre matériel)</a></li>
+<li><a href="annexe-d.html#d2-tailles-de-types-utiles">D.2 Tailles de types utiles</a></li>
+<li><a href="annexe-d.html#d3-aide-memoire-des-api-standard">D.3 Aide-mémoire des API standard</a></li>
+<li><a href="annexe-d.html#d4-checklist-de-dimensionnement-dun-service-rust">D.4 Checklist de dimensionnement d&#x27;un service Rust</a></li>
+<li><a href="annexe-d.html#d5-commandes-utiles">D.5 Commandes utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-parseur-de-tokens-zero-copie">E.1 TP 1 — Parseur de tokens zéro-copie</a></li>
+<li><a href="annexe-e.html#e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</a></li>
+<li><a href="annexe-e.html#e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</a></li>
+<li><a href="annexe-e.html#e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</a></li>
+<li><a href="annexe-e.html#e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</a></li>
+<li><a href="annexe-e.html#e6-tp-6-audit-complet-dun-projet-rust-grille">E.6 TP 6 — Audit complet d&#x27;un projet Rust : grille</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l&#x27;examen — Partie 1</a></li>
+<li><a href="annexe-e.html#e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l&#x27;examen — Partie 2</a></li>
+<li><a href="annexe-e.html#e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l&#x27;examen — Partie 3</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Les bases de Rust — premiers pas</span></p>
+<h1 id="les-bases-de-rust-premiers-pas">Les bases de Rust — premiers pas</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="#r13-ou-continuer">R.13 Où continuer</a></li></ul></details>
+<blockquote>
+<p><strong>Objectifs</strong></p>
+<ul>
+<li>Installer Rust, créer un projet avec Cargo et exécuter un programme.</li>
+<li>Comprendre les variables, les types, les fonctions, les conditions, les boucles et les collections.</li>
+<li>Découvrir l'ownership, les emprunts et les slices par l'usage, avant d'entrer dans les détails du module 1.</li>
+<li>Écrire des structures, des énumérations et du pattern matching, et gérer les erreurs avec <code>Result</code>.</li>
+<li>Connaître les outils quotidiens (<code>cargo check</code>, <code>fmt</code>, <code>clippy</code>, <code>test</code>) et les pièges de débutant.</li>
+</ul>
+</blockquote>
+<p><strong>Durée</strong> : 8 à 10 heures en tapant et modifiant les exemples. <strong>Public</strong> : débutant en Rust, avec une expérience de programmation dans un autre langage ou une forte motivation systèmes. <strong>Prérequis</strong> : savoir utiliser un terminal et éditer un fichier. Aucune connaissance préalable de Rust n'est nécessaire ; des notions de C, Go, Python ou Java facilitent la lecture de certains parallèles.</p>
+<p>Rust est un langage compilé, sans ramasse-miettes, dont l'ambition est de garantir la sûreté mémoire et des accès concurrents sans data races à la compilation. Pour un débutant, la difficulté principale n'est pas la syntaxe : c'est le <strong>modèle de propriété</strong> (<code>ownership</code>) et le <strong>borrow checker</strong>. Ce chapitre donne les bases pour écrire et lire des programmes simples. Le module 1 reprend ensuite l'ownership en profondeur ; le module 2 les traits et les erreurs ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance ; le module 6 <code>unsafe</code> et la FFI.</p>
+<h2 id="r1-comment-rust-sexecute">R.1 Comment Rust s'exécute</h2>
+<p>Un programme Rust est compilé en code machine natif. Le compilateur <code>rustc</code> transforme le code source en binaire ; Cargo orchestre la compilation, les dépendances, les tests et la documentation. Il n'y a pas de machine virtuelle ni de ramasse-miettes à l'exécution : la mémoire est libérée de façon déterministe, notamment quand une valeur qui possède une ressource sort de portée.</p>
+<p>Pour créer un projet :</p>
+<pre><code class="language-bash">cargo new bonjour
+cd bonjour
+cargo run
+cargo check
+cargo build --release
+</code></pre>
+<p><code>cargo new</code> crée un dossier avec <code>Cargo.toml</code> et <code>src/main.rs</code>. <code>cargo run</code> compile puis exécute le binaire de développement. <code>cargo check</code> vérifie les types et les emprunts sans produire de binaire, ce qui est plus rapide pendant le développement. <code>cargo build --release</code> active les optimisations ; les temps d'exécution et les comportements de débordement d'entiers peuvent différer du mode debug.</p>
+<p>Le fichier <code>src/main.rs</code> minimal ressemble à ceci :</p>
+<pre><code class="language-rust">fn main() {
+    let message = &quot;Bonjour, Rust&quot;;
+    println!(&quot;{message}&quot;);
+    println!(&quot;{}&quot;, 2 + 3);
+}
+</code></pre>
+<p><code>fn main()</code> est le point d'entrée. <code>println!</code> est une <strong>macro</strong>, reconnaissable au <code>!</code> ; elle vérifie le format à la compilation et ajoute une nouvelle ligne. Une expression sans point-virgule est renvoyée comme valeur de la fonction ou du bloc ; un point-virgule transforme l'expression en instruction et produit <code>()</code>. Cette distinction devient importante dès qu'une fonction retourne une valeur.</p>
+<p>Les éditions de Rust (2015, 2018, 2021, 2024) définissent des changements de syntaxe et de sémantique. Un projet Cargo déclare son édition dans <code>Cargo.toml</code> ; les exemples de ce chapitre restent compatibles avec les éditions récentes. Les messages du compilateur sont particulièrement détaillés : lisez-les en entier, ils indiquent souvent la cause et la correction. Une erreur de borrow checker n'est pas un bug du compilateur, mais une information sur la propriété des valeurs.</p>
+<h2 id="r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</h2>
+<p>Par défaut, une variable Rust est <strong>immuable</strong>. Pour la modifier, il faut écrire <code>mut</code>. Rust autorise aussi le <strong>shadowing</strong> : redéclarer une variable avec le même nom crée une nouvelle variable qui masque la précédente. Cela permet de transformer une valeur tout en gardant un nom lisible.</p>
+<pre><code class="language-rust">fn main() {
+    let x = 10;
+    let mut y = 20;
+    y += 5;
+
+    let x = x + 1;
+    let flottant: f64 = 3.14;
+    let actif: bool = true;
+    let lettre: char = 'A';
+
+    println!(&quot;{x} {y} {flottant} {actif} {lettre}&quot;);
+    println!(&quot;{} {} {} {}&quot;, 7 / 2, 7 % 2, 2_i64.pow(10), 1_000_000);
+}
+</code></pre>
+<p>Les types entiers courants sont <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code>, <code>i128</code>, <code>isize</code> (signés) et <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code> (non signés). <code>usize</code> sert aux indices et aux tailles de collections ; <code>isize</code> sert aux différences d'indices. Le type par défaut d'un entier littéral est <code>i32</code>. <code>f32</code> et <code>f64</code> sont les flottants, <code>bool</code> vaut <code>true</code> ou <code>false</code>, <code>char</code> est un scalaire Unicode (pas un octet). Les chaînes sont traitées plus loin : <code>&amp;str</code> est une vue empruntée sur des UTF-8, <code>String</code> est une chaîne possédée et extensible.</p>
+<p>En mode debug, un débordement d'entier provoque une panique ; en mode release, il peut envelopper la valeur par défaut. Pour un calcul où le débordement est possible et doit être traité, utilisez <code>checked_add</code>, <code>checked_mul</code>, <code>saturating_*</code> ou <code>wrapping_*</code> et explicitez le comportement attendu. Convertissez les types avec <code>as</code> avec prudence : <code>as</code> tronque ou change le signe sans vérifier la plage. Pour un contrôle strict, utilisez <code>TryFrom</code> ou <code>try_into()</code>.</p>
+<p>Les tuples regroupent des valeurs de types différents ; les tableaux ont une taille fixe connue à la compilation.</p>
+<pre><code class="language-rust">fn main() {
+    let point: (i32, i32) = (3, 4);
+    println!(&quot;{} {}&quot;, point.0, point.1);
+
+    let nombres: [i32; 3] = [1, 2, 3];
+    println!(&quot;{} {}&quot;, nombres.len(), nombres[0]);
+
+    let (x, y) = point;
+    println!(&quot;{x} {y}&quot;);
+}
+</code></pre>
+<p>L'accès à un tableau par index est vérifié à l'exécution : <code>nombres[10]</code> panique. Si l'index vient de l'extérieur, utilisez <code>nombres.get(10)</code>, qui renvoie <code>Option&lt;&amp;i32&gt;</code>, puis traitez le cas absent.</p>
+<h2 id="r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</h2>
+<p>Une fonction déclare ses types de paramètres et son type de retour. La dernière expression sans point-virgule est la valeur de retour ; <code>return</code> reste possible pour un retour anticipé. Les blocs <code>if</code>, <code>loop</code>, <code>while</code> et <code>for</code> sont des expressions : ils peuvent produire une valeur.</p>
+<pre><code class="language-rust">fn prix_ttc(prix_ht: f64, tva: f64) -&gt; f64 {
+    (prix_ht * (1.0 + tva) * 100.0).round() / 100.0
+}
+
+fn main() {
+    let montant = prix_ttc(100.0, 0.20);
+    println!(&quot;{montant}&quot;);
+
+    let statut = if montant &gt; 100.0 { &quot;grand&quot; } else { &quot;petit&quot; };
+    println!(&quot;{statut}&quot;);
+
+    for i in 1..=3 {
+        println!(&quot;tour {i}&quot;);
+    }
+
+    let mut n = 0;
+    while n &lt; 3 {
+        n += 1;
+    }
+
+    let valeur = loop {
+        n += 1;
+        if n == 6 {
+            break n * 2;
+        }
+    };
+    println!(&quot;{n} {valeur}&quot;);
+}
+</code></pre>
+<p><code>1..=3</code> est une plage inclusive (1, 2, 3) ; <code>1..3</code> est exclusive (1, 2). <code>loop</code> est une boucle infinie qui peut renvoyer une valeur via <code>break valeur</code>. <code>if</code> est une expression, mais les deux branches doivent avoir le même type. Rust n'a pas de conversion implicite entre <code>i32</code> et <code>i64</code> ou entre <code>f32</code> et <code>f64</code> : écrivez <code>x as i64</code> quand vous avez vérifié que la conversion est sûre, ou utilisez <code>i64::from(x)</code> pour les conversions infaillibles.</p>
+<p>Les fonctions courtes et explicites sont la norme. Une fonction qui ne fait pas d'effet de bord et renvoie une valeur est plus facile à tester. Les paramètres sont immuables par défaut ; pour modifier une valeur appartenant à l'appelant, il faut prendre un emprunt mutable explicite (<code>&amp;mut T</code>), ce que nous voyons dans la section suivante.</p>
+<h2 id="r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</h2>
+<p>Chaque valeur a un <strong>propriétaire</strong> unique. Quand le propriétaire sort de portée, la valeur est libérée. Une affectation déplace (<code>move</code>) la propriété pour les types qui possèdent une ressource, comme <code>String</code> ou <code>Vec</code> ; les types simples comme les entiers, les booléens ou les chars sont <code>Copy</code> et sont copiés bit à bit. Pour prêter une valeur sans transférer la propriété, on utilise une <strong>référence</strong> : <code>&amp;T</code> pour lire, <code>&amp;mut T</code> pour modifier.</p>
+<pre><code class="language-rust">fn main() {
+    let s1 = String::from(&quot;bonjour&quot;);
+    let s2 = s1;
+    // println!(&quot;{s1}&quot;); // erreur : s1 a été déplacé dans s2
+    println!(&quot;{s2}&quot;);
+
+    let entier = 10;
+    let copie = entier;
+    println!(&quot;{entier} {copie}&quot;);
+
+    let mut texte = String::from(&quot;bonjour&quot;);
+    let longueur = calculer_longueur(&amp;texte);
+    ajouter_suffixe(&amp;mut texte);
+    println!(&quot;{longueur} {texte}&quot;);
+}
+
+fn calculer_longueur(s: &amp;str) -&gt; usize {
+    s.len()
+}
+
+fn ajouter_suffixe(s: &amp;mut String) {
+    s.push_str(&quot; !&quot;);
+}
+</code></pre>
+<p>Points à retenir dès maintenant :</p>
+<ul>
+<li>Un <code>String</code> déplacé ne peut plus être utilisé par l'ancien propriétaire. Le compilateur signale l'erreur <code>borrow of moved value</code>.</li>
+<li><code>clone()</code> duplique explicitement une valeur possédée. Il ne faut pas l'appeler par réflexe pour faire taire le borrow checker : cela coûte une allocation et peut masquer un problème de conception.</li>
+<li>On peut avoir <strong>soit plusieurs emprunts partagés <code>&amp;T</code>, soit un seul emprunt mutable <code>&amp;mut T</code></strong> à un instant donné, jamais les deux simultanément. Cette règle élimine les data races à la compilation.</li>
+<li>Une fonction qui accepte <code>&amp;str</code> est plus générale qu'une fonction qui accepte <code>&amp;String</code> : elle accepte les littéraux, les slices et les <code>String</code> par deref coercion.</li>
+<li>Une référence ne doit jamais survivre à la valeur qu'elle emprunte. Le compilateur vérifie cette durée de vie ; les annotations <code>'a</code> explicites, vues au module 1, servent à exprimer les relations entre plusieurs références.</li>
+</ul>
+<p>Le borrow checker peut sembler strict au début. Lisez le message : il indique souvent où a lieu le premier emprunt, où le second entre en conflit, et pourquoi la valeur est déplacée. Beaucoup d'erreurs se corrigent en réduisant la portée d'un emprunt, en restructurant les données ou en séparant lecture et écriture. Le module 1 traite les slices, les structs emprunteuses, les lifetimes et les choix de conception.</p>
+<h2 id="r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</h2>
+<p>Une <code>struct</code> regroupe des champs nommés. Un bloc <code>impl</code> ajoute des méthodes et des fonctions associées. Une <code>enum</code> énumère des variantes, éventuellement porteuses de données ; combinée à <code>match</code>, elle permet de rendre les états impossibles explicites et de traiter chaque cas. <code>Option&lt;T&gt;</code> et <code>Result&lt;T, E&gt;</code> sont des énumérations de la bibliothèque standard.</p>
+<pre><code class="language-rust">#[derive(Debug, Clone, PartialEq)]
+struct Commande {
+    id: String,
+    total_cents: u32,
+}
+
+impl Commande {
+    fn new(id: &amp;str, total_cents: u32) -&gt; Self {
+        Self {
+            id: id.to_string(),
+            total_cents,
+        }
+    }
+
+    fn total_eur(&amp;self) -&gt; f64 {
+        self.total_cents as f64 / 100.0
+    }
+}
+
+#[derive(Debug)]
+enum Statut {
+    EnAttente,
+    Payee,
+    Refusee(String),
+}
+
+fn main() {
+    let commande = Commande::new(&quot;cmd-1&quot;, 1290);
+    println!(&quot;{} {:.2} {:?}&quot;, commande.id, commande.total_eur(), commande);
+
+    let statuts = [
+        Statut::EnAttente,
+        Statut::Payee,
+        Statut::Refusee(String::from(&quot;solde insuffisant&quot;)),
+    ];
+    for statut in statuts {
+        match statut {
+            Statut::EnAttente =&gt; println!(&quot;en attente&quot;),
+            Statut::Payee =&gt; println!(&quot;payée&quot;),
+            Statut::Refusee(raison) =&gt; println!(&quot;refusée : {raison}&quot;),
+        }
+    }
+
+    let nombre: Option&lt;i32&gt; = Some(42);
+    if let Some(valeur) = nombre {
+        println!(&quot;{valeur}&quot;);
+    }
+    let absent: Option&lt;i32&gt; = None;
+    println!(&quot;{}&quot;, absent.unwrap_or(0));
+}
+</code></pre>
+<p><code>#[derive(Debug)]</code> génère l'affichage de débogage utilisé par <code>{:?}</code> ; <code>Clone</code> permet <code>.clone()</code>, <code>PartialEq</code> permet <code>==</code>. Les dérivations ne sont pas magiques : <code>Clone</code> sur une structure coûte ce que coûtent ses champs, et une égalité doit avoir du sens pour le type.</p>
+<p><code>match</code> doit être <strong>exhaustif</strong> : chaque variante possible doit être couverte, ou un cas générique <code>_</code> doit exister. C'est une protection, pas une contrainte agaçante : quand vous ajoutez une variante à une énumération, le compilateur vous montre tous les <code>match</code> à mettre à jour. <code>if let</code> est un raccourci pour un seul cas, <code>let...else</code> (Rust 1.65+) permet de sortir tôt si un motif ne correspond pas.</p>
+<h2 id="r6-collections-et-iterateurs">R.6 Collections et itérateurs</h2>
+<p>Les collections principales sont <code>Vec&lt;T&gt;</code> (tableau dynamique), <code>String</code> (texte UTF-8 possédé), <code>HashMap&lt;K, V&gt;</code> (table de hachage), <code>BTreeMap&lt;K, V&gt;</code> (ordre trié), <code>HashSet&lt;T&gt;</code> et <code>BTreeSet&lt;T&gt;</code>. Elles possèdent leurs éléments ; pour les parcourir sans les consommer, utilisez <code>.iter()</code> ou <code>&amp;collection</code>.</p>
+<pre><code class="language-rust">use std::collections::HashMap;
+
+fn main() {
+    let mut panier: Vec&lt;String&gt; = vec![String::from(&quot;pomme&quot;), String::from(&quot;banane&quot;)];
+    panier.push(String::from(&quot;pomme&quot;));
+
+    for (index, fruit) in panier.iter().enumerate() {
+        println!(&quot;{index}: {fruit}&quot;);
+    }
+
+    let mut stock: HashMap&lt;String, u32&gt; = HashMap::new();
+    for fruit in &amp;panier {
+        *stock.entry(fruit.clone()).or_insert(0) += 1;
+    }
+
+    let mut paires: Vec&lt;(String, u32)&gt; = stock.into_iter().collect();
+    paires.sort_by(|a, b| b.1.cmp(&amp;a.1).then(a.0.cmp(&amp;b.0)));
+    println!(&quot;{paires:?}&quot;);
+
+    let nombres = vec![1, 2, 3, 4, 5];
+    let carres: Vec&lt;i32&gt; = nombres
+        .iter()
+        .copied()
+        .filter(|n| n % 2 == 1)
+        .map(|n| n * n)
+        .collect();
+    let somme: i32 = nombres.iter().sum();
+    println!(&quot;{carres:?} {somme}&quot;);
+}
+</code></pre>
+<p>Les itérateurs sont <strong>paresseux</strong> : <code>map</code>, <code>filter</code> et <code>take</code> ne font rien tant qu'un consommateur (<code>collect</code>, <code>sum</code>, <code>for</code>, <code>count</code>, <code>find</code>, etc.) ne les parcourt pas. Cela permet des chaînes lisibles et souvent optimisées par le compilateur, mais il faut savoir quand une allocation est créée : <code>collect()</code> matérialise une collection, <code>sum()</code> réduit à une valeur.</p>
+<p>Attention à la propriété dans les boucles : <code>for element in collection</code> consomme la collection (elle ne sera plus utilisable après), <code>for element in &amp;collection</code> emprunte chaque élément (<code>&amp;T</code>), <code>for element in &amp;mut collection</code> permet de modifier les éléments (<code>&amp;mut T</code>). Pour un <code>Vec</code> de types <code>Copy</code>, préférez <code>.iter().copied()</code> quand vous voulez des valeurs, ou <code>.iter()</code> si vous voulez seulement lire. Pour un <code>String</code>, l'indexation par octet n'est pas autorisée comme en C : une chaîne UTF-8 n'est pas une séquence d'octets indexable sans risque. Utilisez <code>.chars()</code>, <code>.bytes()</code>, <code>.as_str()</code> ou des slices de chaînes avec précaution ; le module 1 détaille les slices et les frontières UTF-8.</p>
+<h2 id="r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</h2>
+<p>Un projet Cargo est un <strong>crate</strong>. Le fichier <code>src/main.rs</code> est la racine d'un binaire ; <code>src/lib.rs</code> est la racine d'une bibliothèque. Les modules organisent le code à l'intérieur d'un crate avec <code>mod</code>, et la visibilité est privée par défaut ; <code>pub</code> expose un élément à l'extérieur du module.</p>
+<pre><code class="language-rust">mod calcul {
+    pub fn tva(montant: f64, taux: f64) -&gt; f64 {
+        (montant * (1.0 + taux) * 100.0).round() / 100.0
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, calcul::tva(100.0, 0.20));
+}
+</code></pre>
+<p>Pour un module dans un fichier séparé, créez <code>src/calcul.rs</code> et déclarez <code>mod calcul;</code> dans <code>src/main.rs</code> ou <code>src/lib.rs</code>. Les chemins <code>crate::</code>, <code>super::</code> et <code>self::</code> permettent de référencer les modules ; <code>use</code> importe des noms pour alléger l'écriture. Évitez <code>use crate::*</code> : les imports explicites rendent les dépendances visibles.</p>
+<p><code>Cargo.toml</code> décrit le crate, son édition et ses dépendances. Exemple minimal :</p>
+<pre><code class="language-toml">[package]
+name = &quot;mon_projet&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2021&quot;
+
+[dependencies]
+serde = { version = &quot;1&quot;, features = [&quot;derive&quot;] }
+</code></pre>
+<p><code>Cargo.lock</code> fige les versions exactes résolues pour un binaire ou une application. Il doit être versionné pour une application ; pour une bibliothèque, la convention est de ne pas le versionner ou de le laisser à la discrétion de l'utilisateur selon l'écosystème. Les dépendances ne sont pas gratuites : abordez-les avec les mêmes questions que dans les autres langages (mainteneur, licence, surface d'attaque, poids de compilation, alternatives). Le module 7 détaille <code>cargo audit</code>, <code>cargo deny</code>, le fuzzing et la supply chain.</p>
+<h2 id="r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : <code>Option</code> et <code>Result</code></h2>
+<p>Rust distingue les erreurs <strong>attendues</strong>, modélisées par <code>Result&lt;T, E&gt;</code>, des bugs ou des états impossibles, qui peuvent provoquer une panique. <code>Option&lt;T&gt;</code> représente une valeur peut-être absente ; <code>Result&lt;T, E&gt;</code> représente un succès <code>Ok(T)</code> ou un échec <code>Err(E)</code>. L'opérateur <code>?</code> propage l'erreur à l'appelant sans écrire de <code>match</code> répétitif.</p>
+<pre><code class="language-rust">#[derive(Debug)]
+enum ErreurCommande {
+    IdentifiantVide,
+    MontantInvalide,
+}
+
+fn valider(id: &amp;str, texte: &amp;str) -&gt; Result&lt;i64, ErreurCommande&gt; {
+    if id.trim().is_empty() {
+        return Err(ErreurCommande::IdentifiantVide);
+    }
+    let montant: i64 = texte
+        .trim()
+        .parse()
+        .map_err(|_| ErreurCommande::MontantInvalide)?;
+    if montant &lt; 0 {
+        return Err(ErreurCommande::MontantInvalide);
+    }
+    Ok(montant)
+}
+
+fn main() {
+    for (id, texte) in [(&quot;cmd-1&quot;, &quot;1290&quot;), (&quot;&quot;, &quot;500&quot;), (&quot;cmd-2&quot;, &quot;abc&quot;), (&quot;cmd-3&quot;, &quot;-10&quot;)] {
+        match valider(id, texte) {
+            Ok(montant) =&gt; println!(&quot;{id}: {montant}&quot;),
+            Err(ErreurCommande::IdentifiantVide) =&gt; println!(&quot;{id}: identifiant vide&quot;),
+            Err(ErreurCommande::MontantInvalide) =&gt; println!(&quot;{id}: montant invalide&quot;),
+        }
+    }
+}
+</code></pre>
+<p><code>parse()</code> renvoie un <code>Result&lt;i64, ParseIntError&gt;</code> ; <code>map_err</code> transforme l'erreur de la bibliothèque en erreur métier, puis <code>?</code> la propage. Dans un vrai projet, vous implémenteriez <code>std::fmt::Display</code> et <code>std::error::Error</code> pour votre type d'erreur, ou utiliseriez une bibliothèque comme <code>thiserror</code> pour les bibliothèques et <code>anyhow</code> pour les applications. Le module 2 traite les erreurs typées, les conversions <code>From</code>, les erreurs de bibliothèque et les frontières d'API.</p>
+<p>À l'inverse, <code>unwrap()</code>, <code>expect()</code> et l'indexation directe paniquent en cas d'absence ou de dépassement. Ils sont acceptables dans un test, un prototype ou un cas où l'invariant est réellement garanti par le code environnant. En production, préférez <code>unwrap_or</code>, <code>unwrap_or_else</code>, <code>match</code>, <code>if let</code>, <code>?</code> ou une erreur explicite. Une panique dans un thread peut être isolée, mais dans le thread principal elle termine le processus : traitez les entrées externes sans paniquer.</p>
+<h2 id="r9-outils-quotidiens">R.9 Outils quotidiens</h2>
+<pre><code class="language-bash">cargo check
+cargo fmt
+cargo clippy --all-targets --all-features
+cargo test
+cargo doc --open
+</code></pre>
+<p><code>cargo check</code> détecte les erreurs de types et d'emprunts sans générer de binaire. <code>cargo fmt</code> applique le format standard ; <code>cargo clippy</code> propose des corrections et des simplifications, avec des faux positifs possibles à évaluer. <code>cargo test</code> exécute les tests unitaires et d'intégration. Un test unitaire vit souvent dans le même fichier :</p>
+<pre><code class="language-rust">fn prix_ttc(prix_ht: f64, tva: f64) -&gt; f64 {
+    (prix_ht * (1.0 + tva) * 100.0).round() / 100.0
+}
+
+fn main() {
+    println!(&quot;{}&quot;, prix_ttc(100.0, 0.20));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn calcule_la_tva() {
+        assert_eq!(prix_ttc(100.0, 0.20), 120.0);
+        assert_eq!(prix_ttc(10.0, 0.055), 10.55);
+    }
+}
+</code></pre>
+<p><code>#[cfg(test)]</code> compile le module seulement pendant les tests ; <code>#[test]</code> marque une fonction de test. Pour tester un résultat qui peut être <code>Err</code>, utilisez <code>assert!(resultat.is_err())</code> ou <code>match</code>. Le module 7 montre les tests de propriétés, le fuzzing et Miri pour le code <code>unsafe</code>.</p>
+<h2 id="r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</h2>
+<ul>
+<li><strong>Déplacer sans le vouloir.</strong> <code>let b = a;</code> déplace un <code>String</code> ou un <code>Vec</code>. Utilisez <code>&amp;a</code> pour prêter, ou <code>a.clone()</code> seulement si une copie possédée est réellement nécessaire.</li>
+<li><strong>Cloner pour faire taire le borrow checker.</strong> Un <code>.clone()</code> dans une boucle chaude peut transformer une opération gratuite en allocation. Comprenez d'abord quel emprunt est en conflit.</li>
+<li><strong><code>String</code> contre <code>&amp;str</code>.</strong> Une fonction qui lit une chaîne doit généralement prendre <code>&amp;str</code> ; une structure qui possède son texte utilise <code>String</code>. Ne stockez pas de <code>&amp;str</code> dans une structure sans comprendre les lifetimes.</li>
+<li><strong>Indexer une chaîne.</strong> Les indices de <code>String</code> sont des octets et peuvent couper un caractère UTF-8. Utilisez <code>.chars()</code>, <code>.bytes()</code> ou des méthode de découpage adaptées.</li>
+<li><strong><code>unwrap()</code> dans un chemin utilisateur.</strong> Une entrée JSON, un fichier absent ou une variable d'environnement manquante ne doit pas paniquer. Retournez un <code>Result</code> ou traitez explicitement l'absence.</li>
+<li><strong>Débordement d'entier.</strong> En debug, il panique ; en release, il peut envelopper. Utilisez <code>checked_*</code> ou <code>saturating_*</code> pour les calculs financiers, les tailles et les index.</li>
+<li><strong>Conversions <code>as</code>.</strong> <code>as</code> tronque, change le signe ou perd de la précision sans avertir. Préférez <code>try_into()</code> quand la conversion peut échouer.</li>
+<li><strong>Boucles et propriété.</strong> <code>for x in collection</code> consomme la collection ; <code>&amp;collection</code> emprunte. Si vous modifiez une collection en la parcourant, le borrow checker vous arrêtera : construisez une nouvelle collection ou utilisez un index de manière contrôlée.</li>
+<li><strong>Enum non exhaustive.</strong> <code>match</code> doit couvrir toutes les variantes. N'ajoutez pas <code>_ =&gt; ...</code> trop tôt : cela masque les cas oubliés quand l'énumération évolue.</li>
+<li><strong><code>unsafe</code> pour contourner une difficulté.</strong> Les bases ne nécessitent jamais <code>unsafe</code>. Le module 6 explique les invariants et les outils de vérification ; n'utilisez pas <code>unsafe</code> pour éviter de comprendre le borrow checker.</li>
+<li><strong>Ignorer les avertissements.</strong> Un avertissement de type, de variable inutilisée ou de <code>clippy</code> révèle souvent un bug. Gardez la compilation propre.</li>
+<li><strong>Oublier <code>cargo check</code> pendant l'édition.</strong> Un retour rapide du compilateur vaut mieux qu'une longue session de corrections à la fin.</li>
+</ul>
+<h2 id="r11-exercices-guides">R.11 Exercices guidés</h2>
+<h3 id="exercice-1-prix-ttc-et-conversion">Exercice 1 — Prix TTC et conversion</h3>
+<p>Écrivez une fonction <code>prix_ttc(prix_ht: f64, tva: f64) -&gt; f64</code> qui arrondit au centime. Écrivez ensuite <code>lire_montant(texte: &amp;str) -&gt; Result&lt;f64, String&gt;</code> qui accepte un nombre positif ou nul et renvoie une erreur lisible sinon. Affichez le prix TTC pour plusieurs entrées, y compris une entrée invalide.</p>
+<h3 id="exercice-2-commande-et-statut">Exercice 2 — Commande et statut</h3>
+<p>Définissez une structure <code>Commande</code> avec <code>id: String</code>, <code>client: String</code> et <code>total_cents: u32</code>, ainsi qu'une énumération <code>Statut</code> avec <code>EnAttente</code>, <code>Payee</code> et <code>Refusee(String)</code>. Écrivez une fonction <code>afficher_statut(statut: &amp;Statut)</code> qui utilise <code>match</code> et affiche une phrase pour chaque variante. Testez les trois variantes.</p>
+<h3 id="exercice-3-compter-les-mots">Exercice 3 — Compter les mots</h3>
+<p>Écrivez <code>compter_mots(texte: &amp;str) -&gt; Vec&lt;(String, usize)&gt;</code> qui compte les mots en minuscules, sans ponctuation simple, puis renvoie les paires triées par fréquence décroissante et ordre alphabétique. Testez avec <code>"Bonjour, le monde ! Le monde est grand."</code>.</p>
+<h3 id="exercice-4-validation-avec-result">Exercice 4 — Validation avec <code>Result</code></h3>
+<p>Définissez une fonction <code>valider_commande(id: &amp;str, montant_cents: i64) -&gt; Result&lt;(), String&gt;</code> qui refuse un identifiant vide ou un montant négatif. Utilisez <code>?</code> dans une fonction <code>traiter(id: &amp;str, montant: &amp;str) -&gt; Result&lt;i64, String&gt;</code> qui parse puis valide le montant. Testez un cas valide, un identifiant vide et un montant invalide.</p>
+<h2 id="r12-corriges-des-exercices">R.12 Corrigés des exercices</h2>
+<h3 id="corrige-1-prix-ttc-et-conversion">Corrigé 1 — Prix TTC et conversion</h3>
+<pre><code class="language-rust">fn prix_ttc(prix_ht: f64, tva: f64) -&gt; f64 {
+    (prix_ht * (1.0 + tva) * 100.0).round() / 100.0
+}
+
+fn lire_montant(texte: &amp;str) -&gt; Result&lt;f64, String&gt; {
+    let valeur: f64 = texte
+        .trim()
+        .parse()
+        .map_err(|_| format!(&quot;montant invalide : {texte:?}&quot;))?;
+    if !valeur.is_finite() || valeur &lt; 0.0 {
+        return Err(format!(&quot;montant hors limites : {valeur}&quot;));
+    }
+    Ok(valeur)
+}
+
+fn main() {
+    for texte in [&quot;100&quot;, &quot;0&quot;, &quot;-5&quot;, &quot;abc&quot;, &quot;NaN&quot;] {
+        match lire_montant(texte) {
+            Ok(montant) =&gt; println!(&quot;{texte} -&gt; {}&quot;, prix_ttc(montant, 0.20)),
+            Err(erreur) =&gt; println!(&quot;{texte} -&gt; {erreur}&quot;),
+        }
+    }
+}
+</code></pre>
+<ul>
+<li><code>parse()</code> échoue sur <code>"abc"</code> ; <code>map_err</code> ajoute le contexte sans perdre l'information d'origine dans le message.</li>
+<li><code>is_finite()</code> écarte <code>NaN</code> et l'infini ; <code>NaN</code> n'est pas inférieur à zéro, donc sans ce test il passerait la validation.</li>
+<li>Le calcul en <code>f64</code> est acceptable ici pour un exercice d'affichage ; pour de la facturation réelle, travaillez en centimes entiers ou avec une bibliothèque décimale.</li>
+</ul>
+<h3 id="corrige-2-commande-et-statut">Corrigé 2 — Commande et statut</h3>
+<pre><code class="language-rust">#[derive(Debug)]
+struct Commande {
+    id: String,
+    client: String,
+    total_cents: u32,
+}
+
+#[derive(Debug)]
+enum Statut {
+    EnAttente,
+    Payee,
+    Refusee(String),
+}
+
+fn afficher_statut(statut: &amp;Statut) {
+    match statut {
+        Statut::EnAttente =&gt; println!(&quot;en attente de paiement&quot;),
+        Statut::Payee =&gt; println!(&quot;payée&quot;),
+        Statut::Refusee(raison) =&gt; println!(&quot;refusée : {raison}&quot;),
+    }
+}
+
+fn main() {
+    let commande = Commande {
+        id: String::from(&quot;cmd-1&quot;),
+        client: String::from(&quot;alice&quot;),
+        total_cents: 1290,
+    };
+    println!(&quot;{:?}&quot;, commande);
+
+    afficher_statut(&amp;Statut::EnAttente);
+    afficher_statut(&amp;Statut::Payee);
+    afficher_statut(&amp;Statut::Refusee(String::from(&quot;solde insuffisant&quot;)));
+}
+</code></pre>
+<ul>
+<li><code>afficher_statut</code> prend <code>&amp;Statut</code> : elle n'a pas besoin de consommer le statut.</li>
+<li>Le motif <code>Statut::Refusee(raison)</code> lie la chaîne contenue dans la variante ; on peut la lire sans la cloner.</li>
+<li><code>match</code> est exhaustif : ajouter une variante au <code>enum</code> produira une erreur de compilation ici, ce qui force la mise à jour.</li>
+</ul>
+<h3 id="corrige-3-compter-les-mots">Corrigé 3 — Compter les mots</h3>
+<pre><code class="language-rust">use std::collections::HashMap;
+
+fn compter_mots(texte: &amp;str) -&gt; Vec&lt;(String, usize)&gt; {
+    let mut compteur: HashMap&lt;String, usize&gt; = HashMap::new();
+    for mot in texte.split_whitespace() {
+        let mot = mot
+            .trim_matches(|c: char| !c.is_alphanumeric())
+            .to_lowercase();
+        if !mot.is_empty() {
+            *compteur.entry(mot).or_insert(0) += 1;
+        }
+    }
+    let mut resultat: Vec&lt;(String, usize)&gt; = compteur.into_iter().collect();
+    resultat.sort_by(|a, b| b.1.cmp(&amp;a.1).then(a.0.cmp(&amp;b.0)));
+    resultat
+}
+
+fn main() {
+    let resultat = compter_mots(&quot;Bonjour, le monde ! Le monde est grand.&quot;);
+    assert_eq!(
+        resultat,
+        vec![
+            (String::from(&quot;le&quot;), 2),
+            (String::from(&quot;monde&quot;), 2),
+            (String::from(&quot;bonjour&quot;), 1),
+            (String::from(&quot;est&quot;), 1),
+            (String::from(&quot;grand&quot;), 1),
+        ]
+    );
+    println!(&quot;{resultat:?}&quot;);
+}
+</code></pre>
+<ul>
+<li><code>split_whitespace</code> sépare sur les espaces et les retours à la ligne, puis <code>trim_matches</code> enlève la ponctuation aux extrémités. Pour une tokenisation Unicode complète, il faudrait traiter les apostrophes et les traits d'union selon le besoin.</li>
+<li><code>entry(...).or_insert(0)</code> évite un double accès au dictionnaire.</li>
+<li>Le tri utilise une comparaison en deux temps : fréquence décroissante, puis mot croissant. <code>sort_by</code> prend une fermeture qui compare deux références.</li>
+</ul>
+<h3 id="corrige-4-validation-avec-result">Corrigé 4 — Validation avec <code>Result</code></h3>
+<pre><code class="language-rust">fn valider_commande(id: &amp;str, montant_cents: i64) -&gt; Result&lt;(), String&gt; {
+    if id.trim().is_empty() {
+        return Err(String::from(&quot;identifiant vide&quot;));
+    }
+    if montant_cents &lt; 0 {
+        return Err(format!(&quot;montant négatif : {montant_cents}&quot;));
+    }
+    Ok(())
+}
+
+fn traiter(id: &amp;str, montant: &amp;str) -&gt; Result&lt;i64, String&gt; {
+    let valeur: i64 = montant
+        .trim()
+        .parse()
+        .map_err(|_| format!(&quot;montant invalide : {montant:?}&quot;))?;
+    valider_commande(id, valeur)?;
+    Ok(valeur)
+}
+
+fn main() {
+    assert_eq!(traiter(&quot;cmd-1&quot;, &quot;1290&quot;), Ok(1290));
+    assert!(traiter(&quot;&quot;, &quot;500&quot;).is_err());
+    assert!(traiter(&quot;cmd-2&quot;, &quot;abc&quot;).is_err());
+    assert!(traiter(&quot;cmd-3&quot;, &quot;-10&quot;).is_err());
+    println!(&quot;validations ok&quot;);
+}
+</code></pre>
+<ul>
+<li><code>?</code> propage l'erreur de <code>parse</code> puis celle de <code>valider_commande</code> sans <code>match</code> imbriqué.</li>
+<li>Le message d'erreur est applicable à un humain ; dans une API, vous utiliseriez plutôt une erreur typée avec un code stable et un message séparé.</li>
+<li>Les tests couvrent un cas valide et trois cas d'échec ; ajoutez des bornes (montant nul, espaces, identifiant composé d'espaces) pour verrouiller le comportement.</li>
+</ul>
+<h2 id="r13-ou-continuer">R.13 Où continuer</h2>
+<p>Vous savez maintenant créer un projet Cargo, écrire des fonctions, manipuler les types et collections de base, structurer des données avec <code>struct</code> et <code>enum</code>, traiter les cas avec <code>match</code> et gérer les erreurs avec <code>Result</code>. Vous avez aussi rencontré l'ownership, les emprunts et les slices, qui sont le cœur de Rust.</p>
+<p>Le module 1 approfondit l'ownership, le borrowing, les lifetimes et les slices, avec un TP de parseur de tokens sans copie. Le module 2 traite les traits, la généricité et les erreurs typées ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance et les allocations ; le module 6 <code>unsafe</code>, <code>Pin</code> et la FFI ; le module 7 la sécurité de la chaîne d'outils ; le module 8 l'architecture d'un projet réel.</p>
+<p>Si vous débutez, pratiquez les exercices avant de passer au module 1 : la syntaxe doit devenir fluide pour que votre attention se porte sur la propriété et les invariants. Si vous venez de C ou de Go, méfiez-vous des réflexes de copie implicite et de libération manuelle : en Rust, le compilateur vérifie la durée de vie des emprunts, mais il ne devine pas votre intention. Écrivez des fonctions courtes, laissez les messages du compilateur vous guider et testez chaque petite étape.</p>
+<blockquote>
+<p><strong>À retenir</strong></p>
+<ul>
+<li>Les variables sont immuables par défaut ; <code>mut</code> rend la mutation explicite, et le shadowing remplace une valeur par une nouvelle variable.</li>
+<li>Une valeur a un propriétaire unique ; une affectation déplace les types possédés, tandis que les types <code>Copy</code> sont copiés.</li>
+<li>Les emprunts suivent la règle « plusieurs lecteurs ou un seul écrivain » ; le compilateur vérifie qu'une référence ne survit pas à sa donnée.</li>
+<li><code>struct</code>, <code>enum</code>, <code>match</code> et <code>Result</code> permettent de modéliser les états et les erreurs de façon exhaustive.</li>
+<li><code>cargo check</code>, <code>fmt</code>, <code>clippy</code> et <code>test</code> font partie de la boucle de développement normale.</li>
+<li>Ne clonez pas et n'utilisez pas <code>unsafe</code> pour contourner le borrow checker : comprenez d'abord ce qu'il vous signale.</li>
+</ul>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Ownership, borrowing, lifetimes →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

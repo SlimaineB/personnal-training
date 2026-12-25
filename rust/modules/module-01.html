@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="#top">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -695,11 +712,38 @@ enum Token&lt;'a&gt; {
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que <code>String</code> possède un buffer alloué : le move transfère la propriété pour éviter une double libération ; un entier est <code>Copy</code>, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.</li>
-<li>Un <code>&amp;T</code> peut être dupliqué tant que la donnée n'est pas modifiée ; un <code>&amp;mut T</code> est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie. Le compilateur (borrow checker) l'applique statiquement.</li>
-<li>Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique ; <code>'static</code> pour une référence : valable toute la durée du programme ; pour un type <code>T: 'static</code> : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références <code>'static</code>).</li>
-<li>Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de <code>Rc</code> fuient, et que cela complique la concurrence et le raisonnement. Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou <code>Arc</code> sans <code>RefCell</code> si mutable partagé nécessaire.</li>
-<li>Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection ; si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.</li>
+<li>
+<p>Parce que <code>String</code> possède un buffer alloué : le move transfère la propriété pour éviter une double libération :</p>
+<ul>
+<li>Un entier est <code>Copy</code>, la copie est bon marché et ne possède pas de ressource, donc l'original reste valide.</li>
+</ul>
+</li>
+<li>
+<p>Un <code>&amp;T</code> peut être dupliqué tant que la donnée n'est pas modifiée :</p>
+<ul>
+<li>Un <code>&amp;mut T</code> est exclusif, aucun autre emprunt ni usage du propriétaire n'est permis pendant sa durée de vie.</li>
+<li>Le compilateur (borrow checker) l'applique statiquement.</li>
+</ul>
+</li>
+<li>
+<p>Quand plusieurs entrées pourraient être à l'origine de la sortie ou que la relation n'est pas unique :</p>
+<ul>
+<li><code>'static</code> pour une référence : valable toute la durée du programme</li>
+<li>Pour un type <code>T: 'static</code> : le type ne contient pas de références empruntées de durée plus courte (il peut contenir des données possédées ou des références <code>'static</code>).</li>
+</ul>
+</li>
+<li>
+<p>Parce que les vérifications d'emprunt se font à l'exécution (panique possible), que les cycles de <code>Rc</code> fuient, et que cela complique la concurrence et le raisonnement.</p>
+<ul>
+<li>Préférer des indices/arena, des phases de construction/emprunt, des canaux, des types possédés ou <code>Arc</code> sans <code>RefCell</code> si mutable partagé nécessaire.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la struct emprunte un buffer dont la durée de vie doit dépasser celle de la collection :</p>
+<ul>
+<li>Si la collection possède des valeurs qui empruntent un buffer local, le compilateur ne peut pas garantir la validité après la fin de vie du buffer.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -708,7 +752,7 @@ enum Token&lt;'a&gt; {
 - <strong>Lifetimes = relations de durée de vie</strong> ; l'élision suffit souvent, explicitez quand la relation est ambiguë ou dans les structs emprunteuses.
 - <strong><code>RefCell</code>/<code>clone()</code> ne sont pas des solutions par défaut</strong> : préférez la restructuration.</p>
 </blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Traits, généricité, abstraction zéro coût et erreurs →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-rust-premiers-pas.html"><small>Chapitre précédent</small>← Les bases de Rust — premiers pas</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Traits, généricité, abstraction zéro coût et erreurs →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

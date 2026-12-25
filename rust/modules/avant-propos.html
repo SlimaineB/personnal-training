@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -470,12 +487,13 @@ body.drawer-open{overflow:hidden}
 <details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li></ul></details>
 <p>Ce cours s'adresse aux <strong>ingénieurs C/C++, Go, systèmes, backend, performance et sécurité</strong> qui veulent écrire du Rust de niveau production : comprendre l'ownership sans réciter des règles, concevoir des abstractions réellement sans surcoût, maîtriser la concurrence et l'async, utiliser <code>unsafe</code> et la FFI avec méthode, et sécuriser la chaîne d'outils.</p>
+<p>Si vous découvrez Rust, commencez par le chapitre <strong>Les bases de Rust — premiers pas</strong> placé juste après cet avant-propos : il couvre Cargo, les variables et types, les fonctions, les boucles, les collections, les structures et énumérations, le pattern matching, les erreurs avec <code>Result</code>, un premier contact avec l'ownership et des exercices corrigés. Vous pouvez ensuite attaquer le module 1 sans prérequis de syntaxe implicite. Si vous connaissez déjà un langage systèmes, lisez ce chapitre en diagonale pour repérer les différences de propriété, de mutabilité et de conversions, puis enchaînez sur le module 1.</p>
 <p>Le fil rouge : <strong>la sûreté mémoire et la concurrence sont des propriétés du code, pas des espoirs d'exécution</strong>. Le compilateur Rust les vérifie à la compilation ; là où il faut passer outre (<code>unsafe</code>, FFI, <code>Pin</code>, <code>Send</code>/<code>Sync</code> manuels), vous devez savoir exactement quels invariants sont en jeu et comment les tester.</p>
 <blockquote>
 <p><strong>Avertissement</strong>
 Les exemples <code>unsafe</code>, FFI, <code>mmap</code>, <code>io_uring</code>, code réseau ou cryptographique doivent être testés et audités dans votre contexte. Ne copiez pas du <code>unsafe</code> sans comprendre ses invariants, ne désactivez pas les vérifications (Miri, Clippy, tests) pour gagner du temps, et n'utilisez pas de crypto « maison ». Les versions de Rust, de crates et de noyaux évoluent : vérifiez la documentation et les notes de sécurité.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 34 heures de contenu structuré, TP inclus (4 à 5 jours selon le rythme), plus 1 h 30 d'examen. <strong>Niveau</strong> : avancé. <strong>Prérequis</strong> : programmation systèmes, notions de mémoire et de concurrence, Linux, ligne de commande.</p>
+<p><strong>Durée</strong> : environ 34 heures de contenu structuré, TP inclus (4 à 5 jours selon le rythme), plus 8 à 10 heures pour les préliminaires si vous débutez, plus 1 h 30 d'examen. <strong>Niveau</strong> : débutant à avancé. <strong>Prérequis</strong> : aucune connaissance préalable de Rust si vous suivez le chapitre « Les bases de Rust » ; une expérience de programmation dans un autre langage (C, Go, Python, Java...) et des notions de mémoire et de concurrence facilitent la suite. Linux et la ligne de commande sont utiles pour les TP.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -486,6 +504,11 @@ Les exemples <code>unsafe</code>, FFI, <code>mmap</code>, <code>io_uring</code>,
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Préliminaires — Les bases de Rust</strong></td>
+<td>Cargo, variables et types, fonctions, contrôle de flux, ownership et emprunts (premier contact), structs, enums, pattern matching, collections, modules, <code>Result</code>, outils et exercices corrigés</td>
+<td>Exercices guidés et corrigés</td>
+</tr>
 <tr>
 <td><strong>1 — Ownership, borrowing, lifetimes</strong></td>
 <td>Move, Copy, borrow checker, slices, lifetimes explicites, structs emprunteuses, choix de design</td>
@@ -539,7 +562,7 @@ Les exemples <code>unsafe</code>, FFI, <code>mmap</code>, <code>io_uring</code>,
 <li><strong>La sécurité est une chaîne.</strong> Le code est sûr, mais les dépendances, la CI, les secrets, le build et le déploiement peuvent être attaqués ; auditez la chaîne complète.</li>
 <li><strong>Mesurez avant d'optimiser.</strong> Profilage, benchmarks reproductibles, allocations, latence de queue ; et documentez les choix.</li>
 </ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Ownership, borrowing, lifetimes →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="les-bases-de-rust-premiers-pas.html"><small>Chapitre suivant</small>Les bases de Rust — premiers pas →</a></nav>
   </main>
   <p class="print-hint"><strong>Rust en pratique pour ingénieurs systèmes &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

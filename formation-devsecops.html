@@ -1403,14 +1403,54 @@ Un modèle de menace qui tient sur 12 pages ne sera pas relu. Tenez-le sur une p
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu. La revue vérifie le code, pas l'intégrité de la transformation code → artefact.</li>
-<li>Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance. Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.</li>
-<li>Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version. Le SHA complet est immuable.</li>
-<li>SLSA garantit des propriétés sur le processus de build et la provenance ; il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.</li>
-<li>CVSS mesure la gravité théorique ; EPSS la probabilité d'exploitation à 30 jours ; KEV l'exploitation active observée. Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée ; CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.</li>
-<li>Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.</li>
-<li>Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs. Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.</li>
-<li>Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster. La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.</li>
+<li>
+<p>Parce que la mise à jour distribuée aux clients a été produite par un build compromis : le binaire ne correspondait pas au code source revu.</p>
+<ul>
+<li>La revue vérifie le code, pas l'intégrité de la transformation code → artefact.</li>
+</ul>
+</li>
+<li>
+<p>Il s'agit d'une attaque de longue haleine par ingénierie sociale visant la chaîne de confiance du mainteneur, avec une charge utile dans les scripts de build, et non d'une faiblesse accidentelle exploitable à distance.</p>
+<ul>
+<li>Les contrôles sont différents : revue des changements de build, séparation des responsabilités, reproductibilité.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un tag est mutable : son propriétaire (ou un attaquant qui contrôle son compte) peut le faire pointer vers un autre commit à tout moment, sans que les consommateurs voient de changement de version.</p>
+<ul>
+<li>Le SHA complet est immuable.</li>
+</ul>
+</li>
+<li>
+<p>SLSA garantit des propriétés sur le processus de build et la provenance :</p>
+<ul>
+<li>Il ne garantit ni que le code source est sûr, ni que le pipeline n'a pas été détourné pour produire une charge malveillante (cf. AsyncAPI 2026), ni que l'artefact est sûr à l'exécution.</li>
+</ul>
+</li>
+<li>
+<p>CVSS mesure la gravité théorique :</p>
+<ul>
+<li>EPSS la probabilité d'exploitation à 30 jours</li>
+<li>KEV l'exploitation active observée.</li>
+<li>Exemple : CVE critique dans un composant non appelé (CVSS 9.8, EPSS 0,05, pas KEV) → mise à jour planifiée</li>
+<li>CVE moyenne sur un ingress public exploitée (CVSS 6.5, KEV) → urgence.</li>
+</ul>
+</li>
+<li>
+<p>Pour empêcher qu'un risque accepté temporairement devienne une suppression définitive d'un contrôle, pour obliger à réévaluer lorsque le contexte change, et pour que la responsabilité de l'acceptation soit traçable en audit.</p>
+</li>
+<li>
+<p>Avantages : connaissance du contexte, rapidité de traitement, adoption par les pairs.</p>
+<ul>
+<li>Limites : temps disponible, risque de conflit d'intérêts, dépendance à une personne, besoin d'un cadre et d'une animation.</li>
+</ul>
+</li>
+<li>
+<p>Parce que signer à la publication ne prouve pas que l'image déployée est celle qui a été signée : un tag peut être réécrit, une image peut être substituée dans le registre ou poussée directement dans le cluster.</p>
+<ul>
+<li>La vérification à l'admission contrôle l'identité (digest) et la signature de ce qui s'exécute réellement.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -2239,14 +2279,56 @@ docker exec -e PGPASSWORD='&lt;mot_de_passe&gt;' tp2-pg psql -U '&lt;utilisateur
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Un en-tête (algorithme, clé), une charge utile de <em>claims</em> (émetteur, audience, sujet, contexte, expiration) et une signature. Le contenu est lisible par quiconque détient le jeton ; le journaliser ou l'exposer équivaut à le donner à l'attaquant.</li>
-<li>Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle. Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.</li>
-<li>Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance. Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).</li>
-<li>Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration. La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.</li>
-<li>Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité ; ne jamais donner un rôle « administrateur de service » par confort.</li>
-<li>Un <code>Secret</code> Kubernetes est stocké (base64) dans etcd et projeté dans le cluster ; un secret Vault <code>kv</code> est stocké dans le coffre et lu via une authentification et une politique ; un secret dynamique est <strong>généré à la demande</strong> pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.</li>
-<li>Révoquer/désactiver la clé (rotation) ; ouvrir l'incident et consigner la référence ; examiner les journaux d'audit cloud pour détecter un usage depuis la création ; chercher la propagation (nouvelles clés, rôles, ressources, données) ; nettoyer l'historique et ajouter une détection en dernier.</li>
-<li>Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.</li>
+<li>
+<p>Un en-tête (algorithme, clé), une charge utile de <em>claims</em> (émetteur, audience, sujet, contexte, expiration) et une signature.</p>
+<ul>
+<li>Le contenu est lisible par quiconque détient le jeton</li>
+<li>Le journaliser ou l'exposer équivaut à le donner à l'attaquant.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le joker autorise n'importe quel dépôt de l'organisation (y compris un dépôt de test ou recréé) à assumer le rôle.</p>
+<ul>
+<li>Le sujet doit être limité au dépôt exact, à l'environnement protégé, et l'audience doit être exacte.</li>
+</ul>
+</li>
+<li>
+<p>Le claim immuable inclut les identifiants numériques de l'organisation et du dépôt, ce qui empêche qu'un dépôt recréé avec le même nom hérite de la confiance.</p>
+<ul>
+<li>Si les politiques de confiance ne sont pas migrées en même temps que les dépôts, les jobs échouent (ou pire, une politique trop permissive est laissée en place).</li>
+</ul>
+</li>
+<li>
+<p>Parce que le code malveillant s'exécute dans le job et peut lire le jeton OIDC et les variables d'environnement, puis les exfiltrer avant l'expiration.</p>
+<ul>
+<li>La défense est de ne pas exécuter de code non fiable dans un job qui a des privilèges, d'isoler le build, de vérifier les dépendances et de surveiller les sorties réseau.</li>
+</ul>
+</li>
+<li>
+<p>Donner à chaque identité le minimum de droits, pour la durée minimale, sur les seules ressources nécessaires, avec un propriétaire et une preuve d'utilité</p>
+<ul>
+<li>Ne jamais donner un rôle « administrateur de service » par confort.</li>
+</ul>
+</li>
+<li>
+<p>Un <code>Secret</code> Kubernetes est stocké (base64) dans etcd et projeté dans le cluster :</p>
+<ul>
+<li>Un secret Vault <code>kv</code> est stocké dans le coffre et lu via une authentification et une politique</li>
+<li>Un secret dynamique est <strong>généré à la demande</strong> pour une durée limitée et révoqué à l'expiration du bail, il n'existe donc pas de mot de passe permanent à voler.</li>
+</ul>
+</li>
+<li>
+<p>Révoquer/désactiver la clé (rotation) :</p>
+<ul>
+<li>Ouvrir l'incident et consigner la référence</li>
+<li>Examiner les journaux d'audit cloud pour détecter un usage depuis la création</li>
+<li>Chercher la propagation (nouvelles clés, rôles, ressources, données)</li>
+<li>Nettoyer l'historique et ajouter une détection en dernier.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le secret dynamique est géré par Vault : il suffit de révoquer le bail pour supprimer le rôle PostgreSQL côté base, sans coordination avec une application qui connaîtrait un mot de passe permanent ni recherche dans toutes les copies.</p>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -2905,14 +2987,56 @@ jobs:
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application ; il peut être obfusqué, charger du code à distance ou lire l'environnement. Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
-<li>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) ; l'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
-<li>Parce qu'il fixe exactement l'arbre résolu. Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
-<li>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) ; le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
-<li>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction. On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
-<li>Une gate où seuls les constats certains, nouveaux et actionnables bloquent ; le reste est averti et suivi avec un SLA. Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
-<li>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue. Un test nominal passe même quand l'autorisation est absente.</li>
-<li>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante. Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+<li>
+<p>Parce qu'un script d'installation s'exécute à l'installation, sans flux de données à analyser dans le code de l'application :</p>
+<ul>
+<li>Il peut être obfusqué, charger du code à distance ou lire l'environnement.</li>
+<li>Les contrôles sont le lockfile, la désactivation des scripts, la curation et l'inspection de l'archive.</li>
+</ul>
+</li>
+<li>
+<p>L'analyse de motifs cherche des formes syntaxiques (rapide, explicable, faux positifs sur des variantes) :</p>
+<ul>
+<li>L'analyse de flux suit la donnée de la source au sink (plus profonde, mais dépend des sanitizeurs reconnus et des limites interprocédurales, d'où faux positifs et faux négatifs).</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il fixe exactement l'arbre résolu.</p>
+<ul>
+<li>Signaux : nouveaux paquets inattendus, sources non standard (URL Git, tarball, registre privé inconnu), changement massif de versions sans changement de manifeste, suppression de hashes d'intégrité.</li>
+</ul>
+</li>
+<li>
+<p>Le typosquatting imite un nom existant (par exemple <code>reqeusts</code>) :</p>
+<ul>
+<li>Le slopsquatting exploite des noms de paquets inventés par un modèle ou un développeur et enregistrés par un attaquant avant adoption.</li>
+</ul>
+</li>
+<li>
+<p>Parce que certains paquets (compilateurs natifs, binaires précompilés) ont besoin d'un script de construction.</p>
+<ul>
+<li>On les autorise explicitement un par un (par exemple via <code>onlyBuiltDependencies</code>), avec version épinglée, revue et reconstruction dans un environnement sans secrets.</li>
+</ul>
+</li>
+<li>
+<p>Une gate où seuls les constats certains, nouveaux et actionnables bloquent :</p>
+<ul>
+<li>Le reste est averti et suivi avec un SLA.</li>
+<li>Les équipes n'ont pas besoin de contourner une alerte qu'elles peuvent traiter ou ignorer de façon tracée.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il prouve que le contrôle est <strong>effectif</strong> : si quelqu'un le retire ou l'oublie, le test échoue.</p>
+<ul>
+<li>Un test nominal passe même quand l'autorisation est absente.</li>
+</ul>
+</li>
+<li>
+<p>Parce que la provenance atteste du workflow qui a construit l'artefact, pas de la sûreté du workflow : si <code>pull_request_target</code>, le cache ou les dépendances ont été empoisonnés, la publication est valide et malveillante.</p>
+<ul>
+<li>Il faut contrôler le workflow, l'isolation et le contenu publié.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -3598,14 +3722,58 @@ gh attestation verify &quot;oci://$IMAGE&quot; --repo acme/app
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Un tag est une référence mutable : son propriétaire (ou un attaquant ayant compromis le dépôt ou le jeton de publication) peut le déplacer vers un autre commit. Seul un SHA complet, ou un lockfile vérifié, fige le code exécuté.</li>
-<li><code>pull_request</code> de fork s'exécute sans secrets et avec un jeton en lecture seule ; <code>pull_request_target</code> s'exécute dans le contexte du dépôt de base, avec accès aux secrets et à un jeton potentiellement en écriture, tout en permettant de référencer le code de la PR.</li>
-<li>Il supprime les permissions par défaut du jeton. Il ne suffit pas car il ne contrôle ni les actions tierces, ni le code exécuté, ni les événements, ni les runners, ni les caches, ni les secrets d'environnement.</li>
-<li>Une PR ou un événement non fiable conduit à exécuter du code attaquant dans un contexte privilégié. Variantes : <code>workflow_run</code> qui télécharge et exécute un artefact de PR ; <code>issue_comment</code> qui exécute le contenu d'un commentaire ; <code>pull_request_target</code> qui installe les dépendances de la PR sans checkout explicite ; script de build modifié par la PR appelé par la release.</li>
-<li>Parce que le contenu du cache est réinjecté dans le job de confiance (modules, binaires, fichiers de config) et peut être exécuté ou chargé sans vérification. Le cache doit être traité comme une entrée non fiable.</li>
-<li><code>job_workflow_ref</code> restreint l'usage du rôle aux workflows d'un dépôt central, ce qui empêche un autre workflow ou dépôt d'assumer le rôle. Le <code>sub</code> immuable (identifiants numériques du propriétaire et du dépôt) empêche qu'un renommage ou transfert de dépôt réutilise une politique existante ; il faut mettre à jour les politiques et vérifier le format pour les dépôts anciens.</li>
-<li>Parce que l'attestation prouve l'origine (workflow, commit, inputs) mais pas l'absence de code malveillant dans les entrées : dépendances compromises, cache empoisonné, script de build détourné produisent une attestation valide. Il faut vérifier le contenu (SBOM, scan, revue du diff), la politique du workflow et l'identité du signataire.</li>
-<li>Pour que le code de build non fiable n'ait pas accès aux identités de publication et que le job de publication n'exécute pas de code arbitraire. L'artefact qui les relie reste une donnée non fiable : scannez-le avant publication, transportez-le dans une frontière de confiance, référencez-le par digest et vérifiez sa signature/provenance.</li>
+<li>
+<p>Un tag est une référence mutable : son propriétaire (ou un attaquant ayant compromis le dépôt ou le jeton de publication) peut le déplacer vers un autre commit.</p>
+<ul>
+<li>Seul un SHA complet, ou un lockfile vérifié, fige le code exécuté.</li>
+</ul>
+</li>
+<li>
+<p><code>pull_request</code> de fork s'exécute sans secrets et avec un jeton en lecture seule :</p>
+<ul>
+<li><code>pull_request_target</code> s'exécute dans le contexte du dépôt de base, avec accès aux secrets et à un jeton potentiellement en écriture, tout en permettant de référencer le code de la PR.</li>
+</ul>
+</li>
+<li>
+<p>Il supprime les permissions par défaut du jeton.</p>
+<ul>
+<li>Il ne suffit pas car il ne contrôle ni les actions tierces, ni le code exécuté, ni les événements, ni les runners, ni les caches, ni les secrets d'environnement.</li>
+</ul>
+</li>
+<li>
+<p>Une PR ou un événement non fiable conduit à exécuter du code attaquant dans un contexte privilégié.</p>
+<ul>
+<li>Variantes : <code>workflow_run</code> qui télécharge et exécute un artefact de PR</li>
+<li><code>issue_comment</code> qui exécute le contenu d'un commentaire</li>
+<li><code>pull_request_target</code> qui installe les dépendances de la PR sans checkout explicite</li>
+<li>Script de build modifié par la PR appelé par la release.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le contenu du cache est réinjecté dans le job de confiance (modules, binaires, fichiers de config) et peut être exécuté ou chargé sans vérification.</p>
+<ul>
+<li>Le cache doit être traité comme une entrée non fiable.</li>
+</ul>
+</li>
+<li>
+<p><code>job_workflow_ref</code> restreint l'usage du rôle aux workflows d'un dépôt central, ce qui empêche un autre workflow ou dépôt d'assumer le rôle.</p>
+<ul>
+<li>Le <code>sub</code> immuable (identifiants numériques du propriétaire et du dépôt) empêche qu'un renommage ou transfert de dépôt réutilise une politique existante</li>
+<li>Il faut mettre à jour les politiques et vérifier le format pour les dépôts anciens.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'attestation prouve l'origine (workflow, commit, inputs) mais pas l'absence de code malveillant dans les entrées : dépendances compromises, cache empoisonné, script de build détourné produisent une attestation valide.</p>
+<ul>
+<li>Il faut vérifier le contenu (SBOM, scan, revue du diff), la politique du workflow et l'identité du signataire.</li>
+</ul>
+</li>
+<li>
+<p>Pour que le code de build non fiable n'ait pas accès aux identités de publication et que le job de publication n'exécute pas de code arbitraire.</p>
+<ul>
+<li>L'artefact qui les relie reste une donnée non fiable : scannez-le avant publication, transportez-le dans une frontière de confiance, référencez-le par digest et vérifiez sa signature/provenance.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -4213,14 +4381,58 @@ spec:
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Le SBOM décrit la composition ; la provenance décrit l'origine et le processus de construction ; la signature prouve l'émission/approbation par une identité ; l'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan ; le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.</li>
-<li>Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.</li>
-<li>Que la vulnérabilité n'affecte pas le produit. Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible ; il faut lier le VEX au digest, documenter la méthode et le maintenir.</li>
-<li>L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build. L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build. L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.</li>
-<li>Parce que l'attestation prouve le processus, pas la propreté du code. Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné ; aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).</li>
-<li>Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée. Il faut fixer <code>--certificate-identity</code> (ou une regex précise) et <code>--certificate-oidc-issuer</code>, ou vérifier une clé publique explicitement approuvée.</li>
-<li>Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé. On vérifie et déploie par digest (<code>image@sha256:...</code>), ce qui lie la vérification et l'exécution au même artefact.</li>
-<li>L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027. Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes ; attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.</li>
+<li>
+<p>Le SBOM décrit la composition :</p>
+<ul>
+<li>La provenance décrit l'origine et le processus de construction</li>
+<li>La signature prouve l'émission/approbation par une identité</li>
+<li>L'attestation est une déclaration signée qui peut contenir provenance, SBOM, VEX ou scan</li>
+<li>Le VEX exprime le statut d'exploitabilité d'une vulnérabilité pour un produit.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'image livrée contient les paquets OS, les dépendances installées, les fichiers ajoutés par les couches et l'image de base, alors qu'un SBOM de dépôt ne voit que les manifestes et peut rater des composants réellement exposés.</p>
+</li>
+<li>
+<p>Que la vulnérabilité n'affecte pas le produit.</p>
+<ul>
+<li>Preuves : composant absent, code vulnérable non compilé, fonction non appelée (atteignabilité), configuration non exploitable, test reproductible</li>
+<li>Il faut lier le VEX au digest, documenter la méthode et le maintenir.</li>
+</ul>
+</li>
+<li>
+<p>L2 : provenance signée par une plateforme hébergée, protège contre l'altération après le build.</p>
+<ul>
+<li>L3 : plateforme durcie, isolation entre builds, clé de signature inaccessible au build.</li>
+<li>L3 ne garantit pas que le code source est sain, que les dépendances sont propres, ni que le workflow n'exécute pas du code non fiable.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'attestation prouve le processus, pas la propreté du code.</p>
+<ul>
+<li>Mécanismes : exécution de code de PR dans un workflow privilégié (pwn request), cache empoisonné</li>
+<li>Aussi jeton volé, dépendance malveillante, charge utile téléchargée à l'exécution (IPFS).</li>
+</ul>
+</li>
+<li>
+<p>Parce que n'importe quelle identité Sigstore publique pourrait signer une image et être acceptée.</p>
+<ul>
+<li>Il faut fixer <code>--certificate-identity</code> (ou une regex précise) et <code>--certificate-oidc-issuer</code>, ou vérifier une clé publique explicitement approuvée.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un tag est mutable : il peut pointer vers un autre digest, non signé.</p>
+<ul>
+<li>On vérifie et déploie par digest (<code>image@sha256:...</code>), ce qui lie la vérification et l'exécution au même artefact.</li>
+</ul>
+</li>
+<li>
+<p>L'EO 14412 demande une visibilité sur les algorithmes et actifs cryptographiques (CBOM) pour mars 2027.</p>
+<ul>
+<li>Un inventaire partiel mais à jour permet déjà de prioriser la migration post-quantique et de détecter les usages non conformes</li>
+<li>Attendre l'exhaustivité repousse la réduction du risque et laisse des actifs inconnus.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -4935,14 +5147,56 @@ kubectl logs -n falco -l app.kubernetes.io/name=falco -c falco --tail=50 | grep 
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation. Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.</li>
-<li><code>privileged</code> n'impose aucune restriction ; <code>baseline</code> interdit les capacités dangereuses, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, conteneurs privilégiés et quelques champs ; <code>restricted</code> ajoute <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>, etc.</li>
-<li>Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques ; c'est une escalade horizontale et verticale.</li>
-<li>Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants ; et un SA sans droits reste utile pour découvrir l'API si le montage est activé. Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.</li>
-<li>Le mode <code>Enforce</code>, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.</li>
-<li>Parce que l'application des NetworkPolicy dépend du CNI ; certains CNI ignorent ces objets. Il faut un CNI qui les supporte et vérifier par un test réel.</li>
-<li>Avantage : signal simple et à faible bruit pour détecter un shell interactif. Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (<code>sh -c</code>), un <code>exec</code> sans TTY ; les équipes utilisent <code>kubectl exec</code> en exploitation, d'où le bruit ; il faut corréler avec l'audit et le comportement.</li>
-<li>Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair. Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.</li>
+<li>
+<p>Elle supprime shell, gestionnaires de paquets et outils inutiles, ce qui réduit les CVE et les actions post-exploitation.</p>
+<ul>
+<li>Elle ne protège pas contre un binaire applicatif vulnérable, une faille du noyau, une identité trop permissive, un volume sensible monté ou une erreur de configuration.</li>
+</ul>
+</li>
+<li>
+<p><code>privileged</code> n'impose aucune restriction :</p>
+<ul>
+<li><code>baseline</code> interdit les capacités dangereuses, <code>hostPath</code>, <code>hostNetwork</code>, <code>hostPID</code>, conteneurs privilégiés et quelques champs</li>
+<li><code>restricted</code> ajoute <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ["ALL"]</code>, <code>seccompProfile: RuntimeDefault</code>, etc.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'il peut créer un Pod qui monte n'importe quel ServiceAccount du namespace (ou un volume de secrets) et obtenir ainsi ses droits, voire s'exécuter sur un nœud selon les politiques</p>
+<ul>
+<li>C'est une escalade horizontale et verticale.</li>
+</ul>
+</li>
+<li>
+<p>Parce que l'application peut avoir besoin d'un jeton, qu'un jeton projeté peut être monté explicitement, ou qu'un autre volume (secret, configuration) contient des identifiants</p>
+<ul>
+<li>Et un SA sans droits reste utile pour découvrir l'API si le montage est activé.</li>
+<li>Le contrôle principal est le RBAC minimal et l'absence de secrets inutiles.</li>
+</ul>
+</li>
+<li>
+<p>Le mode <code>Enforce</code>, la couverture exacte des namespaces/workloads, la vérification du digest, l'accès du webhook au registre, la politique d'identité (keyless ou clés), la vérification des attestations de provenance, et des tests positifs et négatifs.</p>
+</li>
+<li>
+<p>Parce que l'application des NetworkPolicy dépend du CNI :</p>
+<ul>
+<li>Certains CNI ignorent ces objets.</li>
+<li>Il faut un CNI qui les supporte et vérifier par un test réel.</li>
+</ul>
+</li>
+<li>
+<p>Avantage : signal simple et à faible bruit pour détecter un shell interactif.</p>
+<ul>
+<li>Limites : un attaquant peut utiliser un binaire sans shell, un shell non interactif (<code>sh -c</code>), un <code>exec</code> sans TTY</li>
+<li>Les équipes utilisent <code>kubectl exec</code> en exploitation, d'où le bruit</li>
+<li>Il faut corréler avec l'audit et le comportement.</li>
+</ul>
+</li>
+<li>
+<p>Sans chiffrement KMS, un accès à etcd (ou à une sauvegarde) expose tous les Secrets en clair.</p>
+<ul>
+<li>Les sauvegardes contiennent l'ensemble de l'état du cluster et doivent être chiffrées, contrôlées, testées et conservées comme des données de production.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -5566,14 +5820,57 @@ jobs:
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés ; une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies. Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.</li>
-<li>Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées). L'artefact de plan relu et évalué par les politiques doit être celui appliqué.</li>
-<li>Le scanner couvre un large catalogue de mauvaises configurations connues ; la politique exprime les règles et exceptions propres à l'organisation. Le scanner apporte la couverture, la politique la décision et la traçabilité.</li>
-<li>Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion). Protéger l'audit par IAM locale ne résiste pas à un admin compromis.</li>
-<li>Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques. Elle ne remplace pas le moindre privilège.</li>
-<li>SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud. Risque : un sélecteur trop large (par exemple <code>unix:uid:0</code>) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources ; l'attestation doit être spécifique et testée.</li>
-<li>Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique. Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.</li>
-<li>Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie. L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.</li>
+<li>
+<p>L'état contient l'inventaire détaillé, les attributs, les sorties et parfois des mots de passe/clés :</p>
+<ul>
+<li>Une altération ou une fuite permet de cartographier l'infrastructure, d'usurper des ressources ou de perturber les applies.</li>
+<li>Il doit être chiffré, verrouillé, journalisé, sauvegardé et accessible à un nombre restreint d'identités.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un plan régénéré au moment de l'apply peut inclure des changements non relus (nouvelles valeurs, ressources modifiées entre-temps, variables changées).</p>
+<ul>
+<li>L'artefact de plan relu et évalué par les politiques doit être celui appliqué.</li>
+</ul>
+</li>
+<li>
+<p>Le scanner couvre un large catalogue de mauvaises configurations connues :</p>
+<ul>
+<li>La politique exprime les règles et exceptions propres à l'organisation.</li>
+<li>Le scanner apporte la couverture, la politique la décision et la traçabilité.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'elles s'appliquent au niveau de l'organisation et priment sur les politiques IAM locales : même un administrateur du compte membre ne peut pas les contourner (sous réserve des rôles de service et du compte de gestion).</p>
+<ul>
+<li>Protéger l'audit par IAM locale ne résiste pas à un admin compromis.</li>
+</ul>
+</li>
+<li>
+<p>Une limite maximale de permissions attachée à une identité : elle plafonne ce que les politiques IAM peuvent accorder, ce qui empêche une escalade accidentelle ou malveillante par ajout de politiques.</p>
+<ul>
+<li>Elle ne remplace pas le moindre privilège.</li>
+</ul>
+</li>
+<li>
+<p>SPIFFE définit des identités de charge de travail (URI) et SPIRE délivre des certificats de courte durée après attestation du processus/nœud.</p>
+<ul>
+<li>Risque : un sélecteur trop large (par exemple <code>unix:uid:0</code>) permet à tout processus root d'obtenir l'identité d'un autre service et d'accéder à ses ressources</li>
+<li>L'attestation doit être spécifique et testée.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un adversaire peut capturer aujourd'hui du trafic ou des sauvegardes chiffrées et les déchiffrer plus tard avec un ordinateur quantique.</p>
+<ul>
+<li>Prioriser les données à longue durée de vie (santé, secrets, PI, journaux, sauvegardes) et les systèmes dont le matériel/firmware a un cycle de vie long.</li>
+</ul>
+</li>
+<li>
+<p>Un CBOM minimal contient les actifs cryptographiques (algorithmes, clés, certificats, protocoles), leur emplacement, leur propriétaire, leur usage et des métadonnées de cycle de vie.</p>
+<ul>
+<li>L'échéance impose de savoir où et comment la cryptographie est utilisée pour migrer, acheter, qualifier et prouver : c'est un travail d'inventaire, d'automatisation et de gouvernance, pas un formulaire.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -6083,14 +6380,54 @@ sigma convert -t sentinel rules/package_publish_outside_release.yml | head -30
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) ; chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même <code>run_id</code>, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.</li>
-<li>Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces. Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.</li>
-<li>Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts). On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.</li>
-<li>Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée ; l'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration. Il faut révoquer les sessions dérivées et les secrets exposés.</li>
-<li>Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications. Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.</li>
-<li>Le délai de 4 h court à partir de la <strong>classification</strong> de l'incident comme majeur ; le délai de 24 h court à partir de la <strong>connaissance</strong> de l'incident. La notification initiale doit intervenir au plus tard au premier des deux termes.</li>
-<li>Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.</li>
-<li>Parce qu'un tabletop sans actions datées ne change rien ; les actions transforment les constats en améliorations mesurables. Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.</li>
+<li>
+<p>Parce que l'attaque se déroule en plusieurs étapes et systèmes (PR, cache, release, publication, consommation) :</p>
+<ul>
+<li>Chaque source ne voit qu'un fragment, et sans corrélation (même acteur, même <code>run_id</code>, même dépôt, même fenêtre temporelle) on ne reconstitue pas la chaîne ni l'ampleur.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'un administrateur compromis ou un attaquant avec les mêmes droits pourrait supprimer ou altérer les journaux pour effacer ses traces.</p>
+<ul>
+<li>Le stockage doit être en écriture seule, avec verrouillage d'objet et rétention conforme, dans un périmètre d'identité séparé.</li>
+</ul>
+</li>
+<li>
+<p>Isoler (désactiver workflows/runner), révoquer (identités et sessions dérivées), préserver (logs, mémoire, disque, artefacts).</p>
+<ul>
+<li>On isole pour arrêter la propagation, on révoque pour invalider ce que l'attaquant peut déjà faire, on préserve pour pouvoir enquêter et prouver.</li>
+</ul>
+</li>
+<li>
+<p>Parce que le jeton permet d'obtenir une session cloud ou un jeton de publication de plus longue durée :</p>
+<ul>
+<li>L'attaquant peut exfiltrer des secrets, créer des identités ou publier avant l'expiration.</li>
+<li>Il faut révoquer les sessions dérivées et les secrets exposés.</li>
+</ul>
+</li>
+<li>
+<p>Un playbook est un mode opératoire court, testé, orienté action, avec rôles, commandes, critères de décision, preuves et notifications.</p>
+<ul>
+<li>Il ne remplace ni les obligations légales ni la stratégie de continuité, mais il les rend exécutables sous stress.</li>
+</ul>
+</li>
+<li>
+<p>Le délai de 4 h court à partir de la <strong>classification</strong> de l'incident comme majeur :</p>
+<ul>
+<li>Le délai de 24 h court à partir de la <strong>connaissance</strong> de l'incident.</li>
+<li>La notification initiale doit intervenir au plus tard au premier des deux termes.</li>
+</ul>
+</li>
+<li>
+<p>Pour le CRA : alerte précoce sous 24 h, notification sous 72 h, puis rapport final sous 14 jours après correctif/mitigation disponible pour une vulnérabilité exploitée, ou sous 1 mois pour un incident grave.</p>
+</li>
+<li>
+<p>Parce qu'un tabletop sans actions datées ne change rien :</p>
+<ul>
+<li>Les actions transforment les constats en améliorations mesurables.</li>
+<li>Les cas négatifs vérifient que la règle ne déclenche pas sur des activités légitimes, ce qui préserve la confiance dans les alertes et évite la fatigue.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -6887,14 +7224,58 @@ Mettre un LLM derrière une API et considérer qu'il suffit de « filtrer les pr
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un filtre est probabiliste et contournable (paraphrase, encodage, autre langue, injection indirecte) et que le modèle n'est pas un composant de sécurité fiable. Les contrôles efficaces sont déterministes : pas de droits, outils bornés, approbations, validation des sorties.</li>
-<li>Accès à des données privées + traitement de contenu non fiable + capacité de communication sortante. On en supprime au moins une : cloisonner les données, ne pas mélanger données privées et contenu externe dans un même contexte, restreindre l'egress, supprimer les outils d'exfiltration.</li>
-<li>Le Top 10 LLM 2025 couvre les risques des applications LLM (prompt injection, divulgation, supply chain, etc.) ; l'Agentic Top 10 2026 couvre les risques propres aux agents autonomes multi-étapes (détournement d'objectif, abus d'outils, identité, chaîne d'agents, mémoire, communication inter-agents, défaillances en cascade, confiance humaine, agents dévoyés).</li>
-<li>Parce que le jeton utilisateur donne accès à tout ce que l'utilisateur peut faire, y compris hors de la tâche de l'agent, et qu'un agent compromis ou manipulé exfiltrerait ce jeton. Une identité propre, à durée courte et avec des scopes par outil, limite l'impact et permet d'auditer.</li>
-<li>C'est le composant qui, entre le modèle et les outils, valide l'appel (nom, arguments, portée) et décide d'autoriser, refuser ou demander une approbation. Les identifiants doivent être émis et utilisés côté serveur pour que le modèle (ou une injection dans son contexte) ne puisse pas les lire ou les exfiltrer.</li>
-<li>Chaîne d'approvisionnement (serveurs malveillants), empoisonnement/rug pull des descriptions d'outils, confusion de rôle (<em>confused deputy</em>) et passthrough de jetons, injection par les résultats, écriture non contrôlée. Contrôles : inventaire/allowlist, épinglage et hash, revue du code, exécution isolée, OAuth avec audience, scopes minimaux, pas de passthrough, journalisation des descriptions et des appels.</li>
-<li>Parce que <code>pickle</code> peut exécuter du code arbitraire au chargement, tandis que <code>safetensors</code> est un format de tenseurs sans exécution de code. Il faut aussi vérifier la source, la révision, le hash/signature, la licence, scanner les archives et les scripts de chargement, et tester le modèle avant utilisation.</li>
-<li>Annexe III (systèmes à haut risque) : 2 décembre 2027 ; annexe I (produits réglementés) : 2 août 2028 ; marquage des contenus synthétiques des systèmes déjà sur le marché avant le 2 août 2026 : 2 décembre 2026 ; nouvelles interdictions au 2 décembre 2026 ; GPAI déjà applicable depuis le 2 août 2025 ; application générale et transparence de l'article 50 depuis le 2 août 2026.</li>
+<li>
+<p>Parce qu'un filtre est probabiliste et contournable (paraphrase, encodage, autre langue, injection indirecte) et que le modèle n'est pas un composant de sécurité fiable.</p>
+<ul>
+<li>Les contrôles efficaces sont déterministes : pas de droits, outils bornés, approbations, validation des sorties.</li>
+</ul>
+</li>
+<li>
+<p>Accès à des données privées + traitement de contenu non fiable + capacité de communication sortante.</p>
+<ul>
+<li>On en supprime au moins une : cloisonner les données, ne pas mélanger données privées et contenu externe dans un même contexte, restreindre l'egress, supprimer les outils d'exfiltration.</li>
+</ul>
+</li>
+<li>
+<p>Le Top 10 LLM 2025 couvre les risques des applications LLM (prompt injection, divulgation, supply chain, etc.) :</p>
+<ul>
+<li>L'Agentic Top 10 2026 couvre les risques propres aux agents autonomes multi-étapes (détournement d'objectif, abus d'outils, identité, chaîne d'agents, mémoire, communication inter-agents, défaillances en cascade, confiance humaine, agents dévoyés).</li>
+</ul>
+</li>
+<li>
+<p>Parce que le jeton utilisateur donne accès à tout ce que l'utilisateur peut faire, y compris hors de la tâche de l'agent, et qu'un agent compromis ou manipulé exfiltrerait ce jeton.</p>
+<ul>
+<li>Une identité propre, à durée courte et avec des scopes par outil, limite l'impact et permet d'auditer.</li>
+</ul>
+</li>
+<li>
+<p>C'est le composant qui, entre le modèle et les outils, valide l'appel (nom, arguments, portée) et décide d'autoriser, refuser ou demander une approbation.</p>
+<ul>
+<li>Les identifiants doivent être émis et utilisés côté serveur pour que le modèle (ou une injection dans son contexte) ne puisse pas les lire ou les exfiltrer.</li>
+</ul>
+</li>
+<li>
+<p>Chaîne d'approvisionnement (serveurs malveillants), empoisonnement/rug pull des descriptions d'outils, confusion de rôle (<em>confused deputy</em>) et passthrough de jetons, injection par les résultats, écriture non contrôlée.</p>
+<ul>
+<li>Contrôles : inventaire/allowlist, épinglage et hash, revue du code, exécution isolée, OAuth avec audience, scopes minimaux, pas de passthrough, journalisation des descriptions et des appels.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>pickle</code> peut exécuter du code arbitraire au chargement, tandis que <code>safetensors</code> est un format de tenseurs sans exécution de code.</p>
+<ul>
+<li>Il faut aussi vérifier la source, la révision, le hash/signature, la licence, scanner les archives et les scripts de chargement, et tester le modèle avant utilisation.</li>
+</ul>
+</li>
+<li>
+<p>Annexe III (systèmes à haut risque) : 2 décembre 2027 :</p>
+<ul>
+<li>Annexe I (produits réglementés) : 2 août 2028</li>
+<li>Marquage des contenus synthétiques des systèmes déjà sur le marché avant le 2 août 2026 : 2 décembre 2026</li>
+<li>Nouvelles interdictions au 2 décembre 2026</li>
+<li>GPAI déjà applicable depuis le 2 août 2025</li>
+<li>Application générale et transparence de l'article 50 depuis le 2 août 2026.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -7391,14 +7772,52 @@ Un fabricant qui publie un SBOM incomplet ou un VEX <code>not_affected</code> no
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident. L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.</li>
-<li>Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave ; signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.</li>
-<li>NIS2 : 24 h / 72 h / 1 mois (rapport final). CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave). DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.</li>
-<li>Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API). Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.</li>
-<li>Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.</li>
-<li>Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi). La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.</li>
-<li>Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services. Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.</li>
-<li>Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis. Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.</li>
+<li>
+<p>Parce qu'elle privilégie la documentation et les preuves reconstituées au détriment des contrôles réels, crée un programme parallèle coûteux, et ne survit pas à un incident.</p>
+<ul>
+<li>L'ingénierie d'abord produit des contrôles mesurables dont la conformité est un sous-produit démontrable.</li>
+</ul>
+</li>
+<li>
+<p>Alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après correctif/mitigation pour une vulnérabilité activement exploitée ou sous 1 mois pour un incident grave</p>
+<ul>
+<li>Signalement via la plateforme d'ENISA et le CSIRT national, applicable depuis le 11 septembre 2026.</li>
+</ul>
+</li>
+<li>
+<p>NIS2 : 24 h / 72 h / 1 mois (rapport final).</p>
+<ul>
+<li>CRA : 24 h / 72 h / 14 jours (vulnérabilité exploitée corrigée) ou 1 mois (incident grave).</li>
+<li>DORA : notification initiale dans les 4 h après classification et au plus tard 24 h après connaissance, rapport intermédiaire 72 h après l'initiale, rapport final 1 mois après l'intermédiaire.</li>
+</ul>
+</li>
+<li>
+<p>Une preuve native est produite par le contrôle lui-même pendant son exécution (rapport de scan, attestation, journal d'audit, export d'API).</p>
+<ul>
+<li>Elle reflète l'état réel au moment du contrôle, ne peut pas être embellie après coup et coûte beaucoup moins cher à collecter.</li>
+</ul>
+</li>
+<li>
+<p>Pour rendre explicite et temporaire l'acceptation d'un risque : justification, mitigation, approbation nommée, échéance et réexamen empêchent les exceptions de devenir des angles morts permanents.</p>
+</li>
+<li>
+<p>Contact, expiration, langues préférées, URL canonique, politique de divulgation (et éventuellement offre d'emploi).</p>
+<ul>
+<li>La CVD organise la réception, le traitement et la coordination de la publication des vulnérabilités signalées, protège les chercheurs et les utilisateurs, et produit des avis exploitables.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les faits techniques (hébergement, sous-traitants, accès, données, réversibilité, preuves de sécurité, dépendances) sont détenus par les équipes qui exploitent les services.</p>
+<ul>
+<li>Sans elles, le registre est incomplet ou faux, ce qui est pire qu'un registre partiel assumé.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'une sauvegarde peut être corrompue, incomplète, chiffrée avec une clé perdue ou inutilisable dans le délai requis.</p>
+<ul>
+<li>Seule une restauration testée prouve que le RTO/RPO est atteignable et que la procédure fonctionne.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
@@ -7628,14 +8047,59 @@ Dès qu'une métrique devient un objectif, elle est optimisée au détriment du 
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li><em>Leading</em> : pourcentage de builds attestés ou délai d'adoption d'un correctif ; cela permet d'agir avant l'incident. <em>Lagging</em> : temps de correction moyen après incident ou coût des incidents ; cela valide les résultats mais ne se pilote pas au quotidien.</li>
-<li>Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe. Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre. On agrège après avoir mesuré au bon niveau.</li>
-<li>En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture. Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.</li>
-<li>SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux ; Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build. Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.</li>
-<li>Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite. Par exemple : MFA partout, zéro secret statique critique, zéro <code>pull_request_target</code> dangereux, un test de restauration réussi, un test à froid de notification.</li>
-<li>Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données. Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.</li>
-<li>Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse. À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.</li>
-<li>Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience). Les traiter à part crée un programme parallèle coûteux ; les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.</li>
+<li>
+<p><em>Leading</em> : pourcentage de builds attestés ou délai d'adoption d'un correctif :</p>
+<ul>
+<li>Cela permet d'agir avant l'incident.</li>
+<li><em>Lagging</em> : temps de correction moyen après incident ou coût des incidents</li>
+<li>Cela valide les résultats mais ne se pilote pas au quotidien.</li>
+</ul>
+</li>
+<li>
+<p>Parce que les actions se jouent au niveau du dépôt, du service ou de l'équipe.</p>
+<ul>
+<li>Un chiffre global masque les écarts, ne dit pas qui doit agir et peut être amélioré par le hasard d'un périmètre.</li>
+<li>On agrège après avoir mesuré au bon niveau.</li>
+</ul>
+</li>
+<li>
+<p>En faisant de la métrique un objectif, on optimise le chiffre au lieu du but : fermer des faux positifs, verrouiller sans vérifier, gonfler la couverture.</p>
+<ul>
+<li>Il faut publier le contexte, compléter par des échantillons qualitatifs et éviter les classements punitifs.</li>
+</ul>
+</li>
+<li>
+<p>SAMM/DSOMM évaluent l'organisation et les pratiques (processus, gouvernance, activités) avec des preuves et des niveaux :</p>
+<ul>
+<li>Scorecard et SLSA évaluent des propriétés techniques observables d'un dépôt ou d'un build.</li>
+<li>Les deux se complètent : le référentiel donne le cap, les signaux techniques donnent l'état vérifiable.</li>
+</ul>
+</li>
+<li>
+<p>Objectif de risque, actions concrètes avec propriétaires et échéances, dépendances, preuves de sortie et indicateurs de réussite.</p>
+<ul>
+<li>Par exemple : MFA partout, zéro secret statique critique, zéro <code>pull_request_target</code> dangereux, un test de restauration réussi, un test à froid de notification.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'on ne peut pas migrer ce qu'on ne connaît pas : algorithmes, bibliothèques, certificats, protocoles, endroits où la crypto est utilisée, durée de vie des données.</p>
+<ul>
+<li>Le CBOM permet de prioriser les flux exposés et longs, d'évaluer l'agilité et de planifier sans casser.</li>
+</ul>
+</li>
+<li>
+<p>Les équipes contournent les contrôles, cachent les incidents, ne demandent plus d'aide, les exceptions explosent et les tickets de sécurité restent sans réponse.</p>
+<ul>
+<li>À l'inverse d'un partenaire : le golden path est utilisé, les équipes viennent consulter avant de déployer, les incidents sont signalés tôt.</li>
+</ul>
+</li>
+<li>
+<p>Parce qu'elles convergent vers les mêmes contrôles (inventaire, vulnérabilités, preuves, notification, résilience).</p>
+<ul>
+<li>Les traiter à part crée un programme parallèle coûteux</li>
+<li>Les intégrer produit des preuves réutilisables pour plusieurs cadres et évite les surprises d'audit.</li>
+</ul>
+</li>
 </ol>
 <h2 id="117-examen-final">11.7 Examen final</h2>
 <p><strong>Consignes</strong> : 1 h 30, sans documents pour les QCM, notes autorisées pour les deux études de cas. QCM : une seule bonne réponse par question (2 points). Études de cas : 25 points chacune. Total 100 points ; seuil de réussite indicatif : 70/100. Les corrigés détaillés sont en <strong>annexe G</strong>.</p>

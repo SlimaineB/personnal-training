@@ -331,6 +331,23 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="les-bases-de-rust-premiers-pas.html">Les bases de Rust — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-rust-premiers-pas.html#r1-comment-rust-sexecute">R.1 Comment Rust s&#x27;exécute</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r2-variables-types-et-mutabilite">R.2 Variables, types et mutabilité</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r3-fonctions-conditions-et-boucles">R.3 Fonctions, conditions et boucles</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r4-ownership-et-emprunts-premier-contact">R.4 Ownership et emprunts : premier contact</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r5-structures-enumerations-et-pattern-matching">R.5 Structures, énumérations et pattern matching</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r6-collections-et-iterateurs">R.6 Collections et itérateurs</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r7-modules-cargo-et-dependances">R.7 Modules, Cargo et dépendances</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r8-gestion-des-erreurs-option-et-result">R.8 Gestion des erreurs : Option et Result</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r9-outils-quotidiens">R.9 Outils quotidiens</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r10-pieges-frequents-et-bonnes-habitudes">R.10 Pièges fréquents et bonnes habitudes</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r11-exercices-guides">R.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r12-corriges-des-exercices">R.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-rust-premiers-pas.html#r13-ou-continuer">R.13 Où continuer</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Ownership, borrowing, lifetimes</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -506,7 +523,15 @@ pub fn tokenize(input: &amp;str) -&gt; Result&lt;Vec&lt;Spanned&lt;'_&gt;&gt;, P
 <li>Erreurs avec position, sans panique : caractère inattendu, chaîne non terminée, entrée vide, nombre invalide (selon le lexer), profondeur/anomalies.</li>
 <li>Tests : cas normaux, entrée vide, token en fin de flux, ponctuation adjacente, Unicode, chaîne avec échappement/NUL, très longue entrée (mémoire stable), propriétés (<code>proptest</code>/fuzzing) : pas de panique, positions croissantes et bornées, concaténation des spans cohérente.</li>
 </ul>
-<p><strong>Pièges</strong> : lifetimes trop restrictives sur les helpers (<code>fn skip_ws(s: &amp;str) -&gt; &amp;str</code> pour renvoyer le reste emprunté) ; utilisation de <code>split_whitespace</code> qui perd la ponctuation ; <code>char</code> vs octet ; allouer <code>String</code> dans une boucle chaude ; parser une chaîne avec <code>trim()</code> qui invalide le span. Comparez avec une version naïve pour valider les résultats.</p>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>Lifetimes trop restrictives sur les helpers (<code>fn skip_ws(s: &amp;str) -&gt; &amp;str</code> pour renvoyer le reste emprunté)</li>
+<li>Utilisation de <code>split_whitespace</code> qui perd la ponctuation</li>
+<li><code>char</code> vs octet</li>
+<li>Allouer <code>String</code> dans une boucle chaude</li>
+<li>Parser une chaîne avec <code>trim()</code> qui invalide le span.</li>
+<li>Comparez avec une version naïve pour valider les résultats.</li>
+</ul>
 <h2 id="e2-tp-2-machine-a-etats-typee-et-cli">E.2 TP 2 — Machine à états typée et CLI</h2>
 <p><strong>Attendu</strong> : un automate où les états illégaux ne sont pas représentables, avec transitions explicites et CLI typée (sous-commandes, options validées, erreurs, codes de sortie).</p>
 <pre><code class="language-rust">#[derive(Debug)]
@@ -529,7 +554,10 @@ impl State {
 <li>Erreurs : <code>thiserror</code> pour une bibliothèque, <code>anyhow</code> avec contexte pour le binaire ; ne perdez pas la cause ; ne journalisez pas les secrets.</li>
 <li>Tests : toutes les transitions valides/invalides, séquences, <code>clap</code> avec arguments manquants/invalides (tests d'intégration ou <code>try_parse_from</code>), entrées/sorties de fichiers, codes de sortie ; propriétés : toute séquence d'événements produit un état valide ou une erreur, pas de panique.</li>
 </ul>
-<p><strong>Pièges</strong> : états incohérents (<code>Running</code> avec <code>attempts=0</code>), transitions partielles, mutations avant validation (laissez <code>self</code> être remplacé atomiquement), <code>unwrap</code> sur les arguments, erreurs qui affichent des valeurs sensibles.</p>
+<p><strong>Pièges</strong></p>
+<ul>
+<li>États incohérents (<code>Running</code> avec <code>attempts=0</code>), transitions partielles, mutations avant validation (laissez <code>self</code> être remplacé atomiquement), <code>unwrap</code> sur les arguments, erreurs qui affichent des valeurs sensibles.</li>
+</ul>
 <h2 id="e3-tp-3-pool-de-workers-avec-file-bornee">E.3 TP 3 — Pool de workers avec file bornée</h2>
 <p><strong>Attendu</strong> : un pool de N workers consommant des tâches d'une file <strong>bornée</strong>, avec métriques, arrêt propre et supervision.</p>
 <pre><code class="language-rust">pub struct Job { pub id: u64, /* payload, réponse via oneshot/canal */ }
@@ -543,17 +571,33 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender&lt;Job&gt;, handles: Vec&lt;st
 <li>Gestion des paniques : un worker qui panique doit être détecté (compteur <code>JoinHandle</code>/supervision) ; attrapez les paniques au niveau tâche (<code>catch_unwind</code> si le travail est <code>UnwindSafe</code>, ou isolez le worker) et remplacez-le/alertez plutôt que de laisser le pool silencieusement mort. Ne masquez pas les paniques en production sans log.</li>
 <li>Tests : <code>N</code> tâches de durée variable, file pleine (vérifier backpressure), arrêt pendant le traitement, panique d'une tâche, métriques exactes, pas de deadlock ; stress test avec comptage (chaque tâche produit exactement un résultat), Miri/loom pour les primitives maison.</li>
 </ul>
-<p><strong>Pièges</strong> : file non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, <code>Arc&lt;Mutex&lt;Receiver&gt;&gt;</code> (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.</p>
-<h2 id="e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</h2>
-<p><strong>Attendu</strong> : serveur Tokio avec framing ligne limité (4 Ko), <code>Semaphore</code> de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.</p>
+<p><strong>Pièges</strong></p>
 <ul>
-<li><strong>Lecture</strong> : <code>BufReader::read_until(b'\n', &amp;mut buf)</code> avec borne ; ne pas utiliser <code>lines()</code> sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer <code>\r\n</code>/<code>\n</code> proprement ; gérer UTF-8 invalide (octets) selon le protocole.</li>
+<li>File non bornée (mémoire illimitée), workers qui meurent sur panique sans remplacement, verrou tenu pendant l'exécution d'un job, <code>Arc&lt;Mutex&lt;Receiver&gt;&gt;</code> (sérialise la réception, acceptable mais mesurez-le), deadlock si les workers envoient des résultats dans un canal dont personne ne lit et que ce canal est borné.</li>
+</ul>
+<h2 id="e4-tp-4-serveur-tcp-line-based-avec-limites">E.4 TP 4 — Serveur TCP line-based avec limites</h2>
+<p><strong>Attendu</strong></p>
+<ul>
+<li>
+<p>Serveur Tokio avec framing ligne limité (4 Ko), <code>Semaphore</code> de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.</p>
+</li>
+<li>
+<p><strong>Lecture</strong> : <code>BufReader::read_until(b'\n', &amp;mut buf)</code> avec borne ; ne pas utiliser <code>lines()</code> sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer <code>\r\n</code>/<code>\n</code> proprement ; gérer UTF-8 invalide (octets) selon le protocole.</p>
+</li>
 <li><strong>Écriture</strong> : <code>write_all</code> sous <code>timeout</code> ; un client qui ne lit pas remplit le buffer TCP puis bloque l'écriture → le timeout libère le worker/la tâche. Limiter le budget par connexion et la taille des réponses.</li>
 <li><strong>Connexions</strong> : <code>Semaphore</code> avec <code>acquire_owned().await</code> avant de traiter ; décider si l'acceptation attend un permis (backpressure) ou ferme ; compter actifs/refusés. <code>JoinSet</code>/liste de handles pour attendre les tâches au shutdown.</li>
 <li><strong>Arrêt</strong> : <code>tokio::signal::ctrl_c()</code>/<code>unix::signal(SignalKind::terminate())</code>, <code>CancellationToken</code> ; arrêter d'accepter, annuler les tâches en cours ou les laisser finir avec un délai (<code>timeout</code>), joindre, journaliser le nombre restant.</li>
 <li><strong>Mesures/tests</strong> : client ligne de 1 Mo (rejet, RSS stable), client muet (timeout), client qui ferme brutalement (pas de panique), 200 connexions (limite tenue), SIGTERM (sortie &lt; délai), charge soutenue (RSS/latence). Tests unitaires du framing (plusieurs lignes dans un read, ligne partielle, limite exacte), test d'intégration TCP sur port éphémère.</li>
 </ul>
-<p><strong>Erreurs fréquentes</strong> : bloquer dans une tâche (<code>std::thread::sleep</code>, traitement CPU long, <code>std::io</code> bloquant) ; spawn sans limite ; pas de timeout d'écriture ; compter les octets mais pas la taille de ligne ; oublier <code>shutdown</code> ; annuler une écriture partielle sans politique de reprise.</p>
+<p><strong>Erreurs fréquentes</strong></p>
+<ul>
+<li>Bloquer dans une tâche (<code>std::thread::sleep</code>, traitement CPU long, <code>std::io</code> bloquant)</li>
+<li>Spawn sans limite</li>
+<li>Pas de timeout d'écriture</li>
+<li>Compter les octets mais pas la taille de ligne</li>
+<li>Oublier <code>shutdown</code></li>
+<li>Annuler une écriture partielle sans politique de reprise.</li>
+</ul>
 <h2 id="e5-tp-5-benchmark-et-reduction-des-allocations">E.5 TP 5 — Benchmark et réduction des allocations</h2>
 <p><strong>Attendu</strong> : mesure reproductible avant/après, réduction documentée des allocations, pas de régression de correction.</p>
 <ul>
@@ -606,20 +650,94 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender&lt;Job&gt;, handles: Vec&lt;st
 </tr>
 </tbody>
 </table></div>
-<p><strong>Exemples de constats attendus</strong> : taille de ligne/frame non bornée (DoS mémoire), <code>unwrap</code> sur entrée réseau, <code>Cargo.lock</code> absent ou build CI sans <code>--locked</code>, dépendance critique non maintenue/avec <code>build.rs</code> réseau, secret dans un log ou l'historique git, <code>unsafe</code> sans <code>SAFETY</code>/Miri, tâche Tokio non supervisée, absence de timeout/backpressure, crypto maison ou RNG non cryptographique, désérialisation non bornée, permissions de conteneur excessives, workflow CI <code>pull_request_target</code> avec secrets.</p>
-<p><strong>Ce qui fait échouer l'audit</strong> : rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/<code>unsafe</code>, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.</p>
+<p><strong>Exemples de constats attendus</strong></p>
+<ul>
+<li>Taille de ligne/frame non bornée (DoS mémoire), <code>unwrap</code> sur entrée réseau, <code>Cargo.lock</code> absent ou build CI sans <code>--locked</code>, dépendance critique non maintenue/avec <code>build.rs</code> réseau, secret dans un log ou l'historique git, <code>unsafe</code> sans <code>SAFETY</code>/Miri, tâche Tokio non supervisée, absence de timeout/backpressure, crypto maison ou RNG non cryptographique, désérialisation non bornée, permissions de conteneur excessives, workflow CI <code>pull_request_target</code> avec secrets.</li>
+</ul>
+<p><strong>Ce qui fait échouer l'audit</strong></p>
+<ul>
+<li>Rapport sans commande ni preuve, constats non localisés, absence de revue des dépendances/<code>unsafe</code>, ou conclusion « pas de vulnérabilité trouvée » sans limites méthodologiques.</li>
+</ul>
 <h2 id="e7-corrige-de-lexamen-partie-1">E.7 Corrigé de l'examen — Partie 1</h2>
 <ol>
-<li><strong>Borrow</strong> : <code>w</code> emprunte <code>s</code> (référence immutable) puis <code>s.clear()</code> exige un emprunt mutable alors que <code>w</code> est encore utilisé par <code>println!</code>. Corrections : (a) rendre <code>w</code> possédé (<code>let w = first_word(&amp;s).to_owned();</code>) ou utiliser un index/<code>String</code> ; (b) limiter la portée de <code>w</code>/utiliser <code>w</code> avant <code>clear</code> (<code>let n = first_word(&amp;s).len();</code> puis clear) ou ne pas muter <code>s</code> ; changer la signature en <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> est une bonne pratique mais ne résout pas le conflit d'utilisation.</li>
-<li><strong>Rc/Arc</strong> : <code>Rc</code> incrémente un compteur non atomique, ce qui serait une data race entre threads → <code>!Send</code>/<code>!Sync</code> ; <code>Arc</code> rend le comptage sûr mais <code>Arc&lt;T&gt;</code> ne donne que des références partagées immuables à <code>T</code> ; pour muter, il faut une intériorité mutable (<code>Mutex</code>, <code>RwLock</code>, atomiques) avec ses coûts et règles.</li>
-<li><strong>RwLock</strong> : utile quand lectures concurrentes nombreuses et écritures rares (plusieurs lecteurs simultanés). Pièges : coût des primitives, risque de famine (lecteurs ou écrivain selon politique/OS), poison si un détenteur panique, sous-optimal si écritures fréquentes ou sections courtes ; attention au cache-line bouncing et à l'absence de récursivité.</li>
-<li><strong>Future paresseux</strong> : un <code>async fn</code> construit une machine à états sans l'exécuter ; sans <code>.await</code>/<code>spawn</code>, <code>f</code> est droppé sans progresser. Le compilateur émet un avertissement <code>unused_must_use</code> (le type <code>impl Future</code> est <code>#[must_use]</code>) ; avec <code>let _ = f;</code>, l'avertissement peut disparaître mais rien n'est exécuté.</li>
-<li><strong>Annulation</strong> : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources ; <code>JoinHandle::abort</code> demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans <code>.await</code> continue). Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger ; il faut idempotence, framing, transaction ou terminaison explicite.</li>
-<li><strong>Vec vs futur auto-référencé</strong> : déplacer un <code>Vec</code> ne déplace que le triplet pointeur/capacité/longueur ; le buffer tas reste à la même adresse, donc les éléments ne bougent pas. Un futur <code>async</code> peut contenir des références vers ses propres champs ; le déplacer invaliderait ces références. <code>Pin</code> empêche de déplacer la valeur (pour les types non-<code>Unpin</code>) en n'exposant pas de <code>&amp;mut</code> permettant un move.</li>
-<li><strong>Transmute invalide</strong> : un <code>bool</code> doit valoir 0 ou 1 ; les autres motifs sont des valeurs invalides, et produire une valeur invalide est immédiatement UB même sans la lire. Autres exemples : référence nulle (<code>transmute::&lt;usize, &amp;T&gt;(0)</code>), discriminant d'enum hors variantes, <code>char</code> hors scalaire Unicode (par exemple surrogate <code>0xD800</code>), <code>NonZeroU32</code> à zéro.</li>
-<li><strong><code>build.rs</code></strong> : exécuté à la compilation avec les droits de l'utilisateur/CI, il peut lire des secrets, écrire des fichiers, accéder au réseau, lancer des processus ; une dépendance compromise peut exfiltrer ou altérer le binaire. Mesures : CI éphémère et isolée, pas de secrets exposés aux builds de PR, réseau sortant restreint ou miroir/vendor contrôlé, revue/<code>cargo vet</code> des crates critiques, épinglage, SBOM, absence de <code>pull_request_target</code> dangereux, exécution des builds non fiables dans un conteneur sans privilèges.</li>
-<li><strong>Angles morts de <code>cargo audit</code></strong> : vulnérabilités non encore publiées/inconnues ; bugs logiques, configuration, secrets et permissions ; crates malveillantes ou typosquatting ; <code>unsafe</code>/FFI incorrect ; code soumis à des features non activées ou dépendances de build ; absence de mesures dynamiques (fuzzing, Miri, charge). Il compare aussi un lock à une base, pas le comportement à l'exécution.</li>
-<li><strong>Debug et secrets</strong> : <code>#[derive(Debug)]</code> affiche les champs, qui peuvent finir dans les logs, traces, erreurs ou dumps. Concevez un newtype sans <code>Debug</code> dérivé ou avec une implémentation manuelle redacted (<code>Token(***)</code>), utilisez <code>secrecy</code>/<code>zeroize</code>, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.</li>
+<li>
+<p><strong>Borrow</strong> : <code>w</code> emprunte <code>s</code> (référence immutable) puis <code>s.clear()</code> exige un emprunt mutable alors que <code>w</code> est encore utilisé par <code>println!</code>.</p>
+<ul>
+<li>Corrections : (a) rendre <code>w</code> possédé (<code>let w = first_word(&amp;s).to_owned();</code>) ou utiliser un index/<code>String</code></li>
+<li>(b) limiter la portée de <code>w</code>/utiliser <code>w</code> avant <code>clear</code> (<code>let n = first_word(&amp;s).len();</code> puis clear) ou ne pas muter <code>s</code></li>
+<li>Changer la signature en <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> est une bonne pratique mais ne résout pas le conflit d'utilisation.</li>
+</ul>
+</li>
+<li>
+<p><strong>Rc/Arc</strong> : <code>Rc</code> incrémente un compteur non atomique, ce qui serait une data race entre threads → <code>!Send</code>/<code>!Sync</code> :</p>
+<ul>
+<li><code>Arc</code> rend le comptage sûr mais <code>Arc&lt;T&gt;</code> ne donne que des références partagées immuables à <code>T</code></li>
+<li>Pour muter, il faut une intériorité mutable (<code>Mutex</code>, <code>RwLock</code>, atomiques) avec ses coûts et règles.</li>
+</ul>
+</li>
+<li>
+<p><strong>RwLock</strong> : utile quand lectures concurrentes nombreuses et écritures rares (plusieurs lecteurs simultanés).</p>
+<ul>
+<li>Pièges : coût des primitives, risque de famine (lecteurs ou écrivain selon politique/OS), poison si un détenteur panique, sous-optimal si écritures fréquentes ou sections courtes</li>
+<li>Attention au cache-line bouncing et à l'absence de récursivité.</li>
+</ul>
+</li>
+<li>
+<p><strong>Future paresseux</strong> : un <code>async fn</code> construit une machine à états sans l'exécuter :</p>
+<ul>
+<li>Sans <code>.await</code>/<code>spawn</code>, <code>f</code> est droppé sans progresser.</li>
+<li>Le compilateur émet un avertissement <code>unused_must_use</code> (le type <code>impl Future</code> est <code>#[must_use]</code>)</li>
+<li>Avec <code>let _ = f;</code>, l'avertissement peut disparaître mais rien n'est exécuté.</li>
+</ul>
+</li>
+<li>
+<p><strong>Annulation</strong> : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources :</p>
+<ul>
+<li><code>JoinHandle::abort</code> demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans <code>.await</code> continue).</li>
+<li>Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger</li>
+<li>Il faut idempotence, framing, transaction ou terminaison explicite.</li>
+</ul>
+</li>
+<li>
+<p><strong>Vec vs futur auto-référencé</strong> : déplacer un <code>Vec</code> ne déplace que le triplet pointeur/capacité/longueur :</p>
+<ul>
+<li>Le buffer tas reste à la même adresse, donc les éléments ne bougent pas.</li>
+<li>Un futur <code>async</code> peut contenir des références vers ses propres champs</li>
+<li>Le déplacer invaliderait ces références.</li>
+<li><code>Pin</code> empêche de déplacer la valeur (pour les types non-<code>Unpin</code>) en n'exposant pas de <code>&amp;mut</code> permettant un move.</li>
+</ul>
+</li>
+<li>
+<p><strong>Transmute invalide</strong> : un <code>bool</code> doit valoir 0 ou 1 :</p>
+<ul>
+<li>Les autres motifs sont des valeurs invalides, et produire une valeur invalide est immédiatement UB même sans la lire.</li>
+<li>Autres exemples : référence nulle (<code>transmute::&lt;usize, &amp;T&gt;(0)</code>), discriminant d'enum hors variantes, <code>char</code> hors scalaire Unicode (par exemple surrogate <code>0xD800</code>), <code>NonZeroU32</code> à zéro.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>build.rs</code></strong> : exécuté à la compilation avec les droits de l'utilisateur/CI, il peut lire des secrets, écrire des fichiers, accéder au réseau, lancer des processus</p>
+<ul>
+<li>Une dépendance compromise peut exfiltrer ou altérer le binaire.</li>
+<li>Mesures : CI éphémère et isolée, pas de secrets exposés aux builds de PR, réseau sortant restreint ou miroir/vendor contrôlé, revue/<code>cargo vet</code> des crates critiques, épinglage, SBOM, absence de <code>pull_request_target</code> dangereux, exécution des builds non fiables dans un conteneur sans privilèges.</li>
+</ul>
+</li>
+<li>
+<p><strong>Angles morts de <code>cargo audit</code></strong> : vulnérabilités non encore publiées/inconnues :</p>
+<ul>
+<li>Bugs logiques, configuration, secrets et permissions</li>
+<li>Crates malveillantes ou typosquatting</li>
+<li><code>unsafe</code>/FFI incorrect</li>
+<li>Code soumis à des features non activées ou dépendances de build</li>
+<li>Absence de mesures dynamiques (fuzzing, Miri, charge).</li>
+<li>Il compare aussi un lock à une base, pas le comportement à l'exécution.</li>
+</ul>
+</li>
+<li>
+<p><strong>Debug et secrets</strong> : <code>#[derive(Debug)]</code> affiche les champs, qui peuvent finir dans les logs, traces, erreurs ou dumps.</p>
+<ul>
+<li>Concevez un newtype sans <code>Debug</code> dérivé ou avec une implémentation manuelle redacted (<code>Token(***)</code>), utilisez <code>secrecy</code>/<code>zeroize</code>, ne mettez pas le secret dans les messages d'erreur, et auditez les logs.</li>
+</ul>
+</li>
 </ol>
 <h2 id="e8-corrige-de-lexamen-partie-2">E.8 Corrigé de l'examen — Partie 2</h2>
 <h3 id="e81-cache-et-borrow-checker">E.8.1 Cache et borrow checker</h3>
@@ -664,14 +782,58 @@ pub fn parse_rs(s: &amp;str) -&gt; Result&lt;ResultStruct, ParseError&gt; {
     }
 }
 </code></pre>
-<p>Si C exige une chaîne NUL-terminée, utiliser <code>CString::new(s)</code> (gérer l'erreur d'octet NUL) et passer <code>cstr.as_ptr()</code> avec la longueur appropriée (naissance inclut <code>\0</code>) ; si C peut échouer après avoir partiellement écrit, ne pas lire <code>out</code>. Documenter <code>parse</code> (C ne retient pas <code>s</code>, n'écrit que sur succès, etc.). Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire <code>out</code>), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind ; si le wrapper a de l'<code>unsafe</code> en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.</p>
+<p>Si C exige une chaîne NUL-terminée, utiliser <code>CString::new(s)</code> (gérer l'erreur d'octet NUL) et passer <code>cstr.as_ptr()</code> avec la longueur appropriée (naissance inclut <code>\0</code>)
+- Si C peut échouer après avoir partiellement écrit, ne pas lire <code>out</code>.
+- Documenter <code>parse</code> (C ne retient pas <code>s</code>, n'écrit que sur succès, etc.).
+- Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire <code>out</code>), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind
+- Si le wrapper a de l'<code>unsafe</code> en Rust hors appel C, Miri ne peut pas exécuter l'appel C mais peut tester les helpers purs.</p>
 <h2 id="e9-corrige-de-lexamen-partie-3">E.9 Corrigé de l'examen — Partie 3</h2>
 <h3 id="e91-service-de-parsing">E.9.1 Service de parsing</h3>
-<p><strong>Problèmes</strong> : (1) lignes non bornées → <code>BufReader::lines</code>/read alloue une ligne de 10 Mo (voire infinie) par connexion × N connexions → OOM ; (2) <code>serde_json::Value</code> alloue une arborescence pour chaque message et sans borne de profondeur/taille ; (3) <code>Arc&lt;Mutex&lt;Vec&lt;Message&gt;&gt;&gt;</code> accumule un historique non borné, et le verrou global sérialise/sert de point de contention, voire tenu pendant la sérialisation HTTP ; (4) endpoint qui renvoie l'historique complet = amplification mémoire/réseau, pas de pagination/streaming ; (5) 5 000 connexions sans <code>Semaphore</code> ni limite de tâches ; (6) clients qui ne lisent pas → écritures bloquantes sans timeout, buffers TCP en growth ; (7) <code>unwrap()</code> sur parsing utilisateur → panique, tâche morte, logs de panique, éventuelle indisponibilité ; (8) <code>JoinHandle</code> Tokio ignoré → paniques/annulations non observées, tâches zombies ; (9) pas de backpressure ni métriques de saturation, arrêt non maîtrisé.</p>
-<p><strong>Architecture/correctifs</strong> : framing avec <code>LinesCodec</code>/<code>LengthDelimitedCodec</code> et taille max (par exemple 64 Ko) → rejet/fermeture ; parser en types métier <code>#[derive(Deserialize)]</code> avec limites, parsing dans un pool CPU si nécessaire, pas de <code>Value</code> dans le hot path ; stockage borné (ring buffer/NDJSON sur disque/base) ou stream direct sans historique, ou limite par client avec rejet ; ne pas stocker sous un unique <code>Mutex</code> : acteur avec canal borné, ou stockage par connexion ; endpoint HTTP paginé/streamé avec taille max ; <code>Semaphore</code> de connexions et de requêtes, timeouts lecture/écriture/idle, <code>JoinSet</code> supervisé, limitation de concurrence par client ; gestion d'erreurs <code>Result</code> sans panique, réponse d'erreur et fermeture propre ; métriques (connexions, octets, refus, latence de parse, taille d'historique, saturation), logs structurés sans contenu sensible ; arrêt propre (SIGTERM, drain, annulation). Invariants : mémoire O(connexions × taille max buffer) + stockage borné ; toute entrée invalide produit une erreur, jamais une panique ; aucune tâche non supervisée.</p>
-<p><strong>Tests/mesures</strong> : tests unitaires du framing (ligne partielle, 10 Mo, limite exacte, plusieurs lignes), parsing (JSON malformé, profond, noms inconnus, UTF-8), propriétés/fuzzing (pas de panique, bornes respectées) ; tests d'intégration Tokio (<code>duplex</code>/port éphémère, client lent, 5 000 connexions en environnement de test avec limite attendue, SIGTERM) ; charge réelle avec mémoire RSS bornée, latence p99, débit, refus ; test d'annulation (<code>select!</code>/timeout/abort) ; vérifier logs/métriques et absence de secrets. Comparer avant/après avec un budget mémoire explicite par connexion.</p>
+<p><strong>Problèmes</strong></p>
+<ul>
+<li>(1) lignes non bornées → <code>BufReader::lines</code>/read alloue une ligne de 10 Mo (voire infinie) par connexion × N connexions → OOM</li>
+<li>(2) <code>serde_json::Value</code> alloue une arborescence pour chaque message et sans borne de profondeur/taille</li>
+<li>(3) <code>Arc&lt;Mutex&lt;Vec&lt;Message&gt;&gt;&gt;</code> accumule un historique non borné, et le verrou global sérialise/sert de point de contention, voire tenu pendant la sérialisation HTTP</li>
+<li>(4) endpoint qui renvoie l'historique complet = amplification mémoire/réseau, pas de pagination/streaming</li>
+<li>(5) 5 000 connexions sans <code>Semaphore</code> ni limite de tâches</li>
+<li>(6) clients qui ne lisent pas → écritures bloquantes sans timeout, buffers TCP en growth</li>
+<li>(7) <code>unwrap()</code> sur parsing utilisateur → panique, tâche morte, logs de panique, éventuelle indisponibilité</li>
+<li>(8) <code>JoinHandle</code> Tokio ignoré → paniques/annulations non observées, tâches zombies</li>
+<li>(9) pas de backpressure ni métriques de saturation, arrêt non maîtrisé.</li>
+</ul>
+<p><strong>Architecture/correctifs</strong></p>
+<ul>
+<li>Framing avec <code>LinesCodec</code>/<code>LengthDelimitedCodec</code> et taille max (par exemple 64 Ko) → rejet/fermeture</li>
+<li>Parser en types métier <code>#[derive(Deserialize)]</code> avec limites, parsing dans un pool CPU si nécessaire, pas de <code>Value</code> dans le hot path</li>
+<li>Stockage borné (ring buffer/NDJSON sur disque/base) ou stream direct sans historique, ou limite par client avec rejet</li>
+<li>Ne pas stocker sous un unique <code>Mutex</code> : acteur avec canal borné, ou stockage par connexion</li>
+<li>Endpoint HTTP paginé/streamé avec taille max</li>
+<li><code>Semaphore</code> de connexions et de requêtes, timeouts lecture/écriture/idle, <code>JoinSet</code> supervisé, limitation de concurrence par client</li>
+<li>Gestion d'erreurs <code>Result</code> sans panique, réponse d'erreur et fermeture propre</li>
+<li>Métriques (connexions, octets, refus, latence de parse, taille d'historique, saturation), logs structurés sans contenu sensible</li>
+<li>Arrêt propre (SIGTERM, drain, annulation).</li>
+<li>Invariants : mémoire O(connexions × taille max buffer) + stockage borné</li>
+<li>Toute entrée invalide produit une erreur, jamais une panique</li>
+<li>Aucune tâche non supervisée.</li>
+</ul>
+<p><strong>Tests/mesures</strong></p>
+<ul>
+<li>Tests unitaires du framing (ligne partielle, 10 Mo, limite exacte, plusieurs lignes), parsing (JSON malformé, profond, noms inconnus, UTF-8), propriétés/fuzzing (pas de panique, bornes respectées)</li>
+<li>Tests d'intégration Tokio (<code>duplex</code>/port éphémère, client lent, 5 000 connexions en environnement de test avec limite attendue, SIGTERM)</li>
+<li>Charge réelle avec mémoire RSS bornée, latence p99, débit, refus</li>
+<li>Test d'annulation (<code>select!</code>/timeout/abort)</li>
+<li>Vérifier logs/métriques et absence de secrets.</li>
+<li>Comparer avant/après avec un budget mémoire explicite par connexion.</li>
+</ul>
 <h3 id="e92-crate-fastbuf">E.9.2 Crate <code>fastbuf</code></h3>
-<p><strong>Risques</strong> : (a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer ; (b) <code>into_parts</code> consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction ; (c) panique traversant <code>extern "C"</code> → comportement indéfini/abort (selon version), service interrompu ; (d) <code>from_raw_parts(null, 0)</code> est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison ; (e) <code>build.rs</code> télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.</p>
+<p><strong>Risques</strong></p>
+<ul>
+<li>(a) préconditions non documentées → appelants Rust inventent des contrats, UB (pointeur invalide/alignement/allocateur différent), impossible à auditer</li>
+<li>(b) <code>into_parts</code> consomme mais Drop libère aussi → double free/use-after-free si l'appelant réutilise le pointeur, ou UB à la destruction</li>
+<li>(c) panique traversant <code>extern "C"</code> → comportement indéfini/abort (selon version), service interrompu</li>
+<li>(d) <code>from_raw_parts(null, 0)</code> est UB même avec longueur nulle (pointeur doit être non nul et aligné) — Miri a raison</li>
+<li>(e) <code>build.rs</code> télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.</li>
+</ul>
 <p><strong>Refonte</strong> : préférer un constructeur sûr en Rust (<code>FastBuf::from_vec(Vec&lt;u8&gt;)</code>, <code>from_boxed</code>) et une API FFI explicite :</p>
 <pre><code class="language-rust">#[repr(C)]
 pub struct FastBuf { ptr: NonNull&lt;u8&gt;, len: usize, cap: usize, /* allocateur identifié */ }

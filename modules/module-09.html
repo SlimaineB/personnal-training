@@ -1325,14 +1325,58 @@ Mettre un LLM derrière une API et considérer qu'il suffit de « filtrer les pr
 </ol>
 <p><strong>Éléments de réponse</strong></p>
 <ol>
-<li>Parce qu'un filtre est probabiliste et contournable (paraphrase, encodage, autre langue, injection indirecte) et que le modèle n'est pas un composant de sécurité fiable. Les contrôles efficaces sont déterministes : pas de droits, outils bornés, approbations, validation des sorties.</li>
-<li>Accès à des données privées + traitement de contenu non fiable + capacité de communication sortante. On en supprime au moins une : cloisonner les données, ne pas mélanger données privées et contenu externe dans un même contexte, restreindre l'egress, supprimer les outils d'exfiltration.</li>
-<li>Le Top 10 LLM 2025 couvre les risques des applications LLM (prompt injection, divulgation, supply chain, etc.) ; l'Agentic Top 10 2026 couvre les risques propres aux agents autonomes multi-étapes (détournement d'objectif, abus d'outils, identité, chaîne d'agents, mémoire, communication inter-agents, défaillances en cascade, confiance humaine, agents dévoyés).</li>
-<li>Parce que le jeton utilisateur donne accès à tout ce que l'utilisateur peut faire, y compris hors de la tâche de l'agent, et qu'un agent compromis ou manipulé exfiltrerait ce jeton. Une identité propre, à durée courte et avec des scopes par outil, limite l'impact et permet d'auditer.</li>
-<li>C'est le composant qui, entre le modèle et les outils, valide l'appel (nom, arguments, portée) et décide d'autoriser, refuser ou demander une approbation. Les identifiants doivent être émis et utilisés côté serveur pour que le modèle (ou une injection dans son contexte) ne puisse pas les lire ou les exfiltrer.</li>
-<li>Chaîne d'approvisionnement (serveurs malveillants), empoisonnement/rug pull des descriptions d'outils, confusion de rôle (<em>confused deputy</em>) et passthrough de jetons, injection par les résultats, écriture non contrôlée. Contrôles : inventaire/allowlist, épinglage et hash, revue du code, exécution isolée, OAuth avec audience, scopes minimaux, pas de passthrough, journalisation des descriptions et des appels.</li>
-<li>Parce que <code>pickle</code> peut exécuter du code arbitraire au chargement, tandis que <code>safetensors</code> est un format de tenseurs sans exécution de code. Il faut aussi vérifier la source, la révision, le hash/signature, la licence, scanner les archives et les scripts de chargement, et tester le modèle avant utilisation.</li>
-<li>Annexe III (systèmes à haut risque) : 2 décembre 2027 ; annexe I (produits réglementés) : 2 août 2028 ; marquage des contenus synthétiques des systèmes déjà sur le marché avant le 2 août 2026 : 2 décembre 2026 ; nouvelles interdictions au 2 décembre 2026 ; GPAI déjà applicable depuis le 2 août 2025 ; application générale et transparence de l'article 50 depuis le 2 août 2026.</li>
+<li>
+<p>Parce qu'un filtre est probabiliste et contournable (paraphrase, encodage, autre langue, injection indirecte) et que le modèle n'est pas un composant de sécurité fiable.</p>
+<ul>
+<li>Les contrôles efficaces sont déterministes : pas de droits, outils bornés, approbations, validation des sorties.</li>
+</ul>
+</li>
+<li>
+<p>Accès à des données privées + traitement de contenu non fiable + capacité de communication sortante.</p>
+<ul>
+<li>On en supprime au moins une : cloisonner les données, ne pas mélanger données privées et contenu externe dans un même contexte, restreindre l'egress, supprimer les outils d'exfiltration.</li>
+</ul>
+</li>
+<li>
+<p>Le Top 10 LLM 2025 couvre les risques des applications LLM (prompt injection, divulgation, supply chain, etc.) :</p>
+<ul>
+<li>L'Agentic Top 10 2026 couvre les risques propres aux agents autonomes multi-étapes (détournement d'objectif, abus d'outils, identité, chaîne d'agents, mémoire, communication inter-agents, défaillances en cascade, confiance humaine, agents dévoyés).</li>
+</ul>
+</li>
+<li>
+<p>Parce que le jeton utilisateur donne accès à tout ce que l'utilisateur peut faire, y compris hors de la tâche de l'agent, et qu'un agent compromis ou manipulé exfiltrerait ce jeton.</p>
+<ul>
+<li>Une identité propre, à durée courte et avec des scopes par outil, limite l'impact et permet d'auditer.</li>
+</ul>
+</li>
+<li>
+<p>C'est le composant qui, entre le modèle et les outils, valide l'appel (nom, arguments, portée) et décide d'autoriser, refuser ou demander une approbation.</p>
+<ul>
+<li>Les identifiants doivent être émis et utilisés côté serveur pour que le modèle (ou une injection dans son contexte) ne puisse pas les lire ou les exfiltrer.</li>
+</ul>
+</li>
+<li>
+<p>Chaîne d'approvisionnement (serveurs malveillants), empoisonnement/rug pull des descriptions d'outils, confusion de rôle (<em>confused deputy</em>) et passthrough de jetons, injection par les résultats, écriture non contrôlée.</p>
+<ul>
+<li>Contrôles : inventaire/allowlist, épinglage et hash, revue du code, exécution isolée, OAuth avec audience, scopes minimaux, pas de passthrough, journalisation des descriptions et des appels.</li>
+</ul>
+</li>
+<li>
+<p>Parce que <code>pickle</code> peut exécuter du code arbitraire au chargement, tandis que <code>safetensors</code> est un format de tenseurs sans exécution de code.</p>
+<ul>
+<li>Il faut aussi vérifier la source, la révision, le hash/signature, la licence, scanner les archives et les scripts de chargement, et tester le modèle avant utilisation.</li>
+</ul>
+</li>
+<li>
+<p>Annexe III (systèmes à haut risque) : 2 décembre 2027 :</p>
+<ul>
+<li>Annexe I (produits réglementés) : 2 août 2028</li>
+<li>Marquage des contenus synthétiques des systèmes déjà sur le marché avant le 2 août 2026 : 2 décembre 2026</li>
+<li>Nouvelles interdictions au 2 décembre 2026</li>
+<li>GPAI déjà applicable depuis le 2 août 2025</li>
+<li>Application générale et transparence de l'article 50 depuis le 2 août 2026.</li>
+</ul>
+</li>
 </ol>
 <blockquote>
 <p><strong>À retenir</strong>
