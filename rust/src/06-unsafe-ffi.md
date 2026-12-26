@@ -12,6 +12,38 @@
 
 ## 6.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : maîtriser ownership, emprunts, `Result`, `Box` et les bases de la compilation Rust (modules 1 à 5). Savoir lire une signature C et comprendre ce qu'est une ABI aide, mais les conventions essentielles sont rappelées.
+
+Avant d'écrire `unsafe`, fixez ces mots :
+
+- **Comportement indéfini (UB)** : situation où le programme n'a plus de sémantique garantie (accès hors bornes, lecture non initialisée, aliasing invalide, panique à travers une ABI C). Les symptômes peuvent apparaître très loin de la faute.
+- **Invariant de sûreté** : condition que le code sûr attend et que le code `unsafe` doit garantir (pointeur valide, aligné, initialisé, durée de vie suffisante, unicité d'emprunt).
+- **Bloc `unsafe`** : autorise une opération que le compilateur ne peut pas vérifier, sans désactiver le borrow checker ni le vérificateur de types.
+- **Pointeur brut / provenance** : `*const T` ou `*mut T` porte une adresse et l'allocation d'origine ; il peut être nul ou invalide et ne se déréférence que sous contrat.
+- **`MaybeUninit<T>`** : emplacement mémoire non initialisé ; on ne peut lire `T` qu'après l'avoir entièrement initialisé, surtout pour les types à niches.
+- **`ManuallyDrop<T>` / `mem::forget`** : empêchent le destructeur automatique ; utiles pour transférer la propriété à une API externe, dangereux si l'on oublie de libérer ou si l'on libère deux fois.
+- **`Pin` / `Unpin`** : `Pin` garantit qu'une valeur auto-référencée ne bouge plus ; `Unpin` indique qu'un type peut être déplacé sans casser ses références internes.
+- **ABI / `#[repr(C)]`** : convention d'appel et disposition des types à la frontière avec C. Les types Rust comme `String` ou `Vec` ne sont pas compatibles tels quels.
+- **`CString` / `CStr`** : chaîne C terminée par un octet nul ; `CString` possède, `CStr` emprunte une vue.
+- **Callback / `user_data`** : fonction `extern "C"` appelée par C, qui reçoit un pointeur opaque vers l'état Rust ; une panique ne doit jamais traverser la frontière.
+- **Miri / ASan / UBSan / fuzzing** : outils complémentaires pour détecter l'UB, les erreurs mémoire et les entrées malformées, sans garantir l'absence de tout bug.
+
+**Analogie** : `unsafe` est un **passage de douane**. Le compilateur contrôle tout ce qui circule dans la zone sûre, mais à la frontière vous signez une déclaration : « ce pointeur est aligné et vivant », « cette allocation appartient à C », « cette callback ne panique pas ». Le commentaire `// SAFETY:` est la déclaration douanière ; sans lui, le contrôleur ne peut pas savoir pourquoi l'opération est valide. La FFI ajoute une seconde frontière : les deux pays n'ont pas les mêmes règles de mémoire et de panique, donc chaque transfert de propriété doit être documenté.
+
+```text
+code sûr ──▶ API sûre (wrapper) ──▶ bloc unsafe + SAFETY ──▶ ABI C / données brutes
+                                     │
+                                     ├─ pointeur valide, aligné, vivant
+                                     ├─ initialisation et unicité prouvées
+                                     └─ panique rattrapée avant la frontière
+
+propriété à la frontière :
+Rust alloue  ──into_raw──▶ C utilise ──from_raw──▶ Rust libère
+C alloue     ──foo_new───▶ C utilise ──foo_free──▶ C libère
+```
+
 `unsafe` ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'**invariants de sûreté**. Un bloc `unsafe` est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.
 
 Les **pointeurs bruts** (`*const T`, `*mut T`) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. **`Pin`** répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. `ManuallyDrop` et `mem::forget` contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.
@@ -39,6 +71,8 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 ```
 
 **`transmute`** : change le type sans conversion ; à éviter presque toujours (tailles, niches, validité des énumérations, ordre des bits). Pour convertir des octets en type, utilisez `from_ne_bytes`/`from_le_bytes`, `bytemuck` (avec ses traits `Pod`/`Zeroable` vérifiés), ou des constructeurs explicites. `transmute` peut créer des valeurs invalides (par exemple un `bool` à 2, une référence nulle, un `enum` hors variante) → UB immédiat, même sans utilisation.
+
+> **Erreur de débutant** : utiliser `transmute` pour convertir `&[u8]` en structure, `usize` en pointeur ou `Vec<T>` en `Vec<U>` « pour éviter une copie ». Les tailles, l'alignement, la validité des bits et les niches ne sont pas vérifiés ; le compilateur peut déjà considérer la valeur comme invalide avant votre première lecture. Préférez `from_le_bytes`, `TryFrom`, `bytemuck` avec ses traits vérifiés, ou un constructeur explicite. De même, ne créez pas une référence `&T` vers une donnée non alignée ou non initialisée : utilisez un pointeur brut ou une slice d'octets.
 
 **`MaybeUninit<T>`** : pour les données non initialisées (FFI, buffers, `Vec::set_len` après écriture). Ne lisez jamais une `MaybeUninit` non initialisée (sauf en `&[u8]` de bytes via `assume_init_ref` de `[MaybeUninit<u8>]`), et assurez-vous que le type n'a pas de niche qui rendrait une valeur non initialisée invalide. `Vec::from_raw_parts`/`set_len` exigent que les éléments soient initialisés et que la capacité/allocateur correspondent exactement.
 
@@ -71,6 +105,8 @@ fn main() {
     assert_eq!(*boite, [1, 2, 3]);
 }
 ```
+
+**Lecture pas à pas du bloc.** Pour `MaybeUninit`, `MaybeUninit::<u32>::uninit()` réserve un emplacement sans valeur valide ; `brut.write(0xdead_beef)` initialise l'emplacement sans créer de référence. `assume_init()` est `unsafe` car il promet que les quatre octets sont désormais initialisés et valides pour `u32` ; l'assertion vérifie la valeur avant toute utilisation. Pour le `Box`, `Box::into_raw(boite)` transfère la propriété au pointeur brut sans libérer l'allocation. Entre `into_raw` et `from_raw`, personne d'autre ne doit créer de référence ni libérer le pointeur. `Box::from_raw(brut_ptr)` reprend exactement la même allocation et la même disposition, puis le `Box` la libère à la fin de `main`. Ne remplacez jamais `from_raw` par un `drop` manuel ou par `free` : ce serait une double libération ou un mauvais allocateur.
 
 `Box::into_raw` et `Box::from_raw` doivent toujours être appariés ; entre les deux, le pointeur est la seule propriété et l'allocation reste vivante même si la fonction retourne tôt. Pour `Vec`, `from_raw_parts(ptr, len, cap)` exige que `ptr` vienne de l'allocateur de `Vec`, que `len <= cap`, que les `len` premiers éléments soient initialisés et que `cap` corresponde à la capacité réelle ; `set_len` exige les mêmes conditions pour les nouveaux éléments. Une erreur sur ces invariants provoque UB, souvent bien après l'appel (au drop ou à la réallocation suivante). `ManuallyDrop` est l'outil symétrique quand on veut empêcher le destructeur de libérer ce qu'une API externe vient de prendre en charge.
 
@@ -128,6 +164,8 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du callback.** `extern "C" fn traiter` utilise l'ABI C et ne capture aucun environnement : C ne saurait pas quoi mettre dans une closure capturante. `user_data: *mut c_void` est le seul canal pour retrouver l'état Rust ; le commentaire `SAFETY` énonce que l'appelant garantit un `i32` vivant et non aliasé pendant l'appel. `catch_unwind(AssertUnwindSafe(...))` rattrape la panique provoquée par `valeur == 0` avant qu'elle ne traverse la frontière C. Les deux appels de `main` montrent le cas normal (`5`) et le cas d'erreur (`0`) : `accumulateur` reste à `5`, et aucune panique n'atteint l'appelant. Si `traiter` était appelé depuis plusieurs threads, `user_data` ne suffirait plus : il faudrait protéger l'état par un `Mutex` ou garantir l'appel sur un seul thread.
+
 Le callback est déclaré `extern "C"` et ne capture rien ; l'état vit dans `accumulateur`, que `main` garde vivant pendant les appels. Si `traiter` était appelé depuis un autre thread, il faudrait garantir l'absence de course sur `accumulateur` (par exemple via un `Mutex` ou en n'appelant que depuis le thread propriétaire). Enfin, la signature doit correspondre exactement à celle attendue par C (`c_int`, `size_t`, `c_void`), et les codes de retour doivent être documentés pour que C sache distinguer succès, erreur d'entrée et panique rattrapée.
 
 **Erreurs** : conventions C (code de retour, `errno`, pointeur d'erreur) ; ne perdez pas le contexte. `std::io::Error::last_os_error()` pour `errno` ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.
@@ -169,6 +207,8 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 ./demo_ffi
 ```
 
+**Lecture pas à pas des commandes.** `gcc -O2 -fPIC -c petit.c -o petit.o` compile le C en objet position-independent sans le lier. `ar rcs libpetit.a petit.o` crée l'archive statique que l'éditeur de liens Rust pourra consommer. `rustc ... -L . -l petit` demande à Rust de chercher `libpetit.a` dans le répertoire courant et de lier la bibliothèque `petit` ; `#[link(name = "petit")]` dans le source porte la même information. `./demo_ffi` exécute le binaire et doit afficher `2 + 3 = 5`. Si le linker dit `cannot find -lpetit`, vérifiez le nom exact de l'archive et le `-L` ; si le symbole est introuvable, inspectez `nm libpetit.a` et la signature `extern "C"`.
+
 La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour ce cas précis : la fonction C ne manipule que des entiers par valeur (pas de pointeurs, pas de chaînes, pas de callbacks), la signature Rust correspond exactement à l'ABI C (`i32` ↔ `int32_t`), et aucune ressource n'est allouée ou libérée à travers la frontière. Dès que vous passez des pointeurs, des chaînes ou des callbacks, le contrat devient beaucoup plus délicat : il faut définir qui possède la mémoire, jusqu'à quand un pointeur reste valide, comment une erreur C est renvoyée et comment empêcher une panique Rust de traverser `extern "C"`. En pratique, exposez toujours une petite API Rust sûre au-dessus de la frontière et gardez les appels `unsafe` dans ce module ; pour un projet Cargo, `build.rs` avec la crate `cc` compile `petit.c`, `bindgen` génère les déclarations et `cargo test` exécute les tests d'intégration. Attention à la cible : sur 32 bits ou une architecture différente, `i32`/`int32_t` restent compatibles, mais `usize`, `long` ou les enums peuvent changer de taille ; utilisez `core::ffi::c_int`, `c_char`, `c_void` et vérifiez les tailles avec `std::mem::size_of`.
 
 **Outils** :
@@ -181,6 +221,10 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 **Sécurité** : la frontière FFI est une frontière de confiance. Validez les pointeurs, les tailles, les chaînes, les codes de retour ; ne faites pas confiance aux données venant de C (et inversement, C ne fait pas confiance à Rust). Utilisez des wrappers sûrs autour des fonctions `unsafe` (une API Rust qui expose des garanties) et concentrez l'`unsafe` dans un petit module testé.
 
 **Tests** : Miri ne peut pas exécuter les appels FFI/C ; utilisez ASan/UBSan (nightly `-Z sanitizer=address`/`undefined`), Valgrind, fuzzing à la frontière (entrées C et Rust), tests d'intégration avec la bibliothèque réelle et vérification des fuites (Valgrind/ASan/LSan). Testez les cas d'erreur, les pointeurs nuls, les tailles nulles, les chaînes invalides, les callbacks réentrants.
+
+> **En production / DevOps** : isolez l'`unsafe` dans une petite crate ou un module avec une API sûre, des commentaires `SAFETY` et une couverture Miri/sanitizers. Une mise à jour de bibliothèque C ou de bindings peut changer l'ABI, les tailles de types ou le comportement en cas d'erreur : épinglez la version, testez sur la cible réelle et gardez un test de fumée qui exerce la frontière. En CI, activez ASan/UBSan pour la FFI ; Miri ne voit pas le code C.
+
+> **À savoir expliquer** : la différence entre `unsafe` et « code non vérifié », pourquoi `transmute` peut créer une valeur invalide sans être utilisée, comment `Box::into_raw`/`from_raw` transfèrent la propriété, pourquoi une panique ne doit pas traverser `extern "C"`, et ce que `Pin` empêche exactement.
 
 ## 6.4 Vérifiez votre compréhension
 

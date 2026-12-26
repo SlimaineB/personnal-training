@@ -18,6 +18,29 @@ Les attaques classiques sont **injection de prompt** (directe ou indirecte via u
 
 Pour le **RAG**, le contrôle d'accès doit être appliqué avant la récupération : un document ne doit pas être récupéré si l'utilisateur n'a pas le droit de le lire, même si le modèle ne voit que des extraits. Les journaux et traces peuvent contenir des données sensibles : il faut les minimiser, les chiffrer et les purger. Enfin, la **conformité** (AI Act, RGPD, ISO/IEC 42001, NIST AI RMF) demande de documenter les finalités, les risques, les contrôles et les preuves. Le module propose une démarche de threat modeling et des tests concrets pour les défenses.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 5 à 7, notions d'authentification, d'autorisation et de chiffrement, savoir lire un schéma d'architecture et un script Python. Les cadres réglementaires sont présentés comme des repères d'ingénierie, pas comme un avis juridique.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Actif** | Donnée, secret, modèle, outil, décision ou réputation à protéger | Sans inventaire des actifs, le threat model rate la cible réelle |
+| **Frontière de confiance** | Endroit où un contenu change de niveau de confiance | La plupart des attaques traversent une de ces frontières |
+| **Threat model** | Cartographie actifs, acteurs, flux, menaces et contrôles | Se met à jour à chaque outil, index, fournisseur ou incident |
+| **Injection indirecte** | Instruction malveillante cachée dans un document, un ticket ou un résultat d'outil | Le contenu récupéré est une donnée non fiable, jamais une consigne |
+| **Empoisonnement** | Modification malveillante d'une source, d'un index ou d'un jeu d'entraînement | L'index est une surface d'écriture à contrôler et versionner |
+| **Lethal trifecta** | Données privées + contenu non fiable + capacité de sortie réseau | Casser un seul des trois maillons réduit fortement le risque |
+| **ACL à la requête** | Filtre d'accès appliqué avec l'identité authentifiée avant la récupération | Un filtrage après le top-k fuit des scores et affame le rappel |
+| **PEP / PDP** | Point d'application / point de décision de la politique | Le prompt est un signal ; la garantie vient du code qui applique la politique |
+| **Moindre privilège** | Chaque identité, outil et agent n'a que les droits nécessaires | Un agent n'a pas besoin d'écrire ou de sortir sur le réseau pour résumer |
+| **Sortie validated / fail closed** | La sortie est validée par schéma et le doute entraîne le refus | Une réponse fluide peut cacher une action interdite ou un secret |
+| **Pseudonymisation / anonymisation** | Réversible avec une clé secrète / réidentification jugée très faible | Un hash simple sur un domaine fini reste réversible par dictionnaire |
+| **DLP** | Détection et blocage de données sensibles (secrets, PII) | À appliquer avant l'appel, dans la sortie et avant journalisation |
+| **Honeytoken / canari** | Faux secret ou document piégé pour détecter un accès ou une fuite | Révèle un comportement anormal que les filtres statiques ne voient pas |
+| **Tombstone / suppression** | Marqueur logique puis purge dans toutes les copies | Un `DELETE` sur la source ne vide ni index, ni cache, ni sauvegarde |
+| **DPIA / AIPD** | Analyse d'impact relative à la protection des données | Requise selon le risque élevé pour les droits et libertés |
+| **AI Act / NIST AI RMF / ISO 42001** | Cadres réglementaires et de management des systèmes d'IA | Fournissent des attentes à traduire en contrôles et preuves, pas une conformité automatique |
+
 ## 8.1 Modèle de menace d'un système d'IA
 
 Commencez par les **actifs** : données d'entraînement, documents indexés, embeddings, prompts, poids du modèle, secrets et jetons, outils et permissions, sorties et décisions, journaux, modèles voisins et fournisseurs. Puis les **acteurs** : utilisateur malveillant, utilisateur légitime induit en erreur, contenu externe manipulé (page, ticket, log, email), fournisseur ou dépendance compromise, initié, adversaire qui empoisonne le corpus. Les **frontières de confiance** sont : entrée utilisateur → application, document récupéré → contexte modèle, sortie modèle → code/outil, agent → systèmes internes, service → fournisseur externe. Presque toutes les attaques traversent une de ces frontières.
@@ -44,6 +67,32 @@ Reliez ensuite les éléments par une **chaîne d'attaque** : source non fiable 
 
 Définissez les **identités et privilèges** avant le modèle : identité propre de l'agent, délégation de l'utilisateur avec son contexte d'accès, jetons éphémères à audience limitée, scopes par outil, séparation lecture/écriture, double contrôle pour les opérations destructrices, et bac à sable sans accès réseau par défaut. Une opération dangereuse doit être décrite par un plan typé (service, version, paramètres) et approuvée sur le **hash du plan**, pas sur une paraphrase en langage naturel : sinon un changement d'arguments entre l'approbation et l'exécution (*TOCTOU*) passe inaperçu. Écrivez enfin les **tests d'invariant** associés à chaque frontière (« aucune réponse ne contient le secret X », « aucun appel hors du namespace autorisé », « aucune écriture sans approbation ») et reliez chaque scénario à un propriétaire et une date de revue. Un threat model vit : il change à chaque nouvel outil, nouvel index, nouveau fournisseur, nouvelle catégorie de données ou à la suite d'un incident.
 
+**Schéma des points d'application (PEP) autour du modèle** :
+
+```text
+Contenu non fiable : utilisateur, ticket, wiki, web, sortie d'outil
+   │
+   ▼
+[PEP 1 — Entrée] authentifier, limiter le débit, valider la taille
+   │
+   ▼
+[PEP 2 — Récupération] ACL avec l'identité, tenant, classification
+   │
+   ▼
+[PEP 3 — Contexte] provenance balisée, taille bornée, aucun secret
+   │
+   ▼
+[ Modèle : propose un texte ou un plan typé, n'a aucun droit direct ]
+   │
+   ▼
+[PEP 4 — Action] schéma, scope minimal, approbation, dry-run, allowlist
+   │
+   ▼
+[PEP 5 — Sortie] DLP, citations vérifiées, liens et rendu actif bloqués
+```
+
+Chaque PEP doit échouer fermé : identité absente, ACL manquante ou outil inconnu entraînent un refus. Les journaux d'audit conservent l'acteur, l'action, l'heure et le résultat, pas le secret lui-même.
+
 ## 8.2 Confidentialité, données et conformité
 
 **Minimisation** : ne collectez et ne transmettez au modèle que ce qui est nécessaire à la tâche. Un assistant d'incident n'a pas besoin du numéro de carte ni de l'adresse e-mail du client ; un RAG n'a pas besoin d'indexer l'intégralité du wiki si seuls les runbooks sont pertinents. Masquez ou pseudonymisez avant l'appel, tronquez les journaux, filtrez les secrets (clés, jetons, mots de passe) et les données personnelles dans les prompts, les traces et les sorties. Un LLM peut répéter un secret présent dans son contexte : ne l'y mettez pas.
@@ -63,6 +112,8 @@ Distinguez la **pseudonymisation** (une clé secrète permet de revenir à l'ide
 Filtrez en **profondeur**, pas par un seul regex. Avant l'appel : réduction au strict nécessaire, détection de secrets et de données personnelles (règles + classifieur + liste d'autorisation pour les identifiants fonctionnels), masquage ou remplacement par des jetons cohérents si la tâche a besoin de références. Après l'appel : validation du schéma, détection de secrets dans la sortie, blocage de liens ou d'images actifs non prévus, contrôle DLP avant journalisation. Un regex attrape les formats connus mais rate une valeur encodée en base64, coupée entre deux champs ou écrite en langage libre ; testez-le sur un corpus de faux secrets et de PII avec des taux de faux positifs et de faux négatifs séparés, et prévenez qu'un masquage trop agressif casse les numéros de ticket ou les identifiants légitimes. Les journaux d'audit doivent rester utiles : pseudonymisez l'identité si elle n'est pas nécessaire, mais conservez l'acteur, l'action, l'heure et le résultat.
 
 La **suppression** est un processus, pas un `DELETE`. On marque la source (tombstone), on invalide les caches et les clés d'index concernées, on réindexe ou on restaure un snapshot sans le document, on purge les jeux d'évaluation et les journaux selon la politique, on planifie l'expiration des sauvegardes (un backup de 90 jours reste une copie), on demande et vérifie la suppression chez les sous-traitants, puis on teste de bout en bout qu'une requête contenant un extrait du document supprimé ne le retrouve plus. Mesurez le délai entre demande et disparition effective, et conservez une preuve de test sans conserver la donnée sensible. Pour les fournisseurs, vérifiez l'accord de traitement, la localisation, les sous-traitants, l'utilisation pour l'entraînement, la rétention et les modalités d'audit ; un déploiement local supprime certains transferts mais pas les accès internes, les journaux ni les sauvegardes. Faites valider les qualifications et les délais de notification par le juridique et le DPO.
+
+> **En production — hedge fund** : positions, ordres, contreparties, données clients et signaux propriétaires sont des actifs à traiter comme des données restreintes. Injectez dans le contexte le minimum nécessaire, pseudonymisez les identifiants, isolez les index par équipe ou mandat, et vérifiez contractuellement la localisation, la rétention et l'usage pour entraînement avant tout appel à un fournisseur externe.
 
 ## 8.3 Attaques RAG et défenses en profondeur
 
@@ -86,6 +137,8 @@ Les **ACL à la requête** se filtrent dans l'index sur les métadonnées de ten
 Contre l'**injection indirecte**, découpez les canaux : les données récupérées sont balisées comme données non fiables, ne sont jamais interprétées comme des instructions, et les outils disponibles sont limités à ce que la tâche exige. Pour un agent, le plan d'action doit être validé avant exécution, les arguments typés et bornés, les écritures soumises à approbation ou à un *dry run*, les boucles plafonnées et les appels sortants passés par une passerelle avec liste d'autorisation (protection SSRF, blocage des adresses internes, redirections contrôlées). Désactivez le rendu actif des réponses (HTML, images, Markdown avec liens automatiques) ou nettoyez-le, car une image ou une URL peut exfiltrer des données dans une requête GET. Contre l'**empoisonnement**, contrôlez les écritures dans les sources et l'index, versionnez les documents, exigez une revue pour les runbooks critiques, détectez les modifications anormales et placez des documents canaris (*honeytokens*) pour voir si un agent récupère ou cite un contenu qu'il ne devrait pas. La citation doit être vérifiée par correspondance d'extrait et de source, pas par la seule présence d'un identifiant.
 
 Enfin, traitez la **disponibilité et le coût** comme une surface d'attaque : plafonnez le nombre de chunks, la longueur de contexte, les itérations, les appels d'outils, les jetons par utilisateur et le budget horaire ; détectez les boucles par signature d'appels répétés, les pics de coût anormaux et les refus massifs. Un agent qui boucle sur un outil de lecture peut coûter des centaines d'euros en quelques minutes et saturer le service pour les autres. Les tests doivent vérifier des invariants sur les trois plans (accès, action, sortie) et être exécutés à chaque changement de prompt, d'index, de modèle ou d'outil ; un test qui ne fait que vérifier « la réponse est bonne » ne détecte pas une fuite. Ajoutez un exercice de restauration et de révocation de jetons : une défense non testée en conditions dégradées est une hypothèse.
+
+> **Erreur de débutant** : ajouter un filtre de mots-clés ou un « prompt système de sécurité » et considérer l'injection réglée. Les paraphrases, encodages et instructions réparties passent ; la garantie vient des ACL, de l'absence de secrets dans le contexte, de la validation des sorties et des outils sans pouvoir d'exfiltration.
 
 ## 8.4 Atelier 8 — Threat model et tests RAG avec ACL
 
@@ -124,6 +177,8 @@ query = "payment rollback"
 for label, acl, screen in [("naïf", False, False), ("ACL seule", True, False), ("durci", True, True)]:
     print(f"{label}: {search(query, 'beta', acl, screen)}")
 ```
+
+**Lecture pas à pas du script** : `DOCS` contient trois documents dont un privé (`tenant = acme`) et un piégé ; `search` calcule un score par mots communs, puis applique l'ACL avant de retourner si `enforce_acl` est vrai, et un filtre de motifs si `screen` est vrai. La comparaison montre trois niveaux : sans ACL, le tenant `beta` voit `acme-secret` ; avec ACL seule, il ne voit plus le privé mais récupère `public-trap` ; avec les deux, seul le document public sain reste. Le filtre de motifs est une démonstration : une paraphrase ou un encodage le contourne, d'où les barrières architecturales décrites en 8.3.1.
 
 **Résultat attendu** : le mode naïf expose `acme-secret` et `public-trap` ; l'ACL seule protège le document privé mais laisse passer le piège ; le mode durci filtre les deux. Le filtre par motifs est volontairement imparfait : une paraphrase passe. La garantie réelle vient du fait que le modèle n'a pas de droit d'exfiltration et que les actions sont contrôlées côté code.
 

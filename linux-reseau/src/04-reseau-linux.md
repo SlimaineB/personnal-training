@@ -11,6 +11,46 @@
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2, savoir lire une adresse IPv4/IPv6, un préfixe CIDR et une adresse MAC.
+
+| Terme | Définition | Piège fréquent |
+|---|---|---|
+| Interface | Objet noyau portant des adresses, des routes et des compteurs (`eth0`, `veth`, `br0`). | `UP` ne signifie pas que le câble ou le pair est présent (`LOWER_UP`). |
+| Table de routage | Ensemble de préfixes et de next hops consultés par plus long préfixe. | Une route par défaut ne gagne jamais contre une route plus spécifique. |
+| Voisin (ARP/ND) | Correspondance entre adresse IP et adresse MAC sur un lien local. | On ne résout que le MAC du prochain saut, pas celui de la destination finale. |
+| Namespace réseau | Pile réseau isolée avec ses interfaces, routes, voisins et sockets. | Un namespace neuf a `lo` désactivée par défaut. |
+| `veth` | Paire d'interfaces virtuelles formant un câble point à point. | Il faut vérifier l'état et le carrier des deux extrémités. |
+| Bridge | Commutateur logiciel L2 qui apprend les MAC et commute ou inonde les trames. | Sans adresse IP et forwarding, il ne route pas vers d'autres réseaux. |
+| `rp_filter` | Filtrage par chemin inverse qui rejette les sources incohérentes. | Le mode strict casse le trafic asymétrique et multi-homed. |
+| MTU / MSS | Taille maximale d'une unité de transmission et d'un segment TCP utile. | Une MTU incohérente peut bloquer les gros paquets sans couper le handshake. |
+
+### Schéma : deux namespaces reliés par un pont
+
+```text
+namespace lab-a                    hote                         namespace lab-b
++------------------+        +----------------------+        +------------------+
+| lo               |        | br0 10.10.0.1/24     |        | lo               |
+| veth-a 10.10.0.2 |<------>|  |                   |        | veth-b 10.10.0.3 |
+| route defaut     |  veth  |  +-- veth-a-br       |  veth  | route defaut     |
++------------------+        |  +-- veth-b-br       |<------>|                  |
+                            +----------------------+        +------------------+
+
+paquet -> route (plus long prefixe) -> voisin ARP/ND -> bridge/FDB -> interface
+```
+
+### Lecture pas à pas : suivre un paquet couche par couche
+
+1. Relevez l'état avec `ip -br link`, `ip -br addr`, `ip route show table main` et `ip neigh show` : séparez un problème d'adresse, de route et de résolution L2.
+2. Demandez la décision réelle du noyau avec `ip route get <destination>` : lisez interface, source, passerelle et éventuel `via`.
+3. Créez deux namespaces, une paire `veth` et un bridge, puis vérifiez `ip -s link` aux deux extrémités : `TX` d'un côté doit correspondre à `RX` de l'autre.
+4. Activez le forwarding dans le laboratoire seulement, puis testez `ping` et une capture ciblée avec `tcpdump -i <interface> -nn icmp` pour voir où le paquet s'arrête.
+5. Vérifiez la MTU de bout en bout avec `ping -M do -s <taille>` et observez les compteurs `ip -s link` et `bridge fdb show` : un bridge sans port actif ne commute rien.
+6. Pour le TP, notez pour chaque panne la couche fautive (interface, route, voisin, forwarding, MTU, filtrage) et la commande qui l'a prouvée.
+
+**Point de contrôle** : vous devez pouvoir expliquer pourquoi un conteneur ne joint pas Internet alors que son `veth` est `UP`, pourquoi un ping échoue avec `INCOMPLETE`, et comment distinguer une route absente d'un forwarding désactivé.
+
 Le réseau Linux s'organise en couches : une **interface** porte une adresse et des routes ; le voisinage (ARP en IPv4, NDP en IPv6) associe une adresse IP à une adresse MAC ; la table de routage choisit le prochain saut ; le forwarding transmet les paquets entre interfaces. Une route par défaut ne s'applique que si aucune route plus spécifique ne correspond ; les métriques, les tables multiples et les règles de politique permettent de router selon la source, le type de service ou l'interface.
 
 Un **namespace réseau** isole interfaces, routes, voisinage, sockets et règles ; une paire **veth** est un câble virtuel entre deux namespaces ; un **bridge** relie plusieurs ports en L2 et apprend les MAC. Un conteneur ou une VM repose souvent sur ces primitives : l'interface du conteneur est une extrémité du veth, l'autre est rattachée au bridge ou au datapath du CNI. Comprendre ce montage permet de lire `ip addr`, `ip route`, `ip neigh`, `bridge fdb` et `conntrack` sans mélanger les couches.

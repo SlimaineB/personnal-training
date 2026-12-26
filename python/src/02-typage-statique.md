@@ -12,9 +12,32 @@
 
 ## 2.0 Comprendre les concepts
 
-Python est **typé dynamiquement** : une variable peut contenir n'importe quel objet et l'erreur de type se manifeste à l'exécution. Les **annotations de type** (`x: int`, `def f(x: str) -> bool`) n'ont aucun effet sur l'exécution par défaut : elles documentent l'intention et alimentent les vérificateurs statiques (mypy, pyright) ainsi que les IDE. Le **typage statique** détecte avant l'exécution des erreurs comme passer une chaîne à une fonction qui attend un entier, oublier de gérer `None`, ou retourner une structure différente de celle annoncée. Il ne remplace pas les tests ni la validation des données externes : un `str` annoté peut être vide, un `int` peut être négatif, et un JSON décodé reste du `Any` tant qu'il n'est pas validé.
+### Prérequis et vocabulaire
 
-Le typage est **graduel** : on peut annoter les modules critiques sans rendre tout le dépôt strict immédiatement. La difficulté vient des frontières : une fonction qui renvoie `Any` (JSON, bibliothèque non typée, variable d'environnement) contamine tout ce qu'elle touche. La bonne pratique est de convertir les données non fiables en types précis le plus tôt possible, puis de faire circuler des types riches à l'intérieur. Pydantic (module 4) fait cette conversion à l'exécution pour les entrées externes ; les annotations statiques décrivent le reste du programme.
+**Prérequis** : module 1 complété ; savoir définir une classe, une fonction avec paramètres nommés et valeurs par défaut, importer un module, et lire une trace d'exécution (`TypeError`, `AttributeError`, `KeyError`). Vous devez aussi avoir déjà écrit un test simple ou au moins une vérification `assert` ; le module ne suppose pas que vous maîtrisez mypy ou pyright.
+
+Le vocabulaire minimal à distinguer :
+
+- **Annotation** : écriture `x: int` ou `-> bool` attachée à une variable, un paramètre ou un retour. C'est une métadonnée décrivant l'intention ; Python ne l'utilise pas pour refuser une valeur à l'exécution.
+- **Vérificateur statique** : outil (mypy, pyright) qui analyse le code sans l'exécuter et signale les incompatibilités de types. Il peut se tromper sur du code dynamique, d'où les échappatoires contrôlées.
+- **Inférence** : déduction automatique d'un type à partir de la valeur ou du flux (`x = 3` → `int`). Le vérificateur infère aussi après un test (`if x is not None`).
+- **Rétrécissement** (*narrowing*) : dans une branche, un type union devient plus précis après un test compris par l'outil (`isinstance`, `is not None`, `== "paid"` avec un littéral).
+- **Générique / `TypeVar`** : code paramétré par un type, qui préserve la relation entre entrée et sortie (`first(list[int]) -> int`).
+- **Protocole** : contrat structurel ; un objet est compatible s'il expose les méthodes attendues, sans hériter d'une classe commune. C'est le « duck typing » rendu vérifiable.
+- **Type riche / type fantôme** : type qui porte une intention métier (`OrderId`, `Status`) sans coût runtime. `NewType` est statique ; `Annotated` ajoute des métadonnées ; `Literal` limite les valeurs ; `TypedDict` décrit un dictionnaire à clés fixes.
+- **`Any` / `object`** : `Any` désactive la vérification et se propage ; `object` est sûr mais oblige à tester avant d'utiliser. **`cast` / `# type: ignore`** sont des affirmations au vérificateur, pas des contrôles.
+
+**Analogie** : l'annotation est l'étiquette sur un colis (« fragile », « liquide »), le vérificateur est le contrôleur qui compare les étiquettes le long du trajet, et le test runtime est l'ouverture du colis pour vérifier qu'il contient vraiment ce qui est annoncé. Une étiquette juste ne remplace ni un emballage correct ni un contrôle à la réception.
+
+```text
+source Python ──▶ mypy / pyright ──▶ erreurs de types avant exécution
+      │
+      └──▶ exécution réelle : types concrets, valeurs, invariants
+JSON / env / API ──▶ données non fiables (Any ou object)
+                         │ validation runtime (Pydantic ou parseur)
+                         ▼
+                  types riches internes (OrderId, Status, Order)
+```
 
 Un **contrat** est l'ensemble des promesses d'une fonction ou d'un objet : types acceptés, types retournés, invariants, erreurs possibles et effets de bord. Les annotations couvrent une partie du contrat ; les tests, les validateurs et la documentation couvrent le reste. Le but n'est pas de « plaire au vérificateur » avec des `cast` partout, mais de rendre explicites les hypothèses pour que le compilateur, l'IDE et le relecteur puissent les vérifier.
 
@@ -52,6 +75,15 @@ def parse_status(raw: str) -> Status:
 - **`Final`** indique qu'une variable ou un attribut ne doit pas être réassigné ; le vérificateur le contrôle.
 
 Pour les structures de données, distinguez `tuple[int, str]` (hétérogène, longueur fixe), `tuple[int, ...]` (homogène), `list[int]` (mutable) et `Sequence[int]` (interface de lecture). Préférez `Sequence`, `Iterable`, `Mapping` dans les paramètres quand vous ne modifiez pas la collection : l'appelant peut passer une liste, un tuple ou une vue, et le contrat exprime mieux l'intention.
+
+**Lecture pas à pas du premier bloc.** Lisez chaque ligne en vous demandant « quel contrat est déclaré ? » :
+
+1. `OrderId = NewType("OrderId", str)` : crée un type distinct pour le vérificateur, mais à l'exécution `OrderId("x")` est juste `"x"`. Il empêche par exemple de passer un nom de client à la place d'un identifiant, pas de passer un identifiant vide.
+2. `Cents = Annotated[int, "montant en centimes, positif"]` : le type sous-jacent reste `int`. La chaîne est une métadonnée ; elle n'est pas vérifiée par Python. Un outil comme Pydantic peut la lire, ou un commentaire/contrainte externe peut s'y appuyer.
+3. `Status = Literal["pending", "paid", "cancelled"]` : seules ces trois valeurs sont permises au niveau du type. Attention : une variable `raw: str` ne devient pas `Status` automatiquement ; il faut la valider puis retourner une valeur reconnue.
+4. `MAX_ITEMS: Final = 100` : `Final` exprime l'absence de réassignation, pas l'absence de mutation d'un objet. Pour une constante vraie, utilisez un type immuable et ne l'exposez pas comme état modifiable.
+5. `class OrderRow(TypedDict)` : décrit la forme d'un `dict` destiné au code interne. Ce n'est pas une classe instanciable avec validation ; un dictionnaire incomplet peut exister à l'exécution.
+6. `def parse_status(raw: str) -> Status:` : le retour annoncé est plus précis que le paramètre. Le `raise` couvre le cas non valide, ce qui rend le contrat total aux yeux de l'appelant. Le `# type: ignore[return-value]` n'est acceptable que si le vérificateur ne sait pas utiliser le test d'appartenance pour rétrécir ; si vous pouvez écrire une série de `if raw == "pending": return "pending"`, préférez-le, car le code n'a alors besoin d'aucune échappatoire.
 
 ### 2.1.1 Ce que le vérificateur déduit vraiment, et ce qui échappe aux annotations
 
@@ -233,6 +265,12 @@ Sur un dépôt existant, activer `strict = true` partout du jour au lendemain pr
 
 Les exceptions doivent être traitées comme des dettes datées : un `cast(T, value)` n'est acceptable qu'après un contrôle runtime ou auprès d'une bibliothèque dont le stub est faux, avec un commentaire qui explique l'invariant ; un `# type: ignore[code]` doit nommer le code et sa raison. Activez `warn_unused_ignores` pour supprimer les exceptions devenues inutiles, et évitez les configurations globales qui excluent tout un dossier sans plan de sortie. Mesurez aussi la qualité des annotations : un dépôt dont 40 % des fonctions sont non annotées donne une fausse sensation de sécurité, car les appels à ces fonctions retombent en `Any` implicite.
 
+> **Erreur de débutant** : croire qu'une annotation `x: int` refuse `"3"` à l'exécution, puis parsemer le code de `Any`, `cast` et `# type: ignore` pour faire taire l'outil. Une annotation est un contrat statique : les données externes (JSON, environnement, HTTP) doivent être validées par un parseur ou Pydantic, et chaque échappatoire doit être locale et justifiée par un commentaire.
+
+> **En production / DevOps** : faites progresser le typage module par module en CI (`mypy` ou `pyright` sur les nouveaux paquets, dette legacy listée), publiez `py.typed` pour vos bibliothèques et évitez `Any` dans les signatures publiques. Les types `NewType` et `Literal` clarifient le domaine sans coût runtime, mais ne remplacent jamais la validation aux frontières.
+
+> **À savoir expliquer** : la différence entre `Literal`, `NewType`, `Annotated`, `TypedDict` et `Protocol`, pourquoi `Any` est contagieux alors qu'`object` oblige à vérifier, et pourquoi le rétrécissement (`isinstance`, `is not None`) ne fonctionne que sur les tests compris par le vérificateur.
+
 ## 2.4 TP 2 — Contrats typés et protocoles
 
 **Objectif** : modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.
@@ -321,6 +359,15 @@ try:
 except ValueError as exc:
     print(f"erreur_attendue={exc}")
 ```
+
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Types et modèle** : `OrderId`, `Status` et `Order` séparent l'identité, l'énumération de statuts et l'invariant métier (`amount_cents > 0`) dans `__post_init__`. Remarquez que `Order` est gelé : une modification passe par `replace`, ce que le TP 3 approfondit.
+- **Dépôt générique** : `Repository(Protocol[T])` dit seulement « il existe `save` et `get` ». `MemoryRepository(Generic[T])` ne l'hérite pas ; il est compatible par sa forme. `repo: Repository[Order] = MemoryRepository[Order]()` est donc accepté, et vous pouvez plus tard injecter un dépôt fichier ou un double de test.
+- **Parsing défensif** : `parse_order(raw: dict[str, object])` traite l'entrée comme non fiable. Chaque champ est testé avant conversion ; le test `isinstance(raw_amount, bool)` évite le piège où `bool` est une sous-classe d'`int`. `parse_status` retourne un `Literal` seulement après avoir vérifié la valeur. Sans ces contrôles, `Order` pourrait recevoir un mauvais type ou un montant booléen.
+- **Agrégation** : `total_by_status` initialise les trois clés pour que le résultat soit stable même si un statut n'apparaît pas. `dict[Status, int]` permet au vérificateur de contrôler les clés.
+- **Exécution** : les trois commandes valides sont stockées puis relues via `get` (retour `Order | None`, d'où le filtre). La commande à `0` déclenche `ValueError` dans `Order.__post_init__`, et le message montre que le typeur ne vérifie pas que `amount_cents > 0` : seul le contrôle runtime le fait.
+- **Ce que le typeur aurait refusé** : passer une `str` là où `OrderId` est attendu, oublier de traiter `None` après `get`, ou affecter `"unknown"` à une variable `Status` dans une branche non validée. Essayez volontairement ces variantes après avoir obtenu le résultat attendu, puis lisez le diagnostic.
 
 **Travail demandé** :
 

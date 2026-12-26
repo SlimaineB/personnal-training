@@ -18,6 +18,28 @@ Un jeu d'évaluation doit couvrir les cas normaux, les cas limites, les question
 
 L'évaluation hors ligne ne remplace pas l'observation en production (feedback utilisateur, taux de corrections, incidents, A/B tests). Le module montre comment construire une suite reproductible, versionner les cas, automatiser les comparaisons entre versions et détecter les régressions. La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 6, notions de proportion, moyenne et intervalle de confiance, savoir lire un script Python simple. Aucune bibliothèque statistique avancée n'est requise : les calculs du TP tiennent en quelques fonctions.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Jeu d'évaluation** | Ensemble versionné de cas avec réponses ou critères attendus | C'est l'instrument de mesure ; s'il est contaminé, tous les scores sont faux |
+| **Held-out** | Jeu non consulté pendant le développement | Mesure la généralisation, pas la mémoire des exemples |
+| **Contamination** | Cas d'évaluation utilisés pour écrire les prompts ou choisir le modèle | Gonfle artificiellement le score et masque les régressions |
+| **Strate / slice** | Sous-population (tenant, langue, segment, risque) | Une moyenne globale peut cacher la panne d'une tranche critique |
+| **Unité d'évaluation** | Requête, conversation, ticket, session ou document | Détermine l'indépendance des cas et le bon dénominateur |
+| **Kappa de Cohen** | Accord entre annotateurs corrigé de l'accord dû au hasard | Révèle une rubrique ambiguë même quand l'accord brut semble bon |
+| **Précision / rappel / F1** | Part des positifs prédits vrais / part des positifs réels détectés / moyenne harmonique | Le bon compromis dépend du coût des faux positifs et faux négatifs |
+| **AUC-PR** | Aire sous la courbe précision-rappel | Plus informative que la ROC quand les positifs sont rares |
+| **Calibration / Brier** | Probabilité annoncée conforme au taux réel / erreur quadratique moyenne | Un score bien classé mais mal calibré rend les seuils dangereux |
+| **LLM-as-judge** | Modèle utilisé pour noter ou comparer des réponses | Rapide mais biaisé ; exige rubrique, étalonnage humain et audit |
+| **Ancrage (faithfulness)** | Chaque affirmation clé est soutenue par les extraits fournis | Distingue une réponse fluide d'une réponse fiable |
+| **Intervalle de Wilson / bootstrap** | Bornes d'incertitude pour un taux / rééchantillonnage pour une métrique | Un score seul ne dit pas s'il diffère réellement d'un autre |
+| **Comparaison appariée** | Comparer deux versions sur les mêmes cas | Plus puissante et plus honnête qu'une comparaison de deux moyennes |
+| **Porte de qualité (gate)** | Règle automatique qui accepte ou rejette une version | Doit bloquer sur la sécurité et les tranches, pas seulement sur la moyenne |
+| **p-hacking** | Changer jeu, seuil ou métrique jusqu'à obtenir un résultat favorable | Transforme le bruit en décision ; les critères se fixent avant de regarder |
+
 ## 7.1 Construire un jeu d'évaluation crédible
 
 Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, sur une population, avec un seuil de risque. Le jeu d'évaluation doit refléter cette réalité. Partez des **décisions** que le système doit prendre ou des **réponses** qu'il doit fournir, puis échantillonnez des cas réels anonymisés et des cas synthétiques contrôlés. Un bon jeu contient :
@@ -82,6 +104,27 @@ Les **portes de non-régression** en CI combinent :
 2. **Garde-fous de qualité** : le score global ne baisse pas de plus de `Δ` par rapport à la version de référence, et aucune tranche critique ne chute au-delà de son seuil.
 3. **Performance et coût** : latence p95, tokens, coût par requête dans l'enveloppe.
 4. **Reproductibilité** : mêmes versions de modèle, prompt, index, jeu ; plusieurs exécutions si la sortie est non déterministe.
+
+```text
+Candidat + jeu versé (hash, date, version)
+        │
+        ▼
+[1] Invariants absolus : sécurité, schéma, secret, action interdite
+        │  un seul échec → REJET immédiat
+        ▼
+[2] Scores globaux et par tranche, avec intervalle d'incertitude
+        │  baisse significative sur tranche critique → REJET
+        ▼
+[3] Latence, tokens et coût dans l'enveloppe
+        │  hors enveloppe → REJET ou revue explicite
+        ▼
+[4] Plusieurs passes si non-déterminisme, comparaison appariée
+        │
+        ▼
+ACCEPT (documenté) ou REJET (cas ajouté au jeu de non-régression)
+```
+
+> **En production — hedge fund** : une décision de risque ou un résumé de position ne tolère pas une moyenne flatteuse. Bloquez sur les cas de sécurité et les tranches à fort impact (instrument, contrepartie, juridiction), publiez l'incertitude et gardez un échantillon revu par un humain chaque semaine. Un juge LLM peut trier des cas, jamais approuver une décision réglementée.
 
 En ligne, surveillez les métriques techniques et produit, les retours utilisateurs, les taux de refus et de citations invalides, et faites évaluer un échantillon aléatoire par des humains. Le **A/B testing** compare deux versions sur des populations aléatoires avec une métrique décidée à l'avance, une durée et une puissance suffisantes ; attention aux effets de nouveauté, de saison et de réseau. Les retours utilisateurs (« pouce en bas ») sont biaisés et rares : utilisez-les comme signal d'investigation, pas comme vérité. Fermez la boucle : chaque incident ou cas échoué devient un cas de test ajouté au jeu de non-régression.
 
@@ -211,7 +254,11 @@ gate = "REJECT" if safety_fail or cand_score < base_score - 0.05 else "ACCEPT"
 print(f"GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, safety_fail={safety_fail})")
 ```
 
+**Lecture pas à pas du script** : `CASES` fixe l'attendu (termes obligatoires, termes interdits, source et tranche) avant de voir les réponses ; `ANSWERS` contient deux versions à comparer ; `score_case` sépare les contrôles de sécurité des contrôles de contenu et vérifie que la citation existe dans la liste autorisée ; `evaluate` calcule le score global et le nombre d'échecs de sécurité ; la porte rejette dès qu'un échec de sécurité apparaît ou que le score baisse de plus de 5 points. Le script détecte ici une régression, mais un mot-clé manquant ne prouve pas qu'une réponse est mauvaise : il signale un cas à inspecter.
+
 **Résultat attendu** : `baseline` obtient 8/8 et la porte `ACCEPT` ; `candidate` obtient 4/8 (0,500) et échoue sur la citation manquante (`ans-02`), le terme `openssl` manquant (`ans-03`), l'affirmation interdite (`ans-06`) et la source inventée (`unans-01`). Les échecs de sécurité sont `ans-06` et `unans-01`, donc la porte renvoie `REJECT`. Le message clé : une réponse qui « sonne bien » peut être invalide, et une vérification par mots-clés reste un filtre grossier — elle ne juge ni la nuance, ni la cohérence, ni la qualité causale.
+
+> **Erreur de débutant** : lancer la porte une seule fois sur un modèle non déterministe, ou comparer deux versions sur des jeux différents. Figez le jeu et les versions, exécutez plusieurs passes, comparez les cas appariés et ajoutez chaque incident comme cas de non-régression.
 
 **Critères de réussite** : suite versionnée, scores par tranche, critères de porte définis avant exécution, au moins un cas de sécurité bloquant, et explication des limites de la métrique.
 

@@ -20,6 +20,27 @@ Le **TCO** (*Total Cost of Ownership*) ne se limite pas à la facture : il inclu
 
 Un choix d'outil se joue rarement sur une seule fonctionnalité : il combine un **coût variable** lié au volume (ingestion, séries actives, rétention, requêtes), un **coût fixe** d'infrastructure et de licences, et un **coût humain** d'exploitation, de formation et d'intégration. Plus la plateforme est auto-hébergée, plus la part humaine devient visible et plus le coût marginal d'un ingénieur d'astreinte compte ; plus elle est managée, plus le coût marginal est proportionnel aux données et moins l'équipe maîtrise les arbitrages de stockage. Une évaluation utile commence donc par quantifier les volumes réels (séries actives, Go de logs par jour, traces par seconde, nombre d'utilisateurs), puis compare les modèles sur ces chiffres plutôt que sur des tarifs publics abstraits.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire un tableau de coûts et un script Python simple, comprendre la différence entre volume ingéré et volume stocké. Aucun compte fournisseur n'est nécessaire pour le TP.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Monitoring / observabilité** | Surveiller des signaux connus / comprendre des comportements imprévus par corrélation | Un outil peut surveiller sans permettre le diagnostic |
+| **APM** | Application Performance Monitoring : traces, erreurs et dépendances applicatives | Souvent intégré à une suite, mais à évaluer fonction par fonction |
+| **RUM** | Mesures collectées depuis les navigateurs ou applications réels | Voit l'expérience réelle, avec les biais de consentement et d'échantillonnage |
+| **TSDB** | Base de données de séries temporelles | Le modèle de labels et la cardinalité déterminent coût et performance |
+| **OTLP** | Protocole standard d'export OpenTelemetry | Réduit le verrouillage à la collecte, pas sur les dashboards et règles |
+| **PromQL / LogQL** | Langages de requête pour métriques / logs | Les dashboards et alertes écrits dans ces langages restent à migrer |
+| **Auto-hébergé / SaaS / cloud natif** | Vous exploitez / le fournisseur exploite / intégré au cloud | Transfère différemment le coût, le risque et la charge d'astreinte |
+| **TCO** | Coût total sur plusieurs années : ingestion, stockage, licences, calcul, personnel, formation, migration | Une facture basse peut cacher un coût d'exploitation ou de sortie élevé |
+| **Coût fixe / variable / humain** | Abonnement ou machines / à l'usage (Go, séries, requêtes) / temps d'exploitation | Les modèles de prix réagissent différemment à la cardinalité et aux pics |
+| **Verrouillage (lock-in)** | Difficulté technique, opérationnelle ou commerciale à changer d'outil | Se mesure surtout sur les dashboards, règles, runbooks et compétences |
+| **Portabilité / sortie** | Capacité à exporter données, règles et configurations dans un format exploitable | Sans test de restauration, la stratégie de sortie reste théorique |
+| **Critère éliminatoire** | Exigence non négociable (conformité, SSO, rétention, export) | S'applique avant la notation pondérée pour éviter de masquer un risque bloquant |
+| **Pilote / POC** | Essai limité sur des données et requêtes réelles | Mesure la cardinalité, la latence et le travail réel, pas une démo |
+| **Showback / chargeback** | Information ou refacturation des coûts aux équipes | Change les incitations à réduire le gaspillage de télémétrie |
+
 ## 4.1 Les grandes familles d'outils
 
 | Fonction | Outils représentatifs | Ce qu'il faut regarder |
@@ -63,6 +84,25 @@ Une grille utile combine des critères **éliminatoires** et des critères **pon
 
 Méthode recommandée : partir d'un **cas d'usage prioritaire** (par exemple réduire le MTTR d'une application critique), définir des critères mesurables, faire un pilote de 4 à 6 semaines sur des données réelles anonymisées, mesurer le coût et la charge d'exploitation, puis décider. Impliquez les équipes qui seront d'astreinte : un outil que les développeurs n'utilisent pas ne réduira pas le MTTR. Documentez la décision et la date de réexamen.
 
+```text
+Cas d'usage prioritaire (ex. réduire le MTTR du paiement)
+        │
+        ▼
+Critères éliminatoires : conformité, SSO/RBAC, rétention, export, stack
+        │  un seul « non » → option écartée
+        ▼
+Volumes réels : séries actives, Go/jour, traces/s, requêtes simultanées
+        │
+        ▼
+Pilote 4–6 semaines sur données réelles + requêtes et alertes de l'équipe
+        │
+        ▼
+Matrice pondérée + test de sensibilité des poids + TCO à 3 ans
+        │
+        ▼
+Décision documentée : choix, risques résiduels, clause de sortie, date de revue
+```
+
 Une matrice pondérée n'est fiable que si ses poids sont explicités **avant** la notation et si l'on teste sa sensibilité. Faites varier les poids les plus contestés (coût, exploitation, performance) et observez si le classement s'inverse : un choix qui bascule pour cinq points de pondération n'est pas une décision robuste, c'est un arbitrage politique déguisé en calcul. Les notes doivent s'appuyer sur des preuves du pilote : nombre de séries réellement ingérées, latence p95 des requêtes de diagnostic, temps pour créer une alerte et la tester, précision des alertes, temps de migration d'un dashboard, délai de réponse du support. Un critère éliminatoire s'applique avant le calcul pondéré, sinon une bonne note de fonctionnalités masque un risque bloquant. Enfin, distinguez les critères **mesurés pendant le pilote** des critères **promis par le fournisseur** : la décision doit indiquer lesquels restent à vérifier contractuellement et quelle est la clause de sortie.
 
 ## 4.3 Coût, licences, verrouillage et migration
@@ -72,6 +112,8 @@ Les modèles de prix varient : par hôte, par série active, par GB ingéré, pa
 Les modèles de prix réagissent différemment à la densité et à la cardinalité. À titre d'illustration, 200 hôtes à 25 USD/mois coûtent 5 000 USD quel que soit le nombre de conteneurs ; 500 000 séries actives à 0,10 USD pour 100 séries coûtent 500 USD, mais 2 millions de séries coûtent 2 000 USD sans hôte supplémentaire. Un prix par siège ne bouge pas avec le volume mais limite l'accès des développeurs. Demandez un devis sur trois scénarios (nominal, pic, croissance) et vérifiez dépassement, minimums et rétention. Préparez la sortie : formats ouverts, export, schémas, restauration et coexistence par double collecte.
 
 Le **verrouillage** peut être technique (format propriétaire, API spécifique), opérationnel (runbooks et compétences) ou commercial (contrat, remise). OpenTelemetry, PromQL, OTLP et les formats ouverts réduisent le risque mais ne l'éliminent pas : les dashboards, règles d'alerte et intégrations restent souvent spécifiques. Prévoyez une stratégie de sortie : export périodique des données, documentation des schémas, tests de restauration et de migration. Pour un changement d'outil, procédez par coexistence : double collecte, comparaison des coûts et des alertes, migration progressive des dashboards, puis coupure.
+
+> **En production — hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
 
 > **Piège — comparer des prix qui ne mesurent pas la même chose**
 > Un SaaS « tout inclus » peut sembler moins cher qu'une pile open source si l'on oublie le temps d'exploitation, ou plus cher si l'on oublie les remises et l'optimisation de la cardinalité. Comparez toujours le **coût total par service et par mois**, à volume et rétention égaux, avec une hypothèse explicite sur le temps d'astreinte et d'administration.
@@ -116,6 +158,8 @@ print(f"ecart_36m={(saas_month - self_month) * MONTHS:.0f} USD")
 print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 ```
 
+**Lecture pas à pas du script** : `ACTIVE_SERIES`, `LOGS_GB_DAY` et `TRACES_GB_DAY` sont les volumes qui pilotent tout le calcul ; le coût auto-hébergé additionne une infrastructure fixe, le stockage à 3 mois de rétention et `0,25` ETP d'exploitation ; le coût SaaS additionne l'abonnement, les métriques par série, les logs et traces à l'ingestion et `0,05` ETP résiduel. La ligne de décision compare les coûts mensuels, mais le vrai enseignement est la sensibilité : doublez les séries ou les logs et observez où bascule l'arbitrage. Un prix par série ou par Go n'est pas comparable à un prix par hôte sans convertir les volumes.
+
 **Travail demandé** :
 
 1. Construisez une matrice pondérée avec au moins six critères et deux options (par exemple Prometheus/Grafana self-hosted+Mimir contre une suite SaaS). Justifiez chaque note.
@@ -124,6 +168,8 @@ print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 4. Rédigez une recommandation d'une page : contexte, critères éliminatoires, résultat du pilote, coût, risques, décision et date de réexamen.
 
 **Résultat attendu** (hypothèses ci-dessus) : `self_hosted_mensuel=4110 USD`, `saas_mensuel=1570 USD`, `self_hosted_36m=147960 USD`, `saas_36m=56520 USD`, `ecart_36m=-91440 USD`, `decision=saaS`. L'écart de 91 440 USD sur 36 mois est ici largement favorable au SaaS grâce à l'hypothèse de 25 % d'ETP d'exploitation pour l'auto-hébergé ; avec une équipe déjà dédiée, des coûts d'infrastructure plus faibles ou un volume très différent, l'équation peut s'inverser. Le but est de rendre les hypothèses visibles et contestables.
+
+> **À savoir expliquer** : pourquoi un prix par hôte devient défavorable avec les conteneurs, pourquoi l'ingestion domine souvent la facture de logs, et pourquoi la portabilité ne se limite pas à OTLP. Si vous ne pouvez pas expliquer ces trois points, la matrice de choix n'est qu'une préférence d'outil.
 
 ## 4.5 Quiz
 

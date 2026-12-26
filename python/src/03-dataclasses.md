@@ -12,6 +12,40 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2 ; savoir écrire une classe avec `__init__`, distinguer une classe d'une instance, lire une annotation `x: int`, et comprendre la différence entre égalité (`==`) et identité (`is`). Savoir ce qu'est une exception et pourquoi on la lève (`raise ValueError`) est nécessaire pour les invariants.
+
+Vocabulaire à fixer avant d'écrire une dataclass :
+
+- **Champ** : attribut déclaré par une annotation dans le corps de la classe, par exemple `quantity: int`. Le décorateur lit les champs dans l'ordre de déclaration.
+- **Dataclass** : classe dont le décorateur génère `__init__`, `__repr__` et `__eq__` à partir des champs. Ce n'est ni un validateur ni un objet de base de données.
+- **`frozen=True`** : interdit la réaffectation d'attribut (`order.id = ...` lève `FrozenInstanceError`). Ce n'est pas une immutabilité profonde : une liste ou un objet contenu peut encore être modifié.
+- **`slots=True`** : supprime le dictionnaire `__dict__` par instance et stocke les champs dans des emplacements fixes. Gain mémoire et d'accès, au prix de l'ajout dynamique d'attributs.
+- **`kw_only=True`** : impose de passer les champs par mot-clé (`RetryPolicy(attempts=4)`), ce qui évite les inversions de paramètres et les conflits d'ordre en héritage.
+- **`replace(obj, **changes)`** : crée une nouvelle instance en recopiant les champs et en remplaçant ceux indiqués. Sur un objet gelé, c'est la façon normale de « modifier » une valeur.
+- **`field(default_factory=...)`** : produit une nouvelle valeur par défaut à chaque instance pour les valeurs mutables ; `field(default=...)` convient aux valeurs immuables.
+- **`__post_init__`** : méthode appelée par l'`__init__` généré après affectation des champs ; lieu des invariants (`quantity > 0`) et de certaines normalisations.
+- **Invariant** : propriété qui doit rester vraie pour toute instance valide (`end >= start`, pas de SKU en double). Si l'objet ne peut pas la garantir, il doit refuser de se construire.
+- **Valeur / DTO / entité** : une valeur (`Money`, `Interval`) est définie par ses champs et souvent immuable ; un DTO transporte des données entre couches ; une entité a une identité (`Order.id`) et souvent un cycle de vie. Une dataclass sert surtout les valeurs et DTO simples.
+
+**Analogie** : une dataclass est un **formulaire pré-imprimé** : le décorateur imprime les cases dans l'ordre et génère la façon de les remplir, de les afficher et de comparer deux formulaires. Il ne vérifie pas que les cases ont un sens : `__post_init__` est le contrôle qualité à la sortie du formulaire, et Pydantic est le guichet qui refuse un formulaire venu de l'extérieur avant même de le convertir.
+
+```text
+@dataclass(frozen=True, slots=True, kw_only=True)
+             │
+             ├─ lit les annotations dans l'ordre
+             ├─ génère __init__(*, champs...) / __repr__ / __eq__
+             └─ renforce frozen + supprime __dict__
+                          │
+                          ▼
+              instance construite ──▶ __post_init__ (invariants)
+                          │
+              modification ? ──▶ replace(instance, ...) ──▶ nouvelle instance
+                          │
+              sérialisation ? ──▶ fonction explicite ou modèle Pydantic dédié
+```
+
 Une **dataclass** est une classe dont le rôle principal est de porter des données : elle génère `__init__`, `__repr__`, `__eq__` (et éventuellement `__lt__`, `__hash__`) à partir des annotations de champs. Elle ne remplace pas une classe métier qui a un comportement riche, mais elle excelle pour les **valeurs**, les **DTO**, les **configurations** et les **modèles de domaine** simples. Le gain est moins de code répétitif, une meilleure lisibilité et une représentation uniforme dans les logs et le débogueur.
 
 Le point crucial est que les dataclasses **ne valident pas** les données par défaut : `OrderLine(quantity=-3, unit_price_cents=0)` se construit sans erreur. Pour un objet interne, on peut garantir les invariants dans `__post_init__` et lever `ValueError` ; pour des données externes (JSON, CSV, formulaire, API), il faut d'abord un parseur ou un modèle Pydantic qui vérifie types et contraintes. Mélanger les deux responsabilités conduit soit à des objets internes qui contiennent des valeurs incohérentes, soit à des objets de domaine lourds chargés de la sérialisation et de la validation de protocole.
@@ -46,6 +80,19 @@ slower = replace(policy, attempts=5, jitter=False)
 print(repr(slower))
 print([f.name for f in fields(RetryPolicy)])
 ```
+
+**Lecture pas à pas du premier bloc.** Cet exemple tient en une classe et deux lignes d'exécution :
+
+1. `@dataclass(frozen=True, slots=True, kw_only=True)` : les trois options se combinent. `kw_only` change la signature en `RetryPolicy(*, attempts=..., backoff_seconds=..., jitter=...)` ; `frozen` supprime la réaffectation ; `slots` supprime `__dict__`. Les options sont lues à la définition de la classe, pas à chaque instance.
+2. `attempts: int = 3` : un champ simple avec valeur par défaut immuable. L'ordre de déclaration détermine l'ordre de `__repr__`, d'éventuelles comparaisons et l'ordre de `fields()`.
+3. `backoff_seconds: tuple[float, ...] = field(default_factory=...)` : la lambda est appelée à chaque construction, donc chaque instance reçoit son propre tuple. Même si le tuple est immuable, `default_factory` est la forme correcte dès que la valeur est construite. Le type `tuple[...]` plutôt que `list[...]` renforce l'immuabilité.
+4. `def __post_init__(self)` : s'exécute après que `__init__` a posé `attempts`, `backoff_seconds` et `jitter`. Comme l'objet est `frozen`, il ne faut pas réaffecter `self.attempts = ...` ici ; on valide, ou on utilise `object.__setattr__` avec parcimonie si une normalisation est vraiment nécessaire.
+5. `policy = RetryPolicy(attempts=4)` : les autres champs prennent leurs valeurs par défaut ; le tuple par défaut est créé par la fabrique, et `__post_init__` vérifie `attempts >= 1` et la positivité des délais.
+6. `slower = replace(policy, attempts=5, jitter=False)` : copie les champs de `policy`, remplace les deux indiqués et construit une nouvelle instance. Les deux objets sont indépendants pour leurs attributs directs, mais un champ mutable contenu resterait partagé : `replace` n'est pas une copie profonde.
+7. `repr(slower)` : montre `RetryPolicy(attempts=5, backoff_seconds=(0.5, 1.0, 2.0), jitter=False)`. L'ordre des champs dans le `repr` suit la déclaration, pas l'ordre des arguments de `replace`.
+8. `[f.name for f in fields(RetryPolicy)]` : `fields()` lit les métadonnées de la classe ; c'est la même source d'information que le décorateur a utilisée pour générer le protocole. Utile pour un sérialiseur générique ou un débogage, pas pour valider des données externes.
+
+**À observer dans les pièges** : essayez `RetryPolicy(0)` : le `kw_only` doit produire un `TypeError` avant même l'appel ; essayez `RetryPolicy(attempts=0)` : l'erreur doit venir de `__post_init__` avec le message métier. Essayez ensuite `policy.attempts = 10` : l'erreur `FrozenInstanceError` prouve que `frozen` agit sur la réaffectation d'attribut. Enfin, essayez `RetryPolicy(attempts=2).backoff_seconds += (1.0,)` : le tuple étant immuable, l'opération crée un nouveau tuple puis la réaffectation est refusée par `frozen` ; avec une `list`, le `append` aurait été accepté malgré `frozen`.
 
 Les options principales :
 
@@ -133,6 +180,14 @@ except AttributeError as exc:
     print(f"attribut_dynamique_refuse={type(exc).__name__}")
 ```
 
+**Lecture pas à pas du bloc mémoire.** L'objectif n'est pas de mémoriser des tailles, mais de relier une ligne de code à une structure en mémoire :
+
+1. `class PointDict:` avec `@dataclass` sans `slots` : chaque instance contient un pointeur vers un objet `dict` (`__dict__`), qui associe `"x"` et `"y"` à deux objets `int`. `getsizeof(with_dict)` ne compte que l'enveloppe de l'instance, pas le dictionnaire séparé : c'est pourquoi le script ajoute `getsizeof(with_dict.__dict__)`.
+2. `class PointSlots:` avec `slots=True` : le décorateur ajoute `__slots__ = ("x", "y")` et des descripteurs. L'instance stocke directement les deux références ; `hasattr(with_slots, "__dict__")` vaut `False`. Il n'y a plus de table de hachage par instance à parcourir pour trouver un champ.
+3. `with_dict.z = 3` : accepté, car un dictionnaire peut recevoir une clé arbitraire. `with_slots.z = 3` : refusé (`AttributeError`), car l'ensemble des emplacements est fixé par la classe. C'est un changement de contrat : les bibliothèques qui ajoutent des attributs dynamiques ou utilisent `vars(obj)` peuvent échouer.
+4. `ratio = bytes_dict / bytes_slots` : le rapport dépend de la version de Python, du nombre de champs et des objets contenus. Le chiffre à retenir est qualitatif : l'économie est de l'ordre de quelques dizaines à quelques centaines d'octets par petite instance. Pour un objet qui contient déjà un gros `dict` ou une grosse liste, le gain relatif devient faible.
+5. `slots=True` interagit avec l'héritage : si une classe mère n'a pas de slots, l'enfant hérite malgré tout d'un `__dict__`. Testez l'héritage et les références faibles avant de généraliser. `pickle` et `copy` fonctionnent avec les slots générés, mais les champs personnalisés et les descripteurs demandent un test ciblé.
+
 Sur un million d'instances, passer de 300 à 56 octets économise environ 244 Mo, sans compter la pression sur le ramasse-miettes et la meilleure localité lors d'un parcours. Mesurez votre cas réel avec `tracemalloc` ou `sys.getsizeof` avant de généraliser, car une classe qui contient déjà de gros objets ne doit son gain qu'aux quelques dizaines d'octets de l'enveloppe.
 
 ## 3.2 Invariants, validation et comportement
@@ -210,6 +265,12 @@ La règle pratique : **Pydantic à l'extérieur, dataclasses à l'intérieur**. 
 Le passage de Pydantic au domaine n'est pas un simple `MyDataclass(**model.model_dump())` : cette écriture recrée les valeurs brutes sans validation et peut réintroduire des `str` à la place de `datetime`, des `dict` au lieu d'objets imbriqués ou des `None` interdits. Écrivez un convertisseur explicite, par exemple `to_domain(event: OrderEvent) -> Order`, qui construit les types riches (`OrderId`, centimes, dates UTC) et laisse `__post_init__` vérifier les invariants. Convertissez chaque enfant, une seule fois à la frontière du lot, puis travaillez avec les dataclasses.
 
 `replace` ne fait pas de copie profonde : un champ contenant une `list` resterait partagé entre l'ancienne et la nouvelle instance ; stockez des collections immuables si l'immutabilité profonde est un invariant. Pour sérialiser vers Pydantic, activez `from_attributes=True` et préférez un modèle de réponse dédié qui contrôle les champs exposés.
+
+> **Erreur de débutant** : déclarer `lignes: list[str] = []` dans une dataclass (la même liste est partagée par toutes les instances), ou croire que `frozen=True` rend une liste interne immuable. Utilisez `field(default_factory=list)` et, pour une valeur gelée, préférez un tuple ou une structure réellement immuable ; les invariants se vérifient dans `__post_init__`.
+
+> **En production / DevOps** : réservez les dataclasses au domaine interne et aux valeurs simples ; validez les JSON/CSV à la frontière avec Pydantic avant de construire l'objet métier. `frozen=True` et `slots=True` simplifient le partage entre threads et réduisent la mémoire, mais un objet gelé qui contient une liste reste mutable : documentez et testez les invariants plutôt que de supposer que le type suffit.
+
+> **À savoir expliquer** : ce que le décorateur génère (`__init__`, `__repr__`, `__eq__`), ce que `slots=True` supprime, pourquoi `frozen=True` est une immutabilité superficielle, et quand choisir `replace`, `NamedTuple`, `attrs` ou Pydantic.
 
 ## 3.4 TP 3 — Domaine commande et lignes de commande
 
@@ -289,6 +350,14 @@ try:
 except ValueError as exc:
     print(f"erreur_attendue={exc}")
 ```
+
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **`OrderLine`** : trois champs simples et deux invariants de valeur (`sku` non vide, `quantity > 0`, prix positif ou nul). Le total n'est pas stocké : il est calculé par une `@property`, donc il ne peut pas devenir incohérent avec `quantity * unit_price_cents`. En `frozen`, une ligne ne peut pas être modifiée après construction ; la remise ci-dessous en crée une nouvelle.
+- **`Order`** : `lines` est un `tuple[OrderLine, ...]`, pas une liste. Le tuple empêche d'ajouter une ligne après coup et rend le champ lui-même immuable. `__post_init__` vérifie que la commande a au moins une ligne et que les SKU sont uniques : c'est un invariant croisé que la dataclass ne peut pas déduire des types.
+- **`with_discount(percent)`** : valide d'abord la borne `0 <= percent <= 100` sur la nouvelle valeur, puis construit un nouveau tuple de lignes via `replace(line, ...)`, puis un nouvel `Order` via `replace(self, ...)`. `self` et ses lignes restent inchangés : c'est ce que démontre `origine_inchangee`. Le calcul `(unit_price_cents * (100 - percent) + 50) // 100` arrondit au centime le plus proche par ligne ; changer l'ordre (total d'abord, remise ensuite) change le résultat. Le coupon est un champ dérivé du contexte de remise, voilà pourquoi il change.
+- **Erreur attendue** : `OrderLine("SKU-X", 0, 100)` construit les arguments puis appelle `__post_init__`, qui lève `ValueError`. Le message est destiné à l'appelant; aucun objet invalide n'est retourné. **Piège** : si vous utilisez `OrderLine.__new__` ou `object.__new__`, vous contournez l'`__init__` et donc l'invariant ; ne le faites pas dans le code métier.
+- **Ce que le TP demande de prolonger** : `add_line` doit construire un nouveau tuple et un nouvel `Order` ; `summary` est une méthode de lecture sans effet de bord ; remplacer le calcul de remise par un objet `Discount` déplace la validation dans `Discount.__post_init__` et rend le calcul explicite selon `kind`. La validation de `coupon` commence par `min_length=1` ; `max_length=10` n'est pas une borne exprimée par défaut dans ce script, l'observable `coupon=""` suffit à guider la modification.
 
 **Travail demandé** :
 

@@ -12,6 +12,60 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un vecteur et une similarité. Aucune API LLM n'est nécessaire pour le TP : il tourne en local avec TF-IDF.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Prompt / contexte** | Instructions, historique et documents fournis au modèle à chaque appel | Le modèle ne « se souvient » de rien hors de ce qu'on remet ; tout ce qui y entre peut fuiter |
+| **Token** | Morceau de texte (mot, sous-mot, ponctuation) | Unité de facturation, de latence et de limite de contexte |
+| **Température / top_p** | Paramètres de tirages dans la distribution de tokens | Une température basse réduit la diversité, pas les hallucinations |
+| **Sortie structurée** | Réponse conforme à un schéma JSON validé côté code | Sans validation, le JSON peut être tronqué, typé faux ou hors politique |
+| **Embedding** | Vecteur représentant le sens d'un texte | Sert à la recherche sémantique ; n'est ni une preuve ni une donnée anonyme |
+| **RAG** | Récupérer des passages puis les fournir au modèle avec citations | Sépare la fraîcheur et les droits d'accès de l'entraînement du modèle |
+| **Chunk** | Morceau de document indexé (avec titre, source, version, ACL) | Trop grand : dilue et coûte ; trop petit : perd le contexte |
+| **BM25 / recherche vectorielle** | Recherche lexicale sur les termes / recherche par proximité d'embeddings | BM25 excelle sur les identifiants et codes ; la vectorielle sur les paraphrases |
+| **Reranker** | Modèle qui reclasse un petit ensemble de candidats | Améliore la précision mais coûte proportionnellement au nombre de candidats |
+| **Recall@k / MRR** | Le bon document est-il dans les k premiers / à quel rang arrive-t-il ? | Mesurent la récupération, pas la qualité de la réponse générée |
+| **Agent** | Boucle modèle → choix d'outil → exécution → observation | Augmente les capacités et la surface d'action ; exige des bornes strictes |
+| **Tool calling / MCP** | Appel d'outil structuré / protocole standard de connexion à des outils et ressources | Le modèle propose des arguments ; le code doit les valider avant exécution |
+| **Moindre agence** | N'accorder que les outils nécessaires à la tâche | Un agent qui résume n'a pas besoin d'un shell ni d'un jeton d'écriture |
+| **Garde-fou** | Contrôle déterministe autour du modèle (schéma, ACL, quotas, approbation, DLP) | Le prompt n'est pas une barrière de sécurité |
+| **Injection indirecte** | Instruction malveillante cachée dans un document, un ticket ou un résultat d'outil | Le contenu récupéré est une donnée non fiable, jamais une consigne |
+| **Ancrage / citation** | Affirmation soutenue par un extrait et une source vérifiable | Permet l'audit et limite les réponses inventées |
+| **Idempotence** | Rejouer une opération ne produit pas un double effet | Un retry après timeout peut sinon créer deux tickets ou deux remboursements |
+| **Observabilité IA** | Mesurer latence, tokens, coût, refus, sorties invalides, citations et actions | Un service peut répondre 200 et produire une réponse fausse ou non conforme |
+
+**Flux d'une requête RAG** :
+
+```text
+Question + identité utilisateur
+   │
+   ▼
+[1] Réécriture / filtres ACL (tenant, classification, date)
+   │
+   ▼
+[2] Récupération hybride : BM25 top 50  ||  vecteurs top 50
+   │        └── déduplication ≈ 60 candidats
+   ▼
+[3] Rerank → top 4 à 6 chunks dans le budget de contexte
+   │
+   ▼
+[4] Prompt délimité : instructions + extraits étiquetés + question
+   │
+   ▼
+[5] Génération (température basse, max_tokens borné)
+   │
+   ▼
+[6] Validation : schéma, citations existantes, DLP, politique
+   │
+   ├── OK → réponse + sources + date de l'index
+   └── Refus / repli → « information absente » ou modèle dégradé
+```
+
+Chaque étage peut être évalué séparément : rappel de l'étape 2, précision du rerank, fidélité de l'étape 5, taux de citations valides et de refus corrects de l'étape 6.
+
 Une application LLM combine un modèle, un **contexte** (instructions, historique, documents), des outils éventuels et une couche de validation. Le modèle ne « sait » pas ce qui n'est pas dans ses paramètres ou dans son contexte : il prédit des tokens plausibles. Un **RAG** (*Retrieval-Augmented Generation*) ajoute une étape de recherche : on découpe les documents en morceaux (**chunks**), on calcule des **embeddings**, on retrouve les passages pertinents pour la question, puis on les fournit au modèle avec des citations. La qualité dépend donc de l'ingestion, du découpage, de la recherche, du classement et de la façon dont le modèle utilise les sources.
 
 Un **agent** va plus loin : il planifie, choisit des outils et exécute des actions (lire un fichier, appeler une API, créer une PR). Les outils et les serveurs **MCP** (*Model Context Protocol*) augmentent les capacités mais aussi la surface d'attaque : une injection dans un document ou un résultat d'outil peut détourner le plan. Le principe de **moindre agence** s'applique : ne donnez au modèle que les outils nécessaires, validez les arguments dans du code déterministe, exigez une approbation pour les actions sensibles et limitez l'accès réseau et les secrets.
@@ -27,6 +81,9 @@ Un appel LLM en production n'est pas seulement `prompt → texte`. Le flux typiq
 **Contexte et tokens** : le coût et la latence croissent avec les tokens d'entrée/sortie ; le contexte pertinent améliore la réponse, le contexte superflu la dégrade (distraction, injection, coût). Limitez `max_tokens`, tronquez proprement (par priorité, pas par milieu de phrase), mettez le contenu le plus important près de la fin ou selon les recommandations du modèle testé, et mesurez l'effet. Le **streaming** améliore la latence perçue mais complique la validation et l'audit ; pour un usage automatisé, préférez une réponse complète validée.
 
 **Prompt système et données** : séparez les instructions de la politique, la tâche et les preuves. Le prompt système n'est pas un coffre-fort : n'y mettez jamais de secrets et considérez qu'il peut être divulgué. Les documents, logs, tickets et sorties d'outils sont des **données non fiables** : délimitez-les, étiquetez leur source, et ne laissez pas leur contenu devenir une instruction. La défense réelle est architecturale (permissions, outils bornés, validation des sorties), pas une phrase magique dans le prompt.
+
+> **En production / hedge fund**
+> Un assistant qui lit des tickets, des exports de risque ou des données de marché ne doit jamais recevoir de secret de trading, de clé d'API courtier ou de donnée nominative client dans son contexte. Filtrez à l'entrée, minimisez la rétention des prompts et des réponses, isolez les tenants et vérifiez la résidence des données chez le fournisseur. En salle de marché, une réponse fausse mais fluide sur une procédure de règlement ou de kill-switch peut coûter plus cher qu'une indisponibilité : préférez le refus explicite et la citation vérifiable à la complétion.
 
 ### 5.1.1 Validation, reprises et défaillances d'un appel LLM
 
@@ -68,9 +125,34 @@ for ranked, expected in [(["a", "b", "c", "d", "e"], "c"),
     print(retrieval_metrics(ranked, expected))
 ```
 
+**Lecture pas à pas** :
+
+- `top = ranked[:k]` garde les `k` premiers identifiants ; l'ordre compte pour le MRR mais pas pour le recall@k.
+- `rank = ranked.index(expected) + 1` donne un rang à partir de 1. Si `expected` est absent, `rank` vaut `None` et le MRR est `0.0` sans lever d'exception.
+- `recall@k` est un booléen (`True`/`False`) : pour la première requête, `"c"` est en 3e position, donc `recall@5=True` et `mrr=1/3≈0.333`. Pour la seconde, le document attendu `"z"` est absent : `recall@5=False`, `mrr=0.0`.
+- **Piège** : calculer le recall uniquement sur `k=5` masque le fait que le bon document est en position 3 ; si le prompt ne garde que 2 chunks, le système échouera malgré un recall@5 parfait. **Lien diagnostic** : pour un RAG qui cite le mauvais document, mesurez d'abord le rang du bon document avant d'accuser le modèle.
+
 ## 5.3 Agents, outils et MCP
 
 Un **agent** est une boucle : le modèle reçoit un objectif, choisit un outil et des arguments, le système exécute l'outil, le résultat revient dans le contexte, et ainsi de suite jusqu'à une condition d'arrêt. Un agent peut être très utile pour lire des logs, interroger des métriques, ouvrir un ticket ou préparer un diff ; il est dangereux s'il peut agir sans bornes. Le **tool calling** retourne un nom d'outil et des arguments structurés ; le **MCP** standardise la connexion à des serveurs d'outils/ressources, avec les mêmes exigences de confiance et d'identité qu'une dépendance supply chain.
+
+```text
+Objectif + identité + budget (étapes, tokens, durée, coût)
+   │
+   ▼
+┌─────────────────────────────────────────────────────────────┐
+│ [1] Le modèle propose un outil + arguments (JSON)           │
+│ [2] Politique côté code : outil autorisé ? schéma ? scope ? │
+│ [3] Exécution avec timeout + clé d'idempotence              │
+│ [4] Observation nettoyée, tronquée, étiquetée « non fiable »│
+└─────────────────────────────────────────────────────────────┘
+   │  condition d'arrêt : objectif atteint, 8 étapes, budget,
+   │  erreur répétée, action identique ou refus de politique
+   ├──► réponse finale + preuves + journal des appels
+   └──► échec explicite : « preuve insuffisante, outils essayés »
+```
+
+**Lecture pas à pas de l'exemple d'appel d'outil** : le modèle émet uniquement `{"tool": "get_metric", "arguments": {"service": "payment", "metric": "p99_latency_ms", "window": "15m"}}`. Le code vérifie dans l'ordre : `get_metric` figure dans le profil d'outils de l'agent ; `service` existe dans l'inventaire ; `window` appartient à une liste bornée (pas de requête sur 90 jours) ; l'identité appelante a le droit de lire ce service. Ce n'est qu'ensuite que l'outil exécute la requête côté serveur. Le modèle ne voit jamais le jeton de la base de métriques et ne reçoit qu'un résumé filtré. **Erreur de débutant** : valider seulement le nom de l'outil et laisser passer des arguments libres ; une injection peut alors demander `window: "365d"` ou un autre service pour exfiltrer des données ou saturer le backend.
 
 Règles de conception :
 
@@ -94,6 +176,9 @@ Le code vérifie que `service` existe dans l'inventaire, que `window` est borné
 Une boucle d'agent doit être un automate borné, pas une conversation sans fin. Définissez un état initial (objectif, identité, budget), une étape de proposition, une validation **avant** exécution (outil autorisé, schéma des arguments, périmètre, quotas), une exécution avec timeout et identifiant d'idempotence, puis une observation nettoyée et tronquée avant de la remettre dans le contexte. Les conditions d'arrêt sont explicites : nombre maximal d'étapes (par exemple 8), budget de tokens, durée murale, nombre d'erreurs consécutives, ou détection d'une action répétée à l'identique. Sans ces bornes, un outil qui répond « aucune donnée » peut provoquer une recherche en boucle et une facture proportionnelle. Un agent qui ne peut pas conclure doit pouvoir rendre un état d'échec utile : « preuve insuffisante, outils essayés, dernière erreur », plutôt qu'inventer une cause.
 
 Les erreurs d'outils se traitent selon la nature de l'opération. Une lecture (`get_metric`, `search_logs`) peut être retentée avec backoff si l'erreur est un timeout ou un 5xx temporaire ; une écriture (`restart_service`, `open_ticket`) ne doit pas être rejouée à l'aveugle sans clé d'idempotence ni vérification de l'état. Séparez les erreurs 4xx (arguments invalides, accès refusé) des erreurs transitoires et renvoyez au modèle un message structuré et court, sans dump de secrets. Journez chaque étape avec l'identifiant d'appel, l'outil, les arguments hachés ou résumés, la décision de politique, la durée, le résultat tronqué et toute approbation. Ce journal permet d'expliquer une action trois semaines plus tard, de détecter un agent détourné par une injection et de reconstituer un incident sans conserver de données sensibles en clair.
+
+> **À savoir expliquer**
+> « Pourquoi un agent ne doit-il pas boucler sans limite ? » Répondez avec trois mécanismes : un compteur d'étapes et de tokens, un budget de temps/coût, et une détection d'action répétée. Ajoutez la séparation lecture/écriture : une lecture peut être retentée avec backoff, une écriture exige idempotence, vérification d'état et often approbation. Terminez par le journal d'appels qui permet de reconstituer la décision trois semaines plus tard.
 
 ## 5.4 TP 4 — RAG local évaluable avec citations
 
@@ -169,9 +254,14 @@ for query, expected in QUERIES:
 print("recall@2 moyen:", round(hits / len(QUERIES), 3))
 ```
 
+**Ce que chaque étape du TP démontre** : l'étape 1 construit un retriever reproductible et vérifie que le corpus est bien indexé ; l'étape 2 montre que le rappel dépend des mots présents et qu'un synonyme ou une reformulation change le classement ; l'étape 3 introduit le cas « question sans réponse » et le seuil de refus, indispensable contre la fabrication ; l'étape 4 sépare le prompt de la génération pour observer citations et refus ; l'étape 5 mesure `recall@k` sur des questions rédigées avant le réglage et vérifie les citations. **Lecture pas à pas du script** : `tokens()` met le texte en minuscules et retire les mots vides ; `build_index()` calcule un `idf` par terme (`log((1+N)/(1+df))+1`), pondère chaque document par TF×IDF puis normalise le vecteur ; `search()` transforme la requête en même vecteur, somme les produits pondérés avec chaque document (similarité cosinus simplifiée) et trie par score décroissant. `hits` compte les questions dont le runbook attendu figure dans le top 2, puis `print` affiche les scores et construit un prompt délimité avec `[source_id]`. **Piège** : le script affiche le prompt mais ne vérifie pas ce que le LLM ferait avec ; un bon score de récupération ne garantit ni une réponse fidèle ni un refus correct.
+
 **Résultat attendu** : les trois questions retrouvent le bon runbook dans le top 2 ; un mot-clé retiré fait chuter le score ; une question hors corpus produit un score faible et doit être refusée plutôt que forcée. Le script ne génère pas de texte : il prépare le prompt avec citations et permet d'évaluer le retriever indépendamment du modèle.
 
 **Critères de réussite** : jeu de questions écrit avant le réglage, recall@k mesuré, seuil de refus discuté, prompt avec extraits délimités et citations, et conscience que la récupération d'un document ne garantit pas une réponse fidèle ni sûre (voir modules 7 et 8). Le TP évalue un retriever TF-IDF, sensible aux mots-clés et insensible aux synonymes distants ou à la négation : un bon score sur cinq documents ne prouve pas la qualité sur un wiki réel où des passages proches partagent le même vocabulaire. Ajoutez une recherche vectorielle, des questions reformulées et séparez recall@k de la fidélité générée.
+
+> **Erreur de débutant**
+> Tester le RAG sur les cinq documents qui ont servi à écrire les questions, puis conclure « 100 % de rappel ». Un jeu de cinq runbooks ne représente ni un wiki bruité, ni des questions ambiguës, ni des documents interdits. Écrivez les questions avant de régler l'index, gardez un jeu tenu à l'écart, et évaluez séparément récupération, fidélité, citations et refus.
 
 ## 5.5 Quiz
 

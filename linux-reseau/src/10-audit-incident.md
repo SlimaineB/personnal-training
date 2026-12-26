@@ -11,6 +11,47 @@
 
 ## 10.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 9, savoir lire des journaux `systemd`, utiliser `ss`, `ip` et `ps` ; les notions d'auditd et de preuve sont introduites ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Audit / observabilité | Enregistrer les événements de sécurité / mesurer l'état du système | L'audit prouve qui a fait quoi ; les métriques montrent quand le système dérive |
+| `auditd` | Service noyau qui trace appels système, fichiers, exécutions et authentifications | Une règle bien ciblée détecte une modification sensible ; trop large, il perd des événements |
+| Règle d'audit (`-w`, `-p`, `-k`) | Surveille un fichier, des permissions et associe une clé | Une règle mal écrite peut être surchargée par une autre ou manquer une exécution |
+| `journald` | Collecte des journaux système et applicatifs | Un journal seulement volatile disparaît au redémarrage |
+| Persistance / export distant | Journal écrit sur disque et copié hors de la machine | Une machine compromise peut modifier ou effacer ses journaux locaux |
+| Horodatage UTC / temps réel / monotone | Date absolue / heure murale / compteur depuis le boot | Sans base de temps commune, la chronologie d'incident devient incohérente |
+| Ordre de volatilité | Collecter d'abord ce qui disparaît le plus vite (mémoire, sockets, processus, disque) | Un redémarrage détruit des preuves irremplaçables |
+| Chaîne de conservation | Traçabilité des détenteurs et manipulations d'une preuve | Prouve qu'un élément n'a pas été altéré avant l'analyse |
+| Confinement | Empêcher la propagation ou l'action malveillante | Contenir ne veut pas dire supprimer : on préserve les preuves |
+| Éradication / rétablissement | Supprimer la cause et restaurer un état sain | Nettoyer avant de comprendre peut permettre une réinfection |
+| Preuve / hash | Élément collecté et empreinte d'intégrité | Permet de vérifier qu'un fichier ou une capture n'a pas changé |
+| SLI / SLO / budget d'erreur | Indicateur / objectif / marge de dégradation | Déclenche une alerte utile et arbitre les changements |
+| Postmortem / action corrective | Analyse sans blâme et mesures datées | Transforme l'incident en amélioration vérifiable |
+| Break-glass / moindre privilège | Accès exceptionnel tracé / droits minimaux | Protège les comptes et permet de révoquer un accès d'urgence |
+
+### Schéma : cycle d'incident et ordre de collecte
+
+```text
+préparation (journaux persistants, horloge, accès, procédures)
+   -> détection (auditd, métriques, alerte SLO, plainte)
+   -> qualification (impact, actifs, gravité)
+   -> confinement (isolement réseau, kill switch, suspension)
+   -> collecte de preuves (ordre de volatilité : mémoire/processus/sockets
+      -> journaux -> disque -> configuration), hash + chaîne de conservation
+   -> éradication (corriger la cause)
+   -> rétablissement (restaurer, vérifier, surveiller)
+   -> postmortem (chronologie, causes systémiques, actions)
+```
+
+> **En production / hedge fund** — Les journaux d'audit et de trading sont envoyés hors de l'hôte vers un stockage à écriture protégée, avec une horloge synchronisée et une rétention conforme. Les preuves sont copiées, hashées et consignées avant tout redémarrage ou nettoyage. Le confinement est réversible et documenté ; une intervention d'urgence utilise un compte break-glass dont l'usage est alerté et revu. Les exercices d'incident sont répétés pour mesurer le temps de détection et de collecte.
+>
+> **Erreur de débutant** — Redémarrer ou « nettoyer » avant de collecter, se fier uniquement à un journal local volatile, ou oublier de noter le fuseau et la source de temps. Activer une règle `auditd` sur tout le système sature le journal et masque l'événement utile ; confondre confinement et suppression fait disparaître la preuve.
+>
+> **À savoir expliquer** — L'ordre de volatilité des preuves, la différence entre confinement, éradication et rétablissement, comment construire une chronologie fiable avec des horloges cohérentes, et comment une piste d'audit reste intègre. Expliquez aussi pourquoi les journaux doivent être exportés et pourquoi un postmortem sans blâme produit de meilleures actions.
+
 **Auditer** consiste à enregistrer des événements de sécurité de façon fiable et exploitable ; **observer** consiste à mesurer l'état du système ; **répondre à un incident** consiste à détecter, qualifier, contenir, éradiquer, récupérer et apprendre. Les trois se complètent : `auditd` peut tracer les appels système et les accès aux fichiers, `journald` collecte les journaux, les métriques montrent les anomalies, et les journaux réseau/application donnent le contexte. Il faut savoir quel événement est enregistré, où, avec quel horodatage et quelle rétention.
 
 Une piste d'audit utile est **intègre** : les journaux sont exportés hors de la machine compromise, protégés en écriture, horodatés et corrélés par un identifiant de requête ou de session. `auditd` a un coût et peut manquer des événements si les règles sont trop larges ; il faut cibler les fichiers sensibles, les exécutions, les changements de privilèges et les appels réseau pertinents. Une alerte sans procédure est du bruit : chaque règle doit avoir un propriétaire, un seuil et une action.

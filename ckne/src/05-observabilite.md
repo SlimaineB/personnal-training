@@ -5,6 +5,30 @@
 
 ## 5.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 4, Prometheus/PromQL de base (instantané, plage, labels, agrégation), notions de logs structurés et de tracing distribué (trace, span, contexte).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Métrique** | Série temporelle étiquetée : compteur, jauge, histogramme | Une moyenne cache les queues ; une étiquette trop fine explose la cardinalité |
+> | **Compteur / jauge / histogramme** | Compteur : croît (à lire avec `rate`/`increase`) ; jauge : monte/descend (à lire direct) ; histogramme : buckets pour les quantiles | Appliquer `rate()` à une jauge, ou lire une moyenne au lieu de p99 |
+> | **Cardinalité** | Nombre de combinaisons uniques d'étiquettes | Ajouter `pod`, `client_ip` ou `request_id` à une métrique peut coûter très cher |
+> | **Golden signals** | Latence, trafic, erreurs, saturation | Un compteur d'erreurs sans volume de trafic n'est pas interprétable |
+> | **SLI / SLO / budget d'erreur** | Indicateur mesuré, objectif sur une fenêtre, marge d'erreur autorisée | Un SLO sans fenêtre ni définition du succès est inexploitable |
+> | **Trace / span / trace_id** | Arbre d'opérations parent/enfant partageant un identifiant de trace | Un span manquant laisse un trou que les métriques du proxy doivent combler |
+> | **Propagation de contexte** | Transmission des en-têtes W3C `traceparent`/`tracestate` entre composants | Un proxy qui supprime ces en-têtes casse la trace |
+> | **Échantillonnage tête / queue** | Tête : décision au départ ; queue : décision après avoir vu la trace complète | L'échantillonnage par tête manque souvent les erreurs rares |
+> | **OpenTelemetry (OTel)** | API/SDK et collecteur pour métriques, logs et traces corrélés | Un collecteur saturé perd des données ; vérifiez ses métriques internes |
+> | **Audit Kubernetes** | Journal des requêtes API (identité, verbe, ressource, résultat) | Ne voit pas le trafic Pod-à-Pod ni les actions SSH/etcd |
+> | **Flow logs** | Résumé des flux réseau (Cilium Hubble, Calico, etc.) avec verdicts | Ne remplace pas une capture de paquets ni les logs applicatifs |
+> | **NXDOMAIN / SERVFAIL** | Nom inexistant / échec du serveur DNS | NXDOMAIN peut être normal avec les suffixes de recherche ; SERVFAIL ne l'est pas |
+> | **Postmortem** | Analyse sans blâme : impact, chronologie, cause racine, actions | Sans test de non-régression, la même panne revient |
+>
+> **Analogie de départ** : les métriques sont le tableau de bord (vitesse, carburant, voyants), les logs sont le journal de bord horodaté, les traces sont l'itinéraire GPS d'une requête. Une trace sans métrique ne dit pas combien d'usagers sont touchés ; une métrique sans log ni trace dit qu'il y a un problème sans dire lequel.
+>
+> **Méthode** : partir du symptôme utilisateur, formuler une hypothèse de couche, choisir le signal le moins coûteux qui la confirme ou la réfute, puis corréler par labels et horodatage (NTP). En cas de doute, une capture ciblée est la preuve ultime — mais elle ne remplace pas les compteurs du datapath.
+
 L'observabilité réseau repose sur trois signaux complémentaires : les **métriques** (compteurs, débits, latences, erreurs), les **logs** (événements, décisions, refus) et les **traces** (chemin d'une requête à travers les composants). Une métrique répond à « combien et à quelle vitesse ? », une trace à « par où est passée cette requête et où a-t-elle attendu ? », un log à « que s'est-il passé à cet instant ? ». Aucun des trois ne suffit seul : un taux d'erreur élevé sans trace donne le symptôme, une trace sans métrique ne dit pas l'ampleur.
 
 Dans Kubernetes, il faut instrumenter des couches différentes : nœuds et CNI, Services et EndpointSlices, CoreDNS, kube-proxy/eBPF, Gateway, applications. Les conventions **OpenTelemetry** (métriques, logs, traces, contexte de propagation) permettent de corréler les signaux, mais le coût et la **cardinalité** explosent vite : une étiquette `pod` ou `user_id` multipliée par des chemins et des codes peut créer des millions de séries. Il faut choisir les dimensions utiles, agréger au bon endroit et échantillonner les traces sans perdre les erreurs.

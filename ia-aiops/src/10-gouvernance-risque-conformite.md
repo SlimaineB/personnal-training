@@ -18,6 +18,28 @@ La **gestion des risques** relie une menace ou un impact à un contrôle et à u
 
 Les **preuves** sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées. Elles doivent être conservées et accessibles, mais aussi protégées. Un incident sur un système d'IA exige une réponse adaptée : détecter, contenir (désactiver le modèle, bloquer un outil, retirer un index), corriger, informer et apprendre. Le module entraîne à produire un dossier de risque et à conduire un exercice d'incident.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 5 à 9, notions de gestion des risques (probabilité, gravité, contrôle), savoir lire un tableau et un script Python simple. Les références réglementaires sont des repères : la qualification exacte se valide avec le juridique et le DPO.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Gouvernance** | Rôles, portes de décision et preuves sur tout le cycle de vie | Ce n'est pas un classeur annuel ; elle doit précéder et suivre chaque changement |
+| **Inventaire des systèmes IA** | Liste vivante des usages, propriétaires, données, versions et risques | On ne peut pas protéger, réviser ni retirer ce qu'on ne connaît pas |
+| **Trois lignes** | Équipe qui possède le risque, fonction indépendante qui challenge, audit qui vérifie | Sépare l'action, le contrôle et la preuve |
+| **Porte de décision** | Point où une preuve est exigée avant de continuer (cadrage, déploiement, retrait) | Rend le contrôle obligatoire sans multiplier les réunions |
+| **Risque inhérent / résiduel** | Risque avant contrôles / après contrôles, avec leur efficacité réelle | Un contrôle déclaré mais non testé ne réduit pas le risque |
+| **Matrice P × G** | Score = probabilité × gravité, évalué aussi en scénarios extrêmes | Donne un langage commun, pas une vérité automatique |
+| **Contrôle préventif / détectif** | Empêche l'événement / le découvre et permet d'agir | Les deux sont nécessaires ; un contrôle détectif sans alerte ne sert à rien |
+| **Preuve** | Artefact reproductible, daté, attribué et lié à une version | Un document non testé ne prouve pas qu'un contrôle fonctionne |
+| **Exception** | Dérogation explicite, limitée dans le temps, avec compensations et propriétaire | Une exception sans date d'expiration est un risque oublié |
+| **Shadow AI** | Usage d'IA hors inventaire et hors processus d'approbation | Se détecte en comparant inventaire déclaré et usages observés |
+| **DPIA / AIPD** | Analyse d'impact sur les droits et libertés | Déclenchée par les données personnelles à risque élevé et certaines décisions |
+| **AI Act** | Règlement européen par niveaux de risque et obligations de transparence | Les qualifications et le calendrier évoluent ; vérifier le droit applicable |
+| **DORA / NIS2** | Obligations sectorielles de risque TIC, tiers et incidents | Un fournisseur LLM ou une plateforme d'observabilité peut être un tiers critique |
+| **Dossier de système (system card)** | Documentation de finalité, limites, données, évaluations, contrôles et SLO | Permet l'audit, la reprise et la réponse à incident |
+| **Dette de gouvernance** | Revues en retard, exceptions expirées, systèmes orphelins | Se pilote comme un risque, avec âge, propriétaire et plan de remboursement |
+
 ## 10.1 Gouvernance : des rôles et des portes, pas un document mort
 
 La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemble de **responsabilités**, de **portes de décision** et de **preuves** tout au long du cycle de vie. Pour chaque usage, désignez :
@@ -31,6 +53,30 @@ La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemb
 - un **point de contact** pour les utilisateurs et les réclamations.
 
 Tenez un **inventaire des systèmes IA** : nom, finalité, propriétaire, fournisseurs, données utilisées, décisions assistées, niveau de risque, environnements, version en production, date de revue, liens vers le dossier. Sans inventaire, vous ne pouvez pas savoir quels systèmes sont exposés, ni mener une revue de fin de vie. Le cycle de vie comporte des portes : cadrage et classification du risque → revue des données et de la vie privée → conception et threat model → évaluation et tests → déploiement canary → revue post-déploiement → surveillance et réévaluation → retrait (révocation des accès, suppression des index, archivage des preuves).
+
+```text
+Cadrage + classification
+        │
+        ▼
+[Porte 1] Données, finalité, DPIA et revue juridique si déclencheur
+        │
+        ▼
+[Porte 2] Conception, threat model, inventaire et propriétaire
+        │
+        ▼
+[Porte 3] Évaluations, tests sécurité, dossier de système et manifeste
+        │
+        ▼
+[Porte 4] Déploiement canary + SLO + runbook + supervision humaine
+        │
+        ▼
+Surveillance, revues périodiques, réévaluation des risques
+        │
+        ▼
+[Porte 5] Retrait : révocation, suppression des copies, archivage des preuves
+```
+
+Chaque porte produit une décision écrite, un propriétaire et une preuve. Un changement matériel (nouvelle donnée, nouvel outil d'écriture, nouveau fournisseur, nouvelle population) rouvre la porte concernée.
 
 **Documentation** : un *system card* ou dossier de système décrit la finalité, les utilisateurs, les limites, les données, le modèle et sa version, l'architecture, les évaluations (avec résultats et limites), les contrôles de sécurité, les SLO, le plan d'incident, les fournisseurs, les changements et les décisions d'approbation. Pour un composant loué, le fournisseur fournit sa documentation ; vous devez quand même évaluer l'usage dans votre contexte. Pour un usage à haut risque, l'AI Act exige des éléments supplémentaires (gestion des risques, qualité des données, documentation technique, supervision humaine, robustesse, journalisation) ; vérifiez le texte applicable et faites valider la qualification.
 
@@ -92,6 +138,8 @@ La fin de vie est souvent oubliée. À la sortie d'un modèle, d'un agent ou d'u
 
 Entretenez enfin une **dette de gouvernance** : documents obsolètes, revues en retard, exceptions expirées, fournisseurs non réévalués, systèmes orphelins dont le propriétaire est parti, modèles déployés hors inventaire. Faites-en un tableau de bord trimestriel avec âge, propriétaire et plan de remboursement, et traitez les éléments de haut risque comme des incidents potentiels. La gouvernance utile est celle qui réduit le temps entre un changement et sa revue, pas celle qui produit le plus de pages. Chaque indicateur doit être relié à une décision : si un chiffre n'entraîne aucune action, supprimez-le ou remplacez-le par un indicateur actionnable.
 
+> **En production — hedge fund** : tenez un registre des fournisseurs critiques (modèle, recherche vectorielle, observabilité, courtier de données), avec localisation, sous-traitants, engagement de continuité, plan de sortie et responsable. Une clause de sortie sans format d'export testé n'est pas une stratégie de sortie ; un fournisseur qui change de modèle sans préavis doit déclencher une revue et une évaluation de non-régression.
+
 ## 10.4 TP 6 — Audit d'un système IA, dossier de risque et exercice d'incident
 
 **Objectif** : outiller un inventaire, produire un rapport préliminaire de vigilance, compléter un dossier de risque et animer un exercice d'incident de 60 minutes.
@@ -144,7 +192,11 @@ Path("/tmp/ai_audit_report.md").write_text(report, encoding="utf-8")
 print(report)
 ```
 
+**Lecture pas à pas du script** : `INVENTORY` décrit deux systèmes avec des champs de risque et de contrôle ; `assess` collecte les déclencheurs de revue, liste les contrôles manquants et calcule une porte : `BLOCKED` si un contrôle manque ou si la supervision humaine est absente, sinon `REVIEW` si un déclencheur légal ou de sécurité existe, sinon `ACCEPT`. Le script produit un rapport de tri lisible, pas une décision de conformité : `personal_data`, `critical_infra` et `auto_action` exigent une qualification humaine, une DPIA ou une revue juridique. Modifiez un champ pour voir la porte changer et identifiez ce qui reste hors du modèle.
+
 **Résultat attendu** : le rapport classe `assistant-runbooks` en `ACCEPT` (avec revue périodique et déclencheur de transparence si des utilisateurs interagissent avec l'IA) et `agent-remediation` en `BLOCKED` ; il liste les contrôles manquants. Le script est une aide de tri : la conformité, la qualification AI Act, l'appréciation du risque résiduel et l'acceptation appartiennent à des humains et, le cas échéant, au juridique.
+
+> **Erreur de débutant** : traiter la case « revue faite » ou le rapport du script comme une preuve de conformité. Une preuve doit être datée, attribuée, reproductible et liée à une version ; un contrôle doit être testé sur son mode de défaillance, pas seulement documenté.
 
 **Critères de réussite** : inventaire, dossier de risque complet avec preuves, plan d'action daté, exercice d'incident avec chronologie et décisions, et identification des limites du script.
 

@@ -12,6 +12,8 @@
 
 ## 4.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut avoir lu les modules 1 à 3 et savoir lire `std::atomic`, les pointeurs et les structures. Vocabulaire : *hiérarchie mémoire* (registres, L1, L2, L3/LLC, DRAM), *ligne de cache* (unité de transfert, souvent 64 octets sur x86), *cohérence de cache* (protocole qui maintient les copies cohérentes entre cœurs), *fausse répartition* (*false sharing* : deux variables indépendantes partageant une ligne et écrites par des cœurs différents), *TLB* (*Translation Lookaside Buffer*, cache des traductions d'adresses virtuelles), *page* (bloc de 4 Ko en général), *huge page* (page de 2 Mo ou 1 Go), *NUMA* (*Non-Uniform Memory Access*, latence différente selon le nœud mémoire), *first-touch* (la page physique est attribuée au premier accès), *pré-touch* (forcer les défauts de page au démarrage), *`mlock`* (empêcher l'expulsion d'une page vers le swap) et *arène/pool* (allocation par blocs pré-réservés). Le module 2 a posé le layout ; ici on étudie le **coût d'accès** et le **placement physique**.
+
 Chaque accès mémoire passe par une hiérarchie de caches de plus en plus grands et lents : registres, L1, L2, L3/LLC, puis DRAM. Un cache ne transfère pas un octet isolé mais une **ligne de cache** (souvent 64 octets sur x86). Deux variables indépendantes situées sur la même ligne sont donc liées par le protocole de cohérence : si deux cœurs écrivent chacune la sienne, la ligne « ping-pongue » entre les caches. C'est le **false sharing**, un des fléaux les plus fréquents des compteurs et des files de messages.
 
 À cette hiérarchie s'ajoute la **traduction d'adresses** : le CPU traduit chaque adresse virtuelle en adresse physique via les tables de pages et leur cache, le TLB. Avec des pages de 4 Ko, un buffer de plusieurs gigaoctets provoque de nombreux TLB misses et des *page walks* coûteux. Les pages géantes (2 Mo, 1 Go) réduisent ce coût mais introduisent leurs propres pièges (fragmentation, compaction, `khugepaged`, allocation inégale sur NUMA).
@@ -92,6 +94,12 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `CompteurNonAligne` contient un seul `std::atomic<std::uint64_t> valeur{0}` ; l'initialiseur `{0}` valeur-initialise l'atomic à zéro. `CompteursNonAlignes` place `a` puis `b` côte à côte : `a` occupe les offsets 0 à 7 et `b` les offsets 8 à 15, dans la **même** ligne de cache de 64 octets. `CompteurAligne` avec `struct alignas(64)` force l'alignement de chaque instance sur 64 octets et sa taille à 64 ; dans `CompteursAlignes`, `a` occupe 0–63 et `b` 64–127, donc deux lignes distinctes. `template <typename Compteurs> static std::uint64_t mesurer(Compteurs& c, int iterations)` est une fonction template qui accepte les deux types : `c` est une référence, capturée par `[&]` dans les lambdas. Chaque thread incrémente **son** compteur (`c.a` pour `t1`, `c.b` pour `t2`) avec `fetch_add(1, relaxed)` en boucle ; `t1.join()` et `t2.join()` attendent la fin avant de lire les résultats. Les deux versions rendent la même valeur (`2 × 200000 = 400000`), mais la version alignée évite les invalidations croisées : le temps mesuré diminue, parfois d'un facteur plusieurs, selon le matériel et l'épinglage des threads. Le programme affiche :
+
+```text
+400000 400000
+```
+
 Les deux structures exposent la même interface `a.valeur` et `b.valeur`, ce qui permet de comparer les deux dispositions avec le même code de mesure. Le point important est le diagnostic : si le temps par incrément augmente avec le nombre de threads alors que les compteurs sont indépendants, suspectez la fausse répartition. `perf c2c` permet de visualiser les accès `HITM` (cache-to-cache) et de confirmer.
 
 Pour un anneau ou un objet partagé entre producteur et consommateur, placez les indices `head` et `tail` sur des lignes séparées si chacun est écrit par un thread différent. Attention : aligner sur 64 octets augmente la taille mémoire ; ne le faites que pour les structures réellement contended.
@@ -137,6 +145,8 @@ private:
 };
 ```
 
+**Lecture guidée.** Le constructeur `Pool(std::size_t bloc_size, std::size_t count)` réserve `bloc_size * count` octets avec `std::malloc` et remplit `free_list_` (un `std::vector<void*>` de `count` entrées) d'adresses de blocs successifs : `static_cast<std::uint8_t*>(memory_) + i * bloc_size` fait de l'arithmétique **en octets** (car `std::uint8_t` a size 1), contrairement à une arithmétique sur `void*` qui n'est pas permise en C++. `used_` est l'indice du prochain bloc libre : `acquire()` rend `nullptr` quand `used_ == count_`, sinon `free_list_[used_++]` et incrémente `used_`. `reset()` remet `used_` à zéro en O(1), sans libérer chaque bloc : le propriétaire doit avoir fini d'utiliser les blocs ou avoir appelé leurs destructeurs si nécessaire. Le destructeur `~Pool()` appelle `std::free(memory_)` et `free_list_` se détruit tout seul. Attention : `bloc_size` doit être un multiple de l'alignement requis par les types stockés, et ce pool n'est pas thread-safe (chaque thread doit avoir le sien ou une synchronisation explicite).
+
 Ici `free_list_` alloue lui-même un vecteur dynamique ; dans une version zéro-allocation, stockez la liste libre dans les blocs libres eux-mêmes (intrusive free list) ou dans un tableau fixe pré-alloué. Pour les blocs de même taille, un pool intrusif est compact et O(1).
 
 ## 4.4 Huge pages, `mlock` et pré-touch
@@ -177,6 +187,8 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `#ifndef _GNU_SOURCE / #define _GNU_SOURCE / #endif` active les déclarations GNU (comme `madvise`) avant d'inclure les en-têtes ; cet ordre est obligatoire, définir la macro après `#include` est sans effet. `constexpr std::size_t taille = 2 * 1024 * 1024;` vaut 2 Mo. `std::aligned_alloc(2 * 1024 * 1024, taille)` réserve 2 Mo alignés sur 2 Mo ; le standard impose que la taille soit un multiple de l'alignement, ce qui est le cas ici. `if (!p) return 1;` gère l'échec (par exemple mémoire insuffisante). `madvise(p, taille, MADV_HUGEPAGE)` demande au noyau d'utiliser des pages transparentes géantes pour cette zone ; `mlock(p, taille)` demande de verrouiller les pages en RAM pour éviter qu'elles soient expulsées. Les deux rendent `-1` en cas d'échec et positionnent `errno` ; `std::perror("...")` affiche le message système correspondant. La boucle `for (std::size_t i = 0; i < taille; i += 4096) octets[i] = 1;` écrit un octet par page de 4 Ko : c'est le **pré-touch**, qui provoque les défauts de page maintenant plutôt qu'au premier message de marché. `octets` est un `volatile unsigned char*` pour que le compilateur ne supprime pas les écritures dans cette démonstration. À la fin, `munlock` puis `std::free` rendent la mémoire. Le programme n'affiche que `pret` si tout réussit ; sur un environnement sans permission `mlock`, il affiche `mlock: ...` sans planter, ce qui est le comportement attendu d'un diagnostic.
+
 Dans le code réel, gérez `RLIMIT_MEMLOCK`, vérifiez que la taille est un multiple de l'alignement et testez le retour de `madvise`/`mlock`. Un `mlock` échoue souvent sans privilèges ou limite suffisante.
 
 ## 4.5 NUMA et first-touch
@@ -190,6 +202,8 @@ numactl --cpunodebind=1 --membind=1 ./hft_demo
 numastat -p <pid>
 cat /proc/<pid>/numa_maps | head
 ```
+
+**Lecture des commandes.** `numactl -H` affiche les nœuds, leurs CPU et les distances relatives (une distance plus grande signifie un accès plus lent). `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` associe chaque CPU logique à son cœur physique, son socket et son nœud NUMA : c'est ce qui permet d'épingler deux threads sur deux cœurs **physiques** distincts (pas deux hyperthreads du même cœur). `numactl --cpunodebind=1 --membind=1 ./hft_demo` exécute le programme sur les cœurs du nœud 1 et demande que ses allocations mémoire viennent du nœud 1 ; `numastat -p <pid>` montre la répartition réelle des pages du processus, et `/proc/<pid>/numa_maps` détaille chaque zone (nombre de pages sur chaque nœud, politiques). Ces commandes sont en lecture seule sauf `numactl` qui lance un processus : vérifiez la topologie avant d'interpréter une mesure.
 
 **Piège** : un buffer alloué et zéro-initialisé dans le thread principal avant la création des threads est déjà attaché au nœud du thread principal. « Réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Allouez tard, dans le thread cible, ou utilisez `mbind`/`numa_tonode_memory` avant le premier accès.
 

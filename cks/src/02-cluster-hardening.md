@@ -5,6 +5,29 @@
 
 ## 2.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 1, API Kubernetes (`kubectl get/describe`, verbes HTTP, ressources et sous-ressources) et notions de TLS. Savoir lire un `Role`, un `RoleBinding` et un manifeste YAML avec `apiVersion`, `kind`, `metadata`, `spec`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Authentification (AuthN)** | Vérifier l'identité : certificat client, token de ServiceAccount, OIDC, jeton de bootstrap | Une identité valide n'a aucun droit tant qu'aucun RBAC ne l'autorise |
+> | **Autorisation (AuthZ)** | Décider si l'identité peut faire un verbe sur une ressource dans un scope | `kubectl auth can-i --as` teste l'identité, mais pas l'admission ni le webhook |
+> | **SubjectAccessReview / SelfSubjectAccessReview** | Requêtes API pour tester une autorisation effective | `--as` nécessite vous-même le droit d'emprunter l'identité |
+> | **Role / ClusterRole** | Ensemble de règles (`apiGroups`, `resources`, `verbs`) limité à un namespace ou global | `ClusterRole` + `RoleBinding` limite le rôle à un namespace ; `ClusterRoleBinding` l'étend au cluster |
+> | **RoleBinding / ClusterRoleBinding** | Association sujets (`User`, `Group`, `ServiceAccount`) → rôle | Un ServiceAccount doit être référencé avec son namespace ; un nom nu prête à confusion |
+> | **Agrégation RBAC** | Un ClusterRole peut agréger d'autres rôles via `aggregationRule` | Les droits ajoutés par agrégation sont difficiles à voir sans inspecter les rôles sources |
+> | **Escalade de privilèges RBAC** | Toute permission `create`/`update`/`patch` sur `rolebindings`, `roles`, `pods/exec`, `serviceaccounts/token`, etc. peut mener à plus de droits | `escalate`, `bind` et `impersonate` sont des verbes sensibles à traiter comme des droits d'administration |
+> | **ServiceAccount** | Identité d'un Pod pour appeler l'API, associée à des tokens projetés | Ce n'est pas un utilisateur humain ; par défaut, un Pod peut souvent monter un token |
+> | **Token projeté / TokenRequest** | Jeton à durée limitée, audience et chemin configurable, émis par l'API | Un token monté reste volable si le Pod ou le nœud est compromis |
+> | **`automountServiceAccountToken`** | Permet de désactiver le montage automatique du token | Le désactiver sur un Pod qui utilise un client Kubernetes casse l'application |
+> | **Kubelet / API d'accès nœud** | Le kubelet expose des ressources et l'exécution de Pods ; il s'authentifie et doit être autorisé | `anonymous-auth` et `authorization-mode` mal réglés ouvrent l'accès aux Pods et aux logs |
+> | **Dépréciation / CVE** | Une version ancienne accumule des failles ; les API dépréciées cassent aux mises à niveau | Planifier version N→N+1, tester les dépréciations et vérifier les images |
+>
+> **Analogie de départ** : l'apiserver est un guichet. L'AuthN vérifie votre pièce d'identité, l'AuthZ consulte la liste des guichets que vous pouvez utiliser, l'admission est le contrôle qualité qui refuse un dossier mal rempli même si vous avez le bon badge. Le ServiceAccount est le badge du robot, pas celui de l'employé.
+>
+> **Lecture pas à pas d'un RBAC** : 1) qui est le sujet (utilisateur, groupe, ServiceAccount + namespace) ? 2) le binding est-il dans le namespace ou global ? 3) quels verbes, ressources et sous-ressources ? 4) quelles ressources sensibles (secrets, exec, token, escalate) ? 5) tester avec `kubectl auth can-i` depuis l'identité réelle, puis auditer les logs API.
+
 Toute requête vers l'API Kubernetes traverse trois questions distinctes : **authentification** (qui parle ?), **autorisation** (cette identité a-t-elle le droit ?) et **admission** (la requête est-elle valide et conforme aux politiques ?). Un `401` signifie que l'identité n'a pas été acceptée ; un `403` qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.
 
 **RBAC** est exclusivement additif : il n'existe pas de règle `deny`, seulement l'union des droits accordés par les bindings. Un `RoleBinding` limite les règles à un namespace, même s'il référence un `ClusterRole` ; un `ClusterRoleBinding` accorde les droits dans tout le cluster. Les **ServiceAccounts** sont des identités namespacées, avec des noms comme `system:serviceaccount:<ns>:<nom>` ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : `create pods` peut permettre de monter un secret ou un volume, `pods/exec`, `serviceaccounts/token`, `impersonate`, `escalate` et `bind` sont des droits sensibles. `resourceNames` ne restreint pas `list`, `watch` ou `create`.

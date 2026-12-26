@@ -11,6 +11,46 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2, savoir lire `ss -tin`, un en-tête TCP (ports, séquence, ACK, flags) et un débit en Gbit/s.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| TCP | Flux fiable, ordonné, avec handshake, ACK et retransmission | Convient aux ordres, mais une perte bloque les messages suivants |
+| UDP | Datagramme sans connexion ni garantie | Convient au market data multicast ; l'application gère pertes et séquence |
+| `cwnd` / `rwnd` | Fenêtre de congestion (émetteur) / fenêtre de réception annoncée | Débit ≈ `min(cwnd, rwnd) / RTT` ; un petit `rwnd` plafonne le lien |
+| BDP | `bande passante × RTT` : octets nécessaires « en vol » | Dimensionne buffers et fenêtres ; sans window scaling, plafond à 65 535 octets |
+| Nagle / delayed ACK | Regroupe les petits envois / retarde l'ACK | Leur combinaison ajoute jusqu'à ~40 ms à un petit message |
+| Pacing / TSQ | Espace les envois / borne les octets en attente dans qdisc+driver | Réduit les rafales et la latence de queue |
+| Zerocopy | Évite une copie user/kernel pour certains envois | Utile pour les gros volumes, coûteux en gestion pour un ordre de 200 octets |
+| TSO / GSO / GRO / LRO | Segmentation ou agrégation déléguée au matériel ou au logiciel | Améliore le débit CPU mais peut retarder un petit paquet ou fausser une capture |
+| `SO_TIMESTAMPING` | Horodatage kernel ou matériel d'un paquet | Sans lui, on mesure le réveil et les copies, pas la ligne |
+
+### Schéma : établissement puis données
+
+```text
+client                                       serveur
+  | SYN  (seq=x) ----------------------------> |
+  | <--------------------------- SYN-ACK      |
+  | ACK  (seq=x+1) --------------------------> |
+  |                                            |
+  | données (seq, len) ----------------------> |  appliquées à une file
+  | <--------------------------- ACK (cumul)   |
+  | perte détectée par 3 dup ACK ou timeout    |
+  | retransmission ---------------------------> |  head-of-line si non reçue
+  |                                            |
+  | FIN --------------------------------------> |
+  | <--------------------------- ACK + FIN      |
+  | ACK -> TIME_WAIT (2 x MSL)                 |
+```
+
+> **En production / hedge fund** — Pour les ordres, on garde TCP mais on prépare les connexions à l'avance (pool maintenue), on active `TCP_NODELAY`, on borne les files applicatives et on surveille `retrans`, `unacked` et `rtt` par session. Pour le market data, UDP multicast est la norme : la détection de gap et la récupération par snapshot/replay sont des exigences de contrat, pas des options.
+>
+> **Erreur de débutant** — Augmenter tous les buffers « pour la latence » sans mesurer : on crée du bufferbloat et on masque la congestion. À l'inverse, un buffer trop petit ferme `rwnd` et plafonne le débit.
+>
+> **À savoir expliquer** — Pourquoi un BDP de 100 000 octets à 10 Gbit/s et 80 µs ne suffit pas avec une fenêtre TCP de 64 Ko, et pourquoi `TCP_NODELAY` ne remplace pas le dimensionnement du BDP.
+
 TCP garantit l'ordre et la fiabilité au prix de l'acquittement, de la retransmission, de la fenêtre et de la congestion. Pour un flux d'ordres, une retransmission peut coûter des millisecondes ; pour un flux de market data, une perte non détectée est pire qu'une perte détectée. UDP supprime la connexion et les acquittements, mais laisse à l'application la gestion des séquences, de la perte, de la duplication et de la sécurité. Le choix dépend du contrat : un ordre doit souvent être fiable et idempotent ; un flux de prix peut préférer l'UDP multicast avec récupération de gap.
 
 Le **BDP** (*Bandwidth-Delay Product*) est la quantité de données « en vol » pour remplir un lien : `BDP = bande passante × RTT`. Sur un lien 10 Gbit/s avec 80 µs de RTT, le BDP est de 100 000 octets. Un buffer trop petit limite le débit ; un buffer trop grand ajoute de la latence de queue et masque la congestion. Le buffer socket n'est qu'une partie du chemin : rings NIC, `net.core.rmem_max`, `tcp_rmem`, `tcp_wmem` et la fenêtre TCP doivent être cohérents.
@@ -168,6 +208,20 @@ for path in paths:
 5. Pourquoi GRO/TSO peut-il fausser une mesure de latence applicative ? Comment le détecter ?
 
 **Résultat attendu** : `colo: bdp_bytes=100000 buffer_bytes=200000 paquets_en_vol=67`, `wan: bdp_bytes=3125000 buffer_bytes=6250000 paquets_en_vol=2084`. Ces valeurs sont des ordres de grandeur ; vérifiez la configuration réelle du kernel et de la NIC.
+
+### Lecture pas à pas du TP 3 et des réglages
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `bdp_bytes = débit × RTT` | Convertit Gbit/s et µs en octets en vol | Colo : `100 000` octets ; WAN : `3 125 000` octets | Vérifiez les unités (bits vs octets, µs vs s) |
+| `buffer_bytes = 2 × BDP` | Marge pour absorber rafale et mesures | Colo : `200 000` ; WAN : `6 250 000` | Un buffer partagé entre N flux divise la marge réelle |
+| `packets = ceil(BDP / MTU)` | Estime les segments en vol | Colo : `67` ; WAN : `2084` | Un MSS inférieur au MTU (options TCP) augmente le nombre réel |
+| `ss -tin` | Lit `rwnd`, `cwnd`, `retrans`, `unacked`, `rtt` | `cwnd` et `rwnd` compatibles avec le BDP | Un seul instantané ne prouve pas une tendance |
+| `ethtool -T eth0` | Vérifie les capacités de timestamping | `hardware-transmit`/`receive` présents | Un timestamp logiciel n'est pas une mesure de ligne |
+| `ethtool -K` / `ethtool -k` | Active ou relit TSO/GRO/GSO | État relu après écriture | Certains offloads sont `[fixed]` ou refusés |
+| `nstat -az` | Compteurs TCP agrégés | `TcpRetransSegs` stable sous charge | Un compteur cumulé ne dit rien sans delta |
+
+En incident réel : un « lien rapide mais débit faible » se diagnostique d'abord avec `ss -tin` (fenêtres, `rtt`, `retrans`) puis `ethtool -S` et `tc -s qdisc`. Si le p99 se dégrade après augmentation d'un buffer, comparez la profondeur de file et le RTT sous charge avant d'accuser le réseau. Les options par socket (`TCP_NODELAY`, `TCP_USER_TIMEOUT`, `SO_BUSY_POLL`) se testent sur un flux représentatif, jamais sur la production pendant une session.
 
 ### Dépannage
 

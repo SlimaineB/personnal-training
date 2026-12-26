@@ -12,6 +12,39 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, savoir lire une expression mathématique simple (ratio, somme) et un format clé-valeur. Aucune expérience de PromQL n'est nécessaire.
+
+| Terme | Définition | Point d'attention |
+|---|---|---|
+| **Série temporelle** | Nom de métrique + labels + suite de couples (temps, valeur) | Chaque combinaison de labels est une série distincte |
+| **Échantillon** | Une valeur à un instant donné | Un échantillon manquant crée un trou, pas un zéro |
+| **Label** | Dimension d'indexation (`service`, `status`, `route`) | Doit être borné et stable ; jamais d'identifiant unique |
+| **Cardinalité** | Nombre de séries actives | Produit des valeurs possibles des labels ; moteur du coût |
+| **Counter** | Compteur qui ne fait qu'augmenter, remis à zéro au redémarrage | Se lit avec `rate()` / `increase()`, pas avec `delta()` |
+| **Gauge** | Valeur instantanée qui monte et descend | Se lit directement ou avec `delta()` / `*_over_time` |
+| **Histogram** | Compteurs cumulatifs par borne `le` + `_sum` + `_count` | Quantiles approximatifs, coût d'une série par bucket |
+| **Summary** | Quantiles calculés par le client | Quantiles non agrégeables entre instances |
+| **Vecteur instantané / de plage** | Valeur à `t` / série d'échantillons sur `[5m]` | `rate()` exige un vecteur de plage |
+| **Lookback** | Fenêtre pendant laquelle Prometheus réutilise le dernier échantillon (5 min par défaut) | Explique les valeurs « encore présentes » après arrêt |
+| **Staleness** | Marqueur indiquant qu'une série a disparu | Évite de prolonger indéfiniment une série arrêtée |
+| **Recording rule** | Requête pré-calculée et stockée comme nouvelle métrique | Ajoute latence et cardinalité |
+| **Alerting rule** | Expression PromQL + durée `for` + labels/annotations | `for` filtre les pics ; sans runbook, alerte inactionnable |
+| **Agrégation `by` / `without`** | Regroupe ou conserve/retire des labels | À faire avant les jointures pour maîtriser les labels |
+| **`on` / `ignoring`** | Clés utilisées pour apparier deux vecteurs | Un label divergent peut donner un résultat vide |
+
+**Choisir le type de métrique** :
+
+```text
+La valeur peut-elle seulement augmenter (et repartir de zéro au redémarrage) ?
+  ├─ oui → Counter  → rate() / increase() pour le débit ou le total
+  └─ non → Gauge    → valeur, delta(), min/max_over_time()
+Cas particulier : je veux une distribution (latence, taille)
+  ├─ besoin d'agréger entre instances → Histogram + histogram_quantile()
+  └─ quantiles par instance seulement → Summary (non agrégeable)
+```
+
 Une **série temporelle** Prometheus est identifiée par un nom de métrique et un ensemble de labels : `http_requests_total{service="api",method="GET",code="200"}`. Chaque échantillon associe un horodatage et une valeur flottante. Les labels servent à filtrer et à agréger ; ils ne doivent pas contenir de valeurs à forte cardinalité (identifiant utilisateur, trace, URL brute), car chaque combinaison crée une série distincte en mémoire et sur disque. La **cardinalité** est le nombre de séries actives ; c'est le principal facteur de coût et de fragilité d'une plateforme Prometheus.
 
 Les types de métriques expriment des choses différentes. Un **counter** ne fait qu'augmenter (ou être réinitialisé au redémarrage) : on l'utilise pour compter des requêtes, des erreurs, des octets, et on calcule un débit avec `rate()` ou `increase()`. Un **gauge** peut monter et descendre : température, mémoire utilisée, nombre de connexions, taille d'une file. Un **histogram** compte les observations dans des buckets cumulatifs (`le`), ce qui permet de calculer des quantiles agrégés côté serveur avec `histogram_quantile()` ; il consomme une série par bucket et par jeu de labels. Un **summary** calcule des quantiles côté client, ce qui coûte moins de séries mais ne permet pas d'agréger des quantiles entre instances. Le choix entre histogram et summary est donc un compromis entre agrégation, précision et coût.
@@ -56,6 +89,15 @@ rate(http_requests_total{service="api"}[5m])
 sum by (service, code) (rate(http_requests_total{code=~"5.."}[5m]))
 ```
 
+**Lecture pas à pas des sélecteurs** :
+
+- Une requête sans sélecteur de plage comme `http_requests_total` renvoie **une valeur par série** au dernier instant (vecteur instantané), pas une courbe. Pour dessiner une courbe, l'interface applique un pas de temps et évalue la même expression à chaque point.
+- `{service="api",code=~"5..",method!="OPTIONS"}` : `=` est exact, `=~` est une regex **ancrée implicitement** (équivalent de `^5..$`), `!=` exclut. Les regex coûteuses ou mal ancrées augmentent le coût de sélection.
+- `[5m]` ne renvoie jamais une valeur unique utilisable telle quelle dans un graphe : c'est une matrice d'échantillons destinée à une fonction. Taper `metric[5m]` dans la barre PromQL affiche une erreur ou une liste d'échantillons, ce qui est normal.
+- `rate(http_requests_total{service="api"}[5m])` transforme chaque counter en débit moyen par seconde sur 5 min, par série restante. Si `rate` renvoie un trou, cherchez un scrape de 60 s avec une fenêtre `[1m]` (moins de deux points).
+- `sum by (service, code) (...)` agrège les débits par service et code ; le résultat est un débit (requêtes/s), pas un nombre de requêtes dans les 5 minutes. Pour un volume, utilisez `increase(...)`.
+- **Pièges** : `rate()` sur un gauge n'a pas de sens ; additionner des débits de services qui ne reçoivent pas le même trafic est utile, mais comparer un ratio de ratios ne l'est pas ; `rate` extrapole aux bords, donc une fenêtre trop courte peut produire des zéros ou des pics.
+
 Les fonctions temporelles essentielles : `rate()` calcule la pente par seconde sur un counter ; `increase()` estime l'augmentation sur la fenêtre ; `irate()` utilise les deux derniers points (réactif mais bruité) ; `delta()` s'utilise pour un gauge ; `avg_over_time()`, `max_over_time()`, `min_over_time()` résument un gauge. Choisissez la fenêtre en fonction de la résolution de scrape et de la rapidité de l'événement : une fenêtre trop courte produit des zéros et du bruit, une fenêtre trop longue masque les pics.
 
 Les agrégations `sum`, `avg`, `min`, `max`, `count`, `quantile` s'appliquent avec `by` ou `without`. Attention aux **moyennes de ratios** : il faut d'abord calculer le ratio par série, puis moyenner les ratios pondérés par le trafic, ou agréger numérateur et dénominateur séparément. Une moyenne de pourcentages n'a souvent pas de sens.
@@ -72,6 +114,14 @@ topk(5, sum by (service) (rate(http_requests_total{code=~"5.."}[5m])))
 # Absence de série attendue
 absent(up{job="api"} == 1)
 ```
+
+**Lecture pas à pas du ratio et des cas limites** :
+
+- `sum(rate(http_requests_total{code=~"5.."}[5m]))` somme d'abord les débits d'erreur de toutes les séries ; `sum(rate(http_requests_total[5m]))` fait de même pour tout le trafic. La division porte sur deux scalaires obtenus après agrégation : elle est **pondérée par le trafic**, contrairement à une moyenne de ratios par instance.
+- **Exemple chiffré** : instance A fait 100 req/s dont 1 % d'erreurs, instance B 1 req/s dont 50 % d'erreurs. Le ratio global vaut `(1 + 0,5) / (100 + 1) ≈ 1,49 %`. La moyenne naïve des ratios donnerait `25,5 %`, très loin de l'expérience utilisateur.
+- `topk(5, sum by (service) (...))` calcule d'abord un vecteur par service, puis garde les cinq plus grandes valeurs. `topk` ne trie pas les séries dans le temps et peut changer d'ensemble à chaque évaluation : utile pour explorer, dangereux pour une alerte ou un enregistrement stable.
+- `absent(up{job="api"} == 1)` renvoie une valeur seulement si **aucune** série `up{job="api"}` n'est égale à 1. C'est une alerte de disparition de cible, à utiliser avec une durée `for` pour ne pas alerter sur un instant de scrape manqué.
+- **Pièges** : `up == 1` vaut booléen après comparaison ; sans `== 1`, `up{job="api"}` renvoie aussi la valeur 0 d'une cible down, ce qui n'est pas une absence. Pour une absence relative à un trafic, préférez un ratio qui déclenche quand le dénominateur chute, ou une métrique de requêtes attendues.
 
 Les jointures (`on`, `ignoring`, `group_left`, `group_right`) servent à enrichir ou comparer des séries. Elles sont puissantes mais fragiles : si les labels ne correspondent pas exactement, le résultat est vide. Préférez des labels cohérents et testez avec `promtool` ou l'API Prometheus. Pour les histogrammes, `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` calcule un p95 approximatif. Les buckets doivent couvrir la plage utile ; un p95 calculé sur des buckets grossiers est une estimation, pas une mesure exacte.
 
@@ -103,6 +153,13 @@ groups:
       description: "Ratio actuel {{ $value | humanizePercentage }} sur 5 min."
       runbook_url: "https://runbooks.example/api/high-error-rate"
 ```
+
+**Lecture pas à pas de la règle** :
+
+- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `job` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{job="..."}`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
+- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{job="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
+- `labels` porte des informations de routage (`severity: page`, `team: payments`) ; `annotations` porte du texte pour l'humain. `{{ $value | humanizePercentage }}` est un template d'annotation évalué au moment de la notification : il produit par exemple `3.2 %`.
+- **Pièges** : le seuil 2 % est très au-dessus du SLO 99,9 % (qui autorise 0,1 %) ; une règle page sur 2 % peut laisser consumer tout le budget avant de réveiller quelqu'un. Vérifiez aussi `has()`/les labels disponibles dans `$labels` : un label absent produit une annotation vide. Une recording rule et une alerte du même groupe partagent le même cycle d'évaluation, mais l'alerte peut voir la valeur enregistrée du cycle courant ou précédent selon l'ordre et la version ; en cas de doute, calculez l'expression directement dans l'alerte ou séparez les groupes.
 
 `promtool check rules` vérifie la syntaxe, et `promtool test rules` permet d'écrire des tests avec des séries d'entrée et des résultats attendus. Toute règle d'alerte ou d'enregistrement critique devrait passer par ces tests en CI. Les règles qui dépendent d'une source de métriques non instrumentée doivent être revues régulièrement : une alerte qui ne se déclenche jamais peut être cassée, pas seulement calme.
 
@@ -167,12 +224,24 @@ print(f"error_ratio={error_ratio:.4f} burn={burn:.2f} budget_1h={budget_consumed
 print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))")
 ```
 
+**Lecture pas à pas du calcul** :
+
+- `buckets` est un dictionnaire ordonné de bornes `le` vers le **compteur cumulatif** d'observations `≤ le`. `+Inf` doit valoir le total, ici 1 000.
+- Pour un quantile `q`, le rang visé est `q × total`. Pour `q=0,95`, le rang est 950 : on cherche le premier bucket dont le compteur cumulatif atteint 950. Ici `2.0 s` a 980 observations cumulées, le bucket précédent `1.0 s` en avait 900 : les 950 observations se situent dans l'intervalle `]1,0 ; 2,0]`.
+- L'interpolation linéaire est `1,0 + (2,0 - 1,0) × (950 - 900) / (980 - 900) = 1,625 s`. Pour le p50, rang 500, l'intervalle est `]0,25 ; 0,5]` avec 300 observations : `0,25 + 0,25 × 200/300 ≈ 0,417 s`.
+- `error_ratio = (240 + 80) / 10 000 = 0,032`. Le budget autorisé sur 1 h pour un SLO 99,9 % est `0,001` ; `burn = 0,032 / 0,001 = 32`. La part du budget mensuel consommée en 1 h au rythme courant est `32 × 1 / 720 ≈ 4,44 %`.
+- **Limites** : l'interpolation suppose une répartition uniforme dans chaque bucket ; c'est faux pour une latence multimodale. Si le p95 tombe dans `+Inf`, le code retourne la dernière borne finie, signe qu'il faut ajouter des buckets couvrant la queue. **Piège** : un `summary` calcule ce quantile par instance ; faire la moyenne de p95 par instance ne donne pas le p95 global et ne se corrige pas par une simple somme.
+
 **Travail demandé** :
 
 1. Écrire les requêtes PromQL correspondantes : p95 par service, taux d'erreur 5xx par service, taux d'erreur global, top 3 des services par latence, burn rate sur 1 h et sur 6 h.
 2. Modifier les buckets pour que le p95 se situe dans un bucket plus fin (par exemple 1,5 s) et comparer le résultat.
 3. Écrire une recording rule pour le ratio d'erreur par service et une alerte sur un burn rate élevé, avec `for`, `severity`, `team` et annotations.
 4. Expliquer pourquoi `histogram_quantile` ne peut pas produire un résultat exact si les buckets sont trop larges, et pourquoi un summary ne permet pas d'agréger les p95 de plusieurs instances.
+
+**Ce que chaque question cherche à démontrer** : la question 1 vérifie que vous savez choisir le type de requête (`histogram_quantile` + `sum by (le)` pour le p95 par service, ratio de débits pour les erreurs) et distinguer « par service » de « global ». La question 2 montre que la précision d'un quantile dépend du découpage des buckets et pas seulement de la formule. La question 3 exige une règle testable (`for`, `severity`, `team`, annotation avec runbook) et un seuil cohérent avec le budget d'erreur, pas un `> 0` arbitraire. La question 4 relie le choix histogram/summary à l'agrégation entre instances et à la cardinalité.
+
+**Pistes de lecture pour les requêtes demandées** : pour le p95 par service, agrégez les buckets `sum by (service, le) (rate(...[5m]))` puis appliquez `histogram_quantile(0.95, ...)` ; pour le top 3 de latence, calculez le p95 par service avant `topk(3, ...)` ; pour le burn rate sur 6 h, divisez le ratio d'erreur sur 6 h par `(1 - SLO)`. Vérifiez toujours que le label de service existe des deux côtés d'une jointure et que `sum by (le)` conserve `le`.
 
 **Résultat attendu** : `p50=0.417s p95=1.625s`, `error_ratio=0.0320 burn=32.00 budget_1h=4.44%`. Le ratio d'erreurs de 3,2 % pour un SLO de 99,9 % donne un burn rate de 32 : au rythme actuel, le budget mensuel serait consommé en moins d'un jour. Une alerte doit se déclencher bien avant ce niveau si la fenêtre et le seuil sont correctement choisis.
 

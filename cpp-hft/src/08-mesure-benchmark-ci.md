@@ -12,6 +12,8 @@
 
 ## 8.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut savoir lire un programme C++ avec `std::chrono`, un vecteur et une boucle (chapitres de bases et module 3), et comprendre ce qu'est un cache chaud/froid (module 4). Vocabulaire : *latence* (temps d'un événement à sa réponse), *débit* (*throughput*, événements par seconde), *percentile* (`p50` médiane, `p99`, `p99.9`, `max`), *histogramme* (comptage par classes de valeurs), *horloge monotone* (`steady_clock`/`CLOCK_MONOTONIC`, ne recule pas), *TSC* (*Time Stamp Counter*, compteur de cycles x86), *warm-up* (échauffement des caches, TLB et prédicteurs), *coordinated omission* (biais d'une boucle fermée qui n'émet pas d'événements pendant une pause), *PMU* (*Performance Monitoring Unit*, compteurs matériels du CPU), *échantillonnage* (`perf record`), *flamegraph* (visualisation des piles d'appels), *baseline* (référence versionnée) et *gate de régression* (seuil de performance bloquant en CI). Le module 3 a expliqué l'optimisation ; ce module explique comment **prouver** qu'elle marche, sans se mentir.
+
 Un benchmark C/C++ mesure souvent le mauvais objet : le temps de démarrage, le coût de l'horloge, l'effet du cache chaud, la fréquence turbo, le bruit du voisin, ou un travail supprimé par le compilateur. Un résultat n'est utile que si l'on sait **ce qui est mesuré**, **dans quelles conditions**, **avec quel coût d'instrumentation** et **avec quel biais**.
 
 En HFT, la distribution compte plus que la moyenne. Un système qui traite 99 % des messages en 2 µs mais dont le p99.9 est à 2 ms n'est pas « presque bon » : les queues correspondent souvent aux moments où le marché bouge. Le benchmark doit donc produire une distribution, documenter le nombre d'échantillons et la durée, et distinguer latence de service, latence d'attente et latence de bout en bout.
@@ -58,6 +60,8 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `using Clock = std::chrono::steady_clock;` crée un alias pour l'horloge monotone : elle ne recule pas si l'heure système est ajustée, ce qui est indispensable pour mesurer une durée. `maintenant_ns()` appelle `Clock::now()`, soustrait l'epoch (`time_since_epoch()`), convertit en `std::chrono::nanoseconds` avec `duration_cast` et extrait le nombre entier avec `.count()`. Dans `main`, `std::vector<std::uint64_t> latences; latences.reserve(n);` réserve la place pour `n` mesures (un million d'échantillons = 8 Mo) ; `volatile std::uint64_t somme = 0;` empêche le compilateur de supprimer l'addition mesurée. La boucle enregistre `debut = maintenant_ns()`, effectue `somme += i`, puis `fin = maintenant_ns()` ; `fin - debut` est la durée de cette itération. `if (i >= 10000) latences.push_back(...)` écarte les 10 000 premières itérations comme **warm-up** (le coût de l'horloge, du cache et du prédicteur se stabilise). `std::sort` trie les latences ; la lambda `p(q)` prend l'élément d'indice `q * (size - 1)` (définition simple du percentile par rang, sans interpolation). L'affichage donne `n=990000` et des valeurs en nanosecondes qui varient selon le CPU : ce ne sont pas des nombres universels, et une grande partie de ce qui est mesuré est le coût de `clock_gettime` + la boucle + le `push_back`, pas une fonction métier.
+
 Ce code mesure surtout le coût de l'horloge et de la boucle ; c'est volontaire pour illustrer le piège. Pour mesurer une fonction réelle, sortez l'horloge de la boucle si possible, mesurez un lot de K itérations et divisez, ou utilisez un compteur matériel. Vérifiez toujours que le compilateur n'a pas supprimé l'opération mesurée.
 
 ## 8.2 Histogrammes et percentiles
@@ -82,6 +86,8 @@ perf report --stdio
 perf c2c record -- ./build/hft_demo
 perf c2c report --stdio
 ```
+
+**Lecture des commandes `perf`.** `perf stat -e ... ./programme` exécute le programme et affiche les compteurs demandés : `cycles` et `instructions` donnent l'IPC (`instructions / cycles`), `branches` et `branch-misses` le taux de mauvaise prédiction, `cache-misses` et `LLC-load-misses` la pression mémoire, `page-faults` les défauts de page et `context-switches` les changements de thread. Un compteur qui n'est pas supporté par le CPU apparaît `<not supported>` ou `<not counted>` : ne l'interprétez pas comme zéro. `perf record -F 999 -g -- ./programme` échantillonne à environ 999 Hz avec les piles d'appels (`-g`) ; `perf report --stdio` agrège les échantillons par fonction. `perf c2c` sert à détecter les accès cache-to-cache (`HITM`) liés à la fausse répartition. Sur une machine virtualisée ou sans permissions (`perf_event_paranoid`), certains compteurs sont masqués : documentez-le dans le rapport.
 
 Un profil `perf` sur un programme trop court mesure le démarrage ; lancez une charge représentative ou une boucle de plusieurs secondes. Attention au **skid** et aux interruptions : un échantillonnage trop agressif modifie le comportement. En production, préférez les compteurs agrégés et un échantillonnage limité.
 
@@ -132,6 +138,15 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `somme(const std::vector<std::int64_t>& data)` prend le vecteur par référence const pour éviter une copie et parcourt les éléments par valeur (`auto v` copie un `int64_t`). `volatile std::int64_t sink = 0;` est une variable que le compilateur doit préserver : elle reçoit le résultat des appels, ce qui empêche l'élimination du travail mesuré. La boucle externe `for (std::size_t taille : {std::size_t{1024}, std::size_t{65536}})` teste deux tailles de données : 1024 éléments tiennent dans les caches, 65536 (512 Ko) commencent à dépasser L1/L2. `std::vector<std::int64_t> data(taille, 3);` alloue et remplit le vecteur avant la mesure (hors zone chronométrée). Les 1000 appels d'échauffement remplissent les caches et le TLB. `const auto debut = Clock::now();` démarre le chronomètre ; la boucle interne répète `repetitions = 10000` fois `total += somme(data);` ; `fin` arrête. `static_cast<double>(ns) / repetitions` convertit les nanosecondes totales en moyenne par appel (attention : `repetitions` est `int`, la conversion en `double` évite une division entière). `sink = total;` empêche l'élimination de la somme. La sortie dépend du CPU et de la taille, mais le format est :
+
+```text
+n=1024 ns/appel=...
+n=65536 ns/appel=...
+```
+
+Ce harnais ne mesure qu'une moyenne : une latence de queue (p99) nécessiterait d'enregistrer chaque durée. Il ne compare pas deux variantes dans le même processus ni n'alterne A/B ; pour cela, mesurez les deux dans le même run et faites plusieurs répétitions.
+
 Ne comparez pas deux variantes dans deux processus différents si vous pouvez les mesurer dans le même run ; les fréquences, l'état du cache et le bruit système changent. Pour les mesures de latence, méfiez-vous d'un benchmark de débit seul : il mesure du débit agrégé avec une boucle interne qui peut masquer la queue ; complétez par un harnais qui enregistre chaque latence.
 
 ## 8.5 Tests de performance en CI
@@ -154,6 +169,8 @@ perf-regression:
     - run: ./build/hft_bench --benchmark_format=json > bench.json
     - run: python3 scripts/compare_bench.py baseline/bench.json bench.json --max-regression 0.10
 ```
+
+**Lecture du job CI.** `runs-on: [self-hosted, perf]` cible un runner dédié étiqueté `perf` (CPU et charge contrôlés), pas un runner mutualisé. Les étapes rejouent le build `Release`, lancent le binaire de benchmark en sortie JSON et le comparent à `baseline/bench.json` via un script qui applique `--max-regression 0.10` (10 %). Le seuil doit être justifié par la variabilité observée, pas choisi arbitrairement ; le JSON doit contenir le CPU, le nombre d'itérations et les percentiles. Un job de benchmark échoue s'il dépasse le seuil, mais une mise à jour explicite de la baseline dans la revue permet d'accepter un changement volontaire. Les benchmarks ne doivent pas tourner dans le même job que les tests ASan/UBSan/TSan, qui faussent les temps.
 
 Les gates doivent être révisables : une régression volontaire (changement d'algorithme, nouvelle fonctionnalité) doit pouvoir être acceptée par une mise à jour explicite de la baseline, avec justification dans la revue.
 

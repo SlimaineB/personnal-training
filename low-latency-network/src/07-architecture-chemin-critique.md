@@ -11,6 +11,53 @@
 
 ## 7.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 6, bases de routage/commutation, savoir ce qu'est une adresse IP, un port, un VLAN et un flux TCP/UDP ; multicast, BGP et VXLAN sont définis ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Chemin critique | Suite d'étapes qu'un tick ou un ordre doit traverser pour produire l'effet attendu | Chaque saut, file ou chiffrement s'additionne au budget de latence |
+| Saut / hop | Passage par un composant supplémentaire (switch, proxy, firewall, sidecar) | Ajoute latence, jitter, point de panne et surface d'attaque |
+| Colocation | Hébergement physique près de l'exchange ou du lieu d'exécution | Réduit la propagation ; impose baie, énergie, froid et accès |
+| Cloud / bare metal | Infrastructure virtualisée partagée / serveur dédié maîtrisé | Le cloud apporte élasticité mais variabilité et overlay ; le bare metal donne le contrôle |
+| Overlay / VXLAN | Encapsulation L2 dans UDP/IP, port 4789, environ 50 octets d'overhead | Ajoute de l'encapsulation/décapsulation et un MTU à gérer ; peu adapté au chemin le plus critique |
+| BGP | Protocole d'échange de routes entre systèmes autonomes | Utilisé pour anycast/redondance WAN ; la convergence se compte en ms à s, pas en µs |
+| ASM / SSM (multicast) | Arbre multicast partagé / abonnement à une source précise | Le market data multicast exige adhésion, gestion des gaps et filtrage |
+| IGMP / PIM | Signal d'adhésion d'un hôte / protocoles de construction d'arbre multicast | Un mauvais PIM ou IGMP crée des pertes ou des flux inutiles |
+| Bonding LACP | Agrégation de liens avec répartition par hash | Un hash inadapté envoie tout un flux sur un lien saturé |
+| Actif/passif, actif/actif | Secours qui ne traite rien / deux chemins qui traitent en parallèle | Détermine le temps de bascule et l'état des sessions TCP/FIX |
+| RTO / RPO | Temps de reprise cible / perte de données acceptable | Cadre le choix de redondance, de réplication et de stockage |
+| Domaine de panne | Ensemble de composants qui peuvent tomber ensemble | Deux liens qui partagent le même switch ne sont pas deux domaines |
+| SLA / SLO | Engagement contractuel / objectif interne mesurable | Un budget de latence n'a de sens que rattaché à un SLO mesuré |
+| Frontière de confiance | Coupe entre zones de niveaux de sécurité différents | Le chemin critique doit traverser le moins de frontières possible, mais les traverser proprement |
+
+**VXLAN et BGP en clair** : VXLAN encapsule une trame Ethernet dans un paquet UDP/IP pour étendre un réseau L2 sur un underlay L3. Pratique pour le cloud et la segmentation, il ajoute un en-tête (environ 50 octets, donc un MTU à ajuster), un point d'encapsulation/décapsulation et de la variabilité : sur un chemin de trading ultra-critique, on préfère souvent un underlay L3 explicite ou un réseau dédié. BGP, lui, échange des routes entre AS ; il sert à la redondance et à l'anycast, mais sa convergence n'est pas instantanée et doit être testée en cas de panne de lien ou de session.
+
+### Schéma : traversée complète et domaines de panne
+
+```text
+exchange
+  |  lien physique / cross-connect           [domaine A]
+  v
+switch A (cut-through) ══ switch B (secours)  [domaine B distinct]
+  |  VLAN/underlay dédié (pas d'overlay ici)
+  v
+NIC A / NIC B -> ring -> cœur isolé -> app
+  |                                      |
+  |                                      +-> risk gateway -> sortie ordre
+  v
+capture/PTP <-- plan de management séparé (kernel, firewall, logs)
+
+chaque boîte = latence de séjour + file + point de panne + frontière de confiance
+```
+
+> **En production / hedge fund** — Une architecture se juge sur son pire chemin et ses domaines de panne : deux alimentations, deux switches, deux NIC, deux chemins de temps, deux liens, mais surtout des chemins réellement indépendants. Le plan de management, les logs et les sauvegardes ne passent pas par le chemin critique. Les bascules sont testées à froid puis à chaud, avec un objectif de perte de session borné et une mesure du temps de convergence.
+>
+> **Erreur de débutant** — Additionner des redondances qui partagent le même switch, le même rack ou le même PTP, ou mettre un proxy/overlay « pour la sécurité » sur le chemin le plus sensible sans mesurer son coût. Un basculement non testé est une hypothèse, pas une garantie.
+>
+> **À savoir expliquer** — Pourquoi le chemin le plus court n'est pas toujours le meilleur si la sécurité ou le contrôle exigent un saut, où placer chaque composant (switch, NIC, bypass, risk gateway), et comment VXLAN/BGP/multicast/bonding changent le MTU, la convergence, la perte et l'observabilité. Sachez aussi justifier colocation vs cloud et actif/passif vs actif/actif avec RTO/RPO et budget de latence.
+
 Une architecture de trading à faible latence se conçoit **de bout en bout**, pas composant par composant. Le chemin critique relie l'exchange, le réseau, la NIC, le kernel/bypass, l'application, la risk gateway, l'ordre de sortie et l'accusé. Chaque ajout (firewall, proxy, load balancer, sidecar, encryption) ajoute des sauts, des files et des points de panne. La question n'est pas « quel est le composant le plus rapide ? » mais « quel est le chemin le plus court et le plus déterministe qui satisfait les exigences de sécurité et de contrôle ? ».
 
 La **colocation** place les serveurs près de l'exchange pour réduire la propagation ; elle impose des contraintes de baie, d'alimentation, de refroidissement, de câblage et d'accès. Le **cloud** offre l'élasticité mais ajoute de la virtualisation, du réseau overlay et une variabilité de performance souvent incompatible avec les budgets les plus stricts. Une architecture hybride est fréquente : recherche/backtest dans le cloud, exécution colocalisée sur bare metal.
@@ -207,6 +254,21 @@ Les pièges de convergence à vérifier avant de considérer la redondance comme
 ### Injections de défaillance et métriques de validation
 
 Avant la production, simulez au moins : coupure d'un lien, coupure d'un switch, arrêt d'une NIC, redémarrage d'un pilote, perte du grandmaster PTP, saturation d'une file, perte de 0,1 % des paquets multicast, et arrêt du collecteur de journaux. Pour chaque scénario, notez le temps de détection, le temps de bascule, la perte de messages, la latence p99 après bascule, l'état des sessions et le temps de retour à la normale. Les injections doivent se faire sur une réplique de production ou en fenêtre de maintenance, avec un plan de rollback et un critère d'arrêt. Une architecture qui ne tolère pas l'arrêt du collecteur de métriques est fragile même si elle est rapide.
+
+### Lecture pas à pas de l'atelier 7 et des arbitrages
+
+| Étape / contrôle | Ce qu'il vérifie | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Lecture de la topologie | Chemin de bout en bout, nombre de sauts, zones et plan de management | Schéma unique et à jour | Une topologie dessinée à la main oublie les chemins de secours réels |
+| Audit NUMA / IRQ | NIC, queues et cœurs chauds sur le même nœud, IRQ réparties | Pas de constat NUMA/IRQ critique | Un contrôle vert ne prouve pas la tenue sous charge |
+| Redondance | Liens, switches, NIC, alimentations et PTP dans des domaines distincts | Constats sur les domaines partagés | Deux composants redondants sur le même switch = un seul domaine |
+| Horloge | GM, switches PTP, holdover et supervision de dérive | Chemin de temps redondant | Une redondance PTP qui partage le même GM n'en est pas une |
+| Capture / observabilité | Points de mesure, coût et accès aux captures | Capture déclenchable sans saturer le critique | Capturer tout en permanence sur le chemin critique |
+| Firewall / overlay | Sauts ajoutés, VXLAN, MTU, règles traversant le chemin | Chaque saut justifié par un besoin de sécurité/contrôle | Ajouter un proxy ou un overlay « par principe » sans mesurer |
+| Buffer / BDP | Adéquation buffers, RTT et débit | BDP cohérent avec le lien | Surdimensionner le buffer masque la perte et ajoute de la file |
+| Priorisation | Classement par budget de latence et risque | `constats=7`, `bdp_bytes=100000`, puis actions ordonnées | Traiter tous les constats au même niveau sans chiffrer l'impact |
+
+L'atelier 7 ne consiste pas à cocher une checklist : chaque constat doit être relié à un scénario de panne (perte de NIC, de switch, de PTP, de capture, d'un flux multicast) et à un temps de détection/rétablissement. Pour VXLAN et BGP, demandez toujours : où se trouve l'encapsulation, quel est le MTU effectif, et combien de temps prend la convergence en cas de panne ? Si la réponse n'est pas dans le dossier, le constat est ouvert.
 
 ### Dépannage
 

@@ -11,6 +11,45 @@
 
 ## 6.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 5, savoir lire une adresse IP et un port, et utiliser `curl` ou `dig` au moins une fois ; le handshake TLS et HTTP sont expliqués étape par étape.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| DNS / résolveur | Annuaire distribué nom → adresse / serveur qui interroge la hiérarchie et met en cache | Une résolution lente ou un cache périmé ajoute de la latence ou envoie vers la mauvaise adresse |
+| Résolveur récursif / faisant autorité | Interroge racine, TLD et zones / détient la réponse officielle d'une zone | Un `SERVFAIL` ou timeout ne dit pas si le client, le récursif ou l'autorité est fautif |
+| TTL | Durée de vie d'une réponse en cache | Après un changement, le trafic peut rester sur l'ancienne adresse jusqu'à expiration |
+| A / AAAA / CNAME | Enregistrement IPv4 / IPv6 / alias vers un autre nom | Une réponse multiple ou un alias mal ciblé change la latence et la disponibilité |
+| NXDOMAIN / SERVFAIL | Le nom n'existe pas / le résolveur n'a pas pu répondre | Deux causes différentes : ne pas conclure à un problème réseau unique |
+| TLS | Protocole qui chiffre, intègre et authentifie une connexion | Protège l'ordre ou la requête, mais ne remplace pas l'autorisation applicative |
+| Chaîne de certification | Certificat serveur → intermédiaires → CA racine de confiance | Une chaîne incomplète fait échouer le client même si le certificat est valide |
+| SAN / SNI | Noms autorisés dans le certificat / nom envoyé en clair pour choisir le certificat | Un certificat bon pour `www` ne couvre pas `api`, même sur la même IP |
+| ALPN | Négociation du protocole applicatif pendant TLS (h2, http/1.1) | Détermine si la connexion utilise HTTP/2 ou HTTP/1.1 |
+| mTLS | TLS mutuel avec certificat client et serveur | Authentifie les sessions de trading dans les deux sens |
+| HTTP/1.1, HTTP/2, HTTP/3 | Protocoles de requête/réponse, multiplexés ou sur QUIC/UDP | Les files HOL, la réutilisation de connexion et le proxy changent la latence |
+| keep-alive / proxy | Réutilisation d'une connexion TCP / intermédiaire qui retransmet la requête | Réduit le coût des handshakes mais ajoute des timeouts et du buffering |
+| `curl -w` | Expose les temps par phase : DNS, TCP, TLS, premier octet, total | Localise la couche lente sans deviner |
+
+### Schéma : diagnostic dans l'ordre des couches
+
+```text
+nom -> getent/dig -> résolveur -> racine -> TLD -> autorité -> cache (TTL)
+                                   | échec : NXDOMAIN, SERVFAIL, timeout
+                                   v
+IP -> route -> TCP (SYN/SYN-ACK/ACK) -> TLS (ClientHello/SNI/ALPN/certificat)
+                                         | échec : chaîne, SAN, date, mTLS
+                                         v
+HTTP requête -> proxy/serveur -> réponse -> TTFB -> total
+coût total ≈ DNS + TCP + TLS + attente serveur (+ réseau/proxy)
+```
+
+> **En production / hedge fund** — Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.
+>
+> **Erreur de débutant** — Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que `curl` échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.
+>
+> **À savoir expliquer** — L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.
+
 Le **DNS** est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur **TTL**. Sur Linux, `/etc/resolv.conf`, `nsswitch.conf` et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; `ndots`, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.
 
 **TLS** fournit confidentialité, intégrité et authentification du serveur via un certificat et une chaîne de confiance (CA racine, intermédiaires, nom, dates, usages). Le handshake négocie version, suites cryptographiques et clés de session ; **mTLS** ajoute l'authentification du client. Les erreurs classiques viennent d'une chaîne incomplète, d'un nom différent (SNI, SAN), d'une horloge décalée ou d'une révocation non vérifiée. TLS ne protège que le transport : il ne remplace pas l'autorisation applicative.

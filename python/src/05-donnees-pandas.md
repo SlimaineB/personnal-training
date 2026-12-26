@@ -12,6 +12,49 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 à 4 ; savoir manipuler une liste et un dictionnaire, écrire une fonction Python, lire une requête SQL simple (`SELECT`, `WHERE`, `GROUP BY`, `JOIN`) et comprendre qu'une date stockée sans fuseau est ambiguë. Vous devez aussi avoir déjà ouvert un CSV dans un tableur ou avec `csv.DictReader` et suivi un en-tête de colonnes.
+
+Vocabulaire à fixer avant de manipuler pandas :
+
+- **DataFrame / Series / Index** : un DataFrame est un tableau à colonnes nommées et typées ; une Series est une colonne étiquetée ; l'Index identifie les lignes. Un DataFrame combine des tableaux NumPy contigus par colonne et un index aligné.
+- **Dtype** : type de stockage d'une colonne (`int64`, `float64`, `string`, `category`, `datetime64[ns, UTC]`, `object`). Il détermine la mémoire, les opérations possibles et le traitement des valeurs manquantes.
+- **`object`** : dtype fourre-tout qui stocke des pointeurs vers des objets Python. Souple mais lent et imprévisible ; à convertir en type précis dès la lecture.
+- **Type nullable** : type qui distingue une valeur d'une absence (`Int64`, `boolean`, `string` avec `pd.NA`). En `int64` classique, une valeur manquante force la colonne en `float64` et transforme les entiers en flottants.
+- **Vue / copie** : une vue partage les données avec le DataFrame parent ; une copie est indépendante. Une opération de sélection peut produire l'un ou l'autre selon le cas ; ne modifiez jamais une sous-sélection sans `.copy()` explicite ou, mieux, créez une nouvelle colonne sur la table complète.
+- **Vectorisation** : appliquer une opération à toute une colonne en code natif plutôt qu'avec une boucle Python ligne par ligne (`iterrows`). C'est le principal levier de performance.
+- **Jointure** : `merge` rapproche deux tables sur une ou plusieurs clés. Précisez `how` (`left`, `inner`, `outer`) et `validate` (`many_to_one`, `one_to_one`...). Une jointure `many_to_many` non voulue multiplie les lignes.
+- **Agrégation / granularité** : `groupby` transforme plusieurs lignes en une ligne par groupe. La granularité est la clé utilisée (`region`, `date`) ; un agrégat qui change de granularité doit expliquer les lignes perdues ou ajoutées.
+- **Quarantaine** : table ou fichier qui reçoit les lignes invalides avec un motif (champ, règle, ligne d'origine) au lieu de les supprimer silencieusement.
+- **Idempotence** : relancer le même lot sur les mêmes entrées produit le même résultat sans doubler les lignes ni corrompre les agrégats.
+- **Parquet / partition** : format colonnaire typé et compressé, capable de lire seulement les colonnes nécessaires. Une partition est un sous-dossier identifié par une valeur (`date=2026-12-01/`) ; une écriture doit passer par un fichier temporaire et un renommage atomique.
+- **UTC / fuseau local** : un instant est stocké en UTC ; une journée métier dans un fuseau comme `Europe/Paris` peut durer 23 ou 25 heures lors des changements d'heure.
+
+**Analogie** : un pipeline de données est une **chaîne de montage avec un contrôle qualité à chaque poste**. L'ingestion reçoit des pièces brutes (CSV, JSON, Parquet) ; la validation trie ce qui passe de ce qui part au rebut avec une étiquette ; la transformation assemble des tables ; le stockage emballe en Parquet ; le contrôle final compare les compteurs d'entrée et de sortie. Si le rebut disparaît sans étiquette, les totaux baissent et personne ne sait pourquoi.
+
+```text
+source brute (CSV/JSON/API)
+        │
+        ▼
+ ingestion ──▶ lignes brutes (types incertains)
+        │
+        ▼
+ validation Pydantic ──┬─▶ rejets + motif ──▶ quarantaine
+        │              │
+        ▼              └─▶ compteurs (lus, valides, rejetés)
+ normalisation (devises, dates UTC, unités, doublons)
+        │
+        ▼
+ transformation (jointures validées, groupby, agrégats)
+        │
+        ▼
+ écriture atomique Parquet (partition + manifeste)
+        │
+        ▼
+ contrôles : volumes, schéma, unicité, totaux, fraîcheur, seuil de rejet
+```
+
 Un **DataFrame** est un tableau étiqueté : lignes, colonnes nommées, types par colonne et index. pandas est la bibliothèque historique de manipulation tabulaire en Python ; Polars propose une API paresseuse et multi-thread avec des expressions explicites ; DuckDB offre du SQL analytique embarqué sur des fichiers Parquet/CSV ; PyArrow fournit le format colonnaire et le format Parquet, devenu standard pour stocker des données analytiques. Le choix dépend de la taille, de l'écosystème, des compétences et du besoin de SQL ou de streaming. Pour des tables de quelques millions de lignes, pandas reste très productif ; pour des volumes plus importants ou des pipelines paresseux, Polars ou DuckDB peuvent réduire la mémoire et accélérer les traitements.
 
 Un pipeline de données fiable distingue **ingestion**, **validation**, **transformation**, **stockage** et **contrôle**. L'ingestion lit des sources hétérogènes (CSV, JSON, API, Parquet) sans supposer leur propreté. La validation applique un schéma et des règles métier, sépare les lignes valides des lignes rejetées avec un motif, et échoue explicitement si le taux d'erreur dépasse un seuil. La transformation produit des tables dérivées déterministes ; le stockage écrit dans un format typé et compressé (souvent Parquet) avec une convention de nommage et de partition ; le contrôle vérifie volumes, fraîcheur, unicité, plage de valeurs et cohérence entre tables.
@@ -64,6 +107,17 @@ print(enriched[["order_id", "segment", "revenue_cents"]].to_dict("records"))
 **Jointures** : précisez `how` (`left`, `inner`, `outer`), `validate` (`one_to_one`, `many_to_one`, etc.) et vérifiez le nombre de lignes avant/après. Une jointure `many_to_many` non intentionnelle multiplie les lignes et fausse les agrégats. **Valeurs manquantes** : `NaN`, `None`, `pd.NA` et `NaT` se comportent différemment selon les types ; décidez si une valeur manquante est une erreur, une valeur à imputer ou une catégorie (`"inconnu"`). **Temps** : stockez en UTC, convertissez à l'affichage, attention aux changements d'heure et aux fuseaux lors des agrégations quotidiennes. **Index** : un index par défaut `RangeIndex` est souvent préférable après lecture ; réservez l'index à des accès par étiquette ou des séries temporelles, et réinitialisez-le avant d'écrire en Parquet.
 
 **Performance** : profilez avant d'optimiser. Les gros gains viennent du choix des types, de la réduction des colonnes lues (`usecols`), du chargement par morceaux (`chunksize`), de la vectorisation, du filtrage précoce et du format Parquet au lieu de CSV. `pd.eval`/`query` peuvent aider sur de grandes expressions, mais restent moins lisibles ; mesurez. Attention à `df.copy()` massif et aux conversions `object -> string` coûteuses. Pour les données qui ne tiennent pas en mémoire, Polars en mode `scan_parquet` + `collect`, DuckDB en SQL ou un moteur distribué (Spark, Dask) sont plus adaptés.
+
+**Lecture pas à pas du bloc pandas.** Ce script construit deux petites tables puis en dérive une table enrichie :
+
+1. `orders = pd.DataFrame({...})` : chaque clé du dictionnaire devient une colonne ; les listes sont alignées par position pour créer les lignes. Les types sont inférés (`int64` pour `quantity`, `object` pour les chaînes). Sur de vraies données, ne laissez pas l'inférence décider des types financiers ou des dates.
+2. `customers = pd.DataFrame({...})` : la table de référence des clients, avec `customer_id` comme clé candidate. Elle ne contient qu'une ligne par client, ce qui permettra une jointure `many_to_one`.
+3. `orders.assign(revenue_cents=..., region=...)` : construit un **nouveau** DataFrame avec les colonnes existantes plus les colonnes calculées. La multiplication `orders["quantity"] * orders["unit_price_cents"]` est vectorisée : les deux Series sont alignées sur leur index et multipliées en bloc, pas ligne par ligne. `region` devient la version majuscule via `.str.upper()`. L'ancien `orders` n'est pas modifié, ce qui évite les vues ambiguës.
+4. `orders.groupby("region", as_index=False)` : crée un objet de regroupement ; `as_index=False` garde la région comme colonne au lieu de la mettre en index. `.agg(orders=("order_id", "nunique"), revenue_cents=("revenue_cents", "sum"))` produit une ligne par région avec deux mesures nommées. `sort_values(..., ascending=False)` trie les groupes par chiffre d'affaires décroissant.
+5. `orders.merge(customers[...], on="customer_id", how="left", validate="many_to_one")` : chaque commande conserve sa ligne et reçoit le `segment` du client. `how="left"` garantit qu'aucune commande n'est perdue si le client manque ; le segment serait alors `NaN`. `validate="many_to_one"` vérifie que la table de droite n'a pas de doublon sur `customer_id` : sinon `merge` lève une erreur au lieu de multiplier les commandes.
+6. `.to_dict("records")` : convertit uniquement les colonnes sélectionnées en liste de dictionnaires. Sur un gros DataFrame, cette conversion matérialise des objets Python ; réservez-la à l'affichage ou à un petit résultat.
+
+**À observer** : remplacez `validate="many_to_one"` par `validate="many_to_many"` et dupliquez une ligne client : le nombre de lignes augmente. Ajoutez une ligne avec `region=None` et faites un `groupby` sans `dropna=False` : sa commande disparaît du total. Ces deux essais sont le meilleur début de débogage d'un écart de chiffre d'affaires.
 
 ### 5.1.1 Pourquoi les types et les copies changent la mémoire et les résultats
 
@@ -173,6 +227,12 @@ print(f"automne_h={(fall_end - fall_start) / timedelta(hours=1):.0f}")
 print(f"date_utc={instant.date()} date_locale={local.date()} heure_locale={local:%H:%M}")
 ```
 
+> **Erreur de débutant** : modifier une sous-sélection pandas sans `.copy()` (`SettingWithCopyWarning`), faire un `inner join` sans vérifier qu'aucune ligne ne disparaît, stocker de l'argent en `float`, lire un CSV sans types ni dates, ou relancer un pipeline qui ajoute les mêmes lignes une seconde fois. Lisez avec des dtypes explicites, validez `how` et `validate` dans `merge`, travaillez en centimes ou `Decimal`, et rendez chaque écriture idempotente.
+
+> **En production / DevOps** : matérialisez un data contract (types, unités, clés, nullabilité), envoyez les lignes invalides en quarantaine avec leur motif, comptez les volumes avant/après chaque étape et écrivez Parquet dans un fichier temporaire puis `os.replace` pour éviter une partition tronquée. Convertissez les dates en UTC, partitionnez par date métier et vérifiez unicité, totaux et fraîcheur avant de publier une partition.
+
+> **À savoir expliquer** : la différence entre vue et copie dans pandas, pourquoi un type nullable évite de transformer un entier en flottant, pourquoi un `groupby` change la granularité, pourquoi un `inner join` peut faire baisser les totaux sans erreur, et pourquoi une écriture atomique est nécessaire dans un pipeline relancé.
+
 ## 5.3 TP 5 — ETL pandas, validation Pydantic et Parquet
 
 **Objectif** : lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.
@@ -253,6 +313,16 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"par_region={region_summary}")
     print(f"parquet_ok={parquet_path.stat().st_size > 0 and len(reloaded.columns) == len(df.columns)}")
 ```
+
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Création du CSV** : `csv.DictWriter` écrit l'en-tête puis chaque dictionnaire. Les dates et montants sont volontairement exportés comme chaînes ; c'est la validation qui les convertira. `line_no` commence à 2 parce que la ligne 1 est l'en-tête : vérifiez cette convention avant de citer des numéros de ligne à un utilisateur.
+- **Validation ligne par ligne** : `RawOrder.model_validate(row)` applique le schéma. La ligne `o4` est rejetée sur `quantity` (`0` viole `gt=0`) ; la ligne `o5` est rejetée sur `currency` (`"GBP"` ne satisfait pas `Literal["EUR", "USD"]`). `exc.errors()[0]["loc"][0]` est le premier champ fautif ; le TP actuel perd les autres erreurs de la ligne, ce que le travail demandé invite à corriger en parcourant `errors()`. Le CSV est converti en chaînes par `DictReader`, donc Pydantic en mode laxiste convertit `"2"` en `2` et `"2026-12-01"` en `date` ; en mode strict, il faudra un parseur explicite.
+- **DataFrame et dates** : `pd.DataFrame([model.model_dump() for model in valid])` construit la table uniquement à partir des lignes valides. `pd.to_datetime(df["ordered_at"], utc=True)` transforme les dates en `datetime64[ns, UTC]` : l'instant est stocké en UTC, l'affichage local sera une conversion ultérieure.
+- **Montants et conversion** : `revenue_cents` est un entier (quantité × prix unitaire en centimes). Le taux est mappé sur `currency`, multiplié, arrondi (`.round()`) puis forcé en `int64`. L'arrondi au centime est ici appliqué **après** la conversion ; une règle métier peut vouloir un entier exact par ligne. Pour le calcul attendu : `2 × 1290 EUR = 2580`, `1 × 9900 USD × 0,92 = 9108`, `3 × 1500 USD × 0,92 = 4140`, total `15828` centimes d'euro, soit `158,28 EUR`. Pourquoi `round()` sur un flottant est ici un choix à surveiller : `9900 * 0.92 = 9108.0`, mais d'autres taux produisent des `.5` ou des erreurs binaires ; pour un système financier, utilisez `Decimal` ou des entiers et documentez l'arrondi.
+- **Agrégation** : `groupby("region")` produit une ligne par région présente parmi les lignes valides. `nunique` compte les commandes distinctes ; `sum` additionne les montants. L'ordre est rendu déterministe avec `sort_values("region")`, ce qui permet une comparaison stable dans un test. Ici `EU=11688` (`2580 + 9108`) et `US=4140`.
+- **Parquet** : `df.to_parquet(parquet_path, index=False)` écrit les colonnes avec leurs types Arrow ; `index=False` évite d'ajouter l'index de pandas comme colonne. La relecture `pd.read_parquet` vérifie que le fichier est relisible, que le nombre de colonnes correspond et que la taille est non nulle. Un Parquet valide ne prouve pas encore que les totaux sont corrects : c'est le rôle des contrôles de volume et de somme.
+- **Quarantaine et seuil** : le travail demandé 1 exige un fichier avec au moins `line_no`, `order_id` et motif ; le travail 5 exige un échec si le taux de rejet dépasse un seuil. Le choix de 10 % est un exemple : en production, fixez-le selon la tolérance métier et le taux historique, testez-le avec un lot normal et un lot volontairement dégradé, et journalisez le nombre de lignes lues/valides/rejetées.
 
 **Travail demandé** :
 

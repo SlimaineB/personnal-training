@@ -13,6 +13,33 @@
 
 ## 10.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 9, notions de gestion des risques, de conformité et d'audit, et une vue d'ensemble des contrôles techniques du cours (identités, CI/CD, supply chain, cloud, runtime, IA).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Gouvernance** | Décisions traçables : qui possède quoi, quelles règles, qui déroge, qui vérifie et rend compte | Un référentiel sans responsabilités et sans preuves reste déclaratif |
+> | **Politique** | Règle intentionnelle, versionnée, approuvée et communiquée | Une politique non testée ou non appliquée est un vœu |
+> | **Contrôle** | Mesure qui réduit un risque : préventive, détective ou corrective | Un contrôle sans propriétaire ni preuve n'est pas auditable |
+> | **Preuve / piste d'audit** | Élément reproductible reliant une exigence à un contrôle et à son résultat | Une capture non datée ou non sourcée est une preuve faible |
+> | **Risque / registre des risques** | Combinaison actif, menace, vulnérabilité et impact / inventaire priorisé et suivi | Un registre sans échéance, propriétaire ou décision ne pilote rien |
+> | **Exception / acceptation du risque** | Dérogation documentée, temporaire, approuvée, compensée | Une exception sans date de revue devient une dette cachée |
+> | **Contrôle compensatoire** | Mesure différente qui réduit le risque quand le contrôle nominal est absent | Un contrôle compensatoire doit être lui-même surveillé |
+> | **RACI / propriétaire de contrôle** | Qui est responsable, redevable, consulté, informé | Le mot « équipe sécurité » seul n'est pas un responsable |
+> | **Tiers / fournisseur critique** | Entité dont la défaillance ou compromission affecte le service | Un questionnaire rempli une fois ne suit pas les changements |
+> | **Due diligence / droit d'audit** | Vérification avant contrat et capacité de contrôle continu | Sans clause d'accès aux preuves, la conformité du tiers reste déclarative |
+> | **Résilience / BCP / PCA** | Capacité à absorber et se rétablir / plan de continuité | Une sauvegarde non testée n'est pas une capacité de restauration |
+> | **RTO / RPO** | Temps cible de rétablissement / perte de données acceptable | Un RTO annoncé sans scénario de bascule testé est une cible théorique |
+> | **CRA** | *Cyber Resilience Act* : exigences de sécurité et de transparence pour les produits avec éléments numériques | Concerne la conformité produit et la gestion des vulnérabilités, pas votre SI interne seul |
+> | **NIS2 / DORA** | Directives/règlement UE sur la cybersécurité des entités critiques / résilience opérationnelle numérique du secteur financier | Périmètre, délais et obligations de notification diffèrent ; établissez votre applicabilité |
+> | **Gestion des vulnérabilités / CVD** | Processus de détection, priorisation, remédiation et divulgation coordonnée | Un scanner sans SLA, sans propriétaire ou sans suivi ne réduit pas le risque |
+> | **Conformité continue / audit-ready** | Preuves produites par le fonctionnement normal (pipeline, logs, revues) | Une préparation d'audit a posteriori est coûteuse et peu fiable |
+>
+> **Analogie de départ** : la gouvernance est le conseil d'administration d'un immeuble : il fixe le règlement, désigne les responsables, vote les budgets et lit les rapports. Les contrôles sont les équipements (portes, alarmes, extincteurs), les preuves sont les certificats et journaux de maintenance. L'audit vérifie que le règlement correspond aux équipements et aux preuves, pas seulement que le règlement est affiché.
+>
+> **Lecture pas à pas d'une exigence** : 1) d'où vient-elle (loi, contrat, référentiel, risque) ? 2) quel actif et quel scénario menace-t-elle ? 3) quel contrôle la satisfait et qui le possède ? 4) où est la preuve et comment est-elle testée ? 5) quelles exceptions existent, approuvées jusqu'à quand ? 6) quel indicateur montre le degré réel de conformité ?
+
 La **gouvernance** de la sécurité transforme des intentions en décisions traçables : qui possède quoi, quelles règles s'appliquent, qui peut déroger, comment on vérifie et comment on rend compte. Elle ne se réduit pas à un référentiel : une politique sans contrôle est un vœu, un contrôle sans preuve est une affirmation. Les référentiels (ISO 27001, NIST CSF, SOC 2, réglementations sectorielles, AI Act) fournissent un vocabulaire et des attentes ; l'organisation doit les traduire en contrôles adaptés à ses risques et à ses obligations.
 
 La **gestion des risques** relie actifs, menaces, vulnérabilités, impacts et contrôles. Tous les risques n'ont pas le même poids : on priorise selon l'impact métier, la probabilité, l'exposition et l'efficacité du contrôle. Les **exceptions** doivent être explicites, limitées dans le temps, approuvées et compensées ; sinon elles deviennent des dettes invisibles. Les tiers (fournisseurs, services cloud, composants open source) font partie du périmètre : il faut connaître leurs dépendances, leurs engagements et leurs modes de défaillance.

@@ -13,6 +13,32 @@
 
 ## 11.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : l'ensemble des modules, les notions de risque, de contrôle et de preuve, ainsi qu'une expérience de la mesure d'un service (SLO, incidents, dette technique).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Métrique de résultat / d'activité** | Ce qui change réellement (temps de rétablissement, incidents) / ce qui mesure l'effort (nombre de scans, formations) | Compter les scanners ne prouve pas une réduction du risque |
+> | **Métrique avancée / retardée** | *Leading* : signaux qui prédisent (dette, dérive) / *lagging* : constats a posteriori (incidents, audits) | Une métrique retardée seule ne permet pas d'agir à temps |
+> | **DORA** | Quatre mesures de performance de livraison : fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement | Ce n'est pas une note globale ; contexte produit et fiabilité comptent |
+> | **MTTD / MTTR** | Temps moyen de détection / de rétablissement | « Moyen » masque les extrêmes et la distribution ; regardez aussi les p95/p99 et les incidents majeurs |
+> | **SLI / SLO / budget d'erreur** | Indicateur mesuré / objectif sur une fenêtre / marge d'erreur autorisée | Un SLO sans définition du succès ni fenêtre est inexploitable |
+> | **Maturité** | Niveau de capacité d'un processus : inventaire, politiques, automatisation, détection, réponse, mesure | Ce n'est pas une échelle abstraite : elle se prouve par des comportements et des preuves |
+> | **Modèle de maturité / capacité** | Grille permettant de situer et prioriser (p. ex. CMMI, NIST CSF, DevSecOps) | Un niveau affiché sans preuve ni plan d'action ne vaut rien |
+> | **Feuille de route** | Séquence priorisée d'améliorations avec propriétaire, échéance, mesure et critère de sortie | Un catalogue de bonnes pratiques sans priorisation est inapplicable |
+> | **Horizon court / moyen / long** | Itérations rapides / chantiers structurants / transformations | Ne mélangez pas l'horizon opérationnel et la stratégie sans arbitrage |
+> | **Priorisation par le risque** | Classer selon impact, exposition, probabilité, coût et délai du contrôle | Le score CVSS seul ignore le contexte métier et l'exploitabilité |
+> | **Dette de sécurité / dette technique** | Écart accumulé entre l'état souhaité et l'état réel, avec intérêt croissant | Une dette non inventoriée ne peut pas être arbitrée |
+> | **Système socio-technique** | Combinaison outils, processus, culture, charge de travail et responsabilités | Un outil parfait échoue dans une organisation surchargée ou confuse |
+> | **Gestion du changement** | Accompagnement des équipes : formation, champions, feedback, itérations courtes | Imposer un outil sans processus ni propriétaire crée de la résistance |
+> | **Anti-pattern** | Pratique courante qui donne l'illusion de la sécurité (tableau de bord vitrine, alertes massives) | Mesurer l'activité pour éviter de mesurer l'effet |
+> | **Boucle d'amélioration** | Mesurer → décider → agir → vérifier l'effet → ajuster | Sans boucle fermée, le tableau de bord devient décoratif |
+>
+> **Analogie de départ** : piloter la sécurité est comme piloter un service de livraison : les métriques d'activité comptent les camions partis ; les métriques de résultat comptent les colis livrés à l'heure et les incidents. DORA mesure la vitesse et la stabilité du réseau ; la maturité décrit la qualité des entrepôts, des procédures et de la formation ; la feuille de route choisit les trois chantiers qui réduiront le plus les retards.
+>
+> **Lecture pas à pas d'un tableau de bord** : 1) quel risque ou décision sert-il ? 2) quelle définition exacte et quelle fenêtre ? 3) quelle source et quelle fraîcheur ? 4) quel seuil déclenche une action et qui agit ? 5) quelles données manquent ou sont peu fiables ? 6) quelle amélioration conjointe de la vitesse et de la fiabilité a été constatée ?
+
 Mesurer la sécurité d'une organisation ne consiste pas à compter les scanners installés. Les **métriques de résultat** (temps de détection, temps de rétablissement, incidents, vulnérabilités critiques ouvertes, couverture des contrôles) disent ce qui se passe réellement ; les **métriques d'activité** (nombre de scans, de tickets, de formations) décrivent l'effort mais pas l'effet. Les métriques **avancées** (leading) prédisent (dérive de configuration, dépendances non maintenues, dette de tests), les métriques **retardées** (lagging) constatent (incident, audit). Les deux sont utiles si elles sont reliées à une décision.
 
 Le modèle **DORA** (fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement) relie sécurité et performance de livraison : on peut être rapide et instable, ou lent et fragile. La **maturité** n'est pas une échelle abstraite : elle décrit des capacités (inventaire, politiques, automatisation, détection, réponse, mesure) et des comportements (revue, apprentissage, propriété). Une feuille de route doit prioriser quelques améliorations à fort effet, avec un propriétaire, une échéance et une mesure, plutôt qu'un catalogue de bonnes pratiques.

@@ -18,6 +18,28 @@ La **cardinalité** est le nombre de combinaisons de labels distinctes. Elle exp
 
 Le tuning est un compromis entre **fraîcheur**, **précision**, **rétention** et **coût**. Un scrape de 15 s n'est pas nécessaire pour toutes les métriques ; une rétention de 12 mois à la seconde n'est pas nécessaire pour des dashboards de capacité ; un échantillonnage de traces à 100 % n'est pas nécessaire pour des requêtes normales. Fixez des objectifs par type de signal et mesurez l'impact de chaque changement. Toute modification de configuration doit être testée, déployée progressivement et réversible.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 à 6, savoir lire une requête PromQL, un YAML Prometheus/OTel et un script Python, comprendre ce qu'est une série temporelle et un label. Le TP modélise la cardinalité sans données réelles.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Série active** | Combinaison de métrique et de labels ayant reçu un échantillon récemment | Unité de base de la mémoire du head et du nombre de séries facturées |
+| **Cardinalité** | Nombre de combinaisons de labels distinctes | Explose avec un identifiant unique par requête, utilisateur ou pod |
+| **Head block** | Partie récente et mutable du TSDB en mémoire | Consomme environ 3 à 4 Ko par série active avant buffers |
+| **WAL** | Journal d'écriture anticipée des échantillons récents | Rejoué au redémarrage ; un disque lent rallonge la reprise |
+| **Bloc / compaction** | Bloc immuable de 2 h puis fusion des blocs | Détermine l'espace disque, l'IOPS et la latence des requêtes |
+| **Intervalle de scrape** | Fréquence à laquelle Prometheus lit une cible | Diviser la fréquence par 4 divise les échantillons, pas la mémoire du head |
+| **Relabeling** | Filtrage/réécriture avant ou après le scrape | `metric_relabel_configs` agit après le coût réseau et parsing |
+| **Recording rule** | Requête pré-calculée et enregistrée comme série | Accélère dashboards et alertes, au prix de séries supplémentaires |
+| **File remote write** | Tampon local des échantillons à envoyer | Une file géante retarde la détection de perte et consomme la RAM |
+| **`memory_limiter` / `batch`** | Limite mémoire et regroupement avant export OTel | À placer dans le bon ordre, avec marge sous la limite du conteneur |
+| **Échantillonnage en queue** | Décision après avoir vu la trace complète | Doit être sur une passerelle qui voit toute la trace |
+| **Downsampling** | Agrégats moins fins pour l'historique long | Perd le détail ancien mais réduit stockage et coût |
+| **`sample_limit`** | Plafond d'échantillons par scrape | Protège contre un exportateur qui explose la cardinalité |
+| **Coût d'une requête** | Séries balayées × points dans la plage | Une plage de 30 jours multiplie le travail par des milliers |
+| **Rétention** | Durée de conservation des données | À distinguer de l'ingestion et de la résolution |
+
 ### 8.0.1 Le coût d'une série, d'un échantillon et d'une requête
 
 Trois grandeurs suffisent à prévoir le coût d'une plateforme de métriques : le nombre de **séries actives** `S`, l'**intervalle de scrape** `Δ` et la **rétention** `R`. Le débit d'échantillons vaut `S / Δ`, le disque approximatif `S × (86 400 / Δ) × 1,7 octet × R`, et la mémoire du head block environ `S × 3 à 4 Ko`. Avec 500 000 séries scrapées toutes les 15 secondes, on ingère `500 000 / 15 ≈ 33 333` échantillons par seconde, soit 2,88 milliards par jour ; à 1,7 octet compressé, cela fait environ 4,9 Go par jour et 147 Go sur 30 jours, avec un head de l'ordre de 1,75 Go. Passer à un scrape de 60 secondes divise le disque et le CPU par quatre (1,22 Go par jour, 37 Go sur 30 jours), mais ne réduit pas le nombre de séries actives ni la mémoire du head. Réduire la cardinalité agit sur les trois à la fois ; allonger l'intervalle n'agit que sur les échantillons.
@@ -46,6 +68,19 @@ Une hausse régulière de `prometheus_tsdb_head_series` sans hausse proportionne
 Pour une lenteur de requête, distinguez le coût du moteur (`prometheus_engine_query_duration_seconds`), le nombre de requêtes concurrentes, la charge des règles (`prometheus_rule_evaluation_duration_seconds`) et la contention d'écriture ou de compaction (`prometheus_tsdb_compaction_duration_seconds`, latence du WAL sur disque). Un disque lent ne fait pas seulement ralentir les requêtes : au redémarrage, le rejeu du WAL peut prendre minutes, et pendant une panne de remote write, le WAL s'accumule même si la rétention supprime les vieux blocs. Surveillez l'espace disque et la profondeur de file autant que le CPU.
 
 Côté collecteur OTel, `otelcol_processor_refused_*` et les refus du `memory_limiter` indiquent une protection qui fonctionne mais qui perd du signal ; `otelcol_exporter_queue_size` et `otelcol_exporter_send_failed_*` indiquent que l'aval ne suit pas. Un conteneur collecteur limité en mémoire peut être tué par l'OOM avant que le `memory_limiter` n'agisse si ses seuils sont mal alignés sur la limite du conteneur. Un collecteur qui redémarre vide les files en mémoire : préférez une file persistante ou acceptez explicitement la perte, et corrigez d'abord la cause. Le bon ordre de diagnostic est toujours : symptôme, cible, collecteur, stockage et I/O, requête ; ajouter du CPU en premier masque souvent le problème sans le résoudre.
+
+```text
+Symptôme (lenteur, OOM, coût, perte de données)
+   │
+   ├─ head_series monte sans trafic ──► label identifiant / pod recréé / URL brute
+   ├─ une seule cible scrape beaucoup ──► exportateur bavard, sample_limit, filtre source
+   ├─ requête lente ──► plage, regex, cardinalité, règles concurrentes, disque WAL
+   ├─ remote write en retard ──► backend, file, débit, retries ; ne pas agrandir sans borne
+   └─ collecteur OTel saturé ──► memory_limiter, file, CPU, fichiers persistants
+                                   │
+                                   ▼
+                     corriger la source avant d'ajouter du CPU/RAM
+```
 
 ## 8.2 Réduire la cardinalité et le volume
 
@@ -78,6 +113,8 @@ La différence entre filtrer à la source et filtrer avec `metric_relabel_config
 La suppression d'un label peut casser une jointure sans produire d'erreur visible. Par exemple, une règle qui fait `rate(http_requests_total[5m]) * on(instance) group_left(team) service_info` renvoie un résultat vide si `instance` a été supprimé, et une alerte `sum(rate(...)) == 0` ne se déclenche pas si la série a disparu : elle ne voit pas un zéro, elle ne voit rien. Les dashboards affichent « No data » au lieu d'une erreur, ce qui peut passer pour une absence de trafic. Ajoutez des alertes sur `absent()` pour les signaux critiques, testez les règles avec `promtool test rules`, et vérifiez les dashboard et alertes qui référencent le label avant de le retirer. Rappelez-vous aussi que les anciennes séries restent en mémoire et sur disque jusqu'à leur expiration ou la rétention : une suppression à l'ingestion soulage immédiatement les nouveaux échantillons, mais met des heures ou des jours à libérer la mémoire et le disque.
 
 Le calcul de cardinalité se fait par produit, pas par intuition. Une métrique avec 3 services, 2 méthodes, 3 codes et 2 000 valeurs de `user_id` produit `3 × 2 × 3 × 2 000 = 36 000` séries ; à 3,5 Ko par série active, cela représente environ 126 Mo pour une seule métrique. Avec un million de valeurs de `user_id`, on atteint `3 × 2 × 3 × 1 000 000 = 18 millions` de séries théoriques, soit environ 63 Go de head avant même les buckets et les autres métriques : le processus meurt bien avant d'avoir tout stocké. Pour les histogrammes, un histogramme à `N` bornes expose `N + 1` séries de bucket (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels ; passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins. Attention toutefois : modifier les bornes change les quantiles calculés et peut créer une transition visible sur les périodes qui chevauchent l'ancien et le nouveau découpage. Choisissez les bornes autour des seuils du SLO, gardez le bucket `+Inf`, et ne retirez jamais un label sans avoir vérifié ses consommateurs dans les règles, les jointures et les dashboards.
+
+> **En production — hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
 
 ## 8.3 Tuner Prometheus, le stockage et les collecteurs
 
@@ -217,6 +254,8 @@ print(f"series_apres_suppression_user_id={new_total}")
 print(f"reduction={(1 - new_total / total) * 100:.1f}%")
 ```
 
+**Lecture pas à pas du script** : chaque métrique est décrite par les valeurs possibles de ses labels ; `series_count` multiplie les cardinalités, car chaque combinaison crée une série ; `total` additionne les trois métriques et `rows` identifie le label dominant. `fixed` copie la définition de `http_requests_total` puis retire `user_id` : la comparaison montre le poids d'un seul label à forte cardinalité. Le script suppose que les labels sont indépendants et ne modèle pas les buckets d'histogramme ni les séries désactivées ; remplacez les listes par vos valeurs réelles ou par les résultats de `count by (__name__)`.
+
 **Travail demandé** :
 
 1. Identifiez la métrique dominante et le label responsable. Que se passe-t-il si `user_id` a 1 million de valeurs ?
@@ -226,6 +265,8 @@ print(f"reduction={(1 - new_total / total) * 100:.1f}%")
 5. Rédigez un plan de migration en trois étapes avec rollback et métriques de succès.
 
 **Résultat attendu** (modèle ci-dessus) : `series_totales=37684` ; `http_requests_total` domine avec 36 000 séries à cause de `user_id` (2 000 × 3 × 2 × 3), devant `container_cpu_usage_seconds_total` (1 600 séries) et `http_request_duration_seconds_bucket` (84 séries) ; après suppression de `user_id`, `series_apres_suppression_user_id=1702` et `reduction=95.5%`. Remplacez ces valeurs par vos données réelles : l'ordre de grandeur et la méthode priment.
+
+> **Erreur de débutant** : supprimer un label ou une métrique sans vérifier ses consommateurs, puis interpréter un « No data » comme une absence de trafic. Ajoutez des alertes `absent()`, testez les règles avec `promtool`, et comparez les indicateurs avant/après sur une période de référence.
 
 ### Dépannage
 

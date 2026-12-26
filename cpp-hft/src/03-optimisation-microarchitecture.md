@@ -12,6 +12,8 @@
 
 ## 3.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Ce module suppose que vous savez lire du C++ moderne (`const`, références, templates simples) et que vous avez déjà compilé avec `-O2`/`-O3`. Vocabulaire : *optimisation* (transformation sémantiquement équivalente qui réduit cycles, taille ou bande passante), *inlining* (remplacement d'un appel par le corps de la fonction), *LTO* (*Link-Time Optimization*, optimisation entre unités de compilation), *PGO* (*Profile-Guided Optimization*, optimisation guidée par un profil d'exécution), *aliasing* (deux pointeurs qui désignent la même zone), *vectorisation* (traitement de plusieurs valeurs en une instruction SIMD), *SIMD* (*Single Instruction Multiple Data*), *désassemblage* (code assembleur lisible par l'humain), *UB* (comportement indéfini), *branche* (`if`, saut conditionnel) et *prédiction de branche* (mécanisme matériel qui devine le chemin). Le chapitre **Lire du code C/C++** fournit la lecture des types et opérateurs ; ici on apprend à lire le **code machine** et les décisions du compilateur.
+
 Optimiser en C/C++ consiste rarement à « remplacer `i++` par `++i` ». Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de l'amélioration de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel (ILP, SIMD). Le compilateur fait une grande partie du travail, mais seulement s'il peut prouver que les transformations sont légales : comportement indéfini, aliasing, exceptions, appels externes et effets de bord limitent son champ d'action.
 
 La **loi d'Amdahl** et le **goulot d'étranglement** rappellent qu'optimiser une fonction qui représente 2 % du temps ne change presque rien. On mesure d'abord le profil d'exécution et la latence de bout en bout, puis on optimise le chemin critique. En HFT, on privilégie aussi la **latence de queue** : une optimisation qui réduit la médiane mais augmente les défauts de page ou les contentions de verrou peut dégrader la queue.
@@ -39,6 +41,12 @@ int main() {
     std::cout << traiter(data, n) << "\n";
     return 0;
 }
+```
+
+**Lecture guidée.** `__attribute__((noinline))` est une extension GCC/Clang qui interdit au compilateur d'intégrer `traiter` dans `main` : utile pour trouver la fonction dans le désassemblage, ou pour mesurer un appel réel. La signature `const std::int64_t* data, std::size_t n` reçoit un pointeur vers des données const et une taille ; le contrat implicite est que `data[0..n-1]` est lisible, ce que l'appelant doit garantir. La boucle `for (std::size_t i = 0; i < n; ++i) total += data[i] * 3;` accumule une multiplication par 3 ; `-O3` peut la transformer en additions/décalages ou en instructions SIMD si les bornes et l'absence de débordement signé le permettent. Attention : ici `total` est signé et peut déborder si `n` et `data[i]` sont grands, ce qui serait un comportement indéfini ; pour un vérificateur strict, utilisez un entier non signé ou bornez les valeurs. Dans `main`, `constexpr std::size_t n = 1024;` est une constante de compilation, `std::int64_t data[n];` est un tableau de pile, la boucle l'initialise à `0..1023`. La somme vaut `3 * (1023 * 1024 / 2) = 1 571 328`. Le programme affiche ce nombre sans autre texte :
+
+```text
+1571328
 ```
 
 Avec `-O3 -march=native`, la boucle peut être vectorisée en AVX2/AVX-512. Vérifiez avec `objdump -d -M intel build/app | grep -A20 '<.*traiter'` ou sur Compiler Explorer. Pour un profil réaliste, compilez une version avec `-fprofile-generate`, exécutez une charge représentative, puis reconstruisez avec `-fprofile-use`.
@@ -78,6 +86,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `filtrer_branche` parcourt le vecteur par valeur (`auto v` copie un `uint32_t` de 4 octets) et additionne seulement les éléments `> 100`. La branche `if (v > 100)` est bien prédite si la distribution est régulière, mal prédite si elle est aléatoire. `filtrer_sans_branche` calcule `-(v > 100)` : le booléen est converti en `0` ou `1`, puis son opposé en `0` ou `0xFFFFFFFF` (complément à deux sur 32 bits non signés). `v & masque` donne `v` si la condition est vraie, `0` sinon ; `total += ...` additionne sans saut conditionnel. Le second code fait toujours le travail de masquage mais évite un saut mal prédit. Sur `{50, 150, 20, 300, 80}`, les deux versions sélectionnent `150 + 300 = 450`. L'affichage est :
+
+```text
+450 450
+```
+
+La conversion `static_cast<std::uint32_t>(-(v > 100))` repose sur la conversion d'un `bool` en entier puis sur l'arithmétique non signée modulo `2^32` : c'est défini pour `uint32_t`, mais reste subtil à lire. Écrivez une petite fonction nommée (`masque_si_vrai`) ou commentez l'invariant si ce motif apparaît dans du code de production.
+
 Le code sans branche n'est pas toujours plus rapide : il calcule toujours les deux côtés et peut être moins lisible. Mesurez sur des distributions représentatives. Utilisez `__builtin_expect` uniquement après avoir observé un profil, et vérifiez que le prédicteur matériel ne fait pas déjà mieux. Pour les hot paths, `[[likely]]`/`[[unlikely]]` (C++20) documente l'intention mais reste un indice.
 
 ## 3.3 Indirections, virtual et dispatch statique
@@ -113,6 +129,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `PolitiqueA` et `PolitiqueB` sont deux types sans relation d'héritage qui exposent la même méthode `calcul`. `template <typename Politique> std::int64_t appliquer(const Politique& p, std::int64_t x)` accepte n'importe quel type fournissant `calcul` : `T` est déduit à l'appel (`PolitiqueA` ou `PolitiqueB`), et le compilateur génère deux fonctions distinctes. Dans chacune, `p.calcul(x)` est un appel **direct** que le compilateur peut intégrer (inliner), sans vtable ni branche indirecte. `PolitiqueA::calcul(10)` rend `20` ; `PolitiqueB::calcul(10)` rend `3 * 10 + 1 = 31`. L'affichage est :
+
+```text
+20 31
+```
+
+Si vous ajoutiez une troisième politique utilisée dans un même binaire, vous auriez trois copies du code de `appliquer` ; si les types ne sont connus qu'à l'exécution, un `std::variant<PolitiqueA, PolitiqueB>` avec `std::visit` ou une vtable reste nécessaire. Le dispatch statique est donc un choix de conception : il échange de la flexibilité à l'exécution contre du code généré et un choix fait à la compilation. En HFT, les politiques (codec, stratégie, allocateur) sont souvent choisies au démarrage ou à la compilation, ce qui rend le template pertinent ; mesurez la taille du binaire (`size build/app`) avant de généraliser.
+
 Le dispatch statique supprime l'indirection mais augmente le nombre d'instanciations. Vérifiez la taille du binaire et le temps de compilation ; pour un composant configurable au démarrage (stratégie, codec), une seule indirection hors boucle ou un `switch` par message peut suffire.
 
 ## 3.4 SIMD et vectorisation
@@ -138,6 +162,14 @@ int main() {
     std::cout << out.back() << "\n";
     return 0;
 }
+```
+
+**Lecture guidée.** `std::int32_t* __restrict out` et `const std::int32_t* __restrict in` promettent au compilateur que les zones pointées ne se recouvrent pas ; sans cette promesse, écrire `out[i]` pourrait modifier `in[i+1]` et interdire la vectorisation. La boucle `for (std::size_t i = 0; i < n; ++i) out[i] = in[i] * facteur;` est un motif simple, sans dépendance entre itérations. Dans `main`, `std::vector<std::int32_t> in(1024, 7), out(1024);` crée deux vecteurs de 1024 entiers (taille fixée au démarrage, hors hot path), `in` rempli de `7`, `out` de zéros. L'appel `multiplier(out.data(), in.data(), in.size(), 3);` passe les pointeurs bruts et la taille ; `out.back()` vaut `21`. Compilé avec `-O3 -march=x86-64-v3`, la boucle peut devenir des instructions AVX2 ; sans options, elle reste scalaire mais le résultat est identique.
+
+**Résultat attendu.**
+
+```text
+21
 ```
 
 Avec `-O3 -march=x86-64-v3`, cette boucle peut utiliser AVX2. Pour écrire des intrinsics explicites, isolez-les derrière une fonction et une détection de support (`__builtin_cpu_supports("avx2")`) ou une compilation séparée par architecture. N'utilisez AVX-512 que si vous avez vérifié la fréquence, le downclocking et la disponibilité sur votre parc.
@@ -174,6 +206,12 @@ int main() {
     std::cout << somme_avx2(data, 16) << "\n";
     return 0;
 }
+```
+
+**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans `-mavx2` ; c'est la contrepartie de ne pas supprimer le `#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction `target("avx2")` doit être appelée seulement après vérification `__builtin_cpu_supports("avx2")`, sinon `SIGILL` sur un CPU plus ancien. `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
+
+```text
+120
 ```
 
 La fonction utilise `target("avx2")` et un fallback si la macro n'est pas définie ; en pratique, compilez avec `-mavx2` pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).

@@ -11,6 +11,47 @@
 
 ## 8.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 7, connaître le cycle d'un ordre, la reconnexion FIX et la notion de position ; les modes de défaillance et preuves d'audit sont définis ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Mode de défaillance | Façon dont un composant peut échouer (session, gap, timeout, stockage, horloge) | Chaque mode doit avoir un détecteur, une réponse bornée et un responsable |
+| Détection / MTTD | Alerte ou contrôle qui révèle l'anomalie / temps moyen pour la voir | Un incident non détecté peut envoyer des ordres pendant des minutes |
+| Contention / confinement | Actions immédiates qui limitent l'impact (kill switch, isolement) | Empêche qu'un incident local devienne une perte de capital |
+| Reconnexion | Rétablissement d'une session en récupérant séquences, ordres et exécutions | Renvoyer un ordre inconnu pendant la reconnexion crée un doublon |
+| Ordre inconnu | Ordre dont l'état final (accepté, rejeté, exécuté) n'est pas confirmé | Décision critique : ne jamais réémettre sans preuve |
+| Réconciliation | Comparaison ordres/positions/exécutions internes avec la venue | Restaure une vérité partagée avant de reprendre le trading |
+| Preuve / audit trail | Trace horodatée et intacte des décisions, messages et états | Exigée par les régulateurs et nécessaire à l'enquête |
+| Chaîne de conservation | Suite documentée des détenteurs et traitements d'une preuve | Prouve qu'un enregistrement n'a pas été modifié après l'incident |
+| WORM / rétention | Support non réinscriptible / durée de conservation obligatoire | Protège les journaux contre l'altération et la suppression prématurée |
+| Sévérité (SEV1...) | Niveau d'impact et d'urgence d'un incident | Déclenche les bons moyens, l'escalade et le rythme de communication |
+| Incident commander | Personne qui coordonne la réponse et les décisions | Évite les actions contradictoires entre trading, tech et conformité |
+| RTO / RPO | Temps de reprise cible / perte de données acceptable | Cadre les choix de redondance et la reprise après sinistre |
+| Post-mortem | Analyse sans blâme des causes et actions correctives | Transforme l'incident en amélioration mesurable |
+
+### Schéma : boucle de réponse et ordre inconnu
+
+```text
+détection (Alerte/SLI, écart de position, coupure)
+   -> qualifier : impact, sévérité, actifs concernés
+   -> contenir : kill switch, nouveaux ordres suspendus, session isolée
+   -> établir la vérité : interrogent venue, snapshot, réconciliation
+         |
+         +-- ordre inconnu : NE PAS réémettre
+         |      -> requête d'état / reconnexion / attendre la réconciliation
+         +-- position divergente : investiguer, corriger avec preuve
+   -> reprendre de façon contrôlée (limites réduites, surveillance rapprochée)
+   -> preuves conservées -> post-mortem -> actions
+```
+
+> **En production / hedge fund** — Le kill switch est actionnable par une personne autorisée, indépendamment de l'application de trading, et testé. Les incidents sont horodatés dans une chronologie commune avec les décisions et les communications au desk, au risque et à la conformité. Les journaux d'audit sont chiffrés, à accès restreint et à rétention conforme ; une position divergente ne se corrige pas par un « ajustement » sans trace.
+>
+> **Erreur de débutant** — Redémarrer automatiquement et renvoyer les ordres en attente, écraser des logs pour « repartir propre », ou déclarer l'incident terminé dès que le prix revient sans réconcilier les exécutions. Un ordre inconnu renvoyé avec un nouveau `ClOrdID` peut doubler la position.
+>
+> **À savoir expliquer** — Comment qualifier un mode de défaillance et choisir une réponse bornée, pourquoi un ordre inconnu ne doit jamais être réémis à l'aveugle, ce que contient une réconciliation et comment on préserve une chaîne de preuves. Expliquez aussi le rôle de l'incident commander, de la sévérité et du post-mortem.
+
 Les défaillances d'une plateforme de trading sont rarement isolées : une session tombe, un flux de market data saute, une position diverge, un ordre reste inconnu, un composant de risque devient indisponible. La **résilience** consiste à détecter, contenir et récupérer sans créer de risque supplémentaire. Un redémarrage automatique qui renvoie des ordres non réconciliés peut aggraver l'incident.
 
 Les **modes de défaillance** fréquents : perte de connexion venue, gap de market data, ordre en timeout, accusé perdu, exécution partielle, position incohérente, saturation de file, panne d'horloge, indisponibilité du risk, erreur de configuration, défaillance du stockage. Chaque mode doit avoir un détecteur, un seuil, une action automatique bornée et une action humaine.
@@ -177,6 +218,21 @@ Le score doit être journalisé avec la version des poids utilisée, car un chan
 À 14:02, une passerelle se reconnecte après une coupure réseau de 45 s. Elle interroge la venue et retrouve deux ordres ouverts, mais sa position locale diffère de 200 unités de la position venue. L'opérateur active le kill switch pour les nouveaux ordres tout en laissant les annulations et les interrogations. L'équipe gèle les stratégies concernées, compare les journaux locaux et les exécutions de la venue, identifie une exécution partielle reçue pendant la coupure et non appliquée localement. Elle corrige la position dans le système de référence après validation par le risk, annule l'ordre résiduel si la stratégie n'est plus valide, met à jour le carnet à partir d'un snapshot, puis signe la réconciliation. Les preuves conservées incluent : messages bruts de session, journaux locaux, captures des ordres, exécutions, positions avant/après, alertes, chronologie, décisions et hash de configuration.
 
 Les erreurs à éviter : réémettre l'ordre inconnu avec un nouvel identifiant, reprendre les décisions avant validation du carnet, corriger manuellement la position sans journal, ou considérer le kill switch comme un « bouton d'arrêt total » qui empêche les annulations. Un écart de 1 action n'est pas anodin du point de vue de la réconciliation : il peut révéler un bug de traitement des exécutions partielles, un doublon, une fraîcheur de carnet ou une erreur de mapping d'instrument. Documentez-le, corrigez-le et ajoutez un contrôle de non-régression.
+
+### Lecture pas à pas de l'atelier 8 et de la réponse à incident
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Qualification | Évalue l'impact, les actifs touchés et la propagation possible | `score=12 severite=SEV1` | La sévérité est une aide : un humain doit la confirmer selon le risque réel |
+| Contention | Actions immédiates : kill switch, suspension des nouveaux ordres | Nouveaux ordres bloqués, positions existantes protégées | Un kill switch qui laisse passer les amendements ou annulations non prévus |
+| Vérification de session | Contrôle séquences, état de connexion et messages en attente | Session qualifiée, gap ou rejeu identifié | Se reconnecter sans gérer les séquences et les ordres ouverts |
+| Snapshot et réconciliation | Compare ordres/positions/exécutions internes avec la venue | Écarts listés et expliqués | Corriger une position sans preuve ni journal de la correction |
+| Journal d'incident | Horodate détections, décisions, commandes et communications | Chronologie unique et lisible | Plusieurs fuseaux ou horloges non synchronisées dans la même chronologie |
+| Risk indisponible | Vérifie si le risque peut autoriser ou bloquer les ordres | Mode fail-closed, limites réduites ou arrêt | Continuer à envoyer en contournant le risk |
+| Position divergente | Compare la position attendue et la position venue après reconnexion | Écart identifié, ordre inconnu traité sans réémission aveugle | Réémettre l'ordre ou « corriger » la position locale sans preuve |
+| Clôture | Vérifie le retour dans le SLO et la réconciliation complète | Décision de reprise tracée | Déclarer la fin dès que le prix revient, avant d'avoir réconcilié |
+
+La réponse à incident suit toujours le même ordre : **détecter, qualifier, contenir, établir la vérité, reprendre de façon contrôlée, préserver les preuves**. Le score de sévérité n'est pas une politique automatique : un incident peut être financièrement limité mais toucher la conformité ou l'intégrité des données, ce qui change la réponse.
 
 ### Dépannage
 

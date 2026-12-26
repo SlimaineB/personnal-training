@@ -12,6 +12,40 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2 (types de métriques, PromQL), savoir lire un YAML et comprendre ce qu'est un conteneur, une adresse IP et un port.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Pull / push** | Le serveur va lire `/metrics` / le client envoie vers une passerelle | Push = responsabilité de livraison et de cardinalité côté client |
+| **Scrape** | Requête HTTP périodique d'une cible par Prometheus | `scrape_timeout` doit être < `scrape_interval` |
+| **Exporter** | Composant qui expose des métriques d'un système tiers | Un exporter lent fait échouer le scrape et crée des trous |
+| **Service discovery** | Découverte dynamique des cibles (Kubernetes, DNS, fichiers) | Labels `__meta_*` temporaires à transformer |
+| **Relabeling** | Réécriture/sélection des labels avant le scrape (`relabel_configs`) | `__address__`, `__metrics_path__` sont spéciaux |
+| **Metric relabeling** | Filtrage après scrape (`metric_relabel_configs`) | Paie déjà réseau, parsing et `sample_limit` |
+| **Pushgateway** | Stocke la dernière valeur poussée par un job batch | Ne convient pas à un service permanent ; valeurs périmées |
+| **WAL** | Journal d'écriture anticipée des échantillons récents | Rejoué au redémarrage ; disque lent = démarrage lent |
+| **Bloc TSDB** | Bloc immuable de 2 h compacté ensuite | La rétention et le compactage pilotent l'espace disque |
+| **Remote write** | Envoi des échantillons vers un stockage long terme | File locale, retries et perte possible à surveiller |
+| **Déduplication** | Fusion de deux copies d'une même série (`replica`) | Se fait souvent à la requête ou chez Mimir/Thanos |
+| **Downsampling** | Agrégats moins fins pour l'historique long | Perd la résolution fine ancienne |
+| **Collecteur OTel** | Pipeline `receivers → processors → exporters` | `memory_limiter` avant les processeurs coûteux |
+| **Agent / passerelle** | Collecteur par nœud / collecteur central mutualisé | La passerelle peut devenir un point unique de panne |
+| **Séries actives** | Séries ayant reçu un échantillon récemment | Unités de base du calcul de mémoire et de disque |
+| **Budget de latence** | Somme scrape + évaluation + `for` + `group_wait` | À additionner avant de promettre un délai de page |
+
+**Comparaison pull / push** :
+
+```text
+PULL (Prometheus scrape)                 PUSH (passerelle / OTLP / Pushgateway)
+  Prometheus ──HTTP GET /metrics──► cible   application ──envoi──► passerelle ──► stockage
+  + rythme et timeout maîtrisés             + fonctionne pour batch/NAT/egress-only
+  + `up == 0` détecte la cible absente      + événements et données hors réseau
+  + débogage simple (curl endpoint)         - authenticité, débit, idempotence à gérer
+  - cible doit être joignable                - pas de `up` naturel ; file et doublons
+```
+
 Une plateforme d'observabilité est une **chaîne de traitement** : les sources produisent des signaux, des agents ou des exportateurs les exposent, des collecteurs les récupèrent ou les reçoivent, des processeurs les filtrent, les enrichissent ou les échantillonnent, un stockage les conserve, un moteur de requête les interroge, et des consommateurs (dashboards, alertes, API) les utilisent. Chaque étage a un coût, une latence et un mode de panne. Un collecteur saturé peut perdre des données sans que l'application soit en panne ; un stockage plein peut bloquer les écritures ; une requête trop large peut faire tomber le serveur de métriques au pire moment.
 
 Le choix **pull** ou **push** est structurant. En pull, le serveur Prometheus découvre les cibles et vient lire leur endpoint `/metrics` ; il contrôle le rythme, détecte naturellement les cibles absentes (`up == 0`) et simplifie le débogage. En push, l'application ou un agent envoie ses données vers une passerelle ; c'est nécessaire pour les jobs batch, les réseaux sortants uniquement, les environnements où les cibles ne sont pas joignables, ou les données d'événements. Le push transfère la responsabilité de la livraison et du contrôle de cardinalité au client : il faut prévoir authentification, limite de débit, files d'attente et idempotence.
@@ -19,6 +53,20 @@ Le choix **pull** ou **push** est structurant. En pull, le serveur Prometheus d�
 Un stockage de métriques n'est pas une base relationnelle. Prometheus stocke des séries temporelles dans des **blocs** immuables, avec un **WAL** pour les écritures récentes, puis compacte et nettoie selon la rétention. Les moteurs de longue durée (Thanos, Grafana Mimir, VictoriaMetrics) ajoutent l'object storage, la déduplication, le sharding ou la compression. Le **dimensionnement** se fait toujours à partir du nombre de séries actives, de la fréquence d'échantillonnage, de la rétention et des requêtes, pas seulement du nombre de machines.
 
 La chaîne de collecte a un **budget de latence** qu'il faut savoir additionner. Une panne survenue à `t` n'est visible dans Prometheus qu'après le prochain scrape (jusqu'à 15 s), n'est évaluée par une règle d'alerte qu'à l'intervalle du groupe (30 s), puis doit rester active pendant `for` (2 min) avant qu'Alertmanager ne groupe et n'envoie la notification (`group_wait` 30 s) : le pire cas dépasse 3 minutes. On choisit donc où gagner ce temps : `for` court sur un signal peu bruité, règle plus fréquente pour les signaux critiques, `group_wait` plus bas pour les pages.
+
+```text
+Cibles (pods, hôtes, batch, sondes)
+   │  pull : scrape /metrics                │ push : OTLP / remote write
+   ▼                                         ▼
+Prometheus local ── remote write ──► file + object storage (Mimir/Thanos/VM)
+   │  WAL, head block, blocs 2 h             │  déduplication, downsampling, rétention
+   ├──► règles d'alerte ──► Alertmanager     └──► requêtes globales multi-clusters
+   └──► Grafana / API
+
+Agents OTel (par nœud) ──► passerelle OTel ──► backends métriques/traces/logs
+```
+
+Chaque flèche a son propre tableau de bord : `up` et durée de scrape, file et erreurs remote write, mémoire/CPU du collecteur, espace et compaction TSDB, latence des requêtes.
 
 ## 3.1 Collecte : pull, push, exporters et OpenTelemetry
 
@@ -39,6 +87,14 @@ scrape_configs:
         target_label: __metrics_path__
         regex: (.+)
 ```
+
+**Lecture pas à pas de la configuration de scrape** :
+
+- `job_name: api` est le nom logique du job ; il devient le label `job` des séries collectées. `scrape_interval` et `scrape_timeout` s'appliquent à ce job et remplacent les valeurs globales ; laisser `timeout` inférieur ou égal à l'intervalle (ici 10 s pour 15 s).
+- `kubernetes_sd_configs.role: pod` demande à Prometheus de découvrir les pods et de fabriquer des labels temporaires `__meta_kubernetes_pod_*` (adresse, nom, annotations, namespace). Tant qu'ils commencent par `__`, ils sont supprimés avant stockage.
+- `relabel_configs` s'exécute sur ces labels de **cible**, avant tout scrape. La première règle ne traite que les pods portant l'annotation `prometheus.io/scrape: "true"` : `action: keep` supprime toutes les cibles dont la regex ne correspond pas. La regex est ancrée implicitement : `True`, `1` ou `true ` ne matchent pas.
+- La seconde règle lit l'annotation `prometheus.io/path` et, si elle matche `(.+)`, l'écrit dans `__metrics_path__`, le chemin HTTP que Prometheus va interroger. Sans annotation, la valeur par défaut `metrics` (ou `/metrics` selon la configuration) reste utilisée.
+- **Ce que l'exemple ne montre pas** : la transformation de l'adresse/port du pod, les annotations de port, et la gestion des labels `__meta_*` ; un exemple réel combine souvent plusieurs règles, dont une pour définir `__address__` à partir de l'IP du pod et du port de l'annotation. **Piège** : le `keep` et le remplacement de chemin portent sur les cibles, pas sur les métriques ; si une cible est gardée, toutes ses séries passent ensuite le filtre de `metric_relabel_configs` éventuel. Testez avec l'API `/-/targets` et `/-/config` avant de conclure qu'une cible absente est un problème réseau.
 
 Le **Pushgateway** n'est pas un collecteur généraliste : il sert aux jobs batch qui ne vivent pas assez longtemps pour être scrapés, et il conserve la dernière valeur envoyée. Il ne faut pas l'utiliser comme relais pour des services permanents ni comme file d'attente : une valeur obsolète peut rester exposée indéfiniment. Pour les environnements multi-clients, préférez un agent qui pousse vers un endpoint authentifié avec des mécanismes de rétention et de contrôle d'accès.
 
@@ -117,12 +173,26 @@ else:
     print("alerte=ok")
 ```
 
+**Lecture pas à pas du dimensionnement** :
+
+- `active_series = 300 × (80 + 14) + 20 000 = 48 200`. Les 14 buckets d'histogramme comptent comme 14 séries par cible en plus des 80 métriques simples ; les `EXTRA_SERIES` représentent kube-state-metrics, exporters et métriques de la plateforme. Ce nombre pilote ensuite tout le reste.
+- `samples_per_day = 48 200 × (86 400 / 15) = 277 632 000` : 5 760 échantillons par série et par jour. Passer l'intervalle à 30 s divise ce chiffre par deux.
+- `raw_bytes = échantillons/jour × 30 jours × 1,7 octet compressé` ≈ 14,16 milliards d'octets ; `disk_bytes` ajoute 25 % de marge WAL/index et donne ≈ 17,7 GB. **Limite** : les 1,7 octet et le taux de compression sont des ordres de grandeur ; des labels très variés ou des séries mortes augmentent l'index et l'espace réel.
+- `memory_bytes = 48 200 × 3 500` ≈ 168,7 MB pour le head block estime. En pratique, ajoutez le cache de requêtes, les buffers, les règles et la réplication ; « 168,7 MB » n'est pas une limite de conteneur à provisionner telle quelle.
+- `human()` divise par 1 000 (unités décimales) et affiche B/KB/MB/GB/TB. `scrape_samples_par_seconde` vaut le débit moyen d'échantillons à ingérer, utile pour comparer au débit mesuré chez Prometheus.
+- Le seuil `active_series > 1 000 000` est un garde-fou pédagogique, pas une limite universelle : la vraie alerte doit venir de `prometheus_tsdb_head_series` et de la tendance.
+- **Lien diagnostic** : si le disque réel dépasse l'estimation de 50 %, cherchez d'abord des séries inattendues (`scrape_samples_scraped` par cible), un intervalle de scrape effectif plus court, une rétention plus longue ou un index volumineux, avant d'augmenter le disque.
+
 **Travail demandé** :
 
 1. Modifiez les paramètres pour simuler 1 000 cibles et 250 séries par cible ; quel est l'impact sur le disque et la mémoire ?
 2. Écrivez un fichier `otel-collector.yaml` avec un receiver `prometheus` ou `otlp`, les processeurs `memory_limiter` et `batch`, et un exporter `prometheusremotewrite` (ou `otlp`) avec TLS et authentification par en-tête.
 3. Ajoutez une configuration Prometheus qui scrape le collecteur lui-même et alerte si `otelcol_process_runtime_heap_alloc_bytes` dépasse 80 % de la limite mémoire.
 4. Proposez une stratégie de rétention : métriques fines 15 jours, agrégats 180 jours, logs 30 jours. Où stockez-vous chaque palier ?
+
+**Ce que chaque étape cherche à démontrer** : la question 1 montre que disque, mémoire et débit évoluent ensemble, et qu'un facteur sur les cibles ne se compense pas par un réglage de rétention seul. La question 2 exige un pipeline cohérent où chaque receiver/processeur/exporter est réellement branché dans `service.pipelines`, avec garde-fous (`memory_limiter`, files, TLS, authentification). La question 3 relie la santé du collecteur à sa propre métrique interne : un collecteur qui perd ses données ne doit pas rester silencieux. La question 4 oblige à séparer résolution fine (disque rapide, requêtes d'investigation) et agrégats (stockage objet moins cher), au lieu de tout garder au même grain.
+
+**Grille de lecture attendue pour le collecteur** : vérifiez la présence d'un receiver (`otlp` ou `prometheus`), d'un processeur `memory_limiter` configuré sous la limite du conteneur et placé avant `batch`, d'un exporteur avec TLS et en-tête d'authentification (secret injecté par variable d'environnement, pas en clair dans le YAML), de files/retries bornés, et du branchement exact de chaque processeur dans le pipeline concerné. Un processeur `attributes` qui retire le mauvais attribut ou un pipeline qui oublie `metrics` est un défaut silencieux : `otelcol validate` et un test de bout en bout sont obligatoires.
 
 **Résultat attendu** (pour les paramètres initiaux) : `series_actives=48200`, `echantillons_par_jour=277632000`, `disque_30j=17.7 GB`, `memoire_estimee=168.7 MB`, `scrape_samples_par_seconde=3213`, `alerte=ok`. Ces chiffres sont des ordres de grandeur : la compression réelle, les labels, les index et les requêtes varient selon les données. En pratique, prévoyez au moins 50 % de marge et mesurez sur un environnement représentatif.
 

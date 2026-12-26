@@ -5,6 +5,30 @@
 
 ## 6.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 5, journalisation Kubernetes, `kubectl logs/describe/events`, notions SIEM et d'investigation (timeline, preuve, chaîne de custody). Comprendre ce qu'est un appel API et un appel système.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Audit Kubernetes** | Journal configuré de requêtes API : qui, quoi, quand, résultat, niveau de détail | Ne voit pas l'exécution dans les Pods ni le trafic direct à etcd |
+> | **Policy d'audit** | Règles (`omitStages`, `level`: `None`/`Metadata`/`Request`/`RequestResponse`, `resources`) | `RequestResponse` journalise les corps, y compris des secrets ; volume et sensibilité |
+> | **Backend d'audit** | Destination des événements (`log`, `webhook`) | Un fichier local sur le nœud peut être modifié par un attaquant ; un webhook doit être résilient |
+> | **Audit level / stages** | Niveau de détail et étapes (`RequestReceived`, `ResponseStarted`, `ResponseComplete`, `Panic`) | `Metadata` ne donne pas le contenu de la requête ; ne confondez pas avec les logs applicatifs |
+> | **Falco** | Détection runtime par règles sur événements syscall/eBPF | Une règle déclenchée n'est pas une preuve d'incident sans corrélation |
+> | **eBPF / tracepoints / kprobes** | Sondes noyau utilisées par les outils runtime | Coût et périmètre : tout n'est pas visible selon les capacités et le noyau |
+> | **Règle Falco** | Condition sur événement + champs (`proc.name`, `fd.name`, `container.id`) + priorité | Faux positifs nombreux : ajustez avec listes blanches et exceptions revues |
+> | **Détection comportementale** | Détecter une action anormale (shell, écriture dans `/etc`, connexion sortante, accès secrets) | Un attaquant patient imite les comportements normaux ; corrélez les signaux |
+> | **Immuabilité / intégrité** | Empêcher ou détecter les modifications (rootfs lecture seule, IMA, vérification d'intégrité) | L'immuabilité d'une image ne protège pas contre une écriture dans un volume |
+> | **Investigation forensique** | Collecte horodatée de preuves : snapshots, logs, traces, mémoire, réseau | Redémarrer ou supprimer un Pod peut détruire les preuves ; isolez d'abord |
+> | **Chaîne de custody** | Traçabilité des preuves (qui, quand, hash, stockage) | Une capture sans hash ni journal n'est pas une preuve fiable |
+> | **Isolation / quarantaine** | Retirer un Pod du service ou du réseau sans le détruire (cordon, taint, NetworkPolicy) | `kubectl delete pod` peut effacer l'état en mémoire utile à l'enquête |
+> | **Post-incident / leçons** | Correction, détection, tests de non-régression | Sans suivi, la même compromission revient par le même chemin |
+>
+> **Analogie de départ** : l'audit API est le registre des visites au guichet ; Falco est la caméra de surveillance dans les couloirs ; les logs applicatifs sont les journaux des occupants ; l'investigation est la scène de crime qu'il faut figer avant de nettoyer.
+>
+> **Réflexe des 3 premières minutes** : 1) qualifier et corréler (Pod, nœud, identité, heure) ; 2) préserver (logs, audit, snapshot, événements) ; 3) contenir sans détruire (isoler réseau/service) ; 4) seulement ensuite remédier. Chaque scénario du TP 6 applique ce réflexe.
+
 La sécurité runtime part d'une distinction : **prévenir** (empêcher une action dangereuse) et **détecter** (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.
 
 Les sources de télémétrie sont complémentaires : les **journaux d'audit Kubernetes** racontent qui a fait quelle action sur l'API ; les événements de kubelet et du runtime montrent les créations, suppressions et échecs ; **Falco** ou les agents eBPF observent les syscalls et les comportements avec des règles ; les métriques et traces applicatives donnent le contexte métier. Une **baseline** comportementale permet de distinguer l'activité normale (un processus qui lit ses fichiers de config) d'une anomalie (un shell lancé dans un conteneur, une connexion vers une IP inconnue, un montage de `/proc`).

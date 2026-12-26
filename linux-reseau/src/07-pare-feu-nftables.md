@@ -11,6 +11,44 @@
 
 ## 7.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 4 et 5, savoir lire une adresse IP, un port, une route et l'état d'une socket ; les hooks netfilter et conntrack sont introduits ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Netfilter / hook | Points d'accrochage du noyau sur le chemin d'un paquet (prerouting, input, forward, output, postrouting) | Détermine à quel moment et sur quel trafic une règle s'applique |
+| nftables | Langage et outil pour programmer tables, chaînes et règles | Permet un ruleset atomique, lisible et sans chevauchement de plusieurs outils |
+| Table / chaîne / règle | Groupe de chaînes / suite ordonnée de règles rattachée à un hook et une priorité / condition + verdict | Une règle dans la mauvaise chaîne ou trop tôt dans l'ordre ne protège rien |
+| Verdict | Décision finale ou intermédiaire : `accept`, `drop`, `reject`, `jump`, `return` | `drop` silencieux vs `reject` (RST/ICMP) change le diagnostic et le ressenti client |
+| Priorité | Ordre d'exécution des chaînes sur un même hook | Une chaîne `drop` traitée avant une chaîne d'acceptation gagne |
+| Conntrack / `ct state` | Table des connexions suivi par le noyau : `new`, `established`, `related`, `invalid` | Autoriser `established,related` couvre le retour ; le trafic `new` doit être explicitement permis |
+| NAT source / `masquerade` | Réécrit l'adresse source à la sortie | Permet à un réseau privé de sortir ; `masquerade` suit l'adresse dynamique de l'interface |
+| DNAT / port forwarding | Réécrit la destination vers un service interne | Ne suffit pas si le retour, la route ou le forwarding ne sont pas autorisés |
+| Ensemble (`set`) / map | Liste ou table de correspondance évaluée efficacement | Utile pour de grandes listes d'adresses/ports ; à maintenir et versionner |
+| Flush atomique | Remplacement complet du ruleset en une transaction | Évite une fenêtre où le serveur n'a plus aucune règle ou se coupe de l'admin |
+| `rp_filter` / routage asymétrique | Filtre de chemin inverse / retour par un autre chemin que l'aller | Peut rejeter du trafic légitime multi-homed ou NATé |
+| Politique par défaut | Verdict appliqué quand aucune règle ne correspond | Une politique `drop` est la base d'un filtrage sûr |
+
+### Schéma : hooks et traversée d'un paquet routé
+
+```text
+entrée réseau -> prerouting -> [routage] -> input -> processus local
+                                |
+                                +-> forward -> postrouting -> sortie réseau
+processus local -> output -> [routage] -> postrouting -> sortie réseau
+
+NAT source (masquerade) : postrouting
+NAT destination           : prerouting / output
+conntrack                 : suit le flux avant les règles ; le retour est "established"
+```
+
+> **En production / hedge fund** — Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut `drop`, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.
+>
+> **Erreur de débutant** — Faire `flush ruleset` sur une session SSH de production, croire qu'un `accept` dans `input` empêche une autre chaîne de `drop` sur le même hook, ou oublier `established,related` pour le retour. Ajouter un `log` sans limite ou un `reject` sur un flux sensible complique aussi l'incident.
+>
+> **À savoir expliquer** — L'ordre des hooks et des chaînes, pourquoi `ct state established,related` est indispensable mais ne remplace pas une règle `new`, la différence entre `masquerade`, `snat` et `dnat`, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de `rp_filter`.
+
 **Netfilter** est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. **nftables** est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.
 
 Le suivi de connexion (**conntrack**) enregistre l'état des flux (nouveau, établi, lié, invalide) et permet des règles stateful : autoriser les réponses d'une connexion sortante sans ouvrir tous les ports. **NAT** source réécrit l'adresse de sortie (masquerade), NAT destination redirige vers un service interne, et le port forwarding combine les deux. Le NAT dépend de conntrack et de l'ordre des hooks : une règle mal placée ou un paquet asymétrique peut casser une connexion.

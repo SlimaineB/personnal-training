@@ -18,11 +18,45 @@ La **gouvernance** répond à : qui possède chaque signal, quelle est sa classi
 
 Le **FinOps de l'observabilité** applique les principes FinOps : visibilité, allocation, optimisation, prévision. On mesure le coût par service, par équipe, par tenant et par type de signal ; on compare ce coût à la valeur (MTTR réduit, incidents évités, conformité) ; on optimise par la conception (cardinalité, rétention, échantillonnage, tiering) ; on prévoit les pics et les lancements. Le fournisseur, le contrat et les remises font partie du levier, mais l'architecture détermine l'essentiel.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 3, 4 et 8, notions d'authentification, d'autorisation, de TLS et de chiffrement, savoir lire un script Python simple. Le vocabulaire juridique est présenté comme un repère d'ingénierie, pas comme un avis légal.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Actif d'observabilité** | Données, secrets, règles, silences, identités et topologie | La plateforme lit et écrit dans le système : c'est une cible critique |
+| **Authentification / autorisation** | Prouver l'identité / décider ce qu'elle peut faire | Un collecteur compromis peut injecter des métriques ou lire des logs |
+| **RBAC** | Rôles et permissions par équipe, environnement et type de donnée | Sépare lecture, écriture de règles, administration et logs sensibles |
+| **mTLS** | TLS mutuel entre collecteurs et backend | Protège la chaîne de collecte et limite l'usurpation de service |
+| **Multi-tenant** | Isolation logique ou physique entre équipes ou clients | Une requête mal filtrée peut lire les données d'un autre tenant |
+| **`X-Scope-OrgID`** | En-tête de tenant utilisé par Loki/Mimir et similaires | Doit être imposé par un proxy authentifié, jamais par le client |
+| **Redaction / DLP** | Suppression ou masquage des secrets et données personnelles | À appliquer dans le SDK, le collecteur et le backend |
+| **Donnée personnelle / PII** | Information relative à une personne identifiable | Les logs, traces et profils sont souvent des copies non maîtrisées |
+| **Catalogue de signaux** | Inventaire des signaux avec propriétaire, classification, rétention et consommateurs | Permet de supprimer sans casser et de répondre en audit |
+| **Rétention / gel légal** | Durée de conservation / obligation de conserver certaines preuves | La rétention est un arbitrage entre coût, conformité et investigation |
+| **Journal d'audit** | Trace durable de qui a fait quoi, quand et sur quelle ressource | Doit être séparé, protégé et testé, pas noyé dans les logs applicatifs |
+| **Showback / chargeback** | Informer ou refacturer les coûts par équipe | Crée l'incitation à réduire le gaspillage sans cacher la télémétrie |
+| **Coût unitaire** | Coût par transaction, requête, utilisateur ou service | Relie la facture à la valeur et détecte les dérives de cardinalité |
+| **Budget / quota** | Plafond financier ou limite d'ingestion par équipe ou tenant | Protège d'un voisin bruyant et d'un jeton compromis |
+| **SBOM / CVE** | Inventaire des composants / vulnérabilités connues | Collecteurs, exporters, Grafana et plugins ont leurs propres failles |
+
 ### 9.0.1 Menaces, actifs et chaîne de confiance
 
 Une plateforme d'observabilité cumule deux pouvoirs : elle **lit** une grande partie du système (logs applicatifs, traces, topologie, identités, parfois secrets) et elle **écrit** dans le système de décision (métriques, règles, routage, silences). Un attaquant qui obtient un jeton de collecteur peut injecter des métriques falsifiées, faire exploser la cardinalité pour saturer la plateforme, ou ajouter des logs contenant des données sensibles ; un attaquant qui atteint Grafana ou Loki peut lire les données de plusieurs équipes, voire exfiltrer les identifiants de sources de données. Un attaquant qui obtient Alertmanager peut créer un silence pour masquer une attaque, et un accès en écriture aux règles peut supprimer l'alerte qui l'aurait détectée. La plateforme doit donc être dans le modèle de menaces et dans le plan de réponse à incident, pas considérée comme un simple outillage interne.
 
 Les actifs à protéger sont les données brutes (messages de logs, attributs de traces, profils), les secrets et jetons, les configurations de règles et de routage, les silences, les identifiants et rôles, les journaux d'audit et la topologie. Les menaces combinent des acteurs externes (interface ou API exposée, CVE d'un composant, SSRF via une fonction de récupération d'URL), des acteurs internes (accès trop large, comptes partagés, exports non contrôlés), des charges compromises (application avec jeton de push), la chaîne d'approvisionnement (plugins de dashboard, collecteurs, exportateurs) et des erreurs ordinaires (log de debug avec un jeton, attribut `Authorization` dans une trace, bucket de stockage public). La chaîne de confiance va du SDK dans l'application au stockage et aux utilisateurs ; chaque maillon doit authentifier, limiter et journaliser, sinon le maillon le plus faible définit le risque global.
+
+```text
+Application / SDK ──► Agent / collecteur ──► Passerelle ──► Stockage ──► Requêtes / alertes
+      │                     │                    │              │              │
+  redaction             mTLS, jeton          mTLS, quotas   chiffrement     RBAC, OIDC
+  pas de secret         limites, file       tenant validé   rétention       audit des accès
+      │                     │                    │              │              │
+      └─────────────────────┴────────────────────┴──────────────┴──────────────┘
+                  un seul maillon sans contrôle suffit à exposer tout le pipeline
+```
+
+Les flux humains (Grafana, API, Alertmanager) et les flux machines (collecteurs, remote write, requête fédérée) doivent avoir des identités distinctes et des permissions minimales.
 
 ## 9.1 Sécuriser le pipeline
 
@@ -41,6 +75,8 @@ La redaction par expression régulière sur un message brut donne un faux sentim
 L'isolation multi-tenant se joue sur les en-têtes et les requêtes. Dans Loki ou Mimir, l'en-tête de tenant (`X-Scope-OrgID` ou équivalent) doit être imposé par un proxy authentifié et jamais accepté tel quel depuis le client, sinon un utilisateur choisit le tenant qu'il veut lire. Prometheus mono-instance n'offre pas de multi-tenant natif : des équipes qui partagent la même instance peuvent lire toutes les séries, et les règles d'alerte d'une équipe peuvent viser les séries d'une autre. Séparez les instances, utilisez un backend multi-tenant avec authentification par tenant, ou isolez au moins les environnements. Les limites par tenant ne sont pas seulement une question de coût : elles protègent les voisins d'une explosion de cardinalité et bornent l'impact d'un jeton compromis. Testez l'isolation avec deux comptes de deux équipes : une requête de l'un ne doit pas voir les données de l'autre, même en connaissant l'URL ou un nom de service.
 
 Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion (nouvelles métriques, labels inattendus, pic de séries, volume de logs anormal), vérifier les accès et les exports, puis conserver les preuves. Ne stockez pas ces jetons dans un ConfigMap ou un fichier YAML versionné, même avec une variable d'environnement en apparence ; utilisez un gestionnaire de secrets, des identités de charge de travail et des rotations courtes. Pour les humains, évitez les comptes d'administration partagés : le MFA, le SSO et les rôles distincts (lecture, écriture de règles, administration, exploration de logs sensibles) permettent de savoir qui a fait quoi. Restreignez aussi l'interface Grafana (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route ouverte vers le endpoint de métadonnées cloud suffit à transformer un outil d'observabilité en rebond.
+
+> **En production — hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
 
 ## 9.2 Gouvernance, conformité et cycle de vie
 
@@ -98,9 +134,13 @@ for _ in range(6):
 print(f"logs_mois_6={logs_gb:.0f} GB")
 ```
 
+**Lecture pas à pas du script** : `budgets` ventile la facture mensuelle par poste ; `total` et `transactions` donnent le coût unitaire par transaction ; la boucle affiche la part de chaque poste ; `logs_gb` compose une croissance de 15 % par mois sur six mois. Le script ne modélise ni paliers de remise ni changement de rétention : c'est une base de discussion, pas une prévision. Remplacez les montants par votre facture et vérifiez que l'ingestion, le stockage et les requêtes sont bien séparés.
+
 Pour allouer, utilisez des labels stables (`team`, `service`, `env`) et une règle de répartition documentée pour les coûts partagés (par exemple, la plateforme centrale répartie au prorata de l'ingestion ou des séries actives). Le **showback** informe les équipes sans les punir ; le **chargeback** impute réellement le coût et peut créer une incitation perverse à couper la télémétrie utile ou à cacher des données dans un autre compte. Quel que soit le mode, mesurez la part non attribuée : au-delà de 5 ou 10 %, les décisions d'optimisation deviennent difficiles. Rendez visible, pour chaque équipe, son top 5 des métriques par séries, des services par Go de logs et des traces par volume, avec le propriétaire et la dernière utilisation.
 
 Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétention de 30 à 7 jours ne réduit pas la facture d'ingestion, seulement la part de stockage des logs concernés ; déplacer vers le stockage froid réduit le stockage mais rallonge les requêtes d'incident. Réduire uniformément l'échantillonnage des traces économise le volume mais peut supprimer précisément les traces d'erreur : préférez un échantillonnage en queue qui conserve les erreurs et les requêtes lentes. Un double agent de collecte, un dashboard qui interroge 30 jours toutes les 10 secondes ou des index de logs non consultés coûtent sans créer de valeur ; inversement, supprimer les journaux d'audit ou les traces d'incident pour tenir un budget transfère le coût vers le risque et la conformité. Fixez des budgets prévisionnels avec alertes à 50, 80 et 100 %, des quotas pour les environnements de test, un processus d'approbation pour les nouveaux signaux à forte cardinalité, et une revue mensuelle qui vérifie à la fois la facture et les indicateurs de fiabilité (MTTR, couverture des alertes, incidents liés à un manque de visibilité).
+
+> **Erreur de débutant** : couper la rétention ou l'échantillonnage uniformément pour tenir un budget, sans vérifier ce qui disparaît. Réduisez d'abord les signaux jamais consultés et la cardinalité inutile ; puis échantillonnez les succès, jamais les erreurs, et mesurez l'effet sur le MTTR et la conformité.
 
 ## 9.4 Atelier — Sécuriser un pipeline et maîtriser les coûts
 

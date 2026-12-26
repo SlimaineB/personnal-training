@@ -11,6 +11,8 @@
 
 ## 10.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Ce projet intégrateur suppose les modules 1 à 9 et les TP 1 à 6 : vous devez savoir créer une cible CMake, écrire un parseur sans allocation, concevoir une file SPSC, mesurer des percentiles et rédiger un runbook. Vocabulaire de pilotage : *périmètre* (ce qui est inclus et exclu), *invariant* (propriété vraie à chaque instant, par exemple bid < ask ou position dans les limites), *ADR* (*Architecture Decision Record*, courte note qui explique une décision et ses alternatives), *budget de latence* (répartition du temps total par étage), *snapshot* et *rejeu*, *paper trading* (simulation sans ordre réel), *critère d'acceptation* (test vérifiable de réussite), *mode dégradé* et *reprise*. Lisez le projet comme un ensemble de **contrats** : chaque fonction a une précondition (ce qu'elle attend), une postcondition (ce qu'elle garantit) et un propriétaire de données.
+
 Le projet final n'est pas « un moteur de trading complet » : c'est un **système didactique crédible** qui prouve que vous savez relier décodage, carnet, décision, risque, exécution simulée, mesure, tests et exploitation. Le périmètre est volontairement réduit pour que chaque exigence soit démontrable et évaluable. Un moteur réel ajoute des dizaines de contraintes (venues, protocoles, conformité, colocation, haute disponibilité) ; les principes, eux, sont les mêmes.
 
 Le livrable est un dépôt ou un sous-répertoire `projet/` contenant : du code C++20, un build CMake reproductible, des tests, un harnais de benchmark, un flux de test synthétique, une configuration validée, un court document d'architecture (ADR), un runbook et un rapport de mesures. Le moteur doit tourner en **paper trading** uniquement : aucune connexion à une bourse réelle, aucun ordre réel.
@@ -44,6 +46,8 @@ Le moteur reçoit un flux binaire synthétique de market data (format du module 
 
 [Admin] → commandes validées → kill switch, snapshot, rechargement config
 ```
+
+**Lecture guidée du schéma.** Chaque flèche `SPSC` est une file bornée à producteur et consommateur uniques : `[Générateur de flux] → [Gateway] → SPSC → [MarketData/Carnet]` signifie que la gateway lit le flux binaire et publie des messages décodés ou bruts, que le thread MarketData consomme pour mettre à jour le carnet qu'il possède seul. La flèche suivante transmet une **décision** (pas le carnet entier) au thread Stratégie, puis au couple Risque + Kill switch, puis à l'Exécuteur simulé : chaque thread possède son propre état mutable et n'accède jamais à l'état d'un autre. La branche `[Journal/Compteurs]` part de l'exécuteur et des étages mais reste **hors hot path** : elle reçoit des copies ou des échantillons via une file dédiée, de sorte qu'un disque lent ne bloque jamais le traitement d'un message. La boîte `[Admin] → commandes validées` rappelle que le kill switch, le snapshot et le rechargement de configuration sont des commandes envoyées au thread propriétaire, pas des écritures directes dans sa mémoire.
 
 Votre document d'architecture doit expliquer :
 
@@ -87,6 +91,52 @@ projet/
     └── run_demo.sh
 ```
 
+**Lecture de l'arborescence.** `CMakeLists.txt` et `CMakePresets.json` à la racine rendent le build reproductible ; `docs/architecture.md` et `adr-001-boucles-et-threads.md` documentent les décisions (pourquoi tel propriétaire, telle file, tel budget) ; `include/hft/...` contient les en-têtes publics (types et interfaces) et `src/` les définitions séparées par domaine (`feed.cpp` parsing, `book.cpp` carnet, `strategy.cpp` décision, `risk.cpp` portail, `executor.cpp` simulation). `main.cpp` ne fait que câbler les composants et gérer les signaux/arrêt propre : gardez-le mince pour que la logique soit testable. `tests/` sépare les tests par composant et `tests/test_pipeline.cpp` vérifie l'intégration ; `bench/bench_pipeline.cpp` est un binaire séparé pour ne pas polluer les tests ; `config/paper.toml` est la configuration versionnée et validée au démarrage ; `scripts/` contient les commandes de build/démo. Cette séparation permet de compiler une bibliothèque `hft_core` sans `main` et de lier les tests et les benchmarks contre elle.
+
+Squelette minimal de `CMakeLists.txt` cohérent avec cette arborescence :
+
+```cmake
+cmake_minimum_required(VERSION 3.24)
+project(hft_engine LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(HFT_ENABLE_ASAN "Build with ASan/UBSan" OFF)
+
+add_library(hft_core STATIC
+    src/feed.cpp
+    src/book.cpp
+    src/strategy.cpp
+    src/risk.cpp
+    src/executor.cpp
+)
+target_include_directories(hft_core PUBLIC include)
+target_compile_options(hft_core PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+)
+if(HFT_ENABLE_ASAN)
+    target_compile_options(hft_core PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
+    target_link_options(hft_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(hft_demo src/main.cpp)
+target_link_libraries(hft_demo PRIVATE hft_core)
+
+enable_testing()
+add_executable(hft_tests
+    tests/test_parser.cpp
+    tests/test_book.cpp
+    tests/test_risk.cpp
+    tests/test_pipeline.cpp
+)
+target_link_libraries(hft_tests PRIVATE hft_core)
+add_test(NAME hft_tests COMMAND hft_tests)
+```
+
+**Lecture guidée du CMake.** `add_library(hft_core STATIC ...)` regroupe le cœur métier en bibliothèque statique testable indépendamment du `main`. `target_include_directories(hft_core PUBLIC include)` expose le dossier `include/` aux cibles qui lient `hft_core` (`hft_demo`, `hft_tests`), ce qui évite de répéter les chemins. `target_compile_options(... PRIVATE ...)` applique les avertissements au code du projet ; les options `PUBLIC` d'ASan se propagent aux consommateurs pour qu'ils soient compilés et liés avec le même runtime, sous peine de symboles non résolus ou d'incohérence. `add_executable(hft_demo src/main.cpp)` + `target_link_libraries` construit le binaire de démonstration ; `enable_testing()` + `add_test` enregistre le test auprès de `ctest`. Ce squelette ne compile pas les benchmarks (`bench/bench_pipeline.cpp`) : ajoutez une cible séparée pour ne pas alourdir le build principal. Les presets `CMakePresets.json` définissent `release`, `asan` et `tsan` avec des répertoires de build séparés.
+
 Le build doit produire une cible Release et une cible de tests ; utilisez les presets ou des options explicites. Les avertissements `-Wall -Wextra -Wpedantic` doivent être propres sur votre code (les dépendances tierces peuvent être isolées). Ajoutez ASan/UBSan et TSan dans des configurations CI séparées.
 
 ## 10.4 Étapes conseillées
@@ -114,6 +164,8 @@ Ajoutez un harnais de benchmark qui mesure chaque étage et la latence de bout e
 ### Étape 6 — Documentation et démonstration (1 h)
 
 Rédigez le README, l'architecture, l'ADR et le runbook. Préparez une démonstration reproductible : lancement du flux, état nominal, perte de flux/gap, kill switch, reprise après snapshot ou rejeu, arrêt propre. La démonstration doit afficher les métriques et les décisions, sans jamais envoyer d'ordre réel.
+
+**Lecture des étapes comme une checklist de lecture de code.** Pour chaque étape, demandez-vous quel fichier est produit et quel test le vérifie : Étape 1 → configuration validée et ADR (aucun code chaud) ; Étape 2 → `feed.cpp`/`book.cpp` + tests de messages tronqués, prix invalides, gaps et doublons ; Étape 3 → `strategy.cpp`/`risk.cpp`/`executor.cpp` + tests de limites et d'idempotence ; Étape 4 → files SPSC et `main.cpp` + test de concurrence sous TSan et arrêt propre ; Étape 5 → `bench/` + CI avec ASan/UBSan/TSan et rapport de percentiles ; Étape 6 → README, architecture, runbook et démonstration d'incident. Si une étape ne produit pas un artefact ou un test observable, elle n'est pas terminée. Lors de la relecture, vérifiez d'abord le flux de données et les propriétaires (module 9), puis les invariants (quantités/prix), puis les erreurs (codes ou exceptions), puis les tests : c'est la méthode de lecture en 7 étapes appliquée à un projet entier.
 
 ## 10.5 Exigences DevOps et critères d'acceptation
 

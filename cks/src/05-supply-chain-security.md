@@ -5,6 +5,30 @@
 
 ## 5.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 4, images de conteneurs et registres, notions de hachage cryptographique (SHA-256), de signature (clé publique/privée, certificat), de CI/CD et de manifestes Kubernetes. Savoir lire un `Dockerfile` et un `docker inspect`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Chaîne logistique logicielle** | Source → build → dépendances → image → registre → déploiement → exécution | Chaque maillon peut être injecté ; un build signé ne protège pas d'une dépendance malveillante |
+> | **Attaque supply chain** | Compromission d'un maillon : dépendance, mainteneur, runner CI, registre, image de base | Les détections se font souvent trop tard, à l'exécution |
+> | **Digest** | Empreinte fixe du contenu d'une image (`sha256:…`) | Un tag comme `v1.2` est mutable ; le digest est l'identité immuable |
+> | **SBOM** | Inventaire des composants et dépendances d'un artefact (SPDX, CycloneDX) | Un SBOM incomplet ou sans correspondance avec l'image déployée n'est pas une preuve |
+> | **SLSA** | Cadre de niveaux de garantie sur la provenance du build | SLSA n'est pas un antivirus ; il atteste du processus, pas de l'absence de faille |
+> | **Provenance / attestation** | Métadonnées signées décrivant qui a construit quoi, comment et à partir de quelle source | Une attestation doit être vérifiée par rapport au digest et à l'identité du constructeur |
+> | **Sigstore / Cosign / Fulcio / Rekor** | Outils et services de signature et de transparence des artefacts | La clé privée, l'identité OIDC et la transparence ont chacun leurs pièges |
+> | **Keyless signing** | Signature éphémère liée à une identité OIDC, tracée dans Rekor | Le certificat expire : vérifiez l'identité, l'émetteur et l'époque, pas seulement la présence d'une signature |
+> | **Trusted registry / tag immuable** | Registre contrôlé, tags immuables, scans et contrôle d'accès | Un registre « interne » n'est pas automatiquement sûr s'il accepte les pushes anonymes |
+> | **Vérification à l'admission** | Politique qui refuse un Pod dont l'image n'est pas signée/attestée | Une admission `warn` ne bloque rien ; une politique contournable par un autre namespace ne protège pas |
+> | **Image minimale / distroless** | Moins de paquets, pas de shell, moins de CVE | Une image minimal n'est pas une preuve de provenance ni de configuration sûre |
+> | **Scan d'images / de dépendances** | Détection de vulnérabilités connues (CVE), secrets, mauvaises configurations | Un scan sans politique de correction ni suivi est un rapport mort |
+> | **Lockfile / `--locked` / checksums** | Fixe les versions et vérifie l'intégrité des dépendances | Une CI qui installe sans lockfile peut tirer une version compromise |
+>
+> **Analogie de départ** : livrer un colis. Le digest est le sceau inviolable du carton ; l'attestation est le bordereau signé du transporteur ; le SBOM est la liste du contenu ; la signature keyless est un badge d'identité temporaire vérifié dans un registre public (Rekor) ; la politique d'admission est le contrôle à la porte du cluster.
+>
+> **Chaîne pas à pas** : 1) source contrôlée et revue ; 2) build reproductible et isolé ; 3) dépendances verrouillées ; 4) SBOM + scan ; 5) image par digest ; 6) provenance SLSA ; 7) signature ; 8) push registre immuable ; 9) vérification à l'admission ; 10) audit en runtime. Si un maillon est absent, dites précisément ce qu'un attaquant peut injecter.
+
 La **chaîne d'approvisionnement** couvre tout ce qui entre dans un cluster : images de base, dépendances, binaires, configurations, artefacts de build et outils de CI. Une image est une pile de couches ; une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de **réduire la surface** : images minimales ou distroless, pas de compilateurs ni de gestionnaires de paquets dans l'image finale, utilisateur non root, système de fichiers en lecture seule quand c'est possible, et suppression des secrets de l'image.
 
 Les artefacts doivent être **identifiables et vérifiables** : un digest SHA-256 fixe le contenu exact, un **SBOM** (SPDX/CycloneDX) liste les composants et leurs versions, une **attestation de provenance** (SLSA, in-toto) décrit le build, et une signature (cosign/Sigstore) permet de vérifier l'origine et l'intégrité. Un **VEX** documente les vulnérabilités non exploitables dans un contexte donné. Mais une signature valide ne garantit pas que le build était sain : elle prouve seulement qui a signé quoi. Si le pipeline est compromis, l'artefact est signé et malveillant.

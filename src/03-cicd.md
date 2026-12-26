@@ -13,6 +13,33 @@
 
 ## 4.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 3, Git (branche, PR, fork, merge), GitHub Actions ou équivalent (workflow, job, step, runner, secret, cache, artefact), conteneurs et registres, OIDC et signatures.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Zone de confiance CI/CD** | Environnement où du code non fiable côtoie des identités, secrets, réseau et cache privilégiés | Le runner est souvent plus puissant que le poste du développeur |
+> | **Événement déclencheur** | Cause d'exécution (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`…) | Le contexte et les permissions diffèrent radicalement selon l'événement |
+> | **`pull_request` vs `pull_request_target`** | PR standard (contexte restreint) / exécution dans le contexte de la base, avec secrets et `GITHUB_TOKEN` élargi | Faire un checkout du code de la PR dans `pull_request_target` = exécuter du code non fiable avec privilèges |
+> | **Pwn request** | Exploiter un workflow privilégié qui checkout/exécute une PR non fiable | Toujours vérifier l'événement, le `ref` checkouté et les permissions |
+> | **Injection d'expression (`${{ }}`)** | Substitution de valeurs non fiables (titre d'issue, branche, PR) dans un script avant le shell | Le contenu devient du code shell ; passez par `env:` et des variables entre guillemets |
+> | **Permissions (`permissions:`)** | Droits du `GITHUB_TOKEN` par workflow/job (`contents: read`, etc.) | Par défaut historique, le jeton peut être très large ; déclarez `read-all` puis élargissez au minimum |
+> | **`GITHUB_TOKEN`** | Jeton éphémère émis pour le job | Peut écrire au dépôt/aux packages selon permissions ; un `pull_request_target` mal réglé l'expose |
+> | **OIDC de confiance cloud** | Le workflow échange son identité CI contre des identifiants cloud temporaires | La condition de confiance doit lier dépôt, branche, environnement et audience |
+> | **Runner hébergé / auto-hébergé** | Machine fournie par la plateforme / machine que vous entretenez | Un runner auto-hébergé sur un réseau interne est une cible de choix et peut persister entre jobs |
+> | **Cache / artefact** | Données réutilisées entre jobs/runs | Empoisonnables : un cache partagé entre PR non fiables et release peut injecter du contenu |
+> | **Attaque d'artefact / cache poisoning** | Faire consommer un artefact ou cache modifié par un job privilégié | Clés de cache prévisibles, écriture par des PR, restauration sans vérification |
+> | **Épinglage par digest / SHA** | Référencer une action ou image par son hash immuable | Un tag (`@v4`) est mutable ; vérifiez aussi la provenance de l'action |
+> | **Build once, promote by digest** | Construire un artefact unique, le signer, puis le promouvoir d'environnement en environnement | Reconstruire à chaque environnement change le contenu et casse les preuves |
+> | **SLSA / provenance** | Niveau de garantie et attestation décrivant build, source, builder et entrées | Une signature valide ne prouve pas un build sain si le pipeline est compromis |
+> | **Environnement protégé / approbation** | Porte de déploiement avec règles, reviewers et secrets dédiés | Une approbation sans revue réelle donne une fausse assurance |
+> | **Reusable workflow / composite action** | Factorisation du pipeline | Une action tierce non épinglée ou un workflow réutilisable mal paramétré hérite des privilèges de l'appelant |
+>
+> **Analogie de départ** : le pipeline est une chaîne de montage. Les PR sont des colis reçus de l'extérieur ; les secrets et l'OIDC sont les clés de l'usine ; le cache est l'entrepôt commun. La règle est simple : ne jamais mettre un colis non contrôlé dans la salle des clés. Le *build once* est le scellé unique posé à la sortie de l'usine, vérifié à chaque porte suivante.
+>
+> **Lecture pas à pas d'un workflow** : 1) quels déclencheurs ? 2) quelles permissions par défaut et par job ? 3) le job privilégié exécute-t-il du code ou des valeurs issues de la PR ? 4) quelles actions/outils sont épinglés par SHA ? 5) où vont les secrets et le jeton OIDC ? 6) le cache/artefact est-il empoisonnable ? 7) le checkout vise-t-il un ref sûr ? 8) qui peut déclencher le déploiement et quelles preuves sont conservées ?
+
 La CI/CD est une **zone de confiance** : du code peut y être exécuté automatiquement avec des identités de publication, des secrets, un accès réseau et un cache partagé. Un attaquant n'a pas besoin de compromettre GitHub ou le registre : il suffit qu'une contribution non fiable (PR, issue, dépendance) rencontre une identité privilégiée dans le même job. Comprendre les **événements** (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`) et les permissions associées est donc essentiel : `pull_request_target` s'exécute dans le contexte du dépôt de base, et un `checkout` du code de la PR transforme ce contexte privilégié en exécution de code non fiable.
 
 Les mécanismes d'attaque classiques sont le **pwn request**, l'**injection d'expression** (une expression `${{ ... }}` est substituée dans le script avant le shell), l'empoisonnement de **cache** ou d'artefacts, la réécriture de tags d'actions, le vol de jeton OIDC dans la mémoire du runner et l'abus d'un canal de publication légitime. Les défenses sont architecturales : permissions minimales, séparation des jobs non fiables et privilégiés, pas de secrets dans les jobs de PR, épinglage des actions par digest, runners isolés, sorties validées.

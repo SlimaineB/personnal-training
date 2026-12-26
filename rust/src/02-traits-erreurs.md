@@ -12,6 +12,31 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir écrire une fonction générique simple, un `enum`, un `match` et manipuler `Option`/`Result` avec `?`. Les notions d'objet, d'héritage et de compilation séparée ne sont pas nécessaires ; elles servent seulement de point de comparaison.
+
+Avant d'écrire un trait, fixez ces mots :
+
+- **Trait** : contrat de comportements qu'un type peut implémenter. Le trait ne dit pas comment le type est représenté en mémoire.
+- **Générique / monomorphisation** : `fn f<T: Trait>(x: T)` produit une version spécialisée du code pour chaque type concret utilisé à la compilation.
+- **Dispatch statique** : appel résolu à la compilation (générique, `impl Trait`), donc inlining et pas d'indirection.
+- **Dispatch dynamique** : appel via `dyn Trait`, une **vtable** et un pointeur de fonction ; accepte des types hétérogènes au prix d'une indirection.
+- **Object safety** : ensemble de règles qui permettent d'utiliser un trait derrière `dyn Trait` (pas de méthode générique, pas de retour de `Self` par valeur, etc.).
+- **Type associé / paramètre générique** : un type associé est unique par implémentation (`Iterator::Item`) ; un paramètre générique permet plusieurs implémentations pour un même type cible (`From<T>`).
+- **Règle de l'orphelin (coherence)** : on ne peut implémenter un trait que si le trait ou le type est local à la crate. Un **newtype** local contourne proprement ce cas.
+- **`Result<T, E>` / `Option<T>`** : l'échec récupérable et l'absence sont visibles dans le type ; `panic!` est réservé aux invariants cassés.
+- **`From` / `TryFrom` / `?`** : `?` convertit l'erreur via `From` et retourne tôt ; `TryFrom` sert aux conversions faillibles.
+- **`thiserror` / `anyhow`** : `thiserror` génère des erreurs typées pour les bibliothèques ; `anyhow` convient aux binaires qui veulent une erreur effacée avec contexte. `Error::source()` conserve la cause technique.
+
+**Analogie** : un trait est un **menu de restaurant** (les plats qu'un fournisseur sait préparer), pas la recette interne. Le dispatch statique choisit un cuisinier connu à l'avance et peut préparer le plan de travail pour lui ; le dispatch dynamique appelle un traiteur via un numéro de téléphone (la vtable) : plus flexible, mais chaque appel compose un numéro. Un `enum` est un menu fermé : on sait à l'avance toutes les commandes possibles et le `match` vérifie qu'aucune n'est oubliée.
+
+```text
+générique T: Trait  ──compilation──▶  une fonction par type T  ──▶ appel direct
+Box<dyn Trait>      ──exécution───▶  pointeur données + vtable ──▶ appel indirect
+enum fermé          ──compilation──▶  discriminant + variantes ──▶ match exhaustif
+```
+
 Un **trait** est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le **dispatch statique** (génériques, `impl Trait`) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (**monomorphisation**), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le **dispatch dynamique** (`dyn Trait`, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.
 
 `Result<T, E>` et `Option<T>` expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. `panic!` est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (`thiserror`, `anyhow`), conversion via `From` pour éviter les correspondances répétitives.
@@ -32,6 +57,8 @@ fn print_all<T: std::fmt::Display>(items: &[T]) {
     for x in items { println!("{x}"); }
 }
 ```
+
+**Lecture pas à pas du bloc.** `max<T: Ord>` impose à l'appelant un type totalement ordonné ; le corps utilise `>=`, qui vient du trait `Ord`, donc le compilateur vérifie le corps dès la définition. `print_all<T: Display>` accepte toute slice dont les éléments savent s'afficher ; `for x in items` itère sur des `&T` et `println!("{x}")` emprunte chaque élément. Pour `Vec<u32>`, le binaire contient une version de `max` et une version de `print_all` pour `u32` ; pour `Vec<String>`, une seconde version est générée. C'est visible avec `cargo bloat` ou `nm -C target/release/mon_binaire | grep max` : la spécialisation est réelle, pas seulement une abstraction de source.
 
 ### 2.1.1 Cohérence, règle de l'orphelin et implémentations génériques
 
@@ -131,6 +158,8 @@ fn load(path: &str) -> Result<Config, ConfigError> {
 
 **`?`** : convertit l'erreur via `From` et retourne tôt. Pour ajouter du contexte sans perdre la source, utilisez `map_err`, `with_context` (anyhow) ou des variantes dédiées (thiserror). Ne transformez pas toutes les erreurs en `String` trop tôt : vous perdez le typage et la possibilité de réagir (retry, distinguer « introuvable » d'« interdit »). À la frontière d'un service (HTTP, CLI), convertissez vers un message/code stable, journalisez la source complète côté serveur, et ne divulguez pas de détails sensibles au client.
 
+> **Erreur de débutant** : écrire `fn load() -> Result<Config, String>` ou utiliser `unwrap()` pour « aller plus vite ». Une `String` perd la possibilité de distinguer un fichier absent, un JSON invalide et une erreur de permission ; l'appelant ne peut plus décider de réessayer ou d'afficher un message adapté. De même, `unwrap()` sur une entrée utilisateur transforme un cas prévu en panique de service. Gardez un type d'erreur par domaine, ajoutez le contexte à la frontière, et réservez `expect("invariant: ...")` aux cas réellement impossibles.
+
 **Bonnes pratiques** : dériver `Debug` ; implémenter `Display` pour le message utilisateur ; implémenter `Error::source` pour les causes ; éviter les erreurs trop larges ; documenter les erreurs publiques ; utiliser `Result<T>` avec un alias si le type d'erreur est unique ; ne pas utiliser `unwrap()`/`expect()` dans du code de production sauf invariant démontré et documenté ; pour les tests, `unwrap()` est acceptable.
 
 **Chaîner cause et contexte.** `Display` s'adresse à l'utilisateur ou au log de haut niveau ; `Error::source()` expose la cause technique pour qui veut réagir ou diagnostiquer. Voici un exemple sans dépendance qui montre les trois pièces (`Display`, `Error::source`, `From` pour `?`) :
@@ -192,9 +221,13 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du bloc.** `lire_port` sépare la clé et la valeur avec `?` : l'absence de `=` devient `CleManquante`, puis `valeur.parse::<u16>()` produit un `ParseIntError` converti automatiquement par `impl From<ParseIntError>`. Pour `port=8080`, le résultat est `Ok(8080)`. Pour `port=70000`, `parse` échoue avant le test `port == 0` et `Display` affiche `port invalide (number too large to fit in target type)`, tandis que `source()` rend le `ParseIntError` disponible pour un log structuré. Le `while let` de `main` parcourt cette chaîne sans exposer les détails au client.
+
 L'intérêt de `source()` apparaît pour `port=70000` : le message de premier niveau reste lisible (`port invalide`) et la cause (`number too large to fit in target type`) reste disponible pour le log. Écraser l'erreur par un `String` trop tôt supprime cette chaîne ; remonter brut une erreur de bibliothèque expose des détails internes. Conservez le type dans les couches internes, ajoutez du contexte à la frontière, puis projetez à la sortie en journalisant la chaîne complète côté serveur : `anyhow::Context` pour un binaire, une enum comme ci-dessus pour une bibliothèque.
 
 **`From`/`TryFrom`** : `From<A> for B` doit être infaillible et préserver l'information ; `TryFrom` pour les conversions faillibles (validation, plage). `Into` vient avec `From` ; implémentez `From` quand c'est naturel, sinon `TryFrom`. Pour les newtypes (`struct Port(u16)`), un constructeur `Port::new(value) -> Result<Self, Error>` qui valide l'invariant, des getters, et `FromStr`/`Display` selon le besoin, rendent le type sûr.
+
+> **En production / DevOps** : dans une bibliothèque partagée, un `enum` d'erreurs documenté et stable vaut mieux qu'une `String` : les appelants peuvent distinguer `NotFound` d'`Invalid` et décider d'un retry ou d'un code HTTP. Dans un binaire, `anyhow::Context` ajoute le numéro de requête et l'étape concernée avant de journaliser la chaîne complète ; à la sortie HTTP/CLI, projetez vers un message générique et un code stable sans fuiter de secret ni de chemin interne. Les traits publics sont des contrats : ajouter une méthode sans valeur par défaut casse les implémentations externes.
 
 ## 2.4 TP 2 — Machine à états typée et CLI
 
@@ -212,6 +245,8 @@ enum Session {
 }
 ```
 
+**Lecture pas à pas du TP.** Chaque variante porte uniquement les données valides à cette étape : `Connected` connaît `id` mais pas `user`, `Ready` connaît les deux et les crédits. Une transition prend `self` par valeur, ce qui interdit d'oublier l'ancien état ou de continuer à l'utiliser après coup. Dans `authenticate`, vous ne matcherez que `Session::Connected { id }` ; les autres variantes produisent une `SessionError::EtatInvalide` sans faire `panic!`. L'approche typestate (`Session<Connecte>`) déplace la vérification vers le compilateur mais complique les collections hétérogènes et les messages d'erreur : choisissez-la pour un ordre critique, gardez l'enum pour un état piloté par des événements externes.
+
 Écrivez les fonctions de transition (`authenticate`, `prepare`, `consume`, `close`) qui prennent `self` par valeur et retournent `Result<Session, SessionError>`, en ne permettant les opérations que dans les états valides. Comparez avec une approche typestate où `Session<Ready>` et `Session<Connected>` sont des types distincts (marqueurs vides) : plus de vérifications à la compilation, API parfois plus lourde. Rédigez un court avis sur le compromis.
 
 **Étape 2**. Ajoutez des erreurs typées (`SessionError` avec variantes), implémentez `Display`/`Error` (thiserror ou manuel), et testez les transitions valides/invalides.
@@ -221,6 +256,8 @@ enum Session {
 **Étape 4**. Ajoutez des tests (unitaires et tests d'intégration avec `assert_cmd`/`trycmd` si disponible), vérifiez que les erreurs ne contiennent pas de secrets, et mesurez la taille du binaire avec/sans génériques (optionnel).
 
 **Critères de réussite** : les transitions invalides sont impossibles (ou refusées par le type), les erreurs sont typées et testées, le CLI gère les entrées invalides sans paniquer.
+
+> **À savoir expliquer** : pourquoi un générique peut accélérer un hot path mais grossir le binaire, pourquoi `Box<dyn Trait>` ne peut pas contenir une méthode générique, et pourquoi une bibliothèque doit exposer des erreurs typées plutôt qu'`anyhow`.
 
 ### Dépannage
 

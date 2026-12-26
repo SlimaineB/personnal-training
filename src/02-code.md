@@ -13,6 +13,34 @@
 
 ## 3.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 et 2, notions de développement web/API (entrée, sortie, requête, autorisation par objet), dépendances et gestionnaires de paquets (lockfile, scripts d'installation), Git et revue de code.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Source / sink / propagation** | Entrée non fiable / opération dangereuse (SQL, commande, rendu) / chemin qui relie les deux | Un scan qui suit mal les flux (taint) produit bruit ou faux négatifs |
+> | **Validation aux frontières** | Vérifier type, format, taille et autorisation à l'entrée du système | Valider uniquement côté client ne protège rien |
+> | **Paramétrage / requêtes préparées** | Passer les données comme paramètres liés, jamais par concaténation | Échapper à la main est fragile selon le contexte ; préférez les API sûres |
+> | **Encodage par contexte** | Échapper selon HTML, attribut, JS, URL, CSS | Un même échappement ne convient pas à tous les contextes |
+> | **BOLA / IDOR** | Accès à un objet d'un autre utilisateur en changeant son identifiant | La vérification doit porter sur la propriété de la ressource, pas sur le rôle seul |
+> | **Fail closed** | En cas d'erreur de contrôle, refuser l'accès | Un `catch` qui laisse passer contourne l'authentification |
+> | **SAST** | Analyse statique du code source | Voit mal les flux dynamiques, la configuration et les dépendances |
+> | **SCA** | Analyse des dépendances et de leurs vulnérabilités | Ne détecte pas un `postinstall` malveillant ni une justification d'exception |
+> | **DAST** | Test dynamique de l'application en cours d'exécution | Ne couvre que les chemins exposés et testés |
+> | **Fuzzing** | Génération d'entrées aléatoires/guidées pour trouver crashs et invariants | Ne remplace pas le test de logique métier et d'autorisation |
+> | **Secrets scanning** | Détection de secrets dans code, historique et artefacts | Une clé générée à l'exécution ou dans un log n'est pas vue |
+> | **Dépendance directe / transitive** | Paquet utilisé / paquet tiré par un autre | Le risque vient souvent d'une transitive non verrouillée |
+> | **Confusion de dépendances** | Faire résoudre un nom interne vers un registre public malveillant | Scope, registre privé et vérification du nom ne suffisent pas sans lockfile |
+> | **Typosquatting / dependency confusion** | Nom proche d'un paquet légitime / usurpation d'un nom interne | Vérifiez le mainteneur, la provenance et l'âge du paquet |
+> | **Lockfile / intégrité** | Fige versions et empreintes des dépendances | Sans lockfile ou sans vérification d'intégrité, le build n'est pas reproductible |
+> | **`postinstall` / scripts de build** | Code exécuté pendant l'installation des dépendances | C'est une exécution de code arbitraire dans le runner ou le développeur |
+> | **Revue orientée sécurité** | Lecture ciblée des flux de confiance, entrées, autorisations, secrets et erreurs | Approuver sans contexte ou sans comprendre le flux laisse passer le risque |
+>
+> **Analogie de départ** : une application est un bâtiment avec plusieurs portes (entrées). Valider aux frontières, c'est contrôler les badges à chaque porte ; le paramétrage, c'est remettre un courrier au guichet sans le lire à travers le mur ; BOLA, c'est ouvrir le casier d'un autre avec son propre badge. SAST regarde les plans, DAST essaie les portes, le fuzzing secoue les poignées, SCA inspecte les matériaux fournis.
+>
+> **Lecture pas à pas d'une fonction exposée** : 1) qui appelle et avec quelle identité ? 2) quelles données entrent et sont-elles validées ? 3) l'autorisation porte-t-elle sur cette ressource précise ? 4) où vont les données (sink) et sont-elles paramétrées/encodées ? 5) que voit-on en cas d'erreur ou de log ? 6) quelles dépendances sont exécutées ? 7) quel test prouve le refus ?
+
 Le code sécurisé repose sur des **invariants** plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le **BOLA** (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.
 
 Les outils ont des angles morts complémentaires. **SAST** analyse le code mais comprend mal les flux dynamiques et les configurations ; **SCA** trouve les dépendances vulnérables mais pas un `postinstall` malveillant ; **DAST** teste l'application en cours mais seulement les chemins exposés ; le **fuzzing** trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.

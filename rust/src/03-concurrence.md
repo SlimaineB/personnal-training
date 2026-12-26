@@ -12,6 +12,36 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un thread, partager une donnée entre fonctions et écrire une boucle. Le module 1 (ownership) et le module 2 (traits, `Result`) sont utiles pour comprendre `Send`, `Sync` et les erreurs de panique.
+
+Avant de lancer plusieurs threads, fixez ces mots :
+
+- **Data race** : deux threads accèdent à la même donnée, au moins un écrit, sans synchronisation. Rust l'interdit en code sûr.
+- **Race condition** : le résultat dépend de l'ordre d'exécution, même avec des accès protégés. Rust ne l'interdit pas : c'est un problème de conception.
+- **`Send` / `Sync`** : `Send` autorise le transfert de propriété entre threads ; `Sync` autorise le partage de `&T` entre threads.
+- **Scoped thread** : `thread::scope` garantit que les threads sont joints avant la fin de la portée, ce qui permet d'emprunter des données locales.
+- **Canal / backpressure** : `mpsc` transfère des messages par propriété ; un canal **borné** (`sync_channel(n)`) bloque le producteur quand le buffer est plein et borne la mémoire.
+- **`Mutex` / `RwLock`** : `Mutex` protège une donnée par un accès exclusif ; `RwLock` autorise plusieurs lecteurs ou un écrivain. Le garde (`MutexGuard`) déverrouille au `Drop`.
+- **Empoisonnement (poisoning)** : après une panique sous verrou, `lock()` renvoie `Err(PoisonError)` car l'invariant protégé peut être incohérent.
+- **Atomique / `Ordering`** : opération indivisible sur un scalaire ; `Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst` contrôlent la visibilité des écritures entre threads.
+- **Happens-before** : relation qui garantit qu'une écriture est visible avant une lecture ; un couple `Release` → `Acquire` crée cette relation.
+- **Faux partage (false sharing)** : deux variables indépendantes dans la même ligne de cache sont modifiées par deux cœurs, ce qui provoque des invalidations coûteuses.
+- **Deadlock** : threads bloqués en attente circulaire de verrous ou de ressources.
+
+**Analogie** : un canal est un **convoyeur de colis** avec une capacité limitée ; quand la chaîne est pleine, le convoyeur ralentit (backpressure) au lieu d'empiler les colis jusqu'au plafond. Un `Mutex` est une **salle de réunion à clé unique** : une seule personne entre, et si elle trébuche (panique) en laissant un désordre, la clé suivante est marquée « à vérifier » (empoisonnement). Une opération `Release`/`Acquire` est un avis « j'ai fini d'écrire, tu peux lire » affiché après le dépôt des données, pas avant.
+
+```text
+producteur(s) ──send──▶ [ file bornée N ] ──recv──▶ consommateur(s)
+                              │ pleine
+                              ▼
+                         blocage / rejet : backpressure
+
+sans verrou :  données stables ──Release──▶ drapeau ──Acquire──▶ lecture sûre
+avec verrou :  lock() ──▶ section critique courte ──Drop──▶ unlock()
+```
+
 La concurrence en Rust repose sur une distinction entre **data race** (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et **race condition** (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits `Send` (transférable entre threads) et `Sync` (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un `Mutex` protège l'accès, pas la cohérence métier de la séquence d'opérations.
 
 Les outils correspondent à des modèles différents. Un **canal** transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un **Mutex** protège une section critique et bloque les autres threads ; un **RwLock** autorise plusieurs lecteurs ou un seul écrivain ; les **atomics** permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (`Relaxed`, `Acquire`, `Release`, `SeqCst`) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la **contention**, les réveils et le temps passé sous verrou.
@@ -47,6 +77,8 @@ drop(tx);
 for msg in rx { println!("{msg:?}"); }
 ```
 
+**Lecture pas à pas du bloc.** `mpsc::channel()` crée un canal non borné et renvoie le producteur `tx` et le consommateur `rx`. Dans la boucle, `tx.clone()` crée un émetteur par thread ; chaque closure est `move`, donc elle possède son `tx` et le `id` copié. `drop(tx)` ferme l'émetteur original : quand le dernier clone est détruit par les threads, `for msg in rx` se termine au lieu d'attendre indéfiniment. Chaque message `(id, "done")` est déplacé dans le canal : le consommateur en devient propriétaire. Remplacez `channel()` par `sync_channel(2)` pour observer le producteur se bloquer dès que deux messages ne sont pas consommés.
+
 `std::sync::mpsc` est multi-producteur, mono-consommateur ; `channel` est non borné (risque de croissance mémoire), `sync_channel(n)` est borné (backpressure : `send` bloque quand le buffer est plein). Depuis Rust 1.67, `mpsc` est basé sur `crossbeam-channel` (performances améliorées). Pour des besoins avancés (MPMC, `select!`, timers, channels sans allocation), `crossbeam-channel`, `flume` ou `tokio::sync::mpsc` sont courants. Le dimensionnement est simple : si un producteur émet 100 000 messages/s de 1 Kio et que le consommateur n'en traite que 20 000/s, une file non bornée absorbe 80 000 messages/s, soit 80 Mio/s, et épuise 1 Gio en une douzaine de secondes. Bornée à 1 000 messages, elle plafonne à environ 1 Mio et le producteur est ralenti ou reçoit un refus (`try_send`). La backpressure n'accélère pas le consommateur : elle déplace la décision (ralentir, rejeter, alerter) dans le code applicatif plutôt que dans l'OOM killer.
 
 **Scoped threads** :
@@ -58,6 +90,8 @@ let sum: i32 = std::thread::scope(|s| {
     handles.into_iter().map(|h| h.join().unwrap()).sum()
 });
 ```
+
+**Lecture pas à pas du bloc.** `thread::scope` emprunte la pile locale : `data` n'a pas besoin d'être `'static` ni `Arc`. `data.chunks(2)` produit des vues `&[i32]` ; chaque closure `move` déplace la slice (deux mots) dans le thread, pas le vecteur. Les `handles` sont joints explicitement pour récupérer les sommes ; même sans `join`, `scope` refuserait de sortir avant la fin des threads et propagerait une panique non gérée. Le `unwrap()` sur `join()` est acceptable ici pour l'exemple, mais dans un serveur il faut convertir la panique en erreur supervisée.
 
 Les handles renvoyés par `scope` sont joints automatiquement à la fin de la portée (ou vous pouvez `join` explicitement pour récupérer les résultats/erreurs). Une panique dans un thread enfant est propagée par `join` (`Err`), mais ne tue pas les autres threads ; dans un serveur, gérez les paniques par tâche et prévoyez un redémarrage ou une supervision.
 
@@ -107,7 +141,11 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du bloc.** Les deux `Arc` sont clonés avant chaque `spawn` : le thread producteur et le thread consommateur possèdent chacun une part du compteur atomique, et le `Arc` original reste dans `main`. Le producteur écrit `42` avec `Relaxed` (l'atomicité suffit pour la valeur elle-même), puis publie le drapeau avec `Release`. Le consommateur tourne jusqu'à voir `true` avec `Acquire`, puis lit la valeur : le couple `Release`/`Acquire` garantit qu'il voit `42` et pas une valeur ancienne. `join()` attend les deux threads et propage une éventuelle panique ; le `assert_eq!` vérifie la propriété plutôt que de supposer que le test a « généralement » raison.
+
 Ici `Relaxed` suffit pour la donnée : l'atomicité garantit l'absence de valeur déchirée, et `Release`/`Acquire` ordonne les deux variables. Remplacer `Release` par `Relaxed` peut passer des millions de fois puis échouer sous charge ou sur une autre architecture. `SeqCst` fonctionne aussi mais impose un ordre total plus coûteux (`XCHG`/`MFENCE` sur x86) ; il n'est nécessaire que si plusieurs variables atomiques doivent être observées dans le même ordre par tous les threads. Règle pratique : `Relaxed` pour les statistiques indépendantes, `Acquire`/`Release` pour la publication et les drapeaux, `AcqRel` pour les lectures-modifications-écritures (`swap`, `fetch_add`), `SeqCst` seulement après preuve.
+
+> **Erreur de débutant** : mettre `SeqCst` partout « pour être sûr », ou au contraire `Relaxed` sur un drapeau de publication parce que « ça marche sur x86 ». Le premier choix masque la logique de synchronisation et paie un ordre global inutile ; le second produit un bug rare sur ARM ou sous charge. Écrivez dans un commentaire la relation happens-before visée, puis choisissez l'ordre le plus faible qui la garantit : `Relaxed` pour un compteur isolé, `Release`/`Acquire` pour publier une donnée, `AcqRel` pour un `fetch_*`.
 
 ### 3.3.2 Deadlock et diagnostic
 
@@ -129,9 +167,13 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 - **`SeqCst` partout** : coûteux et souvent inutile ; utilisez les ordres adaptés (Module 8 HFT).
 - **Empoisonnement** : après une panique sous verrou, l'invariant peut être cassé ; ne récupérez pas aveuglément.
 
+> **En production / DevOps** : dimensionnez d'abord la file et le nombre de workers, pas l'inverse. Un canal non borné entre un producteur réseau et un worker disque est une fuite mémoire programmée ; un canal borné transforme la surcharge en latence puis en refus contrôlé. Ne tenez jamais un verrou pendant un appel réseau ou une écriture disque : calculez hors verrou, puis publiez le résultat. En incident, un débit nul avec CPU faible oriente vers un deadlock ou une file pleine, pas vers un manque de CPU ; inspectez les stacks et `perf lock` avant d'ajouter des threads.
+
 ## 3.4 TP 3 — Pool de workers avec file bornée
 
 **Objectif** : implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.
+
+**Lecture pas à pas du TP.** Commencez par le cas le plus simple : un `sync_channel(4)`, deux workers et dix tâches numérotées. Le producteur doit `drop(tx)` après la dernière tâche ; chaque worker boucle sur `rx.recv()` et s'arrête quand le canal est fermé. Vérifiez d'abord que le programme se termine sans `join` bloqué, puis remplacez la capacité par 1 et observez le producteur ralentir. Ensuite seulement ajoutez les métriques atomiques par worker et agrégez-les après `join` : vous devez pouvoir expliquer pourquoi un compteur global unique serait plus contentionné qu'un compteur par worker.
 
 **Étape 1**. Définissez un type `Job` (par exemple une closure `Box<dyn FnOnce() + Send + 'static>` ou une énumération de tâches) et un pool avec `sync_channel` (ou `crossbeam`/`flume`) borné. Le producteur envoie des tâches ; les workers les exécutent. Prévoyez un message d'arrêt ou un mécanisme de fermeture (`drop(tx)` + `join`) ; évitez les boucles infinies qui empêchent le `join`.
 
@@ -142,6 +184,8 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 **Étape 4**. Testez les cas limites : file pleine, workers qui paniquent (récupérer l'erreur, ne pas bloquer le pool), arrêt pendant que des tâches sont en cours, producteur qui disparaît (`drop(tx)`), tâche très longue. Ajoutez un test de stress avec `loom` si vous écrivez un algorithme concurrent sans verrou (optionnel).
 
 **Critères de réussite** : pas de deadlock, arrêt propre, backpressure effective, métriques cohérentes, et vous savez expliquer où se trouve la contention.
+
+> **À savoir expliquer** : pourquoi `Rc` n'est pas `Send`, pourquoi un canal borné stabilise la mémoire mais pas la vitesse du consommateur, comment un deadlock se produit sans erreur du compilateur, et pourquoi un `AtomicUsize` global peut être plus lent que plusieurs compteurs locaux.
 
 ### Dépannage
 

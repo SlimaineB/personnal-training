@@ -12,6 +12,35 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir utiliser `Vec`, `String`, références, itérateurs et `Result`. Comprendre `size_of` et la différence pile/tas aide, mais les ordres de grandeur sont rappelés dans le module.
+
+Avant d'optimiser, fixez ces mots :
+
+- **Layout** : taille, alignement et disposition des champs d'un type en mémoire. `repr(Rust)` peut réordonner ; `repr(C)` impose l'ordre pour la FFI.
+- **Pile / tas** : la pile stocke les valeurs de taille connue (dont le triplet d'un `Vec`) ; le tas contient les buffers alloués dynamiquement.
+- **Capacité / longueur** : `Vec` et `String` ont une longueur utile et une capacité réservée ; dépasser la capacité provoque une réallocation qui copie les éléments.
+- **Slice / `&str`** : vue empruntée composée d'un pointeur et d'une longueur, sans allocation ni propriété.
+- **`Box<T>`** : pointeur propriétaire vers une valeur sur le tas ; utile pour les types récursifs et les gros déplacements, mais chaque `Box` est une allocation.
+- **`Cow<'a, T>`** : emprunte tant qu'aucune modification n'est nécessaire, puis clone en possédé (`to_mut()`), utile dans les parseurs et normalisations conditionnelles.
+- **Itérateur paresseux** : chaîne d'adaptateurs (`map`, `filter`, `fold`) qui ne s'exécute qu'à la consommation ; `collect()` matérialise et alloue.
+- **Zéro-copie** : produire des vues (`&str`, `&[u8]`, indices) sur un buffer d'entrée plutôt que de nouvelles chaînes.
+- **Benchmark / `black_box`** : mesure reproductible avec warm-up, plusieurs essais et une barrière qui empêche le compilateur de supprimer le calcul.
+- **Profilage** : mesure du temps par fonction et des événements matériels (`perf stat`, `perf record`, flamegraph) ou des allocations (`heaptrack`, `valgrind`, compteur global).
+- **`no_std` / `unsafe`** : contexte sans bibliothèque standard (embarqué, noyau) et opérations dont le compilateur ne peut pas prouver les invariants ; chaque `unsafe` exige un contrat `SAFETY` et des tests ciblés.
+
+**Analogie** : un `Vec` est une **étagère extensible** : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une **fiche de lecture** (adresse du premier livre + nombre de livres) qui ne possède pas les livres.
+
+```text
+pile                                      tas
+┌──────────────────────────────┐          ┌──────────────────────────┐
+│ String : ptr ────────────────┼─────────▶│ buffer UTF-8 (capacité)  │
+│          len | cap           │          │ [h e l l o ...          ]│
+└──────────────────────────────┘          └──────────────────────────┘
+&str : (ptr vers buffer, len) ──vue──────▶ même buffer, aucune copie
+```
+
 Comprendre la performance en Rust commence par le **layout mémoire** : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. `Vec<T>` et `String` possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. `Cow<'a, T>` représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et `&str` sont des vues sans propriété, utiles pour éviter des copies.
 
 Les **itérateurs** sont une abstraction à coût nul dans le bon cas : le compilateur peut les transformer en boucles optimisées, mais la chaîne d'adaptateurs et les closures capturent parfois plus que prévu. `Box<dyn Trait>` entraîne une allocation et une indirection ; `enum` ou génériques peuvent l'éviter. La **zéro-copie** consiste à prêter des vues sur un buffer plutôt qu'à allouer de nouvelles chaînes, à condition de maîtriser les lifetimes et la durée de vie du buffer source.
@@ -92,7 +121,11 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du compteur.** `Compteur` implémente `GlobalAlloc` en déléguant à `System` : chaque `alloc` incrémente d'abord les deux compteurs atomiques avec `Relaxed`, puis appelle l'allocateur système. `#[global_allocator]` installe cette implémentation pour tout le binaire. Dans `main`, `let avant` capture le compteur juste avant la boucle ; `String::with_capacity(64)` réserve un buffer, puis `write!(sortie, "{i},")` utilise `std::fmt::Write` pour ajouter les nombres sans créer de `String` temporaire par itération. `apres - avant` doit rester petit (souvent zéro allocation dans la boucle) ; si vous remplacez `write!` par `format!`, le compteur augmente à chaque tour. Le `println!` final alloue lui-même après la mesure, ce qui ne fausse pas la différence.
+
 Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente réelle : il ignore les `mmap` directs, la fragmentation et les allocations faites par le système avant `main`, et il ajoute lui-même un coût atomique qui peut fausser un benchmark très court. Il est néanmoins excellent pour comparer deux versions d'un parseur (par exemple `Vec<String>` contre `Vec<&str>`), car il rend visible chaque `to_string()`, `format!` ou `collect()` dans une boucle. Pour un benchmark de temps, utilisez `std::hint::black_box` autour de l'entrée et du résultat, faites un warm-up, mesurez plusieurs itérations et comparez des médianes ; pour une mesure de mémoire, `heaptrack` ou `valgrind --tool=massif` donnent une vue des allocations et des pics. Rappelez-vous que le compilateur peut supprimer un calcul dont le résultat n'est pas utilisé : `black_box` empêche cette optimisation, mais ne remplace pas une charge réaliste.
+
+> **Erreur de débutant** : conclure « zéro-copie = plus rapide » ou « `with_capacity` = plus rapide » sans mesurer. Une version zéro-copie peut ajouter des branches, compliquer le code et perdre la vectorisation ; une capacité surestimée gaspille la mémoire et peut faire échouer une allocation. De même, un benchmark sans `black_box`, sans warm-up et sur une seule exécution mesure surtout le bruit. Écrivez d'abord la version naïve correcte, mesurez allocations et temps, puis ne gardez que les optimisations qui déplacent réellement le profil.
 
 ## 5.3 Systèmes : `no_std`, `mmap`, I/O, unsafe contrôlé
 
@@ -109,9 +142,13 @@ Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente
 
 Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure la moyenne masque les queues de latence ; en production, regardez médiane, p99 et p999, et évitez la *coordinated omission* (ne pas compter l'attente des requêtes non encore émises). Fixez la charge, la taille des données, les threads, le mode `--release`, faites un warm-up et plusieurs essais pour donner une dispersion. `criterion` fournit médianes et intervalles ; un harnais maison suffit avec `Instant`, `black_box` et plusieurs milliers d'itérations, à condition de ne pas chronométrer du code éliminé par le compilateur.
 
+> **En production / DevOps** : un service HFT se juge sur la latence de queue (p99/p999) et la stabilité de la mémoire, pas sur la moyenne d'un microbenchmark. Mesurez les allocations par requête et la RSS sous charge ; une baisse du temps CPU peut être annulée par une hausse des défauts de cache ou de la variabilité. Les options `target-cpu=native`, LTO et les allocations sur mesure augmentent le risque de build non reproductible : documentez-les dans la CI et fournissez un binaire par architecture.
+
 ## 5.4 TP 5 — Benchmark et réduction des allocations
 
 **Objectif** : partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en `Vec<String>`), la mesurer, puis réduire les allocations et le temps.
+
+**Lecture pas à pas du TP.** Gardez la sortie de la version naïve comme oracle : chaque optimisation doit produire exactement les mêmes lignes, y compris sur les lignes vides, les champs entre guillemets et les nombres invalides. Mesurez d'abord le nombre d'allocations par ligne et le temps total sur un fichier de taille réaliste ; remplacez ensuite `Vec<String>` par `Vec<&str>` ou un itérateur de champs empruntés, puis vérifiez que les allocations chutent et que la sortie reste identique. Ne passez à `unsafe` ou à un parseur manuel que si le profil montre que les bornes ou les conversions dominent, et prouvez-le par un test de propriété ou de fuzzing.
 
 **Étape 1 — Baseline**. Écrivez la version naïve : lit un fichier ou un buffer, découpe en `Vec<String>`/`Vec<Vec<String>>`, calcule une somme/filtre, écrit un résultat. Mesurez avec `criterion` (ou un harnais simple avec `Instant` et `black_box`) sur des entrées de tailles variées, et comptez les allocations avec un allocateur de test ou `heaptrack`. Notez le temps, la mémoire et le nombre d'allocations.
 
@@ -122,6 +159,8 @@ Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure l
 **Étape 4 — Robustesse**. Ajoutez des tests de propriété/fuzzing (`proptest`, `cargo-fuzz`) pour comparer la version optimisée à la version naïve sur des entrées aléatoires (mêmes résultats, y compris erreurs). Vérifiez qu'aucune optimisation n'a introduit de panique sur des entrées invalides.
 
 **Critères de réussite** : vous avez une mesure avant/après reproductible, une réduction documentée des allocations, aucune régression de correction (tests/fuzzing), et vous savez expliquer chaque optimisation.
+
+> **À savoir expliquer** : pourquoi un `Vec` réalloue et copie ses éléments, quand `Cow` évite une copie, pourquoi `black_box` est nécessaire dans un benchmark, et pourquoi Miri/sanitizers ne prouvent pas l'absence de tous les bugs.
 
 ### Dépannage
 

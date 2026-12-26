@@ -11,6 +11,43 @@
 
 ## 8.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 4, 5 et 6, connaître le handshake TCP, lire une adresse IP/un port et utiliser `tcpdump` ou `ping` de base ; les flags et anomalies TCP sont expliqués ici.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Point d'observation | Interface, namespace, hook ou pont où la capture est prise | Un paquet vu dans un namespace peut ne pas être le même que côté hôte |
+| Mode promiscuité | La carte remonte aussi les trames qui ne lui sont pas destinées | Utile sur un segment partagé, inutile dans un réseau commuté pour voir tout le trafic |
+| Filtre BPF | Programme qui sélectionne les paquets avant copie | Réduit le volume et le coût ; un filtre trop étroit peut cacher la cause |
+| `snaplen` | Octets conservés par paquet | 96 octets suffisent pour les en-têtes, pas pour une charge utile complète |
+| Fichier pcap / rotation | Fichier de capture / découpage et borne de taille | Une capture illimitée remplit le disque et dégrade le système observé |
+| Horodatage de capture | Horloge système ou matérielle associée au paquet | Deux captures de sources différentes ne se comparent pas directement |
+| Flags TCP / SEQ / ACK | `SYN`, `ACK`, `FIN`, `RST`, numéros de séquence et d'acquittement | Permettent de suivre handshake, perte, retransmission et fermeture |
+| Retransmission / dup ACK | Réémission d'un segment / accusé répété du même numéro | Signature possible d'une perte, mais aussi d'un réseau qui réordonne ou d'une capture incomplète |
+| Zero window | Fenêtre de réception annoncée à zéro par le receiver | L'émetteur attend que l'application consomme ses données |
+| `RST` | Réinitialisation brusque d'une connexion | Immédiat après `SYN` = port fermé (ou refus) ; son absence avec SYN répétés = filtrage/drop possible |
+| ICMP unreachable / fragmentation needed | Message d'erreur réseau / MTU trop petit sur le chemin | Un ICMP filtré crée un trou noir PMTU où les petits paquets passent et les gros bloquent |
+| Encapsulation / tunnel | En-tête supplémentaire (VLAN, VXLAN, GRE) qui change ce que l'on voit | Sur un bridge ou un tunnel, la capture montre une trame différente de l'original |
+| Preuve / chaîne de conservation | Capture, compteurs, logs et métadonnées horodatées et protégés | Une capture sans contexte ni accès contrôlé n'est pas une preuve exploitable |
+
+### Schéma : lire une panne TCP dans la capture
+
+```text
+port ouvert        : SYN -> SYN-ACK -> ACK -> requête -> réponse -> FIN/RST
+port fermé         : SYN -> RST (immédiat, aucun écouteur)
+port filtré (drop) : SYN -> ... SYN -> ... (aucune réponse ; timeouts)
+perte / congestion : réémissions, dup ACK, fenêtre réduite
+zero window        : fenêtre annoncée 0, l'émetteur attend le réveil applicatif
+MTU blackhole      : handshake et petits paquets OK ; gros paquets bloqués, ICMP absent
+```
+
+> **En production / hedge fund** — Une capture est déclenchée pour une durée et un filtre bornés, sur l'interface et le namespace réellement traversés, avec `-s` maîtrisé et un stockage chiffré à accès restreint. On croise la capture avec `ss`, les compteurs NIC/kernel et les journaux applicatifs dans la même fenêtre temporelle. Les captures peuvent contenir des données sensibles ou réglementées : rétention et effacement sont définis à l'avance.
+>
+> **Erreur de débutant** — Capturer tout sur toutes les interfaces sans borne, lire la charge utile sans regarder les flags, ou conclure à une perte réseau alors que la capture elle-même a droppé des paquets. Comparer deux captures avec des horloges différentes fabrique aussi de fausses latences.
+>
+> **À savoir expliquer** — Pourquoi le point d'observation change ce que l'on voit, comment distinguer port fermé (`RST`), port filtré (silence) et application lente (zero window), et comment un MTU incohérent crée un trou noir. Expliquez aussi ce qu'un fichier pcap prouve — et ce qu'il ne prouve pas.
+
 Capturer des paquets, c'est choisir un **point d'observation** : quelle interface, quel namespace, quel hook, avec quel filtre et quel horodatage. Un paquet vu sur `eth0` côté hôte n'est pas forcément le même que celui vu dans le namespace du conteneur, et une capture sur un bridge ou un tunnel montre une encapsulation différente. La **promiscuité** permet de voir le trafic qui ne vous est pas destiné sur un segment, mais elle ne garantit pas de voir tout le trafic dans un réseau commuté ou encapsulé.
 
 Une capture est une chronologie de paquets, pas une explication. Il faut lire les couches : Ethernet, IP, TCP/UDP, DNS, TLS (sans déchiffrer le contenu), et reconnaître les symptômes (retransmissions, dup ACK, zero window, RST, ICMP unreachable, fragmentation, MTU). Les filtres de capture BPF réduisent le volume, mais un filtre trop étroit peut masquer la cause ; les fichiers **pcap** avec rotation et taille bornée évitent de remplir le disque, et les horodatages doivent être comparés avec la même base de temps.

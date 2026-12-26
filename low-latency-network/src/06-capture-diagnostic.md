@@ -11,6 +11,47 @@
 
 ## 6.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 5, savoir lire un en-tête UDP/TCP (ports, séquence, ACK), utiliser `tcpdump` et `ss` de base, et interpréter un percentile.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Observabilité multi-niveaux | Combiner compteurs matériels, métriques kernel, traces et captures | Chaque outil seul est soit trop coûteux, soit trop aveugle |
+| Compteur NIC (`ethtool -S`) | Compteurs internes de la carte : drops, erreurs, pause, ring | Révèle une perte avant le kernel ou un ring saturé |
+| Compteur kernel (`ss`, `nstat`) | Retransmissions, pertes, erreurs, files et RTT par socket | Distingue un problème réseau d'un problème applicatif |
+| BPF / filtre de capture | Programme ou filtre qui ne copie que les paquets utiles | Un filtre trop tardif sature le CPU et le disque |
+| AF_PACKET / raw socket | Accès kernel aux trames pour une capture ou un outil spécialisé | Puissant mais coûteux et sensible : à borner et protéger |
+| Ring buffer de capture | File mémoire entre la NIC/kernel et l'outil de capture | Trop petite = drops de capture silencieux |
+| `snaplen` | Nombre d'octets conservés par paquet | Garder 64 octets suffit pour les en-têtes, mais pas pour un FIX complet |
+| Source de timestamp | Horloge système, NIC ou horodatage de capture | Deux captures avec des sources différentes ne se comparent pas |
+| Gap de séquence | Numéro manquant dans un flux ordonné | Signature d'une perte, d'un filtre ou d'un décalage de capture |
+| Attente / file | Temps passé entre réception et traitement applicatif | Un paquet arrivé à l'heure peut être traité trop tard |
+| `perf` / `ftrace` / eBPF | Traces des fonctions, réveils et chemins chauds | Localise le kernel et les réveils quand les captures ne suffisent pas |
+| Échantillonnage | Ne tracer qu'une fraction des événements | Réduit le coût, mais peut rater l'événement rare qui cause l'incident |
+| Artefact de capture | Fichier borné, horodaté, avec version de config et source | Sans métadonnées, une trace n'est pas reproductible |
+
+### Schéma : du symptôme à la preuve
+
+```text
+symptôme (p99, perte, ordre en retard)
+   |
+   +-> compteurs NIC : drops ? erreurs ? pause ? ring ?
+   +-> compteurs kernel/socket : retrans ? rcvbuf ? rtt ?
+   +-> métriques app : file, temps de décodage, attente risk
+   +-> capture ciblée : le paquet est-il arrivé, quand, dans quel ordre ?
+   +-> trace kernel/eBPF : réveil, ordonnanceur, fonction chaude
+   |
+   v
+corréler MÊME fenêtre + MÊME source de temps -> hypothèse -> test borné
+```
+
+> **En production / hedge fund** — Les compteurs tournent en permanence car ils coûtent peu ; la capture est déclenchée par un seuil ou une erreur et limitée en durée, taille et filtre. Sur des flux d'ordres, la charge utile est chiffrée, l'accès aux captures est restreint et les artefacts sont conservés avec la version de configuration. On ne laisse jamais `tcpdump -w` sans limite sur un serveur critique.
+>
+> **Erreur de débutant** — Lancer une capture complète pendant un pic, lire des compteurs absolus sans delta, ou comparer un timestamp d'application avec un timestamp de capture sans vérifier leur source. La capture elle-même peut créer la latence que l'on cherche.
+>
+> **À savoir expliquer** — La question à laquelle répond chaque niveau : le paquet est-il arrivé (capture/compteur NIC), a-t-il été dropé (compteur), combien de temps a-t-il attendu (files/traces), quand l'application l'a-t-elle traité (métrique applicative). Expliquez aussi pourquoi une capture timée par le kernel ne prouve pas un timestamp matériel.
+
 Observer un système à faible latence est un compromis : une capture complète peut saturer le disque, le CPU et la NIC ; un échantillonnage trop agressif rate l'événement rare. La bonne stratégie est **multi-niveaux** : compteurs matériels peu coûteux en permanence, métriques kernel agrégées, traces applicatives échantillonnées, captures déclenchées sur seuil ou sur erreur. Le diagnostic doit pouvoir répondre à : le paquet est-il arrivé ? quand ? a-t-il été dropé ? combien de temps est-il resté dans chaque file ? où l'application l'a-t-elle traité ?
 
 Les **compteurs NIC** (`ethtool -S`) révèlent les drops, erreurs, pause frames et événements de ring. Les compteurs kernel (`ss -ti`, `nstat`, `netstat -s`) montrent retransmissions, pertes, erreurs de socket et files. Les **traces** (`perf`, `ftrace`, eBPF) montrent les fonctions, les réveils et les chemins chauds. Les **captures** (`tcpdump`, `tshark`, AF_PACKET) donnent le contenu et les timestamps, mais ajoutent du coût et peuvent exposer des données sensibles.
@@ -251,6 +292,21 @@ capture_mb_par_s=48.0 capture_60s_go=2.88
 ```
 
 Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale **par paquet**, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.
+
+### Lecture pas à pas des commandes de capture et du diagnostic
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `tcpdump -i <if> -nn -tt -s <snaplen> -c <N>` | Capture bornée, sans résolution DNS, avec date et taille limitée | N paquets, horodatage, ports visibles | Sans `-c`/`-G`, la capture tourne indéfiniment ; `-s 0` copie tout |
+| Filtre BPF (`host`, `port`, `tcp[tcpflags]`) | Ne copie que le flux utile | Volume réduit et ciblé | Un filtre trop restrictif masque le paquet d'erreur (ICMP, RST) |
+| `tshark -r ... -T fields` | Extrait les champs et l'horodatage d'un pcap | Séquences, ACK, délais, retransmissions | Les timestamps restent ceux de la capture, pas ceux de la NIC |
+| `ss -tin` | Lit les files, RTT, `cwnd`, `retrans`, `unacked` | Une socket avec file anormalement remplie | Un instantané unique ne montre pas l'évolution |
+| `nstat -az` / `ethtool -S` | Compteurs cumulés kernel et NIC | `TcpRetransSegs`, drops, `time_squeeze` en delta | Lire des valeurs absolues au lieu de deltas corrélés au débit |
+| `perf` / `ftrace` / eBPF | Trace les réveils, fonctions chaudes et chemins kernel | Latence entre réception et réveil applicatif | Coût de la trace lui-même ; échantillonner et borner |
+| Script du TP 6 | Trie les arrivées, calcule gaps, jitter et retards | `paquets=10`, `gap_max_us=70`, `sequences_manquantes=[(1007, 1007)]` | Confondre jitter réseau et attente applicative dans la même mesure |
+| Verdict | Croise gap de séquence et retards | `diagnostic=gap de sequence` | Un gap de capture peut venir de la capture elle-même : vérifiez ses drops |
+
+En diagnostic réel, commencez par les compteurs (peu coûteux), puis capturez sur un seuil et sur une fenêtre courte. Pour chaque anomalie, notez la source du timestamp et l'endroit exact où il est pris. Un `gap` de séquence prouve une perte dans le flux observé, pas nécessairement dans le réseau : il peut venir de la capture, d'un filtre ou d'un buffer applicatif.
 
 ### Dépannage
 

@@ -12,6 +12,8 @@
 
 ## 1.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Ce module suppose que vous savez lire un programme C++ simple et le compiler avec `g++` (chapitres de bases). Avant de commencer, sachez ce que signifient : *unité de compilation* (un `.cpp` avec ses en-têtes inclus), *objet* (fichier `.o` produit par la compilation, avant liaison), *symbole* (nom de fonction ou de variable vu par l'éditeur de liens), *liaison interne/externe* (`static` vs symbole exporté), *ABI* (*Application Binary Interface* : convention d'appel, tailles, alignements et disposition des structures entre binaires), *en-tête* (`.h`/`.hpp`, déclarations), *bibliothèque statique* (`.a`, code copié dans le binaire) et *bibliothèque dynamique* (`.so`, chargée à l'exécution), *cible CMake* (une bibliothèque ou un exécutable avec ses propres options), *sanitizer* (instrumentation de détection de bugs mémoire/concurrence), *artefact* (binaire, paquet ou manifeste livrable) et *reproductibilité* (même source + même outil = même binaire). Le chapitre **Lire du code C/C++** donne la méthode de lecture ; ce module l'applique au **build** lui-même : lire un `CMakeLists.txt`, un log de compilation et un message de l'éditeur de liens.
+
 Un binaire HFT n'est pas seulement du code source : c'est le résultat d'une chaîne d'outils, d'options de compilation, d'une version de bibliothèques, d'un en-tête système, d'un éditeur de liens et de règles de déploiement. Deux builds du même commit peuvent différer en latence, en taille ou en sûreté si le compilateur, les flags, la libc ou les options de liaison changent. Le **build reproductible** consiste à rendre cette transformation déterministe et vérifiable : même source, même toolchain, même sortie.
 
 Les modes de défaillance sont classiques : un warning ignoré devient un débordement ; un sanitizer absent laisse passer une fuite ; une dépendance téléchargée sans vérification introduit du code arbitraire ; un binaire compilé avec `-march=native` ne démarre pas sur un autre CPU ; un benchmark exécuté sur un runner CI bruité produit des faux positifs. Le DevOps C/C++ consiste à automatiser les contrôles **avant** la production, à conserver la traçabilité des artefacts et à prévoir un retour arrière rapide.
@@ -47,7 +49,7 @@ add_executable(hft_demo src/main.cpp)
 target_link_libraries(hft_demo PRIVATE hft_core)
 target_compile_options(hft_demo PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    $<$<CONFIG:Release>:-O3 -DNDEBUG -flto>
+    $<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>
 )
 if(HFT_ENABLE_SANITIZERS)
     target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
@@ -64,6 +66,18 @@ target_link_libraries(hft_demo_tests PRIVATE hft_core)
 add_test(NAME demo COMMAND hft_demo_tests)
 ```
 
+**Lecture guidée du `CMakeLists.txt`.** Lisez un fichier CMake par blocs, du haut vers le bas :
+
+- `cmake_minimum_required(VERSION 3.24)` et `project(cpp_hft LANGUAGES CXX)` fixent la version minimale de CMake et déclarent un projet C++ seul ; `LANGUAGES CXX` évite de chercher un compilateur C inutile.
+- `set(CMAKE_CXX_STANDARD 20)` et `set(CMAKE_CXX_STANDARD_REQUIRED ON)` imposent C++20 ; `CMAKE_CXX_EXTENSIONS OFF` demande `-std=c++20` au lieu de `-std=gnu++20`, donc pas d'extensions GNU implicites.
+- `option(HFT_ENABLE_SANITIZERS "..." OFF)` crée une variable booléenne modifiable par `-DHFT_ENABLE_SANITIZERS=ON` ; sa valeur par défaut est sûre (désactivée).
+- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`).
+- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque (les en-têtes `PUBLIC` de `hft_core` deviennent visibles pour `main.cpp`). `PRIVATE` signifie que cette dépendance ne se propage pas aux cibles qui lieraient `hft_demo`.
+- `target_compile_options(hft_demo PRIVATE -Wall ...)` applique les avertissements à cette cible seulement. Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces trois options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
+- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables.
+- Le bloc `if(HFT_ENABLE_TSAN)` fait de même avec `-fsanitize=thread` ; TSan et ASan ne se combinent pas dans un même binaire, d'où deux options distinctes.
+- `enable_testing()`, `add_executable(hft_demo_tests ...)`, `add_test(NAME demo COMMAND hft_demo_tests)` enregistrent le test auprès de CTest ; `ctest` le lance et renvoie un code non nul en cas d'échec.
+
 Commandes usuelles :
 
 ```text
@@ -73,6 +87,8 @@ ctest --test-dir build --output-on-failure
 cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHFT_ENABLE_SANITIZERS=ON
 cmake --build build-asan --parallel && ctest --test-dir build-asan --output-on-failure
 ```
+
+**Lecture des commandes.** `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release` configure le projet depuis la source `.` vers un répertoire séparé `build/` avec le générateur Ninja et le type `Release` ; `cmake --build build --parallel` compile toutes les cibles en parallèle ; `ctest --test-dir build --output-on-failure` exécute les tests enregistrés et n'affiche la sortie d'un test que s'il échoue. Le second couple configure un répertoire distinct `build-asan` avec `Debug` et `HFT_ENABLE_SANITIZERS=ON` : garder des répertoires de build séparés évite qu'un cache CMake mélange deux jeux de flags. Ne réutilisez pas le même répertoire pour Release et ASan sans reconfigurer proprement.
 
 Ne mettez pas les flags de performance dans une variable globale non contrôlée. Utilisez des options de cible (`target_compile_options`), des *presets* CMake versionnés (`CMakePresets.json`) et un verrouillage des versions d'outils dans la CI (image conteneur ou toolchain épinglée).
 
@@ -104,6 +120,8 @@ Bonnes pratiques :
 - n'exposez pas une API C++ instable à travers une frontière binaire ou une bibliothèque dynamique ;
 - inspectez les symboles avec `nm -C`, `objdump -T`, `ldd` et `readelf -d` ;
 - activez `-Wl,--as-needed`, `-Wl,-z,relro,-z,now` et le cas échéant `-fstack-protector-strong` selon votre politique de sécurité, en mesurant le coût.
+
+**Lire les symboles et l'ABI.** `nm -C build/hft_demo | head` liste les symboles du binaire ; `nm -C build/libhft_core.a` montre les objets de la bibliothèque statique. Un `T` signifie fonction définie dans le code, `U` un symbole référencé mais non défini dans cet objet (résolu par l'édition de liens), `D`/`B` des variables initialisées/non initialisées, `W` un symbole faible (souvent `inline`/template). Le suffixe `-C` démangle les noms C++ : sans lui, `hft::notionnel(std::uint32_t, long)` apparaît sous forme `_ZN3hft9notionnelEjl`. Pour un `extern "C"`, le nom reste `notionnel`. `ldd build/hft_demo` montre les bibliothèques dynamiques (`libstdc++`, `libc`, `libpthread`) et leurs chemins ; `readelf -d` détaille les dépendances, les rpaths et les flags (`BIND_NOW`, `RELRO`). `objdump -T` liste les symboles dynamiques attendus/fournis. En cas d'erreur de liaison, comparez le nom non résolu (`nm -u`) avec les définitions réellement compilées : un namespace, une signature (`const` sur un paramètre par valeur ne change rien au type, mais `const T&` si) ou un `extern "C"` oublié suffit à créer deux symboles différents.
 
 **ABI et hot path** : une fonction virtuelle, un appel via pointeur de fonction ou une bibliothèque dynamique peut empêcher l'inlining et ajouter une indirection. Gardez les frontières stables aux bords (réseau, stockage, plugins) et les composants chauds dans des unités compilées ensemble, avec LTO si les mesures le justifient.
 
@@ -166,6 +184,8 @@ jobs:
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }} --output-on-failure
 ```
+
+**Lecture du pipeline YAML.** `on: [push, pull_request]` déclenche le workflow sur les poussées et les PR ; `jobs.build-test` définit un job ; `matrix.preset: [release, asan]` crée deux exécutions parallèles, une par configuration, accessibles par `${{ matrix.preset }}` ; `steps` s'exécutent dans l'ordre. `actions/checkout@v4` récupère le dépôt, puis chaque `run:` lance une commande shell. En production, épinglez les actions par SHA (pas par tag mutable), utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication : un job de build non fiable ne doit pas pouvoir signer ou publier un artefact. `--preset` lit les configurations dans `CMakePresets.json` : versionnez ce fichier pour que la CI et le poste local compilent exactement pareil.
 
 Ce YAML est un squelette : en production, épinglez les actions par SHA, utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication.
 

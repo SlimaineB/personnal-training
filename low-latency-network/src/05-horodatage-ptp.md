@@ -11,6 +11,46 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| TSC | Compteur de cycles du CPU, monotone mais propre à chaque cœur/socket | Base de timestamps très fins, à condition de maîtriser son domaine |
+| CLOCK_REALTIME / MONOTONIC | Horloge murale UTC / horloge qui ne recule pas depuis le boot | Réaltime pour corréler les logs, monotonic pour mesurer une durée |
+| PHC | Horloge matérielle de la carte réseau, ajustable par PTP | Point de référence précis pour horodater les paquets au plus près du fil |
+| PTP (IEEE 1588) | Protocole de synchronisation d'horloges sur réseau local, précision µs à ns | Permet de comparer des timestamps de bout en bout entre serveurs |
+| NTP | Synchronisation générale via Internet ou LAN, précision typiquement ms | Suffit pour les logs, insuffisant pour mesurer une latence de trading |
+| Grandmaster (GM) | Source de temps de référence élue dans un domaine PTP | Si le GM ou son réseau dérive, tous les participants dérivent |
+| BMCA | Algorithme qui élit le meilleur GM et construit l'arbre PTP | Détermine la topologie et les chemins de temps de secours |
+| Boundary / transparent clock | Switch qui retransmet PTP ou corrige le temps passé dans le switch | Les switches non compatibles ajoutent résidence et asymétrie |
+| Sync / Follow_Up / Delay_Req / Delay_Resp | Les quatre messages qui échangent les timestamps t1 à t4 | De leur exactitude dépend le calcul d'offset et de délai |
+| Offset / dérive (ppm) | Écart à la référence / variation lente de cet écart | Un offset constant se compense, une dérive ou un saut est un incident |
+| Jitter | Variation rapide de l'offset ou de la latence | Une moyenne stable peut cacher un jitter incompatible avec le budget |
+| Holdover | Capacité à garder le temps quand la référence disparaît | Détermine combien de temps le trading reste sûr sans PTP |
+| Timestamping HW / SW | Horodatage dans la NIC / dans le kernel ou l'application | Le timestamp logiciel inclut réveil, ordonnanceur et copies |
+
+### Schéma : l'échange PTP et le calcul
+
+```text
+Master (GM)                                   Esclave (serveur)
+    | t1 : Sync (ou timestamp matériel) ------------->
+    |     Follow_Up(t1) ---------------------------->
+    | <----------------------------- Delay_Req (t3)
+    | t4 : Delay_Resp(t4) --------------------------->
+    |                                               t2 = réception de Sync
+
+offset ≈ ((t2 - t1) - (t4 - t3)) / 2
+délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
+```
+
+> **En production / hedge fund** — Chaque timestamp publié est accompagné de son domaine et de sa source (`PHC`, `HW`, `REALTIME`). Les serveurs de trading ont généralement un GM redondant, des switches PTP-compatibles, un suivi d'offset et de dérive en alerte, et une procédure de holdover. En revue d'incident, la première question est : « les deux horloges comparées venaient-elles du même domaine, synchronisées comment ? »
+>
+> **Erreur de débutant** — Comparer directement un timestamp NIC et un timestamp applicatif sans conversion, ou conclure qu'un PTP est mauvais parce qu'un offset dépasse le seuil pendant une seconde lors d'un ajustement. Un offset isolé n'est pas une dérive ; regardez la tendance, le jitter et le domaine.
+>
+> **À savoir expliquer** — Pourquoi le timestamping matériel réduit l'incertitude sans supprimer la synchronisation, comment on calcule un offset à partir de t1–t4, la différence entre offset, dérive en ppm et jitter, et pourquoi un switch transparent/boundary clock change la précision. Expliquez aussi le risque de comparer des mesures prises pendant un saut NTP/PTP.
+
 Le **temps** d'un système n'est pas unique : le TSC compte des cycles CPU, l'horloge système (`CLOCK_REALTIME`) suit NTP/PTP, la NIC possède une horloge matérielle (PHC), et l'exchange a la sienne. Comparer des timestamps de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. La première question d'une mesure de latence est donc : **quel timestamp, pris où, dans quel domaine, synchronisé comment ?**
 
 Le **timestamping matériel** date un paquet au plus près de la NIC, à la réception ou à l'émission. Il réduit l'incertitude liée au réveil, à l'ordonnanceur et aux copies. Le timestamping logiciel du kernel est plus disponible mais inclut davantage de chemin. `SO_TIMESTAMPING` expose plusieurs modes ; vérifiez le support avec `ethtool -T` et testez la précision réelle. Un timestamp matériel non converti vers l'horloge applicative reste inutilisable pour une latence de bout en bout.
@@ -132,6 +172,21 @@ print(
 5. Un saut d'offset de 2 ms est observé. Est-ce un problème de dérive ou un saut d'horloge ? Quelles vérifications ?
 
 **Résultat attendu** : `n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK`. Le seuil de 50 µs est un exemple ; adaptez-le à votre budget et à votre matériel.
+
+### Lecture pas à pas du TP 5 et des commandes
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `timedatectl` | Montre l'heure, le fuseau et le service de synchronisation actif | `NTP service: active`, horloge synchronisée | Une horloge « synchronisée » ne dit pas si c'est PTP ou NTP |
+| `chronyc tracking` | Lit l'offset, la fréquence et la référence NTP | Offset faible et stable, référence joignable | Un offset négatif n'est pas une erreur de signe : lisez le sens |
+| `ethtool -T <if>` | Liste les capacités de timestamping de la NIC | `hardware-transmit`, `hardware-receive`, `hardware-raw-clock` | Support déclaré ≠ précision réelle mesurée |
+| `ptp4l -m` / `pmc` | Supervise l'esclave PTP et interroge le GM | `master offset` proche de zéro, pas de saut brutal | Un GM non redondant ou un switch non PTP dégrade tout |
+| `phc2sys` | Recale l'horloge système sur la PHC (ou l'inverse) | Convergence douce, pas de saut en production | Inverser le sens de synchronisation crée une boucle |
+| Calcul d'offset par échantillon | Compare timestamp local et référence | `mean_us=3.0`, `max_abs_us=12` | Un offset moyen faible peut cacher un jitter ou un saut |
+| Dérive en ppm | Estime la pente de l'offset dans le temps | `derive_ppm=-0.30` | Un échantillon trop court ou un saut NTP fausse la pente |
+| Verdict | Compare offset, dérive et jitter aux seuils | `statut=OK` pour le jeu de données fourni | Le seuil de 50 µs est un exemple : adaptez-le au budget et au matériel |
+
+Dans le TP 5, séparez toujours l'analyse en trois questions : l'offset est-il dans le budget, dérive-t-il lentement, ou saute-t-il ? Une dérive lente se corrige par l'asservissement ; un saut brutal déclenche une alerte et doit être corrélé aux événements PTP/NTP. Ne comparez jamais des timestamps de domaines différents avant conversion.
 
 ### Dépannage
 

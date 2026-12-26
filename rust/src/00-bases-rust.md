@@ -12,6 +12,36 @@
 
 Rust est un langage compilé, sans ramasse-miettes, dont l'ambition est de garantir la sûreté mémoire et des accès concurrents sans data races à la compilation. Pour un débutant, la difficulté principale n'est pas la syntaxe : c'est le **modèle de propriété** (`ownership`) et le **borrow checker**. Ce chapitre donne les bases pour écrire et lire des programmes simples. Le module 1 reprend ensuite l'ownership en profondeur ; le module 2 les traits et les erreurs ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance ; le module 6 `unsafe` et la FFI.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir ouvrir un terminal, se déplacer dans une arborescence et éditer un fichier ; comprendre ce qu'est une fonction, une variable, une condition et une boucle dans un autre langage. Aucune connaissance préalable de Rust n'est nécessaire, mais il faut accepter de lire les messages du compilateur avant d'exécuter le programme.
+
+Avant de taper le premier exemple, fixez ces mots :
+
+- **Compilation** : le code source est traduit en code machine natif par `rustc` avant l'exécution. Contrairement à Python, une erreur de type ou d'emprunt est détectée avant de lancer le binaire.
+- **Crate** : unité de compilation et de distribution Cargo : un binaire (`src/main.rs`) et/ou une bibliothèque (`src/lib.rs`) avec ses dépendances déclarées dans `Cargo.toml`.
+- **Cargo** : orchestrateur de projet (création, dépendances, compilation, tests, documentation). `rustc` compile un fichier ; `cargo` pilote un crate.
+- **Type** : nature d'une valeur (`i32`, `bool`, `String`, `&str`, `Vec<T>`) et ensemble d'opérations valides. En Rust, le type d'une variable est fixé à la compilation ; les conversions entre types numériques doivent être explicites.
+- **Mutabilité** : par défaut une variable est immuable ; `mut` autorise la réécriture. La mutabilité est une propriété déclarée dans le type, pas un détail d'implémentation.
+- **Ownership (propriété)** : chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est libérée automatiquement. Une affectation ou un passage par valeur peut **déplacer** cette responsabilité.
+- **Emprunt (borrow)** : référence temporaire à une valeur sans en prendre la propriété. `&T` lit ; `&mut T` modifie et est exclusif.
+- **`Option<T>` / `Result<T, E>`** : types qui rendent explicites l'absence (`Some`/`None`) et l'échec récupérable (`Ok`/`Err`). Ils remplacent les exceptions et les valeurs nulles implicites.
+- **Macro** : appel terminé par `!` (`println!`, `format!`, `vec!`) développé à la compilation. Ce n'est pas une fonction ordinaire : elle peut accepter un nombre variable d'arguments et vérifier le format.
+- **Édition** : version de la syntaxe et des règles du langage (2015, 2018, 2021, 2024), choisie dans `Cargo.toml`. Elle ne change pas le compilateur installé, seulement le dialecte du crate.
+- **Mode debug / release** : `cargo run` compile sans optimisation et active les vérifications de débordement ; `cargo build --release` optimise et désactive par défaut ces vérifications. Un programme peut donc se comporter différemment entre les deux.
+
+**Analogie** : un crate est une **cuisine de restaurant**. `Cargo.toml` est la recette et la liste des fournisseurs ; `Cargo.lock` fige les lots exacts livrés ; le compilateur est le chef qui vérifie chaque geste avant le service ; `cargo run` sert le plat en mode dégustation (debug), `cargo build --release` en mode production optimisé. L'ownership est la règle « un seul chef responsable d'un couteau à la fois » : on peut le prêter pour lire la recette (`&`) ou le confier pour couper (`&mut`), mais pas le confier à deux personnes en même temps.
+
+```text
+src/main.rs ──▶ rustc / cargo check ──▶ types + ownership + emprunts
+      │                                        │
+      │                                  erreurs avant exécution
+      ▼
+cargo build (debug ou --release) ──▶ binaire natif ──▶ exécution
+      │
+      └─▶ cargo test / clippy / fmt / doc (mêmes sources, autres contrôles)
+```
+
 ## R.1 Comment Rust s'exécute
 
 Un programme Rust est compilé en code machine natif. Le compilateur `rustc` transforme le code source en binaire ; Cargo orchestre la compilation, les dépendances, les tests et la documentation. Il n'y a pas de machine virtuelle ni de ramasse-miettes à l'exécution : la mémoire est libérée de façon déterministe, notamment quand une valeur qui possède une ressource sort de portée.
@@ -27,6 +57,16 @@ cargo build --release
 ```
 
 `cargo new` crée un dossier avec `Cargo.toml` et `src/main.rs`. `cargo run` compile puis exécute le binaire de développement. `cargo check` vérifie les types et les emprunts sans produire de binaire, ce qui est plus rapide pendant le développement. `cargo build --release` active les optimisations ; les temps d'exécution et les comportements de débordement d'entiers peuvent différer du mode debug.
+
+**Lecture pas à pas des commandes.** Chaque commande observe une étape différente du même cycle :
+
+1. `cargo new bonjour` : crée `bonjour/Cargo.toml`, `bonjour/src/main.rs` et initialise un dépôt Git par défaut. Attendu : un programme qui affiche `Hello, world!`. Piège : lancer `cargo new` dans un dossier déjà versionné peut imbriquer deux dépôts ; `--vcs none` l'évite.
+2. `cd bonjour` : les commandes suivantes doivent viser ce crate. Si vous voyez `could not find Cargo.toml`, vous n'êtes pas à la racine du projet.
+3. `cargo run` : compile en debug puis exécute `target/debug/bonjour`. Attendu : `Hello, world!`. Le premier build télécharge les dépendances éventuelles et crée `target/` ; ne le versionnez pas.
+4. `cargo check` : refait l'analyse de types sans écrire de binaire ; plus rapide après une petite modification. Il ne remplace pas un test à l'exécution : un programme peut compiler et paniquer sur ses données.
+5. `cargo build --release` : produit `target/release/bonjour`. Attendu : un binaire optimisé. Piège : les débordements d'entiers n'y sont plus détectés par défaut ; testez les cas limites en debug ou avec `checked_*`.
+
+**Déboguer** : lisez toujours le premier message `error[E....]` et sa ligne ; les erreurs suivantes sont souvent des conséquences. `cargo check --message-format=short` donne une vue compacte, et `cargo clippy` signale des motifs suspects avant l'exécution.
 
 Le fichier `src/main.rs` minimal ressemble à ceci :
 
@@ -61,6 +101,17 @@ fn main() {
     println!("{} {} {} {}", 7 / 2, 7 % 2, 2_i64.pow(10), 1_000_000);
 }
 ```
+
+**Lecture pas à pas du bloc.** Lisez chaque ligne comme une déclaration de contrat :
+
+1. `let x = 10;` : type `i32` inféré, variable immuable. Toute réaffectation `x = 11;` sera refusée (`cannot assign twice to immutable variable`).
+2. `let mut y = 20; y += 5;` : `mut` autorise la mutation ; `y` vaut `25`. Le type reste `i32`.
+3. `let x = x + 1;` : ce n'est pas une mutation de l'ancien `x` mais un **shadowing** : un nouveau `x` de type `i32` masque le précédent. L'ancien n'est plus accessible par ce nom ; le compilateur peut réutiliser son emplacement.
+4. `let flottant: f64 = 3.14;` : annotation explicite ; contrairement à Python, `3.14` n'est pas un `float` à précision arbitraire, c'est un `f64` IEEE-754. `let actif: bool = true;` et `let lettre: char = 'A';` montrent que `char` est un scalaire Unicode, pas une chaîne d'un octet.
+5. `println!("{x} {y} {flottant} {actif} {lettre}");` : formatage par capture de variables, vérifié à la compilation. Attendu : `11 25 3.14 true A`.
+6. `7 / 2` vaut `3` (division entière), `7 % 2` vaut `1`, `2_i64.pow(10)` vaut `1024` et `1_000_000` utilise `_` comme séparateur lisible. Piège : `7 / 2.0` ne compile pas sans conversion explicite (`7 as f64 / 2.0`) ; Rust n'a pas de promotion numérique implicite.
+
+> **Erreur de débutant** : écrire `let x: u8 = 300;` ou convertir avec `as` sans vérifier la plage. `u8` ne peut contenir que `0..=255` ; le littéral est refusé à la compilation, mais `300_i32 as u8` tronque silencieusement à `44`. Pour les entrées externes, préférez `u8::try_from(valeur)` et traitez l'erreur.
 
 Les types entiers courants sont `i8`, `i16`, `i32`, `i64`, `i128`, `isize` (signés) et `u8`, `u16`, `u32`, `u64`, `u128`, `usize` (non signés). `usize` sert aux indices et aux tailles de collections ; `isize` sert aux différences d'indices. Le type par défaut d'un entier littéral est `i32`. `f32` et `f64` sont les flottants, `bool` vaut `true` ou `false`, `char` est un scalaire Unicode (pas un octet). Les chaînes sont traitées plus loin : `&str` est une vue empruntée sur des UTF-8, `String` est une chaîne possédée et extensible.
 

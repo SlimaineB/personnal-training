@@ -18,6 +18,28 @@ La **maturité** n'est pas un concours de tools : elle se mesure à la capacité
 
 La fiabilité est un **système socio-technique** : elle dépend du code, de l'infrastructure, des processus, des incentives et des rôles. Un budget d'erreur ignoré par le produit, une astreinte sans relève, un postmortem sans suivi, un runbook qui n'a jamais été testé : ce sont des problèmes de système, pas de personnes. Les pratiques de ce module visent à rendre ces défaillances visibles et corrigeables.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 9, notions de SLO, de budget d'erreur et de postmortem, savoir lire un tableau d'indicateurs. L'atelier est un exercice de rédaction et de priorisation, sans code.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Incident** | Situation où le service ne remplit plus son SLO ou qu'un risque significatif apparaît | Se déclare selon l'impact, pas selon le nombre d'alertes |
+| **Sévérité (SEV1–SEV4)** | Échelle d'impact et d'urgence | Déclenche les rôles, la communication et le postmortem requis |
+| **MTTD / MTTA / MTTR** | Temps de détection / de prise en charge / de rétablissement | Mesures séparées pour savoir où le processus perd du temps |
+| **Commandant d'incident** | Coordonne, décide, protège l'équipe ; ne débogue pas forcément | Évite le tunnel et les décisions contradictoires |
+| **Scribe / communication** | Note chronologie et décisions / informe les parties prenantes | Garde une trace fiable et évite les promesses intenables |
+| **Postmortem sans blâme** | Analyse système des causes contributives et actions | Sans blâme ne signifie pas sans responsabilité de corriger |
+| **Cause contributive** | Condition système qui a rendu l'incident possible ou plus grave | Remplacer « X a oublié » par le garde-fou qui manquait |
+| **Action corrective** | Changement avec propriétaire, échéance et test de vérification | Une action sans suivi est la première cause de récidive |
+| **Game day** | Exercice de réponse à incident dans un cadre contrôlé | Révèle runbooks obsolètes, alertes manquantes et dépendances cachées |
+| **Chaos engineering** | Perturbation contrôlée pour tester une hypothèse de résilience | Exige périmètre, garde-fous, bouton d'arrêt et indicateurs |
+| **Canari** | Déploiement progressif sur une petite part du trafic | Doit avoir un volume minimal et une comparaison contemporaine |
+| **Capacité / headroom** | Marge avant saturation et délai de provisionnement | Un système sain à charge nominale peut échouer à 3× |
+| **Toil** | Travail manuel, répétitif, automatisable, sans valeur durable | Se mesure en heures et se réduit par automatisation bornée |
+| **Maturité** | Capacité à détecter, rétablir, apprendre et réduire le toil | Sert à choisir le prochain maillon faible, pas à classer les équipes |
+| **Récidive** | Retour d'un incident de même cause | Meilleur indicateur de l'efficacité réelle des actions |
+
 ### 10.0.1 Boucles de décision, incentives et limites des indicateurs
 
 Le SRE fonctionne par boucles : définir un SLO, mesurer, alerter, agir, apprendre d'un incident, modifier le système, puis vérifier que le changement a amélioré la fiabilité. Une équipe qui installe Prometheus mais ne relie jamais une alerte à une action, un budget à une décision de livraison ou un postmortem à une correction reste dans le monitoring descriptif. Le budget d'erreur n'a de valeur que si la politique est connue et appliquée par le produit et la direction : sans engagement, il devient un chiffre que l'on affiche jusqu'à ce qu'une échéance commerciale le contourne. Écrivez la politique avant d'en avoir besoin, avec les exceptions (sécurité, obligation légale, correction critique) et la façon de les documenter.
@@ -33,6 +55,25 @@ Les rôles pendant un incident : **commandant d'incident** (coordonne, décide, 
 Le **postmortem sans blâme** décrit les faits, les causes contributives, les mécanismes de détection et de réponse, les ce-qui-a-bien-marché et les actions. Formulez les causes au niveau système : « l'alerte de latence n'a pas été configurée pour le nouveau service » plutôt que « X a oublié ». Chaque action a un propriétaire, une échéance et un critère de vérification ; les actions sans suivi sont la principale cause de répétition des incidents. Mesurez le temps entre l'incident et la clôture des actions, pas seulement le nombre de postmortems.
 
 L'**astreinte** doit être soutenable : rotation, relève, escalade, accès, documentation, compensation ou reconnaissance, et limite du nombre de pages. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « l'alerte est mauvaise » doit être explicite : toute alerte non actionnable doit être corrigée ou supprimée lors de la revue d'astreinte.
+
+```text
+Détection (MTTD) ──► Prise en charge (MTTA) ──► Rétablissement (MTTR)
+      │                      │                         │
+ alerte / client        rôles activés             rollback / bascule
+      │                      │                         │
+      └──────────────────────┴─────────────────────────┘
+                             │
+                             ▼
+              Postmortem : chronologie + causes contributives
+                             │
+                             ▼
+              Actions datées, propriétaires, preuves de clôture
+                             │
+                             ▼
+              Vérification en game day / test de non-régression
+```
+
+`MTTR` total = `MTTD + MTTA + temps de rétablissement` ; optimiser un seul terme sans mesurer les autres déplace souvent le problème. Un incident peut être clos techniquement avant la fin de la communication et du suivi des actions.
 
 ### 10.1.1 Chronologie, sévérité et qualité du postmortem
 
@@ -59,6 +100,8 @@ La planification de capacité se mène par goulot et pas par moyenne. À 1 000 r
 Un exercice de chaos se définit comme une expérience falsifiable : hypothèse (« si une zone tombe, le parcours paiement reste au-dessus de 99,5 % avec un p99 inférieur à 2 secondes »), périmètre (5 % du trafic, une zone, un fournisseur), indicateurs de l'état stationnaire, durée, conditions d'arrêt et retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt manuel testé, limite de dégâts (par exemple un seul service ou une seule zone), et surveillance du SLO du parcours. Commencez en préproduction ou sur un canari à faible trafic, puis augmentez. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle, ou tester pendant une migration sature les connexions. Le chaos ne remplace pas la conception de la redondance ; il vérifie que les hypothèses de bascule et les procédures tiennent sous stress.
 
 Le canari a lui aussi une taille d'échantillon. À 100 requêtes par seconde dont 5 % envoyées au canari, soit 5 rps pendant 15 minutes, on obtient `5 × 900 = 4 500` requêtes. Avec un taux d'erreur de base de 0,1 %, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; une régression à 0,2 % en produit 9, difficile à distinguer de la variance. Pour détecter une fausse route subtile, allongez la durée, augmentez la part de trafic, ou testez par paliers avec des critères de burn rate plutôt qu'un simple seuil sur un compteur. Attention à comparer le canari à une base contemporaine (même heure, même mélange de clients) et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un nombre minimal de requêtes protège la majorité des utilisateurs ; une durée de canari qui expose 5 % du trafic à une régression coûteuse doit être un choix explicite, arbitré avec le budget d'erreur.
+
+> **En production — hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
 
 ## 10.3 Maturité, toil et feuille de route
 
@@ -100,6 +143,8 @@ Une feuille de route de six mois se construit à partir des preuves, pas des env
 6. Comment intégrez-vous le budget d'erreur dans la décision de déployer la semaine suivante ? Quel processus et quel arbitrage proposez-vous ?
 
 **Livrable** : postmortem, plan d'action et feuille de route sur une page chacun. **Critères de réussite** : les actions sont spécifiques, attribuées et vérifiables ; les causes ne se limitent pas à « erreur humaine » ; la feuille de route est réaliste et priorisée par impact.
+
+> **Erreur de débutant** : transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, qui ignore les actions de postmortem ou qui augmente le toil de maintenance n'est pas une amélioration.
 
 ## 10.5 Quiz
 

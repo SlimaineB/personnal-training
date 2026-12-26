@@ -12,6 +12,50 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 2 (télémétrie propre, timestamps, labels), notions de médiane, moyenne, écart-type et percentile. Le script du TP utilise `math`, `random` et `statistics` sans bibliothèque externe.
+
+| Terme | Définition | Pourquoi c'est central |
+|---|---|---|
+| **Anomalie** | Écart par rapport au comportement attendu qui mérite une action | Sans conséquence, un écart n'est pas une alerte |
+| **Baseline** | Ce que la métrique devrait valoir dans ce contexte | Dépend de l'heure, du jour, de la charge, de la version |
+| **Résidu** | Écart entre la valeur observée et la baseline/prédiction | C'est le résidu qu'on note, pas la valeur brute |
+| **Saisonnalité** | Motif répétitif (24 h, 7 j) | Comparer à une valeur brute mélange matin et nuit |
+| **MAD** | Médiane des écarts absolus à la médiane | Mesure de dispersion robuste aux pics |
+| **Z-score robuste** | `0,6745 × (x - médiane) / MAD` | Exprime l'écart en unités comparables à sigma |
+| **EWMA** | Moyenne pondérée où le passé récent domine | Détecte les dérives lentes mais réagit en cloche après un pic |
+| **CUSUM / change point** | Détection d'une accumulation d'écarts / d'une rupture de niveau | Adapté aux paliers durables qu'un seuil ponctuel rate |
+| **Faux positif / faux négatif** | Alerte inutile / anomalie manquée | Coûts asymétriques qu'il faut chiffrer avant de régler K |
+| **Épisode** | Suite d'alertes consécutives fusionnées en un événement | Mesure la charge réelle d'astreinte ; un incident ≠ 30 alertes |
+| **Hystérésis** | Seuil haut pour ouvrir, seuil bas pour fermer | Empêche le clignotement autour d'un seuil unique |
+| **Confirmation** | Exiger N points consécutifs au-dessus du seuil | Réduit les faux positifs au prix d'un délai |
+| **Backtesting** | Entraîner sur le passé, évaluer chronologiquement sur le futur | Un découpage aléatoire triche avec le temps |
+| **Multiplicité** | Nombre de points/séries testés | Un seuil à 3 sigma sur un parc produit beaucoup d'alertes |
+
+**Flux complet, de la mesure à l'astreinte** :
+
+```text
+Métriques horodatées
+   │
+   ▼
+Contexte : heure/jour, charge, version, déploiement, trou de télémétrie
+   │
+   ▼
+Baseline attendue  ──►  Résidu = observé - attendu
+   │
+   ▼
+Score robuste (MAD/EWMA/CUSUM) + seuil K
+   │
+   ▼
+Confirmation / hystérésis / regroupement en épisodes
+   │
+   ▼
+Alerte actionnable (propriétaire, sévérité, runbook)  ──►  retour d'expérience
+   ▲
+   └── évaluation : précision, rappel, délai, épisodes, coût, dérive
+```
+
 Une **anomalie** n'est pas définie par un algorithme : c'est un écart par rapport à un comportement attendu qui a une conséquence pour un utilisateur ou pour le système. Une valeur extrême peut être normale (un pic de trafic planifié), et une valeur ordinaire peut être dangereuse (une latence stable mais trop élevée). Avant de choisir une méthode, il faut définir la **baseline**, la saisonnalité, la fenêtre d'observation et le coût d'une fausse alerte versus d'une alerte manquée.
 
 Les méthodes statistiques robustes (médiane, **MAD**, z-score, quantiles, lissage exponentiel, CUSUM, changepoint) sont souvent suffisantes et faciles à expliquer. Un modèle plus complexe (isolation forest, autoencodeur, clustering) n'est utile que s'il apporte un gain mesurable sur des données réelles et reste interprétable par l'équipe qui doit réagir. On évalue un détecteur avec **précision** (part des alertes vraies), **rappel** (part des incidents détectés), le délai de détection, le taux de faux positifs par jour et le coût opérationnel, pas avec une accuracy globale.
@@ -57,6 +101,8 @@ print(round(p_hit, 5), round(points_per_day * p_hit, 1),
       round(points_per_day * p_hit * p_hit, 1))
 ```
 
+**Lecture pas à pas** : `math.erfc(z / sqrt(2))` calcule la probabilité qu'une loi normale centrée réduite dépasse `|z|` en valeur absolue ; pour `z=3`, elle vaut environ `0,0027`. `points_per_day = 1 000 × 288` (1 000 séries évaluées toutes les 5 min) donne environ `777,5` alertes théoriques par jour. Multiplier encore par `p_hit` correspond à l'hypothèse (fausse en général) de deux points indépendants : environ `2,1` alertes par jour. **Interprétation** : ce calcul n'est pas une prédiction, c'est un ordre de grandeur qui montre que le seuil et la multiplicité dominent la charge d'astreinte. **Pièges** : les points consécutifs d'une métrique sont corrélés, donc la vraie probabilité de confirmation est supérieure au produit ; une distribution à queue lourde (latence) a beaucoup plus de dépassements qu'une gaussienne ; un résidu mal centré rend le seuil bilatéral asymétrique dans les faits. **Lien diagnostic** : avant de baisser `K` ou d'ajouter un modèle, mesurez le taux d'alertes par service et la part de confirmations.
+
 Avec confirmation sur 2 points, le calcul naïf ramène 778 alertes à environ 2 par jour, au prix d'un retard possible de 5 minutes. Ce calcul suppose l'indépendance ; l'autocorrélation d'une métrique lente, une saisonnalité mal retirée ou un changement de niveau non modélisé cassent l'hypothèse et produisent des rafales. Un détecteur doit donc publier son taux d'alertes réel par service et par jour, pas seulement son seuil théorique. Pour une métrique qui change lentement, préférez une confirmation temporelle ou un CUSUM ; pour une métrique de trafic très bruitée, une fenêtre longue et un seuil appris sur des résidus saisonniers.
 
 ## 3.3 Évaluer et exploiter un détecteur
@@ -97,6 +143,8 @@ Un détecteur aveugle se diagnostique symétriquement : trous de couverture, mé
 3. Modifiez le seuil (`K` de 3 à 20) et l'historique de la baseline (`history=1` pour J-1 seulement, `history=5` pour la médiane de 5 jours). Comparez précision, rappel, nombre d'alertes et épisodes. Utilisez la période `train` pour choisir le seuil et évaluez sur la suite sans le retoucher.
 4. Ajoutez une règle d'hystérésis ou de confirmation sur 2 points ; observez l'effet sur les faux positifs et le délai de détection de la rupture.
 5. **Question** : que se passe-t-il si l'on calcule le z-score global avec moyenne/écart-type sur toute la série ? Pourquoi cette méthode est-elle mauvaise pour ce signal ?
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 montre qu'une série réaliste combine saisonnalité, bruit et plusieurs formes d'anomalies (pic, baisse, rupture) qu'un seul seuil traite inégalement. L'étape 2 sépare l'apprentissage de la baseline, le réglage du seuil sur une période propre et l'évaluation chronologique sur la suite : toucher au seuil après avoir vu le futur invaliderait la mesure. L'étape 3 fait varier un seul facteur à la fois et relie `K` au compromis précision/rappel, tandis que `HISTORY` montre l'effet de la mémoire de la baseline. L'étape 4 ajoute la dimension opérationnelle : moins d'alertes et un délai plus long. La question 5 fait toucher du doigt que moyenne et écart-type globaux sont contaminés par le cycle et les anomalies eux-mêmes.
 
 ```python
 #!/usr/bin/env python3
@@ -173,6 +221,15 @@ print("épisodes prédits:", len(pred_ep), "épisodes vrais:", len(true_ep),
       "précision épisode:", round(hit_ep / len(pred_ep), 3) if pred_ep else 0.0)
 print("première alerte:", alerts[:3], "...")
 ```
+
+**Lecture pas à pas du détecteur** :
+
+1. **Simulation** : `N = 24 × 18 = 432` heures. `base` est une sinusoïde de période 24 h autour de 100 ms (±25 ms), à laquelle s'ajoute un bruit gaussien d'écart-type 6. Un pic est ajouté à `t=200`, une rupture de +70 ms sur 30 heures à `t=300..329`, et une baisse de 120 ms à `t=400`. `truth` marque ces 32 points comme anormaux.
+2. **Baseline** : pour chaque heure `t`, on prend la médiane des valeurs à la **même heure** les 1 à 5 jours précédents (`t - 24k`). C'est une baseline saisonnière naïve : elle absorbe le cycle journalier et résiste à un outlier isolé si `HISTORY` ≥ 3. Avec `HISTORY=1`, une anomalie d'hier devient la « normale » d'aujourd'hui et crée un résidu inverse le lendemain.
+3. **Apprentissage du seuil** : `WARMUP = 120` heures (5 jours) ; `train` couvre 24 heures propres juste après, de `t=120` à `t=143`, avant la première anomalie à `t=200`. On calcule le résidu par rapport à la baseline, sa médiane `center`, son MAD, puis `sigma = 1,4826 × MAD` (facteur qui aligne MAD sur l'écart-type d'une gaussienne). Le seuil est `K × sigma`, soit environ `6 × 4,9 = 29,4 ms`.
+4. **Scoring et évaluation** : à partir de `t=144`, chaque résidu est centré puis divisé par `sigma`. `score > 6` déclenche une alerte. `actual` et `predicted` sont alignés sur la même plage temporelle. `scores()` calcule TP/FP/FN ; `episodes()` fusionne les alertes consécutives en intervalles, et `hit_ep` compte les épisodes prédits qui chevauchent un épisode vrai.
+5. **Pourquoi 32 alertes pour 3 événements** : les 30 points de la rupture sont tous détectés individuellement, plus le pic et la baisse : `1 + 30 + 1 = 32`. En regroupant, on obtient 3 épisodes, tous pertinents. **Piège** : un épisode prédit peut chevaucher plusieurs épisodes vrais ou un seul point ; la définition du chevauchement doit être fixée avant de comparer. Un pic manqué suivi d'une alerte sur un point normal crée un épisode faux positif et un faux négatif.
+6. **Variations attendues** : avec `HISTORY=1`, l'écho du pic à `t=224` et l'écho de la rupture après `t=330` créent de faux positifs ; avec `K=20`, la rupture (+70 ms ≈ 14 sigma) passe sous le seuil ; avec `K=3`, la queue gaussienne produit des alertes isolées. **Lien diagnostic** : ces variations ne disent pas quel `K` est « vrai », elles montrent qu'un réglage se choisit sur une période d'apprentissage et se valide sur une période de test avec un objectif d'astreinte explicite.
 
 **Résultat attendu** : avec `HISTORY=5`, `MAD=3.31`, le seuil vaut environ 29,4 ms (soit 6 × sigma) et le score est exprimé en nombre de sigma : `point: tp=32, fp=0, fn=0`, `precision=1.0`, `recall=1.0`, 32 alertes regroupées en 3 épisodes, tous pertinents. Avec `HISTORY=1`, le pic de t=200 revient comme résidu négatif le lendemain (t=224) et la rupture produit des résidus après son retour à la normale : environ 26 FP, 6 FN et 6 épisodes. Avec `K=20`, la rupture de +70 ms (environ 15 sigma) est ratée : seuls le pic et la baisse restent détectés. Avec `K=4`, un faux positif isolé apparaît ; avec `K=3`, il y en a 15. Un z-score global sur toute la série est dominé par le cycle et les anomalies, avec une moyenne et un écart-type gonflés : il rate des anomalies ou alerte sur des heures normales.
 

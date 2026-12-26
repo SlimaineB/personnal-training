@@ -12,6 +12,26 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+Ce module suppose que vous savez ce qu'est un cycle, une ligne de cache et un cache miss (chapitre **Préliminaires**, P.1, P.2 et P.7). Voici les termes précis employés ensuite.
+
+| Terme | Définition simple |
+|---|---|
+| **Ligne de cache** (*cache line*) | bloc de 64 octets sur x86, unité de transfert entre les niveaux de cache et la DRAM. Charger un octet charge la ligne entière. |
+| **Ensemble** (*set*) | groupe de `N` voies ; une adresse est hachée vers un ensemble par ses bits d'index. |
+| **Voie** (*way*) | emplacement dans un ensemble ; un cache à `N` voies peut contenir `N` lignes concurrentes par ensemble. |
+| **Tag** | bits hauts de l'adresse conservés avec la ligne pour vérifier que c'est bien la bonne adresse. |
+| **Éviction** | remplacement d'une ligne d'un ensemble par une nouvelle ligne ; dépend de la politique (LRU, pseudo-LRU, etc.). |
+| **MSHR** (*Miss Status Holding Register*) | registre qui suit une requête de cache manquée en cours ; plusieurs MSHR permettent de recouvrir plusieurs misses. |
+| **Cohérence** | garantie que tous les cœurs voient la même valeur pour une donnée ; protocole MESI/MOESI. |
+| **RFO** (*Read For Ownership*) | demande d'une ligne en état exclusif avant d'y écrire ; invalide les copies des autres caches. |
+| **False sharing** | deux threads écrivent des variables **différentes** situées dans la **même ligne** ; le cache ping-pongue sans partage logique. |
+| **True sharing** | plusieurs threads accèdent réellement à la même donnée (compteur, file, carnet) ; le coût est intrinsèque. |
+| **Prefetch** | chargement anticipé d'une ligne ; matériel (détection de motif) ou logiciel (`__builtin_prefetch`). |
+| **Store non temporel** | écriture qui contourne le cache (`movntdq`) pour ne pas polluer L1/L2/L3 ; nécessite alignement et barrière. |
+| **LLC** (*Last Level Cache*) | cache le plus bas (souvent L3), partagé selon la topologie (socket, CCD, tranches). |
+
 Un cache est une petite mémoire rapide qui garde une copie des données récemment ou bientôt utilisées. La hiérarchie L1/L2/L3/DRAM repose sur deux propriétés : la **localité temporelle** (une donnée relue a des chances d'être encore là) et la **localité spatiale** (lire un octet fait charger toute une **ligne de cache**, généralement 64 octets). Un accès qui « coûte 1 ns » en L1 peut coûter plusieurs centaines de cycles s'il part en DRAM : c'est pourquoi la disposition des données et l'ordre des accès pèsent souvent plus que le nombre d'opérations.
 
 Quand plusieurs cœurs lisent et écrivent les mêmes lignes, le matériel maintient la **cohérence** via un protocole comme MESI : une ligne passe d'un état partagé à exclusif ou modifié, et une écriture invalide les copies des autres cœurs. Deux variables indépendantes situées sur la même ligne et modifiées par deux threads créent du **false sharing** : le cache « ping-pongue » la ligne sans qu'il y ait de vraie dépendance logique. À l'inverse, le **true sharing** est un partage réel qu'il faut réduire par un découpage ou un passage de messages.
@@ -42,6 +62,21 @@ Le chemin exact d'un cache miss explique pourquoi le coût n'est pas une simple 
 
 **Inclusif ou non inclusif** : la LLC peut être inclusive (elle contient une copie de tout ce qui est dans L1/L2), exclusive ou *victim cache* (non inclusive). Cela change le coût d'un miss et la manière dont les lignes sont évincées. Retenez surtout que la LLC est généralement **partagée** entre les cœurs d'un socket ou d'un CCD : un thread qui balaie de gros tableaux peut évincer les données chaudes d'un autre thread.
 
+### Mécanisme pas à pas : que se passe-t-il lors d'un chargement ?
+
+Prenons une instruction `mov rax, [rbx]` où `rbx` contient une adresse virtuelle d'un élément d'un tableau. Le parcours simplifié est le suivant :
+
+1. **Calcul d'adresse et traduction** : l'unité d'adresse calcule l'adresse effective ; le TLB cherche la traduction virtuelle → physique (Module 4). Si elle manque, un page walk s'ajoute avant même l'accès au cache.
+2. **L1D** : le cache L1 données (32-64 Kio, 4-6 cycles) est indexé par les bits de l'adresse physique. Si le `tag` correspond et que la ligne est valide, c'est un **hit** : la donnée est extraite de l'offset et l'instruction continue. Si la ligne est dans l'état M ou E pour ce cœur, pas de trafic externe.
+3. **Miss L1** : la requête est enregistrée dans un **MSHR** ; le cache L2 du cœur est consulté (12-18 cycles). En cas de hit L2, la ligne est installée en L1 et la requête se termine. Pendant ce temps, d'autres chargements indépendants peuvent continuer si des MSHR et des ports mémoire sont libres.
+4. **Miss L2** : la requête descend vers la LLC. Selon la topologie, elle consulte la tranche du CCD ou du socket (40-80 cycles). Si un autre cœur détient la ligne modifiée, la cohérence la transfère directement (latence intermédiaire selon la distance : même cœur, même CCD, autre CCD, autre socket).
+5. **Miss LLC** : le contrôleur mémoire lit la ligne en DRAM locale (80-150 ns, soit 250-450 cycles à 3 GHz) ou distante (130-220 ns) puis la ligne est remontée et installée dans les niveaux traversés. Le cache peut aussi avoir à écrire une ligne sale évincée (*write-back*) vers la mémoire ou vers un autre cache.
+6. **Reprise** : la donnée arrive, la µop de chargement se termine et l'instruction peut se retirer. Une chaîne de pointeurs dépendants fait les étapes 1 à 6 **en série** pour chaque élément ; un balayage séquentiel les recouvre grâce au préfetcheur.
+
+**Exemple chiffré : tableau contigu contre liste chaînée.** Un tableau de 20 `uint64_t` contigus (160 octets, soit 3 lignes de 64 octets) parcouru séquentiellement tient dans trois lignes L1 après chargement : environ une dizaine de cycles par élément, et le préfetcheur charge les lignes suivantes à l'avance. Une liste chaînée de 20 nœuds dispersés en DRAM dont chaque nœud contient l'adresse du suivant impose 20 chargements dépendants : si 15 manquent le cache à 100 ns et 5 touchent la LLC à 25 ns, le temps est d'environ 15 × 100 + 5 × 25 = **1 625 ns**, soit environ 4 875 cycles à 3 GHz, pour lire seulement 160 octets utiles. C'est le même « travail algorithmique », mais un coût matériel très différent.
+
+**Erreur fréquente** : raisonner en « nombre d'accès » sans regarder les lignes et les dépendances. Deux tableaux de même taille peuvent avoir des temps trois à dix fois différents selon leur disposition et le motif d'accès. **Lien HFT** : les carnets, tables de prix et files de messages doivent être contigus et compactés ; les pointeurs et les listes chaînées ajoutent des accès dépendants imprévisibles qui dominent la queue de latence.
+
 ## 3.2 Cohérence et partage entre cœurs
 
 Si chaque cœur avait son propre cache sans coordination, deux threads écrivant la même variable verraient des valeurs différentes. Les protocoles de cohérence (MESI, MOESI, etc.) maintiennent l'illusion d'une mémoire unique :
@@ -62,6 +97,22 @@ Lorsqu'un cœur veut écrire dans une ligne qu'il ne possède pas seul, il doit 
 Exemple classique : deux compteurs par cœur dans un tableau `uint64_t counters[2]` : ils tiennent dans la même ligne de 64 octets si rien ne les sépare. Chaque incrémentation par deux cœurs différents provoque des invalidations mutuelles.
 
 Déroulons le scénario cycle par cycle pour comprendre l'ampleur. Le cœur 0 possède la ligne en état M et incrémente son compteur : l'opération est locale et rapide, quelques cycles. Le cœur 1 veut incrémenter son propre compteur, situé dans la même ligne. Il doit envoyer une requête RFO pour obtenir la ligne en exclusivité ; le cache du cœur 0 doit rétrograder sa copie et fournir la ligne. Le cœur 1 attend donc le temps d'un aller-retour de cohérence, typiquement 40 à 100 cycles intra-socket, puis effectue son incrément. Immédiatement après, le cœur 0 veut incrémenter à nouveau et doit reprendre la ligne : les deux cœurs passent leur temps à se voler la même ligne au lieu de travailler. Dans une boucle serrée de 10 millions d'incréments par thread, le débit peut chuter d'un facteur 5 à 20 par rapport à des compteurs séparés, et surtout la latence par opération devient erratique car elle dépend de l'ordre d'arrivée des requêtes. Le `lock` implicite de `fetch_add` aggrave le phénomène : chaque opération atomique est déjà un accès exclusif, et le partage de ligne ajoute la migration de la ligne à chaque itération. Avec deux lignes distinctes alignées sur 64 octets, chaque cœur reste propriétaire de sa ligne et l'incrément ne quitte pas son L1. Mesurez toujours l'effet sur un cas où les deux threads travaillent réellement en parallèle : si l'un finit avant que l'autre ne commence, le partage ne se manifeste pas et le benchmark ne prouve rien.
+
+### Mécanisme pas à pas : les états de cohérence et le coût d'une écriture
+
+Pour éviter de réciter MESI sans le relier au matériel, suivez une même ligne à travers les cœurs. Supposez une variable `x` initialement lue par le cœur A puis modifiée par A, puis lue et modifiée par le cœur B.
+
+1. **Lecture A** : la ligne n'est pas dans A ; A émet une requête de lecture. La DRAM ou la LLC fournit la ligne, installée en état **E** (exclusive, propre) ou **S** (shared, propre) selon qu'un autre cache la détient.
+2. **Écriture A** : si la ligne est en **S**, A doit invalider les autres copies (requête RFO/invalidation) puis passer en **M**. Si elle est déjà en **E**, A passe directement en **M** sans trafic. En **M**, la copie de la DRAM est périmée ; une écriture ultérieure dans la même ligne reste locale et rapide.
+3. **Lecture B** : B envoie une requête de lecture ; le contrôleur de cohérence localise la ligne chez A (état M), A fournit la donnée et rétrograde sa copie en **S** (ou **O** selon protocole), B installe la ligne en **S**. La donnée ne va pas forcément en DRAM : c'est un transfert cache-à-cache, plus rapide qu'un aller-retour mémoire.
+4. **Écriture B** : B doit obtenir la propriété exclusive ; il envoie une requête d'invalidation/RFO, A invalide sa copie (**I**), B passe en **M** et écrit. Si la ligne avait été modifiée par A, la donnée à jour est transférée avant l'invalidation.
+5. **Éviction** : si une ligne **M** est évincée de tous les caches, elle doit être écrite en DRAM (ou dans le cache suivant) pour ne pas perdre la modification ; une ligne **S** ou **E** propre peut être simplement abandonnée.
+
+Le **coût** d'une écriture n'est donc pas constant : il dépend de l'état de la ligne et de sa propriétaire. Une écriture dans une ligne déjà **M** dans le L1 local coûte quelques cycles ; une écriture dans une ligne **S** partagée par un autre socket paie un aller-retour inter-sockets (des dizaines à des centaines de cycles) et le transfert éventuel. C'est pour cela qu'un compteur global atomique est un mauvais choix de conception : chaque incrément fait voyager la ligne d'un cœur à l'autre.
+
+**Exemple chiffré** : si un aller-retour intra-socket pour obtenir la propriété exclusive coûte 60 cycles et que deux cœurs incrémentent le même compteur en alternance, 1 million d'incréments prennent au moins ~60 millions de cycles, soit 20 ms à 3 GHz. Avec deux compteurs locaux alignés sur des lignes distinctes, chaque incrément reste dans le L1 (disons 2 cycles) : ~2 millions de cycles, soit 0,67 ms, et le total est agrégé plus tard hors hot path.
+
+**Erreur fréquente** : conclure d'un benchmark que le false sharing est absent parce que les threads ne s'exécutent jamais en même temps, ou oublier que `std::atomic` ne supprime pas le partage de ligne : il garantit l'atomicité, pas l'isolation du cache. Autre erreur : mettre du padding partout, y compris sur des données lues seules (une lecture concurrente en état S ne nécessite aucune invalidation tant que personne n'écrit). **Lien HFT** : un compteur par cœur, des files par thread et des structures de messages par paire producteur/consommateur évitent la cohérence sur le hot path ; on vérifie avec `perf c2c` et les `HITM` (Modules 8 et 9).
 
 ```cpp
 // Mauvais : les deux compteurs partagent probablement une ligne
@@ -87,6 +138,16 @@ Le CPU et les préfetcheurs matériels adorent les accès **séquentiels** et **
 **SoA vs AoS** : si vous parcourez un champ sur tous les éléments (par exemple tous les prix), une structure de tableaux (*Structure of Arrays*) charge des lignes utiles et laisse les champs inutilisés hors du cache. Si vous accédez à tous les champs d'un même objet, un tableau de structures (*Array of Structures*) est adapté. En pratique : séparez les champs **chauds** (utilisés souvent) des champs **froids** (métadonnées, historique), et stockez les objets chauds dans un tableau compact.
 
 Chiffrons l'écart sur un cas de carnet d'ordres. Imaginez 100 000 niveaux de prix, chacun décrit par un prix `int64_t`, une quantité `uint32_t`, un nombre d'ordres `uint16_t` et un pointeur vers l'historique `void*`, soit 32 octets par entrée en AoS. Pour calculer une moyenne de prix sur tous les niveaux, un parcours AoS charge 32 octets par entrée alors que 8 octets sont utiles : quatre fois plus de lignes de cache que nécessaire, soit 3,2 Mo lus au lieu de 0,8 Mo. En SoA, un tableau de `int64_t` prix de 800 Ko tient presque entièrement dans une LLC de 32 Mo et peut être parcouru par le préfetcheur séquentiel à pleine bande passante. En revanche, si la stratégie a besoin de prix et de quantité ensemble pour chaque niveau, un AoS compact de 16 octets sans le pointeur froid peut être plus efficace qu'un accès à deux tableaux distincts, car chaque ligne chargée contient les deux champs utiles. La bonne réponse dépend du motif d'accès dominant : identifiez quels champs sont lus ensemble à chaque événement, mesurez le nombre de lignes par événement avec `perf`, et évitez les structures dont la taille dépasse 64 octets alors que seuls quelques octets sont lus à chaque fois. Le pointeur vers l'historique illustre le troisième piège : un pointeur de 8 octets occupe la ligne et pointe vers une autre ligne, souvent froide, ce qui ajoute un accès dépendant et imprévisible.
+
+**Procédure de choix AoS/SoA, pas à pas** :
+
+1. Listez les champs lus à chaque événement du hot path et marquez-les chauds ; les champs d'audit, d'historique, de logs sont froids.
+2. Pour le motif dominant, comptez les octets utiles par ligne de 64 octets. Si un parcours ne lit qu'un ou deux champs, un tableau par champ (SoA) améliore l'utilisation de la ligne et permet au préfetcheur de suivre un flux régulier.
+3. Si un événement lit souvent tous les champs chauds d'un même objet, un AoS compact (sans champs froids ni pointeurs) évite deux flux distincts et reste contigu.
+4. Vérifiez la taille de l'enregistrement : un `sizeof` de 48 ou 72 octets peut faire chevaucher deux lignes et ajouter un accès par objet. Ajoutez/retirez du padding en le mesurant, pas par principe.
+5. Testez avec la taille de travail réelle (si le tableau tient déjà dans L2, le gain de SoA peut être masqué), puis avec une taille qui dépasse L2/LLC comme en production. Regardez `L1-dcache-load-misses`, `LLC-load-misses`, le nombre de lignes lues et la latence p99.
+
+**Erreur fréquente** : choisir SoA parce que « c'est plus cache-friendly » sans regarder le motif. Un carnet qui pour chaque niveau lit prix + quantité + côté gagne souvent à garder ces trois champs ensemble dans une structure de 16-24 octets, tandis qu'un scan de statistiques sur les seuls prix gagne à séparer les tableaux. **Lien HFT** : la structure doit être dérivée du chemin d'accès réel (mise à jour par événement, calcul de VWAP, contrôle de risque), pas d'une mode.
 
 **Séparation chaud/froid** : dans un nœud d'ordre, les champs prix, quantité, côté, statut sont lus à chaque événement ; l'identifiant client, l'horodatage de création ou un pointeur de journal ne sont nécessaires qu'à l'audit ou sur incident. Placez ces derniers dans une structure annexe, pour que le chemin critique ne charge pas des lignes inutiles.
 
@@ -144,9 +205,54 @@ Les ratios à interpréter :
 
 Une sortie typique mérite d'être lue en ratios plutôt qu'en valeurs absolues. Si `perf stat` rapporte 4 000 000 000 d'instructions, 2 000 000 000 de cycles, 50 000 000 de `L1-dcache-load-misses` et 8 000 000 de `LLC-load-misses` pour 100 000 000 de chargements L1, alors l'IPC vaut 2, le taux de miss L1 est de 50 % et le taux de miss LLC de 16 % des misses L1. Cela indique un accès très dispersé qui dépasse la capacité du cache de dernier niveau, et non un simple problème de L1. À l'inverse, un grand nombre de `L1-dcache-load-misses` avec très peu de `LLC-load-misses` signifie que les données tiennent en LLC : le coût est d'environ 40-80 cycles par miss, pas 100 ns, et une restructuration pour améliorer la localité L2 peut suffire. Attention aux événements génériques `cache-references` et `cache-misses` : selon le CPU, ils peuvent compter la LLC ou un autre niveau, et leur définition varie. Vérifiez `perf list` et les événements natifs disponibles (`lscpu`, `perf list | grep -i cache`) avant de comparer deux machines. Vérifiez aussi le nombre de runs et la charge : un taux de miss mesuré sur un warm-up incomplet ou sur un tableau de travail trop petit ne reflète pas le comportement en production. Un code qui parcourt 4 Mo en boucle peut avoir un taux de miss LLC faible alors que le même code sur 4 Go en production en aura un très élevé ; mesurez avec la taille et le motif d'accès réels.
 
+### Lecture pas à pas de `perf stat` et `perf c2c`
+
+```bash
+perf stat -e cycles,instructions,branches,branch-misses,\
+cache-references,cache-misses,L1-dcache-loads,L1-dcache-load-misses,\
+LLC-loads,LLC-load-misses,dTLB-load-misses \
+taskset -c 4 ./bench
+
+perf c2c record -F 1000 -- taskset -c 4,6 ./bench
+perf c2c report --stdio
+```
+
+**Sortie `perf stat` commentée (exemple)** :
+
+```text
+  2,000,000,000      cycles                  # fréquence moyenne déduite du temps écoulé
+  4,000,000,000      instructions            # IPC = 2,00 insn/cycle
+  1,000,000,000      L1-dcache-loads         # chargements passés en L1
+    500,000,000      L1-dcache-load-misses   # 50 % des chargements ratent L1
+     50,000,000      LLC-loads               # requêtes atteignant la LLC
+     10,000,000      LLC-load-misses         # 20 % des chargements LLC ratent (DRAM)
+    700,000,000      dTLB-load-misses        # symptôme possible de pagination
+      4,000,000      branch-misses           # selon le code, bad speculation
+```
+
+1. **Calculez les ratios, pas les absolus** : `L1 misses / L1 loads = 50 %` indique un tableau de travail très dispersé ou des accès non contigus. `LLC misses / L1 misses` (ici 10 M / 500 M = 2 %) nuance le diagnostic : beaucoup de misses L1 mais peu de misses LLC signifie que les données tiennent dans la LLC, donc un coût de 40-80 cycles, pas 100 ns de DRAM. Il faut agir sur la localité L2/LLC ou la structure, pas nécessairement sur la DRAM.
+2. **Croisez avec `dTLB-load-misses`** : un nombre élevé signale que les traductions de pages manquent aussi. Un parcours aléatoire peut cumuler un miss cache et un miss TLB (Module 4). Si les pages sont géantes, ce compteur doit baisser.
+3. **Croisez avec la latence** : un taux de miss LLC élevé hors du chemin critique (par exemple un log horodaté toutes les secondes) peut être tolérable. Ce qui compte est la latence p99 de l'événement, pas le taux global sur tout le processus.
+4. **Attention aux compteurs génériques** : `cache-references`/`cache-misses` peuvent compter la LLC ou un autre niveau selon le CPU. Préférez les événements explicites (`L1-dcache-*`, `LLC-*`, `dTLB-*`) et vérifiez leur disponibilité avec `perf list` ou `lscpu`.
+5. **`perf c2c`** : `record -F 1000` échantillonne à 1 kHz (à ajuster selon la durée de la charge). Le rapport `--stdio` classe les lignes par nombre de `HITM` (*Hit Modified*) : une ligne de cache modifiée par un cœur et demandée par un autre, signe de partage d'écriture (false ou true sharing). Cherchez l'adresse, le symbole de la variable et les deux CPU concernés. Vérifiez que l'échantillonnage a vu assez d'événements : un `perf c2c` vide ne prouve pas l'absence de partage.
+6. **`perf c2c` exige des privilèges** et un support des événements de cohérence. En VM ou sur certains CPU, il peut ne pas fonctionner ; utilisez alors un microbenchmark contrôlé (TP 2) et `numastat`/`/proc/interrupts` selon le cas.
+7. **Répétez et alternez** : comparez A/B sur la même machine, même fréquence, même taille de travail, même affinité. Un run unique avec un cache chaud différent entre A et B est une preuve fragile.
+
+**Erreur fréquente** : lire `cache-misses: 10 %` et conclure « 10 % de latence en plus ». Un miss L2, L3 et DRAM n'ont pas le même coût ; un miss prédit et recouvert par du parallélisme mémoire ou par le préfetcheur coûte moins qu'un miss dépendant. **Lien HFT** : utilisez ces compteurs pour orienter une hypothèse (structure, taille de travail, partage, pagination), puis validez avec la distribution de latence par événement.
+
 ## 3.5 TP 2 — Cache, alignement et false sharing
 
 **Objectif** : mesurer l'effet du false sharing et le corriger, puis nettoyer un microbenchmark contaminé par le compilateur.
+
+**But de chaque étape** :
+
+| Étape | Ce que vous cherchez à prouver | Ce qu'il faut mesurer |
+|---|---|---|
+| 1 — benchmark naïf | deux variables sur la même ligne écrites par deux cœurs se disputent la ligne | temps total, dispersion entre runs, `HITM` dans `perf c2c` |
+| 1 — version alignée | le padding supprime le ping-pong et stabilise la latence | même temps total, même nombre d'incréments, mêmes CPU |
+| 2 — anti-optimisation | le compilateur ne supprime pas le travail mesuré et le résultat est utilisé | temps de la version vide/optimisée, assemblage `objdump -d` |
+| 3 — tailles de travail | les paliers de latence correspondent aux capacités L1/L2/L3 | latence par accès et compteurs L1/LLC pour 64, 4 096, 65 536, 4 000 000 d'éléments |
+| 4 — accès aléatoire | le préfetcheur matériel ne suit pas un parcours aléatoire dépendant | cycles par accès et LLC misses avec/sans prefetch logiciel |
 
 **Étape 1 — Le benchmark naïf.** Deux threads incrémentent chacun un compteur situé dans la même ligne, sur deux cœurs physiques distincts (vérifiez `thread_siblings_list` ; par exemple CPU 4 et CPU 6 si 4 et 5 sont frères). Mesurez le temps total pour $10^7$ incrémentations par thread.
 
@@ -233,6 +339,33 @@ taskset -c 4,6 /tmp/false_sharing_fixed
 **Étape 4 — Accès aléatoire.** Comparez un parcours séquentiel et un parcours aléatoire d'un tableau de 64 Mo (indices mélangés à l'avance). Mesurez les LLC misses et la latence par accès. Que se passe-t-il si vous ajoutez un `__builtin_prefetch` sur l'indice suivant du parcours aléatoire ? Pourquoi le prefetch matériel ne suffit-il pas ?
 
 **Critères de réussite** : vous avez reproduit le false sharing, l'avez corrigé, constaté l'effet avec `perf`, et savez expliquer les paliers de cache et l'échec du prefetch matériel sur un parcours aléatoire.
+
+### Lecture pas à pas des programmes du TP
+
+**Version naïve** :
+
+- `struct Counters { std::atomic<uint64_t> a{0}, b{0}; };` : deux `atomic` de 8 octets. Le compilateur les place typiquement côte à côte sur 16 octets, donc dans la **même ligne de 64 octets**. C'est la condition du false sharing.
+- `std::thread t1(work, std::ref(c.a));` et `t2(work, std::ref(c.b));` : chaque thread incrémente son propre compteur, mais les deux écrivent la même ligne matérielle.
+- `x.fetch_add(1, std::memory_order_relaxed);` : l'atomicité est garantie, mais `relaxed` n'impose pas d'ordre entre threads ; cela suffit pour un compteur où seul le total final importe. Le coût restant vient de la cohérence, pas de la barrière mémoire.
+- `taskset -c 4,6 /tmp/false_sharing` : le masque d'affinité s'applique aux **threads** créés par le processus ; vérifiez avec `lscpu -e` que 4 et 6 sont sur des cœurs physiques différents (pas des frères SMT). Sans cela, le résultat est faussé.
+- Le temps est mesuré autour des deux `join()`, ce qui inclut la création des threads et la fin de l'incrémentation ; pour comparer deux versions, gardez la même structure et répétez.
+
+**Version alignée** :
+
+- `struct alignas(64) PaddedCounter { std::atomic<uint64_t> value{0}; };` : chaque compteur est aligné sur 64 octets et occupe une ligne complète (avec du padding implicite).
+- `struct FixedCounters { PaddedCounter a, b; };` : `a` et `b` sont chacun sur une ligne distincte. Vérifiez `sizeof(FixedCounters) == 128` et que `&c.a` et `&c.b` diffèrent d'un multiple de 64, pas seulement que `a` et `b` sont « à côté ».
+- `c.a.value.load()` à la fin force une lecture réelle des valeurs et vérifie que les comptes sont bien 10 000 000 chacun. Un compteur faux (perte ou duplication) invalide la mesure.
+
+**Commandes de compilation et d'exécution** :
+
+- `g++ -O2 -std=c++20 -pthread` : `-pthread` est requis pour `std::thread` et les symboles POSIX ; sans lui, l'édition de liens peut échouer ou l'atomicité de certaines bibliothèques peut être incomplète.
+- `perf c2c record -F 1000 -- taskset -c 4,6 ./bench` : relancez avec la version alignée et comparez le nombre de `HITM`. La version naïve doit montrer des accès concurrents sur la ligne des compteurs, la version alignée non (ou beaucoup moins).
+
+**Étape 3 (tailles)** : le tableau de travail doit être touché entièrement avant mesure pour que les pages soient résidentes ; sinon les premiers accès mesurent des page faults et non la hiérarchie de cache. Pour chaque taille, calculez l'empreinte (nombre d'éléments × taille d'élément) et comparez-la aux tailles données par `lscpu -C` : 64 éléments tiennent en L1, 4 096 éléments de 8 octets = 32 Kio (limite L1), 65 536 × 8 = 512 Kio (L2), 4 000 000 × 8 = 32 Mio (L3/DRAM selon machine). Les paliers attendus séparent ces régimes, mais la machine réelle (SMT, préfetcheur, fréquence) peut les déplacer.
+
+**Étape 4 (aléatoire)** : construisez la permutation à l'avance (hors mesure) pour que l'accès suivant soit aléatoire mais **dépendant** ; si vous utilisez un générateur à l'intérieur de la boucle, vous mesurez aussi le coût du générateur. Un `__builtin_prefetch(&table[next])` ne peut être émis que si l'indice `next` est déjà connu, ce qui limite son efficacité sur une chaîne de pointeurs ; sur un tableau de taille 64 Mo, le prefetch matériel ne peut pas deviner les indices aléatoires et le TLB est aussi mis à contribution (Module 4).
+
+**Pièges** : réutilisez la même ligne de commande et la même machine pour A et B ; vérifiez que `std::thread` n'a pas été placé sur le même cœur par l'ordonnanceur (`taskset` au niveau du processus ne garantit pas toujours la répartition) ; un `perf` sur un binaire trop court échantillonne peu de lignes, allongez la charge ou augmentez la fréquence d'échantillonnage avec mesure de l'overhead.
 
 ### Dépannage
 

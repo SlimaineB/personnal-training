@@ -13,6 +13,30 @@
 
 ## 6.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 4 et 5, Linux (processus, namespaces, cgroups, permissions), images OCI, Pods/Deployments/Services, `kubectl` et notions de réseau Kubernetes.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Namespace / cgroup** | Isolation de la vue (PID, réseau, montages…) / limitation et comptabilité des ressources | Un conteneur partage le noyau : une faille noyau peut toucher l'hôte |
+> | **Couche d'image** | Différences empilées formant le système de fichiers | Un secret supprimé dans une couche supérieure reste dans les couches inférieures de l'image |
+> | **Image minimale / distroless** | Image sans shell, paquets ou outils inutiles | Moins de surface, mais débogage via conteneurs éphémères |
+> | **Admission** | Contrôle à la création/mise à jour d'un objet (PSS, webhooks, Kyverno/OPA) | Un webhook en échec ou en `warn` peut ne pas bloquer |
+> | **Pod Security Standards** | Profils `Privileged`, `Baseline`, `Restricted` par namespace | PSS ne vérifie pas les images, le réseau ni les secrets |
+> | **RBAC / ServiceAccount** | Autorisation API / identité du Pod auprès de l'API | RBAC ne filtre pas le trafic Pod-à-Pod ; un token monté est une cible |
+> | **NetworkPolicy** | Filtre L3/L4 additif par Pod, direction et pair | Sans CNI compatible ou politique par défaut, le refus n'est pas garanti |
+> | **Secret / chiffrement etcd** | Objet sensible / protection au repos | Base64 n'est pas du chiffrement ; l'accès `get secrets` reste critique |
+> | **securityContext** | `runAsNonRoot`, capabilities, `allowPrivilegeEscalation`, rootfs lecture seule | Un Pod durci sans seccomp/AppArmor garde une surface noyau large |
+> | **RuntimeClass / sandbox** | Choix du runtime (runc, gVisor, Kata) pour une charge | Sandbox réduit le risque d'évasion, mais coûte en compatibilité/performance |
+> | **`privileged` / `hostPath` / `hostNetwork`** | Accès élevé à l'hôte, système de fichiers ou réseau | Ce sont des frontières de confiance : à interdire sauf exception prouvée |
+> | **Audit / événements / logs** | Traces d'API, d'état et d'exécution | Les événements sont éphémères ; l'absence de logs n'est pas une preuve de non-incident |
+> | **Rayon d'impact (blast radius)** | Ensemble des ressources et données atteignables après compromission d'un Pod | C'est la métrique pratique pour prioriser isolation et identités |
+>
+> **Analogie de départ** : le conteneur est un appartement dans un immeuble (le nœud). Les namespaces séparent les pièces, les cgroups limitent l'eau et l'électricité. Le noyau est la fondation commune : si elle fissure, tous les appartements sont concernés. L'admission est le règlement de copropriété, NetworkPolicy les portes coupe-feu, RBAC les badges d'accès au bureau du syndic.
+>
+> **Parcours pas à pas d'une charge** : 1) l'image vient-elle d'un digest signé et du bon registre ? 2) le Pod respecte-t-il `Restricted` (non root, capabilities, rootfs, seccomp) ? 3) monte-t-il des secrets ou volumes inutiles ? 4) quel ServiceAccount et quels droits API ? 5) quels flux réseau entrants/sortants sont réellement nécessaires ? 6) quel runtime et quelle isolation ? 7) quelles traces en cas d'incident et comment isoler le Pod sans détruire les preuves ?
+
 Un conteneur n'est pas une VM : c'est un processus Linux isolé par des **namespaces** et limité par des **cgroups**, partageant le noyau de l'hôte. Cette légèreté est sa force et sa fragilité : une évasion du conteneur atteint le nœud, et tous les conteneurs d'un nœud partagent le même noyau. Les couches d'une image contiennent le système de fichiers, mais aussi d'éventuels secrets oubliés, binaires inutiles et vulnérabilités ; une image minimale, non root, sans outils de compilation et épinglée par digest réduit la surface.
 
 Kubernetes ajoute un plan de contrôle et de nombreuses couches de sécurité : **admission** (Pod Security, politiques), **RBAC** et ServiceAccounts, **NetworkPolicy**, gestion des secrets, limites de ressources, isolation par namespace, runtime class (gVisor, Kata) et chiffrement. Chaque contrôle a une sémantique précise : une NetworkPolicy est additive et appliquée par le CNI ; un Pod `privileged`, un montage `hostPath`, un socket de runtime ou un jeton trop large peuvent annuler une grande partie des protections. Il faut tester ce qui est autorisé et ce qui est refusé, pas seulement vérifier que l'objet existe.

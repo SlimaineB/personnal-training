@@ -20,6 +20,28 @@ Une **alerte** est une demande d'action adressée à un humain. Chaque alerte do
 
 L'**astreinte** est une organisation : rotation, passation, escalade, accès aux outils, documentation, budget de temps. La gestion d'incident définit les rôles (commandant d'incident, communication, opérations techniques), un canal unique, une chronologie et des points de situation réguliers. Le **postmortem sans blâme** analyse les causes contributives, les détections et les actions correctives ; il se juge à la qualité des actions et à leur suivi, pas à la longueur du document.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire un YAML et une requête PromQL, comprendre ce qu'est un service et un SLO. Le TP simule Alertmanager en Python ; savoir lire une boucle et un dictionnaire suffit.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Dashboard de décision** | Vue qui répond à une question précise pour un public précis | Un mur de graphiques ralentit l'enquête pendant l'incident |
+| **Alerte actionnable** | Alerte avec propriétaire, sévérité, runbook, dashboard et critère de résolution | Sans action ni critère de fin, elle réveille pour rien |
+| **Symptôme / cause** | Impact utilisateur observé / ressource ou mécanisme qui l'explique | On page sur le symptôme ; la cause sert au diagnostic et à la capacité |
+| **Fatigue d'alerte** | Désensibilisation causée par trop d'alertes non actionnables | Fait manquer les vraies pages et pousse à couper les notifications |
+| **Groupement** | Regrouper les alertes partageant les mêmes labels (`group_by`) | Une panne multi-instances produit une notification, pas cinquante |
+| **Routage** | Envoi des groupes vers le bon receveur selon des matchers | Une route trop large ou mal ordonnée avale les alertes spécifiques |
+| **Inhibition** | Masquer une alerte cible quand une source plus grave est active | Évite les alertes en aval quand la cause racine est déjà notifiée |
+| **Silence** | Suppression temporaire, tracée, avec auteur, motif et expiration | Un silence permanent est une alerte supprimée que personne n'assume |
+| **`group_wait` / `group_interval` / `repeat_interval`** | Attente avant premier envoi / entre lots / rappel d'une alerte active | Réglages direct du bruit et du rappel ; à tester sur l'historique |
+| **Runbook** | Procédure de diagnostic, remédiation, rollback et escalade | Un runbook sans commandes testées est une checklist inutile |
+| **Astreinte / escalade** | Rotation de garde / passage au secondaire ou au responsable | Doit être soutenable, documentée et limitée en nombre de pages |
+| **Commandant d'incident** | Coordonne, décide et protège l'équipe ; ne débogue pas lui-même | Évite le tunnel sur une seule hypothèse en incident majeur |
+| **Scribe** | Note chronologie, décisions et pistes écartées | Fournit la matière du postmortem et évite la reconstruction romancée |
+| **Postmortem sans blâme** | Analyse système des causes contributives et actions | Sans blâme ne veut pas dire sans responsabilité de corriger |
+| **Burn rate** | Vitesse de consommation du budget d'erreur | Relie une alerte à l'impact et au temps disponible avant épuisement |
+
 ## 6.1 Concevoir un dashboard utile
 
 Les principes de conception les plus utiles :
@@ -51,6 +73,23 @@ Une bonne alerte primaire est généralement **basée sur un symptôme** : erreu
 
 Les alertes SLO multi-fenêtres combinent un **burn rate** élevé sur une fenêtre courte (détection rapide d'une panne aiguë) et un burn rate modéré sur une fenêtre longue (détection d'une dégradation lente). Les seuils doivent être calculés à partir du budget et de la vitesse de consommation, puis testés sur l'historique. Exemple de logique : page si le burn rate dépasse un seuil élevé sur 5 min et 1 h ; ticket si le burn rate dépasse un seuil plus bas sur 6 h et 24 h. Les valeurs exactes dépendent du SLO et de la politique ; l'important est d'éviter les alertes qui se déclenchent sur un pic unique.
 
+```text
+Métriques / logs
+   │ scrape + évaluation (interval + for)
+   ▼
+Règle Prometheus : burn court ET burn long ET volume minimal
+   │ alerte active avec labels (service, severity, runbook_url)
+   ▼
+Alertmanager
+   ├─ group_by : regrouper par (alertname, service)
+   ├─ inhibit  : ServiceDown masque les symptômes du même service
+   ├─ silence  : dérogation tracée, bornée dans le temps
+   └─ route    : severity=page → astreinte ; ticket → file opérationnelle
+   │
+   ▼
+Humain réveillé → runbook + dashboard filtré → action → résolution
+```
+
 ```yaml
 route:
   receiver: default
@@ -69,6 +108,8 @@ inhibit_rules:
     target_matchers: [severity=~"page|ticket"]
     equal: [service]
 ```
+
+**Lecture pas à pas de la configuration** : la route racine pose un receveur par défaut et un groupement par `alertname` et `service` ; `group_wait: 30s` laisse le temps à une alarme voisine de rejoindre le lot ; `group_interval: 5m` régit les lots suivants ; `repeat_interval: 4h` rappelle une alerte toujours active. Les routes enfants testent d'abord `severity="page"` puis `severity="ticket"` ; `continue: false` arrête l'évaluation dès qu'une route correspond. L'inhibition masque toute cible `page` ou `ticket` lorsque `ServiceDown` est active pour le même `service` : le label doit exister des deux côtés, sinon la règle ne s'applique pas. Testez cette configuration avec `amtool` et un webhook avant de la déployer.
 
 Les champs `group_wait`, `group_interval` et `repeat_interval` contrôlent le bruit et le rappel. Un `repeat_interval` court fatigue ; trop long, il laisse une panne sans rappel. Les **silences** doivent avoir une durée, un auteur, un motif et une date de fin ; un silence permanent est une alerte supprimée que personne n'a assumée. Les **inhibitions** évitent les tempêtes d'alertes en aval ; attention à ne pas masquer une panne réelle avec une règle trop large.
 
@@ -137,6 +178,8 @@ La passation est un artefact court et daté : incidents ouverts, silences actifs
 
 Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.
 
+> **En production — hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
+
 ## 6.4 TP 6 — Règles d'alerte et simulation d'astreinte
 
 **Objectif** : simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.
@@ -188,6 +231,8 @@ for w, ratio in windows.items():
     print(f"fenetre={w} ratio={ratio:.4f} burn={burn:.1f} action={action}")
 ```
 
+**Lecture pas à pas du script** : la liste `alerts` contient les alertes brutes, avec plusieurs instances pour le même service ; `down_services` identifie les services en panne ; la boucle retire les alertes symptomatiques de ces services et les place dans `inhibited` ; `groups` regroupe les alertes restantes par `(name, service)` ; la notification choisit le canal selon la sévérité maximale du groupe. La seconde partie calcule `burn = ratio / (1 - slo_target)` et compare des fenêtres de tailles différentes : un ratio faible sur 24 h ne déclenche pas de page même s'il paraît alarmant. Modifiez le `group_by` ou la règle d'inhibition et observez le nombre de notifications.
+
 **Travail demandé** :
 
 1. Expliquez pourquoi trois instances de `HighErrorRate` pour `api` produisent une seule notification, et pourquoi `HighLatency`/`api` est inhibée.
@@ -197,6 +242,8 @@ for w, ratio in windows.items():
 5. Calculez les seuils de page et de ticket pour un SLO de 99,95 % sur 30 jours et discutez du compromis entre détection rapide et faux positifs.
 
 **Résultat attendu** : `groupes=[('DiskWillFillIn4Hours', 'node', 1), ('HighLatency', 'search', 1), ('ServiceDown', 'api', 1)]`, `inhibees=4 actives=3`, notifications : `#oncall-pages HighLatency/search instances=1`, `#oncall-pages ServiceDown/api instances=1`, `#ops-tickets DiskWillFillIn4Hours/node instances=1`. Les trois alertes `HighErrorRate` et l'alerte `HighLatency` du service `api` sont inhibées par `ServiceDown` ; seule la cause racine est notifiée. Burn rates : `5m=32.0 action=page`, `1h=21.0 action=page`, `6h=4.2 action=none`, `24h=2.1 action=none` (selon les seuils de l'exemple). Cet exercice montre qu'une fenêtre courte déclenche la page tandis qu'une fenêtre longue ne suffit pas à elle seule.
+
+> **Erreur de débutant** : croire qu'une alerte est bonne parce qu'elle se déclenche souvent, ou qu'un dashboard est bon parce qu'il contient beaucoup de panneaux. Mesurez la part d'alertes actionnables, le nombre de pages par astreinte et le temps pour répondre à la question « quel parcours est touché ? » sur le dashboard.
 
 ### Dépannage
 

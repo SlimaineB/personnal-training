@@ -11,6 +11,49 @@
 
 ## 8.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Modèle de menace | Inventaire des actifs, attaquants, accès et scénarios redoutés | Sans lui, on durcit au hasard et on oublie l'insider ou la baie |
+| Actif / surface d'attaque | Ce qu'on protège / tous les points d'entrée exploitables | Un port de management oublié annule le durcissement du chemin critique |
+| Frontière de confiance | Séparation entre zones de niveaux de sécurité différents | Détermine où authentifier, journaliser et filtrer |
+| Moindre privilège | Chaque processus n'a que les droits strictement nécessaires | Un service compromis ne doit pas devenir root sur tout l'hôte |
+| Capabilities | Droits Linux granulaires (au lieu d'être root) | Permet d'ouvrir un port ou une NIC sans donner tous les pouvoirs |
+| seccomp | Filtre des appels système autorisés | Réduit la surface d'exploitation du kernel par l'application |
+| AppArmor / SELinux | Contrôle d'accès obligatoire par profil | Limite ce qu'un processus peut lire/écrire même s'il est compromis |
+| Namespaces / cgroups | Isolation des vues système (réseau, PID) / limites CPU et mémoire | Sépare les environnements et empêche un processus d'écraser le chemin critique |
+| IOMMU / VFIO | Traduction DMA et accès utilisateur contrôlé au périphérique | Indispensable quand une application pilote la NIC en espace utilisateur |
+| mTLS | TLS où client et serveur présentent chacun un certificat | Authentifie les sessions de trading et empêche l'usurpation d'un pair |
+| Coffre / rotation | Stockage chiffré des secrets / changement périodique des clés | Un secret en variable d'environnement ou dans une image est un incident |
+| Kill switch | Arrêt contrôlé et indépendant des ordres | Limite la perte quand l'application ou le risque dysfonctionne |
+| SBOM / provenance | Inventaire des composants et preuve de leur origine | Un pilote, une dépendance ou une image non tracée est une zone d'ombre |
+| Fail-closed | En cas de doute, refuser l'opération plutôt que l'autoriser | Pour les ordres, le mode par défaut d'un contrôle de risque est le refus |
+
+### Schéma : zones, actifs et contrôles
+
+```text
+Internet / exchange
+   |  mTLS, filtres, rate limit
+   v
+zone DMZ (passerelles, market data)  --[firewall/VLAN]-->  zone exécution (coeur critique)
+                                                             |- NIC/VF + IOMMU
+                                                             |- app non-root + seccomp + LSM
+                                                             |- risk gateway + kill switch
+                                                             +- journaux signés/chiffrés
+zone management (accès restreint, bastion, coffre de secrets)
+   ^
+   |  aucun accès direct depuis la zone exécution ; flux contrôlés et journalisés
+```
+
+> **En production / hedge fund** — La sécurité d'une salle de marché se prouve par le contrôle des accès physiques, la séparation des réseaux, des identités par session et des secrets tournants dans un coffre. Les journaux d'audit sont horodatés, intégrés en clair dans une source de temps commune et protégés contre la modification. Le kill switch et la procédure d'arrêt doivent fonctionner même si l'application principale ou le plan de management est indisponible.
+>
+> **Erreur de débutant** — Lancer l'application en root avec accès à la NIC « parce que DPDK l'exige », stocker les mots de passe FIX en variable d'environnement, ou désactiver le pare-feu et l'IOMMU pour gagner quelques microsecondes sans compensation. Un bypass qui contourne les contrôles est une régression de sécurité, pas une optimisation.
+>
+> **À savoir expliquer** — Comment construire un modèle de menace pour un flux tick-to-trade, pourquoi le moindre privilège et l'IOMMU restent nécessaires avec le bypass, comment mTLS et la rotation protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi quelles traces conserver pour enquêter après un incident sans exposer les secrets.
+
 La sécurité d'un système de trading ne se résume pas à un firewall. Le modèle de menace inclut l'accès physique à la baie, le vol de credentials, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Chaque actif a une valeur et chaque chemin a un coût. L'objectif est de réduire le risque **sans créer un chemin critique plus lent ou plus fragile**.
 
 L'**isolation** repose sur plusieurs couches : machines ou VMs dédiées, namespaces réseau, utilisateurs non privilégiés, capabilities minimales, seccomp/AppArmor/SELinux, IOMMU pour le VFIO, réseaux et VLAN dédiés, ACL, mTLS. Le kernel bypass ne doit pas contourner ces contrôles : une application DPDK qui accède à la NIC en root et ignore le firewall est un risque majeur. Documentez les exceptions et compensez par une isolation réseau et un contrôle d'accès strict.
@@ -234,6 +277,21 @@ Le chiffre `residuel_estime=27.7` n'est pas une mesure de sécurité : il sert �
 ### Vérification après durcissement
 
 Après chaque vague, rejouez le TP de latence et le test de charge : vérifiez que le p99 n'a pas dérivé, que les drops sont restés nuls, que le timestamping fonctionne, que les sessions se rétablissent et que les journaux arrivent. Contrôlez aussi que les contrôles sont réellement actifs : `getpcaps` sur le processus, `systemd-analyze security`, lecture des politiques seccomp/AppArmor, `ls` des secrets absents de l'environnement (`/proc/<pid>/environ`), test de connexion interdite entre zones, vérification de l'IOMMU et des groupes VFIO. Conservez les preuves avec la version du binaire et de la configuration.
+
+### Lecture pas à pas de l'atelier 8
+
+| Étape / contrôle | Ce qu'il vérifie | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Identité et privilèges | Utilisateur du service, capabilities, accès root | Constat si root ou capabilities excessives | Un service « non-root » qui peut `sudo` ou ouvrir `/dev/mem` reste privilégié |
+| Isolation kernel | Namespaces, seccomp, LSM, cgroups | Profils actifs et limites cohérentes | Vérifier la configuration déclarée sans vérifier le processus réellement lancé |
+| IOMMU / VFIO | Groupes IOMMU, accès périphérique, DMA | IOMMU actif et liaison correcte | Désactiver IOMMU pour gagner quelques µs sans mesure ni compensation |
+| Réseau et frontières | VLAN, ACL, ports de management, plan séparé | Aucun management exposé sur le réseau critique | Un firewall sur le management ne protège pas le bypass s'il contourne la pile kernel |
+| Secrets | Emplacement, chiffrement, rotation, accès | Secrets dans un coffre, durée de vie bornée | Secrets dans l'image, le dépôt, l'environnement lisible ou les logs |
+| Sessions et journaux | mTLS, identité par session, audit, rétention | Traçabilité et accès restreint | Journaliser la charge utile des ordres sans chiffrement |
+| Kill switch | Indépendance, test réel, procédure | Arrêt contrôlé même si l'app principale est HS | Kill switch qui dépend du même processus ou des mêmes credentials |
+| Script d'audit | Agrège et trie les constats | `sept constats`, dont root, IOMMU, secrets et kill switch en haute | Le script est un point de départ, pas une certification |
+
+Après l'atelier, transformez chaque constat en action : responsable, échéance, test de vérification et impact sur le budget de latence. Un durcissement qui ajoute un saut doit être mesuré ; un contrôle qui ne peut pas être testé en panne ne peut pas être considéré comme acquis.
 
 ### Dépannage
 

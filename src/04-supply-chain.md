@@ -13,6 +13,33 @@
 
 ## 5.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 4, images/registres, hachage et signatures, format JSON/JSON-LD de base, CI/CD et déploiement Kubernetes. Savoir lire un manifeste et faire un `docker inspect`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Chaîne d'approvisionnement (supply chain)** | Ensemble des étapes et composants qui produisent un artefact : source, dépendances, build, registre, déploiement | Une image signée peut contenir une dépendance compromise dès l'origine |
+> | **SBOM** | Inventaire machine-lisible des composants, versions, licences et relations (SPDX, CycloneDX) | Un SBOM non corrélé à l'artefact déployé n'est pas une preuve ; il n'indique pas l'exploitabilité |
+> | **SPDX / CycloneDX** | Deux formats usuels de SBOM | Formats riches mais hétérogènes : normalisez la génération et la conservation |
+> | **VEX** | Document décrivant le statut d'une vulnérabilité pour un produit : `not_affected`, `affected`, `fixed`, `under_investigation` | Un VEX est une affirmation justifiée et signée, pas une suppression silencieuse de CVE |
+> | **Provenance** | Description vérifiable de l'origine d'un artefact (source, builder, entrées, workflow) | Un champ de métadonnées non signé n'est pas une provenance fiable |
+> | **Attestation** | Déclaration signée liant un artefact (souvent par digest) à une propriété ou un processus | Vérifiez le digest, l'identité du signataire et le contenu de l'attestation |
+> | **SLSA** | Niveaux de garantie sur l'intégrité du build et la provenance | SLSA ne garantit pas que le code est sûr, seulement comment il a été produit |
+> | **in-toto** | Cadre et format d'attestations de chaîne de build | Les étapes doivent être définies et vérifiées de bout en bout |
+> | **Sigstore / Cosign** | Signature et vérification d'artefacts OCI, souvent keyless via Fulcio et Rekor | Une signature vérifie l'identité et l'intégrité, pas l'absence de malware |
+> | **Fulcio / Rekor** | Autorité de certification éphémère liée à OIDC / journal de transparence | Certificat court : vérifiez l'identité OIDC, l'émetteur et l'époque de signature |
+> | **Keyless signing** | Signature avec certificat éphémère issu d'une identité OIDC, preuve publiée dans Rekor | Ne confondez pas « signature présente » et « signée par le bon workflow » |
+> | **Digest vs tag** | Le digest identifie le contenu ; le tag est une étiquette mutable | Déployer par tag laisse une fenêtre de substitution |
+> | **Registre de confiance** | Registre autorisé, authentifié, avec immutabilité, scan et rétention | Un miroir interne ou un cache non maîtrisé peut réintroduire un artefact | 
+> | **Admission** | Politique qui vérifie signature, provenance, registre et digest avant exécution | Une vérification faite seulement en CI peut être contournée par un déploiement direct |
+> | **Révocation** | Retirer la confiance à un artefact, une identité ou une signature | Sans liste de révocation/rotation, un artefact compromis reste accepté |
+> | **Confusion de dépendances** | Un nom interne résolu depuis un registre public | Vérifiez registre, scope, mainteneur et lockfile |
+>
+> **Analogie de départ** : un colis scellé (digest) accompagné d'une liste de contenu (SBOM), d'un bordereau de fabrication signé (provenance/attestation) et d'un sceau d'identité (signature). Le VEX est la notice « ce défaut ne concerne pas ce modèle, voici pourquoi ». Le registre est le bureau de poste ; l'admission est le contrôle à la porte de l'usine.
+>
+> **Chaîne de vérification pas à pas** : 1) l'artefact est-il identifié par digest ? 2) le SBOM correspond-il à ce digest ? 3) la provenance cite-t-il le bon dépôt, commit, workflow et builder ? 4) l'attestation est-elle signée par l'identité attendue ? 5) le registre est-il autorisé et le tag immuable ? 6) l'admission vérifie-t-elle tout cela à chaque déploiement ? 7) comment révoque-t-on un artefact compromis ?
+
 La **supply chain** logicielle est l'ensemble des composants et des étapes qui produisent un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. Une **SBOM** (*Software Bill of Materials*) est l'inventaire des composants d'un artefact, avec leurs versions et leurs relations ; elle permet de savoir si une nouvelle vulnérabilité concerne un produit, mais elle ne dit pas si cette vulnérabilité est exploitable dans votre contexte. Le **VEX** documente précisément le statut d'une vulnérabilité (affectée, non affectée, sous analyse) et les justifications.
 
 La **provenance** (SLSA, in-toto) décrit comment un artefact a été construit : dépôt, commit, workflow, builder, entrées et sorties. Une **signature** (Sigstore/cosign) lie un artefact à une identité et à un contenu ; un journal de transparence permet de vérifier la publication. Le **digest** (hash) identifie le contenu exact, contrairement à un tag mutable. La confiance doit être une décision explicite : quels registres sont autorisés, quelles identités peuvent signer, quelles politiques d'admission vérifient signatures et provenance, et comment révoquer un artefact compromis.

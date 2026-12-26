@@ -11,6 +11,41 @@
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire un débit en Mpps ou Gbit/s et distinguer une interruption d'une boucle de polling ; aucune connaissance de DPDK n'est supposée.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Kernel bypass | Traiter les paquets en espace utilisateur sans traverser la pile réseau du kernel | Supprime interruptions, copies et réveils qui dominent le p99 |
+| Poll mode | Le cœur demande en boucle « un paquet est-il prêt ? » au lieu d'attendre une IRQ | Latence plus prévisible, mais un cœur est dédié et consomme en permanence |
+| DPDK | Bibliothèque de pilotes et de gestion mémoire en espace utilisateur | Très haut débit par cœur, mais l'application gère tout le cycle de vie |
+| AF_XDP | Socket kernel exposant des rings de paquets à l'utilisateur, avec un pilote compatible | Bon compromis performance/intégration, à condition de vérifier le support |
+| XDP | Point d'exécution eBPF très tôt dans la réception, avant la pile TCP/IP | Filtre ou redirige à coût minimal sans quitter le kernel |
+| RDMA / RoCE | Accès direct à la mémoire d'une autre machine via la carte réseau | Latence et CPU très faibles, mais configuration PFC/ECN et exploitation complexes |
+| Onload | Pile TCP/IP en espace utilisateur compatible avec les sockets standard | Accélère une application existante, mais ajoute une couche propriétaire à diagnostiquer |
+| Hugepages | Pages mémoire de 2 Mo ou 1 Go au lieu de 4 Ko | Moins de défauts de page et de TLB misses pour les rings et mempools |
+| VFIO / IOMMU | Accès utilisateur contrôlé à un périphérique PCIe, traductions DMA isolées | Indispensable pour la sécurité ; une mauvaise configuration ajoute latence ou panne |
+| Mempool / batch | Réserve de paquets préalloués et traitement par lots de N paquets | Évite les allocations en chemin chaud ; un lot trop grand ajoute de la latence |
+| Backpressure | Le producteur ralentit ou perd des paquets quand le consommateur ne suit plus | Un bypass sans politique de perte peut échouer silencieusement |
+
+### Schéma : deux chemins pour le même paquet
+
+```text
+chemin kernel (contrôle, simplicité)          chemin bypass (latence, débit)
+NIC -> DMA -> ring -> IRQ/NAPI                NIC -> DMA -> ring -> application
+  -> softirq -> IP/UDP/TCP -> socket            -> poll -> batch -> décision
+  -> réveil -> application                    (aucun routage/pare-feu kernel)
+        |                                             |
+        +---- copies, ordonnanceur, files ----+      +--- cœurs isolés, hugepages, NUMA
+```
+
+> **En production / hedge fund** — Le bypass se justifie par un budget de latence chiffré, pas par la mode. En pratique, on garde un plan de management et de supervision sur le kernel, on consacre des cœurs isolés au poll mode, on épingle la NIC et la mémoire sur le même nœud NUMA, et on versionne pilotes, firmwares, hugepages et paramètres de ring. Toute modification se valide sous charge avec mesure des drops et du p99.
+>
+> **Erreur de débutant** — Croire que DPDK ou AF_XDP est « automatiquement plus rapide », puis oublier le ring trop petit, les hugepages non montées, le CPU sur un mauvais nœud NUMA ou l'absence de compteurs applicatifs. On obtient un système rapide en moyenne et aveugle en cas d'incident.
+>
+> **À savoir expliquer** — La différence entre **AF_XDP** (reste intégré au kernel via un socket et des rings), **DPDK** (pilote poll-mode entièrement en espace utilisateur), **RDMA** (accès mémoire distant) et **Onload** (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.
+
 Le **kernel bypass** consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.
 
 Les grandes familles :
@@ -157,6 +192,18 @@ for name, cycles_per_packet in profiles.items():
 5. Pourquoi un benchmark DPDK en laboratoire peut-il ne pas se reproduire en production ? Listez trois différences.
 
 **Résultat attendu** : `kernel: pps_par_coeur=2.67M coeurs_necessaires=6 utilisation=65.6%`, `af_xdp: pps_par_coeur=9.14M coeurs_necessaires=2 utilisation=19.1%`, `dpdk: pps_par_coeur=17.78M coeurs_necessaires=1 utilisation=9.8%`. Ces chiffres sont théoriques ; la capacité réelle dépend du paquet, du batch, de la mémoire et de la NIC.
+
+### Lecture pas à pas du TP 4 et des calculs de capacité
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Taille réelle du paquet | Additionne en-têtes L1/L2/L3/L4, charge utile et éventuel overhead d'encapsulation | Base du calcul en octets, pas en « taille de message » | Oublier l'overhead Ethernet/VLAN/VXLAN ou compter deux fois le FCS |
+| `pps_par_coeur` | Divise le débit cible par le nombre de cœurs disponibles | Profil kernel : `2.67M` pps/cœur | Capacité mesurée sur un CPU différent ou avec un batch irréaliste |
+| `coeurs_necessaires` | Arrondit au supérieur le débit total divisé par la capacité par cœur | Kernel : `6`, AF_XDP : `2`, DPDK : `1` | Ne pas compter les cœurs de management, IRQ et supervision |
+| `utilisation` | Compare le débit demandé à la capacité installée | Kernel : `65.6 %`, AF_XDP : `19.1 %`, DPDK : `9.8 %` | 100 % d'utilisation n'est jamais une capacité sûre : pas de marge pour un pic |
+| Lecture du résultat | Identifie le profil qui respecte le budget avec marge | Les trois profils sont théoriquement possibles ici ; le coût et la complexité départagent | Un modèle linéaire ignore les drops, le PCIe, la mémoire et la variance |
+
+Dans le TP 4, chaque chiffre doit être accompagné de son hypothèse (`Mpps/cœur`, taille de paquet, nombre de cœurs, batch). Refaites le calcul avec une taille de paquet plus petite et un taux de rafale plus élevé : si le nombre de cœurs nécessaire bondit, la conclusion « DPDK suffit avec un cœur » n'est vraie que pour le scénario testé. Un profil sans marge de cœurs ou sans plan de supervision n'est pas prêt pour la production.
 
 ### Dépannage
 

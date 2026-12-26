@@ -11,6 +11,47 @@
 
 ## 9.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 8, savoir calculer une moyenne, un percentile et un ratio ; les notions de file d'attente et de charge sont introduites ici.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Charge ouverte | Le générateur envoie à cadence imposée même si le système ralentit | Révèle la vraie latence de queue sous le débit cible |
+| Charge fermée | Chaque client attend sa réponse avant d'envoyer la suivante | Sous-estime la latence quand le système sature, car le débit chute |
+| Warmup | Période de montée en charge avant de mesurer | JIT, caches, connexions et tables se stabilisent ; sinon le début fausse les stats |
+| Soak / durée | Maintien de la charge pendant minutes ou heures | Révèle fuites, dérives, saturation de rings ou de disque |
+| Run-to-run | Écart entre plusieurs exécutions identiques | Un gain de 5 µs est du bruit si la variance entre runs est de 20 µs |
+| Queue / rho (ρ) | Utilisation moyenne du serveur (`λ × service`) | À ρ proche de 1, l'attente explose de façon non linéaire |
+| M/M/1 | Modèle file d'attente simple pour estimer l'ordre de grandeur | Donne une intuition de la marge, pas une preuve sur votre trafic |
+| Coordinated omission | Oublier les requêtes qui auraient dû partir pendant une pause | Fausse le p99 en supprimant précisément les pires latences |
+| Histogramme / HdrHistogram | Distribution compressée avec percentiles précis | Une moyenne cache la queue ; le p99/p999 décide du risque |
+| Saturation | Le système n'arrive plus à absorber la charge | Le comportement doit être connu avant la panne : rejet contrôlé, pas effondrement |
+| Point de rupture | Charge où la latence ou les erreurs deviennent inacceptables | Sert à fixer une limite d'exploitation et des alertes |
+| Capacité sûre | Charge maximale respectant le budget avec une marge | C'est la valeur à publier et à réserver, pas le maximum mesuré |
+| Marge | Écart entre charge normale, capacité sûre et point de rupture | Absorbe pics, pertes de redondance et dérives de trafic |
+| CI / intervalle de confiance | Fourchette d'incertitude sur une mesure | Évite de conclure sur une différence non significative |
+
+### Schéma : charge ouverte, charge fermée et coordinated omission
+
+```text
+charge ouverte :  émissions planifiées t=0, 1, 2, 3 ms  (même si t=1 ms répond à 5 ms)
+                  latence = réponse - émission planifiée  <-- inclut l'attente
+
+charge fermée :   t=0 -> requête -> réponse à 5 ms -> requête suivante à 5 ms
+                  le débit baisse quand la latence monte : biais optimiste
+
+coordinated omission : pause de 100 ms
+   planifié : | | | | | | | | ... (requêtes non envoyées)
+   mesuré   : |               |   <- on ne compte que la requête réellement partie
+```
+
+> **En production / hedge fund** — Un chiffre de capacité n'est publiable qu'avec son protocole : charge ouverte, mélange de messages, durée, warmup, version du code/kernel/firmware, topologie, ressources et intervalle de confiance. On réserve une marge pour absorber une panne de redondance ou un pic de volatilité, et on teste la saturation pour vérifier que les rejets sont propres et tracés.
+>
+> **Erreur de débutant** — Faire tourner un générateur en boucle fermée, mesurer 30 secondes sans warmup, ne regarder que la moyenne, ou comparer deux runs sans contrôle de variance. Le générateur peut lui-même être le goulot d'étranglement : mesurez son CPU et ses drops.
+>
+> **À savoir expliquer** — Pourquoi la charge ouverte est nécessaire pour mesurer la latence sous débit imposé, comment le coordinated omission déforme le p99, pourquoi le point de rupture n'est pas la capacité sûre, et comment une marge se justifie par le risque et les incidents. Sachez dire ce que ρ représente et pourquoi l'attente diverge quand ρ approche 1.
+
 Un benchmark de latence répond à une question précise : « à quelle charge, avec quel trafic, sur quelle topologie, quel p99 et quel taux d'erreur ? ». Sans ces paramètres, un chiffre est un slogan. La **charge ouverte** envoie des requêtes à un rythme indépendant du temps de réponse ; la **charge fermée** attend la réponse avant d'envoyer la suivante. La charge fermée sous-estime la latence quand le système ralentit, car elle réduit naturellement le débit. Utilisez une charge ouverte pour mesurer la latence sous débit imposé.
 
 Le **coordinated omission** est le biais qui consiste à ne pas mesurer les requêtes qui auraient dû être envoyées pendant une pause. Si le générateur attend, il rate les pires latences. Corrigez avec des timestamps d'émission planifiés et un histogramme qui inclut l'attente. Les benchmarks doivent aussi inclure le **warmup** (JIT, caches, connexions), une **durée suffisante** (minutes à heures), des **périodes de repos**, et une mesure des ressources (CPU, mémoire, réseau, drops).
@@ -207,6 +248,21 @@ Avec une file finie, le séjour moyen reste borné mais la perte augmente avec l
 6. **Restaurer et conclure** : revenir à la configuration nominale, vérifier la baseline, consigner les courbes, la capacité sûre retenue, la marge et les limites.
 
 Le critère d'arrêt doit être **automatique** ou déclenché par un opérateur désigné, pas laissé à l'appréciation en temps réel. Un test de saturation qui se termine par un effondrement non maîtrisé n'est pas un test réussi : c'est un incident. Le bon résultat est une courbe de dégradation connue, avec un point de rupture identifié et un comportement prévisible avant et après.
+
+### Lecture pas à pas du TP 6 et du protocole de benchmark
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `lambda` et `mu` | Convertit la charge et le temps de service en événements par seconde | Débit cible et capacité de service cohérents | Mélanger µs et s, ou oublier que `mu` dépend de la charge |
+| `rho = lambda / mu` | Calcule le taux d'utilisation | `rho=0.50` à `0.95` dans le jeu fourni | Un ρ proche de 1 n'est pas tenable sans file et sans perte |
+| `Wq` / p99 | Estime l'attente de queue et son percentile | p99 de `46.9 µs` à `546.5 µs` selon ρ | Le modèle M/M/1 suppose des arrivées et services exponentielles |
+| Seuil / verdict | Compare au budget | `OK` jusqu'à `0.80`, `DEPASSEMENT` à `0.90` et `0.95` | Le verdict du modèle ne remplace pas une mesure sur le trafic réel |
+| Warmup | Monte en charge avant de collecter | Caches/JIT stabilisés, pas de biais de démarrage | Commencer à mesurer dès la première requête |
+| Charge ouverte | Émet selon un calendrier planifié | Latence calculée depuis l'heure d'émission prévue | Générer la requête suivante après la réponse (boucle fermée) |
+| Collecte des ressources | CPU, mémoire, drops NIC, files, erreurs | Le générateur n'est pas le goulot d'étranglement | Oublier de mesurer le générateur lui-même |
+| Répétition / CI | Plusieurs runs avec variance et intervalle de confiance | Décision robuste au bruit | Conclure sur un seul run ou sur une différence de 5 µs sans variance |
+
+Pour le TP 6, retrouvez le point de rupture en augmentant ρ puis en vérifiant que la tendance du modèle est confirmée par une mesure réelle. La capacité sûre se choisit avec une marge : si `rho=0.80` est `OK` dans le modèle, votre limite d'exploitation doit encore tenir compte d'un pic de volatilité, d'une perte de redondance et de la variance entre runs. Documentez le protocole complet avec chaque résultat.
 
 ### Dépannage
 

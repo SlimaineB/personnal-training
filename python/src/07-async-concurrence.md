@@ -12,6 +12,50 @@
 
 ## 7.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 6 ; savoir écrire une fonction, utiliser une exception, comprendre ce qu'est un appel réseau ou une lecture de fichier et pourquoi une opération peut « attendre ». Aucune expérience préalable d'asyncio n'est requise, mais il faut accepter de raisonner en termes de tâches qui se suspendent et reprennent plus tard.
+
+Vocabulaire à fixer avant d'écrire `async def` :
+
+- **Concurrence / parallélisme** : la concurrence fait progresser plusieurs opérations dans la même période en alternant leur exécution ; le parallélisme les exécute réellement en même temps sur plusieurs cœurs. `asyncio` organise la concurrence des attentes I/O sur un seul thread.
+- **I/O-bound / CPU-bound** : une charge I/O-bound passe l'essentiel de son temps à attendre (réseau, disque, base) ; une charge CPU-bound consomme le processeur (calcul, chiffrement, parsing lourd). Le choix du modèle d'exécution dépend de cette distinction.
+- **GIL** : verrou global de l'interpréteur CPython qui empêche deux threads d'exécuter simultanément du bytecode Python. Les threads restent utiles pour les I/O (le GIL est relâché pendant certains appels bloquants), mais pas pour paralléliser du calcul Python pur.
+- **Coroutine** : objet créé par l'appel d'une fonction `async def` ; il ne démarre pas tant qu'il n'est pas `await`é, planifié dans un `Task`, ou passé à `asyncio.run`. Un `await` est un point de suspension où la coroutine rend la main à la boucle.
+- **Boucle d'événements / `Task` / `Future`** : la boucle exécute les tâches prêtes et attend les événements (sockets, timers, files). Un `Task` emballe une coroutine et suit son exécution ; un `Future` représente un résultat qui arrivera plus tard. Une tâche non conservée et non attendue peut être ramassée par le GC et son exception perdue.
+- **`asyncio.run` / `gather`** : `run` crée et ferme la boucle pour le programme principal ; `gather` lance plusieurs awaitables et attend leur ensemble. Avec `return_exceptions=True`, il retourne aussi les exceptions comme résultats ; avec `False`, il propage la première mais n'annule pas automatiquement les autres.
+- **Annulation coopérative** : `task.cancel()` demande l'injection d'`asyncio.CancelledError` au prochain `await`. La coroutine doit nettoyer dans `finally` puis **relancer** l'annulation ; une boucle sans `await` n'est pas interruptible immédiatement. `CancelledError` hérite de `BaseException`, donc `except Exception` ne l'attrape pas.
+- **Timeout / deadline** : `asyncio.wait_for(coro, timeout)` annule l'opération si elle dépasse le délai. Une deadline est une échéance absolue propagée aux tentatives suivantes, à distinguer d'un timeout neuf accordé à chaque essai.
+- **Sémaphore / file bornée / backpressure** : le sémaphore limite le nombre d'opérations simultanées ; une file bornée fait attendre le producteur quand le tampon est plein ; la backpressure est ce mécanisme qui ralentit ou refuse l'amont pour protéger l'aval. Sans borne, des milliers de tâches ou d'éléments en attente épuisent les connexions et la mémoire.
+- **Retry / backoff / jitter / idempotence** : on retente seulement une erreur transitoire (timeout, coupure, 429/5xx), avec un nombre borné de tentatives, un délai exponentiel et une part aléatoire (jitter). L'opération doit être idempotente ou porter une clé d'idempotence pour ne pas dupliquer un paiement ou une commande.
+- **Thread / processus / exécuteur** : un thread partage la mémoire et convient aux I/O bloquantes (`asyncio.to_thread`, `ThreadPoolExecutor`) ; un processus a sa propre mémoire et parallélise le CPU (`ProcessPoolExecutor`), au prix de la sérialisation des arguments et résultats.
+- **Loi de Little** : `concurrence moyenne = débit × latence moyenne`. Elle relie le nombre d'opérations en vol à la capacité et à la latence ; une limite trop basse plafonne le débit, une limite trop haute sature l'aval.
+- **Circuit breaker / bulkhead** : patrons de protection. Le disjoncteur cesse d'appeler un service qui échoue massivement, attend, puis teste à nouveau ; la cloison isole les pools de ressources pour qu'une dépendance lente n'épuise pas tout le service.
+
+**Analogie** : `asyncio` est un **serveur de restaurant seul en salle**. Il prend une commande, l'envoie en cuisine, puis pendant qu'elle mijote il va servir une autre table. Si un client lui demande de rester debout à côté de la table à regarder l'eau bouillir (`time.sleep`, appel bloquant), plus personne n'est servi. Le sémaphore est le nombre de plaques de cuisson disponibles ; la file bornée est le passe-plat limité ; le timeout est le temps maximal qu'un client accepte d'attendre avant de partir.
+
+```text
+                 asyncio event loop (1 thread)
+   ┌──────────────────────────────────────────────────────┐
+   │ tâches prêtes : [T1, T2, T3]                         │
+   │            │                                         │
+   │            ▼                                         │
+   │   exécute T1 jusqu'à un await ──▶ suspend T1         │
+   │            │                        (I/O / timer)   │
+   │            ├─▶ exécute T2 ...                        │
+   │            └─▶ exécute T3                            │
+   │                                          ▲           │
+   │   sélecteur d'événements (epoll/kqueue) ─┘           │
+   │   réveille les tâches dont l'await est prêt          │
+   └──────────────────────────────────────────────────────┘
+
+time ─────────────────────────────────────────────────────────▶
+T1  fetch → await réseau ─────────────▶ reprise → fin
+T2     fetch → await réseau ──────▶ reprise → fin
+T3         fetch → await réseau ───────────▶ timeout/annulation
+Les attentes se recouvrent ; un calcul long sans await bloque toutes les lignes.
+```
+
 La **concurrence** consiste à avoir plusieurs opérations en cours dans la même période ; le **parallélisme** consiste à les exécuter simultanément sur plusieurs cœurs. Pour les charges **I/O-bound** (attente réseau, disque, base), la concurrence asynchrone ou les threads réduisent le temps total passé à attendre. Pour les charges **CPU-bound** (calcul, chiffrement, compression, parsing lourd), les threads Python ne parallélisent pas le code Python à cause du **GIL** (verrou global de l'interpréteur) ; il faut des processus ou des bibliothèques qui libèrent le GIL (NumPy, certaines opérations C). Depuis Python 3.13, un mode sans GIL expérimental existe, mais il ne change pas la règle de conception : mesurez et choisissez selon la charge.
 
 `asyncio` utilise une **boucle d'événements** : une seule thread exécute des coroutines qui rendent la main à chaque `await` sur une opération non bloquante. Une coroutine qui appelle `time.sleep(5)`, `requests.get()` ou un calcul long **bloque toute la boucle** et empêche les autres tâches d'avancer. C'est l'erreur la plus fréquente : mélanger du code bloquant avec `async`. Pour les bibliothèques réseau, utilisez des clients asynchrones (`httpx.AsyncClient`, `aiohttp`) ; pour une opération bloquante ponctuelle, exécutez-la dans un thread (`asyncio.to_thread`) ou un exécuteur.
@@ -44,6 +88,14 @@ async def bounded(ids: list[str], limit: int) -> list[str]:
 
 print(asyncio.run(bounded(["o1", "o2", "o3"], limit=2)))
 ```
+
+**Lecture pas à pas du bloc borné.** `asyncio.run(bounded(["o1", "o2", "o3"], limit=2))` montre comment limiter des tâches et traiter un timeout :
+
+1. `semaphore = asyncio.Semaphore(limit)` : le compteur commence à 2. Chaque `async with semaphore:` en retire un jeton à l'entrée et le rend à la sortie, y compris si une exception ou une annulation survient. Au plus deux `one(...)` exécutent le corps en même temps.
+2. `async def one(order_id)` : crée une coroutine par identifiant. Le `async with semaphore` n'est exécuté que lorsque la coroutine démarre réellement, pas à sa création. `await asyncio.wait_for(fetch(order_id, 0.01), timeout=0.05)` lance `fetch`, qui dort 10 ms puis rend `ok:...` ; si le délai dépassait 50 ms, `wait_for` annulerait l'opération et lèverait un timeout.
+3. `try/except asyncio.TimeoutError` : ici, un timeout est converti en résultat `timeout:order_id` au lieu de faire échouer tout le lot. C'est un choix de contrat : un appelant peut vouloir un rapport par élément ou vouloir l'échec global. Notez qu'un timeout **n'est pas retenté** dans ce bloc minimal ; le retry est traité plus loin et relève de la politique d'erreur.
+4. `asyncio.gather(*(one(order_id) for order_id in ids))` : matérialise trois coroutines puis les lance concurremment. Comme le sémaphore est à 2, la troisième attend qu'un jeton se libère. `list(...)` collecte les résultats dans le même ordre que `ids`.
+5. **À observer** : avec `limit=1`, le temps total approche la somme des durées (environ 20 ms); avec `limit=2`, les deux premiers démarrent ensemble; avec `limit=10`, les trois démarrent. Ajoutez un `await asyncio.sleep(0.2)` dans `fetch` pour voir le timeout remplacer `ok:` par `timeout:` et vérifier que le sémaphore est bien relâché. Le `asyncio.Semaphore` ne crée pas de file d'attente visible ; les tâches attendent en interne.
 
 `async def` définit une coroutine ; elle ne s'exécute que lorsqu'elle est `await`ée ou planifiée comme tâche. `asyncio.create_task(coro)` planifie l'exécution concurrente et retourne un `Task` ; il faut le conserver et l'attendre, sinon une exception peut être perdue et la tâche peut être ramassée par le GC. `asyncio.gather` attend plusieurs awaitables et peut propager la première exception ou retourner les exceptions avec `return_exceptions=True` ; `asyncio.as_completed` permet de traiter les résultats au fur et à mesure.
 
@@ -276,6 +328,17 @@ async def main() -> None:
 
 asyncio.run(main())
 ```
+
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **Le simulateur `fetch`** : `attempts` est un `Counter` global partagé par toutes les tâches. Dans le monde réel, un compteur partagé sans protection et sans `await` entre lecture et écriture peut être modifié par une autre tâche uniquement aux points de suspension, mais ici `attempts[order_id] += 1` s'exécute sans `await` et reste atomique vis-à-vis de la boucle. Ne généralisez pas ce point : un `await` au milieu d'une lecture-modification-écriture exposerait une condition de course.
+- **`o2` échoue à la première tentative** (`ConnectionError`), `o3` dort `0.2 s` et dépasse donc le timeout de `0.05 s`, les autres réussissent après `0.005 s`. `fetch_with_retry` acquiert d'abord le sémaphore puis boucle `for attempt in range(1, 4)` : c'est la concurrence qui est limitée, pas le nombre de tentatives d'une même tâche.
+- **Timeout vs retry** : `except asyncio.TimeoutError: return None, "timeout"` sort immédiatement de la boucle. C'est conforme à l'énoncé de l'atelier mais discutable : un timeout est typiquement une erreur transitoire à retenter, avec un budget global. Le travail demandé vous fait expliciter ce choix. Notez que le sémaphore est tenu pendant tout le retry, y compris les pauses : si un service est lent, des tâches peuvent monopoliser les jetons en attendant.
+- **Retry de `o2`** : à la première tentative, `ConnectionError` est attrapée ; comme `attempt != 3`, la coroutine dort `0.001 s` puis essaie à nouveau. À la deuxième tentative, `fetch` réussit. Le résultat final compte donc `tentatives_o2=2`. Pour un backoff (travail 2), remplacez le sommeil fixe par `min(cap, base * 2 ** attempt) + random.uniform(0, jitter)` ; pour tester sans fragilité, injectez une fonction de sommeil déterministe ou un générateur de nombres aléatoires et vérifiez les bornes, pas une valeur exacte.
+- **Résultats et ordre** : `asyncio.gather` retourne les résultats dans l'ordre des coroutines fournies, même si `o3` termine plus tard. Le code trie ensuite `successes` et `failures` pour un rapport stable. Le temps total est dominé par `o3` (environ `0,05 s` au timeout), pas par la somme des durées : les attentes se chevauchent.
+- **Alternatives à observer** : remplacez le sémaphore par une `asyncio.Queue(maxsize=2)` avec un producteur qui pousse les identifiants et des consommateurs qui retirent ; quand le producteur est plus rapide que les consommateurs, `await queue.put(...)` le bloque, ce qui est la backpressure explicite. Mesurez le temps avec `limit=1`, `2`, `4` : le gain n'est pas linéaire, car le goulot se déplace vers le timeout de `o3`, la latence du service ou la limite.
+- **Piège bloquant** : si `fetch` appelle `time.sleep(0.05)` au lieu d'`await asyncio.sleep(0.05)`, la boucle entière est immobilisée pendant ce temps ; aucune autre tâche ne progresse, et les timeouts ne se déclenchent pas pendant le blocage. La correction est `await asyncio.to_thread(time.sleep, 0.05)` (ou un client véritablement asynchrone), en gardant à l'esprit que `to_thread` ne parallélise pas du CPU pur à cause du GIL et consomme un thread du pool.
+- **Gestion des tâches** : dans cet atelier, `gather` attend toutes les tâches avant de rendre la main. Dans un service, si une tâche échoue et que vous voulez arrêter les autres, conservez les références, annulez-les dans un `finally`, puis attendez-les en absorbant `CancelledError` après nettoyage. `asyncio.TaskGroup` (Python 3.11+) fait cette annulation structurée et regroupe les erreurs dans un `ExceptionGroup`.
 
 **Travail demandé** :
 

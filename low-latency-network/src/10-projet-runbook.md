@@ -11,6 +11,48 @@
 
 ## 10.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 9, savoir rédiger une procédure vérifiable et lire un tableau de bord ; les notions d'exploitation et d'incident sont définies ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Dossier de conception | Document versionné décrivant chemin critique, flux, budgets, dépendances et modes de panne | Permet de challenger et de maintenir le système sans dépendre d'une personne |
+| ADR | Courte décision d'architecture avec contexte, options, choix et conséquences | Garde la trace des arbitrages (bypass, colocation, PTP) et de leur date |
+| Runbook | Procédure exploitable : prérequis, démarrage, diagnostic, bascule, rollback, escalade | Transforme la connaissance en geste exécutable sous stress |
+| SLI / SLO / SLA | Indicateur mesuré / objectif interne / engagement externe | Un budget de latence sans SLI mesuré est une opinion |
+| Budget d'erreur | Part d'indisponibilité ou de dépassement tolérée sur une période | Arbitre la vitesse de changement et déclenche les gels de déploiement |
+| Burn rate | Vitesse de consommation du budget d'erreur | Alerte avant que le SLO soit durablement violé |
+| Sévérité / incident commander | Niveau d'impact / personne qui coordonne la réponse | Évite la panique et les actions contradictoires en salle de marché |
+| RTO / RPO | Temps de reprise cible / perte de données acceptée | Fixe les attentes vis-à-vis de la redondance et des sauvegardes |
+| Rollback / roll-forward | Revenir à l'état précédent / corriger en avançant | Le rollback doit être testé ; le roll-forward suppose une migration maîtrisée |
+| Canary / shadow | Déployer sur une petite fraction / recevoir le trafic sans agir | Réduit le risque de changement sans mettre tout le chemin critique en danger |
+| Cutover / go-no-go | Moment de bascule vers la nouvelle version / revue formelle d'autorisation | Point irréversible : exige preuves, critères et responsable nommé |
+| Post-mortem | Analyse sans blâme des causes, de la détection et des actions | Améliore le système ; doit produire des actions datées et vérifiables |
+| TCO | Coût total : matériel, baie, énergie, licences, réseau, exploitation | Un gain de 2 µs peut coûter très cher en exploitation et en complexité |
+| Preuve d'acceptation | Mesure ou test reproductible qui autorise la mise en production | Un projet sans preuve de rollback n'est pas prêt pour la production |
+
+### Schéma : preuves, mise en production et incident
+
+```text
+conception -> preuves (p99, drops, PTP, bascule, sécurité, rollback)
+      |                         |
+      +-------> revue go/no-go -+--> cutover/canary --> exploitation
+                                                       |
+                                             alerte SLO / burn rate
+                                                       |
+                                             incident -> diagnostic
+                                             -> bascule/rollback/kill switch
+                                                       |
+                                                post-mortem -> actions
+```
+
+> **En production / hedge fund** — Le runbook est un artefact testé : on organise des exercices de panne (perte de PTP, de NIC, de switch, d'un flux multicast, d'un risque), on chronomètre la détection et la décision, et on met à jour les commandes et les contacts. En salle de marché, la communication vers le desk et la direction fait partie de l'incident ; chaque action est horodatée dans une chronologie commune.
+>
+> **Erreur de débutant** — Écrire un runbook une fois et ne jamais le relire, ou valider un go-live sur un seul p99 sans test de rollback ni de bascule. Un script « vert » ne remplace ni une revue humaine, ni une preuve de restauration.
+>
+> **À savoir expliquer** — Comment un SLI alimente un SLO, ce que signifie brûler son budget d'erreur, pourquoi on distingue rollback et roll-forward, et ce que contient un dossier de conception exploitable. Expliquez aussi le rôle de l'incident commander, du RTO/RPO et du post-mortem sans blâme.
+
 Un projet de réseau à faible latence ne se termine pas avec un benchmark. Il se termine avec un **système exploitable** : une architecture documentée, des métriques, des alertes, des procédures de basculement, un plan de capacité, une revue de sécurité et une preuve de rollback. Le runbook est le contrat opérationnel : il doit permettre à une personne de garde de comprendre l'état du système, de diagnostiquer un incident et de revenir à un état sain sans improviser.
 
 Le **dossier de conception** décrit le chemin critique, les flux, les composants, les budgets, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les adresses/ports, les VLAN, les sessions, les horloges, les files, les cœurs, la NUMA, les limites et les procédures. Il doit être versionné avec le code et mis à jour à chaque changement.
@@ -244,6 +286,21 @@ Un incident d'une heure à 80 000 erreurs consomme 160 % du budget journalier au
 Une validation de runbook se fait par **simulation** : un binôme joue l'incident, un autre observe sans aider. Scénarios recommandés : perte du grandmaster PTP, saturation d'un cœur par les IRQ, rafale de market data avec drops, perte de session FIX, basculement de switch, disque de capture plein, secret expiré, et compromission suspectée d'un hôte. Pour chaque scénario, mesurez le temps de détection, le temps de qualification, le temps d'action, le temps de retour à la normale et le nombre d'étapes non documentées ou ambiguës. Le critère de sortie n'est pas « l'incident est résolu » mais « l'opérateur a trouvé la procédure, l'a exécutée sans improvisation dangereuse, a vérifié le résultat et a mis à jour le runbook ».
 
 Après la simulation, mettez à jour les fiches de décision, les seuils, les commandes et les contacts. Consignez les écarts entre la procédure et la réalité : ce sont les meilleurs indicateurs de fragilité. Si un scénario échoue, ne déployez pas la fonctionnalité concernée sans plan de compensation testé. La simulation doit être répétée après tout changement majeur de topologie, de version ou d'organisation d'astreinte.
+
+### Lecture pas à pas de l'atelier 10 et des décisions
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Revue des livrables | Vérifie la présence du dossier, des budgets, du runbook, des preuves et de l'ADR | Un dossier complet et versionné | Un document sans date, sans propriétaire ou sans schéma à jour |
+| Script d'acceptation | Évalue les huit preuves (latence, drops, PTP, bascule, rollback, sécurité...) | Huit `OK` et `verdict=PRET` sur le jeu fourni | Un script vert ne remplace pas une revue humaine ni une preuve réelle |
+| `burn_rate` | Compare la consommation du budget d'erreur au rythme attendu | Burn rate > 1 : dégradation plus vite que prévu | Calculer sur une fenêtre trop courte ou sans tenir compte de la saisonnalité |
+| Budget restant / décision | Projette la fin de période et décide de geler ou poursuivre | Décision argumentée et horodatée | Décider sans responsable ni critère de reprise |
+| Simulation d'incident | Déroule alerte, diagnostic, bascule/rollback, communication | Chronologie, décision, temps de rétablissement | Improviser un chemin ou un ordre de commandes non testé |
+| Calcul du rollback | Vérifie que le retour arrière tient dans le RTO et sans perte inacceptable | Procédure et durée mesurées | Rollback jamais exécuté ou dépendant d'un composant déployé par la nouvelle version |
+| Critères de sortie | Définit ce qui autorise l'arrêt de l'incident | Métriques revenues dans le SLO, files stables, données réconciliées | Déclarer la fin dès que la métrique remonte, sans vérifier les données |
+| Go/no-go | Synthèse des preuves et des risques résiduels | Décision tracée avec conditions | Lancer sur pression commerciale sans preuve de rollback |
+
+L'atelier final doit produire un dossier relisible dans six mois : schéma, flux, hypothèses, métriques, seuils, procédures et résultats. Pour chaque décision, demandez « quelle preuve nous ferait changer d'avis ? ». Si la réponse manque, l'ADR n'est pas terminé.
 
 ### Dépannage
 

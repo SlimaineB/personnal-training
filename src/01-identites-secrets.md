@@ -13,6 +13,32 @@
 
 ## 2.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 1, notions de chiffrement asymétrique et de signature, HTTP et TLS, OAuth/OIDC de base, Git et CI. Savoir lire un JWT décodé (`header.payload.signature`) sans le considérer comme chiffré.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Identité** | Entité authentifiable : humain, job CI, Pod, agent, service | Une identité partagée rend l'audit et la révocation impossibles |
+> | **Authentification / autorisation** | Prouver qui parle / décider ce qu'il peut faire | Un token valide n'implique pas tous les droits ; l'Autorisation doit être explicite |
+> | **Secret** | Donnée qui prouve une identité ou donne accès : mot de passe, clé, token, certificat | Un secret statique a une longue durée de vie et fuit souvent dans les logs |
+> | **Secret zéro / bootstrap** | Premier secret permettant d'en obtenir d'autres (ou de s'authentifier au coffre) | C'est le point unique de confiance : réduisez-le, protégez-le, rotationnez-le |
+> | **OIDC** | Couche d'identité sur OAuth 2.0 ; le fournisseur émet des jetons signés | OIDC authentifie ; il ne donne pas à lui seul l'autorisation finale |
+> | **JWT** | Jeton signé (pas chiffré) composé d'un en-tête, de claims et d'une signature | Quiconque lit un JWT porteur peut l'utiliser jusqu'à expiration |
+> | **Claims (`iss`, `aud`, `sub`, `exp`, `nbf`)** | Émetteur, audience, sujet, expiration, début de validité | Un `sub` trop large ou une `aud` non vérifiée ouvre l'identité à d'autres |
+> | **Jeton porteur** | Jeton utilisable par son seul détenteur, sans preuve de possession | Fuite dans logs, cache, URL, artefact ou historique Git = compromission immédiate |
+> | **Fédération d'identité / OIDC CI** | Le fournisseur cloud fait confiance à un émetteur CI pour émettre des identifiants temporaires | La politique de confiance doit restreindre dépôt, branche, environnement et audience |
+> | **Workload identity** | Identité cloud/Kubernetes liée à une charge (Pod, SA, service) sans clé statique | Le mapping de claims et le moindre privilège restent à votre charge |
+> | **Coffre / secrets manager** | Stockage centralisé, contrôlé et journalisé des secrets (Vault, KMS, GCP/Azure/AWS) | Un coffre mal autorisé centralise le risque au lieu de le réduire |
+> | **Secret dynamique** | Identifiant éphémère émis à la demande (base, cloud, certificat) | Le consommateur doit gérer renouvellement et retrait ; sinon les secrets restent vivants |
+> | **Rotation / révocation** | Remplacer périodiquement / invalider immédiatement un secret compromis | Changer la valeur sans invalider l'ancienne ne révoque pas une fuite |
+> | **SPIFFE / SVID** | Identité de charge standardisée et certificat/jeton associé | Un SVID prouve l'identité, pas l'autorisation ; le trust domain doit être vérifié |
+> | **SCM durci** | Dépôt et fournisseur protégés : 2FA, jetons fins, actions épinglées, environnements protégés, cache maîtrisé | Un jeton de maintaineur ou une action tierce compromise contourne tout le pipeline |
+>
+> **Analogie de départ** : l'identité est le badge, le secret est la clé (ou le code temporaire), l'autorisation est la porte que ce badge ouvre. Le JWT est un ticket nominatif mais lisible : ne le laissez pas traîner. Le coffre est le vestiaire central ; les identités de charge sont des clés temporaires que l'on rend après usage.
+>
+> **Ordre de réponse à une fuite** : 1) révoquer le secret et l'accès ; 2) évaluer ce qui a été fait avec (logs d'API, accès données) ; 3) remplacer par un secret à faible privilège et courte durée ; 4) nettoyer l'historique si nécessaire ; 5) ajouter une prévention (scan, hook, règle CI) et une preuve. L'ordre compte : nettoyer Git avant de révoquer laisse une fenêtre d'exploitation.
+
 Il faut distinguer trois notions : une **identité** est une entité authentifiable (humain, job CI, Pod, agent) à qui l'on accorde des droits ; un **secret** est une donnée qui prouve cette identité ou donne accès à une ressource (mot de passe, clé, jeton, certificat) ; l'**autorisation** est ce que l'identité peut faire. La meilleure réduction du risque consiste à réduire le nombre de secrets et leur durée de vie, pas seulement à mieux les cacher. Les identités de charge de travail, la fédération **OIDC** et les secrets dynamiques remplacent les clés statiques par des identifiants éphémères et limités.
 
 Un jeton **OIDC** est un **JWT** signé qui décrit un contexte (émetteur, audience, dépôt, branche, environnement, workflow). Le consommateur vérifie la signature, l'audience, l'émetteur et les claims métier avant d'émettre des identifiants temporaires. Un jeton est **porteur** : quiconque le lit dans sa fenêtre de validité peut l'utiliser, donc il ne faut jamais le journaliser et il faut réduire sa portée et sa durée. La politique de confiance est le vrai contrôle : un `sub` trop large (`repo:acme/*`) ou une absence de condition d'environnement donne le rôle à trop de monde.

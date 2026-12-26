@@ -5,6 +5,33 @@
 
 ## 1.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : les namespaces réseau Linux (`ip netns`), les paires `veth`, les bridges, la table de routage (`ip route`, `ip rule`), `iptables`/`nftables`, `conntrack`, `tcpdump` et `nsenter`. Si un paquet traversant un namespace Linux vous paraît abstrait, revoyez d'abord : interface → route → voisin ARP → sortie sur le lien.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Pod CIDR** | Plage d'adresses IP attribuées aux Pods, découpée en blocs par nœud ou par pool IPAM | Ne jamais la faire chevaucher le Service CIDR, le réseau des nœuds ou le réseau d'entreprise |
+> | **Service CIDR** | Plage des IP virtuelles des Services (`ClusterIP`), choisie au démarrage de l'apiserver | Une ClusterIP n'est pas une interface ni un serveur ; elle n'existe que dans le datapath |
+> | **Node CIDR** | Plage des adresses des machines qui hébergent les nœuds | Un Pod qui route vers un nœud utilise cette plage, pas le Pod CIDR |
+> | **Sandbox** | Ensemble namespace réseau + interface loopback créé avant les conteneurs d'un Pod | Une sandbox peut exister sans conteneur applicatif prêt ; le CNI est appelé à ce stade |
+> | **CNI** | Spécification d'exécutables (`ADD`, `DEL`, `CHECK`, `VERSION`) appelés par le kubelet pour brancher une sandbox | CNI n'est pas un produit : c'est un contrat ; un plugin l'implémente |
+> | **Plugin CNI / conflist** | Binaire et fichier JSON décrivant la chaîne de plugins (`bridge`, `calico`, `cilium`, `portmap`…) | Le premier fichier `.conflist` par ordre lexicographique dans `/etc/cni/net.d/` est celui qui compte |
+> | **IPAM** | Gestion des adresses : réserver, attribuer, libérer et éviter les doublons | Un Pod en `ContainerCreating` peut être un épuisement IPAM, pas un problème d'image |
+> | **netns** | Namespace réseau Linux isolant interfaces, routes, règles, sockets et compteurs | Deux Pods sur le même nœud ne partagent ni table de routage ni cache ARP |
+> | **veth** | Paire d'interfaces virtuelles formant un câble : une extrémité dans le Pod, l'autre dans l'hôte | `veth` n'est pas un bridge : le bridge agrège plusieurs extrémités hôte |
+> | **Bridge** | Commutateur L2 logiciel (`cni0`, `docker0`, `br-*`) reliant les veth d'un même nœud | Un bridge ne route pas seul : il faut une IP de passerelle et `ip_forward=1` |
+> | **Overlay** | Encapsulation des paquets Pod dans un en-tête externe (VXLAN, IPIP, Geneve, WireGuard) | Ajoute une surcharge : la MTU du Pod doit être réduite d'autant |
+> | **Routage natif** | Les préfixes de Pods sont routés par le réseau sous-jacent (statique ou BGP), sans tunnel | Le réseau de retour doit connaître le préfixe, sinon le flux est asymétrique ou perdu |
+> | **MTU** | Taille maximale d'une unité de transmission sur un lien | Une MTU trop grande laisse passer DNS/petits paquets mais bloque TLS et grosses réponses |
+> | **conntrack** | Table du noyau suivant les connexions et leurs traductions NAT | Une connexion établie survit souvent à la suppression d'une règle jusqu'à expiration |
+> | **eBPF** | Programmes vérifiés exécutés dans le noyau pour routage, filtrage, load-balancing et observabilité | Le datapath eBPF ne se lit pas avec `iptables-save` ; utilisez les outils du CNI |
+> | **Multus / NAD** | Méta-plugin CNI et CRD `NetworkAttachmentDefinition` ajoutant des interfaces secondaires | Une interface secondaire a sa propre route et ses propres politiques ; identifiez quelle interface porte quel flux |
+>
+> **Analogie de départ** : un Pod est un appartement avec sa propre adresse (IP), la paire `veth` est le câble privé qui le relie au couloir, le bridge est le commutateur d'étage, et le CNI est le technicien qui branche le câble et installe les panneaux de signalisation (routes). Le Service, vu au module 2, sera plutôt un standard téléphonique : un numéro stable qui ne correspond à aucun appartement.
+>
+> **Lien avec le diagnostic** : chaque terme ci-dessus correspond à un point de contrôle. IPAM → `IPPool`/blocs épuisés ; veth/bridge → `ip -br link` et compteurs ; route → `ip route get` ; MTU → `ping -M do` ; conntrack → `conntrack -L -S` ; CNI → journaux kubelet/containerd et `FailedCreatePodSandBox`. Le module suit ce chemin dans l'ordre.
+
 Le modèle réseau de Kubernetes repose sur une promesse simple : chaque **Pod** reçoit une adresse IP propre et peut joindre les autres Pods sans NAT. Pour tenir cette promesse, le cluster superpose trois plans d'adresses qui ne doivent jamais se chevaucher : le **Pod CIDR** (adresses des Pods, découpé par nœud ou par pool IPAM), le **Service CIDR** (adresses virtuelles des Services) et le **Node CIDR** (adresses des machines). Un chevauchement crée des routes ambiguës : un paquet destiné à un service ou à un Pod peut partir vers le mauvais réseau.
 
 Le **CNI** (*Container Network Interface*) est un contrat entre le kubelet et un plugin réseau : à la création d'une sandbox, le kubelet appelle `ADD` avec un identifiant de sandbox ; le plugin crée les interfaces, routes et règles, puis renvoie l'IP, le masque, la passerelle et les routes. `DEL` libère l'interface et l'adresse. Le plugin peut utiliser des primitives Linux (namespaces, veth, bridges, iptables/nftables, routes) ou un datapath eBPF, et il délègue souvent l'attribution des adresses à un **IPAM** (par nœud, par pool, par CRD). Le Pod n'est donc pas « dans Kubernetes » : c'est un processus dans un namespace réseau Linux, relié aux autres par un câble virtuel et des routes.
@@ -30,6 +57,22 @@ Le Pod CIDR est découpé par nœud. Dans le mode classique, chaque nœud reçoi
 ### Ce que « sans NAT » veut dire en pratique
 
 Prenons un Pod client `10.244.1.5` sur le nœud A qui joint un Pod serveur `10.244.2.7` sur le nœud B. Le client route vers la passerelle du bridge (`10.244.1.1`), le paquet traverse la paire veth, arrive sur `cni0`, puis la table du nœud A reconnaît `10.244.2.0/24` et l'envoie vers le tunnel ou le next-hop L3 du nœud B, qui le livre au Pod serveur. L'adresse source reste `10.244.1.5` de bout en bout : c'est la règle « sans NAT » entre Pods, et c'est ce qui permet aux NetworkPolicies de raisonner sur des IP de Pods stables. Les exceptions sont le trafic externe NodePort/LoadBalancer (SNAT selon `externalTrafficPolicy`) et l'egress gateway (module 3). En overlay, l'en-tête externe transporte le paquet original : la MTU doit être réduite et une capture sur l'interface physique montre l'encapsulation.
+
+```text
+Pod A (10.244.1.5)                    Nœud A                         Nœud B                 Pod B (10.244.2.7)
+┌──────────────┐   veth    ┌──────────────┐   vxlan/ipip    ┌──────────────┐   veth   ┌──────────────┐
+│ eth0         │──────────▶│ caliA → cni0 │───────────────▶│ tunnel→cni0  │─────────▶│ eth0         │
+│ route: def   │  sourçage │ route get    │  outer: nodeA  │ decap → veth │  L2      │ réponse vers │
+│ via 10.244. │  natif    │ 10.244.2.7   │  → nodeB       │              │          │ 10.244.1.5   │
+│              │           │ → tunnel eth0│                │              │          │              │
+└──────────────┘           └──────────────┘                └──────────────┘          └──────────────┘
+   src=10.244.1.5            MTU = 1500 - surcharge         retour: route inverse (conntrack / symétrie)
+```
+
+Lecture du schéma en quatre contrôles : (1) **Pod** — `ip route` montre-t-il la bonne passerelle et `ip neigh` la bonne MAC ? (2) **Nœud source** — `ip route get <PodB>` sort-il par le bon tunnel ou next-hop, avec l'encapsulation attendue ? (3) **Nœud destination** — le dé-encapsulation est-elle visible et le paquet livré au bon veth ? (4) **Retour** — la route de `PodB` vers `PodA` emprunte-t-elle le même chemin (symétrie) et conntrack est-il cohérent ? C'est exactement l'ordre des captures de la section 1.7.
+
+> **En production / hedge fund**
+> Dans une infrastructure de trading régulée, ce schéma est la pièce à produire lors d'un audit de segmentation : *quel flux, de quelle IP à quelle IP, par quel chemin, avec quel contrôle et quelle trace ?* Conservez la topologie du datapath (overlay vs routage natif, BGP annoncé, plages) dans le dossier d'architecture. Un auditeur DORA/NIS2 ne se contente pas d'un « c'est isolé » : il demande la preuve que le chemin inter-nœuds est bien celui attendu et que la capture ou les flow logs confirment le refus.
 
 ### Cycle de vie d'une adresse de Pod
 
@@ -68,6 +111,17 @@ sudo nsenter -t <pid> -n ip route
 sudo nsenter -t <pid> -n ip neigh
 sudo nsenter -t <pid> -n ss -lntup
 ```
+
+**Lecture pas à pas** :
+- `crictl pods` liste les sandboxes vues par le runtime CRI sur ce nœud ; chaque Pod y possède un identifiant de sandbox, distinct de l'UID Kubernetes.
+- `crictl inspectp <pod-id> | jq -r '.info.pid'` extrait le PID du processus `pause` qui tient le namespace réseau. Si la sortie est vide, le Pod n'a pas de sandbox active : retournez aux événements (`FailedCreatePodSandBox`).
+- `nsenter -t <pid> -n` exécute la commande **dans le namespace réseau du Pod**, pas sur l'hôte. C'est la seule façon fiable de voir ce que le conteneur voit.
+- `ip -br addr` doit montrer `lo` et `eth0` avec l'IP du Pod ; une adresse manquante ou `DOWN` pointe vers le CNI ou le veth hôte.
+- `ip route` doit montrer la route par défaut via la passerelle du CNI. Sans route par défaut, le Pod ne sort pas ; avec une route inattendue, vérifiez `ip rule`.
+- `ip neigh` vide après un ping échoué révèle un problème ARP/L2 local (bridge, VLAN, veth down).
+- `ss -lntup` vérifie que l'application écoute réellement sur le port attendu, et sur quelle adresse (`0.0.0.0` vs `127.0.0.1` — un piège classique où le Pod répond à lui-même mais pas aux autres).
+
+**Sortie attendue** : une interface `eth0` avec `10.244.x.y/24`, une route `default via 10.244.x.1`, et le socket d'écoute. **Piège** : lancer `ip addr` sur l'hôte ne montre jamais l'IP du Pod (seulement le veth pair) ; il faut entrer dans le namespace. **Vérification** : `nsenter ... ip route get <ip-distante>` doit indiquer l'interface et la source attendues.
 
 Côté hôte, le pair veth du Pod est visible avec `ip -br link` (souvent `lxc*`, `veth*` ou `cali*`). Son index :
 
@@ -177,6 +231,17 @@ Le CNI par défaut se trouve dans `/etc/cni/net.d/` ; les binaires dans `/opt/cn
 
 Un plugin peut être **châiné** : le premier attribue l'interface et l'IP, les suivants ajustent (bande passante, portmap, tuning, firewall). `portmap` implémente `hostPort` ; il exige que le plugin précédent déclare la capacité `portMappings`. La sortie du `ADD` est un objet `result` avec `cniVersion`, `interfaces`, `ips`, `routes` et éventuellement `dns`.
 
+**Lecture pas à pas du `conflist` ci-dessus** :
+1. `cniVersion` : contrat de version entre kubelet et plugins. Un plugin trop ancien ou incompatible échoue au chargement — vérifiez-le dans les logs kubelet.
+2. `name` : nom logique du réseau, sans effet de routage mais utilisé dans les fichiers d'état (`/var/lib/cni/networks/<name>/`).
+3. `plugins[0].type = "bridge"` : crée un bridge `cni0` et y branche l'extrémité hôte du veth. `isGateway: true` fait du bridge la passerelle du Pod ; `ipMasq: true` ajoute du NAT pour la sortie externe ; `hairpinMode: true` permet à un Pod de joindre un autre Pod via le même bridge dans certains cas de port mapping.
+4. `ipam.type = "host-local"` : l'IP est attribuée depuis les plages locales du nœud (`ranges`), avec `gateway` et `routes` (défaut `0.0.0.0/0`).
+5. `plugins[1].type = "portmap"` : plugin chaîné qui ajoute les règles `hostPort`. Sans `capabilities.portMappings: true` sur le plugin précédent, il ne peut pas fonctionner : c'est un piège de diagnostic classique pour un `hostPort` muet.
+6. **Erreur de débutant** : éditer `/etc/cni/net.d/10-xxx.conflist` à la main sur un nœud seulement. Sur un cluster géré par DaemonSet/Helm, le fichier est réécrit au redémarrage de l'agent ; modifiez la source (ConfigMap, CRD, chart) et vérifiez le résultat sur **chaque** nœud.
+
+> **À savoir expliquer**
+> « Un `conflist` n'est pas une configuration de routage Kubernetes : c'est la recette que le kubelet passe à des binaires lors de la création de la sandbox. Le premier plugin pose l'interface et l'IP ; les plugins suivants empilent des capacités (portmap, tuning, firewall) sur la même interface. Un échec à n'importe quelle étape laisse le Pod en `ContainerCreating`. »
+
 Ce mécanisme explique les symptômes côté kubelet. L'appel CNI a lieu pendant la création de la sandbox, avant les conteneurs : binaire absent, configuration invalide, IPAM épuisé ou plugin chaîné en échec laissent le Pod en `ContainerCreating` avec `FailedCreatePodSandBox`, et kubelet réessaie en boucle. `bridge` crée l'interface et l'IP, `portmap` ajoute les règles `hostPort`, `tuning` ajuste MTU ou sysctls. Chaque plugin doit être idempotent sur `DEL`, car kubelet peut l'appeler après un `ADD` partiel. Pour diagnostiquer, regardez l'ordre lexicographique des `.conflist` (le premier est chargé par kubelet), `cniVersion` et les journaux kubelet/containerd ; le test manuel avec `ip netns add` isole le plugin de l'appel kubelet.
 
 ```bash
@@ -191,6 +256,8 @@ sudo CNI_COMMAND=ADD CNI_CONTAINERID=demo1 CNI_NETNS=/var/run/netns/demo \
   /opt/cni/bin/bridge < /etc/cni/net.d/10-lab.conflist
 sudo ip netns del demo
 ```
+
+**Lecture pas à pas de ce test manuel** : `ip netns add demo` crée un namespace vide ; `CNI_NETNS=/var/run/netns/demo` est le chemin que le plugin ouvrira pour y placer `eth0` ; `CNI_COMMAND=ADD` est le contrat (pas une option) ; le JSON arrive sur stdin. La sortie JSON du plugin contient `ips[0].address` et `interfaces`. **Erreur fréquente** : tester un `conflist` avec `bridge` seul échoue si le fichier contient `portmap` en second, car le binaire `bridge` ne chaîne pas les plugins — il faut un vrai runtime CNI (ou tester chaque plugin séparément). **Comment vérifier** : `sudo ip netns exec demo ip -br addr` puis `ip netns delete demo` ; un échec doit être lu avec le code retour du binaire et les logs du runtime.
 
 L'écriture d'un `conflist` manuel est un excellent TP, mais en production on installe le manifeste du CNI (DaemonSet + CRD + ConfigMap) ou un chart Helm, puis on vérifie les pods du namespace `kube-system` et les fichiers réellement déposés.
 
@@ -533,6 +600,19 @@ EOF
 7. Créez un Pod avec l'annotation `k8s.v1.cni.cncf.io/networks: lab-macvlan` et vérifiez `ip -br addr`, l'annotation `network-status` et la joignabilité. Expliquez pourquoi la route par défaut reste sur `eth0` et comment router `172.30.0.0/24` via `net1`.
 
 8. Documentez : nom du CNI, mode de datapath, CIDR des nœuds, MTU observée, résultat des captures, erreurs éventuelles et correctif.
+
+**Ce que le TP démontre, et comment l'utiliser en audit ou incident** :
+
+| Étape | Ce qui est prouvé | Usage audit / incident |
+|---|---|---|
+| Partie A.2 (`ip -br addr`, `ip route`, `resolv.conf`) | Le Pod a une IP unique, une route cohérente et un résolveur | Constat initial à joindre au ticket d'incident ; preuve de conformité du plan d'adressage |
+| Partie A.3 (`ping`, `ping -M do`, `curl`) | La connectivité L3 et la MTU réelle fonctionnent | Isoler une panne L3 d'une panne applicative ; prouver qu'un flux autorisé passe après politique |
+| Partie A.4 (`tcpdump` nœud/namespace) | Le paquet emprunte bien le veth et le tunnel attendus | Prouver en incident si un paquet est filtré, encapsulé ou perdu ; pièce d'audit de segmentation |
+| Partie A.5 (suppression du serveur) | Le délai de convergence EndpointSlice/Service est observable | Chronométrer la propagation pour un objectif de disponibilité ; détecter un endpoint fantôme |
+| Partie B (Multus) | Un Pod peut porter plusieurs réseaux isolés | Vérifier la séparation plan de données / plan de gestion ; tracer quel flux sort par quelle interface |
+
+> **À savoir expliquer**
+> En entretien DevSecOps, la question est souvent : « comment prouvez-vous qu'un trafic traverse bien le chemin attendu et qu'il est cloisonné ? » La réponse ne se limite pas à `kubectl get pod`. Elle déroule : objet → namespace réseau → routes → captures côte à côte → flow logs / politiques → preuve horodatée conservée.
 
 ### Critères de réussite
 

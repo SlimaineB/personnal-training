@@ -12,7 +12,40 @@
 
 ## 4.0 Comprendre les concepts
 
-Une frontière est un endroit où des données **non fiables** entrent dans le programme : requête HTTP, message de file, ligne CSV, fichier JSON, variable d'environnement, réponse d'un service tiers. Ces données ont des types incertains (`dict[str, Any]` après `json.loads`), des champs manquants, des valeurs hors plage, des noms inattendus et parfois des types incohérents (un nombre envoyé comme chaîne). Pydantic transforme ces données en **modèles typés et validés** : il convertit si la coercition est autorisée, rejette sinon, fournit des erreurs structurées et produit un schéma JSON.
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 3 ; savoir manipuler un `dict`, lire une chaîne JSON avec `json.loads`, écrire une classe avec annotations, et comprendre pourquoi une valeur `Any` ou `dict[str, Any]` ne prouve rien sur son contenu. Vous devez aussi savoir lancer une commande avec `uv run` et lire une `ValidationError` sans paniquer.
+
+Vocabulaire minimal pour ce module :
+
+- **Frontière de confiance** : point d'entrée où des données viennent de l'extérieur (HTTP, fichier, ligne CSV, message, variable d'environnement). Le type annoncé n'est pas une garantie tant que la donnée n'a pas été validée.
+- **Modèle** : classe Pydantic qui déclare des champs et des contraintes ; `model_validate(data)` ou `model_validate_json(text)` construit une instance validée ou lève `ValidationError`.
+- **Schéma / JSON Schema** : description formelle des champs, types et contraintes générée par `model_json_schema()`. Le schéma documente le contrat ; il ne remplace pas la validation runtime.
+- **Coercition** : conversion automatique d'une valeur vers le type attendu (`"12"` → `12`, `"true"` → `True`). Le mode laxiste l'autorise ; `strict=True` la refuse. Les règles exactes dépendent du type et de l'entrée Python ou JSON.
+- **Validateur `before` / `after`** : `before` reçoit la valeur brute avant conversion et peut la normaliser ; `after` reçoit la valeur déjà convertie et vérifie le métier. Un `model_validator(mode="after")` s'exécute quand tous les champs sont valides et vérifie les invariants croisés.
+- **Union discriminée** : union (`Union[A, B]`) où chaque variante possède un champ `Literal` commun (`kind`). Pydantic choisit la variante à partir de ce discriminant et produit des erreurs précises au lieu d'essayer toutes les combinaisons au hasard.
+- **`TypeAdapter`** : outil pour valider un type sans créer de classe autour (`TypeAdapter(list[Item])`, union, `Annotated`). Utile pour les types réutilisables et les schémas locaux.
+- **`model_dump` / `model_dump_json`** : sérialisation d'une instance vers un `dict` Python ou une chaîne JSON. `model_dump(mode="json")` convertit les types riches (`date`, `Decimal`) en valeurs JSON. Un modèle de réponse distinct évite d'exposer les champs internes.
+- **`SecretStr`** : emballage qui masque un secret dans `repr`, `str` et la sérialisation par défaut. Ce n'est pas un coffre : `get_secret_value()` rend la valeur en clair et les erreurs de validation peuvent contenir l'entrée.
+- **`BaseSettings` / `pydantic-settings`** : modèle de configuration qui lit l'environnement et `.env`, valide au démarrage et expose des erreurs claires. Les erreurs de configuration doivent bloquer le démarrage, pas apparaître au milieu d'une requête.
+
+**Analogie** : un modèle Pydantic est un **guichet de douane** à l'entrée du pays. Le passeport brut (JSON, CSV, variable d'environnement) est contrôlé, normalisé et refusé s'il ne correspond pas au formulaire ; à l'intérieur, les services circulent avec des objets de domaine plus légers (dataclasses) dont les invariants sont garantis. Le guichet ne doit ni appeler le réseau ni lire une base : il contrôle et oriente, il ne fait pas le travail métier.
+
+```text
+JSON / HTTP / CSV / env
+        │  (données non fiables, object/Any)
+        ▼
+ BaseModel.model_validate / model_validate_json
+        │ before : normalisation (strip, upper, alias)
+        │ type   : conversion + contraintes Field
+        │ after  : validateurs de champ et de modèle
+        ▼
+ modèle validé ──▶ conversion explicite ──▶ dataclass / valeur domaine
+        │
+        └─▶ modèle de réponse dédié ──▶ JSON (sans champs internes ni secrets)
+```
+
+`ValidationError.errors()` renvoie une liste d'entrées avec `loc` (emplacement), `type` (code stable), `msg` et `input`. Pilotez une API sur `type` et `loc`, pas sur `msg`, et ne recopiez pas `input` dans une réponse ou un journal public.
 
 Pydantic v2 est une réécriture profonde : le cœur de validation est en Rust, les performances sont nettement meilleures, et les API ont changé. Les habitudes v1 (`parse_obj`, `.dict()`, `@validator`, `class Config`) ne doivent plus être utilisées dans du code neuf. En v2, on utilise `model_validate`, `model_validate_json`, `model_dump`, `model_dump_json`, `@field_validator`, `@model_validator`, `model_config = ConfigDict(...)`, `TypeAdapter`, `Annotated` et les types `pydantic` dédiés. Vérifiez la documentation de votre version : les détails de coercition et les options de sérialisation évoluent.
 
@@ -52,6 +85,15 @@ class Order(BaseModel):
     status: Literal["created", "paid", "cancelled"] = "created"
     total_cents: int = Field(ge=0)
 ```
+
+**Lecture pas à pas du premier bloc de modèles.** Le code construit deux niveaux de contrat :
+
+1. `Sku = Annotated[str, StringConstraints(...)]` : le type réutilisable décrit à la fois le type de base (`str`) et les contraintes de nettoyage/longueur. `strip_whitespace=True` normalise avant la vérification de longueur ; `min_length=1` refuse alors une chaîne vide ou composée seulement d'espaces. Ce n'est pas un type runtime distinct : c'est une métadonnée lue par Pydantic.
+2. `class LineItem(BaseModel)` : un modèle imbriqué. `model_config = ConfigDict(extra="forbid")` fait échouer une ligne qui contient un champ inconnu ; c'est un choix de contrat strict, à opposer à `extra="ignore"` pour un flux évolutif. `quantity` est un entier contraint (`gt=0`, `le=100`) et `unit_price_cents` un entier positif ou nul (`ge=0`).
+3. `total_cents` en `@property` : calcul dérivé non stocké. Pydantic ne l'expose pas dans `model_dump()` par défaut ; pour l'inclure au schéma et à la sérialisation, il faudrait `@computed_field`. Le modèle reste cohérent parce que le total ne peut pas diverger des deux champs.
+4. `class Order(BaseModel)` : `event_id` et `order_id` sont des chaînes non vides ; `currency` est un `Literal` à deux valeurs ; `items` est une liste de `LineItem` avec au moins un élément ; `status` a une valeur par défaut (`"created"`). `extra="forbid"` au niveau de la commande protège contre les champs non prévus, et `extra="forbid"` sur `LineItem` protège aussi les éléments imbriqués : un parent strict ne rend pas ses enfants stricts automatiquement.
+5. **Ordre de validation** : Pydantic valide d'abord les champs simples et les éléments de la liste, puis construit `Order`. Une erreur dans `items[0].quantity` est localisée par `loc = ("items", 0, "quantity")`, pas par un simple message « commande invalide ». C'est ce qui rend les erreurs exploitables par un client ou un rapport de ligne.
+6. **À essayer** : `Order.model_validate({"event_id": "e1", "order_id": "o1", "currency": "EUR", "items": [], "total_cents": 12})`. Une liste vide viole `min_length=1`, `total_cents` est un champ inconnu et doit être refusé par `extra="forbid"`. Retirez ensuite `extra="forbid"` et observez que le champ inconnu est simplement ignoré : c'est le comportement qui fait perdre des données sans bruit.
 
 `ConfigDict` remplace la classe `Config` de v1. Options utiles : `extra="forbid"` pour refuser les champs inconnus (souvent souhaitable pour un contrat d'API), `extra="ignore"` pour tolérer des champs supplémentaires (utile pour un flux évolutif), `str_strip_whitespace=True`, `strict=True` pour désactiver la coercition implicite, `frozen=True` pour rendre l'instance immuable, `from_attributes=True` pour construire depuis un objet (ORM, dataclass), `populate_by_name=True` pour accepter noms de champs et alias, `validate_assignment=True` pour valider aussi les mutations.
 
@@ -306,6 +348,12 @@ except ValidationError as exc:
 
 Le dernier `print` montre que `input` contient la valeur refusée : c'est acceptable dans un log interne contrôlé avec un identifiant de corrélation, pas dans une réponse HTTP ni dans un système où les logs sont largement accessibles. Pour un message utilisateur, écrivez « mot de passe trop court (minimum 8) » sans recopier la saisie.
 
+> **Erreur de débutant** : laisser `extra="ignore"` (valeur par défaut) sur un événement externe, accepter la coercition laxiste (`"1"` devient `1`) sans le vouloir, ou recopier `error["input"]` dans un log ou une réponse HTTP. Un champ inconnu ou une valeur mal typée doit être refusé explicitement (`extra="forbid"`, mode strict ou contraintes `Field`), et les erreurs doivent exposer `loc` et `type`, pas le contenu brut du secret.
+
+> **En production / DevOps** : validez toutes les entrées à la frontière, appliquez des limites de taille et de profondeur avant `model_validate_json`, séparez le modèle de requête du modèle de réponse, et chargez la configuration au démarrage avec `pydantic-settings` pour échouer immédiatement si elle est invalide. `SecretStr` masque l'affichage, mais n'est pas un coffre : ne loguez jamais la valeur en clair et n'appelez `get_secret_value()` qu'au point d'utilisation.
+
+> **À savoir expliquer** : la différence entre un validateur `before` et `after`, pourquoi une union discriminée produit de meilleures erreurs qu'une union simple, pourquoi `model_dump(mode="json")` diffère de `model_dump()`, et pourquoi `SecretStr` ne suffit pas à protéger une clé compromise.
+
 ## 4.4 TP 4 — Valider des événements JSON
 
 **Objectif** : définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.
@@ -407,6 +455,14 @@ refund = adapter.validate_python({"kind": "refund", "order_id": "cmd-1042", "amo
 print(f"evenements={type(payment).__name__},{type(refund).__name__}")
 print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}")
 ```
+
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Étape 1 — normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
+- **Étape 2 — erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
+- **Étape 3 — union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
+- **Étape 4 — schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
+- **Étape 5 — parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
 
 **Travail demandé** :
 

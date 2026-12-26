@@ -12,11 +12,46 @@
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir lire un log ou une réponse HTTP, comprendre ce qu'est un pourcentage, une moyenne et un ratio. Les notions de files et de ressources sont rappelées au module 3.
+
+| Terme | Définition | Exemple concret |
+|---|---|---|
+| **Monitoring** | Surveillance de questions connues à l'avance | « La sonde `/health` répond-elle ? » |
+| **Observabilité** | Capacité à répondre à des questions non prévues avec des données riches | « Pourquoi seules les commandes mobiles sont lentes ? » |
+| **SLI** (*Service Level Indicator*) | Mesure quantitative de l'expérience ou de la santé | Proportion de requêtes `POST /orders` réussies en < 500 ms |
+| **SLO** (*Service Level Objective*) | Cible interne sur une fenêtre | 99,9 % de succès sur 30 jours glissants |
+| **SLA** (*Service Level Agreement*) | Contrat externe avec pénalités | 99,5 % avec remise de 5 % si non atteint |
+| **Budget d'erreur** | Part d'échec autorisée par le SLO (`1 - SLO`) | 0,1 % des requêtes, ou 43,2 min par mois |
+| **Burn rate** | Vitesse de consommation du budget par rapport au rythme normal | Burn 10 = budget mensuel consommé en 3 jours |
+| **Fenêtre glissante / calendaire** | Mesure sur les N derniers jours / mois civil | Glissante lisse les incidents ; calendaire remet le budget à zéro |
+| **Golden signals** | Latence, trafic, erreurs, saturation | Vue synthétique d'un service |
+| **USE** | Utilisation, saturation, erreurs d'une ressource | CPU, mémoire, disque, pool de connexions |
+| **RED** | Rate, errors, duration d'une requête ou API | Débit, erreurs, durée d'un endpoint |
+| **MTTD / MTTA / MTTR** | Détection / acquittement / rétablissement moyens | MTTD court = monitoring utile ; MTTR court = capacité de rétablissement |
+| **Toil** | Travail manuel, répétitif, sans valeur durable | Redémarrer à la main un pod chaque matin |
+| **Alerte symptôme / cause** | Impact utilisateur / ressource qui explique l'impact | Page sur taux d'échec ; ticket sur disque à 80 % |
+
+Le reste de cette section applique ces termes ; gardez le tableau à portée de main quand un ratio vous paraît abstrait.
+
 Le **monitoring** répond à des questions connues à l'avance : le service répond-il, le disque est-il plein, le certificat expire-t-il bientôt ? L'**observabilité** est la capacité à répondre à des questions non prévues à partir de données suffisamment riches (métriques, logs, traces, profils, événements). Les deux sont nécessaires : on surveille les signaux critiques et on explore les données pour comprendre l'inconnu. Un tableau de bord ne rend pas un système observable s'il ne contient que des moyennes agrégées et que les logs utiles sont absents au moment de l'incident.
 
 Un **SLI** (*Service Level Indicator*) est une mesure quantitative de l'expérience ou de la santé d'un service : proportion de requêtes réussies, latence au p99, fraîcheur d'une donnée, taux de tickets traités correctement. Un **SLO** (*Service Level Objective*) est la cible interne que l'équipe s'engage à tenir sur une fenêtre (par exemple 99,9 % de disponibilité sur 30 jours glissants). Un **SLA** (*Service Level Agreement*) est un contrat externe avec des conséquences commerciales ; il doit être moins strict que le SLO interne pour laisser une marge de manœuvre. Le **budget d'erreur** est le complément du SLO : à 99,9 %, on peut échouer 0,1 % du temps. Il transforme la fiabilité en une ressource que l'on dépense, que l'on surveille et que l'on arbitre face à la vitesse de livraison.
 
 Les signaux se choisissent selon la question : les **golden signals** (latence, trafic, erreurs, saturation) décrivent un service ; la méthode **USE** (utilisation, saturation, erreurs) décrit une ressource ; la méthode **RED** (rate, errors, duration) décrit une requête ou une API. Le piège fréquent est d'alerter sur la cause (CPU à 90 %) sans savoir si l'utilisateur souffre, ou d'alerter sur un symptôme sans avoir les signaux de la ressource pour diagnostiquer. L'exploitation enchaîne **détecter**, **diagnostiquer**, **rétablir** et **apprendre**. Le monitoring raccourcit la détection, les logs, traces et corrélations le diagnostic, les runbooks le rétablissement, les postmortems suivis la récidive. Ajouter des dashboards n'améliore donc pas le MTTR si personne ne sait quelle décision prendre.
+
+```text
+  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+  │  Détecter    │──►│  Diagnostiquer│──►│  Rétablir    │──►│  Apprendre   │
+  │ (alertes SLO)│   │ (métriques,  │   │ (runbook,    │   │ (postmortem, │
+  │              │   │  logs, traces│   │  rollback)   │   │  tests)      │
+  └──────────────┘   └──────────────┘   └──────────────┘   └──────┬───────┘
+        ▲                                                          │
+        └────────────── amélioration du système et des alertes ─────┘
+```
+
+Chaque maillon a sa propre métrique : MTTD pour la détection, temps de diagnostic pour l'investigation, MTTR pour le rétablissement, taux de récidive et actions closes pour l'apprentissage.
 
 ## 1.1 La fiabilité se définit du point de vue de l'utilisateur
 
@@ -147,12 +182,25 @@ print(f"burn_6h={burn:.2f} consomme_budget_6h={burn * 6 / (30 * 24) * 100:.2f}%"
 print(f"decision={'GEL' if remaining_budget <= 0.05 * budget_requests or burn >= 6 else 'OK'}")
 ```
 
+**Lecture pas à pas du script** :
+
+- La boucle génère un point par minute pendant 30 jours (`MINUTES = 43 200`). `requests` varie aléatoirement de ±80 puis est multiplié par 1,4 entre 8 h et 19 h pour simuler la pointe.
+- `failure_rate` et `slow_rate` décrivent deux échecs distincts : erreur technique et lenteur. Le jour 12 entre 10 h et 12 h, un incident porte les erreurs à 4 % et les lenteurs à 25 % ; un ralentissement plus doux existe jour 20.
+- `total`, `failed` et `slow` agrègent les trois colonnes. `availability = (total - failed) / total` mesure le SLI de disponibilité sur tout le mois ; `latency_ok = (total - slow) / total` mesure le SLI de latence.
+- `budget_requests = total * 0,001` est le nombre d'échecs autorisés par le SLO 99,9 % sur le volume réel ; `remaining_budget` compare ce budget à ce qui a été consommé.
+- `window = minutes[-360:]` prend les 6 dernières heures ; `burn = taux_échec_fenêtre / 0,001` rapporte ce taux au taux autorisé. Ici `0,73` signifie « moins vite que le budget », ce n'est pas un pourcentage.
+- La décision gèle les changements si le budget restant est sous 5 % ou si le burn atteint 6 ; c'est un exemple de politique, pas une règle universelle.
+- **Pièges d'interprétation** : `slow` et `failed` sont simulés séparément et peuvent conceptuellement se recouvrir ; `latency_ok` traite une requête en échec comme « non lente », ce qui ne serait pas acceptable dans un vrai SLI où une erreur est aussi un échec. Le calcul `good` n'est pas utilisé, ce qui rappelle qu'il faut définir la conjonction des critères avant de coder.
+- **Lien diagnostic** : un mois peut afficher 99,91 % de disponibilité (SLO tenu) tout en ayant brûlé 88,5 % du budget à cause d'un incident localisé ; un tableau de bord mensuel ne doit pas masquer une alerte temps réel sur les 6 dernières heures.
+
 Exécutez le script, puis répondez par écrit :
 
 1. Quels SLI sont réellement mesurés ici, et quels SLI manquent pour couvrir le parcours utilisateur ?
 2. Le SLO de disponibilité est-il tenu sur 30 jours ? Sur les 6 dernières heures ?
 3. Le burn rate justifie-t-il un gel des changements ? Quelle politique d'erreur proposez-vous ?
 4. Quelles données faudrait-il collecter pour distinguer une erreur applicative d'un timeout réseau ou d'une panne de base ?
+
+**Ce que l'exercice cherche à démontrer** : la question 1 sépare ce que le script mesure (disponibilité et latence agrégées) de ce qu'il ignore (parcours réel, DNS/TLS, qualité métier) ; la question 2 montre qu'un SLO peut être tenu sur 30 jours tout en étant presque épuisé ; la question 3 relie le budget à une décision concrète et distingue moyenne mensuelle et alerte temps réel ; la question 4 exige de choisir des signaux de diagnostic (codes, phases de requête, erreurs de base) plutôt que de regarder un seul ratio.
 
 **Résultat attendu** : `requetes=62198283 echecs=55071 lentes=350080`, `availability=0.999115 latency_ok=0.994372`, `budget_requetes=62198.3 utilise=55071 reste=7127.3`, `burn_6h=0.73 consomme_budget_6h=0.61%`, `decision=OK`. Le SLO de disponibilité est tenu sur 30 jours, mais **88,5 % du budget a été consommé** et il ne reste que 11,5 % de marge : une politique plus prudente pourrait geler les changements dès 10 % restants. Le burn rate des 6 dernières heures (0,73) ne déclenche pas de page, ce qui illustre la différence entre un incident passé absorbé par la moyenne mensuelle et une alerte temps réel. Avec `seed(42)`, les valeurs sont déterministes.
 

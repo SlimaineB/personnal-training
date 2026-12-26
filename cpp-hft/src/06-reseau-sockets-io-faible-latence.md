@@ -12,6 +12,8 @@
 
 ## 6.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut être à l'aise avec les appels système (`open`/`read`/`write`/`close`), les descripteurs de fichier, `errno` et les types de largeur fixe (modules C.8 et 2). Vocabulaire réseau : *socket* (extrémité d'une communication, représentée par un descripteur), *descripteur* (`int` rendu par `socket`, à fermer avec `close`), *UDP* (datagrammes sans connexion, sans ordre ni livraison garantis), *TCP* (flux ordonné et fiable, avec réassemblage et contrôle de congestion), *multicast* (un émetteur vers un groupe d'abonnés), *datagramme* (un paquet UDP et ses limites), *MTU* (taille maximale d'une unité de transmission), *port* (identifiant de service), *endianness réseau* (big-endian, conversions `htons`/`htonl`), *socket non bloquant* (`SOCK_NONBLOCK`/`O_NONBLOCK`, rend `EAGAIN` au lieu d'attendre), *`epoll`* (multiplication de descripteurs surveillés), *busy polling* (interroger activement au lieu d'attendre une interruption), *kernel bypass* (AF_XDP/DPDK, contourner la pile noyau) et *variance de queue* (pics de latence p99/p99.9). Le module 5 a fourni les files sans verrou ; ce module branche le moteur sur le **réseau**.
+
 Le chemin réseau d'un serveur HFT est un pipeline : le paquet arrive au PHY, traverse la NIC, est écrit en mémoire par DMA, notifié au pilote, puis remis à l'application via une file ou un buffer. Chaque étape a un coût et une variance : coalescence des interruptions, traitement des softirqs, copies mémoire, appels système, planification du thread, cache froid. La différence entre un traitement « moyen » et un traitement déterministe se joue souvent dans les rares paquets qui attendent une interruption ou un réveil.
 
 Pour le market data, le transport typique est **UDP multicast** (un flux par canal, plusieurs abonnés) ; pour l'order entry, on trouve TCP, des protocoles binaires sur UDP avec séquencement applicatif, ou des liaisons spécialisées. Le code C/C++ doit donc gérer des datagrammes, le framing applicatif, la perte, les gaps de séquence, la duplication, le tri et la reconnexion. Les protocoles et les ordres exacts sont détaillés dans le module 7 et dans le cours *Trading & Market Data Infrastructure*.
@@ -68,6 +70,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `#include <arpa/inet.h>` fournit `htons`, `htonl`, `INADDR_LOOPBACK` et les conversions d'adresses ; `<sys/socket.h>` fournit `socket`, `bind`, `setsockopt`, `recvfrom`, `sockaddr` et `socklen_t` ; `<unistd.h>` fournit `close`. `::socket(AF_INET, SOCK_DGRAM, 0)` crée un socket IPv4 de type datagramme (UDP) ; le préfixe `::` force la fonction de l'espace global (utile si un `using namespace std` a été ajouté). Le retour est un descripteur `fd >= 0` ou `-1` avec `errno`. `::setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse))` passe l'adresse d'un `int` et sa taille ; `SOL_SOCKET` indique le niveau socket, `SO_REUSEADDR` permet de réutiliser rapidement une adresse locale en `TIME_WAIT`. `sockaddr_in addr{};` initialise toute la structure à zéro, puis `sin_family = AF_INET`, `sin_port = htons(9999)` (conversion du port hôte vers l'ordre réseau big-endian) et `sin_addr.s_addr = htonl(INADDR_LOOPBACK)` (127.0.0.1). `::bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr))` est le motif POSIX : `sockaddr_in` est une vue spécialisée de la structure générique `sockaddr`, d'où le `reinterpret_cast` sur un pointeur dont l'alignement est compatible ; si `bind` rend `< 0`, le code affiche l'erreur et ferme `fd` avant de sortir. `char buffer[2048];` est un tampon sur la pile (RSI) ; `sockaddr_in from{};` recevra l'adresse de l'émetteur ; `socklen_t from_len = sizeof(from);` est passé **par adresse** car `recvfrom` écrit la longueur réelle de l'adresse source. `::recvfrom(fd, buffer, sizeof(buffer), MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&from), &from_len)` tente une lecture non bloquante : s'il n'y a aucun datagramme, `n == -1` et `errno == EAGAIN` ou `EWOULDBLOCK` ; le code le distingue d'une vraie erreur (`std::perror`). Si `n > 0`, `n` est le nombre d'octets utiles dans `buffer`. Comme aucun paquet n'est envoyé, l'exécution normale affiche :
+
+```text
+aucun datagramme disponible
+```
+
+`::close(fd)` libère le descripteur sur tous les chemins. En production, enveloppez le descripteur dans un `std::unique_ptr` avec un deleter `::close` pour ne pas oublier les fermetures en cas d'erreur. Un tampon de 2048 octets tronquerait silencieusement un datagramme plus grand : connaissez la taille maximale de votre protocole (et du MTU) et préférez un tampon dimensionné en conséquence.
+
 Options utiles :
 
 - `TCP_NODELAY` : désactive l'algorithme de Nagle pour les petits messages TCP ; réduit la latence mais peut augmenter le nombre de paquets.
@@ -115,12 +125,20 @@ int main() {
     }
     epoll_event events[8];
     int n = ::epoll_wait(ep, events, 8, 0);
-    std::cout << "prets=" << n << " errno=" << errno << "\n";
+    if (n < 0) {
+        std::perror("epoll_wait");
+    } else {
+        std::cout << "prets=" << n << "\n";
+    }
     ::close(fd);
     ::close(ep);
     return 0;
 }
 ```
+
+**Lecture guidée.** `::epoll_create1(0)` crée un descripteur `ep` qui représente une instance `epoll` (un ensemble de descripteurs surveillés) ; en cas d'échec il rend `-1`, et on sort sans rien fermer. `::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, 0)` crée un socket UDP **non bloquant** dès la création : les lectures suivantes rendraient `EAGAIN` au lieu de dormir. `epoll_event ev{};` zéro-initialise l'événement ; `ev.events = EPOLLIN;` demande à être notifié quand le descripteur est lisible ; `ev.data.fd = fd;` attache le descripteur à l'événement pour le retrouver dans `events[i].data.fd`. `::epoll_ctl(ep, EPOLL_CTL_ADD, fd, &ev)` ajoute `fd` à l'ensemble ; les autres opérations sont `EPOLL_CTL_MOD` et `EPOLL_CTL_DEL`. `epoll_event events[8];` est un tableau de réception des événements prêts. `::epoll_wait(ep, events, 8, 0)` attend au plus `8` événements avec un timeout de `0` milliseconde (retour immédiat) : il rend le nombre d'événements prêts, `0` si aucun, `-1` en cas d'erreur ou d'interruption (`errno`). Ici personne n'a envoyé de paquet, donc `n` vaut `0` et le programme affiche `prets=0`. N'affichez pas `errno` sans erreur : la valeur n'est significative que si l'appel a rendu `-1`. `::close(fd)` puis `::close(ep)` libèrent les deux descripteurs.
+
+En boucle réelle, on utilise un timeout (ou `-1` pour attendre indéfiniment), on parcourt `for (int i = 0; i < n; ++i) { int fd = events[i].data.fd; ... }`, et chaque lecture non bloquante boucle jusqu'à `EAGAIN` pour vider la file du socket. Un événement `EPOLLERR` ou `EPOLLHUP` doit déclencher la fermeture ou la reconnexion ; `EPOLLIN` n'est qu'une indication de lisibilité, pas une garantie qu'un datagramme complet est disponible. Pour un unique flux critique, une boucle de `recvfrom` non bloquant peut être plus simple qu'`epoll` ; pour plusieurs sockets, timers ou signaux, `epoll` évite de parcourir tous les descripteurs. `epoll_wait` retourne les descripteurs prêts dans un ordre non garanti et n'est pas un mécanisme de temps réel dur.
 
 `io_uring` permet de soumettre des opérations asynchrones (lecture, écriture, `recv`, `send`, timeouts) via des anneaux partagés et de réduire les appels système. Il est utile pour des charges mixtes, mais sa latence et sa complexité ne le rendent pas automatiquement supérieur à `epoll` ou au busy polling pour un flux unique. Vérifiez la version du noyau, les restrictions de sécurité (`io_uring_disabled`) et les politiques de l'entreprise.
 

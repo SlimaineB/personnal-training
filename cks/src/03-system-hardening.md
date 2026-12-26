@@ -5,6 +5,31 @@
 
 ## 3.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 2, Linux (processus, utilisateurs, permissions, syscalls, namespaces, cgroups), images conteneur, `Dockerfile`/`Containerfile`, `kubectl` et `securityContext`. Savoir lire les sorties de `ps`, `ss` et `ls -l`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Surface d'attaque système** | Paquets, services, comptes, permissions, noyau, runtime, montages exposés | Un conteneur « minimal » sur un hôte non patché reste attaquable |
+> | **CIS / kube-bench / lynis** | Benchmarks et outils d'audit de l'hôte, du kubelet, du runtime | Un contrôle CIS n'est pas une garantie d'absence de vulnérabilité applicative |
+> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités — mais reste dangereux |
+> | **Capabilities** | Découpage des pouvoirs de root (`NET_ADMIN`, `SYS_PTRACE`, `CHOWN`…) | `privileged: true` donne quasiment tout ; `capabilities.drop: ["ALL"]` est la base |
+> | **`allowPrivilegeEscalation`** | Empêche `no_new_privs`/setuid d'élever les privilèges | Le mettre à `false` ne suffit pas si `runAsNonRoot` est absent |
+> | **`runAsNonRoot` / UID-GID** | Interdit l'exécution en UID 0 ; fixe utilisateur/groupe et `fsGroup` | Les volumes montés peuvent rester inscriptibles ou appartenir à root |
+> | **`readOnlyRootFilesystem`** | Monte la racine du conteneur en lecture seule | L'application a souvent besoin d'un volume `emptyDir` pour `/tmp` ou le cache |
+> | **seccomp** | Filtre de syscalls appliqué au processus ; profil `RuntimeDefault` ou personnalisé | Un profil `Unconfined` ou absent laisse une surface noyau large |
+> | **AppArmor / SELinux** | MAC : confinement des processus par profil (AppArmor) ou contexte (SELinux) | Support dépend de la distribution et du runtime ; un profil chargé mais non appliqué ne protège rien |
+> | **Pod Security Standards** | Profils d'admission `Privileged`, `Baseline`, `Restricted` | PSS ne remplace ni AppArmor/seccomp, ni les politiques réseau, ni le scan d'images |
+> | **HostPath / hostNetwork / hostPID** | Montages et namespaces de l'hôte exposés au Pod | Ce sont des frontières de confiance : `hostPath` en écriture peut modifier le nœud |
+> | **Runtime (containerd/CRI-O)** | Exécute les conteneurs, gère images, snapshots, namespaces | Un socket runtime exposé équivaut souvent à un accès root sur le nœud |
+> | **Image minimale / distroless** | Image sans shell, gestionnaire de paquets ni outils inutiles | Moins de surface, mais le débogage nécessite des éphémères (`kubectl debug`) |
+> | **Analyse statique (Trivy, Grype, kubesec, Checkov)** | Détecte vulnérabilités, secrets, mauvaises configurations dans images et manifestes | Beaucoup de faux positifs : priorisez par exploitabilité et contexte |
+>
+> **Analogie de départ** : le nœud est un immeuble, le noyau est la plomberie centrale, le runtime est le concierge qui ouvre les portes des appartements (conteneurs). Capabilities = clés spéciales ; seccomp = liste des gestes autorisés ; AppArmor/SELinux = règlement de copropriété ; PSS = règles d'admission des locataires ; une image minimale = un appartement sans pièces inutiles à cambrioler.
+>
+> **Lecture pas à pas d'un `securityContext`** : 1) l'image tourne-t-elle en non-root ? 2) `allowPrivilegeEscalation: false` ? 3) capabilities supprimées puis ajoutées au strict minimum ? 4) `readOnlyRootFilesystem: true` et volumes explicites ? 5) seccomp `RuntimeDefault` ? 6) profil AppArmor/SELinux ? 7) montages hostPath/hostnamespaces absents ? 8) compatible PSS `Restricted` ?
+
 Un nœud Kubernetes est une machine Linux complète : kubelet, runtime, CNI et agents s'y exécutent souvent avec des privilèges élevés. Réduire l'empreinte de l'hôte (image minimale, services inutiles, SSH restreint, mises à jour, fichiers sensibles protégés, socket du runtime inaccessible aux Pods) réduit ce qu'un attaquant trouve après une évasion. Un nœud immuable facilite la reproductibilité mais complique le débogage : le compromis doit être explicite et outillé.
 
 Les **capabilities** découpent les pouvoirs de root en privilèges nommés ; un conteneur n'a pas besoin de `CAP_SYS_ADMIN`, `CAP_NET_ADMIN` ou `CAP_SYS_PTRACE` dans la plupart des cas. Les **LSM** ajoutent une politique obligatoire : **AppArmor** raisonne par chemins et opérations, **SELinux** par étiquettes et types. Un profil AppArmor `RuntimeDefault` ou local restreint les fichiers, montages et capacités ; un profil `Unconfined` désactive le confinement. **seccomp** filtre les appels système : un profil qui n'autorise que les syscalls nécessaires réduit drastiquement la surface d'exploitation du noyau, même s'il faut tester finement pour ne pas casser l'application.

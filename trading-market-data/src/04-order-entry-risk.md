@@ -11,6 +11,45 @@
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, connaître le cycle d'un ordre et les messages FIX/OUCH, et savoir ce qu'est une position ; les notions d'idempotence et de contrôle pré-trade sont expliquées ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Order entry / passerelle | Composant qui traduit une intention en message venue et suit l'état de l'ordre | Point unique où se jouent identifiants, séquences, retries et rejets |
+| `ClOrdID` | Identifiant client unique d'une intention d'ordre | Permet d'éviter les doublons et de retrouver l'ordre après reconnexion |
+| `OrderID` / `ExecID` | Identifiant de l'ordre côté venue / identifiant d'une exécution | Nécessaires à la corrélation et à la réconciliation |
+| Idempotence | Rejouer la même requête ne crée pas un second effet | Un retry après timeout ne doit jamais créer un deuxième ordre |
+| Accusé inconnu | On ne sait pas si la venue a reçu l'ordre (timeout, coupure) | Ne pas renvoyer aveuglément : interroger, réconcilier ou attendre |
+| Outbox / WAL | Journal durable des intentions et des transitions avant envoi | Permet de reprendre après crash sans perdre ni dupliquer un ordre |
+| Contrôle pré-trade | Vérification avant envoi : quantité, notionnel, position, prix, débit, session | Dernière barrière avant un ordre potentiellement dangereux |
+| Position projetée | Position actuelle + ordres ouverts + nouvel ordre | Un contrôle sur la position seule ignore les ordres en vol |
+| Throttle / token bucket | Limitation du débit d'ordres et lissage des rafales | Protège la session venue et le risk ; un rejet pour débit doit être tracé |
+| Fat finger / prix aberrant | Ordre à un prix ou une taille manifestement anormal | Un prix mal saisi peut traverser tout le carnet |
+| Kill switch | Dispositif d'arrêt des nouveaux ordres, indépendant du chemin normal | Limite la perte quand la logique ou le risque dysfonctionne |
+| Réconciliation | Comparaison ordres/positions/exécutions internes et venue | Détecte les écarts après reconnexion, rejeu ou accusé perdu |
+| Fail-closed | En cas de doute ou de panne d'un contrôle, refuser l'envoi | Le mode par défaut d'un contrôle de risque doit être le refus |
+
+### Schéma : envoyer sans créer de doublon
+
+```text
+intention interne (ClOrdID=ABC)
+   -> contrôles pré-trade (position projetée, notionnel, débit, prix, kill switch)
+   -> écriture WAL/outbox : PENDING
+   -> envoi à la venue
+        | succès -> ACK (OrderID) -> états ACKNOWLEDGED -> FILLED/PARTIAL/CANCELLED
+        | timeout/accusé inconnu -> NE PAS RENVOYER avec un nouveau ClOrdID
+        |                          -> requête d'état / reconnexion / réconciliation
+        + rejet -> motif tracé, position inchangée, compteurs ajustés
+```
+
+> **En production / hedge fund** — Les limites pré-trade sont versionnées, revues et déployées comme du code ; toute exception est tracée et expire. Les contrôles s'exécutent dans un ordre déterministe et le motif de rejet est conservé avec l'état de la position au moment du contrôle. Le kill switch possède un chemin et une autorisation distincts, testés régulièrement, et la réconciliation tourne au démarrage, après reconnexion et à intervalle régulier.
+>
+> **Erreur de débutant** — Réessayer un ordre en timeout avec un nouveau `ClOrdID`, mettre à jour la position avant l'accusé, ou vérifier le risque après avoir envoyé « pour voir ». Un contrôle qui lit une position locale non réconciliée peut laisser passer une exposition réelle.
+>
+> **À savoir expliquer** — Pourquoi un `ClOrdID` stable rend l'envoi idempotent, comment on traite un accusé perdu, dans quel ordre s'enchaînent les contrôles pré-trade, et pourquoi la position projetée inclut les ordres en vol. Expliquez aussi la différence entre un rejet risk, un rejet venue et un kill switch.
+
 Une **passerelle d'ordres** traduit une intention interne en message venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis met à jour l'état de l'ordre. Elle doit être **idempotente** : un retry ne doit pas créer un deuxième ordre. Pour cela, un identifiant client unique (`ClOrdID`) est associé à une intention, et la passerelle conserve la correspondance avec l'identifiant venue (`OrderID`).
 
 Les **types d'ordres** varient : marché, limite, stop, iceberg, pegged, post-only, IOC/FOK. Chaque type a une sémantique de prix et de quantité, et des règles de rejet. Un ordre « market » sans protection peut traverser le carnet et créer une perte massive ; un ordre limite mal arrondi peut être rejeté ou mal classé. Les règles de tick size, de lot size et de prix limite sont spécifiques à la venue.
@@ -241,6 +280,21 @@ print(f"statuts={ {k: v['status'] for k, v in idempotency_store.items()} }")
 ```
 
 **Lecture** : le troisième appel avec `C-100` est un retry après perte d'accusé : la passerelle retourne l'état existant sans renvoyer de message à la venue. Seuls deux messages atteignent la venue. En production, le magasin d'idempotence doit être **durable** (base ou journal), sinon un redémarrage entre l'envoi et l'accusé recrée un doublon. La clé doit être générée avant l'envoi et réutilisée strictement ; changer de clé sur un retry annule la garantie.
+
+### Lecture pas à pas du TP 4 et de la chaîne pré-trade
+
+| Ordre / contrôle | Ce qu'il vérifie | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| O1 | Quantité, prix et position projetée dans les limites | Accepté | Un ordre accepté sans mise à jour de la position projetée laisse passer le suivant |
+| O2 | Exposition après ajout de l'ordre | Rejeté pour position | Vérifier la position actuelle seule au lieu de la position projetée |
+| O3 | Ordre suivant conforme après le rejet de O2 | Accepté | Incrémenter la position lors d'un rejet fausse tous les contrôles suivants |
+| O4 | Quantité maximale par ordre | Rejeté pour quantité | Comparer en flottant ou oublier l'arrondi au lot |
+| O5 | Ordre limite dans les bandes de prix | Accepté | Un prix aberrant doit être rejeté avant l'envoi |
+| O6 | Débit d'ordres (throttle) | Rejeté pour débit | Le rejet doit être tracé et ne doit pas consommer la position |
+| État final | Somme des seuls ordres acceptés | `position_finale=1100`, `acceptes=3` | Mettre à jour la position avant l'accusé ou sur un ordre rejeté |
+| Journal | Conserve l'ordre, le motif et l'état au moment du contrôle | Un enregistrement par décision | Un rejet sans état de position ne permet pas l'audit |
+
+Le TP 4 doit être déterministe : pour un même état initial et les mêmes ordres, l'ordre des contrôles et les motifs de rejet sont identiques. Le complément sur l'accusé perdu rappelle qu'un timeout ne prouve pas le rejet : on interroge la venue ou on réconcilie, on ne renvoie pas avec un nouveau `ClOrdID`.
 
 ### Dépannage
 

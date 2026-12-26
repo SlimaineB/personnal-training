@@ -11,6 +11,44 @@
 
 ## 9.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 5 et 8, notions de performance Linux (CPU, mémoire, compteurs) et de TCP ; les paramètres de performance réseau sont définis ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Chemin de performance | Application → socket → TCP/IP → qdisc → driver → NIC → PCIe → réseau | Le goulot est souvent un étage unique ; optimiser ailleurs ne change rien |
+| Ring buffer | Anneau de descripteurs entre la NIC et le kernel | Trop petit = drops ; trop grand = latence de file et mémoire gaspillée |
+| IRQ / NAPI / coalescence | Signal de la NIC / alternance interruption-polling / regroupement de paquets | Coalescence réduit le CPU mais ajoute de la latence au premier paquet |
+| Affinité IRQ / RSS / RPS / RFS / XPS | Choix du cœur pour les interruptions, la réception et l'émission | Un flux critique sur un cœur saturé ou NUMA distant dégrade le p99 |
+| Offloads | Déchargement au matériel : checksum, TSO/GSO, GRO/LRO | Réduit le CPU mais peut masquer la segmentation réelle dans une capture |
+| qdisc | File d'attente et politique d'émission (fq, fq_codel, pfifo_fast) | Un buffer trop grand crée du bufferbloat ; fq peut améliorer l'équité |
+| BDP | `débit × RTT` : octets en vol nécessaires pour remplir le tuyau | Un buffer ou une fenêtre inférieure au BDP plafonne le débit |
+| `rwnd` / `cwnd` | Fenêtre de réception annoncée / fenêtre de congestion calculée par TCP | Une petite fenêtre ou des pertes effondrent le débit d'un flux |
+| Congestion control | Algorithme qui ajuste `cwnd` (CUBIC, BBR, etc.) | Détermine la réaction aux pertes et la latence sous charge |
+| Bufferbloat | Latence anormale due à des files trop profondes | Un buffer plus grand améliore le débit mais peut ruiner la latence |
+| Compteurs avant/après | `ip -s link`, `ethtool -S`, `ss -ti`, `nstat`, `tc -s` en deltas | Seule façon fiable de relier un changement à un effet mesurable |
+| Gouverneur CPU / fréquence | Politique de fréquence des cœurs | Une fréquence variable et un CPU occupé faussent les mesures |
+| `netem` | Module de latence, gigue et perte artificielles sur une qdisc | Utile en lab, mais précisez le sens et la distribution ; deux côtés = RTT |
+| Loopback / `veth` | Interface locale / paire virtuelle sans matériel | Mesure la pile TCP et l'application, pas la NIC, les IRQ matérielles ni le PCIe |
+
+### Schéma : chemin réseau et boucle de mesure
+
+```text
+application -> socket (send/recv) -> TCP (cwnd/rwnd) -> IP -> qdisc (file)
+   -> driver -> ring -> NIC -> PCIe -> switch -> réseau
+   ^                                      |
+   +--- IRQ/NAPI/RSS/XPS <-- NIC <--------+
+Coût CPU : softirq, copies, checksum, offloads
+Mesure : baseline -> changer UNE variable -> delta compteurs + p50/p99 -> rollback
+```
+
+> **En production / hedge fund** — On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.
+>
+> **Erreur de débutant** — Copier une liste de `sysctl`, augmenter tous les buffers (bufferbloat), tester uniquement sur `lo`/`veth`, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.
+>
+> **À savoir expliquer** — Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou `veth`.
+
 La performance réseau se raisonne comme un **chemin** : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.
 
 Les **interruptions** et le **polling** déterminent comment les paquets rejoignent le CPU : coalescence, RSS/RPS/RFS/XPS, affinité des IRQ, `napi`, `busy polling` et `SO_BUSY_POLL` échangent du CPU contre de la latence de réveil. Les **offloads** (checksum, TSO/GSO, GRO) réduisent le coût CPU mais peuvent fausser une capture ou compliquer le diagnostic. Les files `qdisc` (fq, fq_codel, pfifo_fast), les buffers `tcp_rmem`/`tcp_wmem`, la taille des rings et les paramètres de congestion ont des effets différents sur le débit et sur la queue de latence.

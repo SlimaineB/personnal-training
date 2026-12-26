@@ -12,6 +12,49 @@
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 3 (traces, métriques, alertes), savoir lire un graphe et un JSON, comprendre la différence entre latence observée et temps de travail.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Topologie / graphe de services** | Nœuds (services, bases, files) et arêtes d'appel orientées | Une arête décrite n'est pas une dépendance causale prouvée |
+| **Topologie intentionnelle / observée** | Config déclarée / appels réellement vus dans les traces | L'écart révèle appel caché, route morte, trafic inattendu |
+| **Span** | Une opération chronométrée avec `trace_id`, `span_id`, parent | Un span manquant casse la reconstruction de l'arbre |
+| **Temps propre (self time)** | Durée du span moins la durée de ses enfants directs | Sépare le travail local de l'attente aval |
+| **Chemin critique** | Suite d'opérations qui détermine la durée totale d'une trace | En parallèle, additionner tous les enfants surestime l'attente |
+| **Latence ajoutée / delta** | Écart de p95 entre fenêtre incidente et baseline | Un delta global peut cacher un sous-segment dégradé |
+| **Corrélation / causalité** | Variations concomitantes / relation de production | Une cause commune ou la charge crée des corrélations trompeuses |
+| **Précédence temporelle** | Le changement candidat précède le début observé | Post hoc ergo propter hoc : le dernier changement n'est pas toujours coupable |
+| **Gradient** | Exposition inégale (version, instance, zone) corrélée à la dégradation | Toutes versions touchées → chercher une dépendance partagée |
+| **Contrefactuel** | Ce qui se serait passé sans le changement (rollback, canary) | En son absence, comparer mêmes instances avant/après |
+| **Cause nécessaire / suffisante** | Sans elle pas de panne / elle suffit à produire la panne | Une hausse de trafic peut être nécessaire sans être suffisante |
+| **Biais** | Ancrage, récence, confirmation, fermeture prématurée, Simpson | Le LLM amplifie un contexte déjà orienté |
+| **Rapport RCA** | Impact, chronologie, hypothèses, preuves, actions | Un récit plausible sans preuve n'est pas un diagnostic |
+
+**Le passage du symptôme à la cause, en pratique** :
+
+```text
+Symptôme utilisateur (latence, erreur, saturation)
+   │
+   ▼
+Début significatif vs baseline + topologie amont/aval
+   │
+   ├─► traces : temps propre par service/instance/version
+   ├─► métriques : p95, erreurs, saturation, volume par segment
+   ├─► événements : déploiements, configs, certificats, charge
+   └─► logs : mécanisme précis (pool_wait, timeout, verrou)
+   │
+   ▼
+Hypothèses concurrentes + gradient + précédence + mécanisme
+   │
+   ▼
+Test de confirmation (comparaison versions, rollback/canary, log)
+   │
+   ▼
+Cause racine étayée (ou « à vérifier » avec donnée manquante)
+```
+
 Une **topologie** décrit qui dépend de qui : services, bases, files, caches, nœuds, zones. Un **graphe de services** rend ces dépendances explicites, avec le sens des appels et parfois les volumes. Quand une panne survient, la topologie permet de voir quels composants sont en aval d'un symptôme et lesquels peuvent propager l'erreur. Sans cette carte, on confond facilement la cause avec la première victime visible.
 
 **Corrélation** signifie que deux signaux évoluent ensemble ; **causalité** signifie que l'un produit l'autre. La corrélation est facile à calculer et souvent trompeuse : deux services peuvent ralentir à cause d'une cause commune (un nœud, une base, un déploiement), ou un service en aval peut sembler innocent alors qu'il sature. L'analyse de cause racine combine plusieurs preuves : chronologie, changements récents, traces, métriques par instance, logs, saturation des ressources et topologie. Il faut formuler des hypothèses concurrentes et chercher à les réfuter.
@@ -32,6 +75,8 @@ Requête utilisateur
 ```
 
 Pour localiser une panne, comparez deux fenêtres (baseline vs incident) sur chaque nœud et chaque arête : latence p50/p95/p99, taux d'erreur, volume, temps propre. Le **temps propre** (*self time*) d'un span est sa durée moins le temps de ses enfants directs ; il isole le travail effectué par le service lui-même (CPU, attente de verrou, retry, sérialisation) de l'attente d'un appel aval. Un service aval peut être rapide alors que son appelant explose à cause de retries, d'un pool de connexions saturé ou d'un verrou. À l'inverse, un service aval lent contamine tous ses appelants.
+
+**Exemple chiffré** : un span `checkout` dure 390 ms et son enfant `payment` dure 350 ms ; le temps propre de `checkout` est `390 - 350 = 40 ms`, et si `payment` appelle `ledger` pendant 10 ms, le temps propre de `payment` est `350 - 10 = 340 ms`. Une vue qui ne regarde que les durées totales accuserait `checkout` (390 ms) ou `edge` (420 ms) ; la soustraction montre que la majeure partie du délai est produite **dans** `payment`, pas dans l'attente de `ledger`. **Analogie** : sur un trajet avec correspondances, la durée totale du voyage ne dit pas quel train a pris du retard ; le temps propre est le temps passé à bord de chaque train. **Piège** : si un parent lance deux appels en parallèle, la somme des durées des enfants peut dépasser la durée du parent ; calculez le chemin critique à partir des timestamps réels plutôt qu'une simple soustraction. **Lien diagnostic** : un temps propre élevé sans saturation CPU pointe vers une attente interne (pool, verrou, sérialisation, GC, I/O), tandis qu'un temps propre faible avec un total élevé pointe vers l'aval.
 
 ### 4.1.1 Fiabilité du graphe et granularité
 
@@ -88,6 +133,8 @@ Un exemple de sortie attendue :
 }
 ```
 
+**Lecture pas à pas de la sortie structurée** : `incident` ancre le rapport ; `hypotheses[]` liste des causes **rangées**, chacune avec `evidence` (identifiants de preuves qui doivent exister dans le contexte fourni), `confidence` (qualité des preuves, pas probabilité calibrée) et éventuellement `rejected_because` pour une hypothèse écartée. `missing_data` explicite ce qui manque pour confirmer ; `recommended_checks` propose des tests **sans action automatique**. **Erreur fréquente** : valider le JSON contre un schéma seulement syntaxique. Un validateur utile vérifie aussi que chaque identifiant cité existe, que le service mentionné apparaît dans la preuve et que la conclusion ne contredit pas la métrique ; sinon une cause inventée avec une référence valide peut passer. **Lien diagnostic** : si un LLM propose « saturation du pool » sans citer `pool_wait_ms`, des logs de timeout ni un gradient de version, c'est une hypothèse à tester, pas une conclusion.
+
 **Piège** : un log ou un ticket peut contenir une instruction d'injection. Le LLM qui résume doit traiter les preuves comme des données, pas comme des ordres ; le système qui exécute des actions doit appliquer la politique côté code (module 8).
 
 ### 4.3.1 Qualité d'un rapport RCA et pièges de raisonnement
@@ -105,6 +152,8 @@ Les biais les plus fréquents sont l'**ancrage** sur le premier service bruyant,
 3. Vérifiez que `payment` ressort comme cause probable malgré la latence élevée de `edge` et `checkout`, puis expliquez pourquoi `ledger` est éliminé (temps propre stable).
 4. Ajoutez un second changement factice (par exemple `inventory` déployé 2 min après le début de l'incident) et vérifiez qu'il n'est pas retenu comme antérieur. Ajoutez un log `pool_wait_ms` élevé pour `payment` et citez-le dans le rapport.
 5. Rédigez un rapport de 1 page : impact, chronologie, top 3 hypothèses avec preuves et statut (confirmée/écartée/à vérifier), donnée manquante, test de confirmation et action de suivi.
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 pose un jeu contrôlé où la cause est connue de vous mais pas du script ; l'étape 2 vérifie que la méthode (temps propre, tri des hypothèses, filtre chronologique) retrouve ce que l'intuition soupçonne. L'étape 3 oblige à distinguer une victime amont (`edge`, `checkout`) d'un coupable aval (`payment`) et à comprendre pourquoi `ledger` est éliminé par son temps propre. L'étape 4 corrige un piège fréquent : un événement postérieur à l'incident ne peut pas en être la cause sans mécanisme rétroactif, et un log `pool_wait_ms` donne le mécanisme qui manquait. L'étape 5 transforme le classement en rapport auditable où chaque affirmation est reliée à une preuve ou marquée « à vérifier ».
 
 ```python
 #!/usr/bin/env python3
@@ -169,6 +218,15 @@ for delta, svc, b, a in ranking:
 last = max(candidates, key=lambda e: e["time"]) if candidates else None
 print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp(last["time"], tz=timezone.utc).isoformat()} if last else None)
 ```
+
+**Lecture pas à pas du script RCA** :
+
+1. **Génération** : `SERVICES` et `PARENT` décrivent la chaîne `edge → checkout → payment → ledger`. Pour chaque trace (20 requêtes par groupe), chaque span reçoit un `trace_id` commun, un `span_id` unique et un `parent_id` qui pointe vers le span précédent. Les durées normales ajoutent une petite variation gaussienne (±5 %). En mode `incident`, les durées de `edge`, `checkout` et `payment` explosent, `ledger` reste à 10 ms.
+2. **Horodatage simplifié** : `start_ms` avance de 5 ms par span et ne représente pas une vraie imbrication temporelle (un enfant devrait démarrer après son parent et finir avant lui). Le script n'utilise pas ces dates pour calculer les durées ; il suppose la chaîne linéaire et calcule `self = dur - somme(durées des enfants)`. C'est un modèle pédagogique, pas un reconstructeur de trace complet.
+3. **`summarize()`** construit `child_sum[parent_id]` pour soustraire les enfants de chaque span, collecte les arêtes `(parent.service, enfant.service)` et calcule le p95 des temps propres par service, séparément avant/après.
+4. **`ranking`** trie les services par `after - before` décroissant. Avec les valeurs par défaut, `payment` passe d'environ 12 ms à 340 ms (+328), `checkout` de ~10 à ~40 (+30), `edge` de ~10 à ~30 (+20), `ledger` reste autour de 10 (+2). Le classement identifie le lieu du travail ajouté, pas encore la cause.
+5. **Changements candidats** : `events` contient le déploiement `payment 2.4.1` à `T0 + 900 s` (15 min, avant l'incident à `T0 + 1 200 s`) et `inventory 1.7.0` à `T0 + 1 320 s` (après le début). Le filtre `e["time"] * 1000 <= incident_start_ms` élimine `inventory` ; `max` choisit le changement antérieur le plus récent.
+6. **Limites** : le script ne compare pas les versions (aucun span de la version 2.4.0 vs 2.4.1), ne lit pas de logs, ne teste pas de rollback et ne calcule pas d'intervalle de confiance sur les p95. `payment` est **candidat** ; il manque le mécanisme (`pool_wait_ms`, timeouts) et un test contrefactuel pour confirmer. **Piège** : ajouter un déploiement à `T0 + 1 150 s` changerait le « dernier antérieur » sans qu'il soit causal ; la précédence seule ne suffit pas.
 
 **Résultat attendu** : `payment` a le plus fort delta de temps propre ; `edge` et `checkout` augmentent aussi mais surtout à cause de l'attente aval ; `ledger` reste autour de 10 ms. Le déploiement `payment 2.4.1` précède l'incident ; `inventory` est postérieur et doit être exclu. Le script ne prouve pas la causalité : il classe des hypothèses. La confirmation exige les logs `pool_wait_ms`, la comparaison des versions ou un rollback contrôlé.
 

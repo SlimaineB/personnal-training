@@ -11,6 +11,62 @@
 
 ## 9.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 8 ; savoir lire du code Python, manipuler des fichiers et des chemins, lancer une commande en sous-processus, lire un fichier JSON/YAML et comprendre ce qu'est une dépendance dans un projet. Aucune expertise en sécurité offensive n'est requise : le module insiste sur les défenses de conception et la mesure.
+
+Vocabulaire à fixer avant de lire les attaques :
+
+- **Frontière de confiance** : endroit où des données venant de l'extérieur entrent dans le système (requête, fichier, import, variable d'environnement, dépendance). Une donnée n'est fiable qu'après validation ou parce qu'elle vient d'une source maîtrisée.
+- **Injection** : une donnée non fiable est interprétée comme du code ou une commande par un interpréteur (SQL, shell, template, expression). La défense est de passer la donnée comme valeur/paramètre, pas de la concaténer dans le code de l'interpréteur.
+- **Path traversal / zip slip** : un chemin fourni par l'utilisateur (`../../etc/passwd`, `../` dans un membre d'archive) sort du répertoire autorisé. On résout le chemin et on vérifie qu'il reste sous la racine, ou on utilise une API de fichier sûre.
+- **Désérialisation dangereuse** : charger un format qui peut reconstruire des objets et exécuter du code (`pickle`, `marshal`, certains YAML/XML). `pickle.loads` sur une source non fiable donne l'exécution de code ; préférez JSON + validation ou un format à schéma.
+- **SSRF** : faire appeler par le serveur une URL interne ou sensible (métadonnées cloud, réseau privé). La validation texte de l'URL ne suffit pas : il faut contrôler la résolution DNS, les redirections, les schémas et idéalement le réseau de sortie.
+- **Secret** : mot de passe, jeton, clé privée, chaîne de connexion. Ne pas le mettre dans le code, les logs, les arguments de commande visibles dans `ps` ou un message d'erreur ; le masquer dans les `repr` (`SecretStr`), limiter les permissions et le faire tourner s'il a fuité.
+- **Supply chain** : ensemble des dépendances directes et transitives, outils de build, actions CI et images. La confiance ne s'arrête pas au paquet direct : un paquet transitif compromis ou un script d'installation peut exécuter du code dans votre build.
+- **Lockfile / hash / provenance** : le lockfile fixe versions et hashes, ce qui garantit la reproductibilité, pas la sécurité du contenu ; la provenance (attestations de build, signatures) indique qui a construit quoi depuis quel commit. Un mainteneur compromis peut signer un artefact malveillant : la provenance est un signal, pas une preuve absolue.
+- **SBOM** : inventaire des composants et de leurs versions, utile pour répondre vite à une alerte de vulnérabilité. À produire en CI et à conserver comme artefact.
+- **Moindre privilège** : accorder au processus et à la CI seulement les droits nécessaires (secrets limités, `permissions: contents: read`, pas d'écriture depuis une PR de fork, utilisateur non root).
+- **Métrique de performance** : latence (p50, p95, p99), débit, mémoire, CPU. La moyenne seule masque les queues. Un benchmark doit être reproductible : mêmes données, même machine, échauffement, répétitions, médiane.
+- **Profilage** : mesurer où passe le temps ou la mémoire (`cProfile` CPU, `tracemalloc` mémoire, `py-spy` en production) avant d'optimiser. `tottime` est le temps propre d'une fonction, `cumtime` inclut les appels qu'elle déclenche.
+- **Complexitéalgorithmique** : coût asymptotique d'une opération (`O(n)` pour une recherche linéaire, `O(1)` en moyenne pour une recherche dans un `set`). Choisir la bonne structure (ensemble, dictionnaire, index, format colonnaire) surpasse presque toujours les micro-optimisations de boucle.
+
+**Analogie** : la défense applicative est un **bâtiment avec plusieurs portes contrôlées**. Chaque porte (SQL, shell, fichier, réseau, désérialisation) a son videur et son protocole ; on ne demande pas au visiteur de promettre qu'il est gentil. La supply chain est la chaîne des fournisseurs : vérifier l'identité et la provenance des colis ne remplace pas le contrôle à la réception, et un fournisseur compromis peut livrer un colis signé. La performance est la **mesure du trajet** avant de construire une autoroute : on mesure où se forment les embouteillages au lieu d'élargir toutes les rues.
+
+```text
+données non fiables (HTTP, fichier, env, message)
+        │
+        ▼
+ ┌──────────────── sécurité à la frontière ────────────────┐
+ │ valider type/taille/schema (Pydantic)                   │
+ │ établir une politique (chemins, hôtes, schémas)         │
+ │ utiliser l'API sûre :                                   │
+ │   SQL paramétré | argv sans shell | safe_load/YAML      │
+ │   JSON/Pydantic au lieu de pickle | resolve + racine    │
+ │   ast.literal_eval au lieu d'eval | URLs/SSRF contrôlées│
+ │ secrets : source maîtrisée, jamais loggés/affichés      │
+ └──────────────────────────┬──────────────────────────────┘
+                            ▼
+                     domaine et transformations
+                            │
+                            ▼
+          sortie encodée / fichiers atomiques / limites de ressources
+```
+
+En parallèle, la **supply chain** suit un autre flux :
+
+```text
+pyproject + lockfile ──▶ index de confiance ──▶ uv sync --frozen
+        │                                            │
+        ▼                                            ▼
+ revue des nouvelles deps                    build isolé (wheel/sdist)
+        │                                            │
+        ▼                                            ▼
+ audit (pip-audit) + SBOM                    provenance/signature + tests
+        │                                            │
+        └──────────────▶ publication / déploiement avec moindre privilège
+```
+
 La **sécurité applicative** commence par une carte des frontières de confiance : ce qui vient de l'utilisateur, du réseau, d'un fichier importé, d'une variable d'environnement ou d'une dépendance n'est pas fiable. Les attaques classiques ciblent ces frontières : injection SQL ou de commande, traversée de répertoire, désérialisation arbitraire (`pickle`), exécution de code (`eval`), SSRF, XXE, redirection ouverte, upload malveillant, déni de service par expression régulière ou boucle non bornée. La défense consiste à **valider à l'entrée**, **encoder à la sortie**, **utiliser des API sûres** et **limiter les privilèges**, pas à filtrer quelques chaînes interdites.
 
 La **chaîne d'approvisionnement** (supply chain) inclut les dépendances directes et transitives, les outils de build, les actions CI et les images de conteneur. Les risques sont multiples : paquet malveillant ou typosquatting, dépendance compromise, version non verrouillée, script post-installation arbitraire, action GitHub non épinglée, secret exposé dans un log de build. Les contre-mesures sont connues : lockfile avec hashes, index de paquets de confiance, revue des nouvelles dépendances, audit régulier (`pip-audit`), SBOM, permissions minimales en CI, épinglage des actions par SHA, séparation des environnements et rotation des secrets.
@@ -74,6 +130,14 @@ with tempfile.TemporaryDirectory() as tmp:
 ```
 
 Deux limites à connaître : la vérification `resolve()` puis ouverture séparée laisse une fenêtre de course (TOCTOU) si un attaquant peut modifier les liens entre les deux ; dans un contexte multi-utilisateur critique, ouvrez avec `os.open` et `O_NOFOLLOW` ou utilisez un répertoire de travail contrôlé. De même, une liste d'arguments protège de l'injection shell mais pas d'une option malveillante si le premier argument est un exécutable choisi par l'utilisateur ou si un argument commence par `-` et est interprété par le programme cible : fixez l'exécutable et utilisez `--` lorsque le programme cible le supporte. Pour les secrets, ne les passez jamais en argument de commande (visibles dans `ps`), préférez un fichier de permissions `600`, une variable d'environnement lue au démarrage ou un descripteur hérité.
+
+**Lecture pas à pas du bloc `ast.literal_eval` et chemins.** Ce script concentre deux réflexes indépendants :
+
+1. `parse_config_literal(raw)` : `ast.literal_eval(raw)` analyse la chaîne comme un littéral Python et accepte uniquement les chaînes, nombres, booléens, `None`, tuples, listes et dictionnaires. Une expression comme `__import__('os').system('id')` ou `open('/etc/passwd')` échoue avec `ValueError` ou `SyntaxError` ; le code convertit l'erreur en `ValueError("expression refusee")` avec `from exc` pour conserver la cause côté logs. **Limite** : `literal_eval` ne protège pas d'une structure gigantesque ou très profonde ; limitez la taille d'entrée avant de l'appeler.
+2. `for payload in (...)`: le script ne teste pas une charge malveillante réelle, il vérifie que deux charges classiques sont refusées. C'est un test de comportement de l'API, pas une preuve d'exhaustivité ; un parseur dédié ou un format strict (JSON + Pydantic) est préférable pour un vrai langage de configuration.
+3. `root = Path(tmp).resolve()` puis `candidate = (root / ".." / "etc" / "passwd").resolve()` : `resolve()` normalise `..` et suit les liens symboliques existants. `candidate != root and root not in candidate.parents` vérifie que le chemin reste sous la racine ; un simple `str(candidate).startswith(str(root))` accepterait `/tmp/data-other` pour racine `/tmp/data`. La condition accepte `root` lui-même, ce qui est un choix ; si vous voulez un fichier strictement enfant, testez `candidate.is_relative_to(root)` et refusez l'égalité.
+4. **Piège TOCTOU** : entre le `resolve()` et l'ouverture réelle, un attaquant pourrait remplacer un composant par un lien symbolique. Dans un contexte sensible, ouvrez avec `os.open` et `O_NOFOLLOW` ou travaillez dans un répertoire contrôlé. La validation de chemin côté application ne remplace pas les permissions du système de fichiers.
+5. **Pour les archives** : la même logique s'applique à chaque membre d'un ZIP/TAR ; vérifiez que le membre résolu reste sous la racine de destination et limitez le nombre de fichiers et la taille décompressée pour éviter une bombe zip.
 
 ### 9.1.2 Ce que `pickle` exécute réellement : démonstration sans charge malveillante
 
@@ -178,6 +242,14 @@ list_ms, set_ms = lookup_time(values, targets)
 print(f"list_ms={list_ms:.1f} set_ms={set_ms:.1f} set_gagne={set_ms < list_ms}")
 ```
 
+**Lecture pas à pas du bloc performance.** `lookup_time` compare deux recherches dans une collection de 10 000 entiers, pour 2 000 cibles :
+
+1. `found_list = sum(1 for target in targets if target in values)` : pour chaque cible, `target in values` parcourt la liste jusqu'à trouver la valeur, soit environ 10 000 comparaisons au pire par cible. `2 000 × 10 000` donne environ 20 millions de comparaisons Python, mesurées typiquement en dizaines de millisecondes.
+2. `value_set = set(values)` : la construction du set paie un coût unique, puis chaque recherche `target in value_set` est en moyenne `O(1)` grâce à la table de hachage. Ici, les cibles incluent tout l'intervalle, donc le set est construit avant la seconde mesure et son coût n'est pas dans `set_ms` ; en production, incluez le coût de construction si vous ne réutilisez pas le set.
+3. `assert found_list == found_set` vérifie que les deux méthodes donnent le même résultat métier ; c'est une assertion de correction, pas de performance. Un benchmark qui compare deux fonctions sans vérifier l'égalité des sorties peut « optimiser » en changeant le comportement.
+4. `print(f"... set_gagne={set_ms < list_ms}")` : sur cette machine, le set gagne presque toujours, mais une seule mesure peut être bruitée. Répétez plusieurs fois, prenez la médiane et méfiez-vous du cache CPU, des autres processus et du ramasse-miettes. Pour un vrai micro-benchmark, `timeit` gère l'échauffement et les répétitions.
+5. **Mémoire** : un set consomme plus de mémoire qu'une liste (table de hachage avec surallocation). Le gain de temps n'est pas gratuit ; choisissez selon la taille des données et le besoin de conserver l'ordre. Pour des entiers en très grand nombre, un `array('q')` ou NumPy utilise environ 8 octets par élément au lieu de plusieurs dizaines pour un objet `int` Python.
+
 Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la mesure : les constantes cachées (coût d'une compréhension, allocations, conversions de types, cache CPU) peuvent déplacer le seuil. Pour la mémoire, distinguez les structures de taille fixe, les conteneurs Python qui surallouent, et les données temporaires créées par les copies ou les conversions. Un générateur qui produit les éléments un par un a une empreinte `O(1)` en taille de lot, mais il ne peut être consommé qu'une fois et rend certains diagnostics plus difficiles ; une liste de 10 millions d'entiers Python occupe plusieurs centaines de mégaoctets alors qu'un tableau `array('q')` ou NumPy occupe environ 80 Mo. Utilisez `tracemalloc` avant/après pour attribuer les allocations, et `cProfile`/`pstats` pour distinguer le temps passé dans votre fonction (`tottime`) du temps des appels qu'elle déclenche (`cumtime`).
 
 ## 9.4 Atelier — Durcir les entrées et profiler un pipeline
@@ -260,6 +332,14 @@ print(f"egal_naif_optimise={sum(sum(r['amount_cents'] for r in rows if r['region
 print(f"mesure_ms={elapsed_ms:.2f}")
 print(f"profile_ok={profile_ok}")
 ```
+
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **`safe_join(base, user_path)`** : `root = base.resolve()` normalise la racine ; `candidate = (root / user_path).resolve()` combine puis normalise. Pour `../secret.txt`, le résultat sort de `root` ; pour `/etc/passwd`, `Path` remplace la base par le chemin absolu, puis la vérification le refuse aussi. Le test compare `candidate != root and root not in candidate.parents` : un chemin strictement sous la racine a `root` dans ses parents. **À observer** : si `root` est elle-même un lien symbolique, `resolve()` la transforme en chemin réel ; c'est généralement souhaitable, mais vérifiez que la racine attendue est bien celle-là. Rappelez-vous la fenêtre TOCTOU : la vérification protège contre une entrée naïve, pas contre un attaquant qui modifie le système de fichiers entre le test et l'ouverture.
+- **`subprocess.run([...])`** : la liste d'arguments transmet `sys.executable`, `-c` et le petit programme tels quels, sans shell intermédiaire ; `shell=False` est la valeur par défaut. `capture_output=True`, `text=True`, `timeout=2`, `check=False` rendent le comportement explicite : on récupère stdout/stderr et le code de retour, on borne la durée, et on décide de ne pas lever sur code non nul. Si vous passiez `shell=True` avec une chaîne contenant une entrée utilisateur, un point-virgule ou `$(...)` serait interprété par le shell. Même avec une liste, ne laissez pas l'utilisateur choisir l'exécutable ni ajouter des options dangereuses : fixez le programme et utilisez `--` si le programme cible le supporte.
+- **`Secret`** : la classe stocke la valeur dans `_value`, l'expose uniquement via `reveal()` et masque `repr`. Le script vérifie que la valeur n'apparaît pas dans `repr(token)`. **Limite** : `_value` reste accessible en Python, et `str(token)` utilise `__repr__` seulement si vous ne définissez pas `__str__` ; un `vars(token)` ou une sérialisation naïve peut exposer le champ. Pour un secret réel, utilisez `SecretStr`, ne loggez jamais l'objet, et ne le passez pas en argument de commande (visible dans `ps`).
+- **`aggregate(rows)`** : parcourt les lignes, additionne par région et retourne un dictionnaire. La mesure `perf_counter` autour de l'appel donne un ordre de grandeur ; `cProfile.Profile().runcall(aggregate, rows)` collecte les statistiques par fonction. `profile_ok` vérifie seulement que le profileur a enregistré des événements, pas que le résultat est correct : la ligne `egal_naif_optimise` compare l'agrégat à une somme naïve par région. En production, vérifiez toujours la correction avant de comparer les temps.
+- **`cProfile` et le reste** : `profile.getstats()` donne des entrées avec `tottime` (temps propre) et `cumtime` (temps cumulé). Pour afficher un rapport lisible, utilisez `pstats.Stats(profile).sort_stats("cumtime").print_stats(10)`. Le profilage ralentit le code ; optimisez ensuite et mesurez à nouveau sans profileur, avec plusieurs répétitions. Le travail demandé 4 (générateur/lots, `tracemalloc`) et 5 (optimisation mesurée) doivent être évalués sur la mémoire et le temps, pas sur une impression.
 
 **Travail demandé** :
 

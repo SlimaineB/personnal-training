@@ -11,6 +11,46 @@
 
 ## 10.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 9, savoir lire un dossier d'architecture, un tableau de métriques et une procédure d'exploitation ; les notions de preuve et de cutover sont définies ici.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Dossier de conception | Document versionné : flux, schémas, sessions, budgets, risques, modes de panne, décisions | Permet de relire et défendre le système sans dépendre d'une personne |
+| ADR | Décision d'architecture avec contexte, options, choix et conséquences | Trace pourquoi on a choisi tel protocole, telle colocation ou tel stockage |
+| Contrat / schéma | Définition explicite des messages, champs, unités et versions | Une incompatibilité de contrat peut produire un ordre ou un tick faux |
+| Rejeu déterministe | Rejouer les mêmes données et la même version de code donne le même résultat | Prouve qu'un incident peut être analysé et qu'un backtest est reproductible |
+| Données de référence | Référentiels des instruments, venues, horaires, ticks sizes, calendars | Un référentiel périmé rejette ou transforme mal les ordres |
+| Preuve d'acceptation | Test ou mesure reproductible qui autorise le go-live | Un « ça marche » verbal ne survit pas à une revue ou un incident |
+| Traçabilité | Lien entre exigence, conception, test, preuve et version | Permet de savoir quelle preuve couvre quel risque |
+| Runbook | Procédure de démarrage, diagnostic, reconnexion, réconciliation, bascule, rollback | Le système doit rester exploitable quand l'auteur n'est pas disponible |
+| Migration / cutover | Passage contrôlé de l'ancien au nouveau système, avec bascule et retour | Un cutover non testé peut bloquer les ordres ou perdre des exécutions |
+| Rollback / roll-forward | Retour arrière / correction en avançant | Exige des preuves et une procédure testée, pas une intuition |
+| Go/no-go | Revue formelle des preuves et risques résiduels avant mise en production | Décision nommée, horodatée et documentée |
+| TCO | Coût total : matériel, réseau, baie, licences, exploitation, support | Un gain de latence doit être justifié par sa valeur et son coût durable |
+| Post-mortem | Analyse sans blâme et plan d'actions après incident | Ferme la boucle entre exploitation et conception |
+
+### Schéma : du marché à la preuve opérationnelle
+
+```text
+market data -> carnet -> décision -> contrôles risk -> order entry -> venue -> exécution
+                                                                    |
+stockage ticks + journaux d'audit + réconciliation <----------------+
+         |
+         v
+rejeu déterministe -> preuves (p99, gaps, rejeu, rollback, sécurité)
+         |
+         v
+revue go/no-go -> cutover/canary -> exploitation -> runbook -> post-mortem
+```
+
+> **En production / hedge fund** — Le dossier de conception et le runbook sont des livrables de première classe, versionnés avec le code. Chaque preuve est liée à une version de code, de configuration et de données ; les exercices de panne (perte de session, gap, position divergente, rollback) sont chronométrés. En revue finale, on demande moins « combien de tests passent ? » que « quelle preuve couvre ce risque et comment le sait-on ? ».
+>
+> **Erreur de débutant** — Livrer seulement du code, considérer qu'une démo vaut une preuve d'acceptation, ou rédiger un runbook que personne n'a exécuté. Un rejeu qui dépend d'un fichier modifié à la main ou d'une horloge locale n'est pas déterministe.
+>
+> **À savoir expliquer** — Ce qui rend un rejeu déterministe, comment une exigence se relie à une preuve et à une version, ce que contient un runbook utile en incident, et comment se décide un go/no-go. Expliquez aussi pourquoi un cutover exige un plan de rollback et comment le TCO influence les choix de latence.
+
 Le projet final relie les flux : ingestion de market data, reconstruction de carnet, décision, contrôles pré-trade, envoi d'ordres, gestion des accusés et exécutions, stockage des ticks, supervision, sécurité et conformité. Le livrable n'est pas seulement du code : c'est un **système exploitable** avec une architecture, des contrats, des preuves et des procédures.
 
 Le **dossier de conception** décrit les venues, les symboles, les sessions, les flux, les schémas de messages, les séquences, les files, les budgets de latence, les limites de risque, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les identités, les secrets, les environnements et les procédures de déploiement.
@@ -178,6 +218,22 @@ Le **rejeu de production** doit être rester possible après la mise en producti
 - **Rollback non testé** : documenté mais jamais chronométré avec des ordres en vol et un schéma migré.
 - **Coût oublié** : réplicas, snapshots, rejeux, observabilité, recette et astreinte absents du budget.
 - **Transition d'exploitation** : pas de propriétaire, pas d'astreinte, pas de canal ni de procédure de passation.
+
+### Lecture pas à pas de l'atelier 10 et du verdict final
+
+| Étape / preuve | Ce qu'elle vérifie | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Preuves fonctionnelles | Cycle ordre, carnet, risk, stockage et rejeu | Neuf `OK` sur le jeu fourni | Une démo manuelle ne remplace pas un test reproductible |
+| Rejeu déterministe | Même code, même schéma, mêmes données donnent le même résultat | Résultat identique, version tracée | Dépendre d'un fichier modifié, d'une horloge locale ou d'un ordre non déterministe |
+| Performance | p99 tick-to-trade et tick-to-ack sous budget | Mesures dans les seuils et la marge | Comparer des percentiles de régimes de marché différents |
+| Résilience | Perte de session, gap, ordre inconnu, rollback | Procédures exécutées avec temps borné | Scénario de panne non testé ou rollback jamais rejoué |
+| Sécurité / conformité | Séparation des rôles, secrets, audit et preuves conservées | Aucun constat bloquant | Considérer un contrôle déclaré sans preuve d'exécution |
+| Coût et capacité | Capacité sûre, stockage, marge et TCO | Décision argumentée | Retenir le maximum mesuré sans réserve pour panne ou pic |
+| Runbook et exploitation | Commandes, diagnostic, contacts, bascule, kill switch | Mode d'emploi testé par une autre personne | Runbook non relu ou chemins non paramétrés |
+| Extension pondérée | Preuves critiques pondérées, hypothèses et incertitudes | Verdict robuste, pas seulement une moyenne | Un score global élevé peut masquer une preuve critique manquante |
+| Verdict | Synthèse et décision humaine | `verdict=PRET` pour le jeu fourni, avec revue humaine | Confondre « prêt techniquement » et « autorisé à ouvrir » |
+
+La méthode attendue est moins « le script affiche PRET » que « voici la preuve, sa version, son résultat, ce qu'elle ne couvre pas et qui l'a revue ». Classez les preuves par criticité (intégrité des ordres, sécurité, capacité, reprise) et refusez un go-live si une preuve bloquante est manquante, même si la moyenne pondérée est bonne.
 
 ### Dépannage
 

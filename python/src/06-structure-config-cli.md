@@ -12,6 +12,47 @@
 
 ## 6.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4 ; savoir créer un paquet importable, écrire une fonction qui lève une exception, lire une variable d'environnement avec `os.environ`, utiliser `argparse` au niveau débutant et comprendre ce qu'est un flux standard (`stdout`, `stderr`). Savoir aussi ce qu'est un fichier JSON/JSONL et pourquoi un secret ne doit pas être commité.
+
+Vocabulaire à fixer avant de structurer le projet :
+
+- **Couche / dépendance** : une couche regroupe des responsabilités voisines. La règle de dépendance oriente les imports vers l'intérieur : le domaine ne connaît ni la CLI ni la base ; les adaptateurs dépendent des interfaces du domaine/application. Un cycle d'import est le symptôme d'une dépendance mal orientée ou d'un type placé au mauvais endroit.
+- **Domaine / application / adaptateur / point d'entrée** : le domaine porte les valeurs et règles métier pures ; l'application orchestre un cas d'usage ; l'adaptateur traduit vers un fichier, une API ou une base ; le point d'entrée (CLI, HTTP, tâche planifiée) analyse la requête et appelle l'application.
+- **Injection de dépendances** : passer les collaborateurs en paramètres (`repository`, `logger`, `settings`) plutôt que de les instancier à l'intérieur. Cela rend les tests possibles avec un faux en mémoire et évite les singletons mutables.
+- **Exception applicative** : une hiérarchie d'erreurs avec une classe de base (`OrdersError`) et des sous-types (`ConfigError`, `InputError`). Elle permet de mapper les erreurs vers des codes de sortie et des messages utilisateur sans exposer la trace interne.
+- **Cause / contexte** : `raise NewError(...) from exc` conserve l'exception d'origine comme `__cause__` et la chaîne de diagnostic ; `from None` masque l'affichage du contexte. Un `except Exception` trop large ou un `except BaseException` casse l'annulation et l'arrêt normal.
+- **Code de sortie** : convention du processus (`0` succès, `1` erreur applicative attendue, `2` usage ou configuration invalide, etc.). Il fait partie du contrat d'automatisation et doit être documenté et testé.
+- **Configuration** : valeurs qui changent selon l'environnement (chemins, URLs, limites, timeouts, secrets). Elle est chargée et validée une fois au démarrage dans un objet typé, puis injectée ; ce n'est pas une lecture dispersée de `os.environ` dans chaque fonction.
+- **Secret** : mot de passe, jeton, clé d'API. Il ne doit apparaître ni dans le code, ni dans un log, ni dans un message d'erreur, ni dans un `repr` par défaut. `SecretStr` masque l'affichage, mais `get_secret_value()` rend la valeur en clair : ne l'appelez qu'au point d'utilisation.
+- **Log structuré** : événement journalisé sous forme de champs stables (niveau, message, identifiant de corrélation, compteurs) plutôt qu'une phrase concaténée. Les résultats machine vont sur `stdout`, les logs et erreurs sur `stderr` ; un logger transmet par défaut vers ses parents (`propagate`) et un handler par logger peut doubler les lignes.
+- **Écriture atomique** : écrire dans un fichier temporaire du même répertoire, fermer/synchroniser, puis remplacer la cible par `os.replace`. Un lecteur concurrent voit soit l'ancien fichier complet, soit le nouveau, jamais un fichier tronqué.
+- **`SIGTERM` / `BrokenPipeError`** : un processus arrêté par le système doit nettoyer ses fichiers temporaires ; une CLI dont la sortie est fermée par un lecteur (`| head`) doit gérer le tube rompu sans trace effrayante.
+
+**Analogie** : le projet est un **restaurant**. Le domaine est la recette et les règles d'hygiène ; l'application est le chef qui orchestre une commande ; les adaptateurs sont la cuisine, le fournisseur et le livreur ; la CLI est le serveur qui prend la commande et rapporte le plat. La configuration est la fiche du restaurant (adresse, horaires, stock) ; les logs sont le carnet de service ; les secrets sont les clés du coffre, jamais affichées sur le tableau du personnel.
+
+```text
+        entrypoints (cli.py, http.py, planificateur)
+                    │  arguments, requête, signal
+                    ▼
+        application (ingest.py, cas d'usage)
+           │                  │
+           ▼                  ▼
+        domain            interfaces (Protocol)
+     modèles, erreurs           ▲
+     règles pures               │ implémentent
+                                │
+                     adapters (jsonl.py, parquet.py, db.py)
+                                │
+                                ▼
+                  fichiers / réseau / base / stdout+stderr
+
+Dépendances : entrypoints → application → domain
+              adapters → domain (ou interfaces définies par application)
+Le domaine n'importe jamais l'infrastructure.
+```
+
 Un projet qui grandit devient difficile à modifier moins à cause de la syntaxe Python qu'à cause de ses **dépendances**. Si le module de validation importe la base de données, si la CLI contient la logique métier, si les erreurs sont des chaînes de caractères et si la configuration est lue par `os.environ` à trente endroits, chaque changement devient risqué. La structure, les erreurs, la configuration et les logs sont donc des choix d'architecture, pas de la décoration.
 
 Une architecture simple repose sur des **couches** : `domain` (valeurs et règles métier pures), `application` (cas d'usage, orchestration), `adapters` (fichiers, API, base, sous-processus), `entrypoints` (CLI, serveur HTTP, tâche planifiée). La règle de dépendance est que les couches internes ne connaissent pas les couches externes : le domaine ne doit pas importer `argparse`, `requests` ou `pandas`. Les adaptateurs implémentent des interfaces définies par l'application ; on peut alors remplacer un fichier par une API ou une base en test sans réécrire le métier. Pour un petit script, on peut garder un seul module, mais dès qu'il y a deux sources de données et des tests, cette séparation paie.
@@ -373,6 +414,21 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"exit_absent={missing_code}")
 ```
 
+**Lecture pas à pas du bloc d'erreurs.** Le script compare deux façons de transformer une `ValueError` en `InputError` :
+
+1. `class OrdersError(Exception): code = "ORDERS_ERROR"` : la classe de base porte un code stable, pas un message. Les sous-classes (`ConfigError`, `InputError`, `InvalidOrderError`) héritent de ce contrat. Pour `InvalidOrderError`, le constructeur stocke `line_no` et `reason` en attributs en plus du message ; un appelant peut ainsi construire un rapport structuré sans reparser la chaîne.
+2. `read_amount(raw)` : `try: return int(raw)` ; sur `ValueError`, `raise InputError(...) from exc`. La nouvelle erreur est applicative et son message ne contient que le contexte utile (la valeur brute ici, ce qui serait à revoir pour un secret) ; `__cause__` pointe vers la `ValueError` d'origine, ce qui permet à un log interne de retrouver la cause exacte.
+3. `bad_read(raw)` : lève `InputError` **sans** `from`. Python renseigne quand même `__context__` avec l'exception en cours, mais `__cause__` reste `None`. C'est moins explicite et la trace affiche « During handling of the above exception... ». Utilisez toujours `from exc` quand la cause existe et est pertinente ; réservez `from None` à une cause réellement sans intérêt pour l'appelant.
+4. **À observer à l'exécution** : le premier `except` imprime `cause=ValueError contexte=ValueError`, le second `cause=None contexte=ValueError`. Un audit de logs peut ainsi distinguer une erreur traduite volontairement d'une erreur laissée remonter.
+5. **Nettoyage et limites** : `except BaseException` attraperait `KeyboardInterrupt`, `SystemExit` et `asyncio.CancelledError` ; il ne faut pas l'utiliser pour avaler une erreur. Pour fermer une ressource, préférez `with` ou `try/finally`, et laissez l'exception remonter. Ne stockez pas durablement l'objet exception : il retient ses frames et donc des variables locales.
+
+**Lecture pas à pas de l'écriture atomique.** `write_atomic(path, content)` :
+
+1. `tempfile.mkstemp(prefix=..., dir=path.parent)` crée un fichier temporaire dans le **même répertoire** que la cible. C'est essentiel : `os.replace` n'est atomique que sur un même système de fichiers ; un fichier dans `/tmp` puis déplacé vers un autre disque peut être copié partiellement.
+2. `os.fdopen(fd, "w", encoding="utf-8")` prend en charge le descripteur de fichier ; `handle.write`, `flush`, puis `os.fsync` forcent l'écriture vers le disque avant le renommage. `os.replace(temp_name, path)` remplace ensuite la cible atomiquement.
+3. Si `content` n'est pas une chaîne (`{"version": 3}`), `write` lève `TypeError` **avant** le remplacement : le fichier cible reste `{"version": 2}`, et le bloc `except BaseException` supprime le temporaire puis relance l'erreur. Le script vérifie que le dossier ne contient qu'un seul fichier final et que le contenu n'a pas été corrompu.
+4. **À observer** : le fichier temporaire commence par un point et n'est jamais visible sous le nom cible. Si le processus est tué entre l'écriture et `os.replace`, il peut rester un temporaire orphelin : prévoyez un nettoyage au démarrage ou nommez-le de façon reconnaissable. Pour un lot volumineux, préférez des partitions et un manifeste à un unique fichier réécrit.
+
 **Travail demandé** :
 
 1. Pourquoi le message JSON de succès est-il sur `stdout` tandis que les logs sont sur `stderr` ? Que se passe-t-il si on redirige `stdout` vers un fichier ?
@@ -380,6 +436,15 @@ with tempfile.TemporaryDirectory() as tmp:
 3. Remplacez `JsonFormatter` par un format texte lisible en développement, choisi par une variable d'environnement. Comment évitez-vous d'afficher deux fois les lignes de log ?
 4. Ajoutez une erreur `NotFoundError` distincte et faites-lui produire un code de sortie différent. Documentez les codes dans l'aide de la CLI.
 5. Écrivez un test de `ingest` avec un faux logger et un fichier temporaire ; testez le cas fichier absent, le cas vide et le cas avec lignes invalides.
+
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **Configuration au démarrage** : `main()` commence par `settings = AppSettings()`. Si `ATELIER_BATCH_SIZE=0`, `Field(gt=0)` échoue avant toute lecture de fichier ; la CLI affiche un message court et retourne `2`. Le message n'affiche volontairement pas la valeur de la variable ni sa trace. Pour diagnostiquer en interne, loggez `loc`/`type`, jamais l'entrée complète d'un champ secret.
+- **Logger** : `build_logger` fixe le niveau, un handler sur `sys.stderr`, un `JsonFormatter`, et `propagate=False` pour éviter que le logger `atelier.orders` ne soit aussi traité par un handler racine et produise des doublons. `JsonFormatter` fusionne `record.extra_fields` dans le JSON ; les clés standard de `logging` ne sont pas touchées. Les `logger.warning` et `logger.info` sortent donc sur `stderr` ; le résumé `json.dumps(summary)` sort sur `stdout`.
+- **Parsing des arguments** : `build_parser()` décrit la commande `ingest` et un chemin. `argparse` gère les erreurs d'usage avec un code `2`. `parse_args` est appelé après la configuration ; selon l'ordre voulu, une erreur d'argument peut arriver avant ou après la configuration, mais les deux codes doivent être documentés.
+- **Ingestion** : le fichier absent lève `InputError`, attrapée par `main`, journalisée avec `code`, puis transformée en message `stderr` et code `1`. Un fichier présent est lu ligne par ligne ; une ligne vide est ignorée, une ligne JSON invalide est rejetée par `ValidationError` sans arrêter le lot, et un warning est émis avec le numéro de ligne et le nombre d'erreurs. Le résumé retourne `{"rejets": 1, "valides": 2}` et le code `0` si le fichier est lisible, même avec un rejet : c'est un choix explicite, à tester et à relier à un seuil de rejet si nécessaire.
+- **Séparation des flux** : dans un terminal, stdout et stderr s'affichent ensemble et l'ordre peut sembler mélangé ; redirigez `1>resultat.json 2>journal.jsonl` pour vérifier que `stdout` ne contient que le JSON final et que `stderr` contient les lignes JSON de log. `head` sur la sortie provoque `BrokenPipeError` ; la CLI peut l'attraper et sortir proprement.
+- **Tests à écrire** : injectez un faux logger ou utilisez `caplog`/un `StringIO`, créez un fichier temporaire via `tmp_path`, testez fichier absent, fichier vide, lignes invalides et code de sortie. Ne testez pas seulement la sortie texte : vérifiez le code de retour et la séparation stdout/stderr.
 
 **Résultat attendu** : sur `stdout`, `{"rejets": 1, "valides": 2}` puis `exit=0` ; sur `stderr`, des lignes JSON `warning` et `info` avec les champs `ligne`, `erreurs`, `valides`, `rejets`. Pour le fichier absent : `erreur: fichier introuvable: ...` et `exit_absent=1`.
 

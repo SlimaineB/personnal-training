@@ -11,6 +11,45 @@
 
 ## 9.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 8, bases de sécurité Linux et TLS, savoir ce qu'est un certificat et une authentification ; le modèle de menace est introduit ici.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Modèle de menace | Inventaire des actifs, adversaires, accès et scénarios redoutés | Sans lui, on protège des composants secondaires et on oublie l'ordre |
+| Actif / frontière de confiance | Ce qu'on protège / séparation entre zones de sécurité | Un ordre est un actif à haute valeur ; sa traversée doit être contrôlée |
+| Identité de session | Credential propre à une session/stratégie/environnement | Un compte partagé empêche d'attribuer un ordre et facilite l'usurpation |
+| mTLS / certificat | TLS mutuel où chaque côté présente un certificat | Authentifie la passerelle et la venue, protège les ordres en transit |
+| Injection / rejeu | Message malformé ou ajouté / réémission d'un message capturé | Un champ non validé ou un ordre rejoué peut créer une exposition |
+| MFA / accès d'urgence | Facteur supplémentaire / accès exceptionnel tracé | Un accès d'urgence sans expiration ni révocation est une porte dérobée |
+| Moindre privilège / séparation des rôles | Chaque service/personne n'a que ses droits utiles | Le market data ne doit pas pouvoir envoyer d'ordres ; l'ops ne modifie pas les limites |
+| Coffre / rotation des secrets | Stockage chiffré et renouvellement contrôlé des clés | Un secret exposé dans les logs ou l'environnement permet un ordre frauduleux |
+| SBOM / provenance | Inventaire des dépendances et preuve de leur origine | Un fournisseur ou une dépendance compromise peut altérer le code |
+| Kill switch indépendant | Arrêt des ordres qui ne dépend pas de l'application compromise | En cas d'intrusion, on doit pouvoir arrêter le trading même si le service est contrôlé |
+| Détection comportementale | Surveillance des écarts d'ordre, de débit, de taille, de comportement | Un fraudeur authentifié est détecté par ses actions, pas par son mot de passe |
+| Preuve / audit | Journal horodaté, protégé, à accès limité | Permet l'enquête et la réponse réglementaire sans exposer les secrets |
+
+### Schéma : chemin d'un ordre et frontières
+
+```text
+zone stratégie (identité, limites) --mTLS--> zone passerelle d'ordres
+                                               |- validation stricte des champs
+                                               |- contrôle de risque
+                                               |- journal d'audit protégé
+                                               v
+                                           zone venue (mTLS / session)
+                                               ^
+accès humain : bastion + MFA + moindre privilège, coffre de secrets, sessions tracées
+kills switch : chemin séparé, actionnable sans l'application principale
+```
+
+> **En production / hedge fund** — Les secrets sont courts, stockés dans un coffre et jamais dans le code, les images ou les variables lisibles. Les identités sont séparées par stratégie, session et environnement, avec un processus de révocation immédiat. Le kill switch, la détection comportementale et les journaux d'audit sont testés comme des contrôles critiques. Une revue de code ou un test d'intrusion cherche l'ordre non autorisé, le rejeu de session et l'élévation de privilèges, pas seulement la compromission du serveur.
+>
+> **Erreur de débutant** — Utiliser un même compte pour toutes les stratégies, mettre une clé de session dans une variable d'environnement, journaliser des ordres en clair avec les secrets, ou croire qu'un pare-feu protège suffisamment parce que le réseau est « interne ». Une authentification MFA désactivée pour un accès d'urgence non révoqué reste une brèche.
+>
+> **À savoir expliquer** — Comment un modèle de menace se traduit en contrôles pour les ordres, pourquoi la validation des messages et l'anti-rejeu sont indispensables, comment mTLS et le coffre protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi comment on détecte un compte authentifié qui se comporte anormalement.
+
 Une plateforme de trading est une cible de choix : un ordre non autorisé peut coûter cher, une fuite de stratégie peut détruire un avantage, une indisponibilité peut bloquer une position. Le modèle de menace inclut l'attaquant externe, l'insider, le fournisseur compromis, la dépendance logicielle, l'erreur de configuration, le vol de credentials et le déni de service. Chaque actif (ordres, positions, market data, secrets, code) a une valeur et chaque accès doit être justifié.
 
 Les **sessions** doivent être authentifiées, autorisées et, si le réseau n'est pas physiquement dédié, chiffrées. Utilisez des identités par session, des secrets dans un coffre, une rotation, et une séparation des rôles. Ne partagez pas un compte entre stratégies ou environnements. Un message d'ordre doit être validé et signé si le protocole le permet ; l'**injection** d'un ordre ou d'un champ malformé doit être rejetée avant d'atteindre la venue.
@@ -182,6 +221,21 @@ Un secret de session FIX apparaît dans un journal de debug conservé sur un ser
 - **Accès de secours permanent** : un compte partagé ou une clé statique « au cas où » devient la voie d'accès la moins contrôlée.
 - **Scanner seulement les images finales** : les dépendances et secrets peuvent être dans les couches, les caches de build ou les dépôts internes.
 - **Journaliser trop** : trop de données sans protection augmente la surface de fuite et noie les alertes ; journalisez ce qui est nécessaire, protégez l'audit séparément.
+
+### Lecture pas à pas de l'atelier 9 et de l'audit de sécurité
+
+| Constat / contrôle | Ce qu'il vérifie | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| MFA et accès humains | Facteurs, comptes nominatifs, accès d'urgence | Constat en haute si MFA absent | Un accès d'urgence permanent non révoqué annule le contrôle |
+| Secrets | Coffre, rotation, absence dans le dépôt, l'image et les logs | Constat en haute si secret exposé | Un secret présent dans un historique Git reste exploitable après suppression du fichier |
+| Séparation market data / ordres | Identités et droits distincts par service | Constat en haute si le market data peut envoyer des ordres | Un même certificat partagé entre lecture et écriture |
+| Signature / intégrité | Signature des messages ou des artefacts critiques | Constat en moyenne pour le jeu fourni | Une signature non vérifiée à la réception n'apporte aucune garantie |
+| Priorisation | Croise sévérité, risque métier, exploitabilité et effort | Actions ordonnées par risque réel | Le tri alphabétique (`sorted`) n'est pas une priorisation de risque |
+| Extension pondérée | Ajoute probabilité, impact et coût de remédiation | Classement argumenté | Un score pondéré sans justification reste une opinion |
+| Cas clé exfiltrée | Révoque et fait tourner la clé, vérifie les logs, évalue les ordres émis | Mesures tracées, pas d'ordre non autorisé | Faire tourner la clé sans préserver les preuves ni vérifier l'usage abusif |
+| Réponse complète | Kill switch si nécessaire, notification, correction, contrôle ultérieur | Incident clos avec preuves | Se limiter à la rotation de clé sans vérifier les sessions actives |
+
+Un audit de sécurité produit des constats **vérifiés par des preuves**, pas des déclarations de configuration. Pour chaque constat, indiquez comment vous l'avez observé, l'impact concret sur les ordres ou les données, la correction proposée et le test qui prouvera la correction.
 
 ### Dépannage
 

@@ -11,6 +11,46 @@
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : Linux de base (processus, fichiers, `top`), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Latence | Temps entre un événement (tick reçu, ordre émis) et son effet observable | C'est la grandeur achetée par la colocation et le matériel dédié |
+| Débit | Nombre d'événements ou d'octets traités par seconde | Un système peut tenir le débit et rater la latence (ou l'inverse) |
+| Jitter | Variation rapide de la latence autour de sa tendance | Perturbe les seuils, les timeouts et la régularité d'exécution |
+| Tail latency | Latence des percentiles élevés (p99, p999), pas la moyenne | Un p99 à 10 ms décide souvent de la perte d'une opportunité |
+| Service vs attente | Temps de traitement effectif vs temps passé dans une file | Optimiser le code ne sert à rien si la file domine |
+| Loi de Little | `L = λ × W` : éléments en système = débit × temps moyen | Contrôle de cohérence entre compteurs et temps mesuré |
+| Charge ouverte | Requêtes envoyées à cadence imposée, indépendamment des réponses | Seule façon de révéler la vraie queue sous débit cible |
+| Coordinated omission | Biais qui oublie les requêtes qui auraient dû partir pendant un gel | Sous-estime la queue de plusieurs ordres de grandeur |
+| Budget de latence | Répartition chiffrée et versionnée par étage (NIC, kernel, app, réseau) | Sert à arbitrer et localiser un dépassement, pas à communiquer un chiffre marketing |
+
+### Schéma : le chemin d'un événement de marché
+
+```text
+tick exchange
+  | propagation + switch + NIC       (budget réseau/physique)
+  v
+DMA -> ring NIC -> IRQ/NAPI -> pile kernel -> socket
+  |                                          (budget kernel)
+  v
+décodage -> carnet -> décision -> risk -> sérialisation
+  |                                          (budget application)
+  v
+socket -> TCP/UDP -> qdisc -> NIC Tx -> switch -> exchange
+  ^
+  | temps d'attente dans CHAQUE file : c'est la somme des queues
+  | qui fabrique le p99, pas la seule moyenne des temps de service
+```
+
+> **En production / hedge fund** — Le budget de latence est un document d'ingénierie revu comme un contrat : chaque étage a un propriétaire, un instrument de mesure et une marge. En entretien ou en revue d'architecture, on attend que vous sachiez dire *où* vous mesurez et *quelle horloge* vous utilisez, pas seulement « on est à 200 µs ».
+>
+> **Erreur de débutant** — Comparer deux p99 pris sur des fenêtres, des charges ou des points de capture différents, ou moyenner des percentiles entre machines. Un percentile ne s'additionne pas et ne se moyenne pas.
+>
+> **À savoir expliquer** — Pourquoi un système à 100 µs de moyenne et 10 ms au p99 n'est pas un système à 100 µs : la latence est une distribution, et le p99 est la somme des temps de service *plus* les attentes dans les files.
+
 La **latence** est le temps entre un événement et son effet observable : réception d'un paquet de market data, envoi d'un ordre, accusé de réception. Le **débit** est le nombre d'événements par seconde. Le **jitter** est la variation de latence ; la **tail latency** décrit les percentiles élevés (p99, p999), souvent ceux qui font perdre une opportunité ou déclenchent un comportement anormal. Une moyenne basse peut cacher une queue catastrophique : un système à 100 µs en moyenne et 10 ms au p99 n'est pas un système à 100 µs pour un trader.
 
 Le chemin d'un paquet traverse plusieurs domaines : le **média et le switch** (série, propagation, files de sortie, QoS), la **NIC** (réception, DMA, ring, coalescing), le **PCIe** (transfert vers la mémoire), le **kernel** (IRQ, NAPI, pile réseau, copies, socket, ordonnanceur), puis l'**application** (parsing, logique, sérialisation, envoi). Chaque étape a un coût nominal et une variance. La latence totale est la somme des temps de service **plus les temps d'attente** dans les files. C'est pourquoi un composant rapide mais saturé peut dominer le p99.
@@ -213,6 +253,17 @@ Le jeu de 12 mesures du TP est délibérément petit et « propre » : p50 = 810
 Pour un test de charge réaliste, calculez aussi le **taux de dépassement** `count(x > budget) / n` et le comparez au taux cible (par exemple moins de 0,1 %). Un p99 sous budget avec 5 % de dépassements est incohérent (problème de méthode ou de mélange de populations). Ajoutez un test de stabilité : découpez la fenêtre en 10 sous-fenêtres et vérifiez que le p99 ne dérive pas de plus de 20 % ; une dérive temporelle indique une fuite, un échauffement, un voisin bruyant ou une file qui se remplit lentement.
 
 Cas d'échec fréquent en entreprise : le rapport présente `moyenne = 850 µs, p99 = 1 150 µs, budget OK`, mais la comparaison avant/après porte sur deux semaines différentes avec des volumes différents, sans horloge commune, et le générateur était en boucle fermée. Le chiffre est peut-être juste, la conclusion ne l'est pas. Avant de signer un gain, exigez : même charge (débit, mix, rafales), même topologie, même point de capture, même fenêtre, échantillon suffisant, et une mesure de l'incertitude (répétitions, intervalles de confiance bootstrap ou au minimum min/max des répétitions).
+
+### Lecture pas à pas du TP 1 et usage en incident réel
+
+| Étape / ligne | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `percentile(values, q)` | Trie l'échantillon puis prend l'indice `ceil(q/100 × n) - 1` | Pour `n=12`, p95 et p99 tombent tous deux sur `1200` | Avec moins de 100 points, p99 est juste le maximum ; le comparer à un p999 n'a aucun sens |
+| `reste = budget_us - p99` | Calcule la marge par rapport au budget total | `300 µs`, soit `20 %` | Un budget « respecté » au p99 mais dépassé au p999 signale une queue non maîtrisée |
+| `sum(budget_parts.values())` | Vérifie que les étages couvrent bien le budget | `1500 µs` | Les budgets mal additionnés ou non versionnés ne prouvent rien |
+| `samples_us` | Douze mesures « propres » avec deux pics à 1200 | p50 = 810 µs | Taille d'échantillon trop faible pour comparer avant/après |
+
+En incident réel : si un trader signale « les ordres partent tard », commencez par extraire la distribution sur la même fenêtre et par étage (NIC, kernel, application, exchange). Utilisez le budget comme grille de lecture : l'étage dont le p99 croît avec le débit ou la profondeur de file est le premier suspect. Le TP vous entraîne à distinguer **un p99 calculé sur 12 points** d'un p99 exploitable (des millions de points, histogramme fusionnable, charge ouverte).
 
 ### Dépannage
 

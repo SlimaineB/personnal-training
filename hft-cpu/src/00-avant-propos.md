@@ -7,11 +7,15 @@ Le fil rouge est **la latence de queue dans un système déterministe**. En HFT,
 > **Avertissement**
 > Les réglages présentés (isolation de cœurs, désactivation de C-states, `isolcpus`, `nohz_full`, `mlock`, huge pages, politiques NUMA, fréquence, mitigations) modifient le comportement d'une machine et parfois sa sécurité ou sa stabilité. Ne les appliquez jamais à l'aveugle sur une machine de production ou mutualisée : testez sur une machine dédiée, documentez chaque changement, mesurez avant/après et vérifiez les exigences de sécurité, de conformité et de support de votre plateforme. Les chiffres cités sont des ordres de grandeur : votre matériel, votre noyau et votre charge décident.
 
-**Durée** : environ 41 h 30 de contenu structuré, TP inclus (5 jours intensifs), plus 1 h 30 d'examen. **Niveau** : avancé. **Dernière mise à jour éditoriale** : décembre 2026.
+**Durée** : environ 43 h de contenu structuré, TP inclus (5 jours intensifs), dont un préliminaire de 1 h 30 à 2 h pour les bases CPU, plus 1 h 30 d'examen. **Niveau** : avancé, avec un chapitre 0 de mise à niveau progressive. **Dernière mise à jour éditoriale** : décembre 2026.
+
+**Prérequis** : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de `perf` n'est supposée : le chapitre **0 — Préliminaires** introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de `lscpu`, `numactl -H` et `perf stat`. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.
 
 ## Comment utiliser ce support
 
-Chaque chapitre suit la même structure : objectifs, mécanismes expliqués, chiffres et formules, exemples de configuration ou de code, pièges, travail pratique guidé, questions de compréhension et éléments de réponse. Les TP supposent un **serveur de test dédié** (idéalement deux sockets NUMA, ou au minimum un CPU avec plusieurs cœurs et SMT configurable), un accès `root`, Linux récent (6.x) et la possibilité de redémarrer avec des paramètres de noyau modifiés. Sur une VM cloud, de nombreux réglages (gouvernor, C-states, TLB, BIOS, isolation) sont masqués ou contrôlés par l'hôte : les TP restent utiles pour comprendre et mesurer, mais les résultats ne sont pas représentatifs d'un serveur bare metal.
+Chaque chapitre suit la même structure : objectifs, mécanismes expliqués, chiffres et formules, exemples de configuration ou de code, pièges, travail pratique guidé, questions de compréhension et éléments de réponse. Les modules 2 à 8 commencent par un bloc **Prérequis et vocabulaire** qui redéfinit les termes nécessaires avant de plonger dans le mécanisme, et leurs programmes/commandes sont accompagnés d'une **lecture pas à pas** (ce que fait chaque ligne, comment lire la sortie, ce qu'il faut mesurer). Les TP supposent un **serveur de test dédié** (idéalement deux sockets NUMA, ou au minimum un CPU avec plusieurs cœurs et SMT configurable), un accès `root`, Linux récent (6.x) et la possibilité de redémarrer avec des paramètres de noyau modifiés. Sur une VM cloud, de nombreux réglages (gouverneur, C-states, TLB, BIOS, isolation) sont masqués ou contrôlés par l'hôte : les TP restent utiles pour comprendre et mesurer, mais les résultats ne sont pas représentatifs d'un serveur bare metal.
+
+Suggestion de progression : lisez le chapitre 0 en entier sans chercher à tout mémoriser, puis gardez-le ouvert comme glossaire de poche. Abordez ensuite les modules dans l'ordre ; chaque module réutilise explicitement les notions du précédent. Pour une session intensive de 5 jours, comptez une demi-journée pour le chapitre 0 et les rappels Linux/outils, puis environ une demi-journée par module, TP compris.
 
 Outils utilisés : `gcc`/`clang`/`g++`, `perf`, `cpupower`, `turbostat`, `numactl`, `numastat`, `taskset`, `chrt`, `lstopo`, `lscpu`, `ethtool`, `trace-cmd`, `bpftrace`, `stress-ng`, `sysstat`. Vérifiez versions et provenance avant de les installer.
 
@@ -19,6 +23,7 @@ Outils utilisés : `gcc`/`clang`/`g++`, `perf`, `cpupower`, `turbostat`, `numact
 
 | Module | Contenu | TP |
 |---|---|---|
+| **0 — Préliminaires : les bases CPU indispensables** | Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de `lscpu`/`numactl -H`/`perf stat` | — (manipulations guidées P.11) |
 | **1 — Latence, débit et déterminisme** | Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure | TP 1 : banc de mesure de latence et d'histogramme |
 | **2 — Microarchitecture et topologie** | Pipeline, exécution dans le désordre, prédiction de branches, SMT, topologie NUMA/LLC, mitigations | — |
 | **3 — Caches et localité** | Hiérarchie, cohérence, false sharing, alignement, structures, prefetch | TP 2 : cache, alignement, false sharing |

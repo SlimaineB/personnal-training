@@ -13,6 +13,33 @@
 
 ## 8.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 2, 4 et 6, Linux (processus, `/proc`, réseau, journaux), Kubernetes (audit, événements, Pods), notions de logs centralisés et d'enquête.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Prévention / détection** | Empêcher une action / savoir qu'elle a eu lieu ou est en cours | Une prévention contournée doit rester visible ; l'absence d'alerte n'est pas absence d'activité |
+> | **Télémétrie** | Sources d'observation : audit API, syscalls, réseau, métriques, logs applicatifs | Des sources non horodatées de façon fiable ne se corrèlent pas |
+> | **Baseline** | Comportement normal documenté d'une charge ou d'un utilisateur | Une baseline figée devient obsolète après un déploiement |
+> | **Règle de détection** | Condition testable sur un événement, avec seuil, contexte et niveau | Une règle sans propriétaire ni procédure de triage est inutilisable |
+> | **Faux positif / faux négatif** | Alerte injustifiée / événement manqué | Trop de faux positifs entraîne la fatigue d'alerte et masque les vrais incidents |
+> | **MITRE ATT&CK** | Base de techniques adverses organisées par tactique | Couvrir des techniques sans les relier à vos actifs ne mesure pas votre risque |
+> | **IoC / TTP** | Indicateur technique (hash, IP, domaine) / tactique, technique, procédure | Les IoC expirent vite ; les TTP sont plus durables et guident la chasse |
+> | **Incident** | Événement confirmé affectant confidentialité, intégrité ou disponibilité | Un « presque incident » doit être qualifié et documenté |
+> | **Qualification / triage** | Évaluer gravité, périmètre, preuves et priorité d'action | Confondre alerte et incident brule du temps et des ressources |
+> | **Confinement** | Limiter la propagation sans détruire les preuves (isolation réseau, cordon, révocation) | Supprimer/redémarrer un Pod peut effacer la mémoire et les logs utiles |
+> | **Préservation des preuves / chaîne de custody** | Collecte horodatée, hashée et traçable des preuves | Une preuve copiée sans métadonnées ni journal d'accès est contestable |
+> | **Éradication / rétablissement** | Retirer la cause / restaurer un service sain vérifié | Restaurer sans vérifier la persistance réintroduit la compromission |
+> | **Postmortem sans blâme** | Analyse des causes, de la détection et des actions correctives | Un postmortem sans action datée et testée est un récit |
+> | **Playbook** | Procédure concise : déclencheur, rôles, actions, critères de sortie, preuves | Un playbook trop long est inutilisable sous stress |
+> | **Exercice sur table / purple team** | Simulation de scénario / collaboration attaque-détection | Un exercice sans mesure des délais et des manques ne produit pas d'amélioration |
+> | **Notification réglementaire** | Obligation d'informer autorités/clients dans des délais définis (RGPD, NIS2, DORA, sectoriel) | Le délai court souvent dès la connaissance raisonnable de l'incident, pas de l'analyse complète |
+>
+> **Analogie de départ** : la prévention est la serrure, la détection est l'alarme, l'investigation est la scène de crime, le playbook est la procédure des pompiers, le postmortem est l'enquête qui change les normes de construction. Le confinement est une porte coupe-feu : elle arrête le feu sans asperger d'eau les pièces à conviction.
+>
+> **Cycle pas à pas** : 1) préparer (rôles, contacts, accès, logs) ; 2) détecter et qualifier (que sait-on, avec quelle certitude ?) ; 3) préserver et confiner ; 4) éradiquer et restaurer ; 5) notifier selon la matrice légale ; 6) postmortem et amélioration testée. À chaque étape, écrivez l'heure, la décision et la preuve.
+
 La sécurité runtime part d'une distinction entre **prévention** et **détection**. Les contrôles préventifs (admission, RBAC, NetworkPolicy, images signées, moindre privilège) réduisent la surface, mais une application légitime peut être compromise et agir avec ses droits. La détection observe les comportements : processus, syscalls, connexions, écritures, accès aux secrets et à l'API, et compare à une **baseline** pour distinguer l'activité normale de l'anomalie.
 
 La **détection engineering** consiste à écrire des règles actionnables, à les tester, à mesurer leur taux de faux positifs et à les maintenir. Les signaux viennent de sources complémentaires : journaux d'audit Kubernetes, événements, journaux applicatifs et réseau, agents eBPF/Falco, métriques. Les référentiels comme **MITRE ATT&CK** aident à couvrir les techniques plutôt qu'à empiler des règles isolées. Une alerte doit avoir un propriétaire, un contexte, un seuil et une procédure de triage.

@@ -12,6 +12,27 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+Avant d'entrer dans le détail, fixons les termes employés dans tout le module. Si l'un d'eux vous est inconnu, le chapitre **Préliminaires** (P.2 à P.7) le reprend avec des exemples chiffrés.
+
+| Terme | Définition simple dans ce module |
+|---|---|
+| **µop** (micro-opération) | opération interne élémentaire en laquelle le CPU décompose une instruction x86. Le front-end en fournit, les ports en exécutent. |
+| **Front-end** | partie du cœur qui cherche, prédit, décode et alimente en µops : BTB, prédicteur, cache d'instructions, µop cache. |
+| **Back-end** | partie qui renomme, ordonne, exécute et retire : registres physiques, ROB, ports d'exécution, unités mémoire. |
+| **ROB** (*Reorder Buffer*) | fenêtre circulaire qui suit les µops en vol et impose un retrait dans l'ordre du programme ; sa taille borne le parallélisme visible. |
+| **Renommage** | remplacement du registre architectural (`rax`, etc.) par un registre physique pour éliminer les fausses dépendances WAW/WAR. |
+| **Port d'exécution** | unité spécialisée (ALU, multiplicateur, chargement, branche, magasin) ; plusieurs µops qui visent le même port attendent. |
+| **IPC** (*instructions per cycle*) | instructions retirées divisées par cycles ; indicateur de remplissage du pipeline, pas une cible en soi. |
+| **Top-down** | classification des cycles en retire, bad speculation, front-end bound et backend bound, disponible via `perf stat --topdown` ou les compteurs `topdown.*` selon CPU. |
+| **SMT** | deux threads matériels partageant un cœur physique, ses caches L1/L2, son TLB et ses ports d'exécution. |
+| **LLC** | cache de dernier niveau (souvent L3), partagé par les cœurs d'un socket, d'un CCD ou d'une tranche selon la plateforme. |
+| **CCD / CCX** | bloc de cœurs avec sa propre tranche de L3 chez AMD (CCD = die, CCX = complexe de cœurs) ; deux cœurs de CCD différents ne partagent pas la L3. |
+| **NUMA** | mémoire non uniforme : chaque socket ou groupe de cœurs a son contrôleur mémoire ; l'accès distant est plus lent. |
+| **Mitigation** | correctif matériel/microcode/noyau qui réduit une attaque par canal auxiliaire (KPTI, retpoline, IBRS/eIBRS, STIBP, vidages MDS, etc.) au prix d'un coût variable. |
+| **PCID** | identifiant de contexte dans le TLB qui permet de conserver des traductions de plusieurs processus et d'éviter un vidage complet lors d'un changement de contexte. |
+
 Un cœur moderne fonctionne comme une chaîne de montage : le **front-end** fournit un flux d'instructions décodées, le **renommage** élimine les fausses dépendances, l'**exécution hors ordre** lance les opérations dès que leurs données sont prêtes, puis le **retirement** valide le résultat dans l'ordre du programme. Cette organisation explique pourquoi deux codes équivalents en nombre d'instructions peuvent avoir des temps très différents : ce qui compte est la **chaîne de dépendances** et la disponibilité des données, pas seulement l'IPC.
 
 La **prédiction de branches** évite d'attendre une décision conditionnelle ; quand elle se trompe, le pipeline est vidé et une branche imprévisible coûte des dizaines de cycles. L'**IPC** (instructions par cycle) est un symptôme utile mais pas une cible : un code à fort IPC peut être plus lent qu'un code plus court et bien parallélisé. L'analyse **top-down** classe le temps perdu en front-end, bad speculation, backend d'exécution ou mémoire, ce qui indique où agir.
@@ -47,6 +68,37 @@ Pour rendre ce mécanisme concret, prenons une boucle de calcul de checksum ou d
 
 Un code de trading typique est souvent **backend/mémoire** : il attend des données qui ne sont pas dans le cache. Avant d'optimiser une chaîne de calculs, vérifiez que vous n'êtes pas simplement en attente de DRAM ou d'un accès non local.
 
+### Mécanisme pas à pas : suivre une micro-opération dans le cœur
+
+Prenons quatre µops indépendantes ou dépendantes et suivons ce qui se passe pendant quelques cycles. Le schéma est volontairement simplifié (largeur 4, latence d'addition 1 cycle, chargement L1 4 cycles, chargement DRAM 300 cycles).
+
+```text
+Instructions du programme :
+  I1: add  rax, rbx        ; rax = rax + rbx  (dépend de rax et rbx déjà prêts)
+  I2: imul rcx, rax, 3     ; rcx = rax * 3     (dépend de I1)
+  I3: mov  rdx, [rsi]      ; chargement mémoire, adresse rsi prête -> part en DRAM
+  I4: add  r8, 9           ; indépendant de I1, I2, I3
+```
+
+1. **Fetch** : le front-end lit le bloc d'instructions qui contient I1 à I4 et prédit la suite (ici un flux droit).
+2. **Decode** : chaque instruction devient une ou plusieurs µops. `mov rdx, [rsi]` produit une µop de calcul d'adresse et une µop de chargement ; `imul` produit une µop de multiplication.
+3. **Rename/Allocate** : I1 et I2 écrivent `rax` puis `rcx` ; le matériel leur attribue des registres physiques distincts. I4 écrit `r8` sans conflit. Les quatre entrées sont réservées dans le ROB.
+4. **Issue** : au cycle suivant, I1 part sur un port ALU et I3 part sur un port de chargement. Le chargement manque L1, remplit un **MSHR** et part vers L2/L3/DRAM. Pendant ces 300 cycles, I4 est lancée sur un autre port ALU car elle est prête ; elle se termine et attend son tour de retrait.
+5. **Dépendance** : I2 ne peut pas partir tant que le résultat de I1 n'est pas disponible. Elle attend 1 cycle (latence de l'addition), puis s'exécute.
+6. **Retire** : I1 et I2 se retirent dès que I1 a fini et que I2 a fini, dans l'ordre. I3 et I4 sont plus loin dans le programme : le retrait des instructions suivantes attend que I3, qui a raté le cache, soit terminée, à moins que le ROB ne se remplisse. C'est pourquoi un seul chargement DRAM peut figer le débit du retrait malgré les unités ALU libres.
+
+**Point clé** : le CPU ne « voit » pas le C, il voit des µops et des dépendances de données. Deux codes qui font la même chose diffèrent par le nombre de µops, la longueur des chaînes de dépendances, les ports utilisés et les accès mémoire. Le compteur `instructions` compte les instructions retirées, pas les µops : une instruction complexe peut coûter plusieurs cycles de front-end et plusieurs ports.
+
+### Exemple chiffré : latence, débit et port saturé
+
+Supposons un calcul de prix qui doit faire, par événement, 20 multiplications indépendantes en 64 bits et 20 additions dépendantes en chaîne.
+
+- Les 20 multiplications indépendantes peuvent s'exécuter sur 2 ports de multiplication à raison d'une par cycle chacune : environ 10 cycles de débit, mais chaque multiplication a une latence de 3 cycles, donc la dernière finit au moins au cycle 12.
+- Les 20 additions dépendantes, avec une latence de 1 cycle et un port unique disponible par chaîne, prennent environ 20 cycles, même si le CPU a d'autres ports libres.
+- Total en parallèle : le chemin le plus long (la chaîne d'additions, 20 cycles, plus le temps de démarrage) domine ; ajouter des multiplications indépendantes supplémentaires ne coûte presque rien tant que les ports ne saturent pas. À l'inverse, ajouter une multiplication **dans** la chaîne allonge le chemin.
+
+**Erreur fréquente** : regarder le nombre total d'instructions ou l'IPC moyen et conclure « ce code est rapide ». Un code avec 10 000 instructions à IPC 4 (2 500 cycles) peut être plus lent qu'un code de 500 instructions à IPC 1,5 (333 cycles). La bonne question est : quel est le chemin de dépendances le plus long et quelles ressources sont saturées ? **Lien HFT** : sur un parseur de message ou une stratégie, dérouler les boucles, séparer les calculs indépendants, éviter les divisions et les chaînes de chargements dépendants. Le Module 9 montre comment confirmer ces hypothèses avec `perf stat` et `perf record`.
+
 ## 2.2 IPC, fréquence et latence
 
 La latence en secondes est le produit du nombre de cycles par la durée d'un cycle :
@@ -60,6 +112,19 @@ Optimiser la latence peut donc passer par **réduire les cycles** (code, cache, 
 Appliquons la formule à un exemple chiffré. Un étage de décodage A exécute 500 instructions utiles à IPC 1,5, soit 333 cycles ; à 3 GHz, cela dure environ 111 ns. Un étage B exécute 10 000 instructions à IPC 4, soit 2 500 cycles, soit environ 833 ns. B a un « meilleur IPC » et pourtant il est sept fois plus lent. De même, comparer deux implémentations uniquement par leur nombre d'instructions est insuffisant : celle qui fait 500 instructions peut être bloquée à 1,5 IPC par une chaîne de dépendances ou des cache misses, tandis qu'une version vectorisée fait moins d'instructions mais peut saturer un port d'exécution ou déclencher des transitions de fréquence. L'IPC est un symptôme, pas une cible : il indique si le pipeline est bien alimenté, mais la métrique de décision reste le temps par événement et sa distribution. Un IPC très bas avec peu de cache misses signale souvent des dépendances de données ou des mauvaises prédictions de branche ; un IPC bas avec beaucoup de `stalled-cycles-backend` signale la mémoire ; un IPC bas avec frontend bound signale le décodage, les instructions trop longues ou des sauts fréquents. Le diagnostic doit toujours associer le compteur au code et à la charge, pas à une moyenne abstraite.
 
 Sur les serveurs multi-cœurs, la fréquence n'est pas uniforme : elle dépend du nombre de cœurs actifs, de la puissance, de la température, des limites de package et de la qualité du refroidissement. En HFT, on privilégie souvent des fréquences plus basses mais **stables** plutôt qu'un turbo agressif qui varie avec la charge et crée du jitter. C'est un arbitrage à mesurer sur votre charge réelle.
+
+### Méthode pas à pas : diagnostiquer un IPC bas
+
+Quand `perf stat` indique un IPC faible, ne dites pas « le CPU est lent ». Procédez dans cet ordre :
+
+1. **Vérifiez la charge et la fréquence réelles.** Un IPC mesuré pendant un downward clock (fréquence réduite) n'est pas comparable. Relevez `cycles`, `ref-cycles`, `time elapsed` et, si possible, `turbostat`. Le rapport `cycles / ref-cycles` indique la fréquence relative du cœur.
+2. **Vérifiez le pinning et les migrations.** `context-switches` et `cpu-migrations` doivent être quasi nuls sur un thread épinglé et isolé. Une migration entre cœurs de fréquences ou de localités différentes fausse la moyenne.
+3. **Regardez les mauvaises spéculations.** `branch-misses / branches` et `topdown-bad-spec` disent si le pipeline jette du travail sur des branches imprévisibles.
+4. **Regardez la mémoire.** `stalled-cycles-backend`, `L1-dcache-load-misses`, `LLC-load-misses`, `dTLB-load-misses` disent si le back-end attend des données. C'est le cas le plus courant dans un parseur ou un carnet.
+5. **Regardez le front-end.** Un IPC bas avec peu de misses mémoire et peu de branches mal prédites peut venir de sauts/retours fréquents, d'un code trop gros pour l'icône/µop cache ou de dépendances de données. `topdown-fe-bound` ou `frontend_bound` le confirme.
+6. **Regardez les ports et les dépendances.** Un code avec beaucoup d'opérations sur un seul port (division, multiplication vectorielle) ou une chaîne dépendante longue donne un IPC bas sans miss mémoire. L'analyse des ports (`perf stat -e uops_dispatched_port.*` selon CPU) aide.
+
+**Erreur fréquente** : attribuer un IPC bas à la mémoire alors que les compteurs montrent `bad_spec` ou `frontend_bound`, ou inversement. Un IPC **élevé** n'est pas non plus une garantie : un code qui fait beaucoup d'instructions inutiles à IPC élevé peut être plus lent qu'un code court à IPC moyen. **Lien HFT** : fixez d'abord le chemin critique (la latence de bout en bout mesurée), puis utilisez l'IPC et le top-down pour comprendre **pourquoi** ce chemin est long, pas pour le remplacer.
 
 ## 2.3 Lire la topologie : sockets, NUMA, SMT, LLC
 
@@ -84,6 +149,31 @@ Un exemple de lecture concrète : `lscpu -e` peut afficher `CPU=4 CORE=2 SOCKET=
 **CPU hybrides (P/E cores)** : certaines générations Intel combinent cœurs performance et efficacité, avec des jeux d'instructions et des fréquences différents. Pour un chemin critique HFT, on évite les cœurs E (fréquence et latence moindres) et on vérifie que le placement ne migre pas vers eux. `lscpu -e` expose le type de cœur sur les plates-formes concernées.
 
 **Fréquence uncore** : la fréquence de l'anneau, du contrôleur mémoire et du cache de dernier niveau peut être réglée séparément (sur certains CPU). Une fréquence uncore basse peut augmenter la latence LLC et mémoire même si les cœurs sont rapides.
+
+### Lecture pas à pas des commandes de topologie
+
+```bash
+lscpu
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+lstopo --of console
+numactl -H
+cat /sys/devices/system/cpu/cpu*/topology/thread_siblings_list
+```
+
+1. **`lscpu`** donne la synthèse : nombres de sockets, cœurs par socket, threads par cœur, nœuds NUMA et tailles de caches. Vérifiez la cohérence `Socket(s) × Core(s) per socket × Thread(s) per core = CPU(s)`. Lisez les tailles de cache avec le nombre d'instances : `32 MiB (2 instances)` signifie 16 Mio par instance, pas 32 Mio par cœur. Les `Flags` indiquent le support `la57`, `pcid`, `pdpe1gb` et, si vous voyez `hypervisor`, vous êtes dans une VM.
+2. **`lscpu -e`** donne une ligne par CPU logique. `CORE` identifie le cœur physique, `SOCKET` la puce, `NODE` le nœud NUMA. Deux lignes avec le même `CORE` et le même `SOCKET` sont des frères SMT. Deux lignes avec le même `NODE` mais des `CORE` différents sont deux cœurs physiques du même nœud. `ONLINE=no` signale un CPU logique désactivé (par exemple SMT désactivé au boot) : ne l'utilisez pas dans une affinité.
+3. **`lstopo --of console`** affiche l'arbre : paquets, cœurs, threads, caches L1/L2/L3, nœuds NUMAs et parfois périphériques. Utilisez-le pour vérifier visuellement quels CPU partagent une LLC et un nœud. L'option `--of console` produit une sortie texte adaptée au terminal ; `lstopo` seul ouvre une fenêtre graphique.
+4. **`numactl -H`** donne les CPU par nœud, la mémoire totale/libre par nœud et la matrice des distances. Une distance diagonale de 10 et hors diagonale de 21 signifie que l'accès distant est environ deux fois plus coûteux en latence relative sur cette plateforme. Lisez aussi `node X free` pour repérer un nœud saturé.
+5. **`thread_siblings_list`** liste, pour chaque CPU logique, les CPU logiques qui partagent son cœur physique. Sur un cœur SMT, `cpu4/thread_siblings_list` peut contenir `4,5` ou `4,20` selon la numérotation. Vérifiez ce fichier avant de placer deux threads : les numéros consécutifs ne sont pas une garantie. `cat /sys/devices/system/cpu/cpu4/topology/core_id` et `physical_package_id` donnent le numéro de cœur et de package.
+
+**Pièges de lecture** :
+
+- `lscpu` peut afficher la fréquence courante (`CPU MHz`) qui varie à chaque lecture (turbo, C-states) : ce n'est pas une fréquence garantie. Utilisez `turbostat` ou `cpupower` pour une observation dans le temps.
+- Le nombre de lignes de `lscpu -e` est le nombre de CPU logiques, pas le nombre de cœurs. Un serveur 2 sockets × 32 cœurs × 2 threads affiche 128 lignes.
+- `numactl -H` peut montrer que `node 0 cpus` contient tous les CPU d'un socket et `node 1` ceux de l'autre, mais sur un serveur NPS4 ou SNC, un socket est découpé en plusieurs nœuds : ne supposez pas « 1 socket = 1 nœud ».
+- `lstopo` peut montrer une LLC dont la taille agrégée est la somme de plusieurs tranches (par exemple 8 × 4 Mio) : deux cœurs peuvent partager la LLC du socket sans partager exactement la même tranche physique.
+
+**Ce qu'il faut retenir pour le placement** : choisissez d'abord le **nœud NUMA** des buffers et des IRQ, puis un **cœur physique** libre (pas un frère SMT), idéalement dans le même **CCD/domaine de LLC** pour les échanges fréquents, et vérifiez avec `taskset`/`lstopo` que le thread ne migre pas. **Erreur fréquente** : supposer que `taskset -c 4,5` occupe deux cœurs alors que 4 et 5 sont frères SMT. **Lien HFT** : la topologie est le point de départ de tous les TP ; un mauvais placement produit de la latence variable que le code ne peut pas corriger.
 
 ## 2.4 Mitigations matérielles et sécurité
 
@@ -113,6 +203,28 @@ cat /proc/cmdline
 
 Les paramètres noyau (`mitigations=auto`, `nosmt`, `pti=on/off`, etc.) et les réglages microcode/Bios interagissent : ne vous fiez pas à un seul fichier.
 
+### Mécanisme pas à pas : compter le coût d'une mitigation sur votre charge
+
+Le meilleur moyen de comprendre une mitigation est de compter combien de fois elle s'active par événement utile. Appliquons-le à trois mécanismes.
+
+**KPTI (isolation des tables de pages).** Sans KPTI, la table de pages du processus contient à la fois les mappings utilisateur et le noyau (protégés par des droits). Depuis Meltdown, le mode par défaut isole les deux :
+
+1. En mode utilisateur, `CR3` pointe vers une table qui ne contient que les mappings utilisateur (et un trampoline minimal).
+2. Un appel système, une IRQ ou un défaut de page déclenche une transition vers le noyau : le CPU bascule sur la table complète (noyau + utilisateur), donc écrit `CR3`.
+3. Le service noyau s'exécute.
+4. Au retour en mode utilisateur, le CPU rebascule sur la table utilisateur, encore un changement de `CR3`.
+5. Avec **PCID**, les entrées de TLB sont étiquetées par contexte : le noyau n'a pas besoin de vider tout le TLB à chaque bascule, ce qui réduit le coût par rapport à une bascule sans PCID. Le coût reste une sérialisation et un accès aux tables de pages.
+
+**Calcul chiffré** : un serveur qui fait 50 000 appels système par seconde paie 50 000 cycles entrée/sortie de KPTI par seconde. Si chaque transition coûte 200 ns de plus (chiffre d'ordre de grandeur, dépendant du CPU/microcode), cela fait 50 000 × 200 ns = 10 ms/s, soit 1 % d'un cœur en temps brut, **plus** la perte de cache et de prédiction. Pour un événement HFT qui déclenche un appel système dans un budget de 1 µs, 200 ns représentent 20 % du budget : d'où l'intérêt de les supprimer ou de les regrouper. À l'inverse, un code de calcul pur qui ne fait aucun appel système ne paie presque rien.
+
+**Spectre v2 / retpoline.** Un saut indirect (`call *%rax`, table de fonctions virtuelles) peut être détourné par spéculation. La **retpoline** remplace le saut indirect par une boucle de retour prédite qui empêche le CPU de spéculer vers une cible non vérifiée ; le coût apparaît sur chaque branchement indirect. Un parseur qui appelle une fonction par type de message via un pointeur de fonction paie ce coût à chaque message ; un code qui utilise un `switch` compilé en saut direct ou une table de données le paie moins. **IBRS/eIBRS** déplace le coût vers le matériel ou les transitions ; `STIBP` protège contre les fuites entre threads SMT sur les branches. Un code sans SMT et sans branches indirectes chaudes voit un coût très différent d'un serveur applicatif classique.
+
+**MDS/TAA.** Les vulnérabilités de type *Microarchitectural Data Sampling* imposent de vider certains buffers internes (et parfois les caches) lors de changements de contexte ou de certains transitions. Le coût est proportionnel au nombre de context switches et d'IRQ, pas au calcul pur. Un serveur qui bascule entre threads ou processus des milliers de fois par seconde paie plusieurs microsecondes par bascule sur certaines générations ; un thread épinglé en polling qui ne change presque jamais de contexte est peu affecté.
+
+**Protocole d'évaluation** : pour chaque mitigation que vous envisagez de désactiver, mesurez quatre charges : (a) calcul pur sans appel système (témoin) ; (b) boucle d'appels système (`getpid`, `read` sur un tube) ; (c) ping-pong de contexte entre deux threads épinglés ; (d) chemin applicatif complet avec IRQ et accès mémoire. Comparez avec la politique par défaut puis avec la variante testée, sur la même machine, même microcode et même fréquence. Un écart de 2 à 5 % sur (a) et de 20 à 50 % sur (b) est fréquent. Si le gain sur (d) est inférieur à la variabilité de la mesure, la désactivation n'est pas démontrée.
+
+**Erreur fréquente** : lire un article qui annonce « KPTI coûte 30 % » et l'appliquer à votre serveur. Le coût dépend du nombre de transitions, pas du CPU seul ; un serveur de trading en polling peut n'en payer qu'une fraction. À l'inverse, croire que désactiver une mitigation est gratuit parce qu'on est « dédié » : le serveur exécute des bibliothèques tierces, des agents de monitoring et reçoit des données externes. **Lien HFT** : réduisez d'abord le nombre de transitions (syscalls, IRQ, context switches) ; ensuite seulement, avec une décision de sécurité documentée et des mesures par charge, évaluez si une désactivation ciblée apporte un gain réel sur le chemin critique.
+
 ## 2.5 BIOS, firmware et virtualisation
 
 Le BIOS/UEFI et le firmware déterminent une partie du comportement que le noyau ne peut pas corriger :
@@ -136,6 +248,28 @@ Le BIOS/UEFI et le firmware déterminent une partie du comportement que le noyau
 **Machines virtuelles** : en VM, le vCPU peut être préempté par l'hyperviseur, les caches et TLB sont virtualisés (souvent avec des coûts), les compteurs PMU sont limités et les politiques freq/C-state/IRQ ne sont pas sous votre contrôle. Un HFT sérieux utilise du bare metal, ou à défaut un hôte dédié avec CPU pinning, huge pages et passthrough NIC (VFIO/SR-IOV), et mesure l'impact de l'hyperviseur.
 
 Le mécanisme de virtualisation explique pourquoi le déterminisme se dégrade avant même que la moyenne ne change. Le vCPU est un thread de l'hyperviseur : quand l'hôte décide de le désordonner, votre thread n'exécute pas, et le temps passé à attendre apparaît comme du *steal time* pour l'invité. Les caches et TLB physiques sont réels, mais leurs entrées peuvent être invalidées par les changements de contexte de l'hyperviseur ou les commutations entre invités ; un accès mémoire qui semblait local peut donc payer un défaut de traduction ou une éviction inattendue. Les interruptions matérielles arrivent au niveau de l'hôte puis sont injectées dans l'invité, ce qui ajoute une couche de latence difficile à borner. Même avec une machine dédiée et du passthrough, l'injection d'interruptions et les transitions VM-exit/VM-entry ont un coût mesurable. Si vous devez mesurer en VM, documentez précisément le mode de virtualisation, le placement des vCPU, le mode de passthrough et le nombre de co-locataires ; comparez toujours avec une mesure bare metal de référence sur le même matériel. Un résultat obtenu sur un hôte partagé n'est pas une baseline de production, même s'il est reproductible à un instant donné.
+
+### Lecture pas à pas de la table BIOS : relier un réglage à un mécanisme
+
+Chaque ligne du tableau précédent correspond à un mécanisme précis. Voici comment passer de « je vois une option » à « je sais ce qu'elle change et comment la tester » :
+
+| Réglage | Ce qui se passe quand il est mal réglé | Observation / test |
+|---|---|---|
+| Turbo/Boost | la fréquence varie avec le nombre de cœurs actifs, la puissance et la température | `turbostat --show Bzy_MHz,PkgWatt,Temp` sous charge soutenue ; comparer début et fin |
+| C-states profonds | un cœur réveillé depuis C6 paie une latence de sortie (centaines de cycles à µs) | `cpupower idle-info`, compteurs de résidence C-state, latence d'une IRQ de test |
+| SMT | deux threads se disputent L1/L2, ports et prédicteur | `lscpu -e=CPU,CORE` et `thread_siblings_list` ; benchmark avec/sans charge sur le frère |
+| Power profile | limites de puissance plus strictes, fréquence plus basse sous charge | `turbostat` (PkgWatt/PPT) et `thermal_throttle` ; ne pas conclure sur un run court |
+| IOMMU/VT-d | si activé sans passthrough, chaque DMA passe par la traduction IOMMU | selon usage VFIO/DPDK ; `dmesg | grep -i iommu`, mesurer débit/latence DMA |
+| ASPM | le lien PCIe entre en veille entre deux rafales, réveil au premier TLP | `lspci -vv` (ASPM L0s/L1), test de rafales espacées vers la NIC |
+| NMI watchdog | NMI périodiques pour détecter un blocage noyau | comprendre le coût, le désactiver seulement si nécessaire ; vérifier `/proc/sys/kernel/nmi_watchdog` |
+| SMM/IPMI | le firmware peut prendre la main (SMI) de façon invisible pour l'OS | logs BMC/IPMI, surveillance des événements SMI si exposés, firmware à jour |
+| Débit mémoire/ECC | un seul canal ou populations partielles réduit la bande passante | `dmidecode -t memory`, `lscpu`, benchmarks mémoire stream ; vérifier tous les canaux |
+| Above 4G / SR-IOV | pas d'accès aux BAR 64 bits ou aux VF | `lspci`, `dmesg`, pilote et firmware ; nécessaire pour NIC avancées |
+| VBS/Virtualisation | overhead de mémoire/IO et microcode sur l'hôte ou l'invité | mesurer avec/sans, ou documenter l'exigence de sécurité |
+
+**Marche à suivre** : (1) notez la version du BIOS, du microcode (`dmesg | grep -i microcode`) et le noyau ; (2) modifiez **un seul réglage** à la fois ; (3) mesurez une charge représentative avec au minimum 30 minutes de stabilisation thermique ; (4) comparez la distribution de latence et pas seulement le débit ; (5) notez le résultat dans un runbook versionné. Un réglage qui améliore le benchmark court en supprimant un C-state peut augmenter la consommation et la chaleur, puis dégrader la fréquence après vingt minutes : c'est le piège classique du « turbo qui throttle ».
+
+**Erreur fréquente** : croire que le BIOS est figé ou que le noyau contrôle tout. Un changement de microcode livré par une mise à jour de firmware peut modifier le coût des mitigations et la fréquence turbo sans que votre code change. **Lien HFT** : le BIOS fait partie de la baseline de performance et de sécurité ; il doit être documenté, testé et réaudité après mise à jour, comme n'importe quelle version logicielle (Module 7).
 
 ## 2.6 Atelier pratique — mesurer IPC et dépendances
 
@@ -171,6 +305,43 @@ lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 ```
 
 La chaîne `x = x * ... + 1` est dépendante : chaque itération attend le résultat de la précédente, ce qui limite l'IPC et illustre la **latence** d'une dépendance. Pour obtenir le pendant **débit**, déroulez quatre chaînes indépendantes (`x0`, `x1`, `x2`, `x3`) avant de mesurer à nouveau : l'IPC doit augmenter si le CPU a des unités d'exécution libres. Comparez aussi les compteurs `cycles` et `ref-cycles` : leur rapport indique la fréquence relative par rapport à la fréquence de référence, sans donner une fréquence absolue fiable en VM.
+
+### Lecture pas à pas du code et des commandes de l'atelier
+
+**Le programme C, ligne par ligne** :
+
+- `#include <stdint.h>` et `<stdio.h>` : types entiers de largeur fixe (`uint64_t`) et sortie standard.
+- `static volatile uint64_t sink;` : variable globale que le compilateur ne peut pas supprimer ; `volatile` force une écriture réelle à la fin, ce qui empêche d'éliminer toute la boucle comme « code mort ». Ce n'est pas une variable partagée entre threads, seulement un témoin de sortie.
+- `uint64_t x = 1;` : état de la chaîne de dépendances. La multiplication et l'addition de chaque itération dépendent du `x` précédent.
+- La boucle `for (uint64_t i = 0; i < 300000000UL; i++)` : 300 millions d'itérations. La constante `6364136223846793005ULL` est un multiplicateur classique de générateur congruentiel ; le `+ 1` garantit une dépendance supplémentaire.
+- `__asm__ volatile("" : "+r"(x));` : barrière vide pour le compilateur qui déclare que `x` est lu et écrit dans un registre. Elle empêche le compilateur de fusionner ou de supprimer les itérations ; elle n'ajoute aucune instruction machine visible dans le chemin critique (à vérifier avec `objdump -d`).
+- `printf("checksum=%llu\n", ...)` : imprime le résultat pour prouver que le travail a eu lieu et éviter une optimisation globale.
+
+**Les commandes, ligne par ligne** :
+
+```bash
+gcc -O2 -Wall -Wextra -o /tmp/ipc /tmp/ipc.c
+taskset -c 2 /tmp/ipc
+perf stat -e cycles,instructions,branches,branch-misses,context-switches,cpu-migrations \
+  -r 5 taskset -c 2 /tmp/ipc
+lscpu -C
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
+```
+
+1. `gcc -O2 -Wall -Wextra -o /tmp/ipc /tmp/ipc.c` : compile avec optimisation raisonnable et avertissements. `-O2` peut déjà dérouler ou vectoriser ; lisez l'assembleur si vous voulez savoir ce qui a changé. `-march=native` est optionnel ici et modifie les instructions générées.
+2. `taskset -c 2 /tmp/ipc` : force le processus à tourner sur le CPU logique 2. Vérifiez d'abord dans `lscpu -e` que ce CPU est en ligne et idéalement qu'il n'est pas le frère SMT d'un autre thread critique. Sans `taskset`, le thread peut migrer et la mesure devient bruitée.
+3. `perf stat -e cycles,instructions,branches,branch-misses,context-switches,cpu-migrations` : lit les compteurs matériels et logiciels. `cycles` et `instructions` donnent l'IPC ; `branches` et `branch-misses` le taux de mauvaises prédictions ; `context-switches` et `cpu-migrations` détectent une perturbation de l'ordonnanceur. Le résultat attendu est un IPC proche de 1 ou moins sur une chaîne dépendante (selon microarchitecture), et surtout une augmentation nette de l'IPC avec quatre chaînes indépendantes.
+4. `-r 5` : répète la mesure cinq fois pour observer la dispersion. Regardez l'écart entre les runs, pas seulement le chiffre moyen.
+5. `lscpu -C` : liste les tailles de caches par niveau et par instance. Notez la taille de L1d et L2 pour interpréter le prochain point.
+6. `lscpu -e=...` : relève la topologie réelle. Notez `CPU`, `CORE`, `SOCKET`, `NODE` et `ONLINE` pour choisir les CPU des runs suivants.
+
+**Ce qu'il faut mesurer et conclure** : (a) l'IPC des chaînes dépendantes ; (b) l'IPC des quatre chaînes indépendantes ; (c) la dispersion entre les 5 runs ; (d) `context-switches` et `cpu-migrations` (idéalement nuls ou quasi) ; (e) la fréquence relative via `cycles / ref-cycles` si vous ajoutez `ref-cycles`. Si l'IPC des quatre chaînes n'augmente pas, vérifiez l'assembleur : le compilateur a peut-être refusionné les accumulateurs, ou un port est saturé.
+
+**Pièges spécifiques** : `perf stat` peut échouer avec `No permission` si `perf_event_paranoid` est trop strict ; sur machine de test, utilisez une capability ou `sudo` ponctuel. En VM, certains compteurs sont absents (`<not supported>`) et la fréquence est contrôlée par l'hôte. Un run trop court peut être dominé par le démarrage ; un run trop long chauffe et fait baisser le turbo. Vérifiez que le binaire n'a pas été optimisé en boucle vide en comparant le temps d'un run avec et sans le `asm volatile`.
+
+### But de l'atelier
+
+L'atelier ne cherche pas à « battre un record » : il sert à **voir** l'effet d'une dépendance et à apprendre à lire trois compteurs (`cycles`, `instructions`, `branch-misses`) avec un pinning correct. Vous devez être capable de répondre : pourquoi l'IPC est bas sur une chaîne, pourquoi il monte avec quatre chaînes, et comment distinguer un blocage par dépendance d'un blocage par cache ou par migration. C'est la compétence qui sera réutilisée dans les TP 1, 2 et 6.
 
 ## 2.7 Vérifiez votre compréhension
 

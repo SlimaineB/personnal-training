@@ -12,6 +12,43 @@
 
 ## 8.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 6 ; savoir écrire une fonction et une classe, lire une assertion, lancer une commande dans un terminal et comprendre ce qu'est un code de sortie. Vous devez avoir déjà exécuté un test ou au moins une vérification manuelle d'une fonction ; aucune expérience de CI n'est nécessaire.
+
+Vocabulaire à fixer avant d'écrire la suite de tests :
+
+- **Test unitaire / intégration / bout en bout (E2E)** : le test unitaire isole une fonction ou un objet sans dépendance réelle ; le test d'intégration fait collaborer plusieurs composants (fichier + validation + agrégation) ; le test E2E traverse la CLI ou l'API complète. Plus le test est large, plus il est réaliste mais lent et fragile ; la pyramide rappelle cet équilibre.
+- **Fixture** : ressource préparée et nettoyée par le framework (`tmp_path`, base de données de test, faux client). Dans pytest, une fixture est une fonction décorée qui produit une valeur (souvent avec `yield`) ; dans `unittest`, `setUp`/`tearDown` jouent un rôle voisin.
+- **Paramétrage** : `@pytest.mark.parametrize` ou `subTest` exécute le même corps de test pour plusieurs entrées et rapporte chaque cas séparément, sans dupliquer le code.
+- **Mock / fake / stub / spy** : un **fake** est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, fausse horloge) ; un **stub** renvoie des réponses fixes ; un **spy** enregistre les appels ; un **mock** combine réponses et attentes d'interaction. Utilisez un fake pour remplacer une dépendance métier, un mock pour vérifier un effet de bord précis. `create_autospec` vérifie la signature des appels ; un `Mock` nu accepte n'importe quoi et laisse passer des bugs.
+- **Couverture de lignes / branches / mutation** : la couverture de lignes compte les instructions exécutées ; la couverture de branches vérifie les deux issues des conditions ; les tests de mutation modifient volontairement le code pour voir si les tests détectent l'altération. Une couverture de 100 % sans assertions utiles ne prouve rien.
+- **Test fragile (flaky)** : test qui échoue de façon non déterministe à cause de l'horloge, de l'ordre, du réseau, de l'état partagé ou d'un `sleep`. Corrigez la cause (injectez une horloge, un répertoire temporaire, un événement) plutôt que de relancer automatiquement.
+- **Lint / formatage / typage statique** : `ruff check` cherche des problèmes de qualité et de style ; `ruff format` normalise le formatage ; mypy/pyright vérifient les types. Ces contrôles sont rapides et complémentaires des tests.
+- **Pre-commit** : hooks exécutés avant chaque commit (ruff, formatage, détection de secrets). Ils doivent rester rapides ; les tests lents et la CI complète n'y ont pas leur place.
+- **CI / matrice / artefact / cache** : la CI rejoue l'installation, le lint, le typage et les tests dans un environnement neuf. Une matrice teste plusieurs versions de Python ; un artefact est un fichier produit (wheel, rapport JUnit, couverture) conservé après le job ; un cache accélère les téléchargements mais ne doit pas figer un environnement incohérent.
+- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --frozen` (ou `--locked`) refuse un environnement qui ne correspond pas au lock.
+
+**Analogie** : une suite de tests est un **filet de sécurité** avec des mailles de tailles différentes. Les tests unitaires sont les mailles fines autour des règles métier ; les tests d'intégration vérifient les coutures entre pièces ; les E2E vérifient que le produit complet tient debout. La CI est le contrôle technique qui rejoue tous les essais avant de laisser partir la voiture ; un voyant vert ne garantit pas l'absence de défaut non testé.
+
+```text
+                 pyramide de tests (équilibre, pas dogme)
+                     ┌─────────────┐
+                     │    E2E      │  lent, réaliste, peu nombreux
+                   ┌─┴─────────────┴─┐
+                   │   intégration   │  fichiers, CLI, base, contrat
+                 ┌─┴─────────────────┴─┐
+                 │     unitaires       │  rapides, nombreux, ciblés
+                 └─────────────────────┘
+
+développeur ──▶ pre-commit (ruff, format, secrets) ──▶ commit
+                                                         │
+                                                         ▼
+push / PR ──▶ CI : sync --frozen ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
+                                                         │
+                              rapports (couverture, JUnit) + artefact ──▶ revue/publication
+```
+
 Un **test** est une exécution contrôlée du code qui vérifie une attente. Les tests unitaires ciblent une fonction ou un objet isolé, les tests d'intégration vérifient la collaboration de plusieurs composants (fichier + validation + agrégation, par exemple), les tests de bout en bout traversent la CLI ou l'API complète. La pyramide des tests n'est pas une loi : elle rappelle que trop de tests E2E lents et fragiles coûtent cher, tandis que des tests unitaires bien ciblés donnent un retour rapide. Pour un pipeline de données, les tests d'intégration sur des échantillons réalistes sont souvent les plus précieux.
 
 Un bon test est **déterministe**, **isolé**, **lisible** et **rapide**. Déterministe : pas d'horloge réelle, pas d'aléatoire non seedé, pas de réseau, pas de base partagée. Isolé : il ne dépend pas de l'ordre d'exécution ni des résidus d'un autre test. Lisible : le nom décrit le comportement attendu (`test_rejette_quantite_negative`), la structure suit Arrange-Act-Assert et les assertions sont explicites. Rapide : la suite complète doit pouvoir tourner à chaque modification ; les tests lents vont dans une suite séparée (marqueur `integration` ou `slow`).
@@ -201,6 +238,16 @@ jobs:
       - run: uv run pytest --cov=orders --cov-report=term-missing
 ```
 
+**Lecture pas à pas de la configuration et du workflow CI.** Les deux fichiers décrivent le même contrat à deux endroits : les outils et la CI doivent lancer les mêmes commandes.
+
+1. **`[tool.ruff]` et `[tool.ruff.lint]`** : `line-length = 100` et la cible `py310` alignent le formatage et les règles sur la version minimale supportée. `select` active des familles de règles (erreurs, imports, bugs, modernisation, simplifications) ; `ignore = ["E501"]` désactive la règle de longueur de ligne, ce qui est cohérent si le formateur gère déjà les retours à la ligne. Changez une famille consciemment, pas par copier-coller.
+2. **`[tool.mypy]`** : `strict = true` active l'ensemble des vérifications strictes ; commencez sur les modules critiques si le dépôt est legacy. `warn_unused_ignores` signale les `# type: ignore` devenus inutiles.
+3. **`[tool.pytest.ini_options]`** : `testpaths = ["tests"]` limite la découverte, `addopts = "-q --strict-markers"` rend la sortie concise et fait échouer un marqueur inconnu (donc une faute de frappe dans `@pytest.mark.integation`). Le marqueur `integration` est déclaré pour que `-m "not integration"` soit fiable.
+4. **`[tool.coverage.run]` et `report`** : `branch = true` mesure les branches, `source = ["orders"]` limite la mesure au paquet, `show_missing` affiche les lignes non couvertes. Sans `source`, la couverture peut inclure les tests eux-mêmes et gonfler le chiffre.
+5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --frozen --all-groups` recrée l'environnement exact du lock. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
+6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --frozen`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
+7. **À observer côté sécurité** : les actions sont ici référencées par tag (`@v4`, `@v5`), pratique courante mais mutable ; pour un workflow sensible, épinglez par SHA. Les permissions ne sont pas explicites dans cet exemple : ajoutez `permissions: contents: read` au niveau du workflow et vérifiez qu'aucun job n'a besoin de plus.
+
 `uv sync --frozen` installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
 
 La **sécurité de la chaîne CI** compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read`), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (`pip-audit`, `uv x pip-audit` ou l'outil équivalent). Le module 9 approfondit ces aspects.
@@ -315,6 +362,16 @@ if __name__ == "__main__":
     result = unittest.TextTestRunner(stream=buffer, verbosity=0).run(suite)
     print(f"ok={result.wasSuccessful()} tests={result.testsRun} echecs={len(result.failures) + len(result.errors)}")
 ```
+
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **`OrderLine` et `apply_discount`** : ce sont les objets sous test. `OrderLine.__post_init__` vérifie SKU non vide, quantité positive, prix non négatif ; `apply_discount` vérifie le total non négatif et la borne `0 <= percent <= 100`. Les tests ne répètent pas l'implémentation : ils appellent l'API publique et observent le résultat ou l'exception.
+- **`TestOrderLine`** : `test_total_nominal` vérifie un cas simple (3 × 250 = 750). `test_quantite_negative_refusee` regroupe deux cas (0 et -1) dans un seul test ; si le premier échoue, le second n'est pas exécuté. C'est acceptable pour deux assertions très proches, mais un `subTest` ou un paramétrage produit un rapport par cas et évite de masquer le second lorsque le premier casse. `test_remise_nominale_et_bornes` couvre les valeurs 0 et 100 (cas limites) et utilise `subTest` pour -1 et 101 : le test continue après un échec de sous-cas et signale chaque pourcentage fautif.
+- **`TestFinalizeOrder` et le `Mock`** : le notifier est un effet de bord externe (envoi d'email, webhook). Ici, l'interaction **est** le contrat : on vérifie qu'il est appelé une fois avec les bons arguments, et qu'il ne l'est pas si le total est invalide. C'est un usage légitime du mock. Pour une dépendance plus riche (dépôt, client HTTP), préférez un fake en mémoire ou `create_autospec` pour contrôler la signature ; un `Mock` nu accepterait un nombre d'arguments erroné.
+- **Exécution** : le bloc `if __name__ == "__main__"` charge les deux classes, exécute la suite et imprime `ok=True tests=6 echecs=0`. Dans un projet réel, on lance `python -m unittest` ou `pytest` ; le bloc manuel sert ici à rendre le résultat visible sans installer d'outil.
+- **Limites à couvrir par le travail demandé** : `apply_discount` avec un total négatif, un très grand entier (pas de débordement en Python, mais le comportement de `percent` flottant doit être décidé : type `int` est une annotation, pas un contrôle runtime, donc `10.5` passerait et produirait un résultat inattendu). Ajoutez les tests avant de « corriger » : un test qui échoue d'abord prouve qu'il détecte le comportement.
+- **Test d'intégration** : écrivez un fichier JSONL dans un répertoire temporaire, exécutez la CLI du module 6 (idéalement via `main([...])` ou en sous-processus), vérifiez le code de sortie, le résumé sur stdout et l'absence de pollution sur stderr. Un test unitaire ne prouve pas que le câblage CLI-configuration-validation fonctionne.
+- **Seuil de couverture et CI** : pour 5 personnes, un seuil de 80–90 % sur le domaine et un seuil plus bas sur les adaptateurs est plus utile qu'un 100 % global. Gardez hors de pre-commit les tests d'intégration lents, les tests de mutation, les scans de dépendances lourds et les builds complets ; mettez-les en CI ou en tâche nocturne, avec un budget de durée et un rapport conservé.
 
 **Travail demandé** :
 

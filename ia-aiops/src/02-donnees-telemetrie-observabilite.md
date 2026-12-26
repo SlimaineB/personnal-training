@@ -12,11 +12,57 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, savoir lire du JSON et un fichier YAML, comprendre HTTP (en-têtes, codes) et une série temporelle simple.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Métrique** | Valeur numérique horodatée, souvent agrégée | Perd le contexte individuel ; type et unité doivent être corrects |
+| **Log** | Événement horodaté avec un message et des champs | Volume et PII ; un texte libre est peu interrogeable |
+| **Trace / span** | Arbre d'opérations d'une même requête ; un span = une opération | Échantillonnage et horloges faussent la reconstruction |
+| **Événement de changement** | Déploiement, configuration, certificat, incident déclaré | Sans lui, on corrèle des symptômes sans cause candidate |
+| **Label / attribut** | Dimension clé-valeur (service, route, statut, région) | Valeur unique par requête = explosion de cardinalité |
+| **Cardinalité** | Nombre de combinaisons de labels, donc de séries | Se multiplie par les dimensions, pas seulement par les lignes |
+| **OTel** | OpenTelemetry : SDK, protocole OTLP et collecteur standard | Standardise la collecte, pas la qualité des données |
+| **Collecteur** | Composant `receivers` → `processors` → `exporters` | Peut devenir un point de perte unique s'il sature |
+| **Échantillonnage tête / queue** | Décision au début de la trace / après avoir vu la trace complète | Tête aveugle aux erreurs rares ; queue coûte un buffer |
+| **Exemplar** | Lien d'un bucket de métrique vers un `trace_id` | Permet de retrouver une trace sans mettre `trace_id` en label |
+| **Temps événement / ingestion** | Heure de production / heure de réception | Un écart révèle file, exportateur ou horloge décalée |
+| **Watermark** | Seuil après lequel une fenêtre temporelle est jugée complète | Les événements tardifs doivent être comptés ou rejetés explicitement |
+| **Déduplication** | Suppression des doublons via une clé stable | Une clé trop grossière fusionne des événements légitimes |
+| **Provenance** | Traçabilité source → transformations → stockage | Indispensable pour distinguer panne système et changement de pipeline |
+| **PII / rétention** | Données personnelles / durée de conservation | Se conçoivent dès la collecte, pas après l'incident |
+
+La **cardinalité** (`service × route × statut × région`) se calcule comme un produit ; ajouter un label `user_id` à 1 000 valeurs multiplie le nombre de séries par 1 000.
+
 L'observabilité repose sur des **signaux** : métriques (séries temporelles), logs (événements), traces (parcours distribués) et parfois profils ou événements métier. Une métrique est peu coûteuse à agréger mais perd le détail ; un log garde le contexte mais coûte cher en stockage et en indexation ; une trace relie les étapes d'une requête mais doit être échantillonnée. La qualité et la cohérence de ces signaux comptent plus que leur volume : un mauvais horodatage, un schéma instable ou une étiquette incohérente rendent les analyses fausses.
 
 La **cardinalité** est le nombre de combinaisons d'étiquettes d'une métrique. Mettre `user_id`, `trace_id` ou un chemin d'URL non normalisé dans une métrique peut créer des millions de séries et faire exploser la mémoire et le coût. Il faut choisir des dimensions agrégées (service, endpoint, code, région), stocker le détail dans les logs ou traces, et normaliser les valeurs. Les **labels** d'une trace ou d'un log doivent suivre des conventions (OpenTelemetry, noms de services, environnements) pour permettre la corrélation.
 
 Un pipeline de télémétrie comporte des producteurs, des collecteurs, de l'échantillonnage, du filtrage, du routage et une rétention. La **confidentialité** et la gouvernance des données s'appliquent dès la collecte : ne pas ingérer de secrets, minimiser les données personnelles, limiter la durée de vie, contrôler les accès et documenter les usages. Le module montre comment concevoir un pipeline reproductible et contrôler sa qualité avant de construire des alertes ou des modèles par-dessus.
+
+```text
+ Applications / hôtes / équipements
+   │ SDK OTel, exporters, fichiers, agents
+   ▼
+ Collecteurs OTel (agent par nœud, puis passerelle)
+   │  receivers ─► processors ─► exporters
+   │  mémoire limitée, batch, masquage PII, échantillonnage, routage
+   ├──────────────► métriques (Prometheus/Mimir, TSDB)
+   ├──────────────► traces (Tempo/Jaeger, stockage objet)
+   └──────────────► logs (Loki/Elastic, index + chunks)
+                     │
+                     ▼
+              Requêtes, dashboards, alertes, modèles AIOps
+   ▲
+   └── événements de changement (déploiements, configs, incidents)
+
+Points de contrôle à chaque flèche : format, horloge UTC, unités, cardinalité,
+latence d'ingestion, rejets, doublons, données sensibles, rétention.
+```
+
+La qualité d'un diagnostic dépend moins du volume que de la cohérence de ce flux : un signal sans provenance ou avec une horloge fausse contamine tout ce qui le consomme.
 
 ## 2.1 Les signaux de l'observabilité
 
@@ -64,6 +110,16 @@ service:
       exporters: [otlphttp/traces]
 ```
 
+**Lecture pas à pas de la configuration** (lisez-la comme un pipeline, pas comme une liste de clés) :
+
+- `receivers.otlp` ouvre deux portes d'entrée, gRPC et HTTP, pour les applications instrumentées avec OTel. Sans receiver, aucune donnée n'entre.
+- `processors.memory_limiter` vérifie toutes les secondes l'usage mémoire et plafonne à 512 Mio : il protège le collecteur avant qu'il ne soit tué par l'OOM. Il doit rester placé avant les processeurs coûteux.
+- `batch: {}` regroupe les données en lots pour réduire le nombre d'appels réseau et améliorer le débit ; le regrouper après `memory_limiter` évite de remplir la mémoire avant de la contrôler.
+- `attributes/drop_pii` supprime deux attributs sensibles (`user.email`, en-tête `Authorization`). C'est une défense en profondeur : un champ libre, une URL ou un autre nom d'attribut peut encore contenir un secret.
+- `exporters.otlphttp/metrics` et `otlphttp/traces` envoient chaque type de signal à un backend distinct. Si l'un tombe, le pipeline correspondant peut perdre ou mettre en file des données selon la configuration de file.
+- `service.pipelines.metrics` relie `otlp` → `memory_limiter`, `batch` → `exporters.metrics` ; le pipeline `traces` ajoute le masquage PII. **Piège** : un receiver ou un exporter déclaré mais absent de `service.pipelines` ne reçoit/envoie rien ; inversement, ajouter `attributes/drop_pii` au pipeline `metrics` ne le ferait pas s'exécuter si le processeur n'accepte pas ce type. Vérifiez la validation de configuration et les métriques internes du collecteur.
+- **Résultat attendu** : les métriques arrivent au backend métriques sans les attributs supprimés ; les traces arrivent à Tempo/Jaeger avec les attributs sensibles retirés. Le YAML ne prouve pas que le masquage est complet : il faut un test avec de faux secrets dans les logs et traces.
+
 **Échantillonnage** : tracer 100 % d'un fort trafic est souvent trop coûteux. Échantillonnez par probabilité (tête), par queue selon les erreurs/latences, ou par trace complète pour les incidents ; conservez toujours les compteurs exacts dans les métriques et les logs critiques. Un échantillonnage tête trop agressif peut faire disparaître justement la requête lente ; combinez avec des règles de rétention et des déclencheurs.
 
 ### 2.1.1 Types de métriques et pièges d'agrégation
@@ -85,6 +141,8 @@ Dans cet exemple, la moyenne des p95 donne 300 ms alors que le p95 global vaut 5
 ## 2.2 Cardinalité, schéma et qualité
 
 La **cardinalité** est le nombre de combinaisons de labels. Mettre `user_id`, `request_id`, `email`, `URL complète` ou `message d'erreur` en label de métrique explose le nombre de séries, le stockage et la latence des requêtes. Les identifiants vont dans les traces/logs (avec contrôle d'accès) ou dans des exemplaires, pas dans les labels de métriques. Utilisez des labels bornés (`service`, `route` normalisée, `status_class`, `region`, `environment`), des histogrammes et des agrégations.
+
+**Exemple chiffré** : une métrique `http_requests_total` avec 10 services, 20 routes, 5 classes de statut et 30 régions produit `10 × 20 × 5 × 30 = 30 000` séries. Ajouter un label `user_id` avec 5 000 utilisateurs porterait le total à 150 millions de séries : le serveur meurt bien avant. **Analogie** : le label est une clé d'index ; mettre un identifiant unique dans une clé d'index revient à créer un dossier par courrier au lieu d'un dossier par service. **Erreur fréquente** : normaliser la route (`/users/:id`) mais laisser un identifiant dans une query string ou un nom de pod recréé à chaque déploiement. **Lien diagnostic** : si la mémoire Prometheus croît sans hausse de trafic, cherchez d'abord un label qui a gagné des valeurs uniques récentes.
 
 Un **schéma** minimal de télémétrie doit définir : noms et types des champs, unités (secondes, octets, millisecondes), sémantique des codes (HTTP, gRPC), fuseau et format temporel (UTC, RFC 3339), identifiants de corrélation (`trace_id`, `span_id`, `request_id`), niveau de sensibilité et politique de rétention. Documentez les `resource attributes` et appliquez un schéma validé à l'ingestion ; un champ libre `message` est nécessaire pour les logs, mais les champs structurés doivent être préférés pour les filtres et les modèles.
 
@@ -125,6 +183,8 @@ Les modes de défaillance du pipeline se diagnostiquent par les métriques du pi
 2. Exécutez-le et lisez le rapport : nombre de lignes, doublons, trous, valeurs invalides, cardinalité des labels, champs ressemblant à des données personnelles.
 3. Ajoutez un contrôle de cohérence d'unité (latence en ms < 60 000) et un contrôle de fraîcheur (`now - max(timestamp) < 15 min` paramétrable).
 4. Calculez le p95 de la latence sur les points valides et comparez avec/sans déduplication et avec/sans suppression du trou. Expliquez l'impact d'un `NaN` ou d'un doublon sur un z-score (module 3).
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 force à voir qu'une télémétrie réaliste contient déjà des défauts ; l'étape 2 apprend à lire un rapport de qualité plutôt qu'une valeur unique ; l'étape 3 ajoute les contrôles de plausibilité (unité, fraîcheur) qui manquent presque toujours dans les scripts de démonstration ; l'étape 4 mesure la sensibilité du p95 et du futur z-score au nettoyage. Un pipeline qui ne sait pas expliquer ses rejets ou ses doublons n'est pas observable.
 
 ```python
 #!/usr/bin/env python3
@@ -199,6 +259,15 @@ print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
        "p95_ms": p95, "max_labels_uniques": max((len(v) for k, v in cardinality.items() if k == "user_id"), default=0),
        "labels_sensibles": pii})
 ```
+
+**Lecture pas à pas du jeu de données et des scripts** :
+
+1. **Génération** : la boucle parcourt 30 index. À `i=12`, aucune ligne n'est écrite : c'est un trou de collecte. À `i=17`, l'horodatage recule de 7 minutes, produisant un point désordonné. À `i=20`, la valeur est `None`. À `i=24`, la valeur vaut environ 400 ms au lieu de 120–152 ms : c'est un pic injecté. À `i=5`, la ligne est ajoutée deux fois pour simuler une livraison « au moins une fois ».
+2. **Déduplication** : la clé `(timestamp, service, metric)` identifie la ligne dupliquée. Les doublons ne sont pas supprimés de `rows`, seulement comptés ; le script de contrôle les exclut donc encore du calcul. En production, il faut décider explicitement la stratégie (dédupliquer avant agrégation, ou compter deux fois un événement légitime).
+3. **Validation** : `valid` retire la valeur nulle, les conversions impossibles et les valeurs hors bornes `[0, 60 000]` ms. Retirer une ligne ne supprime pas le trou temporel ; cela crée même un trou supplémentaire autour de `i=20`.
+4. **Trous** : les timestamps valides sont triés avant comparaison. On observe trois écarts > 6 min : celui du `i=12` manquant (55 → 65 min), celui autour du `i=17` décalé (le point passe à 78 min et laisse un écart de 10 min entre 80 et 90 min), et celui du `i=20` exclu (95 → 105 min). Le point décalé est aussi une « déséquence » dans l'ordre du fichier.
+5. **Cardinalité et PII** : `cardinality["user_id"]` contient 28 valeurs uniques sur 29 lignes valides (le doublon `u005` et la ligne exclue `u020` réduisent le compte). La détection PII se limite ici à une liste de noms de clés : un email glissé dans `route` ne serait pas vu.
+6. **p95** : la liste triée compte 29 valeurs ; l'indice `int(0,95 × 28) = 26`, soit `152,0`. Avec le doublon ou sans filtrage, la position de l'indice change et le p95 peut varier. **Pièges** : un p95 sur 29 points est très instable ; les trous et le point décalé doivent être traités avant toute corrélation temporelle ; un `NaN` dans un z-score contamine toute la série ou fait échouer silencieusement le calcul.
 
 **Résultat attendu** : `doublons=1`, `valides=29`, au moins un trou/écart anormal (3 écarts > 6 min, dont l'effet du point décalé), `desequences=1`, une valeur nulle exclue, `p95_ms=152.0`, `max_labels_uniques=28` (28 valeurs distinctes de `user_id` sur 29 lignes valides) et `labels_sensibles=['user_id']`. Le p95 ne doit pas être calculé sur les `None` ni sur les doublons ; après nettoyage, comparez les valeurs et notez que dédupliquer change le poids des mesures. Un point décalé peut créer un faux trou et un faux pic : triez et dédupliquez avant de calculer les intervalles.
 

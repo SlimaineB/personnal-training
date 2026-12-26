@@ -18,11 +18,52 @@ La combinaison est puissante : le synthétique donne une **sonde de référence*
 
 Le raisonnement sur les **dépendances** est délicat : si un parcours dépend de cinq services à 99,95 %, le produit naïf donne 99,75 % de disponibilité, mais l'hypothèse d'indépendance est souvent fausse (les dépendances partagent des réseaux, des zones, des déploiements). Utilisez ce calcul comme ordre de grandeur pour fixer des objectifs par dépendance, pas comme prédiction exacte. La **capacité** complète le tableau : un SLO tenu à charge normale peut s'effondrer au pic ; on suit la marge (headroom), le temps de saturation et les tendances pour anticiper.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1, 2 et 5, savoir lire une requête PromQL et un schéma de dépendances, comprendre la différence entre moyenne, médiane et percentile. L'atelier se fait sur papier ou dans un tableur.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Surveillance synthétique** | Requêtes automatisées depuis des points d'émission contrôlés | Détecte une panne externe avant qu'un utilisateur ne la signale |
+| **Sonde (probe)** | Un check périodique d'un endpoint ou d'un parcours | Vérifie le contenu et les phases, pas seulement un code HTTP |
+| **Blackbox exporter** | Exporter Prometheus qui sonde HTTP, TCP, ICMP, DNS et gRPC | Expose `probe_success` et la durée par phase |
+| **Phases d'une sonde** | `resolve`, `connect`, `tls`, `processing`, `transfer` | Isole réseau, TLS, application et transfert dans une latence |
+| **RUM** | Collecte de mesures depuis les navigateurs ou applications réels | Reflète l'expérience réelle, avec les biais de consentement et d'échantillonnage |
+| **Core Web Vitals** | LCP, INP, CLS et TTFB | Mesurent rendu, interaction, stabilité et premier octet |
+| **p75 / p95** | 75e / 95e percentile de la distribution | Le p75 suit la majorité ; le p95 révèle la queue dégradée |
+| **Laboratoire / terrain** | Scénario fixe sur machine de test / mesures d'utilisateurs réels | Un bon score laboratoire ne prouve pas une bonne expérience terrain |
+| **SLO de parcours** | Cible sur un parcours utilisateur de bout en bout | Relie les équipes à une expérience, pas à une somme de composants |
+| **Source de vérité** | Source désignée pour calculer le budget d'erreur | Évite deux tableaux de bord contradictoires pendant l'incident |
+| **Dépendance en série** | Étapes dont la disponibilité se multiplie | Un parcours à cinq étapes à 99,95 % tombe à 99,75 % si elles sont indépendantes |
+| **Indépendance** | Hypothèse que deux pannes n'arrivent pas ensemble | Souvent fausse : un même déploiement ou DNS touche plusieurs services |
+| **Headroom / marge** | Écart entre charge actuelle et saturation | Un SLO tenu aujourd'hui peut échouer au prochain pic |
+| **Loi de Little** | `concurrence = débit × latence` | Explique pourquoi une hausse de latence sature un pool de connexions |
+| **Budget d'erreur** | Part d'échec autorisée par le SLO | Se répartit entre dépendances et code, avec une réserve pour l'inconnu |
+
 ### 7.0.1 Ce que chaque source peut prouver, et son biais
 
 Le synthétique prouve qu'un parcours fixe, depuis des points d'émission contrôlés, est joignable et répond dans le délai attendu. Il ne voit ni la répartition réelle des utilisateurs, ni les navigateurs lents, ni les réponses servies par un cache CDN, ni les erreurs JavaScript après chargement. Le RUM prouve ce que des navigateurs réels ont vécu, mais il est biaisé par le consentement, les bloqueurs de scripts, l'échantillonnage et les appareils qui n'envoient pas leur télémétrie. Les métriques serveur couvrent tout le trafic reçu, mais ignorent ce qui se passe avant l'entrée (DNS, TLS, réseau) et après la réponse (rendu, JavaScript). Les traces expliquent le chemin interne d'une requête échantillonnée, pas le volume global. Les métriques métier (commandes confirmées, paiements réussis) sont souvent la meilleure vérité de bout en bout, à condition d'être instrumentées et comparées à une référence.
 
 Un exemple concret montre pourquoi il faut croiser les sources : trois sondes synthétiques sont vertes, le p99 backend est à 200 ms, mais le RUM mobile mesure un LCP p75 à 4,2 s à cause d'un bundle JavaScript de 1,8 Mo et d'un script tiers qui bloque le thread principal. Le backend n'a rien à corriger ; le problème est le chargement frontend et la mise en cache. Inversement, un parcours peut sembler sain sur desktop alors qu'un fournisseur de paiement échoue pour une catégorie de cartes précise : seule la métrique de succès métier ou une sonde avec un jeu de cartes représentatif le révèle. Un SLO de parcours peut donc déclarer plusieurs sources pour le diagnostic, mais il doit désigner une source de vérité pour le calcul du budget, sinon deux tableaux de bord donneront deux vérités pendant l'incident.
+
+```text
+                    ┌─────────────────────────────┐
+                    │  Expérience utilisateur     │
+                    └──────────────┬──────────────┘
+        ┌──────────────────────────┼──────────────────────────┐
+        ▼                          ▼                          ▼
+  RUM navigateur/app        Synthétique externe        Métriques serveur
+  (réel, biaisé par         (référence contrôlée,      (tout le trafic,
+   consentement,              voit DNS/TLS/CDN,          ignore avant/après)
+   bloqueurs, mobile)         ne voit pas les cas réels)         │
+        └──────────────────────────┼──────────────────────────┘
+                                   ▼
+                             Traces + logs
+                    (diagnostic d'une requête échantillonnée)
+                                   │
+                                   ▼
+                     SLO de parcours + source de vérité unique
+```
 
 ## 7.1 Surveillance synthétique : Blackbox et sondes externes
 
@@ -82,6 +123,8 @@ avg by (journey) (avg_over_time(probe_success{job="blackbox-http"}[5m]))
 min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time()) < 14 * 86400
 ```
 
+**Lecture pas à pas des requêtes** : la première agrège d'abord par parcours (`avg by (journey)`) puis calcule une moyenne temporelle sur 5 minutes ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La seconde soustrait l'heure courante à la date d'expiration du certificat le plus proche et compare à 14 jours ; le résultat est un booléen filtrant, pas une durée lisible. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
+
 Deux angles morts fréquents : si le `blackbox_exporter` lui-même tombe, `probe_success` disparaît au lieu de valoir 0, ce qui peut rendre une alerte silencieuse ; alertez aussi sur `up{job="blackbox-http"} == 0` et sur `absent(probe_success)`. Ensuite, une sonde peut être conforme techniquement et inutile fonctionnellement : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide, un certificat expiré mais toléré par le client, ou une sonde IPv4 qui masque une panne IPv6. Vérifiez le corps ou un en-tête attendu, testez les deux protocoles si votre trafic l'exige, et prévoyez une sonde de contrôle pour distinguer une panne de votre infrastructure d'émission d'une panne du service. Les sondes qui écrivent des données doivent utiliser des comptes de test identifiables et nettoyer derrière elles ; sinon elles faussent les métriques métier et déclenchent des alertes de fraude.
 
 ## 7.2 RUM et Core Web Vitals
@@ -107,6 +150,8 @@ Le diagnostic se fait par décomposition : un LCP élevé avec un TTFB faible po
 
 Le RUM est aussi un échantillon : requêtes `sendBeacon` perdues si la page se ferme mal, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au nombre de requêtes serveur pour estimer la couverture, et documentez le biais plutôt que de supposer que le RUM représente tout le monde. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer `traceparent` et le serveur doit l'accepter (CORS, proxy, frameworks) ; dans une SPA, instrumentez aussi les navigations et les appels fetch/XHR, pas seulement le chargement initial. Enfin, expurgez les URL et attributs avant l'envoi : un identifiant de commande, un jeton ou une adresse e-mail dans une query string se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.
 
+> **En production — hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
+
 ## 7.3 SLO de bout en bout, dépendances et capacité
 
 Pour définir un SLO de parcours, partez du **parcours utilisateur** et non de l'architecture :
@@ -129,6 +174,8 @@ Un SLO de 99,9 % sur 30 jours laisse 43,2 minutes de budget. Si le parcours trav
 Les timeouts et les retries se paient aussi en budget. Quatre appels séquentiels avec un timeout de 800 ms peuvent cumuler 3,2 secondes avant toute réponse d'erreur ; si le SLO de latence est de 3 secondes, il faut paralléliser, réduire un timeout ou abandonner une étape non critique. Deux retries sur un service disponible à 99,9 % donnent un échec en `0,001^3` seulement si les pannes sont indépendantes et si le retry est vraiment retenté sur une autre instance ; quand le backend entier est tombé, les retries multiplient la charge et aggravent l'incident. Utilisez un budget de retries, un backoff avec jitter, un disjoncteur et un test de charge pour vérifier le comportement en surcharge.
 
 La capacité se raisonne avec la loi de Little : `concurrence = débit × latence`. À 1 000 requêtes par seconde et 200 ms de latence, il faut 200 requêtes en cours ; si la base ralentit à 1 seconde, le même débit exige 1 000 requêtes concurrentes. Si le pool de connexions ou de threads est limité à 200, les files s'allongent, la latence augmente et le système s'effondre même si le CPU n'est pas à 100 %. Mesurez la capacité au p99 du SLO, pas au débit maximal d'un test vide, et gardez une marge de 30 à 50 % au-dessus du pic. Une capacité de 1 500 rps pour un pic de 1 000 rps offre un facteur 1,5 ; avec une croissance de 10 % par mois, la saturation est à `ln(1,5) / ln(1,10) ≈ 4,3` mois. Si le provisionnement prend six semaines, le travail doit commencer avant que la marge soit nulle, et un lancement à 3× le trafic courant exige un test à 3× ou un plan de dégradation.
+
+> **Erreur de débutant** : additionner les disponibilités comme si les dépendances étaient indépendantes, ou calculer un SLO de parcours à partir d'une source technique qui ne voit pas l'expérience utilisateur. Vérifiez l'hypothèse d'indépendance, mesurez les pannes corrélées et désignez une source de vérité.
 
 ## 7.4 Atelier — Parcours utilisateur et SLO de bout en bout
 

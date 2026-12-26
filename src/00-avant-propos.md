@@ -109,6 +109,32 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 
 ## 1.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : le cycle de vie d'un logiciel (idée → code → build → déploiement → exploitation), Git et une CI (pipeline, job, artefact), notions de cloud et de conteneurs, et une première intuition du risque (actif, menace, vulnérabilité, impact).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **DevSecOps** | Intégration de la sécurité dans le flux de valeur avec responsabilités partagées et contrôles automatisés | Ce n'est ni une équipe « qui valide à la fin », ni un empilement d'outils |
+> | **Shift left / shift right** | Left : prévenir tôt (conception, code, dépendances) ; right : détecter/observer en runtime | L'un ne remplace pas l'autre : le runtime voit ce que le code ne révèle pas |
+> | **Chaîne de valeur logicielle** | Suite d'étapes et de confiances : source, CI, dépendances, artefacts, registre, runtime, exploitation | Chaque maillon a ses identités et son propre risque de compromission |
+> | **Risque** | Combinaison d'une menace, d'une vulnérabilité, d'un actif et d'un impact | Le score CVSS brut ne mesure ni l'exposition réelle ni l'exploitabilité |
+> | **Actif / menace / vulnérabilité** | Ce qu'on protège / ce qui peut nuire / la faiblesse exploitable | Une menace sans chemin d'exploitation n'est pas un scénario prioritaire |
+> | **Modèle de menace** | Description structurée des actifs, frontières de confiance, acteurs, chemins et contrôles | Un modèle sans validation avec les équipes est un document décoratif |
+> | **STRIDE** | Grille : Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege | C'est une grille d'idées, pas une preuve : chaque menace doit devenir un contrôle testable |
+> | **Frontière de confiance** | Endroit où l'identité ou le niveau de confiance change (internet → API, PR → runner, registre → cluster) | Les frontières les plus dangereuses sont souvent internes (CI → production) |
+> | **Défense en profondeur** | Plusieurs contrôles indépendants sur un même chemin d'attaque | Empiler deux contrôles de même nature ne compense pas un angle mort commun |
+> | **CVSS / EPSS / KEV** | Gravité normalisée / probabilité d'exploitation / catalogue des vulnérabilités effectivement exploitées | CVSS élevé ne veut pas dire exploité ; KEV sans contexte peut encore être non atteignable |
+> | **Référentiel (ISO 27001, NIST CSF, SOC 2…)** | Cadre d'exigences ou de bonnes pratiques, à traduire en contrôles locaux | Un certificat ne prouve pas la sécurité d'un produit ; il prouve un système de management |
+> | **Preuve** | Élément vérifiable et rattaché à un contrôle : log, test, politique versionnée, capture, attestation | Une capture manuelle sans date, auteur ni reproductibilité est une preuve faible |
+> | **Contrôle préventif / détectif / correctif** | Empêche / révèle / rétablit | Un contrôle détectif sans procédure de réponse ne réduit pas l'impact |
+> | **Exception / risque accepté** | Dérogation explicite, limitée, approuvée, avec compensation et date de revue | Une exception permanente devient une dette invisible |
+> | **Modèle opératoire** | Qui possède, qui décide, qui outille, comment on mesure et prouve | Sans propriétaire, un contrôle automatisé finit désactivé ou ignoré |
+>
+> **Analogie de départ** : livrer un logiciel est une chaîne de fabrication. Le *shift left* inspecte les matières premières et les plans ; le *shift right* surveille les machines en fonctionnement. STRIDE est la liste des façons dont un sabotage peut se produire à chaque poste. La preuve est le carnet de contrôle signé, pas la promesse que « tout va bien ».
+>
+> **Lecture pas à pas d'un risque** : 1) quel actif (donnée, identité, production) ? 2) quel acteur et quel accès initial ? 3) quel chemin jusqu'à l'impact ? 4) quels contrôles l'arrêtent, et lesquels sont prouvés ? 5) quel impact résiduel accepte-t-on, qui le valide, et jusqu'à quand ?
+
 **DevSecOps** n'est pas « ajouter un scanner à la fin » : c'est l'intégration de la sécurité dans le flux de valeur logicielle, avec des responsabilités partagées entre développement, sécurité et exploitation. Le principe du **shift left** consiste à détecter les problèmes le plus tôt possible (conception, code, dépendances), tandis que le **shift right** observe le comportement réel en production (runtime, incidents, télémétrie). Les deux sont nécessaires : un contrôle de conception ne voit pas une compromission runtime, et une détection runtime arrive trop tard pour éviter une faille de code.
 
 La **chaîne de valeur** va de l'idée au code, aux dépendances, au build, aux artefacts, au déploiement et à l'exploitation. Chaque étape introduit des acteurs, des identités et des confiances : un dépôt, un runner, un registre, un cloud, un cluster. Le **threat modeling** (par exemple STRIDE) aide à identifier les actifs, les menaces et les chemins d'attaque avant de choisir des contrôles. Tous les risques ne se valent pas : on priorise selon l'impact, l'exposition, la facilité d'exploitation et l'efficacité du contrôle, pas seulement selon un score CVSS.

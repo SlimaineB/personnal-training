@@ -5,6 +5,35 @@
 
 ## 2.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : TCP et UDP (handshake, ports, retransmissions), DNS (requête/réponse, TTL, types A/AAAA/SRV/CNAME, résolveur et suffixes de recherche), HTTP (méthode, hôte, chemin, en-tête `Host`), TLS (SNI, certificat, SAN) et le modèle Pod/Service de base de Kubernetes.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Service** | Objet qui donne une IP virtuelle stable (ou un nom DNS) et un ensemble de règles vers des backends | Ce n'est pas un processus : aucun serveur n'écoute sur la ClusterIP |
+> | **ClusterIP** | Adresse virtuelle interne d'un Service, prise dans le Service CIDR | Un `ping` sur une ClusterIP ne prouve rien (ICMP n'est pas DNATé comme TCP/UDP) |
+> | **NodePort** | Type de Service ouvrant un port (30000-32767 par défaut) sur chaque nœud | Joindre n'importe quel nœud ne garantit pas un backend local si la politique est `Local` |
+> | **LoadBalancer** | Type de Service qui demande une IP externe à un contrôleur (cloud, MetalLB) | L'IP externe peut être annoncée par un seul nœud (L2) ou par BGP/ECMP |
+> | **ExternalName** | Service renvoyant un CNAME DNS, sans routage ni proxy | Aucune règle de datapath n'est créée ; la résolution dépend du client et de son DNS |
+> | **Headless Service** | Service avec `clusterIP: None` ; le DNS renvoie les IP des Pods | Pas de DNAT ni de load-balancing : le client choisit lui-même et garde le cache DNS |
+> | **Selector** | Labels qui sélectionnent les Pods membres d'un Service | Un selector qui ne matche rien laisse un Service sans EndpointSlice utile |
+> | **EndpointSlice** | Objet listant les IP/ports des backends, avec `ready`, `serving`, `terminating`, zone et nœud | Une EndpointSlice peut exister mais être `ready: false` ou pointer vers un mauvais port |
+> | **DNAT** | Réécriture de l'adresse/port de destination d'un paquet | Le client ne voit jamais l'IP du Pod ; le retour est réécrit grâce à conntrack |
+> | **kube-proxy** | Agent qui programme le load-balancing des Services sur chaque nœud (iptables, nftables, IPVS) ou est remplacé par un CNI eBPF | Les règles sont par nœud : deux nœuds peuvent diverger temporairement |
+> | **Datapath** | Le chemin réellement programmé pour faire passer les paquets (iptables/nftables, IPVS, eBPF) | Le YAML décrit une intention ; le datapath est ce qui décide du flux |
+> | **CoreDNS** | Serveur DNS du cluster, configuré par le ConfigMap `coredns` (Corefile) | Un CoreDNS vivant peut échouer vers l'amont si `forward` ou le réseau est cassé |
+> | **Corefile** | Fichier texte décrivant les blocs de zones et les plugins CoreDNS | Un plugin inconnu ou une syntaxe invalide donne `CrashLoopBackOff` |
+> | **ndots / search** | Paramètres de `/etc/resolv.conf` déterminant les suffixes essayés avant le nom absolu | Avec `ndots:5`, un nom externe à 3 points génère d'abord des requêtes internes |
+> | **Gateway API** | API d'exposition L4/L7 : `GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, etc. | Un `Gateway` et une route sont deux objets distincts, avec deux statuts à lire |
+> | **ReferenceGrant** | Autorisation explicite d'une route d'un namespace à référencer un backend d'un autre namespace | Il se crée dans le namespace cible et ne couvre qu'un `from` précis |
+> | **L4 / L7** | L4 = transport (IP, port, TCP/UDP) ; L7 = application (HTTP, gRPC, hôte, chemin, en-tête) | Une NetworkPolicy est L3/L4 ; un HTTPRoute et un filtre TLS sont L7 |
+> | **TLS termination / passthrough** | Terminaison : le proxy déchiffre et lit le L7 ; passthrough : il ne voit que le SNI | En passthrough, pas de routage par chemin ni de filtre HTTP |
+>
+> **Analogie de départ** : le Service est un standard téléphonique : le client compose un numéro stable (`10.96.0.10`), l'annuaire (`EndpointSlice`) liste les postes disponibles, et le standard (`kube-proxy`/CNI) transfère l'appel à un poste prêt. Le DNS est l'annuaire qui donne le numéro du standard ; la Gateway API est la réception qui lit le nom du destinataire et la demande (chemin, en-tête) avant d'orienter.
+>
+> **Lien avec le diagnostic** : testez toujours dans l'ordre nom → ClusterIP → Pod backend. Un échec au nom seul pointe DNS/cache ; un échec à la ClusterIP alors que le Pod répond pointe EndpointSlice/port/datapath ; un échec au Pod seul pointe CNI/route/politique. Les sections suivantes donnent les commandes de chaque étape.
+
 Un **Service** Kubernetes n'est pas un serveur : c'est une adresse IP virtuelle stable et un ensemble de règles qui traduisent cette adresse vers des backends (Pods). Aucun processus n'écoute sur la ClusterIP ; le datapath du nœud (iptables, nftables, IPVS ou eBPF selon kube-proxy/CNI) intercepte le paquet, choisit un endpoint prêt et effectue un DNAT, tandis que **conntrack** mémorise la traduction pour réécrire la réponse. Le client ne connaît donc jamais les IPs des Pods, mais il dépend du datapath de son nœud : des règles désynchronisées peuvent produire des comportements différents pour le même Service.
 
 Les **EndpointSlices** sont la source de vérité des backends : elles portent les IPs, ports, zones et états (`ready`, `serving`, `terminating`). Un Service sélectionne des Pods par labels ; un `targetPort` erroné ou une readiness qui échoue retire le backend du trafic, même si le Service existe. Un Service **headless** (`clusterIP: None`) ne fait pas de DNAT : le DNS renvoie directement les IPs des Pods, ce qui convient aux StatefulSets et aux clients qui veulent choisir leurs instances, mais reporte la logique de retrait et de cache DNS côté client.
@@ -62,6 +91,17 @@ spec:
 - `targetPort` : port du conteneur (numéro ou nom de port du Pod).
 - Le selector doit correspondre aux **labels** des Pods ; un `targetPort` erroné ne se voit que côté connexion.
 - L'EndpointSlice contient les adresses IP, les ports, `ready`, `serving`, `terminating`, `nodeName`, `zone`. En Kubernetes récent, le contrôleur crée une EndpointSlice par tranche (100 endpoints par défaut).
+
+**Lecture pas à pas du manifeste Service** :
+1. `apiVersion: v1` / `kind: Service` : objet central, pas de CRD requise ; son contrôleur est intégré au control plane.
+2. `metadata.namespace: demo` : un Service ne voit que les Pods **du même namespace** ; un selector identique dans un autre namespace ne matche pas.
+3. `spec.type: ClusterIP` : adresse virtuelle interne. Changer en `LoadBalancer` ajoute une allocation externe (contrôleur cloud/MetalLB) sans changer le sélecteur.
+4. `spec.selector: {app: web}` : filtre les Pods par labels. **Erreur de débutant** : oublier un label dans le Deployment crée un Service avec zéro endpoint, qui répond `connection refused` ou timeout sans message Kubernetes explicite.
+5. `ports[].port: 80` : ce que le client appelle. `targetPort: 8080` : ce que le conteneur écoute. **Piège** : ces deux nombres peuvent différer légitimement ; vérifiez toujours l'EndpointSlice pour voir le port final.
+6. **Vérification en trois commandes** : `get svc` (ClusterIP/ports), `get endpointslice -l kubernetes.io/service-name=web` (backends et `ready`), `exec ... curl` vers le Service puis vers un Pod directement pour séparer datapath et application.
+
+> **En production / hedge fund**
+> Un Service mal sélectionné peut passer les tests unitaires et échouer en production : le hedge fund perd l'accès à un flux de marché ou à un moteur de risque. Surveillez en continu `endpoints ready == 0` par Service critique (règle kube-state-metrics), et documentez pour chaque Service critique son propriétaire, son port `targetPort` et le contrat de disponibilité. En audit, la cartographie des Services et de leurs backends est une pièce de la segmentation : elle montre quels composants exposent quels ports et à qui.
 
 ```bash
 kubectl -n demo get svc web -o wide
@@ -125,6 +165,15 @@ sudo iptables -t nat -L KUBE-SVC-xxxx -n -v
 ```
 
 Chaque `KUBE-SVC` contient une probabilité (`--probability`) puis des sauts vers les `KUBE-SEP` ; chaque `KUBE-SEP` fait le DNAT vers IP:port et le MASQUERADE pour le trafic nodeport/loadbalancer selon le cas. Les compteurs `pkts` révèlent si une règle est atteinte.
+
+**Lecture pas à pas des commandes** :
+- `SVC_IP=$(... jsonpath='{.spec.clusterIP}')` : récupère l'adresse virtuelle réelle, jamais codée en dur (elle peut changer à la recréation).
+- `iptables-save -t nat | grep -n "$SVC_IP"` : trouve la chaîne `KUBE-SERVICES` qui contient la correspondance `ClusterIP:port → KUBE-SVC-xxxx`. **Sortie attendue** : une ligne `-A KUBE-SERVICES -d 10.96.x.y/32 -p tcp --dport 80 -j KUBE-SVC-xxxx`.
+- `iptables -t nat -L KUBE-SVC-xxxx -n -v` : affiche les branches de répartition et leurs compteurs. **Piège** : si les compteurs sont tous à zéro alors qu'un client envoie du trafic, votre client n'atteint pas ce nœud (ou le datapath est eBPF et les chaînes ne sont pas utilisées).
+- **Vérification croisée** : `conntrack -L -p tcp --orig-port-dst 80` doit montrer la traduction vers l'IP d'un Pod prêt de l'EndpointSlice.
+
+> **Erreur de débutant**
+> Tester un Service avec `ping <ClusterIP>` ne prouve rien : ICMP n'est pas DNATé comme TCP/UDP, et la ClusterIP n'est pas une interface. Utilisez `curl`/`nc` sur le bon port, et comparez avec l'IP d'un Pod backend pour savoir si le problème est le Service ou le backend.
 
 La lecture d'une chaîne `KUBE-SVC-xxxx` suit toujours le même motif : pour N backends, la première règle saute vers le premier `KUBE-SEP` avec une probabilité de `1/N`, la deuxième vers le suivant avec `1/(N-1)`, et la dernière est un saut inconditionnel. Ce tirage en cascade donne une répartition uniforme sans table de hachage ; il explique pourquoi l'ordre des endpoints change à chaque resynchronisation et pourquoi une capture peut montrer des flux répartis différemment après un redémarrage de kube-proxy. En mode iptables, kube-proxy recalcule l'ensemble des chaînes à chaque changement de Service ou d'EndpointSlice : sur un cluster avec des milliers de Services, ce recalcul coûte du CPU et crée une fenêtre où les règles ne sont pas encore à jour. La commande `iptables -t nat -L KUBE-SVC-xxxx -n -v` affiche les compteurs `pkts`/`bytes` par branche : si une branche reste à zéro alors que le Service reçoit du trafic, la règle n'est jamais atteinte ou le backend n'est pas sélectionné. Attention au sens : les compteurs sont remis à zéro au redémarrage ou à la réécriture des chaînes, donc ne concluez pas d'un compteur nul ancien sans vérifier l'activité récente. En mode IPVS, `ipvsadm -Ln` montre les virtual servers et leurs destinations avec les poids et l'algorithme ; la logique est dans le noyau, mais conntrack reste nécessaire pour les flux. En mode eBPF, ces chaînes peuvent être absentes ou vides : ne cherchez pas `KUBE-SVC` et utilisez les commandes du CNI (`cilium service list`, cartes BPF) à la place.
 
@@ -231,6 +280,15 @@ sudo tcpdump -ni any 'udp port 53 or tcp port 53' -c 20
 
 Si `dig` fonctionne par IP de serveur mais pas par nom configuré, suspectez `/etc/resolv.conf`, `ndots`/search ou le cache. Si UDP 53 échoue alors que TCP 53 réussit, pensez à une taille de réponse ou à une politique qui ne permet que TCP. En production, utilisez `dig +tcp` pour discriminer.
 
+**Lecture pas à pas des quatre commandes de diagnostic** :
+- `cat /etc/resolv.conf` : vérifie le `nameserver` (CoreDNS ou NodeLocal), les `search` et `ndots`. Un `nameserver` qui n'est pas l'IP attendue suffit à tout expliquer.
+- `dig +time=2 +tries=1 web.demo.svc.cluster.local` : force un délai court et une seule tentative pour distinguer erreur (`NXDOMAIN`, `SERVFAIL`) et timeout (paquet perdu). **Sortie attendue** : `status: NOERROR` avec une section `ANSWER` contenant la ClusterIP.
+- `dig +tcp ...` : discrimine un blocage UDP 53 (fréquent dans les NetworkPolicies) d'un problème de taille de réponse (UDP tronqué, `TC` bit).
+- `tcpdump -ni any 'udp port 53 or tcp port 53'` : montre si la requête part, si la réponse revient, et de quelle IP. **Piège** : sur un nœud avec NodeLocal, le trafic peut être local et ne jamais apparaître sur l'interface physique ; capturez aussi `lo` ou l'interface link-local.
+
+> **En production / hedge fund**
+> Une panne DNS peut ressembler à une panne réseau ou applicative et toucher simultanément tous les services (résolution des contreparties, des API de marché, des dépôts d'artefacts). Documentez un runbook DNS distinct (résoudre par IP, vérifier CoreDNS et NodeLocal, basculer `ndots`), surveillez la latence p99 DNS et les `SERVFAIL`/`NXDOMAIN` anormaux, et séparez les résolveurs internes et externes pour que la compromission d'un domaine externe ne pollue pas les noms internes (`ndots` et `search` sont aussi une surface de sécurité : un nom court peut être résolu par un domaine externe si la recherche échoue).
+
 ## 2.4 Gateway API : exposer du L4 et du L7
 
 Gateway API remplace progressivement Ingress avec des rôles séparés et des ressources extensibles. Trois acteurs :
@@ -299,6 +357,18 @@ kubectl get svc -n demo | grep -i web-gw
 ```
 
 Un `Gateway` `Programmed: True` signifie que le contrôleur a configuré le datapath. Pour un `HTTPRoute`, vérifiez `Accepted` et `ResolvedRefs` dans les conditions ; une `backendRef` vers un Service inexistant donne `ResolvedRefs: False`.
+
+**Lecture pas à pas du couple Gateway/HTTPRoute** :
+1. `Gateway.spec.gatewayClassName` : désigne le contrôleur (`GatewayClass`). Si la classe n'existe pas ou n'est pas `Accepted`, le Gateway reste sans adresse.
+2. `listeners[].protocol/port` : ce que le contrôleur écoute réellement (et le port du Service d'infrastructure généré). `allowedRoutes.namespaces.from: Same` limite les routes au namespace du Gateway — c'est un contrôle de sécurité : un autre namespace ne peut pas détourner le listener.
+3. `HTTPRoute.spec.parentRefs`: rattache la route au Gateway. Sans `sectionName`, la route peut s'attacher à n'importe quel listener compatible ; précisez-le si plusieurs listeners coexistent (HTTP/HTTPS).
+4. `hostnames` : filtre sur l'en-tête `Host`/SNI. **Piège** : un hôte absent ou mal orthographié produit un `404` du contrôleur, pas une erreur d'attache.
+5. `matches` : règles de routage (préfixe, en-tête, méthode). L'ordre et la spécificité comptent selon l'implémentation ; testez le chemin réel.
+6. `backendRefs` : Service cible **dans le même namespace** (sauf ReferenceGrant explicite). Vérifiez `port` et l'existence du Service.
+7. **Diagnostic** : `kubectl get gateway,httproute -n demo -o wide` puis `describe` pour les conditions ; en cas de TLS, vérifiez le Secret, la chaîne de certification et le SNI. Les logs du contrôleur (Envoy/NGINX/Cilium) montrent la requête réellement routée.
+
+> **À savoir expliquer**
+> « Un objet Gateway `Accepted` ne garantit pas que le trafic passe : il faut vérifier `Programmed` côté contrôleur, `Accepted`/`ResolvedRefs` côté route, puis un test HTTP réel avec le bon en-tête `Host` et le bon SNI. La Gateway API sépare l'infrastructure (Gateway) des routes applicatives (HTTPRoute) pour appliquer le moindre privilège : l'équipe infra possède le listener et le certificat, l'équipe applicative ne possède que sa route. »
 
 Le parcours d'une requête HTTP montre l'ordre des vérifications. Le client se connecte à l'adresse du Gateway (un Service de type LoadBalancer ou NodePort), le proxy écoute sur le port du listener, choisit un listener en fonction du port et du SNI ou de l'en-tête `Host`, puis cherche une HTTPRoute attachée à ce parent dont l'hôte et le chemin correspondent. Si plusieurs routes correspondent, la plus spécifique l'emporte ; si aucune ne correspond, le proxy renvoie généralement 404. Ensuite il applique les filtres (redirection, réécriture, en-têtes), sélectionne un backendRef et répartit selon `weight`, puis ouvre une connexion vers l'IP du Pod backend via le Service (donc via le DNS/ClusterIP ou une résolution directe selon le contrôleur). Un 503 signifie souvent que le listener a accepté la route mais qu'aucun backend sain n'est disponible, ou que le Service n'a pas d'endpoint ; un 404 indique plutôt qu'aucune route ne correspond à l'hôte ou au chemin ; une erreur TLS se situe avant le routage HTTP. Distinguer ces trois familles d'erreurs évite de modifier la mauvaise ressource.
 

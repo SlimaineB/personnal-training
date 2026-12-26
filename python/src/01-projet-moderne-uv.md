@@ -12,6 +12,33 @@
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir ouvrir un terminal, se déplacer avec `cd`, créer un dossier et lancer une commande ; connaître la notion de variable d'environnement et de fichier caché ; avoir déjà écrit un petit script Python (fonction, `import`, `if __name__ == "__main__"`) et savoir ce qu'est un dépôt Git. Aucune connaissance préalable d'`uv` n'est nécessaire.
+
+Avant de manipuler des commandes, fixez ces mots :
+
+- **Dépendance directe / transitive** : une dépendance directe est un paquet que votre code importe ou déclare (`pydantic`) ; une transitive est un paquet dont dépend une dépendance directe (`pydantic-core`, `annotated-types`). Vous ne les écrivez pas dans `pyproject.toml`, mais elles atterrissent quand même dans l'environnement.
+- **Résolution** : phase qui part des contraintes (`pydantic>=2.8,<3`) et choisit une version précise pour chaque paquet direct et transitif. Si deux contraintes sont incompatibles, la résolution échoue **avant** d'installer quoi que ce soit.
+- **Lockfile** (`uv.lock`) : résultat figé de la résolution, avec versions exactes, provenance, hashes et marqueurs de plateforme. Il permet à deux machines et à la CI d'installer le même graphe.
+- **Wheel / sdist** : une wheel (`*.whl`) est une archive précompilée prête à installer ; un sdist (`*.tar.gz`) contient les sources et exige un backend de build pour produire une wheel. Une wheel n'existe pas pour toutes les plateformes.
+- **Environnement virtuel** (`.venv`) : un dossier contenant un interpréteur lié et ses paquets isolés. Il ne décrit pas les dépendances : il les contient après synchronisation.
+- **Layout `src/`** : placer le paquet dans `src/<nom_paquet>/` plutôt qu'à la racine. Cela évite que le dossier courant masque le paquet installé et force une installation correcte pour les tests.
+- **Point d'entrée** : déclaration `[project.scripts]` qui crée une commande exécutable appelant une fonction Python, par exemple `task-cli = "task_cli.cli:main"`.
+- **CI** : serveur qui rejoue dans un environnement neuf l'installation, le lint, le typage, les tests et le build à chaque modification.
+
+**Analogie** : `pyproject.toml` est la recette et la liste des ingrédients avec leurs tolérances ; `uv.lock` est le ticket de livraison figé avec les lots exacts et leurs empreintes ; `.venv` est la cuisine préparée à partir de ce ticket ; `uv run` est le fait de cuisiner et servir dans cette cuisine précise.
+
+```text
+pyproject.toml          uv.lock
+(contraintes)  ──résolution──▶  (versions + hashes)
+      │                              │
+      └────────── uv sync ───────────┘
+                     │
+                     ▼
+                  .venv  ──uv run──▶  python / pytest / task-cli
+```
+
 Un **environnement virtuel** isole les dépendances d'un projet de celles du système et des autres projets. Sans lui, deux applications qui exigent des versions incompatibles de la même bibliothèque finissent par casser l'une ou l'autre, et `pip install` global modifie un interpréteur que d'autres outils utilisent. Un environnement virtuel n'est pas un fichier de dépendances : il contient les paquets installés, tandis que le projet doit déclarer ce qu'il attend dans un fichier versionné.
 
 Le **projet** Python moderne est décrit par `pyproject.toml` : nom, version, version de Python requise, dépendances, points d'entrée, configuration des outils et backend de build. Le **fichier de verrouillage** (`uv.lock` avec uv) enregistre les versions exactes résolues de toutes les dépendances directes et transitives. Cette séparation est essentielle : `pyproject.toml` exprime les contraintes et l'intention, `uv.lock` garantit que deux machines (et la CI) installent exactement les mêmes versions. Un build reproductible combine les deux, un cache ou un index contrôlé, et des versions de Python maîtrisées.
@@ -34,6 +61,19 @@ uv build
 ```
 
 `uv init --app` crée un projet avec `pyproject.toml`, `README.md`, un module ou un layout `src/`, un `.python-version` et, selon la configuration, un dépôt Git. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
+
+**Lecture pas à pas des commandes.** Chaque ligne modifie un état précis ; après chacune, sachez quoi vérifier :
+
+1. `uv init --app --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
+2. `cd order-pipeline` : toutes les commandes suivantes doivent partir de la racine du projet ; sinon `uv` peut créer un autre `.venv` ou ne pas trouver `pyproject.toml`.
+3. `uv add pydantic pandas pyarrow` : ajoute les trois dépendances dans `[project].dependencies`, met à jour `uv.lock` et installe dans `.venv`. Attendu : les trois paquets apparaissent dans `uv tree` et `uv.lock` est modifié.
+4. `uv add --dev pytest ruff pyright` : même mécanique, mais dans `[dependency-groups].dev`. Le piège est de confondre `--dev` (outils de développement) avec les extras (`[project.optional-dependencies]`) destinés aux utilisateurs.
+5. `uv run python -m order_pipeline` : synchronise si nécessaire, puis exécute le module avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError`, vérifiez le layout `src/` et `uv sync`.
+6. `uv run pytest` : lance les tests dans le même environnement. Pour ne rien modifier au lock, ajoutez `--frozen` ; pour détecter un lock désynchronisé, utilisez `--locked`.
+7. `uv lock --check` : ne résout rien, vérifie seulement que `uv.lock` correspond à `pyproject.toml`. Code de sortie non nul = vous avez modifié une contrainte sans relancer `uv lock` ; corrigez avec `uv lock`.
+8. `uv build` : construit `dist/*.whl` et `dist/*.tar.gz`. Attendu : des fichiers non vides dans `dist/`. Piège : un build vert ne prouve pas que le paquet installé fonctionne ; testez la wheel dans un `.venv` neuf.
+
+**Déboguer** : commencez par `uv run python -c "import sys; print(sys.executable, sys.prefix)"` pour vérifier l'interpréteur, puis `uv tree` pour l'origine des versions, et `uv sync -v` pour voir les étapes de résolution/synchronisation. Ne corrigez jamais un échec de lock en supprimant `uv.lock` sans comprendre le conflit.
 
 Un `pyproject.toml` typique d'application :
 
@@ -201,6 +241,12 @@ En cas de conflit d'import, `python -c "import module; print(module.__file__)"` 
 
 Les métadonnées de version et de compatibilité comptent autant que le code. `requires-python = ">=3.11"` empêche `uv sync` d'installer le projet sur Python 3.10 ; une dépendance qui n'a pas de wheel pour la plateforme cible déclenche un build source, source d'échecs en CI. `version` doit être statique ou dérivée d'un fichier unique avec le plugin de version du backend, jamais recopiée à la main dans plusieurs fichiers. Pour un monorepo, chaque paquet du workspace produit sa propre wheel et ses versions doivent rester cohérentes. Enfin, vérifiez le contenu de l'artefact (`unzip -l dist/*.whl`) avant publication : un fichier `*.pyc`, un `.env` ou un secret embarqué dans le paquet ne se répare pas après publication, il faut révoquer le secret et publier une nouvelle version.
 
+> **Erreur de débutant** : lancer `pip install` directement dans le `.venv` au lieu de déclarer la dépendance avec `uv add`, supprimer `uv.lock` dès qu'une résolution échoue, ou committer `.venv/`. Le lockfile est un résultat à relire, pas un fichier à éditer à la main ; un conflit se règle en comprenant les contraintes et en relançant `uv lock`.
+
+> **En production / DevOps** : la CI installe avec `uv sync --frozen` (ou `--locked`), vérifie `uv lock --check`, met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
+
+> **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
+
 ## 1.4 TP 1 — Initialiser un projet uv et une CLI minimale
 
 **Objectif** : créer un projet `task-cli`, ajouter une commande, comprendre le lock et exécuter un premier script typé.
@@ -268,6 +314,13 @@ uv run ruff format --check .
 uv run pyright
 uv run task-cli "verifier le lock" --priority 2
 ```
+
+**Ce que chaque étape cherche à démontrer et ce qu'il faut observer** :
+
+- **Étape 1** : montre qu'`uv` gère à la fois le projet, l'environnement et le lock. Observez les fichiers créés (`pyproject.toml`, `src/task_cli/`, `uv.lock` après le premier `add`) et le code de sortie de `uv lock --check`. Si `uv lock --check` échoue juste après `uv init`, lisez le message : il indique généralement qu'il faut lancer `uv lock` une première fois.
+- **Étape 2** : relie le nom de commande `task-cli` au module `task_cli.cli` et à la fonction `main`. Observez que le paquet et le nom de commande diffèrent (`underscore` vs tiret) : c'est normal. Testez `uv run task-cli --help` avant de tester le code : si la commande n'existe pas, le problème est dans `[project.scripts]` ou dans le réinstallé (`uv sync`).
+- **Étape 3** : lit le code de haut en bas comme trois responsabilités séparées. `Task` décrit la donnée et reste immuable ; `build_parser()` décrit uniquement les arguments et les valeurs acceptées ; `main()` orchestre parsing → construction → validation métier → sérialisation JSON → code de sortie. Le `if __name__ == "__main__"` permet d'exécuter le script directement tout en important `main` depuis un test sans effet de bord. Piège : `title.strip()` n'est fait que dans `main`, donc `Task` pourrait contenir une chaîne vide si on l'instancie autrement ; c'est acceptable pour un exercice, mais en TP 3 l'invariant ira dans `__post_init__`.
+- **Étape 4** : observez d'abord la sortie JSON, puis les outils. `uv run ruff check .` cherche des problèmes de style/qualité ; `uv run ruff format --check .` vérifie le formatage sans modifier ; `uv run pyright` vérifie les types ; `uv run task-cli ...` vérifie le point d'entrée installé. Un résultat différent entre `python src/task_cli/cli.py` et `uv run task-cli` signale souvent un problème d'import ou d'installation, pas un bug de logique.
 
 **Résultat attendu** : `{"title": "relire le code", "priority": 1, "done": false}`, puis `{"title": "ecrire les tests", "priority": 3, "done": false}`. Vérifiez que `uv.lock` existe, que `.venv/` n'est pas versionné et que `uv lock --check` retourne 0. Si `uv run task-cli` échoue, vérifiez que `[project.scripts]` pointe vers le bon module et que le paquet est bien installé en mode éditable (`uv sync`).
 

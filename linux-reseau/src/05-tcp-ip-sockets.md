@@ -11,6 +11,49 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 4, savoir lire `ss`, une capture `tcpdump` simple et notions de ports et de routes.
+
+| Terme | Définition | Piège fréquent |
+|---|---|---|
+| Socket | Interface entre l'application et la pile réseau, avec files d'envoi et de réception. | `send()` réussi signifie « copié dans le noyau », pas « reçu » ni « acquitté ». |
+| Fenêtre de réception (`rwnd`) | Octets que le receiver accepte encore dans son buffer. | Un `Recv-Q` plein peut venir d'une application qui ne lit pas assez vite. |
+| Fenêtre de congestion (`cwnd`) | Limite de vol calculée par TCP selon l'algorithme de congestion. | Un petit `cwnd` après pertes n'est pas forcément un problème de buffer. |
+| Backlog | File de connexions établies en attente d'`accept()` (et file SYN associée). | Augmenter `somaxconn` ne corrige pas un serveur lent à accepter. |
+| `TIME_WAIT` | État de fermeture active maintenu environ `2 × MSL`. | Il est normal côté client actif ; le supprimer agressivement casse la fiabilité. |
+| MSS / MTU | Taille maximale d'un segment TCP utile et d'un paquet IP. | Un ICMP `Fragmentation Needed` filtré crée un trou noir PMTU. |
+| Retransmission | Réémission d'un segment perdu détecté par `dup ACK` ou timeout. | Elle peut venir d'une perte réelle, d'une congestion ou d'un autre goulot. |
+| `conntrack` | Table noyau qui suit l'état des flux pour le NAT et le filtrage stateful. | Un flux asymétrique ou une table pleine peut casser des connexions valides. |
+
+### Schéma : d'un appel applicatif au paquet
+
+```text
+application
+   | send()
+   v
+socket -> file send (non acquitte) -> TCP (sequence, cwnd, rwnd) -> IP -> route
+   ^                                                              |
+   | recv()                                                       v
+socket <- file receive (non lu) <- TCP <- IP <- NIC <- qdisc / voisin ARP/ND
+   ^
+   | etats lus par ss -tin : Recv-Q, Send-Q, rtt, cwnd, retrans, unacked
+
+etablissement : SYN -> SYN-ACK -> ACK
+fermeture active : FIN -> FIN-ACK -> ACK puis TIME_WAIT
+```
+
+### Lecture pas à pas : du symptôme au mécanisme
+
+1. Identifiez le service avec `ss -lntp` puis le flux avec `ss -tnp 'dport = 8080'` ou `ss -tnp '( dport = :8080 or sport = :8080 )'` : distinguez écoute, connexion établie et file en attente.
+2. Approfondissez une socket avec `ss -tin` : lisez `Recv-Q`, `Send-Q`, `rtt`, `cwnd`, `unacked`, `retrans` et `bytes_acked` avant de modifier un `sysctl`.
+3. Rejouez le handshake dans une capture `tcpdump -nn 'tcp port 8080'` : repérez `SYN`, `SYN-ACK`, `ACK` et la fermeture ; un `SYN-RECV` massif oriente vers backlog, SYN flood ou filtrage.
+4. Vérifiez les compteurs agrégés avec `nstat -az` et `/proc/net/netstat` : `ListenOverflows`, `ListenDrops` et `TCPBacklogDrop` désignent des files saturées, pas une perte réseau.
+5. Calculez un BDP simple (`débit × RTT`) avant de dimensionner `tcp_rmem`/`tcp_wmem` : un grand buffer augmente le débit mais aussi la latence de file.
+6. Pour le TP 4, lancez le serveur lent, observez `Recv-Q`/`Send-Q`, puis réduisez la vitesse de lecture ou la taille du buffer et corrélez avec `ss -ti` et la capture.
+
+**Point de contrôle** : vous devez pouvoir distinguer une application lente (`Recv-Q` plein, `CLOSE-WAIT` qui s'accumule), un backlog saturé (`SYN-RECV`, `ListenOverflows`) et une perte réseau (`retrans` en hausse, `cwnd` qui s'effondre).
+
 Un **socket** est l'interface entre un processus et la pile réseau : il abstrait un flux ou un datagramme et permet au noyau de gérer la fiabilité, l'ordre, le contrôle de flux et la congestion. **TCP** établit une connexion par un triple handshake, numérote les octets, acquitte les réceptions, retransmet les segments perdus et adapte son débit via le contrôle de congestion. **UDP** ne fournit ni connexion ni fiabilité : il est léger et adapté aux usages qui gèrent eux-mêmes pertes et latence (DNS, streaming, QUIC).
 
 Le comportement de TCP dépend de nombreux états et paramètres : fenêtre de réception, fenêtre de congestion, buffers, **MTU/MSS**, algorithme de congestion (CUBIC, BBR), retransmissions, SACK, keepalive, backlog d'écoute, `TIME_WAIT`. Un serveur qui accepte trop lentement remplit son backlog ; une application qui ne lit pas assez vite remplit le buffer de réception et finit par faire baisser la fenêtre ; un MTU mal découvert provoque des paquets perdus ou fragmentés ; un `TIME_WAIT` massif peut épuiser les ports éphémères.

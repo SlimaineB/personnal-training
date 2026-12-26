@@ -12,6 +12,8 @@
 
 ## 9.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut avoir assimilé les modules 1 à 8 : propriété, files SPSC, atomics, réseau, parsing et mesure. Vocabulaire d'architecture : *single-writer* (un seul thread modifie chaque état), *topologie* (comment les composants et threads s'enchaînent), *frontière* (interface stable entre deux composants), *file bornée* (capacité maximale explicite), *backpressure* (ralentir le producteur quand la file est pleine), *mode dégradé* (`Degraded`, fonctionnement sûr avec une capacité réduite), *kill switch* (blocage des nouveaux ordres), *idempotence* (rejouer un message ne change pas le résultat final), *réconciliation* (comparer état local et état réel), *snapshot* (copie cohérente de l'état), *rejeu* (reconstruire l'état depuis un journal d'entrées), *runbook* (procédure d'exploitation en incident), *SBOM* (*Software Bill of Materials*, inventaire des dépendances), *rollback* (retour à une version antérieure) et *canary* (déploiement progressif sur une fraction du trafic). Le module 8 a fourni les mesures ; ce module organise les composants en un **système exploitable**.
+
 Un moteur de trading à faible latence est un système distribué à l'intérieur d'une machine : réception marché, décodage, carnet, stratégie, risque, exécution, journalisation et supervision. La difficulté n'est pas seulement d'écrire une fonction rapide, mais de **contenir la complexité** : un seul thread doit posséder chaque état mutable, les échanges se font par messages bornés, les défaillances sont détectées et le système peut être arrêté ou rejoué sans ambiguïté.
 
 L'architecture **single-writer** est le principe central : le carnet appartient au thread de market data, la position au thread de risque/exécution, la configuration est immuable après démarrage. Les autres threads ne modifient pas ces états directement ; ils envoient des commandes et reçoivent des événements. On élimine ainsi les verrous, les data races et les inversions d'ordre imprévisibles.
@@ -48,6 +50,8 @@ Chaque flèche est un canal borné avec un producteur et un consommateur identif
 - tout message est validé et idempotent ;
 - toute décision est traçable (identifiant, séquence, horodatage, version de configuration) ;
 - le mode dégradé est un état de première classe, pas une exception.
+
+**Lecture du schéma de topologie.** Lisez chaque flèche comme un canal **borné** avec un producteur et un consommateur identifiés. La gateway réseau reçoit les flux A et B et publie des messages vers le thread market data par une file SPSC : un seul producteur (la gateway) et un seul consommateur (market data). Le thread market data **possède** le carnet ; il ne le partage avec personne. Il publie ensuite des événements vers le thread stratégie par une autre SPSC, qui publie des décisions vers le risque, qui publie des ordres validés vers l'exécution. Les commandes admin (kill switch, pause, snapshot, rechargement de configuration) ne modifient pas les états directement : elles entrent par une file dédiée et sont appliquées par le thread propriétaire de l'état concerné, ce qui évite une data race et rend l'ordre des transitions explicite. Le journal de décisions et le thread de télémétrie sont **hors du chemin critique** : ils reçoivent des copies, des compteurs ou des échantillons et ne bloquent jamais la production. Les flèches ne doivent pas former de cycle de dépendances de files (sinon un blocage ou une file pleine peut geler le système) ; prévoyez un budget de latence et une politique de rejet pour chaque flèche.
 
 ## 9.2 Machines à états et modes dégradés
 
@@ -102,6 +106,12 @@ int main() {
 }
 ```
 
+**Lecture guidée du code de transition.** `enum class EngineState` limite les états à six valeurs nommées ; toute valeur est comparée avec `EngineState::...`, jamais avec un entier nu. `nom(EngineState s)` convertit l'état en `std::string_view` (une vue sur une chaîne littérale, sans allocation) via un `switch` couvrant tous les cas ; le `return "?";` final n'est atteint que si un entier invalide était forcé dans l'énumération, ce qui est utile pour le diagnostic. `transition(EngineState& state, EngineState next)` reçoit l'état **par référence** (elle doit le modifier) et l'état cible par valeur ; elle rend `true` si la transition est autorisée. Dans `case EngineState::Init: return next == EngineState::Warmup && (state = next, true);`, l'opérateur `&&` court-circuite : l'assignation `state = next` n'a lieu que si `next == Warmup`, puis l'opérateur virgule évalue l'assignation, jette sa valeur et rend `true`. C'est correct mais dense : les cas suivants utilisent des `if` explicites, plus faciles à relire et à déboguer ; en production, préférez la forme `if (next == ...) { state = next; return true; } return false;`. Le code refuse les transitions non listées : `Running` accepte `Degraded` ou `Halted`, `Degraded` accepte `Running` ou `Halted`, `Halted` n'accepte que `Reconciling`, `Reconciling` accepte `Warmup` ou `Halted`. Dans `main`, la séquence `Init -> Warmup -> Running -> Halted -> Reconciling` est valide et l'état final est `Reconciling`, affiché par le programme :
+
+```text
+Reconciling
+```
+
 Les transitions doivent être testées, journalisées et exposées en métrique. Un `Degraded` peut signifier « carnet incomplet », « flux B absent », « horloge non synchronisée » ou « risque en mode conservateur » ; le mode doit nommer la cause et la condition de retour à `Running`.
 
 ## 9.3 Build, CI/CD et chaîne d'approvisionnement
@@ -123,6 +133,8 @@ commit → lint/format → build Release → tests → ASan/UBSan → TSan →
 benchmark (runner dédié, baseline) → SBOM → package → signature → staging →
 canary/paper trading → production avec rollback prêt
 ```
+
+**Lecture du pipeline.** Le flux se lit de gauche à droite : le `commit` déclenche `lint/format` (style, analyse statique), puis `build Release` produit l'artefact optimisé, `tests` vérifie la correction, `ASan/UBSan` et `TSan` sont des builds séparés (ils ne se cumulent pas et ne servent pas aux mesures), `benchmark` s'exécute sur un runner dédié contre une baseline, `SBOM` inventorie les dépendances du binaire, `package` l'archive, `signature` scelle le hash, `staging` puis `canary/paper trading` exposent progressivement, et `production avec rollback prêt` n'est atteinte qu'après ces gates. Un échec à n'importe quelle étape arrête le pipeline avant publication : c'est le principe de *fail fast*. Les secrets de signature ne sont accessibles qu'aux jobs de publication sur une branche protégée ; le job de PR ne peut que construire et tester.
 
 **Configuration** : traitez la configuration comme du code versionné, validée au démarrage (schéma, bornes, cohérence), avec un hash inclus dans les logs et les événements. Ne mettez jamais de secret dans le binaire ou dans un fichier world-readable ; utilisez un coffre ou un agent d'identité et chargez les secrets en mémoire verrouillée si nécessaire. Un changement de configuration doit être réversible sans reconstruire le binaire.
 

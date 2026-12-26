@@ -20,6 +20,29 @@ Les stratégies de déploiement (blue/green, canary, shadow, A/B) permettent de 
 
 En production, on surveille la **dérive** des données et des prédictions, la qualité des réponses, les coûts, les latences et les incidents. Un changement de distribution (nouveau fournisseur, nouvelle saison, nouveau comportement utilisateur) peut dégrader le modèle sans erreur technique. Le module montre comment construire un registre, des portes de déploiement, un plan de rollback et une observabilité qui relie une décision métier à une version précise du système.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 5, savoir lire un JSON, un YAML et une commande shell, connaître les bases d'un déploiement conteneurisé (image, pod, service). Aucun GPU n'est nécessaire : l'atelier simule les décisions avec des statistiques.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **MLOps / LLMOps** | Pratiques pour versionner, tester, déployer et exploiter un système d'IA | Le modèle n'est qu'un composant parmi le code, les données, les prompts et l'index |
+| **Manifeste de release** | Fichier qui épingle les versions de tous les composants déployés | Permet de reproduire, d'expliquer un changement et de rollbacker de façon atomique |
+| **Registre de modèles** | Catalogue versionné des artefacts avec métadonnées et provenance | Évite les fichiers perdus sur un poste et relie une version à ses évaluations |
+| **Shadow** | Le nouveau système reçoit une copie du trafic sans réponse visible | Compare sur données réelles, mais consomme et peut recevoir des données sensibles |
+| **Canary** | Une petite part du trafic réel va sur la nouvelle version | Valide en conditions réelles avec des garde-fous et un volume minimal |
+| **Blue/green** | Deux environnements complets, bascule puis conservation de l'ancien | Retour arrière simple, coût d'infrastructure doublé |
+| **A/B test** | Deux variantes sur des populations aléatoires avec métrique métier | Exige durée, taille d'échantillon et analyse décidée à l'avance |
+| **Feature flag** | Interrupteur qui active un comportement sans redéployer | Utile pour prompts et outils, mais doit être audité et nettoyé |
+| **Prefill / decode** | Traitement parallèle du prompt / génération token par token | Le prefill limite par le calcul, le decode par la bande passante mémoire |
+| **TTFT / TPOT** | Temps jusqu'au premier token / temps par token de sortie | Un p95 de bout en bout correct peut cacher un TTFT ou un TPOT mauvais |
+| **Cache KV** | Clés et valeurs d'attention mémorisées pour éviter de recalculer le contexte | Consomme la mémoire GPU et dépend de la longueur de contexte et de la concurrence |
+| **Batching continu** | Ajout et retrait de requêtes à chaque pas de génération | Augmente le débit et l'utilisation GPU, mais un lot trop agressif dégrade le TPOT |
+| **Quantification** | Poids et parfois cache KV représentés en FP8/INT8/INT4 | Baisse la mémoire et souvent accélère, mais change la qualité et le support matériel |
+| **Dérive** | Écart entre la distribution ou la relation apprise et la réalité actuelle | Un service peut rester disponible tout en devenant faux |
+| **Démarrage à froid** | Temps de téléchargement du modèle, compilation des noyaux et chargement en mémoire | Un scale-to-zero sur GPU peut coûter minutes de latence et des timeouts |
+| **KServe** | Couche Kubernetes d'exposition, de canary et d'autoscaling autour d'un moteur | Orchestre le service ; n'accélère pas les tokens, rôle du moteur (vLLM, SGLang) |
+
 ## 6.1 Versionner tout le système, pas seulement le modèle
 
 Un système d'IA en production est un ensemble de composants qui évoluent séparément : code applicatif, données d'entraînement, pipeline de features, poids du modèle ou adaptateurs LoRA, tokenizer, prompts système, schémas de sortie, index de documents, embeddings, outils et politiques d'agents. Si vous versionnez seulement le modèle, vous ne pouvez pas expliquer pourquoi une réponse a changé mardi : le prompt a été modifié, l'index a été réindexé avec un nouvel embedding, ou un runbook a été mis à jour.
@@ -38,6 +61,8 @@ Versionnez avec un **identifiant immuable** et reliez les composants dans un man
 }
 ```
 
+**Lecture pas à pas** : `release` identifie le déploiement, pas seulement le modèle ; `app_image` est épinglée par digest pour que le code ne change pas sous vos pieds ; `model.revision` et `quantization` disent exactement quels poids tournent ; `prompt.sha256` relie le comportement au texte réel, même si le fichier est modifié plus tard ; `retrieval_index.snapshot` et `embedding` figent le corpus et la méthode de vectorisation ; `policy` borne les outils et le schéma de sortie ; `evaluation` atteste la porte franchie avant promotion. Si un incident survient, ce manifeste donne la première question à poser : « quelle version de quel composant a changé ? ».
+
 Les données et features doivent avoir une **lignée** : quelle version du pipeline a produit tel dataset, quelles transformations, quels filtres. Un modèle doit pouvoir être réentraîné à l'identique (graine, dépendances, données), et un index doit pouvoir être reconstruit. Stockez les artefacts dans un registre ou un stockage objet versionné, pas dans le dossier personnel d'un ingénieur. Les prompts sont du code : revue, tests, changelog, propriétaire. Les évaluations sont des tests : elles bloquent la promotion si elles régressent.
 
 Environnements : développement (données synthétiques ou anonymisées), staging (copie représentative, accès restreint), production. Les mêmes images et politiques doivent traverser les environnements ; seules la configuration, les identifiants et les volumes changent. Les données de production ne doivent pas être copiées librement dans les postes de développement : utilisez masquage, échantillonnage, environnements isolés et journalisation des accès.
@@ -51,6 +76,27 @@ Environnements : développement (données synthétiques ou anonymisées), stagin
 **Blue/green** : deux environnements complets, on bascule le trafic de bleu vers vert puis on garde bleu prêt pour le retour arrière. Coûteux en infrastructure mais simple pour les migrations et les tests de fumée. **A/B** : compare deux variantes sur des populations aléatoires avec une métrique métier ; nécessite une durée, une taille d'échantillon et une analyse correcte (ne pas arrêter dès que le résultat est joli). **Feature flag** : active une fonctionnalité sans redéployer, utile pour les prompts et les outils d'agent, mais le flag doit être audité et nettoyé.
 
 Le **rollback** doit être testé, pas supposé. Pour un modèle : basculer le pointeur de version. Pour un prompt : restaurer la version précédente et vérifier les schémas. Pour un index RAG : restaurer un snapshot ou un alias d'index ; attention, les documents peuvent avoir changé depuis. Pour une base de données ou un état d'agent : prévoyez la compatibilité descendante et des migrations réversibles. Un rollback qui restaure le modèle mais laisse un index corrompu ne résout rien. Documentez le runbook, le temps cible de rétablissement et le propriétaire de la décision.
+
+**Schéma de décision d'une release** :
+
+```text
+Modification (modèle, prompt, index, politique)
+        │
+        ▼
+[Porte CI] évaluations + tests sécurité + manifeste signé
+        │  refus → on ne déploie pas
+        ▼
+[Shadow] copie échantillonnée, comparaison sans impact utilisateur
+        │
+        ▼
+[Canary] 1 % → 5 % → 20 % → 50 % avec volume minimal et garde-fous
+        │                         │
+        │ seuils tenus            │ seuil franchi ou volume insuffisant
+        ▼                         ▼
+[Promotion]              [Rollback automatique] + gel + postmortem
+```
+
+> **En production — hedge fund** : sur une chaîne de recherche ou de risque, une régression de qualité peut coûter plus qu'une panne HTTP. Reliez chaque release à un manifeste, testez le rollback sur une préproduction avec le même index, et considérez un canary comme un essai statistique : sans volume minimal ni comparaison contemporaine, un taux d'erreur apparemment nul ne prouve rien.
 
 ## 6.3 Servir le modèle : GPU, batching, quantification et capacité
 
@@ -139,6 +185,8 @@ La **dérive des données** (*data drift*) est un changement de distribution des
 Définissez des **déclencheurs** de réentraînement ou de mise à jour : baisse de qualité sur la suite d'évaluation, dérive statistique au-delà d'un seuil, arrivée de nouvelles données étiquetées, incident ou nouvelle réglementation. Réentraîner n'est pas toujours la réponse : parfois il faut corriger les données, le prompt, la politique ou la documentation. Un réentraînement automatique sans validation peut propager une attaque par empoisonnement ou une biais ; gardez une porte d'évaluation et une approbation proportionnée au risque.
 
 **Coût** : mesurez le coût par requête et par unité de valeur (incident résolu, ticket évité). Les leviers : limiter les tokens, mettre en cache les réponses sûres et les embeddings, router les requêtes simples vers un petit modèle, réserver le grand modèle aux cas complexes, batcher, quantifier, compresser le contexte, expirer les index. Un cache sémantique peut retourner une réponse à une question légèrement différente : filtrez par clé exacte de politique/version et surveillez les faux positifs. Un budget sans alarme est une surprise garantie.
+
+> **Erreur de débutant** : surveiller uniquement le taux d'erreur HTTP et le CPU. Un service peut être à 100 % de disponibilité technique, avec un TTFT correct, tout en produisant des sorties invalides ou en dérivant. Ajoutez toujours un indicateur de qualité échantillonné, un coût par requête et une alerte sur la file ou le cache KV.
 
 ## 6.5 Atelier 6 — Décision de canary et rollback
 

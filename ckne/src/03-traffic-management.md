@@ -5,6 +5,33 @@
 
 ## 3.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 et 2 (Service, EndpointSlice, datapath, DNS, Gateway API), TCP/UDP et HTTP, notions de TLS, et au moins une vue intuitive du routage IP (préfixe, next-hop, métrique).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Prefill / decode** | Prefill : traitement de tout le prompt et remplissage du cache KV ; decode : génération token par token | Un TTFT mauvais peut venir du prefill, de la file ou du réseau initial, pas du débit de sortie |
+> | **TTFT** | *Time To First Token* : délai entre la requête et le premier token reçu | Un proxy qui bufferise fait exploser le TTFT perçu malgré un backend rapide |
+> | **TPOT / ITL** | Temps moyen par token de sortie (ou inter-token latency) | Un TPOT élevé peut venir du GPU, de la mémoire ou du réseau selon la topologie |
+> | **KV cache** | Cache des tenseurs d'attention d'un préfixe, réutilisable si la requête suivante partage ce préfixe | Un routage uniforme entre backends détruit le cache hit ; trop d'affinité concentre la charge |
+> | **SSE / streaming** | Envoi progressif de la réponse (Server-Sent Events, HTTP/2, gRPC) | Les timeouts et buffers conçus pour du HTTP court cassent le flux |
+> | **Backpressure** | Mécanisme qui ralentit ou refuse les entrées quand la sortie sature (429, files bornées) | Les retries automatiques sur surcharge amplifient la panne |
+> | **AS** | *Autonomous System* : domaine de routage identifié par un numéro | Deux pairs BGP ont chacun leur AS local et distant |
+> | **Session BGP** | Échange TCP 179 avec messages `OPEN`, `UPDATE`, `KEEPALIVE`, `NOTIFICATION` | Établir la session ne suffit pas : il faut que le préfixe soit accepté et la route de retour présente |
+> | **Préfixe / next-hop** | Réseau annoncé et adresse du prochain saut pour l'atteindre | Un next-hop non résoluble rend une annonce inutile |
+> | **AS-path / local-pref / MED** | Attributs intervenant dans le choix de la meilleure route | Une annonce plus spécifique ou une local-pref inattendue peut détourner le trafic |
+> | **ECMP** | Plusieurs chemins de coût égal, répartis par hachage de flux (souvent 5-tuple) | Répartition par flux, pas par paquet : un même flux reste sur un chemin |
+> | **MetalLB L2 / BGP** | L2 : un nœud leader répond en ARP/NDP ; BGP : les nœuds annoncent les IP | En L2, le nœud leader est un point de passage ; le basculement dépend de l'ARP |
+> | **DSR** | *Direct Server Return* : la réponse repart directement du backend, sans repasser par le nœud d'entrée | Une capture sur le nœud d'entrée semble asymétrique : vérifiez le mode avant de conclure |
+> | **Egress gateway** | Point de sortie désigné pour un sous-ensemble de Pods, avec IP source stable et politiques | Le trafic intra-cluster ou routé autrement peut contourner la passerelle ; testez depuis le Pod |
+> | **MCS** | *Multicluster Services* : `ServiceExport`/`ServiceImport` pour exposer un Service entre clusters | Nécessite connectivité, DNS et préfixes disjoints ; ce n'est pas un cluster unique étendu |
+> | **Cluster Mesh / Submariner** | Solutions multi-clusters de Cilium / de tunneling et service discovery | Des CIDR qui se chevauchent ou des trust domains incohérents cassent la découverte |
+>
+> **Analogie de départ** : pour le LLM, l'inférence est une cuisine : le prefill prépare tous les ingrédients, le decode sert les plats un par un. Pour BGP, chaque réseau est un opérateur qui publie des panneaux « ce préfixe est joignable par ici » ; ECMP, ce sont plusieurs routes de même coût ; l'egress gateway est la seule sortie autorisée d'un bâtiment.
+>
+> **Lien avec le diagnostic** : sur une latence LLM, demandez-vous d'abord *où le temps est passé* (file, prefill, réseau, buffers, retries). Sur BGP, vérifiez *session → filtre → table locale → table du routeur → retour*. Sur l'egress/multi-cluster, vérifiez *quelle IP source sort réellement* et *qui connaît la route de retour*.
+
 Les charges modernes, notamment l'inférence **LLM**, ne se comportent pas comme du HTTP court. Une requête peut durer plusieurs minutes et être **streamée** (SSE, HTTP/2, gRPC) ; le temps jusqu'au premier token (**TTFT**) dépend du prefill, de la file d'attente et du routage, tandis que le temps par token (**TPOT**) dépend du GPU, de la mémoire et du réseau. Un proxy qui bufferise la réponse, applique un timeout web de 60 secondes ou réessaie automatiquement une requête coûteuse peut dégrader l'expérience ou multiplier la facture sans afficher d'erreur explicite.
 
 Le routage doit donc être conscient de la **session**, du **cache** (préfixe ou KV cache) et de la charge : envoyer une conversation au même backend peut améliorer le cache hit mais concentrer le trafic et compliquer le basculement ; répartir uniformément peut recalculer le préfixe à chaque fois. Les algorithmes de type least-request, power-of-two choices, les limites de concurrence et les files bornées sont des contrôles de trafic, pas de simples optimisations.

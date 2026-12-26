@@ -11,6 +11,44 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, savoir lire de l'ASCII et de l'hexadécimal, comprendre TCP (flux ordonné) et une session applicative ; l'endianness et les schémas binaires sont expliqués ci-dessous.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| FIX | Protocole texte standard de messages `tag=valeur` pour sessions d'ordres et d'exécution | Format lisible mais coûteux à parser ; chaque tag a une sémantique précise |
+| En-tête / queue FIX | `8` BeginString, `9` BodyLength, `35` MsgType en tête ; `10` CheckSum en fin | Un checksum ou une longueur invalide impose le rejet et l'alerte |
+| Session FIX | Connexion logique avec Logon, Heartbeat, TestRequest, ResendRequest, Logout | Une session sans contrôle de séquence peut perdre ou dupliquer des ordres |
+| Numéro de séquence | Compteur croissant des messages émis et reçus dans chaque sens | Un gap déclenche resend ou reconnexion ; un reset non maîtrisé crée un trou |
+| `PossDupFlag` / `OrigSendingTime` | Marque un message rejoué et donne son heure d'origine | Permet de détecter un rejeu tout en acceptant un vrai retransmis |
+| FIXT | Extension de FIX pour des marchés/venues spécifiques | Même logique, mais attributs et règles supplémentaires à versionner |
+| SBE | Encodage binaire à schéma versionné : champs à offsets fixes, entiers, blocs répétitifs | Très rapide et compact, mais un décalage de schéma produit des valeurs absurdes |
+| ITCH | Flux de market data binaire d'une venue : ajouts, suppressions, exécutions, statuts | Conçu pour le haut débit ; chaque message a un type et une longueur connus |
+| OUCH | Protocole binaire d'order entry d'une venue : envoi, amendement, annulation | Latence minimale, mais identifiants et états d'ordre à gérer strictement |
+| Endianness | Ordre des octets d'un entier (big/little endian) | Lire un entier dans le mauvais sens donne un prix ou une quantité faux |
+| Schéma versionné | Description explicite des champs, types, offsets et longueurs | Sans version, un déploiement peut casser silencieusement le décodage |
+| Multicast | Diffusion d'un flux à plusieurs abonnés via un arbre réseau | Adapté au market data ; la perte et la récupération deviennent applicatives |
+
+### Schéma : session FIX et message binaire
+
+```text
+session FIX (TCP)                         message SBE / ITCH (binaire)
+  Logon 8=... 35=A 34=1 ...                 +--------+--------+---------+
+  <---------------- Heartbeat 35=0          | type   | seq    | champs  |
+  Heartbeat 35=0 -------------->            +--------+--------+---------+
+  <---------------- TestRequest 35=1        | offset fixe selon schéma |
+  <---------------- ResendRequest 35=2      +--------+--------+---------+
+  <---- rejeu avec PossDupFlag=Y (43=Y)      longueur et endianness connues
+  Logout 35=5 <---------------->            (toute ambiguity = rejet/alerte)
+```
+
+> **En production / hedge fund** — Les passerelles FIX conservent les numéros de séquence et l'état des ordres dans un stockage durable avant d'envoyer un accusé. Les messages rejoués sont acceptés uniquement selon la politique de session, et les rejets sont tracés avec le tag fautif. Pour SBE/ITCH/OUCH, le schéma est épinglé par version et le décodeur est testé avec des messages tronqués, invalides et de mauvaise endianness avant chaque mise à jour.
+>
+> **Erreur de débutant** — Parser FIX avec `split('|')` sans vérifier `BodyLength`/checksum, ignorer un gap de séquence, ou réutiliser un schéma SBE plus récent que le flux. En binaire, un décalage d'un octet ne plante pas toujours : il fabrique un prix ou une quantité plausible mais faux.
+>
+> **À savoir expliquer** — La différence entre FIX (texte, sessions) et SBE/ITCH/OUCH (binaire, schéma), le rôle de `ClOrdID`/`OrderID`, pourquoi un `ResendRequest` et `PossDupFlag` existent, et pourquoi le contrôle de séquence est une protection contre la perte et le rejeu. Expliquez aussi pourquoi ITCH sert le market data et OUCH l'order entry.
+
 **FIX** est un protocole texte standardisé pour les sessions d'ordres et d'exécution. Chaque message est une suite de champs `tag=valeur` séparés par SOH (ou `|` dans les exemples), avec un en-tête (`8` BeginString, `9` BodyLength, `35` MsgType), un corps et une queue (`10` CheckSum). Les tags portent la sémantique : `11` ClOrdID, `55` Symbol, `54` Side, `38` OrderQty, `40` OrdType, `44` Price, `150` ExecType, `39` OrdStatus. Un message mal formé, un checksum faux ou une séquence inattendue doit être rejeté et tracé.
 
 Une **session FIX** gère l'ouverture (`Logon`), les heartbeats (`0`), les test requests (`1`), les resets de séquence (`4`) et la déconnexion (`5`). Les numéros de séquence entrants et sortants doivent être strictement contrôlés ; un gap déclenche une demande de resend ou une reconnexion selon la politique. Les heartbeats détectent une connexion morte, mais un heartbeat trop agressif consomme du réseau et du CPU. Les `PossDupFlag` et `OrigSendingTime` permettent de gérer les rejeux.
@@ -243,6 +281,20 @@ print(f"expected={expected} processed={processed} buffer_restant={sorted(buffer)
 ```
 
 **Lecture** : à la réception de `seq=5` alors que `expected=4`, le message est mis en quarantaine et un `ResendRequest(4, 4)` serait émis ; les messages `6` et `7` suivants restent bufférisés sans être appliqués. Le doublon `5` est ignoré. Quand `4` arrive, le tampon est vidé dans l'ordre. En production, le tampon doit être borné (taille et durée) : un trou non comblé doit mener à une reconnexion ou à un snapshot plutôt qu'à une croissance mémoire non bornée.
+
+### Lecture pas à pas du TP 2 et des messages binaires
+
+| Étape / contrôle | Ce qu'il fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Découpage des champs | Sépare les `tag=valeur` et repère l'en-tête et la queue | `type=D`, `id=ORD-0001`, `symbole=AAPL` | Un séparateur ou un champ vide mal géré décale tous les tags |
+| Champs obligatoires | Vérifie la présence de `8`, `9`, `35`, `10` et des tags métier | `manquants=[]`, `statut=OK` | Un message sans `BodyLength` ou `CheckSum` ne doit jamais être accepté |
+| Longueur et checksum | Recalcule la longueur du corps et la somme de contrôle | Checksum valide pour le message fourni | La valeur exacte dépend du séparateur et de l'encodage : testez le message complet |
+| Décodage métier | Convertit `Side=1`, `OrderQty=100`, `Price=150.25` | `side=1 qty=100 prix=150.25` | Un prix en flottant ou des unités différentes (cents vs unités) fausse le contrôle |
+| Session et séquence | Vérifie le numéro attendu, détecte gap, doublon ou rejeu | Comportement ResendRequest/PossDup conforme à la politique | Un `PossDupFlag=Y` ne signifie pas « ordre à exécuter deux fois » |
+| Schéma SBE/ITCH | Lit les champs à offsets fixes selon la version et l'endianness | Champs cohérents avec le type de message | Un schéma décalé ou un mauvais endianness produit des valeurs plausibles mais fausses |
+| Validation finale | Rejette ou accepte le message et trace le motif | `statut=OK` pour le message de test | Ne pas journaliser le message brut en cas de rejet rend le diagnostic impossible |
+
+Pour le TP 2, ajoutez un test avec un checksum faux, un champ manquant et un numéro de séquence inattendu. Pour ITCH/OUCH et SBE, testez aussi un message tronqué et un message d'une version de schéma différente : le décodeur doit échouer explicitement, jamais fabriquer un prix ou une quantité.
 
 ### Dépannage
 

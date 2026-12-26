@@ -11,6 +11,41 @@
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, accès `sudo` sur une VM jetable et notions de processus et de système de fichiers.
+
+| Terme | Définition | Piège fréquent |
+|---|---|---|
+| Capability | Droit noyau granulaire attaché à un processus ou à un binaire (`CAP_NET_BIND_SERVICE`, `CAP_SYS_ADMIN`). | Root dans un namespace utilisateur n'a pas les droits root de l'hôte. |
+| LSM | Module de sécurité obligatoire (SELinux, AppArmor) qui ajoute une politique après les permissions POSIX. | Un `rwx` correct ne garantit pas l'accès si le LSM refuse. |
+| Seccomp | Filtre d'appels système appliqué avant leur exécution. | Un appel interdit peut renvoyer `EPERM`, `ENOSYS` ou tuer le processus. |
+| Namespace | Isolation d'une ressource globale : montages, PID, réseau, IPC, UTS, utilisateurs, cgroups. | Un namespace ne limite pas la consommation de ressources. |
+| Cgroup v2 | Hiérarchie qui compte et plafonne CPU, mémoire, I/O, tâches. | Un cgroup contrôle le coût, pas ce que le processus voit. |
+| `sudoers` | Politique qui autorise des commandes sous une autre identité. | Un joker ou un binaire éditable peut équivaloir à un accès root complet. |
+
+### Schéma : contrôles successifs et isolation
+
+```text
+identite (UID/GID) --> capabilities --> LSM --> seccomp --> appel systeme
+                         |               |          |
+                    permitted/effective  politique  filtre
+
+processus --> namespaces (ce qu'il voit : mnt, pid, net, user, ...)
+          --> cgroup (ce qu'il consomme : cpu, memoire, io, pids)
+          --> conteneur = processus + racine + isolation + limites
+```
+
+### Lecture pas à pas : cartographier puis réduire
+
+1. Lancez `id`, `capsh --print` et `getpcaps $$` : distinguez les capabilities effectives de celles seulement permises.
+2. Testez `unshare --user --map-root-user id` puis lisez `/proc/self/uid_map` : le `0` interne doit correspondre à votre UID réel sur l'hôte.
+3. Créez un namespace réseau, activez `lo`, puis comparez `ip -br link` sur l'hôte et dans le namespace avec `ip netns exec`.
+4. Auditez une règle `sudo` avec `sudo -l -U <utilisateur>` et `visudo -c` : vérifiez qu'aucun argument libre ne permet d'éditer un fichier ou d'ouvrir un shell.
+5. Mesurez l'effet d'une limite cgroup avec `systemctl status`, `systemd-cgls` et les fichiers `memory.max`/`cpu.max` : une limite mémoire peut provoquer un `OOMKill` avant l'épuisement de l'hôte.
+
+**Point de contrôle** : vous devez pouvoir dire, pour un processus donné, quels UID il voit, quelles capabilities il exerce, quels namespaces et cgroups il utilise, et quel contrôle LSM ou seccomp peut encore le bloquer.
+
 Sur Linux, root n'est pas un simple booléen : c'est un UID avec des **capabilities** qui découpent ses pouvoirs (administrer le réseau, monter un système de fichiers, tracer un processus, etc.). Un processus peut être root sans posséder toutes les capabilities, et un processus non root peut en recevoir certaines. Les **LSM** (SELinux, AppArmor) ajoutent une politique obligatoire par dessus les permissions classiques. Réduire les privilèges consiste donc à baisser les UID, retirer les capabilities inutiles, restreindre `sudo` à des commandes précises et appliquer un profil LSM.
 
 Un **namespace** isole ce qu'un processus voit : PID, réseau, montages, noms d'hôtes, IPC, utilisateurs. Un **cgroup** contrôle ce qu'il consomme : CPU, mémoire, I/O, nombre de processus. Les deux sont complémentaires et souvent confondus : un conteneur est un processus avec des namespaces, des cgroups, un système de fichiers et des capabilities limitées, pas une machine virtuelle. Les **user namespaces** permettent même de mapper un UID non privilégié de l'hôte vers root à l'intérieur du namespace, ce qui réduit le risque mais ne supprime pas les surfaces d'attaque du noyau.

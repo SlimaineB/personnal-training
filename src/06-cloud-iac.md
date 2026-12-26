@@ -13,6 +13,32 @@
 
 ## 7.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 4 à 6, notions de cloud (identités, réseaux, stockage, KMS), Terraform ou un outil IaC équivalent (ressource, variable, état, plan/apply), Git et CI, notions de politique as code.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **IaC** | Infrastructure décrite dans des fichiers versionnés et appliquée par des API | Le code décrit l'intention ; l'état réel peut diverger |
+> | **État (state)** | Carte des ressources réelles et de leurs attributs, souvent sensible | Le state contient des secrets et des dépendances : stockage verrouillé, chiffré, accès restreint |
+> | **Plan / apply** | Calcul du delta puis application | Lire le plan est un contrôle de sécurité : une ressource inattendue peut être créée ou détruite |
+> | **Drift** | Écart entre état désiré et état réel (modification manuelle, contrôleur, ressource non gérée) | Un drift peut être légitime ou malveillant : détectez, comprenez, décidez |
+> | **Backend distant / verrou d'état** | Stockage partagé de l'état avec concurrence contrôlée | Un état local ou non verrouillé provoque conflits et pertes de ressources |
+> | **Module IaC / dépendance** | Bloc réutilisable / source externe (Git, registre) | Un module tiers non épinglé introduit du code dans votre pipeline |
+> | **IAM** | Gestion des identités et permissions cloud | Un rôle `*:*` ou une clé statique annule les autres contrôles |
+> | **Politique / trust policy** | Règles d'autorisation / conditions qui permettent à une identité d'assumer un rôle | Vérifiez `Principal`, `Action`, `Resource` et `Condition` ; évitez les jokers |
+> | **Identité de charge / OIDC** | Identité cloud liée à un Pod/CI sans clé statique | La condition de confiance doit restreindre le sujet, l'audience et l'environnement |
+> | **KMS / chiffrement enveloppe** | Gestion de clés / chiffrement d'une clé de données par une clé de chiffrement | Une clé trop partagée ou une politique KMS laxiste expose toutes les données |
+> | **Chiffrement au repos / en transit** | Protection des données stockées / des flux réseau | « Chiffré » sans contrôle des clés ni rotation ne dit pas grand-chose |
+> | **CSPM / CIEM** | Détection de mauvaises configurations cloud / analyse des droits et chemins d'identité | Une alerte CSPM sans propriétaire ni correction reste du bruit |
+> | **Politique as code (OPA/Rego, Conftest, Sentinel, Kyverno)** | Contrôles exécutables appliqués au plan, au code ou à l'admission | Une politique non testée ou non bloquante ne change pas le risque |
+> | **Inventaire crypto / crypto-agilité** | Recensement des algorithmes, clés, certificats et dépendances ; capacité à les remplacer | Un inventaire incomplet rend une migration post-quantique incontrôlable |
+> | **HNDL / post-quantique** | *Harvest Now, Decrypt Later* : capture aujourd'hui pour déchiffrer plus tard / algorithmes résistants (ML-KEM, ML-DSA…) | La migration commence par la classification des données à longue durée de vie et l'agilité |
+>
+> **Analogie de départ** : l'IaC est le plan d'architecte ; le state est le registre du chantier ; le plan Terraform est la liste des travaux à faire ; le drift est une modification faite sans l'architecte ; l'IAM est le trousseau de clés ; le KMS est le coffre des clés maîtresses. Une politique as code est l'inspecteur qui refuse le permis avant les travaux.
+>
+> **Lecture pas à pas d'un changement IaC** : 1) qui propose, sur quelle branche, avec quelle revue ? 2) quelles identités le pipeline assume-t-il et pour combien de temps ? 3) le plan montre-t-il des destructions, des ouvertures réseau, des IAM larges ou des secrets en clair ? 4) les politiques bloquent-elles ces cas ? 5) l'état est-il verrouillé et chiffré ? 6) comment détecte-t-on et corrige-t-on le drift après application ?
+
 Dans le cloud, l'infrastructure est décrite par du **code** (Terraform, CloudFormation, Pulumi, Helm, Kustomize) et pilotée par des API. La sécurité devient donc une propriété de la **configuration** et des **identités** : qui peut créer, modifier ou supprimer quoi, depuis où et avec quelles conditions. Le **moindre privilège IAM** consiste à accorder des actions précises sur des ressources précises, avec des conditions (MFA, réseau, tags), plutôt qu'un rôle administrateur partagé. Les rôles de service et les identités de charge de travail remplacent les clés statiques.
 
 L'**IaC** introduit un décalage entre l'état désiré (le code) et l'état réel (les ressources cloud). Le **drift** peut venir d'une modification manuelle, d'un contrôleur ou d'une ressource non gérée ; il faut le détecter, le comprendre et décider s'il faut importer, corriger ou accepter. Le **state** Terraform contient des données sensibles et des dépendances : il doit être stocké dans un backend verrouillé, chiffré, avec accès restreint et historique. Les secrets ne doivent pas être en clair dans le code ou les variables d'environnement ; utilisez un coffre et des références.

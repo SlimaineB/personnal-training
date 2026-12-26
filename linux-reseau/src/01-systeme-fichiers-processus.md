@@ -11,6 +11,44 @@
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir naviguer dans l'arborescence, lire une sortie de `ls -l`, créer un utilisateur et observer un service avec `systemctl status` dans une VM de test.
+
+| Terme | Définition | Piège fréquent |
+|---|---|---|
+| Inode | Métadonnées d'un fichier et pointeurs vers ses blocs ; l'inode ne contient pas le nom. | Un lien physique supplémentaire ne prend presque pas d'espace, mais empêche la libération des blocs. |
+| Descripteur de fichier (`fd`) | Entrée de la table du processus désignant un objet ouvert (fichier, socket, tube). | Un fichier supprimé reste occupé tant qu'un `fd` le référence. |
+| `umask` | Masque soustrait aux permissions demandées à la création. | Il ne peut pas ajouter le bit `x` à un fichier ordinaire. |
+| ACL | Permissions supplémentaires par utilisateur ou groupe, plafonnées par un masque. | Le groupe propriétaire de base et les entrées nommées ne s'additionnent pas librement. |
+| Namespace de montage | Vue privée de l'arbre des points de montage. | Votre shell et un service isolé par `systemd` ne voient pas forcément le même chemin. |
+| Unité `systemd` | Objet déclaratif décrivant un service, son lancement, ses limites et son redémarrage. | `Restart=always` sans `RestartSec` peut créer une boucle agressive. |
+
+### Schéma : du nom au processus qui tient le fichier
+
+```text
+nom de fichier + repertoire
+        |
+        v
+entree de repertoire (dentry) --> inode --> blocs de donnees
+                                      ^
+                                      |
+processus --> table des fd --> struct file --> descripteur ouvert
+   fd 0/1/2 = stdin / stdout / stderr
+
+systemd --> unite .service --> cgroup --> processus enfants
+```
+
+### Lecture pas à pas : observer avant de modifier
+
+1. Comparez `stat /tmp/a`, `ls -li` et le compteur `Links` avant et après `ln /tmp/a /tmp/b` : les deux noms doivent afficher le même numéro d'inode.
+2. Supprimez un nom pendant qu'un processus garde le descripteur ouvert, puis cherchez le fichier avec `lsof +L1` : reliez le lien affiché au processus propriétaire.
+3. Tracez un chemin complet avec `namei -l /chemin/fichier` : lisez les droits de chaque répertoire parent avant d'accuser le fichier final.
+4. Interprétez `ps -eo pid,ppid,stat,wchan:24,comm` puis `/proc/<pid>/fd` : un état `D` signale une attente d'I/O, pas un processus tuable immédiatement.
+5. Pour un service, enchaînez `systemctl status`, `journalctl -u <unite> -n 50` et `systemctl show -p ExecMainStatus,Restart,RestartSec <unite>` avant de changer l'unité.
+
+**Point de contrôle** : vous devez pouvoir expliquer pourquoi supprimer un nom ne libère pas toujours l'espace, pourquoi un répertoire sans `x` bloque un fichier pourtant lisible, et pourquoi un service voit parfois un autre chemin que votre shell.
+
 Un fichier n'est pas son nom : le nom est une entrée dans un répertoire qui pointe vers un **inode**, et l'inode contient les métadonnées, les permissions et les pointeurs vers les blocs de données. Un **lien physique** est un second nom vers le même inode ; un **lien symbolique** est un fichier qui contient un chemin, donc une indirection qui peut devenir pendante. Un processus ouvert possède des **descripteurs de fichiers** qui désignent des objets (fichier, socket, pipe) indépendamment du nom : supprimer un fichier encore ouvert libère l'inode seulement quand le dernier descripteur est fermé. Ces distinctions expliquent les énigmes classiques de disque plein, de fichiers « disparus » et de permissions.
 
 Les permissions POSIX combinent utilisateur, groupe et autres, avec des bits spéciaux (`setuid`, `setgid`, sticky). Les **ACL** ajoutent des permissions fines pour des utilisateurs ou groupes supplémentaires, et l'**umask** détermine les permissions par défaut des fichiers créés. Un processus hérite de l'identité et des descripteurs de son parent ; les **signaux** sont des notifications asynchrones, et les **sessions**/groupes de processus organisent le contrôle du terminal et des jobs.

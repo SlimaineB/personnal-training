@@ -12,6 +12,46 @@
 
 ## 10.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : avoir suivi les modules 1 à 9 ou savoir déjà écrire un pipeline Python validé, testé et packagé. Ce module n'introduit presque pas de nouvelle syntaxe : il relie les briques et demande de raisonner en risques, en exploitation et en maintenance.
+
+Vocabulaire à fixer pour un projet réel :
+
+- **Legacy / test de caractérisation** : le legacy est du code qui fonctionne et dont on dépend, avec des comportements implicites peu documentés. Un test de caractérisation fige le comportement **actuel** (même imparfait) sur des échantillons réalistes avant de refactorer, au lieu de tester le comportement idéal.
+- **Golden files / comparaison ancien-nouveau** : fichiers de référence produits par l'ancien système, comparés aux sorties du nouveau après normalisation (tri, fuseau UTC, arrondis, champs volatils exclus). Une différence acceptée est documentée, pas absorbée par une tolérance globale.
+- **Étrangleur / branche par abstraction / double écriture** : l'étrangleur expose une façade et migre progressivement les cas d'usage ; la branche par abstraction introduit une interface avec deux implémentations et un drapeau de choix ; la double écriture écrit dans les deux systèmes et compare la lecture avant de basculer. Toutes exigent un retour arrière testé.
+- **Canari / palier / échantillon** : déployer une fraction du trafic ou des lots sur la nouvelle version, observer erreurs, latence, rejets et fraîcheur avant d'augmenter. Un pourcentage seul ne dit rien sans taille d'échantillon : 1 % de 10 000 commandes = 100 observations, insuffisant pour détecter une divergence rare.
+- **Règle de trois / intervalle de confiance** : avec zéro événement observé sur `n`, la borne supérieure approximative à 95 % est `3/n` ; pour une proportion `p` et une marge `e`, il faut environ `z²p(1-p)/e²` observations. Ces calculs supposent des observations indépendantes et représentatives.
+- **Build once, deploy many / promotion d'artefact** : la wheel ou l'image est construite une fois en CI, testée, puis promue telle quelle entre environnements ; les environnements ne diffèrent que par la configuration injectée. Reconstruire un artefact différent par environnement rend le déploiement non reproductible.
+- **SLO / SLI / budget d'erreur** : un SLI est un indicateur mesuré (taux de succès, latence p95, fraîcheur) ; un SLO est l'objectif sur une fenêtre (« 99 % des lots en moins de 15 min sur 30 jours ») ; le budget d'erreur est la part d'échec autorisée (1 % de 30 jours = 432 minutes). Il sert à arbitrer entre vitesse de changement et fiabilité.
+- **Expand / contract** : pour un changement de schéma sans interruption, ajouter le nouveau champ, écrire les deux formats, migrer les données par lots, basculer la lecture, puis supprimer l'ancien dans une version ultérieure. Ne jamais supprimer ou rendre obligatoire avant que toutes les instances de l'ancienne version aient disparu.
+- **Healthcheck / readiness / graceful shutdown** : `/healthz` indique que le processus répond ; `/readyz` indique qu'il peut recevoir du trafic. Sur `SIGTERM`, le service cesse d'accepter de nouvelles requêtes, termine les opérations en cours jusqu'à une échéance, nettoie et sort ; sans gestionnaire, Python meurt immédiatement.
+- **Runbook / observabilité / alerte symptôme** : le runbook décrit les premiers diagnostics et la décision de rollback ; l'observabilité fournit logs corrélés, métriques et traces. Alertez sur ce que ressent l'utilisateur (erreurs, latence p95, fraîcheur) plutôt que sur chaque cause interne.
+- **ADR / dette technique** : un ADR court (contexte, décision, alternatives, conséquences) conserve la mémoire d'une décision structurante ; la dette est un choix économique nommé, priorisé et remboursé quand il augmente le risque ou ralentit l'équipe.
+
+**Analogie** : migrer un système en exploitation ressemble à **remplacer les rails d'une voie ferrée pendant que les trains circulent**. On construit une voie parallèle, on fait rouler quelques trains dessus, on compare les horaires et la sécurité, on bascule progressivement, et on garde toujours la possibilité de remettre les trains sur l'ancienne voie. On ne coupe pas la voie un vendredi soir en espérant que tout ira bien.
+
+```text
+              migration progressive (étrangleur)
+   requêtes ──▶ façade / routeur ──┬──▶ ancien système (majorité du trafic)
+                                    │
+                                    └──▶ nouveau système (canari 1 % → 10 % → 100 %)
+                                              │
+                                              ▼
+                                  comparaison normalisée (golden/diff)
+                                              │
+                                   écarts connus ? → décision / rollback
+
+cycle de vie d'un processus :
+  démarrage → config validée → dépendances prêtes → readyz=true → trafic
+      │                                                     │
+      └─ config invalide : échec immédiat                   │ SIGTERM
+                                                            ▼
+                                  readyz=false → arrêt des entrées → fin des tâches
+                                  → nettoyage → sortie (code 0) ; sinon SIGKILL après grâce
+```
+
 Un **projet réel** n'est pas seulement du code qui passe les tests : c'est un ensemble de décisions, de documents, de contrats et d'opérations qui produisent de la valeur pendant des années. Un pipeline de données doit être compréhensible par un nouvel arrivant, reproductible sur un poste et en CI, observable en production, sécurisé par défaut et réversible en cas de problème. La qualité se voit moins dans l'élégance d'un fichier que dans la capacité de l'équipe à modifier le système sans peur.
 
 Le **legacy** n'est pas synonyme de mauvais code : c'est du code qui fonctionne, dont on dépend, et dont les contraintes ne sont pas toutes documentées. Le réécrire intégralement est rarement la meilleure approche, car les comportements implicites (arrondis, fuseaux, cas limites, dépendances cachées) sont difficiles à retrouver. Préférez une **migration progressive** : caractériser le comportement existant par des tests, isoler une frontière, construire la nouvelle implémentation à côté, comparer les résultats, basculer progressivement et conserver un chemin de retour.
@@ -69,6 +109,14 @@ print(f"premier_ecart={diffs[0]}")
 ```
 
 Pour une migration progressive, faites tourner les deux systèmes en **double lecture** sur un échantillon (par exemple 1 % du trafic), journalisez le taux de divergence et les catégories d'écart, puis augmentez progressivement. Un taux de divergence de 0,1 % sur 100 000 commandes = 100 cas à inspecter, ce qui est gérable ; 5 % signale une différence de spécification à résoudre avant toute bascule. Ne comparez pas des systèmes qui ne voient pas le même lot au même moment : un décalage de fuseau ou de lot peut créer des faux positifs et masquer de vrais bugs. Si vous corrigez un bug historique, décidez explicitement si le nouveau système doit reproduire l'ancien comportement (compatibilité) ou s'en écarter (correction) et testez les deux catégories.
+
+**Lecture pas à pas du comparateur.** `compare(legacy, new, tolerance_cents=0)` :
+
+1. `keys = sorted(set(legacy) | set(new))` : l'union des clés garantit que les commandes présentes d'un seul côté sont vues, pas seulement les clés communes. Le tri rend l'ordre du rapport déterministe. `legacy` et `new` sont supposés contenir des totaux **uniques par clé** ; si ce n'est pas garanti, le dictionnaire ou la construction en amont doit refuser les doublons, sinon une clé dupliquée écrase silencieusement l'autre.
+2. `old = legacy.get(key, 0)`, `cur = new.get(key, 0)` : une clé absente est traitée comme un total de zéro. Cela convient pour une comparaison de totaux, mais masque la différence entre « commande absente » et « commande à 0 ». Pour un vrai comparateur, rapportez séparément les clés manquantes et les montants divergents.
+3. `if abs(old - cur) > tolerance_cents:` : la tolérance est un entier en centimes. Avec `tolerance_cents=0`, toute différence non nulle est signalée ; avec 500, l'écart de `o4` (500) est masqué. C'est exactement la démonstration : une tolérance globale peut cacher un bug ou une ligne orpheline. Utilisez une tolérance seulement pour un type de différence justifié (arrondi de change, par exemple) et préférez une comparaison exacte pour les volumes et les clés.
+4. `Diff(order_id, legacy_cents, new_cents)` : la dataclass gelée rend le rapport lisible et testable. En production, ajoutez un champ `kind` (`missing`, `value`, `duplicate`) et un seuil d'échec : le comparateur doit échouer si les écarts **non connus** dépassent zéro, pas seulement afficher un nombre.
+5. **Normalisation avant comparaison** : triez par clé métier, convertissez les dates en UTC, arrondissez à l'unité du contrat, excluez les identifiants générés et les horodatages d'exécution. Testez le comparateur avec une différence de fuseau ou d'ordre de lignes pour vérifier qu'elle ne produit pas de faux positif.
 
 ### 10.1.2 Dimensionner un canari par le risque, pas par le pourcentage
 
@@ -179,6 +227,14 @@ with subprocess.Popen(
     rest, err = proc.communicate(timeout=5)
     print(f"ready={ready!r} arret={rest.strip()!r} code={proc.returncode} stderr={err!r}")
 ```
+
+**Lecture pas à pas du cycle de vie et des signaux.** Le script lance un processus enfant et lui envoie `SIGTERM` :
+
+1. `child_code` définit une variable globale `stop = False` et un gestionnaire `handle(signum, frame)` qui la passe à `True`. Il installe `signal.signal(signal.SIGTERM, handle)`, imprime `ready`, puis boucle tant que `stop` est faux. Chaque `0.01 s` de sommeil rend la main au système : c'est ce qui permet au signal d'être délivré et au gestionnaire de s'exécuter.
+2. Le parent lance `subprocess.Popen([sys.executable, "-c", child_code], ...)`, lit la ligne `ready` sur stdout (preuve que le gestionnaire est installé et le processus prêt), puis appelle `proc.terminate()`, qui envoie `SIGTERM`. Il attend `communicate(timeout=5)` pour récupérer la fin de stdout/stderr et le code de retour.
+3. **Sans gestionnaire**, le processus serait tué immédiatement par le signal : code de retour `-15` (ou `143` côté shell), `arret_propre` jamais imprimé. **Avec** le gestionnaire, la boucle s'arrête, le processus imprime `arret_propre` et sort avec `code=0`. C'est la différence entre un arrêt brutal et un arrêt propre.
+4. **Limites du modèle** : le `time.sleep(0.01)` borne le délai de réaction ; un calcul long sans point de contrôle retarderait l'arrêt. Un processus bloqué dans un appel non interruptible ne peut pas s'arrêter proprement : imposez des timeouts en aval et un délai maximal. Dans un conteneur, utilisez la forme `exec` pour que votre processus soit PID 1 et reçoive `SIGTERM` ; un shell intermédiaire peut l'absorber et provoquer un `SIGKILL` après le délai de grâce.
+5. **En asyncio** : un gestionnaire de signal classique ne doit pas appeler directement des méthodes non thread-safe de la boucle ; préférez `loop.add_signal_handler(signal.SIGTERM, event.set)` et faites réagir les tâches via l'événement. Un job idempotent doit enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt.
 
 Le parent observe `code=0` parce que l'enfant a traité `SIGTERM` et terminé sa boucle ; sans gestionnaire, le même `terminate()` donnerait le code `-15` (`128+15` côté shell) et `arret_propre` ne serait jamais écrit. Les jobs idempotents doivent en outre enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt, et les files doivent être vidées ou acquittées selon le contrat de livraison.
 
@@ -293,6 +349,16 @@ with tempfile.TemporaryDirectory() as tmp:
     print(json.dumps(first, ensure_ascii=False, sort_keys=True))
     print(f"idempotent={first == second}")
 ```
+
+**Lecture pas à pas de l'atelier final et ce qu'il faut observer** :
+
+- **Frontière de validation** : `OrderEvent` accepte exactement les champs déclarés (`extra="forbid"`), vérifie les chaînes non vides, la région, la devise et un montant strictement positif. La ligne `e4` avec `amount_cents = -10` est rejetée sans arrêter le lot ; le rejet conserve le numéro de ligne et le premier champ fautif. Pour un rapport complet, parcourez toutes les erreurs de `ValidationError` comme dans le module 4, et ne recopiez pas la valeur brute dans un log public.
+- **Conversion vers le domaine** : `to_domain(event)` transforme la devise en euros avec `round(...)`. C'est à ce point que vous devez décider de la règle d'arrondi et de l'unité. `round(9900 * 0.92) = 9108`, `round(4500 * 0.92) = 4140`, total `15828` centimes, cohérent avec le résultat attendu. Pour un système financier, remplacez le flottant par un calcul entier ou `Decimal` et testez les demi-centimes.
+- **Domaine et agrégation** : les événements valides deviennent des `Order` immuables (dataclass gelée avec slots), puis un DataFrame par `asdict`. L'écriture se fait dans `parquet_path.with_suffix(".tmp.parquet")` puis `tmp_path.replace(parquet_path)` : ce renommage est atomique sur le même système de fichiers. Le script relit ensuite le Parquet et compare le nombre de lignes au nombre d'objets valides. **Piège** : le fichier temporaire n'est pas supprimé si `to_parquet` ou `replace` échoue ; ajoutez un `try/finally` pour le nettoyer.
+- **Idempotence** : `process` est appelée deux fois sur le même fichier et le script compare les deux résumés. Le résultat est identique parce que la sortie ne contient ni horodatage ni identifiant aléatoire et que le même fichier est réécrit avec le même contenu. Attention : écraser le même Parquet n'est pas la même chose qu'ajouter un lot ; pour un vrai pipeline incrémental, partitionnez par date/batch et publiez un manifeste, sinon une relance peut doubler les lignes.
+- **Rejets et seuil** : le script retourne `rejets_detail` et n'échoue que si aucune ligne n'est valide. Le travail demandé 3 ajoute un seuil de rejet configurable ; placez-le dans un objet de configuration validé et faites-le échouer **avant** de publier le Parquet, avec un message qui donne le taux observé et le seuil. Stockez les rejets dans un fichier séparé avec un identifiant de run pour l'audit.
+- **Revue du script** : trois risques typiques sont le fichier temporaire non nettoyé en cas d'erreur, l'absence de contrôle d'unicité sur `event_id`/`order_id` et l'exposition éventuelle de données sensibles dans `rejets_detail`. Deux améliorations de structure : séparer lecture/validation, transformation/écriture et contrôle dans des fonctions ou classes distinctes, et charger les taux/limites depuis une configuration plutôt que des constantes globales. Un test manquant : un lot avec un doublon d'`event_id` et un autre avec deux événements du même `order_id`, pour vérifier la règle de priorité et l'idempotence.
+- **README et runbook** : la commande d'installation doit être reproductible (`uv sync --frozen`), la commande de lancement doit donner le format d'entrée/sortie, les variables d'environnement doivent être documentées avec leurs valeurs par défaut et leurs secrets jamais affichés. Trois métriques à surveiller : nombre de lignes valides/rejetées (taux de rejet), fraîcheur du dernier lot et durée du traitement ou latence ; ajoutez éventuellement le débit et l'usage mémoire.
 
 **Travail demandé** :
 

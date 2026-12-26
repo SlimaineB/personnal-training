@@ -12,6 +12,47 @@
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, commandes `df`, `du`, `mount` et notions de fichiers et de processus.
+
+| Terme | Définition | Piège fréquent |
+|---|---|---|
+| Périphérique bloc | Objet `/dev/...` exposant des blocs adressables. | Un disque peut être utilisé par LVM, RAID, chiffrement ou loop avant le système de fichiers. |
+| Système de fichiers | Structure qui organise les blocs en fichiers, répertoires, inodes et métadonnées. | Formater détruit les données ; vérifiez toujours `lsblk` et `findmnt`. |
+| Page cache | Mémoire noyau contenant les pages de fichiers récemment lues ou écrites. | `write()` réussi ne signifie pas que les données sont durables sur disque. |
+| Writeback | Écriture différée des pages sales vers le stockage. | Un crash avant le writeback perd les données non synchronisées. |
+| `fsync` / `fdatasync` | Barrière qui force l'écriture des données et, selon l'appel, des métadonnées. | `sync` n'ordonne pas une transaction applicative et ne remplace pas `fsync`. |
+| Fichier sparse | Fichier de grande taille logique dont les blocs non écrits ne sont pas alloués. | `ls -l` montre la taille logique, `du` montre les blocs réels. |
+| IOPS / profondeur de file | Débit de requêtes et nombre de requêtes simultanées dans le dispositif. | Comparer des IOPS sans taille de requête ni latence donne une vision fausse. |
+
+### Schéma : chemin d'une écriture et points de durabilité
+
+```text
+application
+    |
+    | write()  -> copie dans le page cache, retour rapide
+    v
+page cache (pages dirty) --writeback--> filesystem --> bloc device --> disque
+    |
+    | fsync()/fdatasync() : attend les donnees et metadonnees requises
+    v
+durabilite pour ce fichier (si le cache materiel est conforme)
+
+fsync != sauvegarde != replication != transaction applicative
+```
+
+### Lecture pas à pas : diagnostiquer espace, I/O et durabilité
+
+1. Établissez la topologie avec `lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL`, `blkid` et `findmnt --real` avant toute opération de montage.
+2. Comparez `df -h`, `df -i` et `du -xhd1 /var` : cherchez d'abord les inodes épuisés, les montages cachés et les fichiers supprimés avec `lsof +L1`.
+3. Interprétez un fichier creux avec `du -h` et `du -h --apparent-size` : l'écart mesure les blocs réellement alloués, pas une erreur de comptabilité.
+4. Suivez une écriture dans `/proc/meminfo` (`Dirty`, `Writeback`) puis testez le coût de `fsync` sur un petit fichier en laboratoire : ne videz jamais `drop_caches` en production.
+5. Mesurez les I/O avec `iostat -x 1`, `vmstat 1` et, si disponible, `fio` : lisez latence, `%util`, taille de file et débit ensemble avant de conclure à un disque saturé.
+6. Pour le TP, contrôlez l'entrée `fstab` par UUID, testez `mount -a` et vérifiez que les options (`noatime`, `nosuid`, `nodev`, `noexec`) correspondent au besoin.
+
+**Point de contrôle** : vous devez pouvoir distinguer un disque plein d'un épuisement d'inodes, expliquer pourquoi un fichier supprimé occupe encore de l'espace, et dire à quel moment une écriture devient durable.
+
 Un **périphérique bloc** expose des blocs adressables ; un **système de fichiers** organise ces blocs en fichiers, répertoires, inodes et métadonnées. Entre les deux, il peut y avoir du RAID, du LVM, du chiffrement, du cache ou un loop device. **Monter** un système de fichiers consiste à l'attacher à un point de montage de l'arborescence ; les options de montage (`ro`, `noatime`, `nosuid`, `nodev`, `noexec`, tailles de journal) changent le comportement et la sécurité. Un système de fichiers monté « sale » ou non démonté proprement peut nécessiter une vérification avant d'être utilisé.
 
 Le chemin d'une écriture passe par le **page cache**, puis par le **writeback** vers le stockage. `fsync`/`fdatasync` forcent la durabilité ; `sync` vide les tampons ; un crash avant le writeback peut perdre des données si l'application n'a pas synchronisé ce qu'elle considérait comme durable. Les fichiers **sparse** réservent de l'espace logique sans allouer tous les blocs physiques ; les **inodes** peuvent manquer avant l'espace disque, et un fichier supprimé mais encore ouvert continue d'occuper de l'espace.

@@ -13,6 +13,39 @@
 
 ## 7.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un projet Cargo, lire un `Cargo.toml` et lancer `cargo build`, `cargo test` et `cargo tree`. Les notions de CI, de conteneur et de variables d'environnement sont utiles pour la seconde moitié du module.
+
+Avant d'auditer un projet, fixez ces mots :
+
+- **Chaîne d'approvisionnement (supply chain)** : ensemble des dépendances, outils, scripts de build, registres et workflows qui produisent un artefact. Une faille dans un maillon compromet le binaire final.
+- **`Cargo.lock` / `--locked`** : le lockfile fige les versions exactes ; `--locked` échoue si Cargo devrait le modifier, ce qui garantit que la CI teste exactement les versions relues.
+- **Avis RustSec / `cargo audit`** : base de vulnérabilités connues dans les crates ; `audit` compare le lockfile aux avis, mais ne voit que ce qui est publié.
+- **`cargo deny`** : politique configurable (avis, licences, sources, versions multiples) dans `deny.toml`.
+- **Yank / typosquatting** : une version yankée n'est plus proposée aux nouvelles résolutions ; le typosquatting publie un nom proche d'un crate populaire.
+- **`build.rs` / proc-macro** : code exécuté pendant la compilation avec les droits de l'utilisateur ou du runner CI ; surface d'attaque majeure.
+- **Feature unification** : les features Cargo sont additives et fusionnées pour un même build ; une feature activée par une dépendance peut en activer une autre chez un voisin.
+- **`cargo vet` / `cargo crev`** : curation et attestations de revue humaine des versions de dépendances.
+- **SBOM / provenance** : inventaire des composants et preuve du commit/workflow ayant produit un artefact (SLSA, signatures Sigstore).
+- **Build reproductible** : mêmes entrées et mêmes options produisent les mêmes octets, vérifiable par comparaison de hashes.
+- **DoS / bombe de désérialisation** : entrée qui provoque une allocation, une récursion ou un temps de calcul disproportionné (longueur 32 bits, JSON profond, zip qui se décompresse 1000:1).
+- **Secret / `zeroize` / `secrecy`** : valeur sensible qui ne doit pas apparaître dans les logs, l'environnement, les core dumps ou les copies mémoire ; `zeroize` efface, `secrecy` masque `Debug` et restreint l'accès.
+- **AEAD / nonce** : chiffrement authentifié (AES-GCM, ChaCha20-Poly1305) ; un nonce ne doit jamais être réutilisé avec la même clé.
+
+**Analogie** : un projet Rust est une **cuisine de traiteur** qui livre des repas à des clients. Les crates sont les fournisseurs, `Cargo.lock` est le bon de commande exact, `build.rs` est un livreur qui entre dans la cuisine pendant la préparation, et le SBOM est la liste des lots servis. Une serrure sur la porte d'entrée ne sert à rien si un fournisseur compromis ajoute un ingrédient pendant la cuisson : il faut contrôler les fournisseurs, les livraisons et la traçabilité des plats sortis.
+
+```text
+développeur ──▶ Cargo.toml/Cargo.lock ──▶ registre / dépôt Git
+                                             │
+                                    build.rs + proc-macros
+                                             ▼
+CI (runner, secrets, cache) ──▶ compilation ──▶ binaire + SBOM + signature
+                                                   │
+                                                   ▼
+                                      déploiement (moindre privilège)
+```
+
 Une application Rust dépend de dizaines ou centaines de crates, chacune avec ses propres dépendances, scripts de build et macros procédurales. La **supply chain** ne se limite donc pas aux vulnérabilités connues : un crate peut être malveillant, un mainteneur peut être compromis, une version peut changer de comportement, et un `build.rs` ou une macro procédurale s'exécute pendant la compilation avec accès au système de fichiers et au réseau selon l'environnement. Le fichier `Cargo.lock` fixe les versions exactes ; encore faut-il l'auditer et le mettre à jour volontairement.
 
 Les outils complètent cette lecture : `cargo audit`/`cargo deny` signalent les avis et les licences, l'analyse de dépendances montre l'arbre, la curation et les délais d'adoption réduisent le risque de typosquatting ou de version piégée, et l'épinglage par hash/commit est utile pour les dépôts critiques. Les tests de sécurité ne suffisent pas : **fuzzing** cherche des crashs et des invariants, Miri/sanitizers cherchent les erreurs mémoire et de concurrence, et les tests de propriétés vérifient des comportements. La cryptographie doit venir de bibliothèques éprouvées, avec des clés gérées hors du code.
@@ -73,6 +106,8 @@ cargo tree -d
 cargo tree -i openssl-sys
 cargo metadata --format-version 1 --no-deps > metadata.json
 ```
+
+**Lecture pas à pas des commandes.** `cargo deny check advisories licenses bans sources` applique chaque section de `deny.toml` au graphe résolu : un avis non ignoré, une licence hors liste ou un registre inconnu fait échouer la commande. `cargo audit --deny warnings` fait de même pour RustSec seul et transforme les avertissements en code de sortie non nul pour la CI. `cargo tree -d` liste les crates présentes en plusieurs versions ; deux versions de `ring` ou `tokio` signifient deux copies à patcher. `cargo tree -i openssl-sys` répond à « qui tire cette dépendance ? » et permet de voir si c'est une dépendance de build, de dev ou de production. `cargo metadata` exporte le graphe et les manifestes pour un outil de SBOM. En cas d'échec, corrigez d'abord `Cargo.lock` ou la politique, puis relancez ; ne mettez pas un `ignore` sans justification datée.
 
 `cargo audit` et `cargo deny` lisent le graphe de dépendances résolu dans `Cargo.lock` ; ils ne voient pas les dépendances systèmes (OpenSSL, glibc, bibliothèques C liées), les outils de build, ni le code de votre propre projet. Un `cargo tree -i <crate>` permet de savoir pourquoi une dépendance vulnérable est présente et si elle est réellement compilée dans la cible de production ; une dépendance de développement exposée uniquement aux tests n'a pas le même risque qu'une dépendance runtime, mais elle reste une surface d'attaque pour la CI si un `build.rs` ou une proc-macro s'exécute. Enfin, les avis RustSec ont parfois des délais de publication et des faux positifs ; documentez les exceptions dans `deny.toml` avec une date de revue et un propriétaire, et ne laissez pas une liste d'`ignore` grossir sans contrôle.
 
@@ -163,6 +198,10 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas de l'extracteur.** `extraire_trame` commence par `buf.len() < 4` : sans en-tête complet, elle retourne `Ok(None)` pour demander plus d'octets, pas une erreur. Elle lit la longueur en big-endian avec `u32::from_be_bytes`, puis la compare à `MAX_TRAME` **avant** tout calcul de taille ou allocation. `checked_add` protège le calcul `4 + longueur` sur les plateformes 32 bits ; un dépassement devient `Incoherente`. Si le buffer ne contient pas encore toute la trame, elle retourne encore `Ok(None)` ; sinon elle renvoie une slice `&buf[4..fin]` qui emprunte le buffer validé. Les tests couvrent une trame valide, un en-tête partiel et une longueur maximale : dans ce dernier cas, aucune allocation n'a lieu.
+
+> **Erreur de débutant** : faire `vec![0u8; longueur]` ou `Vec::with_capacity(longueur)` juste après avoir lu un entier de longueur dans une requête. Un préfixe de quatre octets peut demander 4 Gio : l'allocation échoue et fait tomber le processus, ou pire, déclenche une pression mémoire qui tue les voisins. Vérifiez la longueur contre un maximum métier et le budget mémoire **avant** d'allouer, et lisez le corps en flux seulement une fois la trame complète et validée.
+
 Le test `annonce` montre que le rejet a lieu avant toute allocation : `longueur` n'est qu'un entier comparé à `MAX_TRAME`. Le `checked_add` protège la borne supérieure sur les architectures 32 bits où l'addition pourrait déborder malgré la limite. Dans un vrai adaptateur, le buffer d'entrée doit lui-même être borné (par exemple ne grandir que jusqu'à `4 + MAX_TRAME`) et le code ne doit pas allouer la charge utile tant que la trame n'est pas complète ; `BytesMut::split_to` permet ensuite de découper la trame validée sans recopier tout le buffer. Les autres frontières suivent le même principe : refuser les chemins absolus et `..` après normalisation ou via `openat2`, vérifier les redirections et les noms d'hôtes pour le SSRF, utiliser `try_into()` plutôt que `as` pour les conversions de tailles et de signes, et borner le nombre d'en-têtes, de champs et d'éléments imbriqués.
 
 ### 7.3.2 Secrets : fuites involontaires, effacement et rotation
@@ -199,6 +238,8 @@ fn main() {
     assert_eq!(jeton.exposer(), "jeton-de-test-123");
 }
 ```
+
+**Lecture pas à pas du type `Secret`.** Le tuple struct `Secret(String)` est privé : le code extérieur ne peut pas lire la chaîne directement. `new` copie la valeur dans un `String` possédé ; `exposer` est la seule porte de sortie explicite. L'implémentation manuelle de `Debug` affiche `Secret(<redacted>)` au lieu du contenu, donc un `#[derive(Debug)]` sur une structure de configuration qui contient un `Secret` ne fuit rien. Le test vérifie le contrat d'affichage et l'accès explicite ; il ne prétend pas effacer la mémoire. Pour l'effacement, ajoutez `zeroize` sur le buffer et limitez les copies (`to_string`, `format!`, logs) car chaque copie crée un nouveau secret à effacer.
 
 Le test vérifie que le `Debug` ne contient pas la valeur ; il ne prétend pas effacer la mémoire, ce que `zeroize` fait mieux au prix d'une dépendance et de contraintes sur les types. En exploitation, ajoutez la **rotation** et la moindre exposition : jetons courts, clés par usage, identifiant de clé dans les journaux plutôt que la clé, coffre ou KMS pour les clés de production, désactivation des core dumps pour les processus qui manipulent des secrets. En cas de fuite, la rotation et l'invalidation des sessions priment sur le nettoyage des logs déjà copiés.
 
@@ -260,6 +301,8 @@ jobs:
             deny.toml
 ```
 
+**Lecture pas à pas du workflow.** `actions/checkout` récupère le commit ; l'action toolchain installe Rust avec `rustfmt` et `clippy`. Les étapes `cargo fmt --check`, `clippy -D warnings`, `test --locked` et `build --release --locked` échouent au premier écart : le job ne publie rien. `cargo install cargo-audit cargo-deny --locked` installe les outils avec leurs propres dépendances figées ; mieux vaut idéalement les obtenir d'une image ou d'un artefact vérifié. `cargo audit` et `cargo deny check` bloquent sur les avis ou licences interdites. `upload-artifact` avec `if: always()` conserve les rapports même en cas d'échec. Ce workflow n'a ni permissions minimales explicites ni épinglage des actions par SHA : à ajouter pour un dépôt sensible.
+
 Ce workflow n'est pas une garantie : il exécute du code de dépendances et de `build.rs` dans le runner. Pour un projet sensible, séparez les jobs, limitez les permissions (`permissions: contents: read`), n'utilisez pas `pull_request_target` avec du code non fiable, épinglez les actions tierces par SHA plutôt que par tag, et ne mettez aucun secret dans les jobs de PR. Pour la publication d'un binaire, ajoutez une signature/attestation de provenance et vérifiez que l'artefact publié correspond au commit testé. Enfin, mettez à jour la toolchain et les dépendances de façon planifiée (Renovate/Dependabot) : un projet sans vulnérabilité aujourd'hui peut en avoir une demain via une dépendance transitive, et un audit ponctuel ne remplace pas une surveillance continue.
 
 ### 7.4.1 Reproductibilité, provenance et pièges du cache CI
@@ -274,9 +317,15 @@ Lorsqu'un avis touche une de vos dépendances, la première question n'est pas �
 
 Si un correctif n'est pas disponible, un `[patch]` ou la désactivation temporaire d'une feature peut réduire l'exposition, mais doit être daté et suivi comme une dette ; une exception dans `deny.toml` n'est pas une correction et doit porter une justification, un propriétaire et une date de réévaluation. Documentez la décision dans le rapport d'incident avec l'empreinte des artefacts déployés et la liste des environnements touchés. Enfin, vérifiez qu'aucune version yankée ou vulnérable ne reste dans les images ou binaires en circulation : le SBOM stocké avec chaque artefact permet de retrouver les déploiements concernés sans reconstruire l'historique à la main.
 
+> **En production / DevOps** : séparez les identités qui compilent, qui signent et qui déploient. Un runner de PR ne doit avoir aucun secret de publication ; un job de release doit être déclenché depuis une branche protégée et signer l'artefact avec une clé inaccessible aux builds de PR. Activez `overflow-checks = true`, des timeouts réseau, des limites de concurrence et des profils `panic = "abort"` ou supervisés selon que vous préférez un crash propre ou une reprise contenue. En incident supply chain, révoquez d'abord les jetons exposés puis remplacez la dépendance : mettre à jour le lockfile ne suffit pas si la CI a déjà été compromise.
+
 ## 7.5 TP associé — Audit complet (TP 6, Module 8)
 
 Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, `cargo audit`/`deny`, revue des `unsafe`/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.
+
+**Lecture pas à pas de l'audit.** Commencez par `cargo tree --depth 1` et le diff de `Cargo.lock` pour cartographier les dépendances directes et les changements récents. Lancez ensuite `cargo audit` puis `cargo deny check` et notez chaque échec avec sa cause (avis, licence, source). Ouvrez les `build.rs` et les proc-macros des crates qui touchent les entrées ou les secrets ; vérifiez le `.cargo/config.toml` pour un miroir inattendu. Passez au code : cherchez `unsafe`, `extern "C"`, `unwrap`, `expect`, indexations et conversions `as`, puis vérifiez les bornes de taille et les timeouts. Terminez par la CI et le déploiement : qui détient les secrets, quelles actions sont épinglées par SHA, l'artefact est-il signé et le SBOM conservé ? Classez chaque constat avec preuve, impact et correctif.
+
+> **À savoir expliquer** : pourquoi `cargo audit` ne voit pas un `build.rs` malveillant ni une faille logique, pourquoi `Cargo.lock` + `--locked` sont indispensables en CI, pourquoi une entrée de longueur 32 bits ne doit jamais dimensionner une allocation, et pourquoi un nonce réutilisé casse la confidentialité et l'authentification.
 
 ## 7.6 Vérifiez votre compréhension
 

@@ -5,6 +5,30 @@
 
 ## 1.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : anatomie d'un cluster (apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy/CNI), Pods, Namespaces, Services, Ingress, `kubectl` et notions de TLS. Avoir déjà lu l'avant-propos CKS pour situer les domaines de l'examen.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Surface d'attaque du cluster** | Ensemble des points d'entrée et des composants capables d'agir : API, kubelet, nœuds, CNI, admission, workloads, registres, secrets | Une base durcie mais un kubelet exposé ou un Pod privilégié annule l'effort |
+> | **Control plane / data plane** | Control plane : API, etcd, scheduler, contrôleurs ; data plane : nœuds, Pods, CNI, stockage | Compromettre un nœud donne souvent accès à ses secrets et aux identités des Pods |
+> | **CIS Kubernetes Benchmark** | Référentiel de contrôles de configuration pour composants et nœuds | Un score kube-bench élevé ne prouve pas la segmentation réseau ni la supply chain |
+> | **kube-bench** | Outil qui compare la configuration (fichiers, drapeaux, permissions) au benchmark CIS | Le résultat dépend de la version du benchmark et de l'environnement managé |
+> | **NetworkPolicy** | Filtrage L3/L4 déclaratif entre Pods et vers l'extérieur | Sans CNI compatible ou sans politique par défaut, l'objet peut être accepté sans effet |
+> | **Ingress / Gateway API** | Exposition L7 et terminaison TLS | Un Ingress sans `tls` ni `BackendTLSPolicy` peut exposer du HTTP en clair côté client ou backend |
+> | **Pod Security Standards (PSS)** | Profils `Privileged`, `Baseline`, `Restricted` appliqués via l'admission | PSS ne couvre ni les images, ni le réseau, ni les secrets montés par des CSI |
+> | **Admission controller** | Webhook ou contrôle intégré qui accepte, rejette ou modifie une ressource au moment de l'écriture | Un webhook en échec peut bloquer les déploiements ; l'ordre des webhooks compte |
+> | **Chiffrement des secrets au repos** | Chiffrement des objets Secret dans etcd via `EncryptionConfiguration` | La clé doit être protégée elle-même (KMS) et les écritures anciennes migrées |
+> | **RBAC / ServiceAccount** | Autorisation sur l'API pour des humains et des identités de Pods | Un ServiceAccount avec le secret de son token monté par défaut est une cible |
+> | **Image / digest / signature** | Une image est identifiée par un digest ; une signature atteste de son origine | `latest` est mutable ; vérifier avant admission, pas seulement en CI |
+> | **Isolation Pod-à-Pod** | Segmentation réseau, mTLS, politiques d'autorisation | Le chiffrement de nœud ne donne pas d'identité applicative ; mTLS sans AuthZ reste insuffisant |
+> | **etcd** | Base clé-valeur du cluster, exposant des secrets et l'état complet | Un accès direct à etcd contourne l'apiserver, le RBAC et l'audit |
+>
+> **Analogie de départ** : le cluster est un bâtiment. Le control plane est le poste de garde (apiserver, badges RBAC, caméras d'audit) ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie entre bureaux ; PSS et admission sont les règles d'ameublement ; la supply chain est le contrôle des colis livrés.
+>
+> **Lecture pas à pas** : pour chaque composant, demandez *qui peut l'atteindre*, *quelle identité l'authentifie*, *quelle règle l'autorise* et *quelle trace il laisse*. Les sections 1.1 à 1.7 reprennent cette grille et le TP 1 la met en pratique.
+
 Durcir un cluster commence par une **carte de la surface d'attaque** : qui peut parler à quoi, avec quelle identité, par quel chemin, et quelles données ou actions sont accessibles si un composant est compromis. Le plan de contrôle décide, les nœuds exécutent et détiennent souvent des identifiants cloud, les charges exécutent du code applicatif et la chaîne logistique alimente tout le reste. Une compromission combine généralement un accès initial, un mouvement latéral et une persistance : la surface est le produit de ces chemins, pas la simple somme des ports ouverts.
 
 Les **NetworkPolicy** sont une intention L3/L4 appliquée par le CNI : dès qu'une politique sélectionne un Pod dans une direction, le reste est refusé dans cette direction, et plusieurs politiques s'unionnent. Elles ne remplacent ni l'authentification, ni le chiffrement, ni l'autorisation applicative. Les **Pod Security Standards** (Privileged, Baseline, Restricted) imposent un profil de sécurité aux Pods via l'admission ; les secrets doivent être chiffrés au repos, limités en accès et protégés contre les montages excessifs ; le service de métadonnées cloud doit être restreint pour éviter qu'un Pod récupère les identifiants du nœud.

@@ -5,6 +5,33 @@
 
 ## 4.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 3, TCP/UDP, notions de PKI (CA, certificat, SAN, chaîne de confiance), TLS, HTTP et le principe d'identité/authentification/autorisation.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **NetworkPolicy** | Objet L3/L4 sélectionnant des Pods et autorisant certains flux ingress/egress | C'est une intention : le CNI doit l'implémenter ; un objet accepté ne filtre pas forcément |
+> | **Isolation par direction** | Dès qu'une politique sélectionne un Pod pour `Ingress` (ou `Egress`), tout le reste est refusé dans cette direction | Une politique ayant `policyTypes: [Egress]` sans règles refuse tout le sortant |
+> | **Additivité** | Plusieurs politiques sélectionnant le même Pod s'unionnent ; l'ordre de création n'importe pas | Il n'existe pas de `deny` prioritaire en NetworkPolicy standard |
+> | **ET / OU** | Plusieurs éléments d'une liste `from`/`to` = OU ; `namespaceSelector` + `podSelector` dans un même élément = ET | Confondre les deux ouvre ou ferme le mauvais namespace |
+> | **podSelector / namespaceSelector** | Sélection par labels de Pods, respectivement de namespaces | `podSelector: {}` dans un `namespaceSelector` cible tous les Pods de ces namespaces |
+> | **ipBlock** | Plage CIDR source/destination, avec `except` optionnel | Pour le trafic externe, les IP peuvent être vues après NAT ; ne raisonnez pas sur l'IP du client |
+> | **AdminNetworkPolicy / BaselineAdminNetworkPolicy** | Politiques cluster-wide évaluées avant les NetworkPolicy applicatives (`Allow`, `Deny`, `Pass`) | Support dépendant du CNI et des CRD ; ne supposez pas la priorité sans tester |
+> | **Politique L7** | Règle sur méthode HTTP, chemin, en-tête, gRPC ou FQDN (Cilium, maillage) | Nécessite un proxy ou un terminaison L7 ; elle ne lit pas du TLS non terminé |
+> | **Chiffrement de nœud** | Tunnel WireGuard/IPsec entre nœuds protégeant les paquets Pod-à-Pod inter-nœuds | Ne couvre ni le trafic intra-nœud ni l'identité applicative |
+> | **mTLS** | TLS mutuel : chaque côté vérifie le certificat de l'autre | mTLS sans politique d'autorisation ne définit pas qui a le droit de faire quoi |
+> | **PKI / CA / SAN** | Autorité de certification, chaîne de confiance, noms couverts par le certificat | Un certificat valide au mauvais nom échoue côté client ; un SAN absent n'est pas négociable |
+> | **Terminaison / passthrough TLS** | Terminaison : le proxy présente le certificat et lit le L7 ; passthrough : il relaie le TLS et ne voit que le SNI | En passthrough, le certificat présenté est celui du backend |
+> | **BackendTLSPolicy** | Politique qui impose au proxy de vérifier TLS/le nom du backend | Sans elle, Gateway→backend peut être en clair ou TLS non vérifié |
+> | **SPIFFE / SPIRE** | Identité de charge `spiffe://trust-domain/path`, SVID X.509/JWT ; SPIRE émet et renouvelle ces identités | Un SVID prouve l'identité, pas l'autorisation ; sélecteurs et trust domain doivent correspondre |
+> | **Authentification / autorisation** | AuthN = qui parle ; AuthZ = ce qu'il peut faire | mTLS/SPIFFE = AuthN ; NetworkPolicy/AuthZPolicy/RBAC = AuthZ |
+> | **RBAC / ServiceAccount** | Identité d'un Pod pour l'API Kubernetes, avec permissions RBAC | RBAC ne contrôle pas le trafic Pod-à-Pod ; NetworkPolicy ne contrôle pas l'API |
+>
+> **Analogie de départ** : une NetworkPolicy est une liste d'invités par porte (entrée/sortie), appliquée par le videur (CNI). Le chiffrement de nœud est un tunnel blindé entre immeubles ; le mTLS est un badge vérifié dans les deux sens ; SPIFFE est l'identité portée par ce badge ; l'autorisation L7 est le règles internes qui disent quels couloirs un badge peut emprunter.
+>
+> **Règle de lecture** : avant de modifier une politique, répondez à quatre questions : *quel Pod est sélectionné*, *quelle direction est isolée*, *quel pair et quel port sont autorisés*, *le CNI applique-t-il réellement cet objet* ? Puis testez un flux nouvellement ouvert **et** un flux voisin qui doit rester fermé.
+
 La sécurité réseau Kubernetes part d'un principe : **deny par défaut, autoriser explicitement**. Une **NetworkPolicy** sélectionne des Pods et définit ce qui peut entrer ou sortir en L3/L4. Dès qu'une politique sélectionne un Pod dans une direction, tout le reste est refusé dans cette direction ; plusieurs politiques qui sélectionnent le même Pod s'additionnent (union des règles), et l'ordre de création n'a aucune importance. Les sélecteurs `podSelector`, `namespaceSelector` et `ipBlock` se combinent avec des règles booléennes qu'il faut lire attentivement : plusieurs éléments d'une liste sont en OU, mais deux sélecteurs dans un même élément sont en ET.
 
 L'objet NetworkPolicy n'est qu'une **intention** : ce sont les contrôleurs du CNI (Calico, Cilium, Antrea, etc.) qui traduisent les politiques en règles dans le datapath (eBPF, iptables/nftables). Un CNI qui ignore les NetworkPolicy peut afficher des objets sans filtrer aucun paquet. Les politiques s'appliquent au trafic des Pods, pas automatiquement aux nœuds, aux Services ou au trafic hors cluster ; les politiques d'administration (AdminNetworkPolicy, CiliumNetworkPolicy) et les politiques d'egress complètent le modèle.

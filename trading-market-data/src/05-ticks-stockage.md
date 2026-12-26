@@ -11,6 +11,48 @@
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4, savoir lire un tableau de données (lignes/colonnes) et utiliser Python/pandas de base ; les formats colonnaires et Kafka sont expliqués ici.
+
+| Terme | Définition simple | Pourquoi c'est critique en trading |
+|---|---|---|
+| Tick | Événement de marché horodaté avec venue, symbole, type, séquence, prix, quantité | Unité de rejeu, d'audit et de calcul des agrégats |
+| Schéma versionné | Définition explicite des colonnes, types et unités | Une évolution non maîtrisée casse le rejeu et l'analyse |
+| Timestamp événement / ingestion | Heure de l'événement chez la venue / heure de réception locale | Deux temps différents : ne pas les confondre dans les calculs |
+| Parquet | Format colonnaire compressé, organisé en row groups et encodages | Compact et rapide à lire pour l'analytique, mais fichiers immutables |
+| Partitionnement | Découpage en répertoires (date, venue, symbole) | Accélère les requêtes mais trop de petites partitions multiplient les fichiers |
+| Row group / encodage | Bloc de lignes / compression par dictionnaire, RLE, deltas | Influence le débit de lecture et la taille ; des ticks similaires compressent bien |
+| Kafka topic / partition / offset | Flux nommé / sous-flux ordonné / position dans une partition | Base du stockage streaming et du replay ; la clé choisit la partition |
+| `acks` / réplication | Niveau de confirmation d'écriture / copies du topic | Détermine la durabilité en cas de panne broker |
+| At-least-once / at-most-once / exactly-once | Livraison avec doublon possible / avec perte possible / effet unique | Choisir explicitement, puis dédupliquer avec un identifiant d'événement |
+| Déduplication | Suppression des événements déjà traités via une clé stable | Rend un pipeline at-least-once exploitable sans double comptage |
+| Replay | Relire les événements dans l'ordre pour reconstruire un état | Exige des données immuables, horodatées et versionnées |
+| VWAP | Prix moyen pondéré par les quantités échangées | Agrégat de référence, mais sa fenêtre et son arrondi doivent être définis |
+| Rétention / tiering | Durée de conservation et stockage chaud/froid | Arbitre coût, capacité et obligation de rejeu/audit |
+| Lignage (lineage) | Traçabilité de la source aux agrégats | Permet de comprendre et corriger un chiffre contesté |
+
+### Schéma : ingestion, stockage et rejeu
+
+```text
+venues -> collecteur -> normalisation (schéma, UTC, prix en ticks)
+                             |
+                             +-> Kafka (clé=venue+symbole+seq, acks, réplication)
+                             |        |
+                             |        +-> consommateur avec offset + déduplication
+                             v
+                    Parquet partitionné date=/venue=/symbole=
+                             |
+                             +-> lecture filtrée -> VWAP / analytics / rejeu exact
+                                   (données immuables, version de schéma enregistrée)
+```
+
+> **En production / hedge fund** — Le stockage de ticks est un actif de conformité et de recherche : schéma versionné, identifiant d'événement, unités documentées, partitionnement revu pour éviter les petits fichiers, et données source immuables. Un incident de pipeline se diagnostique en comparant les offsets Kafka, les fichiers Parquet et les agrégats ; la quarantaine isole les enregistrements invalides sans arrêter tout le flux.
+>
+> **Erreur de débutant** — Stocker les prix en flottants, omettre la timezone ou la séquence, configurer Kafka en at-least-once sans déduplication, ou rejouer un fichier modifié sur place. Un VWAP sans définition de fenêtre ni contrôle de doublons n'est pas reproductible.
+>
+> **À savoir expliquer** — Pourquoi Parquet est colonnaire et immutable, comment Kafka garantit (ou non) l'ordre et la livraison, la différence entre timestamp événement et ingestion, et comment on rend un rejeu déterministe. Expliquez aussi comment on calcule un VWAP et pourquoi le choix de la partition affecte l'ordre.
+
 Un **tick** est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.
 
 **Parquet** est un format colonnaire compressé, adapté au stockage analytique et au rejeu. Il préserve un schéma, supporte les types nullable et se partitionne par date, venue ou symbole. Le partitionnement améliore les requêtes mais multiplie les petits fichiers ; évitez les partitions trop fines. La compression (zstd, snappy) réduit le coût de stockage mais ajoute du CPU au moment de l'écriture/lecture. Un fichier Parquet doit être **immutable** et versionné ; les mises à jour se font par nouveaux fichiers ou tables transactionnelles.
@@ -251,6 +293,20 @@ for symbol, row in vwap.iterrows():
 ```
 
 **Lecture** : `E1` est dédoublonné sur `event_id`, `E3` et `E4` sont rejetés pour prix et quantité invalides, `E5` pour timestamp futur. Le calcul sur les seuls événements valides donne un VWAP reproductible ; en production, la quarantaine doit être persistée avec le motif et le message brut, et la règle de timestamp futur doit utiliser une tolérance d'horloge explicite plutôt qu'une égalité stricte.
+
+### Lecture pas à pas du TP 5, du rejeu et du VWAP
+
+| Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Normalisation | Convertit les prix en cents et calcule `notional_cents = prix_cents × quantité` | Colonne `notional_cents` présente | Faire les calculs en flottant et perdre l'exactitude au centime |
+| Partitionnement | Écrit les ticks sous `date=AAAA-MM-JJ` | `lignes=5`, `partitions=['date=2026-12-24']` | Partitionner par tick ou par seconde crée une multitude de petits fichiers |
+| Écriture Parquet | Enregistre un fichier immuable avec schéma et types explicites | Cinq lignes relues sans perte | Modifier le fichier sur place ou changer les unités sans versionner |
+| Relecture filtrée | Ne lit que les colonnes et partitions utiles | Mêmes ticks que ceux écrits | Oublier que lire tout le fichier peut dominer le temps de calcul |
+| Agrégat VWAP | Somme `prix × quantité` divisée par la quantité totale, par symbole | `AAPL: ticks=3 qty=350 vwap=100.1429`, `MSFT: ticks=2 qty=30 vwap=200.0667` | Définir la fenêtre après coup, ignorer les doublons ou arrondir trop tôt |
+| Qualité / quarantaine | Rejette les ticks sans séquence, timestamp ou prix valide | Enregistrements invalides isolés, compteur d'anomalies | Supprimer silencieusement une ligne invalide fausse les volumes |
+| Rejeu | Relit le fichier avec le même code et la même version de schéma | Résultat identique au premier calcul | Dépendre de l'ordre d'arrivée ou d'une horloge locale |
+
+Dans le complément, testez la déduplication avec un identifiant stable `(venue, symbole, séquence, type)` et vérifiez que le VWAP reste identique après réingestion du même lot. Un agrégat financier doit toujours indiquer sa définition, sa fenêtre, son unité et la version des données utilisées.
 
 ### Dépannage
 

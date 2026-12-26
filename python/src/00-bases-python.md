@@ -12,6 +12,31 @@
 
 Ce chapitre est volontairement autonome. Il ne remplace pas les modules avancés sur `uv`, le typage, Pydantic, les données ou l'asyncio, mais il donne les fondations nécessaires pour les lire sans sauter des lignes. Le fil rouge reste le même que dans le reste du cours : des commandes clients, des montants en centimes et des fichiers JSON à valider.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un dossier, ouvrir un terminal, se déplacer dans une arborescence, lancer une commande et éditer un fichier texte. Aucune connaissance préalable de Python n'est nécessaire ; si un mot ci-dessous n'est pas clair, revenez-y au fil de la lecture.
+
+- **Interpréteur** : programme qui lit votre fichier source Python et l'exécute (le plus souvent `python3`, l'interpréteur CPython). Vous n'avez pas d'étape de compilation séparée à lancer vous-même.
+- **Script / REPL** : un script est un fichier `.py` exécuté en entier ; le REPL est la session interactive obtenue en lançant `python3` sans fichier, où chaque expression est évaluée immédiatement. Le REPL sert à explorer, le fichier à conserver.
+- **Expression / instruction / bloc** : une expression produit une valeur (`2 + 3`, `"bonjour"`) ; une instruction est une ligne d'action (`x = 10`, `if`, `for`, `import`) ; un bloc est un ensemble d'instructions regroupé par l'indentation (quatre espaces par niveau). En Python, l'indentation fait partie de la syntaxe.
+- **Variable / type** : une variable est un nom qui pointe vers une valeur ; le type appartient à la valeur, pas au nom. Les types de base sont `int`, `float`, `bool`, `str`, `None`, puis les collections `list`, `tuple`, `dict`, `set`.
+- **Fonction / argument / retour** : une fonction regroupe des instructions réutilisables ; les arguments sont les valeurs reçues, `return` renvoie un résultat. Une fonction sans `return` renvoie `None`.
+- **Module / import** : un module est un fichier `.py` (ou un paquet de fichiers) que l'on peut importer pour réutiliser ses fonctions et classes. `if __name__ == "__main__":` distingue l'exécution directe d'un script de son import.
+- **Exception / traceback** : une exception est une erreur signalée à l'exécution (`ValueError`, `TypeError`, `FileNotFoundError`) ; le traceback est la pile d'appels affichée quand elle n'est pas gérée. Lire le traceback de bas en haut permet de trouver la ligne fautive.
+- **Environnement virtuel** : dossier isolé contenant un interpréteur et ses paquets pour un projet, afin de ne pas modifier l'installation système.
+- **`None` / vérité booléenne** : `None` représente l'absence de valeur ; en condition, `False`, `0`, `""`, `[]`, `{}` et `None` sont considérés faux, les autres valeurs vraies. Cette souplesse est pratique mais peut masquer une chaîne vide ou un zéro légitime.
+- **Immutabilité / mutabilité** : un entier, une chaîne ou un tuple ne peut pas être modifié sur place (on crée une nouvelle valeur) ; une liste, un dictionnaire ou un ensemble peut être muté. Cette distinction explique les copies et les erreurs de partage.
+
+**Méthode de lecture** : pour chaque exemple, tapez-le ou copiez-le dans un fichier, exécutez-le, puis modifiez **une seule chose** à la fois (un nombre, un type, une condition) et prédisez le résultat avant de relancer. Les exercices du chapitre sont conçus pour être tapés, pas seulement lus. Quand une erreur apparaît, lisez la dernière ligne du traceback (le type et le message), puis remontez à la ligne du fichier concerné dans votre code. En cas de doute sur un type ou une valeur, `print(type(x), repr(x))` affiche les deux sans ambiguïté.
+
+```text
+ fichier .py ──▶ lecture ──▶ analyse/indentation ──▶ bytecode ──▶ exécution
+                                            │
+                                     erreur de syntaxe (SyntaxError)
+                                            │
+                                     valeurs et types ──▶ exception (TypeError, ValueError...)
+```
+
 ## P.1 Comment Python s'exécute
 
 Python est un **langage interprété** : vous écrivez un fichier `.py`, puis un interpréteur (le plus souvent CPython, lancé par la commande `python3`) le lit, le compile en bytecode et exécute ce bytecode sur une machine virtuelle. Le bytecode n'est pas le code machine du processeur ; c'est un format intermédiaire que CPython interprète. Vous n'avez donc pas d'étape de compilation séparée comme en C ou en Rust, mais le code est tout de même analysé et compilé avant de tourner.
@@ -519,6 +544,12 @@ Retenez la distinction : une classe ou une dataclass décrit un objet interne d�
 - **Mutation pendant l'itération.** Supprimer ou ajouter des éléments dans une liste en la parcourant produit des sauts ou des comportements inattendus. Parcourez une copie ou construisez une nouvelle collection.
 - **Code au niveau supérieur d'un module.** Un import ne doit pas déclencher un traitement, un appel réseau ou une lecture de secret. Mettez l'effet dans une fonction et utilisez `if __name__ == "__main__":`.
 - **Secrets dans le code.** Ne mettez jamais un mot de passe ou une clé dans un fichier versionné ; utilisez une variable d'environnement ou un coffre, et ne journalisez pas les valeurs sensibles.
+
+> **Erreur de débutant** : écrire `def ajouter(item, items=[])` puis s'étonner que les appels partagent la même liste, comparer des chaînes ou des entiers avec `is` au lieu de `==`, ou attraper `except Exception: pass` pour faire disparaître un traceback. Utilisez `None` puis créez la liste dans la fonction, réservez `is` à `None`/`True`/`False` et aux objets dont vous voulez tester l'identité, et laissez l'exception remonter ou traitez un type précis.
+
+> **En production / DevOps** : un script utile se comporte comme un outil : il a un point d'entrée `main()`, écrit les résultats sur `stdout` et les diagnostics sur `stderr`, retourne un code de sortie non nul en cas d'échec, valide les fichiers et le JSON à la frontière, et ne journalise jamais de secret. Utilisez `pathlib.Path` pour les chemins et des écritures atomiques (fichier temporaire puis remplacement) pour ne pas laisser de sortie tronquée.
+
+> **À savoir expliquer** : la différence entre identité (`is`) et égalité (`==`), pourquoi un défaut mutable est partagé entre les appels, comment lire un traceback de bas en haut, et pourquoi `if __name__ == "__main__":` permet à la fois d'exécuter un fichier et de l'importer dans un test.
 
 ## P.12 Exercices guidés
 
