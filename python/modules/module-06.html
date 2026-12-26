@@ -539,6 +539,42 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 4 · <strong>Atelier associé</strong> : CLI configurée et journalisée.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 4 ; savoir créer un paquet importable, écrire une fonction qui lève une exception, lire une variable d'environnement avec <code>os.environ</code>, utiliser <code>argparse</code> au niveau débutant et comprendre ce qu'est un flux standard (<code>stdout</code>, <code>stderr</code>). Savoir aussi ce qu'est un fichier JSON/JSONL et pourquoi un secret ne doit pas être commité.</p>
+<p>Vocabulaire à fixer avant de structurer le projet :</p>
+<ul>
+<li><strong>Couche / dépendance</strong> : une couche regroupe des responsabilités voisines. La règle de dépendance oriente les imports vers l'intérieur : le domaine ne connaît ni la CLI ni la base ; les adaptateurs dépendent des interfaces du domaine/application. Un cycle d'import est le symptôme d'une dépendance mal orientée ou d'un type placé au mauvais endroit.</li>
+<li><strong>Domaine / application / adaptateur / point d'entrée</strong> : le domaine porte les valeurs et règles métier pures ; l'application orchestre un cas d'usage ; l'adaptateur traduit vers un fichier, une API ou une base ; le point d'entrée (CLI, HTTP, tâche planifiée) analyse la requête et appelle l'application.</li>
+<li><strong>Injection de dépendances</strong> : passer les collaborateurs en paramètres (<code>repository</code>, <code>logger</code>, <code>settings</code>) plutôt que de les instancier à l'intérieur. Cela rend les tests possibles avec un faux en mémoire et évite les singletons mutables.</li>
+<li><strong>Exception applicative</strong> : une hiérarchie d'erreurs avec une classe de base (<code>OrdersError</code>) et des sous-types (<code>ConfigError</code>, <code>InputError</code>). Elle permet de mapper les erreurs vers des codes de sortie et des messages utilisateur sans exposer la trace interne.</li>
+<li><strong>Cause / contexte</strong> : <code>raise NewError(...) from exc</code> conserve l'exception d'origine comme <code>__cause__</code> et la chaîne de diagnostic ; <code>from None</code> masque l'affichage du contexte. Un <code>except Exception</code> trop large ou un <code>except BaseException</code> casse l'annulation et l'arrêt normal.</li>
+<li><strong>Code de sortie</strong> : convention du processus (<code>0</code> succès, <code>1</code> erreur applicative attendue, <code>2</code> usage ou configuration invalide, etc.). Il fait partie du contrat d'automatisation et doit être documenté et testé.</li>
+<li><strong>Configuration</strong> : valeurs qui changent selon l'environnement (chemins, URLs, limites, timeouts, secrets). Elle est chargée et validée une fois au démarrage dans un objet typé, puis injectée ; ce n'est pas une lecture dispersée de <code>os.environ</code> dans chaque fonction.</li>
+<li><strong>Secret</strong> : mot de passe, jeton, clé d'API. Il ne doit apparaître ni dans le code, ni dans un log, ni dans un message d'erreur, ni dans un <code>repr</code> par défaut. <code>SecretStr</code> masque l'affichage, mais <code>get_secret_value()</code> rend la valeur en clair : ne l'appelez qu'au point d'utilisation.</li>
+<li><strong>Log structuré</strong> : événement journalisé sous forme de champs stables (niveau, message, identifiant de corrélation, compteurs) plutôt qu'une phrase concaténée. Les résultats machine vont sur <code>stdout</code>, les logs et erreurs sur <code>stderr</code> ; un logger transmet par défaut vers ses parents (<code>propagate</code>) et un handler par logger peut doubler les lignes.</li>
+<li><strong>Écriture atomique</strong> : écrire dans un fichier temporaire du même répertoire, fermer/synchroniser, puis remplacer la cible par <code>os.replace</code>. Un lecteur concurrent voit soit l'ancien fichier complet, soit le nouveau, jamais un fichier tronqué.</li>
+<li><strong><code>SIGTERM</code> / <code>BrokenPipeError</code></strong> : un processus arrêté par le système doit nettoyer ses fichiers temporaires ; une CLI dont la sortie est fermée par un lecteur (<code>| head</code>) doit gérer le tube rompu sans trace effrayante.</li>
+</ul>
+<p><strong>Analogie</strong> : le projet est un <strong>restaurant</strong>. Le domaine est la recette et les règles d'hygiène ; l'application est le chef qui orchestre une commande ; les adaptateurs sont la cuisine, le fournisseur et le livreur ; la CLI est le serveur qui prend la commande et rapporte le plat. La configuration est la fiche du restaurant (adresse, horaires, stock) ; les logs sont le carnet de service ; les secrets sont les clés du coffre, jamais affichées sur le tableau du personnel.</p>
+<pre><code class="language-text">        entrypoints (cli.py, http.py, planificateur)
+                    │  arguments, requête, signal
+                    ▼
+        application (ingest.py, cas d'usage)
+           │                  │
+           ▼                  ▼
+        domain            interfaces (Protocol)
+     modèles, erreurs           ▲
+     règles pures               │ implémentent
+                                │
+                     adapters (jsonl.py, parquet.py, db.py)
+                                │
+                                ▼
+                  fichiers / réseau / base / stdout+stderr
+
+Dépendances : entrypoints → application → domain
+              adapters → domain (ou interfaces définies par application)
+Le domaine n'importe jamais l'infrastructure.
+</code></pre>
 <p>Un projet qui grandit devient difficile à modifier moins à cause de la syntaxe Python qu'à cause de ses <strong>dépendances</strong>. Si le module de validation importe la base de données, si la CLI contient la logique métier, si les erreurs sont des chaînes de caractères et si la configuration est lue par <code>os.environ</code> à trente endroits, chaque changement devient risqué. La structure, les erreurs, la configuration et les logs sont donc des choix d'architecture, pas de la décoration.</p>
 <p>Une architecture simple repose sur des <strong>couches</strong> : <code>domain</code> (valeurs et règles métier pures), <code>application</code> (cas d'usage, orchestration), <code>adapters</code> (fichiers, API, base, sous-processus), <code>entrypoints</code> (CLI, serveur HTTP, tâche planifiée). La règle de dépendance est que les couches internes ne connaissent pas les couches externes : le domaine ne doit pas importer <code>argparse</code>, <code>requests</code> ou <code>pandas</code>. Les adaptateurs implémentent des interfaces définies par l'application ; on peut alors remplacer un fichier par une API ou une base en test sans réécrire le métier. Pour un petit script, on peut garder un seul module, mais dès qu'il y a deux sources de données et des tests, cette séparation paie.</p>
 <p>La <strong>configuration</strong> est tout ce qui varie entre environnements : chemins, URLs, niveaux de log, limites, secrets, timeouts. Elle ne doit pas être codée en dur et ne doit pas être lue au hasard dans les fonctions. Chargez-la une fois au démarrage dans un objet typé et validé (<code>pydantic-settings</code>), puis injectez-le dans les composants. Une configuration invalide doit provoquer un échec immédiat et un message clair, avec le nom de la variable fautive mais pas sa valeur si elle est secrète. Les secrets (<code>SecretStr</code>) ne doivent jamais être affichés, sérialisés dans les logs ou inclus dans une réponse d'erreur.</p>
@@ -722,6 +758,11 @@ with tempfile.TemporaryDirectory() as tmp:
     files = [p.name for p in Path(tmp).iterdir()]
     print(f&quot;contenu_final={target.read_text(encoding='utf-8')} fichiers={files}&quot;)
 </code></pre>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : écrire <code>except Exception: pass</code> autour d'une étape métier, afficher la configuration complète dans un log (avec le jeton), lire <code>os.environ</code> dans chaque fonction, ou mélanger résultats et diagnostics sur <code>stdout</code>. Attrapez des exceptions précises, conservez la cause avec <code>raise ... from exc</code>, masquez les secrets avec <code>SecretStr</code>, validez la configuration une fois au démarrage et réservez <code>stderr</code> aux logs et erreurs.</p>
+<p><strong>En production / DevOps</strong> : documentez et testez les codes de sortie (<code>0</code> succès, <code>1</code> erreur applicative, <code>2</code> usage/configuration), écrivez des logs structurés avec identifiant de corrélation sur <code>stderr</code>, gérez <code>SIGTERM</code> et <code>BrokenPipeError</code> sans traceback effrayant, et utilisez une écriture atomique pour les fichiers de sortie. Une configuration invalide doit faire échouer le démarrage immédiatement, pas une requête sur dix.</p>
+<p><strong>À savoir expliquer</strong> : la règle de dépendance entre <code>entrypoints</code>, <code>application</code>, <code>domain</code> et <code>adapters</code>, la différence entre <code>raise ... from exc</code> et <code>from None</code>, pourquoi les résultats machine et les logs ne partagent pas le même flux, et pourquoi un secret ne doit jamais apparaître dans un <code>repr</code>, un log ou un message d'erreur.</p>
+</blockquote>
 <h2 id="64-atelier-cli-configuree-erreurs-et-journalisation">6.4 Atelier — CLI configurée, erreurs et journalisation</h2>
 <p><strong>Objectif</strong> : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.</p>
 <pre><code class="language-python">from __future__ import annotations
@@ -854,6 +895,21 @@ with tempfile.TemporaryDirectory() as tmp:
     missing_code = main([&quot;ingest&quot;, str(Path(tmp) / &quot;absent.jsonl&quot;)])
     print(f&quot;exit_absent={missing_code}&quot;)
 </code></pre>
+<p><strong>Lecture pas à pas du bloc d'erreurs.</strong> Le script compare deux façons de transformer une <code>ValueError</code> en <code>InputError</code> :</p>
+<ol>
+<li><code>class OrdersError(Exception): code = "ORDERS_ERROR"</code> : la classe de base porte un code stable, pas un message. Les sous-classes (<code>ConfigError</code>, <code>InputError</code>, <code>InvalidOrderError</code>) héritent de ce contrat. Pour <code>InvalidOrderError</code>, le constructeur stocke <code>line_no</code> et <code>reason</code> en attributs en plus du message ; un appelant peut ainsi construire un rapport structuré sans reparser la chaîne.</li>
+<li><code>read_amount(raw)</code> : <code>try: return int(raw)</code> ; sur <code>ValueError</code>, <code>raise InputError(...) from exc</code>. La nouvelle erreur est applicative et son message ne contient que le contexte utile (la valeur brute ici, ce qui serait à revoir pour un secret) ; <code>__cause__</code> pointe vers la <code>ValueError</code> d'origine, ce qui permet à un log interne de retrouver la cause exacte.</li>
+<li><code>bad_read(raw)</code> : lève <code>InputError</code> <strong>sans</strong> <code>from</code>. Python renseigne quand même <code>__context__</code> avec l'exception en cours, mais <code>__cause__</code> reste <code>None</code>. C'est moins explicite et la trace affiche « During handling of the above exception... ». Utilisez toujours <code>from exc</code> quand la cause existe et est pertinente ; réservez <code>from None</code> à une cause réellement sans intérêt pour l'appelant.</li>
+<li><strong>À observer à l'exécution</strong> : le premier <code>except</code> imprime <code>cause=ValueError contexte=ValueError</code>, le second <code>cause=None contexte=ValueError</code>. Un audit de logs peut ainsi distinguer une erreur traduite volontairement d'une erreur laissée remonter.</li>
+<li><strong>Nettoyage et limites</strong> : <code>except BaseException</code> attraperait <code>KeyboardInterrupt</code>, <code>SystemExit</code> et <code>asyncio.CancelledError</code> ; il ne faut pas l'utiliser pour avaler une erreur. Pour fermer une ressource, préférez <code>with</code> ou <code>try/finally</code>, et laissez l'exception remonter. Ne stockez pas durablement l'objet exception : il retient ses frames et donc des variables locales.</li>
+</ol>
+<p><strong>Lecture pas à pas de l'écriture atomique.</strong> <code>write_atomic(path, content)</code> :</p>
+<ol>
+<li><code>tempfile.mkstemp(prefix=..., dir=path.parent)</code> crée un fichier temporaire dans le <strong>même répertoire</strong> que la cible. C'est essentiel : <code>os.replace</code> n'est atomique que sur un même système de fichiers ; un fichier dans <code>/tmp</code> puis déplacé vers un autre disque peut être copié partiellement.</li>
+<li><code>os.fdopen(fd, "w", encoding="utf-8")</code> prend en charge le descripteur de fichier ; <code>handle.write</code>, <code>flush</code>, puis <code>os.fsync</code> forcent l'écriture vers le disque avant le renommage. <code>os.replace(temp_name, path)</code> remplace ensuite la cible atomiquement.</li>
+<li>Si <code>content</code> n'est pas une chaîne (<code>{"version": 3}</code>), <code>write</code> lève <code>TypeError</code> <strong>avant</strong> le remplacement : le fichier cible reste <code>{"version": 2}</code>, et le bloc <code>except BaseException</code> supprime le temporaire puis relance l'erreur. Le script vérifie que le dossier ne contient qu'un seul fichier final et que le contenu n'a pas été corrompu.</li>
+<li><strong>À observer</strong> : le fichier temporaire commence par un point et n'est jamais visible sous le nom cible. Si le processus est tué entre l'écriture et <code>os.replace</code>, il peut rester un temporaire orphelin : prévoyez un nettoyage au démarrage ou nommez-le de façon reconnaissable. Pour un lot volumineux, préférez des partitions et un manifeste à un unique fichier réécrit.</li>
+</ol>
 <p><strong>Travail demandé</strong> :</p>
 <ol>
 <li>Pourquoi le message JSON de succès est-il sur <code>stdout</code> tandis que les logs sont sur <code>stderr</code> ? Que se passe-t-il si on redirige <code>stdout</code> vers un fichier ?</li>
@@ -862,6 +918,15 @@ with tempfile.TemporaryDirectory() as tmp:
 <li>Ajoutez une erreur <code>NotFoundError</code> distincte et faites-lui produire un code de sortie différent. Documentez les codes dans l'aide de la CLI.</li>
 <li>Écrivez un test de <code>ingest</code> avec un faux logger et un fichier temporaire ; testez le cas fichier absent, le cas vide et le cas avec lignes invalides.</li>
 </ol>
+<p><strong>Lecture pas à pas de l'atelier et ce qu'il faut observer</strong> :</p>
+<ul>
+<li><strong>Configuration au démarrage</strong> : <code>main()</code> commence par <code>settings = AppSettings()</code>. Si <code>ATELIER_BATCH_SIZE=0</code>, <code>Field(gt=0)</code> échoue avant toute lecture de fichier ; la CLI affiche un message court et retourne <code>2</code>. Le message n'affiche volontairement pas la valeur de la variable ni sa trace. Pour diagnostiquer en interne, loggez <code>loc</code>/<code>type</code>, jamais l'entrée complète d'un champ secret.</li>
+<li><strong>Logger</strong> : <code>build_logger</code> fixe le niveau, un handler sur <code>sys.stderr</code>, un <code>JsonFormatter</code>, et <code>propagate=False</code> pour éviter que le logger <code>atelier.orders</code> ne soit aussi traité par un handler racine et produise des doublons. <code>JsonFormatter</code> fusionne <code>record.extra_fields</code> dans le JSON ; les clés standard de <code>logging</code> ne sont pas touchées. Les <code>logger.warning</code> et <code>logger.info</code> sortent donc sur <code>stderr</code> ; le résumé <code>json.dumps(summary)</code> sort sur <code>stdout</code>.</li>
+<li><strong>Parsing des arguments</strong> : <code>build_parser()</code> décrit la commande <code>ingest</code> et un chemin. <code>argparse</code> gère les erreurs d'usage avec un code <code>2</code>. <code>parse_args</code> est appelé après la configuration ; selon l'ordre voulu, une erreur d'argument peut arriver avant ou après la configuration, mais les deux codes doivent être documentés.</li>
+<li><strong>Ingestion</strong> : le fichier absent lève <code>InputError</code>, attrapée par <code>main</code>, journalisée avec <code>code</code>, puis transformée en message <code>stderr</code> et code <code>1</code>. Un fichier présent est lu ligne par ligne ; une ligne vide est ignorée, une ligne JSON invalide est rejetée par <code>ValidationError</code> sans arrêter le lot, et un warning est émis avec le numéro de ligne et le nombre d'erreurs. Le résumé retourne <code>{"rejets": 1, "valides": 2}</code> et le code <code>0</code> si le fichier est lisible, même avec un rejet : c'est un choix explicite, à tester et à relier à un seuil de rejet si nécessaire.</li>
+<li><strong>Séparation des flux</strong> : dans un terminal, stdout et stderr s'affichent ensemble et l'ordre peut sembler mélangé ; redirigez <code>1&gt;resultat.json 2&gt;journal.jsonl</code> pour vérifier que <code>stdout</code> ne contient que le JSON final et que <code>stderr</code> contient les lignes JSON de log. <code>head</code> sur la sortie provoque <code>BrokenPipeError</code> ; la CLI peut l'attraper et sortir proprement.</li>
+<li><strong>Tests à écrire</strong> : injectez un faux logger ou utilisez <code>caplog</code>/un <code>StringIO</code>, créez un fichier temporaire via <code>tmp_path</code>, testez fichier absent, fichier vide, lignes invalides et code de sortie. Ne testez pas seulement la sortie texte : vérifiez le code de retour et la séparation stdout/stderr.</li>
+</ul>
 <p><strong>Résultat attendu</strong> : sur <code>stdout</code>, <code>{"rejets": 1, "valides": 2}</code> puis <code>exit=0</code> ; sur <code>stderr</code>, des lignes JSON <code>warning</code> et <code>info</code> avec les champs <code>ligne</code>, <code>erreurs</code>, <code>valides</code>, <code>rejets</code>. Pour le fichier absent : <code>erreur: fichier introuvable: ...</code> et <code>exit_absent=1</code>.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>

@@ -70,6 +70,30 @@ Les corrigés sont en **annexe E**. L'examen blanc de 2 heures est en fin de par
 
 ## 1.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : anatomie d'un cluster (apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy/CNI), Pods, Namespaces, Services, Ingress, `kubectl` et notions de TLS. Avoir déjà lu l'avant-propos CKS pour situer les domaines de l'examen.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Surface d'attaque du cluster** | Ensemble des points d'entrée et des composants capables d'agir : API, kubelet, nœuds, CNI, admission, workloads, registres, secrets | Une base durcie mais un kubelet exposé ou un Pod privilégié annule l'effort |
+> | **Control plane / data plane** | Control plane : API, etcd, scheduler, contrôleurs ; data plane : nœuds, Pods, CNI, stockage | Compromettre un nœud donne souvent accès à ses secrets et aux identités des Pods |
+> | **CIS Kubernetes Benchmark** | Référentiel de contrôles de configuration pour composants et nœuds | Un score kube-bench élevé ne prouve pas la segmentation réseau ni la supply chain |
+> | **kube-bench** | Outil qui compare la configuration (fichiers, drapeaux, permissions) au benchmark CIS | Le résultat dépend de la version du benchmark et de l'environnement managé |
+> | **NetworkPolicy** | Filtrage L3/L4 déclaratif entre Pods et vers l'extérieur | Sans CNI compatible ou sans politique par défaut, l'objet peut être accepté sans effet |
+> | **Ingress / Gateway API** | Exposition L7 et terminaison TLS | Un Ingress sans `tls` ni `BackendTLSPolicy` peut exposer du HTTP en clair côté client ou backend |
+> | **Pod Security Standards (PSS)** | Profils `Privileged`, `Baseline`, `Restricted` appliqués via l'admission | PSS ne couvre ni les images, ni le réseau, ni les secrets montés par des CSI |
+> | **Admission controller** | Webhook ou contrôle intégré qui accepte, rejette ou modifie une ressource au moment de l'écriture | Un webhook en échec peut bloquer les déploiements ; l'ordre des webhooks compte |
+> | **Chiffrement des secrets au repos** | Chiffrement des objets Secret dans etcd via `EncryptionConfiguration` | La clé doit être protégée elle-même (KMS) et les écritures anciennes migrées |
+> | **RBAC / ServiceAccount** | Autorisation sur l'API pour des humains et des identités de Pods | Un ServiceAccount avec le secret de son token monté par défaut est une cible |
+> | **Image / digest / signature** | Une image est identifiée par un digest ; une signature atteste de son origine | `latest` est mutable ; vérifier avant admission, pas seulement en CI |
+> | **Isolation Pod-à-Pod** | Segmentation réseau, mTLS, politiques d'autorisation | Le chiffrement de nœud ne donne pas d'identité applicative ; mTLS sans AuthZ reste insuffisant |
+> | **etcd** | Base clé-valeur du cluster, exposant des secrets et l'état complet | Un accès direct à etcd contourne l'apiserver, le RBAC et l'audit |
+>
+> **Analogie de départ** : le cluster est un bâtiment. Le control plane est le poste de garde (apiserver, badges RBAC, caméras d'audit) ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie entre bureaux ; PSS et admission sont les règles d'ameublement ; la supply chain est le contrôle des colis livrés.
+>
+> **Lecture pas à pas** : pour chaque composant, demandez *qui peut l'atteindre*, *quelle identité l'authentifie*, *quelle règle l'autorise* et *quelle trace il laisse*. Les sections 1.1 à 1.7 reprennent cette grille et le TP 1 la met en pratique.
+
 Durcir un cluster commence par une **carte de la surface d'attaque** : qui peut parler à quoi, avec quelle identité, par quel chemin, et quelles données ou actions sont accessibles si un composant est compromis. Le plan de contrôle décide, les nœuds exécutent et détiennent souvent des identifiants cloud, les charges exécutent du code applicatif et la chaîne logistique alimente tout le reste. Une compromission combine généralement un accès initial, un mouvement latéral et une persistance : la surface est le produit de ces chemins, pas la simple somme des ports ouverts.
 
 Les **NetworkPolicy** sont une intention L3/L4 appliquée par le CNI : dès qu'une politique sélectionne un Pod dans une direction, le reste est refusé dans cette direction, et plusieurs politiques s'unionnent. Elles ne remplacent ni l'authentification, ni le chiffrement, ni l'autorisation applicative. Les **Pod Security Standards** (Privileged, Baseline, Restricted) imposent un profil de sécurité aux Pods via l'admission ; les secrets doivent être chiffrés au repos, limités en accès et protégés contre les montages excessifs ; le service de métadonnées cloud doit être restreint pour éviter qu'un Pod récupère les identifiants du nœud.
@@ -870,6 +894,29 @@ kubectl delete -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/mai
 
 ## 2.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 1, API Kubernetes (`kubectl get/describe`, verbes HTTP, ressources et sous-ressources) et notions de TLS. Savoir lire un `Role`, un `RoleBinding` et un manifeste YAML avec `apiVersion`, `kind`, `metadata`, `spec`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Authentification (AuthN)** | Vérifier l'identité : certificat client, token de ServiceAccount, OIDC, jeton de bootstrap | Une identité valide n'a aucun droit tant qu'aucun RBAC ne l'autorise |
+> | **Autorisation (AuthZ)** | Décider si l'identité peut faire un verbe sur une ressource dans un scope | `kubectl auth can-i --as` teste l'identité, mais pas l'admission ni le webhook |
+> | **SubjectAccessReview / SelfSubjectAccessReview** | Requêtes API pour tester une autorisation effective | `--as` nécessite vous-même le droit d'emprunter l'identité |
+> | **Role / ClusterRole** | Ensemble de règles (`apiGroups`, `resources`, `verbs`) limité à un namespace ou global | `ClusterRole` + `RoleBinding` limite le rôle à un namespace ; `ClusterRoleBinding` l'étend au cluster |
+> | **RoleBinding / ClusterRoleBinding** | Association sujets (`User`, `Group`, `ServiceAccount`) → rôle | Un ServiceAccount doit être référencé avec son namespace ; un nom nu prête à confusion |
+> | **Agrégation RBAC** | Un ClusterRole peut agréger d'autres rôles via `aggregationRule` | Les droits ajoutés par agrégation sont difficiles à voir sans inspecter les rôles sources |
+> | **Escalade de privilèges RBAC** | Toute permission `create`/`update`/`patch` sur `rolebindings`, `roles`, `pods/exec`, `serviceaccounts/token`, etc. peut mener à plus de droits | `escalate`, `bind` et `impersonate` sont des verbes sensibles à traiter comme des droits d'administration |
+> | **ServiceAccount** | Identité d'un Pod pour appeler l'API, associée à des tokens projetés | Ce n'est pas un utilisateur humain ; par défaut, un Pod peut souvent monter un token |
+> | **Token projeté / TokenRequest** | Jeton à durée limitée, audience et chemin configurable, émis par l'API | Un token monté reste volable si le Pod ou le nœud est compromis |
+> | **`automountServiceAccountToken`** | Permet de désactiver le montage automatique du token | Le désactiver sur un Pod qui utilise un client Kubernetes casse l'application |
+> | **Kubelet / API d'accès nœud** | Le kubelet expose des ressources et l'exécution de Pods ; il s'authentifie et doit être autorisé | `anonymous-auth` et `authorization-mode` mal réglés ouvrent l'accès aux Pods et aux logs |
+> | **Dépréciation / CVE** | Une version ancienne accumule des failles ; les API dépréciées cassent aux mises à niveau | Planifier version N→N+1, tester les dépréciations et vérifier les images |
+>
+> **Analogie de départ** : l'apiserver est un guichet. L'AuthN vérifie votre pièce d'identité, l'AuthZ consulte la liste des guichets que vous pouvez utiliser, l'admission est le contrôle qualité qui refuse un dossier mal rempli même si vous avez le bon badge. Le ServiceAccount est le badge du robot, pas celui de l'employé.
+>
+> **Lecture pas à pas d'un RBAC** : 1) qui est le sujet (utilisateur, groupe, ServiceAccount + namespace) ? 2) le binding est-il dans le namespace ou global ? 3) quels verbes, ressources et sous-ressources ? 4) quelles ressources sensibles (secrets, exec, token, escalate) ? 5) tester avec `kubectl auth can-i` depuis l'identité réelle, puis auditer les logs API.
+
 Toute requête vers l'API Kubernetes traverse trois questions distinctes : **authentification** (qui parle ?), **autorisation** (cette identité a-t-elle le droit ?) et **admission** (la requête est-elle valide et conforme aux politiques ?). Un `401` signifie que l'identité n'a pas été acceptée ; un `403` qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.
 
 **RBAC** est exclusivement additif : il n'existe pas de règle `deny`, seulement l'union des droits accordés par les bindings. Un `RoleBinding` limite les règles à un namespace, même s'il référence un `ClusterRole` ; un `ClusterRoleBinding` accorde les droits dans tout le cluster. Les **ServiceAccounts** sont des identités namespacées, avec des noms comme `system:serviceaccount:<ns>:<nom>` ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : `create pods` peut permettre de monter un secret ou un volume, `pods/exec`, `serviceaccounts/token`, `impersonate`, `escalate` et `bind` sont des droits sensibles. `resourceNames` ne restreint pas `list`, `watch` ou `create`.
@@ -1534,6 +1581,31 @@ kubectl delete job kube-bench -n default --ignore-not-found
 **Prérequis** : modules 1 et 2, Linux (systemd, permissions, noyau).
 
 ## 3.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 2, Linux (processus, utilisateurs, permissions, syscalls, namespaces, cgroups), images conteneur, `Dockerfile`/`Containerfile`, `kubectl` et `securityContext`. Savoir lire les sorties de `ps`, `ss` et `ls -l`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Surface d'attaque système** | Paquets, services, comptes, permissions, noyau, runtime, montages exposés | Un conteneur « minimal » sur un hôte non patché reste attaquable |
+> | **CIS / kube-bench / lynis** | Benchmarks et outils d'audit de l'hôte, du kubelet, du runtime | Un contrôle CIS n'est pas une garantie d'absence de vulnérabilité applicative |
+> | **Moindre privilège** | Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire | `root` dans un conteneur n'est pas `root` sur l'hôte si namespaces et capabilities sont limités — mais reste dangereux |
+> | **Capabilities** | Découpage des pouvoirs de root (`NET_ADMIN`, `SYS_PTRACE`, `CHOWN`…) | `privileged: true` donne quasiment tout ; `capabilities.drop: ["ALL"]` est la base |
+> | **`allowPrivilegeEscalation`** | Empêche `no_new_privs`/setuid d'élever les privilèges | Le mettre à `false` ne suffit pas si `runAsNonRoot` est absent |
+> | **`runAsNonRoot` / UID-GID** | Interdit l'exécution en UID 0 ; fixe utilisateur/groupe et `fsGroup` | Les volumes montés peuvent rester inscriptibles ou appartenir à root |
+> | **`readOnlyRootFilesystem`** | Monte la racine du conteneur en lecture seule | L'application a souvent besoin d'un volume `emptyDir` pour `/tmp` ou le cache |
+> | **seccomp** | Filtre de syscalls appliqué au processus ; profil `RuntimeDefault` ou personnalisé | Un profil `Unconfined` ou absent laisse une surface noyau large |
+> | **AppArmor / SELinux** | MAC : confinement des processus par profil (AppArmor) ou contexte (SELinux) | Support dépend de la distribution et du runtime ; un profil chargé mais non appliqué ne protège rien |
+> | **Pod Security Standards** | Profils d'admission `Privileged`, `Baseline`, `Restricted` | PSS ne remplace ni AppArmor/seccomp, ni les politiques réseau, ni le scan d'images |
+> | **HostPath / hostNetwork / hostPID** | Montages et namespaces de l'hôte exposés au Pod | Ce sont des frontières de confiance : `hostPath` en écriture peut modifier le nœud |
+> | **Runtime (containerd/CRI-O)** | Exécute les conteneurs, gère images, snapshots, namespaces | Un socket runtime exposé équivaut souvent à un accès root sur le nœud |
+> | **Image minimale / distroless** | Image sans shell, gestionnaire de paquets ni outils inutiles | Moins de surface, mais le débogage nécessite des éphémères (`kubectl debug`) |
+> | **Analyse statique (Trivy, Grype, kubesec, Checkov)** | Détecte vulnérabilités, secrets, mauvaises configurations dans images et manifestes | Beaucoup de faux positifs : priorisez par exploitabilité et contexte |
+>
+> **Analogie de départ** : le nœud est un immeuble, le noyau est la plomberie centrale, le runtime est le concierge qui ouvre les portes des appartements (conteneurs). Capabilities = clés spéciales ; seccomp = liste des gestes autorisés ; AppArmor/SELinux = règlement de copropriété ; PSS = règles d'admission des locataires ; une image minimale = un appartement sans pièces inutiles à cambrioler.
+>
+> **Lecture pas à pas d'un `securityContext`** : 1) l'image tourne-t-elle en non-root ? 2) `allowPrivilegeEscalation: false` ? 3) capabilities supprimées puis ajoutées au strict minimum ? 4) `readOnlyRootFilesystem: true` et volumes explicites ? 5) seccomp `RuntimeDefault` ? 6) profil AppArmor/SELinux ? 7) montages hostPath/hostnamespaces absents ? 8) compatible PSS `Restricted` ?
 
 Un nœud Kubernetes est une machine Linux complète : kubelet, runtime, CNI et agents s'y exécutent souvent avec des privilèges élevés. Réduire l'empreinte de l'hôte (image minimale, services inutiles, SSH restreint, mises à jour, fichiers sensibles protégés, socket du runtime inaccessible aux Pods) réduit ce qu'un attaquant trouve après une évasion. Un nœud immuable facilite la reproductibilité mais complique le débogage : le compromis doit être explicite et outillé.
 
@@ -2211,6 +2283,29 @@ kubectl delete ns system-lab --ignore-not-found
 **Prérequis** : modules 1 à 3.
 
 ## 4.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 3, Pod/Deployment/Service, NetworkPolicy, PSS, `securityContext`, notions de TLS/mTLS et de stockage Kubernetes (Secret, volume, CSI). Savoir lire un manifeste et un événement `kubectl describe`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **PSS / PSA** | Pod Security Standards (règles) et Admission (mode `enforce`/`audit`/`warn` par namespace) | Un namespace sans labels PSA reste en `Privileged` implicite |
+> | **Admission policy (Kyverno, OPA/Gatekeeper, VAP)** | Règles qui valident ou modifient les ressources à l'écriture | Un webhook `failurePolicy: Ignore` peut laisser passer si le contrôleur est indisponible |
+> | **Secret Kubernetes** | Objet base64, non chiffré par défaut côté etcd | Base64 n'est pas du chiffrement ; tout lecteur de Secret ou d'etcd le voit |
+> | **Chiffrement au repos / KMS** | Chiffrement des Secrets dans etcd, idéalement avec clé externe KMS | Rotation et ré-encryptage des objets existants sont souvent oubliés |
+> | **External Secrets / CSI Secret Store** | Synchronisation ou montage de secrets depuis un coffre externe (Vault, cloud KMS) | Un secret synchronisé dans un Secret Kubernetes reste lisible dans etcd |
+> | **Isolation des charges** | Cloisonnement par namespace, nœuds, sandbox runtime (gVisor, Kata), politiques réseau | Namespace seul = isolation logique, pas une frontière de sécurité forte |
+> | **mTLS / service mesh** | Chiffrement et authentification mutuelle entre services, souvent via sidecar ou ambient | Le mesh ne protège que le trafic qui passe par lui ; le trafic hors mesh contourne |
+> | **AuthZ L7 (AuthorizationPolicy)** | Règles d'accès par identité de charge, méthode, chemin, en-tête | mTLS seul chiffre et authentifie, mais n'interdit pas un service A d'appeler B |
+> | **Chiffrement Pod-à-Pod** | WireGuard/IPsec au niveau nœud ou maillage applicatif | Le chiffrement de nœud ne couvre pas l'identité de charge ; vérifiez intra-nœud vs inter-nœuds |
+> | **Workload durci** | `runAsNonRoot`, rootfs lecture seule, capabilities minimales, seccomp/AppArmor, image signée | Un Deployment durci peut monter un Secret exposant toute l'application |
+> | **Compromission de charge** | Attaquant dans un Pod : accès aux secrets, token SA, réseau, volumes, socket runtime | La rotation des identités et l'isolement réseau réduisent la propagation |
+> | **Événements / audit** | `kubectl get events`, journal d'audit API, logs runtime | Les événements sont éphémères ; ne comptez pas sur eux seuls pour l'investigation |
+>
+> **Analogie de départ** : un Pod est un locataire avec un badge (ServiceAccount) et des clés (secrets). PSS fixe le règlement du bâtiment ; l'admission est le gardien qui vérifie le bail ; NetworkPolicy et mTLS contrôlent les portes entre appartements ; le KMS est le coffre central ; le sandbox runtime est un sas de sécurité.
+>
+> **Méthode** : partir d'un Pod compromis et énumérer ce qu'il peut lire (secrets, volumes, token), ce qu'il peut joindre (réseau, API, métadonnées cloud), ce qu'il peut exécuter (capabilities, rootfs, runtime). Chaque réponse indique un contrôle à vérifier dans les sections 4.1 à 4.5.
 
 Sécuriser les microservices, c'est d'abord borner le **rayon d'impact** d'une compromission. Un Pod compromis peut tenter de lire des secrets, d'atteindre l'API Kubernetes, de parler à d'autres services ou de fuir vers Internet. Les **Pod Security Standards** et l'admission réduisent les privilèges et les montages dangereux ; les NetworkPolicy limitent les flux ; les ServiceAccounts et RBAC limitent ce que le Pod peut faire sur l'API ; et l'isolation multi-tenant (namespaces, politiques, runtimes sandbox) empêche un voisin de lire ou d'écraser les données d'un autre.
 
@@ -3012,6 +3107,30 @@ kubectl delete ns tenant-a tenant-b mesh-lab outside --ignore-not-found
 
 ## 5.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 4, images de conteneurs et registres, notions de hachage cryptographique (SHA-256), de signature (clé publique/privée, certificat), de CI/CD et de manifestes Kubernetes. Savoir lire un `Dockerfile` et un `docker inspect`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Chaîne logistique logicielle** | Source → build → dépendances → image → registre → déploiement → exécution | Chaque maillon peut être injecté ; un build signé ne protège pas d'une dépendance malveillante |
+> | **Attaque supply chain** | Compromission d'un maillon : dépendance, mainteneur, runner CI, registre, image de base | Les détections se font souvent trop tard, à l'exécution |
+> | **Digest** | Empreinte fixe du contenu d'une image (`sha256:…`) | Un tag comme `v1.2` est mutable ; le digest est l'identité immuable |
+> | **SBOM** | Inventaire des composants et dépendances d'un artefact (SPDX, CycloneDX) | Un SBOM incomplet ou sans correspondance avec l'image déployée n'est pas une preuve |
+> | **SLSA** | Cadre de niveaux de garantie sur la provenance du build | SLSA n'est pas un antivirus ; il atteste du processus, pas de l'absence de faille |
+> | **Provenance / attestation** | Métadonnées signées décrivant qui a construit quoi, comment et à partir de quelle source | Une attestation doit être vérifiée par rapport au digest et à l'identité du constructeur |
+> | **Sigstore / Cosign / Fulcio / Rekor** | Outils et services de signature et de transparence des artefacts | La clé privée, l'identité OIDC et la transparence ont chacun leurs pièges |
+> | **Keyless signing** | Signature éphémère liée à une identité OIDC, tracée dans Rekor | Le certificat expire : vérifiez l'identité, l'émetteur et l'époque, pas seulement la présence d'une signature |
+> | **Trusted registry / tag immuable** | Registre contrôlé, tags immuables, scans et contrôle d'accès | Un registre « interne » n'est pas automatiquement sûr s'il accepte les pushes anonymes |
+> | **Vérification à l'admission** | Politique qui refuse un Pod dont l'image n'est pas signée/attestée | Une admission `warn` ne bloque rien ; une politique contournable par un autre namespace ne protège pas |
+> | **Image minimale / distroless** | Moins de paquets, pas de shell, moins de CVE | Une image minimal n'est pas une preuve de provenance ni de configuration sûre |
+> | **Scan d'images / de dépendances** | Détection de vulnérabilités connues (CVE), secrets, mauvaises configurations | Un scan sans politique de correction ni suivi est un rapport mort |
+> | **Lockfile / `--locked` / checksums** | Fixe les versions et vérifie l'intégrité des dépendances | Une CI qui installe sans lockfile peut tirer une version compromise |
+>
+> **Analogie de départ** : livrer un colis. Le digest est le sceau inviolable du carton ; l'attestation est le bordereau signé du transporteur ; le SBOM est la liste du contenu ; la signature keyless est un badge d'identité temporaire vérifié dans un registre public (Rekor) ; la politique d'admission est le contrôle à la porte du cluster.
+>
+> **Chaîne pas à pas** : 1) source contrôlée et revue ; 2) build reproductible et isolé ; 3) dépendances verrouillées ; 4) SBOM + scan ; 5) image par digest ; 6) provenance SLSA ; 7) signature ; 8) push registre immuable ; 9) vérification à l'admission ; 10) audit en runtime. Si un maillon est absent, dites précisément ce qu'un attaquant peut injecter.
+
 La **chaîne d'approvisionnement** couvre tout ce qui entre dans un cluster : images de base, dépendances, binaires, configurations, artefacts de build et outils de CI. Une image est une pile de couches ; une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de **réduire la surface** : images minimales ou distroless, pas de compilateurs ni de gestionnaires de paquets dans l'image finale, utilisateur non root, système de fichiers en lecture seule quand c'est possible, et suppression des secrets de l'image.
 
 Les artefacts doivent être **identifiables et vérifiables** : un digest SHA-256 fixe le contenu exact, un **SBOM** (SPDX/CycloneDX) liste les composants et leurs versions, une **attestation de provenance** (SLSA, in-toto) décrit le build, et une signature (cosign/Sigstore) permet de vérifier l'origine et l'intégrité. Un **VEX** documente les vulnérabilités non exploitables dans un contexte donné. Mais une signature valide ne garantit pas que le build était sain : elle prouve seulement qui a signé quoi. Si le pipeline est compromis, l'artefact est signé et malveillant.
@@ -3706,6 +3825,30 @@ kind delete cluster --name cks-supply || true
 **Prérequis** : modules 1 à 5, Linux (processus, `/proc`, `strace`), notions de réponse à incident.
 
 ## 6.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 5, journalisation Kubernetes, `kubectl logs/describe/events`, notions SIEM et d'investigation (timeline, preuve, chaîne de custody). Comprendre ce qu'est un appel API et un appel système.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Audit Kubernetes** | Journal configuré de requêtes API : qui, quoi, quand, résultat, niveau de détail | Ne voit pas l'exécution dans les Pods ni le trafic direct à etcd |
+> | **Policy d'audit** | Règles (`omitStages`, `level`: `None`/`Metadata`/`Request`/`RequestResponse`, `resources`) | `RequestResponse` journalise les corps, y compris des secrets ; volume et sensibilité |
+> | **Backend d'audit** | Destination des événements (`log`, `webhook`) | Un fichier local sur le nœud peut être modifié par un attaquant ; un webhook doit être résilient |
+> | **Audit level / stages** | Niveau de détail et étapes (`RequestReceived`, `ResponseStarted`, `ResponseComplete`, `Panic`) | `Metadata` ne donne pas le contenu de la requête ; ne confondez pas avec les logs applicatifs |
+> | **Falco** | Détection runtime par règles sur événements syscall/eBPF | Une règle déclenchée n'est pas une preuve d'incident sans corrélation |
+> | **eBPF / tracepoints / kprobes** | Sondes noyau utilisées par les outils runtime | Coût et périmètre : tout n'est pas visible selon les capacités et le noyau |
+> | **Règle Falco** | Condition sur événement + champs (`proc.name`, `fd.name`, `container.id`) + priorité | Faux positifs nombreux : ajustez avec listes blanches et exceptions revues |
+> | **Détection comportementale** | Détecter une action anormale (shell, écriture dans `/etc`, connexion sortante, accès secrets) | Un attaquant patient imite les comportements normaux ; corrélez les signaux |
+> | **Immuabilité / intégrité** | Empêcher ou détecter les modifications (rootfs lecture seule, IMA, vérification d'intégrité) | L'immuabilité d'une image ne protège pas contre une écriture dans un volume |
+> | **Investigation forensique** | Collecte horodatée de preuves : snapshots, logs, traces, mémoire, réseau | Redémarrer ou supprimer un Pod peut détruire les preuves ; isolez d'abord |
+> | **Chaîne de custody** | Traçabilité des preuves (qui, quand, hash, stockage) | Une capture sans hash ni journal n'est pas une preuve fiable |
+> | **Isolation / quarantaine** | Retirer un Pod du service ou du réseau sans le détruire (cordon, taint, NetworkPolicy) | `kubectl delete pod` peut effacer l'état en mémoire utile à l'enquête |
+> | **Post-incident / leçons** | Correction, détection, tests de non-régression | Sans suivi, la même compromission revient par le même chemin |
+>
+> **Analogie de départ** : l'audit API est le registre des visites au guichet ; Falco est la caméra de surveillance dans les couloirs ; les logs applicatifs sont les journaux des occupants ; l'investigation est la scène de crime qu'il faut figer avant de nettoyer.
+>
+> **Réflexe des 3 premières minutes** : 1) qualifier et corréler (Pod, nœud, identité, heure) ; 2) préserver (logs, audit, snapshot, événements) ; 3) contenir sans détruire (isoler réseau/service) ; 4) seulement ensuite remédier. Chaque scénario du TP 6 applique ce réflexe.
 
 La sécurité runtime part d'une distinction : **prévenir** (empêcher une action dangereuse) et **détecter** (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.
 

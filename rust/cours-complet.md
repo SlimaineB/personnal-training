@@ -51,6 +51,36 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 Rust est un langage compilé, sans ramasse-miettes, dont l'ambition est de garantir la sûreté mémoire et des accès concurrents sans data races à la compilation. Pour un débutant, la difficulté principale n'est pas la syntaxe : c'est le **modèle de propriété** (`ownership`) et le **borrow checker**. Ce chapitre donne les bases pour écrire et lire des programmes simples. Le module 1 reprend ensuite l'ownership en profondeur ; le module 2 les traits et les erreurs ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance ; le module 6 `unsafe` et la FFI.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir ouvrir un terminal, se déplacer dans une arborescence et éditer un fichier ; comprendre ce qu'est une fonction, une variable, une condition et une boucle dans un autre langage. Aucune connaissance préalable de Rust n'est nécessaire, mais il faut accepter de lire les messages du compilateur avant d'exécuter le programme.
+
+Avant de taper le premier exemple, fixez ces mots :
+
+- **Compilation** : le code source est traduit en code machine natif par `rustc` avant l'exécution. Contrairement à Python, une erreur de type ou d'emprunt est détectée avant de lancer le binaire.
+- **Crate** : unité de compilation et de distribution Cargo : un binaire (`src/main.rs`) et/ou une bibliothèque (`src/lib.rs`) avec ses dépendances déclarées dans `Cargo.toml`.
+- **Cargo** : orchestrateur de projet (création, dépendances, compilation, tests, documentation). `rustc` compile un fichier ; `cargo` pilote un crate.
+- **Type** : nature d'une valeur (`i32`, `bool`, `String`, `&str`, `Vec<T>`) et ensemble d'opérations valides. En Rust, le type d'une variable est fixé à la compilation ; les conversions entre types numériques doivent être explicites.
+- **Mutabilité** : par défaut une variable est immuable ; `mut` autorise la réécriture. La mutabilité est une propriété déclarée dans le type, pas un détail d'implémentation.
+- **Ownership (propriété)** : chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est libérée automatiquement. Une affectation ou un passage par valeur peut **déplacer** cette responsabilité.
+- **Emprunt (borrow)** : référence temporaire à une valeur sans en prendre la propriété. `&T` lit ; `&mut T` modifie et est exclusif.
+- **`Option<T>` / `Result<T, E>`** : types qui rendent explicites l'absence (`Some`/`None`) et l'échec récupérable (`Ok`/`Err`). Ils remplacent les exceptions et les valeurs nulles implicites.
+- **Macro** : appel terminé par `!` (`println!`, `format!`, `vec!`) développé à la compilation. Ce n'est pas une fonction ordinaire : elle peut accepter un nombre variable d'arguments et vérifier le format.
+- **Édition** : version de la syntaxe et des règles du langage (2015, 2018, 2021, 2024), choisie dans `Cargo.toml`. Elle ne change pas le compilateur installé, seulement le dialecte du crate.
+- **Mode debug / release** : `cargo run` compile sans optimisation et active les vérifications de débordement ; `cargo build --release` optimise et désactive par défaut ces vérifications. Un programme peut donc se comporter différemment entre les deux.
+
+**Analogie** : un crate est une **cuisine de restaurant**. `Cargo.toml` est la recette et la liste des fournisseurs ; `Cargo.lock` fige les lots exacts livrés ; le compilateur est le chef qui vérifie chaque geste avant le service ; `cargo run` sert le plat en mode dégustation (debug), `cargo build --release` en mode production optimisé. L'ownership est la règle « un seul chef responsable d'un couteau à la fois » : on peut le prêter pour lire la recette (`&`) ou le confier pour couper (`&mut`), mais pas le confier à deux personnes en même temps.
+
+```text
+src/main.rs ──▶ rustc / cargo check ──▶ types + ownership + emprunts
+      │                                        │
+      │                                  erreurs avant exécution
+      ▼
+cargo build (debug ou --release) ──▶ binaire natif ──▶ exécution
+      │
+      └─▶ cargo test / clippy / fmt / doc (mêmes sources, autres contrôles)
+```
+
 ## R.1 Comment Rust s'exécute
 
 Un programme Rust est compilé en code machine natif. Le compilateur `rustc` transforme le code source en binaire ; Cargo orchestre la compilation, les dépendances, les tests et la documentation. Il n'y a pas de machine virtuelle ni de ramasse-miettes à l'exécution : la mémoire est libérée de façon déterministe, notamment quand une valeur qui possède une ressource sort de portée.
@@ -66,6 +96,16 @@ cargo build --release
 ```
 
 `cargo new` crée un dossier avec `Cargo.toml` et `src/main.rs`. `cargo run` compile puis exécute le binaire de développement. `cargo check` vérifie les types et les emprunts sans produire de binaire, ce qui est plus rapide pendant le développement. `cargo build --release` active les optimisations ; les temps d'exécution et les comportements de débordement d'entiers peuvent différer du mode debug.
+
+**Lecture pas à pas des commandes.** Chaque commande observe une étape différente du même cycle :
+
+1. `cargo new bonjour` : crée `bonjour/Cargo.toml`, `bonjour/src/main.rs` et initialise un dépôt Git par défaut. Attendu : un programme qui affiche `Hello, world!`. Piège : lancer `cargo new` dans un dossier déjà versionné peut imbriquer deux dépôts ; `--vcs none` l'évite.
+2. `cd bonjour` : les commandes suivantes doivent viser ce crate. Si vous voyez `could not find Cargo.toml`, vous n'êtes pas à la racine du projet.
+3. `cargo run` : compile en debug puis exécute `target/debug/bonjour`. Attendu : `Hello, world!`. Le premier build télécharge les dépendances éventuelles et crée `target/` ; ne le versionnez pas.
+4. `cargo check` : refait l'analyse de types sans écrire de binaire ; plus rapide après une petite modification. Il ne remplace pas un test à l'exécution : un programme peut compiler et paniquer sur ses données.
+5. `cargo build --release` : produit `target/release/bonjour`. Attendu : un binaire optimisé. Piège : les débordements d'entiers n'y sont plus détectés par défaut ; testez les cas limites en debug ou avec `checked_*`.
+
+**Déboguer** : lisez toujours le premier message `error[E....]` et sa ligne ; les erreurs suivantes sont souvent des conséquences. `cargo check --message-format=short` donne une vue compacte, et `cargo clippy` signale des motifs suspects avant l'exécution.
 
 Le fichier `src/main.rs` minimal ressemble à ceci :
 
@@ -100,6 +140,17 @@ fn main() {
     println!("{} {} {} {}", 7 / 2, 7 % 2, 2_i64.pow(10), 1_000_000);
 }
 ```
+
+**Lecture pas à pas du bloc.** Lisez chaque ligne comme une déclaration de contrat :
+
+1. `let x = 10;` : type `i32` inféré, variable immuable. Toute réaffectation `x = 11;` sera refusée (`cannot assign twice to immutable variable`).
+2. `let mut y = 20; y += 5;` : `mut` autorise la mutation ; `y` vaut `25`. Le type reste `i32`.
+3. `let x = x + 1;` : ce n'est pas une mutation de l'ancien `x` mais un **shadowing** : un nouveau `x` de type `i32` masque le précédent. L'ancien n'est plus accessible par ce nom ; le compilateur peut réutiliser son emplacement.
+4. `let flottant: f64 = 3.14;` : annotation explicite ; contrairement à Python, `3.14` n'est pas un `float` à précision arbitraire, c'est un `f64` IEEE-754. `let actif: bool = true;` et `let lettre: char = 'A';` montrent que `char` est un scalaire Unicode, pas une chaîne d'un octet.
+5. `println!("{x} {y} {flottant} {actif} {lettre}");` : formatage par capture de variables, vérifié à la compilation. Attendu : `11 25 3.14 true A`.
+6. `7 / 2` vaut `3` (division entière), `7 % 2` vaut `1`, `2_i64.pow(10)` vaut `1024` et `1_000_000` utilise `_` comme séparateur lisible. Piège : `7 / 2.0` ne compile pas sans conversion explicite (`7 as f64 / 2.0`) ; Rust n'a pas de promotion numérique implicite.
+
+> **Erreur de débutant** : écrire `let x: u8 = 300;` ou convertir avec `as` sans vérifier la plage. `u8` ne peut contenir que `0..=255` ; le littéral est refusé à la compilation, mais `300_i32 as u8` tronque silencieusement à `44`. Pour les entrées externes, préférez `u8::try_from(valeur)` et traitez l'erreur.
 
 Les types entiers courants sont `i8`, `i16`, `i32`, `i64`, `i128`, `isize` (signés) et `u8`, `u16`, `u32`, `u64`, `u128`, `usize` (non signés). `usize` sert aux indices et aux tailles de collections ; `isize` sert aux différences d'indices. Le type par défaut d'un entier littéral est `i32`. `f32` et `f64` sont les flottants, `bool` vaut `true` ou `false`, `char` est un scalaire Unicode (pas un octet). Les chaînes sont traitées plus loin : `&str` est une vue empruntée sur des UTF-8, `String` est une chaîne possédée et extensible.
 
@@ -625,6 +676,35 @@ Si vous débutez, pratiquez les exercices avant de passer au module 1 : la synta
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : avoir écrit un petit programme Rust (`let`, fonctions, `String`, `Vec`) et savoir ce qu'est une pile, un tas et une référence. Aucune connaissance préalable des lifetimes ni du borrow checker n'est nécessaire ; le module part du diagnostic du compilateur.
+
+Avant de lire les règles, fixez ces mots :
+
+- **Valeur / propriétaire** : une valeur est une donnée vivante ; son propriétaire est la variable ou le champ responsable de sa destruction. Un `String` possède son buffer sur le tas.
+- **Move (déplacement)** : transfert de la propriété d'une valeur à une autre variable ou à une fonction. L'ancienne variable devient inutilisable, même si les octets n'ont pas été copiés.
+- **`Copy` / `Clone`** : `Copy` autorise une copie implicite bit à bit (entiers, booléens, références partagées) ; `Clone` est une copie explicite qui peut allouer et doit rester visible dans le code.
+- **Drop / RAII** : à la fin d'une portée, Rust exécute le destructeur d'une valeur (`Drop`) puis détruit ses champs. C'est la base de la libération déterministe des fichiers, sockets et verrous.
+- **Emprunt partagé `&T`** : lecture sans transfert de propriété ; plusieurs emprunts partagés peuvent coexister.
+- **Emprunt mutable `&mut T`** : accès en lecture/écriture exclusif ; aucun autre emprunt ni usage du propriétaire n'est autorisé pendant sa durée de vie.
+- **Lifetime** : contrainte vérifiée à la compilation qui relie une référence à la donnée empruntée. Ce n'est pas une durée mesurée à l'exécution.
+- **Borrow checker / NLL** : analyse qui vérifie les emprunts et calcule leur fin à la dernière utilisation réelle (non-lexical lifetimes).
+- **Variance** : règle de sous-typage des lifetimes (`&'a T` covariant, `&'a mut T` invariant en `T`).
+- **Slice / pointeur épais** : `&str` et `&[T]` contiennent une adresse et une longueur ; ils empruntent une séquence sans la posséder.
+
+**Analogie** : un livre de bibliothèque a **un propriétaire unique** qui doit le rendre ou le détruire. On peut le prêter à plusieurs lecteurs (`&T`) ou le confier à un seul annotateur (`&mut T`), jamais les deux en même temps. Une lifetime est la date de retour inscrite sur le bon de prêt : elle borne la durée pendant laquelle le livre doit rester sur l'étagère.
+
+```text
+propriétaire unique ──move──▶ nouveau propriétaire ──fin de portée──▶ drop
+        │
+        ├── &T   : plusieurs lecteurs simultanés
+        └── &mut T : un seul écrivain, aucun autre accès
+
+buffer propriétaire  [----------------------------]
+emprunt &'a str         [--------------]  'a ≤ vie du buffer
+```
+
 L'**ownership** répond à une question simple : qui est responsable de libérer une ressource, et quand ? En Rust, chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est détruite automatiquement (RAII). Une affectation ou un passage par valeur **déplace** cette responsabilité : l'ancienne variable devient inutilisable, ce qui interdit la double libération et l'usage après libération. Les types `Copy` (entiers, booléens, références partagées) sont copiés bit à bit parce qu'ils ne possèdent aucune ressource ; pour les autres, `clone()` rend la copie explicite et visible dans le code.
 
 Un **emprunt** (`&T` ou `&mut T`) permet d'utiliser une valeur sans en prendre la propriété. La règle fondamentale est « soit plusieurs lecteurs, ou un seul écrivain, jamais les deux en même temps » : elle garantit l'absence de data races et autorise le compilateur à optimiser. Une **lifetime** n'est pas une durée à l'exécution : c'est une relation vérifiée à la compilation entre une référence et la donnée qu'elle emprunte. Le borrow checker refuse un code qui garderait une référence pendant qu'un autre accès la déplacerait ou la modifierait.
@@ -640,6 +720,12 @@ let s1 = String::from("hello");
 let s2 = s1;          // move : s1 n'est plus utilisable
 // println!("{s1}");  // erreur de compilation
 ```
+
+**Lecture pas à pas du bloc.** Trois lignes, trois contrats différents :
+
+1. `let s1 = String::from("hello");` alloue un buffer sur le tas et place dans `s1` un triplet `(pointeur, longueur, capacité)`. `s1` est le seul propriétaire du buffer.
+2. `let s2 = s1;` recopie ce triplet dans `s2`, puis marque `s1` comme **déplacé**. Aucun octet du texte n'est copié ; seule la responsabilité de libération change de main.
+3. `println!("{s1}");` serait refusé avec `E0382` car `s1` ne possède plus rien. Utiliser `&s1` pour lire, `s1.clone()` pour obtenir deux buffers indépendants, ou déplacer `s1` vers une fonction qui le rend ensuite.
 
 **Ce qui se passe réellement.** Un `String` n'est pas le buffer d'octets lui-même : c'est une structure de trois mots `(ptr, len, cap)` sur la pile (24 octets sur une cible 64 bits) qui décrit une allocation sur le tas. L'affectation `let s2 = s1;` recopie ce triplet, puis le compilateur marque `s1` comme déplacé : toute lecture ultérieure est refusée et le drop de `s1` est supprimé. Sans cette invalidation, les deux variables posséderaient le même buffer et le destructeur appellerait `free` deux fois. Le move ne déplace donc pas les octets : il déplace la responsabilité de libération. En C++, `std::move` laisse la source dans un état « valide mais non spécifié » et rien n'interdit de la lire ; Rust rend cet état inutilisable à la compilation, si bien qu'un objet déplacé ne peut pas être utilisé par erreur dans une branche conditionnelle.
 
@@ -657,6 +743,8 @@ error[E0382]: borrow of moved value: `s1`
 ```
 
 La lecture du diagnostic est instructive : `rustc` nomme la variable, le type qui rend le move obligatoire, le point exact du déplacement et le point d'utilisation fautif. Les corrections légitimes sont explicites : utiliser `&s1` si la fonction n'a besoin que de lire, `s1.clone()` si deux propriétaires indépendants sont réellement nécessaires, ou structurer le code pour que la valeur soit rendue par la fonction qui la consomme. Le réflexe « ajouter un `.clone()` pour faire taire l'erreur » masque souvent une question de conception : qui doit vraiment posséder cette donnée, et pour combien de temps ?
+
+> **Erreur de débutant** : ajouter `.clone()` à chaque erreur `E0382` ou `E0502` pour faire compiler le projet. Le code compile, mais chaque clone dans une boucle chaude transforme une question de propriété en copie mémoire et peut masquer un vrai partage (`Arc`) ou un simple emprunt (`&T`). Avant de cloner, écrivez en commentaire qui doit posséder la donnée et pendant combien de temps.
 
 **Un type ne peut pas être à la fois `Copy` et `Drop`.** `Copy` signifie que l'affectation duplique la valeur bit à bit ; si la valeur possédait une ressource, la copie créerait un second propriétaire du même buffer, donc une double libération. Le compilateur l'interdit par construction : `Copy` est un trait marqueur (vide) qui exige `Clone` mais dont le compilateur vérifie que tous les champs sont eux-mêmes `Copy`, et il refuse `Copy` sur un type qui implémente `Drop`. `Clone` est, lui, une méthode ordinaire que vous écrivez ou dérivez ; elle alloue et copie explicitement les ressources, ce qui rend le coût visible dans le code source. C'est pour cela qu'un `u64` est copié implicitement alors qu'un `String` doit être cloné ou emprunté : la copie d'un scalaire ne crée aucune propriété partagée.
 
@@ -717,6 +805,8 @@ Ce mécanisme explique une erreur fréquente : un type qui implémente `Drop` in
 **Propriété et API** : une fonction qui prend `String` consomme la valeur (ownership transféré) ; si elle doit seulement lire, elle prend `&str` ; si elle doit modifier, `&mut String` ; si elle doit posséder pour stocker, `String`. Le choix appartient à l'appelant : une API qui clone inutilement impose un coût ; une API qui prend tout par `&` peut compliquer la vie quand la valeur doit être stockée.
 
 **Choisir le type de paramètre est un contrat d'API.** `fn parse_schema(s: &str)` accepte un littéral, un `String` emprunté et une slice d'un buffer réseau sans exiger d'allocation ni de transfert de propriété ; c'est le choix par défaut pour la lecture. `fn normalize(s: String) -> String` prend la propriété parce qu'elle peut transformer le buffer sur place (par exemple `make_ascii_uppercase`) et rendre l'original sans copie supplémentaire ; l'appelant sait alors qu'il perd son `String`. `fn store(s: &str)` oblige à appeler `.to_owned()` à l'intérieur si la valeur doit être conservée, ce qui cache l'allocation à l'appelant et empêche de la réutiliser. Enfin, retourner `&str` depuis une fonction qui a construit un `String` local est impossible : la référence sortirait avant le buffer. La règle pratique est de refléter dans la signature ce que la fonction fait réellement des données — lire (`&str`), modifier (`&mut str`/`&mut String`), consommer (`String`), ou produire une vue empruntant une entrée (`&'a str`).
+
+> **En production / DevOps** : dans un service réseau, la signature de vos fonctions de parsing dicte le coût par requête. Un handler qui prend `&str` ou `&[u8]` évite des allocations par champ ; un type de configuration qui stocke ses valeurs possède des `String`. Les gardes `Drop` libèrent sockets et fichiers même en cas d'erreur, mais `mem::forget` ou `ManuallyDrop` peuvent fuir des descripteurs : réservez-les à une frontière FFI explicite et testée.
 
 ## 1.2 Emprunts et règles d'aliasing
 
@@ -827,6 +917,8 @@ impl<'a> Cursor<'a> {
 }
 ```
 
+**Lecture pas à pas de `Cursor`.** La déclaration `struct Cursor<'a>` dit que la structure emprunte un buffer qui doit vivre au moins aussi longtemps qu'elle. Dans `next`, `self.input.get(self.pos)?` emprunte seulement le champ `input` le temps de lire un octet ; le `?` retourne `None` si `pos` est hors bornes, sans panique. Ensuite `self.pos += 1` modifie un champ distinct : le compilateur accepte car `input` et `pos` sont deux emplacements séparés. Si `next` appelait `self.helper()` entre les deux, l'appel emprunterait tout `self` en mutable et le code serait refusé : copiez la valeur avant, ou passez les champs nécessaires à une fonction libre.
+
 Ici, `self.input` est lu de façon partagée et `self.pos` est modifié ; comme ce sont deux champs distincts, l'emprunt de `self.input` ne bloque pas l'écriture de `self.pos`. En revanche, si `next` appelait une méthode `fn helper(&mut self)` pendant que `self.input` est encore emprunté, le compilateur refuserait : l'appel emprunte **tout** `self` de manière mutable, et il ne peut pas prouver que `helper` ne touche pas à `input`. La solution est alors de borner l'emprunt à la valeur copiée, de passer explicitement les champs disjoints à une fonction libre, ou de restructurer les types pour que chaque méthode ne manipule qu'un sous-état. Cette distinction entre « emprunt par champ » et « emprunt de `self` entier » explique beaucoup de conflits qui paraissent absurdes de l'extérieur.
 
 **Sortir une valeur sans aliasing.** Pour remplacer le contenu d'un champ tout en le laissant valide, `std::mem::replace(&mut slot, new_value)` échange les deux valeurs et retourne l'ancienne, tandis que `Option::take(&mut self.field)` remplace un `Option<T>` par `None` et rend l'ancien `Some(v)`. Ces opérations déplacent proprement la propriété et évitent les `clone()` inutiles ou les indices intermédiaires. De la même manière, pour retirer un élément d'un `Vec` sans décaler toute la fin, `Vec::swap_remove` échange l'élément avec le dernier puis le dépile, ce qui modifie l'ordre mais reste en O(1) ; pour un parcours complet avec suppression, `retain` évite les conflits d'emprunt en encapsulant l'itération. Ces primitives sont la traduction directe des règles d'ownership dans la bibliothèque standard : elles ne contournent pas le borrow checker, elles expriment des opérations que le compilateur peut vérifier.
@@ -858,6 +950,8 @@ enum Token<'a> {
 }
 ```
 
+**Lecture pas à pas du TP.** Le paramètre `'a` sur `Token<'a>` signifie qu'un jeton ne vit jamais plus longtemps que le buffer qu'il emprunte. `Word(&'a str)` est une vue sans allocation : le texte du mot reste dans l'entrée. `Number(i64)` et `Other(char)` sont possédés/copiés car ils ne référencent pas le buffer. `Equals` et `Quote` sont des variantes sans données. Ensuite, `tokenize(input: &str) -> Result<Vec<Token<'_>>, LexError>` relie la lifetime de sortie à celle de `input` : appeler `tokenize` sur un `String` local puis essayer de conserver le `Vec` après la libération du `String` provoque une erreur de compilation, ce qui est exactement la garantie recherchée.
+
 **Étape 2**. Écrivez `fn tokenize(input: &str) -> Result<Vec<Token<'_>>, LexError>` qui parcourt les octets/caractères via `char_indices()` ou `u8` selon le besoin, découpe des slices `&str` sur les mots et nombres, et retourne des tokens qui empruntent `input`. Aucune allocation de chaîne par token (seulement le `Vec` de tokens). Gérez les erreurs (caractère invalide, chaîne non fermée, nombre trop grand) avec un type d'erreur qui emprunte éventuellement l'entrée (`&'a str` ou position).
 
 **Étape 3**. Écrivez un parseur `fn parse(tokens: &[Token<'_>]) -> Result<Request, ParseError>` qui produit une structure possédée (par exemple `Request { name: String, args: Vec<Value> }`) uniquement à la fin, ou qui garde des `Cow<'_, str>` pour éviter les copies. Expliquez pourquoi les lifetimes sont reliées à l'entrée, et ce qui se passe si vous essayez de retourner des tokens dans un `Vec` avant de libérer le buffer (le compilateur refuse : durée de vie insuffisante).
@@ -865,6 +959,8 @@ enum Token<'a> {
 **Étape 4**. Ajoutez des tests unitaires (cas nominal, échappements, chaînes vides, erreurs), puis un test avec `cargo miri test` si vous utilisez `unsafe` (dans ce TP, aucun `unsafe` n'est nécessaire : c'est le but). Mesurez le nombre d'allocations avec un allocateur de test ou `valgrind`/`heaptrack` avant/après une version qui clone les `String`.
 
 **Critères de réussite** : le lexer ne compile pas si on tente de retourner des références invalides ; les tokens n'allouent pas de chaînes ; les erreurs sont typées ; un benchmark simple montre la réduction d'allocations par rapport à une version naïve.
+
+> **À savoir expliquer** : savez dire pourquoi `Token<'a>` ne peut pas survivre au buffer d'entrée, comment `&mut self` autorise `Cursor::next` à modifier `pos` sans conflit, et pourquoi `clone()` ou `Rc<RefCell<_>>` ne sont pas les réponses par défaut à une erreur du borrow checker.
 
 ### Dépannage
 
@@ -923,6 +1019,31 @@ enum Token<'a> {
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir écrire une fonction générique simple, un `enum`, un `match` et manipuler `Option`/`Result` avec `?`. Les notions d'objet, d'héritage et de compilation séparée ne sont pas nécessaires ; elles servent seulement de point de comparaison.
+
+Avant d'écrire un trait, fixez ces mots :
+
+- **Trait** : contrat de comportements qu'un type peut implémenter. Le trait ne dit pas comment le type est représenté en mémoire.
+- **Générique / monomorphisation** : `fn f<T: Trait>(x: T)` produit une version spécialisée du code pour chaque type concret utilisé à la compilation.
+- **Dispatch statique** : appel résolu à la compilation (générique, `impl Trait`), donc inlining et pas d'indirection.
+- **Dispatch dynamique** : appel via `dyn Trait`, une **vtable** et un pointeur de fonction ; accepte des types hétérogènes au prix d'une indirection.
+- **Object safety** : ensemble de règles qui permettent d'utiliser un trait derrière `dyn Trait` (pas de méthode générique, pas de retour de `Self` par valeur, etc.).
+- **Type associé / paramètre générique** : un type associé est unique par implémentation (`Iterator::Item`) ; un paramètre générique permet plusieurs implémentations pour un même type cible (`From<T>`).
+- **Règle de l'orphelin (coherence)** : on ne peut implémenter un trait que si le trait ou le type est local à la crate. Un **newtype** local contourne proprement ce cas.
+- **`Result<T, E>` / `Option<T>`** : l'échec récupérable et l'absence sont visibles dans le type ; `panic!` est réservé aux invariants cassés.
+- **`From` / `TryFrom` / `?`** : `?` convertit l'erreur via `From` et retourne tôt ; `TryFrom` sert aux conversions faillibles.
+- **`thiserror` / `anyhow`** : `thiserror` génère des erreurs typées pour les bibliothèques ; `anyhow` convient aux binaires qui veulent une erreur effacée avec contexte. `Error::source()` conserve la cause technique.
+
+**Analogie** : un trait est un **menu de restaurant** (les plats qu'un fournisseur sait préparer), pas la recette interne. Le dispatch statique choisit un cuisinier connu à l'avance et peut préparer le plan de travail pour lui ; le dispatch dynamique appelle un traiteur via un numéro de téléphone (la vtable) : plus flexible, mais chaque appel compose un numéro. Un `enum` est un menu fermé : on sait à l'avance toutes les commandes possibles et le `match` vérifie qu'aucune n'est oubliée.
+
+```text
+générique T: Trait  ──compilation──▶  une fonction par type T  ──▶ appel direct
+Box<dyn Trait>      ──exécution───▶  pointeur données + vtable ──▶ appel indirect
+enum fermé          ──compilation──▶  discriminant + variantes ──▶ match exhaustif
+```
+
 Un **trait** est un contrat : il décrit des comportements qu'un type peut fournir, sans imposer sa représentation interne. Le **dispatch statique** (génériques, `impl Trait`) fait choisir l'implémentation à la compilation : le compilateur génère une version spécialisée du code (**monomorphisation**), ce qui permet l'inlining et des abstractions sans surcoût, au prix d'un code plus volumineux et de temps de compilation. Le **dispatch dynamique** (`dyn Trait`, pointeur de fonction) garde un seul code générique et accepte des types hétérogènes, mais ajoute un indirection et empêche certains inlinings. Les enums sont un troisième outil : quand l'ensemble des variantes est fermé, ils rendent les cas explicites et permettent au compilateur de vérifier l'exhaustivité.
 
 `Result<T, E>` et `Option<T>` expriment des états attendus dans le type : une absence ou une erreur n'est pas une exception cachée, elle est visible dans la signature et doit être traitée. `panic!` est réservé aux invariants cassés et aux bugs, pas aux erreurs prévisibles d'un service. À la frontière entre modules, il faut choisir une politique d'erreur cohérente : erreurs typées et stables pour les bibliothèques, contexte enrichi pour les applications (`thiserror`, `anyhow`), conversion via `From` pour éviter les correspondances répétitives.
@@ -943,6 +1064,8 @@ fn print_all<T: std::fmt::Display>(items: &[T]) {
     for x in items { println!("{x}"); }
 }
 ```
+
+**Lecture pas à pas du bloc.** `max<T: Ord>` impose à l'appelant un type totalement ordonné ; le corps utilise `>=`, qui vient du trait `Ord`, donc le compilateur vérifie le corps dès la définition. `print_all<T: Display>` accepte toute slice dont les éléments savent s'afficher ; `for x in items` itère sur des `&T` et `println!("{x}")` emprunte chaque élément. Pour `Vec<u32>`, le binaire contient une version de `max` et une version de `print_all` pour `u32` ; pour `Vec<String>`, une seconde version est générée. C'est visible avec `cargo bloat` ou `nm -C target/release/mon_binaire | grep max` : la spécialisation est réelle, pas seulement une abstraction de source.
 
 ### 2.1.1 Cohérence, règle de l'orphelin et implémentations génériques
 
@@ -1042,6 +1165,8 @@ fn load(path: &str) -> Result<Config, ConfigError> {
 
 **`?`** : convertit l'erreur via `From` et retourne tôt. Pour ajouter du contexte sans perdre la source, utilisez `map_err`, `with_context` (anyhow) ou des variantes dédiées (thiserror). Ne transformez pas toutes les erreurs en `String` trop tôt : vous perdez le typage et la possibilité de réagir (retry, distinguer « introuvable » d'« interdit »). À la frontière d'un service (HTTP, CLI), convertissez vers un message/code stable, journalisez la source complète côté serveur, et ne divulguez pas de détails sensibles au client.
 
+> **Erreur de débutant** : écrire `fn load() -> Result<Config, String>` ou utiliser `unwrap()` pour « aller plus vite ». Une `String` perd la possibilité de distinguer un fichier absent, un JSON invalide et une erreur de permission ; l'appelant ne peut plus décider de réessayer ou d'afficher un message adapté. De même, `unwrap()` sur une entrée utilisateur transforme un cas prévu en panique de service. Gardez un type d'erreur par domaine, ajoutez le contexte à la frontière, et réservez `expect("invariant: ...")` aux cas réellement impossibles.
+
 **Bonnes pratiques** : dériver `Debug` ; implémenter `Display` pour le message utilisateur ; implémenter `Error::source` pour les causes ; éviter les erreurs trop larges ; documenter les erreurs publiques ; utiliser `Result<T>` avec un alias si le type d'erreur est unique ; ne pas utiliser `unwrap()`/`expect()` dans du code de production sauf invariant démontré et documenté ; pour les tests, `unwrap()` est acceptable.
 
 **Chaîner cause et contexte.** `Display` s'adresse à l'utilisateur ou au log de haut niveau ; `Error::source()` expose la cause technique pour qui veut réagir ou diagnostiquer. Voici un exemple sans dépendance qui montre les trois pièces (`Display`, `Error::source`, `From` pour `?`) :
@@ -1103,9 +1228,13 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du bloc.** `lire_port` sépare la clé et la valeur avec `?` : l'absence de `=` devient `CleManquante`, puis `valeur.parse::<u16>()` produit un `ParseIntError` converti automatiquement par `impl From<ParseIntError>`. Pour `port=8080`, le résultat est `Ok(8080)`. Pour `port=70000`, `parse` échoue avant le test `port == 0` et `Display` affiche `port invalide (number too large to fit in target type)`, tandis que `source()` rend le `ParseIntError` disponible pour un log structuré. Le `while let` de `main` parcourt cette chaîne sans exposer les détails au client.
+
 L'intérêt de `source()` apparaît pour `port=70000` : le message de premier niveau reste lisible (`port invalide`) et la cause (`number too large to fit in target type`) reste disponible pour le log. Écraser l'erreur par un `String` trop tôt supprime cette chaîne ; remonter brut une erreur de bibliothèque expose des détails internes. Conservez le type dans les couches internes, ajoutez du contexte à la frontière, puis projetez à la sortie en journalisant la chaîne complète côté serveur : `anyhow::Context` pour un binaire, une enum comme ci-dessus pour une bibliothèque.
 
 **`From`/`TryFrom`** : `From<A> for B` doit être infaillible et préserver l'information ; `TryFrom` pour les conversions faillibles (validation, plage). `Into` vient avec `From` ; implémentez `From` quand c'est naturel, sinon `TryFrom`. Pour les newtypes (`struct Port(u16)`), un constructeur `Port::new(value) -> Result<Self, Error>` qui valide l'invariant, des getters, et `FromStr`/`Display` selon le besoin, rendent le type sûr.
+
+> **En production / DevOps** : dans une bibliothèque partagée, un `enum` d'erreurs documenté et stable vaut mieux qu'une `String` : les appelants peuvent distinguer `NotFound` d'`Invalid` et décider d'un retry ou d'un code HTTP. Dans un binaire, `anyhow::Context` ajoute le numéro de requête et l'étape concernée avant de journaliser la chaîne complète ; à la sortie HTTP/CLI, projetez vers un message générique et un code stable sans fuiter de secret ni de chemin interne. Les traits publics sont des contrats : ajouter une méthode sans valeur par défaut casse les implémentations externes.
 
 ## 2.4 TP 2 — Machine à états typée et CLI
 
@@ -1123,6 +1252,8 @@ enum Session {
 }
 ```
 
+**Lecture pas à pas du TP.** Chaque variante porte uniquement les données valides à cette étape : `Connected` connaît `id` mais pas `user`, `Ready` connaît les deux et les crédits. Une transition prend `self` par valeur, ce qui interdit d'oublier l'ancien état ou de continuer à l'utiliser après coup. Dans `authenticate`, vous ne matcherez que `Session::Connected { id }` ; les autres variantes produisent une `SessionError::EtatInvalide` sans faire `panic!`. L'approche typestate (`Session<Connecte>`) déplace la vérification vers le compilateur mais complique les collections hétérogènes et les messages d'erreur : choisissez-la pour un ordre critique, gardez l'enum pour un état piloté par des événements externes.
+
 Écrivez les fonctions de transition (`authenticate`, `prepare`, `consume`, `close`) qui prennent `self` par valeur et retournent `Result<Session, SessionError>`, en ne permettant les opérations que dans les états valides. Comparez avec une approche typestate où `Session<Ready>` et `Session<Connected>` sont des types distincts (marqueurs vides) : plus de vérifications à la compilation, API parfois plus lourde. Rédigez un court avis sur le compromis.
 
 **Étape 2**. Ajoutez des erreurs typées (`SessionError` avec variantes), implémentez `Display`/`Error` (thiserror ou manuel), et testez les transitions valides/invalides.
@@ -1132,6 +1263,8 @@ enum Session {
 **Étape 4**. Ajoutez des tests (unitaires et tests d'intégration avec `assert_cmd`/`trycmd` si disponible), vérifiez que les erreurs ne contiennent pas de secrets, et mesurez la taille du binaire avec/sans génériques (optionnel).
 
 **Critères de réussite** : les transitions invalides sont impossibles (ou refusées par le type), les erreurs sont typées et testées, le CLI gère les entrées invalides sans paniquer.
+
+> **À savoir expliquer** : pourquoi un générique peut accélérer un hot path mais grossir le binaire, pourquoi `Box<dyn Trait>` ne peut pas contenir une méthode générique, et pourquoi une bibliothèque doit exposer des erreurs typées plutôt qu'`anyhow`.
 
 ### Dépannage
 
@@ -1189,6 +1322,36 @@ enum Session {
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un thread, partager une donnée entre fonctions et écrire une boucle. Le module 1 (ownership) et le module 2 (traits, `Result`) sont utiles pour comprendre `Send`, `Sync` et les erreurs de panique.
+
+Avant de lancer plusieurs threads, fixez ces mots :
+
+- **Data race** : deux threads accèdent à la même donnée, au moins un écrit, sans synchronisation. Rust l'interdit en code sûr.
+- **Race condition** : le résultat dépend de l'ordre d'exécution, même avec des accès protégés. Rust ne l'interdit pas : c'est un problème de conception.
+- **`Send` / `Sync`** : `Send` autorise le transfert de propriété entre threads ; `Sync` autorise le partage de `&T` entre threads.
+- **Scoped thread** : `thread::scope` garantit que les threads sont joints avant la fin de la portée, ce qui permet d'emprunter des données locales.
+- **Canal / backpressure** : `mpsc` transfère des messages par propriété ; un canal **borné** (`sync_channel(n)`) bloque le producteur quand le buffer est plein et borne la mémoire.
+- **`Mutex` / `RwLock`** : `Mutex` protège une donnée par un accès exclusif ; `RwLock` autorise plusieurs lecteurs ou un écrivain. Le garde (`MutexGuard`) déverrouille au `Drop`.
+- **Empoisonnement (poisoning)** : après une panique sous verrou, `lock()` renvoie `Err(PoisonError)` car l'invariant protégé peut être incohérent.
+- **Atomique / `Ordering`** : opération indivisible sur un scalaire ; `Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst` contrôlent la visibilité des écritures entre threads.
+- **Happens-before** : relation qui garantit qu'une écriture est visible avant une lecture ; un couple `Release` → `Acquire` crée cette relation.
+- **Faux partage (false sharing)** : deux variables indépendantes dans la même ligne de cache sont modifiées par deux cœurs, ce qui provoque des invalidations coûteuses.
+- **Deadlock** : threads bloqués en attente circulaire de verrous ou de ressources.
+
+**Analogie** : un canal est un **convoyeur de colis** avec une capacité limitée ; quand la chaîne est pleine, le convoyeur ralentit (backpressure) au lieu d'empiler les colis jusqu'au plafond. Un `Mutex` est une **salle de réunion à clé unique** : une seule personne entre, et si elle trébuche (panique) en laissant un désordre, la clé suivante est marquée « à vérifier » (empoisonnement). Une opération `Release`/`Acquire` est un avis « j'ai fini d'écrire, tu peux lire » affiché après le dépôt des données, pas avant.
+
+```text
+producteur(s) ──send──▶ [ file bornée N ] ──recv──▶ consommateur(s)
+                              │ pleine
+                              ▼
+                         blocage / rejet : backpressure
+
+sans verrou :  données stables ──Release──▶ drapeau ──Acquire──▶ lecture sûre
+avec verrou :  lock() ──▶ section critique courte ──Drop──▶ unlock()
+```
+
 La concurrence en Rust repose sur une distinction entre **data race** (deux threads accèdent à la même donnée dont au moins un écrit, sans synchronisation) et **race condition** (le résultat dépend de l'ordre d'exécution, même avec des accès protégés). Rust interdit les data races en code sûr grâce aux traits `Send` (transférable entre threads) et `Sync` (partageable par référence entre threads), mais il ne peut pas interdire toutes les races logiques : un `Mutex` protège l'accès, pas la cohérence métier de la séquence d'opérations.
 
 Les outils correspondent à des modèles différents. Un **canal** transfère la propriété d'un message : il évite de partager un état mutable et rend le flux explicite. Un **Mutex** protège une section critique et bloque les autres threads ; un **RwLock** autorise plusieurs lecteurs ou un seul écrivain ; les **atomics** permettent des opérations sans verrou sur des types simples, avec des ordres mémoire (`Relaxed`, `Acquire`, `Release`, `SeqCst`) qui contrôlent la visibilité. Les verrous ne sont pas « lents » par nature : ce qui coûte, c'est la **contention**, les réveils et le temps passé sous verrou.
@@ -1224,6 +1387,8 @@ drop(tx);
 for msg in rx { println!("{msg:?}"); }
 ```
 
+**Lecture pas à pas du bloc.** `mpsc::channel()` crée un canal non borné et renvoie le producteur `tx` et le consommateur `rx`. Dans la boucle, `tx.clone()` crée un émetteur par thread ; chaque closure est `move`, donc elle possède son `tx` et le `id` copié. `drop(tx)` ferme l'émetteur original : quand le dernier clone est détruit par les threads, `for msg in rx` se termine au lieu d'attendre indéfiniment. Chaque message `(id, "done")` est déplacé dans le canal : le consommateur en devient propriétaire. Remplacez `channel()` par `sync_channel(2)` pour observer le producteur se bloquer dès que deux messages ne sont pas consommés.
+
 `std::sync::mpsc` est multi-producteur, mono-consommateur ; `channel` est non borné (risque de croissance mémoire), `sync_channel(n)` est borné (backpressure : `send` bloque quand le buffer est plein). Depuis Rust 1.67, `mpsc` est basé sur `crossbeam-channel` (performances améliorées). Pour des besoins avancés (MPMC, `select!`, timers, channels sans allocation), `crossbeam-channel`, `flume` ou `tokio::sync::mpsc` sont courants. Le dimensionnement est simple : si un producteur émet 100 000 messages/s de 1 Kio et que le consommateur n'en traite que 20 000/s, une file non bornée absorbe 80 000 messages/s, soit 80 Mio/s, et épuise 1 Gio en une douzaine de secondes. Bornée à 1 000 messages, elle plafonne à environ 1 Mio et le producteur est ralenti ou reçoit un refus (`try_send`). La backpressure n'accélère pas le consommateur : elle déplace la décision (ralentir, rejeter, alerter) dans le code applicatif plutôt que dans l'OOM killer.
 
 **Scoped threads** :
@@ -1235,6 +1400,8 @@ let sum: i32 = std::thread::scope(|s| {
     handles.into_iter().map(|h| h.join().unwrap()).sum()
 });
 ```
+
+**Lecture pas à pas du bloc.** `thread::scope` emprunte la pile locale : `data` n'a pas besoin d'être `'static` ni `Arc`. `data.chunks(2)` produit des vues `&[i32]` ; chaque closure `move` déplace la slice (deux mots) dans le thread, pas le vecteur. Les `handles` sont joints explicitement pour récupérer les sommes ; même sans `join`, `scope` refuserait de sortir avant la fin des threads et propagerait une panique non gérée. Le `unwrap()` sur `join()` est acceptable ici pour l'exemple, mais dans un serveur il faut convertir la panique en erreur supervisée.
 
 Les handles renvoyés par `scope` sont joints automatiquement à la fin de la portée (ou vous pouvez `join` explicitement pour récupérer les résultats/erreurs). Une panique dans un thread enfant est propagée par `join` (`Err`), mais ne tue pas les autres threads ; dans un serveur, gérez les paniques par tâche et prévoyez un redémarrage ou une supervision.
 
@@ -1284,7 +1451,11 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du bloc.** Les deux `Arc` sont clonés avant chaque `spawn` : le thread producteur et le thread consommateur possèdent chacun une part du compteur atomique, et le `Arc` original reste dans `main`. Le producteur écrit `42` avec `Relaxed` (l'atomicité suffit pour la valeur elle-même), puis publie le drapeau avec `Release`. Le consommateur tourne jusqu'à voir `true` avec `Acquire`, puis lit la valeur : le couple `Release`/`Acquire` garantit qu'il voit `42` et pas une valeur ancienne. `join()` attend les deux threads et propage une éventuelle panique ; le `assert_eq!` vérifie la propriété plutôt que de supposer que le test a « généralement » raison.
+
 Ici `Relaxed` suffit pour la donnée : l'atomicité garantit l'absence de valeur déchirée, et `Release`/`Acquire` ordonne les deux variables. Remplacer `Release` par `Relaxed` peut passer des millions de fois puis échouer sous charge ou sur une autre architecture. `SeqCst` fonctionne aussi mais impose un ordre total plus coûteux (`XCHG`/`MFENCE` sur x86) ; il n'est nécessaire que si plusieurs variables atomiques doivent être observées dans le même ordre par tous les threads. Règle pratique : `Relaxed` pour les statistiques indépendantes, `Acquire`/`Release` pour la publication et les drapeaux, `AcqRel` pour les lectures-modifications-écritures (`swap`, `fetch_add`), `SeqCst` seulement après preuve.
+
+> **Erreur de débutant** : mettre `SeqCst` partout « pour être sûr », ou au contraire `Relaxed` sur un drapeau de publication parce que « ça marche sur x86 ». Le premier choix masque la logique de synchronisation et paie un ordre global inutile ; le second produit un bug rare sur ARM ou sous charge. Écrivez dans un commentaire la relation happens-before visée, puis choisissez l'ordre le plus faible qui la garantit : `Relaxed` pour un compteur isolé, `Release`/`Acquire` pour publier une donnée, `AcqRel` pour un `fetch_*`.
 
 ### 3.3.2 Deadlock et diagnostic
 
@@ -1306,9 +1477,13 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 - **`SeqCst` partout** : coûteux et souvent inutile ; utilisez les ordres adaptés (Module 8 HFT).
 - **Empoisonnement** : après une panique sous verrou, l'invariant peut être cassé ; ne récupérez pas aveuglément.
 
+> **En production / DevOps** : dimensionnez d'abord la file et le nombre de workers, pas l'inverse. Un canal non borné entre un producteur réseau et un worker disque est une fuite mémoire programmée ; un canal borné transforme la surcharge en latence puis en refus contrôlé. Ne tenez jamais un verrou pendant un appel réseau ou une écriture disque : calculez hors verrou, puis publiez le résultat. En incident, un débit nul avec CPU faible oriente vers un deadlock ou une file pleine, pas vers un manque de CPU ; inspectez les stacks et `perf lock` avant d'ajouter des threads.
+
 ## 3.4 TP 3 — Pool de workers avec file bornée
 
 **Objectif** : implémenter un pool de N workers qui consomment des tâches d'une file bornée, avec arrêt propre, gestion des erreurs et mesure de débit/contention.
+
+**Lecture pas à pas du TP.** Commencez par le cas le plus simple : un `sync_channel(4)`, deux workers et dix tâches numérotées. Le producteur doit `drop(tx)` après la dernière tâche ; chaque worker boucle sur `rx.recv()` et s'arrête quand le canal est fermé. Vérifiez d'abord que le programme se termine sans `join` bloqué, puis remplacez la capacité par 1 et observez le producteur ralentir. Ensuite seulement ajoutez les métriques atomiques par worker et agrégez-les après `join` : vous devez pouvoir expliquer pourquoi un compteur global unique serait plus contentionné qu'un compteur par worker.
 
 **Étape 1**. Définissez un type `Job` (par exemple une closure `Box<dyn FnOnce() + Send + 'static>` ou une énumération de tâches) et un pool avec `sync_channel` (ou `crossbeam`/`flume`) borné. Le producteur envoie des tâches ; les workers les exécutent. Prévoyez un message d'arrêt ou un mécanisme de fermeture (`drop(tx)` + `join`) ; évitez les boucles infinies qui empêchent le `join`.
 
@@ -1319,6 +1494,8 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 **Étape 4**. Testez les cas limites : file pleine, workers qui paniquent (récupérer l'erreur, ne pas bloquer le pool), arrêt pendant que des tâches sont en cours, producteur qui disparaît (`drop(tx)`), tâche très longue. Ajoutez un test de stress avec `loom` si vous écrivez un algorithme concurrent sans verrou (optionnel).
 
 **Critères de réussite** : pas de deadlock, arrêt propre, backpressure effective, métriques cohérentes, et vous savez expliquer où se trouve la contention.
+
+> **À savoir expliquer** : pourquoi `Rc` n'est pas `Send`, pourquoi un canal borné stabilise la mémoire mais pas la vitesse du consommateur, comment un deadlock se produit sans erreur du compilateur, et pourquoi un `AtomicUsize` global peut être plus lent que plusieurs compteurs locaux.
 
 ### Dépannage
 
@@ -1377,6 +1554,36 @@ Les verrous ont un coût même sans contention : `Mutex` standard effectue un ap
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : comprendre les threads, `Send`/`Sync`, les canaux et `Result` (modules 2 et 3). Aucune expérience préalable de Tokio n'est nécessaire ; le module explique d'abord ce que fait `poll` avant de montrer `#[tokio::main]`.
+
+Avant d'écrire `async fn`, fixez ces mots :
+
+- **`Future`** : valeur paresseuse qui représente un calcul non terminé ; elle n'avance que lorsqu'on appelle `poll`.
+- **`poll` / `Poll`** : méthode qui fait avancer un futur d'un cran et retourne `Poll::Ready(valeur)` ou `Poll::Pending`.
+- **Waker** : mécanisme par lequel une ressource (socket, timer, canal) prévient le runtime qu'un futur en attente peut être repollé.
+- **Runtime** : exécuteur qui poll les tâches prêtes, fournit le réacteur d'I/O, les timers et un pool de threads bloquants (`Tokio`, `async-std`, `smol`).
+- **`async` / `.await`** : `async fn` compile en machine à états ; chaque `.await` est un point de suspension où le futur rend la main au runtime.
+- **`Pin` / `Unpin`** : `Pin` garantit qu'un futur auto-référent ne bouge plus en mémoire ; la plupart des types ordinaires sont `Unpin`.
+- **Tâche (`tokio::spawn`)** : unité indépendante confiée au runtime, qui exige `Send + 'static` et retourne un `JoinHandle`.
+- **`join!` / `JoinSet`** : `join!` poll plusieurs futurs sur la même tâche ; `JoinSet` supervise un ensemble borné de tâches et récupère leurs erreurs ou paniques.
+- **`spawn_blocking`** : déporte une opération bloquante vers un pool de threads dédié pour ne pas bloquer les workers async.
+- **Annulation coopérative** : annuler un futur revient à le `drop` ; les ressources sont libérées par `Drop`, mais une opération partielle doit être rendue idempotente ou nettoyée.
+- **Backpressure / budget** : canaux bornés, sémaphores et limites de concurrence bornent la mémoire ; une échéance globale borne la latence cumulée des appels.
+
+**Analogie** : un `Future` est une **recette en plusieurs étapes** posée sur un comptoir. Le runtime est le cuisinier qui lit une étape (`poll`) ; si un ingrédient manque (`Pending`), il pose un minuteur (le waker) et passe à une autre recette au lieu de rester planté devant le four. `spawn_blocking` envoie les tâches qui bloquent vraiment (décongélation, appel à un fournisseur) à un second cuisinier, pour que le comptoir async continue de servir.
+
+```text
+main ──spawn──▶ tâche A : poll ──Pending──▶ waker enregistré
+                   │                             │
+                   └─▶ tâche B : poll ──Ready    │ événement I/O/timer
+                                                 ▼
+              runtime ◀── réveil ───────────────┘
+                 │
+                 └─▶ repoll tâche A ──▶ Ready(résultat)
+```
+
 Un `Future` n'est pas une tâche qui tourne en arrière-plan : c'est une **machine à états** qui ne fait rien tant qu'on ne la poll pas. Le runtime (Tokio, async-std, smol, etc.) appelle `poll()` sur les futures prêts, et le future enregistre un **Waker** pour être réveillé lorsqu'une ressource (socket, timer, canal) devient prête. Cette coopération signifie qu'un future qui bloque le thread (calcul long, I/O bloquante, verrou tenu longtemps) empêche les autres tâches du même runtime d'avancer : il faut déléguer à `spawn_blocking` ou à un pool dédié.
 
 `async` décrit donc un **modèle d'exécution**, pas seulement une syntaxe. Le runtime fournit un ordonnanceur, des timers, des I/O non bloquantes et parfois plusieurs threads de travail ; spawner une tâche crée une unité indépendante que l'on peut annuler, attendre ou abandonner. L'**annulation** en Rust est coopérative et se produit quand un future est abandonné : toute opération partiellement commencée doit être conçue pour être interrompue sans laisser d'état incohérent (utiliser `select!` avec prudence, fermer les ressources dans `Drop`, éviter les effets de bord non idempotents).
@@ -1393,6 +1600,8 @@ pub trait Future {
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>;
 }
 ```
+
+**Lecture pas à pas du trait.** `type Output` est le type de la valeur produite quand le calcul se termine. `poll` prend `Pin<&mut Self>` car un futur peut contenir des références vers ses propres champs : il ne doit pas être déplacé après le premier appel. `cx` porte le `Waker` que le futur doit conserver s'il retourne `Pending`, afin qu'une I/O ou un timer puisse le réveiller. Un appel à `poll` ne bloque jamais : il retourne soit une valeur prête, soit la main avec l'engagement « préviens-moi quand ça pourra avancer ». C'est ce contrat qui permet à un seul thread de gérer des milliers de connexions.
 
 `Poll::Pending` signifie « pas prêt, réveille-moi quand ça peut avancer » ; le **waker** stocké dans `Context` permet au futur de notifier le runtime. `async fn` compile en une machine à états qui implémente `Future` ; chaque `.await` suspend le futur jusqu'à ce que le futur interne soit prêt. **Rien ne se passe tant que le futur n'est pas pollé** : un `async fn` appelé sans `.await` ou sans être confié à un runtime ne s'exécute pas (le compilateur émet un avertissement `unused_must_use`).
 
@@ -1411,6 +1620,8 @@ Le futur généré par un `async fn` est un `enum` implicite dont chaque variant
 La récursion `async` illustre une contrainte de taille : `async fn f(n: u64) { if n > 0 { f(n - 1).await; } }` ne compile pas (`recursion in an async fn requires boxing`), car le futur contiendrait un futur de même type, de taille infinie. Il faut une indirection (`Box::pin(f(n - 1)).await`) ou une boucle `while`. Le même phénomène explique pourquoi les futurs ne sont pas `Unpin` en général : ils peuvent contenir des références à leurs propres champs, et `Pin` garantit qu'ils ne bougeront plus une fois pollés. Reconnaître cette structure aide à comprendre les erreurs de taille, de `Pin` et la nécessité de `Box::pin` dans les API récursives ou les types effacés (`Pin<Box<dyn Future<Output = T> + Send>>`).
 
 Le runtime n'est pas un détail interchangeable : Tokio fournit un réacteur I/O basé sur `epoll`/`kqueue`/IOCP, des timers, un pool de threads de travail et un pool `spawn_blocking`. Un `async fn` qui appelle `std::fs::read` ou `std::thread::sleep` bloque le thread de travail, pas seulement la tâche : les autres tâches assignées à ce thread attendent. `spawn_blocking` déplace l'opération vers un thread dédié et retourne un `JoinHandle` asynchrone ; utilisez-le pour les fichiers bloquants, les bibliothèques C synchrones, les calculs longs ou les verrous standard tenus longtemps. À l'inverse, `tokio::sync::Mutex` est conçu pour être tenu à travers un `.await`, mais il est plus coûteux qu'un `std::sync::Mutex` ; n'utilisez un mutex async que si vous devez réellement garder le verrou pendant une attente asynchrone. Pour un calcul CPU long, `spawn_blocking` ou un pool Rayon dédié est préférable à une boucle qui appelle `yield_now().await` : le `yield` laisse le runtime respirer mais ne rend pas le calcul parallèle.
+
+> **Erreur de débutant** : appeler `std::thread::sleep`, `std::fs::read`, une requête HTTP bloquante ou un calcul de plusieurs centaines de millisecondes directement dans une `async fn`. Le runtime ne peut pas préempter ce code : tous les workers occupés restent bloqués et la latence des autres connexions explose. Utilisez `tokio::time::sleep`, les API Tokio pour l'I/O, `spawn_blocking` pour les bibliothèques synchrones et un pool CPU dédié pour les calculs longs. Vérifiez aussi qu'un futur n'est pas stocké sans être attendu : sans `.await` ni `spawn`, il ne s'exécute jamais.
 
 L'annulation est un autre point de conception : quand un `timeout` ou un `select!` abandonne une branche, le futur est simplement `drop`. Les destructeurs s'exécutent, mais une opération partielle (écriture commencée, transaction ouverte, fichier créé) peut rester dans un état intermédiaire. Un `TcpStream::read` annulé peut avoir consommé une partie des données ; un `write_all` annulé peut avoir écrit un préfixe. Pour les opérations critiques, préférez une tâche détachée avec un canal de résultat, une transaction idempotente, ou un protocole qui permet de reprendre. Les paniques dans une tâche `tokio::spawn` sont capturées dans le `JoinHandle` ; si vous ne l'attendez jamais, la panique peut passer inaperçue ou être seulement journalisée. Pour un serveur, surveillez les tâches, utilisez `JoinSet` pour attendre et collecter les erreurs, et prévoyez un arrêt propre sur SIGTERM : arrêter d'accepter, laisser un délai aux requêtes en cours, puis quitter.
 
@@ -1443,6 +1654,8 @@ async fn main() -> std::io::Result<()> {
     }
 }
 ```
+
+**Lecture pas à pas du serveur.** `#[tokio::main]` transforme `main` en fonction synchrone qui crée un runtime puis bloque sur le futur `async main`. `TcpListener::bind(...).await?` attend la liaison sans bloquer le thread ; l'opérateur `?` convertit une erreur d'I/O en retour propre. Dans la boucle, `accept().await` rend un `TcpStream` par client ; `tokio::spawn` déplace ce flux dans une tâche indépendante, qui exécute `handle`. Dans `handle`, `into_split()` sépare lecture et écriture pour permettre un `BufReader` sur la lecture ; `lines.next_line().await?` rend `None` à la fermeture du client et s'arrête. `timeout(...)` enveloppe `write_all` : si le client ne lit pas pendant deux secondes, le futur d'écriture est annulé et l'erreur est convertie en `TimedOut`. Ce code d'exemple n'a ni limite de lignes, ni sémaphore de connexions, ni arrêt propre : le TP 4 ajoute ces garde-fous.
 
 **Points clés** :
 
@@ -1482,9 +1695,13 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 
 **Tests** : Tokio fournit `#[tokio::test]`, `tokio::time::pause`/`advance` pour les timers (avec `test-util`), et `tokio::io::duplex` pour simuler un flux. Testez l'annulation, les timeouts, les messages partiels, les clients lents (backpressure) et l'arrêt. Les tests d'intégration peuvent lancer le serveur sur un port éphémère et utiliser un client.
 
+> **En production / DevOps** : un serveur async se juge sur trois courbes sous charge : mémoire par connexion, latence p99 et nombre de tâches en vol. Bornez toujours la taille d'une ligne/trame, le nombre de connexions et la profondeur des canaux ; sans cela, un client lent suffit à épuiser la RAM. À l'arrêt, passez la readiness à échec, cessez d'accepter, drainez les requêtes dans le budget puis quittez : un `SIGTERM` qui tue le processus au milieu d'une écriture laisse des états partiels.
+
 ## 4.4 TP 4 — Serveur TCP line-based avec limites
 
 **Objectif** : implémenter un serveur TCP qui lit des lignes, répond, et reste robuste face aux clients lents, aux lignes trop longues et aux arrêts.
+
+**Lecture pas à pas du TP.** Commencez par le cas nominal : un client envoie `ping\n`, le serveur répond `echo: ping\n` puis attend la ligne suivante. Ajoutez ensuite `read_until(b'\n')` avec un buffer plafonné à 4 Kio et vérifiez qu'une ligne de 1 Mio est rejetée sans que la RSS augmente durablement. Ajoutez un `Semaphore` avant de lancer la tâche de connexion : la 101e connexion doit attendre ou être refusée selon votre politique, pas créer une tâche de plus. Terminez par un test d'arrêt sous charge : le listener s'arrête, les requêtes en cours ont leur budget, puis le processus quitte avec un code propre.
 
 **Étape 1**. Implémentez le serveur avec Tokio : `TcpListener`, une tâche par connexion, `BufReader` avec `read_until(b'\n')` limité à 4 Ko, réponse `echo`, timeout de lecture (par exemple 30 s d'inactivité) et d'écriture (2 s). Comptez les connexions actives avec un `AtomicUsize` ou un `Semaphore` de 100 permits ; refusez ou attendez au-delà.
 
@@ -1495,6 +1712,8 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 **Étape 4**. Comparez une version avec canal non borné (tâches qui poussent vers un writer) et une version à canal borné : que se passe-t-il avec un client très lent ? Où est la backpressure ?
 
 **Critères de réussite** : pas de blocage du runtime, mémoire bornée, timeouts effectifs, arrêt propre, métriques cohérentes, tests couvrant les cas limites.
+
+> **À savoir expliquer** : pourquoi un `async fn` non attendu ne s'exécute pas, pourquoi une opération bloquante gèle les autres tâches du même worker, comment `timeout` annule un futur, et pourquoi un canal non borné peut faire exploser la mémoire malgré l'asynchrone.
 
 ### Dépannage
 
@@ -1553,6 +1772,35 @@ Pour des tests déterministes, `tokio::test` avec `start_paused = true` et `toki
 **Durée** : 4 h · **Prérequis** : Modules 1-4 · **TP associé** : TP 5.
 
 ## 5.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir utiliser `Vec`, `String`, références, itérateurs et `Result`. Comprendre `size_of` et la différence pile/tas aide, mais les ordres de grandeur sont rappelés dans le module.
+
+Avant d'optimiser, fixez ces mots :
+
+- **Layout** : taille, alignement et disposition des champs d'un type en mémoire. `repr(Rust)` peut réordonner ; `repr(C)` impose l'ordre pour la FFI.
+- **Pile / tas** : la pile stocke les valeurs de taille connue (dont le triplet d'un `Vec`) ; le tas contient les buffers alloués dynamiquement.
+- **Capacité / longueur** : `Vec` et `String` ont une longueur utile et une capacité réservée ; dépasser la capacité provoque une réallocation qui copie les éléments.
+- **Slice / `&str`** : vue empruntée composée d'un pointeur et d'une longueur, sans allocation ni propriété.
+- **`Box<T>`** : pointeur propriétaire vers une valeur sur le tas ; utile pour les types récursifs et les gros déplacements, mais chaque `Box` est une allocation.
+- **`Cow<'a, T>`** : emprunte tant qu'aucune modification n'est nécessaire, puis clone en possédé (`to_mut()`), utile dans les parseurs et normalisations conditionnelles.
+- **Itérateur paresseux** : chaîne d'adaptateurs (`map`, `filter`, `fold`) qui ne s'exécute qu'à la consommation ; `collect()` matérialise et alloue.
+- **Zéro-copie** : produire des vues (`&str`, `&[u8]`, indices) sur un buffer d'entrée plutôt que de nouvelles chaînes.
+- **Benchmark / `black_box`** : mesure reproductible avec warm-up, plusieurs essais et une barrière qui empêche le compilateur de supprimer le calcul.
+- **Profilage** : mesure du temps par fonction et des événements matériels (`perf stat`, `perf record`, flamegraph) ou des allocations (`heaptrack`, `valgrind`, compteur global).
+- **`no_std` / `unsafe`** : contexte sans bibliothèque standard (embarqué, noyau) et opérations dont le compilateur ne peut pas prouver les invariants ; chaque `unsafe` exige un contrat `SAFETY` et des tests ciblés.
+
+**Analogie** : un `Vec` est une **étagère extensible** : la longueur dit combien de livres sont rangés, la capacité combien de places sont construites. Quand les livres dépassent la capacité, on déménage toute l'étagère vers une plus grande et on recopie chaque livre. Réserver la bonne capacité évite les déménagements ; réserver 1 000 places pour dix livres immobilise de la place pour rien. Une slice est une **fiche de lecture** (adresse du premier livre + nombre de livres) qui ne possède pas les livres.
+
+```text
+pile                                      tas
+┌──────────────────────────────┐          ┌──────────────────────────┐
+│ String : ptr ────────────────┼─────────▶│ buffer UTF-8 (capacité)  │
+│          len | cap           │          │ [h e l l o ...          ]│
+└──────────────────────────────┘          └──────────────────────────┘
+&str : (ptr vers buffer, len) ──vue──────▶ même buffer, aucune copie
+```
 
 Comprendre la performance en Rust commence par le **layout mémoire** : un type possède une taille, un alignement et un ordre de champs qui déterminent les octets réellement déplacés. `Vec<T>` et `String` possèdent un buffer sur le tas et une capacité ; leur croissance réalloue et copie, donc réserver une capacité connue évite des mouvements inutiles. `Cow<'a, T>` représente une valeur empruntée ou possédée et permet de ne cloner que lorsqu'une modification est nécessaire ; les slices et `&str` sont des vues sans propriété, utiles pour éviter des copies.
 
@@ -1634,7 +1882,11 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du compteur.** `Compteur` implémente `GlobalAlloc` en déléguant à `System` : chaque `alloc` incrémente d'abord les deux compteurs atomiques avec `Relaxed`, puis appelle l'allocateur système. `#[global_allocator]` installe cette implémentation pour tout le binaire. Dans `main`, `let avant` capture le compteur juste avant la boucle ; `String::with_capacity(64)` réserve un buffer, puis `write!(sortie, "{i},")` utilise `std::fmt::Write` pour ajouter les nombres sans créer de `String` temporaire par itération. `apres - avant` doit rester petit (souvent zéro allocation dans la boucle) ; si vous remplacez `write!` par `format!`, le compteur augmente à chaque tour. Le `println!` final alloue lui-même après la mesure, ce qui ne fausse pas la différence.
+
 Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente réelle : il ignore les `mmap` directs, la fragmentation et les allocations faites par le système avant `main`, et il ajoute lui-même un coût atomique qui peut fausser un benchmark très court. Il est néanmoins excellent pour comparer deux versions d'un parseur (par exemple `Vec<String>` contre `Vec<&str>`), car il rend visible chaque `to_string()`, `format!` ou `collect()` dans une boucle. Pour un benchmark de temps, utilisez `std::hint::black_box` autour de l'entrée et du résultat, faites un warm-up, mesurez plusieurs itérations et comparez des médianes ; pour une mesure de mémoire, `heaptrack` ou `valgrind --tool=massif` donnent une vue des allocations et des pics. Rappelez-vous que le compilateur peut supprimer un calcul dont le résultat n'est pas utilisé : `black_box` empêche cette optimisation, mais ne remplace pas une charge réaliste.
+
+> **Erreur de débutant** : conclure « zéro-copie = plus rapide » ou « `with_capacity` = plus rapide » sans mesurer. Une version zéro-copie peut ajouter des branches, compliquer le code et perdre la vectorisation ; une capacité surestimée gaspille la mémoire et peut faire échouer une allocation. De même, un benchmark sans `black_box`, sans warm-up et sur une seule exécution mesure surtout le bruit. Écrivez d'abord la version naïve correcte, mesurez allocations et temps, puis ne gardez que les optimisations qui déplacent réellement le profil.
 
 ## 5.3 Systèmes : `no_std`, `mmap`, I/O, unsafe contrôlé
 
@@ -1651,9 +1903,13 @@ Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente
 
 Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure la moyenne masque les queues de latence ; en production, regardez médiane, p99 et p999, et évitez la *coordinated omission* (ne pas compter l'attente des requêtes non encore émises). Fixez la charge, la taille des données, les threads, le mode `--release`, faites un warm-up et plusieurs essais pour donner une dispersion. `criterion` fournit médianes et intervalles ; un harnais maison suffit avec `Instant`, `black_box` et plusieurs milliers d'itérations, à condition de ne pas chronométrer du code éliminé par le compilateur.
 
+> **En production / DevOps** : un service HFT se juge sur la latence de queue (p99/p999) et la stabilité de la mémoire, pas sur la moyenne d'un microbenchmark. Mesurez les allocations par requête et la RSS sous charge ; une baisse du temps CPU peut être annulée par une hausse des défauts de cache ou de la variabilité. Les options `target-cpu=native`, LTO et les allocations sur mesure augmentent le risque de build non reproductible : documentez-les dans la CI et fournissez un binaire par architecture.
+
 ## 5.4 TP 5 — Benchmark et réduction des allocations
 
 **Objectif** : partir d'une implémentation naïve d'un parseur/traitement (par exemple parser des lignes CSV en `Vec<String>`), la mesurer, puis réduire les allocations et le temps.
+
+**Lecture pas à pas du TP.** Gardez la sortie de la version naïve comme oracle : chaque optimisation doit produire exactement les mêmes lignes, y compris sur les lignes vides, les champs entre guillemets et les nombres invalides. Mesurez d'abord le nombre d'allocations par ligne et le temps total sur un fichier de taille réaliste ; remplacez ensuite `Vec<String>` par `Vec<&str>` ou un itérateur de champs empruntés, puis vérifiez que les allocations chutent et que la sortie reste identique. Ne passez à `unsafe` ou à un parseur manuel que si le profil montre que les bornes ou les conversions dominent, et prouvez-le par un test de propriété ou de fuzzing.
 
 **Étape 1 — Baseline**. Écrivez la version naïve : lit un fichier ou un buffer, découpe en `Vec<String>`/`Vec<Vec<String>>`, calcule une somme/filtre, écrit un résultat. Mesurez avec `criterion` (ou un harnais simple avec `Instant` et `black_box`) sur des entrées de tailles variées, et comptez les allocations avec un allocateur de test ou `heaptrack`. Notez le temps, la mémoire et le nombre d'allocations.
 
@@ -1664,6 +1920,8 @@ Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure l
 **Étape 4 — Robustesse**. Ajoutez des tests de propriété/fuzzing (`proptest`, `cargo-fuzz`) pour comparer la version optimisée à la version naïve sur des entrées aléatoires (mêmes résultats, y compris erreurs). Vérifiez qu'aucune optimisation n'a introduit de panique sur des entrées invalides.
 
 **Critères de réussite** : vous avez une mesure avant/après reproductible, une réduction documentée des allocations, aucune régression de correction (tests/fuzzing), et vous savez expliquer chaque optimisation.
+
+> **À savoir expliquer** : pourquoi un `Vec` réalloue et copie ses éléments, quand `Cow` évite une copie, pourquoi `black_box` est nécessaire dans un benchmark, et pourquoi Miri/sanitizers ne prouvent pas l'absence de tous les bugs.
 
 ### Dépannage
 
@@ -1721,6 +1979,38 @@ Pour les benchmarks, distinguez temps total et latence : un harnais qui mesure l
 
 ## 6.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : maîtriser ownership, emprunts, `Result`, `Box` et les bases de la compilation Rust (modules 1 à 5). Savoir lire une signature C et comprendre ce qu'est une ABI aide, mais les conventions essentielles sont rappelées.
+
+Avant d'écrire `unsafe`, fixez ces mots :
+
+- **Comportement indéfini (UB)** : situation où le programme n'a plus de sémantique garantie (accès hors bornes, lecture non initialisée, aliasing invalide, panique à travers une ABI C). Les symptômes peuvent apparaître très loin de la faute.
+- **Invariant de sûreté** : condition que le code sûr attend et que le code `unsafe` doit garantir (pointeur valide, aligné, initialisé, durée de vie suffisante, unicité d'emprunt).
+- **Bloc `unsafe`** : autorise une opération que le compilateur ne peut pas vérifier, sans désactiver le borrow checker ni le vérificateur de types.
+- **Pointeur brut / provenance** : `*const T` ou `*mut T` porte une adresse et l'allocation d'origine ; il peut être nul ou invalide et ne se déréférence que sous contrat.
+- **`MaybeUninit<T>`** : emplacement mémoire non initialisé ; on ne peut lire `T` qu'après l'avoir entièrement initialisé, surtout pour les types à niches.
+- **`ManuallyDrop<T>` / `mem::forget`** : empêchent le destructeur automatique ; utiles pour transférer la propriété à une API externe, dangereux si l'on oublie de libérer ou si l'on libère deux fois.
+- **`Pin` / `Unpin`** : `Pin` garantit qu'une valeur auto-référencée ne bouge plus ; `Unpin` indique qu'un type peut être déplacé sans casser ses références internes.
+- **ABI / `#[repr(C)]`** : convention d'appel et disposition des types à la frontière avec C. Les types Rust comme `String` ou `Vec` ne sont pas compatibles tels quels.
+- **`CString` / `CStr`** : chaîne C terminée par un octet nul ; `CString` possède, `CStr` emprunte une vue.
+- **Callback / `user_data`** : fonction `extern "C"` appelée par C, qui reçoit un pointeur opaque vers l'état Rust ; une panique ne doit jamais traverser la frontière.
+- **Miri / ASan / UBSan / fuzzing** : outils complémentaires pour détecter l'UB, les erreurs mémoire et les entrées malformées, sans garantir l'absence de tout bug.
+
+**Analogie** : `unsafe` est un **passage de douane**. Le compilateur contrôle tout ce qui circule dans la zone sûre, mais à la frontière vous signez une déclaration : « ce pointeur est aligné et vivant », « cette allocation appartient à C », « cette callback ne panique pas ». Le commentaire `// SAFETY:` est la déclaration douanière ; sans lui, le contrôleur ne peut pas savoir pourquoi l'opération est valide. La FFI ajoute une seconde frontière : les deux pays n'ont pas les mêmes règles de mémoire et de panique, donc chaque transfert de propriété doit être documenté.
+
+```text
+code sûr ──▶ API sûre (wrapper) ──▶ bloc unsafe + SAFETY ──▶ ABI C / données brutes
+                                     │
+                                     ├─ pointeur valide, aligné, vivant
+                                     ├─ initialisation et unicité prouvées
+                                     └─ panique rattrapée avant la frontière
+
+propriété à la frontière :
+Rust alloue  ──into_raw──▶ C utilise ──from_raw──▶ Rust libère
+C alloue     ──foo_new───▶ C utilise ──foo_free──▶ C libère
+```
+
 `unsafe` ne désactive pas les règles du langage : il autorise un bloc à réaliser des opérations que le compilateur ne peut pas vérifier, à condition que le programmeur garantisse un ensemble d'**invariants de sûreté**. Un bloc `unsafe` est donc un contrat local : quelles hypothèses doivent être vraies (pointeur non nul et aligné, donnée initialisée, absence d'aliasing, durée de vie valide, thread-safety) et qui en est responsable. Le commentaire de sécurité qui accompagne le bloc n'est pas une formalité : il documente le raisonnement que les outils automatiques ne peuvent pas faire.
 
 Les **pointeurs bruts** (`*const T`, `*mut T`) ne portent ni durée de vie ni garantie d'aliasing ; les convertir en références exige de prouver que l'objet est vivant, aligné, initialisé et qu'aucune référence incompatible n'existe. **`Pin`** répond à un problème précis : garantir qu'une valeur ne sera plus déplacée en mémoire, ce qui est nécessaire pour les futures auto-référents et certaines structures liées à des adresses stables. `ManuallyDrop` et `mem::forget` contrôlent la destruction mais peuvent fuir des ressources ; ils servent surtout à transférer une propriété à une API externe.
@@ -1748,6 +2038,8 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 ```
 
 **`transmute`** : change le type sans conversion ; à éviter presque toujours (tailles, niches, validité des énumérations, ordre des bits). Pour convertir des octets en type, utilisez `from_ne_bytes`/`from_le_bytes`, `bytemuck` (avec ses traits `Pod`/`Zeroable` vérifiés), ou des constructeurs explicites. `transmute` peut créer des valeurs invalides (par exemple un `bool` à 2, une référence nulle, un `enum` hors variante) → UB immédiat, même sans utilisation.
+
+> **Erreur de débutant** : utiliser `transmute` pour convertir `&[u8]` en structure, `usize` en pointeur ou `Vec<T>` en `Vec<U>` « pour éviter une copie ». Les tailles, l'alignement, la validité des bits et les niches ne sont pas vérifiés ; le compilateur peut déjà considérer la valeur comme invalide avant votre première lecture. Préférez `from_le_bytes`, `TryFrom`, `bytemuck` avec ses traits vérifiés, ou un constructeur explicite. De même, ne créez pas une référence `&T` vers une donnée non alignée ou non initialisée : utilisez un pointeur brut ou une slice d'octets.
 
 **`MaybeUninit<T>`** : pour les données non initialisées (FFI, buffers, `Vec::set_len` après écriture). Ne lisez jamais une `MaybeUninit` non initialisée (sauf en `&[u8]` de bytes via `assume_init_ref` de `[MaybeUninit<u8>]`), et assurez-vous que le type n'a pas de niche qui rendrait une valeur non initialisée invalide. `Vec::from_raw_parts`/`set_len` exigent que les éléments soient initialisés et que la capacité/allocateur correspondent exactement.
 
@@ -1780,6 +2072,8 @@ fn main() {
     assert_eq!(*boite, [1, 2, 3]);
 }
 ```
+
+**Lecture pas à pas du bloc.** Pour `MaybeUninit`, `MaybeUninit::<u32>::uninit()` réserve un emplacement sans valeur valide ; `brut.write(0xdead_beef)` initialise l'emplacement sans créer de référence. `assume_init()` est `unsafe` car il promet que les quatre octets sont désormais initialisés et valides pour `u32` ; l'assertion vérifie la valeur avant toute utilisation. Pour le `Box`, `Box::into_raw(boite)` transfère la propriété au pointeur brut sans libérer l'allocation. Entre `into_raw` et `from_raw`, personne d'autre ne doit créer de référence ni libérer le pointeur. `Box::from_raw(brut_ptr)` reprend exactement la même allocation et la même disposition, puis le `Box` la libère à la fin de `main`. Ne remplacez jamais `from_raw` par un `drop` manuel ou par `free` : ce serait une double libération ou un mauvais allocateur.
 
 `Box::into_raw` et `Box::from_raw` doivent toujours être appariés ; entre les deux, le pointeur est la seule propriété et l'allocation reste vivante même si la fonction retourne tôt. Pour `Vec`, `from_raw_parts(ptr, len, cap)` exige que `ptr` vienne de l'allocateur de `Vec`, que `len <= cap`, que les `len` premiers éléments soient initialisés et que `cap` corresponde à la capacité réelle ; `set_len` exige les mêmes conditions pour les nouveaux éléments. Une erreur sur ces invariants provoque UB, souvent bien après l'appel (au drop ou à la réallocation suivante). `ManuallyDrop` est l'outil symétrique quand on veut empêcher le destructeur de libérer ce qu'une API externe vient de prendre en charge.
 
@@ -1837,6 +2131,8 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du callback.** `extern "C" fn traiter` utilise l'ABI C et ne capture aucun environnement : C ne saurait pas quoi mettre dans une closure capturante. `user_data: *mut c_void` est le seul canal pour retrouver l'état Rust ; le commentaire `SAFETY` énonce que l'appelant garantit un `i32` vivant et non aliasé pendant l'appel. `catch_unwind(AssertUnwindSafe(...))` rattrape la panique provoquée par `valeur == 0` avant qu'elle ne traverse la frontière C. Les deux appels de `main` montrent le cas normal (`5`) et le cas d'erreur (`0`) : `accumulateur` reste à `5`, et aucune panique n'atteint l'appelant. Si `traiter` était appelé depuis plusieurs threads, `user_data` ne suffirait plus : il faudrait protéger l'état par un `Mutex` ou garantir l'appel sur un seul thread.
+
 Le callback est déclaré `extern "C"` et ne capture rien ; l'état vit dans `accumulateur`, que `main` garde vivant pendant les appels. Si `traiter` était appelé depuis un autre thread, il faudrait garantir l'absence de course sur `accumulateur` (par exemple via un `Mutex` ou en n'appelant que depuis le thread propriétaire). Enfin, la signature doit correspondre exactement à celle attendue par C (`c_int`, `size_t`, `c_void`), et les codes de retour doivent être documentés pour que C sache distinguer succès, erreur d'entrée et panique rattrapée.
 
 **Erreurs** : conventions C (code de retour, `errno`, pointeur d'erreur) ; ne perdez pas le contexte. `std::io::Error::last_os_error()` pour `errno` ; pour les bibliothèques, lisez la doc. Si une bibliothèque C appelle une callback qui panique, c'est votre responsabilité de rattraper.
@@ -1878,6 +2174,8 @@ rustc --edition=2021 src/main.rs -L . -l petit -o demo_ffi
 ./demo_ffi
 ```
 
+**Lecture pas à pas des commandes.** `gcc -O2 -fPIC -c petit.c -o petit.o` compile le C en objet position-independent sans le lier. `ar rcs libpetit.a petit.o` crée l'archive statique que l'éditeur de liens Rust pourra consommer. `rustc ... -L . -l petit` demande à Rust de chercher `libpetit.a` dans le répertoire courant et de lier la bibliothèque `petit` ; `#[link(name = "petit")]` dans le source porte la même information. `./demo_ffi` exécute le binaire et doit afficher `2 + 3 = 5`. Si le linker dit `cannot find -lpetit`, vérifiez le nom exact de l'archive et le `-L` ; si le symbole est introuvable, inspectez `nm libpetit.a` et la signature `extern "C"`.
+
 La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour ce cas précis : la fonction C ne manipule que des entiers par valeur (pas de pointeurs, pas de chaînes, pas de callbacks), la signature Rust correspond exactement à l'ABI C (`i32` ↔ `int32_t`), et aucune ressource n'est allouée ou libérée à travers la frontière. Dès que vous passez des pointeurs, des chaînes ou des callbacks, le contrat devient beaucoup plus délicat : il faut définir qui possède la mémoire, jusqu'à quand un pointeur reste valide, comment une erreur C est renvoyée et comment empêcher une panique Rust de traverser `extern "C"`. En pratique, exposez toujours une petite API Rust sûre au-dessus de la frontière et gardez les appels `unsafe` dans ce module ; pour un projet Cargo, `build.rs` avec la crate `cc` compile `petit.c`, `bindgen` génère les déclarations et `cargo test` exécute les tests d'intégration. Attention à la cible : sur 32 bits ou une architecture différente, `i32`/`int32_t` restent compatibles, mais `usize`, `long` ou les enums peuvent changer de taille ; utilisez `core::ffi::c_int`, `c_char`, `c_void` et vérifiez les tailles avec `std::mem::size_of`.
 
 **Outils** :
@@ -1890,6 +2188,10 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 **Sécurité** : la frontière FFI est une frontière de confiance. Validez les pointeurs, les tailles, les chaînes, les codes de retour ; ne faites pas confiance aux données venant de C (et inversement, C ne fait pas confiance à Rust). Utilisez des wrappers sûrs autour des fonctions `unsafe` (une API Rust qui expose des garanties) et concentrez l'`unsafe` dans un petit module testé.
 
 **Tests** : Miri ne peut pas exécuter les appels FFI/C ; utilisez ASan/UBSan (nightly `-Z sanitizer=address`/`undefined`), Valgrind, fuzzing à la frontière (entrées C et Rust), tests d'intégration avec la bibliothèque réelle et vérification des fuites (Valgrind/ASan/LSan). Testez les cas d'erreur, les pointeurs nuls, les tailles nulles, les chaînes invalides, les callbacks réentrants.
+
+> **En production / DevOps** : isolez l'`unsafe` dans une petite crate ou un module avec une API sûre, des commentaires `SAFETY` et une couverture Miri/sanitizers. Une mise à jour de bibliothèque C ou de bindings peut changer l'ABI, les tailles de types ou le comportement en cas d'erreur : épinglez la version, testez sur la cible réelle et gardez un test de fumée qui exerce la frontière. En CI, activez ASan/UBSan pour la FFI ; Miri ne voit pas le code C.
+
+> **À savoir expliquer** : la différence entre `unsafe` et « code non vérifié », pourquoi `transmute` peut créer une valeur invalide sans être utilisée, comment `Box::into_raw`/`from_raw` transfèrent la propriété, pourquoi une panique ne doit pas traverser `extern "C"`, et ce que `Pin` empêche exactement.
 
 ## 6.4 Vérifiez votre compréhension
 
@@ -1942,6 +2244,39 @@ La sortie attendue est `2 + 3 = 5`. Trois points rendent cet exemple sûr pour c
 **Durée** : 4 h · **Prérequis** : Modules 1-6.
 
 ## 7.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un projet Cargo, lire un `Cargo.toml` et lancer `cargo build`, `cargo test` et `cargo tree`. Les notions de CI, de conteneur et de variables d'environnement sont utiles pour la seconde moitié du module.
+
+Avant d'auditer un projet, fixez ces mots :
+
+- **Chaîne d'approvisionnement (supply chain)** : ensemble des dépendances, outils, scripts de build, registres et workflows qui produisent un artefact. Une faille dans un maillon compromet le binaire final.
+- **`Cargo.lock` / `--locked`** : le lockfile fige les versions exactes ; `--locked` échoue si Cargo devrait le modifier, ce qui garantit que la CI teste exactement les versions relues.
+- **Avis RustSec / `cargo audit`** : base de vulnérabilités connues dans les crates ; `audit` compare le lockfile aux avis, mais ne voit que ce qui est publié.
+- **`cargo deny`** : politique configurable (avis, licences, sources, versions multiples) dans `deny.toml`.
+- **Yank / typosquatting** : une version yankée n'est plus proposée aux nouvelles résolutions ; le typosquatting publie un nom proche d'un crate populaire.
+- **`build.rs` / proc-macro** : code exécuté pendant la compilation avec les droits de l'utilisateur ou du runner CI ; surface d'attaque majeure.
+- **Feature unification** : les features Cargo sont additives et fusionnées pour un même build ; une feature activée par une dépendance peut en activer une autre chez un voisin.
+- **`cargo vet` / `cargo crev`** : curation et attestations de revue humaine des versions de dépendances.
+- **SBOM / provenance** : inventaire des composants et preuve du commit/workflow ayant produit un artefact (SLSA, signatures Sigstore).
+- **Build reproductible** : mêmes entrées et mêmes options produisent les mêmes octets, vérifiable par comparaison de hashes.
+- **DoS / bombe de désérialisation** : entrée qui provoque une allocation, une récursion ou un temps de calcul disproportionné (longueur 32 bits, JSON profond, zip qui se décompresse 1000:1).
+- **Secret / `zeroize` / `secrecy`** : valeur sensible qui ne doit pas apparaître dans les logs, l'environnement, les core dumps ou les copies mémoire ; `zeroize` efface, `secrecy` masque `Debug` et restreint l'accès.
+- **AEAD / nonce** : chiffrement authentifié (AES-GCM, ChaCha20-Poly1305) ; un nonce ne doit jamais être réutilisé avec la même clé.
+
+**Analogie** : un projet Rust est une **cuisine de traiteur** qui livre des repas à des clients. Les crates sont les fournisseurs, `Cargo.lock` est le bon de commande exact, `build.rs` est un livreur qui entre dans la cuisine pendant la préparation, et le SBOM est la liste des lots servis. Une serrure sur la porte d'entrée ne sert à rien si un fournisseur compromis ajoute un ingrédient pendant la cuisson : il faut contrôler les fournisseurs, les livraisons et la traçabilité des plats sortis.
+
+```text
+développeur ──▶ Cargo.toml/Cargo.lock ──▶ registre / dépôt Git
+                                             │
+                                    build.rs + proc-macros
+                                             ▼
+CI (runner, secrets, cache) ──▶ compilation ──▶ binaire + SBOM + signature
+                                                   │
+                                                   ▼
+                                      déploiement (moindre privilège)
+```
 
 Une application Rust dépend de dizaines ou centaines de crates, chacune avec ses propres dépendances, scripts de build et macros procédurales. La **supply chain** ne se limite donc pas aux vulnérabilités connues : un crate peut être malveillant, un mainteneur peut être compromis, une version peut changer de comportement, et un `build.rs` ou une macro procédurale s'exécute pendant la compilation avec accès au système de fichiers et au réseau selon l'environnement. Le fichier `Cargo.lock` fixe les versions exactes ; encore faut-il l'auditer et le mettre à jour volontairement.
 
@@ -2003,6 +2338,8 @@ cargo tree -d
 cargo tree -i openssl-sys
 cargo metadata --format-version 1 --no-deps > metadata.json
 ```
+
+**Lecture pas à pas des commandes.** `cargo deny check advisories licenses bans sources` applique chaque section de `deny.toml` au graphe résolu : un avis non ignoré, une licence hors liste ou un registre inconnu fait échouer la commande. `cargo audit --deny warnings` fait de même pour RustSec seul et transforme les avertissements en code de sortie non nul pour la CI. `cargo tree -d` liste les crates présentes en plusieurs versions ; deux versions de `ring` ou `tokio` signifient deux copies à patcher. `cargo tree -i openssl-sys` répond à « qui tire cette dépendance ? » et permet de voir si c'est une dépendance de build, de dev ou de production. `cargo metadata` exporte le graphe et les manifestes pour un outil de SBOM. En cas d'échec, corrigez d'abord `Cargo.lock` ou la politique, puis relancez ; ne mettez pas un `ignore` sans justification datée.
 
 `cargo audit` et `cargo deny` lisent le graphe de dépendances résolu dans `Cargo.lock` ; ils ne voient pas les dépendances systèmes (OpenSSL, glibc, bibliothèques C liées), les outils de build, ni le code de votre propre projet. Un `cargo tree -i <crate>` permet de savoir pourquoi une dépendance vulnérable est présente et si elle est réellement compilée dans la cible de production ; une dépendance de développement exposée uniquement aux tests n'a pas le même risque qu'une dépendance runtime, mais elle reste une surface d'attaque pour la CI si un `build.rs` ou une proc-macro s'exécute. Enfin, les avis RustSec ont parfois des délais de publication et des faux positifs ; documentez les exceptions dans `deny.toml` avec une date de revue et un propriétaire, et ne laissez pas une liste d'`ignore` grossir sans contrôle.
 
@@ -2093,6 +2430,10 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas de l'extracteur.** `extraire_trame` commence par `buf.len() < 4` : sans en-tête complet, elle retourne `Ok(None)` pour demander plus d'octets, pas une erreur. Elle lit la longueur en big-endian avec `u32::from_be_bytes`, puis la compare à `MAX_TRAME` **avant** tout calcul de taille ou allocation. `checked_add` protège le calcul `4 + longueur` sur les plateformes 32 bits ; un dépassement devient `Incoherente`. Si le buffer ne contient pas encore toute la trame, elle retourne encore `Ok(None)` ; sinon elle renvoie une slice `&buf[4..fin]` qui emprunte le buffer validé. Les tests couvrent une trame valide, un en-tête partiel et une longueur maximale : dans ce dernier cas, aucune allocation n'a lieu.
+
+> **Erreur de débutant** : faire `vec![0u8; longueur]` ou `Vec::with_capacity(longueur)` juste après avoir lu un entier de longueur dans une requête. Un préfixe de quatre octets peut demander 4 Gio : l'allocation échoue et fait tomber le processus, ou pire, déclenche une pression mémoire qui tue les voisins. Vérifiez la longueur contre un maximum métier et le budget mémoire **avant** d'allouer, et lisez le corps en flux seulement une fois la trame complète et validée.
+
 Le test `annonce` montre que le rejet a lieu avant toute allocation : `longueur` n'est qu'un entier comparé à `MAX_TRAME`. Le `checked_add` protège la borne supérieure sur les architectures 32 bits où l'addition pourrait déborder malgré la limite. Dans un vrai adaptateur, le buffer d'entrée doit lui-même être borné (par exemple ne grandir que jusqu'à `4 + MAX_TRAME`) et le code ne doit pas allouer la charge utile tant que la trame n'est pas complète ; `BytesMut::split_to` permet ensuite de découper la trame validée sans recopier tout le buffer. Les autres frontières suivent le même principe : refuser les chemins absolus et `..` après normalisation ou via `openat2`, vérifier les redirections et les noms d'hôtes pour le SSRF, utiliser `try_into()` plutôt que `as` pour les conversions de tailles et de signes, et borner le nombre d'en-têtes, de champs et d'éléments imbriqués.
 
 ### 7.3.2 Secrets : fuites involontaires, effacement et rotation
@@ -2129,6 +2470,8 @@ fn main() {
     assert_eq!(jeton.exposer(), "jeton-de-test-123");
 }
 ```
+
+**Lecture pas à pas du type `Secret`.** Le tuple struct `Secret(String)` est privé : le code extérieur ne peut pas lire la chaîne directement. `new` copie la valeur dans un `String` possédé ; `exposer` est la seule porte de sortie explicite. L'implémentation manuelle de `Debug` affiche `Secret(<redacted>)` au lieu du contenu, donc un `#[derive(Debug)]` sur une structure de configuration qui contient un `Secret` ne fuit rien. Le test vérifie le contrat d'affichage et l'accès explicite ; il ne prétend pas effacer la mémoire. Pour l'effacement, ajoutez `zeroize` sur le buffer et limitez les copies (`to_string`, `format!`, logs) car chaque copie crée un nouveau secret à effacer.
 
 Le test vérifie que le `Debug` ne contient pas la valeur ; il ne prétend pas effacer la mémoire, ce que `zeroize` fait mieux au prix d'une dépendance et de contraintes sur les types. En exploitation, ajoutez la **rotation** et la moindre exposition : jetons courts, clés par usage, identifiant de clé dans les journaux plutôt que la clé, coffre ou KMS pour les clés de production, désactivation des core dumps pour les processus qui manipulent des secrets. En cas de fuite, la rotation et l'invalidation des sessions priment sur le nettoyage des logs déjà copiés.
 
@@ -2190,6 +2533,8 @@ jobs:
             deny.toml
 ```
 
+**Lecture pas à pas du workflow.** `actions/checkout` récupère le commit ; l'action toolchain installe Rust avec `rustfmt` et `clippy`. Les étapes `cargo fmt --check`, `clippy -D warnings`, `test --locked` et `build --release --locked` échouent au premier écart : le job ne publie rien. `cargo install cargo-audit cargo-deny --locked` installe les outils avec leurs propres dépendances figées ; mieux vaut idéalement les obtenir d'une image ou d'un artefact vérifié. `cargo audit` et `cargo deny check` bloquent sur les avis ou licences interdites. `upload-artifact` avec `if: always()` conserve les rapports même en cas d'échec. Ce workflow n'a ni permissions minimales explicites ni épinglage des actions par SHA : à ajouter pour un dépôt sensible.
+
 Ce workflow n'est pas une garantie : il exécute du code de dépendances et de `build.rs` dans le runner. Pour un projet sensible, séparez les jobs, limitez les permissions (`permissions: contents: read`), n'utilisez pas `pull_request_target` avec du code non fiable, épinglez les actions tierces par SHA plutôt que par tag, et ne mettez aucun secret dans les jobs de PR. Pour la publication d'un binaire, ajoutez une signature/attestation de provenance et vérifiez que l'artefact publié correspond au commit testé. Enfin, mettez à jour la toolchain et les dépendances de façon planifiée (Renovate/Dependabot) : un projet sans vulnérabilité aujourd'hui peut en avoir une demain via une dépendance transitive, et un audit ponctuel ne remplace pas une surveillance continue.
 
 ### 7.4.1 Reproductibilité, provenance et pièges du cache CI
@@ -2204,9 +2549,15 @@ Lorsqu'un avis touche une de vos dépendances, la première question n'est pas �
 
 Si un correctif n'est pas disponible, un `[patch]` ou la désactivation temporaire d'une feature peut réduire l'exposition, mais doit être daté et suivi comme une dette ; une exception dans `deny.toml` n'est pas une correction et doit porter une justification, un propriétaire et une date de réévaluation. Documentez la décision dans le rapport d'incident avec l'empreinte des artefacts déployés et la liste des environnements touchés. Enfin, vérifiez qu'aucune version yankée ou vulnérable ne reste dans les images ou binaires en circulation : le SBOM stocké avec chaque artefact permet de retrouver les déploiements concernés sans reconstruire l'historique à la main.
 
+> **En production / DevOps** : séparez les identités qui compilent, qui signent et qui déploient. Un runner de PR ne doit avoir aucun secret de publication ; un job de release doit être déclenché depuis une branche protégée et signer l'artefact avec une clé inaccessible aux builds de PR. Activez `overflow-checks = true`, des timeouts réseau, des limites de concurrence et des profils `panic = "abort"` ou supervisés selon que vous préférez un crash propre ou une reprise contenue. En incident supply chain, révoquez d'abord les jetons exposés puis remplacez la dépendance : mettre à jour le lockfile ne suffit pas si la CI a déjà été compromise.
+
 ## 7.5 TP associé — Audit complet (TP 6, Module 8)
 
 Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open source) : inventaire des dépendances, `cargo audit`/`deny`, revue des `unsafe`/FFI, analyse des entrées, secrets, build, CI, tests (fuzzing/Miri/sanitizers), performance. Le corrigé (annexe E) donne la grille et les points de contrôle.
+
+**Lecture pas à pas de l'audit.** Commencez par `cargo tree --depth 1` et le diff de `Cargo.lock` pour cartographier les dépendances directes et les changements récents. Lancez ensuite `cargo audit` puis `cargo deny check` et notez chaque échec avec sa cause (avis, licence, source). Ouvrez les `build.rs` et les proc-macros des crates qui touchent les entrées ou les secrets ; vérifiez le `.cargo/config.toml` pour un miroir inattendu. Passez au code : cherchez `unsafe`, `extern "C"`, `unwrap`, `expect`, indexations et conversions `as`, puis vérifiez les bornes de taille et les timeouts. Terminez par la CI et le déploiement : qui détient les secrets, quelles actions sont épinglées par SHA, l'artefact est-il signé et le SBOM conservé ? Classez chaque constat avec preuve, impact et correctif.
+
+> **À savoir expliquer** : pourquoi `cargo audit` ne voit pas un `build.rs` malveillant ni une faille logique, pourquoi `Cargo.lock` + `--locked` sont indispensables en CI, pourquoi une entrée de longueur 32 bits ne doit jamais dimensionner une allocation, et pourquoi un nonce réutilisé casse la confidentialité et l'authentification.
 
 ## 7.6 Vérifiez votre compréhension
 
@@ -2253,6 +2604,44 @@ Le TP 6 propose l'audit d'un projet Rust réel (le vôtre ou un projet open sour
 **Durée** : 5 h · **Prérequis** : Modules 1-7 · **TP associé** : TP 6.
 
 ## 8.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : avoir assimilé ownership, erreurs typées, concurrence, async et sécurisation de la chaîne de build (modules 1 à 7). Le module ne demande pas de connaître un framework web ou une base de données : il porte sur la conception d'un service ou d'un outil Rust.
+
+Avant de dessiner l'architecture, fixez ces mots :
+
+- **Domaine** : types et règles métier, sans I/O, sans runtime et sans format de transport. Il doit rester testable seul.
+- **Adaptateur** : couche qui traduit le réseau, le stockage, la CLI ou la FFI en types du domaine et inversement.
+- **Composition** : `main` ou binaire qui charge la configuration, construit les adaptateurs et câble le domaine.
+- **Frontière de confiance** : point où des données ou du code externe entrent dans le système (réseau, fichier, CLI, FFI, dépendance). C'est là que la validation et les limites sont obligatoires.
+- **Workspace / direction des dépendances** : ensemble de crates où `domaine` ne dépend de personne, `adaptateurs` dépend du domaine et `app` dépend des deux ; idéalement `#![forbid(unsafe_code)]` hors FFI.
+- **Typestate** : encodage d'une phase dans un paramètre de type (`Client<NonConnecte>`, `Client<Connecte>`) avec des marqueurs zéro taille (`PhantomData`) pour interdire les transitions invalides à la compilation.
+- **Taxonomie d'erreurs** : distinction entre erreur de domaine (4xx), erreur d'infrastructure (5xx/retry) et bug interne (500/alerte), avec messages externes sûrs et causes internes journalisées.
+- **Framing / partial read** : TCP est un flux d'octets ; il faut délimiter les messages (longueur, délimiteur) et gérer un en-tête ou un corps lu en plusieurs morceaux.
+- **Backpressure / Little** : files et sémaphores bornés ; `L = λ × W` donne le nombre moyen de requêtes en vol et aide à dimensionner la concurrence.
+- **Observabilité** : logs structurés, métriques peu cardinales, traces corrélées ; jamais de secrets dans les champs.
+- **SLO / budget d'erreur** : objectif de disponibilité ou de latence ; les alertes visent les symptômes et la consommation du budget, pas seulement le CPU.
+- **Tests différentiels / propriétés / fuzzing / Miri / Loom / mutation** : outils complémentaires ; chacun prouve une propriété différente et a un coût différent.
+
+**Analogie** : un service est un **aéroport**. Le domaine est le règlement de sécurité et les types de billets valides ; les adaptateurs sont les guichets (réseau, stockage, CLI) qui traduisent les demandes ; `main` est la tour de contrôle qui câble les services. Une frontière de confiance est le contrôle des passeports : on ne laisse pas entrer un bagage non contrôlé dans la zone sûre. La backpressure est le nombre limité de places dans la salle d'embarquement : au-delà, on ferme l'accès ou on fait attendre en amont plutôt que d'empiler les passagers sur la piste.
+
+```text
+                 ┌─────────────────────────────────────┐
+   réseau/CLI ──▶│ adaptateurs : framing, validation,   │
+   fichiers/FFI  │ stockage, TLS, traduction d'erreurs   │
+                 └───────────────┬─────────────────────┘
+                                 ▼
+                 ┌─────────────────────────────────────┐
+                 │ domaine : types, invariants, règles │
+                 │ erreurs typées, aucune I/O          │
+                 └───────────────┬─────────────────────┘
+                                 ▲
+                 ┌───────────────┴─────────────────────┐
+                 │ app/main : config, câblage, tâches,  │
+                 │ observabilité, arrêt propre          │
+                 └─────────────────────────────────────┘
+```
 
 Un projet Rust réel se conçoit par **frontières** : quels modules possèdent les données, quels types traversent les couches, où se trouvent les erreurs et comment les tâches communiquent. L'ownership influence l'architecture plus qu'en C++ ou en Java : un buffer réseau peut être prêté à un parseur zéro-copie, mais il faut décider qui le conserve pendant la durée de vie des vues qu'il produit. Les types et les erreurs doivent rendre les états invalides difficiles à représenter, pas seulement compiler.
 
@@ -2331,6 +2720,8 @@ fn main() {
 }
 ```
 
+**Lecture pas à pas du typestate.** `Client<Etat>` porte un paramètre de type qui n'apparaît que dans `PhantomData<Etat>` : à l'exécution, ce champ est de taille nulle. `Client::nouveau` n'est défini que pour `Client<NonConnecte>` et retourne ce type ; `authentifier(self, ...)` consomme le client non connecté et construit un `Client<Connecte>` en déplaçant `adresse` et en ajoutant le jeton. La méthode `envoyer` n'existe que sur `Client<Connecte>` : décommenter l'appel avant `authentifier` produit une erreur de méthode absente, pas une erreur d'exécution. Après `authentifier`, le premier `client` est déplacé et ne peut plus être utilisé. Ce motif garantit la séquence sans coût runtime, mais il complique les collections hétérogènes et les messages d'erreur : réservez-le aux protocoles où une transition hors séquence est critique.
+
 Ce motif est précieux pour un handshake, une transaction, un parseur ou une machine à états protocolaire où une transition hors séquence est un bug de sécurité. Ses coûts sont réels : les paramètres génériques envahissent les signatures et les messages d'erreur, on ne peut pas ranger des clients dans deux états dans un même `Vec` sans enum, et le dynamique (`dyn`) est difficile. Pour un état piloté par la configuration ou des entrées externes, un `enum` runtime avec validation au constructeur est plus simple et se teste plus facilement ; réservez le typestate aux invariants d'ordre critiques et exposez à la frontière un enum ou un constructeur validant.
 
 La taxonomie des erreurs mérite le même soin. Distinguez au minimum trois catégories, car leur traitement diffère :
@@ -2354,6 +2745,8 @@ Pour un parseur (protocole, CSV, logs, messages binaires), délimitez les couche
 **Buffer et framing** : pour le TCP, un flux n'est pas une suite de messages : il faut un framing (longueur préfixée, ligne, codec). Tokio `Framed` + `LengthDelimitedCodec` ou `LinesCodec` avec taille max, ou un parseur manuel avec buffer croissant borné. Gérez les messages partiels (attendre plus d'octets), les messages multiples dans un read, les tailles invalides (fermer, journaliser, limiter). Évitez de concaténer des `Vec<u8>` à chaque read ; utilisez un buffer circulaire ou `BytesMut` et découpez par `split_to`.
 
 **Zéro-copie vs simplicité** : commencez par une version claire, mesurez, puis introduisez les vues/Cow là où le profiling montre des allocations dominantes. Un parseur zéro-copie est plus difficile à faire correctement (durées de vie, échappements, erreurs) ; gardez des tests différentiels contre une version naïve et du fuzzing. Ne conservez jamais une `&str` vers un buffer réutilisé.
+
+> **Erreur de débutant** : appeler `BufReader::lines()` ou `read_until` sans limite de taille, ou stocker une `&str` produite par un parseur zéro-copie dans une structure qui survit au buffer. La première erreur transforme une ligne de 1 Gio en allocation fatale ; la seconde ne compile généralement pas, mais un contournement avec `unsafe` ou `transmute` créerait une référence pendante. Définissez toujours une taille maximale par trame et par buffer, rejetez tôt (`413` ou fermeture), et possédez (`String`, `Bytes`) dès que la donnée doit dépasser la durée de vie du buffer d'entrée.
 
 **Streaming et mémoire bornée** : traitez des fichiers/ensembles ligne par ligne ou par lots (`chunks`, `BufReader::lines` avec limite, itérateurs), évitez de charger tout en mémoire ; pour les traitements longs, fournissez une progression, un arrêt propre et des métriques. Pour les gros messages, fixez un budget et rejetez tôt (HTTP 413, code fermé) plutôt que d'allouer.
 
@@ -2416,6 +2809,8 @@ mod tests {
 }
 ```
 
+**Lecture pas à pas du parseur.** `Commande<'a>` ne possède aucune chaîne : `nom` et `valeur` sont des slices du buffer d'entrée. `ligne.trim_end_matches(...)` enlève d'abord `\r` et `\n` sans allouer, puis `split_once('=')` rend deux vues autour du premier séparateur ou `None`. Les validations (`nom` non vide, pas d'octet nul) retournent des erreurs statiques avant de construire la valeur ; le `?` propage l'absence de séparateur. Le test nominal vérifie que `\r\n` est bien retiré et que les champs restent empruntés à la chaîne de test, qui vit assez longtemps. En production, remplacez le `&'static str` par un enum d'erreurs et ajoutez la limite de taille de ligne dans l'adaptateur, pas dans ce parseur sans I/O.
+
 Exécutez et testez :
 
 ```bash
@@ -2449,6 +2844,8 @@ Un service lisible en incident expose trois signaux complémentaires : des **log
 
 La cardinalité des métriques est la principale cause d'explosion des coûts. Une métrique de latence étiquetée par route, statut et région peut avoir quelques milliers de séries, ce qui est gérable ; ajouter `user_id`, `request_id` ou une URL brute avec paramètres crée des millions de séries et fait échouer le stockage. Normalisez les routes (`/utilisateurs/{id}` plutôt que l'identifiant), bornez les valeurs des étiquettes et séparez les métriques des événements détaillés. Pour la latence, utilisez un histogramme avec des buckets adaptés à votre SLO (par exemple 5 ms à 2 s) et regardez p50, p99 et p999 ; la moyenne masque les queues. Un objectif de disponibilité à 99,9 % sur 30 jours autorise environ 43 minutes d'indisponibilité (0,001 × 43 200 minutes), et 99,95 % environ 21,6 minutes. Les alertes doivent viser les symptômes et la consommation du budget d'erreur (taux d'erreur et latence sur plusieurs fenêtres), pas seulement le CPU : un CPU élevé avec une latence normale peut être un service qui travaille bien, tandis qu'un CPU bas avec une latence qui explose signale un blocage, un verrou, une I/O ou une résolution DNS. Tracez les requêtes à un taux d'échantillonnage raisonnable (1 % en tête, conservation des erreurs en fin de chaîne si l'infrastructure le permet) et joignez l'identifiant de trace aux logs d'erreur : en incident, on veut relier la plainte utilisateur à une trace et à l'état d'une file, pas chercher dans des millions de lignes non corrélées. Journalisez aussi les paniques et les rejets de backpressure avec un compteur : ce sont souvent les premiers signes d'un problème de capacité.
 
+> **En production / DevOps** : avant la mise en production, vérifiez trois choses sur le service : une limite de connexions et de taille de message est active, l'arrêt propre draine les requêtes dans le budget Kubernetes, et les métriques exposent latence, erreurs, saturation et files sans étiquette à forte cardinalité. Testez un client lent, une trame géante et un `SIGTERM` sous charge ; ce sont les scénarios qui distinguent un service robuste d'une démonstration qui ne tient que le cas nominal. Placez les secrets dans un montage ou un coffre, jamais dans l'image, et gardez un SBOM et un artefact signé pour chaque release.
+
 ## 8.4 Tests, revue et audit
 
 **Pyramide** : tests unitaires du domaine et du parseur (cas normaux, limites, erreurs), tests d'intégration du serveur (port éphémère, client réel, timeouts, arrêt), tests de propriétés (`proptest`) pour les parseurs/encodeurs (aller-retour, invariants, pas de panique), fuzzing (`cargo-fuzz`) aux frontières binaires/réseau, Miri pour les modules `unsafe`, sanitizers pour la FFI, tests de charge pour la latence/backpressure. Tests déterministes : horloge/timers injectés (`tokio::time::pause`), pas de `sleep` arbitraire, pas de dépendance à l'ordre des tests. Couverture utile (pas un objectif absolu) et tests de régression pour chaque bug.
@@ -2465,6 +2862,8 @@ La cardinalité des métriques est la principale cause d'explosion des coûts. U
 
 Le corrigé du TP 6 (annexe E) fournit une grille de notation et un exemple de rapport.
 
+**Lecture pas à pas du TP 6.** Travaillez sur un projet assez petit pour être lu en entier, ou sur une seule frontière d'un gros projet (parseur réseau, module FFI, pipeline de dépendances). Écrivez d'abord une cartographie d'une page : types du domaine, adaptateurs, points d'entrée, secrets, dépendances directes et `build.rs`. Récoltez les preuves automatiques (`cargo tree`, `audit`, `deny`, tests, Clippy) dans un dossier daté, puis relisez manuellement les cinq zones à plus fort impact : validation des entrées, tailles et conversions, `unsafe`/FFI, secrets/logs, CI et permissions. Pour chaque constat, notez la ligne exacte, reproduisez le problème par un test ou une commande, estimez l'impact et proposez un correctif avec son effort. Terminez par un plan en deux vagues : quick wins sous une journée et refontes structurantes ; vérifiez chaque correctif par un test de régression.
+
 ### 8.4.1 Ce que chaque test prouve, et combien il coûte
 
 Les tests unitaires du domaine et du parseur sont la base : ils sont rapides, déterministes et locally ciblés, mais ils ne voient ni la configuration, ni le réseau, ni le comportement sous charge. Les tests d'intégration du serveur, sur un port éphémère (`127.0.0.1:0`), vérifient le câblage réel, les timeouts et l'arrêt ; ils sont plus lents et doivent rester peu nombreux. Les tests de propriétés explorent des entrées générées et réduisent automatiquement un contre-exemple, ce qui est excellent pour un parseur ou un encodeur, mais ils ne valent que par l'oracle : un test qui compare l'encodeur et le décodeur de la même implémentation peut passer alors que les deux partagent le même bug. Ajoutez une implémentation de référence naïve et un test différentiel pour les formats délicats.
@@ -2480,6 +2879,8 @@ Une revue utile commence par la question « qu'est-ce qui a changé dans les fro
 Côté dépendances, regardez le diff de `Cargo.lock`, l'arrivée d'un `build.rs` ou d'une proc-macro, l'activation d'une feature par défaut et toute modification de `.cargo/config.toml`. Une dépendance ajoutée pour économiser dix lignes de code peut valoir des centaines de milliers de lignes non auditées et un nouveau `build.rs` ; demandez pourquoi la bibliothèque standard ou une crate déjà présente ne suffit pas. Les signaux faibles dans le code applicatif méritent aussi une question : un `unwrap()` sur une valeur issue d'une entrée, un `clone()` ajouté dans une boucle chaude pour faire taire le borrow checker, un `#[allow(clippy::...)]` sans justification, un `let _ =` qui avale une erreur, un log qui ajoute un champ potentiellement sensible, une panique dans un callback FFI. Beaucoup de ces lignes compilent et passent les tests heureux ; elles ne se voient qu'en revue ou en incident.
 
 La taille de la revue compte : au-delà de quelques centaines de lignes, l'attention chute et les frontières se noient dans le bruit. Préférez des PR découpées par intention (types/domaine, adaptateur, tests, dépendances) et laissez l'outillage traiter le formatage, Clippy, l'audit et les tests pour concentrer la lecture humaine sur les invariants. Une revue de sécurité n'est pas une chasse aux fautes de style : elle doit pouvoir répondre à « quel est le pire scénario avec une entrée malveillante, un client lent ou une dépendance compromise, et où est la limite qui l'empêche ? ».
+
+> **À savoir expliquer** : pourquoi le domaine ne doit dépendre ni de Tokio ni du format de transport, pourquoi TCP exige un framing et des bornes, pourquoi un `Semaphore` et un canal borné limitent la mémoire, et pourquoi `cargo audit` + Clippy ne remplacent ni la revue des frontières ni le fuzzing.
 
 ## 8.5 Vérifiez votre compréhension
 

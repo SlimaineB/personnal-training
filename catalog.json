@@ -45,7 +45,7 @@
         "Performance",
         "Latence"
       ],
-      "summary": "Latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d'un chemin critique de trading.",
+      "summary": "Bases CPU indispensables, latence et déterminisme, microarchitecture, caches et cohérence, TLB et huge pages, NUMA, ordonnancement, politique CPU, BIOS, mesure et architecture d'un chemin critique de trading.",
       "stats": [
         "10 modules",
         "6 TP",
@@ -53,7 +53,7 @@
       ],
       "href": "hft-cpu/index.html",
       "full_href": "hft-cpu/cours-complet.html",
-      "search": "cpu & hft en pratique cpu & hft cours senior systèmes & performance cpu hft linux performance latence latence et déterminisme, microarchitecture, caches et cohérence, tlb et huge pages, numa, ordonnancement, politique cpu, bios, mesure et architecture d'un chemin critique de trading. cours avancé cpu pour le hft : latence, caches, tlb, numa, cgroups et politiques cpu, bios, mesure et conception d'un chemin critique. hft-cpu"
+      "search": "cpu & hft en pratique cpu & hft cours senior systèmes & performance cpu hft linux performance latence bases cpu indispensables, latence et déterminisme, microarchitecture, caches et cohérence, tlb et huge pages, numa, ordonnancement, politique cpu, bios, mesure et architecture d'un chemin critique de trading. cours avancé cpu pour le hft : latence, caches, tlb, numa, cgroups et politiques cpu, bios, mesure et conception d'un chemin critique. hft-cpu"
     },
     {
       "key": "low-latency-network",
@@ -125,7 +125,7 @@
         "OOM",
         "Performance"
       ],
-      "summary": "Modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.",
+      "summary": "Bases mémoire indispensables, modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, PSI, OOM killer, mémoire partagée, Kubernetes et isolation multi-tenant.",
       "stats": [
         "8 modules",
         "6 TP",
@@ -133,7 +133,7 @@
       ],
       "href": "memoire-cgroups/index.html",
       "full_href": "memoire-cgroups/cours-complet.html",
-      "search": "mémoire linux & cgroups en pratique mémoire & cgroups cours senior systèmes & performance linux cgroups kubernetes oom performance modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, psi, oom killer, mémoire partagée, kubernetes et isolation multi-tenant. cours avancé sur la mémoire linux et les cgroups v2 : page cache, mmap, allocateurs, limites, psi, oom, kubernetes et isolation. memoire-cgroups"
+      "search": "mémoire linux & cgroups en pratique mémoire & cgroups cours senior systèmes & performance linux cgroups kubernetes oom performance bases mémoire indispensables, modèle mémoire, page cache, allocateurs, cgroups v2, comptabilité et limites, pression et reclaim, psi, oom killer, mémoire partagée, kubernetes et isolation multi-tenant. cours avancé sur la mémoire linux et les cgroups v2 : page cache, mmap, allocateurs, limites, psi, oom, kubernetes et isolation. memoire-cgroups"
     },
     {
       "key": "linux-reseau",
@@ -292,7 +292,7 @@
         "DevOps",
         "Latence"
       ],
-      "summary": "Bases C et C++ moderne incluses, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/TLB/NUMA, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et DevOps d'exploitation.",
+      "summary": "Bases C et C++ moderne incluses, méthode de lecture du code, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/TLB/NUMA, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et DevOps d'exploitation.",
       "stats": [
         "10 modules",
         "6 TP",
@@ -300,7 +300,7 @@
       ],
       "href": "cpp-hft/index.html",
       "full_href": "cpp-hft/cours-complet.html",
-      "search": "c/c++ pour le hft en pratique c/c++ & hft cours débutant à avancé langages & ingénierie c c++ hft performance devops latence bases c et c++ moderne incluses, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/tlb/numa, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et devops d'exploitation. cours c et c++ orienté performance hft, avec préliminaires pour débutants : bases du langage, outillage et devops, layout mémoire, microarchitecture, caches, numa, concurrence, réseau, décodage, carnet, risque, mesure et architecture. cpp-hft"
+      "search": "c/c++ pour le hft en pratique c/c++ & hft cours débutant à avancé langages & ingénierie c c++ hft performance devops latence bases c et c++ moderne incluses, méthode de lecture du code, outillage et build reproductible, layout et zéro allocation, microarchitecture, caches/tlb/numa, concurrence et lock-free, réseau faible latence, décodage binaire, carnet, risque et devops d'exploitation. cours c et c++ orienté performance hft, avec préliminaires pour débutants : bases du langage, outillage et devops, layout mémoire, microarchitecture, caches, numa, concurrence, réseau, décodage, carnet, risque, mesure et architecture. cpp-hft"
     },
     {
       "key": "devsecops",

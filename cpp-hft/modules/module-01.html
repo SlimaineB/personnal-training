@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="#top">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -572,6 +588,7 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : bases C et C++ ou expérience équivalente · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<p><strong>Prérequis et vocabulaire.</strong> Ce module suppose que vous savez lire un programme C++ simple et le compiler avec <code>g++</code> (chapitres de bases). Avant de commencer, sachez ce que signifient : <em>unité de compilation</em> (un <code>.cpp</code> avec ses en-têtes inclus), <em>objet</em> (fichier <code>.o</code> produit par la compilation, avant liaison), <em>symbole</em> (nom de fonction ou de variable vu par l'éditeur de liens), <em>liaison interne/externe</em> (<code>static</code> vs symbole exporté), <em>ABI</em> (<em>Application Binary Interface</em> : convention d'appel, tailles, alignements et disposition des structures entre binaires), <em>en-tête</em> (<code>.h</code>/<code>.hpp</code>, déclarations), <em>bibliothèque statique</em> (<code>.a</code>, code copié dans le binaire) et <em>bibliothèque dynamique</em> (<code>.so</code>, chargée à l'exécution), <em>cible CMake</em> (une bibliothèque ou un exécutable avec ses propres options), <em>sanitizer</em> (instrumentation de détection de bugs mémoire/concurrence), <em>artefact</em> (binaire, paquet ou manifeste livrable) et <em>reproductibilité</em> (même source + même outil = même binaire). Le chapitre <strong>Lire du code C/C++</strong> donne la méthode de lecture ; ce module l'applique au <strong>build</strong> lui-même : lire un <code>CMakeLists.txt</code>, un log de compilation et un message de l'éditeur de liens.</p>
 <p>Un binaire HFT n'est pas seulement du code source : c'est le résultat d'une chaîne d'outils, d'options de compilation, d'une version de bibliothèques, d'un en-tête système, d'un éditeur de liens et de règles de déploiement. Deux builds du même commit peuvent différer en latence, en taille ou en sûreté si le compilateur, les flags, la libc ou les options de liaison changent. Le <strong>build reproductible</strong> consiste à rendre cette transformation déterministe et vérifiable : même source, même toolchain, même sortie.</p>
 <p>Les modes de défaillance sont classiques : un warning ignoré devient un débordement ; un sanitizer absent laisse passer une fuite ; une dépendance téléchargée sans vérification introduit du code arbitraire ; un binaire compilé avec <code>-march=native</code> ne démarre pas sur un autre CPU ; un benchmark exécuté sur un runner CI bruité produit des faux positifs. Le DevOps C/C++ consiste à automatiser les contrôles <strong>avant</strong> la production, à conserver la traçabilité des artefacts et à prévoir un retour arrière rapide.</p>
 <p>Le principe directeur : <strong>le build de production et le build de test doivent partager le même code et les mêmes définitions</strong>, mais pas les mêmes options de diagnostic. On compile souvent deux configurations : <code>Debug</code>/<code>ASan</code>/<code>UBSan</code> pour les tests, et <code>Release</code> avec <code>-O3 -DNDEBUG -flto</code> pour la performance. Chaque configuration est nommée, versionnée et archivée.</p>
@@ -601,7 +618,7 @@ add_executable(hft_demo src/main.cpp)
 target_link_libraries(hft_demo PRIVATE hft_core)
 target_compile_options(hft_demo PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    $&lt;$&lt;CONFIG:Release&gt;:-O3 -DNDEBUG -flto&gt;
+    $&lt;$&lt;CONFIG:Release&gt;:-O3;-DNDEBUG;-flto&gt;
 )
 if(HFT_ENABLE_SANITIZERS)
     target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
@@ -617,6 +634,18 @@ add_executable(hft_demo_tests tests/demo_test.cpp)
 target_link_libraries(hft_demo_tests PRIVATE hft_core)
 add_test(NAME demo COMMAND hft_demo_tests)
 </code></pre>
+<p><strong>Lecture guidée du <code>CMakeLists.txt</code>.</strong> Lisez un fichier CMake par blocs, du haut vers le bas :</p>
+<ul>
+<li><code>cmake_minimum_required(VERSION 3.24)</code> et <code>project(cpp_hft LANGUAGES CXX)</code> fixent la version minimale de CMake et déclarent un projet C++ seul ; <code>LANGUAGES CXX</code> évite de chercher un compilateur C inutile.</li>
+<li><code>set(CMAKE_CXX_STANDARD 20)</code> et <code>set(CMAKE_CXX_STANDARD_REQUIRED ON)</code> imposent C++20 ; <code>CMAKE_CXX_EXTENSIONS OFF</code> demande <code>-std=c++20</code> au lieu de <code>-std=gnu++20</code>, donc pas d'extensions GNU implicites.</li>
+<li><code>option(HFT_ENABLE_SANITIZERS "..." OFF)</code> crée une variable booléenne modifiable par <code>-DHFT_ENABLE_SANITIZERS=ON</code> ; sa valeur par défaut est sûre (désactivée).</li>
+<li><code>add_library(hft_core STATIC src/core.cpp)</code> crée une cible bibliothèque statique nommée <code>hft_core</code> ; <code>target_include_directories(hft_core PUBLIC include)</code> met <code>include/</code> dans les chemins d'inclusion des consommateurs de la cible (<code>PUBLIC</code>), pas seulement de ses propres sources (<code>PRIVATE</code>).</li>
+<li><code>add_executable(hft_demo src/main.cpp)</code> crée l'exécutable ; <code>target_link_libraries(hft_demo PRIVATE hft_core)</code> le lie à la bibliothèque (les en-têtes <code>PUBLIC</code> de <code>hft_core</code> deviennent visibles pour <code>main.cpp</code>). <code>PRIVATE</code> signifie que cette dépendance ne se propage pas aux cibles qui lieraient <code>hft_demo</code>.</li>
+<li><code>target_compile_options(hft_demo PRIVATE -Wall ...)</code> applique les avertissements à cette cible seulement. Le générateur d'expressions <code>$&lt;$&lt;CONFIG:Release&gt;:-O3;-DNDEBUG;-flto&gt;</code> ajoute ces trois options uniquement quand le type de build vaut <code>Release</code> ; les points-virgules séparent les options dans la liste CMake.</li>
+<li>Le bloc <code>if(HFT_ENABLE_SANITIZERS)</code> ajoute à la fois les options de <strong>compilation</strong> et de <strong>liaison</strong> (<code>target_link_options</code>) : oublier la liaison laisse des symboles <code>__asan_*</code> non résolus. ASan/UBSan forcent <code>-O1 -g -fno-omit-frame-pointer</code> pour des piles exploitables.</li>
+<li>Le bloc <code>if(HFT_ENABLE_TSAN)</code> fait de même avec <code>-fsanitize=thread</code> ; TSan et ASan ne se combinent pas dans un même binaire, d'où deux options distinctes.</li>
+<li><code>enable_testing()</code>, <code>add_executable(hft_demo_tests ...)</code>, <code>add_test(NAME demo COMMAND hft_demo_tests)</code> enregistrent le test auprès de CTest ; <code>ctest</code> le lance et renvoie un code non nul en cas d'échec.</li>
+</ul>
 <p>Commandes usuelles :</p>
 <pre><code class="language-text">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
@@ -624,6 +653,7 @@ ctest --test-dir build --output-on-failure
 cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHFT_ENABLE_SANITIZERS=ON
 cmake --build build-asan --parallel &amp;&amp; ctest --test-dir build-asan --output-on-failure
 </code></pre>
+<p><strong>Lecture des commandes.</strong> <code>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release</code> configure le projet depuis la source <code>.</code> vers un répertoire séparé <code>build/</code> avec le générateur Ninja et le type <code>Release</code> ; <code>cmake --build build --parallel</code> compile toutes les cibles en parallèle ; <code>ctest --test-dir build --output-on-failure</code> exécute les tests enregistrés et n'affiche la sortie d'un test que s'il échoue. Le second couple configure un répertoire distinct <code>build-asan</code> avec <code>Debug</code> et <code>HFT_ENABLE_SANITIZERS=ON</code> : garder des répertoires de build séparés évite qu'un cache CMake mélange deux jeux de flags. Ne réutilisez pas le même répertoire pour Release et ASan sans reconfigurer proprement.</p>
 <p>Ne mettez pas les flags de performance dans une variable globale non contrôlée. Utilisez des options de cible (<code>target_compile_options</code>), des <em>presets</em> CMake versionnés (<code>CMakePresets.json</code>) et un verrouillage des versions d'outils dans la CI (image conteneur ou toolchain épinglée).</p>
 <h2 id="12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</h2>
 <div class="table-wrap"><table>
@@ -694,6 +724,7 @@ cmake --build build-asan --parallel &amp;&amp; ctest --test-dir build-asan --out
 <li>inspectez les symboles avec <code>nm -C</code>, <code>objdump -T</code>, <code>ldd</code> et <code>readelf -d</code> ;</li>
 <li>activez <code>-Wl,--as-needed</code>, <code>-Wl,-z,relro,-z,now</code> et le cas échéant <code>-fstack-protector-strong</code> selon votre politique de sécurité, en mesurant le coût.</li>
 </ul>
+<p><strong>Lire les symboles et l'ABI.</strong> <code>nm -C build/hft_demo | head</code> liste les symboles du binaire ; <code>nm -C build/libhft_core.a</code> montre les objets de la bibliothèque statique. Un <code>T</code> signifie fonction définie dans le code, <code>U</code> un symbole référencé mais non défini dans cet objet (résolu par l'édition de liens), <code>D</code>/<code>B</code> des variables initialisées/non initialisées, <code>W</code> un symbole faible (souvent <code>inline</code>/template). Le suffixe <code>-C</code> démangle les noms C++ : sans lui, <code>hft::notionnel(std::uint32_t, long)</code> apparaît sous forme <code>_ZN3hft9notionnelEjl</code>. Pour un <code>extern "C"</code>, le nom reste <code>notionnel</code>. <code>ldd build/hft_demo</code> montre les bibliothèques dynamiques (<code>libstdc++</code>, <code>libc</code>, <code>libpthread</code>) et leurs chemins ; <code>readelf -d</code> détaille les dépendances, les rpaths et les flags (<code>BIND_NOW</code>, <code>RELRO</code>). <code>objdump -T</code> liste les symboles dynamiques attendus/fournis. En cas d'erreur de liaison, comparez le nom non résolu (<code>nm -u</code>) avec les définitions réellement compilées : un namespace, une signature (<code>const</code> sur un paramètre par valeur ne change rien au type, mais <code>const T&amp;</code> si) ou un <code>extern "C"</code> oublié suffit à créer deux symboles différents.</p>
 <p><strong>ABI et hot path</strong> : une fonction virtuelle, un appel via pointeur de fonction ou une bibliothèque dynamique peut empêcher l'inlining et ajouter une indirection. Gardez les frontières stables aux bords (réseau, stockage, plugins) et les composants chauds dans des unités compilées ensemble, avec LTO si les mesures le justifient.</p>
 <h2 id="14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</h2>
 <p>La chaîne minimale d'un projet C/C++ sérieux :</p>
@@ -745,6 +776,7 @@ jobs:
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }} --output-on-failure
 </code></pre>
+<p><strong>Lecture du pipeline YAML.</strong> <code>on: [push, pull_request]</code> déclenche le workflow sur les poussées et les PR ; <code>jobs.build-test</code> définit un job ; <code>matrix.preset: [release, asan]</code> crée deux exécutions parallèles, une par configuration, accessibles par <code>${{ matrix.preset }}</code> ; <code>steps</code> s'exécutent dans l'ordre. <code>actions/checkout@v4</code> récupère le dépôt, puis chaque <code>run:</code> lance une commande shell. En production, épinglez les actions par SHA (pas par tag mutable), utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication : un job de build non fiable ne doit pas pouvoir signer ou publier un artefact. <code>--preset</code> lit les configurations dans <code>CMakePresets.json</code> : versionnez ce fichier pour que la CI et le poste local compilent exactement pareil.</p>
 <p>Ce YAML est un squelette : en production, épinglez les actions par SHA, utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication.</p>
 <h2 id="16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité</h2>
 <p><strong>Objectif</strong> : créer un projet minimal <code>cpp-hft-lab</code> avec une bibliothèque <code>hft_core</code>, un exécutable de démonstration et des tests, puis le compiler dans deux configurations.</p>
@@ -782,7 +814,7 @@ jobs:
 <li>Version du compilateur et de la libc, flags de compilation, hash du commit, hash des dépendances, hash de l'artefact, recette de build et éventuellement SBOM et signature.</li>
 <li>Une branche ou une PR peut empoisonner le cache avec un artefact malveillant ou corrompu, réutilisé ensuite par une branche de confiance. Liez la clé de cache au commit/lockfile et isolez les caches en écriture.</li>
 </ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-c-passage-au-c-moderne.html"><small>Chapitre précédent</small>← Les bases de C++ — passage au C++ moderne</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Types, layout et zéro allocation →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="lire-du-code-c-c-m-thode-et-syntaxe.html"><small>Chapitre précédent</small>← Lire du code C/C++ — méthode et syntaxe</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — Types, layout et zéro allocation →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

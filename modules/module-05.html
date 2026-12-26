@@ -550,6 +550,103 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Module 4 · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 4, images/registres, hachage et signatures, format JSON/JSON-LD de base, CI/CD et déploiement Kubernetes. Savoir lire un manifeste et faire un <code>docker inspect</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chaîne d'approvisionnement (supply chain)</strong></td>
+<td>Ensemble des étapes et composants qui produisent un artefact : source, dépendances, build, registre, déploiement</td>
+<td>Une image signée peut contenir une dépendance compromise dès l'origine</td>
+</tr>
+<tr>
+<td><strong>SBOM</strong></td>
+<td>Inventaire machine-lisible des composants, versions, licences et relations (SPDX, CycloneDX)</td>
+<td>Un SBOM non corrélé à l'artefact déployé n'est pas une preuve ; il n'indique pas l'exploitabilité</td>
+</tr>
+<tr>
+<td><strong>SPDX / CycloneDX</strong></td>
+<td>Deux formats usuels de SBOM</td>
+<td>Formats riches mais hétérogènes : normalisez la génération et la conservation</td>
+</tr>
+<tr>
+<td><strong>VEX</strong></td>
+<td>Document décrivant le statut d'une vulnérabilité pour un produit : <code>not_affected</code>, <code>affected</code>, <code>fixed</code>, <code>under_investigation</code></td>
+<td>Un VEX est une affirmation justifiée et signée, pas une suppression silencieuse de CVE</td>
+</tr>
+<tr>
+<td><strong>Provenance</strong></td>
+<td>Description vérifiable de l'origine d'un artefact (source, builder, entrées, workflow)</td>
+<td>Un champ de métadonnées non signé n'est pas une provenance fiable</td>
+</tr>
+<tr>
+<td><strong>Attestation</strong></td>
+<td>Déclaration signée liant un artefact (souvent par digest) à une propriété ou un processus</td>
+<td>Vérifiez le digest, l'identité du signataire et le contenu de l'attestation</td>
+</tr>
+<tr>
+<td><strong>SLSA</strong></td>
+<td>Niveaux de garantie sur l'intégrité du build et la provenance</td>
+<td>SLSA ne garantit pas que le code est sûr, seulement comment il a été produit</td>
+</tr>
+<tr>
+<td><strong>in-toto</strong></td>
+<td>Cadre et format d'attestations de chaîne de build</td>
+<td>Les étapes doivent être définies et vérifiées de bout en bout</td>
+</tr>
+<tr>
+<td><strong>Sigstore / Cosign</strong></td>
+<td>Signature et vérification d'artefacts OCI, souvent keyless via Fulcio et Rekor</td>
+<td>Une signature vérifie l'identité et l'intégrité, pas l'absence de malware</td>
+</tr>
+<tr>
+<td><strong>Fulcio / Rekor</strong></td>
+<td>Autorité de certification éphémère liée à OIDC / journal de transparence</td>
+<td>Certificat court : vérifiez l'identité OIDC, l'émetteur et l'époque de signature</td>
+</tr>
+<tr>
+<td><strong>Keyless signing</strong></td>
+<td>Signature avec certificat éphémère issu d'une identité OIDC, preuve publiée dans Rekor</td>
+<td>Ne confondez pas « signature présente » et « signée par le bon workflow »</td>
+</tr>
+<tr>
+<td><strong>Digest vs tag</strong></td>
+<td>Le digest identifie le contenu ; le tag est une étiquette mutable</td>
+<td>Déployer par tag laisse une fenêtre de substitution</td>
+</tr>
+<tr>
+<td><strong>Registre de confiance</strong></td>
+<td>Registre autorisé, authentifié, avec immutabilité, scan et rétention</td>
+<td>Un miroir interne ou un cache non maîtrisé peut réintroduire un artefact</td>
+</tr>
+<tr>
+<td><strong>Admission</strong></td>
+<td>Politique qui vérifie signature, provenance, registre et digest avant exécution</td>
+<td>Une vérification faite seulement en CI peut être contournée par un déploiement direct</td>
+</tr>
+<tr>
+<td><strong>Révocation</strong></td>
+<td>Retirer la confiance à un artefact, une identité ou une signature</td>
+<td>Sans liste de révocation/rotation, un artefact compromis reste accepté</td>
+</tr>
+<tr>
+<td><strong>Confusion de dépendances</strong></td>
+<td>Un nom interne résolu depuis un registre public</td>
+<td>Vérifiez registre, scope, mainteneur et lockfile</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : un colis scellé (digest) accompagné d'une liste de contenu (SBOM), d'un bordereau de fabrication signé (provenance/attestation) et d'un sceau d'identité (signature). Le VEX est la notice « ce défaut ne concerne pas ce modèle, voici pourquoi ». Le registre est le bureau de poste ; l'admission est le contrôle à la porte de l'usine.</p>
+<p><strong>Chaîne de vérification pas à pas</strong> : 1) l'artefact est-il identifié par digest ? 2) le SBOM correspond-il à ce digest ? 3) la provenance cite-t-il le bon dépôt, commit, workflow et builder ? 4) l'attestation est-elle signée par l'identité attendue ? 5) le registre est-il autorisé et le tag immuable ? 6) l'admission vérifie-t-elle tout cela à chaque déploiement ? 7) comment révoque-t-on un artefact compromis ?</p>
+</blockquote>
 <p>La <strong>supply chain</strong> logicielle est l'ensemble des composants et des étapes qui produisent un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. Une <strong>SBOM</strong> (<em>Software Bill of Materials</em>) est l'inventaire des composants d'un artefact, avec leurs versions et leurs relations ; elle permet de savoir si une nouvelle vulnérabilité concerne un produit, mais elle ne dit pas si cette vulnérabilité est exploitable dans votre contexte. Le <strong>VEX</strong> documente précisément le statut d'une vulnérabilité (affectée, non affectée, sous analyse) et les justifications.</p>
 <p>La <strong>provenance</strong> (SLSA, in-toto) décrit comment un artefact a été construit : dépôt, commit, workflow, builder, entrées et sorties. Une <strong>signature</strong> (Sigstore/cosign) lie un artefact à une identité et à un contenu ; un journal de transparence permet de vérifier la publication. Le <strong>digest</strong> (hash) identifie le contenu exact, contrairement à un tag mutable. La confiance doit être une décision explicite : quels registres sont autorisés, quelles identités peuvent signer, quelles politiques d'admission vérifient signatures et provenance, et comment révoquer un artefact compromis.</p>
 <p>Les attaques de chaîne d'approvisionnement exploitent la confiance dans les noms et les canaux : confusion de dépendances, typosquatting, mainteneurs compromis, actions réécrites, images de base piégées. La défense combine curation, épinglage, vérification, isolation des builds, moindre privilège et capacité de réponse. Le module montre comment construire une politique de confiance et l'appliquer jusqu'au déploiement.</p>

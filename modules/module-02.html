@@ -551,6 +551,98 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : Module 1 · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : module 1, notions de chiffrement asymétrique et de signature, HTTP et TLS, OAuth/OIDC de base, Git et CI. Savoir lire un JWT décodé (<code>header.payload.signature</code>) sans le considérer comme chiffré.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identité</strong></td>
+<td>Entité authentifiable : humain, job CI, Pod, agent, service</td>
+<td>Une identité partagée rend l'audit et la révocation impossibles</td>
+</tr>
+<tr>
+<td><strong>Authentification / autorisation</strong></td>
+<td>Prouver qui parle / décider ce qu'il peut faire</td>
+<td>Un token valide n'implique pas tous les droits ; l'Autorisation doit être explicite</td>
+</tr>
+<tr>
+<td><strong>Secret</strong></td>
+<td>Donnée qui prouve une identité ou donne accès : mot de passe, clé, token, certificat</td>
+<td>Un secret statique a une longue durée de vie et fuit souvent dans les logs</td>
+</tr>
+<tr>
+<td><strong>Secret zéro / bootstrap</strong></td>
+<td>Premier secret permettant d'en obtenir d'autres (ou de s'authentifier au coffre)</td>
+<td>C'est le point unique de confiance : réduisez-le, protégez-le, rotationnez-le</td>
+</tr>
+<tr>
+<td><strong>OIDC</strong></td>
+<td>Couche d'identité sur OAuth 2.0 ; le fournisseur émet des jetons signés</td>
+<td>OIDC authentifie ; il ne donne pas à lui seul l'autorisation finale</td>
+</tr>
+<tr>
+<td><strong>JWT</strong></td>
+<td>Jeton signé (pas chiffré) composé d'un en-tête, de claims et d'une signature</td>
+<td>Quiconque lit un JWT porteur peut l'utiliser jusqu'à expiration</td>
+</tr>
+<tr>
+<td><strong>Claims (<code>iss</code>, <code>aud</code>, <code>sub</code>, <code>exp</code>, <code>nbf</code>)</strong></td>
+<td>Émetteur, audience, sujet, expiration, début de validité</td>
+<td>Un <code>sub</code> trop large ou une <code>aud</code> non vérifiée ouvre l'identité à d'autres</td>
+</tr>
+<tr>
+<td><strong>Jeton porteur</strong></td>
+<td>Jeton utilisable par son seul détenteur, sans preuve de possession</td>
+<td>Fuite dans logs, cache, URL, artefact ou historique Git = compromission immédiate</td>
+</tr>
+<tr>
+<td><strong>Fédération d'identité / OIDC CI</strong></td>
+<td>Le fournisseur cloud fait confiance à un émetteur CI pour émettre des identifiants temporaires</td>
+<td>La politique de confiance doit restreindre dépôt, branche, environnement et audience</td>
+</tr>
+<tr>
+<td><strong>Workload identity</strong></td>
+<td>Identité cloud/Kubernetes liée à une charge (Pod, SA, service) sans clé statique</td>
+<td>Le mapping de claims et le moindre privilège restent à votre charge</td>
+</tr>
+<tr>
+<td><strong>Coffre / secrets manager</strong></td>
+<td>Stockage centralisé, contrôlé et journalisé des secrets (Vault, KMS, GCP/Azure/AWS)</td>
+<td>Un coffre mal autorisé centralise le risque au lieu de le réduire</td>
+</tr>
+<tr>
+<td><strong>Secret dynamique</strong></td>
+<td>Identifiant éphémère émis à la demande (base, cloud, certificat)</td>
+<td>Le consommateur doit gérer renouvellement et retrait ; sinon les secrets restent vivants</td>
+</tr>
+<tr>
+<td><strong>Rotation / révocation</strong></td>
+<td>Remplacer périodiquement / invalider immédiatement un secret compromis</td>
+<td>Changer la valeur sans invalider l'ancienne ne révoque pas une fuite</td>
+</tr>
+<tr>
+<td><strong>SPIFFE / SVID</strong></td>
+<td>Identité de charge standardisée et certificat/jeton associé</td>
+<td>Un SVID prouve l'identité, pas l'autorisation ; le trust domain doit être vérifié</td>
+</tr>
+<tr>
+<td><strong>SCM durci</strong></td>
+<td>Dépôt et fournisseur protégés : 2FA, jetons fins, actions épinglées, environnements protégés, cache maîtrisé</td>
+<td>Un jeton de maintaineur ou une action tierce compromise contourne tout le pipeline</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : l'identité est le badge, le secret est la clé (ou le code temporaire), l'autorisation est la porte que ce badge ouvre. Le JWT est un ticket nominatif mais lisible : ne le laissez pas traîner. Le coffre est le vestiaire central ; les identités de charge sont des clés temporaires que l'on rend après usage.</p>
+<p><strong>Ordre de réponse à une fuite</strong> : 1) révoquer le secret et l'accès ; 2) évaluer ce qui a été fait avec (logs d'API, accès données) ; 3) remplacer par un secret à faible privilège et courte durée ; 4) nettoyer l'historique si nécessaire ; 5) ajouter une prévention (scan, hook, règle CI) et une preuve. L'ordre compte : nettoyer Git avant de révoquer laisse une fenêtre d'exploitation.</p>
+</blockquote>
 <p>Il faut distinguer trois notions : une <strong>identité</strong> est une entité authentifiable (humain, job CI, Pod, agent) à qui l'on accorde des droits ; un <strong>secret</strong> est une donnée qui prouve cette identité ou donne accès à une ressource (mot de passe, clé, jeton, certificat) ; l'<strong>autorisation</strong> est ce que l'identité peut faire. La meilleure réduction du risque consiste à réduire le nombre de secrets et leur durée de vie, pas seulement à mieux les cacher. Les identités de charge de travail, la fédération <strong>OIDC</strong> et les secrets dynamiques remplacent les clés statiques par des identifiants éphémères et limités.</p>
 <p>Un jeton <strong>OIDC</strong> est un <strong>JWT</strong> signé qui décrit un contexte (émetteur, audience, dépôt, branche, environnement, workflow). Le consommateur vérifie la signature, l'audience, l'émetteur et les claims métier avant d'émettre des identifiants temporaires. Un jeton est <strong>porteur</strong> : quiconque le lit dans sa fenêtre de validité peut l'utiliser, donc il ne faut jamais le journaliser et il faut réduire sa portée et sa durée. La politique de confiance est le vrai contrôle : un <code>sub</code> trop large (<code>repo:acme/*</code>) ou une absence de condition d'environnement donne le rôle à trop de monde.</p>
 <p>Enfin, une fuite de secret dans Git se traite dans un ordre précis : révoquer d'abord, puis nettoyer l'historique si nécessaire, vérifier les usages et ajouter une prévention (scan, hooks, secrets manager). Un secret poussé est compromis même si le commit est supprimé : la rotation est la priorité. Le module relie identité, fédération, coffre, rotation et durcissement du fournisseur SCM.</p>

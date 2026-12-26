@@ -269,6 +269,12 @@ print(f"pool_resultats={results}")
 
 Enfin, les processus utilisent `pickle` pour transporter fonctions, arguments et résultats : une closure, une connexion ouverte ou un gros DataFrame ne se sérialisent pas ou coûtent cher. Le processus parent doit aussi protéger le point d'entrée `if __name__ == "__main__":` avec les méthodes de démarrage `spawn` ou `forkserver`, et éviter de mélanger `fork` avec des threads ou une boucle asyncio déjà démarrée. Mesurez le temps de transfert avant de découper un calcul en processus : pour un petit calcul, le coût de sérialisation dépasse le gain.
 
+> **Erreur de débutant** : appeler `time.sleep`, `requests.get` ou un calcul long directement dans une coroutine (`async def`), lancer `asyncio.gather` sur 100 000 tâches sans sémaphore, ou réessayer une écriture non idempotente après un timeout. Utilisez `asyncio.to_thread` pour le bloquant ponctuel, un sémaphore ou une file bornée, une deadline globale et un backoff avec jitter ; ne retentez que les erreurs transitoires et les opérations idempotentes.
+
+> **En production / DevOps** : bornez toujours la concurrence, la taille des files et la durée totale d'une requête ; un timeout par tentative ne borne pas la deadline si les retries s'enchaînent. Déportez les calculs CPU vers des processus, isolez les appels bloquants avec `asyncio.to_thread`, et protégez les services externes par disjoncteur et cloisons. Instrumentez le nombre d'opérations en vol, les timeouts, les retries et la latence de queue plutôt que le seul débit moyen.
+
+> **À savoir expliquer** : la différence entre concurrence et parallélisme, pourquoi une coroutine ne démarre pas sans `await` ou `Task`, comment `task.cancel()` se propage et pourquoi `CancelledError` doit être relancée, pourquoi `gather(return_exceptions=False)` n'annule pas automatiquement les autres tâches, et ce que dit la loi de Little sur la limite de concurrence.
+
 ## 7.3 Atelier — Téléchargements concurrents bornés
 
 **Objectif** : simuler des appels réseau avec `asyncio`, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.

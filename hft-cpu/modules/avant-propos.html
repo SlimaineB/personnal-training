@@ -333,6 +333,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires — Les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Latence, débit et déterminisme</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -514,9 +530,11 @@ body.drawer-open{overflow:hidden}
 <p><strong>Avertissement</strong>
 Les réglages présentés (isolation de cœurs, désactivation de C-states, <code>isolcpus</code>, <code>nohz_full</code>, <code>mlock</code>, huge pages, politiques NUMA, fréquence, mitigations) modifient le comportement d'une machine et parfois sa sécurité ou sa stabilité. Ne les appliquez jamais à l'aveugle sur une machine de production ou mutualisée : testez sur une machine dédiée, documentez chaque changement, mesurez avant/après et vérifiez les exigences de sécurité, de conformité et de support de votre plateforme. Les chiffres cités sont des ordres de grandeur : votre matériel, votre noyau et votre charge décident.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 41 h 30 de contenu structuré, TP inclus (5 jours intensifs), plus 1 h 30 d'examen. <strong>Niveau</strong> : avancé. <strong>Dernière mise à jour éditoriale</strong> : décembre 2026.</p>
+<p><strong>Durée</strong> : environ 43 h de contenu structuré, TP inclus (5 jours intensifs), dont un préliminaire de 1 h 30 à 2 h pour les bases CPU, plus 1 h 30 d'examen. <strong>Niveau</strong> : avancé, avec un chapitre 0 de mise à niveau progressive. <strong>Dernière mise à jour éditoriale</strong> : décembre 2026.</p>
+<p><strong>Prérequis</strong> : Linux en ligne de commande, notions de C/C++ (variables, pointeurs, compilation), idées générales sur le réseau et les processus. Aucune connaissance préalable de microarchitecture, de pagination, de NUMA ou de <code>perf</code> n'est supposée : le chapitre <strong>0 — Préliminaires</strong> introduit binaire/hexadécimal et unités, pipeline, caches, TLB, noyau/utilisateur, IRQ, NUMA et la lecture de <code>lscpu</code>, <code>numactl -H</code> et <code>perf stat</code>. Si vous êtes déjà à l'aise avec ces notions, parcourez le P.12 (auto-évaluation) pour vérifier vos acquis et passez directement au Module 1.</p>
 <h2 id="comment-utiliser-ce-support">Comment utiliser ce support</h2>
-<p>Chaque chapitre suit la même structure : objectifs, mécanismes expliqués, chiffres et formules, exemples de configuration ou de code, pièges, travail pratique guidé, questions de compréhension et éléments de réponse. Les TP supposent un <strong>serveur de test dédié</strong> (idéalement deux sockets NUMA, ou au minimum un CPU avec plusieurs cœurs et SMT configurable), un accès <code>root</code>, Linux récent (6.x) et la possibilité de redémarrer avec des paramètres de noyau modifiés. Sur une VM cloud, de nombreux réglages (gouvernor, C-states, TLB, BIOS, isolation) sont masqués ou contrôlés par l'hôte : les TP restent utiles pour comprendre et mesurer, mais les résultats ne sont pas représentatifs d'un serveur bare metal.</p>
+<p>Chaque chapitre suit la même structure : objectifs, mécanismes expliqués, chiffres et formules, exemples de configuration ou de code, pièges, travail pratique guidé, questions de compréhension et éléments de réponse. Les modules 2 à 8 commencent par un bloc <strong>Prérequis et vocabulaire</strong> qui redéfinit les termes nécessaires avant de plonger dans le mécanisme, et leurs programmes/commandes sont accompagnés d'une <strong>lecture pas à pas</strong> (ce que fait chaque ligne, comment lire la sortie, ce qu'il faut mesurer). Les TP supposent un <strong>serveur de test dédié</strong> (idéalement deux sockets NUMA, ou au minimum un CPU avec plusieurs cœurs et SMT configurable), un accès <code>root</code>, Linux récent (6.x) et la possibilité de redémarrer avec des paramètres de noyau modifiés. Sur une VM cloud, de nombreux réglages (gouverneur, C-states, TLB, BIOS, isolation) sont masqués ou contrôlés par l'hôte : les TP restent utiles pour comprendre et mesurer, mais les résultats ne sont pas représentatifs d'un serveur bare metal.</p>
+<p>Suggestion de progression : lisez le chapitre 0 en entier sans chercher à tout mémoriser, puis gardez-le ouvert comme glossaire de poche. Abordez ensuite les modules dans l'ordre ; chaque module réutilise explicitement les notions du précédent. Pour une session intensive de 5 jours, comptez une demi-journée pour le chapitre 0 et les rappels Linux/outils, puis environ une demi-journée par module, TP compris.</p>
 <p>Outils utilisés : <code>gcc</code>/<code>clang</code>/<code>g++</code>, <code>perf</code>, <code>cpupower</code>, <code>turbostat</code>, <code>numactl</code>, <code>numastat</code>, <code>taskset</code>, <code>chrt</code>, <code>lstopo</code>, <code>lscpu</code>, <code>ethtool</code>, <code>trace-cmd</code>, <code>bpftrace</code>, <code>stress-ng</code>, <code>sysstat</code>. Vérifiez versions et provenance avant de les installer.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
@@ -528,6 +546,11 @@ Les réglages présentés (isolation de cœurs, désactivation de C-states, <cod
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>0 — Préliminaires : les bases CPU indispensables</strong></td>
+<td>Binaire/hexadécimal et unités, cœurs/SMT/socket/CCD, registres et instructions, pipeline, exécution dans le désordre, branches, caches, pagination/TLB, noyau/utilisateur et IRQ, NUMA, lecture de <code>lscpu</code>/<code>numactl -H</code>/<code>perf stat</code></td>
+<td>— (manipulations guidées P.11)</td>
+</tr>
 <tr>
 <td><strong>1 — Latence, débit et déterminisme</strong></td>
 <td>Tick-to-trade, percentiles, jitter, TSC, méthodologie de mesure</td>
@@ -642,7 +665,7 @@ Les réglages présentés (isolation de cœurs, désactivation de C-states, <cod
 - Les gains les plus rentables viennent rarement d'une micro-optimisation isolée : ils viennent de la suppression des pages faults, des migrations, des interruptions, des partages de cache et des blocages sur le chemin critique.
 - Chaque réglage doit être accompagné de sa justification, de son coût (sécurité, énergie, complexité) et de sa mesure.</p>
 </blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Latence, débit et déterminisme →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="pr-liminaires-les-bases-cpu-indispensables.html"><small>Chapitre suivant</small>Préliminaires — Les bases CPU indispensables →</a></nav>
   </main>
   <p class="print-hint"><strong>CPU &amp; HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -500,6 +500,106 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 4, pandas/Parquet · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 4, savoir lire un tableau de données (lignes/colonnes) et utiliser Python/pandas de base ; les formats colonnaires et Kafka sont expliqués ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick</td>
+<td>Événement de marché horodaté avec venue, symbole, type, séquence, prix, quantité</td>
+<td>Unité de rejeu, d'audit et de calcul des agrégats</td>
+</tr>
+<tr>
+<td>Schéma versionné</td>
+<td>Définition explicite des colonnes, types et unités</td>
+<td>Une évolution non maîtrisée casse le rejeu et l'analyse</td>
+</tr>
+<tr>
+<td>Timestamp événement / ingestion</td>
+<td>Heure de l'événement chez la venue / heure de réception locale</td>
+<td>Deux temps différents : ne pas les confondre dans les calculs</td>
+</tr>
+<tr>
+<td>Parquet</td>
+<td>Format colonnaire compressé, organisé en row groups et encodages</td>
+<td>Compact et rapide à lire pour l'analytique, mais fichiers immutables</td>
+</tr>
+<tr>
+<td>Partitionnement</td>
+<td>Découpage en répertoires (date, venue, symbole)</td>
+<td>Accélère les requêtes mais trop de petites partitions multiplient les fichiers</td>
+</tr>
+<tr>
+<td>Row group / encodage</td>
+<td>Bloc de lignes / compression par dictionnaire, RLE, deltas</td>
+<td>Influence le débit de lecture et la taille ; des ticks similaires compressent bien</td>
+</tr>
+<tr>
+<td>Kafka topic / partition / offset</td>
+<td>Flux nommé / sous-flux ordonné / position dans une partition</td>
+<td>Base du stockage streaming et du replay ; la clé choisit la partition</td>
+</tr>
+<tr>
+<td><code>acks</code> / réplication</td>
+<td>Niveau de confirmation d'écriture / copies du topic</td>
+<td>Détermine la durabilité en cas de panne broker</td>
+</tr>
+<tr>
+<td>At-least-once / at-most-once / exactly-once</td>
+<td>Livraison avec doublon possible / avec perte possible / effet unique</td>
+<td>Choisir explicitement, puis dédupliquer avec un identifiant d'événement</td>
+</tr>
+<tr>
+<td>Déduplication</td>
+<td>Suppression des événements déjà traités via une clé stable</td>
+<td>Rend un pipeline at-least-once exploitable sans double comptage</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Relire les événements dans l'ordre pour reconstruire un état</td>
+<td>Exige des données immuables, horodatées et versionnées</td>
+</tr>
+<tr>
+<td>VWAP</td>
+<td>Prix moyen pondéré par les quantités échangées</td>
+<td>Agrégat de référence, mais sa fenêtre et son arrondi doivent être définis</td>
+</tr>
+<tr>
+<td>Rétention / tiering</td>
+<td>Durée de conservation et stockage chaud/froid</td>
+<td>Arbitre coût, capacité et obligation de rejeu/audit</td>
+</tr>
+<tr>
+<td>Lignage (lineage)</td>
+<td>Traçabilité de la source aux agrégats</td>
+<td>Permet de comprendre et corriger un chiffre contesté</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-ingestion-stockage-et-rejeu">Schéma : ingestion, stockage et rejeu</h3>
+<pre><code class="language-text">venues -&gt; collecteur -&gt; normalisation (schéma, UTC, prix en ticks)
+                             |
+                             +-&gt; Kafka (clé=venue+symbole+seq, acks, réplication)
+                             |        |
+                             |        +-&gt; consommateur avec offset + déduplication
+                             v
+                    Parquet partitionné date=/venue=/symbole=
+                             |
+                             +-&gt; lecture filtrée -&gt; VWAP / analytics / rejeu exact
+                                   (données immuables, version de schéma enregistrée)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le stockage de ticks est un actif de conformité et de recherche : schéma versionné, identifiant d'événement, unités documentées, partitionnement revu pour éviter les petits fichiers, et données source immuables. Un incident de pipeline se diagnostique en comparant les offsets Kafka, les fichiers Parquet et les agrégats ; la quarantaine isole les enregistrements invalides sans arrêter tout le flux.</p>
+<p><strong>Erreur de débutant</strong> — Stocker les prix en flottants, omettre la timezone ou la séquence, configurer Kafka en at-least-once sans déduplication, ou rejouer un fichier modifié sur place. Un VWAP sans définition de fenêtre ni contrôle de doublons n'est pas reproductible.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi Parquet est colonnaire et immutable, comment Kafka garantit (ou non) l'ordre et la livraison, la différence entre timestamp événement et ingestion, et comment on rend un rejeu déterministe. Expliquez aussi comment on calcule un VWAP et pourquoi le choix de la partition affecte l'ordre.</p>
+</blockquote>
 <p>Un <strong>tick</strong> est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.</p>
 <p><strong>Parquet</strong> est un format colonnaire compressé, adapté au stockage analytique et au rejeu. Il préserve un schéma, supporte les types nullable et se partitionne par date, venue ou symbole. Le partitionnement améliore les requêtes mais multiplie les petits fichiers ; évitez les partitions trop fines. La compression (zstd, snappy) réduit le coût de stockage mais ajoute du CPU au moment de l'écriture/lecture. Un fichier Parquet doit être <strong>immutable</strong> et versionné ; les mises à jour se font par nouveaux fichiers ou tables transactionnelles.</p>
 <p><strong>Kafka</strong> est un journal distribué adapté au streaming et au replay. Les garanties dépendent de la configuration : <code>acks</code>, réplication, idempotence du producteur, transactions, et sémantique de consommation. « Exactly-once » n'est pas magique : il faut un identifiant d'événement, une déduplication et une gestion des offsets. Un consommateur qui commit avant de traiter peut perdre des données ; un consommateur qui traite avant de commit peut dupliquer. Choisissez explicitement at-least-once ou exactly-once et testez les pannes.</p>
@@ -880,6 +980,62 @@ for symbol, row in vwap.iterrows():
     print(f&quot;{symbol}: ticks={int(row['ticks'])} qty={int(row['qty'])} vwap={row['vwap']:.4f}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : <code>E1</code> est dédoublonné sur <code>event_id</code>, <code>E3</code> et <code>E4</code> sont rejetés pour prix et quantité invalides, <code>E5</code> pour timestamp futur. Le calcul sur les seuls événements valides donne un VWAP reproductible ; en production, la quarantaine doit être persistée avec le motif et le message brut, et la règle de timestamp futur doit utiliser une tolérance d'horloge explicite plutôt qu'une égalité stricte.</p>
+<h3 id="lecture-pas-a-pas-du-tp-5-du-rejeu-et-du-vwap">Lecture pas à pas du TP 5, du rejeu et du VWAP</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normalisation</td>
+<td>Convertit les prix en cents et calcule <code>notional_cents = prix_cents × quantité</code></td>
+<td>Colonne <code>notional_cents</code> présente</td>
+<td>Faire les calculs en flottant et perdre l'exactitude au centime</td>
+</tr>
+<tr>
+<td>Partitionnement</td>
+<td>Écrit les ticks sous <code>date=AAAA-MM-JJ</code></td>
+<td><code>lignes=5</code>, <code>partitions=['date=2026-12-24']</code></td>
+<td>Partitionner par tick ou par seconde crée une multitude de petits fichiers</td>
+</tr>
+<tr>
+<td>Écriture Parquet</td>
+<td>Enregistre un fichier immuable avec schéma et types explicites</td>
+<td>Cinq lignes relues sans perte</td>
+<td>Modifier le fichier sur place ou changer les unités sans versionner</td>
+</tr>
+<tr>
+<td>Relecture filtrée</td>
+<td>Ne lit que les colonnes et partitions utiles</td>
+<td>Mêmes ticks que ceux écrits</td>
+<td>Oublier que lire tout le fichier peut dominer le temps de calcul</td>
+</tr>
+<tr>
+<td>Agrégat VWAP</td>
+<td>Somme <code>prix × quantité</code> divisée par la quantité totale, par symbole</td>
+<td><code>AAPL: ticks=3 qty=350 vwap=100.1429</code>, <code>MSFT: ticks=2 qty=30 vwap=200.0667</code></td>
+<td>Définir la fenêtre après coup, ignorer les doublons ou arrondir trop tôt</td>
+</tr>
+<tr>
+<td>Qualité / quarantaine</td>
+<td>Rejette les ticks sans séquence, timestamp ou prix valide</td>
+<td>Enregistrements invalides isolés, compteur d'anomalies</td>
+<td>Supprimer silencieusement une ligne invalide fausse les volumes</td>
+</tr>
+<tr>
+<td>Rejeu</td>
+<td>Relit le fichier avec le même code et la même version de schéma</td>
+<td>Résultat identique au premier calcul</td>
+<td>Dépendre de l'ordre d'arrivée ou d'une horloge locale</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le complément, testez la déduplication avec un identifiant stable <code>(venue, symbole, séquence, type)</code> et vérifiez que le VWAP reste identique après réingestion du même lot. Un agrégat financier doit toujours indiquer sa définition, sa fenêtre, son unité et la version des données utilisées.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Parquet illisible</strong> : version de schéma, type incompatible, fichier corrompu ou partition sans fichier.</li>

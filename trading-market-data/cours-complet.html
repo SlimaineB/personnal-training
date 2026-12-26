@@ -603,6 +603,100 @@ Les systèmes de trading manipulent de l'argent, des ordres et des données rég
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, réseau, notions de marchés · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : Linux et réseau de base (processus, TCP/UDP, latence), savoir lire un tableau et un pourcentage. Aucune connaissance des marchés financiers n'est supposée : les termes métier sont définis ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venue</td>
+<td>Lieu d'exécution : bourse, dark pool, broker, système interne</td>
+<td>Chaque venue a ses règles, horaires, frais, protocoles et sa propre latence</td>
+</tr>
+<tr>
+<td>Carnet d'ordres</td>
+<td>Liste des ordres d'achat et de vente triés par prix puis par priorité</td>
+<td>C'est l'état du marché à partir duquel on calcule le prix exécutable</td>
+</tr>
+<tr>
+<td>Best bid / ask</td>
+<td>Meilleur prix acheteur / meilleur prix vendeur</td>
+<td>Leur écart est le spread ; un carnet incomplet donne un faux prix</td>
+</tr>
+<tr>
+<td>Spread</td>
+<td>Écart entre best ask et best bid</td>
+<td>Coût implicite de l'exécution immédiate et indicateur de liquidité</td>
+</tr>
+<tr>
+<td>Liquidité</td>
+<td>Capacité à exécuter une quantité sans trop déplacer le prix</td>
+<td>Détermine la taille exécutable et le slippage attendu</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>Événement de marché horodaté : trade, mise à jour de carnet, statut</td>
+<td>Unité de base du market data et du rejeu</td>
+</tr>
+<tr>
+<td>Market maker / hedge fund</td>
+<td>Fournisseur de liquidité / investisseur cherchant un avantage ou une couverture</td>
+<td>Leurs besoins (faire/prendre, vitesse, discrétion) dictent l'architecture</td>
+</tr>
+<tr>
+<td>Ordre / exécution</td>
+<td>Instruction d'achat ou de vente / confirmation totale ou partielle</td>
+<td>Le cycle ordre → accusé → exécution → réconciliation doit être traçable</td>
+</tr>
+<tr>
+<td>Slippage</td>
+<td>Écart entre prix attendu et prix exécuté</td>
+<td>Mesure le coût réel de la latence et de l'impact de marché</td>
+</tr>
+<tr>
+<td>TCA / VWAP</td>
+<td>Analyse des coûts de transaction / prix moyen pondéré par les volumes</td>
+<td>Sert à évaluer la qualité d'exécution sans confondre performance et chance</td>
+</tr>
+<tr>
+<td>Tick-to-trade</td>
+<td>Temps entre réception d'un tick et envoi de l'ordre</td>
+<td>Chaîne critique qui relie données, décision, risque et order entry</td>
+</tr>
+<tr>
+<td>Colocation</td>
+<td>Serveurs placés près de la venue et de ses switches</td>
+<td>Réduit la propagation ; impose coût, baie, énergie et exploitation</td>
+</tr>
+<tr>
+<td>Conformité</td>
+<td>Obligations légales et règles de marché (audit, conservation, reporting)</td>
+<td>Une plateforme rapide mais non auditable est inutilisable en production</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-tick-a-lexecution">Schéma : du tick à l'exécution</h3>
+<pre><code class="language-text">venue --market data (multicast/TCP)--&gt; réception -&gt; carnet -&gt; signal
+                                                         |
+                                                   décision de trader
+                                                         v
+order entry -&gt; contrôles pré-trade/risk -&gt; session venue -&gt; ordre
+                                                         |
+              accusé &lt;- venue &lt;- exécution partielle/totale/rejet
+                 v
+        mise à jour position/état -&gt; réconciliation -&gt; stockage/audit/TCA
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un desk distingue toujours le chemin <strong>market data</strong> (souvent multicast, un émetteur pour plusieurs abonnés) du chemin <strong>order entry</strong> (sessions point à point, authentifiées et séquencées). Les deux ont des budgets de latence et des modes de panne séparés. La colocation n'a de sens que si le budget complet (venue, réseau, décision, risque, sortie) est mesuré ; un maillon lent annule le gain des autres.</p>
+<p><strong>Erreur de débutant</strong> — Confondre latence et débit, comparer un tick-to-trade avec un round-trip, ou croire qu'un carnet peut être utilisé alors qu'il vient de recevoir un gap de séquence. Un prix « valide » mais vieux de plusieurs centaines de millisecondes peut être plus dangereux qu'une absence de prix.</p>
+<p><strong>À savoir expliquer</strong> — Le cycle de vie d'un ordre de bout en bout, la différence entre snapshot et incrément, pourquoi on représente les prix en entiers de ticks, et comment la microstructure (spread, liquidité, slippage) influence la conception technique. Expliquez aussi pourquoi market data et ordres ne suivent pas le même modèle de transport.</p>
+</blockquote>
 <p>Un système de trading relie des <strong>venues</strong> (bourses, dark pools, brokers), des <strong>participants</strong> (market makers, hedge funds, prop trading), des <strong>fournisseurs de market data</strong>, des <strong>passerelles d'ordres</strong> et des <strong>systèmes de risque et de conformité</strong>. Les flux sont asymétriques : le market data est souvent diffusé en multicast à de nombreux abonnés, tandis que les ordres sont des sessions point à point, authentifiées et séquencées. Chaque venue a ses horaires, ses règles, ses types d'ordres, ses frais et ses messages.</p>
 <p>Le <strong>cycle de vie d'un ordre</strong> comprend : décision, contrôles pré-trade, envoi, accusé de réception, exécutions partielles, amendements, annulation, rejet, expiration et réconciliation. Chaque transition doit être traçable : identifiant client, identifiant venue, horodatage, état, quantité, prix, motif de rejet. Un ordre sans identifiant stable est impossible à réconcilier après une reconnexion.</p>
 <p>Le <strong>market data</strong> comprend des snapshots et des incréments : meilleures limites, profondeur, trades, statuts de session, indices, données de référence. Les messages sont souvent numérotés par séquence ; un gap doit être détecté et récupéré par snapshot ou replay. La <strong>fraîcheur</strong> compte : un prix vieux de 500 ms peut être inutilisable même s'il est techniquement valide.</p>
@@ -992,6 +1086,56 @@ print(f&quot;verdict={'OK' if marge_us &gt;= 0 else 'DEPASSEMENT'}&quot;)
 <li>Quelles données de référence et quels horodatages devez-vous stocker pour pouvoir rejouer une décision ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>XNAS: pps=90,000 mbps=57.6 stockage_go_jour=168.48 maj_par_symbole=112.5</code>, <code>XEUR: pps=45,000 mbps=23.0 stockage_go_jour=67.39 maj_par_symbole=150.0</code>, <code>total_pps=135,000 debit_mbps=80.64</code>, <code>budget_us=190 marge_us=10</code>, <code>verdict=OK</code>.</p>
+<h3 id="lecture-pas-a-pas-du-tp-1-et-du-budget-de-latence">Lecture pas à pas du TP 1 et du budget de latence</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Débit par venue</td>
+<td>Multiplie messages/s, symboles et mises à jour par seconde</td>
+<td><code>XNAS: pps=90,000</code>, <code>XEUR: pps=45,000</code>, <code>total_pps=135,000</code></td>
+<td>Oublier les snapshots, trades ou messages de statut dans le mélange</td>
+</tr>
+<tr>
+<td><code>mbps</code></td>
+<td>Convertit le débit de paquets en Mbit/s avec la taille moyenne</td>
+<td><code>XNAS: 57.6</code>, <code>XEUR: 23.0</code>, <code>debit_mbps=80.64</code></td>
+<td>Confondre bits et octets, ou ignorer l'en-tête et l'overhead</td>
+</tr>
+<tr>
+<td>Stockage par jour</td>
+<td>Multiplie octets/s par la durée de séance et convertit en Go</td>
+<td><code>168.48 Go/jour</code> et <code>67.39 Go/jour</code></td>
+<td>Mélanger 1 000 et 1 024, ou oublier réplicas, compression et rétention</td>
+</tr>
+<tr>
+<td>Mises à jour par symbole</td>
+<td>Vérifie que le débit par symbole reste réaliste</td>
+<td><code>maj_par_symbole=112.5</code> et <code>150.0</code></td>
+<td>Un symbole concentré peut saturer une queue ou un thread</td>
+</tr>
+<tr>
+<td>Budget de latence</td>
+<td>Répartit le budget total entre les étages et calcule la marge</td>
+<td><code>budget_us=190</code>, <code>marge_us=10</code>, <code>verdict=OK</code></td>
+<td>Une marge nulle ou négative impose de revoir l'architecture, pas de l'arrondir</td>
+</tr>
+<tr>
+<td>Lecture du verdict</td>
+<td>Relie capacité, débit et latence au scénario de trading</td>
+<td>Les deux venues tiennent dans le modèle fourni</td>
+<td>Un modèle moyen ne prouve pas le p99 sous rafale de volatilité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 1, faites varier le taux de mises à jour et la part des snapshots : si le stockage ou la bande passante double, le goulot peut devenir le disque ou la NIC avant la latence. Le budget <code>190 µs</code> doit être présenté comme une cible par étage (<code>réseau</code>, <code>kernel</code>, <code>application</code>, <code>risk</code>, <code>sortie</code>), sinon un dépassement ne dit pas où agir.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Capacité sous-estimée</strong> : pics de volatilité, rafales d'ouvertures, messages de référence, réplicas et index oubliés.</li>
@@ -1022,6 +1166,94 @@ Une plateforme de trading est un <strong>système de flux et de contrats</strong
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, réseau, formats de données · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_1">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 1, savoir lire de l'ASCII et de l'hexadécimal, comprendre TCP (flux ordonné) et une session applicative ; l'endianness et les schémas binaires sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIX</td>
+<td>Protocole texte standard de messages <code>tag=valeur</code> pour sessions d'ordres et d'exécution</td>
+<td>Format lisible mais coûteux à parser ; chaque tag a une sémantique précise</td>
+</tr>
+<tr>
+<td>En-tête / queue FIX</td>
+<td><code>8</code> BeginString, <code>9</code> BodyLength, <code>35</code> MsgType en tête ; <code>10</code> CheckSum en fin</td>
+<td>Un checksum ou une longueur invalide impose le rejet et l'alerte</td>
+</tr>
+<tr>
+<td>Session FIX</td>
+<td>Connexion logique avec Logon, Heartbeat, TestRequest, ResendRequest, Logout</td>
+<td>Une session sans contrôle de séquence peut perdre ou dupliquer des ordres</td>
+</tr>
+<tr>
+<td>Numéro de séquence</td>
+<td>Compteur croissant des messages émis et reçus dans chaque sens</td>
+<td>Un gap déclenche resend ou reconnexion ; un reset non maîtrisé crée un trou</td>
+</tr>
+<tr>
+<td><code>PossDupFlag</code> / <code>OrigSendingTime</code></td>
+<td>Marque un message rejoué et donne son heure d'origine</td>
+<td>Permet de détecter un rejeu tout en acceptant un vrai retransmis</td>
+</tr>
+<tr>
+<td>FIXT</td>
+<td>Extension de FIX pour des marchés/venues spécifiques</td>
+<td>Même logique, mais attributs et règles supplémentaires à versionner</td>
+</tr>
+<tr>
+<td>SBE</td>
+<td>Encodage binaire à schéma versionné : champs à offsets fixes, entiers, blocs répétitifs</td>
+<td>Très rapide et compact, mais un décalage de schéma produit des valeurs absurdes</td>
+</tr>
+<tr>
+<td>ITCH</td>
+<td>Flux de market data binaire d'une venue : ajouts, suppressions, exécutions, statuts</td>
+<td>Conçu pour le haut débit ; chaque message a un type et une longueur connus</td>
+</tr>
+<tr>
+<td>OUCH</td>
+<td>Protocole binaire d'order entry d'une venue : envoi, amendement, annulation</td>
+<td>Latence minimale, mais identifiants et états d'ordre à gérer strictement</td>
+</tr>
+<tr>
+<td>Endianness</td>
+<td>Ordre des octets d'un entier (big/little endian)</td>
+<td>Lire un entier dans le mauvais sens donne un prix ou une quantité faux</td>
+</tr>
+<tr>
+<td>Schéma versionné</td>
+<td>Description explicite des champs, types, offsets et longueurs</td>
+<td>Sans version, un déploiement peut casser silencieusement le décodage</td>
+</tr>
+<tr>
+<td>Multicast</td>
+<td>Diffusion d'un flux à plusieurs abonnés via un arbre réseau</td>
+<td>Adapté au market data ; la perte et la récupération deviennent applicatives</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-session-fix-et-message-binaire">Schéma : session FIX et message binaire</h3>
+<pre><code class="language-text">session FIX (TCP)                         message SBE / ITCH (binaire)
+  Logon 8=... 35=A 34=1 ...                 +--------+--------+---------+
+  &lt;---------------- Heartbeat 35=0          | type   | seq    | champs  |
+  Heartbeat 35=0 --------------&gt;            +--------+--------+---------+
+  &lt;---------------- TestRequest 35=1        | offset fixe selon schéma |
+  &lt;---------------- ResendRequest 35=2      +--------+--------+---------+
+  &lt;---- rejeu avec PossDupFlag=Y (43=Y)      longueur et endianness connues
+  Logout 35=5 &lt;----------------&gt;            (toute ambiguity = rejet/alerte)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les passerelles FIX conservent les numéros de séquence et l'état des ordres dans un stockage durable avant d'envoyer un accusé. Les messages rejoués sont acceptés uniquement selon la politique de session, et les rejets sont tracés avec le tag fautif. Pour SBE/ITCH/OUCH, le schéma est épinglé par version et le décodeur est testé avec des messages tronqués, invalides et de mauvaise endianness avant chaque mise à jour.</p>
+<p><strong>Erreur de débutant</strong> — Parser FIX avec <code>split('|')</code> sans vérifier <code>BodyLength</code>/checksum, ignorer un gap de séquence, ou réutiliser un schéma SBE plus récent que le flux. En binaire, un décalage d'un octet ne plante pas toujours : il fabrique un prix ou une quantité plausible mais faux.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre FIX (texte, sessions) et SBE/ITCH/OUCH (binaire, schéma), le rôle de <code>ClOrdID</code>/<code>OrderID</code>, pourquoi un <code>ResendRequest</code> et <code>PossDupFlag</code> existent, et pourquoi le contrôle de séquence est une protection contre la perte et le rejeu. Expliquez aussi pourquoi ITCH sert le market data et OUCH l'order entry.</p>
+</blockquote>
 <p><strong>FIX</strong> est un protocole texte standardisé pour les sessions d'ordres et d'exécution. Chaque message est une suite de champs <code>tag=valeur</code> séparés par SOH (ou <code>|</code> dans les exemples), avec un en-tête (<code>8</code> BeginString, <code>9</code> BodyLength, <code>35</code> MsgType), un corps et une queue (<code>10</code> CheckSum). Les tags portent la sémantique : <code>11</code> ClOrdID, <code>55</code> Symbol, <code>54</code> Side, <code>38</code> OrderQty, <code>40</code> OrdType, <code>44</code> Price, <code>150</code> ExecType, <code>39</code> OrdStatus. Un message mal formé, un checksum faux ou une séquence inattendue doit être rejeté et tracé.</p>
 <p>Une <strong>session FIX</strong> gère l'ouverture (<code>Logon</code>), les heartbeats (<code>0</code>), les test requests (<code>1</code>), les resets de séquence (<code>4</code>) et la déconnexion (<code>5</code>). Les numéros de séquence entrants et sortants doivent être strictement contrôlés ; un gap déclenche une demande de resend ou une reconnexion selon la politique. Les heartbeats détectent une connexion morte, mais un heartbeat trop agressif consomme du réseau et du CPU. Les <code>PossDupFlag</code> et <code>OrigSendingTime</code> permettent de gérer les rejeux.</p>
 <p><strong>FIXT</strong> ajoute des extensions et des profils pour des marchés spécifiques. <strong>SBE</strong> (<em>Simple Binary Encoding</em>) encode les messages en binaire avec un schéma versionné : champs à offset fixe, longueurs, enums et blocs répétitifs. Il réduit la taille et le coût de parsing, mais impose une gestion stricte du schéma, de l'endianness et des versions. Un décalage de schéma peut produire des valeurs absurdes sans erreur explicite.</p>
@@ -1386,6 +1618,62 @@ print(&quot;\n&quot;.join(events))
 print(f&quot;expected={expected} processed={processed} buffer_restant={sorted(buffer)}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : à la réception de <code>seq=5</code> alors que <code>expected=4</code>, le message est mis en quarantaine et un <code>ResendRequest(4, 4)</code> serait émis ; les messages <code>6</code> et <code>7</code> suivants restent bufférisés sans être appliqués. Le doublon <code>5</code> est ignoré. Quand <code>4</code> arrive, le tampon est vidé dans l'ordre. En production, le tampon doit être borné (taille et durée) : un trou non comblé doit mener à une reconnexion ou à un snapshot plutôt qu'à une croissance mémoire non bornée.</p>
+<h3 id="lecture-pas-a-pas-du-tp-2-et-des-messages-binaires">Lecture pas à pas du TP 2 et des messages binaires</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Découpage des champs</td>
+<td>Sépare les <code>tag=valeur</code> et repère l'en-tête et la queue</td>
+<td><code>type=D</code>, <code>id=ORD-0001</code>, <code>symbole=AAPL</code></td>
+<td>Un séparateur ou un champ vide mal géré décale tous les tags</td>
+</tr>
+<tr>
+<td>Champs obligatoires</td>
+<td>Vérifie la présence de <code>8</code>, <code>9</code>, <code>35</code>, <code>10</code> et des tags métier</td>
+<td><code>manquants=[]</code>, <code>statut=OK</code></td>
+<td>Un message sans <code>BodyLength</code> ou <code>CheckSum</code> ne doit jamais être accepté</td>
+</tr>
+<tr>
+<td>Longueur et checksum</td>
+<td>Recalcule la longueur du corps et la somme de contrôle</td>
+<td>Checksum valide pour le message fourni</td>
+<td>La valeur exacte dépend du séparateur et de l'encodage : testez le message complet</td>
+</tr>
+<tr>
+<td>Décodage métier</td>
+<td>Convertit <code>Side=1</code>, <code>OrderQty=100</code>, <code>Price=150.25</code></td>
+<td><code>side=1 qty=100 prix=150.25</code></td>
+<td>Un prix en flottant ou des unités différentes (cents vs unités) fausse le contrôle</td>
+</tr>
+<tr>
+<td>Session et séquence</td>
+<td>Vérifie le numéro attendu, détecte gap, doublon ou rejeu</td>
+<td>Comportement ResendRequest/PossDup conforme à la politique</td>
+<td>Un <code>PossDupFlag=Y</code> ne signifie pas « ordre à exécuter deux fois »</td>
+</tr>
+<tr>
+<td>Schéma SBE/ITCH</td>
+<td>Lit les champs à offsets fixes selon la version et l'endianness</td>
+<td>Champs cohérents avec le type de message</td>
+<td>Un schéma décalé ou un mauvais endianness produit des valeurs plausibles mais fausses</td>
+</tr>
+<tr>
+<td>Validation finale</td>
+<td>Rejette ou accepte le message et trace le motif</td>
+<td><code>statut=OK</code> pour le message de test</td>
+<td>Ne pas journaliser le message brut en cas de rejet rend le diagnostic impossible</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour le TP 2, ajoutez un test avec un checksum faux, un champ manquant et un numéro de séquence inattendu. Pour ITCH/OUCH et SBE, testez aussi un message tronqué et un message d'une version de schéma différente : le décodeur doit échouer explicitement, jamais fabriquer un prix ou une quantité.</p>
 <h3 id="depannage_1">Dépannage</h3>
 <ul>
 <li><strong>Checksum faux</strong> : séparateur, encodage, champs ajoutés ou longueur incorrecte.</li>
@@ -1416,6 +1704,95 @@ Un message de trading est un <strong>contrat versionné</strong> : champs obliga
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 et 2 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_2">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2, savoir ce qu'est une séquence, un paquet UDP/TCP et une structure de dictionnaire ; les notions de snapshot, carnet et conflation sont introduites ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshot</td>
+<td>Photo complète du carnet à un instant et à une séquence donnés</td>
+<td>Point de départ pour reconstruire un état cohérent après gap ou démarrage</td>
+</tr>
+<tr>
+<td>Incrément</td>
+<td>Message décrivant un changement : ajout, modification, suppression, trade</td>
+<td>Appliqué dans l'ordre exact, il maintient le carnet à jour</td>
+</tr>
+<tr>
+<td>Numéro de séquence</td>
+<td>Compteur croissant des messages d'un flux</td>
+<td>Permet de détecter un gap, un doublon ou un désordre</td>
+</tr>
+<tr>
+<td>Gap de séquence</td>
+<td>Saut dans les numéros attendus</td>
+<td>Le carnet devient incomplet : ne pas décider sur cet état</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Rediffusion d'un flux ou d'un historique pour reconstruire l'état</td>
+<td>Sert à récupérer après incident et à tester la logique de manière déterministe</td>
+</tr>
+<tr>
+<td>Multicast / IGMP / PIM</td>
+<td>Diffusion à plusieurs abonnés / adhésion d'un hôte / construction de l'arbre</td>
+<td>Le market data est souvent multicast : perte et adhésion deviennent critiques</td>
+</tr>
+<tr>
+<td>MBP / MBO</td>
+<td>Carnet par niveaux de prix agrégés / par ordres individuels</td>
+<td>MBO donne plus de détail et de volume ; MBP agrège la profondeur</td>
+</tr>
+<tr>
+<td>Conflation</td>
+<td>Fusion de plusieurs mises à jour en un seul message agrégé</td>
+<td>Réduit le débit mais peut masquer des états intermédiaires</td>
+</tr>
+<tr>
+<td>Fraîcheur</td>
+<td>Âge d'une donnée par rapport à maintenant ou au moment de la décision</td>
+<td>Un carnet exact mais trop vieux n'est pas actionnable</td>
+</tr>
+<tr>
+<td>Carnet croisé</td>
+<td>Best bid supérieur ou égal au best ask</td>
+<td>Signale un état incohérent, un gap ou une erreur de traitement</td>
+</tr>
+<tr>
+<td>Arbitrage de sources</td>
+<td>Choix/validation entre plusieurs flux (A/B) du même marché</td>
+<td>Permet de détecter une source dégradée sans basculer aveuglément</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Procédure de récupération : snapshot + incréments ou replay</td>
+<td>Une recovery mal bornée peut bloquer le flux pendant une rafale</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-snapshot-increments-et-gap">Schéma : snapshot, incréments et gap</h3>
+<pre><code class="language-text">flux :  snapshot(seq=100) -- inc(101) -- inc(102) -- [103 manquant] -- inc(104)
+                                    |                    |
+                                    v                    v
+carnet :  état valide              état valide      GAP détecté
+                                                      |
+                                      +---------------+----------------+
+                                      |                                |
+                              bufferiser/demander un snapshot     marquer INCOMPLET
+                              puis appliquer &gt;= 104              (interdire la décision)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un moteur de carnet valide le flux avant d'appliquer chaque incrément : numéro attendu, version de schéma, prix en entiers, quantités positives, cohérence croisée. En cas de gap, il peut basculer sur une source B, demander un snapshot, ou marquer le symbole comme non tradable. Les snapshots et incréments sont journalisés avec leur séquence pour permettre un rejeu exact et une analyse post-incident.</p>
+<p><strong>Erreur de débutant</strong> — Appliquer les messages dès qu'ils arrivent même si la séquence a sauté, utiliser des flottants pour les prix, ou reconstruire le carnet uniquement à partir d'incréments sans snapshot initial. On obtient un carnetqui « a l'air » normal mais dont le meilleur prix est faux.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi snapshot et incréments vont ensemble, comment on détecte et récupère un gap, la différence entre MBP et MBO, l'effet de la conflation, et pourquoi un carnet croisé ou périmé doit bloquer la décision. Expliquez aussi le compromis multicast (scalabilité, perte) vs TCP (fiabilité, sessions).</p>
+</blockquote>
 <p>Le <strong>market data</strong> décrit l'état du marché : meilleures limites (best bid/ask), profondeur, trades, volumes, statuts de session, indices et données de référence. Les venues diffusent souvent un <strong>snapshot</strong> initial puis des <strong>incréments</strong> numérotés. L'abonné doit appliquer les incréments dans l'ordre, détecter les gaps et récupérer un snapshot si nécessaire. Un carnet reconstruit à partir d'un flux incomplet est un carnet faux, même si les messages reçus sont valides.</p>
 <p>Le <strong>multicast</strong> permet à un émetteur de servir de nombreux abonnés via un arbre de distribution. Il réduit la charge de l'émetteur mais complique la perte, la sécurité et l'observabilité. Les abonnés doivent gérer l'adhésion (IGMP/PIM), les gaps de séquence, la récupération et parfois l'arbitrage entre plusieurs sources. Le <strong>TCP</strong> simplifie la fiabilité et l'ordre, mais ajoute des sessions et de la latence ; le choix dépend de la venue et du contrat.</p>
 <p>Le <strong>carnet d'ordres</strong> contient des niveaux de prix avec des quantités. Les messages peuvent être des ajouts, modifications, suppressions, exécutions ou trades. Les prix doivent être représentés de façon exacte (entiers en ticks ou décimales), pas en flottants approximatifs. Les quantités et les identifiants doivent être validés. Un carnet peut être <strong>conflated</strong> (agrégé) ou <strong>full depth</strong> ; le niveau de détail dépend de l'usage.</p>
@@ -1690,6 +2067,62 @@ print(f&quot;niveaux_ask={sorted(levels['S'].items())}&quot;)
 print(f&quot;gap={gap} carnet_croise={crossed} etat={'INCOMPLET' if gap else 'OK'}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : l'exécution partielle de <code>O2</code> réduit sa quantité restante sans supprimer l'ordre ; <code>O4</code> s'agrège au niveau <code>10 010</code> avec <code>O1</code>. Le trou <code>(14, 14)</code> est détecté avant <code>seq=15</code> ; le carnet est marqué incomplet et ne doit pas être utilisé, même si les niveaux affichés semblent plausibles. Si <code>best_bid &gt;= best_ask</code>, c'est une incohérence critique : elle peut venir d'un gap, d'un ordre croisé légitime (si la venue l'autorise) ou d'un bug d'application ; dans tous les cas, alertez et bloquez la décision.</p>
+<h3 id="lecture-pas-a-pas-du-tp-3-et-de-la-reconstruction-de-carnet">Lecture pas à pas du TP 3 et de la reconstruction de carnet</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialisation</td>
+<td>Applique le snapshot initial avec sa séquence de référence</td>
+<td>Carnet avec bids et asks triés</td>
+<td>Démarrer sur un incrément sans snapshot laisse un état incomplet</td>
+</tr>
+<tr>
+<td>Application des incréments</td>
+<td>Ajoute, modifie ou supprime un niveau à la séquence attendue</td>
+<td>Best bid <code>10010</code>, best ask <code>10050</code>, spread <code>40</code> cents</td>
+<td>Appliquer un incrément avant de vérifier la séquence ou utiliser des flottants</td>
+</tr>
+<tr>
+<td>Détection du gap</td>
+<td>Compare le numéro reçu au numéro attendu avant d'appliquer</td>
+<td><code>gap=(7, 7) etat=INCOMPLET</code></td>
+<td>Appliquer l'événement 8 malgré le gap rend le carnet faux</td>
+</tr>
+<tr>
+<td>Calcul des meilleures limites</td>
+<td>Prend le meilleur prix côté bid et côté ask</td>
+<td>Niveaux bid <code>[(10010, 150), (10000, 200)]</code>, ask <code>[(10050, 90)]</code></td>
+<td>Un carnet trié à l'envers ou un côté vide fait échouer le calcul</td>
+</tr>
+<tr>
+<td>Décision d'exploitation</td>
+<td>Interdit la décision sur un carnet incomplet</td>
+<td>Le TP doit signaler l'état incomplet</td>
+<td>Continuer à trader parce que le prix « semble » cohérent</td>
+</tr>
+<tr>
+<td>Complément MBO</td>
+<td>Applique les événements par ordre individuel, y compris exécution partielle</td>
+<td>Quantités restantes cohérentes, ordre supprimé à zéro</td>
+<td>Confondre MBP agrégé et MBO : un ordre annulé ne retire pas tout le niveau</td>
+</tr>
+<tr>
+<td>Cohérence</td>
+<td>Détecte croisement bid/ask, quantité négative, prix hors tick</td>
+<td>Anomalie signalée et carnet mis en quarantaine</td>
+<td>Corriger l'anomalie en modifiant le carnet sans corriger la source</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le TP 3 illustre la règle centrale du market data : <strong>un message valide n'est pas un état valide</strong>. Après un gap, bufferisez les messages suivants, demandez un snapshot ou changez de source, puis reprenez uniquement à la séquence couverte par le snapshot. Documentez la séquence du snapshot et la première séquence appliquée.</p>
 <h3 id="depannage_2">Dépannage</h3>
 <ul>
 <li><strong>Carnet vide ou incohérent</strong> : snapshot manquant, séquence initiale incorrecte, side inversé ou prix mal parsé.</li>
@@ -1720,6 +2153,99 @@ Un carnet est un <strong>état dérivé</strong> d'un flux ordonné. Sans séque
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 3 · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_3">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 3, connaître le cycle d'un ordre et les messages FIX/OUCH, et savoir ce qu'est une position ; les notions d'idempotence et de contrôle pré-trade sont expliquées ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order entry / passerelle</td>
+<td>Composant qui traduit une intention en message venue et suit l'état de l'ordre</td>
+<td>Point unique où se jouent identifiants, séquences, retries et rejets</td>
+</tr>
+<tr>
+<td><code>ClOrdID</code></td>
+<td>Identifiant client unique d'une intention d'ordre</td>
+<td>Permet d'éviter les doublons et de retrouver l'ordre après reconnexion</td>
+</tr>
+<tr>
+<td><code>OrderID</code> / <code>ExecID</code></td>
+<td>Identifiant de l'ordre côté venue / identifiant d'une exécution</td>
+<td>Nécessaires à la corrélation et à la réconciliation</td>
+</tr>
+<tr>
+<td>Idempotence</td>
+<td>Rejouer la même requête ne crée pas un second effet</td>
+<td>Un retry après timeout ne doit jamais créer un deuxième ordre</td>
+</tr>
+<tr>
+<td>Accusé inconnu</td>
+<td>On ne sait pas si la venue a reçu l'ordre (timeout, coupure)</td>
+<td>Ne pas renvoyer aveuglément : interroger, réconcilier ou attendre</td>
+</tr>
+<tr>
+<td>Outbox / WAL</td>
+<td>Journal durable des intentions et des transitions avant envoi</td>
+<td>Permet de reprendre après crash sans perdre ni dupliquer un ordre</td>
+</tr>
+<tr>
+<td>Contrôle pré-trade</td>
+<td>Vérification avant envoi : quantité, notionnel, position, prix, débit, session</td>
+<td>Dernière barrière avant un ordre potentiellement dangereux</td>
+</tr>
+<tr>
+<td>Position projetée</td>
+<td>Position actuelle + ordres ouverts + nouvel ordre</td>
+<td>Un contrôle sur la position seule ignore les ordres en vol</td>
+</tr>
+<tr>
+<td>Throttle / token bucket</td>
+<td>Limitation du débit d'ordres et lissage des rafales</td>
+<td>Protège la session venue et le risk ; un rejet pour débit doit être tracé</td>
+</tr>
+<tr>
+<td>Fat finger / prix aberrant</td>
+<td>Ordre à un prix ou une taille manifestement anormal</td>
+<td>Un prix mal saisi peut traverser tout le carnet</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Dispositif d'arrêt des nouveaux ordres, indépendant du chemin normal</td>
+<td>Limite la perte quand la logique ou le risque dysfonctionne</td>
+</tr>
+<tr>
+<td>Réconciliation</td>
+<td>Comparaison ordres/positions/exécutions internes et venue</td>
+<td>Détecte les écarts après reconnexion, rejeu ou accusé perdu</td>
+</tr>
+<tr>
+<td>Fail-closed</td>
+<td>En cas de doute ou de panne d'un contrôle, refuser l'envoi</td>
+<td>Le mode par défaut d'un contrôle de risque doit être le refus</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-envoyer-sans-creer-de-doublon">Schéma : envoyer sans créer de doublon</h3>
+<pre><code class="language-text">intention interne (ClOrdID=ABC)
+   -&gt; contrôles pré-trade (position projetée, notionnel, débit, prix, kill switch)
+   -&gt; écriture WAL/outbox : PENDING
+   -&gt; envoi à la venue
+        | succès -&gt; ACK (OrderID) -&gt; états ACKNOWLEDGED -&gt; FILLED/PARTIAL/CANCELLED
+        | timeout/accusé inconnu -&gt; NE PAS RENVOYER avec un nouveau ClOrdID
+        |                          -&gt; requête d'état / reconnexion / réconciliation
+        + rejet -&gt; motif tracé, position inchangée, compteurs ajustés
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les limites pré-trade sont versionnées, revues et déployées comme du code ; toute exception est tracée et expire. Les contrôles s'exécutent dans un ordre déterministe et le motif de rejet est conservé avec l'état de la position au moment du contrôle. Le kill switch possède un chemin et une autorisation distincts, testés régulièrement, et la réconciliation tourne au démarrage, après reconnexion et à intervalle régulier.</p>
+<p><strong>Erreur de débutant</strong> — Réessayer un ordre en timeout avec un nouveau <code>ClOrdID</code>, mettre à jour la position avant l'accusé, ou vérifier le risque après avoir envoyé « pour voir ». Un contrôle qui lit une position locale non réconciliée peut laisser passer une exposition réelle.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi un <code>ClOrdID</code> stable rend l'envoi idempotent, comment on traite un accusé perdu, dans quel ordre s'enchaînent les contrôles pré-trade, et pourquoi la position projetée inclut les ordres en vol. Expliquez aussi la différence entre un rejet risk, un rejet venue et un kill switch.</p>
+</blockquote>
 <p>Une <strong>passerelle d'ordres</strong> traduit une intention interne en message venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis met à jour l'état de l'ordre. Elle doit être <strong>idempotente</strong> : un retry ne doit pas créer un deuxième ordre. Pour cela, un identifiant client unique (<code>ClOrdID</code>) est associé à une intention, et la passerelle conserve la correspondance avec l'identifiant venue (<code>OrderID</code>).</p>
 <p>Les <strong>types d'ordres</strong> varient : marché, limite, stop, iceberg, pegged, post-only, IOC/FOK. Chaque type a une sémantique de prix et de quantité, et des règles de rejet. Un ordre « market » sans protection peut traverser le carnet et créer une perte massive ; un ordre limite mal arrondi peut être rejeté ou mal classé. Les règles de tick size, de lot size et de prix limite sont spécifiques à la venue.</p>
 <p>Les <strong>contrôles pré-trade</strong> s'exécutent avant l'envoi : quantité maximale, notionnel maximal, position projetée, exposition par symbole, débit d'ordres, prix aberrant, instrument autorisé, session ouverte, compte autorisé, et kill switch. Ils doivent être <strong>déterministes</strong>, <strong>journalisés</strong> et <strong>testés</strong>. Un contrôle qui échoue doit rejeter avec un motif clair, pas envoyer l'ordre « pour voir ».</p>
@@ -2081,6 +2607,68 @@ print(f&quot;messages_envoyes_venue={len(sent_to_venue)} cles={sorted(idempotenc
 print(f&quot;statuts={ {k: v['status'] for k, v in idempotency_store.items()} }&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : le troisième appel avec <code>C-100</code> est un retry après perte d'accusé : la passerelle retourne l'état existant sans renvoyer de message à la venue. Seuls deux messages atteignent la venue. En production, le magasin d'idempotence doit être <strong>durable</strong> (base ou journal), sinon un redémarrage entre l'envoi et l'accusé recrée un doublon. La clé doit être générée avant l'envoi et réutilisée strictement ; changer de clé sur un retry annule la garantie.</p>
+<h3 id="lecture-pas-a-pas-du-tp-4-et-de-la-chaine-pre-trade">Lecture pas à pas du TP 4 et de la chaîne pré-trade</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ordre / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O1</td>
+<td>Quantité, prix et position projetée dans les limites</td>
+<td>Accepté</td>
+<td>Un ordre accepté sans mise à jour de la position projetée laisse passer le suivant</td>
+</tr>
+<tr>
+<td>O2</td>
+<td>Exposition après ajout de l'ordre</td>
+<td>Rejeté pour position</td>
+<td>Vérifier la position actuelle seule au lieu de la position projetée</td>
+</tr>
+<tr>
+<td>O3</td>
+<td>Ordre suivant conforme après le rejet de O2</td>
+<td>Accepté</td>
+<td>Incrémenter la position lors d'un rejet fausse tous les contrôles suivants</td>
+</tr>
+<tr>
+<td>O4</td>
+<td>Quantité maximale par ordre</td>
+<td>Rejeté pour quantité</td>
+<td>Comparer en flottant ou oublier l'arrondi au lot</td>
+</tr>
+<tr>
+<td>O5</td>
+<td>Ordre limite dans les bandes de prix</td>
+<td>Accepté</td>
+<td>Un prix aberrant doit être rejeté avant l'envoi</td>
+</tr>
+<tr>
+<td>O6</td>
+<td>Débit d'ordres (throttle)</td>
+<td>Rejeté pour débit</td>
+<td>Le rejet doit être tracé et ne doit pas consommer la position</td>
+</tr>
+<tr>
+<td>État final</td>
+<td>Somme des seuls ordres acceptés</td>
+<td><code>position_finale=1100</code>, <code>acceptes=3</code></td>
+<td>Mettre à jour la position avant l'accusé ou sur un ordre rejeté</td>
+</tr>
+<tr>
+<td>Journal</td>
+<td>Conserve l'ordre, le motif et l'état au moment du contrôle</td>
+<td>Un enregistrement par décision</td>
+<td>Un rejet sans état de position ne permet pas l'audit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le TP 4 doit être déterministe : pour un même état initial et les mêmes ordres, l'ordre des contrôles et les motifs de rejet sont identiques. Le complément sur l'accusé perdu rappelle qu'un timeout ne prouve pas le rejet : on interroge la venue ou on réconcilie, on ne renvoie pas avec un nouveau <code>ClOrdID</code>.</p>
 <h3 id="depannage_3">Dépannage</h3>
 <ul>
 <li><strong>Doublons après retry</strong> : identifiant non stable, cache d'idempotence absent ou non persistant.</li>
@@ -2111,6 +2699,106 @@ Une passerelle d'ordres est un <strong>système de contrôle et de trace</strong
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 4, pandas/Parquet · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_4">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 4, savoir lire un tableau de données (lignes/colonnes) et utiliser Python/pandas de base ; les formats colonnaires et Kafka sont expliqués ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick</td>
+<td>Événement de marché horodaté avec venue, symbole, type, séquence, prix, quantité</td>
+<td>Unité de rejeu, d'audit et de calcul des agrégats</td>
+</tr>
+<tr>
+<td>Schéma versionné</td>
+<td>Définition explicite des colonnes, types et unités</td>
+<td>Une évolution non maîtrisée casse le rejeu et l'analyse</td>
+</tr>
+<tr>
+<td>Timestamp événement / ingestion</td>
+<td>Heure de l'événement chez la venue / heure de réception locale</td>
+<td>Deux temps différents : ne pas les confondre dans les calculs</td>
+</tr>
+<tr>
+<td>Parquet</td>
+<td>Format colonnaire compressé, organisé en row groups et encodages</td>
+<td>Compact et rapide à lire pour l'analytique, mais fichiers immutables</td>
+</tr>
+<tr>
+<td>Partitionnement</td>
+<td>Découpage en répertoires (date, venue, symbole)</td>
+<td>Accélère les requêtes mais trop de petites partitions multiplient les fichiers</td>
+</tr>
+<tr>
+<td>Row group / encodage</td>
+<td>Bloc de lignes / compression par dictionnaire, RLE, deltas</td>
+<td>Influence le débit de lecture et la taille ; des ticks similaires compressent bien</td>
+</tr>
+<tr>
+<td>Kafka topic / partition / offset</td>
+<td>Flux nommé / sous-flux ordonné / position dans une partition</td>
+<td>Base du stockage streaming et du replay ; la clé choisit la partition</td>
+</tr>
+<tr>
+<td><code>acks</code> / réplication</td>
+<td>Niveau de confirmation d'écriture / copies du topic</td>
+<td>Détermine la durabilité en cas de panne broker</td>
+</tr>
+<tr>
+<td>At-least-once / at-most-once / exactly-once</td>
+<td>Livraison avec doublon possible / avec perte possible / effet unique</td>
+<td>Choisir explicitement, puis dédupliquer avec un identifiant d'événement</td>
+</tr>
+<tr>
+<td>Déduplication</td>
+<td>Suppression des événements déjà traités via une clé stable</td>
+<td>Rend un pipeline at-least-once exploitable sans double comptage</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Relire les événements dans l'ordre pour reconstruire un état</td>
+<td>Exige des données immuables, horodatées et versionnées</td>
+</tr>
+<tr>
+<td>VWAP</td>
+<td>Prix moyen pondéré par les quantités échangées</td>
+<td>Agrégat de référence, mais sa fenêtre et son arrondi doivent être définis</td>
+</tr>
+<tr>
+<td>Rétention / tiering</td>
+<td>Durée de conservation et stockage chaud/froid</td>
+<td>Arbitre coût, capacité et obligation de rejeu/audit</td>
+</tr>
+<tr>
+<td>Lignage (lineage)</td>
+<td>Traçabilité de la source aux agrégats</td>
+<td>Permet de comprendre et corriger un chiffre contesté</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-ingestion-stockage-et-rejeu">Schéma : ingestion, stockage et rejeu</h3>
+<pre><code class="language-text">venues -&gt; collecteur -&gt; normalisation (schéma, UTC, prix en ticks)
+                             |
+                             +-&gt; Kafka (clé=venue+symbole+seq, acks, réplication)
+                             |        |
+                             |        +-&gt; consommateur avec offset + déduplication
+                             v
+                    Parquet partitionné date=/venue=/symbole=
+                             |
+                             +-&gt; lecture filtrée -&gt; VWAP / analytics / rejeu exact
+                                   (données immuables, version de schéma enregistrée)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le stockage de ticks est un actif de conformité et de recherche : schéma versionné, identifiant d'événement, unités documentées, partitionnement revu pour éviter les petits fichiers, et données source immuables. Un incident de pipeline se diagnostique en comparant les offsets Kafka, les fichiers Parquet et les agrégats ; la quarantaine isole les enregistrements invalides sans arrêter tout le flux.</p>
+<p><strong>Erreur de débutant</strong> — Stocker les prix en flottants, omettre la timezone ou la séquence, configurer Kafka en at-least-once sans déduplication, ou rejouer un fichier modifié sur place. Un VWAP sans définition de fenêtre ni contrôle de doublons n'est pas reproductible.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi Parquet est colonnaire et immutable, comment Kafka garantit (ou non) l'ordre et la livraison, la différence entre timestamp événement et ingestion, et comment on rend un rejeu déterministe. Expliquez aussi comment on calcule un VWAP et pourquoi le choix de la partition affecte l'ordre.</p>
+</blockquote>
 <p>Un <strong>tick</strong> est un événement de marché horodaté : trade, mise à jour de carnet, statut, référence. Un schéma minimal contient : venue, symbole, type d'événement, timestamp de venue, timestamp de réception, séquence, prix, quantité, side, identifiant d'événement et version de schéma. Les timestamps doivent avoir une timezone explicite (UTC) et une unité documentée (nanosecondes, microsecondes ou millisecondes). Un tick sans séquence ni source est difficile à dédupliquer et à rejouer.</p>
 <p><strong>Parquet</strong> est un format colonnaire compressé, adapté au stockage analytique et au rejeu. Il préserve un schéma, supporte les types nullable et se partitionne par date, venue ou symbole. Le partitionnement améliore les requêtes mais multiplie les petits fichiers ; évitez les partitions trop fines. La compression (zstd, snappy) réduit le coût de stockage mais ajoute du CPU au moment de l'écriture/lecture. Un fichier Parquet doit être <strong>immutable</strong> et versionné ; les mises à jour se font par nouveaux fichiers ou tables transactionnelles.</p>
 <p><strong>Kafka</strong> est un journal distribué adapté au streaming et au replay. Les garanties dépendent de la configuration : <code>acks</code>, réplication, idempotence du producteur, transactions, et sémantique de consommation. « Exactly-once » n'est pas magique : il faut un identifiant d'événement, une déduplication et une gestion des offsets. Un consommateur qui commit avant de traiter peut perdre des données ; un consommateur qui traite avant de commit peut dupliquer. Choisissez explicitement at-least-once ou exactly-once et testez les pannes.</p>
@@ -2491,6 +3179,62 @@ for symbol, row in vwap.iterrows():
     print(f&quot;{symbol}: ticks={int(row['ticks'])} qty={int(row['qty'])} vwap={row['vwap']:.4f}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : <code>E1</code> est dédoublonné sur <code>event_id</code>, <code>E3</code> et <code>E4</code> sont rejetés pour prix et quantité invalides, <code>E5</code> pour timestamp futur. Le calcul sur les seuls événements valides donne un VWAP reproductible ; en production, la quarantaine doit être persistée avec le motif et le message brut, et la règle de timestamp futur doit utiliser une tolérance d'horloge explicite plutôt qu'une égalité stricte.</p>
+<h3 id="lecture-pas-a-pas-du-tp-5-du-rejeu-et-du-vwap">Lecture pas à pas du TP 5, du rejeu et du VWAP</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normalisation</td>
+<td>Convertit les prix en cents et calcule <code>notional_cents = prix_cents × quantité</code></td>
+<td>Colonne <code>notional_cents</code> présente</td>
+<td>Faire les calculs en flottant et perdre l'exactitude au centime</td>
+</tr>
+<tr>
+<td>Partitionnement</td>
+<td>Écrit les ticks sous <code>date=AAAA-MM-JJ</code></td>
+<td><code>lignes=5</code>, <code>partitions=['date=2026-12-24']</code></td>
+<td>Partitionner par tick ou par seconde crée une multitude de petits fichiers</td>
+</tr>
+<tr>
+<td>Écriture Parquet</td>
+<td>Enregistre un fichier immuable avec schéma et types explicites</td>
+<td>Cinq lignes relues sans perte</td>
+<td>Modifier le fichier sur place ou changer les unités sans versionner</td>
+</tr>
+<tr>
+<td>Relecture filtrée</td>
+<td>Ne lit que les colonnes et partitions utiles</td>
+<td>Mêmes ticks que ceux écrits</td>
+<td>Oublier que lire tout le fichier peut dominer le temps de calcul</td>
+</tr>
+<tr>
+<td>Agrégat VWAP</td>
+<td>Somme <code>prix × quantité</code> divisée par la quantité totale, par symbole</td>
+<td><code>AAPL: ticks=3 qty=350 vwap=100.1429</code>, <code>MSFT: ticks=2 qty=30 vwap=200.0667</code></td>
+<td>Définir la fenêtre après coup, ignorer les doublons ou arrondir trop tôt</td>
+</tr>
+<tr>
+<td>Qualité / quarantaine</td>
+<td>Rejette les ticks sans séquence, timestamp ou prix valide</td>
+<td>Enregistrements invalides isolés, compteur d'anomalies</td>
+<td>Supprimer silencieusement une ligne invalide fausse les volumes</td>
+</tr>
+<tr>
+<td>Rejeu</td>
+<td>Relit le fichier avec le même code et la même version de schéma</td>
+<td>Résultat identique au premier calcul</td>
+<td>Dépendre de l'ordre d'arrivée ou d'une horloge locale</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le complément, testez la déduplication avec un identifiant stable <code>(venue, symbole, séquence, type)</code> et vérifiez que le VWAP reste identique après réingestion du même lot. Un agrégat financier doit toujours indiquer sa définition, sa fenêtre, son unité et la version des données utilisées.</p>
 <h3 id="depannage_4">Dépannage</h3>
 <ul>
 <li><strong>Parquet illisible</strong> : version de schéma, type incompatible, fichier corrompu ou partition sans fichier.</li>
@@ -2521,6 +3265,102 @@ Un tick est un <strong>événement versionné et horodaté</strong>. Le stockage
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 5 · <strong>TP associé</strong> : TP 6.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_5">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 5, savoir calculer une moyenne et un percentile, lire un timestamp et convertir µs/ms. Les notions de charge ouverte et de coordinated omission sont définies ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick-to-trade</td>
+<td>Temps entre réception d'un tick et envoi d'un ordre</td>
+<td>Mesure le chemin de décision complet, pas l'exécution chez la venue</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>Temps entre réception du tick et accusé de l'ordre</td>
+<td>Inclut l'aller-retour réseau et l'attente de la venue</td>
+</tr>
+<tr>
+<td>Round-trip</td>
+<td>Temps entre envoi d'un ordre et réception de l'accusé/exécution</td>
+<td>Utile pour la session d'ordres, distinct du tick-to-trade</td>
+</tr>
+<tr>
+<td>Ingestion</td>
+<td>Temps entre arrivée réseau et disponibilité dans le système</td>
+<td>Localise le coût du kernel, du décodage et du carnet</td>
+</tr>
+<tr>
+<td>Domaine d'horloge</td>
+<td>Ensemble d'horloges synchronisées entre elles (même source/domaine PTP)</td>
+<td>Soustraire deux timestamps de domaines différents mesure un offset</td>
+</tr>
+<tr>
+<td>PTP / NTP</td>
+<td>Synchronisation fine (µs–ns) sur LAN / générale (ms)</td>
+<td>Conditionne la validité de toute latence de bout en bout</td>
+</tr>
+<tr>
+<td>Charge ouverte / fermée</td>
+<td>Émission à cadence imposée / attente de réponse avant la suivante</td>
+<td>La charge fermée sous-estime la latence quand le système ralentit</td>
+</tr>
+<tr>
+<td>Coordinated omission</td>
+<td>Omission des requêtes qui auraient dû partir pendant une pause</td>
+<td>Supprime artificiellement les pires latences du p99</td>
+</tr>
+<tr>
+<td>Warm-up</td>
+<td>Période de montée en charge avant mesure</td>
+<td>Évite de mesurer le démarrage des caches, JIT et connexions</td>
+</tr>
+<tr>
+<td>Histogramme / p50 / p99 / p999</td>
+<td>Distribution des latences et ses percentiles</td>
+<td>La moyenne cache les événements rares qui coûtent de l'argent</td>
+</tr>
+<tr>
+<td>SLI / SLO / budget d'erreur</td>
+<td>Indicateur / objectif / marge de dépassement tolérée</td>
+<td>Transforme un chiffre en alerte et en décision d'exploitation</td>
+</tr>
+<tr>
+<td>Saturation / file</td>
+<td>Système qui n'absorbe plus la charge / attente avant service</td>
+<td>Le p99 explose avant la moyenne quand la file s'allonge</td>
+</tr>
+<tr>
+<td>Little</td>
+<td><code>L = λ × W</code> : éléments en système = débit × temps moyen</td>
+<td>Vérifie la cohérence entre débit, concurrence et latence mesurée</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-decomposer-sans-melanger-les-horloges">Schéma : décomposer sans mélanger les horloges</h3>
+<pre><code class="language-text">venue t_v --(propagation)--&gt; NIC t_rx -&gt; kernel -&gt; app t_start
+                                                   |
+                                            décision + carnet + risk
+                                                   v
+                                             app t_send -&gt; NIC Tx -&gt; venue t_ack
+tick-to-trade = t_send - t_rx         (même domaine d'horloge requis)
+tick-to-ack   = t_ack  - t_rx         (venue incluse, autre domaine !)
+round-trip    = t_ack  - t_send
+ingestion     = t_start - t_rx        (kernel + décodage + file)
+
+chaque flèche peut contenir une file ; mesurez le p99 par étage, pas seulement le total
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les SLO sont définis par flux et par stratégie : un p99 tick-to-trade, un p99 tick-to-ack et un taux de dépassement avec fenêtre d'évaluation. Les métriques sont collectées en charge ouverte avec des timestamps d'émission planifiés et des histogrammes ; les alertes se déclenchent sur la consommation du budget d'erreur, pas sur un pic isolé. Toute comparaison entre deux machines exige de documenter le domaine d'horloge et la source de timestamp.</p>
+<p><strong>Erreur de débutant</strong> — Comparer le tick-to-trade d'une machine à l'ack d'une autre sans convertir les horloges, ne regarder que la moyenne, ou mesurer avec un client qui attend la réponse avant d'envoyer. Un p99 calculé sur un mélange de charges (ouverture, clôture, volatilité) ne représente aucun régime réel.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre tick-to-trade, tick-to-ack et round-trip, pourquoi un timestamp matériel et un timestamp applicatif ne se soustraient pas sans conversion, et comment une charge ouverte corrige le coordinated omission. Expliquez aussi comment un SLO et un budget d'erreur se traduisent en alerte.</p>
+</blockquote>
 <p>La <strong>latence tick-to-trade</strong> est le temps entre la réception d'un tick de marché et l'envoi de l'ordre. Elle se décompose en : réception, décodage, mise à jour du carnet, décision, contrôles de risque, sérialisation et envoi. Le <strong>round-trip</strong> ajoute l'aller-retour vers la venue et l'accusé. Le <strong>tick-to-ack</strong> inclut l'attente de l'accusé. Ces métriques ne sont pas interchangeables : un tick-to-trade de 50 µs avec un round-trip de 2 ms ne signifie pas que l'ordre est exécuté en 50 µs.</p>
 <p>Les <strong>horloges</strong> doivent être cohérentes. Utilisez PTP/NTP, un timestamp matériel à la réception et un timestamp applicatif au moment de la décision. Si les timestamps viennent de machines différentes, convertissez-les ou mesurez des segments séparés. Un timestamp de venue et un timestamp local ne sont pas dans le même domaine ; leur différence inclut l'offset d'horloge, pas seulement la latence.</p>
 <p>La <strong>mesure</strong> doit inclure les files et les attentes. Un générateur qui attend la réponse avant d'envoyer la suivante sous-estime la latence (charge fermée). Le <strong>coordinated omission</strong> se produit quand les événements qui auraient dû être émis pendant une pause ne sont pas comptés. Utilisez des timestamps d'émission planifiés, une charge ouverte et des histogrammes.</p>
@@ -2869,6 +3709,68 @@ print(
 <p>Un benchmark doit aussi mesurer le <strong>coût de l'outil</strong> : exécutez une campagne avec instrumentation complète et une campagne avec échantillonnage réduit ; l'écart indique la perturbation. Pour les tests réseau, méfiez-vous des offloads, de la segmentation, de la coalescence d'interruptions et de la virtualisation : le timestamp applicatif peut précéder ou suivre la réception réelle selon la pile. Le timestamp matériel du NIC ou d'une sonde externe est la référence pour les segments réseau.</p>
 <h3 id="incident-type-degradation-de-latence-en-pic-de-volatilite">Incident type — dégradation de latence en pic de volatilité</h3>
 <p>À 09:31:12, le p99 passe de 80 µs à 1,2 ms : débit ×2,5, file de 5 à 4 000 événements, un cœur à 99 %, drops NIC et offset PTP à 4 µs. Les ordres restent valides mais arrivent après le mouvement. Réponse : constat burn-rate, contrôle horloge/fraîcheur, identification du cœur saturé (décodage et allocations), mode dégradé borné (conflation ou réduction du périmètre), vérification du carnet et des gaps, alerte risk, puis collecte des histogrammes et post-mortem. Causes probables : rafale CPU, allocations, file non bornée, batching aval, perte multicast. Mitigation réversible et corrections structurelles : budget CPU par étage, structures sans allocation, files bornées avec politique de drop, alertes sur file et débit, tests de rafales et replay au runbook.</p>
+<h3 id="lecture-pas-a-pas-du-tp-6-et-des-percentiles">Lecture pas à pas du TP 6 et des percentiles</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Décomposition d'un événement</td>
+<td>Soustrait le timestamp de tick de chaque étape (ingestion, décision, envoi)</td>
+<td><code>E1=58 µs</code>, <code>E2=65 µs</code>, <code>E3=62 µs</code>, <code>E4=120 µs</code>, <code>E5=70 µs</code></td>
+<td>Soustraire deux horloges de domaines différents produit une latence négative</td>
+</tr>
+<tr>
+<td>Ingestion</td>
+<td>Mesure le temps entre réception NIC et disponibilité dans l'application</td>
+<td><code>ingestion_p50=15 µs</code></td>
+<td>Inclure ou exclure la file applicative sans le dire</td>
+</tr>
+<tr>
+<td>Tick-to-trade</td>
+<td>Additionne décision, risk et sérialisation jusqu'à l'envoi</td>
+<td><code>tick_to_trade_p50=65 µs</code>, <code>p99=120 µs</code></td>
+<td>Prendre la moyenne ou comparer des fenêtres de trafic différentes</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>Ajoute l'aller-retour venue et l'attente de l'accusé</td>
+<td><code>tick_to_ack_p99=500 µs</code></td>
+<td>Le comparer directement au tick-to-trade : il contient un autre chemin</td>
+</tr>
+<tr>
+<td>Percentiles</td>
+<td>Trie les durées et calcule p50/p99</td>
+<td>Le p99 de E4 (<code>120 µs</code>) domine le p50</td>
+<td>Un percentile ne s'additionne pas entre étages ni entre machines</td>
+</tr>
+<tr>
+<td>Correction de queue</td>
+<td>Ajoute l'attente entre réception et début de traitement</td>
+<td>Latence corrigée supérieure à la latence de service</td>
+<td>Oublier le coordinated omission dans un générateur fermé</td>
+</tr>
+<tr>
+<td>Horodatage matériel / warm-up</td>
+<td>Vérifie le point de capture et la stabilité des premiers événements</td>
+<td>Mesure reproductible après montée en charge</td>
+<td>Mesurer le JIT, les caches froids ou une connexion en cours d'établissement</td>
+</tr>
+<tr>
+<td>Incident type</td>
+<td>Compare le p99 d'avant et pendant un pic de volatilité</td>
+<td>Dégradation corrélée au débit, aux files et au CPU</td>
+<td>Conclure à un problème réseau sans vérifier la queue applicative</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 6, présentez toujours les latences sous forme de distribution par flux et par régime de marché. Un <code>tick_to_ack_p99</code> de 500 µs n'est pas une anomalie du tick-to-trade : il mesure une autre grandeur. Si une latence devient négative, cherchez d'abord l'offset d'horloge, puis l'ordre des timestamps.</p>
 <h3 id="depannage_5">Dépannage</h3>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou événements enregistrés dans le désordre.</li>
@@ -2899,6 +3801,92 @@ La latence est une <strong>distribution par étage</strong> mesurée avec des ho
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Atelier associé</strong> : plan de déploiement.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_6">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 6, savoir lancer un service, lire un fichier de configuration et comprendre une procédure de rollback ; les notions de promotion et de cutover sont expliquées ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environnements / parité</td>
+<td>Dev, intégration, recette, production séparés avec configurations et données réalistes</td>
+<td>Une configuration validée en recette doit se retrouver à l'identique en production</td>
+</tr>
+<tr>
+<td>Configuration versionnée</td>
+<td>Paramètres dans un dépôt, typés, validés au démarrage, avec hash</td>
+<td>Évite les modifications manuelles non tracées et les dérives silencieuses</td>
+</tr>
+<tr>
+<td>Secret / coffre / rotation</td>
+<td>Mot de passe ou clé stocké chiffré et renouvelé périodiquement</td>
+<td>Un secret dans le dépôt, l'image ou les logs est une compromission</td>
+</tr>
+<tr>
+<td>CI/CD / artefact</td>
+<td>Chaîne de build testée / binaire ou image signé et reproductible</td>
+<td>Garantit que la version déployée est celle qui a été testée</td>
+</tr>
+<tr>
+<td>Readiness / liveness / startup</td>
+<td>Sondes de disponibilité, de vie et de démarrage</td>
+<td>Évite d'ouvrir le trafic avant que les carnets, sessions et horloges soient prêts</td>
+</tr>
+<tr>
+<td>Canary / shadow</td>
+<td>Petite fraction de trafic / trafic mirroir sans effet réel</td>
+<td>Limite le risque d'un changement et valide le comportement réel</td>
+</tr>
+<tr>
+<td>Fenêtre de changement / go-no-go</td>
+<td>Créneau approuvé et revue formelle avant déploiement</td>
+<td>Interdit un déploiement pendant une séance ouverte sans accord</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Retour à la version précédente / correction en avançant</td>
+<td>Le rollback doit être testé ; le roll-forward exige une migration compatible</td>
+</tr>
+<tr>
+<td>Expand/contract</td>
+<td>Ajouter un champ compatible, migrer, puis retirer l'ancien</td>
+<td>Permet de déployer sans casser les données ni les lecteurs existants</td>
+</tr>
+<tr>
+<td>Feature flag</td>
+<td>Activation conditionnelle d'une fonctionnalité</td>
+<td>Permet de désactiver un comportement sans redéployer</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptable</td>
+<td>Dimensionne les sauvegardes, la réplication et la procédure de secours</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-promotion-et-porte-de-sortie">Schéma : promotion et porte de sortie</h3>
+<pre><code class="language-text">commit + tests -&gt; artefact signé -&gt; recette (config + données de test)
+                                          |
+                               preuves : tests, config validée, secrets, fenêtre
+                                          v
+                                     go/no-go humain
+                                    /            \
+                              canary/shadow    rollback prêt
+                                    \            /
+                                  production -&gt; santé -&gt; ouverture
+                                       |              |
+                                 surveillance     incident -&gt; retour arrière
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un déploiement est un changement contrôlé : version d'artefact, hash de configuration, identité des secrets (sans leur valeur), fenêtre approuvée, plan de rollback et critères d'ouverture. Les secrets sont injectés par le coffre au démarrage, jamais dans l'image ni dans le dépôt. Les vérifications post-déploiement comprennent les sessions FIX, la fraîcheur du market data, les horloges, les limites de risque et le kill switch.</p>
+<p><strong>Erreur de débutant</strong> — Modifier un fichier en production à la main, déployer pendant une séance active sans fenêtre ni go/no-go, ou supposer qu'un rollback suffit alors que le schéma de données a changé. Un déploiement sans procédure de retour testée n'est pas réversible.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre environnement, parité et configuration validée, pourquoi les secrets ne sont jamais dans l'artefact, à quoi servent readiness/liveness/startup, et comment expand/contract permet un rollback sûr. Expliquez aussi qui décide du go/no-go et sur quelles preuves.</p>
+</blockquote>
 <p>Le déploiement d'un système de trading est un changement à risque : il peut envoyer des ordres, perdre des données ou bloquer une stratégie. Les environnements doivent être séparés : développement, intégration, recette, production, avec des venues de test ou des sessions simulées. Une configuration validée en recette ne doit pas être modifiée à la main en production sans trace.</p>
 <p>La <strong>configuration</strong> doit être versionnée, typée et validée au démarrage : venues, sessions, symboles, limites, timeouts, tailles de files, chemins, secrets. Les valeurs sensibles ne doivent pas être dans le dépôt ni dans les images. Utilisez un coffre ou un gestionnaire de secrets, avec rotation et contrôle d'accès. Un fichier de configuration non versionné est une source d'incident et un problème d'audit.</p>
 <h3 id="environnements-parite-et-promotion">Environnements, parité et promotion</h3>
@@ -3084,6 +4072,68 @@ print(f&quot;verdict={'PRET' if not blocking and not warnings else 'BLOQUE' if b
 <p>Un secret de session FIX doit être tourné en pleine journée. La procédure sûre est : préparer le nouveau secret dans le coffre ; vérifier que le client et la venue acceptent deux secrets ou que la venue autorise une fenêtre de coexistence ; ouvrir une nouvelle connexion de test avec le nouveau secret sans couper l'ancienne ; basculer les nouvelles connexions ; laisser les connexions existantes terminer leurs échanges ou les drainer à un moment calme ; révoquer l'ancien secret après la fenêtre de grâce ; surveiller les rejets d'authentification, les erreurs de session et les ordres en vol ; consigner l'heure, les versions et les preuves. Si la venue ne supporte pas le double secret, planifiez un redémarrage contrôlé hors des périodes sensibles : bloquer les nouveaux ordres, attendre les accusés, réconcilier, basculer, vérifier. Ne jamais couper brutalement une session avec des ordres ouverts sans avoir vérifié leur état.</p>
 <h3 id="piege-classique-la-recette-qui-ne-voit-pas-le-carnet">Piège classique — la recette qui ne voit pas le carnet</h3>
 <p>Un déploiement peut réussir tous les contrôles techniques et échouer en production parce que la recette reçoit un flux synthétique sans gaps ni rafales. Ajoutez des tests de charge avec pertes, désordre, doublons et retards, et des tests de démarrage avec snapshot lent. Un readiness qui ne vérifie que le port TCP est vert alors que le carnet n'est pas rattrapé : la passerelle accepte des décisions sur un état incomplet. Le contrôle d'ouverture doit inclure la <strong>fraîcheur maximale</strong> et l'<strong>état de séquence</strong>, pas seulement la connectivité.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-7-et-du-plan-de-deploiement">Lecture pas à pas de l'atelier 7 et du plan de déploiement</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'elle vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td>Schéma, types, venues, symboles, limites et timeouts</td>
+<td>Contrôle <code>OK</code></td>
+<td>Une valeur par défaut silencieuse peut ouvrir un symbole non autorisé</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Présence dans le coffre, absence du dépôt et de l'image</td>
+<td>Contrôle <code>OK</code>, jamais la valeur affichée</td>
+<td>Un log qui imprime la configuration peut exposer un mot de passe</td>
+</tr>
+<tr>
+<td>Parité d'environnement</td>
+<td>Même version d'artefact et règles entre recette et production</td>
+<td>Contrôle <code>OK</code></td>
+<td>Une variable d'environnement locale modifie le comportement sans trace</td>
+</tr>
+<tr>
+<td>Pré-vérifications</td>
+<td>Sessions, horloges, market data, risk et stockage prêts</td>
+<td>Contrôles <code>OK</code></td>
+<td>Ouvrir les ordres avant que le carnet et le risk soient synchronisés</td>
+</tr>
+<tr>
+<td>Santé et supervision</td>
+<td>Sondes, alertes SLO, tableau de bord et contacts</td>
+<td>Contrôle <code>OK</code></td>
+<td>Surveiller le processus sans surveiller la latence et les rejets</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Procédure testée, version précédente disponible, données compatibles</td>
+<td>Contrôle <code>OK</code></td>
+<td>Rollback impossible après une migration de schéma non rétrocompatible</td>
+</tr>
+<tr>
+<td>Fenêtre de changement</td>
+<td>Créneau approuvé et absent des heures critiques</td>
+<td><code>fenetre=KO</code>, <code>verdict=BLOQUE</code></td>
+<td>Déployer hors fenêtre en espérant que le contrôle soit ignoré</td>
+</tr>
+<tr>
+<td>Verdict global</td>
+<td>Agrège les preuves et bloque si une porte est rouge</td>
+<td>Dix <code>OK</code> mais verdict <code>BLOQUE</code> si la fenêtre manque</td>
+<td>Un score majoritairement vert ne doit pas masquer un contrôle bloquant</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le plan de déploiement est un contrat : chaque ligne a un responsable, une commande ou une vérification, et un critère de passage. Pour un changement de schéma, appliquez expand/contract (ajouter compatible, migrer, basculer, retirer plus tard) afin que le rollback reste possible. La fenêtre et le go/no-go sont des décisions humaines tracées, pas des cases à cocher automatiquement.</p>
 <h3 id="depannage_6">Dépannage</h3>
 <ul>
 <li><strong>Déploiement qui passe mais session qui échoue</strong> : configuration, credentials, séquences ou horloge.</li>
@@ -3114,6 +4164,101 @@ Un déploiement de trading est un <strong>changement contrôlé</strong> : artef
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 7 · <strong>Atelier associé</strong> : incident et preuves.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_7">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 7, connaître le cycle d'un ordre, la reconnexion FIX et la notion de position ; les modes de défaillance et preuves d'audit sont définis ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mode de défaillance</td>
+<td>Façon dont un composant peut échouer (session, gap, timeout, stockage, horloge)</td>
+<td>Chaque mode doit avoir un détecteur, une réponse bornée et un responsable</td>
+</tr>
+<tr>
+<td>Détection / MTTD</td>
+<td>Alerte ou contrôle qui révèle l'anomalie / temps moyen pour la voir</td>
+<td>Un incident non détecté peut envoyer des ordres pendant des minutes</td>
+</tr>
+<tr>
+<td>Contention / confinement</td>
+<td>Actions immédiates qui limitent l'impact (kill switch, isolement)</td>
+<td>Empêche qu'un incident local devienne une perte de capital</td>
+</tr>
+<tr>
+<td>Reconnexion</td>
+<td>Rétablissement d'une session en récupérant séquences, ordres et exécutions</td>
+<td>Renvoyer un ordre inconnu pendant la reconnexion crée un doublon</td>
+</tr>
+<tr>
+<td>Ordre inconnu</td>
+<td>Ordre dont l'état final (accepté, rejeté, exécuté) n'est pas confirmé</td>
+<td>Décision critique : ne jamais réémettre sans preuve</td>
+</tr>
+<tr>
+<td>Réconciliation</td>
+<td>Comparaison ordres/positions/exécutions internes avec la venue</td>
+<td>Restaure une vérité partagée avant de reprendre le trading</td>
+</tr>
+<tr>
+<td>Preuve / audit trail</td>
+<td>Trace horodatée et intacte des décisions, messages et états</td>
+<td>Exigée par les régulateurs et nécessaire à l'enquête</td>
+</tr>
+<tr>
+<td>Chaîne de conservation</td>
+<td>Suite documentée des détenteurs et traitements d'une preuve</td>
+<td>Prouve qu'un enregistrement n'a pas été modifié après l'incident</td>
+</tr>
+<tr>
+<td>WORM / rétention</td>
+<td>Support non réinscriptible / durée de conservation obligatoire</td>
+<td>Protège les journaux contre l'altération et la suppression prématurée</td>
+</tr>
+<tr>
+<td>Sévérité (SEV1...)</td>
+<td>Niveau d'impact et d'urgence d'un incident</td>
+<td>Déclenche les bons moyens, l'escalade et le rythme de communication</td>
+</tr>
+<tr>
+<td>Incident commander</td>
+<td>Personne qui coordonne la réponse et les décisions</td>
+<td>Évite les actions contradictoires entre trading, tech et conformité</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptable</td>
+<td>Cadre les choix de redondance et la reprise après sinistre</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Analyse sans blâme des causes et actions correctives</td>
+<td>Transforme l'incident en amélioration mesurable</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-boucle-de-reponse-et-ordre-inconnu">Schéma : boucle de réponse et ordre inconnu</h3>
+<pre><code class="language-text">détection (Alerte/SLI, écart de position, coupure)
+   -&gt; qualifier : impact, sévérité, actifs concernés
+   -&gt; contenir : kill switch, nouveaux ordres suspendus, session isolée
+   -&gt; établir la vérité : interrogent venue, snapshot, réconciliation
+         |
+         +-- ordre inconnu : NE PAS réémettre
+         |      -&gt; requête d'état / reconnexion / attendre la réconciliation
+         +-- position divergente : investiguer, corriger avec preuve
+   -&gt; reprendre de façon contrôlée (limites réduites, surveillance rapprochée)
+   -&gt; preuves conservées -&gt; post-mortem -&gt; actions
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le kill switch est actionnable par une personne autorisée, indépendamment de l'application de trading, et testé. Les incidents sont horodatés dans une chronologie commune avec les décisions et les communications au desk, au risque et à la conformité. Les journaux d'audit sont chiffrés, à accès restreint et à rétention conforme ; une position divergente ne se corrige pas par un « ajustement » sans trace.</p>
+<p><strong>Erreur de débutant</strong> — Redémarrer automatiquement et renvoyer les ordres en attente, écraser des logs pour « repartir propre », ou déclarer l'incident terminé dès que le prix revient sans réconcilier les exécutions. Un ordre inconnu renvoyé avec un nouveau <code>ClOrdID</code> peut doubler la position.</p>
+<p><strong>À savoir expliquer</strong> — Comment qualifier un mode de défaillance et choisir une réponse bornée, pourquoi un ordre inconnu ne doit jamais être réémis à l'aveugle, ce que contient une réconciliation et comment on préserve une chaîne de preuves. Expliquez aussi le rôle de l'incident commander, de la sévérité et du post-mortem.</p>
+</blockquote>
 <p>Les défaillances d'une plateforme de trading sont rarement isolées : une session tombe, un flux de market data saute, une position diverge, un ordre reste inconnu, un composant de risque devient indisponible. La <strong>résilience</strong> consiste à détecter, contenir et récupérer sans créer de risque supplémentaire. Un redémarrage automatique qui renvoie des ordres non réconciliés peut aggraver l'incident.</p>
 <p>Les <strong>modes de défaillance</strong> fréquents : perte de connexion venue, gap de market data, ordre en timeout, accusé perdu, exécution partielle, position incohérente, saturation de file, panne d'horloge, indisponibilité du risk, erreur de configuration, défaillance du stockage. Chaque mode doit avoir un détecteur, un seuil, une action automatique bornée et une action humaine.</p>
 <p>La <strong>reconnexion</strong> doit gérer les séquences, les messages manqués, les ordres ouverts et les exécutions. Ne renvoyez pas aveuglément un ordre dont l'accusé est inconnu : utilisez l'identifiant client, interrogez la venue ou attendez la réconciliation. Un <strong>kill switch</strong> peut être nécessaire pour arrêter les nouveaux ordres pendant l'investigation.</p>
@@ -3297,6 +4442,68 @@ print(f&quot;kill_switch={'requis' if severity == 'SEV1' else 'a_evaluer'}&quot;
 <h3 id="cas-dincident-position-divergente-apres-reconnexion">Cas d'incident — position divergente après reconnexion</h3>
 <p>À 14:02, une passerelle se reconnecte après une coupure réseau de 45 s. Elle interroge la venue et retrouve deux ordres ouverts, mais sa position locale diffère de 200 unités de la position venue. L'opérateur active le kill switch pour les nouveaux ordres tout en laissant les annulations et les interrogations. L'équipe gèle les stratégies concernées, compare les journaux locaux et les exécutions de la venue, identifie une exécution partielle reçue pendant la coupure et non appliquée localement. Elle corrige la position dans le système de référence après validation par le risk, annule l'ordre résiduel si la stratégie n'est plus valide, met à jour le carnet à partir d'un snapshot, puis signe la réconciliation. Les preuves conservées incluent : messages bruts de session, journaux locaux, captures des ordres, exécutions, positions avant/après, alertes, chronologie, décisions et hash de configuration.</p>
 <p>Les erreurs à éviter : réémettre l'ordre inconnu avec un nouvel identifiant, reprendre les décisions avant validation du carnet, corriger manuellement la position sans journal, ou considérer le kill switch comme un « bouton d'arrêt total » qui empêche les annulations. Un écart de 1 action n'est pas anodin du point de vue de la réconciliation : il peut révéler un bug de traitement des exécutions partielles, un doublon, une fraîcheur de carnet ou une erreur de mapping d'instrument. Documentez-le, corrigez-le et ajoutez un contrôle de non-régression.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-8-et-de-la-reponse-a-incident">Lecture pas à pas de l'atelier 8 et de la réponse à incident</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qualification</td>
+<td>Évalue l'impact, les actifs touchés et la propagation possible</td>
+<td><code>score=12 severite=SEV1</code></td>
+<td>La sévérité est une aide : un humain doit la confirmer selon le risque réel</td>
+</tr>
+<tr>
+<td>Contention</td>
+<td>Actions immédiates : kill switch, suspension des nouveaux ordres</td>
+<td>Nouveaux ordres bloqués, positions existantes protégées</td>
+<td>Un kill switch qui laisse passer les amendements ou annulations non prévus</td>
+</tr>
+<tr>
+<td>Vérification de session</td>
+<td>Contrôle séquences, état de connexion et messages en attente</td>
+<td>Session qualifiée, gap ou rejeu identifié</td>
+<td>Se reconnecter sans gérer les séquences et les ordres ouverts</td>
+</tr>
+<tr>
+<td>Snapshot et réconciliation</td>
+<td>Compare ordres/positions/exécutions internes avec la venue</td>
+<td>Écarts listés et expliqués</td>
+<td>Corriger une position sans preuve ni journal de la correction</td>
+</tr>
+<tr>
+<td>Journal d'incident</td>
+<td>Horodate détections, décisions, commandes et communications</td>
+<td>Chronologie unique et lisible</td>
+<td>Plusieurs fuseaux ou horloges non synchronisées dans la même chronologie</td>
+</tr>
+<tr>
+<td>Risk indisponible</td>
+<td>Vérifie si le risque peut autoriser ou bloquer les ordres</td>
+<td>Mode fail-closed, limites réduites ou arrêt</td>
+<td>Continuer à envoyer en contournant le risk</td>
+</tr>
+<tr>
+<td>Position divergente</td>
+<td>Compare la position attendue et la position venue après reconnexion</td>
+<td>Écart identifié, ordre inconnu traité sans réémission aveugle</td>
+<td>Réémettre l'ordre ou « corriger » la position locale sans preuve</td>
+</tr>
+<tr>
+<td>Clôture</td>
+<td>Vérifie le retour dans le SLO et la réconciliation complète</td>
+<td>Décision de reprise tracée</td>
+<td>Déclarer la fin dès que le prix revient, avant d'avoir réconcilié</td>
+</tr>
+</tbody>
+</table></div>
+<p>La réponse à incident suit toujours le même ordre : <strong>détecter, qualifier, contenir, établir la vérité, reprendre de façon contrôlée, préserver les preuves</strong>. Le score de sévérité n'est pas une politique automatique : un incident peut être financièrement limité mais toucher la conformité ou l'intégrité des données, ce qui change la réponse.</p>
 <h3 id="depannage_7">Dépannage</h3>
 <ul>
 <li><strong>Reconnexion qui crée des doublons</strong> : identifiants non stables, cache d'idempotence absent ou réconciliation incomplète.</li>
@@ -3327,6 +4534,95 @@ La résilience est une <strong>chaîne de détection, contention, récupération
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 8, bases sécurité · <strong>Atelier associé</strong> : audit sécurité.</p>
 <h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_8">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 8, bases de sécurité Linux et TLS, savoir ce qu'est un certificat et une authentification ; le modèle de menace est introduit ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèle de menace</td>
+<td>Inventaire des actifs, adversaires, accès et scénarios redoutés</td>
+<td>Sans lui, on protège des composants secondaires et on oublie l'ordre</td>
+</tr>
+<tr>
+<td>Actif / frontière de confiance</td>
+<td>Ce qu'on protège / séparation entre zones de sécurité</td>
+<td>Un ordre est un actif à haute valeur ; sa traversée doit être contrôlée</td>
+</tr>
+<tr>
+<td>Identité de session</td>
+<td>Credential propre à une session/stratégie/environnement</td>
+<td>Un compte partagé empêche d'attribuer un ordre et facilite l'usurpation</td>
+</tr>
+<tr>
+<td>mTLS / certificat</td>
+<td>TLS mutuel où chaque côté présente un certificat</td>
+<td>Authentifie la passerelle et la venue, protège les ordres en transit</td>
+</tr>
+<tr>
+<td>Injection / rejeu</td>
+<td>Message malformé ou ajouté / réémission d'un message capturé</td>
+<td>Un champ non validé ou un ordre rejoué peut créer une exposition</td>
+</tr>
+<tr>
+<td>MFA / accès d'urgence</td>
+<td>Facteur supplémentaire / accès exceptionnel tracé</td>
+<td>Un accès d'urgence sans expiration ni révocation est une porte dérobée</td>
+</tr>
+<tr>
+<td>Moindre privilège / séparation des rôles</td>
+<td>Chaque service/personne n'a que ses droits utiles</td>
+<td>Le market data ne doit pas pouvoir envoyer d'ordres ; l'ops ne modifie pas les limites</td>
+</tr>
+<tr>
+<td>Coffre / rotation des secrets</td>
+<td>Stockage chiffré et renouvellement contrôlé des clés</td>
+<td>Un secret exposé dans les logs ou l'environnement permet un ordre frauduleux</td>
+</tr>
+<tr>
+<td>SBOM / provenance</td>
+<td>Inventaire des dépendances et preuve de leur origine</td>
+<td>Un fournisseur ou une dépendance compromise peut altérer le code</td>
+</tr>
+<tr>
+<td>Kill switch indépendant</td>
+<td>Arrêt des ordres qui ne dépend pas de l'application compromise</td>
+<td>En cas d'intrusion, on doit pouvoir arrêter le trading même si le service est contrôlé</td>
+</tr>
+<tr>
+<td>Détection comportementale</td>
+<td>Surveillance des écarts d'ordre, de débit, de taille, de comportement</td>
+<td>Un fraudeur authentifié est détecté par ses actions, pas par son mot de passe</td>
+</tr>
+<tr>
+<td>Preuve / audit</td>
+<td>Journal horodaté, protégé, à accès limité</td>
+<td>Permet l'enquête et la réponse réglementaire sans exposer les secrets</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-chemin-dun-ordre-et-frontieres">Schéma : chemin d'un ordre et frontières</h3>
+<pre><code class="language-text">zone stratégie (identité, limites) --mTLS--&gt; zone passerelle d'ordres
+                                               |- validation stricte des champs
+                                               |- contrôle de risque
+                                               |- journal d'audit protégé
+                                               v
+                                           zone venue (mTLS / session)
+                                               ^
+accès humain : bastion + MFA + moindre privilège, coffre de secrets, sessions tracées
+kills switch : chemin séparé, actionnable sans l'application principale
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les secrets sont courts, stockés dans un coffre et jamais dans le code, les images ou les variables lisibles. Les identités sont séparées par stratégie, session et environnement, avec un processus de révocation immédiat. Le kill switch, la détection comportementale et les journaux d'audit sont testés comme des contrôles critiques. Une revue de code ou un test d'intrusion cherche l'ordre non autorisé, le rejeu de session et l'élévation de privilèges, pas seulement la compromission du serveur.</p>
+<p><strong>Erreur de débutant</strong> — Utiliser un même compte pour toutes les stratégies, mettre une clé de session dans une variable d'environnement, journaliser des ordres en clair avec les secrets, ou croire qu'un pare-feu protège suffisamment parce que le réseau est « interne ». Une authentification MFA désactivée pour un accès d'urgence non révoqué reste une brèche.</p>
+<p><strong>À savoir expliquer</strong> — Comment un modèle de menace se traduit en contrôles pour les ordres, pourquoi la validation des messages et l'anti-rejeu sont indispensables, comment mTLS et le coffre protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi comment on détecte un compte authentifié qui se comporte anormalement.</p>
+</blockquote>
 <p>Une plateforme de trading est une cible de choix : un ordre non autorisé peut coûter cher, une fuite de stratégie peut détruire un avantage, une indisponibilité peut bloquer une position. Le modèle de menace inclut l'attaquant externe, l'insider, le fournisseur compromis, la dépendance logicielle, l'erreur de configuration, le vol de credentials et le déni de service. Chaque actif (ordres, positions, market data, secrets, code) a une valeur et chaque accès doit être justifié.</p>
 <p>Les <strong>sessions</strong> doivent être authentifiées, autorisées et, si le réseau n'est pas physiquement dédié, chiffrées. Utilisez des identités par session, des secrets dans un coffre, une rotation, et une séparation des rôles. Ne partagez pas un compte entre stratégies ou environnements. Un message d'ordre doit être validé et signé si le protocole le permet ; l'<strong>injection</strong> d'un ordre ou d'un champ malformé doit être rejetée avant d'atteindre la venue.</p>
 <p>Le <strong>moindre privilège</strong> s'applique aux humains et aux services : un service de market data n'a pas besoin d'envoyer des ordres ; un opérateur de supervision n'a pas besoin de modifier les limites de risque. Les accès d'urgence doivent être tracés et révoqués après usage. Les <strong>secrets</strong> ne doivent pas apparaître dans les logs, les images, les variables d'environnement lisibles ou le code.</p>
@@ -3503,6 +4799,68 @@ print(f&quot;bloquants={sum(1 for f in findings if f['bloquant'])}&quot;)
 <li><strong>Scanner seulement les images finales</strong> : les dépendances et secrets peuvent être dans les couches, les caches de build ou les dépôts internes.</li>
 <li><strong>Journaliser trop</strong> : trop de données sans protection augmente la surface de fuite et noie les alertes ; journalisez ce qui est nécessaire, protégez l'audit séparément.</li>
 </ul>
+<h3 id="lecture-pas-a-pas-de-latelier-9-et-de-laudit-de-securite">Lecture pas à pas de l'atelier 9 et de l'audit de sécurité</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Constat / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MFA et accès humains</td>
+<td>Facteurs, comptes nominatifs, accès d'urgence</td>
+<td>Constat en haute si MFA absent</td>
+<td>Un accès d'urgence permanent non révoqué annule le contrôle</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Coffre, rotation, absence dans le dépôt, l'image et les logs</td>
+<td>Constat en haute si secret exposé</td>
+<td>Un secret présent dans un historique Git reste exploitable après suppression du fichier</td>
+</tr>
+<tr>
+<td>Séparation market data / ordres</td>
+<td>Identités et droits distincts par service</td>
+<td>Constat en haute si le market data peut envoyer des ordres</td>
+<td>Un même certificat partagé entre lecture et écriture</td>
+</tr>
+<tr>
+<td>Signature / intégrité</td>
+<td>Signature des messages ou des artefacts critiques</td>
+<td>Constat en moyenne pour le jeu fourni</td>
+<td>Une signature non vérifiée à la réception n'apporte aucune garantie</td>
+</tr>
+<tr>
+<td>Priorisation</td>
+<td>Croise sévérité, risque métier, exploitabilité et effort</td>
+<td>Actions ordonnées par risque réel</td>
+<td>Le tri alphabétique (<code>sorted</code>) n'est pas une priorisation de risque</td>
+</tr>
+<tr>
+<td>Extension pondérée</td>
+<td>Ajoute probabilité, impact et coût de remédiation</td>
+<td>Classement argumenté</td>
+<td>Un score pondéré sans justification reste une opinion</td>
+</tr>
+<tr>
+<td>Cas clé exfiltrée</td>
+<td>Révoque et fait tourner la clé, vérifie les logs, évalue les ordres émis</td>
+<td>Mesures tracées, pas d'ordre non autorisé</td>
+<td>Faire tourner la clé sans préserver les preuves ni vérifier l'usage abusif</td>
+</tr>
+<tr>
+<td>Réponse complète</td>
+<td>Kill switch si nécessaire, notification, correction, contrôle ultérieur</td>
+<td>Incident clos avec preuves</td>
+<td>Se limiter à la rotation de clé sans vérifier les sessions actives</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un audit de sécurité produit des constats <strong>vérifiés par des preuves</strong>, pas des déclarations de configuration. Pour chaque constat, indiquez comment vous l'avez observé, l'impact concret sur les ordres ou les données, la correction proposée et le test qui prouvera la correction.</p>
 <h3 id="depannage_8">Dépannage</h3>
 <ul>
 <li><strong>Service qui ne démarre plus après restriction</strong> : identités, capabilities, chemins autorisés ou secrets.</li>
@@ -3533,6 +4891,100 @@ La sécurité d'une plateforme de trading est une <strong>séparation des privil
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : projet final.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_9">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 9, savoir lire un dossier d'architecture, un tableau de métriques et une procédure d'exploitation ; les notions de preuve et de cutover sont définies ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Document versionné : flux, schémas, sessions, budgets, risques, modes de panne, décisions</td>
+<td>Permet de relire et défendre le système sans dépendre d'une personne</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td>Décision d'architecture avec contexte, options, choix et conséquences</td>
+<td>Trace pourquoi on a choisi tel protocole, telle colocation ou tel stockage</td>
+</tr>
+<tr>
+<td>Contrat / schéma</td>
+<td>Définition explicite des messages, champs, unités et versions</td>
+<td>Une incompatibilité de contrat peut produire un ordre ou un tick faux</td>
+</tr>
+<tr>
+<td>Rejeu déterministe</td>
+<td>Rejouer les mêmes données et la même version de code donne le même résultat</td>
+<td>Prouve qu'un incident peut être analysé et qu'un backtest est reproductible</td>
+</tr>
+<tr>
+<td>Données de référence</td>
+<td>Référentiels des instruments, venues, horaires, ticks sizes, calendars</td>
+<td>Un référentiel périmé rejette ou transforme mal les ordres</td>
+</tr>
+<tr>
+<td>Preuve d'acceptation</td>
+<td>Test ou mesure reproductible qui autorise le go-live</td>
+<td>Un « ça marche » verbal ne survit pas à une revue ou un incident</td>
+</tr>
+<tr>
+<td>Traçabilité</td>
+<td>Lien entre exigence, conception, test, preuve et version</td>
+<td>Permet de savoir quelle preuve couvre quel risque</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Procédure de démarrage, diagnostic, reconnexion, réconciliation, bascule, rollback</td>
+<td>Le système doit rester exploitable quand l'auteur n'est pas disponible</td>
+</tr>
+<tr>
+<td>Migration / cutover</td>
+<td>Passage contrôlé de l'ancien au nouveau système, avec bascule et retour</td>
+<td>Un cutover non testé peut bloquer les ordres ou perdre des exécutions</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Retour arrière / correction en avançant</td>
+<td>Exige des preuves et une procédure testée, pas une intuition</td>
+</tr>
+<tr>
+<td>Go/no-go</td>
+<td>Revue formelle des preuves et risques résiduels avant mise en production</td>
+<td>Décision nommée, horodatée et documentée</td>
+</tr>
+<tr>
+<td>TCO</td>
+<td>Coût total : matériel, réseau, baie, licences, exploitation, support</td>
+<td>Un gain de latence doit être justifié par sa valeur et son coût durable</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Analyse sans blâme et plan d'actions après incident</td>
+<td>Ferme la boucle entre exploitation et conception</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-marche-a-la-preuve-operationnelle">Schéma : du marché à la preuve opérationnelle</h3>
+<pre><code class="language-text">market data -&gt; carnet -&gt; décision -&gt; contrôles risk -&gt; order entry -&gt; venue -&gt; exécution
+                                                                    |
+stockage ticks + journaux d'audit + réconciliation &lt;----------------+
+         |
+         v
+rejeu déterministe -&gt; preuves (p99, gaps, rejeu, rollback, sécurité)
+         |
+         v
+revue go/no-go -&gt; cutover/canary -&gt; exploitation -&gt; runbook -&gt; post-mortem
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le dossier de conception et le runbook sont des livrables de première classe, versionnés avec le code. Chaque preuve est liée à une version de code, de configuration et de données ; les exercices de panne (perte de session, gap, position divergente, rollback) sont chronométrés. En revue finale, on demande moins « combien de tests passent ? » que « quelle preuve couvre ce risque et comment le sait-on ? ».</p>
+<p><strong>Erreur de débutant</strong> — Livrer seulement du code, considérer qu'une démo vaut une preuve d'acceptation, ou rédiger un runbook que personne n'a exécuté. Un rejeu qui dépend d'un fichier modifié à la main ou d'une horloge locale n'est pas déterministe.</p>
+<p><strong>À savoir expliquer</strong> — Ce qui rend un rejeu déterministe, comment une exigence se relie à une preuve et à une version, ce que contient un runbook utile en incident, et comment se décide un go/no-go. Expliquez aussi pourquoi un cutover exige un plan de rollback et comment le TCO influence les choix de latence.</p>
+</blockquote>
 <p>Le projet final relie les flux : ingestion de market data, reconstruction de carnet, décision, contrôles pré-trade, envoi d'ordres, gestion des accusés et exécutions, stockage des ticks, supervision, sécurité et conformité. Le livrable n'est pas seulement du code : c'est un <strong>système exploitable</strong> avec une architecture, des contrats, des preuves et des procédures.</p>
 <p>Le <strong>dossier de conception</strong> décrit les venues, les symboles, les sessions, les flux, les schémas de messages, les séquences, les files, les budgets de latence, les limites de risque, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les identités, les secrets, les environnements et les procédures de déploiement.</p>
 <p>Le <strong>runbook</strong> contient : vérifications avant ouverture, ordre de démarrage, contrôles de santé, diagnostic par symptôme, gestion des gaps, reconnexion, réconciliation, kill switch, basculement, rollback, contacts et escalade. Les commandes et les identifiants de configuration doivent être paramétrés, pas mémorisés.</p>
@@ -3697,6 +5149,74 @@ print(f&quot;hypotheses=pic_x4,replicas={replicas},compression={compression},ret
 <li><strong>Coût oublié</strong> : réplicas, snapshots, rejeux, observabilité, recette et astreinte absents du budget.</li>
 <li><strong>Transition d'exploitation</strong> : pas de propriétaire, pas d'astreinte, pas de canal ni de procédure de passation.</li>
 </ul>
+<h3 id="lecture-pas-a-pas-de-latelier-10-et-du-verdict-final">Lecture pas à pas de l'atelier 10 et du verdict final</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / preuve</th>
+<th>Ce qu'elle vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preuves fonctionnelles</td>
+<td>Cycle ordre, carnet, risk, stockage et rejeu</td>
+<td>Neuf <code>OK</code> sur le jeu fourni</td>
+<td>Une démo manuelle ne remplace pas un test reproductible</td>
+</tr>
+<tr>
+<td>Rejeu déterministe</td>
+<td>Même code, même schéma, mêmes données donnent le même résultat</td>
+<td>Résultat identique, version tracée</td>
+<td>Dépendre d'un fichier modifié, d'une horloge locale ou d'un ordre non déterministe</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>p99 tick-to-trade et tick-to-ack sous budget</td>
+<td>Mesures dans les seuils et la marge</td>
+<td>Comparer des percentiles de régimes de marché différents</td>
+</tr>
+<tr>
+<td>Résilience</td>
+<td>Perte de session, gap, ordre inconnu, rollback</td>
+<td>Procédures exécutées avec temps borné</td>
+<td>Scénario de panne non testé ou rollback jamais rejoué</td>
+</tr>
+<tr>
+<td>Sécurité / conformité</td>
+<td>Séparation des rôles, secrets, audit et preuves conservées</td>
+<td>Aucun constat bloquant</td>
+<td>Considérer un contrôle déclaré sans preuve d'exécution</td>
+</tr>
+<tr>
+<td>Coût et capacité</td>
+<td>Capacité sûre, stockage, marge et TCO</td>
+<td>Décision argumentée</td>
+<td>Retenir le maximum mesuré sans réserve pour panne ou pic</td>
+</tr>
+<tr>
+<td>Runbook et exploitation</td>
+<td>Commandes, diagnostic, contacts, bascule, kill switch</td>
+<td>Mode d'emploi testé par une autre personne</td>
+<td>Runbook non relu ou chemins non paramétrés</td>
+</tr>
+<tr>
+<td>Extension pondérée</td>
+<td>Preuves critiques pondérées, hypothèses et incertitudes</td>
+<td>Verdict robuste, pas seulement une moyenne</td>
+<td>Un score global élevé peut masquer une preuve critique manquante</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Synthèse et décision humaine</td>
+<td><code>verdict=PRET</code> pour le jeu fourni, avec revue humaine</td>
+<td>Confondre « prêt techniquement » et « autorisé à ouvrir »</td>
+</tr>
+</tbody>
+</table></div>
+<p>La méthode attendue est moins « le script affiche PRET » que « voici la preuve, sa version, son résultat, ce qu'elle ne couvre pas et qui l'a revue ». Classez les preuves par criticité (intégrité des ordres, sécurité, capacité, reprise) et refusez un go-live si une preuve bloquante est manquante, même si la moyenne pondérée est bonne.</p>
 <h3 id="depannage_9">Dépannage</h3>
 <ul>
 <li><strong>Preuves incomplètes</strong> : tests non exécutés, logs manquants, horodatage incohérent ou environnement non représentatif.</li>

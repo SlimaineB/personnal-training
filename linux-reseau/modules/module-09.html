@@ -512,6 +512,102 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 5, 8 et notions de performance Linux · <strong>Atelier inclus</strong>.</p>
 <h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 5 et 8, notions de performance Linux (CPU, mémoire, compteurs) et de TCP ; les paramètres de performance réseau sont définis ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chemin de performance</td>
+<td>Application → socket → TCP/IP → qdisc → driver → NIC → PCIe → réseau</td>
+<td>Le goulot est souvent un étage unique ; optimiser ailleurs ne change rien</td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td>Anneau de descripteurs entre la NIC et le kernel</td>
+<td>Trop petit = drops ; trop grand = latence de file et mémoire gaspillée</td>
+</tr>
+<tr>
+<td>IRQ / NAPI / coalescence</td>
+<td>Signal de la NIC / alternance interruption-polling / regroupement de paquets</td>
+<td>Coalescence réduit le CPU mais ajoute de la latence au premier paquet</td>
+</tr>
+<tr>
+<td>Affinité IRQ / RSS / RPS / RFS / XPS</td>
+<td>Choix du cœur pour les interruptions, la réception et l'émission</td>
+<td>Un flux critique sur un cœur saturé ou NUMA distant dégrade le p99</td>
+</tr>
+<tr>
+<td>Offloads</td>
+<td>Déchargement au matériel : checksum, TSO/GSO, GRO/LRO</td>
+<td>Réduit le CPU mais peut masquer la segmentation réelle dans une capture</td>
+</tr>
+<tr>
+<td>qdisc</td>
+<td>File d'attente et politique d'émission (fq, fq_codel, pfifo_fast)</td>
+<td>Un buffer trop grand crée du bufferbloat ; fq peut améliorer l'équité</td>
+</tr>
+<tr>
+<td>BDP</td>
+<td><code>débit × RTT</code> : octets en vol nécessaires pour remplir le tuyau</td>
+<td>Un buffer ou une fenêtre inférieure au BDP plafonne le débit</td>
+</tr>
+<tr>
+<td><code>rwnd</code> / <code>cwnd</code></td>
+<td>Fenêtre de réception annoncée / fenêtre de congestion calculée par TCP</td>
+<td>Une petite fenêtre ou des pertes effondrent le débit d'un flux</td>
+</tr>
+<tr>
+<td>Congestion control</td>
+<td>Algorithme qui ajuste <code>cwnd</code> (CUBIC, BBR, etc.)</td>
+<td>Détermine la réaction aux pertes et la latence sous charge</td>
+</tr>
+<tr>
+<td>Bufferbloat</td>
+<td>Latence anormale due à des files trop profondes</td>
+<td>Un buffer plus grand améliore le débit mais peut ruiner la latence</td>
+</tr>
+<tr>
+<td>Compteurs avant/après</td>
+<td><code>ip -s link</code>, <code>ethtool -S</code>, <code>ss -ti</code>, <code>nstat</code>, <code>tc -s</code> en deltas</td>
+<td>Seule façon fiable de relier un changement à un effet mesurable</td>
+</tr>
+<tr>
+<td>Gouverneur CPU / fréquence</td>
+<td>Politique de fréquence des cœurs</td>
+<td>Une fréquence variable et un CPU occupé faussent les mesures</td>
+</tr>
+<tr>
+<td><code>netem</code></td>
+<td>Module de latence, gigue et perte artificielles sur une qdisc</td>
+<td>Utile en lab, mais précisez le sens et la distribution ; deux côtés = RTT</td>
+</tr>
+<tr>
+<td>Loopback / <code>veth</code></td>
+<td>Interface locale / paire virtuelle sans matériel</td>
+<td>Mesure la pile TCP et l'application, pas la NIC, les IRQ matérielles ni le PCIe</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-chemin-reseau-et-boucle-de-mesure">Schéma : chemin réseau et boucle de mesure</h3>
+<pre><code class="language-text">application -&gt; socket (send/recv) -&gt; TCP (cwnd/rwnd) -&gt; IP -&gt; qdisc (file)
+   -&gt; driver -&gt; ring -&gt; NIC -&gt; PCIe -&gt; switch -&gt; réseau
+   ^                                      |
+   +--- IRQ/NAPI/RSS/XPS &lt;-- NIC &lt;--------+
+Coût CPU : softirq, copies, checksum, offloads
+Mesure : baseline -&gt; changer UNE variable -&gt; delta compteurs + p50/p99 -&gt; rollback
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — On part toujours d'une baseline documentée (kernel, driver, firmware, CPU, gouverneur, IRQ, qdisc, buffers) puis on change une seule variable en mesurant débit, p99, pertes et CPU. Les réglages sont versionnés avec un plan de rollback ; les buffers ne sont pas « poussés au maximum » et les offloads critiques ne sont pas désactivés sans mesurer le coût CPU. Les tests loopback servent à la logique, pas à conclure sur la performance NIC.</p>
+<p><strong>Erreur de débutant</strong> — Copier une liste de <code>sysctl</code>, augmenter tous les buffers (bufferbloat), tester uniquement sur <code>lo</code>/<code>veth</code>, ou comparer des moyennes sur un seul essai. Désactiver un offload pour « voir les paquets » peut sature le CPU et créer la panne que l'on cherchait.</p>
+<p><strong>À savoir expliquer</strong> — Comment on identifie un goulot (CPU, IRQ, ring, fenêtre, qdisc, disque, application), pourquoi un buffer plus grand n'est pas toujours meilleur, ce que sont RSS/RPS/XPS et les offloads, et comment le BDP et le congestion control déterminent le débit. Expliquez aussi les limites d'un test loopback ou <code>veth</code>.</p>
+</blockquote>
 <p>La performance réseau se raisonne comme un <strong>chemin</strong> : application, socket, pile TCP/IP, qdisc, driver, NIC, PCIe, switch et réseau. Chaque étage a une capacité, une latence et des files. Un débit faible peut venir d'un CPU saturé, d'une seule file d'interruption, d'un offload mal réglé, d'un petit buffer, d'une fenêtre TCP trop petite, d'une perte ou d'une application qui traite lentement. Augmenter un paramètre sans identifier le goulot déplace souvent le problème.</p>
 <p>Les <strong>interruptions</strong> et le <strong>polling</strong> déterminent comment les paquets rejoignent le CPU : coalescence, RSS/RPS/RFS/XPS, affinité des IRQ, <code>napi</code>, <code>busy polling</code> et <code>SO_BUSY_POLL</code> échangent du CPU contre de la latence de réveil. Les <strong>offloads</strong> (checksum, TSO/GSO, GRO) réduisent le coût CPU mais peuvent fausser une capture ou compliquer le diagnostic. Les files <code>qdisc</code> (fq, fq_codel, pfifo_fast), les buffers <code>tcp_rmem</code>/<code>tcp_wmem</code>, la taille des rings et les paramètres de congestion ont des effets différents sur le débit et sur la queue de latence.</p>
 <p>La méthode compte plus que les réglages : définir la charge, mesurer avant/après avec des outils fiables (<code>iperf3</code>, <code>wrk</code>, <code>perf</code>, <code>ss</code>, <code>nstat</code>, <code>ethtool -S</code>), changer une variable, vérifier la stabilité et documenter. Le tuning n'est pas une liste de <code>sysctl</code> à copier : c'est un arbitrage entre sécurité, stabilité, débit, latence et coût CPU. Le module montre comment construire un profil de performance reproductible et reconnaître les réglages qui aident réellement.</p>
@@ -645,6 +741,80 @@ rm -rf /tmp/perf-www /tmp/perf-http.log
 <p>Un seul essai ne prouve rien : faites un échauffement, puis au moins cinq mesures et rapportez médiane, p95 et p99 plutôt qu'une moyenne. Vérifiez que la machine est stable (gouverneur CPU, processus de fond, fréquence, autres namespaces), que le serveur et le client ne partagent pas le même cœur (<code>taskset</code> peut fixer les processus pour réduire le bruit), et ne changez qu'une variable à la fois. <code>iperf3 -P 4</code> teste l'agrégat de plusieurs flux ; un flux unique (<code>-P 1</code>) teste le BDP et la fenêtre ; <code>-R</code> inverse le sens et révèle une asymétrie ou un shaping côté serveur ; <code>wrk -t4 -c100 -d30s --latency</code> teste une application HTTP avec concurrence et donne les percentiles. Un test sur <code>lo</code> ou entre deux namespaces de la même machine mesure la pile TCP/IP et l'application, pas la NIC : il n'y a ni DMA, ni IRQ, ni offloads matériels, ni contention PCIe, et la MTU de <code>lo</code> (souvent 65536) change la segmentation. Sur <code>veth</code>, les offloads sont logiciels et les compteurs <code>ethtool -S</code> n'existent pas ou sont limités : ne concluez pas sur RSS/IRQ à partir de ce montage.</p>
 <p>Avec <code>netem</code>, précisez la distribution et le sens du délai : ajouter 10 ms sur l'egress du client et 10 ms sur celui du serveur crée 20 ms de RTT, mais un seul côté ne suffit pas à simuler un aller-retour. Les pertes (<code>loss 1%</code>) sont beaucoup plus destructrices pour TCP que 1 % de latence en plus, car elles effondrent <code>cwnd</code> et déclenchent des retransmissions ; testez séparément latence, gigue (<code>delay 10ms 2ms</code>) et perte. Enfin, un fichier servi depuis le page cache ou des requêtes HTTP sur un même hôte surestiment le débit applicatif : pour isoler le réseau, préférez <code>iperf3</code> en mémoire ou un générateur qui ne disque pas ; pour tester le stockage, faites un test séparé avec <code>fio --direct=1</code>.</p>
 <p><strong>Critères de réussite</strong> : vous avez une mesure avant/après avec RTT, débit, compteurs et CPU ; vous savez expliquer pourquoi un test loopback surestime les performances et pourquoi un buffer plus grand n'améliore pas toujours la latence.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-9-et-du-test-de-charge">Lecture pas à pas de l'atelier 9 et du test de charge</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Création de <code>perf-c</code> / <code>perf-s</code></td>
+<td>Monte deux namespaces reliés par un <code>veth</code> et un serveur HTTP</td>
+<td>Client et serveur se joignent sur <code>10.40.0.1:8080</code></td>
+<td>Ce montage logiciel ne teste ni la NIC, ni les IRQ matérielles, ni le PCIe</td>
+</tr>
+<tr>
+<td><code>ip -s link show dev veth-c</code></td>
+<td>Relève les compteurs d'octets, paquets et erreurs avant/après</td>
+<td>Deltas cohérents avec le volume transféré</td>
+<td>Lire des compteurs cumulés sans baseline</td>
+</tr>
+<tr>
+<td><code>tc -s qdisc show dev veth-c</code></td>
+<td>Montre la file d'émission, les drops et le débit</td>
+<td>File et compteurs cohérents avec la charge</td>
+<td>Oublier que la qdisc par défaut ou <code>netem</code> ajoute une file</td>
+</tr>
+<tr>
+<td><code>curl -w 'time=... speed=...'</code> (3 runs)</td>
+<td>Mesure le temps et le débit de téléchargement</td>
+<td>Temps et débit stables entre runs</td>
+<td>Le fichier peut être servi depuis le page cache ; faire un warmup et répéter</td>
+</tr>
+<tr>
+<td><code>ss -tin state established 'dport = :8080'</code></td>
+<td>Lit <code>cwnd</code>, <code>rwnd</code>, <code>rtt</code>, <code>retrans</code> et les files</td>
+<td>Fenêtres compatibles avec le BDP et la latence</td>
+<td>Un seul instantané ne prouve pas une tendance</td>
+</tr>
+<tr>
+<td><code>tc qdisc add dev ... root netem delay 10ms</code> sur les deux côtés</td>
+<td>Ajoute 10 ms à l'égress client et 10 ms à l'égress serveur</td>
+<td>RTT d'environ 20 ms ; le débit peut chuter si la fenêtre est trop petite</td>
+<td>N'ajouter qu'un côté ne simule pas un aller-retour ; oublier de supprimer <code>netem</code></td>
+</tr>
+<tr>
+<td>Ajustement <code>tcp_rmem</code> / <code>tcp_wmem</code></td>
+<td>Teste l'effet de la fenêtre sur le débit avec 20 ms de RTT</td>
+<td>Débit augmenté jusqu'à la limite du BDP/CPU</td>
+<td>Modification permanente non documentée ; revenir aux valeurs initiales</td>
+</tr>
+<tr>
+<td><code>iperf3 -c ... -P 1</code> vs <code>-P 4</code> vs <code>-R</code></td>
+<td>Compare un flux, plusieurs flux et le sens inverse</td>
+<td>Un flux peut révéler le BDP ; <code>-P 4</code> teste l'agrégat ; <code>-R</code> l'asymétrie</td>
+<td>Croire que 4 flux prouvent la performance d'un seul flux critique</td>
+</tr>
+<tr>
+<td><code>mpstat -P ALL 1 5</code> / <code>pidstat</code> / <code>top</code></td>
+<td>Vérifie si un cœur, <code>%soft</code> ou la mémoire est saturé</td>
+<td>Un cœur à 100 % ou <code>%soft</code> élevé localise le goulot</td>
+<td>Une machine à plusieurs cœurs peut saturer un seul cœur réseau</td>
+</tr>
+<tr>
+<td><code>ethtool -S</code> sur NIC réelle</td>
+<td>Relève drops, erreurs, pause et ring</td>
+<td>Compteurs stables ou drop expliqué</td>
+<td>Sur <code>veth</code>, les compteurs matériels n'existent pas ou sont limités</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un test de performance se conclut toujours par : charge et nombre de flux, RTT mesuré, débit, p50/p95/p99, pertes/retransmissions, CPU par cœur et réglage modifié. Sur <code>lo</code> ou <code>veth</code>, concluez sur la pile TCP et l'application, pas sur la performance réseau physique.</p>
 <h2 id="96-quiz">9.6 Quiz</h2>
 <ol>
 <li>Pourquoi <code>%soft</code> élevé sur un cœur unique alors que les autres sont idle est-il suspect ?</li>

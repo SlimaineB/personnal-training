@@ -511,6 +511,105 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>TP associé</strong> : TP 6.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 9, savoir lire des journaux <code>systemd</code>, utiliser <code>ss</code>, <code>ip</code> et <code>ps</code> ; les notions d'auditd et de preuve sont introduites ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit / observabilité</td>
+<td>Enregistrer les événements de sécurité / mesurer l'état du système</td>
+<td>L'audit prouve qui a fait quoi ; les métriques montrent quand le système dérive</td>
+</tr>
+<tr>
+<td><code>auditd</code></td>
+<td>Service noyau qui trace appels système, fichiers, exécutions et authentifications</td>
+<td>Une règle bien ciblée détecte une modification sensible ; trop large, il perd des événements</td>
+</tr>
+<tr>
+<td>Règle d'audit (<code>-w</code>, <code>-p</code>, <code>-k</code>)</td>
+<td>Surveille un fichier, des permissions et associe une clé</td>
+<td>Une règle mal écrite peut être surchargée par une autre ou manquer une exécution</td>
+</tr>
+<tr>
+<td><code>journald</code></td>
+<td>Collecte des journaux système et applicatifs</td>
+<td>Un journal seulement volatile disparaît au redémarrage</td>
+</tr>
+<tr>
+<td>Persistance / export distant</td>
+<td>Journal écrit sur disque et copié hors de la machine</td>
+<td>Une machine compromise peut modifier ou effacer ses journaux locaux</td>
+</tr>
+<tr>
+<td>Horodatage UTC / temps réel / monotone</td>
+<td>Date absolue / heure murale / compteur depuis le boot</td>
+<td>Sans base de temps commune, la chronologie d'incident devient incohérente</td>
+</tr>
+<tr>
+<td>Ordre de volatilité</td>
+<td>Collecter d'abord ce qui disparaît le plus vite (mémoire, sockets, processus, disque)</td>
+<td>Un redémarrage détruit des preuves irremplaçables</td>
+</tr>
+<tr>
+<td>Chaîne de conservation</td>
+<td>Traçabilité des détenteurs et manipulations d'une preuve</td>
+<td>Prouve qu'un élément n'a pas été altéré avant l'analyse</td>
+</tr>
+<tr>
+<td>Confinement</td>
+<td>Empêcher la propagation ou l'action malveillante</td>
+<td>Contenir ne veut pas dire supprimer : on préserve les preuves</td>
+</tr>
+<tr>
+<td>Éradication / rétablissement</td>
+<td>Supprimer la cause et restaurer un état sain</td>
+<td>Nettoyer avant de comprendre peut permettre une réinfection</td>
+</tr>
+<tr>
+<td>Preuve / hash</td>
+<td>Élément collecté et empreinte d'intégrité</td>
+<td>Permet de vérifier qu'un fichier ou une capture n'a pas changé</td>
+</tr>
+<tr>
+<td>SLI / SLO / budget d'erreur</td>
+<td>Indicateur / objectif / marge de dégradation</td>
+<td>Déclenche une alerte utile et arbitre les changements</td>
+</tr>
+<tr>
+<td>Postmortem / action corrective</td>
+<td>Analyse sans blâme et mesures datées</td>
+<td>Transforme l'incident en amélioration vérifiable</td>
+</tr>
+<tr>
+<td>Break-glass / moindre privilège</td>
+<td>Accès exceptionnel tracé / droits minimaux</td>
+<td>Protège les comptes et permet de révoquer un accès d'urgence</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-cycle-dincident-et-ordre-de-collecte">Schéma : cycle d'incident et ordre de collecte</h3>
+<pre><code class="language-text">préparation (journaux persistants, horloge, accès, procédures)
+   -&gt; détection (auditd, métriques, alerte SLO, plainte)
+   -&gt; qualification (impact, actifs, gravité)
+   -&gt; confinement (isolement réseau, kill switch, suspension)
+   -&gt; collecte de preuves (ordre de volatilité : mémoire/processus/sockets
+      -&gt; journaux -&gt; disque -&gt; configuration), hash + chaîne de conservation
+   -&gt; éradication (corriger la cause)
+   -&gt; rétablissement (restaurer, vérifier, surveiller)
+   -&gt; postmortem (chronologie, causes systémiques, actions)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les journaux d'audit et de trading sont envoyés hors de l'hôte vers un stockage à écriture protégée, avec une horloge synchronisée et une rétention conforme. Les preuves sont copiées, hashées et consignées avant tout redémarrage ou nettoyage. Le confinement est réversible et documenté ; une intervention d'urgence utilise un compte break-glass dont l'usage est alerté et revu. Les exercices d'incident sont répétés pour mesurer le temps de détection et de collecte.</p>
+<p><strong>Erreur de débutant</strong> — Redémarrer ou « nettoyer » avant de collecter, se fier uniquement à un journal local volatile, ou oublier de noter le fuseau et la source de temps. Activer une règle <code>auditd</code> sur tout le système sature le journal et masque l'événement utile ; confondre confinement et suppression fait disparaître la preuve.</p>
+<p><strong>À savoir expliquer</strong> — L'ordre de volatilité des preuves, la différence entre confinement, éradication et rétablissement, comment construire une chronologie fiable avec des horloges cohérentes, et comment une piste d'audit reste intègre. Expliquez aussi pourquoi les journaux doivent être exportés et pourquoi un postmortem sans blâme produit de meilleures actions.</p>
+</blockquote>
 <p><strong>Auditer</strong> consiste à enregistrer des événements de sécurité de façon fiable et exploitable ; <strong>observer</strong> consiste à mesurer l'état du système ; <strong>répondre à un incident</strong> consiste à détecter, qualifier, contenir, éradiquer, récupérer et apprendre. Les trois se complètent : <code>auditd</code> peut tracer les appels système et les accès aux fichiers, <code>journald</code> collecte les journaux, les métriques montrent les anomalies, et les journaux réseau/application donnent le contexte. Il faut savoir quel événement est enregistré, où, avec quel horodatage et quelle rétention.</p>
 <p>Une piste d'audit utile est <strong>intègre</strong> : les journaux sont exportés hors de la machine compromise, protégés en écriture, horodatés et corrélés par un identifiant de requête ou de session. <code>auditd</code> a un coût et peut manquer des événements si les règles sont trop larges ; il faut cibler les fichiers sensibles, les exécutions, les changements de privilèges et les appels réseau pertinents. Une alerte sans procédure est du bruit : chaque règle doit avoir un propriétaire, un seuil et une action.</p>
 <p>Un incident suit un cycle : préparation, détection, confinement, collecte de preuves, éradication, restauration, postmortem. Les preuves doivent être collectées avant de redémarrer ou de nettoyer (mémoire, disque, processus, connexions, journaux), avec une chaîne de conservation. Le postmortem sans blâme identifie les causes systémiques et les actions correctives, pas seulement le coupable. Le module entraîne à un exercice complet : détecter une compromission simulée, préserver les preuves, contenir et rédiger un rapport exploitable.</p>
@@ -646,6 +745,74 @@ rm -f /tmp/audit-lab
 <li><strong>Rédigez le rapport</strong> : chronologie en UTC/heure locale, service suspect (sinon un service légitime de votre choix), preuves (commande + sortie), décision de confinement, impact, actions correctives, ce que vous auriez dû collecter plus tôt. Ajoutez une checklist de vérification post-incident : comptes, clés SSH, crontabs, timers, unités, paquets, ports, règles nft, certificats, images de conteneurs.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous avez produit une chronologie avec preuves, contenu le port sans casser l'existant, supprimé uniquement ce que vous avez créé, et identifié au moins trois angles morts d'audit (journal volatile, absence de collecte distante, règles <code>auditd</code> manquantes, etc.).</p>
+<h3 id="lecture-pas-a-pas-du-tp-6-et-de-la-collecte-de-preuves">Lecture pas à pas du TP 6 et de la collecte de preuves</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bloc de photographie initiale</td>
+<td>Enregistre date, noyau, identité, services en échec, sockets, processus, ruleset, liens, <code>last</code>, capabilities et fichiers récents</td>
+<td>Rapport horodaté dans <code>$OUT</code></td>
+<td>Écraser un fichier existant ou ne pas noter la source de temps et l'identité</td>
+</tr>
+<tr>
+<td><code>systemd-run --unit=lab-listener ...</code></td>
+<td>Lance un service transitoire isolé (limite mémoire) qui écoute sur 4444</td>
+<td>Unité active, processus visible</td>
+<td>Utiliser un service persistant brouille le nettoyage et l'audit</td>
+</tr>
+<tr>
+<td><code>systemctl status</code>, <code>ss -ltnp</code>, <code>curl :4444</code></td>
+<td>Confirme le service suspect et son port avant collecte</td>
+<td>PID, port 4444 en écoute, code HTTP</td>
+<td>Supprimer le service avant d'avoir collecté ses preuves</td>
+</tr>
+<tr>
+<td><code>/proc/$PID/cmdline</code>, <code>exe</code>, <code>cwd</code>, <code>fd</code>, <code>cgroup</code></td>
+<td>Relève le binaire, l'environnement d'exécution, les fichiers ouverts et le cgroup</td>
+<td>Preuves d'exécution cohérentes avec l'unité</td>
+<td>Certains liens <code>/proc</code> sont sensibles : à collecter et protéger, pas à afficher partout</td>
+</tr>
+<tr>
+<td><code>journalctl _PID=...</code> / <code>-u lab-listener</code></td>
+<td>Extrait les journaux corrélés au processus et à l'unité</td>
+<td>Lignes horodatées, filtre correct</td>
+<td>Un PID réutilisé peut mélanger des événements : inclure l'heure</td>
+</tr>
+<tr>
+<td>Table <code>lab_incident</code> dédiée</td>
+<td>Ajoute un filtrage <code>drop tcp dport 4444</code> sans modifier les tables existantes</td>
+<td><code>curl</code> échoue par timeout, ruleset existant intact</td>
+<td>Utiliser <code>flush ruleset</code> ou une priorité mal choisie casse d'autres flux</td>
+</tr>
+<tr>
+<td><code>auditctl -w /tmp/audit-lab -p wa -k lab</code> puis <code>ausearch -k lab</code></td>
+<td>Surveille un fichier de test et relit les événements d'audit</td>
+<td>Événements <code>open</code>/<code>write</code>/<code>attr</code> avec la clé <code>lab</code></td>
+<td><code>auditd</code> absent ou règle non chargée : le test ne prouve rien ; surveiller tout <code>/</code> sature le journal</td>
+</tr>
+<tr>
+<td><code>systemctl stop lab-listener</code>, <code>nft delete table inet lab_incident</code>, <code>rm</code></td>
+<td>Nettoie uniquement les ressources créées par l'atelier</td>
+<td>Service arrêté, table supprimée, fichier de test effacé</td>
+<td>Supprimer une table ou un fichier préexistant par erreur</td>
+</tr>
+<tr>
+<td>Rapport d'incident</td>
+<td>Rédige chronologie UTC/locale, preuves (commande + sortie), confinement, impact, actions, angles morts</td>
+<td>Rapport exploitable et vérifiable</td>
+<td>Oublier les preuves non collectées à temps ou mélanger les fuseaux</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 6, la collecte doit précéder le nettoyage. Le confinement prouve qu'on peut arrêter un service suspect sans casser le reste du système ; l'éradication et le nettoyage viennent après la préservation des preuves. Notez aussi ce que vous n'avez pas pu voir (journal volatile, absence d'export distant, règles <code>auditd</code> manquantes) : ces angles morts sont des actions correctives.</p>
 <h2 id="105-quiz">10.5 Quiz</h2>
 <ol>
 <li>Pourquoi faut-il contenir avant de supprimer un processus suspect ?</li>

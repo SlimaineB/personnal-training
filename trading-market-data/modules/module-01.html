@@ -500,6 +500,100 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, réseau, notions de marchés · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : Linux et réseau de base (processus, TCP/UDP, latence), savoir lire un tableau et un pourcentage. Aucune connaissance des marchés financiers n'est supposée : les termes métier sont définis ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Venue</td>
+<td>Lieu d'exécution : bourse, dark pool, broker, système interne</td>
+<td>Chaque venue a ses règles, horaires, frais, protocoles et sa propre latence</td>
+</tr>
+<tr>
+<td>Carnet d'ordres</td>
+<td>Liste des ordres d'achat et de vente triés par prix puis par priorité</td>
+<td>C'est l'état du marché à partir duquel on calcule le prix exécutable</td>
+</tr>
+<tr>
+<td>Best bid / ask</td>
+<td>Meilleur prix acheteur / meilleur prix vendeur</td>
+<td>Leur écart est le spread ; un carnet incomplet donne un faux prix</td>
+</tr>
+<tr>
+<td>Spread</td>
+<td>Écart entre best ask et best bid</td>
+<td>Coût implicite de l'exécution immédiate et indicateur de liquidité</td>
+</tr>
+<tr>
+<td>Liquidité</td>
+<td>Capacité à exécuter une quantité sans trop déplacer le prix</td>
+<td>Détermine la taille exécutable et le slippage attendu</td>
+</tr>
+<tr>
+<td>Tick</td>
+<td>Événement de marché horodaté : trade, mise à jour de carnet, statut</td>
+<td>Unité de base du market data et du rejeu</td>
+</tr>
+<tr>
+<td>Market maker / hedge fund</td>
+<td>Fournisseur de liquidité / investisseur cherchant un avantage ou une couverture</td>
+<td>Leurs besoins (faire/prendre, vitesse, discrétion) dictent l'architecture</td>
+</tr>
+<tr>
+<td>Ordre / exécution</td>
+<td>Instruction d'achat ou de vente / confirmation totale ou partielle</td>
+<td>Le cycle ordre → accusé → exécution → réconciliation doit être traçable</td>
+</tr>
+<tr>
+<td>Slippage</td>
+<td>Écart entre prix attendu et prix exécuté</td>
+<td>Mesure le coût réel de la latence et de l'impact de marché</td>
+</tr>
+<tr>
+<td>TCA / VWAP</td>
+<td>Analyse des coûts de transaction / prix moyen pondéré par les volumes</td>
+<td>Sert à évaluer la qualité d'exécution sans confondre performance et chance</td>
+</tr>
+<tr>
+<td>Tick-to-trade</td>
+<td>Temps entre réception d'un tick et envoi de l'ordre</td>
+<td>Chaîne critique qui relie données, décision, risque et order entry</td>
+</tr>
+<tr>
+<td>Colocation</td>
+<td>Serveurs placés près de la venue et de ses switches</td>
+<td>Réduit la propagation ; impose coût, baie, énergie et exploitation</td>
+</tr>
+<tr>
+<td>Conformité</td>
+<td>Obligations légales et règles de marché (audit, conservation, reporting)</td>
+<td>Une plateforme rapide mais non auditable est inutilisable en production</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-tick-a-lexecution">Schéma : du tick à l'exécution</h3>
+<pre><code class="language-text">venue --market data (multicast/TCP)--&gt; réception -&gt; carnet -&gt; signal
+                                                         |
+                                                   décision de trader
+                                                         v
+order entry -&gt; contrôles pré-trade/risk -&gt; session venue -&gt; ordre
+                                                         |
+              accusé &lt;- venue &lt;- exécution partielle/totale/rejet
+                 v
+        mise à jour position/état -&gt; réconciliation -&gt; stockage/audit/TCA
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un desk distingue toujours le chemin <strong>market data</strong> (souvent multicast, un émetteur pour plusieurs abonnés) du chemin <strong>order entry</strong> (sessions point à point, authentifiées et séquencées). Les deux ont des budgets de latence et des modes de panne séparés. La colocation n'a de sens que si le budget complet (venue, réseau, décision, risque, sortie) est mesuré ; un maillon lent annule le gain des autres.</p>
+<p><strong>Erreur de débutant</strong> — Confondre latence et débit, comparer un tick-to-trade avec un round-trip, ou croire qu'un carnet peut être utilisé alors qu'il vient de recevoir un gap de séquence. Un prix « valide » mais vieux de plusieurs centaines de millisecondes peut être plus dangereux qu'une absence de prix.</p>
+<p><strong>À savoir expliquer</strong> — Le cycle de vie d'un ordre de bout en bout, la différence entre snapshot et incrément, pourquoi on représente les prix en entiers de ticks, et comment la microstructure (spread, liquidité, slippage) influence la conception technique. Expliquez aussi pourquoi market data et ordres ne suivent pas le même modèle de transport.</p>
+</blockquote>
 <p>Un système de trading relie des <strong>venues</strong> (bourses, dark pools, brokers), des <strong>participants</strong> (market makers, hedge funds, prop trading), des <strong>fournisseurs de market data</strong>, des <strong>passerelles d'ordres</strong> et des <strong>systèmes de risque et de conformité</strong>. Les flux sont asymétriques : le market data est souvent diffusé en multicast à de nombreux abonnés, tandis que les ordres sont des sessions point à point, authentifiées et séquencées. Chaque venue a ses horaires, ses règles, ses types d'ordres, ses frais et ses messages.</p>
 <p>Le <strong>cycle de vie d'un ordre</strong> comprend : décision, contrôles pré-trade, envoi, accusé de réception, exécutions partielles, amendements, annulation, rejet, expiration et réconciliation. Chaque transition doit être traçable : identifiant client, identifiant venue, horodatage, état, quantité, prix, motif de rejet. Un ordre sans identifiant stable est impossible à réconcilier après une reconnexion.</p>
 <p>Le <strong>market data</strong> comprend des snapshots et des incréments : meilleures limites, profondeur, trades, statuts de session, indices, données de référence. Les messages sont souvent numérotés par séquence ; un gap doit être détecté et récupéré par snapshot ou replay. La <strong>fraîcheur</strong> compte : un prix vieux de 500 ms peut être inutilisable même s'il est techniquement valide.</p>
@@ -889,6 +983,56 @@ print(f&quot;verdict={'OK' if marge_us &gt;= 0 else 'DEPASSEMENT'}&quot;)
 <li>Quelles données de référence et quels horodatages devez-vous stocker pour pouvoir rejouer une décision ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>XNAS: pps=90,000 mbps=57.6 stockage_go_jour=168.48 maj_par_symbole=112.5</code>, <code>XEUR: pps=45,000 mbps=23.0 stockage_go_jour=67.39 maj_par_symbole=150.0</code>, <code>total_pps=135,000 debit_mbps=80.64</code>, <code>budget_us=190 marge_us=10</code>, <code>verdict=OK</code>.</p>
+<h3 id="lecture-pas-a-pas-du-tp-1-et-du-budget-de-latence">Lecture pas à pas du TP 1 et du budget de latence</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Débit par venue</td>
+<td>Multiplie messages/s, symboles et mises à jour par seconde</td>
+<td><code>XNAS: pps=90,000</code>, <code>XEUR: pps=45,000</code>, <code>total_pps=135,000</code></td>
+<td>Oublier les snapshots, trades ou messages de statut dans le mélange</td>
+</tr>
+<tr>
+<td><code>mbps</code></td>
+<td>Convertit le débit de paquets en Mbit/s avec la taille moyenne</td>
+<td><code>XNAS: 57.6</code>, <code>XEUR: 23.0</code>, <code>debit_mbps=80.64</code></td>
+<td>Confondre bits et octets, ou ignorer l'en-tête et l'overhead</td>
+</tr>
+<tr>
+<td>Stockage par jour</td>
+<td>Multiplie octets/s par la durée de séance et convertit en Go</td>
+<td><code>168.48 Go/jour</code> et <code>67.39 Go/jour</code></td>
+<td>Mélanger 1 000 et 1 024, ou oublier réplicas, compression et rétention</td>
+</tr>
+<tr>
+<td>Mises à jour par symbole</td>
+<td>Vérifie que le débit par symbole reste réaliste</td>
+<td><code>maj_par_symbole=112.5</code> et <code>150.0</code></td>
+<td>Un symbole concentré peut saturer une queue ou un thread</td>
+</tr>
+<tr>
+<td>Budget de latence</td>
+<td>Répartit le budget total entre les étages et calcule la marge</td>
+<td><code>budget_us=190</code>, <code>marge_us=10</code>, <code>verdict=OK</code></td>
+<td>Une marge nulle ou négative impose de revoir l'architecture, pas de l'arrondir</td>
+</tr>
+<tr>
+<td>Lecture du verdict</td>
+<td>Relie capacité, débit et latence au scénario de trading</td>
+<td>Les deux venues tiennent dans le modèle fourni</td>
+<td>Un modèle moyen ne prouve pas le p99 sous rafale de volatilité</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 1, faites varier le taux de mises à jour et la part des snapshots : si le stockage ou la bande passante double, le goulot peut devenir le disque ou la NIC avant la latence. Le budget <code>190 µs</code> doit être présenté comme une cible par étage (<code>réseau</code>, <code>kernel</code>, <code>application</code>, <code>risk</code>, <code>sortie</code>), sinon un dépassement ne dit pas où agir.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Capacité sous-estimée</strong> : pics de volatilité, rafales d'ouvertures, messages de référence, réplicas et index oubliés.</li>

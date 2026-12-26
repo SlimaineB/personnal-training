@@ -333,6 +333,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires — Les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Latence, débit et déterminisme</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -524,14 +540,174 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h · <strong>Prérequis</strong> : Modules 2 et 6.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p>Ce module réutilise la relation entre cycles, fréquence et temps (chapitre <strong>Préliminaires</strong>, P.1), les notions de SMT, de topologie et de mitigations (Module 2), et l'ordonnancement (Module 6). Voici les termes de fréquence et d'énergie employés ensuite.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P-state</strong></td>
+<td>couple fréquence/tension d'un cœur ; P0 est le plus rapide, les P-states plus élevés sont plus lents et économes.</td>
+</tr>
+<tr>
+<td><strong>DVFS</strong> (<em>Dynamic Voltage and Frequency Scaling</em>)</td>
+<td>ajustement dynamique de la tension et de la fréquence ; une fréquence plus haute exige une tension plus haute.</td>
+</tr>
+<tr>
+<td><strong>PLL</strong> (<em>Phase-Locked Loop</em>)</td>
+<td>circuit qui verrouille l'horloge sur la fréquence demandée ; sa stabilisation prend un temps non nul après un changement.</td>
+</tr>
+<tr>
+<td><strong>Turbo / Precision Boost</strong></td>
+<td>fréquence au-delà de la fréquence de base, autorisée selon le nombre de cœurs actifs, la puissance et la température.</td>
+</tr>
+<tr>
+<td><strong>C-state</strong></td>
+<td>état de veille d'un cœur ou du paquet : C0 actif, C1 halt léger, C2/C3/C6 plus profonds (réveil plus lent).</td>
+</tr>
+<tr>
+<td><strong>Latence de sortie de C-state</strong></td>
+<td>temps nécessaire pour revenir à C0 et traiter une interruption ; dépend de la profondeur et du CPU.</td>
+</tr>
+<tr>
+<td><strong>Busy-poll</strong></td>
+<td>le thread reste actif au lieu de dormir : le cœur reste en C0/C1, le réveil est immédiat mais le CPU est consommé à 100 %.</td>
+</tr>
+<tr>
+<td><strong>Uncore</strong></td>
+<td>partie du CPU hors cœurs : anneau/interconnexion, LLC, contrôleur mémoire ; sa fréquence se règle parfois séparément.</td>
+</tr>
+<tr>
+<td><strong>Governor <code>cpufreq</code></strong></td>
+<td>politique logicielle qui choisit le P-state (<code>performance</code>, <code>powersave</code>, <code>schedutil</code>, <code>ondemand</code>…).</td>
+</tr>
+<tr>
+<td><strong><code>intel_pstate</code> / <code>amd-pstate</code></strong></td>
+<td>pilotes de fréquence ; en mode actif, le matériel (HWP) choisit la fréquence, en mode passif un governor logiciel la demande.</td>
+</tr>
+<tr>
+<td><strong>HWP / EPP</strong></td>
+<td><em>Hardware P-States</em> (Speed Shift) : transitions gérées par le matériel ; <em>Energy Performance Preference</em> : curseur performance/énergie (<code>performance</code>, <code>balance_performance</code>, <code>balance_power</code>, <code>power</code>).</td>
+</tr>
+<tr>
+<td><strong>PL1 / PL2 / PPT / TDC / EDC</strong></td>
+<td>limites de puissance : PL1 soutenue, PL2 en rafale côté Intel ; PPT/TDC/EDC côté AMD (puissance, courant, courant électrique).</td>
+</tr>
+<tr>
+<td><strong>Throttling</strong></td>
+<td>réduction automatique de fréquence par le matériel/firmware quand une limite thermique, de puissance ou de courant est atteinte.</td>
+</tr>
+<tr>
+<td><strong><code>APERF</code> / <code>MPERF</code></strong></td>
+<td>compteurs matériels des cycles réels / des cycles de référence ; leur rapport donne la fréquence effective utilisée par <code>turbostat</code>.</td>
+</tr>
+<tr>
+<td><strong><code>TSC</code> / <code>TSC_MHz</code></strong></td>
+<td>compteur d'horodatage invariant du processeur ; sa fréquence nominale sert de référence à <code>perf</code> et <code>turbostat</code>.</td>
+</tr>
+<tr>
+<td><strong><code>Bzy_MHz</code> / <code>Avg_MHz</code> / <code>Busy%</code></strong></td>
+<td>fréquence pendant les cycles actifs / fréquence moyenne sur l'intervalle (inactivité incluse) / part du temps où le cœur n'est pas idle.</td>
+</tr>
+<tr>
+<td><strong>ASPM</strong></td>
+<td>gestion d'énergie des liens PCIe : le lien se met en veille et paie un réveil au premier transfert.</td>
+</tr>
+<tr>
+<td><strong>IOMMU / VT-d</strong></td>
+<td>unité de traduction DMA pour les périphériques ; <code>iommu=pt</code> utilise une traduction d'identité pour les périphériques assignés.</td>
+</tr>
+<tr>
+<td><strong>SR-IOV</strong></td>
+<td>découpage d'un périphérique PCIe en fonctions virtuelles pour plusieurs invités/flux.</td>
+</tr>
+<tr>
+<td><strong>NPS / SNC</strong></td>
+<td>découpage NUMA au niveau BIOS (AMD NUMA Per Socket / Intel Sub-NUMA Clustering).</td>
+</tr>
+<tr>
+<td><strong>SMI</strong></td>
+<td><em>System Management Interrupt</em> : interruption du firmware (gestion, thermique, BMC) invisible du noyau, qui gèle tous les cœurs.</td>
+</tr>
+<tr>
+<td><strong>Mitigation / KPTI / IBRS / retpoline</strong></td>
+<td>correctifs matériels, microcode ou noyau contre les attaques par canal auxiliaire (Spectre, Meltdown, etc.) ; ils ajoutent un coût aux transitions et aux branches indirectes.</td>
+</tr>
+<tr>
+<td><strong>Microcode</strong></td>
+<td>firmware interne du CPU, chargé par le BIOS ou le noyau ; il peut corriger des failles et modifier les performances.</td>
+</tr>
+<tr>
+<td><strong>P-core / E-core</strong></td>
+<td>cœurs performance / efficacité des CPU hybrides : performances, fréquences et latences différentes.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi ce module compte.</strong> Le temps d'un programme est <code>cycles / fréquence</code> : si la fréquence baisse de 3,6 GHz à 2,4 GHz, <strong>tous</strong> les cycles du chemin critique coûtent 50 % plus cher, même si le code n'a pas changé. Un C-state profond ajoute une latence de réveil au premier événement après une période de calme ; une limite de puissance fait throttler après quelques minutes de charge ; une option BIOS (ASPM, IOMMU, SMI) peut créer des pics que le code ne peut pas voir. En HFT, la stabilité de la fréquence et l'absence de transitions imprévisibles valent souvent mieux qu'un turbo maximal qui varie avec la charge. Ce module explique comment ces mécanismes fonctionnent, comment les mesurer et quels compromis sont acceptables.</p>
 <p>Un processeur ne tourne pas à une fréquence fixe. Il ajuste sa fréquence et sa tension par paliers (<strong>P-states</strong>) selon la charge, la température et les limites de puissance ; il peut aussi entrer dans des états de veille profonds (<strong>C-states</strong>) quand il est inactif. Un réveil depuis un C-state profond coûte du temps, et un turbo agressif peut augmenter le débit moyen tout en créant de la variabilité : en HFT, une fréquence stable est souvent préférable à une fréquence maximale qui oscille.</p>
 <p>La <strong>fréquence uncore</strong> (anneau, contrôleur mémoire, LLC) peut être réglée séparément des cœurs. Si elle baisse, la latence de la LLC et de la DRAM augmente même si les cœurs restent rapides : un benchmark qui ne regarde que la fréquence CPU peut manquer le goulot. Sur les CPU hybrides (P-cores/E-cores), les cœurs n'ont ni les mêmes performances ni les mêmes latences ; il faut vérifier que le thread critique ne migre pas vers un E-core.</p>
 <p>Le <strong>BIOS/UEFI</strong>, le microcode et les paramètres noyau déterminent une partie du comportement que Linux ne peut pas corriger : turbo, C-states, SMT, ASPM, NMI watchdog, SMM/management, IOMMU, alimentation mémoire. Chaque réglage a un compromis entre latence, jitter, énergie, sécurité et stabilité. Le module propose de raisonner en <strong>profil de machine</strong> : définir la charge, mesurer avant/après, documenter la décision et vérifier qu'une mise à jour de BIOS ou de microcode n'a pas modifié la baseline. La fréquence n'est qu'un paramètre parmi d'autres dans la recherche de déterminisme.</p>
 <h2 id="71-p-states-c-states-et-turbo">7.1 P-states, C-states et turbo</h2>
 <p><strong>P-state</strong> (performance state) : couple fréquence/tension d'un cœur. Les états plus élevés (P0) sont les plus rapides et consomment plus. La fréquence n'est pas fixe : elle dépend du governor, du nombre de cœurs actifs, de la température, des limites de puissance (PL1/PL2, PPT/TDP) et de la qualité du silicium.</p>
 <p>Le mécanisme physique sous-jacent est la mise à l'échelle dynamique de tension et de fréquence (DVFS). Pour tenir une fréquence plus élevée, il faut une tension plus élevée, et la puissance dynamique croît approximativement comme le produit de la capacité, de la tension au carré et de la fréquence. Une transition de P-state implique donc une séquence de changement de fréquence et de tension, avec un temps de stabilisation des verrous à retard de phase (PLL) ; le matériel ou le firmware peut refuser un couple fréquence/tension trop agressif. Le nombre de cœurs actifs intervient parce que le budget de puissance du paquet est partagé : un cœur seul peut monter à un turbo élevé, mais quand tous les cœurs travaillent, la limite PL1/PL2 ou la température impose une fréquence plus basse. Un benchmark mono-thread qui montre 4,5 GHz ne prédit donc pas la fréquence d'une charge qui occupe 16 cœurs. De même, la montée en fréquence après une période d'inactivité n'est pas instantanée : un thread qui sort d'un état de repos peut s'exécuter à une fréquence intermédiaire pendant quelques centaines de microsecondes avant que le turbo ne s'établisse, ce qui allonge les premiers événements d'une rafale. Dans un système HFT, on préfère souvent une fréquence plafonnée mais stable, ou un governor qui maintient la fréquence haute en continu, pour que le temps par cycle ne dépende pas de l'historique de charge.</p>
+<h3 id="mecanisme-pas-a-pas-une-demande-de-frequence-vers-la-frequence-reelle">Mécanisme pas à pas : une demande de fréquence vers la fréquence réelle</h3>
+<ol>
+<li><strong>Demande</strong> : le governor (ou le matériel via HWP) constate une charge, une politique <code>performance</code> ou une température, et choisit un P-state cible (par exemple 3,2 GHz au lieu de 3,6 GHz).</li>
+<li><strong>Négociation tension/fréquence</strong> : le contrôleur de tension change la tension en premier (pour rester stable à fréquence plus haute) ou l'abaisse après la baisse de fréquence, puis la PLL se verrouille sur la nouvelle horloge. La transition prend des microsecondes à quelques dizaines de microsecondes, avec un temps de latence qui dépend du saut.</li>
+<li><strong>Contraintes de paquet</strong> : la fréquence accordée peut être inférieure à la demande si trop de cœurs sont actifs, si <code>PL1</code>/<code>PL2</code>/<code>PPT</code> est atteint, ou si la température approche le seuil de throttling. Le matériel peut aussi maintenir la fréquence haute pendant un temps (<code>PL2</code> en rafale) puis la réduire : c'est ce qui explique qu'un benchmark court soit plus rapide qu'une charge soutenue.</li>
+<li><strong>Limite de puissance</strong> : la puissance dynamique est environ <code>C × V² × f</code> ; passer de 3,2 à 3,6 GHz peut exiger une tension plus élevée et une puissance nettement supérieure, dépassant le budget. Le throttling thermique intervient après une montée en température, avec une constante de temps de l'ordre de la seconde à la minute selon le refroidissement.</li>
+<li><strong>Effet mesurable</strong> : <code>scaling_cur_freq</code> (souvent une demande ou une estimation) peut afficher 3,6 GHz alors que <code>turbostat</code> mesure <code>Bzy_MHz</code> à 3,1 GHz. Seule la mesure matérielle des compteurs <code>APERF</code>/<code>MPERF</code> (ou le rapport <code>cycles/ref-cycles</code> de <code>perf</code>) montre la vraie fréquence pendant la charge.</li>
+</ol>
+<p><strong>Exemple chiffré.</strong> Un chemin critique de 1 000 cycles dure 278 ns à 3,6 GHz (1 000 / 3,6 GHz) et 312 ns à 3,2 GHz : <strong>34 ns</strong> de plus par événement, soit 12 % de latence en plus sans une ligne de code modifiée. Si une rafale de marché déclenche brièvement le turbo à 4,0 GHz puis que la limite de puissance ramène le paquet à 3,0 GHz après 30 secondes, le même chemin passe de 250 ns à 333 ns : la mesure faite à froid ne prédit pas la latence soutenue. C'est pourquoi on documente la fréquence pendant la mesure et on teste au moins 30 minutes avec une charge représentative.</p>
 <p><strong>C-state</strong> (idle state) : état de veille d'un cœur ou d'un paquet. C0 = actif ; C1 = halt léger (réveil rapide) ; C2/C3/C6 = sommeil plus profond (réveil plus lent, économies d'énergie). Un cœur en C6 qui doit traiter une IRQ met plus de temps à se réveiller ; en busy-poll, il reste en C0/C1 et le réveil est immédiat, au prix d'une consommation élevée.</p>
 <p>La profondeur d'un C-state est un compromis entre énergie et temps de sortie. En C1, le cœur arrête son horloge interne mais conserve l'état architectural et les caches ; la sortie prend quelques dizaines de cycles. En C6, le cœur peut éteindre une grande partie de ses unités, y compris les caches L1/L2 selon les générations, et le réveil nécessite de restaurer l'état, de rallumer les horloges et éventuellement de recharger des données : la latence de sortie se compte alors en centaines de cycles, voire en microsecondes sur certains états de paquet. Pour un thread qui traite un événement toutes les 100 µs, entrer en C6 entre deux événements puis en sortir coûte plus cher que de rester en C1, et la décision dépend du taux d'arrivée : si les événements sont espacés de plusieurs millisecondes, le C-state profond économise beaucoup d'énergie pour un coût amorti ; s'ils sont rapprochés, il détruit la latence. Les heuristiques <code>menu</code>/<code>teo</code> du noyau tentent de prédire la durée d'inactivité avant de choisir un état, mais elles se trompent sur des charges irrégulières. C'est pourquoi on limite souvent les C-states des cœurs critiques à C1, tout en laissant les autres cœurs utiliser les états profonds pour limiter la consommation et la chaleur. Vérifiez les latences et les résidus avec <code>cpupower idle-info</code>, qui expose pour chaque état la latence de sortie et le temps de résidence ; un état avec une latence élevée mais une résidence quasi nulle sur vos cœurs critiques est probablement inutile à conserver, tandis qu'un C1 avec une résidence importante et une latence faible est un bon compromis.</p>
+<h3 id="mecanisme-pas-a-pas-entrer-et-sortir-dun-c-state">Mécanisme pas à pas : entrer et sortir d'un C-state</h3>
+<ol>
+<li><strong>Inactivité détectée</strong> : quand aucun thread runnable n'existe sur le cœur, l'ordonnanceur appelle l'idle loop. Le governor <code>menu</code> ou <code>teo</code> estime la durée probable d'inactivité à partir de l'historique et des timers programmés.</li>
+<li><strong>Choix de l'état</strong> : si l'inactivité estimée est longue, le noyau programme l'entrée dans un C-state profond (C3/C6) ; sinon il reste en C1 ou en polling (C0). L'entrée sauvegarde l'état nécessaire et coupe horloges et alimentations partielles.</li>
+<li><strong>Arrivée d'une IRQ ou d'un réveil</strong> : le matériel reçoit l'interruption, sort le cœur du C-state, restaure l'état, rétablit les horloges et saute vers le gestionnaire. La latence de sortie s'ajoute avant même que le gestionnaire ne s'exécute.</li>
+<li><strong>Coût après sortie</strong> : selon la profondeur, les caches L1/L2 peuvent avoir été conservés ou vidés, le TLB et le prédicteur sont froids, et la fréquence peut repartir d'un P-state bas avant de remonter. Le coût réel dépasse donc la latence nominale de sortie.</li>
+<li><strong>Choix de configuration</strong> : limiter les C-states sur les cœurs critiques (<code>processor.max_cstate=1</code>, <code>intel_idle.max_cstate=1</code>, ou BIOS) supprime les sorties profondes ; garder les C-states profonds sur les autres cœurs réduit la consommation et la chaleur du paquet, ce qui protège la fréquence des cœurs critiques.</li>
+</ol>
+<p>Ordres de grandeur indicatifs de latence de sortie (à vérifier avec <code>cpupower idle-info</code> sur votre CPU) :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>État</th>
+<th>Latence typique</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C0</td>
+<td>0</td>
+<td>cœur actif</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>quelques dizaines de cycles</td>
+<td>halt léger, état et caches conservés</td>
+</tr>
+<tr>
+<td>C2/C3</td>
+<td>~100 à quelques centaines de cycles</td>
+<td>veille plus profonde</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>plusieurs centaines de cycles à quelques µs</td>
+<td>caches/état partiellement perdus, fréquence à reconstruire</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple chiffré.</strong> Un thread traite un événement toutes les 100 µs et s'endort entre deux. S'il entre en C6 avec une sortie de 2 µs, il perd 2 % du temps par événement et, surtout, le premier accès après le réveil rate ses caches : la latence de queue augmente de plusieurs microsecondes. S'il reste en C1 avec une sortie de 0,1 µs (100 ns), le coût est négligeable devant les 100 µs d'intervalle. À l'inverse, si les événements sont espacés de 100 ms, la même sortie de 2 µs ne représente que 0,002 % et le C6 économise une énergie considérable. La bonne politique dépend donc du <strong>taux d'arrivée</strong> et de la <strong>queue</strong>, pas d'un dogme « C-state désactivé partout ».</p>
+<p><strong>Erreur fréquente</strong> : croire que <code>scaling_governor=performance</code> suffit à garantir la fréquence maximale, ou que désactiver les C-states sur tous les cœurs est toujours gagnant. Le premier ne protège ni du throttling ni des limites de puissance ; le second chauffe le paquet et peut au contraire déclencher du throttling. Autre erreur : interpréter <code>Avg_MHz</code> comme la fréquence d'exécution alors qu'il inclut l'inactivité (<code>Bzy_MHz</code> est la fréquence pendant les cycles actifs). <strong>Lien HFT</strong> : ce qui compte est la fréquence <strong>pendant le traitement de l'événement</strong> et la latence de réveil ; mesurez les deux avec <code>turbostat</code> et la distribution de latence applicative.</p>
 <p><strong>Turbo Boost / Precision Boost</strong> : la fréquence maximale dépend de la charge, de la température et du nombre de cœurs actifs. Un cœur seul peut atteindre une fréquence plus haute que tous les cœurs chargés. En HFT, on cherche la <strong>stabilité</strong> : une fréquence qui change en cours de journée (turbo, throttling thermique, limite de puissance) modifie les cycles par événement et rend les mesures et les budgets incertains. On privilégie souvent une fréquence fixe (turbo désactivé ou plafonné, governor <code>performance</code>, P-state fixe) sur les cœurs critiques, même si le débit maximal théorique est un peu plus bas.</p>
 <p><strong>HWP</strong> (<em>Hardware P-States</em>, Intel Speed Shift) : le matériel gère les transitions de fréquence plus rapidement que le governor logiciel. Avec HWP, <code>intel_pstate</code> en mode actif expose des réglages <code>energy_performance_preference</code> et <code>no_turbo</code>. Selon les plateformes, HWP peut réagir plus vite et être plus efficace ; pour un HFT, on vérifie que la fréquence reste stable et on compare <code>intel_pstate=active</code>/<code>passive</code>/<code>disable</code> avec <code>cpufrequtils</code> si nécessaire.</p>
 <p><strong>Limites de puissance</strong> : <code>PL1</code> (puissance soutenue) et <code>PL2</code> (burst) côté Intel, <code>PPT/TDC/EDC</code> côté AMD. Un pic de charge peut faire baisser la fréquence si la limite de puissance est atteinte. Vérifiez via <code>turbostat</code> ou les fichiers <code>/sys/class/powercap/</code> (interface RAPL), si exposés.</p>
@@ -553,6 +729,15 @@ cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
 cat /sys/devices/system/cpu/intel_pstate/no_turbo
 cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2&gt;/dev/null
 </code></pre>
+<p><strong>Lecture pas à pas des commandes de fréquence.</strong></p>
+<ul>
+<li><code>cpupower frequency-info</code> : synthèse du pilote (<code>driver</code>), des limites (<code>hardware limits</code>, <code>available frequency steps</code>), du governor et de la fréquence courante. Commencez par vérifier le pilote : <code>intel_pstate</code>, <code>amd-pstate</code>, <code>acpi-cpufreq</code> ou <code>intel_cpufreq</code> n'offrent pas les mêmes réglages ni la même réactivité. <code>current policy</code> et <code>current CPU frequency</code> reflètent souvent une demande ou une estimation ; ne les confondez pas avec une mesure matérielle.</li>
+<li><code>cpupower frequency-set -g performance</code> : demande le governor <code>performance</code> sur tous les CPU (ou <code>-c 0,2</code> pour cibler). Ce n'est pas persistant après redémarrage et ne garantit pas une fréquence fixe face au turbo/limites de puissance/thermique. Vérifiez le résultat dans <code>scaling_governor</code> et surtout avec <code>turbostat</code>.</li>
+<li><code>cpupower frequency-set -f 3.5GHz</code> : demande une fréquence fixe, seulement si le pilote l'autorise (souvent en mode <code>userspace</code> ou passif). Vérifiez <code>scaling_available_frequencies</code> et <code>scaling_driver</code> ; un échec silencieux ou un arrondi à une fréquence voisine est fréquent. Une fréquence fixe ne protège pas du throttling si le refroidissement est insuffisant.</li>
+<li><code>cat .../scaling_driver</code> / <code>scaling_governor</code> / <code>scaling_available_governors</code> : identifient le pilote actif, le governor appliqué à ce CPU et les choix réellement disponibles. Lisez-les <strong>par CPU</strong> si vous avez configuré des politiques différentes ; un réglage global peut être ignoré sur certains cœurs.</li>
+<li><code>cat .../intel_pstate/no_turbo</code> : <code>0</code> signifie turbo autorisé, <code>1</code> interdit (seulement si <code>intel_pstate</code> est actif). Attention : désactiver le turbo abaisse aussi le débit maximal ; à réserver aux cas où la stabilité primer sur le pic de fréquence.</li>
+<li><code>cat .../energy_performance_preference</code> : visible avec HWP/EPP. <code>performance</code> pousse vers la fréquence haute, <code>balance_performance</code> est un compromis, <code>power</code> favorise l'économie. L'effet réel se mesure avec <code>turbostat</code> et la latence ; ce n'est pas un synonyme de governor.</li>
+</ul>
 <p>Pour fixer de façon persistante : <code>tuned</code> (profil personnalisé ou <code>latency-performance</code>), unités systemd <code>cpupower.service</code>, ou configuration du BIOS. Évitez les scripts ad hoc non versionnés : documentez la configuration dans votre dépôt d'exploitation et vérifiez-la après chaque mise à jour ou redémarrage.</p>
 <p>Lire les réglages ne suffit pas à connaître la fréquence réelle. <code>scaling_cur_freq</code> indique souvent la fréquence demandée ou une estimation du dernier état connu, pas la fréquence instantanée mesurée ; <code>scaling_governor</code> indique la politique, pas son résultat. Pour obtenir une mesure effective, utilisez <code>turbostat</code>, qui lit les compteurs matériels <code>APERF</code>/<code>MPERF</code> et calcule <code>Bzy_MHz</code> (fréquence effective pendant l'intervalle), <code>Avg_MHz</code> et le pourcentage de temps passé en C-states. Une valeur <code>Bzy_MHz</code> proche de la fréquence de base alors que le governor est <code>performance</code> peut signaler une limite de puissance, un throttling thermique ou une absence de turbo ; une valeur supérieure à la fréquence de base confirme que le turbo est actif. Avec <code>perf stat -e cycles,instructions,ref-cycles</code>, le rapport <code>cycles / ref-cycles</code> donne une estimation de la fréquence relative du cœur par rapport à la fréquence de référence du TSC : si <code>ref-cycles</code> reste constant et que <code>cycles</code> double, la fréquence effective a doublé. Cette estimation est utile quand <code>turbostat</code> n'est pas disponible (VM, MSR non exposés), mais elle repose sur la qualité des compteurs et ne remplace pas une mesure matérielle. Vérifiez aussi les résidences C-states : un cœur censé être en performance qui passe 60 % de son temps en C6 ne se comporte pas comme un cœur actif, et la latence de réveil de ses IRQ sera dégradée.</p>
 <p><strong><code>intel_pstate</code></strong> :</p>
@@ -618,6 +803,16 @@ cat /sys/class/hwmon/hwmon*/temp*_input 2&gt;/dev/null
 cat /sys/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count
 cat /sys/devices/system/cpu/cpu*/thermal_throttle/package_throttle_count
 </code></pre>
+<p><strong>Lecture pas à pas des commandes de mesure.</strong></p>
+<ul>
+<li><code>turbostat --interval 1</code> : affiche une ligne par seconde avec les fréquences, la puissance et les C-states. Sans droits root ou sans accès aux MSR, il échoue ou affiche des valeurs manquantes ; utilisez <code>sudo</code> sur machine de test.</li>
+<li><code>turbostat --quiet --interval 1 --show Core,CPU,Avg_MHz,Busy%,Bzy_MHz,TSC_MHz,PkgWatt,RAMWatt,Temp</code> : limite les colonnes pour rendre la sortie lisible. <code>--quiet</code> supprime l'en-tête répété ; <code>--interval 1</code> fixe la période. <code>--show</code> est plus robuste que de parser une sortie par défaut qui change selon la version et le CPU. <code>PkgWatt</code>/<code>RAMWatt</code> viennent de RAPL et peuvent être absents ou imprécis selon la plateforme ; <code>Temp</code> est une température en °C.</li>
+<li><code>cpupower monitor</code> : autre lecture des compteurs selon la plateforme/pilote ; comparez les colonnes avec <code>turbostat</code> pour vérifier la cohérence.</li>
+<li><code>cat /proc/cpuinfo | grep -m1 'cpu MHz'</code> et <code>grep -E 'cpu MHz' /proc/cpuinfo | sort -u | head</code> : ces valeurs sont souvent des estimations instantanées ou des fréquences de base, et peuvent différer d'un cœur à l'autre. Elles ne remplacent pas <code>turbostat</code> ; utilisez-les seulement comme contrôle grossier.</li>
+<li><code>cat /sys/class/thermal/thermal_zone*/temp</code> et <code>/sys/class/hwmon/hwmon*/temp*_input</code> : températures en milli-degrés Celsius (parfois en degrés selon le pilote ; vérifiez l'échelle). Utile pour corréler une baisse de fréquence avec la température, en complément de <code>turbostat</code>.</li>
+<li><code>cat /sys/devices/system/cpu/cpu*/thermal_throttle/core_throttle_count</code> et <code>package_throttle_count</code> : compteurs de throttling thermique par cœur et par paquet. Une valeur qui augmente pendant la charge prouve un throttling ; un compteur constant alors que <code>Bzy_MHz</code> baisse oriente plutôt vers une limite de puissance (<code>PL1</code>/<code>PL2</code>/<code>PPT</code>) ou une politique de fréquence.</li>
+<li><code>perf stat -e cycles,instructions,ref-cycles</code> : le rapport <code>cycles/ref-cycles</code> donne une fréquence relative par rapport à la fréquence de référence du TSC ; <code>instructions/cycles</code> reste l'IPC. Ce n'est pas une mesure absolue : <code>turbostat</code> lit <code>APERF</code>/<code>MPERF</code> et donne la fréquence réelle.</li>
+</ul>
 <p><code>turbostat</code> nécessite des droits et un support MSR ; en VM, les informations peuvent être absentes ou non fiables. <code>perf stat</code> peut aider à voir la fréquence effective via <code>cycles</code>/<code>ref-cycles</code> (le rapport cycles/ref-cycles donne une indication de la fréquence relative, pas une valeur absolue).</p>
 <p>Interprétons une ligne de <code>turbostat</code> typique : <code>CPU Avg_MHz Bzy_MHz TSC_MHz Busy% PkgWatt Temp</code>. Si <code>Avg_MHz</code> vaut 1 800 et <code>Bzy_MHz</code> 3 600 alors que <code>Busy%</code> est de 50 %, cela signifie que le cœur a travaillé à 3,6 GHz pendant la moitié du temps et est resté inactif (C-states) le reste, donnant une moyenne de 1,8 GHz ; la fréquence pendant l'exécution réelle est donc 3,6 GHz, pas 1,8. À l'inverse, si <code>Bzy_MHz</code> vaut 3 600 et <code>Busy%</code> 100 % mais que <code>Avg_MHz</code> baisse à 2 900 après vingt minutes, cherchez une limite de puissance (<code>PkgWatt</code> proche du plafond), une température élevée ou un throttling. <code>TSC_MHz</code> doit rester constant ; une variation apparente signale un problème de mesure ou de virtualisation. Pour un test de stabilité, mesurez pendant au moins trente minutes avec une charge représentative, en échantillonnant <code>turbostat</code>, <code>thermal_throttle</code> et la latence applicative ; comparez le début et la fin de la fenêtre. Un système stable peut avoir une fréquence plus basse qu'un système qui turbo puis throttle, mais il produit des distributions de latence plus étroites. Documentez la fréquence de base, la fréquence turbo observée, la température ambiante et le refroidissement : sans ces éléments, une mesure de latence n'est pas reproductible.</p>
 <p><strong>Test de stabilité</strong> : lancez une charge représentative (pas seulement un idle) pendant plusieurs heures, avec surveillance de la fréquence, de la température, du throttling et des latences. Un système peut être stable à froid et throttler après 20 minutes. Prévoyez des alertes sur température/fréquence/throttling et un plan de remplacement ou de dégagement thermique.</p>
@@ -647,6 +842,14 @@ int main(void) {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas du programme <code>burn.c</code>.</strong></p>
+<ul>
+<li><code>const uint64_t n = 300000000ULL;</code> : nombre d'itérations ; à ~1 cycle par itération dépendante, cela dure quelques dixièmes de seconde à quelques secondes selon la fréquence. Assez long pour stabiliser la fréquence, assez court pour répéter.</li>
+<li><code>x = x * 6364136223846793005ULL + 1;</code> : générateur congruentiel simple, <strong>entièrement dépendant</strong> de la valeur précédente de <code>x</code>. Le CPU ne peut pas paralléliser les itérations : le débit mesure directement la vitesse d'exécution du cœur et la fréquence réelle. Un calcul indépendant donnerait un débit limité par les ports d'exécution, moins sensible à la fréquence.</li>
+<li><code>__asm__ volatile("" : "+r"(x));</code> : barrière vide qui force le compilateur à garder <code>x</code> dans un registre et à ne pas supprimer ni vectoriser la boucle. Sans elle, <code>-O2</code> pourrait calculer une forme fermée ou éliminer le travail.</li>
+<li><code>clock_gettime(CLOCK_MONOTONIC, ...)</code> : mesure la durée réelle, pas les cycles ; c'est <code>perf stat</code>/<code>turbostat</code> qui fournissent la fréquence. Le <code>printf</code> affiche les Mops/s (<code>n / dt / 1e6</code>) et un checksum pour vérifier que la boucle a bien tourné.</li>
+<li>Un débit qui baisse de manière durable pendant le test, alors que le binaire et l'affinité ne changent pas, signale une baisse de fréquence (throttling, limite de puissance) ou une contention CPU ; corrélez avec <code>Bzy_MHz</code>, <code>PkgWatt</code>, <code>Temp</code> et les compteurs <code>thermal_throttle</code>.</li>
+</ul>
 <p>Compilez et observez la fréquence pendant l'exécution :</p>
 <pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/burn /tmp/burn.c
 taskset -c 0 /tmp/burn
@@ -654,6 +857,14 @@ perf stat -e cycles,ref-cycles,instructions,task-clock,context-switches \
   -r 3 taskset -c 0 /tmp/burn
 lscpu | grep -E 'Model name|MHz'
 </code></pre>
+<p><strong>Lecture pas à pas des commandes de test.</strong></p>
+<ul>
+<li><code>gcc -O2 -Wall -Wextra -o /tmp/burn /tmp/burn.c</code> : compile avec optimisation ; vérifiez qu'aucun avertissement ne signale une boucle vide ou un type inattendu. Une compilation <code>-O0</code> changerait complètement le débit et ne mesurerait plus la même chose.</li>
+<li><code>taskset -c 0 /tmp/burn</code> : exécute sur le CPU 0 pour éviter les migrations et fixer la fréquence observée. Si le CPU 0 est aussi utilisé par des services, choisissez un cœur dédié et notez-le dans le rapport.</li>
+<li><code>perf stat -e cycles,ref-cycles,instructions,task-clock,context-switches -r 3 taskset -c 0 /tmp/burn</code> : <code>-r 3</code> répète trois fois et affiche la dispersion ; <code>task-clock</code> est le temps CPU effectif, <code>context-switches</code> doit être faible sur un thread épinglé. <code>cycles/ref-cycles</code> est le rapport de fréquence relative : si <code>ref-cycles</code> reste stable et que <code>cycles</code> augmente, la fréquence a monté. Comparez les trois runs et pas seulement la moyenne.</li>
+<li><code>lscpu | grep -E 'Model name|MHz'</code> : relève le modèle et les fréquences annoncées (souvent fréquence de base/min/max). Ce sont des valeurs déclaratives, pas la fréquence observée sous charge.</li>
+<li>Le <code>turbostat</code> lancé dans un autre terminal doit être corrélé <strong>au même moment</strong> que le burn : notez l'horodatage ou utilisez deux terminaux côte à côte. Après trente minutes, comparez le début et la fin : débit, <code>Bzy_MHz</code>, <code>Busy%</code>, <code>PkgWatt</code>, <code>Temp</code>, compteurs de throttling. Un système stable peut avoir une fréquence plus basse qu'un système qui turbo puis throttle ; ce qui compte pour le HFT est la <strong>largeur de la distribution de latence</strong> pendant la charge soutenue.</li>
+</ul>
 <p>Dans un autre terminal, lancez <code>turbostat --quiet --interval 1 --show Core,CPU,Avg_MHz,Busy%,Bzy_MHz,TSC_MHz,PkgWatt,RAMWatt,Temp</code> et comparez <code>cycles/ref-cycles</code> avec <code>Bzy_MHz</code>/la fréquence de base. Le rapport <code>cycles/ref-cycles</code> est une indication relative : seule <code>turbostat</code> (ou les compteurs matériels de fréquence selon la plateforme) donne la fréquence réelle. Répétez le test trente minutes et vérifiez que le débit et <code>Bzy_MHz</code> ne chutent pas après les premières minutes ; si c'est le cas, suspectez un plafond de puissance ou un problème thermique.</p>
 <h2 id="76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</h2>
 <ol>

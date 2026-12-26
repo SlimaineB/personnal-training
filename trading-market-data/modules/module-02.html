@@ -500,6 +500,94 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, réseau, formats de données · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 1, savoir lire de l'ASCII et de l'hexadécimal, comprendre TCP (flux ordonné) et une session applicative ; l'endianness et les schémas binaires sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIX</td>
+<td>Protocole texte standard de messages <code>tag=valeur</code> pour sessions d'ordres et d'exécution</td>
+<td>Format lisible mais coûteux à parser ; chaque tag a une sémantique précise</td>
+</tr>
+<tr>
+<td>En-tête / queue FIX</td>
+<td><code>8</code> BeginString, <code>9</code> BodyLength, <code>35</code> MsgType en tête ; <code>10</code> CheckSum en fin</td>
+<td>Un checksum ou une longueur invalide impose le rejet et l'alerte</td>
+</tr>
+<tr>
+<td>Session FIX</td>
+<td>Connexion logique avec Logon, Heartbeat, TestRequest, ResendRequest, Logout</td>
+<td>Une session sans contrôle de séquence peut perdre ou dupliquer des ordres</td>
+</tr>
+<tr>
+<td>Numéro de séquence</td>
+<td>Compteur croissant des messages émis et reçus dans chaque sens</td>
+<td>Un gap déclenche resend ou reconnexion ; un reset non maîtrisé crée un trou</td>
+</tr>
+<tr>
+<td><code>PossDupFlag</code> / <code>OrigSendingTime</code></td>
+<td>Marque un message rejoué et donne son heure d'origine</td>
+<td>Permet de détecter un rejeu tout en acceptant un vrai retransmis</td>
+</tr>
+<tr>
+<td>FIXT</td>
+<td>Extension de FIX pour des marchés/venues spécifiques</td>
+<td>Même logique, mais attributs et règles supplémentaires à versionner</td>
+</tr>
+<tr>
+<td>SBE</td>
+<td>Encodage binaire à schéma versionné : champs à offsets fixes, entiers, blocs répétitifs</td>
+<td>Très rapide et compact, mais un décalage de schéma produit des valeurs absurdes</td>
+</tr>
+<tr>
+<td>ITCH</td>
+<td>Flux de market data binaire d'une venue : ajouts, suppressions, exécutions, statuts</td>
+<td>Conçu pour le haut débit ; chaque message a un type et une longueur connus</td>
+</tr>
+<tr>
+<td>OUCH</td>
+<td>Protocole binaire d'order entry d'une venue : envoi, amendement, annulation</td>
+<td>Latence minimale, mais identifiants et états d'ordre à gérer strictement</td>
+</tr>
+<tr>
+<td>Endianness</td>
+<td>Ordre des octets d'un entier (big/little endian)</td>
+<td>Lire un entier dans le mauvais sens donne un prix ou une quantité faux</td>
+</tr>
+<tr>
+<td>Schéma versionné</td>
+<td>Description explicite des champs, types, offsets et longueurs</td>
+<td>Sans version, un déploiement peut casser silencieusement le décodage</td>
+</tr>
+<tr>
+<td>Multicast</td>
+<td>Diffusion d'un flux à plusieurs abonnés via un arbre réseau</td>
+<td>Adapté au market data ; la perte et la récupération deviennent applicatives</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-session-fix-et-message-binaire">Schéma : session FIX et message binaire</h3>
+<pre><code class="language-text">session FIX (TCP)                         message SBE / ITCH (binaire)
+  Logon 8=... 35=A 34=1 ...                 +--------+--------+---------+
+  &lt;---------------- Heartbeat 35=0          | type   | seq    | champs  |
+  Heartbeat 35=0 --------------&gt;            +--------+--------+---------+
+  &lt;---------------- TestRequest 35=1        | offset fixe selon schéma |
+  &lt;---------------- ResendRequest 35=2      +--------+--------+---------+
+  &lt;---- rejeu avec PossDupFlag=Y (43=Y)      longueur et endianness connues
+  Logout 35=5 &lt;----------------&gt;            (toute ambiguity = rejet/alerte)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les passerelles FIX conservent les numéros de séquence et l'état des ordres dans un stockage durable avant d'envoyer un accusé. Les messages rejoués sont acceptés uniquement selon la politique de session, et les rejets sont tracés avec le tag fautif. Pour SBE/ITCH/OUCH, le schéma est épinglé par version et le décodeur est testé avec des messages tronqués, invalides et de mauvaise endianness avant chaque mise à jour.</p>
+<p><strong>Erreur de débutant</strong> — Parser FIX avec <code>split('|')</code> sans vérifier <code>BodyLength</code>/checksum, ignorer un gap de séquence, ou réutiliser un schéma SBE plus récent que le flux. En binaire, un décalage d'un octet ne plante pas toujours : il fabrique un prix ou une quantité plausible mais faux.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre FIX (texte, sessions) et SBE/ITCH/OUCH (binaire, schéma), le rôle de <code>ClOrdID</code>/<code>OrderID</code>, pourquoi un <code>ResendRequest</code> et <code>PossDupFlag</code> existent, et pourquoi le contrôle de séquence est une protection contre la perte et le rejeu. Expliquez aussi pourquoi ITCH sert le market data et OUCH l'order entry.</p>
+</blockquote>
 <p><strong>FIX</strong> est un protocole texte standardisé pour les sessions d'ordres et d'exécution. Chaque message est une suite de champs <code>tag=valeur</code> séparés par SOH (ou <code>|</code> dans les exemples), avec un en-tête (<code>8</code> BeginString, <code>9</code> BodyLength, <code>35</code> MsgType), un corps et une queue (<code>10</code> CheckSum). Les tags portent la sémantique : <code>11</code> ClOrdID, <code>55</code> Symbol, <code>54</code> Side, <code>38</code> OrderQty, <code>40</code> OrdType, <code>44</code> Price, <code>150</code> ExecType, <code>39</code> OrdStatus. Un message mal formé, un checksum faux ou une séquence inattendue doit être rejeté et tracé.</p>
 <p>Une <strong>session FIX</strong> gère l'ouverture (<code>Logon</code>), les heartbeats (<code>0</code>), les test requests (<code>1</code>), les resets de séquence (<code>4</code>) et la déconnexion (<code>5</code>). Les numéros de séquence entrants et sortants doivent être strictement contrôlés ; un gap déclenche une demande de resend ou une reconnexion selon la politique. Les heartbeats détectent une connexion morte, mais un heartbeat trop agressif consomme du réseau et du CPU. Les <code>PossDupFlag</code> et <code>OrigSendingTime</code> permettent de gérer les rejeux.</p>
 <p><strong>FIXT</strong> ajoute des extensions et des profils pour des marchés spécifiques. <strong>SBE</strong> (<em>Simple Binary Encoding</em>) encode les messages en binaire avec un schéma versionné : champs à offset fixe, longueurs, enums et blocs répétitifs. Il réduit la taille et le coût de parsing, mais impose une gestion stricte du schéma, de l'endianness et des versions. Un décalage de schéma peut produire des valeurs absurdes sans erreur explicite.</p>
@@ -864,6 +952,62 @@ print(&quot;\n&quot;.join(events))
 print(f&quot;expected={expected} processed={processed} buffer_restant={sorted(buffer)}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : à la réception de <code>seq=5</code> alors que <code>expected=4</code>, le message est mis en quarantaine et un <code>ResendRequest(4, 4)</code> serait émis ; les messages <code>6</code> et <code>7</code> suivants restent bufférisés sans être appliqués. Le doublon <code>5</code> est ignoré. Quand <code>4</code> arrive, le tampon est vidé dans l'ordre. En production, le tampon doit être borné (taille et durée) : un trou non comblé doit mener à une reconnexion ou à un snapshot plutôt qu'à une croissance mémoire non bornée.</p>
+<h3 id="lecture-pas-a-pas-du-tp-2-et-des-messages-binaires">Lecture pas à pas du TP 2 et des messages binaires</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Découpage des champs</td>
+<td>Sépare les <code>tag=valeur</code> et repère l'en-tête et la queue</td>
+<td><code>type=D</code>, <code>id=ORD-0001</code>, <code>symbole=AAPL</code></td>
+<td>Un séparateur ou un champ vide mal géré décale tous les tags</td>
+</tr>
+<tr>
+<td>Champs obligatoires</td>
+<td>Vérifie la présence de <code>8</code>, <code>9</code>, <code>35</code>, <code>10</code> et des tags métier</td>
+<td><code>manquants=[]</code>, <code>statut=OK</code></td>
+<td>Un message sans <code>BodyLength</code> ou <code>CheckSum</code> ne doit jamais être accepté</td>
+</tr>
+<tr>
+<td>Longueur et checksum</td>
+<td>Recalcule la longueur du corps et la somme de contrôle</td>
+<td>Checksum valide pour le message fourni</td>
+<td>La valeur exacte dépend du séparateur et de l'encodage : testez le message complet</td>
+</tr>
+<tr>
+<td>Décodage métier</td>
+<td>Convertit <code>Side=1</code>, <code>OrderQty=100</code>, <code>Price=150.25</code></td>
+<td><code>side=1 qty=100 prix=150.25</code></td>
+<td>Un prix en flottant ou des unités différentes (cents vs unités) fausse le contrôle</td>
+</tr>
+<tr>
+<td>Session et séquence</td>
+<td>Vérifie le numéro attendu, détecte gap, doublon ou rejeu</td>
+<td>Comportement ResendRequest/PossDup conforme à la politique</td>
+<td>Un <code>PossDupFlag=Y</code> ne signifie pas « ordre à exécuter deux fois »</td>
+</tr>
+<tr>
+<td>Schéma SBE/ITCH</td>
+<td>Lit les champs à offsets fixes selon la version et l'endianness</td>
+<td>Champs cohérents avec le type de message</td>
+<td>Un schéma décalé ou un mauvais endianness produit des valeurs plausibles mais fausses</td>
+</tr>
+<tr>
+<td>Validation finale</td>
+<td>Rejette ou accepte le message et trace le motif</td>
+<td><code>statut=OK</code> pour le message de test</td>
+<td>Ne pas journaliser le message brut en cas de rejet rend le diagnostic impossible</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour le TP 2, ajoutez un test avec un checksum faux, un champ manquant et un numéro de séquence inattendu. Pour ITCH/OUCH et SBE, testez aussi un message tronqué et un message d'une version de schéma différente : le décodeur doit échouer explicitement, jamais fabriquer un prix ou une quantité.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Checksum faux</strong> : séparateur, encodage, champs ajoutés ou longueur incorrecte.</li>

@@ -499,6 +499,87 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 3, Linux bas niveau · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 3, savoir lire un débit en Mpps ou Gbit/s et distinguer une interruption d'une boucle de polling ; aucune connaissance de DPDK n'est supposée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel bypass</td>
+<td>Traiter les paquets en espace utilisateur sans traverser la pile réseau du kernel</td>
+<td>Supprime interruptions, copies et réveils qui dominent le p99</td>
+</tr>
+<tr>
+<td>Poll mode</td>
+<td>Le cœur demande en boucle « un paquet est-il prêt ? » au lieu d'attendre une IRQ</td>
+<td>Latence plus prévisible, mais un cœur est dédié et consomme en permanence</td>
+</tr>
+<tr>
+<td>DPDK</td>
+<td>Bibliothèque de pilotes et de gestion mémoire en espace utilisateur</td>
+<td>Très haut débit par cœur, mais l'application gère tout le cycle de vie</td>
+</tr>
+<tr>
+<td>AF_XDP</td>
+<td>Socket kernel exposant des rings de paquets à l'utilisateur, avec un pilote compatible</td>
+<td>Bon compromis performance/intégration, à condition de vérifier le support</td>
+</tr>
+<tr>
+<td>XDP</td>
+<td>Point d'exécution eBPF très tôt dans la réception, avant la pile TCP/IP</td>
+<td>Filtre ou redirige à coût minimal sans quitter le kernel</td>
+</tr>
+<tr>
+<td>RDMA / RoCE</td>
+<td>Accès direct à la mémoire d'une autre machine via la carte réseau</td>
+<td>Latence et CPU très faibles, mais configuration PFC/ECN et exploitation complexes</td>
+</tr>
+<tr>
+<td>Onload</td>
+<td>Pile TCP/IP en espace utilisateur compatible avec les sockets standard</td>
+<td>Accélère une application existante, mais ajoute une couche propriétaire à diagnostiquer</td>
+</tr>
+<tr>
+<td>Hugepages</td>
+<td>Pages mémoire de 2 Mo ou 1 Go au lieu de 4 Ko</td>
+<td>Moins de défauts de page et de TLB misses pour les rings et mempools</td>
+</tr>
+<tr>
+<td>VFIO / IOMMU</td>
+<td>Accès utilisateur contrôlé à un périphérique PCIe, traductions DMA isolées</td>
+<td>Indispensable pour la sécurité ; une mauvaise configuration ajoute latence ou panne</td>
+</tr>
+<tr>
+<td>Mempool / batch</td>
+<td>Réserve de paquets préalloués et traitement par lots de N paquets</td>
+<td>Évite les allocations en chemin chaud ; un lot trop grand ajoute de la latence</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>Le producteur ralentit ou perd des paquets quand le consommateur ne suit plus</td>
+<td>Un bypass sans politique de perte peut échouer silencieusement</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-deux-chemins-pour-le-meme-paquet">Schéma : deux chemins pour le même paquet</h3>
+<pre><code class="language-text">chemin kernel (contrôle, simplicité)          chemin bypass (latence, débit)
+NIC -&gt; DMA -&gt; ring -&gt; IRQ/NAPI                NIC -&gt; DMA -&gt; ring -&gt; application
+  -&gt; softirq -&gt; IP/UDP/TCP -&gt; socket            -&gt; poll -&gt; batch -&gt; décision
+  -&gt; réveil -&gt; application                    (aucun routage/pare-feu kernel)
+        |                                             |
+        +---- copies, ordonnanceur, files ----+      +--- cœurs isolés, hugepages, NUMA
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le bypass se justifie par un budget de latence chiffré, pas par la mode. En pratique, on garde un plan de management et de supervision sur le kernel, on consacre des cœurs isolés au poll mode, on épingle la NIC et la mémoire sur le même nœud NUMA, et on versionne pilotes, firmwares, hugepages et paramètres de ring. Toute modification se valide sous charge avec mesure des drops et du p99.</p>
+<p><strong>Erreur de débutant</strong> — Croire que DPDK ou AF_XDP est « automatiquement plus rapide », puis oublier le ring trop petit, les hugepages non montées, le CPU sur un mauvais nœud NUMA ou l'absence de compteurs applicatifs. On obtient un système rapide en moyenne et aveugle en cas d'incident.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre <strong>AF_XDP</strong> (reste intégré au kernel via un socket et des rings), <strong>DPDK</strong> (pilote poll-mode entièrement en espace utilisateur), <strong>RDMA</strong> (accès mémoire distant) et <strong>Onload</strong> (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.</p>
+</blockquote>
 <p>Le <strong>kernel bypass</strong> consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.</p>
 <p>Les grandes familles :</p>
 <ul>
@@ -710,6 +791,50 @@ for name, cycles_per_packet in profiles.items():
 <li>Pourquoi un benchmark DPDK en laboratoire peut-il ne pas se reproduire en production ? Listez trois différences.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>kernel: pps_par_coeur=2.67M coeurs_necessaires=6 utilisation=65.6%</code>, <code>af_xdp: pps_par_coeur=9.14M coeurs_necessaires=2 utilisation=19.1%</code>, <code>dpdk: pps_par_coeur=17.78M coeurs_necessaires=1 utilisation=9.8%</code>. Ces chiffres sont théoriques ; la capacité réelle dépend du paquet, du batch, de la mémoire et de la NIC.</p>
+<h3 id="lecture-pas-a-pas-du-tp-4-et-des-calculs-de-capacite">Lecture pas à pas du TP 4 et des calculs de capacité</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taille réelle du paquet</td>
+<td>Additionne en-têtes L1/L2/L3/L4, charge utile et éventuel overhead d'encapsulation</td>
+<td>Base du calcul en octets, pas en « taille de message »</td>
+<td>Oublier l'overhead Ethernet/VLAN/VXLAN ou compter deux fois le FCS</td>
+</tr>
+<tr>
+<td><code>pps_par_coeur</code></td>
+<td>Divise le débit cible par le nombre de cœurs disponibles</td>
+<td>Profil kernel : <code>2.67M</code> pps/cœur</td>
+<td>Capacité mesurée sur un CPU différent ou avec un batch irréaliste</td>
+</tr>
+<tr>
+<td><code>coeurs_necessaires</code></td>
+<td>Arrondit au supérieur le débit total divisé par la capacité par cœur</td>
+<td>Kernel : <code>6</code>, AF_XDP : <code>2</code>, DPDK : <code>1</code></td>
+<td>Ne pas compter les cœurs de management, IRQ et supervision</td>
+</tr>
+<tr>
+<td><code>utilisation</code></td>
+<td>Compare le débit demandé à la capacité installée</td>
+<td>Kernel : <code>65.6 %</code>, AF_XDP : <code>19.1 %</code>, DPDK : <code>9.8 %</code></td>
+<td>100 % d'utilisation n'est jamais une capacité sûre : pas de marge pour un pic</td>
+</tr>
+<tr>
+<td>Lecture du résultat</td>
+<td>Identifie le profil qui respecte le budget avec marge</td>
+<td>Les trois profils sont théoriquement possibles ici ; le coût et la complexité départagent</td>
+<td>Un modèle linéaire ignore les drops, le PCIe, la mémoire et la variance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 4, chaque chiffre doit être accompagné de son hypothèse (<code>Mpps/cœur</code>, taille de paquet, nombre de cœurs, batch). Refaites le calcul avec une taille de paquet plus petite et un taux de rafale plus élevé : si le nombre de cœurs nécessaire bondit, la conclusion « DPDK suffit avec un cœur » n'est vraie que pour le scénario testé. Un profil sans marge de cœurs ou sans plan de supervision n'est pas prêt pour la production.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Capacité théorique non atteinte</strong> : vérifiez la taille des batches, les accès NUMA, les hugepages et les limites PCIe.</li>

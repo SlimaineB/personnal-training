@@ -513,6 +513,77 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : module 1 · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 1, commandes <code>df</code>, <code>du</code>, <code>mount</code> et notions de fichiers et de processus.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Périphérique bloc</td>
+<td>Objet <code>/dev/...</code> exposant des blocs adressables.</td>
+<td>Un disque peut être utilisé par LVM, RAID, chiffrement ou loop avant le système de fichiers.</td>
+</tr>
+<tr>
+<td>Système de fichiers</td>
+<td>Structure qui organise les blocs en fichiers, répertoires, inodes et métadonnées.</td>
+<td>Formater détruit les données ; vérifiez toujours <code>lsblk</code> et <code>findmnt</code>.</td>
+</tr>
+<tr>
+<td>Page cache</td>
+<td>Mémoire noyau contenant les pages de fichiers récemment lues ou écrites.</td>
+<td><code>write()</code> réussi ne signifie pas que les données sont durables sur disque.</td>
+</tr>
+<tr>
+<td>Writeback</td>
+<td>Écriture différée des pages sales vers le stockage.</td>
+<td>Un crash avant le writeback perd les données non synchronisées.</td>
+</tr>
+<tr>
+<td><code>fsync</code> / <code>fdatasync</code></td>
+<td>Barrière qui force l'écriture des données et, selon l'appel, des métadonnées.</td>
+<td><code>sync</code> n'ordonne pas une transaction applicative et ne remplace pas <code>fsync</code>.</td>
+</tr>
+<tr>
+<td>Fichier sparse</td>
+<td>Fichier de grande taille logique dont les blocs non écrits ne sont pas alloués.</td>
+<td><code>ls -l</code> montre la taille logique, <code>du</code> montre les blocs réels.</td>
+</tr>
+<tr>
+<td>IOPS / profondeur de file</td>
+<td>Débit de requêtes et nombre de requêtes simultanées dans le dispositif.</td>
+<td>Comparer des IOPS sans taille de requête ni latence donne une vision fausse.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-chemin-dune-ecriture-et-points-de-durabilite">Schéma : chemin d'une écriture et points de durabilité</h3>
+<pre><code class="language-text">application
+    |
+    | write()  -&gt; copie dans le page cache, retour rapide
+    v
+page cache (pages dirty) --writeback--&gt; filesystem --&gt; bloc device --&gt; disque
+    |
+    | fsync()/fdatasync() : attend les donnees et metadonnees requises
+    v
+durabilite pour ce fichier (si le cache materiel est conforme)
+
+fsync != sauvegarde != replication != transaction applicative
+</code></pre>
+<h3 id="lecture-pas-a-pas-diagnostiquer-espace-io-et-durabilite">Lecture pas à pas : diagnostiquer espace, I/O et durabilité</h3>
+<ol>
+<li>Établissez la topologie avec <code>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL</code>, <code>blkid</code> et <code>findmnt --real</code> avant toute opération de montage.</li>
+<li>Comparez <code>df -h</code>, <code>df -i</code> et <code>du -xhd1 /var</code> : cherchez d'abord les inodes épuisés, les montages cachés et les fichiers supprimés avec <code>lsof +L1</code>.</li>
+<li>Interprétez un fichier creux avec <code>du -h</code> et <code>du -h --apparent-size</code> : l'écart mesure les blocs réellement alloués, pas une erreur de comptabilité.</li>
+<li>Suivez une écriture dans <code>/proc/meminfo</code> (<code>Dirty</code>, <code>Writeback</code>) puis testez le coût de <code>fsync</code> sur un petit fichier en laboratoire : ne videz jamais <code>drop_caches</code> en production.</li>
+<li>Mesurez les I/O avec <code>iostat -x 1</code>, <code>vmstat 1</code> et, si disponible, <code>fio</code> : lisez latence, <code>%util</code>, taille de file et débit ensemble avant de conclure à un disque saturé.</li>
+<li>Pour le TP, contrôlez l'entrée <code>fstab</code> par UUID, testez <code>mount -a</code> et vérifiez que les options (<code>noatime</code>, <code>nosuid</code>, <code>nodev</code>, <code>noexec</code>) correspondent au besoin.</li>
+</ol>
+<p><strong>Point de contrôle</strong> : vous devez pouvoir distinguer un disque plein d'un épuisement d'inodes, expliquer pourquoi un fichier supprimé occupe encore de l'espace, et dire à quel moment une écriture devient durable.</p>
 <p>Un <strong>périphérique bloc</strong> expose des blocs adressables ; un <strong>système de fichiers</strong> organise ces blocs en fichiers, répertoires, inodes et métadonnées. Entre les deux, il peut y avoir du RAID, du LVM, du chiffrement, du cache ou un loop device. <strong>Monter</strong> un système de fichiers consiste à l'attacher à un point de montage de l'arborescence ; les options de montage (<code>ro</code>, <code>noatime</code>, <code>nosuid</code>, <code>nodev</code>, <code>noexec</code>, tailles de journal) changent le comportement et la sécurité. Un système de fichiers monté « sale » ou non démonté proprement peut nécessiter une vérification avant d'être utilisé.</p>
 <p>Le chemin d'une écriture passe par le <strong>page cache</strong>, puis par le <strong>writeback</strong> vers le stockage. <code>fsync</code>/<code>fdatasync</code> forcent la durabilité ; <code>sync</code> vide les tampons ; un crash avant le writeback peut perdre des données si l'application n'a pas synchronisé ce qu'elle considérait comme durable. Les fichiers <strong>sparse</strong> réservent de l'espace logique sans allouer tous les blocs physiques ; les <strong>inodes</strong> peuvent manquer avant l'espace disque, et un fichier supprimé mais encore ouvert continue d'occuper de l'espace.</p>
 <p>Les I/O se mesurent avec la latence, le débit, les IOPS, la taille des requêtes, la profondeur de file et l'utilisation du stockage. <code>iostat</code>, <code>vmstat</code>, <code>iotop</code>, <code>/proc/diskstats</code> et <code>blktrace</code>/<code>bpftrace</code> donnent des vues complémentaires. Le module apprend à distinguer un problème de capacité, de fragmentation, de saturation, de journalisation ou de latence applicative, et à choisir les options de montage et de système de fichiers en fonction du besoin réel.</p>

@@ -512,6 +512,99 @@ body.drawer-open{overflow:hidden}
 <p><strong>MLOps</strong> et <strong>LLMOps</strong> appliquent les principes du génie logiciel au cycle de vie des systèmes d'IA : versionner, tester, déployer, observer et revenir en arrière. Un système d'IA n'est pas seulement un poids de modèle : c'est une combinaison de code, de données, de modèle, de prompt, d'index de recherche, de configuration et de dépendances. Reproductibilité signifie pouvoir recréer une prédiction ou une réponse à partir d'une version identifiée de chacun de ces éléments.</p>
 <p>Les stratégies de déploiement (blue/green, canary, shadow, A/B) permettent de réduire le risque, mais elles doivent être adaptées : un canary sur un modèle peut comparer qualité, latence et coût, pas seulement le taux d'erreur HTTP. Il faut savoir <strong>revenir en arrière</strong> rapidement et de façon atomique : version de modèle, prompt, index et configuration doivent être coordonnés. Le serving ajoute ses propres contraintes : GPU, batching, quantification, mémoire du KV cache, files d'attente, timeouts et capacité ; une optimisation de débit peut dégrader la latence de queue.</p>
 <p>En production, on surveille la <strong>dérive</strong> des données et des prédictions, la qualité des réponses, les coûts, les latences et les incidents. Un changement de distribution (nouveau fournisseur, nouvelle saison, nouveau comportement utilisateur) peut dégrader le modèle sans erreur technique. Le module montre comment construire un registre, des portes de déploiement, un plan de rollback et une observabilité qui relie une décision métier à une version précise du système.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 5, savoir lire un JSON, un YAML et une commande shell, connaître les bases d'un déploiement conteneurisé (image, pod, service). Aucun GPU n'est nécessaire : l'atelier simule les décisions avec des statistiques.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi il compte en exploitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MLOps / LLMOps</strong></td>
+<td>Pratiques pour versionner, tester, déployer et exploiter un système d'IA</td>
+<td>Le modèle n'est qu'un composant parmi le code, les données, les prompts et l'index</td>
+</tr>
+<tr>
+<td><strong>Manifeste de release</strong></td>
+<td>Fichier qui épingle les versions de tous les composants déployés</td>
+<td>Permet de reproduire, d'expliquer un changement et de rollbacker de façon atomique</td>
+</tr>
+<tr>
+<td><strong>Registre de modèles</strong></td>
+<td>Catalogue versionné des artefacts avec métadonnées et provenance</td>
+<td>Évite les fichiers perdus sur un poste et relie une version à ses évaluations</td>
+</tr>
+<tr>
+<td><strong>Shadow</strong></td>
+<td>Le nouveau système reçoit une copie du trafic sans réponse visible</td>
+<td>Compare sur données réelles, mais consomme et peut recevoir des données sensibles</td>
+</tr>
+<tr>
+<td><strong>Canary</strong></td>
+<td>Une petite part du trafic réel va sur la nouvelle version</td>
+<td>Valide en conditions réelles avec des garde-fous et un volume minimal</td>
+</tr>
+<tr>
+<td><strong>Blue/green</strong></td>
+<td>Deux environnements complets, bascule puis conservation de l'ancien</td>
+<td>Retour arrière simple, coût d'infrastructure doublé</td>
+</tr>
+<tr>
+<td><strong>A/B test</strong></td>
+<td>Deux variantes sur des populations aléatoires avec métrique métier</td>
+<td>Exige durée, taille d'échantillon et analyse décidée à l'avance</td>
+</tr>
+<tr>
+<td><strong>Feature flag</strong></td>
+<td>Interrupteur qui active un comportement sans redéployer</td>
+<td>Utile pour prompts et outils, mais doit être audité et nettoyé</td>
+</tr>
+<tr>
+<td><strong>Prefill / decode</strong></td>
+<td>Traitement parallèle du prompt / génération token par token</td>
+<td>Le prefill limite par le calcul, le decode par la bande passante mémoire</td>
+</tr>
+<tr>
+<td><strong>TTFT / TPOT</strong></td>
+<td>Temps jusqu'au premier token / temps par token de sortie</td>
+<td>Un p95 de bout en bout correct peut cacher un TTFT ou un TPOT mauvais</td>
+</tr>
+<tr>
+<td><strong>Cache KV</strong></td>
+<td>Clés et valeurs d'attention mémorisées pour éviter de recalculer le contexte</td>
+<td>Consomme la mémoire GPU et dépend de la longueur de contexte et de la concurrence</td>
+</tr>
+<tr>
+<td><strong>Batching continu</strong></td>
+<td>Ajout et retrait de requêtes à chaque pas de génération</td>
+<td>Augmente le débit et l'utilisation GPU, mais un lot trop agressif dégrade le TPOT</td>
+</tr>
+<tr>
+<td><strong>Quantification</strong></td>
+<td>Poids et parfois cache KV représentés en FP8/INT8/INT4</td>
+<td>Baisse la mémoire et souvent accélère, mais change la qualité et le support matériel</td>
+</tr>
+<tr>
+<td><strong>Dérive</strong></td>
+<td>Écart entre la distribution ou la relation apprise et la réalité actuelle</td>
+<td>Un service peut rester disponible tout en devenant faux</td>
+</tr>
+<tr>
+<td><strong>Démarrage à froid</strong></td>
+<td>Temps de téléchargement du modèle, compilation des noyaux et chargement en mémoire</td>
+<td>Un scale-to-zero sur GPU peut coûter minutes de latence et des timeouts</td>
+</tr>
+<tr>
+<td><strong>KServe</strong></td>
+<td>Couche Kubernetes d'exposition, de canary et d'autoscaling autour d'un moteur</td>
+<td>Orchestre le service ; n'accélère pas les tokens, rôle du moteur (vLLM, SGLang)</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="61-versionner-tout-le-systeme-pas-seulement-le-modele">6.1 Versionner tout le système, pas seulement le modèle</h2>
 <p>Un système d'IA en production est un ensemble de composants qui évoluent séparément : code applicatif, données d'entraînement, pipeline de features, poids du modèle ou adaptateurs LoRA, tokenizer, prompts système, schémas de sortie, index de documents, embeddings, outils et politiques d'agents. Si vous versionnez seulement le modèle, vous ne pouvez pas expliquer pourquoi une réponse a changé mardi : le prompt a été modifié, l'index a été réindexé avec un nouvel embedding, ou un runbook a été mis à jour.</p>
 <p>Versionnez avec un <strong>identifiant immuable</strong> et reliez les composants dans un manifeste de déploiement :</p>
@@ -525,6 +618,7 @@ body.drawer-open{overflow:hidden}
   &quot;evaluation&quot;: {&quot;suite&quot;: &quot;rca-golden-v5&quot;, &quot;score&quot;: 0.86}
 }
 </code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>release</code> identifie le déploiement, pas seulement le modèle ; <code>app_image</code> est épinglée par digest pour que le code ne change pas sous vos pieds ; <code>model.revision</code> et <code>quantization</code> disent exactement quels poids tournent ; <code>prompt.sha256</code> relie le comportement au texte réel, même si le fichier est modifié plus tard ; <code>retrieval_index.snapshot</code> et <code>embedding</code> figent le corpus et la méthode de vectorisation ; <code>policy</code> borne les outils et le schéma de sortie ; <code>evaluation</code> atteste la porte franchie avant promotion. Si un incident survient, ce manifeste donne la première question à poser : « quelle version de quel composant a changé ? ».</p>
 <p>Les données et features doivent avoir une <strong>lignée</strong> : quelle version du pipeline a produit tel dataset, quelles transformations, quels filtres. Un modèle doit pouvoir être réentraîné à l'identique (graine, dépendances, données), et un index doit pouvoir être reconstruit. Stockez les artefacts dans un registre ou un stockage objet versionné, pas dans le dossier personnel d'un ingénieur. Les prompts sont du code : revue, tests, changelog, propriétaire. Les évaluations sont des tests : elles bloquent la promotion si elles régressent.</p>
 <p>Environnements : développement (données synthétiques ou anonymisées), staging (copie représentative, accès restreint), production. Les mêmes images et politiques doivent traverser les environnements ; seules la configuration, les identifiants et les volumes changent. Les données de production ne doivent pas être copiées librement dans les postes de développement : utilisez masquage, échantillonnage, environnements isolés et journalisation des accès.</p>
 <h2 id="62-strategies-de-deploiement-et-rollback">6.2 Stratégies de déploiement et rollback</h2>
@@ -532,6 +626,25 @@ body.drawer-open{overflow:hidden}
 <p><strong>Canary</strong> : une petite part du trafic (par exemple 1 %, puis 5 %, 20 %, 50 %) utilise la nouvelle version. On surveille des <strong>garde-fous</strong> : taux d'erreur HTTP, erreurs de validation de sortie, latence p95/p99, coût par requête, taux de refus, plaintes, et si disponibles des métriques de qualité. Si un seuil est franchi, on <strong>rollback</strong> automatiquement vers la version stable. Le canary doit être assez long pour voir les effets, mais pas au point de laisser un problème toucher trop d'utilisateurs ; prévoyez un arrêt d'urgence et une décision humaine pour les cas ambigus. Un canary sur 30 requêtes ne permet pas de conclure sur un taux d'erreur de 1 % : calculez la puissance ou fixez un volume minimal.</p>
 <p><strong>Blue/green</strong> : deux environnements complets, on bascule le trafic de bleu vers vert puis on garde bleu prêt pour le retour arrière. Coûteux en infrastructure mais simple pour les migrations et les tests de fumée. <strong>A/B</strong> : compare deux variantes sur des populations aléatoires avec une métrique métier ; nécessite une durée, une taille d'échantillon et une analyse correcte (ne pas arrêter dès que le résultat est joli). <strong>Feature flag</strong> : active une fonctionnalité sans redéployer, utile pour les prompts et les outils d'agent, mais le flag doit être audité et nettoyé.</p>
 <p>Le <strong>rollback</strong> doit être testé, pas supposé. Pour un modèle : basculer le pointeur de version. Pour un prompt : restaurer la version précédente et vérifier les schémas. Pour un index RAG : restaurer un snapshot ou un alias d'index ; attention, les documents peuvent avoir changé depuis. Pour une base de données ou un état d'agent : prévoyez la compatibilité descendante et des migrations réversibles. Un rollback qui restaure le modèle mais laisse un index corrompu ne résout rien. Documentez le runbook, le temps cible de rétablissement et le propriétaire de la décision.</p>
+<p><strong>Schéma de décision d'une release</strong> :</p>
+<pre><code class="language-text">Modification (modèle, prompt, index, politique)
+        │
+        ▼
+[Porte CI] évaluations + tests sécurité + manifeste signé
+        │  refus → on ne déploie pas
+        ▼
+[Shadow] copie échantillonnée, comparaison sans impact utilisateur
+        │
+        ▼
+[Canary] 1 % → 5 % → 20 % → 50 % avec volume minimal et garde-fous
+        │                         │
+        │ seuils tenus            │ seuil franchi ou volume insuffisant
+        ▼                         ▼
+[Promotion]              [Rollback automatique] + gel + postmortem
+</code></pre>
+<blockquote>
+<p><strong>En production — hedge fund</strong> : sur une chaîne de recherche ou de risque, une régression de qualité peut coûter plus qu'une panne HTTP. Reliez chaque release à un manifeste, testez le rollback sur une préproduction avec le même index, et considérez un canary comme un essai statistique : sans volume minimal ni comparaison contemporaine, un taux d'erreur apparemment nul ne prouve rien.</p>
+</blockquote>
 <h2 id="63-servir-le-modele-gpu-batching-quantification-et-capacite">6.3 Servir le modèle : GPU, batching, quantification et capacité</h2>
 <p>Un service d'inférence LLM se dimensionne sur des <strong>tokens</strong>, pas sur des requêtes : le temps est dominé par le préremplissage du prompt (<em>prefill</em>) et la génération autoregressive, avec un <strong>cache KV</strong> qui occupe la mémoire GPU en plus des poids du modèle. Pour une GPU, la mémoire disponible = poids (quantifiés éventuellement) + cache KV + activations + fragmentation ; saturer la mémoire provoque des préemptions ou des OOM. Mesurez le temps jusqu'au premier token (<strong>TTFT</strong>), la latence par token (<strong>TPOT/ITL</strong>), les tokens/seconde, la taille de file, la longueur des prompts/sorties et le taux de requêtes rejetées. Un p95 de bout en bout correct peut cacher un TTFT élevé et un débit faible.</p>
 <p>Leviers de capacité : <strong>batching continu</strong> (regrouper les requêtes en cours de génération plutôt que d'attendre un lot complet), <strong>cache de préfixes</strong> (utile pour un prompt système long et stable), <strong>quantification</strong> (int8/int4 selon le moteur, avec mesure de la qualité), <strong>distillation</strong> ou modèle plus petit pour les tâches simples, <strong>routage</strong> (règle ou classifieur léger avant le LLM), mise en cache des réponses sûres, plafonds de tokens et de concurrence. Un moteur comme vLLM, TGI, SGLang ou llama.cpp/Ollama, selon le cas, implémente tout ou partie de ces mécanismes : vérifiez la version, les licences, la maturité et les correctifs de sécurité. Pour les embeddings, le batching et le stockage précalculé sont plus simples ; pour un reranker, le coût croît avec le nombre de candidats passés, d'où l'intérêt de limiter le top-k avant rerank.</p>
@@ -656,6 +769,9 @@ body.drawer-open{overflow:hidden}
 <p>La <strong>dérive des données</strong> (<em>data drift</em>) est un changement de distribution des entrées ; la <strong>dérive de concept</strong> (<em>concept drift</em>) est un changement de la relation entrée → vérité, par exemple un runbook obsolète ou un comportement d'utilisateur différent. Un modèle peut être stable en apparence et devenu faux. Surveillez les distributions agrégées (pas les valeurs individuelles sensibles), les performances par segment (tenant, région, version, langue), et les retours utilisateurs. Pour un RAG, surveillez les questions sans réponse, les documents obsolètes, les conflits entre sources et les taux de citation. Pour un LLM, la <strong>dérive de fournisseur</strong> (changement de modèle chez l'hébergeur) est réelle : épinglez une version, testez avant de migrer, gardez une évaluation de non-régression.</p>
 <p>Définissez des <strong>déclencheurs</strong> de réentraînement ou de mise à jour : baisse de qualité sur la suite d'évaluation, dérive statistique au-delà d'un seuil, arrivée de nouvelles données étiquetées, incident ou nouvelle réglementation. Réentraîner n'est pas toujours la réponse : parfois il faut corriger les données, le prompt, la politique ou la documentation. Un réentraînement automatique sans validation peut propager une attaque par empoisonnement ou une biais ; gardez une porte d'évaluation et une approbation proportionnée au risque.</p>
 <p><strong>Coût</strong> : mesurez le coût par requête et par unité de valeur (incident résolu, ticket évité). Les leviers : limiter les tokens, mettre en cache les réponses sûres et les embeddings, router les requêtes simples vers un petit modèle, réserver le grand modèle aux cas complexes, batcher, quantifier, compresser le contexte, expirer les index. Un cache sémantique peut retourner une réponse à une question légèrement différente : filtrez par clé exacte de politique/version et surveillez les faux positifs. Un budget sans alarme est une surprise garantie.</p>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : surveiller uniquement le taux d'erreur HTTP et le CPU. Un service peut être à 100 % de disponibilité technique, avec un TTFT correct, tout en produisant des sorties invalides ou en dérivant. Ajoutez toujours un indicateur de qualité échantillonné, un coût par requête et une alerte sur la file ou le cache KV.</p>
+</blockquote>
 <h2 id="65-atelier-6-decision-de-canary-et-rollback">6.5 Atelier 6 — Décision de canary et rollback</h2>
 <p><strong>Objectif</strong> : automatiser une décision de promotion sur des garde-fous, avec volume minimal et rollback.</p>
 <ol>

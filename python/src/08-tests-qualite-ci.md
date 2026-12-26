@@ -264,6 +264,12 @@ Le temps de CI se décompose en installation, collecte, exécution et publicatio
 
 Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécutez en pré-commit uniquement un sous-ensemble rapide et déterministe ; la CI complète tourne sur chaque pull request, et une suite lourde ou de mutation peut tourner la nuit ou sur la branche principale. Activez la randomisation de l'ordre (`pytest-randomly`) périodiquement pour détecter les dépendances d'ordre cachées, et combinez les rapports de couverture des workers (`coverage combine`) avant d'appliquer le seuil ; sinon chaque worker mesure un fragment et fait échouer un seuil global. Un test instable ne se corrige pas par un `retry` automatique systématique : mesurez sa fréquence, isolez la cause (course, horloge, port, cache) ou retirez-le du chemin bloquant avec un ticket et une date, en gardant une trace visible dans les rapports.
 
+> **Erreur de débutant** : mocker toute la chaîne au point de ne tester que le mock, viser 100 % de couverture avec des assertions faibles, ou « corriger » un test instable en ajoutant `sleep` ou un retry automatique. Préférez des fakes en mémoire, testez les comportements et les cas limites, injectez l'horloge et le système de fichiers (`tmp_path`, `monkeypatch`), et cherchez la cause d'un test flaky (ordre, réseau, état partagé) avant de le relancer.
+
+> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
+
+> **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
+
 ## 8.3 TP 6 — Suite de tests, qualité et CI
 
 **Objectif** : écrire une suite `unittest` exécutable sans dépendance externe, couvrir les cas nominaux et limites, utiliser un mock pour une frontière, et fournir la configuration qualité/CI.

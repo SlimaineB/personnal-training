@@ -31,7 +31,7 @@
 > | **Fulcio / Rekor** | Autorité de certification éphémère liée à OIDC / journal de transparence | Certificat court : vérifiez l'identité OIDC, l'émetteur et l'époque de signature |
 > | **Keyless signing** | Signature avec certificat éphémère issu d'une identité OIDC, preuve publiée dans Rekor | Ne confondez pas « signature présente » et « signée par le bon workflow » |
 > | **Digest vs tag** | Le digest identifie le contenu ; le tag est une étiquette mutable | Déployer par tag laisse une fenêtre de substitution |
-> | **Registre de confiance** | Registre autorisé, authentifié, avec immutabilité, scan et rétention | Un miroir interne ou un cache non maîtrisé peut réintroduire un artefact | 
+> | **Registre de confiance** | Registre autorisé, authentifié, avec immutabilité, scan et rétention | Un miroir interne ou un cache non maîtrisé peut réintroduire un artefact |
 > | **Admission** | Politique qui vérifie signature, provenance, registre et digest avant exécution | Une vérification faite seulement en CI peut être contournée par un déploiement direct |
 > | **Révocation** | Retirer la confiance à un artefact, une identité ou une signature | Sans liste de révocation/rotation, un artefact compromis reste accepté |
 > | **Confusion de dépendances** | Un nom interne résolu depuis un registre public | Vérifiez registre, scope, mainteneur et lockfile |

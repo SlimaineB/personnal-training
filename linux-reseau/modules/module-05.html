@@ -511,6 +511,83 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : module 4 · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 4, savoir lire <code>ss</code>, une capture <code>tcpdump</code> simple et notions de ports et de routes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Socket</td>
+<td>Interface entre l'application et la pile réseau, avec files d'envoi et de réception.</td>
+<td><code>send()</code> réussi signifie « copié dans le noyau », pas « reçu » ni « acquitté ».</td>
+</tr>
+<tr>
+<td>Fenêtre de réception (<code>rwnd</code>)</td>
+<td>Octets que le receiver accepte encore dans son buffer.</td>
+<td>Un <code>Recv-Q</code> plein peut venir d'une application qui ne lit pas assez vite.</td>
+</tr>
+<tr>
+<td>Fenêtre de congestion (<code>cwnd</code>)</td>
+<td>Limite de vol calculée par TCP selon l'algorithme de congestion.</td>
+<td>Un petit <code>cwnd</code> après pertes n'est pas forcément un problème de buffer.</td>
+</tr>
+<tr>
+<td>Backlog</td>
+<td>File de connexions établies en attente d'<code>accept()</code> (et file SYN associée).</td>
+<td>Augmenter <code>somaxconn</code> ne corrige pas un serveur lent à accepter.</td>
+</tr>
+<tr>
+<td><code>TIME_WAIT</code></td>
+<td>État de fermeture active maintenu environ <code>2 × MSL</code>.</td>
+<td>Il est normal côté client actif ; le supprimer agressivement casse la fiabilité.</td>
+</tr>
+<tr>
+<td>MSS / MTU</td>
+<td>Taille maximale d'un segment TCP utile et d'un paquet IP.</td>
+<td>Un ICMP <code>Fragmentation Needed</code> filtré crée un trou noir PMTU.</td>
+</tr>
+<tr>
+<td>Retransmission</td>
+<td>Réémission d'un segment perdu détecté par <code>dup ACK</code> ou timeout.</td>
+<td>Elle peut venir d'une perte réelle, d'une congestion ou d'un autre goulot.</td>
+</tr>
+<tr>
+<td><code>conntrack</code></td>
+<td>Table noyau qui suit l'état des flux pour le NAT et le filtrage stateful.</td>
+<td>Un flux asymétrique ou une table pleine peut casser des connexions valides.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-dun-appel-applicatif-au-paquet">Schéma : d'un appel applicatif au paquet</h3>
+<pre><code class="language-text">application
+   | send()
+   v
+socket -&gt; file send (non acquitte) -&gt; TCP (sequence, cwnd, rwnd) -&gt; IP -&gt; route
+   ^                                                              |
+   | recv()                                                       v
+socket &lt;- file receive (non lu) &lt;- TCP &lt;- IP &lt;- NIC &lt;- qdisc / voisin ARP/ND
+   ^
+   | etats lus par ss -tin : Recv-Q, Send-Q, rtt, cwnd, retrans, unacked
+
+etablissement : SYN -&gt; SYN-ACK -&gt; ACK
+fermeture active : FIN -&gt; FIN-ACK -&gt; ACK puis TIME_WAIT
+</code></pre>
+<h3 id="lecture-pas-a-pas-du-symptome-au-mecanisme">Lecture pas à pas : du symptôme au mécanisme</h3>
+<ol>
+<li>Identifiez le service avec <code>ss -lntp</code> puis le flux avec <code>ss -tnp 'dport = 8080'</code> ou <code>ss -tnp '( dport = :8080 or sport = :8080 )'</code> : distinguez écoute, connexion établie et file en attente.</li>
+<li>Approfondissez une socket avec <code>ss -tin</code> : lisez <code>Recv-Q</code>, <code>Send-Q</code>, <code>rtt</code>, <code>cwnd</code>, <code>unacked</code>, <code>retrans</code> et <code>bytes_acked</code> avant de modifier un <code>sysctl</code>.</li>
+<li>Rejouez le handshake dans une capture <code>tcpdump -nn 'tcp port 8080'</code> : repérez <code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code> et la fermeture ; un <code>SYN-RECV</code> massif oriente vers backlog, SYN flood ou filtrage.</li>
+<li>Vérifiez les compteurs agrégés avec <code>nstat -az</code> et <code>/proc/net/netstat</code> : <code>ListenOverflows</code>, <code>ListenDrops</code> et <code>TCPBacklogDrop</code> désignent des files saturées, pas une perte réseau.</li>
+<li>Calculez un BDP simple (<code>débit × RTT</code>) avant de dimensionner <code>tcp_rmem</code>/<code>tcp_wmem</code> : un grand buffer augmente le débit mais aussi la latence de file.</li>
+<li>Pour le TP 4, lancez le serveur lent, observez <code>Recv-Q</code>/<code>Send-Q</code>, puis réduisez la vitesse de lecture ou la taille du buffer et corrélez avec <code>ss -ti</code> et la capture.</li>
+</ol>
+<p><strong>Point de contrôle</strong> : vous devez pouvoir distinguer une application lente (<code>Recv-Q</code> plein, <code>CLOSE-WAIT</code> qui s'accumule), un backlog saturé (<code>SYN-RECV</code>, <code>ListenOverflows</code>) et une perte réseau (<code>retrans</code> en hausse, <code>cwnd</code> qui s'effondre).</p>
 <p>Un <strong>socket</strong> est l'interface entre un processus et la pile réseau : il abstrait un flux ou un datagramme et permet au noyau de gérer la fiabilité, l'ordre, le contrôle de flux et la congestion. <strong>TCP</strong> établit une connexion par un triple handshake, numérote les octets, acquitte les réceptions, retransmet les segments perdus et adapte son débit via le contrôle de congestion. <strong>UDP</strong> ne fournit ni connexion ni fiabilité : il est léger et adapté aux usages qui gèrent eux-mêmes pertes et latence (DNS, streaming, QUIC).</p>
 <p>Le comportement de TCP dépend de nombreux états et paramètres : fenêtre de réception, fenêtre de congestion, buffers, <strong>MTU/MSS</strong>, algorithme de congestion (CUBIC, BBR), retransmissions, SACK, keepalive, backlog d'écoute, <code>TIME_WAIT</code>. Un serveur qui accepte trop lentement remplit son backlog ; une application qui ne lit pas assez vite remplit le buffer de réception et finit par faire baisser la fenêtre ; un MTU mal découvert provoque des paquets perdus ou fragmentés ; un <code>TIME_WAIT</code> massif peut épuiser les ports éphémères.</p>
 <p>Les outils <code>ss</code>, <code>nstat</code>, <code>/proc/net/snmp</code>, <code>tcpdump</code> et <code>perf</code> permettent de relier les symptômes (latence, retransmissions, connexions refusées, débits faibles) à un mécanisme. Il faut distinguer une perte réseau d'une lenteur applicative, et une saturation de débit d'une latence de file. Le module propose une démarche : identifier le flux, lire les états et compteurs, capturer un échantillon, puis modifier un paramètre à la fois en mesurant l'effet.</p>

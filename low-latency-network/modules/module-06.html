@@ -499,6 +499,101 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 5 · <strong>Atelier associé</strong> : analyse de traces.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 5, savoir lire un en-tête UDP/TCP (ports, séquence, ACK), utiliser <code>tcpdump</code> et <code>ss</code> de base, et interpréter un percentile.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observabilité multi-niveaux</td>
+<td>Combiner compteurs matériels, métriques kernel, traces et captures</td>
+<td>Chaque outil seul est soit trop coûteux, soit trop aveugle</td>
+</tr>
+<tr>
+<td>Compteur NIC (<code>ethtool -S</code>)</td>
+<td>Compteurs internes de la carte : drops, erreurs, pause, ring</td>
+<td>Révèle une perte avant le kernel ou un ring saturé</td>
+</tr>
+<tr>
+<td>Compteur kernel (<code>ss</code>, <code>nstat</code>)</td>
+<td>Retransmissions, pertes, erreurs, files et RTT par socket</td>
+<td>Distingue un problème réseau d'un problème applicatif</td>
+</tr>
+<tr>
+<td>BPF / filtre de capture</td>
+<td>Programme ou filtre qui ne copie que les paquets utiles</td>
+<td>Un filtre trop tardif sature le CPU et le disque</td>
+</tr>
+<tr>
+<td>AF_PACKET / raw socket</td>
+<td>Accès kernel aux trames pour une capture ou un outil spécialisé</td>
+<td>Puissant mais coûteux et sensible : à borner et protéger</td>
+</tr>
+<tr>
+<td>Ring buffer de capture</td>
+<td>File mémoire entre la NIC/kernel et l'outil de capture</td>
+<td>Trop petite = drops de capture silencieux</td>
+</tr>
+<tr>
+<td><code>snaplen</code></td>
+<td>Nombre d'octets conservés par paquet</td>
+<td>Garder 64 octets suffit pour les en-têtes, mais pas pour un FIX complet</td>
+</tr>
+<tr>
+<td>Source de timestamp</td>
+<td>Horloge système, NIC ou horodatage de capture</td>
+<td>Deux captures avec des sources différentes ne se comparent pas</td>
+</tr>
+<tr>
+<td>Gap de séquence</td>
+<td>Numéro manquant dans un flux ordonné</td>
+<td>Signature d'une perte, d'un filtre ou d'un décalage de capture</td>
+</tr>
+<tr>
+<td>Attente / file</td>
+<td>Temps passé entre réception et traitement applicatif</td>
+<td>Un paquet arrivé à l'heure peut être traité trop tard</td>
+</tr>
+<tr>
+<td><code>perf</code> / <code>ftrace</code> / eBPF</td>
+<td>Traces des fonctions, réveils et chemins chauds</td>
+<td>Localise le kernel et les réveils quand les captures ne suffisent pas</td>
+</tr>
+<tr>
+<td>Échantillonnage</td>
+<td>Ne tracer qu'une fraction des événements</td>
+<td>Réduit le coût, mais peut rater l'événement rare qui cause l'incident</td>
+</tr>
+<tr>
+<td>Artefact de capture</td>
+<td>Fichier borné, horodaté, avec version de config et source</td>
+<td>Sans métadonnées, une trace n'est pas reproductible</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-symptome-a-la-preuve">Schéma : du symptôme à la preuve</h3>
+<pre><code class="language-text">symptôme (p99, perte, ordre en retard)
+   |
+   +-&gt; compteurs NIC : drops ? erreurs ? pause ? ring ?
+   +-&gt; compteurs kernel/socket : retrans ? rcvbuf ? rtt ?
+   +-&gt; métriques app : file, temps de décodage, attente risk
+   +-&gt; capture ciblée : le paquet est-il arrivé, quand, dans quel ordre ?
+   +-&gt; trace kernel/eBPF : réveil, ordonnanceur, fonction chaude
+   |
+   v
+corréler MÊME fenêtre + MÊME source de temps -&gt; hypothèse -&gt; test borné
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les compteurs tournent en permanence car ils coûtent peu ; la capture est déclenchée par un seuil ou une erreur et limitée en durée, taille et filtre. Sur des flux d'ordres, la charge utile est chiffrée, l'accès aux captures est restreint et les artefacts sont conservés avec la version de configuration. On ne laisse jamais <code>tcpdump -w</code> sans limite sur un serveur critique.</p>
+<p><strong>Erreur de débutant</strong> — Lancer une capture complète pendant un pic, lire des compteurs absolus sans delta, ou comparer un timestamp d'application avec un timestamp de capture sans vérifier leur source. La capture elle-même peut créer la latence que l'on cherche.</p>
+<p><strong>À savoir expliquer</strong> — La question à laquelle répond chaque niveau : le paquet est-il arrivé (capture/compteur NIC), a-t-il été dropé (compteur), combien de temps a-t-il attendu (files/traces), quand l'application l'a-t-elle traité (métrique applicative). Expliquez aussi pourquoi une capture timée par le kernel ne prouve pas un timestamp matériel.</p>
+</blockquote>
 <p>Observer un système à faible latence est un compromis : une capture complète peut saturer le disque, le CPU et la NIC ; un échantillonnage trop agressif rate l'événement rare. La bonne stratégie est <strong>multi-niveaux</strong> : compteurs matériels peu coûteux en permanence, métriques kernel agrégées, traces applicatives échantillonnées, captures déclenchées sur seuil ou sur erreur. Le diagnostic doit pouvoir répondre à : le paquet est-il arrivé ? quand ? a-t-il été dropé ? combien de temps est-il resté dans chaque file ? où l'application l'a-t-elle traité ?</p>
 <p>Les <strong>compteurs NIC</strong> (<code>ethtool -S</code>) révèlent les drops, erreurs, pause frames et événements de ring. Les compteurs kernel (<code>ss -ti</code>, <code>nstat</code>, <code>netstat -s</code>) montrent retransmissions, pertes, erreurs de socket et files. Les <strong>traces</strong> (<code>perf</code>, <code>ftrace</code>, eBPF) montrent les fonctions, les réveils et les chemins chauds. Les <strong>captures</strong> (<code>tcpdump</code>, <code>tshark</code>, AF_PACKET) donnent le contenu et les timestamps, mais ajoutent du coût et peuvent exposer des données sensibles.</p>
 <p>La <strong>capture</strong> doit être filtrée au plus tôt (BPF), bornée en taille et en durée, et si possible écrite sur un disque dédié. Pour un flux de marché, capturez les en-têtes ou un échantillon, pas nécessairement la charge utile complète. Pour un ordre, la traçabilité peut exiger la capture complète, mais avec chiffrement et contrôle d'accès. Ne laissez pas une capture <code>tcpdump -w</code> illimitée sur un serveur de production.</p>
@@ -865,6 +960,68 @@ etage_dominant=traitement
 capture_mb_par_s=48.0 capture_60s_go=2.88
 </code></pre>
 <p>Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale <strong>par paquet</strong>, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.</p>
+<h3 id="lecture-pas-a-pas-des-commandes-de-capture-et-du-diagnostic">Lecture pas à pas des commandes de capture et du diagnostic</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcpdump -i &lt;if&gt; -nn -tt -s &lt;snaplen&gt; -c &lt;N&gt;</code></td>
+<td>Capture bornée, sans résolution DNS, avec date et taille limitée</td>
+<td>N paquets, horodatage, ports visibles</td>
+<td>Sans <code>-c</code>/<code>-G</code>, la capture tourne indéfiniment ; <code>-s 0</code> copie tout</td>
+</tr>
+<tr>
+<td>Filtre BPF (<code>host</code>, <code>port</code>, <code>tcp[tcpflags]</code>)</td>
+<td>Ne copie que le flux utile</td>
+<td>Volume réduit et ciblé</td>
+<td>Un filtre trop restrictif masque le paquet d'erreur (ICMP, RST)</td>
+</tr>
+<tr>
+<td><code>tshark -r ... -T fields</code></td>
+<td>Extrait les champs et l'horodatage d'un pcap</td>
+<td>Séquences, ACK, délais, retransmissions</td>
+<td>Les timestamps restent ceux de la capture, pas ceux de la NIC</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>Lit les files, RTT, <code>cwnd</code>, <code>retrans</code>, <code>unacked</code></td>
+<td>Une socket avec file anormalement remplie</td>
+<td>Un instantané unique ne montre pas l'évolution</td>
+</tr>
+<tr>
+<td><code>nstat -az</code> / <code>ethtool -S</code></td>
+<td>Compteurs cumulés kernel et NIC</td>
+<td><code>TcpRetransSegs</code>, drops, <code>time_squeeze</code> en delta</td>
+<td>Lire des valeurs absolues au lieu de deltas corrélés au débit</td>
+</tr>
+<tr>
+<td><code>perf</code> / <code>ftrace</code> / eBPF</td>
+<td>Trace les réveils, fonctions chaudes et chemins kernel</td>
+<td>Latence entre réception et réveil applicatif</td>
+<td>Coût de la trace lui-même ; échantillonner et borner</td>
+</tr>
+<tr>
+<td>Script du TP 6</td>
+<td>Trie les arrivées, calcule gaps, jitter et retards</td>
+<td><code>paquets=10</code>, <code>gap_max_us=70</code>, <code>sequences_manquantes=[(1007, 1007)]</code></td>
+<td>Confondre jitter réseau et attente applicative dans la même mesure</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Croise gap de séquence et retards</td>
+<td><code>diagnostic=gap de sequence</code></td>
+<td>Un gap de capture peut venir de la capture elle-même : vérifiez ses drops</td>
+</tr>
+</tbody>
+</table></div>
+<p>En diagnostic réel, commencez par les compteurs (peu coûteux), puis capturez sur un seuil et sur une fenêtre courte. Pour chaque anomalie, notez la source du timestamp et l'endroit exact où il est pris. Un <code>gap</code> de séquence prouve une perte dans le flux observé, pas nécessairement dans le réseau : il peut venir de la capture, d'un filtre ou d'un buffer applicatif.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Capture vide</strong> : filtre trop restrictif, interface incorrecte ou trafic sur un autre namespace.</li>

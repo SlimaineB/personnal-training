@@ -478,6 +478,83 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 5 h · <strong>Objectif</strong> : maîtriser RBAC, les ServiceAccounts, les accès à l'API et le cycle de mise à niveau.
 <strong>Prérequis</strong> : module 1, notions d'authentification et d'autorisation, TLS.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : module 1, API Kubernetes (<code>kubectl get/describe</code>, verbes HTTP, ressources et sous-ressources) et notions de TLS. Savoir lire un <code>Role</code>, un <code>RoleBinding</code> et un manifeste YAML avec <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, <code>spec</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Authentification (AuthN)</strong></td>
+<td>Vérifier l'identité : certificat client, token de ServiceAccount, OIDC, jeton de bootstrap</td>
+<td>Une identité valide n'a aucun droit tant qu'aucun RBAC ne l'autorise</td>
+</tr>
+<tr>
+<td><strong>Autorisation (AuthZ)</strong></td>
+<td>Décider si l'identité peut faire un verbe sur une ressource dans un scope</td>
+<td><code>kubectl auth can-i --as</code> teste l'identité, mais pas l'admission ni le webhook</td>
+</tr>
+<tr>
+<td><strong>SubjectAccessReview / SelfSubjectAccessReview</strong></td>
+<td>Requêtes API pour tester une autorisation effective</td>
+<td><code>--as</code> nécessite vous-même le droit d'emprunter l'identité</td>
+</tr>
+<tr>
+<td><strong>Role / ClusterRole</strong></td>
+<td>Ensemble de règles (<code>apiGroups</code>, <code>resources</code>, <code>verbs</code>) limité à un namespace ou global</td>
+<td><code>ClusterRole</code> + <code>RoleBinding</code> limite le rôle à un namespace ; <code>ClusterRoleBinding</code> l'étend au cluster</td>
+</tr>
+<tr>
+<td><strong>RoleBinding / ClusterRoleBinding</strong></td>
+<td>Association sujets (<code>User</code>, <code>Group</code>, <code>ServiceAccount</code>) → rôle</td>
+<td>Un ServiceAccount doit être référencé avec son namespace ; un nom nu prête à confusion</td>
+</tr>
+<tr>
+<td><strong>Agrégation RBAC</strong></td>
+<td>Un ClusterRole peut agréger d'autres rôles via <code>aggregationRule</code></td>
+<td>Les droits ajoutés par agrégation sont difficiles à voir sans inspecter les rôles sources</td>
+</tr>
+<tr>
+<td><strong>Escalade de privilèges RBAC</strong></td>
+<td>Toute permission <code>create</code>/<code>update</code>/<code>patch</code> sur <code>rolebindings</code>, <code>roles</code>, <code>pods/exec</code>, <code>serviceaccounts/token</code>, etc. peut mener à plus de droits</td>
+<td><code>escalate</code>, <code>bind</code> et <code>impersonate</code> sont des verbes sensibles à traiter comme des droits d'administration</td>
+</tr>
+<tr>
+<td><strong>ServiceAccount</strong></td>
+<td>Identité d'un Pod pour appeler l'API, associée à des tokens projetés</td>
+<td>Ce n'est pas un utilisateur humain ; par défaut, un Pod peut souvent monter un token</td>
+</tr>
+<tr>
+<td><strong>Token projeté / TokenRequest</strong></td>
+<td>Jeton à durée limitée, audience et chemin configurable, émis par l'API</td>
+<td>Un token monté reste volable si le Pod ou le nœud est compromis</td>
+</tr>
+<tr>
+<td><strong><code>automountServiceAccountToken</code></strong></td>
+<td>Permet de désactiver le montage automatique du token</td>
+<td>Le désactiver sur un Pod qui utilise un client Kubernetes casse l'application</td>
+</tr>
+<tr>
+<td><strong>Kubelet / API d'accès nœud</strong></td>
+<td>Le kubelet expose des ressources et l'exécution de Pods ; il s'authentifie et doit être autorisé</td>
+<td><code>anonymous-auth</code> et <code>authorization-mode</code> mal réglés ouvrent l'accès aux Pods et aux logs</td>
+</tr>
+<tr>
+<td><strong>Dépréciation / CVE</strong></td>
+<td>Une version ancienne accumule des failles ; les API dépréciées cassent aux mises à niveau</td>
+<td>Planifier version N→N+1, tester les dépréciations et vérifier les images</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : l'apiserver est un guichet. L'AuthN vérifie votre pièce d'identité, l'AuthZ consulte la liste des guichets que vous pouvez utiliser, l'admission est le contrôle qualité qui refuse un dossier mal rempli même si vous avez le bon badge. Le ServiceAccount est le badge du robot, pas celui de l'employé.</p>
+<p><strong>Lecture pas à pas d'un RBAC</strong> : 1) qui est le sujet (utilisateur, groupe, ServiceAccount + namespace) ? 2) le binding est-il dans le namespace ou global ? 3) quels verbes, ressources et sous-ressources ? 4) quelles ressources sensibles (secrets, exec, token, escalate) ? 5) tester avec <code>kubectl auth can-i</code> depuis l'identité réelle, puis auditer les logs API.</p>
+</blockquote>
 <p>Toute requête vers l'API Kubernetes traverse trois questions distinctes : <strong>authentification</strong> (qui parle ?), <strong>autorisation</strong> (cette identité a-t-elle le droit ?) et <strong>admission</strong> (la requête est-elle valide et conforme aux politiques ?). Un <code>401</code> signifie que l'identité n'a pas été acceptée ; un <code>403</code> qu'elle est valide mais n'a pas le droit ; un refus d'admission intervient après, alors que l'identité était autorisée. Comprendre cette séparation évite de corriger un problème au mauvais endroit.</p>
 <p><strong>RBAC</strong> est exclusivement additif : il n'existe pas de règle <code>deny</code>, seulement l'union des droits accordés par les bindings. Un <code>RoleBinding</code> limite les règles à un namespace, même s'il référence un <code>ClusterRole</code> ; un <code>ClusterRoleBinding</code> accorde les droits dans tout le cluster. Les <strong>ServiceAccounts</strong> sont des identités namespacées, avec des noms comme <code>system:serviceaccount:&lt;ns&gt;:&lt;nom&gt;</code> ; les jetons montés dans les Pods doivent être désactivés ou limités quand ils ne servent pas. Les chemins d'escalade sont souvent indirects : <code>create pods</code> peut permettre de monter un secret ou un volume, <code>pods/exec</code>, <code>serviceaccounts/token</code>, <code>impersonate</code>, <code>escalate</code> et <code>bind</code> sont des droits sensibles. <code>resourceNames</code> ne restreint pas <code>list</code>, <code>watch</code> ou <code>create</code>.</p>
 <p>Enfin, la mise à niveau fait partie du durcissement : versions, CVE, composants retirés, certificats et journaux d'audit. Un cluster sûr n'est pas seulement bien configuré le jour de l'installation, il est maintenu, observé et capable de prouver qui a fait quoi. Le module montre comment auditer les droits effectifs plutôt que les intentions.</p>

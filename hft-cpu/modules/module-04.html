@@ -333,6 +333,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires — Les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Latence, débit et déterminisme</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -524,11 +540,92 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p>Ce module réutilise la notion de cycle, de ligne de cache et de cache miss (chapitre <strong>Préliminaires</strong>, P.1, P.7 et P.8). Voici les termes de pagination employés ensuite, définis avant usage.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MMU</strong> (<em>Memory Management Unit</em>)</td>
+<td>unité matérielle du cœur qui traduit chaque adresse virtuelle en adresse physique et vérifie les droits (lecture, écriture, exécution).</td>
+</tr>
+<tr>
+<td><strong>Adresse virtuelle / physique</strong></td>
+<td>l'adresse que voit le programme (espace propre à chaque processus) ; l'adresse réelle de la case mémoire, choisie par le noyau. Le CPU ne lit la mémoire qu'après traduction.</td>
+</tr>
+<tr>
+<td><strong>Table de pages</strong></td>
+<td>structure en arbre, en mémoire, qui associe à chaque page virtuelle une page physique et des droits. Chaque entrée mesure 8 octets ; une table remplit 4 Kio (512 entrées).</td>
+</tr>
+<tr>
+<td><strong>Niveaux</strong></td>
+<td>sur x86-64 : PML4/PGD (racine, pointée par <code>CR3</code>), PUD, PMD, PTE (feuille). Chaque niveau ajoute un index de 9 bits.</td>
+</tr>
+<tr>
+<td><strong>Page walker</strong></td>
+<td>automate matériel qui parcourt les niveaux de tables quand le TLB ne connaît pas la traduction.</td>
+</tr>
+<tr>
+<td><strong>TLB</strong> (<em>Translation Lookaside Buffer</em>)</td>
+<td>cache matériel des traductions récentes, organisé en L1 dTLB et TLB de second niveau (STLB).</td>
+</tr>
+<tr>
+<td><strong>TLB reach</strong></td>
+<td>quantité de mémoire couverte par le TLB : nombre d'entrées × taille de page. C'est la métrique qui explique l'intérêt des pages géantes.</td>
+</tr>
+<tr>
+<td><strong>Page fault</strong></td>
+<td>exception levée quand la page demandée n'est pas mappée ou pas résidente. Le noyau la résout (allocation, lecture de fichier, COW), puis l'instruction fautive est rejouée.</td>
+</tr>
+<tr>
+<td><strong>Fault mineur / majeur</strong></td>
+<td>mineur : la page est déjà en mémoire (page cache, zéro, COW) et il suffit de créer le mapping ; majeur : il faut lire le stockage (disque ou fichier non caché).</td>
+</tr>
+<tr>
+<td><strong>THP</strong> (<em>Transparent Huge Pages</em>)</td>
+<td>pages de 2 Mo gérées automatiquement par le noyau (<code>always</code>, <code>madvise</code>, <code>never</code>), avec compaction et thread <code>khugepaged</code>.</td>
+</tr>
+<tr>
+<td><strong>hugetlbfs / pool HugeTLB</strong></td>
+<td>pages géantes (2 Mo ou 1 Go) réservées à l'avance dans un pool visible dans <code>/proc/meminfo</code>, mappées explicitement (<code>MAP_HUGETLB</code>).</td>
+</tr>
+<tr>
+<td><strong>PCID / INVPCID</strong></td>
+<td>identifiant de processus dans le TLB / instruction d'invalidation ciblée : évite de vider tout le TLB à chaque changement de contexte.</td>
+</tr>
+<tr>
+<td><strong>TLB shootdown</strong></td>
+<td>invalidation d'une traduction sur tous les cœurs qui partagent le même espace mémoire, envoyée par IPI (<em>inter-processor interrupt</em>).</td>
+</tr>
+<tr>
+<td><strong>COW</strong> (<em>Copy-On-Write</em>)</td>
+<td>après un <code>fork</code>, les pages sont partagées en lecture ; la première écriture déclenche un fault et une copie privée.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi ce module compte.</strong> Une adresse virtuelle n'est pas une adresse physique : avant de lire un octet, le cœur doit obtenir sa traduction. Si elle est dans le TLB, la traduction coûte presque rien (quelques cycles, en parallèle de l'accès L1). Si elle manque, le page walker fait plusieurs lectures en série avant même de savoir où chercher la donnée. Un buffer de 1 Go en pages de 4 Ko contient 262 144 pages : aucun TLB ne peut le couvrir, donc un parcours aléatoire paie un page walk presque à chaque accès. En HFT, cela se traduit directement en dizaines ou centaines de nanosecondes ajoutées à la latence de queue, d'où les pages géantes et la préparation des mappings hors hot path.</p>
 <p>La mémoire virtuelle est une indirection : un programme manipule des <strong>adresses virtuelles</strong>, et le processeur les traduit en adresses physiques grâce aux <strong>tables de pages</strong>. Cette indirection permet l'isolation entre processus, la protection mémoire, la pagination et le partage de pages. Sur x86-64, la traduction traverse généralement quatre niveaux (PML4, PUD, PMD, PTE), voire cinq avec LA57 ; chaque niveau ajoute une lecture mémoire si la traduction n'est pas déjà en cache.</p>
 <p>Le <strong>TLB</strong> est le cache des traductions. Quand il manque, le <strong>page walker</strong> parcourt les tables : quelques dizaines de cycles si les tables sont chaudes en cache, plusieurs centaines si elles sont en DRAM. Un accès aléatoire peut donc payer deux fois : un TLB miss pour trouver l'adresse physique, puis un cache miss pour lire la donnée. C'est la raison d'être des <strong>pages géantes</strong> : une page de 2 Mo ou 1 Go couvre beaucoup plus d'espace avec une seule entrée TLB et raccourcit le page walk.</p>
 <p>Les pages ont aussi un coût de gestion. Un <strong>page fault</strong> crée le mapping ou charge la page ; un <code>fork</code> peut utiliser le <strong>COW</strong> ; modifier un mapping partagé déclenche des <strong>TLB shootdowns</strong> sur les autres cœurs, qui reçoivent des interruptions. Les pages transparentes (THP) et les pages réservées (hugetlbfs) ont des compromis différents : THP est automatique mais peut compacter et créer des pauses, hugetlbfs est prévisible mais statique et doit être dimensionné par nœud NUMA. Comprendre ces mécanismes évite de voir les huge pages comme un simple « bouton magique ».</p>
 <h2 id="41-pourquoi-la-pagination-coute">4.1 Pourquoi la pagination coûte</h2>
 <p>Chaque accès mémoire dans un programme utilise une <strong>adresse virtuelle</strong>. Le CPU doit la traduire en adresse physique (ou en adresse de machine physique) avant de lire le cache ou la DRAM. La traduction se fait grâce aux <strong>tables de pages</strong>, maintenues par le noyau, et accélérée par un cache matériel : le <strong>TLB</strong> (<em>Translation Lookaside Buffer</em>).</p>
+<h3 id="mecanisme-pas-a-pas-de-ladresse-virtuelle-a-la-donnee">Mécanisme pas à pas : de l'adresse virtuelle à la donnée</h3>
+<p>Prenons une instruction <code>mov rax, [rbx]</code> où <code>rbx</code> contient <code>0x00007f2a3c4d5e6f</code>. Voici ce qui se passe dans l'ordre :</p>
+<ol>
+<li><strong>Calcul de l'adresse virtuelle</strong> : l'unité d'adresse additionne base et déplacement et obtient l'adresse virtuelle <code>0x00007f2a3c4d5e6f</code>.</li>
+<li><strong>Consultation du TLB</strong> : la MMU découpe l'adresse en indices (PML4, PUD, PMD, PTE, offset). Le TLB est indexé par la partie virtuelle de la page ; si une entrée valide correspond et que les droits autorisent l'accès, la MMU obtient immédiatement l'adresse physique. C'est un <strong>TLB hit</strong>, coût typique de quelques cycles, souvent recouvert par la latence de l'accès L1.</li>
+<li><strong>TLB miss et page walk</strong> : si aucune entrée ne correspond, le page walker part du registre <code>CR3</code> (adresse physique de la racine PML4 du processus). Il lit l'entrée PML4, en extrait l'adresse de la table PUD, lit l'entrée PUD, puis le PMD, puis le PTE. Chaque lecture peut elle-même manquer le cache ; le matériel consulte d'abord les <em>paging-structure caches</em> qui gardent les entrées intermédiaires récentes. Si un niveau n'est pas présent, le CPU lève un <strong>page fault</strong> avant d'avoir trouvé une page physique.</li>
+<li><strong>Résolution éventuelle du page fault</strong> : le noyau examine la <code>VMA</code> (région virtuelle) et la cause. Pour une page anonyme jamais touchée, il alloue un cadre physique, met le PTE à jour et revient ; pour une page de fichier absente, il la lit depuis le page cache ou le stockage ; pour une écriture sur une page COW, il copie la page. Au retour, l'instruction <code>mov</code> est rejouée.</li>
+<li><strong>Remplissage du TLB</strong> : le matériel installe la traduction dans le L1 dTLB et/ou le STLB (avec le PCID courant), puis l'accès à la donnée suit : L1, L2, L3, DRAM selon les caches.</li>
+<li><strong>Accès à la donnée</strong> : l'adresse physique obtenue sert à interroger les caches et la DRAM. Un TLB miss et un cache miss peuvent donc s'additionner en série : d'abord le temps de connaître l'adresse physique, ensuite le temps d'aller chercher la donnée.</li>
+</ol>
+<p><strong>Exemple chiffré.</strong> Supposons un page walk à 4 niveaux dont les tables sont toutes en DRAM. Chaque lecture est dépendante de la précédente (on ne connaît l'adresse de la table suivante qu'après avoir lu l'entrée courante). Si une lecture DRAM coûte 100 ns, le page walk coûte environ 4 × 100 = <strong>400 ns</strong>, auxquelles s'ajoute la lecture de la donnée elle-même, disons 100 ns : <strong>500 ns au total</strong>, soit environ <strong>1 500 cycles à 3 GHz</strong>, pour un seul accès mémoire. Si les tables sont chaudes dans les caches (cas courant après un peu d'activité), le même walk tombe à quelques dizaines de cycles. C'est pourquoi la localité des tables et le fait que le processus soit multi-thread (plusieurs <code>mm</code>, donc plus de pression sur les tables et le TLB) changent beaucoup le coût. En pratique on ne paie pas 400 ns à chaque accès : le TLB et les paging-structure caches amortissent la majorité, et le préfetcheur de TLB anticipe les pages séquentielles. Le coût réapparaît sur les <strong>accès aléatoires</strong> qui dépassent la portée du TLB.</p>
+<p><strong>Erreur fréquente</strong> : croire qu'une page géante supprime tous les défauts de page ou accélère un accès purement séquentiel déjà bien préfetche. Elle réduit surtout les TLB misses et les page walks ; elle ne remplace ni un pré-touch, ni un <code>mlock</code>, ni un placement NUMA correct. <strong>Lien HFT</strong> : le gain est concentré sur les structures parcourues au hasard (carnets, tables de hachage, fichiers de market data) dont la taille dépasse quelques mégaoctets ; mesurez avec le motif d'accès réel de votre stratégie.</p>
 <p>Sans TLB, chaque accès mémoire coûterait plusieurs accès mémoire supplémentaires pour lire les tables de pages : c'est prohibitif. Le TLB stocke les traductions récentes ; quand une traduction manque, le <strong>page walker</strong> matériel parcourt les niveaux de tables (4 ou 5 sur x86-64) jusqu'à la feuille, et remplit le TLB (sauf si la page est absente). Un <em>page walk</em> coûte typiquement <strong>plusieurs dizaines de cycles si les tables sont en cache, plusieurs centaines si elles sont en DRAM</strong>. Sur le chemin critique, un TLB miss peut coûter plus cher qu'un accès cache raté.</p>
 <p>Le TLB est organisé lui aussi en niveaux et en ensembles. Sur un cœur moderne, on trouve un L1 dTLB de quelques dizaines d'entrées, plus rapide, et un TLB de second niveau (STLB) de l'ordre de 1 500 à 2 000 entrées, partagé entre les chargements et les stockages. Le L1 dTLB ne couvre que les pages les plus récemment utilisées ; quand il manque, la requête consulte les <em>paging-structure caches</em> qui mémorisent les tables intermédiaires (PML4, PDPTE, PDE) avant de lancer un page walk complet. Ce détail est important : un miss de TLB sur une adresse dont les tables intermédiaires sont déjà en cache peut coûter quelques dizaines de cycles, alors qu'un miss dont les tables sont froides peut coûter plusieurs centaines de cycles, car le page walker doit lui-même lire la mémoire à chaque niveau. Sur un accès aléatoire, ces deux coûts se cumulent : la traduction manque, puis l'accès à la donnée manque aussi dans les caches. C'est pour cela que les pages géantes ont un effet multiplicatif sur les parcours aléatoires : elles réduisent le nombre de traductions nécessaires et, par ricochet, le nombre de page walks. À l'inverse, un accès séquentiel bénéficie du préfetcheur de TLB qui détecte les pages adjacentes et les charge à l'avance, ce qui explique pourquoi un benchmark séquentiel peut sembler insensible aux TLB alors qu'un accès aléatoire sur le même volume souffre fortement. Mesurez donc avec un motif d'accès représentatif, pas seulement avec un balayage linéaire.</p>
 <p>Les pages sont la granularité de gestion mémoire du noyau. La taille standard x86-64 est <strong>4 Ko</strong>. Une page de 4 Ko signifie que 64 lignes de cache y tiennent (64 × 64 octets). Une région de 1 Go représente <strong>262 144 pages de 4 Ko</strong> : le TLB, qui a de l'ordre de 1 500 à 2 000 entrées de second niveau, ne peut pas couvrir plus de quelques Mo à 8-16 Mo dans ce mode. D'où l'intérêt des pages géantes.</p>
@@ -547,6 +644,56 @@ body.drawer-open{overflow:hidden}
 </ul>
 <p>Avec <strong>5 niveaux</strong> (LA57, bits 56..0), un niveau supplémentaire (PML5) est ajouté au-dessus de PML4. Les systèmes modernes peuvent l'activer ("la57") pour dépasser 128 To d'espace virtuel ; cela ajoute un niveau de parcours en cas de TLB miss. Vérifiez <code>lscpu | grep la57</code> et <code>/proc/cpuinfo</code> ; pour les applications HFT, l'espace virtuel est rarement le facteur limitant, mais le coût d'un page walk à 5 niveaux est un argument de plus pour éviter les TLB misses.</p>
 <p>Un exemple de traduction permet de fixer les ordres de grandeur. Soit une adresse virtuelle <code>0x00007f2a3c4d5e6f</code>. En 4 niveaux, l'index PML4 est obtenu par <code>(adresse &gt;&gt; 39) &amp; 0x1ff</code>, l'index PDPT par <code>(adresse &gt;&gt; 30) &amp; 0x1ff</code>, l'index PD par <code>(adresse &gt;&gt; 21) &amp; 0x1ff</code>, l'index PT par <code>(adresse &gt;&gt; 12) &amp; 0x1ff</code>, et l'offset par <code>adresse &amp; 0xfff</code>. Le registre <code>CR3</code> pointe vers la table PML4 du processus ; chaque table contient 512 entrées de 8 octets, soit 4 Ko. Pour une page de 4 Ko, il faut donc lire quatre entrées (PML4, PDPTE, PDE, PTE) avant de connaître l'adresse physique, puis lire la donnée : sans TLB ni caches de tables, un accès peut nécessiter jusqu'à cinq accès mémoire. Une table PML4 de 4 Ko couvre 512 × 512 × 512 × 4 Ko = 512 Go d'espace virtuel avec des pages de 4 Ko. Si une entrée PDE a le bit <code>PS</code> activé pour une page de 2 Mo, le niveau PTE n'est pas lu et l'offset utilise 21 bits ; le page walk s'arrête un niveau plus tôt, et une seule entrée TLB couvre alors 2 Mo. Pour une page de 1 Go, l'entrée PUD (PDPTE) a le bit <code>PS</code> et l'offset utilise 30 bits : le page walk s'arrête au niveau PUD sans lire le PD ni le PT, et la couverture par entrée TLB devient énorme. Le revers est la granularité : allouer une page de 1 Go exige 1 Go de mémoire physique contiguë, ce qui est difficile à obtenir après un démarrage prolongé sans réservation préalable.</p>
+<p><strong>Décodage chiffré de l'adresse <code>0x00007f2a3c4d5e6f</code>.</strong> Appliquons les formules du paragraphe précédent pour vérifier qu'on sait lire une adresse de bout en bout :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Extraction</th>
+<th style="text-align: right;">Valeur (hex)</th>
+<th style="text-align: right;">Valeur (déc.)</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PML4</td>
+<td><code>(addr &gt;&gt; 39) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xfe</code></td>
+<td style="text-align: right;">254</td>
+<td>entrée dans la table racine pointée par <code>CR3</code></td>
+</tr>
+<tr>
+<td>PUD</td>
+<td><code>(addr &gt;&gt; 30) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xa8</code></td>
+<td style="text-align: right;">168</td>
+<td>entrée dans la table PUD désignée par le PML4</td>
+</tr>
+<tr>
+<td>PMD</td>
+<td><code>(addr &gt;&gt; 21) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0x1e2</code></td>
+<td style="text-align: right;">482</td>
+<td>entrée dans la table PMD (feuille si page de 2 Mo)</td>
+</tr>
+<tr>
+<td>PTE</td>
+<td><code>(addr &gt;&gt; 12) &amp; 0x1ff</code></td>
+<td style="text-align: right;"><code>0xd5</code></td>
+<td style="text-align: right;">213</td>
+<td>entrée de la table PT qui porte la page de 4 Ko</td>
+</tr>
+<tr>
+<td>Offset</td>
+<td><code>addr &amp; 0xfff</code></td>
+<td style="text-align: right;"><code>0xe6f</code></td>
+<td style="text-align: right;">3 695</td>
+<td>décalage dans la page de 4 096 octets</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le parcours se lit donc : lire l'entrée 254 de la table PML4 → elle donne l'adresse de la table contenant l'entrée 168 → cette entrée PUD donne la table dont l'entrée 482 est un PMD → lire le PMD 482 pour obtenir la table PT → lire le PTE 213 pour obtenir le cadre physique de la page → ajouter l'offset <code>0xe6f</code> pour obtenir l'octet exact. Pour une page de 2 Mo, le PMD 482 porterait directement le bit <code>PS</code> et l'offset serait les 21 bits bas, soit <code>0x4d5e6f</code> ; le PTE ne serait pas lu. Pour une page de 1 Go, l'entrée PUD <code>0xa8</code> serait une feuille et l'offset serait les 30 bits bas. Remarquez que chaque table ne contient que 512 entrées de 8 octets : c'est pourquoi une table de 4 Kio est exactement une page, et pourquoi le format est un arbre à quatre branches de 9 bits plus 12 bits d'offset (48 bits utiles).</p>
 <p><strong>Grandes pages</strong> :</p>
 <div class="table-wrap"><table>
 <thead>
@@ -642,9 +789,34 @@ dtlb_load_misses.walk_completed,dtlb_load_misses.miss_causes_a_walk \
 taskset -c 4 ./bench
 perf list | grep -i -E 'tlb|walk|page' | head -40
 </code></pre>
+<h3 id="lecture-pas-a-pas-des-commandes-de-diagnostic">Lecture pas à pas des commandes de diagnostic</h3>
+<p><strong>Lire l'état global des huge pages.</strong></p>
+<ul>
+<li><code>grep -E 'Huge|AnonHuge' /proc/meminfo</code> : <code>HugePages_Total</code> et <code>HugePages_Free</code> décrivent le <strong>pool HugeTLB</strong> (pages 2 Mo/1 Go réservées, pas le THP). <code>AnonHugePages</code> compte les pages anonymes actuellement repliées en THP. Si <code>HugePages_Free</code> vaut presque <code>HugePages_Total</code> alors que votre application tourne, elle n'utilise pas le pool ; si <code>AnonHugePages</code> est élevé, elle utilise THP. <code>Hugepagesize</code> donne la taille du pool par défaut (souvent 2 048 Ko ; les pages de 1 Go ont leur propre répertoire).</li>
+<li><code>cat /sys/kernel/mm/transparent_hugepage/enabled</code> : la valeur active est entre crochets, par exemple <code>always [madvise] never</code>. En mode <code>madvise</code>, une région <code>mmap</code> sans <code>MADV_HUGEPAGE</code> ne recevra pas de THP : mettre <code>always</code> sans distinguer les régions revient à imposer le comportement à tout le système, y compris aux buffers non critiques.</li>
+<li><code>cat .../defrag</code> : indique quand le noyau tente une compaction synchrone pour satisfaire une allocation de 2 Mo. <code>[defer+madvise]</code> ou <code>[madvise]</code> limite les blocages aux régions qui demandent explicitement THP ; <code>always</code> peut produire des pauses de compaction à l'exécution.</li>
+<li><code>cat /proc/sys/vm/nr_hugepages</code> et <code>ls /sys/kernel/mm/hugepages/</code> : taille du pool et tailles supportées (<code>hugepages-2048kB</code>, éventuellement <code>hugepages-1048576kB</code>). Le réglage est global ; pour répartir par nœud, utilisez les fichiers sous <code>/sys/devices/system/node/node*/hugepages/</code>.</li>
+<li><code>grep -i huge /sys/devices/system/node/node*/meminfo</code> : nombre de pages du pool et pages libres <strong>par nœud NUMA</strong>. C'est la vérification à faire quand un <code>mmap</code> HugeTLB échoue alors que <code>HugePages_Free</code> global est non nul : le nœud cible peut être vide.</li>
+<li><code>cat /proc/vmstat | grep -E 'thp_|compact|pgfault|pgmajfault'</code> : <code>thp_fault_alloc</code> compte les THP créées sur défaut, <code>thp_collapse_alloc</code> celles repliées par <code>khugepaged</code>, <code>compact_stall</code> les blocages de compaction. Un <code>compact_stall</code> qui augmente pendant la charge est le signal d'une latence de compaction à investiguer. <code>pgfault</code>/<code>pgmajfault</code> mesurent tous les défauts, pas seulement les pages géantes.</li>
+<li><code>cat /sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed</code> et <code>/sys/kernel/debug/khugepaged/stats</code> : activité du thread de repli. Un compteur qui augmente pendant une session de trading signifie que le noyau modifie des mappings en arrière-plan.</li>
+</ul>
+<p><strong>Lire la pagination d'un processus.</strong></p>
+<ul>
+<li><code>grep -E 'Vm|Hugetlb|Rss|AnonHuge' /proc/$$/smaps_rollup</code> : <code>VmRSS</code> est la mémoire résidente, <code>HugetlbPages</code> la part mappée via le pool HugeTLB, <code>AnonHugePages</code> la part THP. Pour votre application, remplacez <code>$$</code> par son PID et lisez ces champs avant et après pré-touch : une valeur <code>AnonHugePages</code> nulle après un <code>madvise</code> signifie que le noyau n'a pas (encore) promu les pages, souvent à cause de la fragmentation ou d'un mauvais alignement de la taille.</li>
+<li><code>grep -i -A2 'AnonHugePages' /proc/$$/smaps_rollup</code> : le contexte aide à vérifier l'unité (Ko). Comparez au nombre d'octets de votre buffer : 512 Mo de THP représentent environ 524 288 Ko d'<code>AnonHugePages</code>, pas 512.</li>
+</ul>
+<p><strong>Lire les compteurs <code>perf</code> de TLB.</strong></p>
+<ul>
+<li><code>dTLB-loads</code> / <code>dTLB-load-misses</code> : chargements de données ayant interrogé le TLB / ayant manqué le TLB (selon CPU, le compteur peut compter le L1 dTLB ou l'ensemble du chemin ; vérifiez <code>perf list</code>). Le ratio <code>misses / loads</code> est le taux de miss ; il doit être interprété avec le motif d'accès et la taille du buffer.</li>
+<li><code>DTLB_LOAD_MISSES.WALK_PENDING</code> / <code>dtlb_load_misses.walk_completed</code> : cycles passés en page walk / nombre de walks terminés. Ce sont les compteurs qui relient directement le miss au coût en cycles ; les noms et la casse varient selon Intel/AMD et la génération, et certains peuvent renvoyer <code>&lt;not supported&gt;</code> en VM ou sans droits.</li>
+<li><code>dtlb_load_misses.miss_causes_a_walk</code> : nombre de misses ayant effectivement déclenché un page walk (plutôt qu'un hit dans un cache de structures). Utile pour distinguer un miss résolu par le paging-structure cache d'un vrai walk.</li>
+<li><code>perf list | grep -i -E 'tlb|walk|page' | head -40</code> : la liste exacte des événements exposés par votre machine. Ne comparez jamais deux machines sur des événements dont le nom ou la définition diffère.</li>
+</ul>
+<p><strong>Pièges de mesure.</strong> Un <code>perf stat</code> trop chargé en événements peut multiplexer les compteurs (colonnes dans la sortie) : seuls les compteurs actifs pendant tout le run sont exacts. Faites tourner le programme assez longtemps pour amortir le démarrage, fixez le buffer et le motif d'accès, épinglrez le thread, et comparez des runs identiques en alternance. Pour vérifier l'effet d'une page géante, mesurez <strong>le même parcours aléatoire</strong> avec et sans <code>MADV_HUGEPAGE</code> ou pool HugeTLB : un balayage séquentiel flatte le TLB et vos chiffres sembleront plats même si les pages géantes changent tout sur un accès aléatoire.</p>
 <p>Pour un test contrôlé, mesurez la latence d'un <strong>parcours de pointeurs</strong> sur des régions de taille croissante (par exemple 8 Mo, 64 Mo, 1 Go) en 4 Ko, 2 Mo THP et 2 Mo hugetlbfs/1 Go. Le nombre d'accès aléatoires se traduit directement en comparaison TLB/cache.</p>
 <h2 id="46-tp-3-tlb-4-ko-2-mo-et-1-go">4.6 TP 3 — TLB : 4 Ko, 2 Mo et 1 Go</h2>
 <p><strong>Objectif</strong> : mesurer l'effet des pages géantes sur un parcours aléatoire en mémoire, puis vérifier la répartition NUMA.</p>
+<p><strong>But des étapes.</strong> L'étape 1 établit la <strong>ligne de base</strong> en pages de 4 Ko : sans elle, aucun gain n'est interprétable. L'étape 2 isole l'effet de THP sur le même binaire et le même parcours, en vérifiant dans <code>smaps_rollup</code> que les pages sont réellement promues. L'étape 3 compare avec un pool HugeTLB explicite, prévisible mais à réserver, pour séparer le coût de gestion (compaction, <code>khugepaged</code>) du gain de traduction. L'étape 4 vérifie que la localité NUMA n'est pas annulée par une page géante : une grande page distante reste un accès distant. À chaque étape, notez les cycles par accès, les misses TLB et la résidence réelle des pages.</p>
 <p><strong>Préparation</strong> : vérifiez le support.</p>
 <pre><code class="language-bash">lscpu | grep -i -E 'la57|pdpe1gb'
 grep -o -E 'pdpe1gb|pse|pcid' /proc/cpuinfo | sort -u
@@ -662,10 +834,11 @@ for (size_t i = 0; i &lt; n; ++i) mem[order[i]].next = order[(i + 1) % n];
 </code></pre>
 <p><strong>Étape 2 — 4 Ko vs THP.</strong> Ajoutez <code>madvise(ptr, size, MADV_HUGEPAGE)</code> (et vérifiez que THP est en <code>madvise</code> ou <code>always</code>), puis comparez les cycles par accès et les compteurs <code>dTLB-load-misses</code>. Vérifiez dans <code>/proc/&lt;pid&gt;/smaps_rollup</code> la part d'<code>AnonHugePages</code>.</p>
 <p><strong>Étape 3 — Hugetlbfs explicite.</strong> Réservez des pages 2 Mo :</p>
-<pre><code class="language-bash"># machine de test uniquement ; dimensionnez selon vos besoins
+<pre><code class="language-bash">  # machine de test uniquement ; dimensionnez selon vos besoins
 echo 512 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
 grep -i huge /proc/meminfo
 </code></pre>
+<p><strong>Lecture pas à pas de cette commande.</strong> <code>echo 512 | sudo tee .../nr_hugepages</code> demande au noyau de réserver 512 pages de 2 Mo, soit <strong>1 Gio de RAM</strong> (512 × 2 Mio) sur des blocs physiques contigus. Le pool peut être partiellement satisfait si la mémoire est fragmentée : lisez la nouvelle valeur de <code>HugePages_Total</code> dans <code>/proc/meminfo</code>, elle peut être inférieure à 512. <code>HugePages_Free</code> indique ce qui reste disponible pour vos <code>mmap</code>. Si vous avez plusieurs nœuds, cette écriture répartit selon la politique par défaut ; pour cibler un nœud, écrivez plutôt dans <code>/sys/devices/system/node/nodeN/hugepages/hugepages-2048kB/nr_hugepages</code>. Après la réservation, vérifiez <code>grep -i huge /sys/devices/system/node/node*/meminfo</code> et gardez le pool dans une limite qui laisse de la mémoire aux autres services : un pool plein peut faire échouer les allocations ordinaires.</p>
 <p>Adaptez le programme pour mapper avec <code>mmap(nullptr, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_HUGETLB|MAP_HUGE_2MB, -1, 0)</code>, puis <code>MAP_POPULATE</code> ou un toucher explicite avant la mesure. Vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code> et comparez les cycles par accès.</p>
 <p><strong>Étape 4 — NUMA.</strong> Si la machine a plusieurs nœuds, lancez le programme avec <code>numactl --membind=0 --cpunodebind=0</code>, puis avec <code>--membind=1 --cpunodebind=0</code> (accès distant). Comparez latence et <code>numastat</code>. Regardez les pages géantes par nœud :</p>
 <pre><code class="language-bash">numactl -H
@@ -747,6 +920,29 @@ perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses \
   taskset -c 2 /tmp/tlb_bench 512
 </code></pre>
 <p>Sur une machine où THP est disponible, <code>thp</code> réduit généralement les <code>dTLB-load-misses</code> et la latence sur les grands buffers. Vérifiez la résidence réelle dans <code>/proc/&lt;pid&gt;/smaps_rollup</code> (lancez le programme avec un <code>sleep</code> ou une pause si nécessaire) et les compteurs <code>thp_fault_alloc</code> dans <code>/proc/vmstat</code>. Pour tester hugetlbfs explicite, adaptez le <code>mmap</code> avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code> et vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code>.</p>
+<h3 id="lecture-pas-a-pas-du-programme-complet">Lecture pas à pas du programme complet</h3>
+<p><strong>Structure et choix des types.</strong></p>
+<ul>
+<li><code>typedef struct { size_t next; uint64_t pad[7]; } Entry;</code> : chaque entrée fait <code>8 + 7 × 8 = 64</code> octets, soit exactement une ligne de cache. C'est volontaire : l'index <code>next</code> et l'entrée voisine ne tiennent pas dans la même ligne, donc chaque saut du cycle touche une ligne et potentiellement une page distincte. Sans ce padding, plusieurs <code>next</code> consécutifs tiendraient dans la même ligne et le parcours mesurerait surtout le cache, pas la pagination.</li>
+<li><code>size_t n = bytes / sizeof(Entry);</code> : le nombre d'entrées, donc le nombre de lignes de 64 octets. Pour 512 Mo, <code>n</code> vaut environ 8,4 millions ; à raison de 64 lignes par page de 4 Ko, cela représente 131 072 pages.</li>
+<li><code>mmap(NULL, n * sizeof(Entry), PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)</code> : réserve l'espace virtuel sans choisir tout de suite les pages physiques. Le mapping est anonyme et privé. Les pages seront matérialisées au premier toucher (first-touch), ce qui est justement ce que le pré-touch suivant contrôle.</li>
+<li><code>madvise(mem, ..., MADV_HUGEPAGE)</code> : demande au noyau d'utiliser THP pour cette région si le mode global le permet. L'appel peut réussir même si aucune page de 2 Mo n'est finalement allouée ; la vérification se fait dans <code>smaps_rollup</code> ou via <code>AnonHugePages</code>, pas via le code de retour.</li>
+<li><code>order</code> et la boucle de Fisher-Yates (<code>next_rand</code>, échange <code>i</code>/<code>j</code>) : construisent une permutation aléatoire reproductible (<code>seed = 42</code>) des indices. La graine fixe permet de comparer les modes avec le même parcours ; en production, changez la graine ou faites plusieurs parcours pour éviter qu'un alignement favorable ne fausse la conclusion.</li>
+<li><code>for (i...) mem[order[i]].next = order[(i + 1) % n];</code> : transforme la permutation en un <strong>cycle</strong> unique. On ne suit jamais de pointeur nul, on revient à l'entrée de départ après <code>n</code> pas, et chaque entrée est visitée une fois par tour. C'est ce qui rend les accès dépendants : on ne peut pas connaître l'adresse du saut suivant avant d'avoir lu <code>next</code>.</li>
+<li><code>for (i = 0; i &lt; n; i += 64) (void)mem[order[i]].next;</code> : pré-touche le buffer en écrivant/lisant une entrée tous les 64 éléments, soit environ une entrée par page de 4 Ko (64 × 64 = 4 096 octets). Ce pré-touch matérialise les pages physiques et remplit le TLB avant la mesure ; sans lui, la boucle chronométrée mesurerait des page faults. Notez qu'il ne touche qu'une entrée par page : les autres lignes de la page sont chargées à la demande pendant la mesure, ce qui est le comportement réaliste d'un parcours aléatoire.</li>
+<li><code>idx = mem[idx].next; acc += idx;</code> : la boucle chaude. <code>mem[idx].next</code> est une <strong>dépendance de chargement</strong> : le CPU ne peut pas lancer le chargement suivant avant d'avoir reçu <code>idx</code>. C'est pourquoi les latences s'additionnent au lieu d'être recouvertes par le parallélisme mémoire. <code>acc += idx</code> empêche le compilateur de supprimer la chaîne ; <code>asm volatile</code> ou l'utilisation de <code>acc</code> dans le <code>printf</code> joue le même rôle.</li>
+<li><code>__rdtscp(&amp;aux)</code> : lit le compteur de cycles du processeur et sérialise les accès ; il encadre la boucle pour mesurer des cycles bruts. Sur un CPU dont la fréquence varie, convertissez les cycles en nanosecondes avec la fréquence réelle du moment (Module 7) ou comparez des rapports de cycles entre modes, pas des temps absolus.</li>
+<li><code>printf("... cycles/acces=%.2f ...")</code> : le chiffre utile est <code>(t1 - t0) / steps</code>. Comparez les modes à taille égale et le même nombre de pas ; un écart de 2 à 3× sur 512 Mo est typique entre 4 Ko et THP, mais il dépend de la génération de CPU, du TLB et du mode THP. Si le chiffre est identique pour 8 et 512 Mo, suspectez que le buffer tient en cache, que le mode THP n'a pas été appliqué, ou que la boucle a été optimisée.</li>
+<li><code>munmap</code> et <code>free</code> : libèrent le mapping et le tableau d'ordre. En HFT, ces opérations seraient faites au démarrage ou jamais sur le hot path ; ici elles évitent de fuir la mémoire entre les runs.</li>
+</ul>
+<p><strong>Lire les commandes de compilation et de mesure.</strong></p>
+<ul>
+<li><code>gcc -O2 -Wall -Wextra -o /tmp/tlb_bench /tmp/tlb_bench.c</code> : compile en optimisant sans désactiver la boucle (vérifiez avec <code>objdump -d</code> que le chargement chaîné est présent). Si vous ajoutez <code>-O3</code>, contrôlez que le compilateur n'a pas transformé le cycle en autre chose.</li>
+<li>La boucle <code>for mb in 8 64 512; do ... done</code> exécute le même binaire en mode <code>4k</code> puis <code>thp</code> pour chaque taille. <code>8 Mo</code> tient en partie dans les caches et dans le TLB ; <code>64 Mo</code> dépasse la LLC et le TLB ; <code>512 Mo</code> est franchement en DRAM. Les trois tailles montrent la transition de régime : ne concluez pas d'après le seul point où tout tient en cache.</li>
+<li><code>perf stat -e cycles,instructions,dTLB-loads,dTLB-load-misses,LLC-load-misses taskset -c 2 /tmp/tlb_bench 512</code> : épingle le programme sur le CPU 2 pour éviter les migrations, puis compte les événements matériels. <code>dTLB-load-misses</code> doit baisser en mode THP pour un grand buffer ; <code>LLC-load-misses</code> dépend surtout du motif et de la taille, pas de la taille de page, ce qui aide à séparer l'effet TLB de l'effet cache. Si <code>perf</code> indique <code>&lt;not supported&gt;</code>, utilisez les événements disponibles sur votre CPU ou un compteur logiciel de repli ; ne comparez pas un run sans compteur à un run avec compteur.</li>
+<li><code>smaps_rollup</code> doit être lu <strong>pendant</strong> que le programme tient le mapping : ajoutez une pause (<code>sleep(30)</code> ou <code>getchar()</code>) avant <code>munmap</code> dans une copie de test, puis lisez <code>/proc/&lt;pid&gt;/smaps_rollup</code>. Un <code>AnonHugePages</code> élevé pour un buffer de 512 Mo valide que le mode <code>thp</code> a bien produit des pages de 2 Mo ; sinon, même si le chronomètre baisse, vous ne mesurez pas ce que vous croyez.</li>
+</ul>
+<p><strong>Ce qu'il faut mesurer au final</strong> : cycles par accès pour chaque taille et chaque mode, taux de <code>dTLB-load-misses</code>, résidence réelle (<code>AnonHugePages</code>/<code>HugetlbPages</code>), et dispersion entre plusieurs runs. Un seul chiffre moyen ne prouve pas un gain reproductible ; gardez la médiane et l'étendue.</p>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

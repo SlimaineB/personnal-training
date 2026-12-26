@@ -327,8 +327,23 @@ body.drawer-open{overflow:hidden}
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
 <ul class="toc-sub">
+<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
 <li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
@@ -479,6 +494,20 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p>Ce module s'appuie sur les modules 1 et 2 et sur le chapitre 0 (P.3, P.4, P.6, P.9). Avant de commencer, sachez définir :</p>
+<ul>
+<li><strong>Allocateur</strong> : bibliothèque (glibc <code>malloc</code>, jemalloc, tcmalloc, mimalloc) qui sert les demandes d'allocation de l'application à partir de blocs et de pages obtenus du noyau via <code>brk()</code>/<code>mmap()</code>.</li>
+<li><strong>Chunk / arène / bin / tcache</strong> : dans glibc, un <code>chunk</code> est l'unité allouée par <code>malloc</code> (en-tête + données arrondies) ; une <strong>arène</strong> est un espace de tas géré par thread pour réduire la contention ; les <strong>bins</strong> et le <strong>tcache</strong> sont des listes de blocs libres classés par taille, réutilisés avant de rendre la mémoire au noyau.</li>
+<li><strong>Fragmentation interne / externe / physique</strong> : perte à l'intérieur d'un bloc alloué (arrondi), espace libre morcelé inutilisable pour une demande plus grande, et impossibilité de trouver des pages physiquement contiguës d'un ordre donné (P.3, module 3).</li>
+<li><strong>Buddy allocator / ordre / page block / type de migration</strong> : le noyau distribue la RAM en blocs de <code>2^order</code> pages (ordre 0 = 4 Kio, ordre 9 = 2 Mio) ; les pages sont regroupées en page blocks avec un type (<code>MOVABLE</code>, <code>RECLAIMABLE</code>, <code>UNMOVABLE</code>) pour faciliter la compaction.</li>
+<li><strong>Compaction</strong> : déplacement de pages mobiles pour créer un bloc physiquement contigu plus grand ; peut réussir, échouer ou bloquer l'allocateur.</li>
+<li><strong>THP</strong> (<em>Transparent Huge Pages</em>) : pages de 2 Mio (ou tailles intermédiaires avec les mTHP) allouées automatiquement par le noyau selon le mode <code>always</code>/<code>madvise</code>/<code>never</code> et la politique <code>defrag</code> ; <code>khugepaged</code> est le thread qui replie des pages de 4 Kio en THP.</li>
+<li><strong>HugeTLB / hugetlbfs</strong> : pages géantes (2 Mio ou 1 Gio) <strong>pré-réservées</strong> dans un pool (<code>nr_hugepages</code>), mappées explicitement via <code>MAP_HUGETLB</code> ou un fichier hugetlbfs ; pas de compaction à la demande.</li>
+<li><strong><code>mlock</code> / <code>unevictable</code></strong> : verrouillage de pages en RAM (interdiction de swap/reclaim) ; les pages verrouillées sont placées sur la liste LRU <code>unevictable</code> et comptées dans <code>Locked</code>/<code>memory.stat: unevictable</code>.</li>
+<li><strong>Slab / SLUB</strong> : caches du noyau qui regroupent des objets de même type (dentries, inodes, sockets, <code>task_struct</code>) dans des pages ; <code>SReclaimable</code> vs <code>SUnreclaim</code> dans <code>/proc/meminfo</code> (P.6).</li>
+</ul>
+<p>Renvois utiles : P.4 pour les tables de pages et les huge pages au niveau PMD, P.6 pour les types de pages, P.8 pour le reclaim et l'overcommit. Si le vocabulaire de <code>malloc</code>/<code>free</code> vous échappe, gardez en tête qu'un <code>free()</code> rend un bloc à l'allocateur, pas nécessairement à l'OS.</p>
 <p>Entre le programme et le noyau, il y a les <strong>allocateurs</strong> : <code>malloc</code>/<code>free</code> dans la libc, les arènes par thread, les caches de taille, puis les appels <code>brk</code>/<code>sbrk</code> et <code>mmap</code>/<code>munmap</code> pour obtenir des pages. Un programme qui appelle <code>free</code> ne rend pas forcément la mémoire au système : l'allocateur garde souvent les blocs pour les réutiliser, ce qui explique qu'un RSS reste élevé après un pic d'allocation. Inversement, un <code>malloc</code> peut réserver une grande plage virtuelle (<strong>VSZ</strong>) sans toucher les pages, donc sans consommer de RAM résidente.</p>
 <p>La <strong>fragmentation interne</strong> est de l'espace perdu à l'intérieur d'un bloc alloué (par exemple un allocateur qui arrondit à une classe de taille) ; la <strong>fragmentation externe</strong> est de l'espace libre morcelé qui ne satisfait plus une demande plus grande. Les allocateurs modernes (jemalloc, tcmalloc, mimalloc) utilisent des arènes, des classes de taille et parfois des pages transparentes pour limiter ces effets, mais aucun ne supprime le problème : un mélange de petites allocations durables et de gros objets temporaires fragmente les arènes.</p>
 <p>Les <strong>grandes pages</strong> réduisent la pression sur le TLB et les entrées de tables de pages, mais elles augmentent la granularité de la mémoire perdue et peuvent déclencher de la compaction. Un RSS qui monte n'est donc pas automatiquement une fuite : il faut distinguer cache, arènes, fragmentation et objets réellement retenus. Le module propose de mesurer avec <code>smaps</code>, les compteurs de l'allocateur et des profils d'allocation, puis de choisir entre pools, réutilisation, allocateur alternatif et politique de libération.</p>
@@ -490,6 +519,38 @@ body.drawer-open{overflow:hidden}
 <li>objets très grands : <code>mmap</code> direct, pages non résidentes jusqu'au toucher.</li>
 </ul>
 <p>Conséquences : le RSS peut augmenter sans que <code>VmSize</code> change de façon visible, ou l'inverse ; la libération d'un grand bloc via <code>munmap</code> peut déclencher des TLB shootdowns et rendre la mémoire au système ; les arènes par thread peuvent retenir de la mémoire libre après des pics (fragmentation interne à l'allocateur). Les variables <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_TRIM_THRESHOLD_</code>, <code>MALLOC_MMAP_THRESHOLD_</code>, <code>MALLOC_TOP_PAD_</code> et <code>malloc_stats()</code>/<code>malloc_info()</code> (glibc) aident à diagnostiquer et régler.</p>
+<p><strong>Trois <code>malloc</code> très différents, pas à pas.</strong> Pour comprendre où va la mémoire, comparez ces trois demandes dans un programme glibc x86-64 :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Demande</th>
+<th>Chemin typique</th>
+<th>Ce qui est réellement consommé</th>
+<th>Après <code>free()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>malloc(24)</code></td>
+<td>Chunk servi dans le tas (<code>brk</code>) ou le <code>tcache</code> du thread</td>
+<td>Un chunk minimal d'environ 32 octets (en-tête + alignement) ; plusieurs allocations tiennent dans une même page de 4 Kio</td>
+<td>Le bloc reste dans le <code>tcache</code>/bins ; la page reste mappée et souvent résidente</td>
+</tr>
+<tr>
+<td><code>malloc(4096)</code></td>
+<td>Chunk dans le tas ou une arène secondaire ; le seuil <code>M_MMAP_THRESHOLD</code> (souvent 128 Kio) n'est pas atteint</td>
+<td>Environ 4 Kio + en-tête, arrondis ; la page devient résidente au premier <code>memset</code></td>
+<td>Le bloc est recyclé pour une demande future ; le RSS ne baisse pas forcément</td>
+</tr>
+<tr>
+<td><code>malloc(4 MiB)</code></td>
+<td>Au-delà du seuil, glibc appelle <code>mmap()</code> anonyme privé pour ce bloc</td>
+<td>Une VMA dédiée ; les pages ne deviennent résidentes qu'au premier toucher</td>
+<td><code>munmap()</code> est appelé : les pages retournent au noyau, le RSS baisse (aux TLB shootdowns près)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi c'est important.</strong> Un service qui alloue et libère des millions de petits objets peut voir son <code>Rss</code> rester haut après un pic : ce n'est pas nécessairement une fuite, c'est la mémoire <strong>retenue</strong> par l'allocateur pour éviter de redemander des pages au noyau. À l'inverse, un gros bloc de 4 MiB libéré disparaît vraiment du RSS. Distinguer les deux évite de redémarrer un service inutilement ou, à l'inverse, de laisser fuir un tas qui grossit sans fin. <strong>Erreur fréquente</strong> : comparer le <code>Rss</code> au nombre d'octets vivants de l'application et conclure « fuite = 200 Mio » alors que l'allocateur en garde une grande partie pour de futures allocations. <strong>Lien avec le diagnostic réel</strong> : utilisez <code>malloc_info()</code>/<code>malloc_stats()</code> (glibc) ou les statistiques de jemalloc pour séparer mémoire allouée vive, mémoire résidente de l'allocateur et pages rendues ; dans <code>smaps</code>, regardez si la croissance est dans les VMA <code>[heap]</code>/anonymes du tas ou dans des mappings <code>mmap</code> séparés. Un test utile : plafonner <code>MALLOC_ARENA_MAX=1</code> ou appeler <code>malloc_trim(0)</code> et voir si le RSS baisse ; si oui, c'était de la rétention, pas une fuite.</p>
 <p><strong>Allocateurs alternatifs</strong> : jemalloc, tcmalloc (gperftools), mimalloc, rpmalloc. Ils utilisent des arènes/extents, des classes de tailles, des caches par thread, et libèrent la mémoire plus ou moins agressivement (<code>MALLOC_CONF</code> avec <code>dirty_decay_ms</code>/<code>muzzy_decay_ms</code> pour jemalloc, par exemple). Avantages : moins de fragmentation, meilleure scalabilité multi-thread, profils (<code>prof</code>), contrôle du retour au système. Inconvénients : comportement différent de la libc, mémoire retenue (RSS apparent élevé), réglages à ajuster, compatibilité avec <code>fork</code>/<code>dlclose</code>. Pour les charges de type serveur, un bon allocateur réduit la latence de pointe ; pour le hot path HFT, on préfère des pools pré-alloués.</p>
 <p><strong>Dans les entrailles de glibc (<code>ptmalloc2</code>).</strong> Un bloc <code>malloc(n)</code> n'est pas une page : c'est un <em>chunk</em> dont l'en-tête occupe 8 ou 16 octets (taille du chunk précédent + taille courante + drapeaux) et dont la taille est arrondie à un multiple de 16 octets sur x86-64. Une demande de 24 octets occupe donc 32 octets utiles plus l'en-tête, ce qui illustre la fragmentation interne. Les libérations récentes sont sans verrou dans le cache par thread (<code>tcache</code>, un nombre borné de blocs par classe) ; au-delà, elles rejoignent les <em>fastbins</em> (petites tailles), puis les <em>smallbins</em> triées, l'<em>unsorted bin</em> en attente de classement, ou les <em>largebins</em>. Un chunk libre adjacent est fusionné avec ses voisins (coalescing) quand il sort du tcache, ce qui limite la fragmentation externe mais ne l'élimine pas.</p>
 <p>Le <strong>tas principal</strong> grandit par <code>brk()</code>/<code>sbrk()</code> et ne rend réellement au noyau que lorsque le bloc libre en haut du tas dépasse <code>M_TRIM_THRESHOLD</code> (128 Kio par défaut) ; le reste des trous libres reste dans le tas, mappé et compté dans le RSS s'il a été touché. Les <strong>arènes secondaires</strong> sont créées pour réduire la contention entre threads : chacune réserve un grand segment par <code>mmap()</code> (heaps de 64 Mio sur 64 bits, jusqu'à 8 × nombre de CPU par défaut, plafonné par <code>MALLOC_ARENA_MAX</code>). C'est pour cela qu'un programme multi-thread qui libère une grosse rafale peut garder un RSS élevé alors que ses structures vivantes sont petites : les pages libres sont dispersées dans plusieurs arènes et dans les tcache. À l'inverse, les blocs dépassant <code>M_MMAP_THRESHOLD</code> (128 Kio par défaut, seuil rendu dynamique jusqu'à 32 Mio selon l'historique) partent en <code>mmap()</code> anonyme et retournent immédiatement au système via <code>munmap()</code> ; les TLB shootdowns correspondants peuvent coûter cher si le motif alloue/libère en boucle. <code>malloc_trim(0)</code> force un retour des pages libres du tas principal, et les variables <code>MALLOC_MMAP_THRESHOLD_</code>, <code>MALLOC_ARENA_MAX</code>, <code>MALLOC_TRIM_THRESHOLD_</code> permettent de fixer ces comportements sans recompiler.</p>
@@ -505,12 +566,56 @@ body.drawer-open{overflow:hidden}
 <li><strong>Fragmentation physique</strong> : impossible de trouver une plage physiquement contiguë de l'ordre demandé (par exemple 2 Mo pour une huge page). Le noyau peut <strong>compacter</strong> (déplacer des pages mobiles), mais cela coûte CPU et latence et peut échouer sous pression. <code>/proc/buddyinfo</code> et <code>/proc/pagetypeinfo</code> montrent la répartition des blocs libres par ordre et type de page ; <code>/proc/vmstat</code> (<code>compact_stall</code>, <code>compact_fail</code>, <code>compact_success</code>, <code>pgmigrate_success</code>) mesure l'activité de compaction.</li>
 </ul>
 <p><strong>Pourquoi c'est important</strong> : une allocation de huge page peut échouer ou attendre une compaction même s'il reste beaucoup de mémoire libre globale. Une application qui alloue/libère de gros blocs en continu fragmente la mémoire physique et rend THP imprévisible. En conteneur, la limite mémoire et les allocations d'autres conteneurs du nœud affectent la compaction.</p>
+<p><strong>Analogie et expérience de pensée pour les trois fragmentations.</strong> Imaginez un parking de 16 places rangées en ligne, et quatre voitures de 4 places chacune (A, B, C, D) qui occupent exactement le parking. Vous libérez les voitures B et D : il reste 8 places libres, mais elles sont en deux blocs de 4 non adjacents. Une camionnette qui a besoin de 8 places contiguës ne peut pas se garer, même s'il reste la moitié du parking : c'est la <strong>fragmentation externe</strong> physique. Si chaque voiture réservait en réalité 4,5 places et n'en utilisait que 3, les demi-places inutilisées à l'intérieur d'un bloc seraient de la <strong>fragmentation interne</strong>. Enfin, si le gestionnaire du parking refusait de fusionner les petites places libres ou gardait des places « réservées » pour un usage futur, ce serait la fragmentation de l'<strong>allocateur</strong> (bins, tcache, arènes).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de fragmentation</th>
+<th>Où elle se produit</th>
+<th>Comment l'observer</th>
+<th>Ce qu'elle cause</th>
+<th>Remède possible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interne</td>
+<td>Dans un bloc alloué (arrondi, en-tête, classes de taille)</td>
+<td>Comparer taille demandée et taille réellement consommée (<code>malloc_usable_size</code>, <code>malloc_info</code>, surcoût des slabs)</td>
+<td>Surconsommation proportionnelle, jamais éliminée complètement</td>
+<td>Classes de taille plus fines, moins d'en-têtes, pools adaptés</td>
+</tr>
+<tr>
+<td>Externe (allocateur)</td>
+<td>Dans le tas ou les arènes : blocs libres morcelés</td>
+<td><code>malloc_info</code>, <code>mallinfo2</code>, profils jemalloc/tcmalloc ; RSS élevé avec peu d'objets vivants</td>
+<td>Une demande plus grande ne trouve pas de bloc libre alors que le total libre suffit</td>
+<td>Meilleur allocateur, compaction applicative, allocation par blocs de taille homogène</td>
+</tr>
+<tr>
+<td>Physique (noyau)</td>
+<td>Dans les zones NUMA : pas de plages contiguës d'ordre demandé</td>
+<td><code>/proc/buddyinfo</code>, <code>/proc/pagetypeinfo</code>, <code>compact_stall</code>/<code>compact_fail</code></td>
+<td>Échec ou lenteur des allocations de grandes pages (THP, hugetlb, gros buffers)</td>
+<td>Réserver tôt, compacter, limiter la dispersion des pages non déplaçables</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exemple chiffré : pourquoi 8 Kio libres ne suffisent pas pour 2 Mio.</strong> Le buddy allocator ne peut satisfaire une allocation d'ordre 9 (2 Mio) qu'avec un bloc libre d'ordre 9, c'est-à-dire 512 pages contiguës. Si 500 pages sont libres mais séparées en deux groupes de 250 par une page non déplaçable (par exemple un slab actif), il n'y a aucun bloc d'ordre 9. Le noyau peut tenter de <strong>compacter</strong> en déplaçant les pages mobiles autour de la page non déplaçable ; si cette page est un objet noyau <code>UNMOVABLE</code> au mauvais endroit, la compaction peut échouer. C'est pour cela qu'un serveur avec <code>MemFree</code> confortable peut quand même refuser une huge page. <strong>Erreur fréquente</strong> : regarder <code>MemFree</code> ou <code>MemAvailable</code> et conclure que la mémoire est suffisante pour THP/hugetlb ; il faut regarder la distribution des ordres dans <code>buddyinfo</code> et le type de migration dans <code>pagetypeinfo</code>. <strong>Lien diagnostic</strong> : un service qui voit ses temps d'allocation de gros buffers varier sans changement de charge peut subir la compaction ; corrélez avec <code>compact_stall</code> et <code>thp_fault_fallback</code>.</p>
+<p><strong>Trois chiffres à ne pas confondre.</strong> <code>MemFree</code> élevé ne dit rien sur la contiguïté ; <code>buddyinfo</code> colonne 9 à zéro dit qu'aucun bloc de 2 Mio n'est disponible immédiatement ; <code>compact_fail</code> élevé dit que le noyau a essayé de fabriquer un tel bloc et n'a pas réussi. Une allocation de 2 Mio peut réussir après compaction (latence payée) ou retomber sur des pages de 4 Kio (THP en repli) ; dans les deux cas, la fragmentation a un coût même sans échec visible.</p>
 <p><strong>Le buddy allocator et les types de migration.</strong> Le noyau ne gère pas la mémoire physique octet par octet : il la découpe en blocs de <code>2^order</code> pages (ordre 0 = 4 Kio, ordre 9 = 2 Mio, ordre 10 = 4 Mio). Pour chaque zone NUMA, <code>/proc/buddyinfo</code> affiche le nombre de blocs libres par ordre :</p>
 <pre><code class="language-text">Node 0, zone      DMA      1      0      0      0 ...
 Node 0, zone    DMA32   2300   1100    520    240     90     30      8      0      0      0      0
 Node 0, zone   Normal  14200   6200   2800  1100    420    160     55     12      3      0      0
 </code></pre>
 <p>La colonne 0 compte les pages seules libres, la colonne 9 les blocs contigus de 2 Mio, la colonne 10 ceux de 4 Mio. Si la colonne 9 est à zéro alors que la colonne 0 est élevée, il y a beaucoup de mémoire libre mais aucune plage de 2 Mio contiguë : une allocation THP ou hugetlb devra soit compacter, soit échouer. Les blocs ne sont pas interchangeables pour autant : chaque page block (souvent 2 Mio) porte un type de migration (<code>UNMOVABLE</code>, <code>RECLAIMABLE</code>, <code>MOVABLE</code>) pour éviter qu'une allocation noyau non déplaçable ne se retrouve au milieu d'une zone qu'on voudrait compacter. <code>/proc/pagetypeinfo</code> montre cette répartition par type et par ordre, précieuse quand <code>buddyinfo</code> semble confortable mais que la compaction échoue.</p>
+<p><strong>Lecture pas à pas de <code>buddyinfo</code> et <code>pagetypeinfo</code>.</strong></p>
+<ol>
+<li>Dans une ligne <code>Node 0, zone Normal 14200 6200 2800 ...</code>, la première valeur est le nombre de blocs libres d'ordre 0 (4 Kio), la deuxième d'ordre 1 (8 Kio), etc. Une colonne 0 élevée avec une colonne 9 à zéro signifie « beaucoup de pages libres, aucune plage de 2 Mio contiguë ». C'est la situation typique qui fait échouer une allocation THP ou hugetlb.</li>
+<li>Ne lisez pas seulement la colonne 9 : regardez la <strong>distribution complète</strong>. Si les ordres 0–4 sont abondants mais que les ordres ≥ 5 sont vides, le noyau devra compacter pour toute allocation supérieure à 128 Kio, même si <code>MemFree</code> est confortable.</li>
+<li><code>pagetypeinfo</code> ajoute la dimension <strong>type de migration</strong> : un page block <code>UNMOVABLE</code> rempli d'objets noyau peut bloquer la compaction d'un page block voisin, car ses pages ne peuvent pas être déplacées. Comparez les lignes <code>UNMOVABLE</code>, <code>MOVABLE</code>, <code>RECLAIMABLE</code> : un déséquilibre marqué explique des échecs de compaction malgré un <code>buddyinfo</code> apparemment sain.</li>
+<li>Lisez toujours en delta : <code>compact_stall</code> qui augmente pendant que vous allouez des THP indique que la compaction directe est dans le chemin critique ; <code>compact_fail</code> qui augmente avec <code>thp_fault_fallback</code> signifie que le noyau abandonne et retombe sur des pages de 4 Kio (latence payée sans bénéfice de THP). <code>pgmigrate_success</code> compte les pages déplacées avec succès : s'il croît en parallèle, le noyau travaille fort pour rassembler des blocs.</li>
+</ol>
 <p><strong>Compaction : déplacer pour rassembler.</strong> <code>kcompactd</code> (par nœud) et la compaction directe tentent de créer un bloc contigu de l'ordre demandé en migrant des pages mobiles hors d'un page block, via <code>migrate_pages()</code>. Seules les pages marquées <em>movable</em> peuvent être déplacées ; les pages anonymes et le page cache le sont généralement, les allocations slab et une partie du noyau non. La compaction consomme du CPU, peut attendre des I/O et échouer si les pages non déplaçables sont trop dispersées. Les compteurs <code>/proc/vmstat</code> <code>compact_stall</code> (compaction directe déclenchée par une allocation qui ne trouve pas de bloc), <code>compact_fail</code> et <code>compact_success</code> racontent l'historique ; un <code>compact_stall</code> qui monte en parallèle de <code>thp_fault_fallback</code> indique une fragmentation qui coûte déjà de la latence. Une compaction réussie reste locale et temporaire : les allocations suivantes peuvent la défaire, ce qui rend le comportement des grandes pages non déterministe sur une machine chargée.</p>
 <p><strong>Mesure</strong> :</p>
 <pre><code class="language-bash">cat /proc/buddyinfo
@@ -518,6 +623,13 @@ cat /proc/pagetypeinfo
 grep -E 'compact|pgmigrate|thp_' /proc/vmstat
 cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemHugePages'
 </code></pre>
+<p><strong>Lecture pas à pas des commandes de mesure.</strong></p>
+<ul>
+<li><code>cat /proc/buddyinfo</code> : montre la fragmentation <strong>physique</strong> par zone NUMA. Il ne dit rien sur la fragmentation des allocateurs utilisateur ni sur le nombre de VMA. Utilisez-le avant/après une allocation de THP pour voir si un ordre 9 apparaît/disparaît.</li>
+<li><code>cat /proc/pagetypeinfo</code> : même information ventilée par type de migration et par page block ; plus verbeux, il aide à comprendre pourquoi la compaction échoue (trop de pages non déplaçables). Nécessite souvent root pour lire certaines sections.</li>
+<li><code>grep -E 'compact|pgmigrate|thp_' /proc/vmstat</code> : compteurs cumulatifs de compaction et de THP. <code>thp_fault_alloc</code> = THP allouée au défaut ; <code>thp_fault_fallback</code> = échec de THP au défaut et repli sur 4 Kio ; <code>thp_collapse_alloc</code> = THP créée par repliement (<code>khugepaged</code>/<code>MADV_COLLAPSE</code>) ; <code>compact_stall</code> = compaction directe déclenchée dans le contexte d'une allocation ; <code>compact_fail</code>/<code>compact_success</code> = issue des tentatives. Lisez les deltas sur la durée du test.</li>
+<li><code>cat /proc/meminfo | grep ...</code> : <code>AnonHugePages</code> et <code>ShmemHugePages</code> sont des <strong>sous-ensembles</strong> de <code>AnonPages</code>/<code>Shmem</code> (pas des tailles supplémentaires à additionner) ; <code>HugePages_Total/Free/Rsvd/Surp</code> concernent le pool <strong>hugetlb</strong>, pas THP. Piège : si <code>HugePages_Total=0</code>, <code>HugePages_Free=0</code> ne signifie pas que THP est désactivé ; ce sont deux mécanismes distincts.</li>
+</ul>
 <h2 id="33-thp-hugetlbfs-et-compaction">3.3 THP, hugetlbfs et compaction</h2>
 <p><strong>THP</strong> (<em>Transparent Huge Pages</em>) : le noyau tente d'allouer des pages de 2 Mo (ordre 9) de façon transparente.</p>
 <ul>
@@ -529,7 +641,66 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 <li><code>MADV_COLLAPSE</code> (noyau 6.1+) : repliement synchrone demandé par l'application ; à faire au démarrage ou avant la mesure, pas dans le hot path.</li>
 <li><code>MADV_NOHUGEPAGE</code> : exclure une région (par exemple un buffer où les pages de 4 Ko sont préférables).</li>
 </ul>
+<p><strong>Lecture pas à pas des réglages THP.</strong></p>
+<ul>
+<li><code>enabled=always</code> : le noyau tente une THP pour les VMA anonymes et shmem éligibles sans que l'application le demande. Avantage : moins de défauts et de TLB misses si l'allocation réussit ; inconvénient : compaction possible dans le chemin critique, gaspillage sur les petites VMA, comportement variable selon la fragmentation. Piège : <code>enabled=always</code> ne garantit pas que chaque page est une THP ; lisez <code>AnonHugePages</code>/<code>thp_fault_alloc</code> pour vérifier l'effet réel.</li>
+<li><code>enabled=madvise</code> : seules les régions marquées <code>MADV_HUGEPAGE</code> sont candidates. C'est le mode le plus prévisible pour un service qui sait quelles zones gagneraient à être en 2 Mio (grands tableaux, buffers de données) et qui veut garder les petites allocations en 4 Kio. Piège : un <code>mmap</code> non annoté ne bénéficiera pas de THP, même si le mode global est <code>always</code> (ou inversement <code>MADV_NOHUGEPAGE</code> exclut une zone).</li>
+<li><code>enabled=never</code> : aucune THP anonyme automatique. Utile pour reproduire un comportement 4 Kio ou éviter des pics de compaction, mais les mTHP/hugetlb explicites peuvent rester disponibles selon la configuration.</li>
+<li><code>defrag</code> : contrôle si un défaut THP peut déclencher de la compaction synchrone. <code>always</code> peut bloquer l'application pendant des millisecondes ; <code>defer</code>/<code>madvise</code> privilégient une tentative non bloquante et laissent <code>khugepaged</code> travailler en arrière-plan ; <code>never</code> refuse la compaction au défaut (plus de replis, mais moins de pics). Piège : <code>defrag=never</code> ne désactive pas THP, il désactive seulement la compaction à la demande ; vous pouvez donc avoir moins de THP allouées et plus de <code>thp_fault_fallback</code>.</li>
+<li><code>MADV_COLLAPSE</code> (noyau 6.1+) : demande un repliement synchrone de pages 4 Kio existantes en une THP, utile au démarrage ou après allocation d'un grand buffer ; ne l'appelez pas dans le hot path car il peut coûter cher et échouer sous fragmentation.</li>
+<li><code>khugepaged</code> : thread de fond qui scanne les VMA et tente de replier 512 pages en THP. Il lisse le coût dans le temps mais consomme du CPU et peut créer des pics discrets ; ses statistiques (<code>pages_collapsed</code>, <code>scan_sleep_millisecs</code>, etc.) se lisent sous <code>/sys/kernel/mm/transparent_hugepage/khugepaged/</code>.</li>
+</ul>
 <p><strong>Ce que THP fait au défaut et au repliement.</strong> Une THP anonyme est un folio d'ordre 9 mappé directement au niveau PMD : au lieu d'une PTE par page de 4 Kio, une seule entrée PMD couvre 2 Mio, ce qui réduit la pression sur le TLB et le nombre de défauts. Au défaut, si le mode et la VMA le permettent, le noyau tente <code>alloc_pages()</code> en ordre 9 ; selon <code>defrag</code>, il peut compacter de façon synchrone, se contenter d'une tentative non bloquante (<code>defer</code>) ou abandonner et retomber sur des pages de 4 Kio. En cas d'échec, <code>thp_fault_fallback</code> augmente et l'application ne voit qu'une latence supplémentaire. Pour les régions déjà peuplées en 4 Kio, <code>khugepaged</code> scanne périodiquement les VMA éligibles et tente de replier 512 pages en un folio ; <code>MADV_COLLAPSE</code> demande ce repliement immédiatement. Les compteurs <code>thp_fault_alloc</code>, <code>thp_fault_fallback</code>, <code>thp_collapse_alloc</code>, <code>thp_split</code> et <code>/sys/kernel/mm/transparent_hugepage/khugepaged/pages_collapsed</code> permettent de vérifier ce qui se passe réellement, plutôt que de supposer que « THP est activé » parce que <code>enabled</code> vaut <code>always</code>.</p>
+<p><strong>THP contre hugetlb : tableau de décision.</strong> Ces deux mécanismes portent tous deux des pages de 2 Mio (ou 1 Gio), mais ce ne sont pas du tout le même contrat :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>THP (transparent huge pages)</th>
+<th>HugeTLB / hugetlbfs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qui déclenche l'allocation ?</td>
+<td>Le noyau, automatiquement au page fault ou via <code>khugepaged</code>, selon <code>enabled</code>/<code>defrag</code></td>
+<td>L'application ou l'administrateur, explicitement (<code>MAP_HUGETLB</code> ou fichier hugetlbfs)</td>
+</tr>
+<tr>
+<td>Réservation préalable</td>
+<td>Aucune ; le noyau tente d'allouer ou de compacter à la demande</td>
+<td>Pool pré-réservé (<code>nr_hugepages</code>), souvent au boot ; pas de compaction à la demande</td>
+</tr>
+<tr>
+<td>Comportement en cas de fragmentation</td>
+<td>Compaction possible, puis repli silencieux sur des pages de 4 Kio (<code>thp_fault_fallback</code>)</td>
+<td>Échec immédiat (<code>ENOMEM</code>) si le pool est vide, ou recours à <code>nr_overcommit_hugepages</code></td>
+</tr>
+<tr>
+<td>Granularité et gaspillage</td>
+<td>2 Mio par défaut (ou tailles mTHP) ; une VMA peu utilisée peut gaspiller</td>
+<td>2 Mio ou 1 Gio ; le pool est un budget fixe, donc le gaspillage est visible</td>
+</tr>
+<tr>
+<td>Latence</td>
+<td>Variable : succès rapide ou compaction coûteuse</td>
+<td>Déterministe à l'accès, mais réservation et dimensionnement contraignants</td>
+</tr>
+<tr>
+<td>Comptabilité</td>
+<td><code>AnonHugePages</code>, <code>ShmemHugePages</code>, <code>thp_fault_alloc</code>, <code>thp_fault_fallback</code> ; les THP sont dans <code>anon</code>/<code>shmem</code></td>
+<td><code>HugePages_Total/Free/Rsvd/Surp</code>, <code>HugetlbPages</code> dans <code>smaps_rollup</code>, compteur <code>hugetlb</code> du cgroup</td>
+</tr>
+<tr>
+<td>Bon usage</td>
+<td>Grands tableaux anonymes ou shmem éligibles, bénéfice TLB, tolérance au best-effort</td>
+<td>Bases de données / market data exigeant des pages garanties et contiguës, avec dimensionnement statique</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pas à pas d'un défaut THP.</strong> L'application écrit dans une VMA anonyme éligible. Le noyau constate que le mode autorise THP et que la VMA est alignée. Il appelle <code>alloc_pages()</code> pour un folio d'ordre 9 (2 Mio). Si un bloc contigu est disponible, il mappe le folio au niveau PMD d'un seul coup : une seule entrée de table de pages couvre 2 Mio, et <code>AnonHugePages</code> augmente de 2 Mio. Si aucun bloc n'est disponible et que <code>defrag</code> autorise la compaction, le noyau tente de déplacer des pages mobiles ; s'il réussit, le défaut a coûté le temps de compaction ; s'il échoue, il alloue une page de 4 Kio, incrémente <code>thp_fault_fallback</code>, et l'application continue sans erreur mais sans le bénéfice de la huge page. Plus tard, <code>khugepaged</code> peut passer et replier 512 pages de 4 Kio en une THP si la VMA est toujours éligible.</p>
+<p><strong>Exemple chiffré : 1 Gio touché en 4 Kio contre THP.</strong> Sans THP ni fault-around, 1 Gio = 262 144 pages = 262 144 défauts mineurs ; avec des THP de 2 Mio, 1 Gio = 512 défauts (et 512 entrées PMD au lieu de 262 144 PTE). Mais si le mode est <code>madvise</code> et que la VMA n'est pas annotée, vous restez à 262 144 défauts. Si le mode est <code>always</code> mais que la compaction échoue à cause de la fragmentation, vous pouvez voir 512 tentatives de THP, un grand nombre de <code>thp_fault_fallback</code>, et au final 262 144 pages de 4 Kio : le surcoût de compaction a été payé sans gain. <strong>Erreur fréquente</strong> : croire que <code>enabled=always</code> signifie « tout est en THP » ; vérifiez toujours <code>AnonHugePages</code> dans <code>smaps_rollup</code> et les compteurs <code>thp_*</code> de <code>vmstat</code>/<code>memory.stat</code>. Autre erreur : additionner <code>AnonHugePages</code> aux <code>AnonPages</code> comme s'il s'agissait de mémoire supplémentaire ; c'est un sous-ensemble.</p>
+<p><strong>Lien avec le diagnostic réel.</strong> Une latence qui pique pendant les phases d'allocation, avec <code>compact_stall</code> et <code>thp_fault_fallback</code> qui augmentent, est typiquement une compaction THP dans le chemin critique : <code>defrag=madvise</code>/<code>defer</code> et <code>MADV_HUGEPAGE</code> ciblé réduisent le risque. Un <code>HugePages_Free</code> à zéro avec <code>mmap(MAP_HUGETLB)</code> qui échoue n'est pas un problème de RAM libre mais de pool non réservé ou insuffisant. En conteneur, vérifiez à la fois le pool du nœud et l'autorisation du cgroup (<code>hugetlb.&lt;taille&gt;.max</code>) : les deux doivent être dimensionnés.</p>
 <p><strong>Coût caché et granularité.</strong> Une THP occupe 2 Mio même si la VMA n'en utilise que quelques kilo-octets : la fragmentation interne peut être importante pour des allocations de taille moyenne ou des tas fragmentés. Le noyau peut scinder une THP (<code>split_huge_page</code>) quand la pression ou un <code>munmap</code> partiel l'exige, ce qui coûte du temps et des allocations ; inversement, une THP évincée peut être découpée en 512 pages de swap. Depuis les noyaux 6.8+, les <strong>mTHP</strong> (multi-size THP) permettent des tailles intermédiaires (64 Kio, 128 Kio, 256 Kio, etc.) pilotées par <code>/sys/kernel/mm/transparent_hugepage/hugepages-&lt;taille&gt;kB/</code>, ce qui réduit le gaspillage et la latence de compaction par rapport au tout-ou-rien 2 Mio. En conteneur, <code>AnonHugePages</code> et <code>ShmemPmdMapped</code> dans <code>memory.stat</code>/<code>smaps_rollup</code> montrent l'empreinte réelle ; une limite <code>memory.max</code> calée sur le RSS avec pages de 4 Kio peut se retrouver dépassée plus vite avec THP à cause de l'arrondi et des folios partiellement utilisés.</p>
 <p><strong>HugeTLB / hugetlbfs</strong> : pages géantes pré-réservées dans un pool (<code>nr_hugepages</code>, <code>nr_overcommit_hugepages</code>, <code>HugePages_Total/Free/Rsvd/Surp</code>), mappées explicitement (<code>mmap</code> avec <code>MAP_HUGETLB | MAP_HUGE_2MB</code> ou <code>MAP_HUGE_1GB</code>, ou fichiers hugetlbfs). Caractéristiques :</p>
 <ul>
@@ -547,6 +718,68 @@ cat /proc/meminfo | grep -E 'MemFree|MemAvailable|HugePages|AnonHugePages|ShmemH
 <p><strong>Étape 2 — THP</strong>. Allouez 1 Go anonyme, touchez-le page par page, lisez <code>AnonHugePages</code> dans <code>smaps_rollup</code> et <code>thp_fault_alloc</code> dans <code>vmstat</code>. Testez <code>enabled=madvise</code> + <code>MADV_HUGEPAGE</code> + <code>MADV_COLLAPSE</code>, puis <code>MADV_NOHUGEPAGE</code>. Mesurez les défauts de page et le temps total d'initialisation.</p>
 <p><strong>Étape 3 — Hugetlbfs</strong>. Sur une machine de test avec deux nœuds si possible, réservez des pages 2 Mo par nœud, mappez avec <code>MAP_HUGETLB|MAP_HUGE_2MB</code>, pré-touchez, vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code>, <code>numastat -m</code>. Comparez la latence d'accès aléatoire avec THP (Module 4 du cours HFT si vous l'avez suivi).</p>
 <p><strong>Étape 4 — Cgroup</strong>. Dans un cgroup v2 avec <code>memory.max</code> = 512 Mo et <code>memory.swap.max=0</code>, essayez d'allouer 400 Mo avec THP activé vs désactivé, puis un pool hugetlbfs. Que se passe-t-il en cas de dépassement ? Quels compteurs (<code>memory.events</code>, <code>memory.stat</code>, <code>memory.pressure</code>) le montrent ?</p>
+<p><strong>But de chaque étape et résultat à comprendre.</strong></p>
+<ul>
+<li><strong>Étape 1</strong> : distinguer la fragmentation de l'allocateur (blocs libres morcelés dans le tas, visibles par <code>malloc_info()</code>/<code>mallinfo</code> et par un RSS qui ne redescend pas) de la fragmentation physique (pas de bloc contigu dans <code>buddyinfo</code>). En libérant un bloc sur deux puis en demandant de gros blocs, vous devez voir que les <code>malloc</code> de 2 Mio réussissent souvent (car au-delà de <code>M_MMAP_THRESHOLD</code>, glibc fait un <code>mmap</code> séparé) tandis que le tas conserve les pages libérées au milieu ; comparez avec <code>mmap</code>/<code>munmap</code> explicite, qui rend immédiatement les pages au noyau mais coûte des TLB shootdowns.</li>
+<li><strong>Étape 2</strong> : vérifier que THP n'est pas « tout ou rien » et dépend de la VMA, du mode et de la fragmentation. Après avoir touché 1 Gio avec <code>MADV_HUGEPAGE</code> et <code>defrag</code> adapté, <code>AnonHugePages</code> doit augmenter (idéalement proche de 1 Gio si la THP est en mode <code>always</code>/<code>madvise</code> et si la compaction réussit). Avec <code>MADV_NOHUGEPAGE</code>, il doit rester bas et les défauts mineurs doivent être ~262 144 au lieu de ~512. Entre les deux, observez <code>thp_fault_fallback</code> et <code>compact_stall</code> : ce sont eux qui expliquent la latence.</li>
+<li><strong>Étape 3</strong> : comparer le <strong>déterministe</strong> (hugetlb) au <strong>best-effort</strong> (THP). Le pool hugetlb doit être réservé avant l'allocation (<code>nr_hugepages</code>) ; si le pool est vide, <code>mmap(MAP_HUGETLB)</code> échoue immédiatement (<code>ENOMEM</code>) au lieu de compacter. Vérifiez <code>HugetlbPages</code> dans <code>smaps_rollup</code> et <code>HugePages_Free</code> dans <code>/proc/meminfo</code> avant/après. <code>numastat -m</code> montre la répartition par nœud : réserver des pages sur le mauvais nœud ne sert pas une application contrainte par affinité NUMA.</li>
+<li><strong>Étape 4</strong> : relier les grandes pages à la comptabilité cgroup. Une THP de 2 Mio est facturée en entier dès qu'elle est allouée, même si l'application n'en utilise qu'une partie ; dans un cgroup limité à 512 Mio, une allocation de 400 Mio en THP peut donc consommer plus près de la limite que la même allocation en 4 Kio (arrondis, folios partiellement utilisés, compaction). Si <code>memory.max</code> est dépassé et que le swap est à 0, le reclaim ne peut pas libérer l'anonyme : <code>memory.events</code> incrémente <code>max</code> puis <code>oom</code>/<code>oom_kill</code>, <code>memory.pressure</code> monte. Pour hugetlb, le pool est global ou par cgroup (<code>hugetlb.&lt;taille&gt;.max</code>) ; si le cgroup n'a pas de quota ou si le pool hôte est vide, l'allocation échoue ou tue le processus selon le chemin.</li>
+</ul>
+<p><strong>Grille de résultats à consigner.</strong> Pour chaque mode (<code>normal</code>, <code>huge</code>, puis hugetlb), notez les compteurs avant/après et écrivez une phrase d'interprétation :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Mode normal (4 Kio)</th>
+<th>Mode <code>huge</code> (<code>MADV_HUGEPAGE</code>)</th>
+<th>Attendu / interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>top</code>/<code>time -v</code> : pic RSS</td>
+<td>≈ 768 Mio si toutes les phases réussissent</td>
+<td>≈ 768 Mio (les THP sont comptées dans le RSS)</td>
+<td>Le RSS ne doit pas être plus petit avec THP ; seule la granularité change</td>
+</tr>
+<tr>
+<td>Défauts mineurs</td>
+<td>plusieurs centaines de milliers</td>
+<td>divisés par jusqu'à 512 pour la partie THP</td>
+<td>Un repli (<code>thp_fault_fallback</code>) annule le gain</td>
+</tr>
+<tr>
+<td><code>AnonHugePages</code> (<code>smaps_rollup</code>)</td>
+<td>proche de 0 en mode <code>madvise</code> non annoté</td>
+<td>&gt; 0 et idéalement proche de 256 Mio pour <code>h</code></td>
+<td>Si 0 malgré <code>MADV_HUGEPAGE</code>, vérifiez <code>enabled</code>, alignement, fragmentation</td>
+</tr>
+<tr>
+<td><code>HugetlbPages</code> (<code>smaps_rollup</code>)</td>
+<td>0</td>
+<td>0 (sauf ajout d'un mapping <code>MAP_HUGETLB</code>)</td>
+<td>Ne pas confondre avec <code>AnonHugePages</code></td>
+</tr>
+<tr>
+<td><code>thp_fault_alloc</code> / <code>thp_fault_fallback</code></td>
+<td>0 si <code>madvise</code></td>
+<td><code>alloc</code> élevé ; <code>fallback</code> idéalement faible</td>
+<td>Un <code>fallback</code> élevé = compaction ou fragmentation</td>
+</tr>
+<tr>
+<td><code>compact_stall</code> / <code>compact_fail</code></td>
+<td>0</td>
+<td>peuvent augmenter si la mémoire est fragmentée</td>
+<td>Un pic de latence pendant les défauts s'explique ici</td>
+</tr>
+<tr>
+<td><code>HugePages_Total/Free</code></td>
+<td>0 / 0</td>
+<td>0 / 0 sans pool hugetlb</td>
+<td>Après <code>echo 128 &gt; nr_hugepages</code>, <code>Total=128</code>, <code>Free</code> baisse à l'usage</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Critères de réussite</strong> : vous distinguez fragmentation physique et fragmentation de l'allocateur, savez lire <code>buddyinfo</code>/<code>vmstat</code>, et savez expliquer pourquoi THP peut échouer ou provoquer des pics en conteneur.</p>
 <h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
 <p>Ce programme fragmente un espace avec des blocs de 4 KiB, tente ensuite des allocations de 2 MiB, puis, si on lui passe <code>huge</code>, mappe 256 MiB avec <code>MADV_HUGEPAGE</code> et attend 60 secondes pour permettre l'inspection de <code>smaps_rollup</code>.</p>
@@ -600,6 +833,15 @@ int main(int argc, char **argv) {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas du programme.</strong></p>
+<ol>
+<li><code>calloc(SMALL_COUNT, sizeof(*small))</code> alloue un tableau de pointeurs (65536 entrées, soit 512 Kio sur 64 bits) pour mémoriser les blocs ; ce n'est pas la charge mémoire principale.</li>
+<li>La boucle <code>malloc(SMALL_SIZE)</code> alloue 65 536 blocs de 4 Kio et <code>memset</code> les touche tous : côté application, il y a ~256 Mio de données ; côté allocateur, chaque <code>malloc</code> ajoute un en-tête et arrondit la taille, donc le tas consomme un peu plus que 256 Mio. Une partie de ces allocations est servie par le tas (<code>brk</code>), une autre par des <code>mmap</code> selon les seuils de glibc : c'est pour cela que la fragmentation observée n'est pas seulement « physique ».</li>
+<li>La boucle <code>free(small[i])</code> libère un bloc sur deux. L'allocateur marque ces blocs comme libres dans les bins/arènes, mais ne rend pas forcément les pages au noyau : un <code>Rss</code> élevé après cette étape est normal et illustre la <strong>fragmentation/rétention de l'allocateur</strong>, pas une fuite.</li>
+<li>La boucle <code>mmap(..., BIG_SIZE, ..., MAP_PRIVATE|MAP_ANONYMOUS, ...)</code> demande 256 blocs de 2 Mio, soit 512 Mio, et les <code>memset</code> immédiatement. Comme 2 Mio est supérieur au seuil <code>M_MMAP_THRESHOLD</code> (sauf réglage), chaque bloc est un mapping séparé ; le noyau doit trouver 2 Mio contigus (ou compacter) pour chaque bloc, alors que l'espace physique est déjà fragmenté par les petits blocs. <code>big_ok</code> indique combien de blocs ont réussi : si <code>big_ok &lt; 256</code>, vous avez une preuve directe de fragmentation/limite (ou d'un OOM).</li>
+<li>Le mapping <code>h</code> de 256 Mio est ensuite mappé et touché page par page. En mode <code>huge</code>, <code>madvise(MADV_HUGEPAGE)</code> marque la VMA ; sans <code>huge</code>, aucune annotation n'est faite. Si le mode global THP est <code>madvise</code>, seul le mode <code>huge</code> utilisera THP ; si le mode est <code>always</code>, les deux pourront l'utiliser. Le <code>sleep(60)</code> permet d'inspecter <code>smaps_rollup</code> et <code>vmstat</code> pendant que le processus vit.</li>
+<li>Le programme affiche <code>pid</code>, <code>blocs_2Mo</code> et <code>mode</code> : notez le PID pour lire <code>/proc/&lt;pid&gt;/smaps_rollup</code> et <code>AnonHugePages</code>. N'oubliez pas que <code>memset</code> sur 512 Mio + 256 Mio peut déclencher un OOM si la machine de test a moins de ~800 Mio disponibles ; réduisez les constantes si nécessaire.</li>
+</ol>
 <p>Compilez et lancez les deux modes :</p>
 <pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/frag_thp /tmp/frag_thp.c
 /usr/bin/time -v /tmp/frag_thp
@@ -616,6 +858,16 @@ kill $PID
 grep -i huge /proc/meminfo
 sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge
 </code></pre>
+<p><strong>Lecture pas à pas des commandes du TP.</strong></p>
+<ul>
+<li><code>gcc ... -o /tmp/frag_thp /tmp/frag_thp.c</code> : compile le programme ; <code>/usr/bin/time -v /tmp/frag_thp</code> exécute le premier mode (sans <code>huge</code>) et affiche le pic RSS, les défauts mineurs/majeurs et les fautes de contexte. Le programme dure 60 s : interrompez-le avec <code>Ctrl-C</code> si l'inspection est finie, ou lancez-le en arrière-plan comme ci-dessous.</li>
+<li><code>/tmp/frag_thp huge &amp;</code> lance le mode annoté en arrière-plan ; <code>PID=$!</code> récupère son PID. <code>sleep 2</code> laisse le temps aux allocations et aux <code>memset</code> (si la machine est lente, attendez davantage ou vérifiez que <code>/proc/$PID</code> existe).</li>
+<li><code>grep -E 'Rss|AnonHugePages|HugetlbPages' /proc/$PID/smaps_rollup</code> : <code>Rss</code> donne le total résident (qui peut dépasser ~768 Mio si les deux phases ont réussi) ; <code>AnonHugePages</code> dit quelle part du RSS anonyme est en THP (0 si le mode global l'interdit ou si la compaction a échoué) ; <code>HugetlbPages</code> reste à 0 ici car le programme n'utilise pas <code>MAP_HUGETLB</code> — il mappe de l'anonyme avec THP. Ne confondez pas ces deux compteurs.</li>
+<li><code>grep -E 'thp_fault_alloc|thp_collapse_alloc|compact_stall|pgmajfault' /proc/vmstat</code> : comparez avant/après. Si <code>thp_fault_alloc</code> a augmenté, THP a été allouée au défaut ; si <code>thp_fault_fallback</code> augmente à la place, les tentatives ont échoué. <code>compact_stall</code> qui croît indique une compaction synchrone dans le chemin des défauts ; <code>pgmajfault</code> doit rester bas si la mémoire est suffisante (pas de swap).</li>
+<li><code>cat /proc/buddyinfo</code> : observez la colonne d'ordre 9 avant/après. Après avoir mangé 512 Mio en blocs de 2 Mio + 256 Mio, le nombre de blocs contigus d'ordre 9 chute ; c'est la preuve que l'allocation de grandes pages consomme une ressource différente des pages isolées.</li>
+<li><code>echo 128 | sudo tee /sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages</code> : réserve 128 × 2 Mio = 256 Mio dans le pool hugetlb global. <code>grep -i huge /proc/meminfo</code> doit montrer <code>HugePages_Total: 128</code> et <code>HugePages_Free</code> proche de 128 (moins ce qui est déjà utilisé). Piège : si le pool ne monte pas, la mémoire est trop fragmentée (réservez tôt au boot) ou la valeur dépasse ce que le noyau peut allouer ; lisez <code>dmesg</code> et <code>nr_overcommit_hugepages</code>.</li>
+<li><code>sudo systemd-run --scope -p MemoryMax=512M -p MemorySwapMax=0 /tmp/frag_thp huge</code> : exécute le programme dans un cgroup limité à 512 Mio sans swap. Le programme demande ~768 Mio (512 en blocs de 2 Mio + 256 en THP/4 Kio) : il devrait être tué par l'OOM cgroup vers 512 Mio, ou ralentir fortement avant. Vérifiez <code>memory.events</code>/<code>memory.pressure</code> du scope et le code de sortie (<code>137</code>). Piège : le scope systemd englobe le processus et ses enfants ; si <code>frag_thp</code> alloue par <code>mmap</code> des zones qui ne sont pas encore touchées, le dépassement n'arrive qu'au <code>memset</code>, pas au <code>mmap</code>.</li>
+</ul>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

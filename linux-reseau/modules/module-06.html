@@ -511,6 +511,99 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 5 · <strong>Atelier inclus</strong>.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 5, savoir lire une adresse IP et un port, et utiliser <code>curl</code> ou <code>dig</code> au moins une fois ; le handshake TLS et HTTP sont expliqués étape par étape.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS / résolveur</td>
+<td>Annuaire distribué nom → adresse / serveur qui interroge la hiérarchie et met en cache</td>
+<td>Une résolution lente ou un cache périmé ajoute de la latence ou envoie vers la mauvaise adresse</td>
+</tr>
+<tr>
+<td>Résolveur récursif / faisant autorité</td>
+<td>Interroge racine, TLD et zones / détient la réponse officielle d'une zone</td>
+<td>Un <code>SERVFAIL</code> ou timeout ne dit pas si le client, le récursif ou l'autorité est fautif</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>Durée de vie d'une réponse en cache</td>
+<td>Après un changement, le trafic peut rester sur l'ancienne adresse jusqu'à expiration</td>
+</tr>
+<tr>
+<td>A / AAAA / CNAME</td>
+<td>Enregistrement IPv4 / IPv6 / alias vers un autre nom</td>
+<td>Une réponse multiple ou un alias mal ciblé change la latence et la disponibilité</td>
+</tr>
+<tr>
+<td>NXDOMAIN / SERVFAIL</td>
+<td>Le nom n'existe pas / le résolveur n'a pas pu répondre</td>
+<td>Deux causes différentes : ne pas conclure à un problème réseau unique</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>Protocole qui chiffre, intègre et authentifie une connexion</td>
+<td>Protège l'ordre ou la requête, mais ne remplace pas l'autorisation applicative</td>
+</tr>
+<tr>
+<td>Chaîne de certification</td>
+<td>Certificat serveur → intermédiaires → CA racine de confiance</td>
+<td>Une chaîne incomplète fait échouer le client même si le certificat est valide</td>
+</tr>
+<tr>
+<td>SAN / SNI</td>
+<td>Noms autorisés dans le certificat / nom envoyé en clair pour choisir le certificat</td>
+<td>Un certificat bon pour <code>www</code> ne couvre pas <code>api</code>, même sur la même IP</td>
+</tr>
+<tr>
+<td>ALPN</td>
+<td>Négociation du protocole applicatif pendant TLS (h2, http/1.1)</td>
+<td>Détermine si la connexion utilise HTTP/2 ou HTTP/1.1</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>TLS mutuel avec certificat client et serveur</td>
+<td>Authentifie les sessions de trading dans les deux sens</td>
+</tr>
+<tr>
+<td>HTTP/1.1, HTTP/2, HTTP/3</td>
+<td>Protocoles de requête/réponse, multiplexés ou sur QUIC/UDP</td>
+<td>Les files HOL, la réutilisation de connexion et le proxy changent la latence</td>
+</tr>
+<tr>
+<td>keep-alive / proxy</td>
+<td>Réutilisation d'une connexion TCP / intermédiaire qui retransmet la requête</td>
+<td>Réduit le coût des handshakes mais ajoute des timeouts et du buffering</td>
+</tr>
+<tr>
+<td><code>curl -w</code></td>
+<td>Expose les temps par phase : DNS, TCP, TLS, premier octet, total</td>
+<td>Localise la couche lente sans deviner</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-diagnostic-dans-lordre-des-couches">Schéma : diagnostic dans l'ordre des couches</h3>
+<pre><code class="language-text">nom -&gt; getent/dig -&gt; résolveur -&gt; racine -&gt; TLD -&gt; autorité -&gt; cache (TTL)
+                                   | échec : NXDOMAIN, SERVFAIL, timeout
+                                   v
+IP -&gt; route -&gt; TCP (SYN/SYN-ACK/ACK) -&gt; TLS (ClientHello/SNI/ALPN/certificat)
+                                         | échec : chaîne, SAN, date, mTLS
+                                         v
+HTTP requête -&gt; proxy/serveur -&gt; réponse -&gt; TTFB -&gt; total
+coût total ≈ DNS + TCP + TLS + attente serveur (+ réseau/proxy)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Sur le chemin critique, on évite une résolution DNS à chaque requête : les IP sont résolues et renouvelées de façon contrôlée, le TTL est surveillé, et les clients réutilisent les connexions TCP/TLS. Les certificats, leur expiration, leur chaîne et les SAN sont supervisés ; les sessions vers la venue sont en mTLS. Un proxy ou un load balancer doit être inclus dans le budget de latence et ses timeouts documentés.</p>
+<p><strong>Erreur de débutant</strong> — Désactiver la vérification TLS « pour que ça marche », oublier le cache négatif/positif après un changement DNS, ou conclure « DNS cassé » alors que <code>curl</code> échoue au TCP ou au TLS. Un nom résolu vers une IP ne garantit pas que le port, le certificat et le serveur HTTP répondent.</p>
+<p><strong>À savoir expliquer</strong> — L'ordre de diagnostic DNS → TCP → TLS → HTTP, la différence entre NXDOMAIN, SERVFAIL et timeout, le rôle de SNI, SAN, ALPN et mTLS, et pourquoi HTTP/2 peut souffrir du HOL sur une perte. Expliquez aussi pourquoi le DNS et les handshakes coûtent de la latence en production.</p>
+</blockquote>
 <p>Le <strong>DNS</strong> est une base distribuée hiérarchique : les résolveurs récursifs interrogent les serveurs racine, les TLD et les serveurs faisant autorité, puis mettent en cache les réponses pendant leur <strong>TTL</strong>. Sur Linux, <code>/etc/resolv.conf</code>, <code>nsswitch.conf</code> et des résolveurs locaux (systemd-resolved, dnsmasq) déterminent l'ordre de résolution ; <code>ndots</code>, les domaines de recherche et les timeouts expliquent des résolutions lentes ou inattendues. Un cache DNS peut masquer un changement ou prolonger une panne : après une migration, le TTL compte autant que l'enregistrement.</p>
 <p><strong>TLS</strong> fournit confidentialité, intégrité et authentification du serveur via un certificat et une chaîne de confiance (CA racine, intermédiaires, nom, dates, usages). Le handshake négocie version, suites cryptographiques et clés de session ; <strong>mTLS</strong> ajoute l'authentification du client. Les erreurs classiques viennent d'une chaîne incomplète, d'un nom différent (SNI, SAN), d'une horloge décalée ou d'une révocation non vérifiée. TLS ne protège que le transport : il ne remplace pas l'autorisation applicative.</p>
 <p><strong>HTTP</strong> ajoute méthodes, en-têtes, statuts, corps, keep-alive, compression et versions (HTTP/1.1, HTTP/2, HTTP/3/QUIC). Un proxy ou un load balancer peut modifier les timeouts, la taille des en-têtes, le buffering et la réutilisation de connexions. Le diagnostic doit suivre l'ordre : résolution DNS, connectivité TCP, handshake TLS, requête HTTP, réponse et temps par étape. Le module montre comment utiliser <code>dig</code>, <code>curl</code>, <code>openssl</code> et les journaux pour localiser précisément la couche fautive.</p>
@@ -592,6 +685,68 @@ kill $SPID
 <li><strong>Scénario de panne</strong> : un client reçoit <code>curl: (6) Could not resolve host</code>. Vérifiez <code>resolv.conf</code>, <code>getent</code>, <code>dig</code> vers le résolveur, puis <code>dig</code> directement vers un serveur public. Si <code>dig</code> public fonctionne mais pas le résolveur local, suspectez DNS local/policy/conteneur ; si rien ne fonctionne, vérifiez route, pare-feu UDP/TCP 53 et le proxy. Rédigez la séquence de commandes qui prouve chaque hypothèse.</li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez distinguer un échec DNS, un échec TCP (port fermé/filtré), un échec TLS (chaîne/SAN/date) et un échec HTTP applicatif, avec une commande et une preuve pour chaque couche.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-6-et-des-commandes-de-diagnostic">Lecture pas à pas de l'atelier 6 et des commandes de diagnostic</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dig +short</code> / <code>getent ahosts</code></td>
+<td>Interroge le résolveur et suit l'ordre de <code>nsswitch.conf</code></td>
+<td>Une ou plusieurs adresses, ou un échec explicite</td>
+<td><code>dig</code> et <code>getent</code> peuvent utiliser des résolveurs ou caches différents</td>
+</tr>
+<tr>
+<td><code>ip route get &lt;ip&gt;</code></td>
+<td>Montre la route réellement choisie et l'interface de sortie</td>
+<td>Route cohérente avec l'IP résolue</td>
+<td>Une route absente ou via une interface <code>down</code> échoue avant TCP</td>
+</tr>
+<tr>
+<td><code>curl -v --connect-timeout 3</code></td>
+<td>Déroule la séquence DNS, TCP, TLS et HTTP</td>
+<td>Messages <code>Connected to</code>, <code>TLS handshake</code>, en-tête HTTP</td>
+<td>Un timeout global masque la phase fautive : lisez les lignes intermédiaires</td>
+</tr>
+<tr>
+<td><code>openssl req ... -addext SAN</code></td>
+<td>Crée un certificat auto-signé pour <code>lab.local</code></td>
+<td>Fichiers <code>lab.crt</code> et <code>lab.key</code></td>
+<td>Sans SAN correct, le client refuse même avec le bon CN</td>
+</tr>
+<tr>
+<td><code>openssl s_server</code> + <code>curl --resolve</code></td>
+<td>Sert TLS localement et force la résolution vers <code>127.0.0.1</code></td>
+<td><code>curl --cacert lab.crt</code> réussit ; sans <code>--cacert</code>, il refuse</td>
+<td>Tester sur <code>127.0.0.1</code> sans <code>--resolve</code> casse le nom vérifié</td>
+</tr>
+<tr>
+<td><code>curl -w 'dns=... tcp=... tls=... ttfb=...'</code></td>
+<td>Mesure le coût de chaque phase</td>
+<td>Les temps montrent quelle phase domine</td>
+<td>Un TTFB élevé peut venir du serveur ou d'un proxy, pas du réseau</td>
+</tr>
+<tr>
+<td>Scénario <code>Could not resolve host</code></td>
+<td>Compare <code>resolv.conf</code>, <code>getent</code>, <code>dig</code> local/public et la route</td>
+<td>Isole cache, résolveur, zone ou pare-feu 53</td>
+<td>Le nom peut être en cache négatif ou bloqué par une politique DNS</td>
+</tr>
+<tr>
+<td>Critère de réussite</td>
+<td>Produit une preuve par couche</td>
+<td>Commande + sortie distinguant DNS, TCP, TLS et HTTP</td>
+<td>Ne pas conclure « réseau » sans avoir éliminé les couches suivantes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans l'atelier, commencez par vérifier que l'horloge est correcte avant d'incriminer TLS : un certificat peut être refusé pour une date invalide. Pour un échec HTTP derrière proxy, vérifiez aussi les variables <code>HTTP_PROXY</code>/<code>HTTPS_PROXY</code> et les timeouts du proxy.</p>
 <h2 id="65-quiz">6.5 Quiz</h2>
 <ol>
 <li>Pourquoi <code>getent hosts</code> et <code>dig</code> peuvent-ils donner des résultats différents ?</li>
@@ -603,14 +758,14 @@ kill $SPID
 <details>
 <summary>Réponses</summary>
 
-<ol>
-<li><code>getent</code> suit <code>nsswitch.conf</code> (<code>/etc/hosts</code>, DNS, résolveur système) tandis que <code>dig</code> interroge directement un serveur DNS et ne consulte pas <code>/etc/hosts</code> par défaut ; leurs caches et options diffèrent.</li>
-<li><code>NXDOMAIN</code> est une réponse autoritaire indiquant que le nom n'existe pas ; <code>SERVFAIL</code> indique un échec de résolution (DNSSEC, upstream, boucle) ; un timeout signifie qu'aucune réponse n'est revenue dans le délai.</li>
-<li>Parce que le nom demandé n'est pas dans le <code>subjectAltName</code> du certificat. <code>CN</code> seul n'est plus suffisant pour les navigateurs modernes ; il faut un SAN <code>DNS:api.example.com</code>.</li>
-<li>SNI indique au serveur quel nom de site le client cherche à joindre avant de présenter le certificat ; ALPN négocie le protocole applicatif (<code>h2</code>, <code>http/1.1</code>, <code>h3</code>) pendant le handshake.</li>
-<li>Parce que HTTP/2 multiplexe sur une seule connexion TCP : une perte de paquet bloque la livraison de tous les flux (head-of-line TCP), alors que QUIC/HTTP/3 gère chaque flux indépendamment au-dessus d'UDP.</li>
-</ol>
+1. `getent` suit `nsswitch.conf` (`/etc/hosts`, DNS, résolveur système) tandis que `dig` interroge directement un serveur DNS et ne consulte pas `/etc/hosts` par défaut ; leurs caches et options diffèrent.
+2. `NXDOMAIN` est une réponse autoritaire indiquant que le nom n'existe pas ; `SERVFAIL` indique un échec de résolution (DNSSEC, upstream, boucle) ; un timeout signifie qu'aucune réponse n'est revenue dans le délai.
+3. Parce que le nom demandé n'est pas dans le `subjectAltName` du certificat. `CN` seul n'est plus suffisant pour les navigateurs modernes ; il faut un SAN `DNS:api.example.com`.
+4. SNI indique au serveur quel nom de site le client cherche à joindre avant de présenter le certificat ; ALPN négocie le protocole applicatif (`h2`, `http/1.1`, `h3`) pendant le handshake.
+5. Parce que HTTP/2 multiplexe sur une seule connexion TCP : une perte de paquet bloque la livraison de tous les flux (head-of-line TCP), alors que QUIC/HTTP/3 gère chaque flux indépendamment au-dessus d'UDP.
+
 </details>
+
 <blockquote>
 <p><strong>À retenir</strong></p>
 <ul>

@@ -278,6 +278,12 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"contenu_final={target.read_text(encoding='utf-8')} fichiers={files}")
 ```
 
+> **Erreur de débutant** : écrire `except Exception: pass` autour d'une étape métier, afficher la configuration complète dans un log (avec le jeton), lire `os.environ` dans chaque fonction, ou mélanger résultats et diagnostics sur `stdout`. Attrapez des exceptions précises, conservez la cause avec `raise ... from exc`, masquez les secrets avec `SecretStr`, validez la configuration une fois au démarrage et réservez `stderr` aux logs et erreurs.
+
+> **En production / DevOps** : documentez et testez les codes de sortie (`0` succès, `1` erreur applicative, `2` usage/configuration), écrivez des logs structurés avec identifiant de corrélation sur `stderr`, gérez `SIGTERM` et `BrokenPipeError` sans traceback effrayant, et utilisez une écriture atomique pour les fichiers de sortie. Une configuration invalide doit faire échouer le démarrage immédiatement, pas une requête sur dix.
+
+> **À savoir expliquer** : la règle de dépendance entre `entrypoints`, `application`, `domain` et `adapters`, la différence entre `raise ... from exc` et `from None`, pourquoi les résultats machine et les logs ne partagent pas le même flux, et pourquoi un secret ne doit jamais apparaître dans un `repr`, un log ou un message d'erreur.
+
 ## 6.4 Atelier — CLI configurée, erreurs et journalisation
 
 **Objectif** : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.

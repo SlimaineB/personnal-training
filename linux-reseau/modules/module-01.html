@@ -512,6 +512,70 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : savoir se déplacer en shell et utiliser <code>grep</code>, <code>less</code>, <code>ps</code> · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : savoir naviguer dans l'arborescence, lire une sortie de <code>ls -l</code>, créer un utilisateur et observer un service avec <code>systemctl status</code> dans une VM de test.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inode</td>
+<td>Métadonnées d'un fichier et pointeurs vers ses blocs ; l'inode ne contient pas le nom.</td>
+<td>Un lien physique supplémentaire ne prend presque pas d'espace, mais empêche la libération des blocs.</td>
+</tr>
+<tr>
+<td>Descripteur de fichier (<code>fd</code>)</td>
+<td>Entrée de la table du processus désignant un objet ouvert (fichier, socket, tube).</td>
+<td>Un fichier supprimé reste occupé tant qu'un <code>fd</code> le référence.</td>
+</tr>
+<tr>
+<td><code>umask</code></td>
+<td>Masque soustrait aux permissions demandées à la création.</td>
+<td>Il ne peut pas ajouter le bit <code>x</code> à un fichier ordinaire.</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>Permissions supplémentaires par utilisateur ou groupe, plafonnées par un masque.</td>
+<td>Le groupe propriétaire de base et les entrées nommées ne s'additionnent pas librement.</td>
+</tr>
+<tr>
+<td>Namespace de montage</td>
+<td>Vue privée de l'arbre des points de montage.</td>
+<td>Votre shell et un service isolé par <code>systemd</code> ne voient pas forcément le même chemin.</td>
+</tr>
+<tr>
+<td>Unité <code>systemd</code></td>
+<td>Objet déclaratif décrivant un service, son lancement, ses limites et son redémarrage.</td>
+<td><code>Restart=always</code> sans <code>RestartSec</code> peut créer une boucle agressive.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-nom-au-processus-qui-tient-le-fichier">Schéma : du nom au processus qui tient le fichier</h3>
+<pre><code class="language-text">nom de fichier + repertoire
+        |
+        v
+entree de repertoire (dentry) --&gt; inode --&gt; blocs de donnees
+                                      ^
+                                      |
+processus --&gt; table des fd --&gt; struct file --&gt; descripteur ouvert
+   fd 0/1/2 = stdin / stdout / stderr
+
+systemd --&gt; unite .service --&gt; cgroup --&gt; processus enfants
+</code></pre>
+<h3 id="lecture-pas-a-pas-observer-avant-de-modifier">Lecture pas à pas : observer avant de modifier</h3>
+<ol>
+<li>Comparez <code>stat /tmp/a</code>, <code>ls -li</code> et le compteur <code>Links</code> avant et après <code>ln /tmp/a /tmp/b</code> : les deux noms doivent afficher le même numéro d'inode.</li>
+<li>Supprimez un nom pendant qu'un processus garde le descripteur ouvert, puis cherchez le fichier avec <code>lsof +L1</code> : reliez le lien affiché au processus propriétaire.</li>
+<li>Tracez un chemin complet avec <code>namei -l /chemin/fichier</code> : lisez les droits de chaque répertoire parent avant d'accuser le fichier final.</li>
+<li>Interprétez <code>ps -eo pid,ppid,stat,wchan:24,comm</code> puis <code>/proc/&lt;pid&gt;/fd</code> : un état <code>D</code> signale une attente d'I/O, pas un processus tuable immédiatement.</li>
+<li>Pour un service, enchaînez <code>systemctl status</code>, <code>journalctl -u &lt;unite&gt; -n 50</code> et <code>systemctl show -p ExecMainStatus,Restart,RestartSec &lt;unite&gt;</code> avant de changer l'unité.</li>
+</ol>
+<p><strong>Point de contrôle</strong> : vous devez pouvoir expliquer pourquoi supprimer un nom ne libère pas toujours l'espace, pourquoi un répertoire sans <code>x</code> bloque un fichier pourtant lisible, et pourquoi un service voit parfois un autre chemin que votre shell.</p>
 <p>Un fichier n'est pas son nom : le nom est une entrée dans un répertoire qui pointe vers un <strong>inode</strong>, et l'inode contient les métadonnées, les permissions et les pointeurs vers les blocs de données. Un <strong>lien physique</strong> est un second nom vers le même inode ; un <strong>lien symbolique</strong> est un fichier qui contient un chemin, donc une indirection qui peut devenir pendante. Un processus ouvert possède des <strong>descripteurs de fichiers</strong> qui désignent des objets (fichier, socket, pipe) indépendamment du nom : supprimer un fichier encore ouvert libère l'inode seulement quand le dernier descripteur est fermé. Ces distinctions expliquent les énigmes classiques de disque plein, de fichiers « disparus » et de permissions.</p>
 <p>Les permissions POSIX combinent utilisateur, groupe et autres, avec des bits spéciaux (<code>setuid</code>, <code>setgid</code>, sticky). Les <strong>ACL</strong> ajoutent des permissions fines pour des utilisateurs ou groupes supplémentaires, et l'<strong>umask</strong> détermine les permissions par défaut des fichiers créés. Un processus hérite de l'identité et des descripteurs de son parent ; les <strong>signaux</strong> sont des notifications asynchrones, et les <strong>sessions</strong>/groupes de processus organisent le contrôle du terminal et des jobs.</p>
 <p><strong>systemd</strong> modélise les services comme des unités avec des dépendances, des redémarrages, des limites et des journaux. Comprendre le cycle de vie d'un service (unités, <code>ExecStart</code>, <code>Restart</code>, cgroup, <code>journal</code>) permet de diagnostiquer un service mort, un redémarrage en boucle ou un processus orphelin. Le module relie ces mécanismes aux commandes d'observation et aux pièges de permissions, de descripteurs et de signaux.</p>

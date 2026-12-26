@@ -550,6 +550,108 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-2 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 et 2, notions de développement web/API (entrée, sortie, requête, autorisation par objet), dépendances et gestionnaires de paquets (lockfile, scripts d'installation), Git et revue de code.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Source / sink / propagation</strong></td>
+<td>Entrée non fiable / opération dangereuse (SQL, commande, rendu) / chemin qui relie les deux</td>
+<td>Un scan qui suit mal les flux (taint) produit bruit ou faux négatifs</td>
+</tr>
+<tr>
+<td><strong>Validation aux frontières</strong></td>
+<td>Vérifier type, format, taille et autorisation à l'entrée du système</td>
+<td>Valider uniquement côté client ne protège rien</td>
+</tr>
+<tr>
+<td><strong>Paramétrage / requêtes préparées</strong></td>
+<td>Passer les données comme paramètres liés, jamais par concaténation</td>
+<td>Échapper à la main est fragile selon le contexte ; préférez les API sûres</td>
+</tr>
+<tr>
+<td><strong>Encodage par contexte</strong></td>
+<td>Échapper selon HTML, attribut, JS, URL, CSS</td>
+<td>Un même échappement ne convient pas à tous les contextes</td>
+</tr>
+<tr>
+<td><strong>BOLA / IDOR</strong></td>
+<td>Accès à un objet d'un autre utilisateur en changeant son identifiant</td>
+<td>La vérification doit porter sur la propriété de la ressource, pas sur le rôle seul</td>
+</tr>
+<tr>
+<td><strong>Fail closed</strong></td>
+<td>En cas d'erreur de contrôle, refuser l'accès</td>
+<td>Un <code>catch</code> qui laisse passer contourne l'authentification</td>
+</tr>
+<tr>
+<td><strong>SAST</strong></td>
+<td>Analyse statique du code source</td>
+<td>Voit mal les flux dynamiques, la configuration et les dépendances</td>
+</tr>
+<tr>
+<td><strong>SCA</strong></td>
+<td>Analyse des dépendances et de leurs vulnérabilités</td>
+<td>Ne détecte pas un <code>postinstall</code> malveillant ni une justification d'exception</td>
+</tr>
+<tr>
+<td><strong>DAST</strong></td>
+<td>Test dynamique de l'application en cours d'exécution</td>
+<td>Ne couvre que les chemins exposés et testés</td>
+</tr>
+<tr>
+<td><strong>Fuzzing</strong></td>
+<td>Génération d'entrées aléatoires/guidées pour trouver crashs et invariants</td>
+<td>Ne remplace pas le test de logique métier et d'autorisation</td>
+</tr>
+<tr>
+<td><strong>Secrets scanning</strong></td>
+<td>Détection de secrets dans code, historique et artefacts</td>
+<td>Une clé générée à l'exécution ou dans un log n'est pas vue</td>
+</tr>
+<tr>
+<td><strong>Dépendance directe / transitive</strong></td>
+<td>Paquet utilisé / paquet tiré par un autre</td>
+<td>Le risque vient souvent d'une transitive non verrouillée</td>
+</tr>
+<tr>
+<td><strong>Confusion de dépendances</strong></td>
+<td>Faire résoudre un nom interne vers un registre public malveillant</td>
+<td>Scope, registre privé et vérification du nom ne suffisent pas sans lockfile</td>
+</tr>
+<tr>
+<td><strong>Typosquatting / dependency confusion</strong></td>
+<td>Nom proche d'un paquet légitime / usurpation d'un nom interne</td>
+<td>Vérifiez le mainteneur, la provenance et l'âge du paquet</td>
+</tr>
+<tr>
+<td><strong>Lockfile / intégrité</strong></td>
+<td>Fige versions et empreintes des dépendances</td>
+<td>Sans lockfile ou sans vérification d'intégrité, le build n'est pas reproductible</td>
+</tr>
+<tr>
+<td><strong><code>postinstall</code> / scripts de build</strong></td>
+<td>Code exécuté pendant l'installation des dépendances</td>
+<td>C'est une exécution de code arbitraire dans le runner ou le développeur</td>
+</tr>
+<tr>
+<td><strong>Revue orientée sécurité</strong></td>
+<td>Lecture ciblée des flux de confiance, entrées, autorisations, secrets et erreurs</td>
+<td>Approuver sans contexte ou sans comprendre le flux laisse passer le risque</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : une application est un bâtiment avec plusieurs portes (entrées). Valider aux frontières, c'est contrôler les badges à chaque porte ; le paramétrage, c'est remettre un courrier au guichet sans le lire à travers le mur ; BOLA, c'est ouvrir le casier d'un autre avec son propre badge. SAST regarde les plans, DAST essaie les portes, le fuzzing secoue les poignées, SCA inspecte les matériaux fournis.</p>
+<p><strong>Lecture pas à pas d'une fonction exposée</strong> : 1) qui appelle et avec quelle identité ? 2) quelles données entrent et sont-elles validées ? 3) l'autorisation porte-t-elle sur cette ressource précise ? 4) où vont les données (sink) et sont-elles paramétrées/encodées ? 5) que voit-on en cas d'erreur ou de log ? 6) quelles dépendances sont exécutées ? 7) quel test prouve le refus ?</p>
+</blockquote>
 <p>Le code sécurisé repose sur des <strong>invariants</strong> plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le <strong>BOLA</strong> (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.</p>
 <p>Les outils ont des angles morts complémentaires. <strong>SAST</strong> analyse le code mais comprend mal les flux dynamiques et les configurations ; <strong>SCA</strong> trouve les dépendances vulnérables mais pas un <code>postinstall</code> malveillant ; <strong>DAST</strong> teste l'application en cours mais seulement les chemins exposés ; le <strong>fuzzing</strong> trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.</p>
 <p>La <strong>chaîne de dépendances</strong> est une surface d'exécution : lockfiles, scripts d'installation, confusion de dépendances, typosquatting, actions CI épinglées par digest, curation et délai d'adoption. Enfin, la revue de code et les assistants IA sont des outils, pas des autorités : ils peuvent suggérer du code vulnérable ou exposer des secrets. Le module apprend à conduire une revue orientée sécurité et à gérer les exceptions de façon traçable.</p>

@@ -547,6 +547,27 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 6 à 8 heures en prenant le temps de taper et modifier les exemples. <strong>Public</strong> : débutant en Python, avec l'habitude d'utiliser un terminal. <strong>Prérequis</strong> : savoir créer un dossier, lancer une commande et éditer un fichier texte. Aucune connaissance préalable de Python n'est nécessaire.</p>
 <p>Ce chapitre est volontairement autonome. Il ne remplace pas les modules avancés sur <code>uv</code>, le typage, Pydantic, les données ou l'asyncio, mais il donne les fondations nécessaires pour les lire sans sauter des lignes. Le fil rouge reste le même que dans le reste du cours : des commandes clients, des montants en centimes et des fichiers JSON à valider.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : savoir créer un dossier, ouvrir un terminal, se déplacer dans une arborescence, lancer une commande et éditer un fichier texte. Aucune connaissance préalable de Python n'est nécessaire ; si un mot ci-dessous n'est pas clair, revenez-y au fil de la lecture.</p>
+<ul>
+<li><strong>Interpréteur</strong> : programme qui lit votre fichier source Python et l'exécute (le plus souvent <code>python3</code>, l'interpréteur CPython). Vous n'avez pas d'étape de compilation séparée à lancer vous-même.</li>
+<li><strong>Script / REPL</strong> : un script est un fichier <code>.py</code> exécuté en entier ; le REPL est la session interactive obtenue en lançant <code>python3</code> sans fichier, où chaque expression est évaluée immédiatement. Le REPL sert à explorer, le fichier à conserver.</li>
+<li><strong>Expression / instruction / bloc</strong> : une expression produit une valeur (<code>2 + 3</code>, <code>"bonjour"</code>) ; une instruction est une ligne d'action (<code>x = 10</code>, <code>if</code>, <code>for</code>, <code>import</code>) ; un bloc est un ensemble d'instructions regroupé par l'indentation (quatre espaces par niveau). En Python, l'indentation fait partie de la syntaxe.</li>
+<li><strong>Variable / type</strong> : une variable est un nom qui pointe vers une valeur ; le type appartient à la valeur, pas au nom. Les types de base sont <code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>None</code>, puis les collections <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>.</li>
+<li><strong>Fonction / argument / retour</strong> : une fonction regroupe des instructions réutilisables ; les arguments sont les valeurs reçues, <code>return</code> renvoie un résultat. Une fonction sans <code>return</code> renvoie <code>None</code>.</li>
+<li><strong>Module / import</strong> : un module est un fichier <code>.py</code> (ou un paquet de fichiers) que l'on peut importer pour réutiliser ses fonctions et classes. <code>if __name__ == "__main__":</code> distingue l'exécution directe d'un script de son import.</li>
+<li><strong>Exception / traceback</strong> : une exception est une erreur signalée à l'exécution (<code>ValueError</code>, <code>TypeError</code>, <code>FileNotFoundError</code>) ; le traceback est la pile d'appels affichée quand elle n'est pas gérée. Lire le traceback de bas en haut permet de trouver la ligne fautive.</li>
+<li><strong>Environnement virtuel</strong> : dossier isolé contenant un interpréteur et ses paquets pour un projet, afin de ne pas modifier l'installation système.</li>
+<li><strong><code>None</code> / vérité booléenne</strong> : <code>None</code> représente l'absence de valeur ; en condition, <code>False</code>, <code>0</code>, <code>""</code>, <code>[]</code>, <code>{}</code> et <code>None</code> sont considérés faux, les autres valeurs vraies. Cette souplesse est pratique mais peut masquer une chaîne vide ou un zéro légitime.</li>
+<li><strong>Immutabilité / mutabilité</strong> : un entier, une chaîne ou un tuple ne peut pas être modifié sur place (on crée une nouvelle valeur) ; une liste, un dictionnaire ou un ensemble peut être muté. Cette distinction explique les copies et les erreurs de partage.</li>
+</ul>
+<p><strong>Méthode de lecture</strong> : pour chaque exemple, tapez-le ou copiez-le dans un fichier, exécutez-le, puis modifiez <strong>une seule chose</strong> à la fois (un nombre, un type, une condition) et prédisez le résultat avant de relancer. Les exercices du chapitre sont conçus pour être tapés, pas seulement lus. Quand une erreur apparaît, lisez la dernière ligne du traceback (le type et le message), puis remontez à la ligne du fichier concerné dans votre code. En cas de doute sur un type ou une valeur, <code>print(type(x), repr(x))</code> affiche les deux sans ambiguïté.</p>
+<pre><code class="language-text"> fichier .py ──▶ lecture ──▶ analyse/indentation ──▶ bytecode ──▶ exécution
+                                            │
+                                     erreur de syntaxe (SyntaxError)
+                                            │
+                                     valeurs et types ──▶ exception (TypeError, ValueError...)
+</code></pre>
 <h2 id="p1-comment-python-sexecute">P.1 Comment Python s'exécute</h2>
 <p>Python est un <strong>langage interprété</strong> : vous écrivez un fichier <code>.py</code>, puis un interpréteur (le plus souvent CPython, lancé par la commande <code>python3</code>) le lit, le compile en bytecode et exécute ce bytecode sur une machine virtuelle. Le bytecode n'est pas le code machine du processeur ; c'est un format intermédiaire que CPython interprète. Vous n'avez donc pas d'étape de compilation séparée comme en C ou en Rust, mais le code est tout de même analysé et compilé avant de tourner.</p>
 <p>Trois conséquences pratiques :</p>
@@ -953,6 +974,11 @@ print(ligne, ligne.total_cents)
 <li><strong>Code au niveau supérieur d'un module.</strong> Un import ne doit pas déclencher un traitement, un appel réseau ou une lecture de secret. Mettez l'effet dans une fonction et utilisez <code>if __name__ == "__main__":</code>.</li>
 <li><strong>Secrets dans le code.</strong> Ne mettez jamais un mot de passe ou une clé dans un fichier versionné ; utilisez une variable d'environnement ou un coffre, et ne journalisez pas les valeurs sensibles.</li>
 </ul>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : écrire <code>def ajouter(item, items=[])</code> puis s'étonner que les appels partagent la même liste, comparer des chaînes ou des entiers avec <code>is</code> au lieu de <code>==</code>, ou attraper <code>except Exception: pass</code> pour faire disparaître un traceback. Utilisez <code>None</code> puis créez la liste dans la fonction, réservez <code>is</code> à <code>None</code>/<code>True</code>/<code>False</code> et aux objets dont vous voulez tester l'identité, et laissez l'exception remonter ou traitez un type précis.</p>
+<p><strong>En production / DevOps</strong> : un script utile se comporte comme un outil : il a un point d'entrée <code>main()</code>, écrit les résultats sur <code>stdout</code> et les diagnostics sur <code>stderr</code>, retourne un code de sortie non nul en cas d'échec, valide les fichiers et le JSON à la frontière, et ne journalise jamais de secret. Utilisez <code>pathlib.Path</code> pour les chemins et des écritures atomiques (fichier temporaire puis remplacement) pour ne pas laisser de sortie tronquée.</p>
+<p><strong>À savoir expliquer</strong> : la différence entre identité (<code>is</code>) et égalité (<code>==</code>), pourquoi un défaut mutable est partagé entre les appels, comment lire un traceback de bas en haut, et pourquoi <code>if __name__ == "__main__":</code> permet à la fois d'exécuter un fichier et de l'importer dans un test.</p>
+</blockquote>
 <h2 id="p12-exercices-guides">P.12 Exercices guidés</h2>
 <p>Les exercices utilisent uniquement la bibliothèque standard. Tapez-les, exécutez-les, puis modifiez-les pour tester les cas limites.</p>
 <h3 id="exercice-1-total-par-client">Exercice 1 — Total par client</h3>

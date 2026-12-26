@@ -500,6 +500,102 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 5 · <strong>TP associé</strong> : TP 6.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 5, savoir calculer une moyenne et un percentile, lire un timestamp et convertir µs/ms. Les notions de charge ouverte et de coordinated omission sont définies ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick-to-trade</td>
+<td>Temps entre réception d'un tick et envoi d'un ordre</td>
+<td>Mesure le chemin de décision complet, pas l'exécution chez la venue</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>Temps entre réception du tick et accusé de l'ordre</td>
+<td>Inclut l'aller-retour réseau et l'attente de la venue</td>
+</tr>
+<tr>
+<td>Round-trip</td>
+<td>Temps entre envoi d'un ordre et réception de l'accusé/exécution</td>
+<td>Utile pour la session d'ordres, distinct du tick-to-trade</td>
+</tr>
+<tr>
+<td>Ingestion</td>
+<td>Temps entre arrivée réseau et disponibilité dans le système</td>
+<td>Localise le coût du kernel, du décodage et du carnet</td>
+</tr>
+<tr>
+<td>Domaine d'horloge</td>
+<td>Ensemble d'horloges synchronisées entre elles (même source/domaine PTP)</td>
+<td>Soustraire deux timestamps de domaines différents mesure un offset</td>
+</tr>
+<tr>
+<td>PTP / NTP</td>
+<td>Synchronisation fine (µs–ns) sur LAN / générale (ms)</td>
+<td>Conditionne la validité de toute latence de bout en bout</td>
+</tr>
+<tr>
+<td>Charge ouverte / fermée</td>
+<td>Émission à cadence imposée / attente de réponse avant la suivante</td>
+<td>La charge fermée sous-estime la latence quand le système ralentit</td>
+</tr>
+<tr>
+<td>Coordinated omission</td>
+<td>Omission des requêtes qui auraient dû partir pendant une pause</td>
+<td>Supprime artificiellement les pires latences du p99</td>
+</tr>
+<tr>
+<td>Warm-up</td>
+<td>Période de montée en charge avant mesure</td>
+<td>Évite de mesurer le démarrage des caches, JIT et connexions</td>
+</tr>
+<tr>
+<td>Histogramme / p50 / p99 / p999</td>
+<td>Distribution des latences et ses percentiles</td>
+<td>La moyenne cache les événements rares qui coûtent de l'argent</td>
+</tr>
+<tr>
+<td>SLI / SLO / budget d'erreur</td>
+<td>Indicateur / objectif / marge de dépassement tolérée</td>
+<td>Transforme un chiffre en alerte et en décision d'exploitation</td>
+</tr>
+<tr>
+<td>Saturation / file</td>
+<td>Système qui n'absorbe plus la charge / attente avant service</td>
+<td>Le p99 explose avant la moyenne quand la file s'allonge</td>
+</tr>
+<tr>
+<td>Little</td>
+<td><code>L = λ × W</code> : éléments en système = débit × temps moyen</td>
+<td>Vérifie la cohérence entre débit, concurrence et latence mesurée</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-decomposer-sans-melanger-les-horloges">Schéma : décomposer sans mélanger les horloges</h3>
+<pre><code class="language-text">venue t_v --(propagation)--&gt; NIC t_rx -&gt; kernel -&gt; app t_start
+                                                   |
+                                            décision + carnet + risk
+                                                   v
+                                             app t_send -&gt; NIC Tx -&gt; venue t_ack
+tick-to-trade = t_send - t_rx         (même domaine d'horloge requis)
+tick-to-ack   = t_ack  - t_rx         (venue incluse, autre domaine !)
+round-trip    = t_ack  - t_send
+ingestion     = t_start - t_rx        (kernel + décodage + file)
+
+chaque flèche peut contenir une file ; mesurez le p99 par étage, pas seulement le total
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les SLO sont définis par flux et par stratégie : un p99 tick-to-trade, un p99 tick-to-ack et un taux de dépassement avec fenêtre d'évaluation. Les métriques sont collectées en charge ouverte avec des timestamps d'émission planifiés et des histogrammes ; les alertes se déclenchent sur la consommation du budget d'erreur, pas sur un pic isolé. Toute comparaison entre deux machines exige de documenter le domaine d'horloge et la source de timestamp.</p>
+<p><strong>Erreur de débutant</strong> — Comparer le tick-to-trade d'une machine à l'ack d'une autre sans convertir les horloges, ne regarder que la moyenne, ou mesurer avec un client qui attend la réponse avant d'envoyer. Un p99 calculé sur un mélange de charges (ouverture, clôture, volatilité) ne représente aucun régime réel.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre tick-to-trade, tick-to-ack et round-trip, pourquoi un timestamp matériel et un timestamp applicatif ne se soustraient pas sans conversion, et comment une charge ouverte corrige le coordinated omission. Expliquez aussi comment un SLO et un budget d'erreur se traduisent en alerte.</p>
+</blockquote>
 <p>La <strong>latence tick-to-trade</strong> est le temps entre la réception d'un tick de marché et l'envoi de l'ordre. Elle se décompose en : réception, décodage, mise à jour du carnet, décision, contrôles de risque, sérialisation et envoi. Le <strong>round-trip</strong> ajoute l'aller-retour vers la venue et l'accusé. Le <strong>tick-to-ack</strong> inclut l'attente de l'accusé. Ces métriques ne sont pas interchangeables : un tick-to-trade de 50 µs avec un round-trip de 2 ms ne signifie pas que l'ordre est exécuté en 50 µs.</p>
 <p>Les <strong>horloges</strong> doivent être cohérentes. Utilisez PTP/NTP, un timestamp matériel à la réception et un timestamp applicatif au moment de la décision. Si les timestamps viennent de machines différentes, convertissez-les ou mesurez des segments séparés. Un timestamp de venue et un timestamp local ne sont pas dans le même domaine ; leur différence inclut l'offset d'horloge, pas seulement la latence.</p>
 <p>La <strong>mesure</strong> doit inclure les files et les attentes. Un générateur qui attend la réponse avant d'envoyer la suivante sous-estime la latence (charge fermée). Le <strong>coordinated omission</strong> se produit quand les événements qui auraient dû être émis pendant une pause ne sont pas comptés. Utilisez des timestamps d'émission planifiés, une charge ouverte et des histogrammes.</p>
@@ -848,6 +944,68 @@ print(
 <p>Un benchmark doit aussi mesurer le <strong>coût de l'outil</strong> : exécutez une campagne avec instrumentation complète et une campagne avec échantillonnage réduit ; l'écart indique la perturbation. Pour les tests réseau, méfiez-vous des offloads, de la segmentation, de la coalescence d'interruptions et de la virtualisation : le timestamp applicatif peut précéder ou suivre la réception réelle selon la pile. Le timestamp matériel du NIC ou d'une sonde externe est la référence pour les segments réseau.</p>
 <h3 id="incident-type-degradation-de-latence-en-pic-de-volatilite">Incident type — dégradation de latence en pic de volatilité</h3>
 <p>À 09:31:12, le p99 passe de 80 µs à 1,2 ms : débit ×2,5, file de 5 à 4 000 événements, un cœur à 99 %, drops NIC et offset PTP à 4 µs. Les ordres restent valides mais arrivent après le mouvement. Réponse : constat burn-rate, contrôle horloge/fraîcheur, identification du cœur saturé (décodage et allocations), mode dégradé borné (conflation ou réduction du périmètre), vérification du carnet et des gaps, alerte risk, puis collecte des histogrammes et post-mortem. Causes probables : rafale CPU, allocations, file non bornée, batching aval, perte multicast. Mitigation réversible et corrections structurelles : budget CPU par étage, structures sans allocation, files bornées avec politique de drop, alertes sur file et débit, tests de rafales et replay au runbook.</p>
+<h3 id="lecture-pas-a-pas-du-tp-6-et-des-percentiles">Lecture pas à pas du TP 6 et des percentiles</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Décomposition d'un événement</td>
+<td>Soustrait le timestamp de tick de chaque étape (ingestion, décision, envoi)</td>
+<td><code>E1=58 µs</code>, <code>E2=65 µs</code>, <code>E3=62 µs</code>, <code>E4=120 µs</code>, <code>E5=70 µs</code></td>
+<td>Soustraire deux horloges de domaines différents produit une latence négative</td>
+</tr>
+<tr>
+<td>Ingestion</td>
+<td>Mesure le temps entre réception NIC et disponibilité dans l'application</td>
+<td><code>ingestion_p50=15 µs</code></td>
+<td>Inclure ou exclure la file applicative sans le dire</td>
+</tr>
+<tr>
+<td>Tick-to-trade</td>
+<td>Additionne décision, risk et sérialisation jusqu'à l'envoi</td>
+<td><code>tick_to_trade_p50=65 µs</code>, <code>p99=120 µs</code></td>
+<td>Prendre la moyenne ou comparer des fenêtres de trafic différentes</td>
+</tr>
+<tr>
+<td>Tick-to-ack</td>
+<td>Ajoute l'aller-retour venue et l'attente de l'accusé</td>
+<td><code>tick_to_ack_p99=500 µs</code></td>
+<td>Le comparer directement au tick-to-trade : il contient un autre chemin</td>
+</tr>
+<tr>
+<td>Percentiles</td>
+<td>Trie les durées et calcule p50/p99</td>
+<td>Le p99 de E4 (<code>120 µs</code>) domine le p50</td>
+<td>Un percentile ne s'additionne pas entre étages ni entre machines</td>
+</tr>
+<tr>
+<td>Correction de queue</td>
+<td>Ajoute l'attente entre réception et début de traitement</td>
+<td>Latence corrigée supérieure à la latence de service</td>
+<td>Oublier le coordinated omission dans un générateur fermé</td>
+</tr>
+<tr>
+<td>Horodatage matériel / warm-up</td>
+<td>Vérifie le point de capture et la stabilité des premiers événements</td>
+<td>Mesure reproductible après montée en charge</td>
+<td>Mesurer le JIT, les caches froids ou une connexion en cours d'établissement</td>
+</tr>
+<tr>
+<td>Incident type</td>
+<td>Compare le p99 d'avant et pendant un pic de volatilité</td>
+<td>Dégradation corrélée au débit, aux files et au CPU</td>
+<td>Conclure à un problème réseau sans vérifier la queue applicative</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 6, présentez toujours les latences sous forme de distribution par flux et par régime de marché. Un <code>tick_to_ack_p99</code> de 500 µs n'est pas une anomalie du tick-to-trade : il mesure une autre grandeur. Si une latence devient négative, cherchez d'abord l'offset d'horloge, puis l'ordre des timestamps.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou événements enregistrés dans le désordre.</li>

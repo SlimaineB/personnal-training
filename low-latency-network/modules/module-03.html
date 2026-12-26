@@ -499,6 +499,84 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, TCP/IP · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2, savoir lire <code>ss -tin</code>, un en-tête TCP (ports, séquence, ACK, flags) et un débit en Gbit/s.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCP</td>
+<td>Flux fiable, ordonné, avec handshake, ACK et retransmission</td>
+<td>Convient aux ordres, mais une perte bloque les messages suivants</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>Datagramme sans connexion ni garantie</td>
+<td>Convient au market data multicast ; l'application gère pertes et séquence</td>
+</tr>
+<tr>
+<td><code>cwnd</code> / <code>rwnd</code></td>
+<td>Fenêtre de congestion (émetteur) / fenêtre de réception annoncée</td>
+<td>Débit ≈ <code>min(cwnd, rwnd) / RTT</code> ; un petit <code>rwnd</code> plafonne le lien</td>
+</tr>
+<tr>
+<td>BDP</td>
+<td><code>bande passante × RTT</code> : octets nécessaires « en vol »</td>
+<td>Dimensionne buffers et fenêtres ; sans window scaling, plafond à 65 535 octets</td>
+</tr>
+<tr>
+<td>Nagle / delayed ACK</td>
+<td>Regroupe les petits envois / retarde l'ACK</td>
+<td>Leur combinaison ajoute jusqu'à ~40 ms à un petit message</td>
+</tr>
+<tr>
+<td>Pacing / TSQ</td>
+<td>Espace les envois / borne les octets en attente dans qdisc+driver</td>
+<td>Réduit les rafales et la latence de queue</td>
+</tr>
+<tr>
+<td>Zerocopy</td>
+<td>Évite une copie user/kernel pour certains envois</td>
+<td>Utile pour les gros volumes, coûteux en gestion pour un ordre de 200 octets</td>
+</tr>
+<tr>
+<td>TSO / GSO / GRO / LRO</td>
+<td>Segmentation ou agrégation déléguée au matériel ou au logiciel</td>
+<td>Améliore le débit CPU mais peut retarder un petit paquet ou fausser une capture</td>
+</tr>
+<tr>
+<td><code>SO_TIMESTAMPING</code></td>
+<td>Horodatage kernel ou matériel d'un paquet</td>
+<td>Sans lui, on mesure le réveil et les copies, pas la ligne</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-etablissement-puis-donnees">Schéma : établissement puis données</h3>
+<pre><code class="language-text">client                                       serveur
+  | SYN  (seq=x) ----------------------------&gt; |
+  | &lt;--------------------------- SYN-ACK      |
+  | ACK  (seq=x+1) --------------------------&gt; |
+  |                                            |
+  | données (seq, len) ----------------------&gt; |  appliquées à une file
+  | &lt;--------------------------- ACK (cumul)   |
+  | perte détectée par 3 dup ACK ou timeout    |
+  | retransmission ---------------------------&gt; |  head-of-line si non reçue
+  |                                            |
+  | FIN --------------------------------------&gt; |
+  | &lt;--------------------------- ACK + FIN      |
+  | ACK -&gt; TIME_WAIT (2 x MSL)                 |
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Pour les ordres, on garde TCP mais on prépare les connexions à l'avance (pool maintenue), on active <code>TCP_NODELAY</code>, on borne les files applicatives et on surveille <code>retrans</code>, <code>unacked</code> et <code>rtt</code> par session. Pour le market data, UDP multicast est la norme : la détection de gap et la récupération par snapshot/replay sont des exigences de contrat, pas des options.</p>
+<p><strong>Erreur de débutant</strong> — Augmenter tous les buffers « pour la latence » sans mesurer : on crée du bufferbloat et on masque la congestion. À l'inverse, un buffer trop petit ferme <code>rwnd</code> et plafonne le débit.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi un BDP de 100 000 octets à 10 Gbit/s et 80 µs ne suffit pas avec une fenêtre TCP de 64 Ko, et pourquoi <code>TCP_NODELAY</code> ne remplace pas le dimensionnement du BDP.</p>
+</blockquote>
 <p>TCP garantit l'ordre et la fiabilité au prix de l'acquittement, de la retransmission, de la fenêtre et de la congestion. Pour un flux d'ordres, une retransmission peut coûter des millisecondes ; pour un flux de market data, une perte non détectée est pire qu'une perte détectée. UDP supprime la connexion et les acquittements, mais laisse à l'application la gestion des séquences, de la perte, de la duplication et de la sécurité. Le choix dépend du contrat : un ordre doit souvent être fiable et idempotent ; un flux de prix peut préférer l'UDP multicast avec récupération de gap.</p>
 <p>Le <strong>BDP</strong> (<em>Bandwidth-Delay Product</em>) est la quantité de données « en vol » pour remplir un lien : <code>BDP = bande passante × RTT</code>. Sur un lien 10 Gbit/s avec 80 µs de RTT, le BDP est de 100 000 octets. Un buffer trop petit limite le débit ; un buffer trop grand ajoute de la latence de queue et masque la congestion. Le buffer socket n'est qu'une partie du chemin : rings NIC, <code>net.core.rmem_max</code>, <code>tcp_rmem</code>, <code>tcp_wmem</code> et la fenêtre TCP doivent être cohérents.</p>
 <p><code>TCP_NODELAY</code> désactive l'algorithme de Nagle : les petits messages partent immédiatement, au prix d'un plus grand nombre de paquets. Pour un ordre ou un acquittement, c'est généralement souhaitable ; pour un flux bulk, Nagle peut améliorer l'efficacité. <code>TCP_QUICKACK</code> réduit l'attente d'acquittement, mais son effet est transitoire. <code>TCP_USER_TIMEOUT</code> borne le temps avant abandon d'une connexion bloquée ; <code>SO_KEEPALIVE</code> détecte une connexion morte mais avec des délais longs.</p>
@@ -760,6 +838,62 @@ for path in paths:
 <li>Pourquoi GRO/TSO peut-il fausser une mesure de latence applicative ? Comment le détecter ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>colo: bdp_bytes=100000 buffer_bytes=200000 paquets_en_vol=67</code>, <code>wan: bdp_bytes=3125000 buffer_bytes=6250000 paquets_en_vol=2084</code>. Ces valeurs sont des ordres de grandeur ; vérifiez la configuration réelle du kernel et de la NIC.</p>
+<h3 id="lecture-pas-a-pas-du-tp-3-et-des-reglages">Lecture pas à pas du TP 3 et des réglages</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bdp_bytes = débit × RTT</code></td>
+<td>Convertit Gbit/s et µs en octets en vol</td>
+<td>Colo : <code>100 000</code> octets ; WAN : <code>3 125 000</code> octets</td>
+<td>Vérifiez les unités (bits vs octets, µs vs s)</td>
+</tr>
+<tr>
+<td><code>buffer_bytes = 2 × BDP</code></td>
+<td>Marge pour absorber rafale et mesures</td>
+<td>Colo : <code>200 000</code> ; WAN : <code>6 250 000</code></td>
+<td>Un buffer partagé entre N flux divise la marge réelle</td>
+</tr>
+<tr>
+<td><code>packets = ceil(BDP / MTU)</code></td>
+<td>Estime les segments en vol</td>
+<td>Colo : <code>67</code> ; WAN : <code>2084</code></td>
+<td>Un MSS inférieur au MTU (options TCP) augmente le nombre réel</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>Lit <code>rwnd</code>, <code>cwnd</code>, <code>retrans</code>, <code>unacked</code>, <code>rtt</code></td>
+<td><code>cwnd</code> et <code>rwnd</code> compatibles avec le BDP</td>
+<td>Un seul instantané ne prouve pas une tendance</td>
+</tr>
+<tr>
+<td><code>ethtool -T eth0</code></td>
+<td>Vérifie les capacités de timestamping</td>
+<td><code>hardware-transmit</code>/<code>receive</code> présents</td>
+<td>Un timestamp logiciel n'est pas une mesure de ligne</td>
+</tr>
+<tr>
+<td><code>ethtool -K</code> / <code>ethtool -k</code></td>
+<td>Active ou relit TSO/GRO/GSO</td>
+<td>État relu après écriture</td>
+<td>Certains offloads sont <code>[fixed]</code> ou refusés</td>
+</tr>
+<tr>
+<td><code>nstat -az</code></td>
+<td>Compteurs TCP agrégés</td>
+<td><code>TcpRetransSegs</code> stable sous charge</td>
+<td>Un compteur cumulé ne dit rien sans delta</td>
+</tr>
+</tbody>
+</table></div>
+<p>En incident réel : un « lien rapide mais débit faible » se diagnostique d'abord avec <code>ss -tin</code> (fenêtres, <code>rtt</code>, <code>retrans</code>) puis <code>ethtool -S</code> et <code>tc -s qdisc</code>. Si le p99 se dégrade après augmentation d'un buffer, comparez la profondeur de file et le RTT sous charge avant d'accuser le réseau. Les options par socket (<code>TCP_NODELAY</code>, <code>TCP_USER_TIMEOUT</code>, <code>SO_BUSY_POLL</code>) se testent sur un flux représentatif, jamais sur la production pendant une session.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Débit plafonné malgré un lien rapide</strong> : buffer trop petit, fenêtre TCP, pertes, ou RTT sous-estimé.</li>

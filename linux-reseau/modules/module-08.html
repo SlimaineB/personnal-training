@@ -511,6 +511,97 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : modules 4, 5 et 6 · <strong>Atelier inclus</strong>.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 4, 5 et 6, connaître le handshake TCP, lire une adresse IP/un port et utiliser <code>tcpdump</code> ou <code>ping</code> de base ; les flags et anomalies TCP sont expliqués ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Point d'observation</td>
+<td>Interface, namespace, hook ou pont où la capture est prise</td>
+<td>Un paquet vu dans un namespace peut ne pas être le même que côté hôte</td>
+</tr>
+<tr>
+<td>Mode promiscuité</td>
+<td>La carte remonte aussi les trames qui ne lui sont pas destinées</td>
+<td>Utile sur un segment partagé, inutile dans un réseau commuté pour voir tout le trafic</td>
+</tr>
+<tr>
+<td>Filtre BPF</td>
+<td>Programme qui sélectionne les paquets avant copie</td>
+<td>Réduit le volume et le coût ; un filtre trop étroit peut cacher la cause</td>
+</tr>
+<tr>
+<td><code>snaplen</code></td>
+<td>Octets conservés par paquet</td>
+<td>96 octets suffisent pour les en-têtes, pas pour une charge utile complète</td>
+</tr>
+<tr>
+<td>Fichier pcap / rotation</td>
+<td>Fichier de capture / découpage et borne de taille</td>
+<td>Une capture illimitée remplit le disque et dégrade le système observé</td>
+</tr>
+<tr>
+<td>Horodatage de capture</td>
+<td>Horloge système ou matérielle associée au paquet</td>
+<td>Deux captures de sources différentes ne se comparent pas directement</td>
+</tr>
+<tr>
+<td>Flags TCP / SEQ / ACK</td>
+<td><code>SYN</code>, <code>ACK</code>, <code>FIN</code>, <code>RST</code>, numéros de séquence et d'acquittement</td>
+<td>Permettent de suivre handshake, perte, retransmission et fermeture</td>
+</tr>
+<tr>
+<td>Retransmission / dup ACK</td>
+<td>Réémission d'un segment / accusé répété du même numéro</td>
+<td>Signature possible d'une perte, mais aussi d'un réseau qui réordonne ou d'une capture incomplète</td>
+</tr>
+<tr>
+<td>Zero window</td>
+<td>Fenêtre de réception annoncée à zéro par le receiver</td>
+<td>L'émetteur attend que l'application consomme ses données</td>
+</tr>
+<tr>
+<td><code>RST</code></td>
+<td>Réinitialisation brusque d'une connexion</td>
+<td>Immédiat après <code>SYN</code> = port fermé (ou refus) ; son absence avec SYN répétés = filtrage/drop possible</td>
+</tr>
+<tr>
+<td>ICMP unreachable / fragmentation needed</td>
+<td>Message d'erreur réseau / MTU trop petit sur le chemin</td>
+<td>Un ICMP filtré crée un trou noir PMTU où les petits paquets passent et les gros bloquent</td>
+</tr>
+<tr>
+<td>Encapsulation / tunnel</td>
+<td>En-tête supplémentaire (VLAN, VXLAN, GRE) qui change ce que l'on voit</td>
+<td>Sur un bridge ou un tunnel, la capture montre une trame différente de l'original</td>
+</tr>
+<tr>
+<td>Preuve / chaîne de conservation</td>
+<td>Capture, compteurs, logs et métadonnées horodatées et protégés</td>
+<td>Une capture sans contexte ni accès contrôlé n'est pas une preuve exploitable</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-lire-une-panne-tcp-dans-la-capture">Schéma : lire une panne TCP dans la capture</h3>
+<pre><code class="language-text">port ouvert        : SYN -&gt; SYN-ACK -&gt; ACK -&gt; requête -&gt; réponse -&gt; FIN/RST
+port fermé         : SYN -&gt; RST (immédiat, aucun écouteur)
+port filtré (drop) : SYN -&gt; ... SYN -&gt; ... (aucune réponse ; timeouts)
+perte / congestion : réémissions, dup ACK, fenêtre réduite
+zero window        : fenêtre annoncée 0, l'émetteur attend le réveil applicatif
+MTU blackhole      : handshake et petits paquets OK ; gros paquets bloqués, ICMP absent
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Une capture est déclenchée pour une durée et un filtre bornés, sur l'interface et le namespace réellement traversés, avec <code>-s</code> maîtrisé et un stockage chiffré à accès restreint. On croise la capture avec <code>ss</code>, les compteurs NIC/kernel et les journaux applicatifs dans la même fenêtre temporelle. Les captures peuvent contenir des données sensibles ou réglementées : rétention et effacement sont définis à l'avance.</p>
+<p><strong>Erreur de débutant</strong> — Capturer tout sur toutes les interfaces sans borne, lire la charge utile sans regarder les flags, ou conclure à une perte réseau alors que la capture elle-même a droppé des paquets. Comparer deux captures avec des horloges différentes fabrique aussi de fausses latences.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi le point d'observation change ce que l'on voit, comment distinguer port fermé (<code>RST</code>), port filtré (silence) et application lente (zero window), et comment un MTU incohérent crée un trou noir. Expliquez aussi ce qu'un fichier pcap prouve — et ce qu'il ne prouve pas.</p>
+</blockquote>
 <p>Capturer des paquets, c'est choisir un <strong>point d'observation</strong> : quelle interface, quel namespace, quel hook, avec quel filtre et quel horodatage. Un paquet vu sur <code>eth0</code> côté hôte n'est pas forcément le même que celui vu dans le namespace du conteneur, et une capture sur un bridge ou un tunnel montre une encapsulation différente. La <strong>promiscuité</strong> permet de voir le trafic qui ne vous est pas destiné sur un segment, mais elle ne garantit pas de voir tout le trafic dans un réseau commuté ou encapsulé.</p>
 <p>Une capture est une chronologie de paquets, pas une explication. Il faut lire les couches : Ethernet, IP, TCP/UDP, DNS, TLS (sans déchiffrer le contenu), et reconnaître les symptômes (retransmissions, dup ACK, zero window, RST, ICMP unreachable, fragmentation, MTU). Les filtres de capture BPF réduisent le volume, mais un filtre trop étroit peut masquer la cause ; les fichiers <strong>pcap</strong> avec rotation et taille bornée évitent de remplir le disque, et les horodatages doivent être comparés avec la même base de temps.</p>
 <p>La capture se combine avec d'autres preuves : sockets (<code>ss</code>), conntrack, routes, voisinage, journaux applicatifs, traces et compteurs noyau. L'analyse doit respecter la confidentialité et le cadre légal : une capture peut contenir des données personnelles ou des secrets ; chiffrez-la, limitez sa rétention et contrôlez l'accès. Le module entraîne à formuler une hypothèse, capturer au bon endroit, lire la preuve et distinguer un problème réseau d'un problème applicatif.</p>
@@ -610,6 +701,74 @@ sudo tc qdisc del dev lo root 2&gt;/dev/null || true
 </li>
 </ol>
 <p><strong>Critères de réussite</strong> : vous savez capturer sans capturer tout, distinguer <code>RST</code> et <code>drop</code>, lire les flags TCP et les retransmissions, et produire une preuve reproductible plutôt qu'une intuition.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-8-et-des-captures">Lecture pas à pas de l'atelier 8 et des captures</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python3 -m http.server 8080</code></td>
+<td>Lance un serveur local pour générer un flux connu</td>
+<td>Serveur prêt avant le <code>curl</code></td>
+<td>Un port déjà occupé fait échouer le test sans que la capture le montre</td>
+</tr>
+<tr>
+<td><code>timeout 8 tcpdump -i lo -nn -tttt -s 96 -w /tmp/http.pcap 'tcp port 8080'</code></td>
+<td>Capture bornée en durée, sans DNS, avec timestamp et <code>snaplen</code> réduit</td>
+<td>Fichier pcap contenant uniquement le flux 8080</td>
+<td>Sans <code>timeout</code>/<code>-c</code>, la capture reste active ; un <code>snaplen</code> trop petit coupe la charge utile</td>
+</tr>
+<tr>
+<td><code>curl -w 'code=... total=...'</code></td>
+<td>Génère un échange HTTP et donne le code et la durée</td>
+<td><code>code=200</code>, temps total mesuré</td>
+<td>En cas de proxy, le flux observé sur <code>lo</code> peut ne pas être celui attendu</td>
+</tr>
+<tr>
+<td><code>tcpdump -r /tmp/http.pcap</code></td>
+<td>Relit la capture et montre les paquets horodatés</td>
+<td>Handshake SYN/SYN-ACK/ACK, requête, réponse, FIN/RST</td>
+<td>Le timestamp est celui de la capture, pas celui de l'application</td>
+</tr>
+<tr>
+<td><code>tshark ... -Y 'tcp.flags.syn == 1'</code></td>
+<td>Isole les paquets SYN pour repérer tentatives et réponses</td>
+<td>SYN sans SYN-ACK = filtrage/perte ; SYN puis RST = refus</td>
+<td>Tshark peut manquer si le filtre d'affichage est mal écrit</td>
+</tr>
+<tr>
+<td><code>ss -lntp 'sport = :9999'</code></td>
+<td>Vérifie qu'aucun service n'écoute sur le port test</td>
+<td>Aucune socket en écoute</td>
+<td><code>ss</code> montre l'état local, pas ce que le pare-feu distant laisse passer</td>
+</tr>
+<tr>
+<td><code>tc qdisc add ... netem loss 10%</code></td>
+<td>Injecte une perte contrôlée pour observer les retransmissions</td>
+<td>Augmentation des retransmissions et baisse du débit</td>
+<td>Appliquer <code>netem</code> sur la mauvaise interface ou oublier de le retirer</td>
+</tr>
+<tr>
+<td><code>ping -M do -s 1472</code> puis <code>1400</code></td>
+<td>Teste la fragmentation et la MTU du chemin</td>
+<td>Grand paquet échoue, petit passe → suspecter MTU/ICMP filtré</td>
+<td><code>ping</code> local ne teste pas la MTU d'un chemin distant</td>
+</tr>
+<tr>
+<td>Rapport final</td>
+<td>Relie symptôme, hypothèse, commande, preuve et action</td>
+<td>Conclusion reproductible avec le pcap et les compteurs</td>
+<td>Livrer une capture sans horodatage, filtre ni conclusion n'est pas une preuve</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans l'atelier, distinguez toujours une perte réelle d'une perte de capture : vérifiez si le buffer de capture a dropé, si le filtre est trop étroit et si le point d'observation voit bien les deux sens. Une capture réussie ne prouve que ce qui passe à cet endroit précis.</p>
 <h2 id="85-quiz">8.5 Quiz</h2>
 <ol>
 <li>Pourquoi le filtre BPF est-il préférable à un <code>grep</code> sur la sortie de <code>tcpdump</code> ?</li>

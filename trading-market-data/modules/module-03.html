@@ -500,6 +500,95 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 et 2 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2, savoir ce qu'est une séquence, un paquet UDP/TCP et une structure de dictionnaire ; les notions de snapshot, carnet et conflation sont introduites ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshot</td>
+<td>Photo complète du carnet à un instant et à une séquence donnés</td>
+<td>Point de départ pour reconstruire un état cohérent après gap ou démarrage</td>
+</tr>
+<tr>
+<td>Incrément</td>
+<td>Message décrivant un changement : ajout, modification, suppression, trade</td>
+<td>Appliqué dans l'ordre exact, il maintient le carnet à jour</td>
+</tr>
+<tr>
+<td>Numéro de séquence</td>
+<td>Compteur croissant des messages d'un flux</td>
+<td>Permet de détecter un gap, un doublon ou un désordre</td>
+</tr>
+<tr>
+<td>Gap de séquence</td>
+<td>Saut dans les numéros attendus</td>
+<td>Le carnet devient incomplet : ne pas décider sur cet état</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Rediffusion d'un flux ou d'un historique pour reconstruire l'état</td>
+<td>Sert à récupérer après incident et à tester la logique de manière déterministe</td>
+</tr>
+<tr>
+<td>Multicast / IGMP / PIM</td>
+<td>Diffusion à plusieurs abonnés / adhésion d'un hôte / construction de l'arbre</td>
+<td>Le market data est souvent multicast : perte et adhésion deviennent critiques</td>
+</tr>
+<tr>
+<td>MBP / MBO</td>
+<td>Carnet par niveaux de prix agrégés / par ordres individuels</td>
+<td>MBO donne plus de détail et de volume ; MBP agrège la profondeur</td>
+</tr>
+<tr>
+<td>Conflation</td>
+<td>Fusion de plusieurs mises à jour en un seul message agrégé</td>
+<td>Réduit le débit mais peut masquer des états intermédiaires</td>
+</tr>
+<tr>
+<td>Fraîcheur</td>
+<td>Âge d'une donnée par rapport à maintenant ou au moment de la décision</td>
+<td>Un carnet exact mais trop vieux n'est pas actionnable</td>
+</tr>
+<tr>
+<td>Carnet croisé</td>
+<td>Best bid supérieur ou égal au best ask</td>
+<td>Signale un état incohérent, un gap ou une erreur de traitement</td>
+</tr>
+<tr>
+<td>Arbitrage de sources</td>
+<td>Choix/validation entre plusieurs flux (A/B) du même marché</td>
+<td>Permet de détecter une source dégradée sans basculer aveuglément</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Procédure de récupération : snapshot + incréments ou replay</td>
+<td>Une recovery mal bornée peut bloquer le flux pendant une rafale</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-snapshot-increments-et-gap">Schéma : snapshot, incréments et gap</h3>
+<pre><code class="language-text">flux :  snapshot(seq=100) -- inc(101) -- inc(102) -- [103 manquant] -- inc(104)
+                                    |                    |
+                                    v                    v
+carnet :  état valide              état valide      GAP détecté
+                                                      |
+                                      +---------------+----------------+
+                                      |                                |
+                              bufferiser/demander un snapshot     marquer INCOMPLET
+                              puis appliquer &gt;= 104              (interdire la décision)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un moteur de carnet valide le flux avant d'appliquer chaque incrément : numéro attendu, version de schéma, prix en entiers, quantités positives, cohérence croisée. En cas de gap, il peut basculer sur une source B, demander un snapshot, ou marquer le symbole comme non tradable. Les snapshots et incréments sont journalisés avec leur séquence pour permettre un rejeu exact et une analyse post-incident.</p>
+<p><strong>Erreur de débutant</strong> — Appliquer les messages dès qu'ils arrivent même si la séquence a sauté, utiliser des flottants pour les prix, ou reconstruire le carnet uniquement à partir d'incréments sans snapshot initial. On obtient un carnetqui « a l'air » normal mais dont le meilleur prix est faux.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi snapshot et incréments vont ensemble, comment on détecte et récupère un gap, la différence entre MBP et MBO, l'effet de la conflation, et pourquoi un carnet croisé ou périmé doit bloquer la décision. Expliquez aussi le compromis multicast (scalabilité, perte) vs TCP (fiabilité, sessions).</p>
+</blockquote>
 <p>Le <strong>market data</strong> décrit l'état du marché : meilleures limites (best bid/ask), profondeur, trades, volumes, statuts de session, indices et données de référence. Les venues diffusent souvent un <strong>snapshot</strong> initial puis des <strong>incréments</strong> numérotés. L'abonné doit appliquer les incréments dans l'ordre, détecter les gaps et récupérer un snapshot si nécessaire. Un carnet reconstruit à partir d'un flux incomplet est un carnet faux, même si les messages reçus sont valides.</p>
 <p>Le <strong>multicast</strong> permet à un émetteur de servir de nombreux abonnés via un arbre de distribution. Il réduit la charge de l'émetteur mais complique la perte, la sécurité et l'observabilité. Les abonnés doivent gérer l'adhésion (IGMP/PIM), les gaps de séquence, la récupération et parfois l'arbitrage entre plusieurs sources. Le <strong>TCP</strong> simplifie la fiabilité et l'ordre, mais ajoute des sessions et de la latence ; le choix dépend de la venue et du contrat.</p>
 <p>Le <strong>carnet d'ordres</strong> contient des niveaux de prix avec des quantités. Les messages peuvent être des ajouts, modifications, suppressions, exécutions ou trades. Les prix doivent être représentés de façon exacte (entiers en ticks ou décimales), pas en flottants approximatifs. Les quantités et les identifiants doivent être validés. Un carnet peut être <strong>conflated</strong> (agrégé) ou <strong>full depth</strong> ; le niveau de détail dépend de l'usage.</p>
@@ -774,6 +863,62 @@ print(f&quot;niveaux_ask={sorted(levels['S'].items())}&quot;)
 print(f&quot;gap={gap} carnet_croise={crossed} etat={'INCOMPLET' if gap else 'OK'}&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : l'exécution partielle de <code>O2</code> réduit sa quantité restante sans supprimer l'ordre ; <code>O4</code> s'agrège au niveau <code>10 010</code> avec <code>O1</code>. Le trou <code>(14, 14)</code> est détecté avant <code>seq=15</code> ; le carnet est marqué incomplet et ne doit pas être utilisé, même si les niveaux affichés semblent plausibles. Si <code>best_bid &gt;= best_ask</code>, c'est une incohérence critique : elle peut venir d'un gap, d'un ordre croisé légitime (si la venue l'autorise) ou d'un bug d'application ; dans tous les cas, alertez et bloquez la décision.</p>
+<h3 id="lecture-pas-a-pas-du-tp-3-et-de-la-reconstruction-de-carnet">Lecture pas à pas du TP 3 et de la reconstruction de carnet</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialisation</td>
+<td>Applique le snapshot initial avec sa séquence de référence</td>
+<td>Carnet avec bids et asks triés</td>
+<td>Démarrer sur un incrément sans snapshot laisse un état incomplet</td>
+</tr>
+<tr>
+<td>Application des incréments</td>
+<td>Ajoute, modifie ou supprime un niveau à la séquence attendue</td>
+<td>Best bid <code>10010</code>, best ask <code>10050</code>, spread <code>40</code> cents</td>
+<td>Appliquer un incrément avant de vérifier la séquence ou utiliser des flottants</td>
+</tr>
+<tr>
+<td>Détection du gap</td>
+<td>Compare le numéro reçu au numéro attendu avant d'appliquer</td>
+<td><code>gap=(7, 7) etat=INCOMPLET</code></td>
+<td>Appliquer l'événement 8 malgré le gap rend le carnet faux</td>
+</tr>
+<tr>
+<td>Calcul des meilleures limites</td>
+<td>Prend le meilleur prix côté bid et côté ask</td>
+<td>Niveaux bid <code>[(10010, 150), (10000, 200)]</code>, ask <code>[(10050, 90)]</code></td>
+<td>Un carnet trié à l'envers ou un côté vide fait échouer le calcul</td>
+</tr>
+<tr>
+<td>Décision d'exploitation</td>
+<td>Interdit la décision sur un carnet incomplet</td>
+<td>Le TP doit signaler l'état incomplet</td>
+<td>Continuer à trader parce que le prix « semble » cohérent</td>
+</tr>
+<tr>
+<td>Complément MBO</td>
+<td>Applique les événements par ordre individuel, y compris exécution partielle</td>
+<td>Quantités restantes cohérentes, ordre supprimé à zéro</td>
+<td>Confondre MBP agrégé et MBO : un ordre annulé ne retire pas tout le niveau</td>
+</tr>
+<tr>
+<td>Cohérence</td>
+<td>Détecte croisement bid/ask, quantité négative, prix hors tick</td>
+<td>Anomalie signalée et carnet mis en quarantaine</td>
+<td>Corriger l'anomalie en modifiant le carnet sans corriger la source</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le TP 3 illustre la règle centrale du market data : <strong>un message valide n'est pas un état valide</strong>. Après un gap, bufferisez les messages suivants, demandez un snapshot ou changez de source, puis reprenez uniquement à la séquence couverte par le snapshot. Documentez la séquence du snapshot et la première séquence appliquée.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Carnet vide ou incohérent</strong> : snapshot manquant, séquence initiale incorrecte, side inversé ou prix mal parsé.</li>

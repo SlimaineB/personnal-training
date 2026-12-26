@@ -499,6 +499,106 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : projet final.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 9, savoir rédiger une procédure vérifiable et lire un tableau de bord ; les notions d'exploitation et d'incident sont définies ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Document versionné décrivant chemin critique, flux, budgets, dépendances et modes de panne</td>
+<td>Permet de challenger et de maintenir le système sans dépendre d'une personne</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td>Courte décision d'architecture avec contexte, options, choix et conséquences</td>
+<td>Garde la trace des arbitrages (bypass, colocation, PTP) et de leur date</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Procédure exploitable : prérequis, démarrage, diagnostic, bascule, rollback, escalade</td>
+<td>Transforme la connaissance en geste exécutable sous stress</td>
+</tr>
+<tr>
+<td>SLI / SLO / SLA</td>
+<td>Indicateur mesuré / objectif interne / engagement externe</td>
+<td>Un budget de latence sans SLI mesuré est une opinion</td>
+</tr>
+<tr>
+<td>Budget d'erreur</td>
+<td>Part d'indisponibilité ou de dépassement tolérée sur une période</td>
+<td>Arbitre la vitesse de changement et déclenche les gels de déploiement</td>
+</tr>
+<tr>
+<td>Burn rate</td>
+<td>Vitesse de consommation du budget d'erreur</td>
+<td>Alerte avant que le SLO soit durablement violé</td>
+</tr>
+<tr>
+<td>Sévérité / incident commander</td>
+<td>Niveau d'impact / personne qui coordonne la réponse</td>
+<td>Évite la panique et les actions contradictoires en salle de marché</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptée</td>
+<td>Fixe les attentes vis-à-vis de la redondance et des sauvegardes</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Revenir à l'état précédent / corriger en avançant</td>
+<td>Le rollback doit être testé ; le roll-forward suppose une migration maîtrisée</td>
+</tr>
+<tr>
+<td>Canary / shadow</td>
+<td>Déployer sur une petite fraction / recevoir le trafic sans agir</td>
+<td>Réduit le risque de changement sans mettre tout le chemin critique en danger</td>
+</tr>
+<tr>
+<td>Cutover / go-no-go</td>
+<td>Moment de bascule vers la nouvelle version / revue formelle d'autorisation</td>
+<td>Point irréversible : exige preuves, critères et responsable nommé</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Analyse sans blâme des causes, de la détection et des actions</td>
+<td>Améliore le système ; doit produire des actions datées et vérifiables</td>
+</tr>
+<tr>
+<td>TCO</td>
+<td>Coût total : matériel, baie, énergie, licences, réseau, exploitation</td>
+<td>Un gain de 2 µs peut coûter très cher en exploitation et en complexité</td>
+</tr>
+<tr>
+<td>Preuve d'acceptation</td>
+<td>Mesure ou test reproductible qui autorise la mise en production</td>
+<td>Un projet sans preuve de rollback n'est pas prêt pour la production</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-preuves-mise-en-production-et-incident">Schéma : preuves, mise en production et incident</h3>
+<pre><code class="language-text">conception -&gt; preuves (p99, drops, PTP, bascule, sécurité, rollback)
+      |                         |
+      +-------&gt; revue go/no-go -+--&gt; cutover/canary --&gt; exploitation
+                                                       |
+                                             alerte SLO / burn rate
+                                                       |
+                                             incident -&gt; diagnostic
+                                             -&gt; bascule/rollback/kill switch
+                                                       |
+                                                post-mortem -&gt; actions
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le runbook est un artefact testé : on organise des exercices de panne (perte de PTP, de NIC, de switch, d'un flux multicast, d'un risque), on chronomètre la détection et la décision, et on met à jour les commandes et les contacts. En salle de marché, la communication vers le desk et la direction fait partie de l'incident ; chaque action est horodatée dans une chronologie commune.</p>
+<p><strong>Erreur de débutant</strong> — Écrire un runbook une fois et ne jamais le relire, ou valider un go-live sur un seul p99 sans test de rollback ni de bascule. Un script « vert » ne remplace ni une revue humaine, ni une preuve de restauration.</p>
+<p><strong>À savoir expliquer</strong> — Comment un SLI alimente un SLO, ce que signifie brûler son budget d'erreur, pourquoi on distingue rollback et roll-forward, et ce que contient un dossier de conception exploitable. Expliquez aussi le rôle de l'incident commander, du RTO/RPO et du post-mortem sans blâme.</p>
+</blockquote>
 <p>Un projet de réseau à faible latence ne se termine pas avec un benchmark. Il se termine avec un <strong>système exploitable</strong> : une architecture documentée, des métriques, des alertes, des procédures de basculement, un plan de capacité, une revue de sécurité et une preuve de rollback. Le runbook est le contrat opérationnel : il doit permettre à une personne de garde de comprendre l'état du système, de diagnostiquer un incident et de revenir à un état sain sans improviser.</p>
 <p>Le <strong>dossier de conception</strong> décrit le chemin critique, les flux, les composants, les budgets, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les adresses/ports, les VLAN, les sessions, les horloges, les files, les cœurs, la NUMA, les limites et les procédures. Il doit être versionné avec le code et mis à jour à chaque changement.</p>
 <p>Le <strong>runbook</strong> contient au minimum : prérequis et vérifications avant démarrage, ordre de démarrage, vérifications de santé, métriques et seuils, diagnostic par symptôme, procédure de basculement, procédure de rollback, contacts et escalade, et un journal des changements. Les commandes doivent être copiables et testées ; les chemins et noms d'interface doivent être paramétrés, pas codés en dur dans la tête de l'opérateur.</p>
@@ -898,6 +998,68 @@ budget_journalier_autorise=50,000 consomme_par_incident_pct=160.0
 <h3 id="simulation-dincident-et-criteres-de-sortie">Simulation d'incident et critères de sortie</h3>
 <p>Une validation de runbook se fait par <strong>simulation</strong> : un binôme joue l'incident, un autre observe sans aider. Scénarios recommandés : perte du grandmaster PTP, saturation d'un cœur par les IRQ, rafale de market data avec drops, perte de session FIX, basculement de switch, disque de capture plein, secret expiré, et compromission suspectée d'un hôte. Pour chaque scénario, mesurez le temps de détection, le temps de qualification, le temps d'action, le temps de retour à la normale et le nombre d'étapes non documentées ou ambiguës. Le critère de sortie n'est pas « l'incident est résolu » mais « l'opérateur a trouvé la procédure, l'a exécutée sans improvisation dangereuse, a vérifié le résultat et a mis à jour le runbook ».</p>
 <p>Après la simulation, mettez à jour les fiches de décision, les seuils, les commandes et les contacts. Consignez les écarts entre la procédure et la réalité : ce sont les meilleurs indicateurs de fragilité. Si un scénario échoue, ne déployez pas la fonctionnalité concernée sans plan de compensation testé. La simulation doit être répétée après tout changement majeur de topologie, de version ou d'organisation d'astreinte.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-10-et-des-decisions">Lecture pas à pas de l'atelier 10 et des décisions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revue des livrables</td>
+<td>Vérifie la présence du dossier, des budgets, du runbook, des preuves et de l'ADR</td>
+<td>Un dossier complet et versionné</td>
+<td>Un document sans date, sans propriétaire ou sans schéma à jour</td>
+</tr>
+<tr>
+<td>Script d'acceptation</td>
+<td>Évalue les huit preuves (latence, drops, PTP, bascule, rollback, sécurité...)</td>
+<td>Huit <code>OK</code> et <code>verdict=PRET</code> sur le jeu fourni</td>
+<td>Un script vert ne remplace pas une revue humaine ni une preuve réelle</td>
+</tr>
+<tr>
+<td><code>burn_rate</code></td>
+<td>Compare la consommation du budget d'erreur au rythme attendu</td>
+<td>Burn rate &gt; 1 : dégradation plus vite que prévu</td>
+<td>Calculer sur une fenêtre trop courte ou sans tenir compte de la saisonnalité</td>
+</tr>
+<tr>
+<td>Budget restant / décision</td>
+<td>Projette la fin de période et décide de geler ou poursuivre</td>
+<td>Décision argumentée et horodatée</td>
+<td>Décider sans responsable ni critère de reprise</td>
+</tr>
+<tr>
+<td>Simulation d'incident</td>
+<td>Déroule alerte, diagnostic, bascule/rollback, communication</td>
+<td>Chronologie, décision, temps de rétablissement</td>
+<td>Improviser un chemin ou un ordre de commandes non testé</td>
+</tr>
+<tr>
+<td>Calcul du rollback</td>
+<td>Vérifie que le retour arrière tient dans le RTO et sans perte inacceptable</td>
+<td>Procédure et durée mesurées</td>
+<td>Rollback jamais exécuté ou dépendant d'un composant déployé par la nouvelle version</td>
+</tr>
+<tr>
+<td>Critères de sortie</td>
+<td>Définit ce qui autorise l'arrêt de l'incident</td>
+<td>Métriques revenues dans le SLO, files stables, données réconciliées</td>
+<td>Déclarer la fin dès que la métrique remonte, sans vérifier les données</td>
+</tr>
+<tr>
+<td>Go/no-go</td>
+<td>Synthèse des preuves et des risques résiduels</td>
+<td>Décision tracée avec conditions</td>
+<td>Lancer sur pression commerciale sans preuve de rollback</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'atelier final doit produire un dossier relisible dans six mois : schéma, flux, hypothèses, métriques, seuils, procédures et résultats. Pour chaque décision, demandez « quelle preuve nous ferait changer d'avis ? ». Si la réponse manque, l'ADR n'est pas terminé.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Runbook incomplet</strong> : simulez un incident avec une personne qui ne connaît pas le projet ; notez chaque blocage.</li>

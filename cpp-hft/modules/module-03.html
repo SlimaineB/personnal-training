@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -572,6 +588,7 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2 · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<p><strong>Prérequis et vocabulaire.</strong> Ce module suppose que vous savez lire du C++ moderne (<code>const</code>, références, templates simples) et que vous avez déjà compilé avec <code>-O2</code>/<code>-O3</code>. Vocabulaire : <em>optimisation</em> (transformation sémantiquement équivalente qui réduit cycles, taille ou bande passante), <em>inlining</em> (remplacement d'un appel par le corps de la fonction), <em>LTO</em> (<em>Link-Time Optimization</em>, optimisation entre unités de compilation), <em>PGO</em> (<em>Profile-Guided Optimization</em>, optimisation guidée par un profil d'exécution), <em>aliasing</em> (deux pointeurs qui désignent la même zone), <em>vectorisation</em> (traitement de plusieurs valeurs en une instruction SIMD), <em>SIMD</em> (<em>Single Instruction Multiple Data</em>), <em>désassemblage</em> (code assembleur lisible par l'humain), <em>UB</em> (comportement indéfini), <em>branche</em> (<code>if</code>, saut conditionnel) et <em>prédiction de branche</em> (mécanisme matériel qui devine le chemin). Le chapitre <strong>Lire du code C/C++</strong> fournit la lecture des types et opérateurs ; ici on apprend à lire le <strong>code machine</strong> et les décisions du compilateur.</p>
 <p>Optimiser en C/C++ consiste rarement à « remplacer <code>i++</code> par <code>++i</code> ». Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de l'amélioration de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel (ILP, SIMD). Le compilateur fait une grande partie du travail, mais seulement s'il peut prouver que les transformations sont légales : comportement indéfini, aliasing, exceptions, appels externes et effets de bord limitent son champ d'action.</p>
 <p>La <strong>loi d'Amdahl</strong> et le <strong>goulot d'étranglement</strong> rappellent qu'optimiser une fonction qui représente 2 % du temps ne change presque rien. On mesure d'abord le profil d'exécution et la latence de bout en bout, puis on optimise le chemin critique. En HFT, on privilégie aussi la <strong>latence de queue</strong> : une optimisation qui réduit la médiane mais augmente les défauts de page ou les contentions de verrou peut dégrader la queue.</p>
 <h2 id="31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</h2>
@@ -594,6 +611,9 @@ int main() {
     std::cout &lt;&lt; traiter(data, n) &lt;&lt; &quot;\n&quot;;
     return 0;
 }
+</code></pre>
+<p><strong>Lecture guidée.</strong> <code>__attribute__((noinline))</code> est une extension GCC/Clang qui interdit au compilateur d'intégrer <code>traiter</code> dans <code>main</code> : utile pour trouver la fonction dans le désassemblage, ou pour mesurer un appel réel. La signature <code>const std::int64_t* data, std::size_t n</code> reçoit un pointeur vers des données const et une taille ; le contrat implicite est que <code>data[0..n-1]</code> est lisible, ce que l'appelant doit garantir. La boucle <code>for (std::size_t i = 0; i &lt; n; ++i) total += data[i] * 3;</code> accumule une multiplication par 3 ; <code>-O3</code> peut la transformer en additions/décalages ou en instructions SIMD si les bornes et l'absence de débordement signé le permettent. Attention : ici <code>total</code> est signé et peut déborder si <code>n</code> et <code>data[i]</code> sont grands, ce qui serait un comportement indéfini ; pour un vérificateur strict, utilisez un entier non signé ou bornez les valeurs. Dans <code>main</code>, <code>constexpr std::size_t n = 1024;</code> est une constante de compilation, <code>std::int64_t data[n];</code> est un tableau de pile, la boucle l'initialise à <code>0..1023</code>. La somme vaut <code>3 * (1023 * 1024 / 2) = 1 571 328</code>. Le programme affiche ce nombre sans autre texte :</p>
+<pre><code class="language-text">1571328
 </code></pre>
 <p>Avec <code>-O3 -march=native</code>, la boucle peut être vectorisée en AVX2/AVX-512. Vérifiez avec <code>objdump -d -M intel build/app | grep -A20 '&lt;.*traiter'</code> ou sur Compiler Explorer. Pour un profil réaliste, compilez une version avec <code>-fprofile-generate</code>, exécutez une charge représentative, puis reconstruisez avec <code>-fprofile-use</code>.</p>
 <p><strong>Piège</strong> : ne mesurez jamais une optimisation sans vérifier que le compilateur n'a pas supprimé le travail. Un résultat non utilisé, une écriture dans une variable locale non lue, ou une boucle sans effet observable peut être éliminée. Utilisez <code>volatile</code> uniquement pour empêcher la disparition dans un benchmark, ou mieux, imprimez/accumulez un résultat et comparez-le.</p>
@@ -626,6 +646,10 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée.</strong> <code>filtrer_branche</code> parcourt le vecteur par valeur (<code>auto v</code> copie un <code>uint32_t</code> de 4 octets) et additionne seulement les éléments <code>&gt; 100</code>. La branche <code>if (v &gt; 100)</code> est bien prédite si la distribution est régulière, mal prédite si elle est aléatoire. <code>filtrer_sans_branche</code> calcule <code>-(v &gt; 100)</code> : le booléen est converti en <code>0</code> ou <code>1</code>, puis son opposé en <code>0</code> ou <code>0xFFFFFFFF</code> (complément à deux sur 32 bits non signés). <code>v &amp; masque</code> donne <code>v</code> si la condition est vraie, <code>0</code> sinon ; <code>total += ...</code> additionne sans saut conditionnel. Le second code fait toujours le travail de masquage mais évite un saut mal prédit. Sur <code>{50, 150, 20, 300, 80}</code>, les deux versions sélectionnent <code>150 + 300 = 450</code>. L'affichage est :</p>
+<pre><code class="language-text">450 450
+</code></pre>
+<p>La conversion <code>static_cast&lt;std::uint32_t&gt;(-(v &gt; 100))</code> repose sur la conversion d'un <code>bool</code> en entier puis sur l'arithmétique non signée modulo <code>2^32</code> : c'est défini pour <code>uint32_t</code>, mais reste subtil à lire. Écrivez une petite fonction nommée (<code>masque_si_vrai</code>) ou commentez l'invariant si ce motif apparaît dans du code de production.</p>
 <p>Le code sans branche n'est pas toujours plus rapide : il calcule toujours les deux côtés et peut être moins lisible. Mesurez sur des distributions représentatives. Utilisez <code>__builtin_expect</code> uniquement après avoir observé un profil, et vérifiez que le prédicteur matériel ne fait pas déjà mieux. Pour les hot paths, <code>[[likely]]</code>/<code>[[unlikely]]</code> (C++20) documente l'intention mais reste un indice.</p>
 <h2 id="33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</h2>
 <p>Un appel virtuel ajoute un chargement de vtable, une branche indirecte et empêche souvent l'inlining. Sur un chemin critique, préférez :</p>
@@ -657,6 +681,10 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée.</strong> <code>PolitiqueA</code> et <code>PolitiqueB</code> sont deux types sans relation d'héritage qui exposent la même méthode <code>calcul</code>. <code>template &lt;typename Politique&gt; std::int64_t appliquer(const Politique&amp; p, std::int64_t x)</code> accepte n'importe quel type fournissant <code>calcul</code> : <code>T</code> est déduit à l'appel (<code>PolitiqueA</code> ou <code>PolitiqueB</code>), et le compilateur génère deux fonctions distinctes. Dans chacune, <code>p.calcul(x)</code> est un appel <strong>direct</strong> que le compilateur peut intégrer (inliner), sans vtable ni branche indirecte. <code>PolitiqueA::calcul(10)</code> rend <code>20</code> ; <code>PolitiqueB::calcul(10)</code> rend <code>3 * 10 + 1 = 31</code>. L'affichage est :</p>
+<pre><code class="language-text">20 31
+</code></pre>
+<p>Si vous ajoutiez une troisième politique utilisée dans un même binaire, vous auriez trois copies du code de <code>appliquer</code> ; si les types ne sont connus qu'à l'exécution, un <code>std::variant&lt;PolitiqueA, PolitiqueB&gt;</code> avec <code>std::visit</code> ou une vtable reste nécessaire. Le dispatch statique est donc un choix de conception : il échange de la flexibilité à l'exécution contre du code généré et un choix fait à la compilation. En HFT, les politiques (codec, stratégie, allocateur) sont souvent choisies au démarrage ou à la compilation, ce qui rend le template pertinent ; mesurez la taille du binaire (<code>size build/app</code>) avant de généraliser.</p>
 <p>Le dispatch statique supprime l'indirection mais augmente le nombre d'instanciations. Vérifiez la taille du binaire et le temps de compilation ; pour un composant configurable au démarrage (stratégie, codec), une seule indirection hors boucle ou un <code>switch</code> par message peut suffire.</p>
 <h2 id="34-simd-et-vectorisation">3.4 SIMD et vectorisation</h2>
 <p>Le SIMD traite plusieurs données en une instruction (SSE, AVX2, AVX-512, NEON). Le compilateur auto-vectorise les boucles simples quand il peut prouver l'absence d'aliasing et de dépendances. Vous pouvez aider avec <code>std::assume_aligned</code>, <code>restrict</code> (C) / <code>__restrict</code> (extension), des boucles à bornes connues et des types contigus.</p>
@@ -678,6 +706,10 @@ int main() {
     std::cout &lt;&lt; out.back() &lt;&lt; &quot;\n&quot;;
     return 0;
 }
+</code></pre>
+<p><strong>Lecture guidée.</strong> <code>std::int32_t* __restrict out</code> et <code>const std::int32_t* __restrict in</code> promettent au compilateur que les zones pointées ne se recouvrent pas ; sans cette promesse, écrire <code>out[i]</code> pourrait modifier <code>in[i+1]</code> et interdire la vectorisation. La boucle <code>for (std::size_t i = 0; i &lt; n; ++i) out[i] = in[i] * facteur;</code> est un motif simple, sans dépendance entre itérations. Dans <code>main</code>, <code>std::vector&lt;std::int32_t&gt; in(1024, 7), out(1024);</code> crée deux vecteurs de 1024 entiers (taille fixée au démarrage, hors hot path), <code>in</code> rempli de <code>7</code>, <code>out</code> de zéros. L'appel <code>multiplier(out.data(), in.data(), in.size(), 3);</code> passe les pointeurs bruts et la taille ; <code>out.back()</code> vaut <code>21</code>. Compilé avec <code>-O3 -march=x86-64-v3</code>, la boucle peut devenir des instructions AVX2 ; sans options, elle reste scalaire mais le résultat est identique.</p>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">21
 </code></pre>
 <p>Avec <code>-O3 -march=x86-64-v3</code>, cette boucle peut utiliser AVX2. Pour écrire des intrinsics explicites, isolez-les derrière une fonction et une détection de support (<code>__builtin_cpu_supports("avx2")</code>) ou une compilation séparée par architecture. N'utilisez AVX-512 que si vous avez vérifié la fréquence, le downclocking et la disponibilité sur votre parc.</p>
 <pre><code class="language-cpp">#include &lt;immintrin.h&gt;
@@ -711,6 +743,9 @@ int main() {
     std::cout &lt;&lt; somme_avx2(data, 16) &lt;&lt; &quot;\n&quot;;
     return 0;
 }
+</code></pre>
+<p><strong>Lecture guidée du bloc AVX2.</strong> <code>#include &lt;immintrin.h&gt;</code> apporte les intrinsics x86 (et les types <code>__m256i</code>). <code>__attribute__((target("avx2")))</code> autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans <code>-mavx2</code> ; c'est la contrepartie de ne pas supprimer le <code>#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction</code>target("avx2")<code>doit être appelée seulement après vérification</code>__builtin_cpu_supports("avx2")<code>, sinon</code>SIGILL<code>sur un CPU plus ancien.</code>_mm256_setzero_si256()<code>crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (</code>i += 8<code>), charge 8 entiers non alignés avec</code>_mm256_loadu_si256<code>(le</code>u<code>signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans</code>acc<code>avec</code>_mm256_add_epi32<code>.</code>alignas(32) std::int32_t tmp[8];<code>garantit l'alignement nécessaire au store</code>_mm256_store_si256<code>; sans</code>alignas(32)<code>, le store aligné serait un comportement indéfini. La boucle finale</code>for (; i &lt; n; ++i)<code>traite les éléments restants (queue), indispensable si</code>n<code>n'est pas multiple de 8. Pour</code>data[i] = i<code>sur 16 éléments, la somme vaut</code>0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :</p>
+<pre><code class="language-text">120
 </code></pre>
 <p>La fonction utilise <code>target("avx2")</code> et un fallback si la macro n'est pas définie ; en pratique, compilez avec <code>-mavx2</code> pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (<code>loadu</code> accepte les accès non alignés, <code>load_si256</code> exige 32 octets).</p>
 <h2 id="35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</h2>

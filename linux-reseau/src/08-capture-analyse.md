@@ -175,6 +175,22 @@ sudo tc qdisc del dev lo root 2>/dev/null || true
 
 **Critères de réussite** : vous savez capturer sans capturer tout, distinguer `RST` et `drop`, lire les flags TCP et les retransmissions, et produire une preuve reproductible plutôt qu'une intuition.
 
+### Lecture pas à pas de l'atelier 8 et des captures
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `python3 -m http.server 8080` | Lance un serveur local pour générer un flux connu | Serveur prêt avant le `curl` | Un port déjà occupé fait échouer le test sans que la capture le montre |
+| `timeout 8 tcpdump -i lo -nn -tttt -s 96 -w /tmp/http.pcap 'tcp port 8080'` | Capture bornée en durée, sans DNS, avec timestamp et `snaplen` réduit | Fichier pcap contenant uniquement le flux 8080 | Sans `timeout`/`-c`, la capture reste active ; un `snaplen` trop petit coupe la charge utile |
+| `curl -w 'code=... total=...'` | Génère un échange HTTP et donne le code et la durée | `code=200`, temps total mesuré | En cas de proxy, le flux observé sur `lo` peut ne pas être celui attendu |
+| `tcpdump -r /tmp/http.pcap` | Relit la capture et montre les paquets horodatés | Handshake SYN/SYN-ACK/ACK, requête, réponse, FIN/RST | Le timestamp est celui de la capture, pas celui de l'application |
+| `tshark ... -Y 'tcp.flags.syn == 1'` | Isole les paquets SYN pour repérer tentatives et réponses | SYN sans SYN-ACK = filtrage/perte ; SYN puis RST = refus | Tshark peut manquer si le filtre d'affichage est mal écrit |
+| `ss -lntp 'sport = :9999'` | Vérifie qu'aucun service n'écoute sur le port test | Aucune socket en écoute | `ss` montre l'état local, pas ce que le pare-feu distant laisse passer |
+| `tc qdisc add ... netem loss 10%` | Injecte une perte contrôlée pour observer les retransmissions | Augmentation des retransmissions et baisse du débit | Appliquer `netem` sur la mauvaise interface ou oublier de le retirer |
+| `ping -M do -s 1472` puis `1400` | Teste la fragmentation et la MTU du chemin | Grand paquet échoue, petit passe → suspecter MTU/ICMP filtré | `ping` local ne teste pas la MTU d'un chemin distant |
+| Rapport final | Relie symptôme, hypothèse, commande, preuve et action | Conclusion reproductible avec le pcap et les compteurs | Livrer une capture sans horodatage, filtre ni conclusion n'est pas une preuve |
+
+Dans l'atelier, distinguez toujours une perte réelle d'une perte de capture : vérifiez si le buffer de capture a dropé, si le filtre est trop étroit et si le point d'observation voit bien les deux sens. Une capture réussie ne prouve que ce qui passe à cet endroit précis.
+
 ## 8.5 Quiz
 
 1. Pourquoi le filtre BPF est-il préférable à un `grep` sur la sortie de `tcpdump` ?

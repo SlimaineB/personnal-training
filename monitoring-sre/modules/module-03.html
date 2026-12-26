@@ -521,10 +521,122 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, réseau, fichiers YAML · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2 (types de métriques, PromQL), savoir lire un YAML et comprendre ce qu'est un conteneur, une adresse IP et un port.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège associé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pull / push</strong></td>
+<td>Le serveur va lire <code>/metrics</code> / le client envoie vers une passerelle</td>
+<td>Push = responsabilité de livraison et de cardinalité côté client</td>
+</tr>
+<tr>
+<td><strong>Scrape</strong></td>
+<td>Requête HTTP périodique d'une cible par Prometheus</td>
+<td><code>scrape_timeout</code> doit être &lt; <code>scrape_interval</code></td>
+</tr>
+<tr>
+<td><strong>Exporter</strong></td>
+<td>Composant qui expose des métriques d'un système tiers</td>
+<td>Un exporter lent fait échouer le scrape et crée des trous</td>
+</tr>
+<tr>
+<td><strong>Service discovery</strong></td>
+<td>Découverte dynamique des cibles (Kubernetes, DNS, fichiers)</td>
+<td>Labels <code>__meta_*</code> temporaires à transformer</td>
+</tr>
+<tr>
+<td><strong>Relabeling</strong></td>
+<td>Réécriture/sélection des labels avant le scrape (<code>relabel_configs</code>)</td>
+<td><code>__address__</code>, <code>__metrics_path__</code> sont spéciaux</td>
+</tr>
+<tr>
+<td><strong>Metric relabeling</strong></td>
+<td>Filtrage après scrape (<code>metric_relabel_configs</code>)</td>
+<td>Paie déjà réseau, parsing et <code>sample_limit</code></td>
+</tr>
+<tr>
+<td><strong>Pushgateway</strong></td>
+<td>Stocke la dernière valeur poussée par un job batch</td>
+<td>Ne convient pas à un service permanent ; valeurs périmées</td>
+</tr>
+<tr>
+<td><strong>WAL</strong></td>
+<td>Journal d'écriture anticipée des échantillons récents</td>
+<td>Rejoué au redémarrage ; disque lent = démarrage lent</td>
+</tr>
+<tr>
+<td><strong>Bloc TSDB</strong></td>
+<td>Bloc immuable de 2 h compacté ensuite</td>
+<td>La rétention et le compactage pilotent l'espace disque</td>
+</tr>
+<tr>
+<td><strong>Remote write</strong></td>
+<td>Envoi des échantillons vers un stockage long terme</td>
+<td>File locale, retries et perte possible à surveiller</td>
+</tr>
+<tr>
+<td><strong>Déduplication</strong></td>
+<td>Fusion de deux copies d'une même série (<code>replica</code>)</td>
+<td>Se fait souvent à la requête ou chez Mimir/Thanos</td>
+</tr>
+<tr>
+<td><strong>Downsampling</strong></td>
+<td>Agrégats moins fins pour l'historique long</td>
+<td>Perd la résolution fine ancienne</td>
+</tr>
+<tr>
+<td><strong>Collecteur OTel</strong></td>
+<td>Pipeline <code>receivers → processors → exporters</code></td>
+<td><code>memory_limiter</code> avant les processeurs coûteux</td>
+</tr>
+<tr>
+<td><strong>Agent / passerelle</strong></td>
+<td>Collecteur par nœud / collecteur central mutualisé</td>
+<td>La passerelle peut devenir un point unique de panne</td>
+</tr>
+<tr>
+<td><strong>Séries actives</strong></td>
+<td>Séries ayant reçu un échantillon récemment</td>
+<td>Unités de base du calcul de mémoire et de disque</td>
+</tr>
+<tr>
+<td><strong>Budget de latence</strong></td>
+<td>Somme scrape + évaluation + <code>for</code> + <code>group_wait</code></td>
+<td>À additionner avant de promettre un délai de page</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Comparaison pull / push</strong> :</p>
+<pre><code class="language-text">PULL (Prometheus scrape)                 PUSH (passerelle / OTLP / Pushgateway)
+  Prometheus ──HTTP GET /metrics──► cible   application ──envoi──► passerelle ──► stockage
+  + rythme et timeout maîtrisés             + fonctionne pour batch/NAT/egress-only
+  + `up == 0` détecte la cible absente      + événements et données hors réseau
+  + débogage simple (curl endpoint)         - authenticité, débit, idempotence à gérer
+  - cible doit être joignable                - pas de `up` naturel ; file et doublons
+</code></pre>
 <p>Une plateforme d'observabilité est une <strong>chaîne de traitement</strong> : les sources produisent des signaux, des agents ou des exportateurs les exposent, des collecteurs les récupèrent ou les reçoivent, des processeurs les filtrent, les enrichissent ou les échantillonnent, un stockage les conserve, un moteur de requête les interroge, et des consommateurs (dashboards, alertes, API) les utilisent. Chaque étage a un coût, une latence et un mode de panne. Un collecteur saturé peut perdre des données sans que l'application soit en panne ; un stockage plein peut bloquer les écritures ; une requête trop large peut faire tomber le serveur de métriques au pire moment.</p>
 <p>Le choix <strong>pull</strong> ou <strong>push</strong> est structurant. En pull, le serveur Prometheus découvre les cibles et vient lire leur endpoint <code>/metrics</code> ; il contrôle le rythme, détecte naturellement les cibles absentes (<code>up == 0</code>) et simplifie le débogage. En push, l'application ou un agent envoie ses données vers une passerelle ; c'est nécessaire pour les jobs batch, les réseaux sortants uniquement, les environnements où les cibles ne sont pas joignables, ou les données d'événements. Le push transfère la responsabilité de la livraison et du contrôle de cardinalité au client : il faut prévoir authentification, limite de débit, files d'attente et idempotence.</p>
 <p>Un stockage de métriques n'est pas une base relationnelle. Prometheus stocke des séries temporelles dans des <strong>blocs</strong> immuables, avec un <strong>WAL</strong> pour les écritures récentes, puis compacte et nettoie selon la rétention. Les moteurs de longue durée (Thanos, Grafana Mimir, VictoriaMetrics) ajoutent l'object storage, la déduplication, le sharding ou la compression. Le <strong>dimensionnement</strong> se fait toujours à partir du nombre de séries actives, de la fréquence d'échantillonnage, de la rétention et des requêtes, pas seulement du nombre de machines.</p>
 <p>La chaîne de collecte a un <strong>budget de latence</strong> qu'il faut savoir additionner. Une panne survenue à <code>t</code> n'est visible dans Prometheus qu'après le prochain scrape (jusqu'à 15 s), n'est évaluée par une règle d'alerte qu'à l'intervalle du groupe (30 s), puis doit rester active pendant <code>for</code> (2 min) avant qu'Alertmanager ne groupe et n'envoie la notification (<code>group_wait</code> 30 s) : le pire cas dépasse 3 minutes. On choisit donc où gagner ce temps : <code>for</code> court sur un signal peu bruité, règle plus fréquente pour les signaux critiques, <code>group_wait</code> plus bas pour les pages.</p>
+<pre><code class="language-text">Cibles (pods, hôtes, batch, sondes)
+   │  pull : scrape /metrics                │ push : OTLP / remote write
+   ▼                                         ▼
+Prometheus local ── remote write ──► file + object storage (Mimir/Thanos/VM)
+   │  WAL, head block, blocs 2 h             │  déduplication, downsampling, rétention
+   ├──► règles d'alerte ──► Alertmanager     └──► requêtes globales multi-clusters
+   └──► Grafana / API
+
+Agents OTel (par nœud) ──► passerelle OTel ──► backends métriques/traces/logs
+</code></pre>
+<p>Chaque flèche a son propre tableau de bord : <code>up</code> et durée de scrape, file et erreurs remote write, mémoire/CPU du collecteur, espace et compaction TSDB, latence des requêtes.</p>
 <h2 id="31-collecte-pull-push-exporters-et-opentelemetry">3.1 Collecte : pull, push, exporters et OpenTelemetry</h2>
 <p>Prometheus découvre les cibles via des configurations statiques ou du <strong>service discovery</strong> : Kubernetes (pods, services, endpoints, ingress), fichiers, DNS, Consul, EC2, Azure, GCP. Les <strong>exporters</strong> exposent des métriques d'infrastructure ou d'applications tierces (node_exporter, kube-state-metrics, postgres_exporter, blackbox_exporter). Les bibliothèques d'instrumentation exposent les métriques applicatives. Le serveur scrape chaque cible à intervalle régulier ; <code>scrape_timeout</code> doit être inférieur à <code>scrape_interval</code> et les endpoints doivent répondre vite.</p>
 <pre><code class="language-yaml">scrape_configs:
@@ -541,6 +653,14 @@ body.drawer-open{overflow:hidden}
         target_label: __metrics_path__
         regex: (.+)
 </code></pre>
+<p><strong>Lecture pas à pas de la configuration de scrape</strong> :</p>
+<ul>
+<li><code>job_name: api</code> est le nom logique du job ; il devient le label <code>job</code> des séries collectées. <code>scrape_interval</code> et <code>scrape_timeout</code> s'appliquent à ce job et remplacent les valeurs globales ; laisser <code>timeout</code> inférieur ou égal à l'intervalle (ici 10 s pour 15 s).</li>
+<li><code>kubernetes_sd_configs.role: pod</code> demande à Prometheus de découvrir les pods et de fabriquer des labels temporaires <code>__meta_kubernetes_pod_*</code> (adresse, nom, annotations, namespace). Tant qu'ils commencent par <code>__</code>, ils sont supprimés avant stockage.</li>
+<li><code>relabel_configs</code> s'exécute sur ces labels de <strong>cible</strong>, avant tout scrape. La première règle ne traite que les pods portant l'annotation <code>prometheus.io/scrape: "true"</code> : <code>action: keep</code> supprime toutes les cibles dont la regex ne correspond pas. La regex est ancrée implicitement : <code>True</code>, <code>1</code> ou <code>true</code> ne matchent pas.</li>
+<li>La seconde règle lit l'annotation <code>prometheus.io/path</code> et, si elle matche <code>(.+)</code>, l'écrit dans <code>__metrics_path__</code>, le chemin HTTP que Prometheus va interroger. Sans annotation, la valeur par défaut <code>metrics</code> (ou <code>/metrics</code> selon la configuration) reste utilisée.</li>
+<li><strong>Ce que l'exemple ne montre pas</strong> : la transformation de l'adresse/port du pod, les annotations de port, et la gestion des labels <code>__meta_*</code> ; un exemple réel combine souvent plusieurs règles, dont une pour définir <code>__address__</code> à partir de l'IP du pod et du port de l'annotation. <strong>Piège</strong> : le <code>keep</code> et le remplacement de chemin portent sur les cibles, pas sur les métriques ; si une cible est gardée, toutes ses séries passent ensuite le filtre de <code>metric_relabel_configs</code> éventuel. Testez avec l'API <code>/-/targets</code> et <code>/-/config</code> avant de conclure qu'une cible absente est un problème réseau.</li>
+</ul>
 <p>Le <strong>Pushgateway</strong> n'est pas un collecteur généraliste : il sert aux jobs batch qui ne vivent pas assez longtemps pour être scrapés, et il conserve la dernière valeur envoyée. Il ne faut pas l'utiliser comme relais pour des services permanents ni comme file d'attente : une valeur obsolète peut rester exposée indéfiniment. Pour les environnements multi-clients, préférez un agent qui pousse vers un endpoint authentifié avec des mécanismes de rétention et de contrôle d'accès.</p>
 <p>Le mécanisme de découverte et de relabeling mérite d'être distingué de l'ingestion. Les <code>relabel_configs</code> s'appliquent <strong>avant</strong> le scrape : ils transforment les labels de la cible découverte (par exemple ne garder que les pods qui portent une annotation, remplacer l'adresse par un service, extraire un label <code>team</code>) et décident quelles cibles sont scrapées. Les <code>metric_relabel_configs</code> s'appliquent <strong>après</strong> le scrape, sur les échantillons reçus : ils suppriment des métriques ou des labels, mais seulement après avoir payé le coût réseau, le parsing et le risque de dépassement de <code>sample_limit</code>. Pour les exporteurs très bavards, filtrez donc d'abord dans l'exportateur ou par un paramètre, puis utilisez le relabeling en second filet. <code>honor_labels</code> contrôle qui gagne lorsqu'une métrique scrape porte déjà un label comme <code>job</code> ou <code>instance</code> : sans lui, Prometheus renomme le label entrant en <code>exported_*</code>, ce qui évite les collisions mais double parfois les séries. Enfin, une cible qui échoue n'est pas supprimée : <code>up</code> passe à 0 et <code>scrape_duration_seconds</code> augmente. Vérifiez <code>scrape_samples_scraped</code> et <code>scrape_series_added</code> : une cible qui émet 10 000 séries fait plus de dégâts qu'un scrape manqué.</p>
 <p>L'<strong>OpenTelemetry Collector</strong> est un pipeline configurable avec quatre types de composants : <code>receivers</code> (réception OTLP, Prometheus, hostmetrics, filelog, etc.), <code>processors</code> (batch, memory_limiter, attributes, filter, transform, sampling), <code>exporters</code> (Prometheus remote write, OTLP, Loki, fichier, etc.) et <code>connectors</code> (relier des pipelines). On distingue l'agent (par nœud, proche des sources) et la passerelle (agrégation, authentification, traitement centralisé, multi-tenant). Le collecteur ne doit pas devenir un point unique de panne : déployez-le en DaemonSet ou en réplicas avec budgets de ressources et surveillance de ses propres métriques internes.</p>
@@ -626,6 +746,16 @@ if active_series &gt; 1_000_000:
 else:
     print(&quot;alerte=ok&quot;)
 </code></pre>
+<p><strong>Lecture pas à pas du dimensionnement</strong> :</p>
+<ul>
+<li><code>active_series = 300 × (80 + 14) + 20 000 = 48 200</code>. Les 14 buckets d'histogramme comptent comme 14 séries par cible en plus des 80 métriques simples ; les <code>EXTRA_SERIES</code> représentent kube-state-metrics, exporters et métriques de la plateforme. Ce nombre pilote ensuite tout le reste.</li>
+<li><code>samples_per_day = 48 200 × (86 400 / 15) = 277 632 000</code> : 5 760 échantillons par série et par jour. Passer l'intervalle à 30 s divise ce chiffre par deux.</li>
+<li><code>raw_bytes = échantillons/jour × 30 jours × 1,7 octet compressé</code> ≈ 14,16 milliards d'octets ; <code>disk_bytes</code> ajoute 25 % de marge WAL/index et donne ≈ 17,7 GB. <strong>Limite</strong> : les 1,7 octet et le taux de compression sont des ordres de grandeur ; des labels très variés ou des séries mortes augmentent l'index et l'espace réel.</li>
+<li><code>memory_bytes = 48 200 × 3 500</code> ≈ 168,7 MB pour le head block estime. En pratique, ajoutez le cache de requêtes, les buffers, les règles et la réplication ; « 168,7 MB » n'est pas une limite de conteneur à provisionner telle quelle.</li>
+<li><code>human()</code> divise par 1 000 (unités décimales) et affiche B/KB/MB/GB/TB. <code>scrape_samples_par_seconde</code> vaut le débit moyen d'échantillons à ingérer, utile pour comparer au débit mesuré chez Prometheus.</li>
+<li>Le seuil <code>active_series &gt; 1 000 000</code> est un garde-fou pédagogique, pas une limite universelle : la vraie alerte doit venir de <code>prometheus_tsdb_head_series</code> et de la tendance.</li>
+<li><strong>Lien diagnostic</strong> : si le disque réel dépasse l'estimation de 50 %, cherchez d'abord des séries inattendues (<code>scrape_samples_scraped</code> par cible), un intervalle de scrape effectif plus court, une rétention plus longue ou un index volumineux, avant d'augmenter le disque.</li>
+</ul>
 <p><strong>Travail demandé</strong> :</p>
 <ol>
 <li>Modifiez les paramètres pour simuler 1 000 cibles et 250 séries par cible ; quel est l'impact sur le disque et la mémoire ?</li>
@@ -633,6 +763,8 @@ else:
 <li>Ajoutez une configuration Prometheus qui scrape le collecteur lui-même et alerte si <code>otelcol_process_runtime_heap_alloc_bytes</code> dépasse 80 % de la limite mémoire.</li>
 <li>Proposez une stratégie de rétention : métriques fines 15 jours, agrégats 180 jours, logs 30 jours. Où stockez-vous chaque palier ?</li>
 </ol>
+<p><strong>Ce que chaque étape cherche à démontrer</strong> : la question 1 montre que disque, mémoire et débit évoluent ensemble, et qu'un facteur sur les cibles ne se compense pas par un réglage de rétention seul. La question 2 exige un pipeline cohérent où chaque receiver/processeur/exporter est réellement branché dans <code>service.pipelines</code>, avec garde-fous (<code>memory_limiter</code>, files, TLS, authentification). La question 3 relie la santé du collecteur à sa propre métrique interne : un collecteur qui perd ses données ne doit pas rester silencieux. La question 4 oblige à séparer résolution fine (disque rapide, requêtes d'investigation) et agrégats (stockage objet moins cher), au lieu de tout garder au même grain.</p>
+<p><strong>Grille de lecture attendue pour le collecteur</strong> : vérifiez la présence d'un receiver (<code>otlp</code> ou <code>prometheus</code>), d'un processeur <code>memory_limiter</code> configuré sous la limite du conteneur et placé avant <code>batch</code>, d'un exporteur avec TLS et en-tête d'authentification (secret injecté par variable d'environnement, pas en clair dans le YAML), de files/retries bornés, et du branchement exact de chaque processeur dans le pipeline concerné. Un processeur <code>attributes</code> qui retire le mauvais attribut ou un pipeline qui oublie <code>metrics</code> est un défaut silencieux : <code>otelcol validate</code> et un test de bout en bout sont obligatoires.</p>
 <p><strong>Résultat attendu</strong> (pour les paramètres initiaux) : <code>series_actives=48200</code>, <code>echantillons_par_jour=277632000</code>, <code>disque_30j=17.7 GB</code>, <code>memoire_estimee=168.7 MB</code>, <code>scrape_samples_par_seconde=3213</code>, <code>alerte=ok</code>. Ces chiffres sont des ordres de grandeur : la compression réelle, les labels, les index et les requêtes varient selon les données. En pratique, prévoyez au moins 50 % de marge et mesurez sur un environnement représentatif.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>

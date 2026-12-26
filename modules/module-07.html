@@ -548,6 +548,98 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 4-6 · <strong>TP associé</strong> : TP 7.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 4 à 6, notions de cloud (identités, réseaux, stockage, KMS), Terraform ou un outil IaC équivalent (ressource, variable, état, plan/apply), Git et CI, notions de politique as code.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IaC</strong></td>
+<td>Infrastructure décrite dans des fichiers versionnés et appliquée par des API</td>
+<td>Le code décrit l'intention ; l'état réel peut diverger</td>
+</tr>
+<tr>
+<td><strong>État (state)</strong></td>
+<td>Carte des ressources réelles et de leurs attributs, souvent sensible</td>
+<td>Le state contient des secrets et des dépendances : stockage verrouillé, chiffré, accès restreint</td>
+</tr>
+<tr>
+<td><strong>Plan / apply</strong></td>
+<td>Calcul du delta puis application</td>
+<td>Lire le plan est un contrôle de sécurité : une ressource inattendue peut être créée ou détruite</td>
+</tr>
+<tr>
+<td><strong>Drift</strong></td>
+<td>Écart entre état désiré et état réel (modification manuelle, contrôleur, ressource non gérée)</td>
+<td>Un drift peut être légitime ou malveillant : détectez, comprenez, décidez</td>
+</tr>
+<tr>
+<td><strong>Backend distant / verrou d'état</strong></td>
+<td>Stockage partagé de l'état avec concurrence contrôlée</td>
+<td>Un état local ou non verrouillé provoque conflits et pertes de ressources</td>
+</tr>
+<tr>
+<td><strong>Module IaC / dépendance</strong></td>
+<td>Bloc réutilisable / source externe (Git, registre)</td>
+<td>Un module tiers non épinglé introduit du code dans votre pipeline</td>
+</tr>
+<tr>
+<td><strong>IAM</strong></td>
+<td>Gestion des identités et permissions cloud</td>
+<td>Un rôle <code>*:*</code> ou une clé statique annule les autres contrôles</td>
+</tr>
+<tr>
+<td><strong>Politique / trust policy</strong></td>
+<td>Règles d'autorisation / conditions qui permettent à une identité d'assumer un rôle</td>
+<td>Vérifiez <code>Principal</code>, <code>Action</code>, <code>Resource</code> et <code>Condition</code> ; évitez les jokers</td>
+</tr>
+<tr>
+<td><strong>Identité de charge / OIDC</strong></td>
+<td>Identité cloud liée à un Pod/CI sans clé statique</td>
+<td>La condition de confiance doit restreindre le sujet, l'audience et l'environnement</td>
+</tr>
+<tr>
+<td><strong>KMS / chiffrement enveloppe</strong></td>
+<td>Gestion de clés / chiffrement d'une clé de données par une clé de chiffrement</td>
+<td>Une clé trop partagée ou une politique KMS laxiste expose toutes les données</td>
+</tr>
+<tr>
+<td><strong>Chiffrement au repos / en transit</strong></td>
+<td>Protection des données stockées / des flux réseau</td>
+<td>« Chiffré » sans contrôle des clés ni rotation ne dit pas grand-chose</td>
+</tr>
+<tr>
+<td><strong>CSPM / CIEM</strong></td>
+<td>Détection de mauvaises configurations cloud / analyse des droits et chemins d'identité</td>
+<td>Une alerte CSPM sans propriétaire ni correction reste du bruit</td>
+</tr>
+<tr>
+<td><strong>Politique as code (OPA/Rego, Conftest, Sentinel, Kyverno)</strong></td>
+<td>Contrôles exécutables appliqués au plan, au code ou à l'admission</td>
+<td>Une politique non testée ou non bloquante ne change pas le risque</td>
+</tr>
+<tr>
+<td><strong>Inventaire crypto / crypto-agilité</strong></td>
+<td>Recensement des algorithmes, clés, certificats et dépendances ; capacité à les remplacer</td>
+<td>Un inventaire incomplet rend une migration post-quantique incontrôlable</td>
+</tr>
+<tr>
+<td><strong>HNDL / post-quantique</strong></td>
+<td><em>Harvest Now, Decrypt Later</em> : capture aujourd'hui pour déchiffrer plus tard / algorithmes résistants (ML-KEM, ML-DSA…)</td>
+<td>La migration commence par la classification des données à longue durée de vie et l'agilité</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : l'IaC est le plan d'architecte ; le state est le registre du chantier ; le plan Terraform est la liste des travaux à faire ; le drift est une modification faite sans l'architecte ; l'IAM est le trousseau de clés ; le KMS est le coffre des clés maîtresses. Une politique as code est l'inspecteur qui refuse le permis avant les travaux.</p>
+<p><strong>Lecture pas à pas d'un changement IaC</strong> : 1) qui propose, sur quelle branche, avec quelle revue ? 2) quelles identités le pipeline assume-t-il et pour combien de temps ? 3) le plan montre-t-il des destructions, des ouvertures réseau, des IAM larges ou des secrets en clair ? 4) les politiques bloquent-elles ces cas ? 5) l'état est-il verrouillé et chiffré ? 6) comment détecte-t-on et corrige-t-on le drift après application ?</p>
+</blockquote>
 <p>Dans le cloud, l'infrastructure est décrite par du <strong>code</strong> (Terraform, CloudFormation, Pulumi, Helm, Kustomize) et pilotée par des API. La sécurité devient donc une propriété de la <strong>configuration</strong> et des <strong>identités</strong> : qui peut créer, modifier ou supprimer quoi, depuis où et avec quelles conditions. Le <strong>moindre privilège IAM</strong> consiste à accorder des actions précises sur des ressources précises, avec des conditions (MFA, réseau, tags), plutôt qu'un rôle administrateur partagé. Les rôles de service et les identités de charge de travail remplacent les clés statiques.</p>
 <p>L'<strong>IaC</strong> introduit un décalage entre l'état désiré (le code) et l'état réel (les ressources cloud). Le <strong>drift</strong> peut venir d'une modification manuelle, d'un contrôleur ou d'une ressource non gérée ; il faut le détecter, le comprendre et décider s'il faut importer, corriger ou accepter. Le <strong>state</strong> Terraform contient des données sensibles et des dépendances : il doit être stocké dans un backend verrouillé, chiffré, avec accès restreint et historique. Les secrets ne doivent pas être en clair dans le code ou les variables d'environnement ; utilisez un coffre et des références.</p>
 <p>La <strong>politique as code</strong> (OPA/Rego, Conftest, Kyverno, Sentinel) permet de vérifier les plans avant application : chiffrement, réseau, tags, tailles, exposition publique, IAM. Le <strong>CSPM</strong> détecte les dérives et les mauvaises configurations en continu, mais il ne remplace pas la revue des identités et des chemins d'attaque. Le module montre comment intégrer plan, politiques, détection et réponse dans un cycle cloud reproductible.</p>

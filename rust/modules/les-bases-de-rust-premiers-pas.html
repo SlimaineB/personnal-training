@@ -509,6 +509,31 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 8 à 10 heures en tapant et modifiant les exemples. <strong>Public</strong> : débutant en Rust, avec une expérience de programmation dans un autre langage ou une forte motivation systèmes. <strong>Prérequis</strong> : savoir utiliser un terminal et éditer un fichier. Aucune connaissance préalable de Rust n'est nécessaire ; des notions de C, Go, Python ou Java facilitent la lecture de certains parallèles.</p>
 <p>Rust est un langage compilé, sans ramasse-miettes, dont l'ambition est de garantir la sûreté mémoire et des accès concurrents sans data races à la compilation. Pour un débutant, la difficulté principale n'est pas la syntaxe : c'est le <strong>modèle de propriété</strong> (<code>ownership</code>) et le <strong>borrow checker</strong>. Ce chapitre donne les bases pour écrire et lire des programmes simples. Le module 1 reprend ensuite l'ownership en profondeur ; le module 2 les traits et les erreurs ; le module 3 la concurrence ; le module 4 l'asynchrone ; le module 5 la performance ; le module 6 <code>unsafe</code> et la FFI.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : savoir ouvrir un terminal, se déplacer dans une arborescence et éditer un fichier ; comprendre ce qu'est une fonction, une variable, une condition et une boucle dans un autre langage. Aucune connaissance préalable de Rust n'est nécessaire, mais il faut accepter de lire les messages du compilateur avant d'exécuter le programme.</p>
+<p>Avant de taper le premier exemple, fixez ces mots :</p>
+<ul>
+<li><strong>Compilation</strong> : le code source est traduit en code machine natif par <code>rustc</code> avant l'exécution. Contrairement à Python, une erreur de type ou d'emprunt est détectée avant de lancer le binaire.</li>
+<li><strong>Crate</strong> : unité de compilation et de distribution Cargo : un binaire (<code>src/main.rs</code>) et/ou une bibliothèque (<code>src/lib.rs</code>) avec ses dépendances déclarées dans <code>Cargo.toml</code>.</li>
+<li><strong>Cargo</strong> : orchestrateur de projet (création, dépendances, compilation, tests, documentation). <code>rustc</code> compile un fichier ; <code>cargo</code> pilote un crate.</li>
+<li><strong>Type</strong> : nature d'une valeur (<code>i32</code>, <code>bool</code>, <code>String</code>, <code>&amp;str</code>, <code>Vec&lt;T&gt;</code>) et ensemble d'opérations valides. En Rust, le type d'une variable est fixé à la compilation ; les conversions entre types numériques doivent être explicites.</li>
+<li><strong>Mutabilité</strong> : par défaut une variable est immuable ; <code>mut</code> autorise la réécriture. La mutabilité est une propriété déclarée dans le type, pas un détail d'implémentation.</li>
+<li><strong>Ownership (propriété)</strong> : chaque valeur a un propriétaire unique ; quand il sort de portée, la valeur est libérée automatiquement. Une affectation ou un passage par valeur peut <strong>déplacer</strong> cette responsabilité.</li>
+<li><strong>Emprunt (borrow)</strong> : référence temporaire à une valeur sans en prendre la propriété. <code>&amp;T</code> lit ; <code>&amp;mut T</code> modifie et est exclusif.</li>
+<li><strong><code>Option&lt;T&gt;</code> / <code>Result&lt;T, E&gt;</code></strong> : types qui rendent explicites l'absence (<code>Some</code>/<code>None</code>) et l'échec récupérable (<code>Ok</code>/<code>Err</code>). Ils remplacent les exceptions et les valeurs nulles implicites.</li>
+<li><strong>Macro</strong> : appel terminé par <code>!</code> (<code>println!</code>, <code>format!</code>, <code>vec!</code>) développé à la compilation. Ce n'est pas une fonction ordinaire : elle peut accepter un nombre variable d'arguments et vérifier le format.</li>
+<li><strong>Édition</strong> : version de la syntaxe et des règles du langage (2015, 2018, 2021, 2024), choisie dans <code>Cargo.toml</code>. Elle ne change pas le compilateur installé, seulement le dialecte du crate.</li>
+<li><strong>Mode debug / release</strong> : <code>cargo run</code> compile sans optimisation et active les vérifications de débordement ; <code>cargo build --release</code> optimise et désactive par défaut ces vérifications. Un programme peut donc se comporter différemment entre les deux.</li>
+</ul>
+<p><strong>Analogie</strong> : un crate est une <strong>cuisine de restaurant</strong>. <code>Cargo.toml</code> est la recette et la liste des fournisseurs ; <code>Cargo.lock</code> fige les lots exacts livrés ; le compilateur est le chef qui vérifie chaque geste avant le service ; <code>cargo run</code> sert le plat en mode dégustation (debug), <code>cargo build --release</code> en mode production optimisé. L'ownership est la règle « un seul chef responsable d'un couteau à la fois » : on peut le prêter pour lire la recette (<code>&amp;</code>) ou le confier pour couper (<code>&amp;mut</code>), mais pas le confier à deux personnes en même temps.</p>
+<pre><code class="language-text">src/main.rs ──▶ rustc / cargo check ──▶ types + ownership + emprunts
+      │                                        │
+      │                                  erreurs avant exécution
+      ▼
+cargo build (debug ou --release) ──▶ binaire natif ──▶ exécution
+      │
+      └─▶ cargo test / clippy / fmt / doc (mêmes sources, autres contrôles)
+</code></pre>
 <h2 id="r1-comment-rust-sexecute">R.1 Comment Rust s'exécute</h2>
 <p>Un programme Rust est compilé en code machine natif. Le compilateur <code>rustc</code> transforme le code source en binaire ; Cargo orchestre la compilation, les dépendances, les tests et la documentation. Il n'y a pas de machine virtuelle ni de ramasse-miettes à l'exécution : la mémoire est libérée de façon déterministe, notamment quand une valeur qui possède une ressource sort de portée.</p>
 <p>Pour créer un projet :</p>
@@ -519,6 +544,15 @@ cargo check
 cargo build --release
 </code></pre>
 <p><code>cargo new</code> crée un dossier avec <code>Cargo.toml</code> et <code>src/main.rs</code>. <code>cargo run</code> compile puis exécute le binaire de développement. <code>cargo check</code> vérifie les types et les emprunts sans produire de binaire, ce qui est plus rapide pendant le développement. <code>cargo build --release</code> active les optimisations ; les temps d'exécution et les comportements de débordement d'entiers peuvent différer du mode debug.</p>
+<p><strong>Lecture pas à pas des commandes.</strong> Chaque commande observe une étape différente du même cycle :</p>
+<ol>
+<li><code>cargo new bonjour</code> : crée <code>bonjour/Cargo.toml</code>, <code>bonjour/src/main.rs</code> et initialise un dépôt Git par défaut. Attendu : un programme qui affiche <code>Hello, world!</code>. Piège : lancer <code>cargo new</code> dans un dossier déjà versionné peut imbriquer deux dépôts ; <code>--vcs none</code> l'évite.</li>
+<li><code>cd bonjour</code> : les commandes suivantes doivent viser ce crate. Si vous voyez <code>could not find Cargo.toml</code>, vous n'êtes pas à la racine du projet.</li>
+<li><code>cargo run</code> : compile en debug puis exécute <code>target/debug/bonjour</code>. Attendu : <code>Hello, world!</code>. Le premier build télécharge les dépendances éventuelles et crée <code>target/</code> ; ne le versionnez pas.</li>
+<li><code>cargo check</code> : refait l'analyse de types sans écrire de binaire ; plus rapide après une petite modification. Il ne remplace pas un test à l'exécution : un programme peut compiler et paniquer sur ses données.</li>
+<li><code>cargo build --release</code> : produit <code>target/release/bonjour</code>. Attendu : un binaire optimisé. Piège : les débordements d'entiers n'y sont plus détectés par défaut ; testez les cas limites en debug ou avec <code>checked_*</code>.</li>
+</ol>
+<p><strong>Déboguer</strong> : lisez toujours le premier message <code>error[E....]</code> et sa ligne ; les erreurs suivantes sont souvent des conséquences. <code>cargo check --message-format=short</code> donne une vue compacte, et <code>cargo clippy</code> signale des motifs suspects avant l'exécution.</p>
 <p>Le fichier <code>src/main.rs</code> minimal ressemble à ceci :</p>
 <pre><code class="language-rust">fn main() {
     let message = &quot;Bonjour, Rust&quot;;
@@ -544,6 +578,18 @@ cargo build --release
     println!(&quot;{} {} {} {}&quot;, 7 / 2, 7 % 2, 2_i64.pow(10), 1_000_000);
 }
 </code></pre>
+<p><strong>Lecture pas à pas du bloc.</strong> Lisez chaque ligne comme une déclaration de contrat :</p>
+<ol>
+<li><code>let x = 10;</code> : type <code>i32</code> inféré, variable immuable. Toute réaffectation <code>x = 11;</code> sera refusée (<code>cannot assign twice to immutable variable</code>).</li>
+<li><code>let mut y = 20; y += 5;</code> : <code>mut</code> autorise la mutation ; <code>y</code> vaut <code>25</code>. Le type reste <code>i32</code>.</li>
+<li><code>let x = x + 1;</code> : ce n'est pas une mutation de l'ancien <code>x</code> mais un <strong>shadowing</strong> : un nouveau <code>x</code> de type <code>i32</code> masque le précédent. L'ancien n'est plus accessible par ce nom ; le compilateur peut réutiliser son emplacement.</li>
+<li><code>let flottant: f64 = 3.14;</code> : annotation explicite ; contrairement à Python, <code>3.14</code> n'est pas un <code>float</code> à précision arbitraire, c'est un <code>f64</code> IEEE-754. <code>let actif: bool = true;</code> et <code>let lettre: char = 'A';</code> montrent que <code>char</code> est un scalaire Unicode, pas une chaîne d'un octet.</li>
+<li><code>println!("{x} {y} {flottant} {actif} {lettre}");</code> : formatage par capture de variables, vérifié à la compilation. Attendu : <code>11 25 3.14 true A</code>.</li>
+<li><code>7 / 2</code> vaut <code>3</code> (division entière), <code>7 % 2</code> vaut <code>1</code>, <code>2_i64.pow(10)</code> vaut <code>1024</code> et <code>1_000_000</code> utilise <code>_</code> comme séparateur lisible. Piège : <code>7 / 2.0</code> ne compile pas sans conversion explicite (<code>7 as f64 / 2.0</code>) ; Rust n'a pas de promotion numérique implicite.</li>
+</ol>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : écrire <code>let x: u8 = 300;</code> ou convertir avec <code>as</code> sans vérifier la plage. <code>u8</code> ne peut contenir que <code>0..=255</code> ; le littéral est refusé à la compilation, mais <code>300_i32 as u8</code> tronque silencieusement à <code>44</code>. Pour les entrées externes, préférez <code>u8::try_from(valeur)</code> et traitez l'erreur.</p>
+</blockquote>
 <p>Les types entiers courants sont <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code>, <code>i128</code>, <code>isize</code> (signés) et <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>u128</code>, <code>usize</code> (non signés). <code>usize</code> sert aux indices et aux tailles de collections ; <code>isize</code> sert aux différences d'indices. Le type par défaut d'un entier littéral est <code>i32</code>. <code>f32</code> et <code>f64</code> sont les flottants, <code>bool</code> vaut <code>true</code> ou <code>false</code>, <code>char</code> est un scalaire Unicode (pas un octet). Les chaînes sont traitées plus loin : <code>&amp;str</code> est une vue empruntée sur des UTF-8, <code>String</code> est une chaîne possédée et extensible.</p>
 <p>En mode debug, un débordement d'entier provoque une panique ; en mode release, il peut envelopper la valeur par défaut. Pour un calcul où le débordement est possible et doit être traité, utilisez <code>checked_add</code>, <code>checked_mul</code>, <code>saturating_*</code> ou <code>wrapping_*</code> et explicitez le comportement attendu. Convertissez les types avec <code>as</code> avec prudence : <code>as</code> tronque ou change le signe sans vérifier la plage. Pour un contrôle strict, utilisez <code>TryFrom</code> ou <code>try_into()</code>.</p>
 <p>Les tuples regroupent des valeurs de types différents ; les tableaux ont une taille fixe connue à la compilation.</p>

@@ -468,6 +468,88 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : mesurer la santé réseau, tracer une requête de bout en bout, exploiter les logs et l'audit, et mener un diagnostic structuré.
 <strong>Prérequis</strong> : modules 1 à 4, Prometheus/PromQL de base, notions de tracing distribué.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 4, Prometheus/PromQL de base (instantané, plage, labels, agrégation), notions de logs structurés et de tracing distribué (trace, span, contexte).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Métrique</strong></td>
+<td>Série temporelle étiquetée : compteur, jauge, histogramme</td>
+<td>Une moyenne cache les queues ; une étiquette trop fine explose la cardinalité</td>
+</tr>
+<tr>
+<td><strong>Compteur / jauge / histogramme</strong></td>
+<td>Compteur : croît (à lire avec <code>rate</code>/<code>increase</code>) ; jauge : monte/descend (à lire direct) ; histogramme : buckets pour les quantiles</td>
+<td>Appliquer <code>rate()</code> à une jauge, ou lire une moyenne au lieu de p99</td>
+</tr>
+<tr>
+<td><strong>Cardinalité</strong></td>
+<td>Nombre de combinaisons uniques d'étiquettes</td>
+<td>Ajouter <code>pod</code>, <code>client_ip</code> ou <code>request_id</code> à une métrique peut coûter très cher</td>
+</tr>
+<tr>
+<td><strong>Golden signals</strong></td>
+<td>Latence, trafic, erreurs, saturation</td>
+<td>Un compteur d'erreurs sans volume de trafic n'est pas interprétable</td>
+</tr>
+<tr>
+<td><strong>SLI / SLO / budget d'erreur</strong></td>
+<td>Indicateur mesuré, objectif sur une fenêtre, marge d'erreur autorisée</td>
+<td>Un SLO sans fenêtre ni définition du succès est inexploitable</td>
+</tr>
+<tr>
+<td><strong>Trace / span / trace_id</strong></td>
+<td>Arbre d'opérations parent/enfant partageant un identifiant de trace</td>
+<td>Un span manquant laisse un trou que les métriques du proxy doivent combler</td>
+</tr>
+<tr>
+<td><strong>Propagation de contexte</strong></td>
+<td>Transmission des en-têtes W3C <code>traceparent</code>/<code>tracestate</code> entre composants</td>
+<td>Un proxy qui supprime ces en-têtes casse la trace</td>
+</tr>
+<tr>
+<td><strong>Échantillonnage tête / queue</strong></td>
+<td>Tête : décision au départ ; queue : décision après avoir vu la trace complète</td>
+<td>L'échantillonnage par tête manque souvent les erreurs rares</td>
+</tr>
+<tr>
+<td><strong>OpenTelemetry (OTel)</strong></td>
+<td>API/SDK et collecteur pour métriques, logs et traces corrélés</td>
+<td>Un collecteur saturé perd des données ; vérifiez ses métriques internes</td>
+</tr>
+<tr>
+<td><strong>Audit Kubernetes</strong></td>
+<td>Journal des requêtes API (identité, verbe, ressource, résultat)</td>
+<td>Ne voit pas le trafic Pod-à-Pod ni les actions SSH/etcd</td>
+</tr>
+<tr>
+<td><strong>Flow logs</strong></td>
+<td>Résumé des flux réseau (Cilium Hubble, Calico, etc.) avec verdicts</td>
+<td>Ne remplace pas une capture de paquets ni les logs applicatifs</td>
+</tr>
+<tr>
+<td><strong>NXDOMAIN / SERVFAIL</strong></td>
+<td>Nom inexistant / échec du serveur DNS</td>
+<td>NXDOMAIN peut être normal avec les suffixes de recherche ; SERVFAIL ne l'est pas</td>
+</tr>
+<tr>
+<td><strong>Postmortem</strong></td>
+<td>Analyse sans blâme : impact, chronologie, cause racine, actions</td>
+<td>Sans test de non-régression, la même panne revient</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : les métriques sont le tableau de bord (vitesse, carburant, voyants), les logs sont le journal de bord horodaté, les traces sont l'itinéraire GPS d'une requête. Une trace sans métrique ne dit pas combien d'usagers sont touchés ; une métrique sans log ni trace dit qu'il y a un problème sans dire lequel.</p>
+<p><strong>Méthode</strong> : partir du symptôme utilisateur, formuler une hypothèse de couche, choisir le signal le moins coûteux qui la confirme ou la réfute, puis corréler par labels et horodatage (NTP). En cas de doute, une capture ciblée est la preuve ultime — mais elle ne remplace pas les compteurs du datapath.</p>
+</blockquote>
 <p>L'observabilité réseau repose sur trois signaux complémentaires : les <strong>métriques</strong> (compteurs, débits, latences, erreurs), les <strong>logs</strong> (événements, décisions, refus) et les <strong>traces</strong> (chemin d'une requête à travers les composants). Une métrique répond à « combien et à quelle vitesse ? », une trace à « par où est passée cette requête et où a-t-elle attendu ? », un log à « que s'est-il passé à cet instant ? ». Aucun des trois ne suffit seul : un taux d'erreur élevé sans trace donne le symptôme, une trace sans métrique ne dit pas l'ampleur.</p>
 <p>Dans Kubernetes, il faut instrumenter des couches différentes : nœuds et CNI, Services et EndpointSlices, CoreDNS, kube-proxy/eBPF, Gateway, applications. Les conventions <strong>OpenTelemetry</strong> (métriques, logs, traces, contexte de propagation) permettent de corréler les signaux, mais le coût et la <strong>cardinalité</strong> explosent vite : une étiquette <code>pod</code> ou <code>user_id</code> multipliée par des chemins et des codes peut créer des millions de séries. Il faut choisir les dimensions utiles, agréger au bon endroit et échantillonner les traces sans perdre les erreurs.</p>
 <p>Le diagnostic doit être une <strong>méthode</strong>, pas une collection de commandes : partir du symptôme, délimiter le périmètre (un Pod, un nœud, un Service, un namespace), vérifier le DNS, les EndpointSlices, les politiques, le datapath, les routes et le MTU, puis corréler avec les changements récents. Les tableaux de bord doivent guider cette enquête (golden signals, saturation, erreurs par Service) plutôt qu'afficher des dizaines de graphes sans hiérarchie. Le module entraîne à formuler une hypothèse, choisir la preuve suivante et conclure sans confondre corrélation et cause.</p>

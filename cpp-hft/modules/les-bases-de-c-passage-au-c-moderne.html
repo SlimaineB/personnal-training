@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -567,6 +583,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
 <li><a href="#cpp14-ou-continuer">CPP.14 Où continuer</a></li></ul></details>
 <p>Ce chapitre prolonge les bases de C pour amener jusqu'à un C++ moderne, sûr et lisible. C++ n'est pas « C avec des classes » : il apporte des références, des constructeurs et destructeurs, la propriété exprimée par des types, la bibliothèque standard, les templates et un modèle mémoire plus riche. Les exemples se compilent avec <code>g++ -std=c++20 -Wall -Wextra -Wpedantic</code>.</p>
+<p><strong>Prérequis et vocabulaire.</strong> Il faut savoir lire un programme C simple (types, tableaux, pointeurs, <code>struct</code>, compilation séparée, pile et tas). Les termes suivants reviennent dans tout le chapitre et dans les modules : <em>objet</em> (une zone mémoire typée et sa durée de vie), <em>référence</em> (alias obligatoire d'un objet existant), <em>valeur</em> / <em>lvalue</em> (objet nommé et adressable) et <em>rvalue</em> (valeur temporaire), <em>constructeur</em> (code qui établit les invariants à la création), <em>destructeur</em> (code qui libère à la destruction), <em>RAII</em> (acquisition d'une ressource dans un constructeur, libération dans le destructeur), <em>propriété</em> (quel objet est responsable de la libération), <em>surcharge</em> (même nom, paramètres différents), <em>template</em> (code paramétré par un type ou une valeur), <em>lambda</em> (fonction anonyme avec captures), <em>itérateur</em> (objet qui désigne une position dans un conteneur), <em>move</em> (transfert de ressource au lieu d'une copie) et <em>exception</em> (propagation d'une erreur hors du flot normal). Le chapitre <strong>Lire du code C/C++ — méthode et syntaxe</strong> donne la grammaire de lecture et la méthode en 7 étapes : gardez-le ouvert en parallèle si une ligne <code>std::</code> ou un <code>template</code> vous arrête.</p>
+<p>Chaque exemple de ce chapitre est suivi d'une lecture pas à pas et du résultat attendu. Compilez-le vous-même avant de lire la sortie : c'est le moyen le plus fiable de distinguer ce que vous croyez comprendre de ce que le compilateur comprend.</p>
 <h2 id="cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</h2>
 <p>Un programme C++ se compile généralement avec <code>g++</code> ou <code>clang++</code>. Utilisez un standard explicite (<code>-std=c++20</code>), des avertissements stricts et des sanitizers en test. Les fichiers d'en-tête standard n'ont pas de suffixe <code>.h</code> (<code>&lt;vector&gt;</code>, <code>&lt;string&gt;</code>, <code>&lt;cstdint&gt;</code>), alors que les en-têtes C compatibles existent en version C++ (<code>&lt;cstdio&gt;</code>, <code>&lt;cstring&gt;</code>).</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
@@ -582,6 +600,25 @@ int main() {
 }
 </code></pre>
 <p>Compilation : <code>g++ -std=c++20 -Wall -Wextra -Wpedantic -O2 bonjour.cpp -o bonjour</code>. En C++, préférez <code>nullptr</code> à <code>NULL</code>, <code>static_cast</code> aux conversions C, et les conteneurs standard aux tableaux nus tant que le coût mémoire et les performances sont acceptables.</p>
+<p><strong>Lecture pas à pas.</strong></p>
+<ol>
+<li><code>#include &lt;cstdint&gt;</code> rend disponibles <code>std::int32_t</code>, <code>std::int64_t</code>, etc. ; <code>#include &lt;iostream&gt;</code> rend <code>std::cout</code> et <code>std::cerr</code> ; <code>#include &lt;string&gt;</code> rend <code>std::string</code>.</li>
+<li><code>int main()</code> est le point d'entrée. Le type de retour <code>int</code> est le code rendu au shell (<code>0</code> = succès).</li>
+<li><code>const std::string symbole = "AAPL";</code> déclare une chaîne possédée par <code>main</code>, initialisée depuis une chaîne littérale. <code>const</code> promet qu'elle ne sera pas réassignée ; <code>std::string</code> gère elle-même sa mémoire.</li>
+<li><code>const std::int64_t prix_cents = 15025;</code> stocke un entier signé de 64 bits en centimes. Le suffixe <code>_cents</code> documente l'unité : en HFT, ne mélangez jamais centimes, unités et nanosecondes.</li>
+<li><code>std::cout &lt;&lt; symbole &lt;&lt; " " &lt;&lt; prix_cents / 100 &lt;&lt; "."</code> envoie successivement la chaîne, une espace, la division entière <code>15025 / 100 = 150</code>, puis un point. La division entre deux entiers tronque : pour afficher <code>150.25</code>, il faut calculer les centièmes séparément.</li>
+<li><code>(prix_cents % 100) / 10</code> donne le chiffre des dizaines (<code>2</code>) et <code>prix_cents % 10</code> le chiffre des unités (<code>5</code>). <code>&lt;&lt; "\n"</code> termine la ligne sans forcer de flush, contrairement à <code>std::endl</code>.</li>
+<li><code>return 0;</code> détruit automatiquement <code>symbole</code> puis rend <code>0</code> au système.</li>
+</ol>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">AAPL 150.25 EUR
+</code></pre>
+<h3 id="chaine-de-compilation-en-tetes-et-edition-de-liens">Chaîne de compilation, en-têtes et édition de liens</h3>
+<p>Le compilateur C++ travaille en quatre étapes : préprocesseur (<code>#include</code>, macros), compilation de chaque <code>.cpp</code> en objet <code>.o</code> (avec vérification des types), assemblage/liaison des objets et bibliothèques (<code>std::cout</code> vient de la bibliothèque standard), puis exécution. En pratique :</p>
+<pre><code class="language-text">g++ -std=c++20 -Wall -Wextra -Wpedantic -c bonjour.cpp -o bonjour.o
+g++ bonjour.o -o bonjour
+</code></pre>
+<p>Un en-tête <code>.hpp</code>/<code>.h</code> contient des <strong>déclarations</strong> (types, prototypes, <code>inline</code>, templates) ; un <code>.cpp</code> contient les <strong>définitions</strong> de fonctions non <code>inline</code> et les variables globales. La règle ODR (<em>one definition rule</em>) interdit de définir deux fois un même symbole non <code>inline</code> dans un programme : d'où les gardes <code>#pragma once</code> dans les en-têtes, <code>inline</code> pour les fonctions définies dans un en-tête, et <code>extern</code> pour déclarer une variable globale définie dans un seul <code>.cpp</code>. <code>static</code> au niveau fichier donne une liaison interne (visible seulement dans l'unité de compilation). Pour exposer une fonction C à un appelant C, ou l'inverse, utilisez <code>extern "C"</code> : cela désactive le <em>name mangling</em> C++ qui encode les types de paramètres dans le nom du symbole. Le compteur d'exécution ou l'outil <code>nm -C</code> montre ces symboles (<code>T</code> défini, <code>U</code> à résoudre).</p>
 <h2 id="cpp2-references-const-auto-et-portees">CPP.2 Références, <code>const</code>, <code>auto</code> et portées</h2>
 <p>Une référence est un alias obligatoire vers un objet existant ; elle ne peut pas être nulle et ne se réassigne pas. <code>const T&amp;</code> évite une copie sans donner le droit de modifier. <code>auto</code> déduit le type à partir de l'initialiseur ; utilisez-le pour les types longs et itérateurs, mais soyez explicite sur les types du domaine et les largeurs fixes.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
@@ -603,7 +640,58 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>static void afficher(...)</code> définit une fonction visible uniquement dans ce fichier. Le mot-clé <code>static</code> ici signifie <em>liaison interne</em>, pas « variable statique ».</li>
+<li><code>const std::string&amp; nom</code> et <code>const std::vector&lt;std::int64_t&gt;&amp; prix</code> sont des <strong>références const</strong> : la fonction reçoit un alias des objets de l'appelant, sans copier le vecteur, et n'a pas le droit de les modifier. Sans <code>&amp;</code>, <code>afficher("AAPL", prix)</code> copierait tout le vecteur.</li>
+<li><code>std::int64_t total = 0;</code> est une variable locale sur la pile, détruite à la sortie de la fonction.</li>
+<li><code>for (const auto prix_unitaire : prix)</code> parcourt le vecteur par valeur. Ici le type déduit est <code>std::int64_t</code> (une copie de 8 octets, peu coûteuse). Pour un objet plus gros, on écrirait <code>const auto&amp; prix_unitaire</code> pour éviter la copie.</li>
+<li><code>total += prix_unitaire;</code> additionne chaque prix. <code>prix</code> vaut <code>{15000, 15025, 15050}</code>, donc <code>total = 45250</code>.</li>
+<li><code>std::cout &lt;&lt; nom &lt;&lt; ": " &lt;&lt; total &lt;&lt; " centimes\n";</code> affiche le nom, le total et l'unité.</li>
+<li>Dans <code>main</code>, <code>std::vector&lt;std::int64_t&gt; prix{15000, 15025, 15050};</code> construit un vecteur dynamique de trois éléments ; il est détruit à la fin de <code>main</code>.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">AAPL: 45250 centimes
+</code></pre>
 <p>Une référence pendante (référence vers une variable locale détruite) est un comportement indéfini. Ne retournez jamais une référence vers une variable locale ni une référence vers un élément d'un <code>std::vector</code> qui peut être réalloué pendant son utilisation.</p>
+<h3 id="deduire-sans-se-tromper-auto-const-et-constexpr">Déduire sans se tromper : <code>auto</code>, <code>const</code> et <code>constexpr</code></h3>
+<p><code>auto</code> déduit le type exact de l'initialiseur en appliquant les règles de la déduction de template : les <code>const</code> de premier niveau et les références sont <strong>retirés</strong>. Écrivez donc la forme dont vous avez besoin :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Déclaration</th>
+<th>Type déduit / sens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto x = prix;</code></td>
+<td>une copie de type <code>std::int64_t</code> (le <code>const</code> de <code>prix</code> est perdu)</td>
+</tr>
+<tr>
+<td><code>const auto x = prix;</code></td>
+<td>une copie constante</td>
+</tr>
+<tr>
+<td><code>auto&amp; r = prix;</code></td>
+<td>une référence non const (interdite ici si <code>prix</code> est const)</td>
+</tr>
+<tr>
+<td><code>const auto&amp; r = prix;</code></td>
+<td>une référence const, sans copie, le forme usuelle pour lire</td>
+</tr>
+<tr>
+<td><code>auto* p = &amp;prix;</code></td>
+<td>un pointeur vers const (<code>const std::int64_t*</code>)</td>
+</tr>
+<tr>
+<td><code>auto y = static_cast&lt;double&gt;(prix) / 2.0;</code></td>
+<td>un <code>double</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>constexpr</code> va plus loin que <code>const</code> : la valeur ou la fonction est calculable <strong>à la compilation</strong>. <code>constexpr std::int64_t max_prix = 1'000'000;</code> peut servir de taille de tableau ou d'argument de <code>static_assert</code>. <code>const</code> signifie seulement « non modifiable après initialisation », y compris pour une valeur calculée à l'exécution. <code>constinit</code> (C++20) impose une initialisation statique sans exiger que la valeur soit une constante de compilation.</p>
+<p>Les <strong>portées</strong> suivent les accolades <code>{ ... }</code>. Un nom déclaré dans un bloc interne masque le nom externe du même nom ; le nom externe redevient visible à la sortie du bloc. Un objet <code>const</code> local est détruit en fin de portée comme les autres. Pour les conversions, distinguez les quatre casts C++ : <code>static_cast&lt;T&gt;(x)</code> (conversion vérifiée à la compilation), <code>reinterpret_cast&lt;T&gt;(x)</code> (réinterprétation de bits, à éviter), <code>const_cast&lt;T&gt;(x)</code> (ajout/retrait de <code>const</code>, uniquement si l'objet d'origine n'est pas const) et <code>dynamic_cast&lt;T&gt;(x)</code> (conversion polymorphe à l'exécution, coûteuse).</p>
 <h2 id="cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</h2>
 <p>Une classe regroupe des données et des invariants. Le constructeur les établit, le destructeur libère les ressources : c'est le <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>). Un objet bien conçu ne laisse jamais fuir une ressource, même en cas d'exception. La règle de zéro consiste à ne pas écrire de destructeur/copie manuels quand les membres standard (<code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>) gèrent déjà la propriété.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
@@ -641,7 +729,43 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>class Position {</code> définit un type avec une interface <code>public:</code> et un état <code>private:</code>. Par défaut, les membres d'une <code>class</code> sont privés ; dans une <code>struct</code>, ils sont publics.</li>
+<li><code>Position(std::string symbole, std::int64_t quantite)</code> est le <strong>constructeur</strong> : il porte le même nom que la classe, n'a pas de type de retour et reçoit ses arguments par valeur. <code>std::move(symbole)</code> transforme le paramètre local en valeur déplaçable vers <code>symbole_</code>, évitant une copie de chaîne.</li>
+<li><code>: symbole_(std::move(symbole)), quantite_(quantite)</code> est la <strong>liste d'initialisation</strong> des membres. Les membres sont initialisés dans l'ordre de leur déclaration dans la classe, pas dans l'ordre de cette liste ; <code>symbole_</code> est déclaré avant <code>quantite_</code>, donc l'ordre est correct ici.</li>
+<li>Le corps du constructeur vérifie l'invariant <code>quantite_ &gt;= 0</code> et lance <code>std::invalid_argument</code> sinon. Une exception dans un constructeur détruit les membres déjà construits et empêche l'objet d'exister.</li>
+<li><code>const std::string&amp; symbole() const noexcept</code> est un accesseur : il rend une référence const au membre, ne copie pas la chaîne, ne modifie pas l'objet (<code>const</code> après la parenthèse) et promet de ne pas lancer d'exception (<code>noexcept</code>).</li>
+<li><code>void ajouter(std::int64_t delta)</code> est une méthode non const : elle peut modifier <code>quantite_</code>. Elle vérifie l'invariant avant d'écrire <code>quantite_ += delta</code>.</li>
+<li><code>private:</code> cache <code>symbole_</code> et <code>quantite_{0}</code> : <code>quantite_{0}</code> est un <strong>initialiseur de membre par défaut</strong>, utilisé si le constructeur ne le remplace pas explicitement.</li>
+<li>Dans <code>main</code>, <code>Position p{"AAPL", 100};</code> appelle le constructeur ; <code>p.ajouter(50);</code> passe la quantité à <code>150</code> ; <code>p.symbole()</code> rend <code>"AAPL"</code>. À la fin de <code>main</code>, le destructeur implicite détruit <code>p</code>, d'abord <code>quantite_</code>, puis <code>symbole_</code>.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">AAPL 150
+</code></pre>
 <p>Les méthodes <code>const</code> ne modifient pas l'objet et peuvent être appelées sur une référence <code>const</code>. Préférez les invariants explicites dans le constructeur ou une fabrique <code>static</code> dédiée. Pour une classe de base polymorphique, le destructeur doit être <code>virtual</code> si les objets sont supprimés par un pointeur de base.</p>
+<h3 id="destructeur-copies-deplacements-et-regle-de-zero">Destructeur, copies, déplacements et règle de zéro</h3>
+<p>Un <strong>destructeur</strong> <code>~Position()</code> s'exécute automatiquement quand l'objet quitte sa portée (ou est détruit par son propriétaire). Il libère les ressources possédées : mémoire (<code>new</code>/<code>malloc</code>), descripteur de fichier, socket, verrou. C'est le principe <strong>RAII</strong> : la ressource est acquise dans le constructeur et rendue dans le destructeur, y compris si une exception est levée plus tard. Un objet RAII ne peut pas être « oublié » par un <code>return</code> anticipé.</p>
+<p>La <strong>règle de zéro</strong> dit : si vos membres sont déjà des types qui gèrent leur propriété (<code>std::string</code>, <code>std::vector</code>, <code>std::unique_ptr</code>), n'écrivez ni destructeur, ni constructeur de copie, ni opérateur d'affectation manuels ; les versions par défaut sont correctes. Si vous devez écrire un destructeur, écrivez aussi ou supprimez les opérations de copie/déplacement selon la <strong>règle de trois/cinq</strong> (destructeur, copie, affectation de copie, déplacement, affectation de déplacement). Pour interdire une copie coûteuse ou dangereuse :</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Position {
+public:
+    explicit Position(std::string symbole, std::int64_t quantite)
+        : symbole_(std::move(symbole)), quantite_(quantite) {}
+    Position(const Position&amp;) = delete;
+    Position&amp; operator=(const Position&amp;) = delete;
+    Position(Position&amp;&amp;) noexcept = default;
+    Position&amp; operator=(Position&amp;&amp;) noexcept = default;
+private:
+    std::string symbole_;
+    std::int64_t quantite_;
+};
+</code></pre>
+<p><code>explicit</code> empêche une conversion implicite d'un argument vers <code>Position</code> ; c'est souhaitable dès qu'un constructeur à un argument pourrait masquer une erreur. <code>= delete</code> supprime une opération (toute copie devient une erreur de compilation) ; <code>= default</code> demande la génération automatique. <code>noexcept</code> sur le déplacement permet à <code>std::vector</code> de déplacer les éléments lors d'une réallocation au lieu de les copier : sans cette garantie, <code>std::vector</code> préfère copier pour rester cohérent en cas d'exception.</p>
+<p>Si une classe sert de base polymorphe et que des objets dérivés sont détruits via un <code>Base*</code>, déclarez <code>virtual ~Base() = default;</code>, sinon le destructeur dérivé n'est pas appelé et les ressources fuient (comportement indéfini). Un membre <code>static</code> appartient à la classe, pas à chaque objet ; une méthode <code>static</code> n'a pas de <code>this</code> et ne peut pas lire de membre non statique.</p>
 <h2 id="cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</h2>
 <p><code>std::unique_ptr&lt;T&gt;</code> possède seul un objet alloué sur le tas et le détruit automatiquement ; il se déplace mais ne se copie pas. <code>std::shared_ptr&lt;T&gt;</code> partage la propriété avec un compteur de références atomique ; il résout des besoins de durée de vie partagée mais a un coût et peut créer des cycles (utilisez <code>std::weak_ptr</code>). <code>std::make_unique</code> et <code>std::make_shared</code> évitent les <code>new</code> nus.</p>
 <pre><code class="language-cpp">#include &lt;iostream&gt;
@@ -664,6 +788,64 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>struct Filtrations</code> est une ressource pédagogique : son destructeur affiche une trace, ce qui rend visible le moment exact de la libération.</li>
+<li><code>explicit Filtrations(std::string nom) : nom(std::move(nom)) {}</code> initialise le membre <code>nom</code> en déplaçant le paramètre ; <code>~Filtrations()</code> est appelé automatiquement.</li>
+<li><code>auto f = std::make_unique&lt;Filtrations&gt;("risk");</code> alloue un objet <code>Filtrations</code> sur le tas et rend un <code>std::unique_ptr&lt;Filtrations&gt;</code>. Le type <code>auto</code> déduit est <code>std::unique_ptr&lt;Filtrations&gt;</code>. <code>f</code> est le seul propriétaire : le destructeur sera appelé à la fin de <code>main</code> ou lors d'un déplacement.</li>
+<li><code>std::cout &lt;&lt; f-&gt;nom &lt;&lt; "\n";</code> utilise <code>operator-&gt;</code> du pointeur intelligent, qui rend un pointeur brut vers l'objet possédé ; <code>f-&gt;nom</code> lit le champ.</li>
+<li><code>auto copie = std::move(f);</code> transfère la propriété de <code>f</code> vers <code>copie</code> : <code>move</code> ne copie pas l'objet pointé, il transfère le pointeur interne et met <code>f</code> à <code>nullptr</code>. Une copie <code>auto copie = f;</code> ne compilerait pas : <code>unique_ptr</code> n'est pas copiable.</li>
+<li><code>if (!f)</code> teste <code>f.get() == nullptr</code> : l'original est vide après le déplacement.</li>
+<li>À la fin de <code>main</code>, <code>copie</code> est détruit, ce qui appelle <code>~Filtrations()</code> et affiche <code>destruction risk</code>.</li>
+</ul>
+<p><strong>Résultat attendu</strong> (l'ordre exact des deux premières lignes est celui du programme) :</p>
+<pre><code class="language-text">risk
+original vide apres move
+destruction risk
+</code></pre>
+<p>Les pointeurs intelligents expriment la propriété dans le type :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Propriété</th>
+<th>Copie</th>
+<th>Déplacement</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T*</code> brut</td>
+<td>aucune (observateur ou propriétaire conventionnel)</td>
+<td>oui</td>
+<td>oui</td>
+<td>paramètre non propriétaire, si le propriétaire survit à l'appel</td>
+</tr>
+<tr>
+<td><code>std::unique_ptr&lt;T&gt;</code></td>
+<td>exclusive</td>
+<td>non</td>
+<td>oui</td>
+<td>propriétaire unique, retour d'une fabrique, membre d'une classe</td>
+</tr>
+<tr>
+<td><code>std::shared_ptr&lt;T&gt;</code></td>
+<td>partagée (compteur atomique)</td>
+<td>oui</td>
+<td>oui</td>
+<td>durée de vie réellement partagée, rare sur le hot path</td>
+</tr>
+<tr>
+<td><code>std::weak_ptr&lt;T&gt;</code></td>
+<td>observe sans posséder</td>
+<td>oui</td>
+<td>oui</td>
+<td>casser un cycle de <code>shared_ptr</code>, vérifier que l'objet existe encore</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un <code>shared_ptr</code> partagé entre threads incrémente un compteur atomique à chaque copie et détruit l'objet quand le dernier propriétaire disparaît ; un cycle <code>A</code> possède <code>B</code> qui possède <code>A</code> ne libère jamais rien, d'où <code>weak_ptr</code> sur un des deux liens. Pour un descripteur POSIX ou un handle C, <code>unique_ptr</code> accepte un <strong>deleter</strong> personnalisé : <code>std::unique_ptr&lt;int, decltype(&amp;::close)&gt; fd(::open(...), &amp;::close);</code> ou une lambda ; la ressource est ainsi fermée sur tous les chemins, y compris les retours d'erreur. Ne créez pas deux propriétaires à partir du même pointeur brut (<code>std::shared_ptr&lt;T&gt;(raw)</code> deux fois) : chacun détruira l'objet et vous aurez un double free. Préférez <code>std::make_unique</code> et <code>std::make_shared</code>.</p>
 <p>Sur le chemin critique HFT, évitez toute allocation dynamique et tout comptage de références atomique. Les smart pointers servent au démarrage, à la configuration et aux objets de longue durée ; les buffers chauds sont pré-alloués et possédés par une arène ou un pool.</p>
 <h2 id="cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</h2>
 <p>La STL fournit <code>std::array</code> (taille fixe sur pile ou membre), <code>std::vector</code> (taille dynamique), <code>std::string</code>, <code>std::span</code> (vue non propriétaire sur une zone contiguë, C++20), <code>std::unordered_map</code>, <code>std::map</code>, <code>std::deque</code>, etc. Choisissez selon la complexité, la localité et l'allocation. <code>std::array</code> et <code>std::span</code> sont particulièrement utiles pour les buffers chauds.</p>
@@ -689,6 +871,57 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>std::span&lt;const std::int64_t&gt; valeurs</code> est une <strong>vue</strong> sur des entiers 64 bits constants : elle contient un pointeur et une taille, ne possède rien et ne copie pas les données. On peut lui passer un <code>std::array</code>, un <code>std::vector</code> ou un tableau C.</li>
+<li><code>for (auto v : valeurs)</code> parcourt la vue et copie chaque <code>std::int64_t</code> dans <code>v</code>.</li>
+<li>Dans <code>main</code>, <code>std::array&lt;std::int64_t, 5&gt; prix{100, 250, 75, 400, 150};</code> réserve les 5 entiers directement dans l'objet (pas d'allocation dynamique).</li>
+<li><code>std::sort(prix.begin(), prix.end());</code> trie l'intervalle <code>[begin, end)</code>. <code>begin()</code> et <code>end()</code> sont des <strong>itérateurs</strong> : des objets qui désignent une position ; <code>end()</code> désigne la position <em>après</em> le dernier élément et n'est jamais déréférencé. Après tri, <code>prix</code> vaut <code>{75, 100, 150, 250, 400}</code>.</li>
+<li><code>prix[0] *= 2;</code> modifie le premier élément : <code>75</code> devient <code>150</code>, soit <code>{150, 100, 150, 250, 400}</code>.</li>
+<li><code>somme(prix)</code> convertit implicitement <code>prix</code> en <code>std::span&lt;const std::int64_t&gt;</code> de taille 5 ; la somme vaut <code>150 + 100 + 150 + 250 + 400 = 1050</code>.</li>
+<li><code>prix.back()</code> rend le dernier élément après tri, <code>400</code>.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">somme=1050 max=400
+</code></pre>
+<h3 id="iterateurs-invalidation-et-lambdas">Itérateurs, invalidation et lambdas</h3>
+<p>Un itérateur se lit comme un pointeur vers un élément, mais avec une sémantique dépendant du conteneur : <code>it++</code> avance à l'élément suivant, <code>*it</code> donne l'élément, <code>it-&gt;champ</code> accède à un membre. Les algorithmes standard prennent une paire d'itérateurs <code>[debut, fin)</code> ; <code>std::begin(c)</code>/<code>std::end(c)</code> ou <code>c.begin()</code>/<code>c.end()</code> fournissent cette paire. Toute modification structurelle d'un conteneur peut <strong>invalider</strong> ses itérateurs et références : un <code>push_back</code> sur <code>std::vector</code> qui réalloue invalide tout ; un <code>erase</code> invalide l'itérateur effacé et tous les suivants ; sur une liste chaînée, seuls les itérateurs de l'élément effacé sont invalidés. Ne conservez jamais un itérateur ou une référence à un élément de <code>std::vector</code> à travers une opération qui peut le redimensionner (<code>reserve</code> avant la boucle si la taille est connue, ou index stable).</p>
+<p>Une <strong>lambda</strong> s'écrit <code>[captures](paramètres) -&gt; type_retour { corps }</code>. Le type de retour est déduit s'il est omis ; la liste de captures contrôle l'accès aux variables locales :</p>
+<ul>
+<li><code>[]</code> : aucune capture ;</li>
+<li><code>[x]</code> : copie de <code>x</code> au moment de la création de la lambda ;</li>
+<li><code>[&amp;x]</code> : référence vers <code>x</code> (la lambda voit les modifications et doit ne pas survivre à <code>x</code>) ;</li>
+<li><code>[=]</code> / <code>[&amp;]</code> : copie / référence par défaut des variables utilisées ;</li>
+<li><code>[&amp;, x]</code> : référence par défaut, copie explicite pour <code>x</code>.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;std::int64_t&gt; prix{150, 250, 75, 400};
+    std::int64_t seuil = 100;
+    std::int64_t total = 0;
+
+    auto au_dessus = [seuil](std::int64_t p) { return p &gt; seuil; };
+    const auto it = std::find_if(prix.begin(), prix.end(), au_dessus);
+    if (it != prix.end()) {
+        std::cout &lt;&lt; &quot;premier au-dessus=&quot; &lt;&lt; *it &lt;&lt; &quot;\n&quot;;
+    }
+
+    std::for_each(prix.begin(), prix.end(), [&amp;total](std::int64_t p) {
+        if (p &gt; 100) total += p;
+    });
+    std::cout &lt;&lt; &quot;total=&quot; &lt;&lt; total &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p><strong>Lecture pas à pas.</strong> <code>au_dessus</code> capture <code>seuil</code> <strong>par copie</strong> : si <code>seuil</code> change ensuite, la lambda garde l'ancienne valeur, ce qui est sûr si la lambda est stockée plus longtemps. <code>std::find_if</code> applique la lambda à chaque élément et rend un itérateur sur le premier pour lequel elle rend <code>true</code>, soit <code>150</code> ; le test <code>it != prix.end()</code> protège le déréférencement si aucun élément ne correspond. La seconde lambda capture <code>total</code> <strong>par référence</strong> <code>[&amp;total]</code> : elle peut le modifier, et elle ne survit pas à la boucle. <code>250 + 150 + 400 = 800</code>. Évitez <code>[&amp;]</code> dans une lambda qui est stockée, envoyée à un thread ou retournée : les variables capturées par référence peuvent être détruites avant son appel (référence pendante). Capturez explicitement ce dont vous avez besoin et préférez la copie pour les petites valeurs.</p>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">premier au-dessus=150
+total=800
+</code></pre>
 <p>Les algorithmes (<code>std::sort</code>, <code>std::find_if</code>, <code>std::transform</code>, <code>std::accumulate</code>) sont plus lisibles et souvent mieux optimisés qu'une boucle manuelle. Une lambda capture par référence <code>[&amp;]</code> ou par valeur <code>[=]</code> ; capturez explicitement (<code>[&amp;compteur]</code>, <code>[prix]</code>) pour contrôler la durée de vie et éviter les références pendantes.</p>
 <h2 id="cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</h2>
 <p>Une copie duplique les ressources ; un déplacement transfère la propriété sans copie coûteuse. <code>std::move</code> ne déplace rien par lui-même : il convertit une expression en référence rvalue pour sélectionner un constructeur de déplacement. Après un déplacement, un objet est dans un état valide mais indéterminé : ne lisez que ce que son contrat garantit (souvent sa taille, mais pas son contenu).</p>
@@ -709,7 +942,63 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>std::vector&lt;std::string&gt; symboles;</code> crée un vecteur vide.</li>
+<li><code>symboles.reserve(3);</code> réserve la capacité pour 3 <code>std::string</code> sans les construire. Sans <code>reserve</code>, les <code>emplace_back</code> successifs pourraient réallouer le tampon et déplacer les chaînes existantes.</li>
+<li><code>symboles.emplace_back("AAPL");</code> construit un <code>std::string</code> directement dans le slot du vecteur à partir de la chaîne littérale, sans temporaire intermédiaire. <code>emplace_back</code> vs <code>push_back</code> : <code>push_back</code> reçoit un objet déjà construit (souvent un temporaire), <code>emplace_back</code> transmet les arguments au constructeur.</li>
+<li><code>std::string copie = symboles[0];</code> copie réellement la chaîne <code>"AAPL"</code> : deux tampons indépendants en mémoire.</li>
+<li><code>std::string deplace = std::move(symboles[1]);</code> appelle le constructeur de déplacement de <code>std::string</code> : le tampon de <code>symboles[1]</code> est transféré à <code>deplace</code>, sans recopier les caractères. <code>symboles[1]</code> existe toujours (le vecteur a toujours 2 éléments) mais son contenu est valide et indéterminé ; ne l'utilisez plus comme valeur métier.</li>
+<li><code>symboles.size()</code> vaut toujours <code>2</code> : un déplacement ne supprime pas l'élément du conteneur.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">AAPL MSFT taille=2
+</code></pre>
 <p><code>reserve</code> évite les réallocations pendant la croissance ; <code>emplace_back</code> construit l'élément en place. Ne retournez pas <code>std::move</code> sur une variable locale (cela empêche l'élision de copie) et n'utilisez pas <code>std::move</code> sur un objet <code>const</code>.</p>
+<h3 id="lvalue-rvalue-constructeurs-de-deplacement-et-retour-par-valeur">Lvalue, rvalue, constructeurs de déplacement et retour par valeur</h3>
+<p>Une <strong>lvalue</strong> est une expression qui désigne un objet qui persiste (une variable nommée, <code>*p</code>, <code>tab[i]</code>). Une <strong>rvalue</strong> est une valeur temporaire (un littéral, le résultat d'une fonction, un <code>std::move(x)</code>). Une fonction peut être surchargée sur <code>T&amp;</code> et <code>T&amp;&amp;</code> : la première reçoit une lvalue, la seconde une rvalue, et peut « voler » les ressources de la seconde. <code>std::move(x)</code> ne déplace rien par lui-même : il fait un <code>static_cast&lt;T&amp;&amp;&gt;(x)</code> pour indiquer que vous acceptez que <code>x</code> soit vidé. C'est un contrat d'usage : après <code>std::move(x)</code>, ne lisez <code>x</code> que pour le réaffecter ou le détruire, sauf si son type documente un état résiduel précis (par exemple <code>std::unique_ptr</code> devient <code>nullptr</code>).</p>
+<p>Un type propriétaire typique écrit :</p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+
+class Tampon {
+public:
+    explicit Tampon(std::size_t n) : data_(new std::uint8_t[n]), taille_(n) {}
+    ~Tampon() { delete[] data_; }
+    Tampon(const Tampon&amp; autre) : data_(new std::uint8_t[autre.taille_]), taille_(autre.taille_) {
+        std::copy(autre.data_, autre.data_ + taille_, data_);
+    }
+    Tampon&amp; operator=(const Tampon&amp; autre) {
+        if (this != &amp;autre) {
+            Tampon copie(autre);
+            std::swap(data_, copie.data_);
+            std::swap(taille_, copie.taille_);
+        }
+        return *this;
+    }
+    Tampon(Tampon&amp;&amp; autre) noexcept : data_(autre.data_), taille_(autre.taille_) {
+        autre.data_ = nullptr;
+        autre.taille_ = 0;
+    }
+    Tampon&amp; operator=(Tampon&amp;&amp; autre) noexcept {
+        if (this != &amp;autre) {
+            delete[] data_;
+            data_ = autre.data_;
+            taille_ = autre.taille_;
+            autre.data_ = nullptr;
+            autre.taille_ = 0;
+        }
+        return *this;
+    }
+private:
+    std::uint8_t* data_;
+    std::size_t taille_;
+};
+</code></pre>
+<p>La copie alloue et recopie ; l'affectation de copie utilise l'idiome <em>copy-and-swap</em> pour rester sûre en cas d'échec d'allocation ou d'auto-affectation ; le déplacement transfère le pointeur et laisse la source vide (<code>nullptr</code>, taille <code>0</code>) afin que son destructeur ne libère pas deux fois. <code>noexcept</code> est important pour que <code>std::vector</code> utilise le déplacement lors des réallocations. Ce code est pédagogique : en pratique, préférez la règle de zéro avec <code>std::vector</code> ou <code>std::unique_ptr</code>, qui s'en chargent.</p>
+<p>Un <code>return valeur;</code> sur une variable locale bénéficie de l'élision de copie (RVO/NRVO) : le compilateur construit directement le résultat chez l'appelant, donc n'écrivez pas <code>return std::move(valeur);</code>, qui désactiverait cette optimisation et forcerait un déplacement. Le déplacement est utile quand vous stockez ou transmettez un objet existant dont vous n'avez plus besoin : <code>v.push_back(std::move(gros_objet));</code> ou <code>fonction(std::move(proprietaire));</code>.</p>
 <h2 id="cpp7-templates-et-genericite">CPP.7 Templates et généricité</h2>
 <p>Un template produit du code pour plusieurs types sans coût d'indirection à l'exécution. Utilisez-le pour les structures de données et les algorithmes génériques, mais gardez les instanciations maîtrisées : le code binaire peut grossir et les temps de compilation augmenter. Les concepts C++20 permettent d'exprimer des contraintes lisibles sur les paramètres de type.</p>
 <pre><code class="language-cpp">#include &lt;concepts&gt;
@@ -735,7 +1024,27 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>template &lt;std::integral T&gt;</code> déclare un paramètre de type <code>T</code> contraint par le <strong>concept</strong> <code>std::integral</code> (C++20) : <code>T</code> doit être un type entier (<code>int</code>, <code>std::int64_t</code>, <code>unsigned</code>, etc.). Si vous appelez <code>carre(1.5)</code>, le compilateur refuse avec un message qui cite la contrainte violée.</li>
+<li><code>constexpr T carre(T x) { return x * x; }</code> est une fonction template <code>constexpr</code> : pour un argument constant, <code>carre(12)</code> peut être évalué à la compilation ; sinon, une version est instanciée pour le type de l'argument.</li>
+<li><code>template &lt;typename T&gt; class Anneau</code> déclare une classe template. <code>T</code> est remplacé par le type concret à chaque instanciation ; <code>Anneau&lt;int&gt;</code> et <code>Anneau&lt;std::int64_t&gt;</code> sont deux types distincts.</li>
+<li><code>explicit Anneau(T valeur_initiale) : valeur_(valeur_initiale) {}</code> initialise le membre <code>valeur_</code> de type <code>T</code> ; l'argument est copié (pour un gros <code>T</code>, on passerait <code>const T&amp;</code> ou <code>T&amp;&amp;</code>).</li>
+<li><code>const T&amp; valeur() const noexcept { return valeur_; }</code> rend une référence const au membre.</li>
+<li><code>carre&lt;std::int64_t&gt;(12)</code> force explicitement <code>T = std::int64_t</code> et rend <code>144</code>. <code>Anneau&lt;int&gt;{7}.valeur()</code> construit un temporaire <code>Anneau&lt;int&gt;</code>, appelle <code>valeur()</code> et rend <code>7</code> ; le temporaire est détruit en fin d'expression.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">144 7
+</code></pre>
 <p>En HFT, les templates servent au dispatch statique (politiques, types de messages, allocateurs) sans appels virtuels. Mesurez toutefois la taille du binaire et le temps de compilation : un excès de templates rend le build et l'analyse plus difficiles.</p>
+<h3 id="lire-et-ecrire-un-template-sans-se-perdre">Lire et écrire un template sans se perdre</h3>
+<p>Trois formes se rencontrent dans le code réel :</p>
+<ol>
+<li><strong>Template de fonction</strong> : <code>template &lt;typename T&gt; T max_deux(T a, T b) { return a &gt; b ? a : b; }</code>. Le type <code>T</code> est déduit des arguments (<code>max_deux(3, 7)</code> instancie <code>max_deux&lt;int&gt;</code>), ou donné explicitement (<code>max_deux&lt;double&gt;(3, 7)</code>). Les paramètres peuvent être des valeurs : <code>template &lt;std::size_t N&gt; struct Fixe { std::array&lt;int, N&gt; data; };</code> s'utilise <code>Fixe&lt;16&gt;</code>.</li>
+<li><strong>Template de classe</strong> : chaque membre défini hors de la classe doit répéter <code>template &lt;typename T&gt;</code> et préfixer le nom par <code>Anneau&lt;T&gt;::</code>. En lecture, <code>std::vector&lt;std::int64_t&gt;</code> se lit « vecteur d'éléments de type <code>std::int64_t</code> » ; les <code>&gt;&gt;</code> imbriqués sont valides depuis C++11 (plus besoin d'espace).</li>
+<li><strong>Spécialisation</strong> : <code>template &lt;&gt; struct Traitement&lt;OrderMsg&gt; { ... };</code> fournit une implémentation particulière pour un type précis. C'est une technique avancée : en HFT, préférez une surcharge ou un <code>if constexpr</code> quand c'est possible, et gardez les spécialisations visibles dans le même en-tête que le template primaire.</li>
+</ol>
+<p>Un template n'existe pas comme code compilé tant qu'il n'est pas <strong>instancié</strong> : le compilateur doit voir la définition complète (pas seulement une déclaration) au point d'instanciation. C'est pourquoi les templates vivent presque toujours dans les en-têtes. Les <strong>concepts</strong> remplacent les longues <code>static_assert</code> pour exprimer les prérequis (<code>std::integral</code>, <code>std::copyable</code>, <code>requires</code>), et les erreurs de compilation deviennent lisibles. Un template engendre une copie du code par type utilisé : trop d'instanciations augmentent la taille du binaire (I-cache) et le temps de build ; à l'inverse, <code>virtual</code> ajoute une indirection et empêche l'inlining. Choisissez selon la mesure et la stabilité des types.</p>
 <h2 id="cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, <code>optional</code> et codes de retour</h2>
 <p>Les exceptions signalent des erreurs qui ne devraient pas arriver dans le cours normal ; elles ne doivent pas traverser une frontière <code>extern "C"</code> ni être utilisées dans un hot path où leur coût et leurs allocations sont incontrôlés. <code>std::optional&lt;T&gt;</code> représente une valeur absente sans exception ; un code de retour ou un <code>Result</code>-like explicite convient aux parseurs et aux frontières réseau.</p>
 <pre><code class="language-cpp">#include &lt;cstdint&gt;
@@ -768,7 +1077,30 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li>La signature <code>static std::optional&lt;std::int64_t&gt; parser_quantite(std::string_view texte)</code> promet soit une valeur <code>std::int64_t</code>, soit l'absence de valeur (<code>std::nullopt</code>). Aucune allocation n'est nécessaire pour retourner l'absence. <code>std::string_view</code> est une vue non propriétaire sur des caractères : on peut lui passer une chaîne littérale ou un <code>std::string</code> sans copie.</li>
+<li><code>if (texte.empty()) return std::nullopt;</code> rejette l'entrée vide : <code>std::nullopt</code> représente « pas de valeur » (distinct d'une valeur <code>0</code>).</li>
+<li><code>for (char c : texte)</code> parcourt chaque caractère. <code>if (c &lt; '0' || c &gt; '9')</code> rejette tout caractère qui n'est pas un chiffre décimal : pas de signe, d'espace, de point, de lettre.</li>
+<li><code>valeur = valeur * 10 + (c - '0');</code> accumule le chiffre. <code>'0'</code> vaut 48 en ASCII ; <code>c - '0'</code> donne la valeur numérique <code>0</code> à <code>9</code>. La borne <code>if (valeur &gt; 1'000'000) return std::nullopt;</code> vérifie <strong>après chaque chiffre</strong> pour éviter qu'un très long texte ne déborde <code>std::int64_t</code> avant la fin de la boucle.</li>
+<li><code>return valeur;</code> convertit implicitement la valeur en <code>std::optional</code> engage.</li>
+<li>Dans <code>main</code>, <code>for (auto texte : {"100", "12x", "-1", "99999999"})</code> parcourt une liste initializer de chaînes littérales (type déduit : <code>const char*</code>). <code>auto q = parser_quantite(texte);</code> stocke un <code>std::optional</code>. <code>q ? *q : -1</code> teste si <code>q</code> contient une valeur (<code>operator bool</code>) et déréférence avec <code>*q</code> ; sinon affiche <code>-1</code>. <code>"99999999"</code> dépasse la borne dès les premiers chiffres et rend <code>std::nullopt</code>.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">100 -&gt; 100
+12x -&gt; -1
+-1 -&gt; -1
+99999999 -&gt; -1
+</code></pre>
 <p>Pour un parseur binaire, retournez une structure d'erreur compacte (<code>enum class ParseError</code>) et conservez le message détaillé pour les logs hors hot path. Ne mélangez pas exceptions et codes d'erreur sans convention claire.</p>
+<h3 id="choisir-un-modele-derreur-exception-optional-code-derreur">Choisir un modèle d'erreur : exception, <code>optional</code>, code d'erreur</h3>
+<p>Trois mécanismes, trois usages :</p>
+<ul>
+<li><strong>Exception</strong> (<code>throw</code>, <code>try</code>/<code>catch</code>) : pour une erreur rare ou impossible à ignorer dans le cours normal (configuration invalide au démarrage, allocation échouée via <code>std::bad_alloc</code>, invariant cassé). Coût nul tant qu'elle n'est pas lancée, mais son lancement déroule la pile et alloue parfois. Ne l'utilisez pas pour un rejet d'entrée fréquent sur le hot path ; ne laissez jamais une exception traverser une frontière <code>extern "C"</code> ou un destructeur (<code>noexcept</code> par défaut sur les destructeurs : une exception qui en sort appelle <code>std::terminate</code>).</li>
+<li><strong><code>std::optional&lt;T&gt;</code></strong> : pour « une valeur ou rien », sans détail d'erreur. Idéal pour une recherche, une lecture de champ optionnel, un parseur simple. Testez <code>if (opt)</code> avant <code>*opt</code> ; l'appel <code>opt.value()</code> lance <code>std::bad_optional_access</code> si vide.</li>
+<li><strong>Code d'erreur / type résultat</strong> : <code>enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue };</code> retourné avec la valeur dans une structure (<code>struct ParseResult { ParseError erreur; T valeur; };</code>) ou, en C++23, <code>std::expected&lt;T, E&gt;</code>. C'est le choix des parseurs, des appels système (<code>errno</code>) et des frontières réseau : le coût est borné, l'erreur est une valeur ordinaire, et l'appelant doit décider.</li>
+</ul>
+<p>À la frontière C/POSIX, le motif est : une fonction rend <code>-1</code> (ou <code>NULL</code>) et positionne <code>errno</code> ; testez immédiatement le retour, sauvegardez <code>errno</code> si vous appelez autre chose avant de formater le message, et n'utilisez jamais <code>errno</code> sans avoir vérifié le retour. Une <code>std::error_code</code> (<code>&lt;system_error&gt;</code>) encapsule un code numérique et une catégorie, utile avec <code>std::filesystem</code>.</p>
 <h2 id="cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</h2>
 <p><code>std::ifstream</code> et <code>std::ofstream</code> gèrent des fichiers avec RAII ; <code>std::getline</code> lit une ligne, <code>std::read</code> lit des blocs binaires. Vérifiez toujours l'ouverture et l'état après lecture. Pour les fichiers de configuration, validez les champs et les bornes avant de construire les objets du domaine.</p>
 <pre><code class="language-cpp">#include &lt;fstream&gt;
@@ -798,7 +1130,97 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>const std::string chemin = "/tmp/cpp_hft_demo.txt";</code> fixe le chemin.</li>
+<li>Le bloc <code>{ std::ofstream out(chemin); ... }</code> limite la durée de vie du flux d'écriture. À la fermeture de l'accolade, le destructeur de <code>std::ofstream</code> vide les tampons et ferme le fichier, même si la fonction sort par un <code>return</code> intermédiaire. C'est encore du RAII.</li>
+<li><code>if (!out)</code> teste l'état du flux après l'ouverture : si le fichier n'a pas pu être créé (permissions, répertoire absent), le flux est en échec et il faut arrêter.</li>
+<li><code>out &lt;&lt; "symbol=AAPL\nprice_cents=15025\n";</code> écrit deux lignes. Le second <code>\n</code> termine la dernière ligne.</li>
+<li>Après le bloc, le fichier est fermé et son contenu est visible. <code>std::ifstream in(chemin);</code> l'ouvre en lecture ; <code>if (!in)</code> vérifie l'échec.</li>
+<li><code>std::string ligne;</code> est réutilisée à chaque tour. <code>while (std::getline(in, ligne))</code> lit une ligne sans le <code>\n</code> et rend un flux convertible en <code>bool</code> : la boucle s'arrête à la fin du fichier ou en cas d'erreur. <code>std::cout &lt;&lt; ligne &lt;&lt; "\n";</code> réaffiche chaque ligne.</li>
+<li>À la fin de <code>main</code>, <code>in</code> est détruit et ferme le fichier.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">symbol=AAPL
+price_cents=15025
+</code></pre>
 <p>En C++ moderne, <code>&lt;filesystem&gt;</code> fournit <code>std::filesystem::path</code>, <code>exists</code>, <code>create_directories</code> ; vérifiez les erreurs avec <code>std::error_code</code> pour éviter les exceptions dans le code de démarrage.</p>
+<h3 id="fichiers-binaires-et-syntaxe-des-appels-systeme-posix">Fichiers binaires et syntaxe des appels système POSIX</h3>
+<p>Pour un flux binaire (snapshot, fichier de rejeu, capture réseau), ouvrez en mode binaire et lisez toujours la taille exacte et le nombre d'octets effectivement transférés. En C, on utilise <code>fopen</code>/<code>fread</code>/<code>fwrite</code> ; en C++, <code>std::ifstream fichier(chemin, std::ios::binary);</code> puis <code>fichier.read(reinterpret_cast&lt;char*&gt;(buffer.data()), static_cast&lt;std::streamsize&gt;(buffer.size()));</code> et <code>const auto lus = fichier.gcount();</code>. Un <code>read</code> peut lire moins que demandé (fin de fichier, fichier spécial, socket) : bouclez ou vérifiez <code>lus</code>, et ne lisez pas au-delà de la capacité du buffer. <code>reinterpret_cast&lt;char*&gt;</code> est autorisé ici parce que <code>char</code>/<code>std::byte</code> peuvent inspecter la représentation d'un objet, mais le type relu doit rester trivialement copiable et son layout documenté.</p>
+<p>Les appels système — <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, et plus tard <code>socket</code>, <code>recvfrom</code>, <code>sendto</code>, <code>epoll_wait</code> — sont des fonctions de la bibliothèque C qui passent au noyau. Leur convention est uniforme :</p>
+<ul>
+<li>le retour est un <strong>descripteur</strong> (<code>int</code> non négatif) ou un nombre d'octets, et vaut <code>-1</code> en cas d'erreur ;</li>
+<li>en cas d'erreur, <code>errno</code> (déclaré dans <code>&lt;cerrno&gt;</code>) contient le code (<code>EAGAIN</code>, <code>EINTR</code>, <code>ENOENT</code>, <code>EPIPE</code>, <code>EACCES</code>, etc.) ;</li>
+<li>un appel bloquant peut rendre <code>-1</code> avec <code>errno == EINTR</code> après un signal : c'est souvent à réessayer, pas une erreur fatale ;</li>
+<li>une lecture ou écriture peut être <strong>partielle</strong> : bouclez jusqu'à avoir tout transféré ou obtenu <code>0</code> (fin de fichier) ;</li>
+<li>tout descripteur ouvert doit être fermé sur tous les chemins, y compris d'erreur.</li>
+</ul>
+<p>Sur Linux, les déclarations POSIX sont disponibles sous <code>g++ -std=c++20</code> via <code>&lt;fcntl.h&gt;</code>, <code>&lt;unistd.h&gt;</code> et <code>&lt;cerrno&gt;</code>. Voici un exemple autonome qui écrit puis relit un fichier avec les appels système, en gérant les transferts partiels et <code>EINTR</code> :</p>
+<pre><code class="language-cpp">#include &lt;cerrno&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;iostream&gt;
+#include &lt;unistd.h&gt;
+
+static bool ecrire_tout(int fd, const std::byte* data, std::size_t n) {
+    std::size_t ecrit = 0;
+    while (ecrit &lt; n) {
+        const ssize_t r = ::write(fd, data + ecrit, n - ecrit);
+        if (r &lt; 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        if (r == 0) return false;
+        ecrit += static_cast&lt;std::size_t&gt;(r);
+    }
+    return true;
+}
+
+int main() {
+    const char* chemin = &quot;/tmp/cpp_hft_syscall.bin&quot;;
+    const int fd = ::open(chemin, O_CREAT | O_TRUNC | O_RDWR, 0644);
+    if (fd &lt; 0) {
+        std::fprintf(stderr, &quot;open: %s\n&quot;, std::strerror(errno));
+        return 1;
+    }
+    const std::uint32_t valeur = 15025;
+    const std::byte* octets = reinterpret_cast&lt;const std::byte*&gt;(&amp;valeur);
+    const bool ok = ecrire_tout(fd, octets, sizeof(valeur));
+    if (!ok) {
+        std::fprintf(stderr, &quot;write: %s\n&quot;, std::strerror(errno));
+        ::close(fd);
+        return 1;
+    }
+    if (::lseek(fd, 0, SEEK_SET) &lt; 0) {
+        std::fprintf(stderr, &quot;lseek: %s\n&quot;, std::strerror(errno));
+        ::close(fd);
+        return 1;
+    }
+    std::uint32_t relu = 0;
+    std::byte* cible = reinterpret_cast&lt;std::byte*&gt;(&amp;relu);
+    std::size_t recu = 0;
+    while (recu &lt; sizeof(relu)) {
+        const ssize_t r = ::read(fd, cible + recu, sizeof(relu) - recu);
+        if (r &lt; 0) {
+            if (errno == EINTR) continue;
+            std::fprintf(stderr, &quot;read: %s\n&quot;, std::strerror(errno));
+            ::close(fd);
+            return 1;
+        }
+        if (r == 0) break;
+        recu += static_cast&lt;std::size_t&gt;(r);
+    }
+    ::close(fd);
+    std::cout &lt;&lt; &quot;relu=&quot; &lt;&lt; relu &lt;&lt; &quot; octets=&quot; &lt;&lt; recu &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p><strong>Lecture pas à pas.</strong> <code>ecrire_tout</code> reçoit un descripteur, un pointeur d'octets et une taille, puis boucle : <code>write</code> rend le nombre d'octets écrits, ou <code>-1</code> avec <code>errno</code> ; <code>EINTR</code> est réessayé, toute autre erreur rend <code>false</code>. <code>::open(..., O_CREAT | O_TRUNC | O_RDWR, 0644)</code> ouvre en lecture/écriture, crée le fichier si besoin et le vide s'il existe ; le mode <code>0644</code> ne s'applique qu'à la création. <code>reinterpret_cast&lt;const std::byte*&gt;(&amp;valeur)</code> prend l'adresse de <code>valeur</code> et la traite comme une suite d'octets : en mémoire little-endian sur x86-64, <code>15025 = 0x3AB1</code> s'écrit <code>B1 3A 00 00</code> ; ce format natif n'est pas portable, un vrai format de fichier préciserait l'endianness. <code>lseek(fd, 0, SEEK_SET)</code> revient au début du fichier. La boucle de lecture accumule jusqu'à 4 octets ou la fin de fichier, puis <code>::close(fd)</code> ferme le descripteur sur le chemin nominal (et sur les chemins d'erreur précédents). <code>valeur</code> et <code>relu</code> sont des objets triviaux, l'écriture/lecture de leur représentation est licite pour vérifier un échange brut ; pour des types non triviaux (<code>std::string</code>, <code>std::vector</code>), sérialisez champ par champ. Résultat attendu :</p>
+<pre><code class="language-text">relu=15025 octets=4
+</code></pre>
 <h2 id="cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</h2>
 <p><code>std::thread</code> lance un thread ; <code>std::atomic</code> fournit des opérations atomiques ; <code>std::mutex</code> protège une section critique. Ce chapitre se limite à un exemple simple : le module 5 détaille le modèle mémoire, les ordres <code>acquire</code>/<code>release</code>, les ring buffers et les pièges de performance.</p>
 <pre><code class="language-cpp">#include &lt;atomic&gt;
@@ -823,7 +1245,23 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas.</strong></p>
+<ul>
+<li><code>std::atomic&lt;std::int64_t&gt; total{0};</code> crée un entier 64 bits dont les opérations sont atomiques : un autre thread ne peut pas observer une valeur « à moitié écrite ». <code>total</code> est capturé par référence dans les lambdas.</li>
+<li><code>std::vector&lt;std::thread&gt; threads;</code> stocke les objets thread. Un <code>std::thread</code> n'est pas copiable mais déplaçable, d'où <code>emplace_back</code> construit sur place.</li>
+<li>La boucle <code>for (int i = 0; i &lt; 4; ++i)</code> crée 4 threads. Chaque lambda capture <code>[&amp;total]</code> (référence vers le compteur de <code>main</code>) : elle doit terminer avant que <code>total</code> soit détruit, ce que garantit <code>join()</code>.</li>
+<li><code>total.fetch_add(1, std::memory_order_relaxed);</code> ajoute <code>1</code> atomiquement. <code>relaxed</code> garantit l'atomicité de l'incrément mais aucun ordre avec d'autres accès : suffisant pour un simple compteur statistique, pas pour publier des données.</li>
+<li><code>for (auto&amp; t : threads) t.join();</code> attend la fin de chaque thread. Oublier <code>join()</code> (ou <code>detach()</code>) provoque l'appel à <code>std::terminate</code> à la destruction d'un thread encore joignable ; un thread détaché qui accède à <code>total</code> après la fin de <code>main</code> crée une référence pendante.</li>
+<li>4 threads x 1000 incréments = 4000 ; aucune incrémentation n'est perdue car <code>fetch_add</code> est atomique.</li>
+<li>Avec un <code>std::int64_t total</code> ordinaire et <code>++total</code>, le code compile mais produit une <strong>data race</strong> (comportement indéfini), même si le résultat semble souvent correct sur un petit test. Compilez avec <code>-fsanitize=thread</code> pour la détecter.</li>
+</ul>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">total=4000
+</code></pre>
 <p>Même un compteur atomique partagé peut créer de la contention de cache. En HFT, on préfère des compteurs par cœur, des files SPSC et des structures alignées pour éviter la fausse répartition.</p>
+<h3 id="threads-mutex-et-modele-memoire-le-minimum-a-reconnaitre">Threads, mutex et modèle mémoire : le minimum à reconnaître</h3>
+<p><code>std::thread</code> lance une fonction ou un lambda dans un nouveau thread du système. Il faut toujours relier sa fin : <code>join()</code> bloque jusqu'à la fin, <code>detach()</code> laisse le thread vivre seul (dangereux s'il touche des objets locaux). C++20 ajoute <code>std::jthread</code>, qui se joint automatiquement à sa destruction et accepte un <code>std::stop_token</code> pour demander l'arrêt. Un <code>std::mutex</code> protège une section critique avec un verrou RAII : <code>std::lock_guard&lt;std::mutex&gt; verrou(mutex);</code> ou <code>std::unique_lock&lt;std::mutex&gt; verrou(mutex);</code> (ce dernier permet <code>unlock()</code> anticipé, <code>try_lock()</code>, et la combinaison avec <code>std::condition_variable</code>). Le verrou est pris à la construction du <code>lock_guard</code> et rendu à sa destruction, même si une exception est levée : jamais de <code>mutex.lock()</code>/<code>mutex.unlock()</code> manuels sans RAII.</p>
+<p><code>std::condition_variable</code> attend qu'une condition devienne vraie : <code>cv.wait(verrou, [&amp;] { return !file_vide || arret; });</code>, et le producteur notifie <code>cv.notify_one()</code> après avoir modifié l'état sous le même mutex. Attention aux <strong>réveils spurieux</strong> (d'où la boucle du prédicat) et à l'ordre : modifiez l'état sous le verrou, puis notifiez. Les opérations atomiques acceptent un <code>memory_order</code> : <code>relaxed</code> (atomicité seule), <code>acquire</code> (une lecture qui rend visibles les écritures publiées par un <code>release</code> correspondant), <code>release</code> (publie les écritures précédentes), <code>acq_rel</code> (les deux) et <code>seq_cst</code> (ordre total, le défaut). La règle pratique : <code>relaxed</code> pour des statistiques, <code>release</code> sur l'écriture d'un drapeau/index après avoir rempli des données, <code>acquire</code> sur sa lecture avant de lire les données, <code>seq_cst</code> en cas de doute ou pour un protocole complexe. <code>volatile</code> n'est <strong>pas</strong> un outil de synchronisation : il ne garantit ni atomicité ni ordre entre threads. Le module 5 détaille les files SPSC et les tests TSan.</p>
 <h2 id="cpp11-pieges-frequents">CPP.11 Pièges fréquents</h2>
 <ul>
 <li><strong>Référence ou pointeur pendant</strong> : une référence vers un local, un élément de <code>vector</code> réalloué ou un objet détruit.</li>
@@ -834,6 +1272,15 @@ int main() {
 <li><strong>Comportement indéfini</strong> : accès hors borne via <code>operator[]</code>, <code>reinterpret_cast</code> abusif, lecture d'objet non initialisé, data race.</li>
 <li><strong>Polymorphisme coûteux</strong> : <code>virtual</code> dans une boucle chaude, <code>dynamic_cast</code>, RTTI ; préférez templates, variantes fermées ou tables de fonctions.</li>
 <li><strong>Abstraction qui alloue</strong> : <code>std::function</code> peut allouer, <code>std::string</code> peut allouer, <code>std::map</code> alloue un nœud par élément.</li>
+<li><strong>Objet déplacé puis relu</strong> : après <code>std::move(x)</code>, <code>x</code> est valide mais indéterminé ; ne lisez pas sa valeur métier sans réaffectation.</li>
+<li><strong>Vue ou référence pendante</strong> : un <code>std::string_view</code>/<code>std::span</code>/<code>const T&amp;</code> ne possède pas les données ; si le <code>std::string</code> ou le <code>std::vector</code> sous-jacent est détruit, réalloué ou déplacé, la vue devient invalide.</li>
+<li><strong>Tranchement d'objet (<em>slicing</em>)</strong> : copier un objet dérivé dans une variable de type base (<code>Base b = derive;</code>) ne copie que la partie <code>Base</code> et perd le polymorphisme ; passez par référence ou pointeur (<code>const Base&amp;</code>).</li>
+<li><strong>Destructeur non virtuel</strong> : supprimer un objet dérivé via un <code>Base*</code> sans <code>virtual ~Base()</code> ne détruit pas la partie dérivée et provoque un comportement indéfini.</li>
+<li><strong>Exception dans un destructeur</strong> : un destructeur est implicitement <code>noexcept</code> ; une exception qui en sort appelle <code>std::terminate</code>. Ne lancez pas dans un destructeur.</li>
+<li><strong>Ordre d'initialisation statique</strong> : une variable globale d'un fichier ne doit pas dépendre d'une variable globale définie dans un autre fichier avant son initialisation. Préférez des fonctions locales statiques ou des <code>constexpr</code>.</li>
+<li><strong>Recursion de template/dépendances</strong> : un excès de templates ou d'inclusions dans un en-tête augmente le temps de compilation ; mettez les déclarations dans les en-têtes et les définitions lourdes dans les <code>.cpp</code>.</li>
+<li><strong>Prototype avant utilisation</strong> : contrairement à certains langages, une fonction doit être déclarée avant son appel ; en C++, l'ordre dans un <code>.cpp</code> compte, et un en-tête oublié produit <code>was not declared in this scope</code>.</li>
+<li><strong>Conversion signé/non signé</strong> : <code>std::vector::size()</code> rend un <code>std::size_t</code> non signé ; comparer <code>i &gt;= 0</code> avec un <code>std::size_t</code> ou soustraire <code>i - 1</code> quand <code>i == 0</code> produit un très grand nombre. Activez <code>-Wconversion -Wsign-conversion</code>. La conversion d'un flottant hors plage vers un entier signé est un comportement indéfini, pas une saturation.</li>
 </ul>
 <h2 id="cpp12-exercices-guides">CPP.12 Exercices guidés</h2>
 <ol>
@@ -853,7 +1300,7 @@ int main() {
 <p><strong>6. Carnet.</strong> <code>unordered_map</code> donne un accès moyen O(1) mais alloue des nœuds et souffre des collisions ; <code>map</code> est ordonné et O(log n) mais peu local. Pour un carnet HFT, une table plate ouverte indexée par identifiant de niveau, ou un arbre compact dans une arène, dépasse souvent les deux.</p>
 <h2 id="cpp14-ou-continuer">CPP.14 Où continuer</h2>
 <p>Vous êtes prêt pour le module 1 : outillage, build reproductible, DevOps et qualité. Les modules suivants supposent que vous savez lire du C++ moderne, comprendre la propriété et écrire un programme testable. Si un exemple vous paraît opaque, recompilez-le avec <code>-g</code>, parcourez-le au débogueur et relisez la section correspondante avant d'avancer.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-c-premiers-pas.html"><small>Chapitre précédent</small>← Les bases de C — premiers pas</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Outillage, build reproductible et DevOps C/C++ →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-c-premiers-pas.html"><small>Chapitre précédent</small>← Les bases de C — premiers pas</a><a class="next" href="lire-du-code-c-c-m-thode-et-syntaxe.html"><small>Chapitre suivant</small>Lire du code C/C++ — méthode et syntaxe →</a></nav>
   </main>
   <p class="print-hint"><strong>C/C++ pour le HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

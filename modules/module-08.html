@@ -549,6 +549,103 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 2, 4, 6 · <strong>TP associé</strong> : TP 8.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 2, 4 et 6, Linux (processus, <code>/proc</code>, réseau, journaux), Kubernetes (audit, événements, Pods), notions de logs centralisés et d'enquête.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Prévention / détection</strong></td>
+<td>Empêcher une action / savoir qu'elle a eu lieu ou est en cours</td>
+<td>Une prévention contournée doit rester visible ; l'absence d'alerte n'est pas absence d'activité</td>
+</tr>
+<tr>
+<td><strong>Télémétrie</strong></td>
+<td>Sources d'observation : audit API, syscalls, réseau, métriques, logs applicatifs</td>
+<td>Des sources non horodatées de façon fiable ne se corrèlent pas</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>Comportement normal documenté d'une charge ou d'un utilisateur</td>
+<td>Une baseline figée devient obsolète après un déploiement</td>
+</tr>
+<tr>
+<td><strong>Règle de détection</strong></td>
+<td>Condition testable sur un événement, avec seuil, contexte et niveau</td>
+<td>Une règle sans propriétaire ni procédure de triage est inutilisable</td>
+</tr>
+<tr>
+<td><strong>Faux positif / faux négatif</strong></td>
+<td>Alerte injustifiée / événement manqué</td>
+<td>Trop de faux positifs entraîne la fatigue d'alerte et masque les vrais incidents</td>
+</tr>
+<tr>
+<td><strong>MITRE ATT&amp;CK</strong></td>
+<td>Base de techniques adverses organisées par tactique</td>
+<td>Couvrir des techniques sans les relier à vos actifs ne mesure pas votre risque</td>
+</tr>
+<tr>
+<td><strong>IoC / TTP</strong></td>
+<td>Indicateur technique (hash, IP, domaine) / tactique, technique, procédure</td>
+<td>Les IoC expirent vite ; les TTP sont plus durables et guident la chasse</td>
+</tr>
+<tr>
+<td><strong>Incident</strong></td>
+<td>Événement confirmé affectant confidentialité, intégrité ou disponibilité</td>
+<td>Un « presque incident » doit être qualifié et documenté</td>
+</tr>
+<tr>
+<td><strong>Qualification / triage</strong></td>
+<td>Évaluer gravité, périmètre, preuves et priorité d'action</td>
+<td>Confondre alerte et incident brule du temps et des ressources</td>
+</tr>
+<tr>
+<td><strong>Confinement</strong></td>
+<td>Limiter la propagation sans détruire les preuves (isolation réseau, cordon, révocation)</td>
+<td>Supprimer/redémarrer un Pod peut effacer la mémoire et les logs utiles</td>
+</tr>
+<tr>
+<td><strong>Préservation des preuves / chaîne de custody</strong></td>
+<td>Collecte horodatée, hashée et traçable des preuves</td>
+<td>Une preuve copiée sans métadonnées ni journal d'accès est contestable</td>
+</tr>
+<tr>
+<td><strong>Éradication / rétablissement</strong></td>
+<td>Retirer la cause / restaurer un service sain vérifié</td>
+<td>Restaurer sans vérifier la persistance réintroduit la compromission</td>
+</tr>
+<tr>
+<td><strong>Postmortem sans blâme</strong></td>
+<td>Analyse des causes, de la détection et des actions correctives</td>
+<td>Un postmortem sans action datée et testée est un récit</td>
+</tr>
+<tr>
+<td><strong>Playbook</strong></td>
+<td>Procédure concise : déclencheur, rôles, actions, critères de sortie, preuves</td>
+<td>Un playbook trop long est inutilisable sous stress</td>
+</tr>
+<tr>
+<td><strong>Exercice sur table / purple team</strong></td>
+<td>Simulation de scénario / collaboration attaque-détection</td>
+<td>Un exercice sans mesure des délais et des manques ne produit pas d'amélioration</td>
+</tr>
+<tr>
+<td><strong>Notification réglementaire</strong></td>
+<td>Obligation d'informer autorités/clients dans des délais définis (RGPD, NIS2, DORA, sectoriel)</td>
+<td>Le délai court souvent dès la connaissance raisonnable de l'incident, pas de l'analyse complète</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : la prévention est la serrure, la détection est l'alarme, l'investigation est la scène de crime, le playbook est la procédure des pompiers, le postmortem est l'enquête qui change les normes de construction. Le confinement est une porte coupe-feu : elle arrête le feu sans asperger d'eau les pièces à conviction.</p>
+<p><strong>Cycle pas à pas</strong> : 1) préparer (rôles, contacts, accès, logs) ; 2) détecter et qualifier (que sait-on, avec quelle certitude ?) ; 3) préserver et confiner ; 4) éradiquer et restaurer ; 5) notifier selon la matrice légale ; 6) postmortem et amélioration testée. À chaque étape, écrivez l'heure, la décision et la preuve.</p>
+</blockquote>
 <p>La sécurité runtime part d'une distinction entre <strong>prévention</strong> et <strong>détection</strong>. Les contrôles préventifs (admission, RBAC, NetworkPolicy, images signées, moindre privilège) réduisent la surface, mais une application légitime peut être compromise et agir avec ses droits. La détection observe les comportements : processus, syscalls, connexions, écritures, accès aux secrets et à l'API, et compare à une <strong>baseline</strong> pour distinguer l'activité normale de l'anomalie.</p>
 <p>La <strong>détection engineering</strong> consiste à écrire des règles actionnables, à les tester, à mesurer leur taux de faux positifs et à les maintenir. Les signaux viennent de sources complémentaires : journaux d'audit Kubernetes, événements, journaux applicatifs et réseau, agents eBPF/Falco, métriques. Les référentiels comme <strong>MITRE ATT&amp;CK</strong> aident à couvrir les techniques plutôt qu'à empiler des règles isolées. Une alerte doit avoir un propriétaire, un contexte, un seuil et une procédure de triage.</p>
 <p>La <strong>réponse à incident</strong> suit un cycle : préparation, détection, qualification, confinement, collecte de preuves, éradication, restauration, postmortem. Il faut préserver les preuves avant de supprimer ou redémarrer, révoquer les identités compromises, isoler les charges et communiquer avec les parties prenantes. L'immutabilité des conteneurs et des nœuds facilite la récupération, mais elle n'excuse pas l'absence de sauvegardes et de tests de restauration. Le module entraîne à un exercice complet, de la télémétrie au rapport d'incident.</p>

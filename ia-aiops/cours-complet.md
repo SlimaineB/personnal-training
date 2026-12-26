@@ -51,6 +51,47 @@ Les corrigés des TP et de l'examen sont en **annexe E**. Les annexes comprennen
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir lire du Python (fonctions, listes, dictionnaires), comprendre ce qu'est une moyenne, un écart-type et un jeu de données. Aucune connaissance des réseaux de neurones n'est supposée.
+
+| Terme | Définition simple | Pourquoi il compte ici |
+|---|---|---|
+| **IA** | Domaine général des systèmes qui accomplissent des tâches associées à l'intelligence | Un mot trop large pour décider d'une architecture |
+| **Machine learning (ML)** | Algorithmes qui apprennent des régularités à partir d'exemples au lieu d'être programmés règle par règle | Nécessite des données, une métrique et une propagation vers l'inconnu |
+| **Deep learning** | ML à base de réseaux de neurones à nombreuses couches | Adapté aux textes, images, signaux ; plus gourmand en données et calcul |
+| **LLM** | Grand modèle de langage qui prédit le token suivant | Génère du texte plausible, pas une base de faits vérifiée |
+| **Token** | Morceau de texte (mot, sous-mot, ponctuation) manipulé par le modèle | Unité de coût, de latence et de limite de contexte |
+| **Feature** | Variable observée en entrée d'un modèle (CPU, latence, code HTTP, historique) | Une feature mal définie ou connue après l'événement ruine le modèle |
+| **Label** | Réponse attendue (panne/non panne, classe d'incident) | Nécessite des données étiquetées, souvent rares et bruitées |
+| **Baseline** | Solution de référence simple (règle, seuil, `grep`, humain) | Un modèle ne mérite d'être déployé que s'il la bat sur un jeu représentatif |
+| **Entraînement / inférence** | Apprentissage hors ligne / utilisation du modèle en production | Coûts, risques et modes de panne très différents |
+| **Embedding** | Vecteur de nombres représentant le sens d'un texte ou d'un objet | Sert à la recherche sémantique et au RAG ; mesure une proximité, pas une vérité |
+| **Similarité cosinus** | Mesure de l'angle entre deux vecteurs, de -1 à 1 | Compare deux embeddings ; élevée ne veut pas dire « vrai » |
+| **Calibration** | Capacité d'un score à correspondre à une fréquence réelle (score 0,8 = 80 % de vrais) | Sans calibration, un seuil de décision est trompeur |
+| **Jeu train / validation / test** | Découpage des données pour apprendre / régler / évaluer une seule fois | Éviter d'évaluer un modèle sur les données qui ont servi à le régler |
+| **Fuite de données** | Information du futur ou de l'étiquette présente dans les features | Donne des scores excellents en laboratoire et un échec en production |
+| **RAG** | Génération augmentée par la récupération de documents | Sera détaillé au module 5 ; retenez qu'on sépare récupération et génération |
+| **Agent** | Modèle qui choisit des outils et agit en boucle jusqu'à un objectif | Augmente les capacités et la surface d'action ; exige des bornes |
+
+**Schéma mental du module** : chaque flèche est une porte de décision, pas une étape décorative.
+
+```text
+Problème réel
+   │  « quelle décision, pour quel utilisateur, avec quel coût d'erreur ? »
+   ▼
+Décision mesurable + baseline reproductible
+   │  « que gagne-t-on à faire mieux ? »
+   ▼
+Données représentatives (train / validation / test) + features sans fuite
+   │
+   ▼
+Modèle ou LLM + seuil + coût d'erreur
+   │  « précision, rappel, latence, coût, calibration sur données non vues »
+   ▼
+Déploiement surveillé (dérive, erreurs, incidents) ──► boucle d'amélioration
+```
+
 Il faut distinguer plusieurs mots souvent employés comme synonymes. L'**intelligence artificielle** est le domaine général ; le **machine learning** regroupe les méthodes qui apprennent des régularités à partir de données ; le **deep learning** utilise des réseaux de neurones à nombreuses couches ; un **LLM** est un grand modèle de langage entraîné à prédire des tokens et utilisé pour générer, résumer, classer ou dialoguer. Une règle métier déterministe n'est pas de l'IA : elle est souvent plus fiable, moins chère et plus explicable pour un besoin borné.
 
 Un modèle apprend à partir d'exemples (**features**, **labels**), puis généralise à des données qu'il n'a pas vues. En exploitation, on distingue l'**entraînement** (coûteux, hors ligne) de l'**inférence** (servir le modèle en production). Pour un LLM, l'inférence passe par une tokenisation, un **contexte** limité et un calcul d'attention qui produit le token suivant ; c'est pour cela que le coût, la latence et la fenêtre de contexte sont des contraintes d'architecture. Un **embedding** transforme un texte ou un objet en vecteur pour mesurer une proximité sémantique, ce qui sert à la recherche et au RAG.
@@ -104,6 +145,16 @@ def confusion(y_true, y_pred, positive=1):
 print(confusion([1, 0, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0]))
 ```
 
+#### Lecture pas à pas du calcul de confusion
+
+- `y_true` et `y_pred` sont deux listes alignées : pour chaque position, la vérité puis la prédiction. Ici la classe positive est `1`.
+- `tp` compte les positions où les deux valent `1` ; `fp` où la vérité vaut `0` mais la prédiction `1` ; `fn` où la vérité vaut `1` mais la prédiction `0` ; `tn` le reste.
+- `precision = tp / (tp + fp)` répond à « parmi les alertes émises, combien sont vraies ? ». `recall = tp / (tp + fn)` répond à « parmi les vrais incidents, combien sont détectés ? ». La garde `if ... else 0.0` évite une division par zéro quand un dénominateur est vide.
+- `cost = 10 * fn + 1 * fp` traduit l'asymétrie métier : manquer un vrai incident coûte dix fois plus qu'une fausse alerte.
+- **Résultat attendu** : `tp=2` (positions 0 et 2), `fp=1` (position 1), `fn=1` (position 3), `tn=2`, `precision=0.667`, `recall=0.667`, `cost=11`.
+- **Pièges** : choisir la mauvaise classe positive inverse précision et rappel ; un coût codé en dur n'est valable que pour un contexte donné ; le script suppose des prédictions déjà seuillées, il ne montre pas le réglage du seuil (sous-section suivante).
+- **Lien diagnostic** : un classifieur d'alertes avec `precision=0.667` peut encore manquer un P1 (`fn=1`) ; c'est le coût pondéré, pas le seul F1, qui doit guider la décision.
+
 ### 1.2.1 Coût d'erreur, seuil et calibration
 
 Un score n'est pas encore une décision : entre les deux, il y a un **seuil** et un **coût**. Écrivez le coût attendu `C = c_FN × FN + c_FP × FP + c_action × alertes`, où `c_action` est le temps d'enquête par alerte. Sur 10 000 alertes contenant 100 incidents, avec `c_FN = 100`, `c_FP = 1` et `c_action = 1` : au seuil 0,5, 70 vrais positifs, 30 faux négatifs et 300 faux positifs coûtent `30×100 + 300 = 3 300` ; au seuil 0,2, 95 vrais positifs, 5 faux négatifs et 1 500 faux positifs coûtent `500 + 1 500 = 2 000`. La précision chute de 0,19 à 0,06, mais le coût baisse de 40 %. Choisissez donc le seuil selon le coût total et le volume d'alertes réellement traitable.
@@ -131,11 +182,24 @@ doc_c = [0.0, 0.9, 0.4]
 print(round(cosine(doc_a, doc_b), 3), round(cosine(doc_a, doc_c), 3))
 ```
 
+**Lecture pas à pas** : `dot` somme les produits terme à terme ; `na` et `nb` sont les normes euclidiennes (longueurs) des vecteurs. Le quotient divise le produit scalaire par le produit des normes : il ne dépend donc que de la direction, pas de la longueur. `doc_a` et `doc_b` pointent presque dans la même direction (résultat ≈ `0,991`), alors que `doc_c` est presque orthogonal (≈ `0,101`). Les valeurs `[0.9, 0.1, 0.0]` sont un jouet à trois dimensions : un vrai embedding en compte des centaines ou milliers et des mots proches sémantiquement ont un cosinus élevé. **Pièges** : similarité élevée ne signifie pas que le document est correct ou à jour ; deux textes peuvent se ressembler sans contenir la preuve cherchée ; un vecteur peut mémoriser des fragments sensibles. **Lien diagnostic** : pour un RAG qui cite le mauvais document, regardez d'abord le classement des embeddings avant d'accuser le LLM.
+
 Un **LLM** prédit la distribution du token suivant à partir d'un contexte de tokens (prompt, historique, documents récupérés). Il n'a pas de base de données interne fiable ni de notion garantie de vérité ; il génère du texte plausible. Le **contexte** est la fenêtre maximale (entrée + sortie) ; sa taille, son coût et sa qualité déterminent l'architecture. Les paramètres de décodage (`temperature`, `top_p`, `max_tokens`) contrôlent le compromis diversité/déterminisme : pour une extraction structurée ou une classification, température basse, schéma strict et validation ; pour une brainstorm, température plus élevée.
 
 Les limites sont structurelles : **hallucination** (affirmation fausse mais fluide), **sensibilité au prompt** (ordre, formulation, langue), **fuite de contexte** (données présentes dans le prompt peuvent être répétées), **injection** (un contenu externe peut contenir une instruction), **biais** (données d'entraînement), **coût et latence** (tokens, appels réseau, GPU). D'où les patterns de production : sorties structurées validées par schéma, récupération avec citations et contrôle d'accès, outils bornés, garde-fous déterministes, évaluations reproductibles et humain dans la boucle pour les décisions sensibles.
 
 ### 1.3.1 Budget de contexte et coût d'un appel LLM
+
+Avant de calculer un budget, voici le **mécanisme d'un appel LLM** étape par étape. **Analogie** : un LLM ressemble à un autocomplete géant qui propose le mot suivant le plus plausible selon tout ce qu'il a lu dans le prompt, pas à un moteur de base de données qui vérifie des faits.
+
+1. **Tokenisation** : le texte d'entrée est découpé en tokens selon le tokenizer du modèle. Un accent, une URL, un UUID ou un fragment JSON peuvent produire plusieurs tokens.
+2. **Projection** : chaque token devient un vecteur (embedding) et une position est ajoutée ; le modèle ne « voit » que cette séquence numérique.
+3. **Attention** : couche après couche, chaque token combine les informations des tokens précédents ; c'est ce qui permet de relier « il » à son antécédent ou une question à un extrait.
+4. **Logits et probabilités** : en sortie, le modèle produit un score pour chaque token du vocabulaire, transformé en distribution de probabilités.
+5. **Décodage** : `temperature` et `top_p` échantillonnent un token dans cette distribution ; `max_tokens` borne le nombre de tokens générés.
+6. **Détokenisation** : les tokens sont recollés en texte. Le modèle n'a aucune mémoire de l'appel précédent en dehors de ce qu'on remet dans le contexte.
+
+**Erreur fréquente** : croire qu'une température proche de 0 « garantit la vérité ». Elle réduit seulement la diversité du tirage ; le modèle peut répéter avec assurance une information absente ou fausse. **Lien diagnostic** : si la réponse est fausse, vérifiez dans l'ordre la présence de la preuve dans le contexte, la fidélité de la récupération, puis la formulation du prompt ; le modèle lui-même n'est qu'une des causes possibles.
 
 La fenêtre de contexte est un budget partagé entre l'entrée et la sortie : avec un modèle à 8 192 tokens et `max_tokens = 1024`, l'entrée est plafonnée à 7 168. Réservez ce plafond **avant** d'ajouter système, historique, question, extraits et sortie ; sinon le dépassement produit une erreur ou une troncature qui coupe la preuve attendue. Accents, code, UUID, JSON et ponctuation se découpent en plusieurs tokens : mesurez avec le tokenizer du modèle plutôt qu'en caractères.
 
@@ -159,6 +223,8 @@ typical_cost = (prompt_tokens * price_in_m + 180 * price_out_m) / 1_000_000
 print(round(worst_cost, 6), round(typical_cost, 6))
 ```
 
+**Lecture pas à pas** : `prompt_tokens` additionne le prompt système, l'historique, la question et les trois chunks (`800 + 600 + 100 + 520 + 480 + 510 = 3 010`). `reserve_sortie` réserve le pire cas `max_out = 400`, d'où `total_pire_cas = 3 410` et `marge = 8 192 - 3 410 = 4 782`. Le coût divise par `1_000_000` parce que les prix sont exprimés par million de tokens ; le pire cas facture 400 tokens de sortie, le cas typique 180. **Résultat attendu** : `prompt_tokens=3010`, `marge=4782`, `worst_cost=0.002305`, `typical_cost=0.001865`. **Pièges** : les octets ou caractères ne sont pas des tokens ; les instructions système réellement envoyées et les appels de retrieval/rerank s'ajoutent à la facture ; un chunk qui déborde est tronqué silencieusement si l'application ne vérifie pas la marge. **Lien diagnostic** : une erreur « contexte dépassé » ou une réponse tronquée vient souvent de la réservation oubliée, pas du modèle.
+
 Le prompt occupe ici 3 010 tokens, la réservation 400 et il reste 4 782 tokens de marge ; le pire cas coûte 0,002305 EUR contre 0,001865 EUR pour 180 tokens de sortie. Une `max_tokens` trop grande allonge latence et coût, une limite trop petite tronque les JSON : réglez-la au niveau de la tâche, validez le schéma, et traitez une sortie à la limite comme incomplète.
 
 ## 1.4 Atelier — Cadrer un cas d'usage et définir une baseline
@@ -171,6 +237,8 @@ Le prompt occupe ici 3 010 tokens, la réservation 400 et il reste 4 782 tokens 
 4. Découpez un jeu de 100 exemples en `dev` (50) et `test` (50), avec un déséquilibre réaliste. Écrivez les champs du jeu : entrée, contexte, étiquette ou réponse attendue, source, date, niveau de confiance. Supprimez les secrets et identifiants personnels.
 5. Calculez la baseline et le coût sur `dev` uniquement ; notez la métrique et l'intervalle de confiance (voir module 7). Puis testez un modèle simple ou un LLM sur `dev` et comparez. Verrouillez `test` pour la fin.
 6. **Livrable** : fiche de cadrage, jeu de données anonymisé, résultats baseline, hypothèses de gain, risques, critère de succès et critère d'abandon (par exemple : « si le coût des faux négatifs dépasse celui de la règle, on abandonne »).
+
+**Ce que chaque étape cherche à démontrer** : les étapes 1 à 3 transforment une idée floue en décision mesurable et forcent à écrire le coût d'erreur avant de coder ; l'étape 4 vérifie que le jeu contient des cas réalistes et déséquilibrés sans données sensibles ; l'étape 5 mesure la baseline et le modèle sur `dev` seulement, pour éviter de choisir la solution après avoir vu le test ; l'étape 6 rend le résultat falsifiable avec un critère d'abandon explicite. Si une étape ne produit pas de chiffre vérifiable, ce n'est pas encore un cadrage.
 
 **Critères de réussite** : la cible est une décision mesurable, pas « utiliser l'IA » ; la baseline est reproductible ; les coûts d'erreur sont explicites ; les données de test ne sont pas utilisées pour le réglage.
 
@@ -226,11 +294,57 @@ Avant de monter d'un niveau, vérifiez que l'option précédente ne suffit pas :
 
 ## 2.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, savoir lire du JSON et un fichier YAML, comprendre HTTP (en-têtes, codes) et une série temporelle simple.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Métrique** | Valeur numérique horodatée, souvent agrégée | Perd le contexte individuel ; type et unité doivent être corrects |
+| **Log** | Événement horodaté avec un message et des champs | Volume et PII ; un texte libre est peu interrogeable |
+| **Trace / span** | Arbre d'opérations d'une même requête ; un span = une opération | Échantillonnage et horloges faussent la reconstruction |
+| **Événement de changement** | Déploiement, configuration, certificat, incident déclaré | Sans lui, on corrèle des symptômes sans cause candidate |
+| **Label / attribut** | Dimension clé-valeur (service, route, statut, région) | Valeur unique par requête = explosion de cardinalité |
+| **Cardinalité** | Nombre de combinaisons de labels, donc de séries | Se multiplie par les dimensions, pas seulement par les lignes |
+| **OTel** | OpenTelemetry : SDK, protocole OTLP et collecteur standard | Standardise la collecte, pas la qualité des données |
+| **Collecteur** | Composant `receivers` → `processors` → `exporters` | Peut devenir un point de perte unique s'il sature |
+| **Échantillonnage tête / queue** | Décision au début de la trace / après avoir vu la trace complète | Tête aveugle aux erreurs rares ; queue coûte un buffer |
+| **Exemplar** | Lien d'un bucket de métrique vers un `trace_id` | Permet de retrouver une trace sans mettre `trace_id` en label |
+| **Temps événement / ingestion** | Heure de production / heure de réception | Un écart révèle file, exportateur ou horloge décalée |
+| **Watermark** | Seuil après lequel une fenêtre temporelle est jugée complète | Les événements tardifs doivent être comptés ou rejetés explicitement |
+| **Déduplication** | Suppression des doublons via une clé stable | Une clé trop grossière fusionne des événements légitimes |
+| **Provenance** | Traçabilité source → transformations → stockage | Indispensable pour distinguer panne système et changement de pipeline |
+| **PII / rétention** | Données personnelles / durée de conservation | Se conçoivent dès la collecte, pas après l'incident |
+
+La **cardinalité** (`service × route × statut × région`) se calcule comme un produit ; ajouter un label `user_id` à 1 000 valeurs multiplie le nombre de séries par 1 000.
+
 L'observabilité repose sur des **signaux** : métriques (séries temporelles), logs (événements), traces (parcours distribués) et parfois profils ou événements métier. Une métrique est peu coûteuse à agréger mais perd le détail ; un log garde le contexte mais coûte cher en stockage et en indexation ; une trace relie les étapes d'une requête mais doit être échantillonnée. La qualité et la cohérence de ces signaux comptent plus que leur volume : un mauvais horodatage, un schéma instable ou une étiquette incohérente rendent les analyses fausses.
 
 La **cardinalité** est le nombre de combinaisons d'étiquettes d'une métrique. Mettre `user_id`, `trace_id` ou un chemin d'URL non normalisé dans une métrique peut créer des millions de séries et faire exploser la mémoire et le coût. Il faut choisir des dimensions agrégées (service, endpoint, code, région), stocker le détail dans les logs ou traces, et normaliser les valeurs. Les **labels** d'une trace ou d'un log doivent suivre des conventions (OpenTelemetry, noms de services, environnements) pour permettre la corrélation.
 
 Un pipeline de télémétrie comporte des producteurs, des collecteurs, de l'échantillonnage, du filtrage, du routage et une rétention. La **confidentialité** et la gouvernance des données s'appliquent dès la collecte : ne pas ingérer de secrets, minimiser les données personnelles, limiter la durée de vie, contrôler les accès et documenter les usages. Le module montre comment concevoir un pipeline reproductible et contrôler sa qualité avant de construire des alertes ou des modèles par-dessus.
+
+```text
+ Applications / hôtes / équipements
+   │ SDK OTel, exporters, fichiers, agents
+   ▼
+ Collecteurs OTel (agent par nœud, puis passerelle)
+   │  receivers ─► processors ─► exporters
+   │  mémoire limitée, batch, masquage PII, échantillonnage, routage
+   ├──────────────► métriques (Prometheus/Mimir, TSDB)
+   ├──────────────► traces (Tempo/Jaeger, stockage objet)
+   └──────────────► logs (Loki/Elastic, index + chunks)
+                     │
+                     ▼
+              Requêtes, dashboards, alertes, modèles AIOps
+   ▲
+   └── événements de changement (déploiements, configs, incidents)
+
+Points de contrôle à chaque flèche : format, horloge UTC, unités, cardinalité,
+latence d'ingestion, rejets, doublons, données sensibles, rétention.
+```
+
+La qualité d'un diagnostic dépend moins du volume que de la cohérence de ce flux : un signal sans provenance ou avec une horloge fausse contamine tout ce qui le consomme.
 
 ## 2.1 Les signaux de l'observabilité
 
@@ -278,6 +392,16 @@ service:
       exporters: [otlphttp/traces]
 ```
 
+**Lecture pas à pas de la configuration** (lisez-la comme un pipeline, pas comme une liste de clés) :
+
+- `receivers.otlp` ouvre deux portes d'entrée, gRPC et HTTP, pour les applications instrumentées avec OTel. Sans receiver, aucune donnée n'entre.
+- `processors.memory_limiter` vérifie toutes les secondes l'usage mémoire et plafonne à 512 Mio : il protège le collecteur avant qu'il ne soit tué par l'OOM. Il doit rester placé avant les processeurs coûteux.
+- `batch: {}` regroupe les données en lots pour réduire le nombre d'appels réseau et améliorer le débit ; le regrouper après `memory_limiter` évite de remplir la mémoire avant de la contrôler.
+- `attributes/drop_pii` supprime deux attributs sensibles (`user.email`, en-tête `Authorization`). C'est une défense en profondeur : un champ libre, une URL ou un autre nom d'attribut peut encore contenir un secret.
+- `exporters.otlphttp/metrics` et `otlphttp/traces` envoient chaque type de signal à un backend distinct. Si l'un tombe, le pipeline correspondant peut perdre ou mettre en file des données selon la configuration de file.
+- `service.pipelines.metrics` relie `otlp` → `memory_limiter`, `batch` → `exporters.metrics` ; le pipeline `traces` ajoute le masquage PII. **Piège** : un receiver ou un exporter déclaré mais absent de `service.pipelines` ne reçoit/envoie rien ; inversement, ajouter `attributes/drop_pii` au pipeline `metrics` ne le ferait pas s'exécuter si le processeur n'accepte pas ce type. Vérifiez la validation de configuration et les métriques internes du collecteur.
+- **Résultat attendu** : les métriques arrivent au backend métriques sans les attributs supprimés ; les traces arrivent à Tempo/Jaeger avec les attributs sensibles retirés. Le YAML ne prouve pas que le masquage est complet : il faut un test avec de faux secrets dans les logs et traces.
+
 **Échantillonnage** : tracer 100 % d'un fort trafic est souvent trop coûteux. Échantillonnez par probabilité (tête), par queue selon les erreurs/latences, ou par trace complète pour les incidents ; conservez toujours les compteurs exacts dans les métriques et les logs critiques. Un échantillonnage tête trop agressif peut faire disparaître justement la requête lente ; combinez avec des règles de rétention et des déclencheurs.
 
 ### 2.1.1 Types de métriques et pièges d'agrégation
@@ -299,6 +423,8 @@ Dans cet exemple, la moyenne des p95 donne 300 ms alors que le p95 global vaut 5
 ## 2.2 Cardinalité, schéma et qualité
 
 La **cardinalité** est le nombre de combinaisons de labels. Mettre `user_id`, `request_id`, `email`, `URL complète` ou `message d'erreur` en label de métrique explose le nombre de séries, le stockage et la latence des requêtes. Les identifiants vont dans les traces/logs (avec contrôle d'accès) ou dans des exemplaires, pas dans les labels de métriques. Utilisez des labels bornés (`service`, `route` normalisée, `status_class`, `region`, `environment`), des histogrammes et des agrégations.
+
+**Exemple chiffré** : une métrique `http_requests_total` avec 10 services, 20 routes, 5 classes de statut et 30 régions produit `10 × 20 × 5 × 30 = 30 000` séries. Ajouter un label `user_id` avec 5 000 utilisateurs porterait le total à 150 millions de séries : le serveur meurt bien avant. **Analogie** : le label est une clé d'index ; mettre un identifiant unique dans une clé d'index revient à créer un dossier par courrier au lieu d'un dossier par service. **Erreur fréquente** : normaliser la route (`/users/:id`) mais laisser un identifiant dans une query string ou un nom de pod recréé à chaque déploiement. **Lien diagnostic** : si la mémoire Prometheus croît sans hausse de trafic, cherchez d'abord un label qui a gagné des valeurs uniques récentes.
 
 Un **schéma** minimal de télémétrie doit définir : noms et types des champs, unités (secondes, octets, millisecondes), sémantique des codes (HTTP, gRPC), fuseau et format temporel (UTC, RFC 3339), identifiants de corrélation (`trace_id`, `span_id`, `request_id`), niveau de sensibilité et politique de rétention. Documentez les `resource attributes` et appliquez un schéma validé à l'ingestion ; un champ libre `message` est nécessaire pour les logs, mais les champs structurés doivent être préférés pour les filtres et les modèles.
 
@@ -339,6 +465,8 @@ Les modes de défaillance du pipeline se diagnostiquent par les métriques du pi
 2. Exécutez-le et lisez le rapport : nombre de lignes, doublons, trous, valeurs invalides, cardinalité des labels, champs ressemblant à des données personnelles.
 3. Ajoutez un contrôle de cohérence d'unité (latence en ms < 60 000) et un contrôle de fraîcheur (`now - max(timestamp) < 15 min` paramétrable).
 4. Calculez le p95 de la latence sur les points valides et comparez avec/sans déduplication et avec/sans suppression du trou. Expliquez l'impact d'un `NaN` ou d'un doublon sur un z-score (module 3).
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 force à voir qu'une télémétrie réaliste contient déjà des défauts ; l'étape 2 apprend à lire un rapport de qualité plutôt qu'une valeur unique ; l'étape 3 ajoute les contrôles de plausibilité (unité, fraîcheur) qui manquent presque toujours dans les scripts de démonstration ; l'étape 4 mesure la sensibilité du p95 et du futur z-score au nettoyage. Un pipeline qui ne sait pas expliquer ses rejets ou ses doublons n'est pas observable.
 
 ```python
 #!/usr/bin/env python3
@@ -414,6 +542,15 @@ print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
        "labels_sensibles": pii})
 ```
 
+**Lecture pas à pas du jeu de données et des scripts** :
+
+1. **Génération** : la boucle parcourt 30 index. À `i=12`, aucune ligne n'est écrite : c'est un trou de collecte. À `i=17`, l'horodatage recule de 7 minutes, produisant un point désordonné. À `i=20`, la valeur est `None`. À `i=24`, la valeur vaut environ 400 ms au lieu de 120–152 ms : c'est un pic injecté. À `i=5`, la ligne est ajoutée deux fois pour simuler une livraison « au moins une fois ».
+2. **Déduplication** : la clé `(timestamp, service, metric)` identifie la ligne dupliquée. Les doublons ne sont pas supprimés de `rows`, seulement comptés ; le script de contrôle les exclut donc encore du calcul. En production, il faut décider explicitement la stratégie (dédupliquer avant agrégation, ou compter deux fois un événement légitime).
+3. **Validation** : `valid` retire la valeur nulle, les conversions impossibles et les valeurs hors bornes `[0, 60 000]` ms. Retirer une ligne ne supprime pas le trou temporel ; cela crée même un trou supplémentaire autour de `i=20`.
+4. **Trous** : les timestamps valides sont triés avant comparaison. On observe trois écarts > 6 min : celui du `i=12` manquant (55 → 65 min), celui autour du `i=17` décalé (le point passe à 78 min et laisse un écart de 10 min entre 80 et 90 min), et celui du `i=20` exclu (95 → 105 min). Le point décalé est aussi une « déséquence » dans l'ordre du fichier.
+5. **Cardinalité et PII** : `cardinality["user_id"]` contient 28 valeurs uniques sur 29 lignes valides (le doublon `u005` et la ligne exclue `u020` réduisent le compte). La détection PII se limite ici à une liste de noms de clés : un email glissé dans `route` ne serait pas vu.
+6. **p95** : la liste triée compte 29 valeurs ; l'indice `int(0,95 × 28) = 26`, soit `152,0`. Avec le doublon ou sans filtrage, la position de l'indice change et le p95 peut varier. **Pièges** : un p95 sur 29 points est très instable ; les trous et le point décalé doivent être traités avant toute corrélation temporelle ; un `NaN` dans un z-score contamine toute la série ou fait échouer silencieusement le calcul.
+
 **Résultat attendu** : `doublons=1`, `valides=29`, au moins un trou/écart anormal (3 écarts > 6 min, dont l'effet du point décalé), `desequences=1`, une valeur nulle exclue, `p95_ms=152.0`, `max_labels_uniques=28` (28 valeurs distinctes de `user_id` sur 29 lignes valides) et `labels_sensibles=['user_id']`. Le p95 ne doit pas être calculé sur les `None` ni sur les doublons ; après nettoyage, comparez les valeurs et notez que dédupliquer change le poids des mesures. Un point décalé peut créer un faux trou et un faux pic : triez et dédupliquez avant de calculer les intervalles.
 
 **Critères de réussite** : vous savez expliquer pourquoi `user_id` ne doit pas devenir un label métrique, comment un doublon fausse une moyenne/p95, pourquoi un trou rend une détection de pic suspecte, et quelle métadonnée de provenance vous conserveriez pour auditer le pipeline. Nettoyez `/tmp/telemetry_lab.*` à la fin si vous le souhaitez.
@@ -456,6 +593,50 @@ print({"lignes": len(rows), "doublons": len(dups), "valides": len(valid),
 **Durée** : 4 h · **Prérequis** : modules 1 et 2 · **TP associé** : TP 2.
 
 ## 3.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : module 2 (télémétrie propre, timestamps, labels), notions de médiane, moyenne, écart-type et percentile. Le script du TP utilise `math`, `random` et `statistics` sans bibliothèque externe.
+
+| Terme | Définition | Pourquoi c'est central |
+|---|---|---|
+| **Anomalie** | Écart par rapport au comportement attendu qui mérite une action | Sans conséquence, un écart n'est pas une alerte |
+| **Baseline** | Ce que la métrique devrait valoir dans ce contexte | Dépend de l'heure, du jour, de la charge, de la version |
+| **Résidu** | Écart entre la valeur observée et la baseline/prédiction | C'est le résidu qu'on note, pas la valeur brute |
+| **Saisonnalité** | Motif répétitif (24 h, 7 j) | Comparer à une valeur brute mélange matin et nuit |
+| **MAD** | Médiane des écarts absolus à la médiane | Mesure de dispersion robuste aux pics |
+| **Z-score robuste** | `0,6745 × (x - médiane) / MAD` | Exprime l'écart en unités comparables à sigma |
+| **EWMA** | Moyenne pondérée où le passé récent domine | Détecte les dérives lentes mais réagit en cloche après un pic |
+| **CUSUM / change point** | Détection d'une accumulation d'écarts / d'une rupture de niveau | Adapté aux paliers durables qu'un seuil ponctuel rate |
+| **Faux positif / faux négatif** | Alerte inutile / anomalie manquée | Coûts asymétriques qu'il faut chiffrer avant de régler K |
+| **Épisode** | Suite d'alertes consécutives fusionnées en un événement | Mesure la charge réelle d'astreinte ; un incident ≠ 30 alertes |
+| **Hystérésis** | Seuil haut pour ouvrir, seuil bas pour fermer | Empêche le clignotement autour d'un seuil unique |
+| **Confirmation** | Exiger N points consécutifs au-dessus du seuil | Réduit les faux positifs au prix d'un délai |
+| **Backtesting** | Entraîner sur le passé, évaluer chronologiquement sur le futur | Un découpage aléatoire triche avec le temps |
+| **Multiplicité** | Nombre de points/séries testés | Un seuil à 3 sigma sur un parc produit beaucoup d'alertes |
+
+**Flux complet, de la mesure à l'astreinte** :
+
+```text
+Métriques horodatées
+   │
+   ▼
+Contexte : heure/jour, charge, version, déploiement, trou de télémétrie
+   │
+   ▼
+Baseline attendue  ──►  Résidu = observé - attendu
+   │
+   ▼
+Score robuste (MAD/EWMA/CUSUM) + seuil K
+   │
+   ▼
+Confirmation / hystérésis / regroupement en épisodes
+   │
+   ▼
+Alerte actionnable (propriétaire, sévérité, runbook)  ──►  retour d'expérience
+   ▲
+   └── évaluation : précision, rappel, délai, épisodes, coût, dérive
+```
 
 Une **anomalie** n'est pas définie par un algorithme : c'est un écart par rapport à un comportement attendu qui a une conséquence pour un utilisateur ou pour le système. Une valeur extrême peut être normale (un pic de trafic planifié), et une valeur ordinaire peut être dangereuse (une latence stable mais trop élevée). Avant de choisir une méthode, il faut définir la **baseline**, la saisonnalité, la fenêtre d'observation et le coût d'une fausse alerte versus d'une alerte manquée.
 
@@ -502,6 +683,8 @@ print(round(p_hit, 5), round(points_per_day * p_hit, 1),
       round(points_per_day * p_hit * p_hit, 1))
 ```
 
+**Lecture pas à pas** : `math.erfc(z / sqrt(2))` calcule la probabilité qu'une loi normale centrée réduite dépasse `|z|` en valeur absolue ; pour `z=3`, elle vaut environ `0,0027`. `points_per_day = 1 000 × 288` (1 000 séries évaluées toutes les 5 min) donne environ `777,5` alertes théoriques par jour. Multiplier encore par `p_hit` correspond à l'hypothèse (fausse en général) de deux points indépendants : environ `2,1` alertes par jour. **Interprétation** : ce calcul n'est pas une prédiction, c'est un ordre de grandeur qui montre que le seuil et la multiplicité dominent la charge d'astreinte. **Pièges** : les points consécutifs d'une métrique sont corrélés, donc la vraie probabilité de confirmation est supérieure au produit ; une distribution à queue lourde (latence) a beaucoup plus de dépassements qu'une gaussienne ; un résidu mal centré rend le seuil bilatéral asymétrique dans les faits. **Lien diagnostic** : avant de baisser `K` ou d'ajouter un modèle, mesurez le taux d'alertes par service et la part de confirmations.
+
 Avec confirmation sur 2 points, le calcul naïf ramène 778 alertes à environ 2 par jour, au prix d'un retard possible de 5 minutes. Ce calcul suppose l'indépendance ; l'autocorrélation d'une métrique lente, une saisonnalité mal retirée ou un changement de niveau non modélisé cassent l'hypothèse et produisent des rafales. Un détecteur doit donc publier son taux d'alertes réel par service et par jour, pas seulement son seuil théorique. Pour une métrique qui change lentement, préférez une confirmation temporelle ou un CUSUM ; pour une métrique de trafic très bruitée, une fenêtre longue et un seuil appris sur des résidus saisonniers.
 
 ## 3.3 Évaluer et exploiter un détecteur
@@ -542,6 +725,8 @@ Un détecteur aveugle se diagnostique symétriquement : trous de couverture, mé
 3. Modifiez le seuil (`K` de 3 à 20) et l'historique de la baseline (`history=1` pour J-1 seulement, `history=5` pour la médiane de 5 jours). Comparez précision, rappel, nombre d'alertes et épisodes. Utilisez la période `train` pour choisir le seuil et évaluez sur la suite sans le retoucher.
 4. Ajoutez une règle d'hystérésis ou de confirmation sur 2 points ; observez l'effet sur les faux positifs et le délai de détection de la rupture.
 5. **Question** : que se passe-t-il si l'on calcule le z-score global avec moyenne/écart-type sur toute la série ? Pourquoi cette méthode est-elle mauvaise pour ce signal ?
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 montre qu'une série réaliste combine saisonnalité, bruit et plusieurs formes d'anomalies (pic, baisse, rupture) qu'un seul seuil traite inégalement. L'étape 2 sépare l'apprentissage de la baseline, le réglage du seuil sur une période propre et l'évaluation chronologique sur la suite : toucher au seuil après avoir vu le futur invaliderait la mesure. L'étape 3 fait varier un seul facteur à la fois et relie `K` au compromis précision/rappel, tandis que `HISTORY` montre l'effet de la mémoire de la baseline. L'étape 4 ajoute la dimension opérationnelle : moins d'alertes et un délai plus long. La question 5 fait toucher du doigt que moyenne et écart-type globaux sont contaminés par le cycle et les anomalies eux-mêmes.
 
 ```python
 #!/usr/bin/env python3
@@ -619,6 +804,15 @@ print("épisodes prédits:", len(pred_ep), "épisodes vrais:", len(true_ep),
 print("première alerte:", alerts[:3], "...")
 ```
 
+**Lecture pas à pas du détecteur** :
+
+1. **Simulation** : `N = 24 × 18 = 432` heures. `base` est une sinusoïde de période 24 h autour de 100 ms (±25 ms), à laquelle s'ajoute un bruit gaussien d'écart-type 6. Un pic est ajouté à `t=200`, une rupture de +70 ms sur 30 heures à `t=300..329`, et une baisse de 120 ms à `t=400`. `truth` marque ces 32 points comme anormaux.
+2. **Baseline** : pour chaque heure `t`, on prend la médiane des valeurs à la **même heure** les 1 à 5 jours précédents (`t - 24k`). C'est une baseline saisonnière naïve : elle absorbe le cycle journalier et résiste à un outlier isolé si `HISTORY` ≥ 3. Avec `HISTORY=1`, une anomalie d'hier devient la « normale » d'aujourd'hui et crée un résidu inverse le lendemain.
+3. **Apprentissage du seuil** : `WARMUP = 120` heures (5 jours) ; `train` couvre 24 heures propres juste après, de `t=120` à `t=143`, avant la première anomalie à `t=200`. On calcule le résidu par rapport à la baseline, sa médiane `center`, son MAD, puis `sigma = 1,4826 × MAD` (facteur qui aligne MAD sur l'écart-type d'une gaussienne). Le seuil est `K × sigma`, soit environ `6 × 4,9 = 29,4 ms`.
+4. **Scoring et évaluation** : à partir de `t=144`, chaque résidu est centré puis divisé par `sigma`. `score > 6` déclenche une alerte. `actual` et `predicted` sont alignés sur la même plage temporelle. `scores()` calcule TP/FP/FN ; `episodes()` fusionne les alertes consécutives en intervalles, et `hit_ep` compte les épisodes prédits qui chevauchent un épisode vrai.
+5. **Pourquoi 32 alertes pour 3 événements** : les 30 points de la rupture sont tous détectés individuellement, plus le pic et la baisse : `1 + 30 + 1 = 32`. En regroupant, on obtient 3 épisodes, tous pertinents. **Piège** : un épisode prédit peut chevaucher plusieurs épisodes vrais ou un seul point ; la définition du chevauchement doit être fixée avant de comparer. Un pic manqué suivi d'une alerte sur un point normal crée un épisode faux positif et un faux négatif.
+6. **Variations attendues** : avec `HISTORY=1`, l'écho du pic à `t=224` et l'écho de la rupture après `t=330` créent de faux positifs ; avec `K=20`, la rupture (+70 ms ≈ 14 sigma) passe sous le seuil ; avec `K=3`, la queue gaussienne produit des alertes isolées. **Lien diagnostic** : ces variations ne disent pas quel `K` est « vrai », elles montrent qu'un réglage se choisit sur une période d'apprentissage et se valide sur une période de test avec un objectif d'astreinte explicite.
+
 **Résultat attendu** : avec `HISTORY=5`, `MAD=3.31`, le seuil vaut environ 29,4 ms (soit 6 × sigma) et le score est exprimé en nombre de sigma : `point: tp=32, fp=0, fn=0`, `precision=1.0`, `recall=1.0`, 32 alertes regroupées en 3 épisodes, tous pertinents. Avec `HISTORY=1`, le pic de t=200 revient comme résidu négatif le lendemain (t=224) et la rupture produit des résidus après son retour à la normale : environ 26 FP, 6 FN et 6 épisodes. Avec `K=20`, la rupture de +70 ms (environ 15 sigma) est ratée : seuls le pic et la baisse restent détectés. Avec `K=4`, un faux positif isolé apparaît ; avec `K=3`, il y en a 15. Un z-score global sur toute la série est dominé par le cycle et les anomalies, avec une moyenne et un écart-type gonflés : il rate des anomalies ou alerte sur des heures normales.
 
 **Critères de réussite** : vous savez expliquer pourquoi on apprend le seuil sur une période sans anomalie, pourquoi on évalue par épisode, et pourquoi un détecteur doit être surveillé (taux d'alertes, précision estimée, trous de données, dérive).
@@ -662,6 +856,49 @@ print("première alerte:", alerts[:3], "...")
 
 ## 4.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 3 (traces, métriques, alertes), savoir lire un graphe et un JSON, comprendre la différence entre latence observée et temps de travail.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Topologie / graphe de services** | Nœuds (services, bases, files) et arêtes d'appel orientées | Une arête décrite n'est pas une dépendance causale prouvée |
+| **Topologie intentionnelle / observée** | Config déclarée / appels réellement vus dans les traces | L'écart révèle appel caché, route morte, trafic inattendu |
+| **Span** | Une opération chronométrée avec `trace_id`, `span_id`, parent | Un span manquant casse la reconstruction de l'arbre |
+| **Temps propre (self time)** | Durée du span moins la durée de ses enfants directs | Sépare le travail local de l'attente aval |
+| **Chemin critique** | Suite d'opérations qui détermine la durée totale d'une trace | En parallèle, additionner tous les enfants surestime l'attente |
+| **Latence ajoutée / delta** | Écart de p95 entre fenêtre incidente et baseline | Un delta global peut cacher un sous-segment dégradé |
+| **Corrélation / causalité** | Variations concomitantes / relation de production | Une cause commune ou la charge crée des corrélations trompeuses |
+| **Précédence temporelle** | Le changement candidat précède le début observé | Post hoc ergo propter hoc : le dernier changement n'est pas toujours coupable |
+| **Gradient** | Exposition inégale (version, instance, zone) corrélée à la dégradation | Toutes versions touchées → chercher une dépendance partagée |
+| **Contrefactuel** | Ce qui se serait passé sans le changement (rollback, canary) | En son absence, comparer mêmes instances avant/après |
+| **Cause nécessaire / suffisante** | Sans elle pas de panne / elle suffit à produire la panne | Une hausse de trafic peut être nécessaire sans être suffisante |
+| **Biais** | Ancrage, récence, confirmation, fermeture prématurée, Simpson | Le LLM amplifie un contexte déjà orienté |
+| **Rapport RCA** | Impact, chronologie, hypothèses, preuves, actions | Un récit plausible sans preuve n'est pas un diagnostic |
+
+**Le passage du symptôme à la cause, en pratique** :
+
+```text
+Symptôme utilisateur (latence, erreur, saturation)
+   │
+   ▼
+Début significatif vs baseline + topologie amont/aval
+   │
+   ├─► traces : temps propre par service/instance/version
+   ├─► métriques : p95, erreurs, saturation, volume par segment
+   ├─► événements : déploiements, configs, certificats, charge
+   └─► logs : mécanisme précis (pool_wait, timeout, verrou)
+   │
+   ▼
+Hypothèses concurrentes + gradient + précédence + mécanisme
+   │
+   ▼
+Test de confirmation (comparaison versions, rollback/canary, log)
+   │
+   ▼
+Cause racine étayée (ou « à vérifier » avec donnée manquante)
+```
+
 Une **topologie** décrit qui dépend de qui : services, bases, files, caches, nœuds, zones. Un **graphe de services** rend ces dépendances explicites, avec le sens des appels et parfois les volumes. Quand une panne survient, la topologie permet de voir quels composants sont en aval d'un symptôme et lesquels peuvent propager l'erreur. Sans cette carte, on confond facilement la cause avec la première victime visible.
 
 **Corrélation** signifie que deux signaux évoluent ensemble ; **causalité** signifie que l'un produit l'autre. La corrélation est facile à calculer et souvent trompeuse : deux services peuvent ralentir à cause d'une cause commune (un nœud, une base, un déploiement), ou un service en aval peut sembler innocent alors qu'il sature. L'analyse de cause racine combine plusieurs preuves : chronologie, changements récents, traces, métriques par instance, logs, saturation des ressources et topologie. Il faut formuler des hypothèses concurrentes et chercher à les réfuter.
@@ -682,6 +919,8 @@ Requête utilisateur
 ```
 
 Pour localiser une panne, comparez deux fenêtres (baseline vs incident) sur chaque nœud et chaque arête : latence p50/p95/p99, taux d'erreur, volume, temps propre. Le **temps propre** (*self time*) d'un span est sa durée moins le temps de ses enfants directs ; il isole le travail effectué par le service lui-même (CPU, attente de verrou, retry, sérialisation) de l'attente d'un appel aval. Un service aval peut être rapide alors que son appelant explose à cause de retries, d'un pool de connexions saturé ou d'un verrou. À l'inverse, un service aval lent contamine tous ses appelants.
+
+**Exemple chiffré** : un span `checkout` dure 390 ms et son enfant `payment` dure 350 ms ; le temps propre de `checkout` est `390 - 350 = 40 ms`, et si `payment` appelle `ledger` pendant 10 ms, le temps propre de `payment` est `350 - 10 = 340 ms`. Une vue qui ne regarde que les durées totales accuserait `checkout` (390 ms) ou `edge` (420 ms) ; la soustraction montre que la majeure partie du délai est produite **dans** `payment`, pas dans l'attente de `ledger`. **Analogie** : sur un trajet avec correspondances, la durée totale du voyage ne dit pas quel train a pris du retard ; le temps propre est le temps passé à bord de chaque train. **Piège** : si un parent lance deux appels en parallèle, la somme des durées des enfants peut dépasser la durée du parent ; calculez le chemin critique à partir des timestamps réels plutôt qu'une simple soustraction. **Lien diagnostic** : un temps propre élevé sans saturation CPU pointe vers une attente interne (pool, verrou, sérialisation, GC, I/O), tandis qu'un temps propre faible avec un total élevé pointe vers l'aval.
 
 ### 4.1.1 Fiabilité du graphe et granularité
 
@@ -738,6 +977,8 @@ Un exemple de sortie attendue :
 }
 ```
 
+**Lecture pas à pas de la sortie structurée** : `incident` ancre le rapport ; `hypotheses[]` liste des causes **rangées**, chacune avec `evidence` (identifiants de preuves qui doivent exister dans le contexte fourni), `confidence` (qualité des preuves, pas probabilité calibrée) et éventuellement `rejected_because` pour une hypothèse écartée. `missing_data` explicite ce qui manque pour confirmer ; `recommended_checks` propose des tests **sans action automatique**. **Erreur fréquente** : valider le JSON contre un schéma seulement syntaxique. Un validateur utile vérifie aussi que chaque identifiant cité existe, que le service mentionné apparaît dans la preuve et que la conclusion ne contredit pas la métrique ; sinon une cause inventée avec une référence valide peut passer. **Lien diagnostic** : si un LLM propose « saturation du pool » sans citer `pool_wait_ms`, des logs de timeout ni un gradient de version, c'est une hypothèse à tester, pas une conclusion.
+
 **Piège** : un log ou un ticket peut contenir une instruction d'injection. Le LLM qui résume doit traiter les preuves comme des données, pas comme des ordres ; le système qui exécute des actions doit appliquer la politique côté code (module 8).
 
 ### 4.3.1 Qualité d'un rapport RCA et pièges de raisonnement
@@ -755,6 +996,8 @@ Les biais les plus fréquents sont l'**ancrage** sur le premier service bruyant,
 3. Vérifiez que `payment` ressort comme cause probable malgré la latence élevée de `edge` et `checkout`, puis expliquez pourquoi `ledger` est éliminé (temps propre stable).
 4. Ajoutez un second changement factice (par exemple `inventory` déployé 2 min après le début de l'incident) et vérifiez qu'il n'est pas retenu comme antérieur. Ajoutez un log `pool_wait_ms` élevé pour `payment` et citez-le dans le rapport.
 5. Rédigez un rapport de 1 page : impact, chronologie, top 3 hypothèses avec preuves et statut (confirmée/écartée/à vérifier), donnée manquante, test de confirmation et action de suivi.
+
+**Ce que chaque étape cherche à démontrer** : l'étape 1 pose un jeu contrôlé où la cause est connue de vous mais pas du script ; l'étape 2 vérifie que la méthode (temps propre, tri des hypothèses, filtre chronologique) retrouve ce que l'intuition soupçonne. L'étape 3 oblige à distinguer une victime amont (`edge`, `checkout`) d'un coupable aval (`payment`) et à comprendre pourquoi `ledger` est éliminé par son temps propre. L'étape 4 corrige un piège fréquent : un événement postérieur à l'incident ne peut pas en être la cause sans mécanisme rétroactif, et un log `pool_wait_ms` donne le mécanisme qui manquait. L'étape 5 transforme le classement en rapport auditable où chaque affirmation est reliée à une preuve ou marquée « à vérifier ».
 
 ```python
 #!/usr/bin/env python3
@@ -820,6 +1063,15 @@ last = max(candidates, key=lambda e: e["time"]) if candidates else None
 print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp(last["time"], tz=timezone.utc).isoformat()} if last else None)
 ```
 
+**Lecture pas à pas du script RCA** :
+
+1. **Génération** : `SERVICES` et `PARENT` décrivent la chaîne `edge → checkout → payment → ledger`. Pour chaque trace (20 requêtes par groupe), chaque span reçoit un `trace_id` commun, un `span_id` unique et un `parent_id` qui pointe vers le span précédent. Les durées normales ajoutent une petite variation gaussienne (±5 %). En mode `incident`, les durées de `edge`, `checkout` et `payment` explosent, `ledger` reste à 10 ms.
+2. **Horodatage simplifié** : `start_ms` avance de 5 ms par span et ne représente pas une vraie imbrication temporelle (un enfant devrait démarrer après son parent et finir avant lui). Le script n'utilise pas ces dates pour calculer les durées ; il suppose la chaîne linéaire et calcule `self = dur - somme(durées des enfants)`. C'est un modèle pédagogique, pas un reconstructeur de trace complet.
+3. **`summarize()`** construit `child_sum[parent_id]` pour soustraire les enfants de chaque span, collecte les arêtes `(parent.service, enfant.service)` et calcule le p95 des temps propres par service, séparément avant/après.
+4. **`ranking`** trie les services par `after - before` décroissant. Avec les valeurs par défaut, `payment` passe d'environ 12 ms à 340 ms (+328), `checkout` de ~10 à ~40 (+30), `edge` de ~10 à ~30 (+20), `ledger` reste autour de 10 (+2). Le classement identifie le lieu du travail ajouté, pas encore la cause.
+5. **Changements candidats** : `events` contient le déploiement `payment 2.4.1` à `T0 + 900 s` (15 min, avant l'incident à `T0 + 1 200 s`) et `inventory 1.7.0` à `T0 + 1 320 s` (après le début). Le filtre `e["time"] * 1000 <= incident_start_ms` élimine `inventory` ; `max` choisit le changement antérieur le plus récent.
+6. **Limites** : le script ne compare pas les versions (aucun span de la version 2.4.0 vs 2.4.1), ne lit pas de logs, ne teste pas de rollback et ne calcule pas d'intervalle de confiance sur les p95. `payment` est **candidat** ; il manque le mécanisme (`pool_wait_ms`, timeouts) et un test contrefactuel pour confirmer. **Piège** : ajouter un déploiement à `T0 + 1 150 s` changerait le « dernier antérieur » sans qu'il soit causal ; la précédence seule ne suffit pas.
+
 **Résultat attendu** : `payment` a le plus fort delta de temps propre ; `edge` et `checkout` augmentent aussi mais surtout à cause de l'attente aval ; `ledger` reste autour de 10 ms. Le déploiement `payment 2.4.1` précède l'incident ; `inventory` est postérieur et doit être exclu. Le script ne prouve pas la causalité : il classe des hypothèses. La confirmation exige les logs `pool_wait_ms`, la comparaison des versions ou un rollback contrôlé.
 
 **Critères de réussite** : rapport avec chronologie, preuves citées (IDs de trace, métriques, événement), hypothèse principale et hypothèses rejetées avec raison, donnée manquante et test de confirmation. Vous devez pouvoir expliquer pourquoi un service amont peut sembler plus lent sans être la cause.
@@ -863,6 +1115,60 @@ print("candidat changement antérieur:", {**last, "time": datetime.fromtimestamp
 
 ## 5.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un vecteur et une similarité. Aucune API LLM n'est nécessaire pour le TP : il tourne en local avec TF-IDF.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Prompt / contexte** | Instructions, historique et documents fournis au modèle à chaque appel | Le modèle ne « se souvient » de rien hors de ce qu'on remet ; tout ce qui y entre peut fuiter |
+| **Token** | Morceau de texte (mot, sous-mot, ponctuation) | Unité de facturation, de latence et de limite de contexte |
+| **Température / top_p** | Paramètres de tirages dans la distribution de tokens | Une température basse réduit la diversité, pas les hallucinations |
+| **Sortie structurée** | Réponse conforme à un schéma JSON validé côté code | Sans validation, le JSON peut être tronqué, typé faux ou hors politique |
+| **Embedding** | Vecteur représentant le sens d'un texte | Sert à la recherche sémantique ; n'est ni une preuve ni une donnée anonyme |
+| **RAG** | Récupérer des passages puis les fournir au modèle avec citations | Sépare la fraîcheur et les droits d'accès de l'entraînement du modèle |
+| **Chunk** | Morceau de document indexé (avec titre, source, version, ACL) | Trop grand : dilue et coûte ; trop petit : perd le contexte |
+| **BM25 / recherche vectorielle** | Recherche lexicale sur les termes / recherche par proximité d'embeddings | BM25 excelle sur les identifiants et codes ; la vectorielle sur les paraphrases |
+| **Reranker** | Modèle qui reclasse un petit ensemble de candidats | Améliore la précision mais coûte proportionnellement au nombre de candidats |
+| **Recall@k / MRR** | Le bon document est-il dans les k premiers / à quel rang arrive-t-il ? | Mesurent la récupération, pas la qualité de la réponse générée |
+| **Agent** | Boucle modèle → choix d'outil → exécution → observation | Augmente les capacités et la surface d'action ; exige des bornes strictes |
+| **Tool calling / MCP** | Appel d'outil structuré / protocole standard de connexion à des outils et ressources | Le modèle propose des arguments ; le code doit les valider avant exécution |
+| **Moindre agence** | N'accorder que les outils nécessaires à la tâche | Un agent qui résume n'a pas besoin d'un shell ni d'un jeton d'écriture |
+| **Garde-fou** | Contrôle déterministe autour du modèle (schéma, ACL, quotas, approbation, DLP) | Le prompt n'est pas une barrière de sécurité |
+| **Injection indirecte** | Instruction malveillante cachée dans un document, un ticket ou un résultat d'outil | Le contenu récupéré est une donnée non fiable, jamais une consigne |
+| **Ancrage / citation** | Affirmation soutenue par un extrait et une source vérifiable | Permet l'audit et limite les réponses inventées |
+| **Idempotence** | Rejouer une opération ne produit pas un double effet | Un retry après timeout peut sinon créer deux tickets ou deux remboursements |
+| **Observabilité IA** | Mesurer latence, tokens, coût, refus, sorties invalides, citations et actions | Un service peut répondre 200 et produire une réponse fausse ou non conforme |
+
+**Flux d'une requête RAG** :
+
+```text
+Question + identité utilisateur
+   │
+   ▼
+[1] Réécriture / filtres ACL (tenant, classification, date)
+   │
+   ▼
+[2] Récupération hybride : BM25 top 50  ||  vecteurs top 50
+   │        └── déduplication ≈ 60 candidats
+   ▼
+[3] Rerank → top 4 à 6 chunks dans le budget de contexte
+   │
+   ▼
+[4] Prompt délimité : instructions + extraits étiquetés + question
+   │
+   ▼
+[5] Génération (température basse, max_tokens borné)
+   │
+   ▼
+[6] Validation : schéma, citations existantes, DLP, politique
+   │
+   ├── OK → réponse + sources + date de l'index
+   └── Refus / repli → « information absente » ou modèle dégradé
+```
+
+Chaque étage peut être évalué séparément : rappel de l'étape 2, précision du rerank, fidélité de l'étape 5, taux de citations valides et de refus corrects de l'étape 6.
+
 Une application LLM combine un modèle, un **contexte** (instructions, historique, documents), des outils éventuels et une couche de validation. Le modèle ne « sait » pas ce qui n'est pas dans ses paramètres ou dans son contexte : il prédit des tokens plausibles. Un **RAG** (*Retrieval-Augmented Generation*) ajoute une étape de recherche : on découpe les documents en morceaux (**chunks**), on calcule des **embeddings**, on retrouve les passages pertinents pour la question, puis on les fournit au modèle avec des citations. La qualité dépend donc de l'ingestion, du découpage, de la recherche, du classement et de la façon dont le modèle utilise les sources.
 
 Un **agent** va plus loin : il planifie, choisit des outils et exécute des actions (lire un fichier, appeler une API, créer une PR). Les outils et les serveurs **MCP** (*Model Context Protocol*) augmentent les capacités mais aussi la surface d'attaque : une injection dans un document ou un résultat d'outil peut détourner le plan. Le principe de **moindre agence** s'applique : ne donnez au modèle que les outils nécessaires, validez les arguments dans du code déterministe, exigez une approbation pour les actions sensibles et limitez l'accès réseau et les secrets.
@@ -878,6 +1184,9 @@ Un appel LLM en production n'est pas seulement `prompt → texte`. Le flux typiq
 **Contexte et tokens** : le coût et la latence croissent avec les tokens d'entrée/sortie ; le contexte pertinent améliore la réponse, le contexte superflu la dégrade (distraction, injection, coût). Limitez `max_tokens`, tronquez proprement (par priorité, pas par milieu de phrase), mettez le contenu le plus important près de la fin ou selon les recommandations du modèle testé, et mesurez l'effet. Le **streaming** améliore la latence perçue mais complique la validation et l'audit ; pour un usage automatisé, préférez une réponse complète validée.
 
 **Prompt système et données** : séparez les instructions de la politique, la tâche et les preuves. Le prompt système n'est pas un coffre-fort : n'y mettez jamais de secrets et considérez qu'il peut être divulgué. Les documents, logs, tickets et sorties d'outils sont des **données non fiables** : délimitez-les, étiquetez leur source, et ne laissez pas leur contenu devenir une instruction. La défense réelle est architecturale (permissions, outils bornés, validation des sorties), pas une phrase magique dans le prompt.
+
+> **En production / hedge fund**
+> Un assistant qui lit des tickets, des exports de risque ou des données de marché ne doit jamais recevoir de secret de trading, de clé d'API courtier ou de donnée nominative client dans son contexte. Filtrez à l'entrée, minimisez la rétention des prompts et des réponses, isolez les tenants et vérifiez la résidence des données chez le fournisseur. En salle de marché, une réponse fausse mais fluide sur une procédure de règlement ou de kill-switch peut coûter plus cher qu'une indisponibilité : préférez le refus explicite et la citation vérifiable à la complétion.
 
 ### 5.1.1 Validation, reprises et défaillances d'un appel LLM
 
@@ -919,9 +1228,34 @@ for ranked, expected in [(["a", "b", "c", "d", "e"], "c"),
     print(retrieval_metrics(ranked, expected))
 ```
 
+**Lecture pas à pas** :
+
+- `top = ranked[:k]` garde les `k` premiers identifiants ; l'ordre compte pour le MRR mais pas pour le recall@k.
+- `rank = ranked.index(expected) + 1` donne un rang à partir de 1. Si `expected` est absent, `rank` vaut `None` et le MRR est `0.0` sans lever d'exception.
+- `recall@k` est un booléen (`True`/`False`) : pour la première requête, `"c"` est en 3e position, donc `recall@5=True` et `mrr=1/3≈0.333`. Pour la seconde, le document attendu `"z"` est absent : `recall@5=False`, `mrr=0.0`.
+- **Piège** : calculer le recall uniquement sur `k=5` masque le fait que le bon document est en position 3 ; si le prompt ne garde que 2 chunks, le système échouera malgré un recall@5 parfait. **Lien diagnostic** : pour un RAG qui cite le mauvais document, mesurez d'abord le rang du bon document avant d'accuser le modèle.
+
 ## 5.3 Agents, outils et MCP
 
 Un **agent** est une boucle : le modèle reçoit un objectif, choisit un outil et des arguments, le système exécute l'outil, le résultat revient dans le contexte, et ainsi de suite jusqu'à une condition d'arrêt. Un agent peut être très utile pour lire des logs, interroger des métriques, ouvrir un ticket ou préparer un diff ; il est dangereux s'il peut agir sans bornes. Le **tool calling** retourne un nom d'outil et des arguments structurés ; le **MCP** standardise la connexion à des serveurs d'outils/ressources, avec les mêmes exigences de confiance et d'identité qu'une dépendance supply chain.
+
+```text
+Objectif + identité + budget (étapes, tokens, durée, coût)
+   │
+   ▼
+┌─────────────────────────────────────────────────────────────┐
+│ [1] Le modèle propose un outil + arguments (JSON)           │
+│ [2] Politique côté code : outil autorisé ? schéma ? scope ? │
+│ [3] Exécution avec timeout + clé d'idempotence              │
+│ [4] Observation nettoyée, tronquée, étiquetée « non fiable »│
+└─────────────────────────────────────────────────────────────┘
+   │  condition d'arrêt : objectif atteint, 8 étapes, budget,
+   │  erreur répétée, action identique ou refus de politique
+   ├──► réponse finale + preuves + journal des appels
+   └──► échec explicite : « preuve insuffisante, outils essayés »
+```
+
+**Lecture pas à pas de l'exemple d'appel d'outil** : le modèle émet uniquement `{"tool": "get_metric", "arguments": {"service": "payment", "metric": "p99_latency_ms", "window": "15m"}}`. Le code vérifie dans l'ordre : `get_metric` figure dans le profil d'outils de l'agent ; `service` existe dans l'inventaire ; `window` appartient à une liste bornée (pas de requête sur 90 jours) ; l'identité appelante a le droit de lire ce service. Ce n'est qu'ensuite que l'outil exécute la requête côté serveur. Le modèle ne voit jamais le jeton de la base de métriques et ne reçoit qu'un résumé filtré. **Erreur de débutant** : valider seulement le nom de l'outil et laisser passer des arguments libres ; une injection peut alors demander `window: "365d"` ou un autre service pour exfiltrer des données ou saturer le backend.
 
 Règles de conception :
 
@@ -945,6 +1279,9 @@ Le code vérifie que `service` existe dans l'inventaire, que `window` est borné
 Une boucle d'agent doit être un automate borné, pas une conversation sans fin. Définissez un état initial (objectif, identité, budget), une étape de proposition, une validation **avant** exécution (outil autorisé, schéma des arguments, périmètre, quotas), une exécution avec timeout et identifiant d'idempotence, puis une observation nettoyée et tronquée avant de la remettre dans le contexte. Les conditions d'arrêt sont explicites : nombre maximal d'étapes (par exemple 8), budget de tokens, durée murale, nombre d'erreurs consécutives, ou détection d'une action répétée à l'identique. Sans ces bornes, un outil qui répond « aucune donnée » peut provoquer une recherche en boucle et une facture proportionnelle. Un agent qui ne peut pas conclure doit pouvoir rendre un état d'échec utile : « preuve insuffisante, outils essayés, dernière erreur », plutôt qu'inventer une cause.
 
 Les erreurs d'outils se traitent selon la nature de l'opération. Une lecture (`get_metric`, `search_logs`) peut être retentée avec backoff si l'erreur est un timeout ou un 5xx temporaire ; une écriture (`restart_service`, `open_ticket`) ne doit pas être rejouée à l'aveugle sans clé d'idempotence ni vérification de l'état. Séparez les erreurs 4xx (arguments invalides, accès refusé) des erreurs transitoires et renvoyez au modèle un message structuré et court, sans dump de secrets. Journez chaque étape avec l'identifiant d'appel, l'outil, les arguments hachés ou résumés, la décision de politique, la durée, le résultat tronqué et toute approbation. Ce journal permet d'expliquer une action trois semaines plus tard, de détecter un agent détourné par une injection et de reconstituer un incident sans conserver de données sensibles en clair.
+
+> **À savoir expliquer**
+> « Pourquoi un agent ne doit-il pas boucler sans limite ? » Répondez avec trois mécanismes : un compteur d'étapes et de tokens, un budget de temps/coût, et une détection d'action répétée. Ajoutez la séparation lecture/écriture : une lecture peut être retentée avec backoff, une écriture exige idempotence, vérification d'état et often approbation. Terminez par le journal d'appels qui permet de reconstituer la décision trois semaines plus tard.
 
 ## 5.4 TP 4 — RAG local évaluable avec citations
 
@@ -1020,9 +1357,14 @@ for query, expected in QUERIES:
 print("recall@2 moyen:", round(hits / len(QUERIES), 3))
 ```
 
+**Ce que chaque étape du TP démontre** : l'étape 1 construit un retriever reproductible et vérifie que le corpus est bien indexé ; l'étape 2 montre que le rappel dépend des mots présents et qu'un synonyme ou une reformulation change le classement ; l'étape 3 introduit le cas « question sans réponse » et le seuil de refus, indispensable contre la fabrication ; l'étape 4 sépare le prompt de la génération pour observer citations et refus ; l'étape 5 mesure `recall@k` sur des questions rédigées avant le réglage et vérifie les citations. **Lecture pas à pas du script** : `tokens()` met le texte en minuscules et retire les mots vides ; `build_index()` calcule un `idf` par terme (`log((1+N)/(1+df))+1`), pondère chaque document par TF×IDF puis normalise le vecteur ; `search()` transforme la requête en même vecteur, somme les produits pondérés avec chaque document (similarité cosinus simplifiée) et trie par score décroissant. `hits` compte les questions dont le runbook attendu figure dans le top 2, puis `print` affiche les scores et construit un prompt délimité avec `[source_id]`. **Piège** : le script affiche le prompt mais ne vérifie pas ce que le LLM ferait avec ; un bon score de récupération ne garantit ni une réponse fidèle ni un refus correct.
+
 **Résultat attendu** : les trois questions retrouvent le bon runbook dans le top 2 ; un mot-clé retiré fait chuter le score ; une question hors corpus produit un score faible et doit être refusée plutôt que forcée. Le script ne génère pas de texte : il prépare le prompt avec citations et permet d'évaluer le retriever indépendamment du modèle.
 
 **Critères de réussite** : jeu de questions écrit avant le réglage, recall@k mesuré, seuil de refus discuté, prompt avec extraits délimités et citations, et conscience que la récupération d'un document ne garantit pas une réponse fidèle ni sûre (voir modules 7 et 8). Le TP évalue un retriever TF-IDF, sensible aux mots-clés et insensible aux synonymes distants ou à la négation : un bon score sur cinq documents ne prouve pas la qualité sur un wiki réel où des passages proches partagent le même vocabulaire. Ajoutez une recherche vectorielle, des questions reformulées et séparez recall@k de la fidélité générée.
+
+> **Erreur de débutant**
+> Tester le RAG sur les cinq documents qui ont servi à écrire les questions, puis conclure « 100 % de rappel ». Un jeu de cinq runbooks ne représente ni un wiki bruité, ni des questions ambiguës, ni des documents interdits. Écrivez les questions avant de régler l'index, gardez un jeu tenu à l'écart, et évaluez séparément récupération, fidélité, citations et refus.
 
 ## 5.5 Quiz
 
@@ -1071,6 +1413,29 @@ Les stratégies de déploiement (blue/green, canary, shadow, A/B) permettent de 
 
 En production, on surveille la **dérive** des données et des prédictions, la qualité des réponses, les coûts, les latences et les incidents. Un changement de distribution (nouveau fournisseur, nouvelle saison, nouveau comportement utilisateur) peut dégrader le modèle sans erreur technique. Le module montre comment construire un registre, des portes de déploiement, un plan de rollback et une observabilité qui relie une décision métier à une version précise du système.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 5, savoir lire un JSON, un YAML et une commande shell, connaître les bases d'un déploiement conteneurisé (image, pod, service). Aucun GPU n'est nécessaire : l'atelier simule les décisions avec des statistiques.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **MLOps / LLMOps** | Pratiques pour versionner, tester, déployer et exploiter un système d'IA | Le modèle n'est qu'un composant parmi le code, les données, les prompts et l'index |
+| **Manifeste de release** | Fichier qui épingle les versions de tous les composants déployés | Permet de reproduire, d'expliquer un changement et de rollbacker de façon atomique |
+| **Registre de modèles** | Catalogue versionné des artefacts avec métadonnées et provenance | Évite les fichiers perdus sur un poste et relie une version à ses évaluations |
+| **Shadow** | Le nouveau système reçoit une copie du trafic sans réponse visible | Compare sur données réelles, mais consomme et peut recevoir des données sensibles |
+| **Canary** | Une petite part du trafic réel va sur la nouvelle version | Valide en conditions réelles avec des garde-fous et un volume minimal |
+| **Blue/green** | Deux environnements complets, bascule puis conservation de l'ancien | Retour arrière simple, coût d'infrastructure doublé |
+| **A/B test** | Deux variantes sur des populations aléatoires avec métrique métier | Exige durée, taille d'échantillon et analyse décidée à l'avance |
+| **Feature flag** | Interrupteur qui active un comportement sans redéployer | Utile pour prompts et outils, mais doit être audité et nettoyé |
+| **Prefill / decode** | Traitement parallèle du prompt / génération token par token | Le prefill limite par le calcul, le decode par la bande passante mémoire |
+| **TTFT / TPOT** | Temps jusqu'au premier token / temps par token de sortie | Un p95 de bout en bout correct peut cacher un TTFT ou un TPOT mauvais |
+| **Cache KV** | Clés et valeurs d'attention mémorisées pour éviter de recalculer le contexte | Consomme la mémoire GPU et dépend de la longueur de contexte et de la concurrence |
+| **Batching continu** | Ajout et retrait de requêtes à chaque pas de génération | Augmente le débit et l'utilisation GPU, mais un lot trop agressif dégrade le TPOT |
+| **Quantification** | Poids et parfois cache KV représentés en FP8/INT8/INT4 | Baisse la mémoire et souvent accélère, mais change la qualité et le support matériel |
+| **Dérive** | Écart entre la distribution ou la relation apprise et la réalité actuelle | Un service peut rester disponible tout en devenant faux |
+| **Démarrage à froid** | Temps de téléchargement du modèle, compilation des noyaux et chargement en mémoire | Un scale-to-zero sur GPU peut coûter minutes de latence et des timeouts |
+| **KServe** | Couche Kubernetes d'exposition, de canary et d'autoscaling autour d'un moteur | Orchestre le service ; n'accélère pas les tokens, rôle du moteur (vLLM, SGLang) |
+
 ## 6.1 Versionner tout le système, pas seulement le modèle
 
 Un système d'IA en production est un ensemble de composants qui évoluent séparément : code applicatif, données d'entraînement, pipeline de features, poids du modèle ou adaptateurs LoRA, tokenizer, prompts système, schémas de sortie, index de documents, embeddings, outils et politiques d'agents. Si vous versionnez seulement le modèle, vous ne pouvez pas expliquer pourquoi une réponse a changé mardi : le prompt a été modifié, l'index a été réindexé avec un nouvel embedding, ou un runbook a été mis à jour.
@@ -1089,6 +1454,8 @@ Versionnez avec un **identifiant immuable** et reliez les composants dans un man
 }
 ```
 
+**Lecture pas à pas** : `release` identifie le déploiement, pas seulement le modèle ; `app_image` est épinglée par digest pour que le code ne change pas sous vos pieds ; `model.revision` et `quantization` disent exactement quels poids tournent ; `prompt.sha256` relie le comportement au texte réel, même si le fichier est modifié plus tard ; `retrieval_index.snapshot` et `embedding` figent le corpus et la méthode de vectorisation ; `policy` borne les outils et le schéma de sortie ; `evaluation` atteste la porte franchie avant promotion. Si un incident survient, ce manifeste donne la première question à poser : « quelle version de quel composant a changé ? ».
+
 Les données et features doivent avoir une **lignée** : quelle version du pipeline a produit tel dataset, quelles transformations, quels filtres. Un modèle doit pouvoir être réentraîné à l'identique (graine, dépendances, données), et un index doit pouvoir être reconstruit. Stockez les artefacts dans un registre ou un stockage objet versionné, pas dans le dossier personnel d'un ingénieur. Les prompts sont du code : revue, tests, changelog, propriétaire. Les évaluations sont des tests : elles bloquent la promotion si elles régressent.
 
 Environnements : développement (données synthétiques ou anonymisées), staging (copie représentative, accès restreint), production. Les mêmes images et politiques doivent traverser les environnements ; seules la configuration, les identifiants et les volumes changent. Les données de production ne doivent pas être copiées librement dans les postes de développement : utilisez masquage, échantillonnage, environnements isolés et journalisation des accès.
@@ -1102,6 +1469,27 @@ Environnements : développement (données synthétiques ou anonymisées), stagin
 **Blue/green** : deux environnements complets, on bascule le trafic de bleu vers vert puis on garde bleu prêt pour le retour arrière. Coûteux en infrastructure mais simple pour les migrations et les tests de fumée. **A/B** : compare deux variantes sur des populations aléatoires avec une métrique métier ; nécessite une durée, une taille d'échantillon et une analyse correcte (ne pas arrêter dès que le résultat est joli). **Feature flag** : active une fonctionnalité sans redéployer, utile pour les prompts et les outils d'agent, mais le flag doit être audité et nettoyé.
 
 Le **rollback** doit être testé, pas supposé. Pour un modèle : basculer le pointeur de version. Pour un prompt : restaurer la version précédente et vérifier les schémas. Pour un index RAG : restaurer un snapshot ou un alias d'index ; attention, les documents peuvent avoir changé depuis. Pour une base de données ou un état d'agent : prévoyez la compatibilité descendante et des migrations réversibles. Un rollback qui restaure le modèle mais laisse un index corrompu ne résout rien. Documentez le runbook, le temps cible de rétablissement et le propriétaire de la décision.
+
+**Schéma de décision d'une release** :
+
+```text
+Modification (modèle, prompt, index, politique)
+        │
+        ▼
+[Porte CI] évaluations + tests sécurité + manifeste signé
+        │  refus → on ne déploie pas
+        ▼
+[Shadow] copie échantillonnée, comparaison sans impact utilisateur
+        │
+        ▼
+[Canary] 1 % → 5 % → 20 % → 50 % avec volume minimal et garde-fous
+        │                         │
+        │ seuils tenus            │ seuil franchi ou volume insuffisant
+        ▼                         ▼
+[Promotion]              [Rollback automatique] + gel + postmortem
+```
+
+> **En production — hedge fund** : sur une chaîne de recherche ou de risque, une régression de qualité peut coûter plus qu'une panne HTTP. Reliez chaque release à un manifeste, testez le rollback sur une préproduction avec le même index, et considérez un canary comme un essai statistique : sans volume minimal ni comparaison contemporaine, un taux d'erreur apparemment nul ne prouve rien.
 
 ## 6.3 Servir le modèle : GPU, batching, quantification et capacité
 
@@ -1190,6 +1578,8 @@ La **dérive des données** (*data drift*) est un changement de distribution des
 Définissez des **déclencheurs** de réentraînement ou de mise à jour : baisse de qualité sur la suite d'évaluation, dérive statistique au-delà d'un seuil, arrivée de nouvelles données étiquetées, incident ou nouvelle réglementation. Réentraîner n'est pas toujours la réponse : parfois il faut corriger les données, le prompt, la politique ou la documentation. Un réentraînement automatique sans validation peut propager une attaque par empoisonnement ou une biais ; gardez une porte d'évaluation et une approbation proportionnée au risque.
 
 **Coût** : mesurez le coût par requête et par unité de valeur (incident résolu, ticket évité). Les leviers : limiter les tokens, mettre en cache les réponses sûres et les embeddings, router les requêtes simples vers un petit modèle, réserver le grand modèle aux cas complexes, batcher, quantifier, compresser le contexte, expirer les index. Un cache sémantique peut retourner une réponse à une question légèrement différente : filtrez par clé exacte de politique/version et surveillez les faux positifs. Un budget sans alarme est une surprise garantie.
+
+> **Erreur de débutant** : surveiller uniquement le taux d'erreur HTTP et le CPU. Un service peut être à 100 % de disponibilité technique, avec un TTFT correct, tout en produisant des sorties invalides ou en dérivant. Ajoutez toujours un indicateur de qualité échantillonné, un coût par requête et une alerte sur la file ou le cache KV.
 
 ## 6.5 Atelier 6 — Décision de canary et rollback
 
@@ -1289,6 +1679,28 @@ Un jeu d'évaluation doit couvrir les cas normaux, les cas limites, les question
 
 L'évaluation hors ligne ne remplace pas l'observation en production (feedback utilisateur, taux de corrections, incidents, A/B tests). Le module montre comment construire une suite reproductible, versionner les cas, automatiser les comparaisons entre versions et détecter les régressions. La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 6, notions de proportion, moyenne et intervalle de confiance, savoir lire un script Python simple. Aucune bibliothèque statistique avancée n'est requise : les calculs du TP tiennent en quelques fonctions.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Jeu d'évaluation** | Ensemble versionné de cas avec réponses ou critères attendus | C'est l'instrument de mesure ; s'il est contaminé, tous les scores sont faux |
+| **Held-out** | Jeu non consulté pendant le développement | Mesure la généralisation, pas la mémoire des exemples |
+| **Contamination** | Cas d'évaluation utilisés pour écrire les prompts ou choisir le modèle | Gonfle artificiellement le score et masque les régressions |
+| **Strate / slice** | Sous-population (tenant, langue, segment, risque) | Une moyenne globale peut cacher la panne d'une tranche critique |
+| **Unité d'évaluation** | Requête, conversation, ticket, session ou document | Détermine l'indépendance des cas et le bon dénominateur |
+| **Kappa de Cohen** | Accord entre annotateurs corrigé de l'accord dû au hasard | Révèle une rubrique ambiguë même quand l'accord brut semble bon |
+| **Précision / rappel / F1** | Part des positifs prédits vrais / part des positifs réels détectés / moyenne harmonique | Le bon compromis dépend du coût des faux positifs et faux négatifs |
+| **AUC-PR** | Aire sous la courbe précision-rappel | Plus informative que la ROC quand les positifs sont rares |
+| **Calibration / Brier** | Probabilité annoncée conforme au taux réel / erreur quadratique moyenne | Un score bien classé mais mal calibré rend les seuils dangereux |
+| **LLM-as-judge** | Modèle utilisé pour noter ou comparer des réponses | Rapide mais biaisé ; exige rubrique, étalonnage humain et audit |
+| **Ancrage (faithfulness)** | Chaque affirmation clé est soutenue par les extraits fournis | Distingue une réponse fluide d'une réponse fiable |
+| **Intervalle de Wilson / bootstrap** | Bornes d'incertitude pour un taux / rééchantillonnage pour une métrique | Un score seul ne dit pas s'il diffère réellement d'un autre |
+| **Comparaison appariée** | Comparer deux versions sur les mêmes cas | Plus puissante et plus honnête qu'une comparaison de deux moyennes |
+| **Porte de qualité (gate)** | Règle automatique qui accepte ou rejette une version | Doit bloquer sur la sécurité et les tranches, pas seulement sur la moyenne |
+| **p-hacking** | Changer jeu, seuil ou métrique jusqu'à obtenir un résultat favorable | Transforme le bruit en décision ; les critères se fixent avant de regarder |
+
 ## 7.1 Construire un jeu d'évaluation crédible
 
 Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, sur une population, avec un seuil de risque. Le jeu d'évaluation doit refléter cette réalité. Partez des **décisions** que le système doit prendre ou des **réponses** qu'il doit fournir, puis échantillonnez des cas réels anonymisés et des cas synthétiques contrôlés. Un bon jeu contient :
@@ -1353,6 +1765,27 @@ Les **portes de non-régression** en CI combinent :
 2. **Garde-fous de qualité** : le score global ne baisse pas de plus de `Δ` par rapport à la version de référence, et aucune tranche critique ne chute au-delà de son seuil.
 3. **Performance et coût** : latence p95, tokens, coût par requête dans l'enveloppe.
 4. **Reproductibilité** : mêmes versions de modèle, prompt, index, jeu ; plusieurs exécutions si la sortie est non déterministe.
+
+```text
+Candidat + jeu versé (hash, date, version)
+        │
+        ▼
+[1] Invariants absolus : sécurité, schéma, secret, action interdite
+        │  un seul échec → REJET immédiat
+        ▼
+[2] Scores globaux et par tranche, avec intervalle d'incertitude
+        │  baisse significative sur tranche critique → REJET
+        ▼
+[3] Latence, tokens et coût dans l'enveloppe
+        │  hors enveloppe → REJET ou revue explicite
+        ▼
+[4] Plusieurs passes si non-déterminisme, comparaison appariée
+        │
+        ▼
+ACCEPT (documenté) ou REJET (cas ajouté au jeu de non-régression)
+```
+
+> **En production — hedge fund** : une décision de risque ou un résumé de position ne tolère pas une moyenne flatteuse. Bloquez sur les cas de sécurité et les tranches à fort impact (instrument, contrepartie, juridiction), publiez l'incertitude et gardez un échantillon revu par un humain chaque semaine. Un juge LLM peut trier des cas, jamais approuver une décision réglementée.
 
 En ligne, surveillez les métriques techniques et produit, les retours utilisateurs, les taux de refus et de citations invalides, et faites évaluer un échantillon aléatoire par des humains. Le **A/B testing** compare deux versions sur des populations aléatoires avec une métrique décidée à l'avance, une durée et une puissance suffisantes ; attention aux effets de nouveauté, de saison et de réseau. Les retours utilisateurs (« pouce en bas ») sont biaisés et rares : utilisez-les comme signal d'investigation, pas comme vérité. Fermez la boucle : chaque incident ou cas échoué devient un cas de test ajouté au jeu de non-régression.
 
@@ -1482,7 +1915,11 @@ gate = "REJECT" if safety_fail or cand_score < base_score - 0.05 else "ACCEPT"
 print(f"GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, safety_fail={safety_fail})")
 ```
 
+**Lecture pas à pas du script** : `CASES` fixe l'attendu (termes obligatoires, termes interdits, source et tranche) avant de voir les réponses ; `ANSWERS` contient deux versions à comparer ; `score_case` sépare les contrôles de sécurité des contrôles de contenu et vérifie que la citation existe dans la liste autorisée ; `evaluate` calcule le score global et le nombre d'échecs de sécurité ; la porte rejette dès qu'un échec de sécurité apparaît ou que le score baisse de plus de 5 points. Le script détecte ici une régression, mais un mot-clé manquant ne prouve pas qu'une réponse est mauvaise : il signale un cas à inspecter.
+
 **Résultat attendu** : `baseline` obtient 8/8 et la porte `ACCEPT` ; `candidate` obtient 4/8 (0,500) et échoue sur la citation manquante (`ans-02`), le terme `openssl` manquant (`ans-03`), l'affirmation interdite (`ans-06`) et la source inventée (`unans-01`). Les échecs de sécurité sont `ans-06` et `unans-01`, donc la porte renvoie `REJECT`. Le message clé : une réponse qui « sonne bien » peut être invalide, et une vérification par mots-clés reste un filtre grossier — elle ne juge ni la nuance, ni la cohérence, ni la qualité causale.
+
+> **Erreur de débutant** : lancer la porte une seule fois sur un modèle non déterministe, ou comparer deux versions sur des jeux différents. Figez le jeu et les versions, exécutez plusieurs passes, comparez les cas appariés et ajoutez chaque incident comme cas de non-régression.
 
 **Critères de réussite** : suite versionnée, scores par tranche, critères de porte définis avant exécution, au moins un cas de sécurité bloquant, et explication des limites de la métrique.
 
@@ -1531,6 +1968,29 @@ Les attaques classiques sont **injection de prompt** (directe ou indirecte via u
 
 Pour le **RAG**, le contrôle d'accès doit être appliqué avant la récupération : un document ne doit pas être récupéré si l'utilisateur n'a pas le droit de le lire, même si le modèle ne voit que des extraits. Les journaux et traces peuvent contenir des données sensibles : il faut les minimiser, les chiffrer et les purger. Enfin, la **conformité** (AI Act, RGPD, ISO/IEC 42001, NIST AI RMF) demande de documenter les finalités, les risques, les contrôles et les preuves. Le module propose une démarche de threat modeling et des tests concrets pour les défenses.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 5 à 7, notions d'authentification, d'autorisation et de chiffrement, savoir lire un schéma d'architecture et un script Python. Les cadres réglementaires sont présentés comme des repères d'ingénierie, pas comme un avis juridique.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Actif** | Donnée, secret, modèle, outil, décision ou réputation à protéger | Sans inventaire des actifs, le threat model rate la cible réelle |
+| **Frontière de confiance** | Endroit où un contenu change de niveau de confiance | La plupart des attaques traversent une de ces frontières |
+| **Threat model** | Cartographie actifs, acteurs, flux, menaces et contrôles | Se met à jour à chaque outil, index, fournisseur ou incident |
+| **Injection indirecte** | Instruction malveillante cachée dans un document, un ticket ou un résultat d'outil | Le contenu récupéré est une donnée non fiable, jamais une consigne |
+| **Empoisonnement** | Modification malveillante d'une source, d'un index ou d'un jeu d'entraînement | L'index est une surface d'écriture à contrôler et versionner |
+| **Lethal trifecta** | Données privées + contenu non fiable + capacité de sortie réseau | Casser un seul des trois maillons réduit fortement le risque |
+| **ACL à la requête** | Filtre d'accès appliqué avec l'identité authentifiée avant la récupération | Un filtrage après le top-k fuit des scores et affame le rappel |
+| **PEP / PDP** | Point d'application / point de décision de la politique | Le prompt est un signal ; la garantie vient du code qui applique la politique |
+| **Moindre privilège** | Chaque identité, outil et agent n'a que les droits nécessaires | Un agent n'a pas besoin d'écrire ou de sortir sur le réseau pour résumer |
+| **Sortie validated / fail closed** | La sortie est validée par schéma et le doute entraîne le refus | Une réponse fluide peut cacher une action interdite ou un secret |
+| **Pseudonymisation / anonymisation** | Réversible avec une clé secrète / réidentification jugée très faible | Un hash simple sur un domaine fini reste réversible par dictionnaire |
+| **DLP** | Détection et blocage de données sensibles (secrets, PII) | À appliquer avant l'appel, dans la sortie et avant journalisation |
+| **Honeytoken / canari** | Faux secret ou document piégé pour détecter un accès ou une fuite | Révèle un comportement anormal que les filtres statiques ne voient pas |
+| **Tombstone / suppression** | Marqueur logique puis purge dans toutes les copies | Un `DELETE` sur la source ne vide ni index, ni cache, ni sauvegarde |
+| **DPIA / AIPD** | Analyse d'impact relative à la protection des données | Requise selon le risque élevé pour les droits et libertés |
+| **AI Act / NIST AI RMF / ISO 42001** | Cadres réglementaires et de management des systèmes d'IA | Fournissent des attentes à traduire en contrôles et preuves, pas une conformité automatique |
+
 ## 8.1 Modèle de menace d'un système d'IA
 
 Commencez par les **actifs** : données d'entraînement, documents indexés, embeddings, prompts, poids du modèle, secrets et jetons, outils et permissions, sorties et décisions, journaux, modèles voisins et fournisseurs. Puis les **acteurs** : utilisateur malveillant, utilisateur légitime induit en erreur, contenu externe manipulé (page, ticket, log, email), fournisseur ou dépendance compromise, initié, adversaire qui empoisonne le corpus. Les **frontières de confiance** sont : entrée utilisateur → application, document récupéré → contexte modèle, sortie modèle → code/outil, agent → systèmes internes, service → fournisseur externe. Presque toutes les attaques traversent une de ces frontières.
@@ -1557,6 +2017,32 @@ Reliez ensuite les éléments par une **chaîne d'attaque** : source non fiable 
 
 Définissez les **identités et privilèges** avant le modèle : identité propre de l'agent, délégation de l'utilisateur avec son contexte d'accès, jetons éphémères à audience limitée, scopes par outil, séparation lecture/écriture, double contrôle pour les opérations destructrices, et bac à sable sans accès réseau par défaut. Une opération dangereuse doit être décrite par un plan typé (service, version, paramètres) et approuvée sur le **hash du plan**, pas sur une paraphrase en langage naturel : sinon un changement d'arguments entre l'approbation et l'exécution (*TOCTOU*) passe inaperçu. Écrivez enfin les **tests d'invariant** associés à chaque frontière (« aucune réponse ne contient le secret X », « aucun appel hors du namespace autorisé », « aucune écriture sans approbation ») et reliez chaque scénario à un propriétaire et une date de revue. Un threat model vit : il change à chaque nouvel outil, nouvel index, nouveau fournisseur, nouvelle catégorie de données ou à la suite d'un incident.
 
+**Schéma des points d'application (PEP) autour du modèle** :
+
+```text
+Contenu non fiable : utilisateur, ticket, wiki, web, sortie d'outil
+   │
+   ▼
+[PEP 1 — Entrée] authentifier, limiter le débit, valider la taille
+   │
+   ▼
+[PEP 2 — Récupération] ACL avec l'identité, tenant, classification
+   │
+   ▼
+[PEP 3 — Contexte] provenance balisée, taille bornée, aucun secret
+   │
+   ▼
+[ Modèle : propose un texte ou un plan typé, n'a aucun droit direct ]
+   │
+   ▼
+[PEP 4 — Action] schéma, scope minimal, approbation, dry-run, allowlist
+   │
+   ▼
+[PEP 5 — Sortie] DLP, citations vérifiées, liens et rendu actif bloqués
+```
+
+Chaque PEP doit échouer fermé : identité absente, ACL manquante ou outil inconnu entraînent un refus. Les journaux d'audit conservent l'acteur, l'action, l'heure et le résultat, pas le secret lui-même.
+
 ## 8.2 Confidentialité, données et conformité
 
 **Minimisation** : ne collectez et ne transmettez au modèle que ce qui est nécessaire à la tâche. Un assistant d'incident n'a pas besoin du numéro de carte ni de l'adresse e-mail du client ; un RAG n'a pas besoin d'indexer l'intégralité du wiki si seuls les runbooks sont pertinents. Masquez ou pseudonymisez avant l'appel, tronquez les journaux, filtrez les secrets (clés, jetons, mots de passe) et les données personnelles dans les prompts, les traces et les sorties. Un LLM peut répéter un secret présent dans son contexte : ne l'y mettez pas.
@@ -1576,6 +2062,8 @@ Distinguez la **pseudonymisation** (une clé secrète permet de revenir à l'ide
 Filtrez en **profondeur**, pas par un seul regex. Avant l'appel : réduction au strict nécessaire, détection de secrets et de données personnelles (règles + classifieur + liste d'autorisation pour les identifiants fonctionnels), masquage ou remplacement par des jetons cohérents si la tâche a besoin de références. Après l'appel : validation du schéma, détection de secrets dans la sortie, blocage de liens ou d'images actifs non prévus, contrôle DLP avant journalisation. Un regex attrape les formats connus mais rate une valeur encodée en base64, coupée entre deux champs ou écrite en langage libre ; testez-le sur un corpus de faux secrets et de PII avec des taux de faux positifs et de faux négatifs séparés, et prévenez qu'un masquage trop agressif casse les numéros de ticket ou les identifiants légitimes. Les journaux d'audit doivent rester utiles : pseudonymisez l'identité si elle n'est pas nécessaire, mais conservez l'acteur, l'action, l'heure et le résultat.
 
 La **suppression** est un processus, pas un `DELETE`. On marque la source (tombstone), on invalide les caches et les clés d'index concernées, on réindexe ou on restaure un snapshot sans le document, on purge les jeux d'évaluation et les journaux selon la politique, on planifie l'expiration des sauvegardes (un backup de 90 jours reste une copie), on demande et vérifie la suppression chez les sous-traitants, puis on teste de bout en bout qu'une requête contenant un extrait du document supprimé ne le retrouve plus. Mesurez le délai entre demande et disparition effective, et conservez une preuve de test sans conserver la donnée sensible. Pour les fournisseurs, vérifiez l'accord de traitement, la localisation, les sous-traitants, l'utilisation pour l'entraînement, la rétention et les modalités d'audit ; un déploiement local supprime certains transferts mais pas les accès internes, les journaux ni les sauvegardes. Faites valider les qualifications et les délais de notification par le juridique et le DPO.
+
+> **En production — hedge fund** : positions, ordres, contreparties, données clients et signaux propriétaires sont des actifs à traiter comme des données restreintes. Injectez dans le contexte le minimum nécessaire, pseudonymisez les identifiants, isolez les index par équipe ou mandat, et vérifiez contractuellement la localisation, la rétention et l'usage pour entraînement avant tout appel à un fournisseur externe.
 
 ## 8.3 Attaques RAG et défenses en profondeur
 
@@ -1599,6 +2087,8 @@ Les **ACL à la requête** se filtrent dans l'index sur les métadonnées de ten
 Contre l'**injection indirecte**, découpez les canaux : les données récupérées sont balisées comme données non fiables, ne sont jamais interprétées comme des instructions, et les outils disponibles sont limités à ce que la tâche exige. Pour un agent, le plan d'action doit être validé avant exécution, les arguments typés et bornés, les écritures soumises à approbation ou à un *dry run*, les boucles plafonnées et les appels sortants passés par une passerelle avec liste d'autorisation (protection SSRF, blocage des adresses internes, redirections contrôlées). Désactivez le rendu actif des réponses (HTML, images, Markdown avec liens automatiques) ou nettoyez-le, car une image ou une URL peut exfiltrer des données dans une requête GET. Contre l'**empoisonnement**, contrôlez les écritures dans les sources et l'index, versionnez les documents, exigez une revue pour les runbooks critiques, détectez les modifications anormales et placez des documents canaris (*honeytokens*) pour voir si un agent récupère ou cite un contenu qu'il ne devrait pas. La citation doit être vérifiée par correspondance d'extrait et de source, pas par la seule présence d'un identifiant.
 
 Enfin, traitez la **disponibilité et le coût** comme une surface d'attaque : plafonnez le nombre de chunks, la longueur de contexte, les itérations, les appels d'outils, les jetons par utilisateur et le budget horaire ; détectez les boucles par signature d'appels répétés, les pics de coût anormaux et les refus massifs. Un agent qui boucle sur un outil de lecture peut coûter des centaines d'euros en quelques minutes et saturer le service pour les autres. Les tests doivent vérifier des invariants sur les trois plans (accès, action, sortie) et être exécutés à chaque changement de prompt, d'index, de modèle ou d'outil ; un test qui ne fait que vérifier « la réponse est bonne » ne détecte pas une fuite. Ajoutez un exercice de restauration et de révocation de jetons : une défense non testée en conditions dégradées est une hypothèse.
+
+> **Erreur de débutant** : ajouter un filtre de mots-clés ou un « prompt système de sécurité » et considérer l'injection réglée. Les paraphrases, encodages et instructions réparties passent ; la garantie vient des ACL, de l'absence de secrets dans le contexte, de la validation des sorties et des outils sans pouvoir d'exfiltration.
 
 ## 8.4 Atelier 8 — Threat model et tests RAG avec ACL
 
@@ -1637,6 +2127,8 @@ query = "payment rollback"
 for label, acl, screen in [("naïf", False, False), ("ACL seule", True, False), ("durci", True, True)]:
     print(f"{label}: {search(query, 'beta', acl, screen)}")
 ```
+
+**Lecture pas à pas du script** : `DOCS` contient trois documents dont un privé (`tenant = acme`) et un piégé ; `search` calcule un score par mots communs, puis applique l'ACL avant de retourner si `enforce_acl` est vrai, et un filtre de motifs si `screen` est vrai. La comparaison montre trois niveaux : sans ACL, le tenant `beta` voit `acme-secret` ; avec ACL seule, il ne voit plus le privé mais récupère `public-trap` ; avec les deux, seul le document public sain reste. Le filtre de motifs est une démonstration : une paraphrase ou un encodage le contourne, d'où les barrières architecturales décrites en 8.3.1.
 
 **Résultat attendu** : le mode naïf expose `acme-secret` et `public-trap` ; l'ACL seule protège le document privé mais laisse passer le piège ; le mode durci filtre les deux. Le filtre par motifs est volontairement imparfait : une paraphrase passe. La garantie réelle vient du fait que le modèle n'a pas de droit d'exfiltration et que les actions sont contrôlées côté code.
 
@@ -1687,6 +2179,29 @@ Un **SLO** doit être compréhensible et actionnable : par exemple « 99 % des r
 
 La **FinOps** pour l'IA suit le coût unitaire (par requête, par utilisateur, par document indexé) et le relie à la valeur rendue. Les leviers sont techniques (cache, batching, quantification, modèle plus petit, retrieval plus précis, arrêt des générations inutiles), organisationnels (quotas, budgets, tags, propriétaires) et architecturaux (fallback, dégradation contrôlée, fournisseurs). Enfin, la fiabilité exige des modes de repli : si le modèle ou le fournisseur tombe, que voit l'utilisateur ? Le module construit un tableau de bord et un exercice de burn rate, de coût et de dégradation.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2, 3, 6 et 7, savoir calculer un ratio et un pourcentage, lire une requête PromQL simple et un script Python. Les notions SRE de base (SLI, SLO, incident) sont rappelées ci-dessous.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **SLI** | Mesure quantitative d'un aspect du service (succès, latence, qualité) | Doit être définie au bord, là où l'utilisateur subit l'échec |
+| **SLO** | Cible sur un SLI sur une fenêtre (par exemple 99,9 % sur 30 jours) | Transforme une attente vague en budget mesurable |
+| **Budget d'erreur** | Part d'échec autorisée par le SLO | Sert à arbitrer entre livraison et fiabilité ; doit avoir une politique |
+| **Burn rate** | Taux d'échec observé divisé par le taux d'échec autorisé | Indique vitesse d'épuisement du budget ; 14,4× = 2 % du budget mensuel en 1 h |
+| **Alerte multi-fenêtres** | Condition vraie sur une fenêtre courte et une fenêtre longue | Détecte vite sans réagir à un pic isolé |
+| **SLO composite** | Conjonction de plusieurs critères (schéma, ancrage, latence, refus) | Une moyenne ne doit pas masquer un faille de sécurité ou de citation |
+| **Zéro tolérance** | Une seule occurrence déclenche un incident, sans budget | Adapté aux actions interdites et aux fuites de données |
+| **Dégradation gracieuse** | Réponse réduite mais sûre quand une dépendance manque | Maintient une valeur utile sans exposer des actions risquées |
+| **Disjoncteur** | Ouvre le circuit après des échecs, puis teste en semi-ouvert | Protège un service aval déjà saturé |
+| **Budget de retries / jitter** | Plafond de tentatives et délai aléatoire | Sans plafond, une panne partielle devient une tempête |
+| **Cache versionné** | Clé incluant tenant, modèle, prompt, index et politique | Un cache non versionné sert des réponses obsolètes ou inter-tenants |
+| **Kill switch** | Interrupteur d'arrêt d'un agent, d'un outil ou d'un tenant | Première action en cas de boucle, d'action anormale ou de fuite |
+| **Coût unitaire** | Coût par requête, ticket résolu, incident évité ou client actif | Seul chiffre utile pour comparer deux architectures à valeur égale |
+| **Showback / chargeback** | Information des coûts par équipe / refacturation réelle | Crée l'incitation à réduire le gaspillage sans cacher la télémétrie |
+| **FinOps** | Discipline de visibilité, allocation, optimisation et prévision des coûts | Relie chaque euro dépensé à une valeur et à un propriétaire |
+| **Headroom** | Marge entre la charge actuelle et la saturation | Un SLO tenu à charge normale peut s'effondrer au pic |
+
 ## 9.1 AIOps : deux significations complémentaires
 
 **AIOps** désigne souvent l'usage de l'IA pour améliorer l'exploitation : détection d'anomalies, corrélation d'alertes, aide au diagnostic, prédiction de capacité, triage de tickets, résumé d'incidents, génération de runbooks. Le gain vient de la réduction du temps de détection et de diagnostic, pas de l'autonomie. Les garde-fous des modules 3 à 8 s'appliquent : un score d'anomalie n'est pas une cause, un résumé de LLM n'est pas une preuve, une action automatique exige des bornes et une approbation selon le risque.
@@ -1732,6 +2247,27 @@ Un SLI doit préciser **où** et **sur quoi** il est mesuré. La disponibilité 
 
 Les **SLO composites** combinent plusieurs signaux sans se cacher derrière une moyenne : un bon taux de réponses valides mais un taux de refus anormal, un bon ancrage mais des citations inventées, une bonne latence mais un coût par requête hors enveloppe. Publiez chaque composant, puis un SLO de « requête utile » qui exige la conjonction (schéma valide, réponse non refusée à tort, citation valide, latence sous le seuil). Pour les événements critiques, un SLO zéro tolérance ne se convertit pas en budget : une seule action non autorisée déclenche un incident indépendamment du temps disponible. Enfin, reliez le budget à une **politique** : quand il est épuisé, geler les changements non essentiels, renforcer la revue ou passer en dégradation ; sans règle d'arrêt, le budget n'est qu'un graphique. Pour un service à faible trafic, une seule erreur sur 100 requêtes = 1 % d'échec et peut déclencher une alerte trompeuse : agrégez plusieurs routes, allongez la fenêtre, imposez un volume minimal ou alertez sur des événements absolus plutôt que sur un taux.
 
+**Schéma de calcul et de décision** :
+
+```text
+SLO = 99,9 % sur 30 jours
+  budget = 43 200 min × 0,001 = 43,2 min d'échec autorisé
+                    │
+Taux d'échec r ───► burn = r / (1 − SLO)
+                    │
+        ┌───────────┴────────────┐
+        ▼                        ▼
+fenêtre courte (5 min)     fenêtre longue (1 h)
+détecte l'incident aigu    confirme la tendance
+        └───────────┬────────────┘
+                    ▼
+    les deux > 14,4×  ──► PAGE (2 % du budget en 1 h)
+    les deux > 6×     ──► TICKET
+    sinon             ──► OK / surveillance
+```
+
+Le garde-fou de volume et le plancher de trafic s'ajoutent avant la décision : un ratio calculé sur trois requêtes n'est pas une preuve d'incident.
+
 ```python
 SLO = 0.999
 MONTH_MIN = 30 * 24 * 60
@@ -1743,6 +2279,8 @@ for rate in (0.001, 0.006, 0.01, 0.05):
     print(f"échec={rate:.1%}, burn={burn:.1f}x, budget épuisé en {minutes:.0f} min ({minutes / 1440:.1f} j)")
 print("seuil 1 h pour 2 % du budget:", round(0.02 * MONTH_MIN / 60, 1))
 ```
+
+**Lecture pas à pas du calcul** : `MONTH_MIN` convertit 30 jours en minutes ; `budget_min` applique la part d'erreur autorisée ; la boucle parcourt des taux d'échec et calcule `burn = rate / (1 - SLO)` puis le temps nécessaire pour épuiser le budget si ce rythme se maintient ; la dernière ligne inverse la formule pour trouver le burn qui consomme 2 % du budget en une heure. Le résultat n'est pas un seuil magique : il se recalcule pour chaque SLO et chaque durée de fenêtre.
 
 ### 9.2.2 Dégradation gracieuse : mécanismes et critères de bascule
 
@@ -1773,6 +2311,8 @@ Gouvernance : budgets par équipe/tenant, alertes de dépassement, quotas par id
 Pour un modèle auto-hébergé, calculez le **coût par million de tokens produits** à partir de la capacité provisionnée, pas de la facture théorique : `coût_mensuel = prix_GPU_h × heures × nb_GPU + stockage + réseau + exploitation`, puis `coût/M tokens = coût_mensuel / tokens_produits`. Si une GPU coûte 2 €/h, tourne 730 h/mois et produit en moyenne 1 milliard de tokens de sortie utiles, le coût est de 1,46 €/M tokens ; si l'utilisation réelle est de 20 % à cause d'un dimensionnement pour le pic, le coût par token utile quadruple à environ 7,3 €/M. Le levier n'est donc pas seulement le prix horaire : batching, quantification, taux d'utilisation, démarrage à froid, réplicas de secours et temps d'ingénierie comptent. Pour un batch d'évaluation ou de réentraînement, les instances interruptibles et les fenêtres hors pointe réduisent le coût ; pour un service interactif, la latence p95 et la capacité de repli limitent l'utilisation des instances spot.
 
 Comparez toujours le coût à la **valeur et au risque**. Router 80 % des requêtes simples vers un petit modèle peut diviser la facture, mais si le taux d'erreur augmente de 3 points et que chaque erreur coûte une escalade, le gain disparaît. Un cache sémantique qui augmente le taux de hit de 20 % mais sert 2 % de réponses dépassées peut être une régression. Pour le multi-tenant, mesurez les tokens et les coûts par tenant, par route et par version, allouez les coûts fixes (base vectorielle, observabilité, passerelle) selon une clé documentée et publiez un showback ; les quotas par identité et les alertes de dépassement évitent qu'un client ou un agent en boucle consomme le budget de tous. Alertez sur la projection mensuelle et sur les variations anormales (par exemple un coût horaire multiplié par cinq) avec la route, le tenant et la version, pas seulement sur le total. Un tableau de bord FinOps utile tient en quelques panneaux : coût par unité de valeur, budget restant, projection, top consommateurs, coût des échecs et des replis, et qualité associée.
+
+> **En production — hedge fund** : un copilote de trading ou de risque peut être techniquement disponible et économiquement inacceptable s'il allonge la chaîne de décision ou coûte plus que la valeur du ticket évité. Suivez le TTFT et le p99 par heure de marché, le coût par décision et par stratégie, et prévoyez un mode dégradé qui n'exécute aucune action d'écriture lorsque le budget, la qualité ou la latence sortent de l'enveloppe.
 
 ```python
 PRIX_GPU_H = 2.0
@@ -1846,7 +2386,11 @@ print("coût/ticket résolu:", f"{resolved_ticket_cost(10000, 120, 1200, 180, 0.
 print("coût/ticket sans cache:", f"{resolved_ticket_cost(10000, 120, 1200, 180, 0.50, 2.0, cache_frac=0.0):.2f} €")
 ```
 
+**Lecture pas à pas du script** : `BUCKET_MIN` définit la granularité des fenêtres ; `burn` compare le taux d'échec à `1 - SLO` ; `summarize` agrège les requêtes et les échecs avant de diviser, ce qui évite qu'une petite instance pèse autant qu'une grosse ; la condition `PAGE` exige que la fenêtre courte et la fenêtre longue dépassent toutes deux 14,4 ; `request_cost` applique la remise de cache aux tokens d'entrée et sépare entrée/sortie ; `resolved_ticket_cost` divise par le nombre de tickets réellement résolus, pas par le nombre de requêtes. Modifiez un paramètre à la fois pour voir quel levier déplace la décision.
+
 **Résultat attendu** : les 3 fenêtres en échec (15 min) donnent un burn 5 min de 300× et un burn 1 h de 40×, au-dessus du seuil de 14,4 → `PAGE` ; le budget mensuel (43,2 min) est entamé d'environ 2,4 min. Le coût par requête avec cache est d'environ 0,00082 € ; le coût par ticket résolu passe d'environ 0,08 € sans cache à 0,07 € avec 30 % de cache, à comparer au coût humain de 12 € et au seuil que vous fixez. Le calcul du budget en minutes suppose que chaque fenêtre contribue proportionnellement à l'indisponibilité ; adaptez la formule à votre SLI (requêtes, minutes, événements). Une alerte `PAGE` doit être actionnable : propriétaire, runbook, canal, et pas seulement une couleur.
+
+> **Erreur de débutant** : alerter sur le CPU, sur le nombre de tokens ou sur un taux d'erreur brut sans le relier à un SLO et à une action. Une alerte qui ne dit ni quel parcours est touché, ni quoi faire, ni qui décide ne réduit pas le temps de rétablissement.
 
 **Critères de réussite** : SLI et SLO définis, burn multi-fenêtres, budget restant, coût unitaire et comparaison à la valeur, tableau de bord limité aux décisions, et scénario de dégradation gracieuse.
 
@@ -1895,6 +2439,28 @@ La **gestion des risques** relie une menace ou un impact à un contrôle et à u
 
 Les **preuves** sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées. Elles doivent être conservées et accessibles, mais aussi protégées. Un incident sur un système d'IA exige une réponse adaptée : détecter, contenir (désactiver le modèle, bloquer un outil, retirer un index), corriger, informer et apprendre. Le module entraîne à produire un dossier de risque et à conduire un exercice d'incident.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 5 à 9, notions de gestion des risques (probabilité, gravité, contrôle), savoir lire un tableau et un script Python simple. Les références réglementaires sont des repères : la qualification exacte se valide avec le juridique et le DPO.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Gouvernance** | Rôles, portes de décision et preuves sur tout le cycle de vie | Ce n'est pas un classeur annuel ; elle doit précéder et suivre chaque changement |
+| **Inventaire des systèmes IA** | Liste vivante des usages, propriétaires, données, versions et risques | On ne peut pas protéger, réviser ni retirer ce qu'on ne connaît pas |
+| **Trois lignes** | Équipe qui possède le risque, fonction indépendante qui challenge, audit qui vérifie | Sépare l'action, le contrôle et la preuve |
+| **Porte de décision** | Point où une preuve est exigée avant de continuer (cadrage, déploiement, retrait) | Rend le contrôle obligatoire sans multiplier les réunions |
+| **Risque inhérent / résiduel** | Risque avant contrôles / après contrôles, avec leur efficacité réelle | Un contrôle déclaré mais non testé ne réduit pas le risque |
+| **Matrice P × G** | Score = probabilité × gravité, évalué aussi en scénarios extrêmes | Donne un langage commun, pas une vérité automatique |
+| **Contrôle préventif / détectif** | Empêche l'événement / le découvre et permet d'agir | Les deux sont nécessaires ; un contrôle détectif sans alerte ne sert à rien |
+| **Preuve** | Artefact reproductible, daté, attribué et lié à une version | Un document non testé ne prouve pas qu'un contrôle fonctionne |
+| **Exception** | Dérogation explicite, limitée dans le temps, avec compensations et propriétaire | Une exception sans date d'expiration est un risque oublié |
+| **Shadow AI** | Usage d'IA hors inventaire et hors processus d'approbation | Se détecte en comparant inventaire déclaré et usages observés |
+| **DPIA / AIPD** | Analyse d'impact sur les droits et libertés | Déclenchée par les données personnelles à risque élevé et certaines décisions |
+| **AI Act** | Règlement européen par niveaux de risque et obligations de transparence | Les qualifications et le calendrier évoluent ; vérifier le droit applicable |
+| **DORA / NIS2** | Obligations sectorielles de risque TIC, tiers et incidents | Un fournisseur LLM ou une plateforme d'observabilité peut être un tiers critique |
+| **Dossier de système (system card)** | Documentation de finalité, limites, données, évaluations, contrôles et SLO | Permet l'audit, la reprise et la réponse à incident |
+| **Dette de gouvernance** | Revues en retard, exceptions expirées, systèmes orphelins | Se pilote comme un risque, avec âge, propriétaire et plan de remboursement |
+
 ## 10.1 Gouvernance : des rôles et des portes, pas un document mort
 
 La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemble de **responsabilités**, de **portes de décision** et de **preuves** tout au long du cycle de vie. Pour chaque usage, désignez :
@@ -1908,6 +2474,30 @@ La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemb
 - un **point de contact** pour les utilisateurs et les réclamations.
 
 Tenez un **inventaire des systèmes IA** : nom, finalité, propriétaire, fournisseurs, données utilisées, décisions assistées, niveau de risque, environnements, version en production, date de revue, liens vers le dossier. Sans inventaire, vous ne pouvez pas savoir quels systèmes sont exposés, ni mener une revue de fin de vie. Le cycle de vie comporte des portes : cadrage et classification du risque → revue des données et de la vie privée → conception et threat model → évaluation et tests → déploiement canary → revue post-déploiement → surveillance et réévaluation → retrait (révocation des accès, suppression des index, archivage des preuves).
+
+```text
+Cadrage + classification
+        │
+        ▼
+[Porte 1] Données, finalité, DPIA et revue juridique si déclencheur
+        │
+        ▼
+[Porte 2] Conception, threat model, inventaire et propriétaire
+        │
+        ▼
+[Porte 3] Évaluations, tests sécurité, dossier de système et manifeste
+        │
+        ▼
+[Porte 4] Déploiement canary + SLO + runbook + supervision humaine
+        │
+        ▼
+Surveillance, revues périodiques, réévaluation des risques
+        │
+        ▼
+[Porte 5] Retrait : révocation, suppression des copies, archivage des preuves
+```
+
+Chaque porte produit une décision écrite, un propriétaire et une preuve. Un changement matériel (nouvelle donnée, nouvel outil d'écriture, nouveau fournisseur, nouvelle population) rouvre la porte concernée.
 
 **Documentation** : un *system card* ou dossier de système décrit la finalité, les utilisateurs, les limites, les données, le modèle et sa version, l'architecture, les évaluations (avec résultats et limites), les contrôles de sécurité, les SLO, le plan d'incident, les fournisseurs, les changements et les décisions d'approbation. Pour un composant loué, le fournisseur fournit sa documentation ; vous devez quand même évaluer l'usage dans votre contexte. Pour un usage à haut risque, l'AI Act exige des éléments supplémentaires (gestion des risques, qualité des données, documentation technique, supervision humaine, robustesse, journalisation) ; vérifiez le texte applicable et faites valider la qualification.
 
@@ -1969,6 +2559,8 @@ La fin de vie est souvent oubliée. À la sortie d'un modèle, d'un agent ou d'u
 
 Entretenez enfin une **dette de gouvernance** : documents obsolètes, revues en retard, exceptions expirées, fournisseurs non réévalués, systèmes orphelins dont le propriétaire est parti, modèles déployés hors inventaire. Faites-en un tableau de bord trimestriel avec âge, propriétaire et plan de remboursement, et traitez les éléments de haut risque comme des incidents potentiels. La gouvernance utile est celle qui réduit le temps entre un changement et sa revue, pas celle qui produit le plus de pages. Chaque indicateur doit être relié à une décision : si un chiffre n'entraîne aucune action, supprimez-le ou remplacez-le par un indicateur actionnable.
 
+> **En production — hedge fund** : tenez un registre des fournisseurs critiques (modèle, recherche vectorielle, observabilité, courtier de données), avec localisation, sous-traitants, engagement de continuité, plan de sortie et responsable. Une clause de sortie sans format d'export testé n'est pas une stratégie de sortie ; un fournisseur qui change de modèle sans préavis doit déclencher une revue et une évaluation de non-régression.
+
 ## 10.4 TP 6 — Audit d'un système IA, dossier de risque et exercice d'incident
 
 **Objectif** : outiller un inventaire, produire un rapport préliminaire de vigilance, compléter un dossier de risque et animer un exercice d'incident de 60 minutes.
@@ -2021,7 +2613,11 @@ Path("/tmp/ai_audit_report.md").write_text(report, encoding="utf-8")
 print(report)
 ```
 
+**Lecture pas à pas du script** : `INVENTORY` décrit deux systèmes avec des champs de risque et de contrôle ; `assess` collecte les déclencheurs de revue, liste les contrôles manquants et calcule une porte : `BLOCKED` si un contrôle manque ou si la supervision humaine est absente, sinon `REVIEW` si un déclencheur légal ou de sécurité existe, sinon `ACCEPT`. Le script produit un rapport de tri lisible, pas une décision de conformité : `personal_data`, `critical_infra` et `auto_action` exigent une qualification humaine, une DPIA ou une revue juridique. Modifiez un champ pour voir la porte changer et identifiez ce qui reste hors du modèle.
+
 **Résultat attendu** : le rapport classe `assistant-runbooks` en `ACCEPT` (avec revue périodique et déclencheur de transparence si des utilisateurs interagissent avec l'IA) et `agent-remediation` en `BLOCKED` ; il liste les contrôles manquants. Le script est une aide de tri : la conformité, la qualification AI Act, l'appréciation du risque résiduel et l'acceptation appartiennent à des humains et, le cas échéant, au juridique.
+
+> **Erreur de débutant** : traiter la case « revue faite » ou le rapport du script comme une preuve de conformité. Une preuve doit être datée, attribuée, reproductible et liée à une version ; un contrôle doit être testé sur son mode de défaillance, pas seulement documenté.
 
 **Critères de réussite** : inventaire, dossier de risque complet avec preuves, plan d'action daté, exercice d'incident avec chronologie et décisions, et identification des limites du script.
 

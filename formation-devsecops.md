@@ -252,6 +252,32 @@ En format auto-rythmé, comptez 55 à 70 heures pour lire, faire les TP et prép
 
 ## 1.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : le cycle de vie d'un logiciel (idée → code → build → déploiement → exploitation), Git et une CI (pipeline, job, artefact), notions de cloud et de conteneurs, et une première intuition du risque (actif, menace, vulnérabilité, impact).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **DevSecOps** | Intégration de la sécurité dans le flux de valeur avec responsabilités partagées et contrôles automatisés | Ce n'est ni une équipe « qui valide à la fin », ni un empilement d'outils |
+> | **Shift left / shift right** | Left : prévenir tôt (conception, code, dépendances) ; right : détecter/observer en runtime | L'un ne remplace pas l'autre : le runtime voit ce que le code ne révèle pas |
+> | **Chaîne de valeur logicielle** | Suite d'étapes et de confiances : source, CI, dépendances, artefacts, registre, runtime, exploitation | Chaque maillon a ses identités et son propre risque de compromission |
+> | **Risque** | Combinaison d'une menace, d'une vulnérabilité, d'un actif et d'un impact | Le score CVSS brut ne mesure ni l'exposition réelle ni l'exploitabilité |
+> | **Actif / menace / vulnérabilité** | Ce qu'on protège / ce qui peut nuire / la faiblesse exploitable | Une menace sans chemin d'exploitation n'est pas un scénario prioritaire |
+> | **Modèle de menace** | Description structurée des actifs, frontières de confiance, acteurs, chemins et contrôles | Un modèle sans validation avec les équipes est un document décoratif |
+> | **STRIDE** | Grille : Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege | C'est une grille d'idées, pas une preuve : chaque menace doit devenir un contrôle testable |
+> | **Frontière de confiance** | Endroit où l'identité ou le niveau de confiance change (internet → API, PR → runner, registre → cluster) | Les frontières les plus dangereuses sont souvent internes (CI → production) |
+> | **Défense en profondeur** | Plusieurs contrôles indépendants sur un même chemin d'attaque | Empiler deux contrôles de même nature ne compense pas un angle mort commun |
+> | **CVSS / EPSS / KEV** | Gravité normalisée / probabilité d'exploitation / catalogue des vulnérabilités effectivement exploitées | CVSS élevé ne veut pas dire exploité ; KEV sans contexte peut encore être non atteignable |
+> | **Référentiel (ISO 27001, NIST CSF, SOC 2…)** | Cadre d'exigences ou de bonnes pratiques, à traduire en contrôles locaux | Un certificat ne prouve pas la sécurité d'un produit ; il prouve un système de management |
+> | **Preuve** | Élément vérifiable et rattaché à un contrôle : log, test, politique versionnée, capture, attestation | Une capture manuelle sans date, auteur ni reproductibilité est une preuve faible |
+> | **Contrôle préventif / détectif / correctif** | Empêche / révèle / rétablit | Un contrôle détectif sans procédure de réponse ne réduit pas l'impact |
+> | **Exception / risque accepté** | Dérogation explicite, limitée, approuvée, avec compensation et date de revue | Une exception permanente devient une dette invisible |
+> | **Modèle opératoire** | Qui possède, qui décide, qui outille, comment on mesure et prouve | Sans propriétaire, un contrôle automatisé finit désactivé ou ignoré |
+>
+> **Analogie de départ** : livrer un logiciel est une chaîne de fabrication. Le *shift left* inspecte les matières premières et les plans ; le *shift right* surveille les machines en fonctionnement. STRIDE est la liste des façons dont un sabotage peut se produire à chaque poste. La preuve est le carnet de contrôle signé, pas la promesse que « tout va bien ».
+>
+> **Lecture pas à pas d'un risque** : 1) quel actif (donnée, identité, production) ? 2) quel acteur et quel accès initial ? 3) quel chemin jusqu'à l'impact ? 4) quels contrôles l'arrêtent, et lesquels sont prouvés ? 5) quel impact résiduel accepte-t-on, qui le valide, et jusqu'à quand ?
+
 **DevSecOps** n'est pas « ajouter un scanner à la fin » : c'est l'intégration de la sécurité dans le flux de valeur logicielle, avec des responsabilités partagées entre développement, sécurité et exploitation. Le principe du **shift left** consiste à détecter les problèmes le plus tôt possible (conception, code, dépendances), tandis que le **shift right** observe le comportement réel en production (runtime, incidents, télémétrie). Les deux sont nécessaires : un contrôle de conception ne voit pas une compromission runtime, et une détection runtime arrive trop tard pour éviter une faille de code.
 
 La **chaîne de valeur** va de l'idée au code, aux dépendances, au build, aux artefacts, au déploiement et à l'exploitation. Chaque étape introduit des acteurs, des identités et des confiances : un dépôt, un runner, un registre, un cloud, un cluster. Le **threat modeling** (par exemple STRIDE) aide à identifier les actifs, les menaces et les chemins d'attaque avant de choisir des contrôles. Tous les risques ne se valent pas : on priorise selon l'impact, l'exposition, la facilité d'exploitation et l'efficacité du contrôle, pas seulement selon un score CVSS.
@@ -667,6 +693,32 @@ Répondez à l'oral :
 **Durée** : 3 h 30 · **Prérequis** : Module 1 · **TP associé** : TP 2.
 
 ## 2.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : module 1, notions de chiffrement asymétrique et de signature, HTTP et TLS, OAuth/OIDC de base, Git et CI. Savoir lire un JWT décodé (`header.payload.signature`) sans le considérer comme chiffré.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Identité** | Entité authentifiable : humain, job CI, Pod, agent, service | Une identité partagée rend l'audit et la révocation impossibles |
+> | **Authentification / autorisation** | Prouver qui parle / décider ce qu'il peut faire | Un token valide n'implique pas tous les droits ; l'Autorisation doit être explicite |
+> | **Secret** | Donnée qui prouve une identité ou donne accès : mot de passe, clé, token, certificat | Un secret statique a une longue durée de vie et fuit souvent dans les logs |
+> | **Secret zéro / bootstrap** | Premier secret permettant d'en obtenir d'autres (ou de s'authentifier au coffre) | C'est le point unique de confiance : réduisez-le, protégez-le, rotationnez-le |
+> | **OIDC** | Couche d'identité sur OAuth 2.0 ; le fournisseur émet des jetons signés | OIDC authentifie ; il ne donne pas à lui seul l'autorisation finale |
+> | **JWT** | Jeton signé (pas chiffré) composé d'un en-tête, de claims et d'une signature | Quiconque lit un JWT porteur peut l'utiliser jusqu'à expiration |
+> | **Claims (`iss`, `aud`, `sub`, `exp`, `nbf`)** | Émetteur, audience, sujet, expiration, début de validité | Un `sub` trop large ou une `aud` non vérifiée ouvre l'identité à d'autres |
+> | **Jeton porteur** | Jeton utilisable par son seul détenteur, sans preuve de possession | Fuite dans logs, cache, URL, artefact ou historique Git = compromission immédiate |
+> | **Fédération d'identité / OIDC CI** | Le fournisseur cloud fait confiance à un émetteur CI pour émettre des identifiants temporaires | La politique de confiance doit restreindre dépôt, branche, environnement et audience |
+> | **Workload identity** | Identité cloud/Kubernetes liée à une charge (Pod, SA, service) sans clé statique | Le mapping de claims et le moindre privilège restent à votre charge |
+> | **Coffre / secrets manager** | Stockage centralisé, contrôlé et journalisé des secrets (Vault, KMS, GCP/Azure/AWS) | Un coffre mal autorisé centralise le risque au lieu de le réduire |
+> | **Secret dynamique** | Identifiant éphémère émis à la demande (base, cloud, certificat) | Le consommateur doit gérer renouvellement et retrait ; sinon les secrets restent vivants |
+> | **Rotation / révocation** | Remplacer périodiquement / invalider immédiatement un secret compromis | Changer la valeur sans invalider l'ancienne ne révoque pas une fuite |
+> | **SPIFFE / SVID** | Identité de charge standardisée et certificat/jeton associé | Un SVID prouve l'identité, pas l'autorisation ; le trust domain doit être vérifié |
+> | **SCM durci** | Dépôt et fournisseur protégés : 2FA, jetons fins, actions épinglées, environnements protégés, cache maîtrisé | Un jeton de maintaineur ou une action tierce compromise contourne tout le pipeline |
+>
+> **Analogie de départ** : l'identité est le badge, le secret est la clé (ou le code temporaire), l'autorisation est la porte que ce badge ouvre. Le JWT est un ticket nominatif mais lisible : ne le laissez pas traîner. Le coffre est le vestiaire central ; les identités de charge sont des clés temporaires que l'on rend après usage.
+>
+> **Ordre de réponse à une fuite** : 1) révoquer le secret et l'accès ; 2) évaluer ce qui a été fait avec (logs d'API, accès données) ; 3) remplacer par un secret à faible privilège et courte durée ; 4) nettoyer l'historique si nécessaire ; 5) ajouter une prévention (scan, hook, règle CI) et une preuve. L'ordre compte : nettoyer Git avant de révoquer laisse une fenêtre d'exploitation.
 
 Il faut distinguer trois notions : une **identité** est une entité authentifiable (humain, job CI, Pod, agent) à qui l'on accorde des droits ; un **secret** est une donnée qui prouve cette identité ou donne accès à une ressource (mot de passe, clé, jeton, certificat) ; l'**autorisation** est ce que l'identité peut faire. La meilleure réduction du risque consiste à réduire le nombre de secrets et leur durée de vie, pas seulement à mieux les cacher. Les identités de charge de travail, la fédération **OIDC** et les secrets dynamiques remplacent les clés statiques par des identifiants éphémères et limités.
 
@@ -1438,6 +1490,34 @@ Simulez une fuite : un jeton de test est poussé dans une branche. Rédigez un p
 
 ## 3.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 et 2, notions de développement web/API (entrée, sortie, requête, autorisation par objet), dépendances et gestionnaires de paquets (lockfile, scripts d'installation), Git et revue de code.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Source / sink / propagation** | Entrée non fiable / opération dangereuse (SQL, commande, rendu) / chemin qui relie les deux | Un scan qui suit mal les flux (taint) produit bruit ou faux négatifs |
+> | **Validation aux frontières** | Vérifier type, format, taille et autorisation à l'entrée du système | Valider uniquement côté client ne protège rien |
+> | **Paramétrage / requêtes préparées** | Passer les données comme paramètres liés, jamais par concaténation | Échapper à la main est fragile selon le contexte ; préférez les API sûres |
+> | **Encodage par contexte** | Échapper selon HTML, attribut, JS, URL, CSS | Un même échappement ne convient pas à tous les contextes |
+> | **BOLA / IDOR** | Accès à un objet d'un autre utilisateur en changeant son identifiant | La vérification doit porter sur la propriété de la ressource, pas sur le rôle seul |
+> | **Fail closed** | En cas d'erreur de contrôle, refuser l'accès | Un `catch` qui laisse passer contourne l'authentification |
+> | **SAST** | Analyse statique du code source | Voit mal les flux dynamiques, la configuration et les dépendances |
+> | **SCA** | Analyse des dépendances et de leurs vulnérabilités | Ne détecte pas un `postinstall` malveillant ni une justification d'exception |
+> | **DAST** | Test dynamique de l'application en cours d'exécution | Ne couvre que les chemins exposés et testés |
+> | **Fuzzing** | Génération d'entrées aléatoires/guidées pour trouver crashs et invariants | Ne remplace pas le test de logique métier et d'autorisation |
+> | **Secrets scanning** | Détection de secrets dans code, historique et artefacts | Une clé générée à l'exécution ou dans un log n'est pas vue |
+> | **Dépendance directe / transitive** | Paquet utilisé / paquet tiré par un autre | Le risque vient souvent d'une transitive non verrouillée |
+> | **Confusion de dépendances** | Faire résoudre un nom interne vers un registre public malveillant | Scope, registre privé et vérification du nom ne suffisent pas sans lockfile |
+> | **Typosquatting / dependency confusion** | Nom proche d'un paquet légitime / usurpation d'un nom interne | Vérifiez le mainteneur, la provenance et l'âge du paquet |
+> | **Lockfile / intégrité** | Fige versions et empreintes des dépendances | Sans lockfile ou sans vérification d'intégrité, le build n'est pas reproductible |
+> | **`postinstall` / scripts de build** | Code exécuté pendant l'installation des dépendances | C'est une exécution de code arbitraire dans le runner ou le développeur |
+> | **Revue orientée sécurité** | Lecture ciblée des flux de confiance, entrées, autorisations, secrets et erreurs | Approuver sans contexte ou sans comprendre le flux laisse passer le risque |
+>
+> **Analogie de départ** : une application est un bâtiment avec plusieurs portes (entrées). Valider aux frontières, c'est contrôler les badges à chaque porte ; le paramétrage, c'est remettre un courrier au guichet sans le lire à travers le mur ; BOLA, c'est ouvrir le casier d'un autre avec son propre badge. SAST regarde les plans, DAST essaie les portes, le fuzzing secoue les poignées, SCA inspecte les matériaux fournis.
+>
+> **Lecture pas à pas d'une fonction exposée** : 1) qui appelle et avec quelle identité ? 2) quelles données entrent et sont-elles validées ? 3) l'autorisation porte-t-elle sur cette ressource précise ? 4) où vont les données (sink) et sont-elles paramétrées/encodées ? 5) que voit-on en cas d'erreur ou de log ? 6) quelles dépendances sont exécutées ? 7) quel test prouve le refus ?
+
 Le code sécurisé repose sur des **invariants** plus que sur une liste de scanners : valider aux frontières, autoriser par ressource et refuser par défaut, paramétrer les requêtes, encoder selon le contexte, utiliser de la cryptographie éprouvée, échouer fermé et journaliser sans données sensibles. Ces principes rendent les erreurs difficiles à écrire : par exemple, une fonction de dépôt qui exige l'identité de l'utilisateur empêche structurellement le **BOLA** (accès à l'objet d'un autre), au lieu de compter sur la discipline de chaque contrôleur.
 
 Les outils ont des angles morts complémentaires. **SAST** analyse le code mais comprend mal les flux dynamiques et les configurations ; **SCA** trouve les dépendances vulnérables mais pas un `postinstall` malveillant ; **DAST** teste l'application en cours mais seulement les chemins exposés ; le **fuzzing** trouve des crashs et des invariants mais pas toutes les logiques métier ; le scan de secrets ne voit pas une clé générée à l'exécution. Il faut relier ces contrôles à des risques concrets et réduire le bruit pour qu'ils restent utiles.
@@ -1986,6 +2066,33 @@ Rédigez un court paragraphe : niveau ASVS visé (par exemple L2 pour l'API), r�
 **Durée** : 4 h · **Prérequis** : Modules 1-3 · **TP associé** : TP 4.
 
 ## 4.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 3, Git (branche, PR, fork, merge), GitHub Actions ou équivalent (workflow, job, step, runner, secret, cache, artefact), conteneurs et registres, OIDC et signatures.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Zone de confiance CI/CD** | Environnement où du code non fiable côtoie des identités, secrets, réseau et cache privilégiés | Le runner est souvent plus puissant que le poste du développeur |
+> | **Événement déclencheur** | Cause d'exécution (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`…) | Le contexte et les permissions diffèrent radicalement selon l'événement |
+> | **`pull_request` vs `pull_request_target`** | PR standard (contexte restreint) / exécution dans le contexte de la base, avec secrets et `GITHUB_TOKEN` élargi | Faire un checkout du code de la PR dans `pull_request_target` = exécuter du code non fiable avec privilèges |
+> | **Pwn request** | Exploiter un workflow privilégié qui checkout/exécute une PR non fiable | Toujours vérifier l'événement, le `ref` checkouté et les permissions |
+> | **Injection d'expression (`${{ }}`)** | Substitution de valeurs non fiables (titre d'issue, branche, PR) dans un script avant le shell | Le contenu devient du code shell ; passez par `env:` et des variables entre guillemets |
+> | **Permissions (`permissions:`)** | Droits du `GITHUB_TOKEN` par workflow/job (`contents: read`, etc.) | Par défaut historique, le jeton peut être très large ; déclarez `read-all` puis élargissez au minimum |
+> | **`GITHUB_TOKEN`** | Jeton éphémère émis pour le job | Peut écrire au dépôt/aux packages selon permissions ; un `pull_request_target` mal réglé l'expose |
+> | **OIDC de confiance cloud** | Le workflow échange son identité CI contre des identifiants cloud temporaires | La condition de confiance doit lier dépôt, branche, environnement et audience |
+> | **Runner hébergé / auto-hébergé** | Machine fournie par la plateforme / machine que vous entretenez | Un runner auto-hébergé sur un réseau interne est une cible de choix et peut persister entre jobs |
+> | **Cache / artefact** | Données réutilisées entre jobs/runs | Empoisonnables : un cache partagé entre PR non fiables et release peut injecter du contenu |
+> | **Attaque d'artefact / cache poisoning** | Faire consommer un artefact ou cache modifié par un job privilégié | Clés de cache prévisibles, écriture par des PR, restauration sans vérification |
+> | **Épinglage par digest / SHA** | Référencer une action ou image par son hash immuable | Un tag (`@v4`) est mutable ; vérifiez aussi la provenance de l'action |
+> | **Build once, promote by digest** | Construire un artefact unique, le signer, puis le promouvoir d'environnement en environnement | Reconstruire à chaque environnement change le contenu et casse les preuves |
+> | **SLSA / provenance** | Niveau de garantie et attestation décrivant build, source, builder et entrées | Une signature valide ne prouve pas un build sain si le pipeline est compromis |
+> | **Environnement protégé / approbation** | Porte de déploiement avec règles, reviewers et secrets dédiés | Une approbation sans revue réelle donne une fausse assurance |
+> | **Reusable workflow / composite action** | Factorisation du pipeline | Une action tierce non épinglée ou un workflow réutilisable mal paramétré hérite des privilèges de l'appelant |
+>
+> **Analogie de départ** : le pipeline est une chaîne de montage. Les PR sont des colis reçus de l'extérieur ; les secrets et l'OIDC sont les clés de l'usine ; le cache est l'entrepôt commun. La règle est simple : ne jamais mettre un colis non contrôlé dans la salle des clés. Le *build once* est le scellé unique posé à la sortie de l'usine, vérifié à chaque porte suivante.
+>
+> **Lecture pas à pas d'un workflow** : 1) quels déclencheurs ? 2) quelles permissions par défaut et par job ? 3) le job privilégié exécute-t-il du code ou des valeurs issues de la PR ? 4) quelles actions/outils sont épinglés par SHA ? 5) où vont les secrets et le jeton OIDC ? 6) le cache/artefact est-il empoisonnable ? 7) le checkout vise-t-il un ref sûr ? 8) qui peut déclencher le déploiement et quelles preuves sont conservées ?
 
 La CI/CD est une **zone de confiance** : du code peut y être exécuté automatiquement avec des identités de publication, des secrets, un accès réseau et un cache partagé. Un attaquant n'a pas besoin de compromettre GitHub ou le registre : il suffit qu'une contribution non fiable (PR, issue, dépendance) rencontre une identité privilégiée dans le même job. Comprendre les **événements** (`pull_request`, `pull_request_target`, `workflow_run`, `push`, `issue_comment`) et les permissions associées est donc essentiel : `pull_request_target` s'exécute dans le contexte du dépôt de base, et un `checkout` du code de la PR transforme ce contexte privilégié en exécution de code non fiable.
 
@@ -2546,6 +2653,33 @@ Rédigez cinq règles d'alerte (voir section 4.4) avec pour chacune : source (jo
 
 ## 5.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 4, images/registres, hachage et signatures, format JSON/JSON-LD de base, CI/CD et déploiement Kubernetes. Savoir lire un manifeste et faire un `docker inspect`.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Chaîne d'approvisionnement (supply chain)** | Ensemble des étapes et composants qui produisent un artefact : source, dépendances, build, registre, déploiement | Une image signée peut contenir une dépendance compromise dès l'origine |
+> | **SBOM** | Inventaire machine-lisible des composants, versions, licences et relations (SPDX, CycloneDX) | Un SBOM non corrélé à l'artefact déployé n'est pas une preuve ; il n'indique pas l'exploitabilité |
+> | **SPDX / CycloneDX** | Deux formats usuels de SBOM | Formats riches mais hétérogènes : normalisez la génération et la conservation |
+> | **VEX** | Document décrivant le statut d'une vulnérabilité pour un produit : `not_affected`, `affected`, `fixed`, `under_investigation` | Un VEX est une affirmation justifiée et signée, pas une suppression silencieuse de CVE |
+> | **Provenance** | Description vérifiable de l'origine d'un artefact (source, builder, entrées, workflow) | Un champ de métadonnées non signé n'est pas une provenance fiable |
+> | **Attestation** | Déclaration signée liant un artefact (souvent par digest) à une propriété ou un processus | Vérifiez le digest, l'identité du signataire et le contenu de l'attestation |
+> | **SLSA** | Niveaux de garantie sur l'intégrité du build et la provenance | SLSA ne garantit pas que le code est sûr, seulement comment il a été produit |
+> | **in-toto** | Cadre et format d'attestations de chaîne de build | Les étapes doivent être définies et vérifiées de bout en bout |
+> | **Sigstore / Cosign** | Signature et vérification d'artefacts OCI, souvent keyless via Fulcio et Rekor | Une signature vérifie l'identité et l'intégrité, pas l'absence de malware |
+> | **Fulcio / Rekor** | Autorité de certification éphémère liée à OIDC / journal de transparence | Certificat court : vérifiez l'identité OIDC, l'émetteur et l'époque de signature |
+> | **Keyless signing** | Signature avec certificat éphémère issu d'une identité OIDC, preuve publiée dans Rekor | Ne confondez pas « signature présente » et « signée par le bon workflow » |
+> | **Digest vs tag** | Le digest identifie le contenu ; le tag est une étiquette mutable | Déployer par tag laisse une fenêtre de substitution |
+> | **Registre de confiance** | Registre autorisé, authentifié, avec immutabilité, scan et rétention | Un miroir interne ou un cache non maîtrisé peut réintroduire un artefact |
+> | **Admission** | Politique qui vérifie signature, provenance, registre et digest avant exécution | Une vérification faite seulement en CI peut être contournée par un déploiement direct |
+> | **Révocation** | Retirer la confiance à un artefact, une identité ou une signature | Sans liste de révocation/rotation, un artefact compromis reste accepté |
+> | **Confusion de dépendances** | Un nom interne résolu depuis un registre public | Vérifiez registre, scope, mainteneur et lockfile |
+>
+> **Analogie de départ** : un colis scellé (digest) accompagné d'une liste de contenu (SBOM), d'un bordereau de fabrication signé (provenance/attestation) et d'un sceau d'identité (signature). Le VEX est la notice « ce défaut ne concerne pas ce modèle, voici pourquoi ». Le registre est le bureau de poste ; l'admission est le contrôle à la porte de l'usine.
+>
+> **Chaîne de vérification pas à pas** : 1) l'artefact est-il identifié par digest ? 2) le SBOM correspond-il à ce digest ? 3) la provenance cite-t-il le bon dépôt, commit, workflow et builder ? 4) l'attestation est-elle signée par l'identité attendue ? 5) le registre est-il autorisé et le tag immuable ? 6) l'admission vérifie-t-elle tout cela à chaque déploiement ? 7) comment révoque-t-on un artefact compromis ?
+
 La **supply chain** logicielle est l'ensemble des composants et des étapes qui produisent un artefact : code source, dépendances, outils de build, images de base, CI, registre et déploiement. Une **SBOM** (*Software Bill of Materials*) est l'inventaire des composants d'un artefact, avec leurs versions et leurs relations ; elle permet de savoir si une nouvelle vulnérabilité concerne un produit, mais elle ne dit pas si cette vulnérabilité est exploitable dans votre contexte. Le **VEX** documente précisément le statut d'une vulnérabilité (affectée, non affectée, sous analyse) et les justifications.
 
 La **provenance** (SLSA, in-toto) décrit comment un artefact a été construit : dépôt, commit, workflow, builder, entrées et sorties. Une **signature** (Sigstore/cosign) lie un artefact à une identité et à un contenu ; un journal de transparence permet de vérifier la publication. Le **digest** (hash) identifie le contenu exact, contrairement à un tag mutable. La confiance doit être une décision explicite : quels registres sont autorisés, quelles identités peuvent signer, quelles politiques d'admission vérifient signatures et provenance, et comment révoquer un artefact compromis.
@@ -3089,6 +3223,30 @@ Testez : un pod avec l'image signée passe, un pod avec l'image non signée est 
 **Durée** : 4 h · **Prérequis** : Modules 4-5 · **TP associé** : TP 6.
 
 ## 6.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 4 et 5, Linux (processus, namespaces, cgroups, permissions), images OCI, Pods/Deployments/Services, `kubectl` et notions de réseau Kubernetes.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Namespace / cgroup** | Isolation de la vue (PID, réseau, montages…) / limitation et comptabilité des ressources | Un conteneur partage le noyau : une faille noyau peut toucher l'hôte |
+> | **Couche d'image** | Différences empilées formant le système de fichiers | Un secret supprimé dans une couche supérieure reste dans les couches inférieures de l'image |
+> | **Image minimale / distroless** | Image sans shell, paquets ou outils inutiles | Moins de surface, mais débogage via conteneurs éphémères |
+> | **Admission** | Contrôle à la création/mise à jour d'un objet (PSS, webhooks, Kyverno/OPA) | Un webhook en échec ou en `warn` peut ne pas bloquer |
+> | **Pod Security Standards** | Profils `Privileged`, `Baseline`, `Restricted` par namespace | PSS ne vérifie pas les images, le réseau ni les secrets |
+> | **RBAC / ServiceAccount** | Autorisation API / identité du Pod auprès de l'API | RBAC ne filtre pas le trafic Pod-à-Pod ; un token monté est une cible |
+> | **NetworkPolicy** | Filtre L3/L4 additif par Pod, direction et pair | Sans CNI compatible ou politique par défaut, le refus n'est pas garanti |
+> | **Secret / chiffrement etcd** | Objet sensible / protection au repos | Base64 n'est pas du chiffrement ; l'accès `get secrets` reste critique |
+> | **securityContext** | `runAsNonRoot`, capabilities, `allowPrivilegeEscalation`, rootfs lecture seule | Un Pod durci sans seccomp/AppArmor garde une surface noyau large |
+> | **RuntimeClass / sandbox** | Choix du runtime (runc, gVisor, Kata) pour une charge | Sandbox réduit le risque d'évasion, mais coûte en compatibilité/performance |
+> | **`privileged` / `hostPath` / `hostNetwork`** | Accès élevé à l'hôte, système de fichiers ou réseau | Ce sont des frontières de confiance : à interdire sauf exception prouvée |
+> | **Audit / événements / logs** | Traces d'API, d'état et d'exécution | Les événements sont éphémères ; l'absence de logs n'est pas une preuve de non-incident |
+> | **Rayon d'impact (blast radius)** | Ensemble des ressources et données atteignables après compromission d'un Pod | C'est la métrique pratique pour prioriser isolation et identités |
+>
+> **Analogie de départ** : le conteneur est un appartement dans un immeuble (le nœud). Les namespaces séparent les pièces, les cgroups limitent l'eau et l'électricité. Le noyau est la fondation commune : si elle fissure, tous les appartements sont concernés. L'admission est le règlement de copropriété, NetworkPolicy les portes coupe-feu, RBAC les badges d'accès au bureau du syndic.
+>
+> **Parcours pas à pas d'une charge** : 1) l'image vient-elle d'un digest signé et du bon registre ? 2) le Pod respecte-t-il `Restricted` (non root, capabilities, rootfs, seccomp) ? 3) monte-t-il des secrets ou volumes inutiles ? 4) quel ServiceAccount et quels droits API ? 5) quels flux réseau entrants/sortants sont réellement nécessaires ? 6) quel runtime et quelle isolation ? 7) quelles traces en cas d'incident et comment isoler le Pod sans détruire les preuves ?
 
 Un conteneur n'est pas une VM : c'est un processus Linux isolé par des **namespaces** et limité par des **cgroups**, partageant le noyau de l'hôte. Cette légèreté est sa force et sa fragilité : une évasion du conteneur atteint le nœud, et tous les conteneurs d'un nœud partagent le même noyau. Les couches d'une image contiennent le système de fichiers, mais aussi d'éventuels secrets oubliés, binaires inutiles et vulnérabilités ; une image minimale, non root, sans outils de compilation et épinglée par digest réduit la surface.
 
@@ -3901,6 +4059,32 @@ Installez Argo CD (version épinglée), désactivez l'admin local, configurez SS
 
 ## 7.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 4 à 6, notions de cloud (identités, réseaux, stockage, KMS), Terraform ou un outil IaC équivalent (ressource, variable, état, plan/apply), Git et CI, notions de politique as code.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **IaC** | Infrastructure décrite dans des fichiers versionnés et appliquée par des API | Le code décrit l'intention ; l'état réel peut diverger |
+> | **État (state)** | Carte des ressources réelles et de leurs attributs, souvent sensible | Le state contient des secrets et des dépendances : stockage verrouillé, chiffré, accès restreint |
+> | **Plan / apply** | Calcul du delta puis application | Lire le plan est un contrôle de sécurité : une ressource inattendue peut être créée ou détruite |
+> | **Drift** | Écart entre état désiré et état réel (modification manuelle, contrôleur, ressource non gérée) | Un drift peut être légitime ou malveillant : détectez, comprenez, décidez |
+> | **Backend distant / verrou d'état** | Stockage partagé de l'état avec concurrence contrôlée | Un état local ou non verrouillé provoque conflits et pertes de ressources |
+> | **Module IaC / dépendance** | Bloc réutilisable / source externe (Git, registre) | Un module tiers non épinglé introduit du code dans votre pipeline |
+> | **IAM** | Gestion des identités et permissions cloud | Un rôle `*:*` ou une clé statique annule les autres contrôles |
+> | **Politique / trust policy** | Règles d'autorisation / conditions qui permettent à une identité d'assumer un rôle | Vérifiez `Principal`, `Action`, `Resource` et `Condition` ; évitez les jokers |
+> | **Identité de charge / OIDC** | Identité cloud liée à un Pod/CI sans clé statique | La condition de confiance doit restreindre le sujet, l'audience et l'environnement |
+> | **KMS / chiffrement enveloppe** | Gestion de clés / chiffrement d'une clé de données par une clé de chiffrement | Une clé trop partagée ou une politique KMS laxiste expose toutes les données |
+> | **Chiffrement au repos / en transit** | Protection des données stockées / des flux réseau | « Chiffré » sans contrôle des clés ni rotation ne dit pas grand-chose |
+> | **CSPM / CIEM** | Détection de mauvaises configurations cloud / analyse des droits et chemins d'identité | Une alerte CSPM sans propriétaire ni correction reste du bruit |
+> | **Politique as code (OPA/Rego, Conftest, Sentinel, Kyverno)** | Contrôles exécutables appliqués au plan, au code ou à l'admission | Une politique non testée ou non bloquante ne change pas le risque |
+> | **Inventaire crypto / crypto-agilité** | Recensement des algorithmes, clés, certificats et dépendances ; capacité à les remplacer | Un inventaire incomplet rend une migration post-quantique incontrôlable |
+> | **HNDL / post-quantique** | *Harvest Now, Decrypt Later* : capture aujourd'hui pour déchiffrer plus tard / algorithmes résistants (ML-KEM, ML-DSA…) | La migration commence par la classification des données à longue durée de vie et l'agilité |
+>
+> **Analogie de départ** : l'IaC est le plan d'architecte ; le state est le registre du chantier ; le plan Terraform est la liste des travaux à faire ; le drift est une modification faite sans l'architecte ; l'IAM est le trousseau de clés ; le KMS est le coffre des clés maîtresses. Une politique as code est l'inspecteur qui refuse le permis avant les travaux.
+>
+> **Lecture pas à pas d'un changement IaC** : 1) qui propose, sur quelle branche, avec quelle revue ? 2) quelles identités le pipeline assume-t-il et pour combien de temps ? 3) le plan montre-t-il des destructions, des ouvertures réseau, des IAM larges ou des secrets en clair ? 4) les politiques bloquent-elles ces cas ? 5) l'état est-il verrouillé et chiffré ? 6) comment détecte-t-on et corrige-t-on le drift après application ?
+
 Dans le cloud, l'infrastructure est décrite par du **code** (Terraform, CloudFormation, Pulumi, Helm, Kustomize) et pilotée par des API. La sécurité devient donc une propriété de la **configuration** et des **identités** : qui peut créer, modifier ou supprimer quoi, depuis où et avec quelles conditions. Le **moindre privilège IAM** consiste à accorder des actions précises sur des ressources précises, avec des conditions (MFA, réseau, tags), plutôt qu'un rôle administrateur partagé. Les rôles de service et les identités de charge de travail remplacent les clés statiques.
 
 L'**IaC** introduit un décalage entre l'état désiré (le code) et l'état réel (les ressources cloud). Le **drift** peut venir d'une modification manuelle, d'un contrôleur ou d'une ressource non gérée ; il faut le détecter, le comprendre et décider s'il faut importer, corriger ou accepter. Le **state** Terraform contient des données sensibles et des dépendances : il doit être stocké dans un backend verrouillé, chiffré, avec accès restreint et historique. Les secrets ne doivent pas être en clair dans le code ou les variables d'environnement ; utilisez un coffre et des références.
@@ -4477,6 +4661,33 @@ Puis rédigez les 5 premières lignes du plan de migration (les 5 actifs les plu
 
 ## 8.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 2, 4 et 6, Linux (processus, `/proc`, réseau, journaux), Kubernetes (audit, événements, Pods), notions de logs centralisés et d'enquête.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Prévention / détection** | Empêcher une action / savoir qu'elle a eu lieu ou est en cours | Une prévention contournée doit rester visible ; l'absence d'alerte n'est pas absence d'activité |
+> | **Télémétrie** | Sources d'observation : audit API, syscalls, réseau, métriques, logs applicatifs | Des sources non horodatées de façon fiable ne se corrèlent pas |
+> | **Baseline** | Comportement normal documenté d'une charge ou d'un utilisateur | Une baseline figée devient obsolète après un déploiement |
+> | **Règle de détection** | Condition testable sur un événement, avec seuil, contexte et niveau | Une règle sans propriétaire ni procédure de triage est inutilisable |
+> | **Faux positif / faux négatif** | Alerte injustifiée / événement manqué | Trop de faux positifs entraîne la fatigue d'alerte et masque les vrais incidents |
+> | **MITRE ATT&CK** | Base de techniques adverses organisées par tactique | Couvrir des techniques sans les relier à vos actifs ne mesure pas votre risque |
+> | **IoC / TTP** | Indicateur technique (hash, IP, domaine) / tactique, technique, procédure | Les IoC expirent vite ; les TTP sont plus durables et guident la chasse |
+> | **Incident** | Événement confirmé affectant confidentialité, intégrité ou disponibilité | Un « presque incident » doit être qualifié et documenté |
+> | **Qualification / triage** | Évaluer gravité, périmètre, preuves et priorité d'action | Confondre alerte et incident brule du temps et des ressources |
+> | **Confinement** | Limiter la propagation sans détruire les preuves (isolation réseau, cordon, révocation) | Supprimer/redémarrer un Pod peut effacer la mémoire et les logs utiles |
+> | **Préservation des preuves / chaîne de custody** | Collecte horodatée, hashée et traçable des preuves | Une preuve copiée sans métadonnées ni journal d'accès est contestable |
+> | **Éradication / rétablissement** | Retirer la cause / restaurer un service sain vérifié | Restaurer sans vérifier la persistance réintroduit la compromission |
+> | **Postmortem sans blâme** | Analyse des causes, de la détection et des actions correctives | Un postmortem sans action datée et testée est un récit |
+> | **Playbook** | Procédure concise : déclencheur, rôles, actions, critères de sortie, preuves | Un playbook trop long est inutilisable sous stress |
+> | **Exercice sur table / purple team** | Simulation de scénario / collaboration attaque-détection | Un exercice sans mesure des délais et des manques ne produit pas d'amélioration |
+> | **Notification réglementaire** | Obligation d'informer autorités/clients dans des délais définis (RGPD, NIS2, DORA, sectoriel) | Le délai court souvent dès la connaissance raisonnable de l'incident, pas de l'analyse complète |
+>
+> **Analogie de départ** : la prévention est la serrure, la détection est l'alarme, l'investigation est la scène de crime, le playbook est la procédure des pompiers, le postmortem est l'enquête qui change les normes de construction. Le confinement est une porte coupe-feu : elle arrête le feu sans asperger d'eau les pièces à conviction.
+>
+> **Cycle pas à pas** : 1) préparer (rôles, contacts, accès, logs) ; 2) détecter et qualifier (que sait-on, avec quelle certitude ?) ; 3) préserver et confiner ; 4) éradiquer et restaurer ; 5) notifier selon la matrice légale ; 6) postmortem et amélioration testée. À chaque étape, écrivez l'heure, la décision et la preuve.
+
 La sécurité runtime part d'une distinction entre **prévention** et **détection**. Les contrôles préventifs (admission, RBAC, NetworkPolicy, images signées, moindre privilège) réduisent la surface, mais une application légitime peut être compromise et agir avec ses droits. La détection observe les comportements : processus, syscalls, connexions, écritures, accès aux secrets et à l'API, et compare à une **baseline** pour distinguer l'activité normale de l'anomalie.
 
 La **détection engineering** consiste à écrire des règles actionnables, à les tester, à mesurer leur taux de faux positifs et à les maintenir. Les signaux viennent de sources complémentaires : journaux d'audit Kubernetes, événements, journaux applicatifs et réseau, agents eBPF/Falco, métriques. Les référentiels comme **MITRE ATT&CK** aident à couvrir les techniques plutôt qu'à empiler des règles isolées. Une alerte doit avoir un propriétaire, un contexte, un seuil et une procédure de triage.
@@ -4869,6 +5080,36 @@ Ajoutez un test pour un faux positif probable (publication manuelle approuvée) 
 **Durée** : 4 h · **Prérequis** : Modules 3-4 · **TP associé** : TP 9.
 
 ## 9.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 3 et 4, notions d'API, d'authentification/autorisation, de conteneurs et de sandbox, ainsi qu'une vue intuitive des LLM (contexte, prompt, génération) et de la recherche documentaire.
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **LLM** | Modèle statistique générant du texte/tokens à partir d'un contexte | Il ne distingue pas intrinsèquement instruction et donnée |
+> | **Contexte / fenêtre** | Texte et outils fournis au modèle pour une génération | Tout ce qui entre dans le contexte peut influencer le plan |
+> | **Prompt injection directe / indirecte** | Instruction malveillante fournie par l'utilisateur / cachée dans un document, ticket, page ou résultat d'outil | Les filtres d'entrée ne suffisent pas ; la menace vient aussi des données |
+> | **RAG** | Récupération de documents puis injection dans le contexte du modèle | Les ACL doivent être appliquées avant la récupération et au niveau document |
+> | **Embedding / base vectorielle** | Représentation numérique du texte / index de recherche sémantique | Un index partagé sans filtres d'accès fait fuiter des documents |
+> | **Outil / fonction / appel d'outil** | Action exposée au modèle (recherche, base, API, shell, envoi de courriel) | Chaque outil est une surface d'attaque : validez les arguments et les droits dans du code |
+> | **MCP** | Protocole d'exposition d'outils et de ressources à des modèles/agents | Un serveur MCP est un composant à authentifier, autoriser, journaliser et versionner |
+> | **Agent** | Système qui planifie, appelle des outils et itère vers un objectif | Un agent est un nouvel utilisateur privilégié, avec mémoire, identité et effets |
+> | **Moindre agence** | N'exposer que les outils et actions strictement nécessaires, avec portée minimale | Donner un shell ou un accès large « pour tester » annule les garde-fous |
+> | **Approbation humaine (HITL)** | Validation déterministe d'une action sensible avant exécution | Une approbation systématique de tout crée de la fatigue ; réservez-la aux actions sensibles |
+> | **Validation déterministe** | Contrôle dans du code hors modèle : schéma, liste blanche, plafonds, permissions | Ne jamais demander au modèle de « bien se comporter » comme seul contrôle |
+> | **Bac à sable** | Environnement isolé (réseau, fichiers, identité) pour l'exécution d'outils | Un sandbox sans limites réseau persistantes reste une passerelle vers l'extérieur |
+> | **Exfiltration / SSRF** | Fuite de données via sortie / accès à des ressources internes via un outil | Un outil de navigation ou de fetch peut atteindre métadonnées cloud et réseaux internes |
+> | **Empoisonnement (données/modèle/outil)** | Corruption de la base RAG, du modèle ou d'un outil pour orienter les réponses/actions | La provenance et l'intégrité des données et modèles sont des contrôles de sécurité |
+> | **AI-BOM** | Inventaire des modèles, versions, données, prompts, outils, MCP et dépendances d'un système d'IA | Sans inventaire, impossible de révoquer ou corriger en cas d'incident |
+> | **Garde-fou (guardrail)** | Filtre ou règle d'entrée/sortie (modération, PII, politique) | Un garde-fou probabiliste ne remplace pas l'isolation et les autorisations |
+> | **Red teaming IA** | Tests adverses : injections, fuites, contournement d'outils, déni de service/coût | Un test unique à la mise en service ne couvre pas les évolutions |
+> | **Risques de coût / déni de service** | Consommation illimitée de tokens, appels d'outils ou boucles d'agent | Plafonds, quotas et budgets par identité sont des contrôles de sécurité |
+> | **Référentiels IA** | OWASP LLM/Agentic, NIST AI RMF, ISO/IEC 42001, AI Act | Un référentiel ne remplace pas une analyse de risque et des preuves locales |
+>
+> **Analogie de départ** : le modèle est un stagiaire très convaincant mais qui ne distingue pas un ordre d'une note de service. Le RAG est sa bibliothèque : il ne doit lire que les dossiers auxquels l'utilisateur a droit. Les outils sont ses clés et son badge ; le code déterministe est le règlement qui limite ce qu'il peut ouvrir ; le bac à sable est un bureau sans accès au bâtiment ; l'approbation humaine est le superviseur pour les opérations irréversibles.
+>
+> **Lecture pas à pas d'une action d'agent** : 1) qui est l'utilisateur et quelle est son autorisation ? 2) quelles données entrent dans le contexte et sont-elles de confiance ? 3) quel outil est appelé, avec quels arguments, et qui valide ? 4) quelles ressources l'outil peut-il atteindre (réseau, fichiers, API) ? 5) l'action est-elle réversible, journalisée et limitée ? 6) quelles données sortent et vers qui ? 7) comment tester un scénario d'injection et prouver le refus ?
 
 Il faut séparer deux problèmes : **sécuriser les systèmes d'IA** (modèles, RAG, agents, données, fournisseurs) et **utiliser l'IA pour la sécurité** (assistants de code, triage, revue, détection). Les deux convergent avec les **agents** et les serveurs **MCP**, qui lisent des données, appellent des outils et agissent : ils combinent les risques applicatifs, d'identité non humaine et de supply chain. Le modèle mental utile est celui de l'agent comme un **nouvel utilisateur privilégié** : il a un contexte, des outils, une mémoire, une identité et des sorties qui déclenchent des effets.
 
@@ -5321,6 +5562,33 @@ Rédigez une synthèse d'une page pour le comité d'architecture : décision (d�
 
 ## 10.0 Comprendre les concepts
 
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : modules 1 à 9, notions de gestion des risques, de conformité et d'audit, et une vue d'ensemble des contrôles techniques du cours (identités, CI/CD, supply chain, cloud, runtime, IA).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Gouvernance** | Décisions traçables : qui possède quoi, quelles règles, qui déroge, qui vérifie et rend compte | Un référentiel sans responsabilités et sans preuves reste déclaratif |
+> | **Politique** | Règle intentionnelle, versionnée, approuvée et communiquée | Une politique non testée ou non appliquée est un vœu |
+> | **Contrôle** | Mesure qui réduit un risque : préventive, détective ou corrective | Un contrôle sans propriétaire ni preuve n'est pas auditable |
+> | **Preuve / piste d'audit** | Élément reproductible reliant une exigence à un contrôle et à son résultat | Une capture non datée ou non sourcée est une preuve faible |
+> | **Risque / registre des risques** | Combinaison actif, menace, vulnérabilité et impact / inventaire priorisé et suivi | Un registre sans échéance, propriétaire ou décision ne pilote rien |
+> | **Exception / acceptation du risque** | Dérogation documentée, temporaire, approuvée, compensée | Une exception sans date de revue devient une dette cachée |
+> | **Contrôle compensatoire** | Mesure différente qui réduit le risque quand le contrôle nominal est absent | Un contrôle compensatoire doit être lui-même surveillé |
+> | **RACI / propriétaire de contrôle** | Qui est responsable, redevable, consulté, informé | Le mot « équipe sécurité » seul n'est pas un responsable |
+> | **Tiers / fournisseur critique** | Entité dont la défaillance ou compromission affecte le service | Un questionnaire rempli une fois ne suit pas les changements |
+> | **Due diligence / droit d'audit** | Vérification avant contrat et capacité de contrôle continu | Sans clause d'accès aux preuves, la conformité du tiers reste déclarative |
+> | **Résilience / BCP / PCA** | Capacité à absorber et se rétablir / plan de continuité | Une sauvegarde non testée n'est pas une capacité de restauration |
+> | **RTO / RPO** | Temps cible de rétablissement / perte de données acceptable | Un RTO annoncé sans scénario de bascule testé est une cible théorique |
+> | **CRA** | *Cyber Resilience Act* : exigences de sécurité et de transparence pour les produits avec éléments numériques | Concerne la conformité produit et la gestion des vulnérabilités, pas votre SI interne seul |
+> | **NIS2 / DORA** | Directives/règlement UE sur la cybersécurité des entités critiques / résilience opérationnelle numérique du secteur financier | Périmètre, délais et obligations de notification diffèrent ; établissez votre applicabilité |
+> | **Gestion des vulnérabilités / CVD** | Processus de détection, priorisation, remédiation et divulgation coordonnée | Un scanner sans SLA, sans propriétaire ou sans suivi ne réduit pas le risque |
+> | **Conformité continue / audit-ready** | Preuves produites par le fonctionnement normal (pipeline, logs, revues) | Une préparation d'audit a posteriori est coûteuse et peu fiable |
+>
+> **Analogie de départ** : la gouvernance est le conseil d'administration d'un immeuble : il fixe le règlement, désigne les responsables, vote les budgets et lit les rapports. Les contrôles sont les équipements (portes, alarmes, extincteurs), les preuves sont les certificats et journaux de maintenance. L'audit vérifie que le règlement correspond aux équipements et aux preuves, pas seulement que le règlement est affiché.
+>
+> **Lecture pas à pas d'une exigence** : 1) d'où vient-elle (loi, contrat, référentiel, risque) ? 2) quel actif et quel scénario menace-t-elle ? 3) quel contrôle la satisfait et qui le possède ? 4) où est la preuve et comment est-elle testée ? 5) quelles exceptions existent, approuvées jusqu'à quand ? 6) quel indicateur montre le degré réel de conformité ?
+
 La **gouvernance** de la sécurité transforme des intentions en décisions traçables : qui possède quoi, quelles règles s'appliquent, qui peut déroger, comment on vérifie et comment on rend compte. Elle ne se réduit pas à un référentiel : une politique sans contrôle est un vœu, un contrôle sans preuve est une affirmation. Les référentiels (ISO 27001, NIST CSF, SOC 2, réglementations sectorielles, AI Act) fournissent un vocabulaire et des attentes ; l'organisation doit les traduire en contrôles adaptés à ses risques et à ses obligations.
 
 La **gestion des risques** relie actifs, menaces, vulnérabilités, impacts et contrôles. Tous les risques n'ont pas le même poids : on priorise selon l'impact métier, la probabilité, l'exposition et l'efficacité du contrôle. Les **exceptions** doivent être explicites, limitées dans le temps, approuvées et compensées ; sinon elles deviennent des dettes invisibles. Les tiers (fournisseurs, services cloud, composants open source) font partie du périmètre : il faut connaître leurs dépendances, leurs engagements et leurs modes de défaillance.
@@ -5623,6 +5891,32 @@ Simulez une divulgation : un chercheur envoie un e-mail à `security@acme.exampl
 **Durée** : 3 h + examen · **Prérequis** : l'ensemble des modules.
 
 ## 11.0 Comprendre les concepts
+
+> **Prérequis et vocabulaire**
+>
+> **Ce qu'il faut déjà maîtriser** : l'ensemble des modules, les notions de risque, de contrôle et de preuve, ainsi qu'une expérience de la mesure d'un service (SLO, incidents, dette technique).
+>
+> | Terme | Définition précise | Piège / confusion fréquente |
+> |---|---|---|
+> | **Métrique de résultat / d'activité** | Ce qui change réellement (temps de rétablissement, incidents) / ce qui mesure l'effort (nombre de scans, formations) | Compter les scanners ne prouve pas une réduction du risque |
+> | **Métrique avancée / retardée** | *Leading* : signaux qui prédisent (dette, dérive) / *lagging* : constats a posteriori (incidents, audits) | Une métrique retardée seule ne permet pas d'agir à temps |
+> | **DORA** | Quatre mesures de performance de livraison : fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement | Ce n'est pas une note globale ; contexte produit et fiabilité comptent |
+> | **MTTD / MTTR** | Temps moyen de détection / de rétablissement | « Moyen » masque les extrêmes et la distribution ; regardez aussi les p95/p99 et les incidents majeurs |
+> | **SLI / SLO / budget d'erreur** | Indicateur mesuré / objectif sur une fenêtre / marge d'erreur autorisée | Un SLO sans définition du succès ni fenêtre est inexploitable |
+> | **Maturité** | Niveau de capacité d'un processus : inventaire, politiques, automatisation, détection, réponse, mesure | Ce n'est pas une échelle abstraite : elle se prouve par des comportements et des preuves |
+> | **Modèle de maturité / capacité** | Grille permettant de situer et prioriser (p. ex. CMMI, NIST CSF, DevSecOps) | Un niveau affiché sans preuve ni plan d'action ne vaut rien |
+> | **Feuille de route** | Séquence priorisée d'améliorations avec propriétaire, échéance, mesure et critère de sortie | Un catalogue de bonnes pratiques sans priorisation est inapplicable |
+> | **Horizon court / moyen / long** | Itérations rapides / chantiers structurants / transformations | Ne mélangez pas l'horizon opérationnel et la stratégie sans arbitrage |
+> | **Priorisation par le risque** | Classer selon impact, exposition, probabilité, coût et délai du contrôle | Le score CVSS seul ignore le contexte métier et l'exploitabilité |
+> | **Dette de sécurité / dette technique** | Écart accumulé entre l'état souhaité et l'état réel, avec intérêt croissant | Une dette non inventoriée ne peut pas être arbitrée |
+> | **Système socio-technique** | Combinaison outils, processus, culture, charge de travail et responsabilités | Un outil parfait échoue dans une organisation surchargée ou confuse |
+> | **Gestion du changement** | Accompagnement des équipes : formation, champions, feedback, itérations courtes | Imposer un outil sans processus ni propriétaire crée de la résistance |
+> | **Anti-pattern** | Pratique courante qui donne l'illusion de la sécurité (tableau de bord vitrine, alertes massives) | Mesurer l'activité pour éviter de mesurer l'effet |
+> | **Boucle d'amélioration** | Mesurer → décider → agir → vérifier l'effet → ajuster | Sans boucle fermée, le tableau de bord devient décoratif |
+>
+> **Analogie de départ** : piloter la sécurité est comme piloter un service de livraison : les métriques d'activité comptent les camions partis ; les métriques de résultat comptent les colis livrés à l'heure et les incidents. DORA mesure la vitesse et la stabilité du réseau ; la maturité décrit la qualité des entrepôts, des procédures et de la formation ; la feuille de route choisit les trois chantiers qui réduiront le plus les retards.
+>
+> **Lecture pas à pas d'un tableau de bord** : 1) quel risque ou décision sert-il ? 2) quelle définition exacte et quelle fenêtre ? 3) quelle source et quelle fraîcheur ? 4) quel seuil déclenche une action et qui agit ? 5) quelles données manquent ou sont peu fiables ? 6) quelle amélioration conjointe de la vitesse et de la fiabilité a été constatée ?
 
 Mesurer la sécurité d'une organisation ne consiste pas à compter les scanners installés. Les **métriques de résultat** (temps de détection, temps de rétablissement, incidents, vulnérabilités critiques ouvertes, couverture des contrôles) disent ce qui se passe réellement ; les **métriques d'activité** (nombre de scans, de tickets, de formations) décrivent l'effort mais pas l'effet. Les métriques **avancées** (leading) prédisent (dérive de configuration, dépendances non maintenues, dette de tests), les métriques **retardées** (lagging) constatent (incident, audit). Les deux sont utiles si elles sont reliées à une décision.
 

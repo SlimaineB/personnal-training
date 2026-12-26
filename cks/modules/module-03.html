@@ -478,6 +478,93 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : réduire la surface d'attaque des nœuds et des Pods : hôte minimal, identités, réseau, AppArmor, seccomp et capabilities.
 <strong>Prérequis</strong> : modules 1 et 2, Linux (systemd, permissions, noyau).</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : module 2, Linux (processus, utilisateurs, permissions, syscalls, namespaces, cgroups), images conteneur, <code>Dockerfile</code>/<code>Containerfile</code>, <code>kubectl</code> et <code>securityContext</code>. Savoir lire les sorties de <code>ps</code>, <code>ss</code> et <code>ls -l</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Surface d'attaque système</strong></td>
+<td>Paquets, services, comptes, permissions, noyau, runtime, montages exposés</td>
+<td>Un conteneur « minimal » sur un hôte non patché reste attaquable</td>
+</tr>
+<tr>
+<td><strong>CIS / kube-bench / lynis</strong></td>
+<td>Benchmarks et outils d'audit de l'hôte, du kubelet, du runtime</td>
+<td>Un contrôle CIS n'est pas une garantie d'absence de vulnérabilité applicative</td>
+</tr>
+<tr>
+<td><strong>Moindre privilège</strong></td>
+<td>Chaque processus, utilisateur et conteneur ne reçoit que le nécessaire</td>
+<td><code>root</code> dans un conteneur n'est pas <code>root</code> sur l'hôte si namespaces et capabilities sont limités — mais reste dangereux</td>
+</tr>
+<tr>
+<td><strong>Capabilities</strong></td>
+<td>Découpage des pouvoirs de root (<code>NET_ADMIN</code>, <code>SYS_PTRACE</code>, <code>CHOWN</code>…)</td>
+<td><code>privileged: true</code> donne quasiment tout ; <code>capabilities.drop: ["ALL"]</code> est la base</td>
+</tr>
+<tr>
+<td><strong><code>allowPrivilegeEscalation</code></strong></td>
+<td>Empêche <code>no_new_privs</code>/setuid d'élever les privilèges</td>
+<td>Le mettre à <code>false</code> ne suffit pas si <code>runAsNonRoot</code> est absent</td>
+</tr>
+<tr>
+<td><strong><code>runAsNonRoot</code> / UID-GID</strong></td>
+<td>Interdit l'exécution en UID 0 ; fixe utilisateur/groupe et <code>fsGroup</code></td>
+<td>Les volumes montés peuvent rester inscriptibles ou appartenir à root</td>
+</tr>
+<tr>
+<td><strong><code>readOnlyRootFilesystem</code></strong></td>
+<td>Monte la racine du conteneur en lecture seule</td>
+<td>L'application a souvent besoin d'un volume <code>emptyDir</code> pour <code>/tmp</code> ou le cache</td>
+</tr>
+<tr>
+<td><strong>seccomp</strong></td>
+<td>Filtre de syscalls appliqué au processus ; profil <code>RuntimeDefault</code> ou personnalisé</td>
+<td>Un profil <code>Unconfined</code> ou absent laisse une surface noyau large</td>
+</tr>
+<tr>
+<td><strong>AppArmor / SELinux</strong></td>
+<td>MAC : confinement des processus par profil (AppArmor) ou contexte (SELinux)</td>
+<td>Support dépend de la distribution et du runtime ; un profil chargé mais non appliqué ne protège rien</td>
+</tr>
+<tr>
+<td><strong>Pod Security Standards</strong></td>
+<td>Profils d'admission <code>Privileged</code>, <code>Baseline</code>, <code>Restricted</code></td>
+<td>PSS ne remplace ni AppArmor/seccomp, ni les politiques réseau, ni le scan d'images</td>
+</tr>
+<tr>
+<td><strong>HostPath / hostNetwork / hostPID</strong></td>
+<td>Montages et namespaces de l'hôte exposés au Pod</td>
+<td>Ce sont des frontières de confiance : <code>hostPath</code> en écriture peut modifier le nœud</td>
+</tr>
+<tr>
+<td><strong>Runtime (containerd/CRI-O)</strong></td>
+<td>Exécute les conteneurs, gère images, snapshots, namespaces</td>
+<td>Un socket runtime exposé équivaut souvent à un accès root sur le nœud</td>
+</tr>
+<tr>
+<td><strong>Image minimale / distroless</strong></td>
+<td>Image sans shell, gestionnaire de paquets ni outils inutiles</td>
+<td>Moins de surface, mais le débogage nécessite des éphémères (<code>kubectl debug</code>)</td>
+</tr>
+<tr>
+<td><strong>Analyse statique (Trivy, Grype, kubesec, Checkov)</strong></td>
+<td>Détecte vulnérabilités, secrets, mauvaises configurations dans images et manifestes</td>
+<td>Beaucoup de faux positifs : priorisez par exploitabilité et contexte</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : le nœud est un immeuble, le noyau est la plomberie centrale, le runtime est le concierge qui ouvre les portes des appartements (conteneurs). Capabilities = clés spéciales ; seccomp = liste des gestes autorisés ; AppArmor/SELinux = règlement de copropriété ; PSS = règles d'admission des locataires ; une image minimale = un appartement sans pièces inutiles à cambrioler.</p>
+<p><strong>Lecture pas à pas d'un <code>securityContext</code></strong> : 1) l'image tourne-t-elle en non-root ? 2) <code>allowPrivilegeEscalation: false</code> ? 3) capabilities supprimées puis ajoutées au strict minimum ? 4) <code>readOnlyRootFilesystem: true</code> et volumes explicites ? 5) seccomp <code>RuntimeDefault</code> ? 6) profil AppArmor/SELinux ? 7) montages hostPath/hostnamespaces absents ? 8) compatible PSS <code>Restricted</code> ?</p>
+</blockquote>
 <p>Un nœud Kubernetes est une machine Linux complète : kubelet, runtime, CNI et agents s'y exécutent souvent avec des privilèges élevés. Réduire l'empreinte de l'hôte (image minimale, services inutiles, SSH restreint, mises à jour, fichiers sensibles protégés, socket du runtime inaccessible aux Pods) réduit ce qu'un attaquant trouve après une évasion. Un nœud immuable facilite la reproductibilité mais complique le débogage : le compromis doit être explicite et outillé.</p>
 <p>Les <strong>capabilities</strong> découpent les pouvoirs de root en privilèges nommés ; un conteneur n'a pas besoin de <code>CAP_SYS_ADMIN</code>, <code>CAP_NET_ADMIN</code> ou <code>CAP_SYS_PTRACE</code> dans la plupart des cas. Les <strong>LSM</strong> ajoutent une politique obligatoire : <strong>AppArmor</strong> raisonne par chemins et opérations, <strong>SELinux</strong> par étiquettes et types. Un profil AppArmor <code>RuntimeDefault</code> ou local restreint les fichiers, montages et capacités ; un profil <code>Unconfined</code> désactive le confinement. <strong>seccomp</strong> filtre les appels système : un profil qui n'autorise que les syscalls nécessaires réduit drastiquement la surface d'exploitation du noyau, même s'il faut tester finement pour ne pas casser l'application.</p>
 <p>Les <strong>Pod Security Standards</strong> combinent plusieurs de ces contrôles au niveau de l'admission : Restricted impose notamment l'absence de privilèges, un seccomp profilé et des capacités limitées. Enfin, les runtimes sandbox (gVisor, Kata) ajoutent une couche d'isolation lorsque le risque multi-tenant ou l'exécution de code non fiable le justifie. Le module montre que ces couches se complètent : aucune ne remplace les autres.</p>

@@ -511,6 +511,94 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 4 et 5 · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 4 et 5, savoir lire une adresse IP, un port, une route et l'état d'une socket ; les hooks netfilter et conntrack sont introduits ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Netfilter / hook</td>
+<td>Points d'accrochage du noyau sur le chemin d'un paquet (prerouting, input, forward, output, postrouting)</td>
+<td>Détermine à quel moment et sur quel trafic une règle s'applique</td>
+</tr>
+<tr>
+<td>nftables</td>
+<td>Langage et outil pour programmer tables, chaînes et règles</td>
+<td>Permet un ruleset atomique, lisible et sans chevauchement de plusieurs outils</td>
+</tr>
+<tr>
+<td>Table / chaîne / règle</td>
+<td>Groupe de chaînes / suite ordonnée de règles rattachée à un hook et une priorité / condition + verdict</td>
+<td>Une règle dans la mauvaise chaîne ou trop tôt dans l'ordre ne protège rien</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Décision finale ou intermédiaire : <code>accept</code>, <code>drop</code>, <code>reject</code>, <code>jump</code>, <code>return</code></td>
+<td><code>drop</code> silencieux vs <code>reject</code> (RST/ICMP) change le diagnostic et le ressenti client</td>
+</tr>
+<tr>
+<td>Priorité</td>
+<td>Ordre d'exécution des chaînes sur un même hook</td>
+<td>Une chaîne <code>drop</code> traitée avant une chaîne d'acceptation gagne</td>
+</tr>
+<tr>
+<td>Conntrack / <code>ct state</code></td>
+<td>Table des connexions suivi par le noyau : <code>new</code>, <code>established</code>, <code>related</code>, <code>invalid</code></td>
+<td>Autoriser <code>established,related</code> couvre le retour ; le trafic <code>new</code> doit être explicitement permis</td>
+</tr>
+<tr>
+<td>NAT source / <code>masquerade</code></td>
+<td>Réécrit l'adresse source à la sortie</td>
+<td>Permet à un réseau privé de sortir ; <code>masquerade</code> suit l'adresse dynamique de l'interface</td>
+</tr>
+<tr>
+<td>DNAT / port forwarding</td>
+<td>Réécrit la destination vers un service interne</td>
+<td>Ne suffit pas si le retour, la route ou le forwarding ne sont pas autorisés</td>
+</tr>
+<tr>
+<td>Ensemble (<code>set</code>) / map</td>
+<td>Liste ou table de correspondance évaluée efficacement</td>
+<td>Utile pour de grandes listes d'adresses/ports ; à maintenir et versionner</td>
+</tr>
+<tr>
+<td>Flush atomique</td>
+<td>Remplacement complet du ruleset en une transaction</td>
+<td>Évite une fenêtre où le serveur n'a plus aucune règle ou se coupe de l'admin</td>
+</tr>
+<tr>
+<td><code>rp_filter</code> / routage asymétrique</td>
+<td>Filtre de chemin inverse / retour par un autre chemin que l'aller</td>
+<td>Peut rejeter du trafic légitime multi-homed ou NATé</td>
+</tr>
+<tr>
+<td>Politique par défaut</td>
+<td>Verdict appliqué quand aucune règle ne correspond</td>
+<td>Une politique <code>drop</code> est la base d'un filtrage sûr</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-hooks-et-traversee-dun-paquet-route">Schéma : hooks et traversée d'un paquet routé</h3>
+<pre><code class="language-text">entrée réseau -&gt; prerouting -&gt; [routage] -&gt; input -&gt; processus local
+                                |
+                                +-&gt; forward -&gt; postrouting -&gt; sortie réseau
+processus local -&gt; output -&gt; [routage] -&gt; postrouting -&gt; sortie réseau
+
+NAT source (masquerade) : postrouting
+NAT destination           : prerouting / output
+conntrack                 : suit le flux avant les règles ; le retour est &quot;established&quot;
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le ruleset est versionné et appliqué atomiquement, avec une politique par défaut <code>drop</code>, des règles explicites pour les flux métier et un accès de management protégé par une règle et une source précises. Les compteurs et logs limités (rate limit) servent au diagnostic sans saturer le disque ou noyer les journaux. Conntrack est dimensionné et surveillé : une table pleine fait perdre des paquets valides et peut couper les sessions de trading.</p>
+<p><strong>Erreur de débutant</strong> — Faire <code>flush ruleset</code> sur une session SSH de production, croire qu'un <code>accept</code> dans <code>input</code> empêche une autre chaîne de <code>drop</code> sur le même hook, ou oublier <code>established,related</code> pour le retour. Ajouter un <code>log</code> sans limite ou un <code>reject</code> sur un flux sensible complique aussi l'incident.</p>
+<p><strong>À savoir expliquer</strong> — L'ordre des hooks et des chaînes, pourquoi <code>ct state established,related</code> est indispensable mais ne remplace pas une règle <code>new</code>, la différence entre <code>masquerade</code>, <code>snat</code> et <code>dnat</code>, et comment diagnostiquer un flux bloqué sans vider le ruleset. Expliquez aussi l'effet d'un paquet asymétrique et de <code>rp_filter</code>.</p>
+</blockquote>
 <p><strong>Netfilter</strong> est le cadre du noyau qui place des points d'accrochage (hooks) sur le chemin d'un paquet : entrée, forwarding, sortie, pré et post-routage. <strong>nftables</strong> est le langage et l'outil qui programment ces hooks sous forme de tables, chaînes et règles. Une table regroupe des chaînes ; une chaîne a un type (filter, nat, route), un hook et une priorité ; les règles sont évaluées dans l'ordre et peuvent accepter, rejeter, abandonner ou sauter vers une autre chaîne. Un paquet peut traverser plusieurs hooks et plusieurs chaînes.</p>
 <p>Le suivi de connexion (<strong>conntrack</strong>) enregistre l'état des flux (nouveau, établi, lié, invalide) et permet des règles stateful : autoriser les réponses d'une connexion sortante sans ouvrir tous les ports. <strong>NAT</strong> source réécrit l'adresse de sortie (masquerade), NAT destination redirige vers un service interne, et le port forwarding combine les deux. Le NAT dépend de conntrack et de l'ordre des hooks : une règle mal placée ou un paquet asymétrique peut casser une connexion.</p>
 <p>Un pare-feu utile combine une politique par défaut restrictive, des règles explicites pour les services nécessaires, du rate limiting, de la journalisation et une procédure de test. Les tables et ensembles nftables permettent de traiter de grands ensembles d'adresses ou de ports efficacement, mais la lisibilité et la réversibilité comptent : une règle appliquée à chaud peut couper l'accès d'administration. Le module montre comment lire les règles réellement chargées, suivre conntrack et diagnostiquer un paquet bloqué sans désactiver tout le filtrage.</p>
@@ -718,6 +806,80 @@ sudo ip netns del ns-server || true
 rm -f /tmp/http-lab.log /tmp/lab.nft
 </code></pre>
 <p><strong>Critères de réussite</strong> : le client joint le serveur uniquement sur le port autorisé, le serveur voit l'adresse NATée, et vous savez expliquer le rôle de <code>conntrack</code>, de <code>postrouting</code> et de la politique <code>forward</code>.</p>
+<h3 id="lecture-pas-a-pas-du-tp-5-et-du-ruleset-nftables">Lecture pas à pas du TP 5 et du ruleset nftables</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip netns add</code> / <code>ip link add ... type veth</code></td>
+<td>Crée les trois namespaces et les deux câbles virtuels</td>
+<td><code>ns-client</code>, <code>ns-router</code>, <code>ns-server</code> existent</td>
+<td>Oublier d'activer <code>lo</code> ou de placer la bonne extrémité dans le bon namespace</td>
+</tr>
+<tr>
+<td><code>ip addr add</code> / <code>ip route add default via</code></td>
+<td>Configure les adresses et routes de chaque côté</td>
+<td>Client et serveur joignent le routeur 10.10.1.1 / 10.10.2.1</td>
+<td>Une route manquante fait échouer avant le pare-feu</td>
+</tr>
+<tr>
+<td><code>ip_forward=1</code> / <code>rp_filter=2</code></td>
+<td>Autorise le routage et tolère un retour asymétrique en lab</td>
+<td>Le routeur peut transmettre entre les deux réseaux</td>
+<td>Sur un hôte de production, <code>rp_filter=2</code> affaiblit la protection anti-spoofing</td>
+</tr>
+<tr>
+<td><code>python3 -m http.server</code></td>
+<td>Lance un serveur de test dans <code>ns-server</code></td>
+<td>Écoute sur le port 8080</td>
+<td>Le serveur doit être lancé <strong>dans</strong> <code>ns-server</code>, pas dans le namespace hôte</td>
+</tr>
+<tr>
+<td><code>nft -f /tmp/lab.nft</code></td>
+<td>Charge atomiquement le ruleset dans <code>ns-router</code></td>
+<td>Table <code>inet lab</code> chargée, politiques <code>drop</code></td>
+<td>Charger la table dans le mauvais namespace ne filtre rien</td>
+</tr>
+<tr>
+<td><code>nft list ruleset</code> / <code>nft -a list chain</code></td>
+<td>Relit les règles réellement chargées et leurs handles</td>
+<td>Règles et compteurs présents dans l'ordre attendu</td>
+<td>Ne pas vérifier la relecture après chargement</td>
+</tr>
+<tr>
+<td><code>ping</code> / <code>curl :8080</code> / <code>curl :9999</code></td>
+<td>Teste ICMP, le port autorisé et le port interdit</td>
+<td>8080 réussit, 9999 est bloqué</td>
+<td>Un <code>reject</code> renvoie un RST/ICMP ; un <code>drop</code> laisse un timeout</td>
+</tr>
+<tr>
+<td><code>/tmp/http-lab.log</code></td>
+<td>Montre l'adresse source vue par le serveur</td>
+<td>Source = <code>10.10.2.1</code> (routeur), preuve du masquerade</td>
+<td>Lire l'IP privée du client signifie que le NAT ne s'applique pas</td>
+</tr>
+<tr>
+<td><code>wc -l /proc/net/nf_conntrack</code></td>
+<td>Vérifie que le flux est suivi</td>
+<td>Entrées de conntrack pour le flux de test</td>
+<td>Une table conntrack pleine casse des flux valides en production</td>
+</tr>
+<tr>
+<td>Exercice de panne</td>
+<td>Retire <code>ct state established,related</code> sur <code>forward</code></td>
+<td>Le retour HTTP échoue malgré l'aller autorisé</td>
+<td>Autoriser un seul sens sans le retour <code>established</code> est l'erreur classique</td>
+</tr>
+</tbody>
+</table></div>
+<p>Documentez chaque verdict par une preuve : règle relue, compteur, log ou capture. En production, testez un ruleset dans un namespace ou une table séparée avant de l'appliquer, et gardez une règle d'administration explicite pour ne pas vous couper l'accès.</p>
 <h2 id="75-quiz">7.5 Quiz</h2>
 <ol>
 <li>Pourquoi une règle <code>accept</code> dans une chaîne <code>input</code> n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?</li>

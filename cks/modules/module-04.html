@@ -478,6 +478,83 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 7 h · <strong>Objectif</strong> : sécuriser les charges elles-mêmes : Pod Security Standards, secrets, isolation multi-tenant, runtimes sandboxés et chiffrement Pod-à-Pod.
 <strong>Prérequis</strong> : modules 1 à 3.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 3, Pod/Deployment/Service, NetworkPolicy, PSS, <code>securityContext</code>, notions de TLS/mTLS et de stockage Kubernetes (Secret, volume, CSI). Savoir lire un manifeste et un événement <code>kubectl describe</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PSS / PSA</strong></td>
+<td>Pod Security Standards (règles) et Admission (mode <code>enforce</code>/<code>audit</code>/<code>warn</code> par namespace)</td>
+<td>Un namespace sans labels PSA reste en <code>Privileged</code> implicite</td>
+</tr>
+<tr>
+<td><strong>Admission policy (Kyverno, OPA/Gatekeeper, VAP)</strong></td>
+<td>Règles qui valident ou modifient les ressources à l'écriture</td>
+<td>Un webhook <code>failurePolicy: Ignore</code> peut laisser passer si le contrôleur est indisponible</td>
+</tr>
+<tr>
+<td><strong>Secret Kubernetes</strong></td>
+<td>Objet base64, non chiffré par défaut côté etcd</td>
+<td>Base64 n'est pas du chiffrement ; tout lecteur de Secret ou d'etcd le voit</td>
+</tr>
+<tr>
+<td><strong>Chiffrement au repos / KMS</strong></td>
+<td>Chiffrement des Secrets dans etcd, idéalement avec clé externe KMS</td>
+<td>Rotation et ré-encryptage des objets existants sont souvent oubliés</td>
+</tr>
+<tr>
+<td><strong>External Secrets / CSI Secret Store</strong></td>
+<td>Synchronisation ou montage de secrets depuis un coffre externe (Vault, cloud KMS)</td>
+<td>Un secret synchronisé dans un Secret Kubernetes reste lisible dans etcd</td>
+</tr>
+<tr>
+<td><strong>Isolation des charges</strong></td>
+<td>Cloisonnement par namespace, nœuds, sandbox runtime (gVisor, Kata), politiques réseau</td>
+<td>Namespace seul = isolation logique, pas une frontière de sécurité forte</td>
+</tr>
+<tr>
+<td><strong>mTLS / service mesh</strong></td>
+<td>Chiffrement et authentification mutuelle entre services, souvent via sidecar ou ambient</td>
+<td>Le mesh ne protège que le trafic qui passe par lui ; le trafic hors mesh contourne</td>
+</tr>
+<tr>
+<td><strong>AuthZ L7 (AuthorizationPolicy)</strong></td>
+<td>Règles d'accès par identité de charge, méthode, chemin, en-tête</td>
+<td>mTLS seul chiffre et authentifie, mais n'interdit pas un service A d'appeler B</td>
+</tr>
+<tr>
+<td><strong>Chiffrement Pod-à-Pod</strong></td>
+<td>WireGuard/IPsec au niveau nœud ou maillage applicatif</td>
+<td>Le chiffrement de nœud ne couvre pas l'identité de charge ; vérifiez intra-nœud vs inter-nœuds</td>
+</tr>
+<tr>
+<td><strong>Workload durci</strong></td>
+<td><code>runAsNonRoot</code>, rootfs lecture seule, capabilities minimales, seccomp/AppArmor, image signée</td>
+<td>Un Deployment durci peut monter un Secret exposant toute l'application</td>
+</tr>
+<tr>
+<td><strong>Compromission de charge</strong></td>
+<td>Attaquant dans un Pod : accès aux secrets, token SA, réseau, volumes, socket runtime</td>
+<td>La rotation des identités et l'isolement réseau réduisent la propagation</td>
+</tr>
+<tr>
+<td><strong>Événements / audit</strong></td>
+<td><code>kubectl get events</code>, journal d'audit API, logs runtime</td>
+<td>Les événements sont éphémères ; ne comptez pas sur eux seuls pour l'investigation</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : un Pod est un locataire avec un badge (ServiceAccount) et des clés (secrets). PSS fixe le règlement du bâtiment ; l'admission est le gardien qui vérifie le bail ; NetworkPolicy et mTLS contrôlent les portes entre appartements ; le KMS est le coffre central ; le sandbox runtime est un sas de sécurité.</p>
+<p><strong>Méthode</strong> : partir d'un Pod compromis et énumérer ce qu'il peut lire (secrets, volumes, token), ce qu'il peut joindre (réseau, API, métadonnées cloud), ce qu'il peut exécuter (capabilities, rootfs, runtime). Chaque réponse indique un contrôle à vérifier dans les sections 4.1 à 4.5.</p>
+</blockquote>
 <p>Sécuriser les microservices, c'est d'abord borner le <strong>rayon d'impact</strong> d'une compromission. Un Pod compromis peut tenter de lire des secrets, d'atteindre l'API Kubernetes, de parler à d'autres services ou de fuir vers Internet. Les <strong>Pod Security Standards</strong> et l'admission réduisent les privilèges et les montages dangereux ; les NetworkPolicy limitent les flux ; les ServiceAccounts et RBAC limitent ce que le Pod peut faire sur l'API ; et l'isolation multi-tenant (namespaces, politiques, runtimes sandbox) empêche un voisin de lire ou d'écraser les données d'un autre.</p>
 <p>Les <strong>secrets</strong> sont un point particulier : un secret Kubernetes est stocké dans etcd, monté dans le Pod et souvent visible de tout processus du conteneur. Il faut limiter les droits <code>get secrets</code>, chiffrer etcd, utiliser des gestionnaires externes (Vault, secrets cloud) avec des identités de charge de travail, faire tourner les identifiants et éviter de les mettre dans des variables d'environnement ou des images. Les volumes <code>emptyDir</code> en mémoire et les secrets montés doivent être nettoyés à la fin de vie du Pod.</p>
 <p>Le <strong>chiffrement Pod-à-Pod</strong> et le <strong>service mesh</strong> (mTLS, politiques L7, identité SPIFFE) protègent le transport et permettent des autorisations par identité, mais ils ne remplacent pas une application correctement authentifiée et autorisée. Le module montre comment combiner ces contrôles, comment les tester par des scénarios d'attaque (vol de jeton, accès inter-namespace, montage de secret, évasion) et comment mesurer le blast radius réel plutôt que de cocher une liste de fonctionnalités.</p>

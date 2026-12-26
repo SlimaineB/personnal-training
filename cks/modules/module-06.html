@@ -477,6 +477,88 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 4 h · <strong>Objectif</strong> : journaliser les actions API, détecter les comportements anormaux, investiguer un Pod compromis et préserver les preuves.
 <strong>Prérequis</strong> : modules 1 à 5, Linux (processus, <code>/proc</code>, <code>strace</code>), notions de réponse à incident.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 5, journalisation Kubernetes, <code>kubectl logs/describe/events</code>, notions SIEM et d'investigation (timeline, preuve, chaîne de custody). Comprendre ce qu'est un appel API et un appel système.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Audit Kubernetes</strong></td>
+<td>Journal configuré de requêtes API : qui, quoi, quand, résultat, niveau de détail</td>
+<td>Ne voit pas l'exécution dans les Pods ni le trafic direct à etcd</td>
+</tr>
+<tr>
+<td><strong>Policy d'audit</strong></td>
+<td>Règles (<code>omitStages</code>, <code>level</code>: <code>None</code>/<code>Metadata</code>/<code>Request</code>/<code>RequestResponse</code>, <code>resources</code>)</td>
+<td><code>RequestResponse</code> journalise les corps, y compris des secrets ; volume et sensibilité</td>
+</tr>
+<tr>
+<td><strong>Backend d'audit</strong></td>
+<td>Destination des événements (<code>log</code>, <code>webhook</code>)</td>
+<td>Un fichier local sur le nœud peut être modifié par un attaquant ; un webhook doit être résilient</td>
+</tr>
+<tr>
+<td><strong>Audit level / stages</strong></td>
+<td>Niveau de détail et étapes (<code>RequestReceived</code>, <code>ResponseStarted</code>, <code>ResponseComplete</code>, <code>Panic</code>)</td>
+<td><code>Metadata</code> ne donne pas le contenu de la requête ; ne confondez pas avec les logs applicatifs</td>
+</tr>
+<tr>
+<td><strong>Falco</strong></td>
+<td>Détection runtime par règles sur événements syscall/eBPF</td>
+<td>Une règle déclenchée n'est pas une preuve d'incident sans corrélation</td>
+</tr>
+<tr>
+<td><strong>eBPF / tracepoints / kprobes</strong></td>
+<td>Sondes noyau utilisées par les outils runtime</td>
+<td>Coût et périmètre : tout n'est pas visible selon les capacités et le noyau</td>
+</tr>
+<tr>
+<td><strong>Règle Falco</strong></td>
+<td>Condition sur événement + champs (<code>proc.name</code>, <code>fd.name</code>, <code>container.id</code>) + priorité</td>
+<td>Faux positifs nombreux : ajustez avec listes blanches et exceptions revues</td>
+</tr>
+<tr>
+<td><strong>Détection comportementale</strong></td>
+<td>Détecter une action anormale (shell, écriture dans <code>/etc</code>, connexion sortante, accès secrets)</td>
+<td>Un attaquant patient imite les comportements normaux ; corrélez les signaux</td>
+</tr>
+<tr>
+<td><strong>Immuabilité / intégrité</strong></td>
+<td>Empêcher ou détecter les modifications (rootfs lecture seule, IMA, vérification d'intégrité)</td>
+<td>L'immuabilité d'une image ne protège pas contre une écriture dans un volume</td>
+</tr>
+<tr>
+<td><strong>Investigation forensique</strong></td>
+<td>Collecte horodatée de preuves : snapshots, logs, traces, mémoire, réseau</td>
+<td>Redémarrer ou supprimer un Pod peut détruire les preuves ; isolez d'abord</td>
+</tr>
+<tr>
+<td><strong>Chaîne de custody</strong></td>
+<td>Traçabilité des preuves (qui, quand, hash, stockage)</td>
+<td>Une capture sans hash ni journal n'est pas une preuve fiable</td>
+</tr>
+<tr>
+<td><strong>Isolation / quarantaine</strong></td>
+<td>Retirer un Pod du service ou du réseau sans le détruire (cordon, taint, NetworkPolicy)</td>
+<td><code>kubectl delete pod</code> peut effacer l'état en mémoire utile à l'enquête</td>
+</tr>
+<tr>
+<td><strong>Post-incident / leçons</strong></td>
+<td>Correction, détection, tests de non-régression</td>
+<td>Sans suivi, la même compromission revient par le même chemin</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : l'audit API est le registre des visites au guichet ; Falco est la caméra de surveillance dans les couloirs ; les logs applicatifs sont les journaux des occupants ; l'investigation est la scène de crime qu'il faut figer avant de nettoyer.</p>
+<p><strong>Réflexe des 3 premières minutes</strong> : 1) qualifier et corréler (Pod, nœud, identité, heure) ; 2) préserver (logs, audit, snapshot, événements) ; 3) contenir sans détruire (isoler réseau/service) ; 4) seulement ensuite remédier. Chaque scénario du TP 6 applique ce réflexe.</p>
+</blockquote>
 <p>La sécurité runtime part d'une distinction : <strong>prévenir</strong> (empêcher une action dangereuse) et <strong>détecter</strong> (savoir qu'elle a eu lieu ou est en cours). Les contrôles statiques (RBAC, PSS, NetworkPolicy, admission) réduisent la surface, mais un conteneur légitime peut être compromis et agir avec ses droits. Il faut donc observer le comportement : processus lancés, appels système, connexions réseau, écritures de fichiers, chargements de modules, accès aux secrets et à l'API.</p>
 <p>Les sources de télémétrie sont complémentaires : les <strong>journaux d'audit Kubernetes</strong> racontent qui a fait quelle action sur l'API ; les événements de kubelet et du runtime montrent les créations, suppressions et échecs ; <strong>Falco</strong> ou les agents eBPF observent les syscalls et les comportements avec des règles ; les métriques et traces applicatives donnent le contexte métier. Une <strong>baseline</strong> comportementale permet de distinguer l'activité normale (un processus qui lit ses fichiers de config) d'une anomalie (un shell lancé dans un conteneur, une connexion vers une IP inconnue, un montage de <code>/proc</code>).</p>
 <p>La détection doit s'intégrer à une <strong>réponse à incident</strong> : triage, qualification, confinement (isoler le Pod, révoquer un jeton, bloquer un flux), collecte de preuves, éradication et postmortem. Les journaux doivent être protégés contre la modification (append-only, export hors du cluster, horodatage fiable). L'immutabilité des conteneurs et des nœuds facilite la détection et la récupération. Enfin, les alertes doivent être utiles : trop de faux positifs tuent la détection aussi sûrement qu'une absence de règles. Le module entraîne à écrire des règles, à les tester et à mener une investigation complète.</p>

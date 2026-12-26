@@ -232,6 +232,23 @@ Avec `netem`, précisez la distribution et le sens du délai : ajouter 10 ms sur
 
 **Critères de réussite** : vous avez une mesure avant/après avec RTT, débit, compteurs et CPU ; vous savez expliquer pourquoi un test loopback surestime les performances et pourquoi un buffer plus grand n'améliore pas toujours la latence.
 
+### Lecture pas à pas de l'atelier 9 et du test de charge
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Création de `perf-c` / `perf-s` | Monte deux namespaces reliés par un `veth` et un serveur HTTP | Client et serveur se joignent sur `10.40.0.1:8080` | Ce montage logiciel ne teste ni la NIC, ni les IRQ matérielles, ni le PCIe |
+| `ip -s link show dev veth-c` | Relève les compteurs d'octets, paquets et erreurs avant/après | Deltas cohérents avec le volume transféré | Lire des compteurs cumulés sans baseline |
+| `tc -s qdisc show dev veth-c` | Montre la file d'émission, les drops et le débit | File et compteurs cohérents avec la charge | Oublier que la qdisc par défaut ou `netem` ajoute une file |
+| `curl -w 'time=... speed=...'` (3 runs) | Mesure le temps et le débit de téléchargement | Temps et débit stables entre runs | Le fichier peut être servi depuis le page cache ; faire un warmup et répéter |
+| `ss -tin state established 'dport = :8080'` | Lit `cwnd`, `rwnd`, `rtt`, `retrans` et les files | Fenêtres compatibles avec le BDP et la latence | Un seul instantané ne prouve pas une tendance |
+| `tc qdisc add dev ... root netem delay 10ms` sur les deux côtés | Ajoute 10 ms à l'égress client et 10 ms à l'égress serveur | RTT d'environ 20 ms ; le débit peut chuter si la fenêtre est trop petite | N'ajouter qu'un côté ne simule pas un aller-retour ; oublier de supprimer `netem` |
+| Ajustement `tcp_rmem` / `tcp_wmem` | Teste l'effet de la fenêtre sur le débit avec 20 ms de RTT | Débit augmenté jusqu'à la limite du BDP/CPU | Modification permanente non documentée ; revenir aux valeurs initiales |
+| `iperf3 -c ... -P 1` vs `-P 4` vs `-R` | Compare un flux, plusieurs flux et le sens inverse | Un flux peut révéler le BDP ; `-P 4` teste l'agrégat ; `-R` l'asymétrie | Croire que 4 flux prouvent la performance d'un seul flux critique |
+| `mpstat -P ALL 1 5` / `pidstat` / `top` | Vérifie si un cœur, `%soft` ou la mémoire est saturé | Un cœur à 100 % ou `%soft` élevé localise le goulot | Une machine à plusieurs cœurs peut saturer un seul cœur réseau |
+| `ethtool -S` sur NIC réelle | Relève drops, erreurs, pause et ring | Compteurs stables ou drop expliqué | Sur `veth`, les compteurs matériels n'existent pas ou sont limités |
+
+Un test de performance se conclut toujours par : charge et nombre de flux, RTT mesuré, débit, p50/p95/p99, pertes/retransmissions, CPU par cœur et réglage modifié. Sur `lo` ou `veth`, concluez sur la pile TCP et l'application, pas sur la performance réseau physique.
+
 ## 9.6 Quiz
 
 1. Pourquoi `%soft` élevé sur un cœur unique alors que les autres sont idle est-il suspect ?

@@ -602,6 +602,84 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, TCP/IP, notions de CPU et de statistiques · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : Linux de base (processus, fichiers, <code>top</code>), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latence</td>
+<td>Temps entre un événement (tick reçu, ordre émis) et son effet observable</td>
+<td>C'est la grandeur achetée par la colocation et le matériel dédié</td>
+</tr>
+<tr>
+<td>Débit</td>
+<td>Nombre d'événements ou d'octets traités par seconde</td>
+<td>Un système peut tenir le débit et rater la latence (ou l'inverse)</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>Variation rapide de la latence autour de sa tendance</td>
+<td>Perturbe les seuils, les timeouts et la régularité d'exécution</td>
+</tr>
+<tr>
+<td>Tail latency</td>
+<td>Latence des percentiles élevés (p99, p999), pas la moyenne</td>
+<td>Un p99 à 10 ms décide souvent de la perte d'une opportunité</td>
+</tr>
+<tr>
+<td>Service vs attente</td>
+<td>Temps de traitement effectif vs temps passé dans une file</td>
+<td>Optimiser le code ne sert à rien si la file domine</td>
+</tr>
+<tr>
+<td>Loi de Little</td>
+<td><code>L = λ × W</code> : éléments en système = débit × temps moyen</td>
+<td>Contrôle de cohérence entre compteurs et temps mesuré</td>
+</tr>
+<tr>
+<td>Charge ouverte</td>
+<td>Requêtes envoyées à cadence imposée, indépendamment des réponses</td>
+<td>Seule façon de révéler la vraie queue sous débit cible</td>
+</tr>
+<tr>
+<td>Coordinated omission</td>
+<td>Biais qui oublie les requêtes qui auraient dû partir pendant un gel</td>
+<td>Sous-estime la queue de plusieurs ordres de grandeur</td>
+</tr>
+<tr>
+<td>Budget de latence</td>
+<td>Répartition chiffrée et versionnée par étage (NIC, kernel, app, réseau)</td>
+<td>Sert à arbitrer et localiser un dépassement, pas à communiquer un chiffre marketing</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-le-chemin-dun-evenement-de-marche">Schéma : le chemin d'un événement de marché</h3>
+<pre><code class="language-text">tick exchange
+  | propagation + switch + NIC       (budget réseau/physique)
+  v
+DMA -&gt; ring NIC -&gt; IRQ/NAPI -&gt; pile kernel -&gt; socket
+  |                                          (budget kernel)
+  v
+décodage -&gt; carnet -&gt; décision -&gt; risk -&gt; sérialisation
+  |                                          (budget application)
+  v
+socket -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; switch -&gt; exchange
+  ^
+  | temps d'attente dans CHAQUE file : c'est la somme des queues
+  | qui fabrique le p99, pas la seule moyenne des temps de service
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le budget de latence est un document d'ingénierie revu comme un contrat : chaque étage a un propriétaire, un instrument de mesure et une marge. En entretien ou en revue d'architecture, on attend que vous sachiez dire <em>où</em> vous mesurez et <em>quelle horloge</em> vous utilisez, pas seulement « on est à 200 µs ».</p>
+<p><strong>Erreur de débutant</strong> — Comparer deux p99 pris sur des fenêtres, des charges ou des points de capture différents, ou moyenner des percentiles entre machines. Un percentile ne s'additionne pas et ne se moyenne pas.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi un système à 100 µs de moyenne et 10 ms au p99 n'est pas un système à 100 µs : la latence est une distribution, et le p99 est la somme des temps de service <em>plus</em> les attentes dans les files.</p>
+</blockquote>
 <p>La <strong>latence</strong> est le temps entre un événement et son effet observable : réception d'un paquet de market data, envoi d'un ordre, accusé de réception. Le <strong>débit</strong> est le nombre d'événements par seconde. Le <strong>jitter</strong> est la variation de latence ; la <strong>tail latency</strong> décrit les percentiles élevés (p99, p999), souvent ceux qui font perdre une opportunité ou déclenchent un comportement anormal. Une moyenne basse peut cacher une queue catastrophique : un système à 100 µs en moyenne et 10 ms au p99 n'est pas un système à 100 µs pour un trader.</p>
 <p>Le chemin d'un paquet traverse plusieurs domaines : le <strong>média et le switch</strong> (série, propagation, files de sortie, QoS), la <strong>NIC</strong> (réception, DMA, ring, coalescing), le <strong>PCIe</strong> (transfert vers la mémoire), le <strong>kernel</strong> (IRQ, NAPI, pile réseau, copies, socket, ordonnanceur), puis l'<strong>application</strong> (parsing, logique, sérialisation, envoi). Chaque étape a un coût nominal et une variance. La latence totale est la somme des temps de service <strong>plus les temps d'attente</strong> dans les files. C'est pourquoi un composant rapide mais saturé peut dominer le p99.</p>
 <p>La <strong>loi de Little</strong> relie le nombre moyen d'éléments dans un système <code>L</code>, le débit <code>λ</code> et le temps moyen <code>W</code> : <code>L = λ × W</code>. Si une file contient 1 000 messages et que le débit est de 100 000 messages/s, le temps moyen d'attente est de 10 ms, même si le service ne prend que quelques microsecondes. La <strong>théorie des files</strong> montre que l'attente explose quand l'utilisation approche 100 % : à 90 % de charge, la queue est déjà plusieurs fois le temps de service. Pour la latence, il faut donc dimensionner avec de la marge et mesurer la <strong>profondeur de file</strong>, pas seulement le CPU.</p>
@@ -888,6 +966,44 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 </ul>
 <p>Pour un test de charge réaliste, calculez aussi le <strong>taux de dépassement</strong> <code>count(x &gt; budget) / n</code> et le comparez au taux cible (par exemple moins de 0,1 %). Un p99 sous budget avec 5 % de dépassements est incohérent (problème de méthode ou de mélange de populations). Ajoutez un test de stabilité : découpez la fenêtre en 10 sous-fenêtres et vérifiez que le p99 ne dérive pas de plus de 20 % ; une dérive temporelle indique une fuite, un échauffement, un voisin bruyant ou une file qui se remplit lentement.</p>
 <p>Cas d'échec fréquent en entreprise : le rapport présente <code>moyenne = 850 µs, p99 = 1 150 µs, budget OK</code>, mais la comparaison avant/après porte sur deux semaines différentes avec des volumes différents, sans horloge commune, et le générateur était en boucle fermée. Le chiffre est peut-être juste, la conclusion ne l'est pas. Avant de signer un gain, exigez : même charge (débit, mix, rafales), même topologie, même point de capture, même fenêtre, échantillon suffisant, et une mesure de l'incertitude (répétitions, intervalles de confiance bootstrap ou au minimum min/max des répétitions).</p>
+<h3 id="lecture-pas-a-pas-du-tp-1-et-usage-en-incident-reel">Lecture pas à pas du TP 1 et usage en incident réel</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / ligne</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>percentile(values, q)</code></td>
+<td>Trie l'échantillon puis prend l'indice <code>ceil(q/100 × n) - 1</code></td>
+<td>Pour <code>n=12</code>, p95 et p99 tombent tous deux sur <code>1200</code></td>
+<td>Avec moins de 100 points, p99 est juste le maximum ; le comparer à un p999 n'a aucun sens</td>
+</tr>
+<tr>
+<td><code>reste = budget_us - p99</code></td>
+<td>Calcule la marge par rapport au budget total</td>
+<td><code>300 µs</code>, soit <code>20 %</code></td>
+<td>Un budget « respecté » au p99 mais dépassé au p999 signale une queue non maîtrisée</td>
+</tr>
+<tr>
+<td><code>sum(budget_parts.values())</code></td>
+<td>Vérifie que les étages couvrent bien le budget</td>
+<td><code>1500 µs</code></td>
+<td>Les budgets mal additionnés ou non versionnés ne prouvent rien</td>
+</tr>
+<tr>
+<td><code>samples_us</code></td>
+<td>Douze mesures « propres » avec deux pics à 1200</td>
+<td>p50 = 810 µs</td>
+<td>Taille d'échantillon trop faible pour comparer avant/après</td>
+</tr>
+</tbody>
+</table></div>
+<p>En incident réel : si un trader signale « les ordres partent tard », commencez par extraire la distribution sur la même fenêtre et par étage (NIC, kernel, application, exchange). Utilisez le budget comme grille de lecture : l'étage dont le p99 croît avec le débit ou la profondeur de file est le premier suspect. Le TP vous entraîne à distinguer <strong>un p99 calculé sur 12 points</strong> d'un p99 exploitable (des millions de points, histogramme fusionnable, charge ouverte).</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Percentiles instables</strong> : échantillon trop petit ou fenêtre trop courte ; agrégez plusieurs instances et utilisez un histogramme.</li>
@@ -918,6 +1034,87 @@ La latence est une <strong>distribution</strong> dominée par les files et les c
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, Linux, notions de CPU/caches · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_1">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 1, savoir lire <code>/proc/interrupts</code>, utiliser <code>ethtool</code> et comprendre qu'un CPU exécute du code alors que la NIC déplace des octets par DMA.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIC / MAC / PHY</td>
+<td>Carte réseau : logique trame (MAC) et émetteur physique (PHY)</td>
+<td>Point d'entrée du timestamp matériel et des drops silencieux</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>La NIC écrit/ lit la mémoire sans passer par le CPU</td>
+<td>Le paquet arrive en mémoire avant toute interruption</td>
+</tr>
+<tr>
+<td>Ring (descripteur)</td>
+<td>Anneau de cases décrivant où lire/écrire les paquets</td>
+<td>Trop petit = drops en rafale ; trop grand = latence de file</td>
+</tr>
+<tr>
+<td>IRQ / MSI-X</td>
+<td>Signal matériel qui réveille le CPU pour une file</td>
+<td>Une IRQ mal placée concentre tout le trafic sur un cœur</td>
+</tr>
+<tr>
+<td>NAPI</td>
+<td>Alternance interruption puis polling borné du ring</td>
+<td><code>time_squeeze</code> révèle un CPU qui ne vide pas le ring assez vite</td>
+</tr>
+<tr>
+<td>RSS / RPS / RFS / XPS</td>
+<td>Choix de la file et du cœur par hash matériel ou logiciel</td>
+<td>Un flux critique mal dirigé subit contention et NUMA distant</td>
+</tr>
+<tr>
+<td>Coalescing</td>
+<td>Regroupement de plusieurs paquets avant IRQ</td>
+<td>Gagne du CPU, ajoute de la latence au premier paquet</td>
+</tr>
+<tr>
+<td>Busy polling</td>
+<td>Le thread/kernel attend les descripteurs sans attendre l'IRQ</td>
+<td>Réduit le réveil mais consomme un cœur dédié</td>
+</tr>
+<tr>
+<td>NUMA / IOMMU</td>
+<td>Nœud mémoire proche du CPU / traduction DMA pour l'isolation</td>
+<td>Mémoire distante = latence ; IOMMU désactivé = risque de sécurité</td>
+</tr>
+<tr>
+<td>PCIe</td>
+<td>Lien série entre CPU et NIC, mesuré en largeur et génération</td>
+<td>Un lien saturé ou partagé avec le stockage crée du jitter</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-de-la-fibre-a-lapplication">Schéma : de la fibre à l'application</h3>
+<pre><code class="language-text">fibre -&gt; PHY/MAC -&gt; parser RSS -&gt; DMA dans ring Rx
+                                      |
+                                 MSI-X ou NAPI poll
+                                      v
+                         softirq NET_RX -&gt; pile IP/TCP/UDP -&gt; socket
+                                      |
+                                      v
+                                 application (read/recvmsg)
+
+sortie : app -&gt; send() -&gt; qdisc -&gt; ring Tx -&gt; DMA -&gt; MAC/PHY -&gt; fibre
+         (chaque étage a une file ; la plus lente fixe le p99)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Sur un serveur de trading, on fige volontairement la topologie : NIC sur le nœud NUMA du CPU chaud, une IRQ par queue sur un cœur isolé, coalescing réduit ou désactivé sur la file critique, <code>irqbalance</code> maîtrisé. Ces réglages se versionnent et se testent sous charge, car un upgrade de pilote ou de firmware peut changer les noms de queues et les compteurs.</p>
+<p><strong>Erreur de débutant</strong> — Désactiver <code>irqbalance</code> sans distribuer les IRQ à la main, ou augmenter les rings pour masquer un CPU trop lent : on transforme un drop visible en latence de plusieurs millisecondes.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi <code>ethtool -S</code> et <code>/proc/net/softnet_stat</code> se lisent en <strong>deltas corrélés au débit</strong> : un drop isolé peut être bénin, un <code>time_squeeze</code> qui croît pendant une rafale est déjà un incident.</p>
+</blockquote>
 <p>Une carte réseau moderne est un système à part : PHY/MAC, moteur DMA, rings de descripteurs, filtres, moteur RSS, horodatage matériel et files de réception/transmission. Le paquet arrive dans un <strong>ring</strong> (buffer circulaire) ; la NIC écrit les données en mémoire par <strong>DMA</strong> sans passer par le CPU, puis signale un événement. Le kernel récupère les descripteurs, construit les <code>sk_buff</code>, traverse la pile réseau et dépose les données dans le socket. Chaque copie, chaque interruption et chaque réveil de thread ajoute de la latence et de la variance.</p>
 <p><strong>RSS</strong> (<em>Receive Side Scaling</em>) calcule un hash sur les en-têtes et distribue les flux vers plusieurs queues matérielles. Chaque queue peut être associée à une IRQ et à un cœur. <strong>RPS</strong> fait le même travail en software pour les NIC qui n'ont pas assez de queues ; <strong>RFS</strong> ajoute la localité applicative ; <strong>XPS</strong> choisit le cœur d'émission. Un mauvais mapping envoie tout le trafic sur un cœur, crée des accès NUMA distants ou fait traiter une IRQ sur un cœur occupé par l'application. Le résultat est un p99 dégradé et un CPU à 100 % sur un seul cœur.</p>
 <p>Le <strong>coalescing</strong> regroupe plusieurs paquets avant d'interrompre le CPU : il améliore le débit et réduit les interruptions, mais ajoute de la latence. Pour un flux de trading, on le réduit ou on le désactive sur les queues critiques, au prix d'un CPU plus sollicité. Le <strong>busy polling</strong> (<code>SO_BUSY_POLL</code>, polling mode driver) fait tourner un thread ou le kernel pour vérifier les descripteurs sans attendre une interruption ; il réduit la latence au prix d'un cœur dédié et d'une consommation énergétique plus élevée. Le <strong>NAPI</strong> alterne interruption et polling pour éviter une tempête d'IRQ ; ses paramètres (<code>net.core.netdev_budget</code>, <code>netdev_budget_usecs</code>) influencent la queue.</p>
@@ -1174,6 +1371,68 @@ print(f&quot;affinite_proposee={ {name: v['to'] for name, v in rebalance.items()
 <li>Pourquoi le coalescing peut-il améliorer le débit et dégrader le p99 ? Comment le vérifier ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>total_paquets=2580000 cpus_utilises=3/8</code>, <code>par_cpu={0: 2350000, 2: 120000, 3: 110000}</code>, <code>cpu_chaud=0 desequilibre_pct=95.3</code>, <code>cible_par_cpu=322500</code>, puis une proposition d'affinité répartie. Le script est un outil d'audit ; la configuration réelle doit être testée avec un rollback.</p>
+<h3 id="lecture-pas-a-pas-des-commandes-et-du-tp-2">Lecture pas à pas des commandes et du TP 2</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande / étape</th>
+<th>Ce qu'elle montre</th>
+<th>Indicateur attendu</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ethtool -i eth0</code></td>
+<td>Pilote, firmware, bus PCI</td>
+<td>Version connue et versionnée</td>
+<td>Un pilote non listé invalide la reproductibilité</td>
+</tr>
+<tr>
+<td><code>ethtool -g eth0</code></td>
+<td>Taille actuelle et max des rings</td>
+<td>Ring suffisant pour la rafale</td>
+<td>Un grand ring masque un CPU en retard</td>
+</tr>
+<tr>
+<td><code>ethtool -l eth0</code></td>
+<td>Queues/ canaux supportés et actifs</td>
+<td>Cohérent avec le nombre de cœurs dédiés</td>
+<td>Demander plus de queues que de cœurs utiles crée de la contention</td>
+</tr>
+<tr>
+<td><code>ethtool -S eth0 \| grep ...</code></td>
+<td>Compteurs du pilote</td>
+<td>Deltas nuls sur les drops critiques</td>
+<td>Noms de compteurs variables selon le pilote/firmware</td>
+</tr>
+<tr>
+<td><code>cat /proc/interrupts \| grep eth0</code></td>
+<td>Répartition des IRQ par CPU</td>
+<td>Charge étalée sur les cœurs prévus</td>
+<td>Toutes les IRQ sur CPU 0 = goulot évident</td>
+</tr>
+<tr>
+<td><code>cat /sys/class/net/eth0/device/numa_node</code></td>
+<td>Nœud NUMA de la NIC</td>
+<td>Identique au nœud des buffers applicatifs</td>
+<td>Valeur <code>-1</code> = information non exposée, ne concluez pas</td>
+</tr>
+<tr>
+<td>Script du TP : <code>Counter</code> par CPU</td>
+<td>Somme les paquets par cœur</td>
+<td><code>cpu_chaud=0</code>, déséquilibre <code>95,3 %</code></td>
+<td>Un CPU chaud n'est pas forcément un drop : croisez <code>%soft</code> et <code>time_squeeze</code></td>
+</tr>
+<tr>
+<td><code>affinite_proposee</code></td>
+<td>Répartit les 4 queues sur 0..3</td>
+<td>Cœurs dédiés, pas de surcharge</td>
+<td>Ne changez jamais l'affinité en pleine session sans test ni rollback</td>
+</tr>
+</tbody>
+</table></div>
+<p>En incident réel, la séquence est : constater le symptôme (drops, p99, latence), localiser le CPU chaud avec <code>/proc/interrupts</code> et <code>mpstat -P ALL</code>, vérifier le ring (<code>ethtool -g</code>) et les compteurs (<code>ethtool -S</code>), puis une seule modification à la fois (ring, coalescing, affinité, canal) avec retour arrière. Le TP vous fait pratiquer l'audit de répartition : les quatre queues existent, mais si deux d'entre elles tombent sur le CPU 0, la NIC multi-queue ne sert à rien.</p>
 <h3 id="depannage_1">Dépannage</h3>
 <ul>
 <li><strong>Toutes les IRQ sur le CPU 0</strong> : vérifiez <code>irqbalance</code>, l'affinité manuelle et la politique de la NIC.</li>
@@ -1204,6 +1463,84 @@ Le chemin NIC est un pipeline de <strong>rings, DMA, IRQ et queues</strong>. Le 
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, TCP/IP · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_2">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2, savoir lire <code>ss -tin</code>, un en-tête TCP (ports, séquence, ACK, flags) et un débit en Gbit/s.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCP</td>
+<td>Flux fiable, ordonné, avec handshake, ACK et retransmission</td>
+<td>Convient aux ordres, mais une perte bloque les messages suivants</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>Datagramme sans connexion ni garantie</td>
+<td>Convient au market data multicast ; l'application gère pertes et séquence</td>
+</tr>
+<tr>
+<td><code>cwnd</code> / <code>rwnd</code></td>
+<td>Fenêtre de congestion (émetteur) / fenêtre de réception annoncée</td>
+<td>Débit ≈ <code>min(cwnd, rwnd) / RTT</code> ; un petit <code>rwnd</code> plafonne le lien</td>
+</tr>
+<tr>
+<td>BDP</td>
+<td><code>bande passante × RTT</code> : octets nécessaires « en vol »</td>
+<td>Dimensionne buffers et fenêtres ; sans window scaling, plafond à 65 535 octets</td>
+</tr>
+<tr>
+<td>Nagle / delayed ACK</td>
+<td>Regroupe les petits envois / retarde l'ACK</td>
+<td>Leur combinaison ajoute jusqu'à ~40 ms à un petit message</td>
+</tr>
+<tr>
+<td>Pacing / TSQ</td>
+<td>Espace les envois / borne les octets en attente dans qdisc+driver</td>
+<td>Réduit les rafales et la latence de queue</td>
+</tr>
+<tr>
+<td>Zerocopy</td>
+<td>Évite une copie user/kernel pour certains envois</td>
+<td>Utile pour les gros volumes, coûteux en gestion pour un ordre de 200 octets</td>
+</tr>
+<tr>
+<td>TSO / GSO / GRO / LRO</td>
+<td>Segmentation ou agrégation déléguée au matériel ou au logiciel</td>
+<td>Améliore le débit CPU mais peut retarder un petit paquet ou fausser une capture</td>
+</tr>
+<tr>
+<td><code>SO_TIMESTAMPING</code></td>
+<td>Horodatage kernel ou matériel d'un paquet</td>
+<td>Sans lui, on mesure le réveil et les copies, pas la ligne</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-etablissement-puis-donnees">Schéma : établissement puis données</h3>
+<pre><code class="language-text">client                                       serveur
+  | SYN  (seq=x) ----------------------------&gt; |
+  | &lt;--------------------------- SYN-ACK      |
+  | ACK  (seq=x+1) --------------------------&gt; |
+  |                                            |
+  | données (seq, len) ----------------------&gt; |  appliquées à une file
+  | &lt;--------------------------- ACK (cumul)   |
+  | perte détectée par 3 dup ACK ou timeout    |
+  | retransmission ---------------------------&gt; |  head-of-line si non reçue
+  |                                            |
+  | FIN --------------------------------------&gt; |
+  | &lt;--------------------------- ACK + FIN      |
+  | ACK -&gt; TIME_WAIT (2 x MSL)                 |
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Pour les ordres, on garde TCP mais on prépare les connexions à l'avance (pool maintenue), on active <code>TCP_NODELAY</code>, on borne les files applicatives et on surveille <code>retrans</code>, <code>unacked</code> et <code>rtt</code> par session. Pour le market data, UDP multicast est la norme : la détection de gap et la récupération par snapshot/replay sont des exigences de contrat, pas des options.</p>
+<p><strong>Erreur de débutant</strong> — Augmenter tous les buffers « pour la latence » sans mesurer : on crée du bufferbloat et on masque la congestion. À l'inverse, un buffer trop petit ferme <code>rwnd</code> et plafonne le débit.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi un BDP de 100 000 octets à 10 Gbit/s et 80 µs ne suffit pas avec une fenêtre TCP de 64 Ko, et pourquoi <code>TCP_NODELAY</code> ne remplace pas le dimensionnement du BDP.</p>
+</blockquote>
 <p>TCP garantit l'ordre et la fiabilité au prix de l'acquittement, de la retransmission, de la fenêtre et de la congestion. Pour un flux d'ordres, une retransmission peut coûter des millisecondes ; pour un flux de market data, une perte non détectée est pire qu'une perte détectée. UDP supprime la connexion et les acquittements, mais laisse à l'application la gestion des séquences, de la perte, de la duplication et de la sécurité. Le choix dépend du contrat : un ordre doit souvent être fiable et idempotent ; un flux de prix peut préférer l'UDP multicast avec récupération de gap.</p>
 <p>Le <strong>BDP</strong> (<em>Bandwidth-Delay Product</em>) est la quantité de données « en vol » pour remplir un lien : <code>BDP = bande passante × RTT</code>. Sur un lien 10 Gbit/s avec 80 µs de RTT, le BDP est de 100 000 octets. Un buffer trop petit limite le débit ; un buffer trop grand ajoute de la latence de queue et masque la congestion. Le buffer socket n'est qu'une partie du chemin : rings NIC, <code>net.core.rmem_max</code>, <code>tcp_rmem</code>, <code>tcp_wmem</code> et la fenêtre TCP doivent être cohérents.</p>
 <p><code>TCP_NODELAY</code> désactive l'algorithme de Nagle : les petits messages partent immédiatement, au prix d'un plus grand nombre de paquets. Pour un ordre ou un acquittement, c'est généralement souhaitable ; pour un flux bulk, Nagle peut améliorer l'efficacité. <code>TCP_QUICKACK</code> réduit l'attente d'acquittement, mais son effet est transitoire. <code>TCP_USER_TIMEOUT</code> borne le temps avant abandon d'une connexion bloquée ; <code>SO_KEEPALIVE</code> détecte une connexion morte mais avec des délais longs.</p>
@@ -1465,6 +1802,62 @@ for path in paths:
 <li>Pourquoi GRO/TSO peut-il fausser une mesure de latence applicative ? Comment le détecter ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>colo: bdp_bytes=100000 buffer_bytes=200000 paquets_en_vol=67</code>, <code>wan: bdp_bytes=3125000 buffer_bytes=6250000 paquets_en_vol=2084</code>. Ces valeurs sont des ordres de grandeur ; vérifiez la configuration réelle du kernel et de la NIC.</p>
+<h3 id="lecture-pas-a-pas-du-tp-3-et-des-reglages">Lecture pas à pas du TP 3 et des réglages</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bdp_bytes = débit × RTT</code></td>
+<td>Convertit Gbit/s et µs en octets en vol</td>
+<td>Colo : <code>100 000</code> octets ; WAN : <code>3 125 000</code> octets</td>
+<td>Vérifiez les unités (bits vs octets, µs vs s)</td>
+</tr>
+<tr>
+<td><code>buffer_bytes = 2 × BDP</code></td>
+<td>Marge pour absorber rafale et mesures</td>
+<td>Colo : <code>200 000</code> ; WAN : <code>6 250 000</code></td>
+<td>Un buffer partagé entre N flux divise la marge réelle</td>
+</tr>
+<tr>
+<td><code>packets = ceil(BDP / MTU)</code></td>
+<td>Estime les segments en vol</td>
+<td>Colo : <code>67</code> ; WAN : <code>2084</code></td>
+<td>Un MSS inférieur au MTU (options TCP) augmente le nombre réel</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>Lit <code>rwnd</code>, <code>cwnd</code>, <code>retrans</code>, <code>unacked</code>, <code>rtt</code></td>
+<td><code>cwnd</code> et <code>rwnd</code> compatibles avec le BDP</td>
+<td>Un seul instantané ne prouve pas une tendance</td>
+</tr>
+<tr>
+<td><code>ethtool -T eth0</code></td>
+<td>Vérifie les capacités de timestamping</td>
+<td><code>hardware-transmit</code>/<code>receive</code> présents</td>
+<td>Un timestamp logiciel n'est pas une mesure de ligne</td>
+</tr>
+<tr>
+<td><code>ethtool -K</code> / <code>ethtool -k</code></td>
+<td>Active ou relit TSO/GRO/GSO</td>
+<td>État relu après écriture</td>
+<td>Certains offloads sont <code>[fixed]</code> ou refusés</td>
+</tr>
+<tr>
+<td><code>nstat -az</code></td>
+<td>Compteurs TCP agrégés</td>
+<td><code>TcpRetransSegs</code> stable sous charge</td>
+<td>Un compteur cumulé ne dit rien sans delta</td>
+</tr>
+</tbody>
+</table></div>
+<p>En incident réel : un « lien rapide mais débit faible » se diagnostique d'abord avec <code>ss -tin</code> (fenêtres, <code>rtt</code>, <code>retrans</code>) puis <code>ethtool -S</code> et <code>tc -s qdisc</code>. Si le p99 se dégrade après augmentation d'un buffer, comparez la profondeur de file et le RTT sous charge avant d'accuser le réseau. Les options par socket (<code>TCP_NODELAY</code>, <code>TCP_USER_TIMEOUT</code>, <code>SO_BUSY_POLL</code>) se testent sur un flux représentatif, jamais sur la production pendant une session.</p>
 <h3 id="depannage_2">Dépannage</h3>
 <ul>
 <li><strong>Débit plafonné malgré un lien rapide</strong> : buffer trop petit, fenêtre TCP, pertes, ou RTT sous-estimé.</li>
@@ -1495,6 +1888,87 @@ Le tuning socket est un compromis entre <strong>latence, débit, mémoire et CPU
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 3, Linux bas niveau · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_3">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 3, savoir lire un débit en Mpps ou Gbit/s et distinguer une interruption d'une boucle de polling ; aucune connaissance de DPDK n'est supposée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel bypass</td>
+<td>Traiter les paquets en espace utilisateur sans traverser la pile réseau du kernel</td>
+<td>Supprime interruptions, copies et réveils qui dominent le p99</td>
+</tr>
+<tr>
+<td>Poll mode</td>
+<td>Le cœur demande en boucle « un paquet est-il prêt ? » au lieu d'attendre une IRQ</td>
+<td>Latence plus prévisible, mais un cœur est dédié et consomme en permanence</td>
+</tr>
+<tr>
+<td>DPDK</td>
+<td>Bibliothèque de pilotes et de gestion mémoire en espace utilisateur</td>
+<td>Très haut débit par cœur, mais l'application gère tout le cycle de vie</td>
+</tr>
+<tr>
+<td>AF_XDP</td>
+<td>Socket kernel exposant des rings de paquets à l'utilisateur, avec un pilote compatible</td>
+<td>Bon compromis performance/intégration, à condition de vérifier le support</td>
+</tr>
+<tr>
+<td>XDP</td>
+<td>Point d'exécution eBPF très tôt dans la réception, avant la pile TCP/IP</td>
+<td>Filtre ou redirige à coût minimal sans quitter le kernel</td>
+</tr>
+<tr>
+<td>RDMA / RoCE</td>
+<td>Accès direct à la mémoire d'une autre machine via la carte réseau</td>
+<td>Latence et CPU très faibles, mais configuration PFC/ECN et exploitation complexes</td>
+</tr>
+<tr>
+<td>Onload</td>
+<td>Pile TCP/IP en espace utilisateur compatible avec les sockets standard</td>
+<td>Accélère une application existante, mais ajoute une couche propriétaire à diagnostiquer</td>
+</tr>
+<tr>
+<td>Hugepages</td>
+<td>Pages mémoire de 2 Mo ou 1 Go au lieu de 4 Ko</td>
+<td>Moins de défauts de page et de TLB misses pour les rings et mempools</td>
+</tr>
+<tr>
+<td>VFIO / IOMMU</td>
+<td>Accès utilisateur contrôlé à un périphérique PCIe, traductions DMA isolées</td>
+<td>Indispensable pour la sécurité ; une mauvaise configuration ajoute latence ou panne</td>
+</tr>
+<tr>
+<td>Mempool / batch</td>
+<td>Réserve de paquets préalloués et traitement par lots de N paquets</td>
+<td>Évite les allocations en chemin chaud ; un lot trop grand ajoute de la latence</td>
+</tr>
+<tr>
+<td>Backpressure</td>
+<td>Le producteur ralentit ou perd des paquets quand le consommateur ne suit plus</td>
+<td>Un bypass sans politique de perte peut échouer silencieusement</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-deux-chemins-pour-le-meme-paquet">Schéma : deux chemins pour le même paquet</h3>
+<pre><code class="language-text">chemin kernel (contrôle, simplicité)          chemin bypass (latence, débit)
+NIC -&gt; DMA -&gt; ring -&gt; IRQ/NAPI                NIC -&gt; DMA -&gt; ring -&gt; application
+  -&gt; softirq -&gt; IP/UDP/TCP -&gt; socket            -&gt; poll -&gt; batch -&gt; décision
+  -&gt; réveil -&gt; application                    (aucun routage/pare-feu kernel)
+        |                                             |
+        +---- copies, ordonnanceur, files ----+      +--- cœurs isolés, hugepages, NUMA
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le bypass se justifie par un budget de latence chiffré, pas par la mode. En pratique, on garde un plan de management et de supervision sur le kernel, on consacre des cœurs isolés au poll mode, on épingle la NIC et la mémoire sur le même nœud NUMA, et on versionne pilotes, firmwares, hugepages et paramètres de ring. Toute modification se valide sous charge avec mesure des drops et du p99.</p>
+<p><strong>Erreur de débutant</strong> — Croire que DPDK ou AF_XDP est « automatiquement plus rapide », puis oublier le ring trop petit, les hugepages non montées, le CPU sur un mauvais nœud NUMA ou l'absence de compteurs applicatifs. On obtient un système rapide en moyenne et aveugle en cas d'incident.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre <strong>AF_XDP</strong> (reste intégré au kernel via un socket et des rings), <strong>DPDK</strong> (pilote poll-mode entièrement en espace utilisateur), <strong>RDMA</strong> (accès mémoire distant) et <strong>Onload</strong> (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.</p>
+</blockquote>
 <p>Le <strong>kernel bypass</strong> consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.</p>
 <p>Les grandes familles :</p>
 <ul>
@@ -1706,6 +2180,50 @@ for name, cycles_per_packet in profiles.items():
 <li>Pourquoi un benchmark DPDK en laboratoire peut-il ne pas se reproduire en production ? Listez trois différences.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>kernel: pps_par_coeur=2.67M coeurs_necessaires=6 utilisation=65.6%</code>, <code>af_xdp: pps_par_coeur=9.14M coeurs_necessaires=2 utilisation=19.1%</code>, <code>dpdk: pps_par_coeur=17.78M coeurs_necessaires=1 utilisation=9.8%</code>. Ces chiffres sont théoriques ; la capacité réelle dépend du paquet, du batch, de la mémoire et de la NIC.</p>
+<h3 id="lecture-pas-a-pas-du-tp-4-et-des-calculs-de-capacite">Lecture pas à pas du TP 4 et des calculs de capacité</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taille réelle du paquet</td>
+<td>Additionne en-têtes L1/L2/L3/L4, charge utile et éventuel overhead d'encapsulation</td>
+<td>Base du calcul en octets, pas en « taille de message »</td>
+<td>Oublier l'overhead Ethernet/VLAN/VXLAN ou compter deux fois le FCS</td>
+</tr>
+<tr>
+<td><code>pps_par_coeur</code></td>
+<td>Divise le débit cible par le nombre de cœurs disponibles</td>
+<td>Profil kernel : <code>2.67M</code> pps/cœur</td>
+<td>Capacité mesurée sur un CPU différent ou avec un batch irréaliste</td>
+</tr>
+<tr>
+<td><code>coeurs_necessaires</code></td>
+<td>Arrondit au supérieur le débit total divisé par la capacité par cœur</td>
+<td>Kernel : <code>6</code>, AF_XDP : <code>2</code>, DPDK : <code>1</code></td>
+<td>Ne pas compter les cœurs de management, IRQ et supervision</td>
+</tr>
+<tr>
+<td><code>utilisation</code></td>
+<td>Compare le débit demandé à la capacité installée</td>
+<td>Kernel : <code>65.6 %</code>, AF_XDP : <code>19.1 %</code>, DPDK : <code>9.8 %</code></td>
+<td>100 % d'utilisation n'est jamais une capacité sûre : pas de marge pour un pic</td>
+</tr>
+<tr>
+<td>Lecture du résultat</td>
+<td>Identifie le profil qui respecte le budget avec marge</td>
+<td>Les trois profils sont théoriquement possibles ici ; le coût et la complexité départagent</td>
+<td>Un modèle linéaire ignore les drops, le PCIe, la mémoire et la variance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 4, chaque chiffre doit être accompagné de son hypothèse (<code>Mpps/cœur</code>, taille de paquet, nombre de cœurs, batch). Refaites le calcul avec une taille de paquet plus petite et un taux de rafale plus élevé : si le nombre de cœurs nécessaire bondit, la conclusion « DPDK suffit avec un cœur » n'est vraie que pour le scénario testé. Un profil sans marge de cœurs ou sans plan de supervision n'est pas prêt pour la production.</p>
 <h3 id="depannage_3">Dépannage</h3>
 <ul>
 <li><strong>Capacité théorique non atteinte</strong> : vérifiez la taille des batches, les accès NUMA, les hugepages et les limites PCIe.</li>
@@ -1736,6 +2254,100 @@ Le kernel bypass supprime des coûts mais déplace la complexité vers l'applica
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 4, notions d'horloges · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_4">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSC</td>
+<td>Compteur de cycles du CPU, monotone mais propre à chaque cœur/socket</td>
+<td>Base de timestamps très fins, à condition de maîtriser son domaine</td>
+</tr>
+<tr>
+<td>CLOCK_REALTIME / MONOTONIC</td>
+<td>Horloge murale UTC / horloge qui ne recule pas depuis le boot</td>
+<td>Réaltime pour corréler les logs, monotonic pour mesurer une durée</td>
+</tr>
+<tr>
+<td>PHC</td>
+<td>Horloge matérielle de la carte réseau, ajustable par PTP</td>
+<td>Point de référence précis pour horodater les paquets au plus près du fil</td>
+</tr>
+<tr>
+<td>PTP (IEEE 1588)</td>
+<td>Protocole de synchronisation d'horloges sur réseau local, précision µs à ns</td>
+<td>Permet de comparer des timestamps de bout en bout entre serveurs</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>Synchronisation générale via Internet ou LAN, précision typiquement ms</td>
+<td>Suffit pour les logs, insuffisant pour mesurer une latence de trading</td>
+</tr>
+<tr>
+<td>Grandmaster (GM)</td>
+<td>Source de temps de référence élue dans un domaine PTP</td>
+<td>Si le GM ou son réseau dérive, tous les participants dérivent</td>
+</tr>
+<tr>
+<td>BMCA</td>
+<td>Algorithme qui élit le meilleur GM et construit l'arbre PTP</td>
+<td>Détermine la topologie et les chemins de temps de secours</td>
+</tr>
+<tr>
+<td>Boundary / transparent clock</td>
+<td>Switch qui retransmet PTP ou corrige le temps passé dans le switch</td>
+<td>Les switches non compatibles ajoutent résidence et asymétrie</td>
+</tr>
+<tr>
+<td>Sync / Follow_Up / Delay_Req / Delay_Resp</td>
+<td>Les quatre messages qui échangent les timestamps t1 à t4</td>
+<td>De leur exactitude dépend le calcul d'offset et de délai</td>
+</tr>
+<tr>
+<td>Offset / dérive (ppm)</td>
+<td>Écart à la référence / variation lente de cet écart</td>
+<td>Un offset constant se compense, une dérive ou un saut est un incident</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>Variation rapide de l'offset ou de la latence</td>
+<td>Une moyenne stable peut cacher un jitter incompatible avec le budget</td>
+</tr>
+<tr>
+<td>Holdover</td>
+<td>Capacité à garder le temps quand la référence disparaît</td>
+<td>Détermine combien de temps le trading reste sûr sans PTP</td>
+</tr>
+<tr>
+<td>Timestamping HW / SW</td>
+<td>Horodatage dans la NIC / dans le kernel ou l'application</td>
+<td>Le timestamp logiciel inclut réveil, ordonnanceur et copies</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-lechange-ptp-et-le-calcul">Schéma : l'échange PTP et le calcul</h3>
+<pre><code class="language-text">Master (GM)                                   Esclave (serveur)
+    | t1 : Sync (ou timestamp matériel) -------------&gt;
+    |     Follow_Up(t1) ----------------------------&gt;
+    | &lt;----------------------------- Delay_Req (t3)
+    | t4 : Delay_Resp(t4) ---------------------------&gt;
+    |                                               t2 = réception de Sync
+
+offset ≈ ((t2 - t1) - (t4 - t3)) / 2
+délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Chaque timestamp publié est accompagné de son domaine et de sa source (<code>PHC</code>, <code>HW</code>, <code>REALTIME</code>). Les serveurs de trading ont généralement un GM redondant, des switches PTP-compatibles, un suivi d'offset et de dérive en alerte, et une procédure de holdover. En revue d'incident, la première question est : « les deux horloges comparées venaient-elles du même domaine, synchronisées comment ? »</p>
+<p><strong>Erreur de débutant</strong> — Comparer directement un timestamp NIC et un timestamp applicatif sans conversion, ou conclure qu'un PTP est mauvais parce qu'un offset dépasse le seuil pendant une seconde lors d'un ajustement. Un offset isolé n'est pas une dérive ; regardez la tendance, le jitter et le domaine.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi le timestamping matériel réduit l'incertitude sans supprimer la synchronisation, comment on calcule un offset à partir de t1–t4, la différence entre offset, dérive en ppm et jitter, et pourquoi un switch transparent/boundary clock change la précision. Expliquez aussi le risque de comparer des mesures prises pendant un saut NTP/PTP.</p>
+</blockquote>
 <p>Le <strong>temps</strong> d'un système n'est pas unique : le TSC compte des cycles CPU, l'horloge système (<code>CLOCK_REALTIME</code>) suit NTP/PTP, la NIC possède une horloge matérielle (PHC), et l'exchange a la sienne. Comparer des timestamps de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. La première question d'une mesure de latence est donc : <strong>quel timestamp, pris où, dans quel domaine, synchronisé comment ?</strong></p>
 <p>Le <strong>timestamping matériel</strong> date un paquet au plus près de la NIC, à la réception ou à l'émission. Il réduit l'incertitude liée au réveil, à l'ordonnanceur et aux copies. Le timestamping logiciel du kernel est plus disponible mais inclut davantage de chemin. <code>SO_TIMESTAMPING</code> expose plusieurs modes ; vérifiez le support avec <code>ethtool -T</code> et testez la précision réelle. Un timestamp matériel non converti vers l'horloge applicative reste inutilisable pour une latence de bout en bout.</p>
 <p><strong>PTP</strong> (<em>Precision Time Protocol</em>, IEEE 1588) synchronise des horloges sur un réseau local avec une précision de l'ordre de la sous-microseconde à la nanoseconde selon le matériel et la configuration. <strong>NTP</strong> est plus simple et convient à la synchronisation générale, mais sa précision est généralement de l'ordre de la milliseconde. PTP dépend de la topologie, des switches transparents, du grandmaster et de la qualité des timestamps ; un switch non compatible peut dégrader la précision.</p>
@@ -1856,6 +2468,68 @@ print(
 <li>Un saut d'offset de 2 ms est observé. Est-ce un problème de dérive ou un saut d'horloge ? Quelles vérifications ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK</code>. Le seuil de 50 µs est un exemple ; adaptez-le à votre budget et à votre matériel.</p>
+<h3 id="lecture-pas-a-pas-du-tp-5-et-des-commandes">Lecture pas à pas du TP 5 et des commandes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timedatectl</code></td>
+<td>Montre l'heure, le fuseau et le service de synchronisation actif</td>
+<td><code>NTP service: active</code>, horloge synchronisée</td>
+<td>Une horloge « synchronisée » ne dit pas si c'est PTP ou NTP</td>
+</tr>
+<tr>
+<td><code>chronyc tracking</code></td>
+<td>Lit l'offset, la fréquence et la référence NTP</td>
+<td>Offset faible et stable, référence joignable</td>
+<td>Un offset négatif n'est pas une erreur de signe : lisez le sens</td>
+</tr>
+<tr>
+<td><code>ethtool -T &lt;if&gt;</code></td>
+<td>Liste les capacités de timestamping de la NIC</td>
+<td><code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code></td>
+<td>Support déclaré ≠ précision réelle mesurée</td>
+</tr>
+<tr>
+<td><code>ptp4l -m</code> / <code>pmc</code></td>
+<td>Supervise l'esclave PTP et interroge le GM</td>
+<td><code>master offset</code> proche de zéro, pas de saut brutal</td>
+<td>Un GM non redondant ou un switch non PTP dégrade tout</td>
+</tr>
+<tr>
+<td><code>phc2sys</code></td>
+<td>Recale l'horloge système sur la PHC (ou l'inverse)</td>
+<td>Convergence douce, pas de saut en production</td>
+<td>Inverser le sens de synchronisation crée une boucle</td>
+</tr>
+<tr>
+<td>Calcul d'offset par échantillon</td>
+<td>Compare timestamp local et référence</td>
+<td><code>mean_us=3.0</code>, <code>max_abs_us=12</code></td>
+<td>Un offset moyen faible peut cacher un jitter ou un saut</td>
+</tr>
+<tr>
+<td>Dérive en ppm</td>
+<td>Estime la pente de l'offset dans le temps</td>
+<td><code>derive_ppm=-0.30</code></td>
+<td>Un échantillon trop court ou un saut NTP fausse la pente</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Compare offset, dérive et jitter aux seuils</td>
+<td><code>statut=OK</code> pour le jeu de données fourni</td>
+<td>Le seuil de 50 µs est un exemple : adaptez-le au budget et au matériel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 5, séparez toujours l'analyse en trois questions : l'offset est-il dans le budget, dérive-t-il lentement, ou saute-t-il ? Une dérive lente se corrige par l'asservissement ; un saut brutal déclenche une alerte et doit être corrélé aux événements PTP/NTP. Ne comparez jamais des timestamps de domaines différents avant conversion.</p>
 <h3 id="depannage_4">Dépannage</h3>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou ordre de capture inversé.</li>
@@ -1886,6 +2560,101 @@ Une mesure de latence n'est fiable que si les <strong>horloges</strong> le sont.
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 5 · <strong>Atelier associé</strong> : analyse de traces.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_5">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 5, savoir lire un en-tête UDP/TCP (ports, séquence, ACK), utiliser <code>tcpdump</code> et <code>ss</code> de base, et interpréter un percentile.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observabilité multi-niveaux</td>
+<td>Combiner compteurs matériels, métriques kernel, traces et captures</td>
+<td>Chaque outil seul est soit trop coûteux, soit trop aveugle</td>
+</tr>
+<tr>
+<td>Compteur NIC (<code>ethtool -S</code>)</td>
+<td>Compteurs internes de la carte : drops, erreurs, pause, ring</td>
+<td>Révèle une perte avant le kernel ou un ring saturé</td>
+</tr>
+<tr>
+<td>Compteur kernel (<code>ss</code>, <code>nstat</code>)</td>
+<td>Retransmissions, pertes, erreurs, files et RTT par socket</td>
+<td>Distingue un problème réseau d'un problème applicatif</td>
+</tr>
+<tr>
+<td>BPF / filtre de capture</td>
+<td>Programme ou filtre qui ne copie que les paquets utiles</td>
+<td>Un filtre trop tardif sature le CPU et le disque</td>
+</tr>
+<tr>
+<td>AF_PACKET / raw socket</td>
+<td>Accès kernel aux trames pour une capture ou un outil spécialisé</td>
+<td>Puissant mais coûteux et sensible : à borner et protéger</td>
+</tr>
+<tr>
+<td>Ring buffer de capture</td>
+<td>File mémoire entre la NIC/kernel et l'outil de capture</td>
+<td>Trop petite = drops de capture silencieux</td>
+</tr>
+<tr>
+<td><code>snaplen</code></td>
+<td>Nombre d'octets conservés par paquet</td>
+<td>Garder 64 octets suffit pour les en-têtes, mais pas pour un FIX complet</td>
+</tr>
+<tr>
+<td>Source de timestamp</td>
+<td>Horloge système, NIC ou horodatage de capture</td>
+<td>Deux captures avec des sources différentes ne se comparent pas</td>
+</tr>
+<tr>
+<td>Gap de séquence</td>
+<td>Numéro manquant dans un flux ordonné</td>
+<td>Signature d'une perte, d'un filtre ou d'un décalage de capture</td>
+</tr>
+<tr>
+<td>Attente / file</td>
+<td>Temps passé entre réception et traitement applicatif</td>
+<td>Un paquet arrivé à l'heure peut être traité trop tard</td>
+</tr>
+<tr>
+<td><code>perf</code> / <code>ftrace</code> / eBPF</td>
+<td>Traces des fonctions, réveils et chemins chauds</td>
+<td>Localise le kernel et les réveils quand les captures ne suffisent pas</td>
+</tr>
+<tr>
+<td>Échantillonnage</td>
+<td>Ne tracer qu'une fraction des événements</td>
+<td>Réduit le coût, mais peut rater l'événement rare qui cause l'incident</td>
+</tr>
+<tr>
+<td>Artefact de capture</td>
+<td>Fichier borné, horodaté, avec version de config et source</td>
+<td>Sans métadonnées, une trace n'est pas reproductible</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-symptome-a-la-preuve">Schéma : du symptôme à la preuve</h3>
+<pre><code class="language-text">symptôme (p99, perte, ordre en retard)
+   |
+   +-&gt; compteurs NIC : drops ? erreurs ? pause ? ring ?
+   +-&gt; compteurs kernel/socket : retrans ? rcvbuf ? rtt ?
+   +-&gt; métriques app : file, temps de décodage, attente risk
+   +-&gt; capture ciblée : le paquet est-il arrivé, quand, dans quel ordre ?
+   +-&gt; trace kernel/eBPF : réveil, ordonnanceur, fonction chaude
+   |
+   v
+corréler MÊME fenêtre + MÊME source de temps -&gt; hypothèse -&gt; test borné
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les compteurs tournent en permanence car ils coûtent peu ; la capture est déclenchée par un seuil ou une erreur et limitée en durée, taille et filtre. Sur des flux d'ordres, la charge utile est chiffrée, l'accès aux captures est restreint et les artefacts sont conservés avec la version de configuration. On ne laisse jamais <code>tcpdump -w</code> sans limite sur un serveur critique.</p>
+<p><strong>Erreur de débutant</strong> — Lancer une capture complète pendant un pic, lire des compteurs absolus sans delta, ou comparer un timestamp d'application avec un timestamp de capture sans vérifier leur source. La capture elle-même peut créer la latence que l'on cherche.</p>
+<p><strong>À savoir expliquer</strong> — La question à laquelle répond chaque niveau : le paquet est-il arrivé (capture/compteur NIC), a-t-il été dropé (compteur), combien de temps a-t-il attendu (files/traces), quand l'application l'a-t-elle traité (métrique applicative). Expliquez aussi pourquoi une capture timée par le kernel ne prouve pas un timestamp matériel.</p>
+</blockquote>
 <p>Observer un système à faible latence est un compromis : une capture complète peut saturer le disque, le CPU et la NIC ; un échantillonnage trop agressif rate l'événement rare. La bonne stratégie est <strong>multi-niveaux</strong> : compteurs matériels peu coûteux en permanence, métriques kernel agrégées, traces applicatives échantillonnées, captures déclenchées sur seuil ou sur erreur. Le diagnostic doit pouvoir répondre à : le paquet est-il arrivé ? quand ? a-t-il été dropé ? combien de temps est-il resté dans chaque file ? où l'application l'a-t-elle traité ?</p>
 <p>Les <strong>compteurs NIC</strong> (<code>ethtool -S</code>) révèlent les drops, erreurs, pause frames et événements de ring. Les compteurs kernel (<code>ss -ti</code>, <code>nstat</code>, <code>netstat -s</code>) montrent retransmissions, pertes, erreurs de socket et files. Les <strong>traces</strong> (<code>perf</code>, <code>ftrace</code>, eBPF) montrent les fonctions, les réveils et les chemins chauds. Les <strong>captures</strong> (<code>tcpdump</code>, <code>tshark</code>, AF_PACKET) donnent le contenu et les timestamps, mais ajoutent du coût et peuvent exposer des données sensibles.</p>
 <p>La <strong>capture</strong> doit être filtrée au plus tôt (BPF), bornée en taille et en durée, et si possible écrite sur un disque dédié. Pour un flux de marché, capturez les en-têtes ou un échantillon, pas nécessairement la charge utile complète. Pour un ordre, la traçabilité peut exiger la capture complète, mais avec chiffrement et contrôle d'accès. Ne laissez pas une capture <code>tcpdump -w</code> illimitée sur un serveur de production.</p>
@@ -2252,6 +3021,68 @@ etage_dominant=traitement
 capture_mb_par_s=48.0 capture_60s_go=2.88
 </code></pre>
 <p>Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale <strong>par paquet</strong>, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.</p>
+<h3 id="lecture-pas-a-pas-des-commandes-de-capture-et-du-diagnostic">Lecture pas à pas des commandes de capture et du diagnostic</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcpdump -i &lt;if&gt; -nn -tt -s &lt;snaplen&gt; -c &lt;N&gt;</code></td>
+<td>Capture bornée, sans résolution DNS, avec date et taille limitée</td>
+<td>N paquets, horodatage, ports visibles</td>
+<td>Sans <code>-c</code>/<code>-G</code>, la capture tourne indéfiniment ; <code>-s 0</code> copie tout</td>
+</tr>
+<tr>
+<td>Filtre BPF (<code>host</code>, <code>port</code>, <code>tcp[tcpflags]</code>)</td>
+<td>Ne copie que le flux utile</td>
+<td>Volume réduit et ciblé</td>
+<td>Un filtre trop restrictif masque le paquet d'erreur (ICMP, RST)</td>
+</tr>
+<tr>
+<td><code>tshark -r ... -T fields</code></td>
+<td>Extrait les champs et l'horodatage d'un pcap</td>
+<td>Séquences, ACK, délais, retransmissions</td>
+<td>Les timestamps restent ceux de la capture, pas ceux de la NIC</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>Lit les files, RTT, <code>cwnd</code>, <code>retrans</code>, <code>unacked</code></td>
+<td>Une socket avec file anormalement remplie</td>
+<td>Un instantané unique ne montre pas l'évolution</td>
+</tr>
+<tr>
+<td><code>nstat -az</code> / <code>ethtool -S</code></td>
+<td>Compteurs cumulés kernel et NIC</td>
+<td><code>TcpRetransSegs</code>, drops, <code>time_squeeze</code> en delta</td>
+<td>Lire des valeurs absolues au lieu de deltas corrélés au débit</td>
+</tr>
+<tr>
+<td><code>perf</code> / <code>ftrace</code> / eBPF</td>
+<td>Trace les réveils, fonctions chaudes et chemins kernel</td>
+<td>Latence entre réception et réveil applicatif</td>
+<td>Coût de la trace lui-même ; échantillonner et borner</td>
+</tr>
+<tr>
+<td>Script du TP 6</td>
+<td>Trie les arrivées, calcule gaps, jitter et retards</td>
+<td><code>paquets=10</code>, <code>gap_max_us=70</code>, <code>sequences_manquantes=[(1007, 1007)]</code></td>
+<td>Confondre jitter réseau et attente applicative dans la même mesure</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Croise gap de séquence et retards</td>
+<td><code>diagnostic=gap de sequence</code></td>
+<td>Un gap de capture peut venir de la capture elle-même : vérifiez ses drops</td>
+</tr>
+</tbody>
+</table></div>
+<p>En diagnostic réel, commencez par les compteurs (peu coûteux), puis capturez sur un seuil et sur une fenêtre courte. Pour chaque anomalie, notez la source du timestamp et l'endroit exact où il est pris. Un <code>gap</code> de séquence prouve une perte dans le flux observé, pas nécessairement dans le réseau : il peut venir de la capture, d'un filtre ou d'un buffer applicatif.</p>
 <h3 id="depannage_5">Dépannage</h3>
 <ul>
 <li><strong>Capture vide</strong> : filtre trop restrictif, interface incorrecte ou trafic sur un autre namespace.</li>
@@ -2287,6 +3118,110 @@ Diagnostiquez du <strong>symptôme vers la mesure</strong> : compteurs, queues, 
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Atelier associé</strong> : conception.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_6">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 6, bases de routage/commutation, savoir ce qu'est une adresse IP, un port, un VLAN et un flux TCP/UDP ; multicast, BGP et VXLAN sont définis ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chemin critique</td>
+<td>Suite d'étapes qu'un tick ou un ordre doit traverser pour produire l'effet attendu</td>
+<td>Chaque saut, file ou chiffrement s'additionne au budget de latence</td>
+</tr>
+<tr>
+<td>Saut / hop</td>
+<td>Passage par un composant supplémentaire (switch, proxy, firewall, sidecar)</td>
+<td>Ajoute latence, jitter, point de panne et surface d'attaque</td>
+</tr>
+<tr>
+<td>Colocation</td>
+<td>Hébergement physique près de l'exchange ou du lieu d'exécution</td>
+<td>Réduit la propagation ; impose baie, énergie, froid et accès</td>
+</tr>
+<tr>
+<td>Cloud / bare metal</td>
+<td>Infrastructure virtualisée partagée / serveur dédié maîtrisé</td>
+<td>Le cloud apporte élasticité mais variabilité et overlay ; le bare metal donne le contrôle</td>
+</tr>
+<tr>
+<td>Overlay / VXLAN</td>
+<td>Encapsulation L2 dans UDP/IP, port 4789, environ 50 octets d'overhead</td>
+<td>Ajoute de l'encapsulation/décapsulation et un MTU à gérer ; peu adapté au chemin le plus critique</td>
+</tr>
+<tr>
+<td>BGP</td>
+<td>Protocole d'échange de routes entre systèmes autonomes</td>
+<td>Utilisé pour anycast/redondance WAN ; la convergence se compte en ms à s, pas en µs</td>
+</tr>
+<tr>
+<td>ASM / SSM (multicast)</td>
+<td>Arbre multicast partagé / abonnement à une source précise</td>
+<td>Le market data multicast exige adhésion, gestion des gaps et filtrage</td>
+</tr>
+<tr>
+<td>IGMP / PIM</td>
+<td>Signal d'adhésion d'un hôte / protocoles de construction d'arbre multicast</td>
+<td>Un mauvais PIM ou IGMP crée des pertes ou des flux inutiles</td>
+</tr>
+<tr>
+<td>Bonding LACP</td>
+<td>Agrégation de liens avec répartition par hash</td>
+<td>Un hash inadapté envoie tout un flux sur un lien saturé</td>
+</tr>
+<tr>
+<td>Actif/passif, actif/actif</td>
+<td>Secours qui ne traite rien / deux chemins qui traitent en parallèle</td>
+<td>Détermine le temps de bascule et l'état des sessions TCP/FIX</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptable</td>
+<td>Cadre le choix de redondance, de réplication et de stockage</td>
+</tr>
+<tr>
+<td>Domaine de panne</td>
+<td>Ensemble de composants qui peuvent tomber ensemble</td>
+<td>Deux liens qui partagent le même switch ne sont pas deux domaines</td>
+</tr>
+<tr>
+<td>SLA / SLO</td>
+<td>Engagement contractuel / objectif interne mesurable</td>
+<td>Un budget de latence n'a de sens que rattaché à un SLO mesuré</td>
+</tr>
+<tr>
+<td>Frontière de confiance</td>
+<td>Coupe entre zones de niveaux de sécurité différents</td>
+<td>Le chemin critique doit traverser le moins de frontières possible, mais les traverser proprement</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>VXLAN et BGP en clair</strong> : VXLAN encapsule une trame Ethernet dans un paquet UDP/IP pour étendre un réseau L2 sur un underlay L3. Pratique pour le cloud et la segmentation, il ajoute un en-tête (environ 50 octets, donc un MTU à ajuster), un point d'encapsulation/décapsulation et de la variabilité : sur un chemin de trading ultra-critique, on préfère souvent un underlay L3 explicite ou un réseau dédié. BGP, lui, échange des routes entre AS ; il sert à la redondance et à l'anycast, mais sa convergence n'est pas instantanée et doit être testée en cas de panne de lien ou de session.</p>
+<h3 id="schema-traversee-complete-et-domaines-de-panne">Schéma : traversée complète et domaines de panne</h3>
+<pre><code class="language-text">exchange
+  |  lien physique / cross-connect           [domaine A]
+  v
+switch A (cut-through) ══ switch B (secours)  [domaine B distinct]
+  |  VLAN/underlay dédié (pas d'overlay ici)
+  v
+NIC A / NIC B -&gt; ring -&gt; cœur isolé -&gt; app
+  |                                      |
+  |                                      +-&gt; risk gateway -&gt; sortie ordre
+  v
+capture/PTP &lt;-- plan de management séparé (kernel, firewall, logs)
+
+chaque boîte = latence de séjour + file + point de panne + frontière de confiance
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Une architecture se juge sur son pire chemin et ses domaines de panne : deux alimentations, deux switches, deux NIC, deux chemins de temps, deux liens, mais surtout des chemins réellement indépendants. Le plan de management, les logs et les sauvegardes ne passent pas par le chemin critique. Les bascules sont testées à froid puis à chaud, avec un objectif de perte de session borné et une mesure du temps de convergence.</p>
+<p><strong>Erreur de débutant</strong> — Additionner des redondances qui partagent le même switch, le même rack ou le même PTP, ou mettre un proxy/overlay « pour la sécurité » sur le chemin le plus sensible sans mesurer son coût. Un basculement non testé est une hypothèse, pas une garantie.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi le chemin le plus court n'est pas toujours le meilleur si la sécurité ou le contrôle exigent un saut, où placer chaque composant (switch, NIC, bypass, risk gateway), et comment VXLAN/BGP/multicast/bonding changent le MTU, la convergence, la perte et l'observabilité. Sachez aussi justifier colocation vs cloud et actif/passif vs actif/actif avec RTO/RPO et budget de latence.</p>
+</blockquote>
 <p>Une architecture de trading à faible latence se conçoit <strong>de bout en bout</strong>, pas composant par composant. Le chemin critique relie l'exchange, le réseau, la NIC, le kernel/bypass, l'application, la risk gateway, l'ordre de sortie et l'accusé. Chaque ajout (firewall, proxy, load balancer, sidecar, encryption) ajoute des sauts, des files et des points de panne. La question n'est pas « quel est le composant le plus rapide ? » mais « quel est le chemin le plus court et le plus déterministe qui satisfait les exigences de sécurité et de contrôle ? ».</p>
 <p>La <strong>colocation</strong> place les serveurs près de l'exchange pour réduire la propagation ; elle impose des contraintes de baie, d'alimentation, de refroidissement, de câblage et d'accès. Le <strong>cloud</strong> offre l'élasticité mais ajoute de la virtualisation, du réseau overlay et une variabilité de performance souvent incompatible avec les budgets les plus stricts. Une architecture hybride est fréquente : recherche/backtest dans le cloud, exécution colocalisée sur bare metal.</p>
 <p>Le <strong>multicast</strong> est courant pour le market data : un émetteur, plusieurs abonnés, un arbre de distribution. Il faut gérer l'adhésion (IGMP/PIM), la perte, les gaps de séquence, la récupération (snapshot, replay), le filtrage et la sécurité. Le <strong>unicast</strong> simplifie la sécurité et le contrôle de flux mais multiplie les flux et la charge. Le choix dépend de la venue, du nombre de consommateurs et du besoin de scalabilité.</p>
@@ -2623,6 +3558,68 @@ for finding in findings:
 <p>Les pièges de convergence à vérifier avant de considérer la redondance comme acquise : le hash de bonding envoie un flux sur un seul lien ; ARP ou ND non mis à jour laisse le trafic partir sur l'ancien chemin ; une session FIX survit au niveau TCP mais reste bloquée faute de réponse applicative ; une route de secours existe mais pointe vers un composant saturé ; le standby n'a pas la même version de configuration ou le même état de session ; le grandmaster PTP de secours n'est pas verrouillé à la bonne phase. Testez aussi le retour à la normale, car une bascule réussie suivie d'un retour raté reste un incident.</p>
 <h3 id="injections-de-defaillance-et-metriques-de-validation">Injections de défaillance et métriques de validation</h3>
 <p>Avant la production, simulez au moins : coupure d'un lien, coupure d'un switch, arrêt d'une NIC, redémarrage d'un pilote, perte du grandmaster PTP, saturation d'une file, perte de 0,1 % des paquets multicast, et arrêt du collecteur de journaux. Pour chaque scénario, notez le temps de détection, le temps de bascule, la perte de messages, la latence p99 après bascule, l'état des sessions et le temps de retour à la normale. Les injections doivent se faire sur une réplique de production ou en fenêtre de maintenance, avec un plan de rollback et un critère d'arrêt. Une architecture qui ne tolère pas l'arrêt du collecteur de métriques est fragile même si elle est rapide.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-7-et-des-arbitrages">Lecture pas à pas de l'atelier 7 et des arbitrages</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lecture de la topologie</td>
+<td>Chemin de bout en bout, nombre de sauts, zones et plan de management</td>
+<td>Schéma unique et à jour</td>
+<td>Une topologie dessinée à la main oublie les chemins de secours réels</td>
+</tr>
+<tr>
+<td>Audit NUMA / IRQ</td>
+<td>NIC, queues et cœurs chauds sur le même nœud, IRQ réparties</td>
+<td>Pas de constat NUMA/IRQ critique</td>
+<td>Un contrôle vert ne prouve pas la tenue sous charge</td>
+</tr>
+<tr>
+<td>Redondance</td>
+<td>Liens, switches, NIC, alimentations et PTP dans des domaines distincts</td>
+<td>Constats sur les domaines partagés</td>
+<td>Deux composants redondants sur le même switch = un seul domaine</td>
+</tr>
+<tr>
+<td>Horloge</td>
+<td>GM, switches PTP, holdover et supervision de dérive</td>
+<td>Chemin de temps redondant</td>
+<td>Une redondance PTP qui partage le même GM n'en est pas une</td>
+</tr>
+<tr>
+<td>Capture / observabilité</td>
+<td>Points de mesure, coût et accès aux captures</td>
+<td>Capture déclenchable sans saturer le critique</td>
+<td>Capturer tout en permanence sur le chemin critique</td>
+</tr>
+<tr>
+<td>Firewall / overlay</td>
+<td>Sauts ajoutés, VXLAN, MTU, règles traversant le chemin</td>
+<td>Chaque saut justifié par un besoin de sécurité/contrôle</td>
+<td>Ajouter un proxy ou un overlay « par principe » sans mesurer</td>
+</tr>
+<tr>
+<td>Buffer / BDP</td>
+<td>Adéquation buffers, RTT et débit</td>
+<td>BDP cohérent avec le lien</td>
+<td>Surdimensionner le buffer masque la perte et ajoute de la file</td>
+</tr>
+<tr>
+<td>Priorisation</td>
+<td>Classement par budget de latence et risque</td>
+<td><code>constats=7</code>, <code>bdp_bytes=100000</code>, puis actions ordonnées</td>
+<td>Traiter tous les constats au même niveau sans chiffrer l'impact</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'atelier 7 ne consiste pas à cocher une checklist : chaque constat doit être relié à un scénario de panne (perte de NIC, de switch, de PTP, de capture, d'un flux multicast) et à un temps de détection/rétablissement. Pour VXLAN et BGP, demandez toujours : où se trouve l'encapsulation, quel est le MTU effectif, et combien de temps prend la convergence en cas de panne ? Si la réponse n'est pas dans le dossier, le constat est ouvert.</p>
 <h3 id="depannage_6">Dépannage</h3>
 <ul>
 <li><strong>Basculement qui perd les sessions</strong> : vérifiez le mode de bonding, le hash, les timeouts TCP et l'état des sessions FIX.</li>
@@ -2658,6 +3655,107 @@ Une architecture faible latence est un <strong>chemin court, déterministe et ob
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 7, bases sécurité Linux · <strong>Atelier associé</strong> : durcissement.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_7">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèle de menace</td>
+<td>Inventaire des actifs, attaquants, accès et scénarios redoutés</td>
+<td>Sans lui, on durcit au hasard et on oublie l'insider ou la baie</td>
+</tr>
+<tr>
+<td>Actif / surface d'attaque</td>
+<td>Ce qu'on protège / tous les points d'entrée exploitables</td>
+<td>Un port de management oublié annule le durcissement du chemin critique</td>
+</tr>
+<tr>
+<td>Frontière de confiance</td>
+<td>Séparation entre zones de niveaux de sécurité différents</td>
+<td>Détermine où authentifier, journaliser et filtrer</td>
+</tr>
+<tr>
+<td>Moindre privilège</td>
+<td>Chaque processus n'a que les droits strictement nécessaires</td>
+<td>Un service compromis ne doit pas devenir root sur tout l'hôte</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>Droits Linux granulaires (au lieu d'être root)</td>
+<td>Permet d'ouvrir un port ou une NIC sans donner tous les pouvoirs</td>
+</tr>
+<tr>
+<td>seccomp</td>
+<td>Filtre des appels système autorisés</td>
+<td>Réduit la surface d'exploitation du kernel par l'application</td>
+</tr>
+<tr>
+<td>AppArmor / SELinux</td>
+<td>Contrôle d'accès obligatoire par profil</td>
+<td>Limite ce qu'un processus peut lire/écrire même s'il est compromis</td>
+</tr>
+<tr>
+<td>Namespaces / cgroups</td>
+<td>Isolation des vues système (réseau, PID) / limites CPU et mémoire</td>
+<td>Sépare les environnements et empêche un processus d'écraser le chemin critique</td>
+</tr>
+<tr>
+<td>IOMMU / VFIO</td>
+<td>Traduction DMA et accès utilisateur contrôlé au périphérique</td>
+<td>Indispensable quand une application pilote la NIC en espace utilisateur</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>TLS où client et serveur présentent chacun un certificat</td>
+<td>Authentifie les sessions de trading et empêche l'usurpation d'un pair</td>
+</tr>
+<tr>
+<td>Coffre / rotation</td>
+<td>Stockage chiffré des secrets / changement périodique des clés</td>
+<td>Un secret en variable d'environnement ou dans une image est un incident</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Arrêt contrôlé et indépendant des ordres</td>
+<td>Limite la perte quand l'application ou le risque dysfonctionne</td>
+</tr>
+<tr>
+<td>SBOM / provenance</td>
+<td>Inventaire des composants et preuve de leur origine</td>
+<td>Un pilote, une dépendance ou une image non tracée est une zone d'ombre</td>
+</tr>
+<tr>
+<td>Fail-closed</td>
+<td>En cas de doute, refuser l'opération plutôt que l'autoriser</td>
+<td>Pour les ordres, le mode par défaut d'un contrôle de risque est le refus</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-zones-actifs-et-controles">Schéma : zones, actifs et contrôles</h3>
+<pre><code class="language-text">Internet / exchange
+   |  mTLS, filtres, rate limit
+   v
+zone DMZ (passerelles, market data)  --[firewall/VLAN]--&gt;  zone exécution (coeur critique)
+                                                             |- NIC/VF + IOMMU
+                                                             |- app non-root + seccomp + LSM
+                                                             |- risk gateway + kill switch
+                                                             +- journaux signés/chiffrés
+zone management (accès restreint, bastion, coffre de secrets)
+   ^
+   |  aucun accès direct depuis la zone exécution ; flux contrôlés et journalisés
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — La sécurité d'une salle de marché se prouve par le contrôle des accès physiques, la séparation des réseaux, des identités par session et des secrets tournants dans un coffre. Les journaux d'audit sont horodatés, intégrés en clair dans une source de temps commune et protégés contre la modification. Le kill switch et la procédure d'arrêt doivent fonctionner même si l'application principale ou le plan de management est indisponible.</p>
+<p><strong>Erreur de débutant</strong> — Lancer l'application en root avec accès à la NIC « parce que DPDK l'exige », stocker les mots de passe FIX en variable d'environnement, ou désactiver le pare-feu et l'IOMMU pour gagner quelques microsecondes sans compensation. Un bypass qui contourne les contrôles est une régression de sécurité, pas une optimisation.</p>
+<p><strong>À savoir expliquer</strong> — Comment construire un modèle de menace pour un flux tick-to-trade, pourquoi le moindre privilège et l'IOMMU restent nécessaires avec le bypass, comment mTLS et la rotation protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi quelles traces conserver pour enquêter après un incident sans exposer les secrets.</p>
+</blockquote>
 <p>La sécurité d'un système de trading ne se résume pas à un firewall. Le modèle de menace inclut l'accès physique à la baie, le vol de credentials, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Chaque actif a une valeur et chaque chemin a un coût. L'objectif est de réduire le risque <strong>sans créer un chemin critique plus lent ou plus fragile</strong>.</p>
 <p>L'<strong>isolation</strong> repose sur plusieurs couches : machines ou VMs dédiées, namespaces réseau, utilisateurs non privilégiés, capabilities minimales, seccomp/AppArmor/SELinux, IOMMU pour le VFIO, réseaux et VLAN dédiés, ACL, mTLS. Le kernel bypass ne doit pas contourner ces contrôles : une application DPDK qui accède à la NIC en root et ignore le firewall est un risque majeur. Documentez les exceptions et compensez par une isolation réseau et un contrôle d'accès strict.</p>
 <p>Les <strong>sessions</strong> FIX/TCP doivent être authentifiées, chiffrées si le réseau n'est pas physiquement dédié, et protégées contre le rejeu. Utilisez des identifiants par session, des secrets stockés dans un coffre (Vault, KMS, secret manager), une rotation, et des journaux d'audit. Ne mettez jamais de credentials dans un dépôt, une image ou une variable d'environnement lisible par tous. Les logs peuvent contenir des ordres et des données sensibles : chiffrez, contrôlez l'accès, fixez la rétention.</p>
@@ -3089,6 +4187,68 @@ reduction_pct=71.7 constats_haut=4
 <p>Le chiffre <code>residuel_estime=27.7</code> n'est pas une mesure de sécurité : il sert à comparer des scénarios et à justifier l'ordre des travaux. Un constat « haute » ne doit pas être accepté sans compensation documentée et date de réexamen. Le kill switch, en particulier, doit être testé avec des ordres simulés, des limites bloquantes et une observation du délai entre déclenchement, arrêt effectif et confirmation ; un kill switch qui dépend de la même application défaillante n'en est pas un.</p>
 <h3 id="verification-apres-durcissement">Vérification après durcissement</h3>
 <p>Après chaque vague, rejouez le TP de latence et le test de charge : vérifiez que le p99 n'a pas dérivé, que les drops sont restés nuls, que le timestamping fonctionne, que les sessions se rétablissent et que les journaux arrivent. Contrôlez aussi que les contrôles sont réellement actifs : <code>getpcaps</code> sur le processus, <code>systemd-analyze security</code>, lecture des politiques seccomp/AppArmor, <code>ls</code> des secrets absents de l'environnement (<code>/proc/&lt;pid&gt;/environ</code>), test de connexion interdite entre zones, vérification de l'IOMMU et des groupes VFIO. Conservez les preuves avec la version du binaire et de la configuration.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-8">Lecture pas à pas de l'atelier 8</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identité et privilèges</td>
+<td>Utilisateur du service, capabilities, accès root</td>
+<td>Constat si root ou capabilities excessives</td>
+<td>Un service « non-root » qui peut <code>sudo</code> ou ouvrir <code>/dev/mem</code> reste privilégié</td>
+</tr>
+<tr>
+<td>Isolation kernel</td>
+<td>Namespaces, seccomp, LSM, cgroups</td>
+<td>Profils actifs et limites cohérentes</td>
+<td>Vérifier la configuration déclarée sans vérifier le processus réellement lancé</td>
+</tr>
+<tr>
+<td>IOMMU / VFIO</td>
+<td>Groupes IOMMU, accès périphérique, DMA</td>
+<td>IOMMU actif et liaison correcte</td>
+<td>Désactiver IOMMU pour gagner quelques µs sans mesure ni compensation</td>
+</tr>
+<tr>
+<td>Réseau et frontières</td>
+<td>VLAN, ACL, ports de management, plan séparé</td>
+<td>Aucun management exposé sur le réseau critique</td>
+<td>Un firewall sur le management ne protège pas le bypass s'il contourne la pile kernel</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Emplacement, chiffrement, rotation, accès</td>
+<td>Secrets dans un coffre, durée de vie bornée</td>
+<td>Secrets dans l'image, le dépôt, l'environnement lisible ou les logs</td>
+</tr>
+<tr>
+<td>Sessions et journaux</td>
+<td>mTLS, identité par session, audit, rétention</td>
+<td>Traçabilité et accès restreint</td>
+<td>Journaliser la charge utile des ordres sans chiffrement</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Indépendance, test réel, procédure</td>
+<td>Arrêt contrôlé même si l'app principale est HS</td>
+<td>Kill switch qui dépend du même processus ou des mêmes credentials</td>
+</tr>
+<tr>
+<td>Script d'audit</td>
+<td>Agrège et trie les constats</td>
+<td><code>sept constats</code>, dont root, IOMMU, secrets et kill switch en haute</td>
+<td>Le script est un point de départ, pas une certification</td>
+</tr>
+</tbody>
+</table></div>
+<p>Après l'atelier, transformez chaque constat en action : responsable, échéance, test de vérification et impact sur le budget de latence. Un durcissement qui ajoute un saut doit être mesuré ; un contrôle qui ne peut pas être testé en panne ne peut pas être considéré comme acquis.</p>
 <h3 id="depannage_7">Dépannage</h3>
 <ul>
 <li><strong>Application qui ne démarre plus après durcissement</strong> : vérifiez les capabilities, les chemins autorisés par seccomp/AppArmor et les accès réseau.</li>
@@ -3124,6 +4284,105 @@ La sécurité à faible latence est une <strong>isolation par couches</strong> a
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 8 · <strong>TP associé</strong> : TP 6.</p>
 <h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_8">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 8, savoir calculer une moyenne, un percentile et un ratio ; les notions de file d'attente et de charge sont introduites ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Charge ouverte</td>
+<td>Le générateur envoie à cadence imposée même si le système ralentit</td>
+<td>Révèle la vraie latence de queue sous le débit cible</td>
+</tr>
+<tr>
+<td>Charge fermée</td>
+<td>Chaque client attend sa réponse avant d'envoyer la suivante</td>
+<td>Sous-estime la latence quand le système sature, car le débit chute</td>
+</tr>
+<tr>
+<td>Warmup</td>
+<td>Période de montée en charge avant de mesurer</td>
+<td>JIT, caches, connexions et tables se stabilisent ; sinon le début fausse les stats</td>
+</tr>
+<tr>
+<td>Soak / durée</td>
+<td>Maintien de la charge pendant minutes ou heures</td>
+<td>Révèle fuites, dérives, saturation de rings ou de disque</td>
+</tr>
+<tr>
+<td>Run-to-run</td>
+<td>Écart entre plusieurs exécutions identiques</td>
+<td>Un gain de 5 µs est du bruit si la variance entre runs est de 20 µs</td>
+</tr>
+<tr>
+<td>Queue / rho (ρ)</td>
+<td>Utilisation moyenne du serveur (<code>λ × service</code>)</td>
+<td>À ρ proche de 1, l'attente explose de façon non linéaire</td>
+</tr>
+<tr>
+<td>M/M/1</td>
+<td>Modèle file d'attente simple pour estimer l'ordre de grandeur</td>
+<td>Donne une intuition de la marge, pas une preuve sur votre trafic</td>
+</tr>
+<tr>
+<td>Coordinated omission</td>
+<td>Oublier les requêtes qui auraient dû partir pendant une pause</td>
+<td>Fausse le p99 en supprimant précisément les pires latences</td>
+</tr>
+<tr>
+<td>Histogramme / HdrHistogram</td>
+<td>Distribution compressée avec percentiles précis</td>
+<td>Une moyenne cache la queue ; le p99/p999 décide du risque</td>
+</tr>
+<tr>
+<td>Saturation</td>
+<td>Le système n'arrive plus à absorber la charge</td>
+<td>Le comportement doit être connu avant la panne : rejet contrôlé, pas effondrement</td>
+</tr>
+<tr>
+<td>Point de rupture</td>
+<td>Charge où la latence ou les erreurs deviennent inacceptables</td>
+<td>Sert à fixer une limite d'exploitation et des alertes</td>
+</tr>
+<tr>
+<td>Capacité sûre</td>
+<td>Charge maximale respectant le budget avec une marge</td>
+<td>C'est la valeur à publier et à réserver, pas le maximum mesuré</td>
+</tr>
+<tr>
+<td>Marge</td>
+<td>Écart entre charge normale, capacité sûre et point de rupture</td>
+<td>Absorbe pics, pertes de redondance et dérives de trafic</td>
+</tr>
+<tr>
+<td>CI / intervalle de confiance</td>
+<td>Fourchette d'incertitude sur une mesure</td>
+<td>Évite de conclure sur une différence non significative</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-charge-ouverte-charge-fermee-et-coordinated-omission">Schéma : charge ouverte, charge fermée et coordinated omission</h3>
+<pre><code class="language-text">charge ouverte :  émissions planifiées t=0, 1, 2, 3 ms  (même si t=1 ms répond à 5 ms)
+                  latence = réponse - émission planifiée  &lt;-- inclut l'attente
+
+charge fermée :   t=0 -&gt; requête -&gt; réponse à 5 ms -&gt; requête suivante à 5 ms
+                  le débit baisse quand la latence monte : biais optimiste
+
+coordinated omission : pause de 100 ms
+   planifié : | | | | | | | | ... (requêtes non envoyées)
+   mesuré   : |               |   &lt;- on ne compte que la requête réellement partie
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un chiffre de capacité n'est publiable qu'avec son protocole : charge ouverte, mélange de messages, durée, warmup, version du code/kernel/firmware, topologie, ressources et intervalle de confiance. On réserve une marge pour absorber une panne de redondance ou un pic de volatilité, et on teste la saturation pour vérifier que les rejets sont propres et tracés.</p>
+<p><strong>Erreur de débutant</strong> — Faire tourner un générateur en boucle fermée, mesurer 30 secondes sans warmup, ne regarder que la moyenne, ou comparer deux runs sans contrôle de variance. Le générateur peut lui-même être le goulot d'étranglement : mesurez son CPU et ses drops.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi la charge ouverte est nécessaire pour mesurer la latence sous débit imposé, comment le coordinated omission déforme le p99, pourquoi le point de rupture n'est pas la capacité sûre, et comment une marge se justifie par le risque et les incidents. Sachez dire ce que ρ représente et pourquoi l'attente diverge quand ρ approche 1.</p>
+</blockquote>
 <p>Un benchmark de latence répond à une question précise : « à quelle charge, avec quel trafic, sur quelle topologie, quel p99 et quel taux d'erreur ? ». Sans ces paramètres, un chiffre est un slogan. La <strong>charge ouverte</strong> envoie des requêtes à un rythme indépendant du temps de réponse ; la <strong>charge fermée</strong> attend la réponse avant d'envoyer la suivante. La charge fermée sous-estime la latence quand le système ralentit, car elle réduit naturellement le débit. Utilisez une charge ouverte pour mesurer la latence sous débit imposé.</p>
 <p>Le <strong>coordinated omission</strong> est le biais qui consiste à ne pas mesurer les requêtes qui auraient dû être envoyées pendant une pause. Si le générateur attend, il rate les pires latences. Corrigez avec des timestamps d'émission planifiés et un histogramme qui inclut l'attente. Les benchmarks doivent aussi inclure le <strong>warmup</strong> (JIT, caches, connexions), une <strong>durée suffisante</strong> (minutes à heures), des <strong>périodes de repos</strong>, et une mesure des ressources (CPU, mémoire, réseau, drops).</p>
 <p>La <strong>capacité sûre</strong> est la charge maximale qui respecte le budget de latence et le taux d'erreur avec une marge. Le <strong>point de rupture</strong> est la charge où la queue explose ou les erreurs deviennent inacceptables. Entre les deux, il y a une zone de risque. Définissez des seuils d'alerte sur le p99, le taux d'erreur, la profondeur de file et les drops, et testez le comportement en <strong>saturation</strong> : le système doit échouer proprement, pas s'effondrer silencieusement.</p>
@@ -3375,6 +4634,68 @@ n=10 raw_p99_us=500 corrected_p99_us=100000 corrected_max_us=100000
 <li><strong>Restaurer et conclure</strong> : revenir à la configuration nominale, vérifier la baseline, consigner les courbes, la capacité sûre retenue, la marge et les limites.</li>
 </ol>
 <p>Le critère d'arrêt doit être <strong>automatique</strong> ou déclenché par un opérateur désigné, pas laissé à l'appréciation en temps réel. Un test de saturation qui se termine par un effondrement non maîtrisé n'est pas un test réussi : c'est un incident. Le bon résultat est une courbe de dégradation connue, avec un point de rupture identifié et un comportement prévisible avant et après.</p>
+<h3 id="lecture-pas-a-pas-du-tp-6-et-du-protocole-de-benchmark">Lecture pas à pas du TP 6 et du protocole de benchmark</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lambda</code> et <code>mu</code></td>
+<td>Convertit la charge et le temps de service en événements par seconde</td>
+<td>Débit cible et capacité de service cohérents</td>
+<td>Mélanger µs et s, ou oublier que <code>mu</code> dépend de la charge</td>
+</tr>
+<tr>
+<td><code>rho = lambda / mu</code></td>
+<td>Calcule le taux d'utilisation</td>
+<td><code>rho=0.50</code> à <code>0.95</code> dans le jeu fourni</td>
+<td>Un ρ proche de 1 n'est pas tenable sans file et sans perte</td>
+</tr>
+<tr>
+<td><code>Wq</code> / p99</td>
+<td>Estime l'attente de queue et son percentile</td>
+<td>p99 de <code>46.9 µs</code> à <code>546.5 µs</code> selon ρ</td>
+<td>Le modèle M/M/1 suppose des arrivées et services exponentielles</td>
+</tr>
+<tr>
+<td>Seuil / verdict</td>
+<td>Compare au budget</td>
+<td><code>OK</code> jusqu'à <code>0.80</code>, <code>DEPASSEMENT</code> à <code>0.90</code> et <code>0.95</code></td>
+<td>Le verdict du modèle ne remplace pas une mesure sur le trafic réel</td>
+</tr>
+<tr>
+<td>Warmup</td>
+<td>Monte en charge avant de collecter</td>
+<td>Caches/JIT stabilisés, pas de biais de démarrage</td>
+<td>Commencer à mesurer dès la première requête</td>
+</tr>
+<tr>
+<td>Charge ouverte</td>
+<td>Émet selon un calendrier planifié</td>
+<td>Latence calculée depuis l'heure d'émission prévue</td>
+<td>Générer la requête suivante après la réponse (boucle fermée)</td>
+</tr>
+<tr>
+<td>Collecte des ressources</td>
+<td>CPU, mémoire, drops NIC, files, erreurs</td>
+<td>Le générateur n'est pas le goulot d'étranglement</td>
+<td>Oublier de mesurer le générateur lui-même</td>
+</tr>
+<tr>
+<td>Répétition / CI</td>
+<td>Plusieurs runs avec variance et intervalle de confiance</td>
+<td>Décision robuste au bruit</td>
+<td>Conclure sur un seul run ou sur une différence de 5 µs sans variance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour le TP 6, retrouvez le point de rupture en augmentant ρ puis en vérifiant que la tendance du modèle est confirmée par une mesure réelle. La capacité sûre se choisit avec une marge : si <code>rho=0.80</code> est <code>OK</code> dans le modèle, votre limite d'exploitation doit encore tenir compte d'un pic de volatilité, d'une perte de redondance et de la variance entre runs. Documentez le protocole complet avec chaque résultat.</p>
 <h3 id="depannage_8">Dépannage</h3>
 <ul>
 <li><strong>Résultats instables</strong> : warmup insuffisant, charge non contrôlée, bruit système, voisinage, ou durée trop courte.</li>
@@ -3410,6 +4731,106 @@ Un benchmark est une <strong>expérience contrôlée</strong>, pas une capture d
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : projet final.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire_9">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 9, savoir rédiger une procédure vérifiable et lire un tableau de bord ; les notions d'exploitation et d'incident sont définies ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Document versionné décrivant chemin critique, flux, budgets, dépendances et modes de panne</td>
+<td>Permet de challenger et de maintenir le système sans dépendre d'une personne</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td>Courte décision d'architecture avec contexte, options, choix et conséquences</td>
+<td>Garde la trace des arbitrages (bypass, colocation, PTP) et de leur date</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Procédure exploitable : prérequis, démarrage, diagnostic, bascule, rollback, escalade</td>
+<td>Transforme la connaissance en geste exécutable sous stress</td>
+</tr>
+<tr>
+<td>SLI / SLO / SLA</td>
+<td>Indicateur mesuré / objectif interne / engagement externe</td>
+<td>Un budget de latence sans SLI mesuré est une opinion</td>
+</tr>
+<tr>
+<td>Budget d'erreur</td>
+<td>Part d'indisponibilité ou de dépassement tolérée sur une période</td>
+<td>Arbitre la vitesse de changement et déclenche les gels de déploiement</td>
+</tr>
+<tr>
+<td>Burn rate</td>
+<td>Vitesse de consommation du budget d'erreur</td>
+<td>Alerte avant que le SLO soit durablement violé</td>
+</tr>
+<tr>
+<td>Sévérité / incident commander</td>
+<td>Niveau d'impact / personne qui coordonne la réponse</td>
+<td>Évite la panique et les actions contradictoires en salle de marché</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptée</td>
+<td>Fixe les attentes vis-à-vis de la redondance et des sauvegardes</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Revenir à l'état précédent / corriger en avançant</td>
+<td>Le rollback doit être testé ; le roll-forward suppose une migration maîtrisée</td>
+</tr>
+<tr>
+<td>Canary / shadow</td>
+<td>Déployer sur une petite fraction / recevoir le trafic sans agir</td>
+<td>Réduit le risque de changement sans mettre tout le chemin critique en danger</td>
+</tr>
+<tr>
+<td>Cutover / go-no-go</td>
+<td>Moment de bascule vers la nouvelle version / revue formelle d'autorisation</td>
+<td>Point irréversible : exige preuves, critères et responsable nommé</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Analyse sans blâme des causes, de la détection et des actions</td>
+<td>Améliore le système ; doit produire des actions datées et vérifiables</td>
+</tr>
+<tr>
+<td>TCO</td>
+<td>Coût total : matériel, baie, énergie, licences, réseau, exploitation</td>
+<td>Un gain de 2 µs peut coûter très cher en exploitation et en complexité</td>
+</tr>
+<tr>
+<td>Preuve d'acceptation</td>
+<td>Mesure ou test reproductible qui autorise la mise en production</td>
+<td>Un projet sans preuve de rollback n'est pas prêt pour la production</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-preuves-mise-en-production-et-incident">Schéma : preuves, mise en production et incident</h3>
+<pre><code class="language-text">conception -&gt; preuves (p99, drops, PTP, bascule, sécurité, rollback)
+      |                         |
+      +-------&gt; revue go/no-go -+--&gt; cutover/canary --&gt; exploitation
+                                                       |
+                                             alerte SLO / burn rate
+                                                       |
+                                             incident -&gt; diagnostic
+                                             -&gt; bascule/rollback/kill switch
+                                                       |
+                                                post-mortem -&gt; actions
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le runbook est un artefact testé : on organise des exercices de panne (perte de PTP, de NIC, de switch, d'un flux multicast, d'un risque), on chronomètre la détection et la décision, et on met à jour les commandes et les contacts. En salle de marché, la communication vers le desk et la direction fait partie de l'incident ; chaque action est horodatée dans une chronologie commune.</p>
+<p><strong>Erreur de débutant</strong> — Écrire un runbook une fois et ne jamais le relire, ou valider un go-live sur un seul p99 sans test de rollback ni de bascule. Un script « vert » ne remplace ni une revue humaine, ni une preuve de restauration.</p>
+<p><strong>À savoir expliquer</strong> — Comment un SLI alimente un SLO, ce que signifie brûler son budget d'erreur, pourquoi on distingue rollback et roll-forward, et ce que contient un dossier de conception exploitable. Expliquez aussi le rôle de l'incident commander, du RTO/RPO et du post-mortem sans blâme.</p>
+</blockquote>
 <p>Un projet de réseau à faible latence ne se termine pas avec un benchmark. Il se termine avec un <strong>système exploitable</strong> : une architecture documentée, des métriques, des alertes, des procédures de basculement, un plan de capacité, une revue de sécurité et une preuve de rollback. Le runbook est le contrat opérationnel : il doit permettre à une personne de garde de comprendre l'état du système, de diagnostiquer un incident et de revenir à un état sain sans improviser.</p>
 <p>Le <strong>dossier de conception</strong> décrit le chemin critique, les flux, les composants, les budgets, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les adresses/ports, les VLAN, les sessions, les horloges, les files, les cœurs, la NUMA, les limites et les procédures. Il doit être versionné avec le code et mis à jour à chaque changement.</p>
 <p>Le <strong>runbook</strong> contient au minimum : prérequis et vérifications avant démarrage, ordre de démarrage, vérifications de santé, métriques et seuils, diagnostic par symptôme, procédure de basculement, procédure de rollback, contacts et escalade, et un journal des changements. Les commandes doivent être copiables et testées ; les chemins et noms d'interface doivent être paramétrés, pas codés en dur dans la tête de l'opérateur.</p>
@@ -3809,6 +5230,68 @@ budget_journalier_autorise=50,000 consomme_par_incident_pct=160.0
 <h3 id="simulation-dincident-et-criteres-de-sortie">Simulation d'incident et critères de sortie</h3>
 <p>Une validation de runbook se fait par <strong>simulation</strong> : un binôme joue l'incident, un autre observe sans aider. Scénarios recommandés : perte du grandmaster PTP, saturation d'un cœur par les IRQ, rafale de market data avec drops, perte de session FIX, basculement de switch, disque de capture plein, secret expiré, et compromission suspectée d'un hôte. Pour chaque scénario, mesurez le temps de détection, le temps de qualification, le temps d'action, le temps de retour à la normale et le nombre d'étapes non documentées ou ambiguës. Le critère de sortie n'est pas « l'incident est résolu » mais « l'opérateur a trouvé la procédure, l'a exécutée sans improvisation dangereuse, a vérifié le résultat et a mis à jour le runbook ».</p>
 <p>Après la simulation, mettez à jour les fiches de décision, les seuils, les commandes et les contacts. Consignez les écarts entre la procédure et la réalité : ce sont les meilleurs indicateurs de fragilité. Si un scénario échoue, ne déployez pas la fonctionnalité concernée sans plan de compensation testé. La simulation doit être répétée après tout changement majeur de topologie, de version ou d'organisation d'astreinte.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-10-et-des-decisions">Lecture pas à pas de l'atelier 10 et des décisions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / calcul</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revue des livrables</td>
+<td>Vérifie la présence du dossier, des budgets, du runbook, des preuves et de l'ADR</td>
+<td>Un dossier complet et versionné</td>
+<td>Un document sans date, sans propriétaire ou sans schéma à jour</td>
+</tr>
+<tr>
+<td>Script d'acceptation</td>
+<td>Évalue les huit preuves (latence, drops, PTP, bascule, rollback, sécurité...)</td>
+<td>Huit <code>OK</code> et <code>verdict=PRET</code> sur le jeu fourni</td>
+<td>Un script vert ne remplace pas une revue humaine ni une preuve réelle</td>
+</tr>
+<tr>
+<td><code>burn_rate</code></td>
+<td>Compare la consommation du budget d'erreur au rythme attendu</td>
+<td>Burn rate &gt; 1 : dégradation plus vite que prévu</td>
+<td>Calculer sur une fenêtre trop courte ou sans tenir compte de la saisonnalité</td>
+</tr>
+<tr>
+<td>Budget restant / décision</td>
+<td>Projette la fin de période et décide de geler ou poursuivre</td>
+<td>Décision argumentée et horodatée</td>
+<td>Décider sans responsable ni critère de reprise</td>
+</tr>
+<tr>
+<td>Simulation d'incident</td>
+<td>Déroule alerte, diagnostic, bascule/rollback, communication</td>
+<td>Chronologie, décision, temps de rétablissement</td>
+<td>Improviser un chemin ou un ordre de commandes non testé</td>
+</tr>
+<tr>
+<td>Calcul du rollback</td>
+<td>Vérifie que le retour arrière tient dans le RTO et sans perte inacceptable</td>
+<td>Procédure et durée mesurées</td>
+<td>Rollback jamais exécuté ou dépendant d'un composant déployé par la nouvelle version</td>
+</tr>
+<tr>
+<td>Critères de sortie</td>
+<td>Définit ce qui autorise l'arrêt de l'incident</td>
+<td>Métriques revenues dans le SLO, files stables, données réconciliées</td>
+<td>Déclarer la fin dès que la métrique remonte, sans vérifier les données</td>
+</tr>
+<tr>
+<td>Go/no-go</td>
+<td>Synthèse des preuves et des risques résiduels</td>
+<td>Décision tracée avec conditions</td>
+<td>Lancer sur pression commerciale sans preuve de rollback</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'atelier final doit produire un dossier relisible dans six mois : schéma, flux, hypothèses, métriques, seuils, procédures et résultats. Pour chaque décision, demandez « quelle preuve nous ferait changer d'avis ? ». Si la réponse manque, l'ADR n'est pas terminé.</p>
 <h3 id="depannage_9">Dépannage</h3>
 <ul>
 <li><strong>Runbook incomplet</strong> : simulez un incident avec une personne qui ne connaît pas le projet ; notez chaque blocage.</li>

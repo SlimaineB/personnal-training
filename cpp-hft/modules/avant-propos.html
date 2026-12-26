@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -562,12 +578,13 @@ body.drawer-open{overflow:hidden}
 <p><strong>Avertissement</strong>
 Les exemples réseau, mémoire, <code>mmap</code>, <code>mlock</code>, affinité CPU, ordonnancement temps réel, <code>io_uring</code>, AF_XDP, DPDK, options de compilation et déploiement modifient le comportement d'une machine. Testez-les dans un environnement de formation ou une machine dédiée. Ne désactivez jamais des protections de sécurité, ne copiez pas de code <code>unsafe</code> ou bas niveau sans comprendre ses invariants, et ne mettez jamais une clé de trading réelle dans un exercice. Les ordres de grandeur de latence et de débit dépendent du matériel, du noyau, du réseau et de la charge : mesurez votre propre baseline.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 45 heures de contenu structuré, TP inclus, plus 12 à 16 heures pour les préliminaires si vous débutez en C/C++, plus 2 heures d'examen blanc. <strong>Niveau</strong> : débutant à avancé. <strong>Prérequis</strong> : aucune connaissance préalable de C ou C++ si vous suivez les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite.</p>
+<p><strong>Durée</strong> : environ 45 heures de contenu structuré, TP inclus, plus 14 à 18 heures pour les préliminaires si vous débutez en C/C++ (chapitre de lecture du code et deux chapitres de bases), plus 2 heures d'examen blanc. <strong>Niveau</strong> : débutant à avancé. <strong>Prérequis</strong> : aucune connaissance préalable de C ou C++ si vous suivez le chapitre de lecture du code et les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite. Le chapitre <strong>Lire du code C/C++ — méthode et syntaxe</strong> est recommandé avant les bases ou en parallèle : il donne la grammaire de lecture et la méthode pour ne pas décrocher devant les exemples denses des modules 2 à 7.</p>
 <h2 id="comment-utiliser-ce-support">Comment utiliser ce support</h2>
 <ul>
-<li>Si vous débutez en C : lisez <strong>Les bases de C — premiers pas</strong>, compilez chaque exemple et faites les exercices avant le module 1.</li>
-<li>Si vous venez de C ou d'un autre langage : lisez <strong>Les bases de C++ — passage au C++ moderne</strong> en entier, puis relisez les pièges de propriété, d'exceptions et de move semantics.</li>
-<li>Si vous êtes déjà à l'aise avec C et C++ : parcourez les deux chapitres en diagonale, puis attaquez le module 1. Les modules 2 à 10 supposent que vous savez compiler, lire un message d'erreur et utiliser un débogueur.</li>
+<li>Si vous débutez en C ou C++ : lisez d'abord <strong>Lire du code C/C++ — méthode et syntaxe</strong> (ou parcourez-le en parallèle des bases) pour apprendre à décoder includes, types, pointeurs, références, classes, templates et messages d'erreur, puis suivez <strong>Les bases de C — premiers pas</strong> et <strong>Les bases de C++ — passage au C++ moderne</strong> en compilant chaque exemple avant le module 1.</li>
+<li>Si vous débutez en C : le chapitre de lecture du code sert de dictionnaire de syntaxe ; lisez <strong>Les bases de C — premiers pas</strong>, compilez chaque exemple et faites les exercices avant le module 1.</li>
+<li>Si vous venez de C ou d'un autre langage : lisez <strong>Lire du code C/C++ — méthode et syntaxe</strong> en diagonale pour le vocabulaire C++ et le débogage, puis <strong>Les bases de C++ — passage au C++ moderne</strong> en entier, et relisez les pièges de propriété, d'exceptions et de move semantics.</li>
+<li>Si vous êtes déjà à l'aise avec C et C++ : parcourez les trois chapitres préliminaires en diagonale, puis attaquez le module 1. Les modules 2 à 10 supposent que vous savez compiler, lire un message d'erreur, naviguer dans un débogueur et expliquer qui possède chaque ressource.</li>
 <li>Les TP sont progressifs : chacun produit un composant réutilisé dans le TP suivant et dans le projet final. Les corrigés sont en annexe E.</li>
 </ul>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
@@ -581,13 +598,18 @@ Les exemples réseau, mémoire, <code>mmap</code>, <code>mlock</code>, affinité
 </thead>
 <tbody>
 <tr>
+<td><strong>Préliminaire — Lire du code C/C++</strong></td>
+<td>Structure d'un programme, préprocesseur et includes, types et littéraux, déclarations/affectations, opérateurs et priorité, portée et durée de vie, fonctions et passages par valeur/pointeur/référence/const, tableaux et décroissance, structures/classes et opérateurs <code>.</code>, <code>-&gt;</code>, <code>::</code>, casts, <code>auto</code>, namespaces, templates, lambdas, itérateurs/STL, erreurs de compilation et d'édition de liens, méthode de lecture en 7 étapes, vérification au compilateur et au débogueur</td>
+<td>Lecture guidée d'exemples complets</td>
+</tr>
+<tr>
 <td><strong>Préliminaires C — Les bases de C</strong></td>
-<td>Compilation, types, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, allocation dynamique, fichiers, erreurs, pièges, exercices corrigés</td>
+<td>Compilation, types et représentation mémoire, littéraux et bitwise, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, alignement, pile/tas, compilation séparée et linkage, allocation dynamique, fichiers et appels système, erreurs, pièges, exercices corrigés</td>
 <td>Exercices guidés</td>
 </tr>
 <tr>
 <td><strong>Préliminaires C++ — passage au C++ moderne</strong></td>
-<td>Références, <code>const</code>, RAII, classes, constructeurs/destructeurs, smart pointers, STL, algorithmes, lambdas, move semantics, templates, exceptions, pièges, exercices corrigés</td>
+<td>Références, <code>const</code>, RAII, classes, constructeurs/destructeurs, smart pointers, STL, conteneurs, itérateurs, algorithmes, lambdas, move semantics, templates, exceptions, codes d'erreur, threads/atomics, pièges, exercices corrigés</td>
 <td>Exercices guidés</td>
 </tr>
 <tr>

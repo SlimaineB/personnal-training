@@ -551,6 +551,118 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 3-4 · <strong>TP associé</strong> : TP 9.</p>
 <h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 3 et 4, notions d'API, d'authentification/autorisation, de conteneurs et de sandbox, ainsi qu'une vue intuitive des LLM (contexte, prompt, génération) et de la recherche documentaire.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM</strong></td>
+<td>Modèle statistique générant du texte/tokens à partir d'un contexte</td>
+<td>Il ne distingue pas intrinsèquement instruction et donnée</td>
+</tr>
+<tr>
+<td><strong>Contexte / fenêtre</strong></td>
+<td>Texte et outils fournis au modèle pour une génération</td>
+<td>Tout ce qui entre dans le contexte peut influencer le plan</td>
+</tr>
+<tr>
+<td><strong>Prompt injection directe / indirecte</strong></td>
+<td>Instruction malveillante fournie par l'utilisateur / cachée dans un document, ticket, page ou résultat d'outil</td>
+<td>Les filtres d'entrée ne suffisent pas ; la menace vient aussi des données</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Récupération de documents puis injection dans le contexte du modèle</td>
+<td>Les ACL doivent être appliquées avant la récupération et au niveau document</td>
+</tr>
+<tr>
+<td><strong>Embedding / base vectorielle</strong></td>
+<td>Représentation numérique du texte / index de recherche sémantique</td>
+<td>Un index partagé sans filtres d'accès fait fuiter des documents</td>
+</tr>
+<tr>
+<td><strong>Outil / fonction / appel d'outil</strong></td>
+<td>Action exposée au modèle (recherche, base, API, shell, envoi de courriel)</td>
+<td>Chaque outil est une surface d'attaque : validez les arguments et les droits dans du code</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Protocole d'exposition d'outils et de ressources à des modèles/agents</td>
+<td>Un serveur MCP est un composant à authentifier, autoriser, journaliser et versionner</td>
+</tr>
+<tr>
+<td><strong>Agent</strong></td>
+<td>Système qui planifie, appelle des outils et itère vers un objectif</td>
+<td>Un agent est un nouvel utilisateur privilégié, avec mémoire, identité et effets</td>
+</tr>
+<tr>
+<td><strong>Moindre agence</strong></td>
+<td>N'exposer que les outils et actions strictement nécessaires, avec portée minimale</td>
+<td>Donner un shell ou un accès large « pour tester » annule les garde-fous</td>
+</tr>
+<tr>
+<td><strong>Approbation humaine (HITL)</strong></td>
+<td>Validation déterministe d'une action sensible avant exécution</td>
+<td>Une approbation systématique de tout crée de la fatigue ; réservez-la aux actions sensibles</td>
+</tr>
+<tr>
+<td><strong>Validation déterministe</strong></td>
+<td>Contrôle dans du code hors modèle : schéma, liste blanche, plafonds, permissions</td>
+<td>Ne jamais demander au modèle de « bien se comporter » comme seul contrôle</td>
+</tr>
+<tr>
+<td><strong>Bac à sable</strong></td>
+<td>Environnement isolé (réseau, fichiers, identité) pour l'exécution d'outils</td>
+<td>Un sandbox sans limites réseau persistantes reste une passerelle vers l'extérieur</td>
+</tr>
+<tr>
+<td><strong>Exfiltration / SSRF</strong></td>
+<td>Fuite de données via sortie / accès à des ressources internes via un outil</td>
+<td>Un outil de navigation ou de fetch peut atteindre métadonnées cloud et réseaux internes</td>
+</tr>
+<tr>
+<td><strong>Empoisonnement (données/modèle/outil)</strong></td>
+<td>Corruption de la base RAG, du modèle ou d'un outil pour orienter les réponses/actions</td>
+<td>La provenance et l'intégrité des données et modèles sont des contrôles de sécurité</td>
+</tr>
+<tr>
+<td><strong>AI-BOM</strong></td>
+<td>Inventaire des modèles, versions, données, prompts, outils, MCP et dépendances d'un système d'IA</td>
+<td>Sans inventaire, impossible de révoquer ou corriger en cas d'incident</td>
+</tr>
+<tr>
+<td><strong>Garde-fou (guardrail)</strong></td>
+<td>Filtre ou règle d'entrée/sortie (modération, PII, politique)</td>
+<td>Un garde-fou probabiliste ne remplace pas l'isolation et les autorisations</td>
+</tr>
+<tr>
+<td><strong>Red teaming IA</strong></td>
+<td>Tests adverses : injections, fuites, contournement d'outils, déni de service/coût</td>
+<td>Un test unique à la mise en service ne couvre pas les évolutions</td>
+</tr>
+<tr>
+<td><strong>Risques de coût / déni de service</strong></td>
+<td>Consommation illimitée de tokens, appels d'outils ou boucles d'agent</td>
+<td>Plafonds, quotas et budgets par identité sont des contrôles de sécurité</td>
+</tr>
+<tr>
+<td><strong>Référentiels IA</strong></td>
+<td>OWASP LLM/Agentic, NIST AI RMF, ISO/IEC 42001, AI Act</td>
+<td>Un référentiel ne remplace pas une analyse de risque et des preuves locales</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : le modèle est un stagiaire très convaincant mais qui ne distingue pas un ordre d'une note de service. Le RAG est sa bibliothèque : il ne doit lire que les dossiers auxquels l'utilisateur a droit. Les outils sont ses clés et son badge ; le code déterministe est le règlement qui limite ce qu'il peut ouvrir ; le bac à sable est un bureau sans accès au bâtiment ; l'approbation humaine est le superviseur pour les opérations irréversibles.</p>
+<p><strong>Lecture pas à pas d'une action d'agent</strong> : 1) qui est l'utilisateur et quelle est son autorisation ? 2) quelles données entrent dans le contexte et sont-elles de confiance ? 3) quel outil est appelé, avec quels arguments, et qui valide ? 4) quelles ressources l'outil peut-il atteindre (réseau, fichiers, API) ? 5) l'action est-elle réversible, journalisée et limitée ? 6) quelles données sortent et vers qui ? 7) comment tester un scénario d'injection et prouver le refus ?</p>
+</blockquote>
 <p>Il faut séparer deux problèmes : <strong>sécuriser les systèmes d'IA</strong> (modèles, RAG, agents, données, fournisseurs) et <strong>utiliser l'IA pour la sécurité</strong> (assistants de code, triage, revue, détection). Les deux convergent avec les <strong>agents</strong> et les serveurs <strong>MCP</strong>, qui lisent des données, appellent des outils et agissent : ils combinent les risques applicatifs, d'identité non humaine et de supply chain. Le modèle mental utile est celui de l'agent comme un <strong>nouvel utilisateur privilégié</strong> : il a un contexte, des outils, une mémoire, une identité et des sorties qui déclenchent des effets.</p>
 <p>La <strong>prompt injection</strong> est le risque emblématique : le modèle ne distingue pas matériellement une instruction d'une donnée, et un contenu externe (fichier, ticket, page web, résultat d'outil) peut détourner son plan. Les filtres d'entrée et les consignes système ne suffisent pas ; les contrôles efficaces sont architecturaux : <strong>moindre agence</strong>, validation des arguments dans du code déterministe, approbation humaine pour les actions sensibles, bac à sable, séparation des données et des outils, contrôle des sorties. Le <strong>RAG</strong> doit appliquer les ACL avant la récupération et ne jamais donner au modèle des données qu'un utilisateur ne peut pas voir.</p>
 <p>Les risques couvrent aussi l'empoisonnement des données, la fuite d'informations sensibles, la consommation illimitée, la supply chain des modèles et des MCP, et les questions de gouvernance (AI Act, ISO/IEC 42001, NIST AI RMF). Le module s'appuie sur l'OWASP Top 10 LLM et Agentic pour construire un dossier de sécurité d'agent : menaces, matrice d'outils, politique exécutable, AI-BOM et tests d'attaque.</p>

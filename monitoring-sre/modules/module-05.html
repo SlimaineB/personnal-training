@@ -525,6 +525,89 @@ body.drawer-open{overflow:hidden}
 <p>La clé de l'observabilité n'est pas d'accumuler les signaux, mais de les <strong>corréler</strong>. Un identifiant de trace dans une ligne de log, un <code>trace_id</code> dans une erreur, un exemplaire de trace attaché à une métrique d'histogramme, un profil lié à un span : ces liens transforment une enquête de plusieurs heures en quelques requêtes. La corrélation se prépare <strong>avant</strong> l'incident : choisissez les identifiants, propagez-les dans les appels, normalisez les noms de service et les niveaux, et documentez où trouver quoi.</p>
 <p>Le compromis central est <strong>fidélité contre coût</strong>. Conserver tous les logs de debug et toutes les traces pendant un an est rarement soutenable ; ne conserver que des moyennes agrégées rend le diagnostic impossible. La bonne approche est de combiner : rétention courte pour les données détaillées, rétention longue pour les agrégats et les événements importants, échantillonnage intelligent pour les traces (garder toutes les erreurs et les requêtes lentes), et redaction des données sensibles à la source.</p>
 <p>La corrélation se prépare comme un schéma d'identifiants : le serveur génère ou reçoit un <code>trace_id</code> à l'entrée, le propage dans chaque appel (en-tête <code>traceparent</code>), crée un <code>span_id</code> par opération, et journalise ces deux valeurs dans les logs structurés. Les métriques d'histogramme peuvent porter un <strong>exemplaire</strong> contenant un <code>trace_id</code> et un <code>span_id</code> échantillonnés, ce qui relie un pic de latence à une trace réelle. Cette chaîne n'est fiable que si chaque étage respecte le même format et si l'horloge est synchronisée (NTP) : une trace dont les spans ont des horodatages incohérents produit un chemin critique faux, et un <code>trace_id</code> présent dans les logs mais tronqué ou reformaté ne permet plus la jointure. Testez la corrélation de bout en bout en recette, pas seulement l'instrumentation de chaque service isolément.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 3, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un service et un appel réseau. Aucun backend Loki, Tempo ou Elastic n'est nécessaire : le TP analyse une trace fournie.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi il compte en exploitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Log structuré</strong></td>
+<td>Ligne JSON ou key=value avec champs stables et horodatage UTC</td>
+<td>Permet recherche, agrégation et corrélation fiables</td>
+</tr>
+<tr>
+<td><strong>Flux (stream) / label</strong></td>
+<td>Ensemble indexé de lignes partageant les mêmes labels dans Loki</td>
+<td>Un label à forte cardinalité crée un flux par identifiant et explose l'index</td>
+</tr>
+<tr>
+<td><strong>Index vs corps</strong></td>
+<td>Champs indexés pour trouver vite / texte recherché par filtre</td>
+<td>Mettez <code>trace_id</code> dans le corps, pas dans un label</td>
+</tr>
+<tr>
+<td><strong>Rétention / ILM</strong></td>
+<td>Durée de conservation et cycle de vie des index</td>
+<td>Détermine le coût et les obligations légales ou d'audit</td>
+</tr>
+<tr>
+<td><strong>Trace</strong></td>
+<td>Arbre de spans d'une même requête</td>
+<td>Montre le chemin complet à travers les services</td>
+</tr>
+<tr>
+<td><strong>Span</strong></td>
+<td>Une opération avec durée, statut, attributs et événements</td>
+<td>Un span sans attribut clé ou en erreur est souvent non instrumenté</td>
+</tr>
+<tr>
+<td><strong>Contexte de trace</strong></td>
+<td><code>trace_id</code>, <code>span_id</code>, <code>parent_span_id</code> propagés en en-têtes W3C</td>
+<td>Sans propagation, les spans ne forment pas un arbre</td>
+</tr>
+<tr>
+<td><strong>Chemin critique</strong></td>
+<td>Chaîne de spans qui détermine la durée totale</td>
+<td>Localise le goulot plus vite qu'une moyenne agrégée</td>
+</tr>
+<tr>
+<td><strong>Échantillonnage tête / queue</strong></td>
+<td>Décision au début / après avoir vu la trace complète</td>
+<td>Le queue permet de garder toutes les erreurs et traces lentes</td>
+</tr>
+<tr>
+<td><strong>Exemplar</strong></td>
+<td>Lien d'un bucket d'histogramme vers une trace échantillonnée</td>
+<td>Relie un pic de latence à une trace représentative</td>
+</tr>
+<tr>
+<td><strong>Profil / flame graph</strong></td>
+<td>Agrégat d'échantillons de piles d'appels</td>
+<td>Montre où le CPU ou la mémoire est réellement consommé</td>
+</tr>
+<tr>
+<td><strong>Symboles</strong></td>
+<td>Noms de fonctions associés aux adresses du binaire</td>
+<td>Sans symboles, un profil est difficile à exploiter</td>
+</tr>
+<tr>
+<td><strong>Événement</strong></td>
+<td>Déploiement, changement, expiration, bascule horodatée</td>
+<td>Transforme une courbe en chronologie d'incident</td>
+</tr>
+<tr>
+<td><strong>Redaction</strong></td>
+<td>Suppression ou masquage des secrets et données personnelles</td>
+<td>À faire dès le SDK, pas seulement dans le backend</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="51-logs-structure-retention-et-cout">5.1 Logs : structure, rétention et coût</h2>
 <p>Un log exploitable est <strong>structuré</strong> (JSON ou key=value), écrit sur stdout/stderr pour les applications conteneurisées, avec un horodatage UTC, un niveau, un service, un environnement, un identifiant de requête et, si possible, <code>trace_id</code> et <code>span_id</code>. Évitez les messages multi-lignes non structurés et les empilements d'exceptions concaténés : les parseurs et les recherches en souffrent. Utilisez des niveaux cohérents (<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>, <code>FATAL</code>) et ne journalisez pas de secrets, jetons, numéros de carte ou données personnelles inutiles.</p>
 <p>Pour Loki, les <strong>labels</strong> indexent les flux : ils doivent être peu cardinaux (<code>namespace</code>, <code>app</code>, <code>level</code>, <code>env</code>). Ne mettez jamais <code>trace_id</code>, <code>user_id</code>, <code>request_id</code> ou une URL complète dans les labels : cela crée un flux par identifiant et explose l'index. Ces valeurs restent dans le corps du log et se cherchent avec des filtres. Pour Elasticsearch/OpenSearch, le mapping, les index et la rétention par cycle de vie (ILM/ISM) déterminent le coût ; attention aux champs dynamiques non maîtrisés.</p>
@@ -545,9 +628,25 @@ body.drawer-open{overflow:hidden}
 <p>Politiques utiles : échantillonner les logs <code>DEBUG</code> par service et par période ; agréger les logs répétitifs (par exemple ne pas écrire une ligne par requête réussie si les métriques suffisent) ; appliquer une rétention courte (7 à 30 jours) pour le brut et archiver les logs d'audit selon les obligations légales ; chiffrer au repos et en transit ; restreindre l'accès par tenant ou par équipe. Mesurez le coût par GB ingéré et par service, car le log est souvent le poste le plus cher de la facture.</p>
 <p>Le pipeline de logs transforme des flux en données consultables : un agent (Fluent Bit, Vector, filelog OTel) lit stdout/stderr ou des fichiers, ajoute des métadonnées (namespace, pod, service), parse éventuellement JSON, filtre et redacte, met en tampon, puis expédie vers le backend. Pour Loki, le <strong>flux</strong> (stream) est défini par l'ensemble des labels indexés ; une ligne de log reste dans le corps, compressée dans des chunks, et une requête LogQL choisit d'abord les flux par leurs labels puis filtre les lignes. C'est pour cela qu'un label à forte cardinalité comme <code>user_id</code> ou <code>request_id</code> explose le nombre de flux et l'index, alors qu'une recherche dans le corps reste possible sans label. Les metadata structurées ou les champs extraits à la requête permettent de filtrer par identifiant sans payer l'indexation.</p>
 <p>Le dimensionnement se calcule facilement à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit <code>500 × 400 = 200 Ko/s</code>, soit environ 17,3 Go par jour avant compression ; avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur 14 jours. Diviser la verbosité par deux ou passer les logs de debug en échantillonnage réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du CPU au moment de la recherche, et un log multi-lignes non structuré oblige à des expressions coûteuses. Préférez un format JSON stable avec des clés courtes et un niveau normalisé, et testez le temps de réponse sur une plage de 24 heures avant de promettre que les logs seront utilisables en incident.</p>
+<blockquote>
+<p><strong>En production — hedge fund</strong> : séparez les logs d'audit (qui a consulté une position, modifié un ordre, exporté une donnée) des logs opérationnels. Les premiers exigent intégrité, accès restreint et rétention conforme ; les seconds peuvent être échantillonnés et purgés plus vite. Un identifiant client ou un ordre dans un label Loki coûte cher et expose une donnée sensible dans l'index.</p>
+</blockquote>
 <h2 id="52-traces-spans-contexte-et-echantillonnage">5.2 Traces : spans, contexte et échantillonnage</h2>
 <p>Une <strong>trace</strong> est un arbre de <strong>spans</strong>. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (par exemple <code>http.method</code>, <code>db.statement</code> expurgé, <code>http.status_code</code>) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le <strong>span racine</strong> couvre la requête entière. La propagation du contexte se fait via les en-têtes W3C Trace Context (<code>traceparent</code>, <code>tracestate</code>), et l'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files.</p>
 <p>Le <strong>chemin critique</strong> d'une trace est la chaîne de spans qui détermine la durée totale. Un service peut passer 20 ms dans son propre code et 1 800 ms en attente d'un appel aval : la trace le montre immédiatement. Cherchez les spans lents, les appels séquentiels qui pourraient être parallélisés, les boucles N+1, les retries et les attentes de verrou. Vérifiez le statut et les événements d'erreur, mais aussi les <strong>attributs manquants</strong> : un span sans code HTTP ni erreur est souvent un span non instrumenté.</p>
+<pre><code class="language-text">trace_id = T-7842
+frontend / POST /orders ........ 1 900 ms  [root]
+├── auth / POST /verify ............ 120 ms
+└── orders-api / create_order .... 1 720 ms  [ERROR]
+    ├── payments / authorize ..... 1 600 ms  [ERROR]  ← chemin critique
+    │   ├── payments-db / INSERT .... 300 ms
+    │   └── payments / retry ........ 900 ms  [ERROR]
+    └── orders-db / INSERT ............ 60 ms
+
+Durée propre ≈ durée du span − temps des enfants
+Chemin critique = suite d'enfants qui cumule la plus grande durée
+</code></pre>
+<p>Un span racine peut afficher un statut OK alors qu'un enfant est en erreur : l'erreur doit remonter ou être agrégée par le code appelant. Lisez toujours le statut des enfants le long du chemin critique, pas seulement le span racine.</p>
 <p>L'<strong>échantillonnage</strong> réduit le volume. L'échantillonnage en tête décide au début de la trace (par exemple 1 à 10 %) et peut rater des erreurs rares ; l'échantillonnage en queue décide après avoir vu la trace complète et permet de conserver toutes les traces en erreur ou lentes, au prix d'un buffer. Combinez les deux : un taux de base faible en tête, puis une politique en queue pour les erreurs, les durations élevées et un échantillon de requêtes normales. Ne sacrifiez pas la représentativité des SLO : les métriques restent la source de vérité pour les taux, les traces servent au diagnostic.</p>
 <p>Chaque span porte un <code>trace_id</code> (souvent 128 bits), un <code>span_id</code> (64 bits), un <code>parent_span_id</code> et un statut ; la durée propre d'un span se calcule en retranchant les enfants exécutés dans sa fenêtre, sans compter deux fois des enfants qui se chevauchent (parallélisation). Chiffrons l'échantillonnage : 20 spans de 500 octets pèsent 10 Ko par trace, soit 10 Go par jour pour un million de requêtes à 100 % et 500 Mo à 5 %. L'échantillonnage en queue exige de garder la trace complète pendant la fenêtre de décision : à 5 000 traces par seconde pendant 30 s, cela représente 1,5 Go de tampon par passerelle. La décision doit rester cohérente par trace, pas par span, pour que l'arbre reconstitué soit lisible.</p>
 <p>L'<strong>exemplar</strong> relie un bucket d'histogramme à une trace : quand un p95 dépasse le seuil, on ouvre directement une trace représentative. OpenTelemetry et Prometheus supportent ce lien. Pour les logs, le <code>trace_id</code> permet de passer d'un span à ses lignes, et inversement. Ces liens doivent être testés en recette : un identifiant présent mais non indexé ou non propagé ne sert à rien.</p>
@@ -606,6 +705,7 @@ print(&quot;chemin_critique=&quot; + &quot; -&gt; &quot;.join(f&quot;{s['service
 print(f&quot;span_le_plus_lent={slowest_non_root['op']} ({slowest_non_root['dur']}ms)&quot;)
 print(f&quot;log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id[log_line['span_id']]['service']}&quot;)
 </code></pre>
+<p><strong>Lecture pas à pas du script</strong> : <code>spans</code> est une liste plate avec <code>id</code>, <code>parent</code>, <code>start</code>, <code>dur</code> et <code>status</code> ; <code>by_parent</code> reconstruit les enfants et <code>by_id</code> permet de retrouver un span par identifiant ; <code>children_of</code> trie les enfants par heure de début ; <code>critical_path</code> descend récursivement dans l'enfant le plus long, ce qui suppose que la durée d'un parent couvre celle de ses enfants. Le script compte les statuts non OK et relie une ligne de log au span <code>retry</code> via <code>span_id</code>. Il ne calcule pas les chevauchements ni les enfants parallèles : sur une trace réelle, vérifiez que le chemin critique n'additionne pas des branches concurrentes.</p>
 <p><strong>Travail demandé</strong> :</p>
 <ol>
 <li>Reconstruisez l'arbre et vérifiez le chemin critique. Pourquoi la durée du span <code>order</code> (1 720 ms) est-elle presque égale à celle du span <code>pay</code> (1 600 ms) ?</li>
@@ -615,6 +715,9 @@ print(f&quot;log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id
 <li>Rédigez une politique d'échantillonnage : 100 % des erreurs et des requêtes &gt; 2 s, 5 % des requêtes normales, rétention 14 jours pour les traces et 30 jours pour les logs d'erreur.</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>trace_duree=1900ms spans=7 erreurs=3</code>, <code>chemin_critique=frontend/POST /orders -&gt; orders-api/create_order -&gt; payments/POST /authorize -&gt; payments/POST /authorize retry</code>, <code>span_le_plus_lent=create_order (1720ms)</code>, <code>log_correle=T-7842:retry sur payments</code>. Les trois spans en erreur sont <code>create_order</code>, <code>POST /authorize</code> et son retry. Le diagnostic est beaucoup plus rapide qu'avec des moyennes agrégées : <code>create_order</code> (1 720 ms) englobe l'autorisation de paiement (1 600 ms) puis son retry, qui dominent la latence et portent l'erreur.</p>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : tracer tous les spans sans échantillonner, ou échantillonner en tête et perdre précisément les traces en erreur. Combinez un taux de base faible avec un échantillonnage en queue qui conserve les erreurs, les requêtes lentes et un échantillon normal ; testez qu'un <code>trace_id</code> de log retrouve bien une trace.</p>
+</blockquote>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li>Si un span n'apparaît pas dans l'arbre, son <code>parent</code> est inconnu ou la trace a été échantillonnée partiellement : vérifiez la propagation du contexte et la politique d'échantillonnage.</li>

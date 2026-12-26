@@ -7,21 +7,23 @@ Le fil rouge est un **moteur de trading didactique** : un flux de market data bi
 > **Avertissement**
 > Les exemples réseau, mémoire, `mmap`, `mlock`, affinité CPU, ordonnancement temps réel, `io_uring`, AF_XDP, DPDK, options de compilation et déploiement modifient le comportement d'une machine. Testez-les dans un environnement de formation ou une machine dédiée. Ne désactivez jamais des protections de sécurité, ne copiez pas de code `unsafe` ou bas niveau sans comprendre ses invariants, et ne mettez jamais une clé de trading réelle dans un exercice. Les ordres de grandeur de latence et de débit dépendent du matériel, du noyau, du réseau et de la charge : mesurez votre propre baseline.
 
-**Durée** : environ 45 heures de contenu structuré, TP inclus, plus 12 à 16 heures pour les préliminaires si vous débutez en C/C++, plus 2 heures d'examen blanc. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de C ou C++ si vous suivez les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite.
+**Durée** : environ 45 heures de contenu structuré, TP inclus, plus 14 à 18 heures pour les préliminaires si vous débutez en C/C++ (chapitre de lecture du code et deux chapitres de bases), plus 2 heures d'examen blanc. **Niveau** : débutant à avancé. **Prérequis** : aucune connaissance préalable de C ou C++ si vous suivez le chapitre de lecture du code et les deux chapitres de bases ; Linux, ligne de commande, Git et notions de mémoire ou de réseau facilitent la suite. Le chapitre **Lire du code C/C++ — méthode et syntaxe** est recommandé avant les bases ou en parallèle : il donne la grammaire de lecture et la méthode pour ne pas décrocher devant les exemples denses des modules 2 à 7.
 
 ## Comment utiliser ce support
 
-- Si vous débutez en C : lisez **Les bases de C — premiers pas**, compilez chaque exemple et faites les exercices avant le module 1.
-- Si vous venez de C ou d'un autre langage : lisez **Les bases de C++ — passage au C++ moderne** en entier, puis relisez les pièges de propriété, d'exceptions et de move semantics.
-- Si vous êtes déjà à l'aise avec C et C++ : parcourez les deux chapitres en diagonale, puis attaquez le module 1. Les modules 2 à 10 supposent que vous savez compiler, lire un message d'erreur et utiliser un débogueur.
+- Si vous débutez en C ou C++ : lisez d'abord **Lire du code C/C++ — méthode et syntaxe** (ou parcourez-le en parallèle des bases) pour apprendre à décoder includes, types, pointeurs, références, classes, templates et messages d'erreur, puis suivez **Les bases de C — premiers pas** et **Les bases de C++ — passage au C++ moderne** en compilant chaque exemple avant le module 1.
+- Si vous débutez en C : le chapitre de lecture du code sert de dictionnaire de syntaxe ; lisez **Les bases de C — premiers pas**, compilez chaque exemple et faites les exercices avant le module 1.
+- Si vous venez de C ou d'un autre langage : lisez **Lire du code C/C++ — méthode et syntaxe** en diagonale pour le vocabulaire C++ et le débogage, puis **Les bases de C++ — passage au C++ moderne** en entier, et relisez les pièges de propriété, d'exceptions et de move semantics.
+- Si vous êtes déjà à l'aise avec C et C++ : parcourez les trois chapitres préliminaires en diagonale, puis attaquez le module 1. Les modules 2 à 10 supposent que vous savez compiler, lire un message d'erreur, naviguer dans un débogueur et expliquer qui possède chaque ressource.
 - Les TP sont progressifs : chacun produit un composant réutilisé dans le TP suivant et dans le projet final. Les corrigés sont en annexe E.
 
 ## Parcours et travaux pratiques
 
 | Module | Contenu | TP |
 |---|---|---|
-| **Préliminaires C — Les bases de C** | Compilation, types, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, allocation dynamique, fichiers, erreurs, pièges, exercices corrigés | Exercices guidés |
-| **Préliminaires C++ — passage au C++ moderne** | Références, `const`, RAII, classes, constructeurs/destructeurs, smart pointers, STL, algorithmes, lambdas, move semantics, templates, exceptions, pièges, exercices corrigés | Exercices guidés |
+| **Préliminaire — Lire du code C/C++** | Structure d'un programme, préprocesseur et includes, types et littéraux, déclarations/affectations, opérateurs et priorité, portée et durée de vie, fonctions et passages par valeur/pointeur/référence/const, tableaux et décroissance, structures/classes et opérateurs `.`, `->`, `::`, casts, `auto`, namespaces, templates, lambdas, itérateurs/STL, erreurs de compilation et d'édition de liens, méthode de lecture en 7 étapes, vérification au compilateur et au débogueur | Lecture guidée d'exemples complets |
+| **Préliminaires C — Les bases de C** | Compilation, types et représentation mémoire, littéraux et bitwise, entrées/sorties, conditions, boucles, fonctions, tableaux, pointeurs, chaînes, structures, alignement, pile/tas, compilation séparée et linkage, allocation dynamique, fichiers et appels système, erreurs, pièges, exercices corrigés | Exercices guidés |
+| **Préliminaires C++ — passage au C++ moderne** | Références, `const`, RAII, classes, constructeurs/destructeurs, smart pointers, STL, conteneurs, itérateurs, algorithmes, lambdas, move semantics, templates, exceptions, codes d'erreur, threads/atomics, pièges, exercices corrigés | Exercices guidés |
 | **1 — Outillage, build reproductible et DevOps C/C++** | Chaîne de compilation, flags, CMake/Ninja, dépendances, ABI, symboles, sanitizers, analyse statique, CI/CD, cache, artefacts, SBOM, signatures | TP 1 : projet CMake, CI locale et chaîne de qualité |
 | **2 — Types, layout et zéro allocation** | Types de largeur fixe, endianness, padding, alignement, AoS/SoA, hot/cold, arènes, pools, `std::array`, `std::span`, `bit_cast`, objets en place | TP 2 : structures compactes et arène d'ordres |
 | **3 — Optimisation, compilateur et microarchitecture** | `-O3`, LTO, PGO, aliasing, branches, prédiction, dispatch, inlining, SIMD, intrinsics, désassemblage, pièges UB | TP 3 : microbenchmark d'un parseur et d'un matching |
@@ -54,7 +56,9 @@ Ce n'est pas un cours de finance quantitative ni une garantie de rentabilité : 
 
 # Les bases de C — premiers pas
 
-Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec `gcc -std=c17 -Wall -Wextra`.
+Ce chapitre est un préliminaire pour découvrir le langage C sans supposer d'expérience préalable. Il couvre ce qu'il faut pour lire et écrire du C sûr, compiler un programme, comprendre les pointeurs, la représentation mémoire et l'allocation dynamique, et éviter les comportements indéfinis qui ruinent les benchmarks HFT. Les exemples sont compilables avec `gcc -std=c17 -Wall -Wextra`. Si une syntaxe vous bloque, gardez ouvert le chapitre **Lire du code C/C++ — méthode et syntaxe** : il explique les mêmes constructions avec une méthode de lecture en 7 étapes.
+
+**Prérequis et vocabulaire.** Aucune expérience de C n'est nécessaire, mais il faut savoir ouvrir un terminal, lancer `gcc` et lire un message d'erreur. Vocabulaire utilisé dès ce chapitre : *unité de compilation* (un fichier `.c` et ses `#include`), *symbole* (nom de fonction ou de variable vu par l'éditeur de liens), *pile* (mémoire rapide et limitée des variables locales), *tas* (mémoire dynamique allouée avec `malloc`), *pointeur* (adresse d'un objet), *comportement indéfini* (cas que le langage ne définit pas et que le compilateur peut optimiser arbitrairement), *liaison* (étape qui résout les symboles entre fichiers objets).
 
 ## C.1 Comment C s'exécute
 
@@ -68,6 +72,16 @@ int main(void) {
     return 0;
 }
 ```
+
+**Lecture pas à pas.** `#include <stdio.h>` est une directive du préprocesseur : elle copie les déclarations de la bibliothèque d'entrées/sorties standard (`printf`, `puts`, `fopen`, etc.) avant la compilation. `int main(void)` est la définition de la fonction d'entrée ; `(void)` signifie explicitement « aucun paramètre ». `puts("Bonjour, C");` appelle une fonction qui écrit une chaîne suivie d'un saut de ligne sur `stdout`. `return 0;` rend le code de succès au système. Le `;` termine l'instruction ; les accolades délimitent le corps de la fonction. Le préprocesseur peut être observé avec `gcc -std=c17 -E bonjour.c` : on y voit le contenu de `<stdio.h>` remplacé avant compilation, puis le compilateur produit `bonjour.o` et l'éditeur de liens l'assemble avec la bibliothèque C.
+
+**Résultat attendu.** À l'exécution, le programme affiche :
+
+```text
+Bonjour, C
+```
+
+Le code de sortie vaut `0` : on peut le vérifier avec `./bonjour; echo $?`. Si `main` rendait `1`, le shell afficherait `1` et un script d'orchestration pourrait détecter l'échec.
 
 Compilation et exécution :
 
@@ -99,7 +113,58 @@ int main(void) {
 }
 ```
 
+**Lecture pas à pas.** `int32_t` et `uint64_t` sont des alias de types entiers de largeur fixe définis par `<stdint.h>` : 32 bits signés et 64 bits non signés. `quantite * (int64_t)prix_unitaire_cents` convertit d'abord le prix en signé 64 bits pour que la multiplication ne déborde pas sur 32 bits ; le résultat est ensuite converti en `double` par `(double)`, puis divisé par `100.0` (un flottant) pour obtenir `4.5`. `const char *symbole = "AAPL";` déclare un pointeur modifiable vers des caractères constants : on peut changer le pointeur, pas le texte pointé. Dans `printf`, chaque `%` consomme l'argument suivant : `%s` une chaîne, `%d` un `int`, `%llu` un `unsigned long long` (d'où le cast `(unsigned long long)` car `uint64_t` peut être un `unsigned long` selon la plateforme), `%.2f` un `double` avec deux décimales. Ne pas fournir le bon type à `printf` est un comportement indéfini.
+
+**Résultat attendu.**
+
+```text
+AAPL: 3 x 150 centimes = 4.50
+```
+
 Attention aux conversions : `int` peut déborder, la division d'entiers tronque, et comparer un entier signé à un `size_t` non signé peut inverser la condition. Préférez les types de largeur fixe et des conversions explicites.
+
+### Représentation mémoire des entiers et opérations bitwise
+
+Un entier non signé de `N` bits est stocké en binaire et ses opérations arithmétiques se font modulo `2^N` : `UINT32_MAX + 1u` revient à `0` sans comportement indéfini. Un entier signé utilise en pratique le complément à deux sur x86-64 : `-1` en `int32_t` a pour motif binaire `0xFFFFFFFF`. En revanche, le débordement d'un entier signé est un comportement indéfini : `INT32_MAX + 1` ne doit jamais être écrit.
+
+Les opérateurs bitwise travaillent sur les bits du motif : `&` (et), `|` (ou), `^` (ou exclusif), `~` (complément), `<<` et `>>` (décalages). En HFT, ils servent à extraire des champs d'un message binaire, composer une adresse ou un identifiant, calculer un alignement ou un masque. Pour les décalages et les masques, utilisez des types **non signés** : décaler un signé ou décaler d'au moins la largeur du type est indéfini. `byte & 0xFFu` garde l'octet bas ; `(v >> 8) & 0xFFu` extrait l'octet suivant ; `(x + 7u) & ~7u` arrondit `x` au multiple de 8 supérieur.
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint32_t v = 0x12345678u;
+    uint8_t octet_bas = (uint8_t)(v & 0xFFu);
+    uint8_t octet_suivant = (uint8_t)((v >> 8) & 0xFFu);
+    uint32_t recompose = ((uint32_t)octet_suivant << 8) | octet_bas;
+    int32_t negatif = -1;
+    printf("bas=%u suivant=%u recompose=0x%08lX negatif=0x%08lX\n",
+           (unsigned)octet_bas, (unsigned)octet_suivant,
+           (unsigned long)recompose, (unsigned long)(uint32_t)negatif);
+    return 0;
+}
+```
+
+**Lecture pas à pas.** `0x12345678u` est un littéral hexadécimal non signé : l'octet de poids fort est `0x12`, le plus faible `0x78`. `v & 0xFFu` masque tous les bits sauf les 8 derniers, puis le cast `(uint8_t)` indique que l'on garde volontairement un octet. `(v >> 8) & 0xFFu` décale de 8 bits vers la droite pour amener `0x56` en position basse. `((uint32_t)octet_suivant << 8) | octet_bas` remet les deux octets bout à bout : `0x5678`. Enfin, `(uint32_t)negatif` réinterprète le motif de `-1` en non signé et `%08lX` demande un affichage hexadécimal largeur 8 complété par des zéros. Le cast `(unsigned long)` est nécessaire car `%X` attend un `unsigned int` ou un `unsigned long` assorti au spécificateur ; ici `lX` attend `unsigned long`.
+
+**Résultat attendu.**
+
+```text
+bas=120 suivant=86 recompose=0x00005678 negatif=0xFFFFFFFF
+```
+
+### Promotions, conversions usuelles et types de retour
+
+En C, une expression combine souvent des types différents et le compilateur applique les **promotions entières** (un `char`, `short` ou `uint8_t` est promu en `int` dans une opération arithmétique) puis les **conversions usuelles** (le type le plus large ou le non signé impose le type du résultat). Quelques conséquences pratiques à lire dans le code :
+
+- `uint32_t a = 1; uint32_t b = a - 2;` donne `0xFFFFFFFF` (arithmétique non signée modulo `2^32`), pas `-1`.
+- `int x = -1; unsigned u = 1;` : dans `x < u`, `x` est converti en `unsigned`, devient un très grand nombre, et la comparaison peut être fausse contre toute intuition. Activez `-Wsign-compare` (inclus dans `-Wextra`) et rendez les types explicites.
+- La division de deux entiers tronque vers zéro (`-7 / 2 == -3`), et `%` garde le signe du dividende (`-7 % 2 == -1`). Pour un calcul monétaire, restez en entiers de centimes et documentez les arrondis.
+- Une conversion d'un type plus large vers un type plus étroit tronque les bits de poids fort ; un dépassement d'entier **signé** est un comportement indéfini, contrairement au non signé.
+- `sizeof` rend un `size_t` (non signé), `ptrdiff_t` (dans `<stddef.h>`) sert à la différence de deux pointeurs, et `ssize_t` (POSIX, dans `<sys/types.h>`) sert aux tailles pouvant valoir `-1` (retour de `read`/`write`).
+
+Une fonction C rend une valeur par `return`, ou `void` si elle ne rend rien. Le type de retour fait partie du contrat : `int` pour un code d'erreur conventionnel (`0` succès, non nul échec), un pointeur pour un objet ou `NULL` en échec, `ssize_t` pour un nombre d'octets pouvant être négatif. Ne mélangez pas silencieusement ces conventions : appelez `if (ret < 0)` pour une erreur système et `if (ret == NULL)` pour une allocation ou une ouverture, et vérifiez toujours avant de déréférencer ou de convertir.
 
 ## C.3 Conditions, boucles et contrôle de flux
 
@@ -125,6 +190,17 @@ int main(void) {
     return 0;
 }
 ```
+
+**Lecture pas à pas.** `int ordres[] = {...}` définit un tableau de 6 entiers ; le compilateur déduit la taille `6`. La condition du `for` calcule `sizeof(ordres) / sizeof(ordres[0])`, soit `24 / 4 = 6` ici : c'est le nombre d'éléments, pas d'octets. `size_t i` est un entier non signé adapté aux tailles et aux indices ; `i < 6` évite toute comparaison signé/non signé. `++i` incrémente avant la fin de l'itération (même effet que `i++` dans un `for` classique). Pour chaque élément, `if (ordres[i] == 0) continue;` saute le reste du corps et passe à l'itération suivante. `if (ordres[i] > 10)` affiche les éléments strictement supérieurs à 10. Enfin, `total += ordres[i]` ajoute les éléments non nuls. Le `printf` final affiche le total.
+
+**Résultat attendu.**
+
+```text
+ordre volumineux: 12
+total=31
+```
+
+Le calcul est `12 + 7 + 3 + 9 = 31`. En lecture, repérez les `continue` et `break` : ils changent le flux sans parenthèses visibles et sont une source fréquente d'erreur logique.
 
 ## C.4 Tableaux, chaînes et fonctions
 
@@ -153,6 +229,14 @@ int main(void) {
     afficher("AAPL", 15025);
     return 0;
 }
+```
+
+**Lecture pas à pas.** `static size_t longueur(const char *s)` définit une fonction visible seulement dans ce fichier ; elle prend un pointeur vers un caractère et rend un `size_t`. `s ? strlen(s) : 0` utilise le ternaire : si `s` n'est pas nul, on appelle `strlen`, sinon on rend `0`. `static void afficher(...)` ne rend rien (`void`). `char tampon[64];` réserve 64 octets sur la pile ; le contenu n'est pas initialisé, mais `snprintf` écrira au plus 63 caractères plus le `'\0'`. `snprintf` reçoit la taille du tampon, un format et les arguments : `"%s=%d.%02d"` écrit le nom, un entier, puis un point et **deux** chiffres (`%02d` complète avec un zéro si nécessaire). `prix_cents / 100` donne la partie entière et `% 100` le reste : `15025` devient `150.25`. Le retour `n` est le nombre de caractères **qui auraient été écrits** : s'il est négatif ou supérieur ou égal à 64, le résultat a été tronqué et on refuse de l'utiliser. `longueur(tampon)` rend `11`.
+
+**Résultat attendu.**
+
+```text
+AAPL=150.25 (longueur=11)
 ```
 
 `snprintf` retourne le nombre de caractères qui *auraient* été écrits ; vérifiez qu'il tient dans le tampon. Ne copiez jamais une entrée externe avec `strcpy` ou `sprintf` sans borne.
@@ -190,7 +274,56 @@ int main(void) {
 }
 ```
 
+**Lecture pas à pas.** `typedef enum { ... } Side;` crée un type énuméré `Side` dont les valeurs sont des constantes entières (`SIDE_BUY` vaut 0, `SIDE_SELL` vaut 1). `typedef struct { ... } Order;` déclare une structure et son alias `Order` ; les champs sont lus en mémoire dans l'ordre de déclaration, avec du **padding** inséré par le compilateur pour respecter l'alignement. Ici `id` occupe les offsets 0 à 7, `symbol_id` 8 à 11, `quantity` 12 à 15, `price_cents` 16 à 23, `side` 24 à 27 (un `enum` a généralement la taille d'un `int`), puis 4 octets de padding final pour que `sizeof(Order)` soit un multiple de l'alignement de 8 : la taille totale est 32 octets. L'initialisation `{ .id = ..., .quantity = ... }` est une initialisation désignée C99 : seuls les champs nommés sont écrits, les autres sont mis à zéro. `o.id` accède au champ ; `o.side` est converti en `int` pour `%d` et `o.id` en `unsigned long long` pour `%llu`.
+
+**Résultat attendu.**
+
+```text
+taille=32 id=1001 qty=200 prix=15025 cote=0
+```
+
 Les champs peuvent être réordonnés pour réduire le padding : placez les plus gros alignements d'abord. Vérifiez avec `sizeof` et `offsetof` plutôt que de supposer.
+
+### Alignement, padding et `offsetof`
+
+Chaque type a un **alignement** (souvent égal à sa taille pour les entiers) : l'adresse d'un objet de ce type doit être un multiple de cet alignement. Le compilateur insère donc des octets inutilisés (padding) entre les champs et après le dernier pour que chaque champ et le tableau d'objets respectent cette règle. Sur x86-64, un `uint64_t` est aligné sur 8 octets, un `uint32_t` sur 4, un `uint8_t` sur 1. Mettre un petit champ avant un grand force un trou ; regrouper les grands champs puis les petits réduit la taille. Pour un tableau de millions d'ordres, un gain de 8 octets par élément économise 8 Mo et des lignes de cache.
+
+`offsetof(Type, champ)` (dans `<stddef.h>`) donne le décalage en octets du champ depuis le début de la structure. Utilisez-le avec `sizeof` et des assertions de compilation (`_Static_assert` en C11) pour figer un layout binaire. Ne supposez jamais qu'une structure C correspond directement à un paquet réseau sans vérifier l'alignement, l'endianness et le padding.
+
+```c
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+
+struct Mauvais {
+    uint8_t side;
+    uint64_t id;
+    uint8_t venue;
+    uint32_t qty;
+};
+
+struct Bon {
+    uint64_t id;
+    uint32_t qty;
+    uint8_t side;
+    uint8_t venue;
+};
+
+int main(void) {
+    printf("Mauvais=%zu Bon=%zu offset_id=%zu offset_qty=%zu\n",
+           sizeof(struct Mauvais), sizeof(struct Bon),
+           offsetof(struct Bon, id), offsetof(struct Bon, qty));
+    return 0;
+}
+```
+
+**Lecture pas à pas.** Dans `struct Mauvais`, `side` occupe l'offset 0 puis 7 octets de padding avant `id` aligné sur 8 (offset 8) ; `venue` est à l'offset 16, puis 3 octets de padding avant `qty` aligné sur 4 (offset 20) ; la structure est complétée à 24 pour être alignée sur 8. Dans `struct Bon`, `id` est à 0, `qty` à 8, `side` à 12, `venue` à 13, et 2 octets de padding final donnent 16 octets. `offsetof` confirme les positions : `id` à 0 et `qty` à 8.
+
+**Résultat attendu.**
+
+```text
+Mauvais=24 Bon=16 offset_id=0 offset_qty=8
+```
 
 ## C.6 Pointeurs et références indirectes
 
@@ -214,7 +347,55 @@ int main(void) {
 }
 ```
 
+**Lecture pas à pas.** `int *prix` dans la signature signifie que la fonction reçoit une **adresse d'entier** ; le `*` fait partie du type du paramètre. `if (prix == NULL)` vérifie que le pointeur n'est pas nul avant de le déréférencer : un pointeur nul vient souvent d'une allocation échouée ou d'une entrée invalide. `*prix += delta;` lit l'entier à l'adresse contenue dans `prix`, ajoute `delta`, puis réécrit le résultat au même endroit. Dans `main`, `int prix = 15000;` place un entier sur la pile ; `&prix` prend son adresse ; l'appel modifie donc directement la variable de `main`. `printf` lit ensuite `prix`, qui vaut `15025`.
+
+**Résultat attendu.**
+
+```text
+prix=15025
+```
+
 En C, les tableaux sont souvent parcourus par pointeur ; c'est idiomatique mais source d'erreurs de borne. Préférez `size_t` pour les indices et ne mélangez pas `int` et `size_t` dans les comparaisons.
+
+### Pointeurs de fonction et callbacks
+
+Un **pointeur de fonction** stocke l'adresse d'une fonction et permet de l'appeler indirectement. La syntaxe se lit de l'intérieur vers l'extérieur : `int (*f)(int, int)` signifie « `f` est un pointeur vers une fonction prenant deux `int` et rendant un `int` ». Les parenthèses autour de `*f` sont obligatoires, sinon `int *f(int, int)` déclare une fonction qui rend un `int *`. Un `typedef` rend la signature lisible : `typedef int (*Comparateur)(int, int);`. Les callbacks servent aux tables de dispatch, aux comparateurs de tri (`qsort`), aux interfaces d'événements et aux politiques configurables ; en HFT, un appel indirect peut empêcher l'inlining, mais il est parfois préférable à un `switch` géant.
+
+```c
+#include <stdio.h>
+
+typedef int (*Comparateur)(int, int);
+
+static int maximum(int a, int b) { return a > b ? a : b; }
+static int minimum(int a, int b) { return a < b ? a : b; }
+
+static void appliquer(Comparateur f, int a, int b) {
+    printf("%d\n", f(a, b));
+}
+
+int main(void) {
+    Comparateur f = maximum;
+    printf("%d\n", f(3, 7));
+    f = minimum;
+    appliquer(f, 3, 7);
+    return 0;
+}
+```
+
+**Lecture pas à pas.** `Comparateur` est un alias de type pointeur de fonction. `static int maximum(...)` définit une fonction à liaison interne ; son nom, utilisé sans parenthèses, se convertit en adresse de la fonction. `Comparateur f = maximum;` stocke cette adresse. `f(3, 7)` appelle la fonction pointée ; c'est équivalent à `(*f)(3, 7)`. `f = minimum;` change la cible du pointeur. `appliquer(f, 3, 7)` passe le pointeur comme argument et l'appelle dans son corps. Il n'y a pas de vérification que `f` est non nul ici : en production, testez `if (f != NULL)` avant l'appel.
+
+**Résultat attendu.**
+
+```text
+7
+3
+```
+
+### Qualificatifs, pointeurs de pointeurs et arithmétique de pointeurs
+
+Lisez `const` de droite à gauche : `const int *p` (ou `int const *p`) est un pointeur **modifiable** vers un entier constant (on peut changer `p`, pas `*p`) ; `int *const p` est un pointeur **constant** vers un entier modifiable (on ne peut pas changer `p`, on peut écrire `*p`) ; `const int *const p` interdit les deux. `volatile` dit au compilateur que la valeur peut changer hors du flot visible (registre matériel, mémoire partagée avec un signal) et l'empêche d'optimiser les accès ; ce n'est **pas** une primitive d'atomicité ni de synchronisation entre threads. `restrict` (C99, ou `__restrict` en C++/extension) sur un pointeur promet qu'aucun autre pointeur n'accède à la même zone pendant la portée : le compilateur peut alors vectoriser, mais violer la promesse est un comportement indéfini.
+
+Un `T **pp` est l'adresse d'un pointeur : il sert quand une fonction doit modifier le pointeur de l'appelant (par exemple un `malloc` qui rend un `void **` ou une fonction qui avance dans une liste). La règle de lecture : compter les `*` et vérifier qui possède quoi ; chaque déréférencement doit correspondre à un objet valide. L'arithmétique de pointeur `p + n` avance de `n` **éléments** de type `T` (soit `n * sizeof(T)` octets), `p - q` rend la distance en éléments entre deux pointeurs du même tableau, et `p[i]` équivaut à `*(p + i)`. Un pointeur à un élément après la fin (`p + n`) est valide comme adresse mais ne doit pas être déréférencé ; comparer deux pointeurs qui ne désignent pas le même tableau n'a pas de sens défini. Préférez `size_t` pour les indices et bornes, et évitez `int` pour `sizeof` ou une taille de buffer.
 
 ## C.7 Allocation dynamique : `malloc`, `calloc`, `realloc`, `free`
 
@@ -245,7 +426,21 @@ int main(void) {
 }
 ```
 
+**Lecture pas à pas.** `size_t n = 4;` fixe le nombre d'éléments. `calloc(n, sizeof(*prix))` demande au tas `n` blocs de la taille d'un élément pointé (`sizeof(*prix)` vaut `sizeof(uint64_t)`, soit 8), et **zéro-initialise** la zone ; le résultat est de type `void *` converti implicitement en `uint64_t *`. `if (prix == NULL)` gère l'échec d'allocation : `fprintf(stderr, ...)` écrit sur la sortie d'erreur et `return 1` signale l'échec. La première boucle écrit `prix[i] = 10000 + i * 25`, soit `10000, 10025, 10050, 10075`. La seconde additionne ces quatre valeurs dans `somme` (`uint64_t`, pour éviter le débordement). `printf` utilise `%llu` avec un cast explicite. `free(prix);` rend la zone au tas ; après ce point, `prix` ne doit plus être lu ni libéré une seconde fois.
+
+**Résultat attendu.**
+
+```text
+somme=40150
+```
+
 Sur le chemin critique d'un moteur HFT, `malloc` est généralement banni : il peut prendre un verrou, provoquer un défaut de page ou échouer à un moment critique. Les modules 2 et 4 remplacent les allocations dynamiques par des arènes et des pools pré-alloués.
+
+### Pile, tas et propriété d'une allocation
+
+La **pile** (*stack*) contient les variables locales et les arguments ; son allocation est un simple déplacement de pointeur d'une instruction, mais sa taille est limitée (souvent 8 Mo par thread sous Linux). Un grand tableau local `char buf[10 * 1024 * 1024];` peut donc provoquer un débordement de pile (`SIGSEGV`). Le **tas** (*heap*) est la mémoire dynamique : sa taille est grande, mais `malloc`/`calloc`/`realloc`/`free` passent par un allocateur qui gère des listes, des verrous et parfois des appels système (`brk`, `mmap`). Une allocation non libérée est une **fuite** ; une libération suivie d'un accès est un **use-after-free** ; libérer deux fois est un **double free**.
+
+Chaque allocation doit avoir un propriétaire unique et un chemin de libération unique, y compris en cas d'erreur. En C, ce contrat est dans la documentation et la revue de code ; en C++, RAII et les pointeurs intelligents l'expriment dans le type. Pour les buffers chauds, la pile convient aux petits objets de durée de vie courte, une arène pré-allouée convient aux buffers de session, et le tas standard doit être réservé au démarrage.
 
 ## C.8 Fichiers, entrées/sorties et erreurs
 
@@ -287,6 +482,76 @@ int main(void) {
 }
 ```
 
+**Lecture pas à pas.** `fopen(chemin, "w")` ouvre (ou tronque) un fichier en écriture et rend un `FILE *`, ou `NULL` en cas d'échec ; `perror("fopen écriture")` affiche le message système correspondant à `errno`. `fprintf(out, "symbol=AAPL\nprice_cents=15025\n")` écrit deux lignes formatées ; un retour négatif signale une erreur, et il faut alors fermer `out` avant de sortir pour ne pas fuir le descripteur. `fclose(out)` vide les tampons internes et vérifie l'écriture effective : un échec ici peut signifier un disque plein. En lecture, `fopen(chemin, "r")` échoue si le fichier n'existe pas. `char ligne[128]` est un tampon sur la pile. `while (fgets(ligne, sizeof(ligne), in) != NULL)` lit au plus 127 caractères ou jusqu'au saut de ligne inclus ; `fgets` rend `NULL` à la fin du fichier ou en cas d'erreur. `strcspn(ligne, "\n")` retourne l'indice du premier `'\n'` ou la longueur s'il n'y en a pas ; écrire `'\0'` à cet indice supprime le saut de ligne. `puts(ligne)` réaffiche la ligne avec un saut de ligne. `fclose(in)` ferme la lecture.
+
+**Résultat attendu.**
+
+```text
+symbol=AAPL
+price_cents=15025
+```
+
+### Appels système POSIX : `open`, `read`, `write`, `close`
+
+Un **appel système** est une fonction de la bibliothèque C qui demande au noyau une opération protégée (ouvrir un fichier, lire, écrire, créer un socket). La convention POSIX est stable : la fonction rend un **descripteur** (un petit entier non négatif) ou `-1` en cas d'erreur, et positionne `errno` (déclaré dans `<errno.h>`) avec un code d'erreur consultable par `perror` ou `strerror`. Un descripteur de fichier est une ressource du processus : il doit être fermé par `close` sur tous les chemins, sinon il fuit jusqu'à épuisement de la table des descripteurs.
+
+Les opérations ne sont pas garanties « tout ou rien » : `read` sur un fichier ou un socket peut rendre **moins** que demandé, `write` peut écrire partiellement, et un appel bloquant peut être interrompu par un signal avec `EINTR`. Un code robuste boucle jusqu'à avoir transféré le nombre voulu ou avoir détecté une erreur réelle. Les options d'ouverture sont des drapeaux combinés par `|` : `O_CREAT | O_WRONLY | O_TRUNC`, avec un mode (par exemple `0644`) requis quand `O_CREAT` est présent. Pour écrire du C portable avec les déclarations POSIX sous `-std=c17`, définissez `_POSIX_C_SOURCE 200809L` avant les `#include`.
+
+```c
+#define _POSIX_C_SOURCE 200809L
+#include <fcntl.h>
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void) {
+    const char *chemin = "/tmp/cpp_hft_syscall.txt";
+    int fd = open(chemin, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+    if (fd < 0) {
+        perror("open");
+        return 1;
+    }
+    const char msg[] = "AAPL 15025\n";
+    const ssize_t taille = (ssize_t)(sizeof(msg) - 1);
+    ssize_t ecrit = write(fd, msg, (size_t)taille);
+    if (ecrit != taille) {
+        perror("write");
+        close(fd);
+        return 1;
+    }
+    if (close(fd) != 0) {
+        perror("close");
+        return 1;
+    }
+
+    fd = open(chemin, O_RDONLY);
+    if (fd < 0) {
+        perror("open lecture");
+        return 1;
+    }
+    char buf[64];
+    ssize_t lu = read(fd, buf, sizeof(buf) - 1);
+    if (lu < 0) {
+        perror("read");
+        close(fd);
+        return 1;
+    }
+    buf[lu] = '\0';
+    printf("relu=%s", buf);
+    close(fd);
+    return 0;
+}
+```
+
+**Lecture pas à pas.** `_POSIX_C_SOURCE 200809L` active les déclarations POSIX.1-2008 sous `-std=c17`. `open` rend un `int` : `fd`. Les drapeaux `O_CREAT | O_WRONLY | O_TRUNC` créent le fichier s'il n'existe pas, l'ouvrent en écriture seule et le vident s'il existait ; `0644` est le mode (propriétaire lecture/écriture, groupe et autres lecture). `sizeof(msg) - 1` exclut le `'\0'` final de la chaîne ; `ssize_t` est le type signé adapté à un nombre d'octets ou `-1`. `write` rend le nombre d'octets écrits ; ici on vérifie qu'il vaut exactement la taille voulue et que `close` réussit. La seconde ouverture passe en lecture seule `O_RDONLY`. `read(fd, buf, sizeof(buf) - 1)` lit au plus 63 octets et rend le nombre lu ; on place un `'\0'` à `buf[lu]` pour transformer le contenu en chaîne C avant `printf`. `close(fd)` est appelé aussi sur les chemins d'erreur.
+
+**Résultat attendu.**
+
+```text
+relu=AAPL 15025
+```
+
+Attention : `sizeof(buf) - 1` laisse la place au terminateur, mais si le fichier était plus grand que 63 octets, `read` ne lirait qu'un morceau ; un vrai lecteur boucle jusqu'à `read` rende `0` (fin de fichier) ou gère le tampon partiel. De même, `write` peut écrire partiellement sur un socket ; le code de production boucle sur le reste.
+
 ## C.9 Modularité : en-têtes et compilation séparée
 
 Un projet C sérieux sépare les déclarations (`.h`) des définitions (`.c`). Une unité de compilation inclut le `.h`, et l'éditeur de liens relie les symboles. Utilisez des gardes d'inclusion (`#ifndef` ou `#pragma once`), limitez les macros et compilez chaque fichier avec les mêmes options.
@@ -308,11 +573,39 @@ int64_t notionnel_cents(uint32_t quantite, int64_t prix_cents) {
 }
 ```
 
+```c
+/* main.c — utilisation */
+#include <stdio.h>
+#include "order.h"
+
+int main(void) {
+    printf("%lld\n", (long long)notionnel_cents(200, 15025));
+    return 0;
+}
+```
+
 ```text
 gcc -std=c17 -Wall -Wextra -O2 -c order.c -o order.o
 gcc -std=c17 -Wall -Wextra -O2 -c main.c -o main.o
 gcc order.o main.o -o app
+./app
 ```
+
+**Lecture pas à pas.** `order.h` est un en-tête : il ne **définit** pas la fonction, il la **déclare** seulement. La garde `#ifndef ORDER_H / #define ORDER_H ... #endif` évite que le contenu soit traité deux fois si l'en-tête est inclus ailleurs (par exemple depuis un autre en-tête). `order.c` inclut `order.h` pour que le compilateur vérifie que la définition correspond bien à la déclaration ; il définit `notionnel_cents` et calcule en 64 bits signé car `(int64_t)quantite` convertit avant la multiplication. `main.c` inclut aussi `order.h` : le compilateur connaît le prototype et peut vérifier les types d'arguments et de retour lors de l'appel. La commande `-c` compile chaque `.c` en un objet `.o` **sans** chercher les fonctions des autres fichiers. La commande `gcc order.o main.o -o app` lance l'éditeur de liens, qui résout le symbole `notionnel_cents` défini dans `order.o` et référencé dans `main.o`, puis ajoute la bibliothèque C (pour `printf`). À l'exécution, `200 * 15025 = 3 005 000`, affiché avec `%lld` et un cast `(long long)`.
+
+**Résultat attendu.**
+
+```text
+3005000
+```
+
+### Compilation séparée, liaison et pièges `static`/`extern`
+
+La **compilation séparée** permet de compiler chaque `.c` indépendamment et de ne les relier qu'à la fin. Chaque objet contient des **symboles** : les fonctions et variables globales définies (symboles exportés) et celles seulement déclarées puis utilisées (symboles non résolus). `nm -C order.o` montre par exemple `T notionnel_cents` (symbole texte défini) ; `nm -C main.o` montre `U notionnel_cents` (symbole non défini, à résoudre). L'éditeur de liens échoue avec `undefined reference` s'il ne trouve aucun objet ou bibliothèque fournissant le symbole, et avec `multiple definition` si deux objets définissent le même symbole global.
+
+Le mot-clé `static` au niveau fichier (sur une fonction ou une variable globale) réduit la **liaison interne** : le symbole n'est pas exporté vers les autres unités de compilation. C'est utile pour les fonctions utilitaires privées d'un `.c`, mais attention : si vous mettez une fonction `static` dans un `.h`, chaque `.c` qui inclut cet en-tête en obtient une copie privée ; le code grossit mais il n'y a pas de conflit de liaison. À l'inverse, une variable globale définie dans un `.h` sans `extern` sera définie dans chaque `.c` qui l'inclut, produisant un `multiple definition`. La convention C est de déclarer `extern int compteur_global;` dans le `.h` et de définir `int compteur_global = 0;` dans un seul `.c`.
+
+En C++, `inline` sur une fonction ou une variable autorise une définition dans un en-tête sans conflit entre unités ; le compilateur C++ gère les noms en les **mangeant** (*name mangling*) pour encoder les types de paramètres, alors que le C utilise des noms simples. Une interface C appelée depuis C++ doit être déclarée avec `extern "C"` pour éviter ce mangling, ce que détaillent les modules 1 et 2.
 
 ## C.10 Pièges et comportement indéfini
 
@@ -356,6 +649,10 @@ Vous savez maintenant écrire un programme C, le découper en unités, gérer de
 
 Ce chapitre prolonge les bases de C pour amener jusqu'à un C++ moderne, sûr et lisible. C++ n'est pas « C avec des classes » : il apporte des références, des constructeurs et destructeurs, la propriété exprimée par des types, la bibliothèque standard, les templates et un modèle mémoire plus riche. Les exemples se compilent avec `g++ -std=c++20 -Wall -Wextra -Wpedantic`.
 
+**Prérequis et vocabulaire.** Il faut savoir lire un programme C simple (types, tableaux, pointeurs, `struct`, compilation séparée, pile et tas). Les termes suivants reviennent dans tout le chapitre et dans les modules : *objet* (une zone mémoire typée et sa durée de vie), *référence* (alias obligatoire d'un objet existant), *valeur* / *lvalue* (objet nommé et adressable) et *rvalue* (valeur temporaire), *constructeur* (code qui établit les invariants à la création), *destructeur* (code qui libère à la destruction), *RAII* (acquisition d'une ressource dans un constructeur, libération dans le destructeur), *propriété* (quel objet est responsable de la libération), *surcharge* (même nom, paramètres différents), *template* (code paramétré par un type ou une valeur), *lambda* (fonction anonyme avec captures), *itérateur* (objet qui désigne une position dans un conteneur), *move* (transfert de ressource au lieu d'une copie) et *exception* (propagation d'une erreur hors du flot normal). Le chapitre **Lire du code C/C++ — méthode et syntaxe** donne la grammaire de lecture et la méthode en 7 étapes : gardez-le ouvert en parallèle si une ligne `std::` ou un `template` vous arrête.
+
+Chaque exemple de ce chapitre est suivi d'une lecture pas à pas et du résultat attendu. Compilez-le vous-même avant de lire la sortie : c'est le moyen le plus fiable de distinguer ce que vous croyez comprendre de ce que le compilateur comprend.
+
 ## CPP.1 Compiler du C++ et choisir ses outils
 
 Un programme C++ se compile généralement avec `g++` ou `clang++`. Utilisez un standard explicite (`-std=c++20`), des avertissements stricts et des sanitizers en test. Les fichiers d'en-tête standard n'ont pas de suffixe `.h` (`<vector>`, `<string>`, `<cstdint>`), alors que les en-têtes C compatibles existent en version C++ (`<cstdio>`, `<cstring>`).
@@ -375,6 +672,33 @@ int main() {
 ```
 
 Compilation : `g++ -std=c++20 -Wall -Wextra -Wpedantic -O2 bonjour.cpp -o bonjour`. En C++, préférez `nullptr` à `NULL`, `static_cast` aux conversions C, et les conteneurs standard aux tableaux nus tant que le coût mémoire et les performances sont acceptables.
+
+**Lecture pas à pas.**
+
+1. `#include <cstdint>` rend disponibles `std::int32_t`, `std::int64_t`, etc. ; `#include <iostream>` rend `std::cout` et `std::cerr` ; `#include <string>` rend `std::string`.
+2. `int main()` est le point d'entrée. Le type de retour `int` est le code rendu au shell (`0` = succès).
+3. `const std::string symbole = "AAPL";` déclare une chaîne possédée par `main`, initialisée depuis une chaîne littérale. `const` promet qu'elle ne sera pas réassignée ; `std::string` gère elle-même sa mémoire.
+4. `const std::int64_t prix_cents = 15025;` stocke un entier signé de 64 bits en centimes. Le suffixe `_cents` documente l'unité : en HFT, ne mélangez jamais centimes, unités et nanosecondes.
+5. `std::cout << symbole << " " << prix_cents / 100 << "."` envoie successivement la chaîne, une espace, la division entière `15025 / 100 = 150`, puis un point. La division entre deux entiers tronque : pour afficher `150.25`, il faut calculer les centièmes séparément.
+6. `(prix_cents % 100) / 10` donne le chiffre des dizaines (`2`) et `prix_cents % 10` le chiffre des unités (`5`). `<< "\n"` termine la ligne sans forcer de flush, contrairement à `std::endl`.
+7. `return 0;` détruit automatiquement `symbole` puis rend `0` au système.
+
+**Résultat attendu.**
+
+```text
+AAPL 150.25 EUR
+```
+
+### Chaîne de compilation, en-têtes et édition de liens
+
+Le compilateur C++ travaille en quatre étapes : préprocesseur (`#include`, macros), compilation de chaque `.cpp` en objet `.o` (avec vérification des types), assemblage/liaison des objets et bibliothèques (`std::cout` vient de la bibliothèque standard), puis exécution. En pratique :
+
+```text
+g++ -std=c++20 -Wall -Wextra -Wpedantic -c bonjour.cpp -o bonjour.o
+g++ bonjour.o -o bonjour
+```
+
+Un en-tête `.hpp`/`.h` contient des **déclarations** (types, prototypes, `inline`, templates) ; un `.cpp` contient les **définitions** de fonctions non `inline` et les variables globales. La règle ODR (*one definition rule*) interdit de définir deux fois un même symbole non `inline` dans un programme : d'où les gardes `#pragma once` dans les en-têtes, `inline` pour les fonctions définies dans un en-tête, et `extern` pour déclarer une variable globale définie dans un seul `.cpp`. `static` au niveau fichier donne une liaison interne (visible seulement dans l'unité de compilation). Pour exposer une fonction C à un appelant C, ou l'inverse, utilisez `extern "C"` : cela désactive le *name mangling* C++ qui encode les types de paramètres dans le nom du symbole. Le compteur d'exécution ou l'outil `nm -C` montre ces symboles (`T` défini, `U` à résoudre).
 
 ## CPP.2 Références, `const`, `auto` et portées
 
@@ -401,7 +725,40 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `static void afficher(...)` définit une fonction visible uniquement dans ce fichier. Le mot-clé `static` ici signifie *liaison interne*, pas « variable statique ».
+- `const std::string& nom` et `const std::vector<std::int64_t>& prix` sont des **références const** : la fonction reçoit un alias des objets de l'appelant, sans copier le vecteur, et n'a pas le droit de les modifier. Sans `&`, `afficher("AAPL", prix)` copierait tout le vecteur.
+- `std::int64_t total = 0;` est une variable locale sur la pile, détruite à la sortie de la fonction.
+- `for (const auto prix_unitaire : prix)` parcourt le vecteur par valeur. Ici le type déduit est `std::int64_t` (une copie de 8 octets, peu coûteuse). Pour un objet plus gros, on écrirait `const auto& prix_unitaire` pour éviter la copie.
+- `total += prix_unitaire;` additionne chaque prix. `prix` vaut `{15000, 15025, 15050}`, donc `total = 45250`.
+- `std::cout << nom << ": " << total << " centimes\n";` affiche le nom, le total et l'unité.
+- Dans `main`, `std::vector<std::int64_t> prix{15000, 15025, 15050};` construit un vecteur dynamique de trois éléments ; il est détruit à la fin de `main`.
+
+**Résultat attendu.**
+
+```text
+AAPL: 45250 centimes
+```
+
 Une référence pendante (référence vers une variable locale détruite) est un comportement indéfini. Ne retournez jamais une référence vers une variable locale ni une référence vers un élément d'un `std::vector` qui peut être réalloué pendant son utilisation.
+
+### Déduire sans se tromper : `auto`, `const` et `constexpr`
+
+`auto` déduit le type exact de l'initialiseur en appliquant les règles de la déduction de template : les `const` de premier niveau et les références sont **retirés**. Écrivez donc la forme dont vous avez besoin :
+
+| Déclaration | Type déduit / sens |
+|---|---|
+| `auto x = prix;` | une copie de type `std::int64_t` (le `const` de `prix` est perdu) |
+| `const auto x = prix;` | une copie constante |
+| `auto& r = prix;` | une référence non const (interdite ici si `prix` est const) |
+| `const auto& r = prix;` | une référence const, sans copie, le forme usuelle pour lire |
+| `auto* p = &prix;` | un pointeur vers const (`const std::int64_t*`) |
+| `auto y = static_cast<double>(prix) / 2.0;` | un `double` |
+
+`constexpr` va plus loin que `const` : la valeur ou la fonction est calculable **à la compilation**. `constexpr std::int64_t max_prix = 1'000'000;` peut servir de taille de tableau ou d'argument de `static_assert`. `const` signifie seulement « non modifiable après initialisation », y compris pour une valeur calculée à l'exécution. `constinit` (C++20) impose une initialisation statique sans exiger que la valeur soit une constante de compilation.
+
+Les **portées** suivent les accolades `{ ... }`. Un nom déclaré dans un bloc interne masque le nom externe du même nom ; le nom externe redevient visible à la sortie du bloc. Un objet `const` local est détruit en fin de portée comme les autres. Pour les conversions, distinguez les quatre casts C++ : `static_cast<T>(x)` (conversion vérifiée à la compilation), `reinterpret_cast<T>(x)` (réinterprétation de bits, à éviter), `const_cast<T>(x)` (ajout/retrait de `const`, uniquement si l'objet d'origine n'est pas const) et `dynamic_cast<T>(x)` (conversion polymorphe à l'exécution, coûteuse).
 
 ## CPP.3 Classes, constructeurs et RAII
 
@@ -444,7 +801,53 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `class Position {` définit un type avec une interface `public:` et un état `private:`. Par défaut, les membres d'une `class` sont privés ; dans une `struct`, ils sont publics.
+- `Position(std::string symbole, std::int64_t quantite)` est le **constructeur** : il porte le même nom que la classe, n'a pas de type de retour et reçoit ses arguments par valeur. `std::move(symbole)` transforme le paramètre local en valeur déplaçable vers `symbole_`, évitant une copie de chaîne.
+- `: symbole_(std::move(symbole)), quantite_(quantite)` est la **liste d'initialisation** des membres. Les membres sont initialisés dans l'ordre de leur déclaration dans la classe, pas dans l'ordre de cette liste ; `symbole_` est déclaré avant `quantite_`, donc l'ordre est correct ici.
+- Le corps du constructeur vérifie l'invariant `quantite_ >= 0` et lance `std::invalid_argument` sinon. Une exception dans un constructeur détruit les membres déjà construits et empêche l'objet d'exister.
+- `const std::string& symbole() const noexcept` est un accesseur : il rend une référence const au membre, ne copie pas la chaîne, ne modifie pas l'objet (`const` après la parenthèse) et promet de ne pas lancer d'exception (`noexcept`).
+- `void ajouter(std::int64_t delta)` est une méthode non const : elle peut modifier `quantite_`. Elle vérifie l'invariant avant d'écrire `quantite_ += delta`.
+- `private:` cache `symbole_` et `quantite_{0}` : `quantite_{0}` est un **initialiseur de membre par défaut**, utilisé si le constructeur ne le remplace pas explicitement.
+- Dans `main`, `Position p{"AAPL", 100};` appelle le constructeur ; `p.ajouter(50);` passe la quantité à `150` ; `p.symbole()` rend `"AAPL"`. À la fin de `main`, le destructeur implicite détruit `p`, d'abord `quantite_`, puis `symbole_`.
+
+**Résultat attendu.**
+
+```text
+AAPL 150
+```
+
 Les méthodes `const` ne modifient pas l'objet et peuvent être appelées sur une référence `const`. Préférez les invariants explicites dans le constructeur ou une fabrique `static` dédiée. Pour une classe de base polymorphique, le destructeur doit être `virtual` si les objets sont supprimés par un pointeur de base.
+
+### Destructeur, copies, déplacements et règle de zéro
+
+Un **destructeur** `~Position()` s'exécute automatiquement quand l'objet quitte sa portée (ou est détruit par son propriétaire). Il libère les ressources possédées : mémoire (`new`/`malloc`), descripteur de fichier, socket, verrou. C'est le principe **RAII** : la ressource est acquise dans le constructeur et rendue dans le destructeur, y compris si une exception est levée plus tard. Un objet RAII ne peut pas être « oublié » par un `return` anticipé.
+
+La **règle de zéro** dit : si vos membres sont déjà des types qui gèrent leur propriété (`std::string`, `std::vector`, `std::unique_ptr`), n'écrivez ni destructeur, ni constructeur de copie, ni opérateur d'affectation manuels ; les versions par défaut sont correctes. Si vous devez écrire un destructeur, écrivez aussi ou supprimez les opérations de copie/déplacement selon la **règle de trois/cinq** (destructeur, copie, affectation de copie, déplacement, affectation de déplacement). Pour interdire une copie coûteuse ou dangereuse :
+
+```cpp
+#include <cstdint>
+#include <string>
+#include <utility>
+
+class Position {
+public:
+    explicit Position(std::string symbole, std::int64_t quantite)
+        : symbole_(std::move(symbole)), quantite_(quantite) {}
+    Position(const Position&) = delete;
+    Position& operator=(const Position&) = delete;
+    Position(Position&&) noexcept = default;
+    Position& operator=(Position&&) noexcept = default;
+private:
+    std::string symbole_;
+    std::int64_t quantite_;
+};
+```
+
+`explicit` empêche une conversion implicite d'un argument vers `Position` ; c'est souhaitable dès qu'un constructeur à un argument pourrait masquer une erreur. `= delete` supprime une opération (toute copie devient une erreur de compilation) ; `= default` demande la génération automatique. `noexcept` sur le déplacement permet à `std::vector` de déplacer les éléments lors d'une réallocation au lieu de les copier : sans cette garantie, `std::vector` préfère copier pour rester cohérent en cas d'exception.
+
+Si une classe sert de base polymorphe et que des objets dérivés sont détruits via un `Base*`, déclarez `virtual ~Base() = default;`, sinon le destructeur dérivé n'est pas appelé et les ressources fuient (comportement indéfini). Un membre `static` appartient à la classe, pas à chaque objet ; une méthode `static` n'a pas de `this` et ne peut pas lire de membre non statique.
 
 ## CPP.4 Propriété et pointeurs intelligents
 
@@ -471,6 +874,35 @@ int main() {
     return 0;
 }
 ```
+
+**Lecture pas à pas.**
+
+- `struct Filtrations` est une ressource pédagogique : son destructeur affiche une trace, ce qui rend visible le moment exact de la libération.
+- `explicit Filtrations(std::string nom) : nom(std::move(nom)) {}` initialise le membre `nom` en déplaçant le paramètre ; `~Filtrations()` est appelé automatiquement.
+- `auto f = std::make_unique<Filtrations>("risk");` alloue un objet `Filtrations` sur le tas et rend un `std::unique_ptr<Filtrations>`. Le type `auto` déduit est `std::unique_ptr<Filtrations>`. `f` est le seul propriétaire : le destructeur sera appelé à la fin de `main` ou lors d'un déplacement.
+- `std::cout << f->nom << "\n";` utilise `operator->` du pointeur intelligent, qui rend un pointeur brut vers l'objet possédé ; `f->nom` lit le champ.
+- `auto copie = std::move(f);` transfère la propriété de `f` vers `copie` : `move` ne copie pas l'objet pointé, il transfère le pointeur interne et met `f` à `nullptr`. Une copie `auto copie = f;` ne compilerait pas : `unique_ptr` n'est pas copiable.
+- `if (!f)` teste `f.get() == nullptr` : l'original est vide après le déplacement.
+- À la fin de `main`, `copie` est détruit, ce qui appelle `~Filtrations()` et affiche `destruction risk`.
+
+**Résultat attendu** (l'ordre exact des deux premières lignes est celui du programme) :
+
+```text
+risk
+original vide apres move
+destruction risk
+```
+
+Les pointeurs intelligents expriment la propriété dans le type :
+
+| Type | Propriété | Copie | Déplacement | Usage |
+|---|---|---|---|---|
+| `T*` brut | aucune (observateur ou propriétaire conventionnel) | oui | oui | paramètre non propriétaire, si le propriétaire survit à l'appel |
+| `std::unique_ptr<T>` | exclusive | non | oui | propriétaire unique, retour d'une fabrique, membre d'une classe |
+| `std::shared_ptr<T>` | partagée (compteur atomique) | oui | oui | durée de vie réellement partagée, rare sur le hot path |
+| `std::weak_ptr<T>` | observe sans posséder | oui | oui | casser un cycle de `shared_ptr`, vérifier que l'objet existe encore |
+
+Un `shared_ptr` partagé entre threads incrémente un compteur atomique à chaque copie et détruit l'objet quand le dernier propriétaire disparaît ; un cycle `A` possède `B` qui possède `A` ne libère jamais rien, d'où `weak_ptr` sur un des deux liens. Pour un descripteur POSIX ou un handle C, `unique_ptr` accepte un **deleter** personnalisé : `std::unique_ptr<int, decltype(&::close)> fd(::open(...), &::close);` ou une lambda ; la ressource est ainsi fermée sur tous les chemins, y compris les retours d'erreur. Ne créez pas deux propriétaires à partir du même pointeur brut (`std::shared_ptr<T>(raw)` deux fois) : chacun détruira l'objet et vous aurez un double free. Préférez `std::make_unique` et `std::make_shared`.
 
 Sur le chemin critique HFT, évitez toute allocation dynamique et tout comptage de références atomique. Les smart pointers servent au démarrage, à la configuration et aux objets de longue durée ; les buffers chauds sont pré-alloués et possédés par une arène ou un pool.
 
@@ -502,6 +934,68 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `std::span<const std::int64_t> valeurs` est une **vue** sur des entiers 64 bits constants : elle contient un pointeur et une taille, ne possède rien et ne copie pas les données. On peut lui passer un `std::array`, un `std::vector` ou un tableau C.
+- `for (auto v : valeurs)` parcourt la vue et copie chaque `std::int64_t` dans `v`.
+- Dans `main`, `std::array<std::int64_t, 5> prix{100, 250, 75, 400, 150};` réserve les 5 entiers directement dans l'objet (pas d'allocation dynamique).
+- `std::sort(prix.begin(), prix.end());` trie l'intervalle `[begin, end)`. `begin()` et `end()` sont des **itérateurs** : des objets qui désignent une position ; `end()` désigne la position *après* le dernier élément et n'est jamais déréférencé. Après tri, `prix` vaut `{75, 100, 150, 250, 400}`.
+- `prix[0] *= 2;` modifie le premier élément : `75` devient `150`, soit `{150, 100, 150, 250, 400}`.
+- `somme(prix)` convertit implicitement `prix` en `std::span<const std::int64_t>` de taille 5 ; la somme vaut `150 + 100 + 150 + 250 + 400 = 1050`.
+- `prix.back()` rend le dernier élément après tri, `400`.
+
+**Résultat attendu.**
+
+```text
+somme=1050 max=400
+```
+
+### Itérateurs, invalidation et lambdas
+
+Un itérateur se lit comme un pointeur vers un élément, mais avec une sémantique dépendant du conteneur : `it++` avance à l'élément suivant, `*it` donne l'élément, `it->champ` accède à un membre. Les algorithmes standard prennent une paire d'itérateurs `[debut, fin)` ; `std::begin(c)`/`std::end(c)` ou `c.begin()`/`c.end()` fournissent cette paire. Toute modification structurelle d'un conteneur peut **invalider** ses itérateurs et références : un `push_back` sur `std::vector` qui réalloue invalide tout ; un `erase` invalide l'itérateur effacé et tous les suivants ; sur une liste chaînée, seuls les itérateurs de l'élément effacé sont invalidés. Ne conservez jamais un itérateur ou une référence à un élément de `std::vector` à travers une opération qui peut le redimensionner (`reserve` avant la boucle si la taille est connue, ou index stable).
+
+Une **lambda** s'écrit `[captures](paramètres) -> type_retour { corps }`. Le type de retour est déduit s'il est omis ; la liste de captures contrôle l'accès aux variables locales :
+
+- `[]` : aucune capture ;
+- `[x]` : copie de `x` au moment de la création de la lambda ;
+- `[&x]` : référence vers `x` (la lambda voit les modifications et doit ne pas survivre à `x`) ;
+- `[=]` / `[&]` : copie / référence par défaut des variables utilisées ;
+- `[&, x]` : référence par défaut, copie explicite pour `x`.
+
+```cpp
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::int64_t> prix{150, 250, 75, 400};
+    std::int64_t seuil = 100;
+    std::int64_t total = 0;
+
+    auto au_dessus = [seuil](std::int64_t p) { return p > seuil; };
+    const auto it = std::find_if(prix.begin(), prix.end(), au_dessus);
+    if (it != prix.end()) {
+        std::cout << "premier au-dessus=" << *it << "\n";
+    }
+
+    std::for_each(prix.begin(), prix.end(), [&total](std::int64_t p) {
+        if (p > 100) total += p;
+    });
+    std::cout << "total=" << total << "\n";
+    return 0;
+}
+```
+
+**Lecture pas à pas.** `au_dessus` capture `seuil` **par copie** : si `seuil` change ensuite, la lambda garde l'ancienne valeur, ce qui est sûr si la lambda est stockée plus longtemps. `std::find_if` applique la lambda à chaque élément et rend un itérateur sur le premier pour lequel elle rend `true`, soit `150` ; le test `it != prix.end()` protège le déréférencement si aucun élément ne correspond. La seconde lambda capture `total` **par référence** `[&total]` : elle peut le modifier, et elle ne survit pas à la boucle. `250 + 150 + 400 = 800`. Évitez `[&]` dans une lambda qui est stockée, envoyée à un thread ou retournée : les variables capturées par référence peuvent être détruites avant son appel (référence pendante). Capturez explicitement ce dont vous avez besoin et préférez la copie pour les petites valeurs.
+
+**Résultat attendu.**
+
+```text
+premier au-dessus=150
+total=800
+```
+
 Les algorithmes (`std::sort`, `std::find_if`, `std::transform`, `std::accumulate`) sont plus lisibles et souvent mieux optimisés qu'une boucle manuelle. Une lambda capture par référence `[&]` ou par valeur `[=]` ; capturez explicitement (`[&compteur]`, `[prix]`) pour contrôler la durée de vie et éviter les références pendantes.
 
 ## CPP.6 Move semantics et copies
@@ -527,7 +1021,73 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `std::vector<std::string> symboles;` crée un vecteur vide.
+- `symboles.reserve(3);` réserve la capacité pour 3 `std::string` sans les construire. Sans `reserve`, les `emplace_back` successifs pourraient réallouer le tampon et déplacer les chaînes existantes.
+- `symboles.emplace_back("AAPL");` construit un `std::string` directement dans le slot du vecteur à partir de la chaîne littérale, sans temporaire intermédiaire. `emplace_back` vs `push_back` : `push_back` reçoit un objet déjà construit (souvent un temporaire), `emplace_back` transmet les arguments au constructeur.
+- `std::string copie = symboles[0];` copie réellement la chaîne `"AAPL"` : deux tampons indépendants en mémoire.
+- `std::string deplace = std::move(symboles[1]);` appelle le constructeur de déplacement de `std::string` : le tampon de `symboles[1]` est transféré à `deplace`, sans recopier les caractères. `symboles[1]` existe toujours (le vecteur a toujours 2 éléments) mais son contenu est valide et indéterminé ; ne l'utilisez plus comme valeur métier.
+- `symboles.size()` vaut toujours `2` : un déplacement ne supprime pas l'élément du conteneur.
+
+**Résultat attendu.**
+
+```text
+AAPL MSFT taille=2
+```
+
 `reserve` évite les réallocations pendant la croissance ; `emplace_back` construit l'élément en place. Ne retournez pas `std::move` sur une variable locale (cela empêche l'élision de copie) et n'utilisez pas `std::move` sur un objet `const`.
+
+### Lvalue, rvalue, constructeurs de déplacement et retour par valeur
+
+Une **lvalue** est une expression qui désigne un objet qui persiste (une variable nommée, `*p`, `tab[i]`). Une **rvalue** est une valeur temporaire (un littéral, le résultat d'une fonction, un `std::move(x)`). Une fonction peut être surchargée sur `T&` et `T&&` : la première reçoit une lvalue, la seconde une rvalue, et peut « voler » les ressources de la seconde. `std::move(x)` ne déplace rien par lui-même : il fait un `static_cast<T&&>(x)` pour indiquer que vous acceptez que `x` soit vidé. C'est un contrat d'usage : après `std::move(x)`, ne lisez `x` que pour le réaffecter ou le détruire, sauf si son type documente un état résiduel précis (par exemple `std::unique_ptr` devient `nullptr`).
+
+Un type propriétaire typique écrit :
+
+```cpp
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+
+class Tampon {
+public:
+    explicit Tampon(std::size_t n) : data_(new std::uint8_t[n]), taille_(n) {}
+    ~Tampon() { delete[] data_; }
+    Tampon(const Tampon& autre) : data_(new std::uint8_t[autre.taille_]), taille_(autre.taille_) {
+        std::copy(autre.data_, autre.data_ + taille_, data_);
+    }
+    Tampon& operator=(const Tampon& autre) {
+        if (this != &autre) {
+            Tampon copie(autre);
+            std::swap(data_, copie.data_);
+            std::swap(taille_, copie.taille_);
+        }
+        return *this;
+    }
+    Tampon(Tampon&& autre) noexcept : data_(autre.data_), taille_(autre.taille_) {
+        autre.data_ = nullptr;
+        autre.taille_ = 0;
+    }
+    Tampon& operator=(Tampon&& autre) noexcept {
+        if (this != &autre) {
+            delete[] data_;
+            data_ = autre.data_;
+            taille_ = autre.taille_;
+            autre.data_ = nullptr;
+            autre.taille_ = 0;
+        }
+        return *this;
+    }
+private:
+    std::uint8_t* data_;
+    std::size_t taille_;
+};
+```
+
+La copie alloue et recopie ; l'affectation de copie utilise l'idiome *copy-and-swap* pour rester sûre en cas d'échec d'allocation ou d'auto-affectation ; le déplacement transfère le pointeur et laisse la source vide (`nullptr`, taille `0`) afin que son destructeur ne libère pas deux fois. `noexcept` est important pour que `std::vector` utilise le déplacement lors des réallocations. Ce code est pédagogique : en pratique, préférez la règle de zéro avec `std::vector` ou `std::unique_ptr`, qui s'en chargent.
+
+Un `return valeur;` sur une variable locale bénéficie de l'élision de copie (RVO/NRVO) : le compilateur construit directement le résultat chez l'appelant, donc n'écrivez pas `return std::move(valeur);`, qui désactiverait cette optimisation et forcerait un déplacement. Le déplacement est utile quand vous stockez ou transmettez un objet existant dont vous n'avez plus besoin : `v.push_back(std::move(gros_objet));` ou `fonction(std::move(proprietaire));`.
 
 ## CPP.7 Templates et généricité
 
@@ -558,7 +1118,32 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `template <std::integral T>` déclare un paramètre de type `T` contraint par le **concept** `std::integral` (C++20) : `T` doit être un type entier (`int`, `std::int64_t`, `unsigned`, etc.). Si vous appelez `carre(1.5)`, le compilateur refuse avec un message qui cite la contrainte violée.
+- `constexpr T carre(T x) { return x * x; }` est une fonction template `constexpr` : pour un argument constant, `carre(12)` peut être évalué à la compilation ; sinon, une version est instanciée pour le type de l'argument.
+- `template <typename T> class Anneau` déclare une classe template. `T` est remplacé par le type concret à chaque instanciation ; `Anneau<int>` et `Anneau<std::int64_t>` sont deux types distincts.
+- `explicit Anneau(T valeur_initiale) : valeur_(valeur_initiale) {}` initialise le membre `valeur_` de type `T` ; l'argument est copié (pour un gros `T`, on passerait `const T&` ou `T&&`).
+- `const T& valeur() const noexcept { return valeur_; }` rend une référence const au membre.
+- `carre<std::int64_t>(12)` force explicitement `T = std::int64_t` et rend `144`. `Anneau<int>{7}.valeur()` construit un temporaire `Anneau<int>`, appelle `valeur()` et rend `7` ; le temporaire est détruit en fin d'expression.
+
+**Résultat attendu.**
+
+```text
+144 7
+```
+
 En HFT, les templates servent au dispatch statique (politiques, types de messages, allocateurs) sans appels virtuels. Mesurez toutefois la taille du binaire et le temps de compilation : un excès de templates rend le build et l'analyse plus difficiles.
+
+### Lire et écrire un template sans se perdre
+
+Trois formes se rencontrent dans le code réel :
+
+1. **Template de fonction** : `template <typename T> T max_deux(T a, T b) { return a > b ? a : b; }`. Le type `T` est déduit des arguments (`max_deux(3, 7)` instancie `max_deux<int>`), ou donné explicitement (`max_deux<double>(3, 7)`). Les paramètres peuvent être des valeurs : `template <std::size_t N> struct Fixe { std::array<int, N> data; };` s'utilise `Fixe<16>`.
+2. **Template de classe** : chaque membre défini hors de la classe doit répéter `template <typename T>` et préfixer le nom par `Anneau<T>::`. En lecture, `std::vector<std::int64_t>` se lit « vecteur d'éléments de type `std::int64_t` » ; les `>>` imbriqués sont valides depuis C++11 (plus besoin d'espace).
+3. **Spécialisation** : `template <> struct Traitement<OrderMsg> { ... };` fournit une implémentation particulière pour un type précis. C'est une technique avancée : en HFT, préférez une surcharge ou un `if constexpr` quand c'est possible, et gardez les spécialisations visibles dans le même en-tête que le template primaire.
+
+Un template n'existe pas comme code compilé tant qu'il n'est pas **instancié** : le compilateur doit voir la définition complète (pas seulement une déclaration) au point d'instanciation. C'est pourquoi les templates vivent presque toujours dans les en-têtes. Les **concepts** remplacent les longues `static_assert` pour exprimer les prérequis (`std::integral`, `std::copyable`, `requires`), et les erreurs de compilation deviennent lisibles. Un template engendre une copie du code par type utilisé : trop d'instanciations augmentent la taille du binaire (I-cache) et le temps de build ; à l'inverse, `virtual` ajoute une indirection et empêche l'inlining. Choisissez selon la mesure et la stabilité des types.
 
 ## CPP.8 Erreurs : exceptions, `optional` et codes de retour
 
@@ -596,7 +1181,35 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- La signature `static std::optional<std::int64_t> parser_quantite(std::string_view texte)` promet soit une valeur `std::int64_t`, soit l'absence de valeur (`std::nullopt`). Aucune allocation n'est nécessaire pour retourner l'absence. `std::string_view` est une vue non propriétaire sur des caractères : on peut lui passer une chaîne littérale ou un `std::string` sans copie.
+- `if (texte.empty()) return std::nullopt;` rejette l'entrée vide : `std::nullopt` représente « pas de valeur » (distinct d'une valeur `0`).
+- `for (char c : texte)` parcourt chaque caractère. `if (c < '0' || c > '9')` rejette tout caractère qui n'est pas un chiffre décimal : pas de signe, d'espace, de point, de lettre.
+- `valeur = valeur * 10 + (c - '0');` accumule le chiffre. `'0'` vaut 48 en ASCII ; `c - '0'` donne la valeur numérique `0` à `9`. La borne `if (valeur > 1'000'000) return std::nullopt;` vérifie **après chaque chiffre** pour éviter qu'un très long texte ne déborde `std::int64_t` avant la fin de la boucle.
+- `return valeur;` convertit implicitement la valeur en `std::optional` engage.
+- Dans `main`, `for (auto texte : {"100", "12x", "-1", "99999999"})` parcourt une liste initializer de chaînes littérales (type déduit : `const char*`). `auto q = parser_quantite(texte);` stocke un `std::optional`. `q ? *q : -1` teste si `q` contient une valeur (`operator bool`) et déréférence avec `*q` ; sinon affiche `-1`. `"99999999"` dépasse la borne dès les premiers chiffres et rend `std::nullopt`.
+
+**Résultat attendu.**
+
+```text
+100 -> 100
+12x -> -1
+-1 -> -1
+99999999 -> -1
+```
+
 Pour un parseur binaire, retournez une structure d'erreur compacte (`enum class ParseError`) et conservez le message détaillé pour les logs hors hot path. Ne mélangez pas exceptions et codes d'erreur sans convention claire.
+
+### Choisir un modèle d'erreur : exception, `optional`, code d'erreur
+
+Trois mécanismes, trois usages :
+
+- **Exception** (`throw`, `try`/`catch`) : pour une erreur rare ou impossible à ignorer dans le cours normal (configuration invalide au démarrage, allocation échouée via `std::bad_alloc`, invariant cassé). Coût nul tant qu'elle n'est pas lancée, mais son lancement déroule la pile et alloue parfois. Ne l'utilisez pas pour un rejet d'entrée fréquent sur le hot path ; ne laissez jamais une exception traverser une frontière `extern "C"` ou un destructeur (`noexcept` par défaut sur les destructeurs : une exception qui en sort appelle `std::terminate`).
+- **`std::optional<T>`** : pour « une valeur ou rien », sans détail d'erreur. Idéal pour une recherche, une lecture de champ optionnel, un parseur simple. Testez `if (opt)` avant `*opt` ; l'appel `opt.value()` lance `std::bad_optional_access` si vide.
+- **Code d'erreur / type résultat** : `enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue };` retourné avec la valeur dans une structure (`struct ParseResult { ParseError erreur; T valeur; };`) ou, en C++23, `std::expected<T, E>`. C'est le choix des parseurs, des appels système (`errno`) et des frontières réseau : le coût est borné, l'erreur est une valeur ordinaire, et l'appelant doit décider.
+
+À la frontière C/POSIX, le motif est : une fonction rend `-1` (ou `NULL`) et positionne `errno` ; testez immédiatement le retour, sauvegardez `errno` si vous appelez autre chose avant de formater le message, et n'utilisez jamais `errno` sans avoir vérifié le retour. Une `std::error_code` (`<system_error>`) encapsule un code numérique et une catégorie, utile avec `std::filesystem`.
 
 ## CPP.9 Fichiers et entrées/sorties
 
@@ -631,7 +1244,108 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `const std::string chemin = "/tmp/cpp_hft_demo.txt";` fixe le chemin.
+- Le bloc `{ std::ofstream out(chemin); ... }` limite la durée de vie du flux d'écriture. À la fermeture de l'accolade, le destructeur de `std::ofstream` vide les tampons et ferme le fichier, même si la fonction sort par un `return` intermédiaire. C'est encore du RAII.
+- `if (!out)` teste l'état du flux après l'ouverture : si le fichier n'a pas pu être créé (permissions, répertoire absent), le flux est en échec et il faut arrêter.
+- `out << "symbol=AAPL\nprice_cents=15025\n";` écrit deux lignes. Le second `\n` termine la dernière ligne.
+- Après le bloc, le fichier est fermé et son contenu est visible. `std::ifstream in(chemin);` l'ouvre en lecture ; `if (!in)` vérifie l'échec.
+- `std::string ligne;` est réutilisée à chaque tour. `while (std::getline(in, ligne))` lit une ligne sans le `\n` et rend un flux convertible en `bool` : la boucle s'arrête à la fin du fichier ou en cas d'erreur. `std::cout << ligne << "\n";` réaffiche chaque ligne.
+- À la fin de `main`, `in` est détruit et ferme le fichier.
+
+**Résultat attendu.**
+
+```text
+symbol=AAPL
+price_cents=15025
+```
+
 En C++ moderne, `<filesystem>` fournit `std::filesystem::path`, `exists`, `create_directories` ; vérifiez les erreurs avec `std::error_code` pour éviter les exceptions dans le code de démarrage.
+
+### Fichiers binaires et syntaxe des appels système POSIX
+
+Pour un flux binaire (snapshot, fichier de rejeu, capture réseau), ouvrez en mode binaire et lisez toujours la taille exacte et le nombre d'octets effectivement transférés. En C, on utilise `fopen`/`fread`/`fwrite` ; en C++, `std::ifstream fichier(chemin, std::ios::binary);` puis `fichier.read(reinterpret_cast<char*>(buffer.data()), static_cast<std::streamsize>(buffer.size()));` et `const auto lus = fichier.gcount();`. Un `read` peut lire moins que demandé (fin de fichier, fichier spécial, socket) : bouclez ou vérifiez `lus`, et ne lisez pas au-delà de la capacité du buffer. `reinterpret_cast<char*>` est autorisé ici parce que `char`/`std::byte` peuvent inspecter la représentation d'un objet, mais le type relu doit rester trivialement copiable et son layout documenté.
+
+Les appels système — `open`, `read`, `write`, `close`, et plus tard `socket`, `recvfrom`, `sendto`, `epoll_wait` — sont des fonctions de la bibliothèque C qui passent au noyau. Leur convention est uniforme :
+
+- le retour est un **descripteur** (`int` non négatif) ou un nombre d'octets, et vaut `-1` en cas d'erreur ;
+- en cas d'erreur, `errno` (déclaré dans `<cerrno>`) contient le code (`EAGAIN`, `EINTR`, `ENOENT`, `EPIPE`, `EACCES`, etc.) ;
+- un appel bloquant peut rendre `-1` avec `errno == EINTR` après un signal : c'est souvent à réessayer, pas une erreur fatale ;
+- une lecture ou écriture peut être **partielle** : bouclez jusqu'à avoir tout transféré ou obtenu `0` (fin de fichier) ;
+- tout descripteur ouvert doit être fermé sur tous les chemins, y compris d'erreur.
+
+Sur Linux, les déclarations POSIX sont disponibles sous `g++ -std=c++20` via `<fcntl.h>`, `<unistd.h>` et `<cerrno>`. Voici un exemple autonome qui écrit puis relit un fichier avec les appels système, en gérant les transferts partiels et `EINTR` :
+
+```cpp
+#include <cerrno>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <fcntl.h>
+#include <iostream>
+#include <unistd.h>
+
+static bool ecrire_tout(int fd, const std::byte* data, std::size_t n) {
+    std::size_t ecrit = 0;
+    while (ecrit < n) {
+        const ssize_t r = ::write(fd, data + ecrit, n - ecrit);
+        if (r < 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        if (r == 0) return false;
+        ecrit += static_cast<std::size_t>(r);
+    }
+    return true;
+}
+
+int main() {
+    const char* chemin = "/tmp/cpp_hft_syscall.bin";
+    const int fd = ::open(chemin, O_CREAT | O_TRUNC | O_RDWR, 0644);
+    if (fd < 0) {
+        std::fprintf(stderr, "open: %s\n", std::strerror(errno));
+        return 1;
+    }
+    const std::uint32_t valeur = 15025;
+    const std::byte* octets = reinterpret_cast<const std::byte*>(&valeur);
+    const bool ok = ecrire_tout(fd, octets, sizeof(valeur));
+    if (!ok) {
+        std::fprintf(stderr, "write: %s\n", std::strerror(errno));
+        ::close(fd);
+        return 1;
+    }
+    if (::lseek(fd, 0, SEEK_SET) < 0) {
+        std::fprintf(stderr, "lseek: %s\n", std::strerror(errno));
+        ::close(fd);
+        return 1;
+    }
+    std::uint32_t relu = 0;
+    std::byte* cible = reinterpret_cast<std::byte*>(&relu);
+    std::size_t recu = 0;
+    while (recu < sizeof(relu)) {
+        const ssize_t r = ::read(fd, cible + recu, sizeof(relu) - recu);
+        if (r < 0) {
+            if (errno == EINTR) continue;
+            std::fprintf(stderr, "read: %s\n", std::strerror(errno));
+            ::close(fd);
+            return 1;
+        }
+        if (r == 0) break;
+        recu += static_cast<std::size_t>(r);
+    }
+    ::close(fd);
+    std::cout << "relu=" << relu << " octets=" << recu << "\n";
+    return 0;
+}
+```
+
+**Lecture pas à pas.** `ecrire_tout` reçoit un descripteur, un pointeur d'octets et une taille, puis boucle : `write` rend le nombre d'octets écrits, ou `-1` avec `errno` ; `EINTR` est réessayé, toute autre erreur rend `false`. `::open(..., O_CREAT | O_TRUNC | O_RDWR, 0644)` ouvre en lecture/écriture, crée le fichier si besoin et le vide s'il existe ; le mode `0644` ne s'applique qu'à la création. `reinterpret_cast<const std::byte*>(&valeur)` prend l'adresse de `valeur` et la traite comme une suite d'octets : en mémoire little-endian sur x86-64, `15025 = 0x3AB1` s'écrit `B1 3A 00 00` ; ce format natif n'est pas portable, un vrai format de fichier préciserait l'endianness. `lseek(fd, 0, SEEK_SET)` revient au début du fichier. La boucle de lecture accumule jusqu'à 4 octets ou la fin de fichier, puis `::close(fd)` ferme le descripteur sur le chemin nominal (et sur les chemins d'erreur précédents). `valeur` et `relu` sont des objets triviaux, l'écriture/lecture de leur représentation est licite pour vérifier un échange brut ; pour des types non triviaux (`std::string`, `std::vector`), sérialisez champ par champ. Résultat attendu :
+
+```text
+relu=15025 octets=4
+```
 
 ## CPP.10 Premier contact avec la concurrence
 
@@ -661,7 +1375,29 @@ int main() {
 }
 ```
 
+**Lecture pas à pas.**
+
+- `std::atomic<std::int64_t> total{0};` crée un entier 64 bits dont les opérations sont atomiques : un autre thread ne peut pas observer une valeur « à moitié écrite ». `total` est capturé par référence dans les lambdas.
+- `std::vector<std::thread> threads;` stocke les objets thread. Un `std::thread` n'est pas copiable mais déplaçable, d'où `emplace_back` construit sur place.
+- La boucle `for (int i = 0; i < 4; ++i)` crée 4 threads. Chaque lambda capture `[&total]` (référence vers le compteur de `main`) : elle doit terminer avant que `total` soit détruit, ce que garantit `join()`.
+- `total.fetch_add(1, std::memory_order_relaxed);` ajoute `1` atomiquement. `relaxed` garantit l'atomicité de l'incrément mais aucun ordre avec d'autres accès : suffisant pour un simple compteur statistique, pas pour publier des données.
+- `for (auto& t : threads) t.join();` attend la fin de chaque thread. Oublier `join()` (ou `detach()`) provoque l'appel à `std::terminate` à la destruction d'un thread encore joignable ; un thread détaché qui accède à `total` après la fin de `main` crée une référence pendante.
+- 4 threads x 1000 incréments = 4000 ; aucune incrémentation n'est perdue car `fetch_add` est atomique.
+- Avec un `std::int64_t total` ordinaire et `++total`, le code compile mais produit une **data race** (comportement indéfini), même si le résultat semble souvent correct sur un petit test. Compilez avec `-fsanitize=thread` pour la détecter.
+
+**Résultat attendu.**
+
+```text
+total=4000
+```
+
 Même un compteur atomique partagé peut créer de la contention de cache. En HFT, on préfère des compteurs par cœur, des files SPSC et des structures alignées pour éviter la fausse répartition.
+
+### Threads, mutex et modèle mémoire : le minimum à reconnaître
+
+`std::thread` lance une fonction ou un lambda dans un nouveau thread du système. Il faut toujours relier sa fin : `join()` bloque jusqu'à la fin, `detach()` laisse le thread vivre seul (dangereux s'il touche des objets locaux). C++20 ajoute `std::jthread`, qui se joint automatiquement à sa destruction et accepte un `std::stop_token` pour demander l'arrêt. Un `std::mutex` protège une section critique avec un verrou RAII : `std::lock_guard<std::mutex> verrou(mutex);` ou `std::unique_lock<std::mutex> verrou(mutex);` (ce dernier permet `unlock()` anticipé, `try_lock()`, et la combinaison avec `std::condition_variable`). Le verrou est pris à la construction du `lock_guard` et rendu à sa destruction, même si une exception est levée : jamais de `mutex.lock()`/`mutex.unlock()` manuels sans RAII.
+
+`std::condition_variable` attend qu'une condition devienne vraie : `cv.wait(verrou, [&] { return !file_vide || arret; });`, et le producteur notifie `cv.notify_one()` après avoir modifié l'état sous le même mutex. Attention aux **réveils spurieux** (d'où la boucle du prédicat) et à l'ordre : modifiez l'état sous le verrou, puis notifiez. Les opérations atomiques acceptent un `memory_order` : `relaxed` (atomicité seule), `acquire` (une lecture qui rend visibles les écritures publiées par un `release` correspondant), `release` (publie les écritures précédentes), `acq_rel` (les deux) et `seq_cst` (ordre total, le défaut). La règle pratique : `relaxed` pour des statistiques, `release` sur l'écriture d'un drapeau/index après avoir rempli des données, `acquire` sur sa lecture avant de lire les données, `seq_cst` en cas de doute ou pour un protocole complexe. `volatile` n'est **pas** un outil de synchronisation : il ne garantit ni atomicité ni ordre entre threads. Le module 5 détaille les files SPSC et les tests TSan.
 
 ## CPP.11 Pièges fréquents
 
@@ -673,6 +1409,15 @@ Même un compteur atomique partagé peut créer de la contention de cache. En HF
 - **Comportement indéfini** : accès hors borne via `operator[]`, `reinterpret_cast` abusif, lecture d'objet non initialisé, data race.
 - **Polymorphisme coûteux** : `virtual` dans une boucle chaude, `dynamic_cast`, RTTI ; préférez templates, variantes fermées ou tables de fonctions.
 - **Abstraction qui alloue** : `std::function` peut allouer, `std::string` peut allouer, `std::map` alloue un nœud par élément.
+- **Objet déplacé puis relu** : après `std::move(x)`, `x` est valide mais indéterminé ; ne lisez pas sa valeur métier sans réaffectation.
+- **Vue ou référence pendante** : un `std::string_view`/`std::span`/`const T&` ne possède pas les données ; si le `std::string` ou le `std::vector` sous-jacent est détruit, réalloué ou déplacé, la vue devient invalide.
+- **Tranchement d'objet (*slicing*)** : copier un objet dérivé dans une variable de type base (`Base b = derive;`) ne copie que la partie `Base` et perd le polymorphisme ; passez par référence ou pointeur (`const Base&`).
+- **Destructeur non virtuel** : supprimer un objet dérivé via un `Base*` sans `virtual ~Base()` ne détruit pas la partie dérivée et provoque un comportement indéfini.
+- **Exception dans un destructeur** : un destructeur est implicitement `noexcept` ; une exception qui en sort appelle `std::terminate`. Ne lancez pas dans un destructeur.
+- **Ordre d'initialisation statique** : une variable globale d'un fichier ne doit pas dépendre d'une variable globale définie dans un autre fichier avant son initialisation. Préférez des fonctions locales statiques ou des `constexpr`.
+- **Recursion de template/dépendances** : un excès de templates ou d'inclusions dans un en-tête augmente le temps de compilation ; mettez les déclarations dans les en-têtes et les définitions lourdes dans les `.cpp`.
+- **Prototype avant utilisation** : contrairement à certains langages, une fonction doit être déclarée avant son appel ; en C++, l'ordre dans un `.cpp` compte, et un en-tête oublié produit `was not declared in this scope`.
+- **Conversion signé/non signé** : `std::vector::size()` rend un `std::size_t` non signé ; comparer `i >= 0` avec un `std::size_t` ou soustraire `i - 1` quand `i == 0` produit un très grand nombre. Activez `-Wconversion -Wsign-conversion`. La conversion d'un flottant hors plage vers un entier signé est un comportement indéfini, pas une saturation.
 
 ## CPP.12 Exercices guidés
 
@@ -701,6 +1446,705 @@ Même un compteur atomique partagé peut créer de la contention de cache. En HF
 
 Vous êtes prêt pour le module 1 : outillage, build reproductible, DevOps et qualité. Les modules suivants supposent que vous savez lire du C++ moderne, comprendre la propriété et écrire un programme testable. Si un exemple vous paraît opaque, recompilez-le avec `-g`, parcourez-le au débogueur et relisez la section correspondante avant d'avancer.
 
+# Lire du code C/C++ — méthode et syntaxe
+
+Ce chapitre préliminaire répond à une difficulté fréquente : on reconnaît un `if`, une boucle ou une fonction, mais on ne sait pas lire une ligne comme `const std::uint64_t* p = reinterpret_cast<const std::uint64_t*>(buf + 4);` ni deviner ce qu'elle fait dans un moteur HFT. L'objectif n'est pas de réécrire le langage en entier, mais de donner une **méthode de lecture** et le **vocabulaire syntaxique minimal** pour aborder les chapitres suivants sans sauter de ligne.
+
+Chaque construction est expliquée avant d'être utilisée. Les exemples sont autonomes et compilables avec :
+
+```text
+g++ -std=c++20 -Wall -Wextra -Wpedantic exemple.cpp -o exemple
+./exemple
+```
+
+Quand un exemple est donné comme sortie de compilateur ou de débogueur, il est placé dans un bloc `text` : ce n'est pas du code à compiler.
+
+## L.1 Structure d'un programme : préprocesseur, includes, déclarations, définitions, `main`
+
+Un fichier source C/C++ est appelé **unité de compilation**. Le compilateur le lit de haut en bas, mais le préprocesseur s'exécute avant la compilation réelle. Les lignes qui commencent par `#` sont des **directives du préprocesseur** : elles ne sont pas exécutées à l'exécution du programme, elles transforment le texte avant la compilation.
+
+- `#include <cstdint>` inclut un en-tête de la bibliothèque standard (ou du système). Les chevrons cherchent dans les répertoires d'inclusion système.
+- `#include "order.hpp"` inclut un en-tête local ou de projet ; les guillemets cherchent d'abord dans le répertoire courant ou les chemins du projet.
+- `#define NOM (valeur)` définit une macro textuelle. À éviter quand un `constexpr` ou une fonction `inline` convient.
+- `#if` / `#else` / `#endif` activent ou désactivent du code à la compilation.
+- `#pragma once` ou une garde `#ifndef ... #define ... #endif` empêche d'inclure deux fois le même en-tête dans une unité de compilation.
+
+Une **déclaration** dit au compilateur qu'un nom existe et quel est son type. Une **définition** fournit le contenu ou la zone mémoire. Par exemple, `std::int64_t doubler(std::int64_t x);` est une déclaration de fonction (elle se termine par `;`), tandis que la version avec un corps `{ ... }` est sa définition. Une variable déclarée est définie si le compilateur lui réserve une place et l'initialise.
+
+Le point d'entrée d'un programme C/C++ est la fonction globale `int main()`. Le type de retour `int` est un code rendu au système d'exploitation : `0` signale le succès, une valeur non nulle une erreur. `main` peut prendre des paramètres pour les arguments de ligne de commande, mais beaucoup d'exemples de ce cours ne le font pas.
+
+```cpp
+// fichier: bonjour.cpp
+#include <cstdint>
+#include <iostream>
+
+std::int64_t doubler(std::int64_t x);
+
+std::int64_t doubler(std::int64_t x) {
+    return x * 2;
+}
+
+int main() {
+    const std::int64_t valeur = 21;
+    std::cout << doubler(valeur) << "\n";
+    return 0;
+}
+```
+
+Lecture ligne par ligne :
+
+1. `// ...` est un commentaire de ligne, ignoré par le compilateur.
+2. `#include <cstdint>` apporte `std::int64_t`, un entier signé de 64 bits.
+3. `#include <iostream>` apporte les flux standard, dont `std::cout`.
+4. `std::int64_t doubler(std::int64_t x);` déclare la fonction : le compilateur sait qu'elle existe et qu'elle prend un `std::int64_t` pour rendre un `std::int64_t`.
+5. La définition suivante donne le corps : `return x * 2;` calcule et rend le résultat. Le type de retour est écrit avant le nom.
+6. `int main()` commence l'exécution. `const std::int64_t valeur = 21;` déclare et définit une constante de type entier 64 bits signé.
+7. `std::cout << doubler(valeur) << "\n";` appelle `doubler`, puis envoie le résultat dans le flux de sortie standard, suivi d'un saut de ligne. `std::` signifie que `cout` appartient à l'espace de noms standard.
+8. `return 0;` termine `main` et rend `0`.
+
+Résultat attendu à l'exécution :
+
+```text
+42
+```
+
+À retenir pour la lecture : cherchez d'abord les `#include` (d'où viennent les types), puis les déclarations de fonctions, puis `main` (le point d'entrée), et seulement ensuite les définitions appelées par `main`.
+
+## L.2 Types et littéraux : entiers, flottants, caractères, chaînes
+
+Le type d'une variable détermine sa taille, sa plage de valeurs et les opérations possibles. En C/C++, les types natifs dépendent de la plateforme ; dès que la taille compte (formats binaires, compteurs, horodatages), utilisez `<cstdint>` : `std::int8_t`, `std::uint8_t`, `std::int16_t`, `std::uint16_t`, `std::int32_t`, `std::uint32_t`, `std::int64_t`, `std::uint64_t`. Le préfixe `u` signifie non signé (`unsigned`), donc les valeurs négatives sont impossibles et le débordement se fait modulo la puissance de deux.
+
+Les types principaux :
+
+- `bool` : `true` ou `false`.
+- `char` : un petit caractère ou octet ; `signed char` et `unsigned char` sont distincts. `std::byte` (C++17) représente un octet brut sans sémantique de caractère.
+- `short`, `int`, `long`, `long long` : entiers de tailles variables. Préférez les types `<cstdint>` pour les interfaces et les structures.
+- `float`, `double`, `long double` : nombres à virgule flottante. `double` est le défaut usuel ; comparez avec une tolérance, jamais avec `==` sur un calcul.
+- `void` : absence de type ; utilisé pour une fonction qui ne rend rien.
+- `auto` : demande au compilateur de déduire le type depuis l'initialiseur (C++11).
+- `nullptr` : pointeur nul typé en C++ ; remplace `NULL`.
+
+Un **littéral** est une valeur écrite directement dans le code. Les préfixes et suffixes changent son type et sa base :
+
+| Littéral | Sens | Remarque |
+|---|---|---|
+| `42` | décimal | type entier courant |
+| `0x2A` | hexadécimal | `0x` suivi de chiffres 0-9, a-f |
+| `0b101010` | binaire | C++14, utile pour les masques |
+| `052` | octal | piège fréquent : `010` vaut 8 |
+| `1'000'000` | séparateur de chiffres | C++14, purement lisible |
+| `42u`, `42ul`, `42ull` | non signé, long, long long | les suffixes fixent le type |
+| `42L`, `42LL` | long, long long signé | |
+| `3.14`, `1.5e-3` | flottant double | notation scientifique possible |
+| `1.5f` | flottant float | suffixe `f` |
+| `'A'`, `'\n'` | caractère | apostrophes simples, échappements |
+| `"AAPL"` | chaîne littérale | guillemets doubles, terminée par `'\0'` |
+| `true`, `false` | booléens | |
+
+Les échappements courants dans un caractère ou une chaîne sont `'\n'` (saut de ligne), `'\t'` (tabulation), `'\0'` (octet nul), `'\\'` (antislash), `'\''` (apostrophe) et `'\"'` (guillemet). Une chaîne littérale brute s'écrit `R"(texte)"` et ne traite pas les antislashs comme des échappements : pratique pour les chemins ou les expressions régulières.
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    const std::uint32_t masque = 0xFFu;
+    const int binaire = 0b1010;
+    const int hexadecimal = 0x2A;
+    const std::int64_t grand = 1'000'000LL;
+    const float ratio = 1.5e-2f;
+    const char saut = '\n';
+    const char* nom = "AAPL";
+
+    std::cout << masque << ' ' << binaire << ' ' << hexadecimal << ' '
+              << grand << ' ' << sizeof(ratio) << ' ' << nom << saut;
+    return 0;
+}
+```
+
+Lecture :
+
+- `const std::uint32_t masque = 0xFFu;` : `0xFF` vaut 255 en hexadécimal ; le suffixe `u` confirme le type non signé.
+- `0b1010` vaut 10 ; `0x2A` vaut 42.
+- `1'000'000LL` vaut un million, type `long long` signé.
+- `1.5e-2f` vaut `0.015` en `float` ; `1.5e-2` signifie `1.5 × 10^-2`.
+- `sizeof(ratio)` rend le nombre d'octets du type `float`, généralement 4 sur x86-64. `sizeof` est un opérateur, pas une fonction.
+- `const char* nom = "AAPL";` : `nom` est un pointeur vers le premier caractère de la chaîne littérale. La chaîne contient en réalité `'A','A','P','L','\0'`, soit 5 octets.
+- `std::cout` enchaîne les valeurs séparées par `' '` ; `saut` provoque le retour à la ligne.
+
+Résultat attendu sur une plateforme x86-64 Linux classique :
+
+```text
+255 10 42 1000000 4 AAPL
+```
+
+Piège de lecture : `sizeof` d'un pointeur (`sizeof(nom)`) donne la taille du pointeur (8 octets sur 64 bits), pas la longueur de la chaîne. Pour la longueur, on utilise `std::strlen` (C) ou `std::string` / `std::string_view` (C++).
+
+## L.3 Déclarations, définitions, initialisation, affectation, `const`, `auto`
+
+Distinguer ces quatre notions évite la moitié des erreurs de lecture :
+
+- **Déclaration** : introduit un nom avec son type. `int x;` déclare `x`.
+- **Définition** : crée l'objet ou fournit le corps. `int x = 3;` définit `x`.
+- **Initialisation** : donne une valeur au moment de la création. `int x = 3;`, `int x{3};`, `int x(3);` sont des initialisations.
+- **Affectation** : remplace la valeur d'un objet déjà existant. `x = 5;` est une affectation.
+
+Une variable locale non initialisée contient une valeur indéterminée ; la lire est un comportement indéfini. Préférez l'initialisation à zéro avec `{}` : `int x{};` vaut `0`, `std::uint64_t total{};` vaut `0`, et un agrégat `Order o{};` initialise tous les champs à zéro. L'initialisation par liste `{}` interdit aussi les conversions restrictives silencieuses (par exemple `int x{3.5};` ne compile pas).
+
+`const` promet qu'un objet ne sera pas modifié après son initialisation ; c'est une aide au lecteur et au compilateur. `constexpr` indique que la valeur ou la fonction peut être évaluée à la compilation. `auto` déduit le type depuis l'initialiseur : `auto n = std::int64_t{4};` donne `n` de type `std::int64_t` ; `auto& r = x;` déduit une référence ; `const auto& r = x;` déduit une référence const sans copie.
+
+Les conversions entre types peuvent être **implicites** (l'ordinateur convertit seul) ou **explicites** avec un cast. Préférez `static_cast<T>(v)` aux casts C `(T)v` : il est visible, recherchable et refuse certaines conversions dangereuses. Une division entre deux entiers donne un entier : `7 / 2` vaut `3`, pas `3.5`. Pour obtenir une division flottante, convertissez au moins un opérande en flottant avant la division.
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    int non_init;
+    (void)non_init;
+
+    int compteur{};
+    compteur = 3;
+
+    const std::int64_t prix = 15'025;
+    auto quantite = std::int64_t{4};
+    auto copie = prix;
+    const auto& alias = prix;
+    const double moyenne = static_cast<double>(prix * quantite) / 100.0;
+
+    std::cout << compteur << ' ' << alias << ' ' << copie << ' '
+              << moyenne << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `int non_init;` déclare sans initialiser. On ne la lit pas ; `(void)non_init;` dit explicitement au compilateur que l'absence d'utilisation est voulue, sans générer d'avertissement.
+- `int compteur{};` initialise à zéro ; `compteur = 3;` affecte ensuite `3`.
+- `const std::int64_t prix = 15'025;` définit une constante.
+- `auto quantite = std::int64_t{4};` : le type de droite est `std::int64_t`, donc `quantite` est `std::int64_t`.
+- `auto copie = prix;` copie la valeur. Modifier `copie` ne changerait pas `prix`.
+- `const auto& alias = prix;` crée une référence const : `alias` est un autre nom pour `prix`, sans copie et sans droit de modification.
+- `static_cast<double>(prix * quantite)` convertit le produit (60 100) en `double` ; la division par `100.0` donne `601.0`. Sans le cast, `prix * quantite / 100` serait une division entière et donnerait `601`, ce qui est ici le même résultat numérique mais pas le même type.
+- `std::cout` affiche `3 15025 15025 601`.
+
+Résultat attendu :
+
+```text
+3 15025 15025 601
+```
+
+## L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité
+
+Une **expression** produit une valeur ; elle peut être lue comme une formule. Les opérateurs principaux :
+
+- Arithmétiques : `+`, `-`, `*`, `/`, `%` (reste de division entière), `++` et `--` (incrément/décrément). `++i` incrémente puis rend la nouvelle valeur, `i++` rend l'ancienne puis incrémente.
+- Comparaison : `==`, `!=`, `<`, `<=`, `>`, `>=`. Le résultat est un `bool`.
+- Logiques : `&&` (et), `||` (ou), `!` (non). `&&` et `||` évaluent paresseusement : dans `a && b`, `b` n'est pas évalué si `a` est faux ; dans `a || b`, `b` n'est pas évalué si `a` est vrai. C'est utile pour `p != nullptr && p->champ`.
+- Bitwise : `&` (et bit à bit), `|` (ou bit à bit), `^` (ou exclusif), `~` (complément), `<<` (décalage gauche), `>>` (décalage droit). À réserver aux entiers non signés pour les masques et les formats binaires.
+- Affectation : `=`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`.
+- Ternaire : `condition ? valeur_si_vrai : valeur_si_faux`.
+- Virgule : `a, b` évalue `a` puis `b` et rend `b` ; à éviter hors situations très locales comme `for`.
+- Accès : `.` membre d'objet, `->` membre via pointeur, `[]` indice, `::` portée, `&` adresse, `*` déréférencement.
+
+**Priorité** : en cas de doute, mettez des parenthèses. Les pièges classiques : `&` bit à bit est moins prioritaire que `==`, donc `x & 0x0F == 0` est lu comme `x & (0x0F == 0)` ; `a = b = c` affecte de droite à gauche ; `*p++` incrémente le pointeur puis déréférence l'ancienne adresse ; `(*p)++` incrémente la valeur pointée. Une table simplifiée du plus fort au plus faible : `::`, `.`/`->`/`[]`/appels, postfixes `++`/`--`, préfixes `!`/`~`/`++`/`--`/cast/`*`/`&`/`sizeof`, `*`/`/`/`%`, `+`/`-`, `<<`/`>>`, comparaisons `<`/`<=`/`>`/`>=`, `==`/`!=`, `&`, `^`, `|`, `&&`, `||`, `?:`, affectations, virgule.
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    const std::uint32_t a = 0b1100u;
+    const std::uint32_t b = 0b1010u;
+    const std::uint32_t et = a & b;
+    const std::uint32_t ou = a | b;
+    const std::uint32_t xor_ = a ^ b;
+    const std::uint32_t decale = a << 1;
+    const bool actif = (et != 0) && (a > b);
+    const int maximum = (a > b) ? static_cast<int>(a) : static_cast<int>(b);
+
+    std::cout << et << ' ' << ou << ' ' << xor_ << ' ' << decale << ' '
+              << actif << ' ' << maximum << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `a` vaut `1100` binaire soit 12 ; `b` vaut `1010` soit 10.
+- `a & b` garde les bits présents des deux côtés : `1000` soit 8.
+- `a | b` réunit les bits : `1110` soit 14.
+- `a ^ b` garde les bits différents : `0110` soit 6.
+- `a << 1` décale vers la gauche : `11000` soit 24. Pour un entier non signé, les décalages sont bien définis tant que le nombre de bits décalés est inférieur à la largeur du type.
+- `(et != 0) && (a > b)` : `et` vaut 8 donc la première condition est vraie, puis `12 > 10` est vrai, résultat `1`.
+- Le ternaire choisit `static_cast<int>(a)`, soit `12`. Les casts sont nécessaires ici pour que les deux branches aient le même type `int` avant l'affectation.
+- `std::cout` affiche `bool` comme `0` ou `1` par défaut.
+
+Résultat attendu :
+
+```text
+8 14 6 24 1 12
+```
+
+En HFT, les opérations bitwise servent à lire des champs binaires (`(v >> 8) & 0xFF`), à aligner des tailles (`(n + 63) & ~63`), à construire des masques et à écrire des variantes sans branche. Relisez toujours ces lignes en notant la largeur du type et la position des bits.
+
+## L.5 Portée et durée de vie : blocs, pile, tas, `static`, objets détruits
+
+La **portée** (*scope*) est la zone du texte où un nom est visible. Les accolades `{ ... }` créent une portée locale. Un nom déclaré dans un bloc interne peut **masquer** un nom externe du même nom : c'est légal mais souvent source de confusion. Le compilateur résout chaque nom par recherche depuis l'endroit courant vers les portées englobantes.
+
+La **durée de vie** est la période pendant laquelle l'objet existe réellement en mémoire :
+
+- **Automatique** (pile, *stack*) : objets locaux non `static`, détruits à la sortie de leur bloc. La pile est rapide mais limitée (quelques Mo par thread en général).
+- **Statique** : variables globales, variables `static` locales ou de portée fichier, importantes pour toute la durée du programme. Une variable `static` locale est initialisée une seule fois.
+- **Dynamique** (tas, *heap*) : objets créés avec `new`/`std::make_unique`/`malloc`, détruits explicitement ou par un destructeur de type propriétaire. Le tas est grand mais l'allocation est coûteuse et imprévisible.
+- **De thread** (`thread_local`) : un objet par thread, détruit à la fin du thread.
+
+Un pointeur ou une référence vers un objet détruit devient **pendant** (*dangling*) : le lire est un comportement indéfini. Une référence ne peut pas être nulle et ne se réassigne pas, mais elle ne prolonge pas la vie de l'objet référencé.
+
+`std::make_unique<T>(args...)` crée un objet `T` sur le tas et rend un `std::unique_ptr<T>` qui le détruit automatiquement à la fin de sa portée. C'est un exemple de **RAII** (*Resource Acquisition Is Initialization*) : la ressource est libérée par le destructeur du propriétaire, pas par un appel manuel oublié.
+
+```cpp
+#include <iostream>
+#include <memory>
+
+static int global_vie = 1;
+
+int main() {
+    int locale = 2;
+    {
+        int locale = 3;
+        std::cout << locale << ' ';
+    }
+    std::cout << locale << ' ' << global_vie << ' ';
+
+    auto tas = std::make_unique<int>(4);
+    std::cout << *tas << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `static int global_vie = 1;` : variable de portée fichier, durée statique, visible dans tout le fichier.
+- `int locale = 2;` : objet automatique dans `main`.
+- Le bloc interne déclare une autre `locale` valant `3` : c'est un masquage. À la sortie du bloc, la `locale` interne est détruite et la `locale` externe redevient visible.
+- `std::make_unique<int>(4)` alloue un `int` initialisé à `4` sur le tas. `tas` est le propriétaire ; `*tas` déréférence le pointeur intelligent pour lire la valeur.
+- À la fin de `main`, `tas` est détruit et libère l'entier automatiquement, puis les locales sont détruites.
+
+Résultat attendu :
+
+```text
+3 2 1 4
+```
+
+En lecture de code, demandez-vous toujours : qui possède cet objet, où commence sa vie, où finit-elle, et un pointeur ou une référence peut-il survivre au propriétaire ?
+
+## L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et `const`
+
+Une fonction se lit comme un contrat : **type de retour**, **nom**, **liste de paramètres entre parenthèses**, puis un corps entre accolades. La **signature** au sens de la surcharge comprend le nom et les types des paramètres (et la portée classe/espace de noms) ; le type de retour ne sert pas à choisir entre deux surcharges. On peut déclarer plusieurs fonctions de même nom si leurs types de paramètres diffèrent : c'est la **surcharge** (*overloading*).
+
+Avant toute utilisation dans une autre fonction, le compilateur doit connaître la déclaration (prototype). Le mot-clé `static` devant une fonction au niveau fichier lui donne une **liaison interne** : elle n'est visible que dans son unité de compilation. `inline` suggère au compilateur d'insérer le corps ; ce n'est pas une obligation. `noexcept` promet qu'une fonction ne lance pas d'exception ; si elle en lance, le programme termine.
+
+Les modes de passage des paramètres :
+
+- **Par valeur** `T x` : la fonction reçoit une copie. Modifier `x` ne change pas l'argument appelant. Pour un gros objet, la copie coûte cher.
+- **Par pointeur** `T* p` : la fonction reçoit une adresse. Elle peut modifier l'objet pointé avec `*p` ou `p->membre`. Le pointeur peut être nul : vérifiez `if (p)`.
+- **Par référence** `T& r` : la fonction reçoit un alias de l'argument, sans copie. `r` ne peut pas être nul et toute modification affecte l'appelant. La syntaxe d'appel est la même qu'un passage par valeur : `f(x)`.
+- **Par référence const** `const T& r` : alias non modifiable, sans copie. C'est le défaut pour lire un gros objet comme `std::string` ou `std::vector`. La fonction peut recevoir un temporaire, car `const T&` prolonge sa vie pendant l'appel.
+- **Par valeur pour les petits types** (`int`, pointeur, petit agrégat) : la copie est souvent moins chère qu'une indirection et ne crée pas de dépendance à la durée de vie de l'argument.
+
+Une méthode membre `const` (par exemple `std::int64_t prix() const`) promet de ne pas modifier l'objet ; elle est appelable sur un objet const.
+
+```cpp
+#include <iostream>
+#include <string>
+
+static void par_valeur(int x) { x += 10; }
+static void par_pointeur(int* p) { if (p) *p += 10; }
+static void par_reference(int& r) { r += 10; }
+static void par_const_ref(const std::string& s) { std::cout << s.size() << ' '; }
+
+int main() {
+    int a = 1;
+    int b = 1;
+    int c = 1;
+    par_valeur(a);
+    par_pointeur(&b);
+    par_reference(c);
+    std::cout << a << ' ' << b << ' ' << c << ' ';
+    par_const_ref("AAPL");
+    std::cout << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `par_valeur(a)` copie `1` dans `x` ; `x += 10` modifie la copie, puis la copie est détruite. `a` reste `1`.
+- `par_pointeur(&b)` passe l'adresse de `b`. `p` n'est pas nul ; `*p += 10` modifie `b` à `11`.
+- `par_reference(c)` lie `r` à `c` ; `r += 10` modifie `c` à `11`.
+- `par_const_ref("AAPL")` construit un `std::string` temporaire, le passe par référence const sans le copier à l'intérieur de la fonction, affiche sa taille (`4`), puis le temporaire est détruit.
+- L'affichage final produit `1 11 11 4 `.
+
+Résultat attendu :
+
+```text
+1 11 11 4
+```
+
+Pour lire un appel comme `parse(buf, sizeof(buf), &sortie)`, repérez les `&` (l'appelant donne une adresse pour que la fonction écrive dans `sortie`) et les `*` dans la signature (la fonction déréférence pour écrire). Pour un appel comme `parse(view, sortie)`, vérifiez dans la signature si `sortie` est une référence, une référence const ou une copie.
+
+## L.7 Tableaux, pointeurs, décroissance et vues
+
+Un tableau C de taille fixe `T tab[N]` est une zone contiguë de `N` éléments de type `T`. `tab[i]` est strictement équivalent à `*(tab + i)` : on calcule l'adresse `tab` décalée de `i` éléments (pas `i` octets), puis on déréférence. Il n'y a **aucune vérification de borne** : `tab[N]` compile et lit hors de la zone, ce qui est un comportement indéfini.
+
+Quand un tableau est passé à une fonction, il **décroît** en pointeur vers son premier élément (`T*`). La fonction ne connaît plus `N` : `sizeof(tab)` dans la fonction donnerait la taille d'un pointeur. C'est pourquoi on passe traditionnellement un couple `(pointeur, taille)` ou une vue C++ `std::span<T>`.
+
+`std::array<T, N>` (C++) possède sa taille et ne décroît pas implicitement ; `std::span<T>` (C++20) est une **vue non propriétaire** sur une zone contiguë (un pointeur et une taille), qui ne copie pas les données et ne prolonge pas leur durée de vie. `std::string_view` joue le même rôle pour des caractères.
+
+Pour les pointeurs :
+
+- `&x` rend l'adresse de `x` ; `T* p = &x;` déclare un pointeur vers `T`.
+- `*p` lit ou écrit l'objet pointé ; `p->m` est équivalent à `(*p).m`.
+- Un pointeur nul `nullptr` ne pointe vers rien ; le déréférencer est interdit.
+- `p + i` avance de `i` éléments ; `p[i]` lit l'élément d'indice `i` ; `p - q` donne la distance en éléments entre deux pointeurs du même tableau.
+- `p + N` (un past-the-end) est valide comme adresse mais ne doit pas être déréférencé.
+
+Une chaîne C est un tableau de `char` terminé par `'\0'`. `"AAPL"` est un tableau de 5 `char` dont le dernier est nul ; `"AAPL"[0]` vaut `'A'`. Ne confondez pas `char` (un caractère) et `char*` / `const char*` (adresse d'un caractère, souvent d'une chaîne).
+
+```cpp
+#include <cstddef>
+#include <iostream>
+#include <span>
+
+static int somme(const int* p, std::size_t n) {
+    int total = 0;
+    for (std::size_t i = 0; i < n; ++i) total += p[i];
+    return total;
+}
+
+static int somme_span(std::span<const int> vue) {
+    int total = 0;
+    for (int v : vue) total += v;
+    return total;
+}
+
+int main() {
+    int tab[4] = {1, 2, 3, 4};
+    const std::size_t n = sizeof(tab) / sizeof(tab[0]);
+    std::cout << somme(tab, n) << ' ' << somme_span(tab) << ' '
+              << *(tab + 2) << ' ' << "AAPL"[0] << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `int tab[4] = {1, 2, 3, 4};` crée 4 entiers contigus. Rien n'indique dans le type que la taille est 4 en dehors de cette déclaration.
+- `sizeof(tab) / sizeof(tab[0])` calcule `16 / 4 = 4` dans la portée où `tab` est encore un tableau (ici `main`). C'est l'idiome C pour obtenir le nombre d'éléments.
+- `somme(tab, n)` : `tab` décroît en `const int*` ; la boucle utilise `p[i]` avec `i` de type `std::size_t`, un entier non signé adapté aux tailles.
+- `somme_span(tab)`: `tab` se convertit implicitement en `std::span<const int>` pointant sur les 4 éléments ; la boucle `for (int v : vue)` copie chaque `int` par valeur, ce qui est peu coûteux.
+- `*(tab + 2)` : `tab + 2` pointe sur le troisième élément, le déréférencement donne `3`.
+- `"AAPL"[0]` lit le premier caractère de la chaîne littérale, soit `'A'`.
+- `std::cout` affiche `10 10 3 A`.
+
+Résultat attendu :
+
+```text
+10 10 3 A
+```
+
+Piège : `sizeof(tab) / sizeof(tab[0])` ne fonctionne plus si `tab` est un paramètre de fonction, car il a décroi en pointeur. Dans ce cas, `sizeof(tab)` vaut la taille du pointeur, pas celle du tableau.
+
+## L.8 Structures, classes, membres et opérateurs `.`, `->`, `::`, `&`, `*`, `[]`, casts, `auto`, namespaces
+
+Une `struct` regroupe des champs nommés (ses **membres**) dans un seul type. Une `class` est identique, avec un accès `private` par défaut ; dans une `struct`, l'accès par défaut est `public`. Les membres peuvent être des données ou des fonctions appelées **méthodes** :
+
+- `objet.membre` accède à un membre ou appelle une méthode sur un objet (ou une référence) : `o.prix()`.
+- `pointeur->membre` est l'équivalent de `(*pointeur).membre` : `p->prix`.
+- `Nom::membre` qualifie un nom dans un espace de noms, une classe ou une énumération : `hft::Order`, `EngineState::Running`, `hft::Order::max_id`.
+- `&objet` prend l'adresse ; `*pointeur` déréférence ; `tableau[i]` indexe (et peut appeler un `operator[]` sur une classe).
+- `.` et `->` peuvent être surchargés par un type, mais leur lecture reste : accès à un membre.
+
+Un **constructeur** porte le nom de la classe, n'a pas de type de retour et initialise l'objet. La liste d'initialisation `: membre_(valeur)` précède le corps et initialise directement les membres ; c'est plus efficace et obligatoire pour certains membres que d'affecter dans le corps. Un **destructeur** s'écrit `~Classe()` et libère les ressources. Les méthodes peuvent être `const` pour promettre qu'elles ne modifient pas l'objet.
+
+Les **espaces de noms** (`namespace hft { ... }`) évitent les collisions de noms. En lecture, `std::vector` signifie « le type `vector` dans l'espace de noms `std` ». En pratique, on écrit rarement `using namespace std;` dans du code sérieux ; on préfère `std::` explicite ou des alias locaux.
+
+Les **casts** convertissent un type en un autre :
+
+- `static_cast<T>(expr)` : conversion vérifiable à la compilation (entier vers flottant, pointeur de base vers pointeur dérivé si la relation est connue, etc.). À préférer dans presque tous les cas.
+- `reinterpret_cast<T>(expr)` : réinterprète les bits d'un pointeur ou d'un entier ; très dangereux, réservé aux interfaces bas niveau et aux buffers alignés.
+- `const_cast<T>(expr)` : retire ou ajoute `const` ; modifier un objet réellement const via ce cast est un comportement indéfini.
+- `dynamic_cast<T>(expr)` : conversion polymorphe vérifiée à l'exécution ; coûteuse, à éviter sur le hot path.
+
+`auto` déduit le type d'une variable depuis l'initialiseur. `auto&` déduit une référence, `const auto&` une référence const. `auto` ne remplace pas la documentation d'un type de domaine (prix, quantité, identifiant) : utilisez-le pour les itérateurs, les types longs de la STL ou les variables locales évidentes, et restez explicite pour les interfaces.
+
+```cpp
+#include <cstdint>
+#include <iostream>
+
+namespace hft {
+class Order {
+public:
+    static constexpr std::int64_t unite = 1;
+
+    Order(std::uint64_t id, std::int64_t prix) : id_(id), prix_(prix) {}
+    std::int64_t prix() const noexcept { return prix_; }
+    void appliquer(std::int64_t delta) { prix_ += delta; }
+
+private:
+    std::uint64_t id_;
+    std::int64_t prix_;
+};
+
+struct Niveau {
+    std::int64_t prix;
+    std::uint32_t quantite;
+};
+} // namespace hft
+
+int main() {
+    hft::Order o{7, 10'000};
+    o.appliquer(25);
+
+    hft::Niveau niveau{10'025, 300};
+    hft::Niveau* p = &niveau;
+    const std::int64_t prix = p->prix;
+    const double arrondi = static_cast<double>(prix / 100);
+    const auto unite = hft::Order::unite;
+
+    std::cout << o.prix() << ' ' << prix << ' ' << p->quantite << ' '
+              << arrondi << ' ' << unite << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `namespace hft { ... }` place `Order`, `Niveau` et `unite` dans l'espace `hft`.
+- Dans `Order`, `static constexpr std::int64_t unite = 1;` est une constante partagée par la classe, accessible avec `hft::Order::unite` : le `::` qualifie le membre statique.
+- Le constructeur `Order(std::uint64_t id, std::int64_t prix) : id_(id), prix_(prix) {}` initialise `id_` et `prix_` directement depuis les paramètres. Le suffixe `_` distingue les membres des paramètres.
+- `hft::Order o{7, 10'000};` construit un objet local sur la pile ; l'initialisation par accolades appelle le constructeur.
+- `o.appliquer(25)` appelle une méthode non const qui modifie `prix_` ; `prix_` vaut alors `10 025`.
+- `o.prix()` appelle une méthode `const noexcept` : elle lit sans modifier et promet de ne pas lancer d'exception.
+- `hft::Niveau niveau{10'025, 300};` agrège deux champs publics : l'agrégat est initialisé dans l'ordre des champs.
+- `hft::Niveau* p = &niveau;` prend l'adresse de `niveau` ; `p->prix` lit `10 025` ; `p->quantite` lit `300`.
+- `prix / 100` est une division entière qui donne `100`, puis `static_cast<double>` donne `100.0` ; `std::cout` affiche `100`.
+- `unite` vaut `1`.
+
+Résultat attendu :
+
+```text
+10025 10025 300 100 1
+```
+
+## L.9 Templates, lambdas, itérateurs et STL, `std::` et includes
+
+La bibliothèque standard C++ (STL) fournit des conteneurs (`std::vector`, `std::array`, `std::string`, `std::map`, `std::unordered_map`), des algorithmes (`std::sort`, `std::find`, `std::accumulate`) et des vues (`std::span`, `std::string_view`). Chaque élément est déclaré dans un en-tête (`<vector>`, `<algorithm>`, `<span>`) et vit dans l'espace de noms `std`. En lecture, si vous voyez `std::vector`, cherchez `#include <vector>` en haut du fichier.
+
+Un **template** est un modèle de fonction ou de classe paramétré par un ou plusieurs types ou valeurs. La syntaxe commence par `template <typename T>` (ou `template <class T>`) juste avant la fonction ou la classe. Le compilateur génère une version concrète pour chaque type utilisé : `plus_grand<int>`, `plus_grand<std::int64_t>`, etc. L'argument de type est souvent déduit des arguments de la fonction, ou donné explicitement avec `plus_grand<std::int64_t>(a, b)`. Les templates servent au polymorphisme statique sans coût d'indirection à l'exécution, mais augmentent la taille du binaire et le temps de compilation.
+
+Une **lambda** est une fonction anonyme écrite sur place : `[captures](paramètres) -> type_retour { corps }`. Le type de retour est souvent déduit. La liste de captures indique comment la lambda accède aux variables de la fonction englobante : `[]` rien, `[x]` copie de `x`, `[&x]` référence vers `x`, `[=]` copie tout ce qui est utilisé, `[&]` référence tout ce qui est utilisé, `[&, x]` référence par défaut et copie pour `x`. Une lambda peut être appelée immédiatement (`[](int x){ return x + 1; }(2)`) ou passée à un algorithme. Attention aux captures par référence : si la lambda survit à la portée des variables capturées, les références deviennent pendantes.
+
+Les **itérateurs** sont des objets qui désignent une position dans un conteneur. `conteneur.begin()` désigne le premier élément, `conteneur.end()` désigne la position après le dernier ; le parcours standard est `for (auto it = c.begin(); it != c.end(); ++it)`. `*it` lit l'élément désigné. La boucle `for (auto v : c)` (range-for) est du sucre pour ce parcours ; `for (auto& v : c)` évite la copie et permet de modifier, `for (const auto& v : c)` évite la copie seule.
+
+```cpp
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <vector>
+
+template <typename T>
+static T plus_grand(const T& a, const T& b) {
+    return a > b ? a : b;
+}
+
+int main() {
+    std::vector<std::int64_t> prix{150, 250, 75, 400};
+    const auto maximum = *std::max_element(prix.begin(), prix.end());
+    std::sort(prix.begin(), prix.end());
+
+    std::int64_t total = 0;
+    for (const auto& p : prix) total += p;
+
+    auto double_si_grand = [](std::int64_t x) { return x > 100 ? x * 2 : x; };
+
+    std::cout << plus_grand(3, 7) << ' ' << maximum << ' '
+              << prix.front() << ' ' << total << ' '
+              << double_si_grand(150) << "\n";
+    return 0;
+}
+```
+
+Lecture :
+
+- `template <typename T>` déclare le paramètre de type `T` pour la fonction suivante. `const T& a` et `const T& b` évitent la copie. `plus_grand(3, 7)` déduit `T = int` et rend `7`.
+- `std::vector<std::int64_t> prix{150, 250, 75, 400};` crée un vecteur dynamique de 4 entiers 64 bits.
+- `std::max_element(prix.begin(), prix.end())` parcourt l'intervalle `[begin, end)` et retourne un itérateur sur le plus grand élément (`400`). `*` déréférence l'itérateur pour obtenir la valeur. On copie la valeur dans `maximum` avant de trier.
+- `std::sort` trie le vecteur en place ; les éléments deviennent `75, 150, 250, 400`. `prix.front()` lit le premier élément, `75`.
+- La boucle range-for lit chaque élément par référence const sans copie ; `total` vaut `75 + 150 + 250 + 400 = 875`.
+- `auto double_si_grand = [](std::int64_t x) { ... };` définit une lambda qui capture `[]` (rien). Pour `150`, elle rend `300`. Son type est un type unique généré par le compilateur ; on le stocke avec `auto` car on ne peut pas l'écrire facilement.
+- Les valeurs affichées sont `7 400 75 875 300`.
+
+Résultat attendu :
+
+```text
+7 400 75 875 300
+```
+
+## L.10 Erreurs fréquentes de compilation et d'édition de liens
+
+Un message du compilateur se lit en trois parties : le fichier, la ligne et la colonne, puis le niveau (`error`, `warning`, `note`). Les `note` expliquent souvent une instanciation de template ou une déclaration précédente. Commencez toujours par la **première erreur** : les suivantes sont souvent des conséquences.
+
+Erreurs de compilation classiques :
+
+- `expected ';' after expression` : point-virgule manquant, souvent à la ligne précédente.
+- `'x' was not declared in this scope` : nom mal orthographié, portée incorrecte, en-tête manquant, ou namespace omis (`std::`).
+- `no matching function for call to ...` : mauvais nombre ou types d'arguments ; lisez les notes de candidats.
+- `cannot convert ... from ... to ...` : conversion implicite interdite ; utilisez `static_cast` si elle est voulue.
+- `redefinition of ...` : même nom défini deux fois dans la même unité, souvent un en-tête sans garde inclus deux fois.
+- `invalid use of incomplete type` : type déclaré mais pas défini ; il manque un `#include`.
+- `warning: unused variable` ou `-Wconversion` : le compilateur signale un risque ; en projet, traitez ces avertissements avec `-Werror`.
+- `static assertion failed` : un `static_assert` a échoué à la compilation, par exemple un layout de structure inattendu.
+
+Erreur d'**édition de liens** (*linker*) : la compilation a réussi, mais l'éditeur de liens ne trouve pas un symbole ou en trouve deux.
+
+- `undefined reference to 'fonction()'` : la déclaration existe, mais pas la définition ; il manque un fichier `.cpp`/`.c`, un objet `.o`, une bibliothèque (`-l...`) ou le nom est dans un mauvais namespace / sans `extern "C"`.
+- `multiple definition of 'variable'` : une variable globale est définie dans un en-tête inclus par plusieurs unités ; mettez `extern` dans l'en-tête et la définition dans un seul `.cpp`, ou utilisez `inline` (C++17).
+- `undefined reference to vtable for ...` : destructeur virtuel ou méthode virtuelle déclarée sans définition.
+
+Outils de diagnostic utiles :
+
+```text
+g++ -std=c++20 -Wall -Wextra -Wpedantic -c fichier.cpp -o fichier.o
+nm -C fichier.o
+objdump -d -M intel fichier.o
+g++ fichier.o autre.o -o programme
+ldd programme
+```
+
+`-c` compile sans lier ; `nm -C` liste les symboles définis et non définis (avec démanglement des noms C++) ; `objdump -d` montre le code assembleur ; `ldd` liste les bibliothèques dynamiques requises. En lecture d'un projet, vérifiez que chaque `.cpp` est bien listé dans le build (CMake, Makefile) : un fichier oublié produit typiquement un `undefined reference`.
+
+## L.11 Méthode de lecture en 7 étapes
+
+Pour lire n'importe quel extrait C/C++, appliquez la séquence suivante, même mentalement :
+
+1. **Point d'entrée** : où commence l'exécution (`main`, un test, un callback enregistré, un constructeur de thread) ? Quelles fonctions sont appelées en premier ?
+2. **Types** : quels types dominent (entiers de largeur fixe, pointeurs, références, classes, `std::span`, `std::atomic`) ? Quelles tailles et quelles plages ? Y a-t-il des conversions implicites ?
+3. **Propriétaire** : qui possède chaque ressource (objet sur la pile, `unique_ptr`, `vector`, arène, descripteur de fichier, socket) ? Qui la libère et quand ?
+4. **Flux de données** : d'où viennent les octets ou valeurs d'entrée, par quelles transformations passent-ils, où sont-ils écrits ? Repérez les copies, les vues et les buffers.
+5. **Invariants** : que doit toujours vérifier l'état (quantité positive, séquence croissante, prix non nul, taille suffisante, alignement) ? Où sont-ils vérifiés ?
+6. **Erreurs** : comment le code signale-t-il une entrée invalide, une allocation échouée, une erreur système (code de retour, `std::optional`, exception, `errno`) ? Les erreurs sont-elles propagées ou ignorées ?
+7. **Tests** : quels cas limites sont testés (vide, nul, négatif, trop grand, tronqué, doublon, concurrence) ? Le code est-il testable isolément ?
+
+Appliquons la méthode à cet exemple :
+
+```cpp
+#include <cstdint>
+#include <iostream>
+#include <vector>
+
+struct Trade {
+    std::int64_t prix;
+    std::uint32_t qty;
+};
+
+static std::int64_t notionnel(const std::vector<Trade>& trades) {
+    std::int64_t total = 0;
+    for (const Trade& t : trades) {
+        if (t.qty == 0) continue;
+        total += static_cast<std::int64_t>(t.qty) * t.prix;
+    }
+    return total;
+}
+
+int main() {
+    std::vector<Trade> trades{{100, 2}, {150, 0}, {200, 3}};
+    std::cout << notionnel(trades) << "\n";
+    return 0;
+}
+```
+
+1. **Point d'entrée** : `main` construit un vecteur de trois `Trade`, puis appelle `notionnel` et affiche le résultat. `notionnel` est `static`, donc visible seulement dans ce fichier.
+2. **Types** : `Trade` contient un prix signé 64 bits et une quantité non signée 32 bits. `std::vector<Trade>` est un conteneur dynamique. `const std::vector<Trade>&` évite la copie du vecteur dans `notionnel`. La boucle utilise `const Trade&`.
+3. **Propriétaire** : `trades` est un objet local de `main`, propriétaire de son tampon interne ; il est détruit à la fin de `main`. `notionnel` ne possède rien, elle emprunte les données par référence const.
+4. **Flux de données** : les éléments sont lus un par un ; `t.qty == 0` saute l'élément ; sinon la quantité est convertie en `std::int64_t`, multipliée par le prix, puis ajoutée à `total`. Le résultat remonte par `return` et est écrit sur `std::cout`.
+5. **Invariants** : le code suppose implicitement que `prix` est positif ou nul et que `t.qty * t.prix` ne déborde pas `std::int64_t`. Ce n'est pas vérifié. Un prix négatif pourrait rendre le total incohérent ; un très grand produit déborderait (comportement indéfini sur signé).
+6. **Erreurs** : aucune erreur n'est signalée pour un prix négatif, une quantité énorme ou un dépassement. Le code ne rend pas de statut ; il pourrait lever une exception ou retourner un `std::optional`/une structure d'erreur. Un `continue` ignore silencieusement les quantités nulles, ce qui est une décision métier à vérifier.
+7. **Tests** : cas utiles : vecteur vide (attendu `0`), un seul trade à quantité nulle (`0`), trade normal (`100 * 2 = 200`), prix négatif (rejet ou valeur à définir), produit proche de la limite de `std::int64_t` pour détecter le débordement. Calcul manuel de l'exemple : `100*2 = 200`, ligne nulle ignorée, `200*3 = 600`, total `800`.
+
+Résultat attendu :
+
+```text
+800
+```
+
+Cette grille est réutilisable pour tous les modules : dès qu'un bloc de code paraît dense, écrivez ces sept lignes dans vos notes avant de lire les détails.
+
+## L.12 Vérifier une hypothèse avec le compilateur et le débogueur
+
+Ne devinez pas le comportement : vérifiez-le. Le compilateur et le débogueur sont les deux outils de lecture les plus puissants.
+
+**Étapes de compilation** : `g++ -E fichier.cpp` s'arrête après le préprocesseur et montre le texte inclus et les macros développées ; `g++ -S fichier.cpp` produit l'assembleur ; `g++ -c fichier.cpp -o fichier.o` produit un objet ; l'édition de liens produit l'exécutable. Pour un examen rapide, demandez au compilateur les avertissements maximaux (`-Wall -Wextra -Wpedantic`) et les sanitizers en test (`-fsanitize=address,undefined`).
+
+**Débogueur `gdb`** : compilez avec `-g -O0` pour conserver les symboles et désactiver les optimisations qui compliquent le suivi. Les commandes de base :
+
+- `gdb -q ./programme` lance le débogueur.
+- `break main` ou `break fichier.cpp:12` pose un point d'arrêt.
+- `run` démarre le programme ; `continue` reprend jusqu'au point d'arrêt suivant.
+- `next` exécute la ligne suivante sans entrer dans les appels ; `step` entre dans l'appel.
+- `print x` affiche une variable ; `print *p` affiche l'objet pointé ; `ptype x` affiche le type de `x`.
+- `backtrace` (ou `bt`) affiche la pile d'appels ; `info locals` affiche les variables locales.
+- `quit` quitte.
+
+Prenons un programme simple :
+
+```cpp
+#include <iostream>
+
+static int somme(int n) {
+    int total = 0;
+    for (int i = 1; i <= n; ++i) total += i;
+    return total;
+}
+
+int main() {
+    std::cout << somme(5) << "\n";
+    return 0;
+}
+```
+
+Hypothèse à vérifier : « pendant la boucle, `total` vaut la somme des entiers de 1 à `i`, puis `somme(5)` rend 15 ». Compilation et session de débogage (les chemins et adresses varient, seul le déroulé compte) :
+
+```text
+$ g++ -std=c++20 -g -O0 -Wall -Wextra -Wpedantic somme.cpp -o somme
+$ gdb -q ./somme
+(gdb) break somme
+Breakpoint 1 at 0x...: file somme.cpp, line 4.
+(gdb) run
+Breakpoint 1, somme (n=5) at somme.cpp:4
+(gdb) next
+5       int total = 0;
+(gdb) next
+6       for (int i = 1; i <= n; ++i) total += i;
+(gdb) print n
+$1 = 5
+(gdb) next
+6       for (int i = 1; i <= n; ++i) total += i;
+(gdb) print i
+$2 = 2
+(gdb) print total
+$3 = 1
+(gdb) continue
+15
+[Inferior 1 exited normally]
+```
+
+Lecture de la session : `break somme` arrête l'exécution à l'entrée de la fonction ; `print n` confirme le paramètre `5` ; après une itération, `i` vaut 2 et `total` vaut 1 (la somme de 1 à 1). `continue` laisse le programme finir et afficher `15`. Ce type de vérification est indispensable pour les pointeurs, les tailles de structures, les indices de boucle et les états d'objets.
+
+Pour vérifier un layout ou une taille sans exécuter, utilisez `static_assert(sizeof(Order) == 24);` dans le code, ou compilez un petit programme qui affiche `sizeof` et `offsetof`. Pour vérifier qu'un comportement indéfini n'est pas masqué, compilez avec `-fsanitize=address,undefined` et exécutez les tests ; pour la concurrence, utilisez `-fsanitize=thread`. Enfin, pour vérifier une hypothèse sur un algorithme, écrivez un test minimal avec assertions (`assert` ou vérification manuelle et code de retour non nul) plutôt que de regarder seulement la sortie à l'œil.
+
 # Module 1 — Outillage, build reproductible et DevOps C/C++
 
 > **Objectifs**
@@ -714,6 +2158,8 @@ Vous êtes prêt pour le module 1 : outillage, build reproductible, DevOps et qu
 **Durée** : 4 h · **Prérequis** : bases C et C++ ou expérience équivalente · **TP associé** : TP 1.
 
 ## 1.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Ce module suppose que vous savez lire un programme C++ simple et le compiler avec `g++` (chapitres de bases). Avant de commencer, sachez ce que signifient : *unité de compilation* (un `.cpp` avec ses en-têtes inclus), *objet* (fichier `.o` produit par la compilation, avant liaison), *symbole* (nom de fonction ou de variable vu par l'éditeur de liens), *liaison interne/externe* (`static` vs symbole exporté), *ABI* (*Application Binary Interface* : convention d'appel, tailles, alignements et disposition des structures entre binaires), *en-tête* (`.h`/`.hpp`, déclarations), *bibliothèque statique* (`.a`, code copié dans le binaire) et *bibliothèque dynamique* (`.so`, chargée à l'exécution), *cible CMake* (une bibliothèque ou un exécutable avec ses propres options), *sanitizer* (instrumentation de détection de bugs mémoire/concurrence), *artefact* (binaire, paquet ou manifeste livrable) et *reproductibilité* (même source + même outil = même binaire). Le chapitre **Lire du code C/C++** donne la méthode de lecture ; ce module l'applique au **build** lui-même : lire un `CMakeLists.txt`, un log de compilation et un message de l'éditeur de liens.
 
 Un binaire HFT n'est pas seulement du code source : c'est le résultat d'une chaîne d'outils, d'options de compilation, d'une version de bibliothèques, d'un en-tête système, d'un éditeur de liens et de règles de déploiement. Deux builds du même commit peuvent différer en latence, en taille ou en sûreté si le compilateur, les flags, la libc ou les options de liaison changent. Le **build reproductible** consiste à rendre cette transformation déterministe et vérifiable : même source, même toolchain, même sortie.
 
@@ -750,7 +2196,7 @@ add_executable(hft_demo src/main.cpp)
 target_link_libraries(hft_demo PRIVATE hft_core)
 target_compile_options(hft_demo PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    $<$<CONFIG:Release>:-O3 -DNDEBUG -flto>
+    $<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>
 )
 if(HFT_ENABLE_SANITIZERS)
     target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
@@ -767,6 +2213,18 @@ target_link_libraries(hft_demo_tests PRIVATE hft_core)
 add_test(NAME demo COMMAND hft_demo_tests)
 ```
 
+**Lecture guidée du `CMakeLists.txt`.** Lisez un fichier CMake par blocs, du haut vers le bas :
+
+- `cmake_minimum_required(VERSION 3.24)` et `project(cpp_hft LANGUAGES CXX)` fixent la version minimale de CMake et déclarent un projet C++ seul ; `LANGUAGES CXX` évite de chercher un compilateur C inutile.
+- `set(CMAKE_CXX_STANDARD 20)` et `set(CMAKE_CXX_STANDARD_REQUIRED ON)` imposent C++20 ; `CMAKE_CXX_EXTENSIONS OFF` demande `-std=c++20` au lieu de `-std=gnu++20`, donc pas d'extensions GNU implicites.
+- `option(HFT_ENABLE_SANITIZERS "..." OFF)` crée une variable booléenne modifiable par `-DHFT_ENABLE_SANITIZERS=ON` ; sa valeur par défaut est sûre (désactivée).
+- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`).
+- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque (les en-têtes `PUBLIC` de `hft_core` deviennent visibles pour `main.cpp`). `PRIVATE` signifie que cette dépendance ne se propage pas aux cibles qui lieraient `hft_demo`.
+- `target_compile_options(hft_demo PRIVATE -Wall ...)` applique les avertissements à cette cible seulement. Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces trois options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
+- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables.
+- Le bloc `if(HFT_ENABLE_TSAN)` fait de même avec `-fsanitize=thread` ; TSan et ASan ne se combinent pas dans un même binaire, d'où deux options distinctes.
+- `enable_testing()`, `add_executable(hft_demo_tests ...)`, `add_test(NAME demo COMMAND hft_demo_tests)` enregistrent le test auprès de CTest ; `ctest` le lance et renvoie un code non nul en cas d'échec.
+
 Commandes usuelles :
 
 ```text
@@ -776,6 +2234,8 @@ ctest --test-dir build --output-on-failure
 cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DHFT_ENABLE_SANITIZERS=ON
 cmake --build build-asan --parallel && ctest --test-dir build-asan --output-on-failure
 ```
+
+**Lecture des commandes.** `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release` configure le projet depuis la source `.` vers un répertoire séparé `build/` avec le générateur Ninja et le type `Release` ; `cmake --build build --parallel` compile toutes les cibles en parallèle ; `ctest --test-dir build --output-on-failure` exécute les tests enregistrés et n'affiche la sortie d'un test que s'il échoue. Le second couple configure un répertoire distinct `build-asan` avec `Debug` et `HFT_ENABLE_SANITIZERS=ON` : garder des répertoires de build séparés évite qu'un cache CMake mélange deux jeux de flags. Ne réutilisez pas le même répertoire pour Release et ASan sans reconfigurer proprement.
 
 Ne mettez pas les flags de performance dans une variable globale non contrôlée. Utilisez des options de cible (`target_compile_options`), des *presets* CMake versionnés (`CMakePresets.json`) et un verrouillage des versions d'outils dans la CI (image conteneur ou toolchain épinglée).
 
@@ -807,6 +2267,8 @@ Bonnes pratiques :
 - n'exposez pas une API C++ instable à travers une frontière binaire ou une bibliothèque dynamique ;
 - inspectez les symboles avec `nm -C`, `objdump -T`, `ldd` et `readelf -d` ;
 - activez `-Wl,--as-needed`, `-Wl,-z,relro,-z,now` et le cas échéant `-fstack-protector-strong` selon votre politique de sécurité, en mesurant le coût.
+
+**Lire les symboles et l'ABI.** `nm -C build/hft_demo | head` liste les symboles du binaire ; `nm -C build/libhft_core.a` montre les objets de la bibliothèque statique. Un `T` signifie fonction définie dans le code, `U` un symbole référencé mais non défini dans cet objet (résolu par l'édition de liens), `D`/`B` des variables initialisées/non initialisées, `W` un symbole faible (souvent `inline`/template). Le suffixe `-C` démangle les noms C++ : sans lui, `hft::notionnel(std::uint32_t, long)` apparaît sous forme `_ZN3hft9notionnelEjl`. Pour un `extern "C"`, le nom reste `notionnel`. `ldd build/hft_demo` montre les bibliothèques dynamiques (`libstdc++`, `libc`, `libpthread`) et leurs chemins ; `readelf -d` détaille les dépendances, les rpaths et les flags (`BIND_NOW`, `RELRO`). `objdump -T` liste les symboles dynamiques attendus/fournis. En cas d'erreur de liaison, comparez le nom non résolu (`nm -u`) avec les définitions réellement compilées : un namespace, une signature (`const` sur un paramètre par valeur ne change rien au type, mais `const T&` si) ou un `extern "C"` oublié suffit à créer deux symboles différents.
 
 **ABI et hot path** : une fonction virtuelle, un appel via pointeur de fonction ou une bibliothèque dynamique peut empêcher l'inlining et ajouter une indirection. Gardez les frontières stables aux bords (réseau, stockage, plugins) et les composants chauds dans des unités compilées ensemble, avec LTO si les mesures le justifient.
 
@@ -870,6 +2332,8 @@ jobs:
       - run: ctest --preset ${{ matrix.preset }} --output-on-failure
 ```
 
+**Lecture du pipeline YAML.** `on: [push, pull_request]` déclenche le workflow sur les poussées et les PR ; `jobs.build-test` définit un job ; `matrix.preset: [release, asan]` crée deux exécutions parallèles, une par configuration, accessibles par `${{ matrix.preset }}` ; `steps` s'exécutent dans l'ordre. `actions/checkout@v4` récupère le dépôt, puis chaque `run:` lance une commande shell. En production, épinglez les actions par SHA (pas par tag mutable), utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication : un job de build non fiable ne doit pas pouvoir signer ou publier un artefact. `--preset` lit les configurations dans `CMakePresets.json` : versionnez ce fichier pour que la CI et le poste local compilent exactement pareil.
+
 Ce YAML est un squelette : en production, épinglez les actions par SHA, utilisez un runner dédié pour les benchmarks, et ne donnez pas au job de PR les secrets de publication.
 
 ## 1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité
@@ -924,6 +2388,8 @@ Ce YAML est un squelette : en production, épinglez les actions par SHA, utilise
 
 ## 2.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut savoir lire les types de largeur fixe (`std::uint32_t`), un pointeur, un tableau, une `struct` et une ligne de compilation (`g++ -std=c++20`). Vocabulaire du module : *layout* (disposition des octets d'un objet), *alignement* (contrainte d'adresse multiple d'une puissance de deux), *padding* (octets inutilisés insérés entre ou après les champs), *endianness* (ordre des octets d'un entier en mémoire), *représentation filaire* (*wire format*, format documenté échangé sur le réseau), *AoS*/*SoA* (tableau de structures / structure de tableaux), *arène* (grand bloc pré-alloué dont on découpe des objets), *pool* (réserve de blocs de taille fixe), *placement new* (construction d'un objet dans une zone mémoire déjà allouée), `std::span`/`std::string_view` (vues non propriétaires), *trivially copyable* (type qu'on peut copier octet par octet et relire après `memcpy`), `std::bit_cast` (réinterprétation sûre entre types de même taille) et *alias strict* (*strict aliasing*, règle interdisant de lire un objet via un pointeur d'un type incompatible). Le module 1 a installé le build ; ce module installe la **lecture de la mémoire**.
+
 En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : un accès L1 coûte quelques cycles, un accès DRAM des centaines de cycles, un défaut de page ou un appel à l'allocateur des milliers de cycles avec une queue imprévisible. Le layout des données et la politique d'allocation déterminent donc directement la latence et le déterminisme.
 
 Le **zéro allocation** ne signifie pas « ne jamais allouer » : il signifie **aucune allocation dynamique non bornée pendant le traitement d'un événement critique**. On alloue au démarrage ou lors d'une phase de préparation : buffers réseau, carnets, tables d'ordres, arènes de décodage. Pendant la session, les événements réutilisent ces zones et ne dépendent ni de `malloc` ni du ramasse-miettes (C/C++ n'en a pas, mais `new` et les conteneurs peuvent allouer).
@@ -959,6 +2425,8 @@ int main() {
 }
 ```
 
+**Lecture guidée du bloc.** `#include <type_traits>` fournit `std::is_trivially_copyable_v<T>` : un type est trivialement copiable s'il n'a ni constructeur/destructeur virtuel ni membre non trivial, et qu'on peut le copier avec `memcpy` puis le relire sans risque. Les quatre `static_assert` sont évalués **à la compilation** : si l'ABI change, le build échoue immédiatement au lieu de corrompre un protocole. Dans `MarketUpdate`, les offsets attendus sur une ABI 64 bits classique sont `sequence=0`, `instrument_id=8`, `quantity=12`, `price_cents=16`, `timestamp_ns=24`, sans padding caché, soit 32 octets : les champs sont déjà rangés du plus aligné au moins aligné. `offsetof(Type, membre)` exige un type standard-layout et rend un `std::size_t` en octets. `std::printf("sizeof=%zu\n", ...)` affiche la taille ; le programme rend `sizeof=32`, sans dépendre du moment d'exécution pour les assertions.
+
 Le layout dépend de l'ABI et de la plateforme. Si un format réseau impose un ordonnancement ou un endianness précis, définissez un format filaire (`wire format`) documenté et convertissez explicitement. Sur x86-64, les entiers sont généralement little-endian, mais le code portable utilise `std::endian` et des fonctions de conversion ou une sérialisation octet par octet.
 
 ```cpp
@@ -979,6 +2447,14 @@ int main() {
                 lire_u32_be(buf), std::endian::native == std::endian::little ? "little" : "big");
     return 0;
 }
+```
+
+**Lecture guidée.** `lire_u32_be(const std::uint8_t* p)` lit un entier 32 bits **big-endian** : `p[0]` est l'octet de poids fort. Chaque `p[i]` a le type `std::uint8_t` (8 bits) ; on le convertit en `std::uint32_t` avant de le décaler, sinon la promotion et le décalage se feraient sur un type trop étroit. `(... << 24) | (... << 16) | (... << 8) | ...` recompose l'entier dans l'ordre réseau. Pour le buffer `{0x00, 0x01, 0xE2, 0x40}`, la valeur est `0x0001E240 = 123456`. `std::endian::native == std::endian::little` est une constante de compilation : le programme affiche `little` sur x86-64. `std::printf` reçoit `lire_u32_be(buf)` (un `uint32_t`, affiché avec `%u`) et la chaîne `little` avec `%s`.
+
+**Résultat attendu sur x86-64.**
+
+```text
+valeur=123456 endian_native=little
 ```
 
 N'utilisez pas `reinterpret_cast` d'un buffer `char*` vers une structure si l'alignement n'est pas garanti ou si le compilateur peut supposer l'aliasing strict. Lisez champ par champ avec `std::memcpy` ou découpez les octets, puis validez les bornes avant d'accéder.
@@ -1011,7 +2487,13 @@ int main() {
 }
 ```
 
-Sur une ABI 64 bits classique, `Mauvais` occupe souvent 32 octets et `Bon` 16. Pour un tableau de millions d'ordres, cela divise par deux la mémoire et les lignes de cache touchées. Utilisez `alignas(64)` sur une structure qui doit occuper une ligne de cache complète (par exemple un compteur par cœur) et vérifiez la taille avec `sizeof`.
+**Lecture guidée.** Dans `Mauvais`, `side` est à l'offset 0, puis 7 octets de padding placent `id` (aligné sur 8) à l'offset 8 ; `venue` est à l'offset 16, puis 3 octets de padding placent `qty` (aligné sur 4) à l'offset 20 ; la structure est complétée à 24 octets pour que sa taille soit un multiple de son alignement (8). Dans `Bon`, `id` est à 0, `qty` à 8, `side` à 12, `venue` à 13, et 2 octets de padding final donnent 16 octets. Le programme affiche donc :
+
+```text
+mauvais=24 bon=16
+```
+
+Sur une ABI 64 bits classique, `Mauvais` occupe 24 octets et `Bon` 16 (et non 32 : le padding est celui calculé ci-dessus). Pour un tableau de millions d'ordres, cela divise par deux la mémoire et les lignes de cache touchées. Utilisez `alignas(64)` sur une structure qui doit occuper une ligne de cache complète (par exemple un compteur par cœur) et vérifiez la taille avec `sizeof` et `static_assert`. Attention : ajouter `alignas(64)` à un type aligne chaque instance sur 64 octets et arrondit sa taille à un multiple de 64 ; ne l'appliquez pas à un élément de tableau chaud sans mesurer le gaspillage mémoire.
 
 ## 2.3 AoS, SoA et structures chaudes
 
@@ -1046,6 +2528,14 @@ int main() {
     return 0;
 }
 ```
+
+**Lecture guidée.** `TickAoS` contient les trois champs d'un tick côte à côte : `ts` (offset 0, 8 octets), `price` (offset 8, 8 octets), `qty` (offset 16, 4 octets), puis 4 octets de padding final, soit 24 octets par tick. `std::array<TickAoS, 4>` en stocke 4 contigus : `sizeof(TickAoS) * 4 = 96`. `TicksSoA` n'a que des `std::array` de taille 4 : `ts` occupe 32 octets, `price` 32, `qty` 16, soit 80 octets au total, et chaque tableau est contigu séparément. `aos[0] = {1, 10010, 50};` affecte un agrégat complet ; `soa.ts[0] = 1;` n'écrit qu'un champ, sans toucher les tableaux `price` ou `qty` voisins. Le programme affiche :
+
+```text
+AoS=96 SoA~=80
+```
+
+Le `~` rappelle que SoA n'est pas toujours plus petit : ici il évite le padding de `qty` et permet à une boucle qui ne lit que les prix de ne parcourir que 32 octets contigus. En revanche, mettre à jour un tick complet demande d'accéder à trois tableaux distincts, donc à trois flux mémoire si les tableaux sont grands ; choisissez selon le motif d'accès dominant.
 
 Pour un carnet d'ordres, on peut garder un tableau compact de niveaux de prix (prix, quantité, nombre d'ordres) et une structure séparée pour les métadonnées rares. Pour les journaux ou l'audit, stockez les événements dans un ring buffer AoS compact ; pour les calculs vectorisés, préférez SoA.
 
@@ -1107,6 +2597,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** Le constructeur `Arena(std::size_t taille)` réserve un bloc de `taille` octets avec `std::malloc` et stocke le pointeur sous forme `std::byte*` : `std::byte` est le type C++17 d'un octet brut, sur lequel on peut faire de l'arithmétique sans ambiguïté de type. Si l'allocation rend `nullptr`, il lance `std::bad_alloc` ; le destructeur appelle `std::free`. `Arena(const Arena&) = delete;` et `operator=` supprimé interdisent la copie : deux arènes ne doivent pas posséder le même bloc et le libérer deux fois. `emplace<T>(Args&&... args)` est un template variadic : `Args&&...` reçoit les arguments à transmettre au constructeur de `T`, et `std::forward<Args>(args)...` préserve leur catégorie (lvalue/rvalue) pour éviter des copies inutiles. L'alignement se calcule par `(position_ + align - 1) & ~(align - 1)` : `align` est une puissance de deux (`alignof(T)`), donc on arrondit `position_` au multiple supérieur ou égal ; le contrôle `offset + sizeof(T) > taille_` refuse proprement au lieu d'écrire hors du bloc. `new (buffer_ + offset) T(...)` est un **placement new** : il construit un objet `T` à l'adresse exacte déjà réservée, sans appeler `malloc`. Enfin `position_ = offset + sizeof(T)` avance le curseur. `Order` contient deux `std::uint64_t`/`std::int64_t`, soit 16 octets sans padding ; 10 objets occupent 160 octets alignés. `arena.reset()` ramène `position_` à 0 sans détruire individuellement : c'est licite seulement parce que `Order` est trivialement destructible. Si `T` avait un destructeur non trivial (par exemple `std::string`), il faudrait appeler explicitement `objet->~T()` avant de réutiliser la zone.
+
+**Résultat attendu.**
+
+```text
+utilise=160
+```
+
 `emplace` utilise le *placement new* et aligne le pointeur. Les objets construits doivent être détruits avant de réutiliser la mémoire s'ils ont un destructeur non trivial (ce n'est pas le cas de `Order`). Dans une arène réelle, stockez aussi une liste de destructeurs ou limitez l'arène à des types triviaux. Pour les performances, pré-allouez avec `mmap`/`mlock`, pré-touchez les pages et surveillez les défauts de page (module 4).
 
 ## 2.5 Vues, buffers et objets en place
@@ -1143,7 +2641,37 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `struct Message` regroupe un en-tête (`type`, `length`) et une charge utile de 32 octets `std::array<std::byte, 32> payload{}` : le tableau est **dans** l'objet, aucune allocation séparée. `m.type = 7;` écrit l'en-tête, `m.payload[0] = std::byte{7};` écrit le premier octet de la charge. `std::span<const std::byte>{m.payload.data(), 4}` construit une vue non propriétaire sur les 4 premiers octets du tableau : le pointeur vient de `data()` et la taille est explicite. `lire_type` vérifie d'abord `octets.size() < 4`, puis recompose un `uint32_t` little-endian (`octets[0]` en poids faible, `octets[3] << 24` en poids fort) ; chaque `octets[i]` est converti explicitement en `std::uint32_t` pour que le décalage soit défini. Comme seul `payload[0]` vaut 7 et que les autres octets sont nuls, le résultat est 7. La vue ne possède rien : si `m` était détruit avant la fin de l'appel, `octets` deviendrait pendante.
+
+**Résultat attendu.**
+
+```text
+type=7
+```
+
 Pour convertir entre représentations binaires de même taille, `std::bit_cast<T>` (C++20) est plus sûr que `memcpy`/`reinterpret_cast` quand le type est trivially copyable et de même taille. Vérifiez `sizeof` à la compilation.
+
+```cpp
+#include <bit>
+#include <cstdint>
+#include <iostream>
+
+int main() {
+    constexpr std::uint32_t bits = 0x3F800000u; // encodage IEEE-754 de 1.0f
+    static_assert(sizeof(float) == sizeof(std::uint32_t));
+    const float valeur = std::bit_cast<float>(bits);
+    std::cout << valeur << " " << std::bit_cast<std::uint32_t>(valeur) << "\n";
+    return 0;
+}
+```
+
+**Lecture guidée.** `0x3F800000u` est le motif binaire du flottant `1.0f` en IEEE-754 simple précision. `std::bit_cast<float>(bits)` copie les 32 bits tels quels dans un `float` ; le `static_assert` garantit à la compilation que les deux types ont la même taille. `std::bit_cast<std::uint32_t>(valeur)` fait l'opération inverse et rend `1065353216` en décimal. Contrairement à un `reinterpret_cast` sur un pointeur, `bit_cast` produit une **valeur** (pas de pointeur aliasant) et exige des types trivially copyable : c'est la façon lisible et sans comportement indéfini de lire un motif de bits. Utilisez-la pour des encodages documentés (IEEE-754, registres matériels), jamais pour violer les règles d'un type non trivial.
+
+**Résultat attendu.**
+
+```text
+1 1065353216
+```
 
 ## 2.6 TP 2 — Structures compactes et arène d'ordres
 
@@ -1190,6 +2718,8 @@ Pour convertir entre représentations binaires de même taille, `std::bit_cast<T
 
 ## 3.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Ce module suppose que vous savez lire du C++ moderne (`const`, références, templates simples) et que vous avez déjà compilé avec `-O2`/`-O3`. Vocabulaire : *optimisation* (transformation sémantiquement équivalente qui réduit cycles, taille ou bande passante), *inlining* (remplacement d'un appel par le corps de la fonction), *LTO* (*Link-Time Optimization*, optimisation entre unités de compilation), *PGO* (*Profile-Guided Optimization*, optimisation guidée par un profil d'exécution), *aliasing* (deux pointeurs qui désignent la même zone), *vectorisation* (traitement de plusieurs valeurs en une instruction SIMD), *SIMD* (*Single Instruction Multiple Data*), *désassemblage* (code assembleur lisible par l'humain), *UB* (comportement indéfini), *branche* (`if`, saut conditionnel) et *prédiction de branche* (mécanisme matériel qui devine le chemin). Le chapitre **Lire du code C/C++** fournit la lecture des types et opérateurs ; ici on apprend à lire le **code machine** et les décisions du compilateur.
+
 Optimiser en C/C++ consiste rarement à « remplacer `i++` par `++i` ». Les gains significatifs viennent de la réduction du travail, de la suppression des allocations et des copies, de l'amélioration de la localité, de la prédictibilité des branches et de l'exploitation du parallélisme matériel (ILP, SIMD). Le compilateur fait une grande partie du travail, mais seulement s'il peut prouver que les transformations sont légales : comportement indéfini, aliasing, exceptions, appels externes et effets de bord limitent son champ d'action.
 
 La **loi d'Amdahl** et le **goulot d'étranglement** rappellent qu'optimiser une fonction qui représente 2 % du temps ne change presque rien. On mesure d'abord le profil d'exécution et la latence de bout en bout, puis on optimise le chemin critique. En HFT, on privilégie aussi la **latence de queue** : une optimisation qui réduit la médiane mais augmente les défauts de page ou les contentions de verrou peut dégrader la queue.
@@ -1217,6 +2747,12 @@ int main() {
     std::cout << traiter(data, n) << "\n";
     return 0;
 }
+```
+
+**Lecture guidée.** `__attribute__((noinline))` est une extension GCC/Clang qui interdit au compilateur d'intégrer `traiter` dans `main` : utile pour trouver la fonction dans le désassemblage, ou pour mesurer un appel réel. La signature `const std::int64_t* data, std::size_t n` reçoit un pointeur vers des données const et une taille ; le contrat implicite est que `data[0..n-1]` est lisible, ce que l'appelant doit garantir. La boucle `for (std::size_t i = 0; i < n; ++i) total += data[i] * 3;` accumule une multiplication par 3 ; `-O3` peut la transformer en additions/décalages ou en instructions SIMD si les bornes et l'absence de débordement signé le permettent. Attention : ici `total` est signé et peut déborder si `n` et `data[i]` sont grands, ce qui serait un comportement indéfini ; pour un vérificateur strict, utilisez un entier non signé ou bornez les valeurs. Dans `main`, `constexpr std::size_t n = 1024;` est une constante de compilation, `std::int64_t data[n];` est un tableau de pile, la boucle l'initialise à `0..1023`. La somme vaut `3 * (1023 * 1024 / 2) = 1 571 328`. Le programme affiche ce nombre sans autre texte :
+
+```text
+1571328
 ```
 
 Avec `-O3 -march=native`, la boucle peut être vectorisée en AVX2/AVX-512. Vérifiez avec `objdump -d -M intel build/app | grep -A20 '<.*traiter'` ou sur Compiler Explorer. Pour un profil réaliste, compilez une version avec `-fprofile-generate`, exécutez une charge représentative, puis reconstruisez avec `-fprofile-use`.
@@ -1256,6 +2792,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `filtrer_branche` parcourt le vecteur par valeur (`auto v` copie un `uint32_t` de 4 octets) et additionne seulement les éléments `> 100`. La branche `if (v > 100)` est bien prédite si la distribution est régulière, mal prédite si elle est aléatoire. `filtrer_sans_branche` calcule `-(v > 100)` : le booléen est converti en `0` ou `1`, puis son opposé en `0` ou `0xFFFFFFFF` (complément à deux sur 32 bits non signés). `v & masque` donne `v` si la condition est vraie, `0` sinon ; `total += ...` additionne sans saut conditionnel. Le second code fait toujours le travail de masquage mais évite un saut mal prédit. Sur `{50, 150, 20, 300, 80}`, les deux versions sélectionnent `150 + 300 = 450`. L'affichage est :
+
+```text
+450 450
+```
+
+La conversion `static_cast<std::uint32_t>(-(v > 100))` repose sur la conversion d'un `bool` en entier puis sur l'arithmétique non signée modulo `2^32` : c'est défini pour `uint32_t`, mais reste subtil à lire. Écrivez une petite fonction nommée (`masque_si_vrai`) ou commentez l'invariant si ce motif apparaît dans du code de production.
+
 Le code sans branche n'est pas toujours plus rapide : il calcule toujours les deux côtés et peut être moins lisible. Mesurez sur des distributions représentatives. Utilisez `__builtin_expect` uniquement après avoir observé un profil, et vérifiez que le prédicteur matériel ne fait pas déjà mieux. Pour les hot paths, `[[likely]]`/`[[unlikely]]` (C++20) documente l'intention mais reste un indice.
 
 ## 3.3 Indirections, virtual et dispatch statique
@@ -1291,6 +2835,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `PolitiqueA` et `PolitiqueB` sont deux types sans relation d'héritage qui exposent la même méthode `calcul`. `template <typename Politique> std::int64_t appliquer(const Politique& p, std::int64_t x)` accepte n'importe quel type fournissant `calcul` : `T` est déduit à l'appel (`PolitiqueA` ou `PolitiqueB`), et le compilateur génère deux fonctions distinctes. Dans chacune, `p.calcul(x)` est un appel **direct** que le compilateur peut intégrer (inliner), sans vtable ni branche indirecte. `PolitiqueA::calcul(10)` rend `20` ; `PolitiqueB::calcul(10)` rend `3 * 10 + 1 = 31`. L'affichage est :
+
+```text
+20 31
+```
+
+Si vous ajoutiez une troisième politique utilisée dans un même binaire, vous auriez trois copies du code de `appliquer` ; si les types ne sont connus qu'à l'exécution, un `std::variant<PolitiqueA, PolitiqueB>` avec `std::visit` ou une vtable reste nécessaire. Le dispatch statique est donc un choix de conception : il échange de la flexibilité à l'exécution contre du code généré et un choix fait à la compilation. En HFT, les politiques (codec, stratégie, allocateur) sont souvent choisies au démarrage ou à la compilation, ce qui rend le template pertinent ; mesurez la taille du binaire (`size build/app`) avant de généraliser.
+
 Le dispatch statique supprime l'indirection mais augmente le nombre d'instanciations. Vérifiez la taille du binaire et le temps de compilation ; pour un composant configurable au démarrage (stratégie, codec), une seule indirection hors boucle ou un `switch` par message peut suffire.
 
 ## 3.4 SIMD et vectorisation
@@ -1316,6 +2868,14 @@ int main() {
     std::cout << out.back() << "\n";
     return 0;
 }
+```
+
+**Lecture guidée.** `std::int32_t* __restrict out` et `const std::int32_t* __restrict in` promettent au compilateur que les zones pointées ne se recouvrent pas ; sans cette promesse, écrire `out[i]` pourrait modifier `in[i+1]` et interdire la vectorisation. La boucle `for (std::size_t i = 0; i < n; ++i) out[i] = in[i] * facteur;` est un motif simple, sans dépendance entre itérations. Dans `main`, `std::vector<std::int32_t> in(1024, 7), out(1024);` crée deux vecteurs de 1024 entiers (taille fixée au démarrage, hors hot path), `in` rempli de `7`, `out` de zéros. L'appel `multiplier(out.data(), in.data(), in.size(), 3);` passe les pointeurs bruts et la taille ; `out.back()` vaut `21`. Compilé avec `-O3 -march=x86-64-v3`, la boucle peut devenir des instructions AVX2 ; sans options, elle reste scalaire mais le résultat est identique.
+
+**Résultat attendu.**
+
+```text
+21
 ```
 
 Avec `-O3 -march=x86-64-v3`, cette boucle peut utiliser AVX2. Pour écrire des intrinsics explicites, isolez-les derrière une fonction et une détection de support (`__builtin_cpu_supports("avx2")`) ou une compilation séparée par architecture. N'utilisez AVX-512 que si vous avez vérifié la fréquence, le downclocking et la disponibilité sur votre parc.
@@ -1352,6 +2912,12 @@ int main() {
     std::cout << somme_avx2(data, 16) << "\n";
     return 0;
 }
+```
+
+**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans `-mavx2` ; c'est la contrepartie de ne pas supprimer le `#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction `target("avx2")` doit être appelée seulement après vérification `__builtin_cpu_supports("avx2")`, sinon `SIGILL` sur un CPU plus ancien. `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
+
+```text
+120
 ```
 
 La fonction utilise `target("avx2")` et un fallback si la macro n'est pas définie ; en pratique, compilez avec `-mavx2` pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).
@@ -1406,6 +2972,8 @@ Avant de vectoriser, réduisez les accès mémoire : parcourez les données séq
 **Durée** : 4 h · **Prérequis** : modules 1 à 3 · **TP associé** : TP 4.
 
 ## 4.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Il faut avoir lu les modules 1 à 3 et savoir lire `std::atomic`, les pointeurs et les structures. Vocabulaire : *hiérarchie mémoire* (registres, L1, L2, L3/LLC, DRAM), *ligne de cache* (unité de transfert, souvent 64 octets sur x86), *cohérence de cache* (protocole qui maintient les copies cohérentes entre cœurs), *fausse répartition* (*false sharing* : deux variables indépendantes partageant une ligne et écrites par des cœurs différents), *TLB* (*Translation Lookaside Buffer*, cache des traductions d'adresses virtuelles), *page* (bloc de 4 Ko en général), *huge page* (page de 2 Mo ou 1 Go), *NUMA* (*Non-Uniform Memory Access*, latence différente selon le nœud mémoire), *first-touch* (la page physique est attribuée au premier accès), *pré-touch* (forcer les défauts de page au démarrage), *`mlock`* (empêcher l'expulsion d'une page vers le swap) et *arène/pool* (allocation par blocs pré-réservés). Le module 2 a posé le layout ; ici on étudie le **coût d'accès** et le **placement physique**.
 
 Chaque accès mémoire passe par une hiérarchie de caches de plus en plus grands et lents : registres, L1, L2, L3/LLC, puis DRAM. Un cache ne transfère pas un octet isolé mais une **ligne de cache** (souvent 64 octets sur x86). Deux variables indépendantes situées sur la même ligne sont donc liées par le protocole de cohérence : si deux cœurs écrivent chacune la sienne, la ligne « ping-pongue » entre les caches. C'est le **false sharing**, un des fléaux les plus fréquents des compteurs et des files de messages.
 
@@ -1487,6 +3055,12 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `CompteurNonAligne` contient un seul `std::atomic<std::uint64_t> valeur{0}` ; l'initialiseur `{0}` valeur-initialise l'atomic à zéro. `CompteursNonAlignes` place `a` puis `b` côte à côte : `a` occupe les offsets 0 à 7 et `b` les offsets 8 à 15, dans la **même** ligne de cache de 64 octets. `CompteurAligne` avec `struct alignas(64)` force l'alignement de chaque instance sur 64 octets et sa taille à 64 ; dans `CompteursAlignes`, `a` occupe 0–63 et `b` 64–127, donc deux lignes distinctes. `template <typename Compteurs> static std::uint64_t mesurer(Compteurs& c, int iterations)` est une fonction template qui accepte les deux types : `c` est une référence, capturée par `[&]` dans les lambdas. Chaque thread incrémente **son** compteur (`c.a` pour `t1`, `c.b` pour `t2`) avec `fetch_add(1, relaxed)` en boucle ; `t1.join()` et `t2.join()` attendent la fin avant de lire les résultats. Les deux versions rendent la même valeur (`2 × 200000 = 400000`), mais la version alignée évite les invalidations croisées : le temps mesuré diminue, parfois d'un facteur plusieurs, selon le matériel et l'épinglage des threads. Le programme affiche :
+
+```text
+400000 400000
+```
+
 Les deux structures exposent la même interface `a.valeur` et `b.valeur`, ce qui permet de comparer les deux dispositions avec le même code de mesure. Le point important est le diagnostic : si le temps par incrément augmente avec le nombre de threads alors que les compteurs sont indépendants, suspectez la fausse répartition. `perf c2c` permet de visualiser les accès `HITM` (cache-to-cache) et de confirmer.
 
 Pour un anneau ou un objet partagé entre producteur et consommateur, placez les indices `head` et `tail` sur des lignes séparées si chacun est écrit par un thread différent. Attention : aligner sur 64 octets augmente la taille mémoire ; ne le faites que pour les structures réellement contended.
@@ -1532,6 +3106,8 @@ private:
 };
 ```
 
+**Lecture guidée.** Le constructeur `Pool(std::size_t bloc_size, std::size_t count)` réserve `bloc_size * count` octets avec `std::malloc` et remplit `free_list_` (un `std::vector<void*>` de `count` entrées) d'adresses de blocs successifs : `static_cast<std::uint8_t*>(memory_) + i * bloc_size` fait de l'arithmétique **en octets** (car `std::uint8_t` a size 1), contrairement à une arithmétique sur `void*` qui n'est pas permise en C++. `used_` est l'indice du prochain bloc libre : `acquire()` rend `nullptr` quand `used_ == count_`, sinon `free_list_[used_++]` et incrémente `used_`. `reset()` remet `used_` à zéro en O(1), sans libérer chaque bloc : le propriétaire doit avoir fini d'utiliser les blocs ou avoir appelé leurs destructeurs si nécessaire. Le destructeur `~Pool()` appelle `std::free(memory_)` et `free_list_` se détruit tout seul. Attention : `bloc_size` doit être un multiple de l'alignement requis par les types stockés, et ce pool n'est pas thread-safe (chaque thread doit avoir le sien ou une synchronisation explicite).
+
 Ici `free_list_` alloue lui-même un vecteur dynamique ; dans une version zéro-allocation, stockez la liste libre dans les blocs libres eux-mêmes (intrusive free list) ou dans un tableau fixe pré-alloué. Pour les blocs de même taille, un pool intrusif est compact et O(1).
 
 ## 4.4 Huge pages, `mlock` et pré-touch
@@ -1572,6 +3148,8 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `#ifndef _GNU_SOURCE / #define _GNU_SOURCE / #endif` active les déclarations GNU (comme `madvise`) avant d'inclure les en-têtes ; cet ordre est obligatoire, définir la macro après `#include` est sans effet. `constexpr std::size_t taille = 2 * 1024 * 1024;` vaut 2 Mo. `std::aligned_alloc(2 * 1024 * 1024, taille)` réserve 2 Mo alignés sur 2 Mo ; le standard impose que la taille soit un multiple de l'alignement, ce qui est le cas ici. `if (!p) return 1;` gère l'échec (par exemple mémoire insuffisante). `madvise(p, taille, MADV_HUGEPAGE)` demande au noyau d'utiliser des pages transparentes géantes pour cette zone ; `mlock(p, taille)` demande de verrouiller les pages en RAM pour éviter qu'elles soient expulsées. Les deux rendent `-1` en cas d'échec et positionnent `errno` ; `std::perror("...")` affiche le message système correspondant. La boucle `for (std::size_t i = 0; i < taille; i += 4096) octets[i] = 1;` écrit un octet par page de 4 Ko : c'est le **pré-touch**, qui provoque les défauts de page maintenant plutôt qu'au premier message de marché. `octets` est un `volatile unsigned char*` pour que le compilateur ne supprime pas les écritures dans cette démonstration. À la fin, `munlock` puis `std::free` rendent la mémoire. Le programme n'affiche que `pret` si tout réussit ; sur un environnement sans permission `mlock`, il affiche `mlock: ...` sans planter, ce qui est le comportement attendu d'un diagnostic.
+
 Dans le code réel, gérez `RLIMIT_MEMLOCK`, vérifiez que la taille est un multiple de l'alignement et testez le retour de `madvise`/`mlock`. Un `mlock` échoue souvent sans privilèges ou limite suffisante.
 
 ## 4.5 NUMA et first-touch
@@ -1585,6 +3163,8 @@ numactl --cpunodebind=1 --membind=1 ./hft_demo
 numastat -p <pid>
 cat /proc/<pid>/numa_maps | head
 ```
+
+**Lecture des commandes.** `numactl -H` affiche les nœuds, leurs CPU et les distances relatives (une distance plus grande signifie un accès plus lent). `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` associe chaque CPU logique à son cœur physique, son socket et son nœud NUMA : c'est ce qui permet d'épingler deux threads sur deux cœurs **physiques** distincts (pas deux hyperthreads du même cœur). `numactl --cpunodebind=1 --membind=1 ./hft_demo` exécute le programme sur les cœurs du nœud 1 et demande que ses allocations mémoire viennent du nœud 1 ; `numastat -p <pid>` montre la répartition réelle des pages du processus, et `/proc/<pid>/numa_maps` détaille chaque zone (nombre de pages sur chaque nœud, politiques). Ces commandes sont en lecture seule sauf `numactl` qui lance un processus : vérifiez la topologie avant d'interpréter une mesure.
 
 **Piège** : un buffer alloué et zéro-initialisé dans le thread principal avant la création des threads est déjà attaché au nœud du thread principal. « Réallouer sur le nœud 1 » après coup ne suffit pas si les pages ont déjà été touchées. Allouez tard, dans le thread cible, ou utilisez `mbind`/`numa_tonode_memory` avant le premier accès.
 
@@ -1630,6 +3210,8 @@ cat /proc/<pid>/numa_maps | head
 
 ## 5.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Il faut savoir lire `std::thread`, une capture de lambda et un `std::atomic` simple (ou avoir lu CPP.10), ainsi que les notions de cache et de ligne de 64 octets du module 4. Vocabulaire : *data race* (deux accès concurrents, dont au moins une écriture, non synchronisés), *atomicité* (une opération apparaît indivisible aux autres threads), *modèle mémoire* (règles qui définissent quelles réordonnancements et quelles observations sont légales), *ordre mémoire* (`relaxed`, `acquire`, `release`, `acq_rel`, `seq_cst`), *relation synchronizes-with* (le `release` d'un thread et l'`acquire` d'un autre qui lit la même variable), *SPSC* (*single producer, single consumer*), *lock-free* (au moins un thread progresse sans attendre un verrou), *polling/attente active* (boucle qui vérifie une condition sans dormir), *backoff* (pause ou `yield` pour réduire la contention), *fausse répartition* (deux atomics dans la même ligne de cache) et *TSan* (*ThreadSanitizer*). Le module 4 a montré le coût du partage de ligne ; ce module montre comment **publier** des données entre threads sans verrou.
+
 En C++, deux threads qui accèdent à la même donnée, dont au moins un écrit, sans synchronisation, produisent une **data race** : le comportement est indéfini, pas seulement « imprévisible ». Le compilateur et le CPU peuvent réordonner les accès, mettre en cache des valeurs, déplacer des instructions. Le modèle mémoire C++ définit ce qu'un programme peut observer et quelles relations de synchronisation garantissent la visibilité.
 
 Le HFT privilégie les architectures **single-writer** : un thread possède le carnet, un autre le risque, un autre l'exécution. Les échanges passent par des files bornées SPSC (*single producer, single consumer*) ou des anneaux de messages. Un SPSC bien conçu évite les verrous et les contentions : le producteur écrit à `tail`, le consommateur lit à `head`, et des opérations `release`/`acquire` publient/consomment les données. Il reste cependant possible de mal l'écrire : réutiliser un slot non consommé, oublier l'alignement, utiliser `relaxed` pour les données, ou faire des attentes actives qui monopolisent un cœur.
@@ -1668,7 +3250,11 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `std::atomic<std::uint64_t> compteur{0};` est l'unique variable partagée : toutes ses lectures/écritures passent par des opérations atomiques. `std::uint64_t local = 0;` est une variable locale au thread principal, capturée par référence `[&]` dans les deux lambdas, mais **chaque lambda est exécutée par son propre thread** ; `local` n'est utilisé que par le producteur (il est en fait déclaré dans `main` mais non lu par le consommateur). Le producteur écrit `local = i` puis `compteur.store(local, std::memory_order_release)` : le `release` garantit que toute écriture antérieure (ici `local`, même si elle n'est pas lue ailleurs) est visible d'un thread qui ferait un `acquire` sur `compteur`. Le consommateur fait `lu = compteur.load(std::memory_order_acquire)` en boucle ; chaque `acquire` qui lit la valeur publiée par un `release` établit la relation *synchronizes-with*. Les deux threads sont joints avant la fin de `main`, sinon `std::terminate` ou une référence pendante. La dernière valeur affichée dépend de l'ordonnancement : elle sera comprise entre `0` et `99999` (souvent proche de `99999`), donc le résultat de ce programme n'est pas déterministe à la ligne près ; c'est normal pour cette démonstration. Compilez avec `-fsanitize=thread` pour vérifier l'absence de data race.
+
 Dans un vrai protocole, le producteur écrit d'abord les données dans un buffer, puis publie un indicateur avec `release` ; le consommateur lit l'indicateur avec `acquire`, puis lit les données. `volatile` n'offre aucune garantie d'atomicité ni de synchronisation entre threads : ne l'utilisez jamais pour cela.
+
+En résumé : `relaxed` dit « cette opération est atomique, mais je n'ordonne rien autour » ; `release` sur une écriture dit « tout ce que j'ai écrit avant est publié avec cette valeur » ; `acquire` sur une lecture dit « si je lis cette valeur, je vois tout ce qui a été publié avant son `release` » ; `acq_rel` combine les deux pour une opération lecture-modification-écriture comme `fetch_add` participe à une chaîne de publication. Pour un compteur statistique dont personne ne dépend pour lire d'autres données, `relaxed` suffit et coûte moins cher. Pour un drapeau qui protège un buffer non atomique, `release`/`acquire` est le minimum correct. `seq_cst` ajoute un ordre total entre toutes les opérations `seq_cst` ; c'est le défaut et le plus facile à raisonner, mais aussi le plus contraignant.
 
 `std::memory_order_seq_cst` est le défaut et le plus fort ; il simplifie le raisonnement mais peut coûter plus cher. Utilisez `relaxed` pour des compteurs statistiques indépendants, `acquire`/`release` pour les publications de données, et `seq_cst` si vous n'êtes pas certain de la correction (puis mesurez et affinez).
 
@@ -1746,6 +3332,18 @@ int main() {
 }
 ```
 
+**Lecture guidée du SPSC.** `#include <cstddef>` fournit `std::size_t`, `#include <cstdint>` les entiers de largeur fixe, `<atomic>` les atomiques et `<thread>` les threads. `template <typename T, std::size_t Capacity> class SpscRing` est un anneau de capacité fixe : `Capacity` doit être une **puissance de deux** pour remplacer le modulo par un masque `& (Capacity - 1)` (beaucoup moins coûteux qu'une division). Le `static_assert((Capacity & (Capacity - 1)) == 0, ...)` vérifie cette contrainte à la compilation ; le message s'affiche si l'utilisateur instancie `SpscRing<int, 1000>`. Les index `head_` et `tail_` sont **monotones** (ils ne reviennent jamais à zéro) : `head_ - tail_` donne le nombre d'éléments sans ambiguïté entre plein et vide, contrairement à des indices modulo qui seraient égaux dans les deux cas. Chaque index a un seul écrivain : `head_` est écrit uniquement par le producteur (dans `push`), `tail_` uniquement par le consommateur (dans `pop`) ; c'est ce qui rend un simple `store`/`load` atomique suffisant et évite un `fetch_add` coûteux.
+
+Dans `push(const T& value)`, le producteur lit d'abord son propre `head_` avec `relaxed` (personne d'autre ne l'écrit ; il connaît sa propre valeur), puis lit `tail_` avec `acquire` pour voir jusqu'où le consommateur a libéré des places. `if (head - tail == Capacity) return false;` refuse quand l'anneau est plein. `slots_[head & (Capacity - 1)] = value;` écrit la donnée dans le slot ; cette écriture **non atomique** est ensuite publiée par `head_.store(head + 1, release)`. L'ordre est essentiel : écrire la donnée **avant** le `release` de `head_` ; le `acquire` correspondant chez le consommateur garantit qu'il verra la donnée. Dans `pop(T& out)`, le consommateur lit son `tail_` avec `relaxed`, lit `head_` avec `acquire` pour voir les publications du producteur, vérifie `if (tail == head) return false;` (anneau vide), copie `slots_[tail & (Capacity - 1)]` dans `out`, puis publie `tail_.store(tail + 1, release)` pour que le producteur sache que le slot est libre et ne l'écrase pas pendant la lecture. `size()` lit les deux index avec `acquire` et rend une valeur approximative (instantané non atomique des deux) : utile pour un diagnostic, pas pour une décision métier.
+
+Le slot `T` doit être copiable/assignable sans allocation ; `T` doit rester valide pendant la copie. Dans `main`, le producteur pousse `0..99999` et réessaie tant que l'anneau est plein ; le consommateur boucle jusqu'à `recu == 100000`, additionne les valeurs et `producer.join()`/`consumer.join()` ferment proprement. La capacité `1024` est largement inférieure au million de messages, donc le producteur et le consommateur se synchronisent en continu : le résultat est la somme `0 + 1 + ... + 99999 = 4 999 950 000`, affichée avec `recus=100000`. L'ordre FIFO est conservé par construction : le producteur incrémente `head` après chaque écriture, le consommateur ne lit qu'entre `tail` et `head`. Les membres `alignas(64) std::atomic<std::size_t> head_` et `tail_` sont sur des lignes différentes pour éviter la fausse répartition ; `slots_` est aussi aligné à 64 au début, mais chaque `T` n'est pas individuellement aligné sur une ligne — si `T` est un petit type et que producteur/consommateur travaillent sur des indices voisins, vérifiez le partage de ligne (pour un message de 64 octets ou plus, chaque slot occupe déjà une ligne).
+
+**Résultat attendu** (le producteur et le consommateur se synchronisent : la somme et le nombre sont déterministes) :
+
+```text
+recus=100000 somme=4999950000
+```
+
 Ce ring buffer suppose que `T` est copiable/assignable et que la durée de vie des données est bornée. En production, évitez la copie de gros messages (stockez des indices ou déplacez des objets), ajoutez un backoff (`_mm_pause`/`std::this_thread::yield` selon le contexte), et mesurez la latence de bout en bout. Pour un MPMC, la complexité augmente fortement : préférez un seul producteur par cœur ou une bibliothèque éprouvée plutôt qu'un ring buffer « maison » non testé.
 
 ## 5.3 Mutex, spinlock et compteurs par cœur
@@ -1781,6 +3379,12 @@ int main() {
     std::cout << "total=" << total << "\n";
     return 0;
 }
+```
+
+**Lecture guidée.** `struct alignas(64) Compteur { std::atomic<std::uint64_t> valeur{0}; };` fait que chaque `Compteur` occupe une ligne de cache complète (64 octets) et commence à une adresse multiple de 64 : `std::array<Compteur, 4>` place donc chaque compteur sur sa propre ligne, sans partage entre cœurs. `constexpr int threads = 4;` fixe le nombre de threads ; `std::array<Compteur, threads> compteurs{};` les initialise tous à zéro. La boucle `for (int t = 0; t < threads; ++t)` crée un thread par compteur ; la capture `[&, t]` capture `compteurs` et `pool` **par référence** et `t` **par copie**. La copie de `t` est cruciale : `t` change à chaque itération et le thread peut démarrer après l'itération suivante ; sans copie, plusieurs threads pourraient lire la même valeur finale de `t` et écrire dans le même compteur. Chaque thread appelle `compteurs[t].valeur.fetch_add(1, relaxed)` 100 000 fois : aucune autre écriture ne touche ce compteur, le `relaxed` suffit et chaque compteur reste dans sa propre ligne. `pool.emplace_back(...)` construit l'objet `std::thread` directement dans le vecteur (le vecteur doit être capable de déplacer les threads ; il alloue au démarrage, hors hot path). `for (auto& th : pool) th.join();` attend tous les threads ; la somme finale `4 × 100000 = 400000` est exacte. Le programme affiche :
+
+```text
+total=400000
 ```
 
 Agréger les compteurs par cœur ou par thread supprime la contention ; on peut lire une approximation cohérente pendant l'exécution et une somme exacte à l'arrêt. Attention à la sémantique métier : un compteur de risque ou de position ne tolère pas une approximation.
@@ -1833,6 +3437,8 @@ Agréger les compteurs par cœur ou par thread supprime la contention ; on peut 
 **Durée** : 3 h · **Prérequis** : modules 1 à 5 et bases réseau Linux.
 
 ## 6.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Il faut être à l'aise avec les appels système (`open`/`read`/`write`/`close`), les descripteurs de fichier, `errno` et les types de largeur fixe (modules C.8 et 2). Vocabulaire réseau : *socket* (extrémité d'une communication, représentée par un descripteur), *descripteur* (`int` rendu par `socket`, à fermer avec `close`), *UDP* (datagrammes sans connexion, sans ordre ni livraison garantis), *TCP* (flux ordonné et fiable, avec réassemblage et contrôle de congestion), *multicast* (un émetteur vers un groupe d'abonnés), *datagramme* (un paquet UDP et ses limites), *MTU* (taille maximale d'une unité de transmission), *port* (identifiant de service), *endianness réseau* (big-endian, conversions `htons`/`htonl`), *socket non bloquant* (`SOCK_NONBLOCK`/`O_NONBLOCK`, rend `EAGAIN` au lieu d'attendre), *`epoll`* (multiplication de descripteurs surveillés), *busy polling* (interroger activement au lieu d'attendre une interruption), *kernel bypass* (AF_XDP/DPDK, contourner la pile noyau) et *variance de queue* (pics de latence p99/p99.9). Le module 5 a fourni les files sans verrou ; ce module branche le moteur sur le **réseau**.
 
 Le chemin réseau d'un serveur HFT est un pipeline : le paquet arrive au PHY, traverse la NIC, est écrit en mémoire par DMA, notifié au pilote, puis remis à l'application via une file ou un buffer. Chaque étape a un coût et une variance : coalescence des interruptions, traitement des softirqs, copies mémoire, appels système, planification du thread, cache froid. La différence entre un traitement « moyen » et un traitement déterministe se joue souvent dans les rares paquets qui attendent une interruption ou un réveil.
 
@@ -1890,6 +3496,14 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `#include <arpa/inet.h>` fournit `htons`, `htonl`, `INADDR_LOOPBACK` et les conversions d'adresses ; `<sys/socket.h>` fournit `socket`, `bind`, `setsockopt`, `recvfrom`, `sockaddr` et `socklen_t` ; `<unistd.h>` fournit `close`. `::socket(AF_INET, SOCK_DGRAM, 0)` crée un socket IPv4 de type datagramme (UDP) ; le préfixe `::` force la fonction de l'espace global (utile si un `using namespace std` a été ajouté). Le retour est un descripteur `fd >= 0` ou `-1` avec `errno`. `::setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse))` passe l'adresse d'un `int` et sa taille ; `SOL_SOCKET` indique le niveau socket, `SO_REUSEADDR` permet de réutiliser rapidement une adresse locale en `TIME_WAIT`. `sockaddr_in addr{};` initialise toute la structure à zéro, puis `sin_family = AF_INET`, `sin_port = htons(9999)` (conversion du port hôte vers l'ordre réseau big-endian) et `sin_addr.s_addr = htonl(INADDR_LOOPBACK)` (127.0.0.1). `::bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr))` est le motif POSIX : `sockaddr_in` est une vue spécialisée de la structure générique `sockaddr`, d'où le `reinterpret_cast` sur un pointeur dont l'alignement est compatible ; si `bind` rend `< 0`, le code affiche l'erreur et ferme `fd` avant de sortir. `char buffer[2048];` est un tampon sur la pile (RSI) ; `sockaddr_in from{};` recevra l'adresse de l'émetteur ; `socklen_t from_len = sizeof(from);` est passé **par adresse** car `recvfrom` écrit la longueur réelle de l'adresse source. `::recvfrom(fd, buffer, sizeof(buffer), MSG_DONTWAIT, reinterpret_cast<sockaddr*>(&from), &from_len)` tente une lecture non bloquante : s'il n'y a aucun datagramme, `n == -1` et `errno == EAGAIN` ou `EWOULDBLOCK` ; le code le distingue d'une vraie erreur (`std::perror`). Si `n > 0`, `n` est le nombre d'octets utiles dans `buffer`. Comme aucun paquet n'est envoyé, l'exécution normale affiche :
+
+```text
+aucun datagramme disponible
+```
+
+`::close(fd)` libère le descripteur sur tous les chemins. En production, enveloppez le descripteur dans un `std::unique_ptr` avec un deleter `::close` pour ne pas oublier les fermetures en cas d'erreur. Un tampon de 2048 octets tronquerait silencieusement un datagramme plus grand : connaissez la taille maximale de votre protocole (et du MTU) et préférez un tampon dimensionné en conséquence.
+
 Options utiles :
 
 - `TCP_NODELAY` : désactive l'algorithme de Nagle pour les petits messages TCP ; réduit la latence mais peut augmenter le nombre de paquets.
@@ -1937,12 +3551,20 @@ int main() {
     }
     epoll_event events[8];
     int n = ::epoll_wait(ep, events, 8, 0);
-    std::cout << "prets=" << n << " errno=" << errno << "\n";
+    if (n < 0) {
+        std::perror("epoll_wait");
+    } else {
+        std::cout << "prets=" << n << "\n";
+    }
     ::close(fd);
     ::close(ep);
     return 0;
 }
 ```
+
+**Lecture guidée.** `::epoll_create1(0)` crée un descripteur `ep` qui représente une instance `epoll` (un ensemble de descripteurs surveillés) ; en cas d'échec il rend `-1`, et on sort sans rien fermer. `::socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK, 0)` crée un socket UDP **non bloquant** dès la création : les lectures suivantes rendraient `EAGAIN` au lieu de dormir. `epoll_event ev{};` zéro-initialise l'événement ; `ev.events = EPOLLIN;` demande à être notifié quand le descripteur est lisible ; `ev.data.fd = fd;` attache le descripteur à l'événement pour le retrouver dans `events[i].data.fd`. `::epoll_ctl(ep, EPOLL_CTL_ADD, fd, &ev)` ajoute `fd` à l'ensemble ; les autres opérations sont `EPOLL_CTL_MOD` et `EPOLL_CTL_DEL`. `epoll_event events[8];` est un tableau de réception des événements prêts. `::epoll_wait(ep, events, 8, 0)` attend au plus `8` événements avec un timeout de `0` milliseconde (retour immédiat) : il rend le nombre d'événements prêts, `0` si aucun, `-1` en cas d'erreur ou d'interruption (`errno`). Ici personne n'a envoyé de paquet, donc `n` vaut `0` et le programme affiche `prets=0`. N'affichez pas `errno` sans erreur : la valeur n'est significative que si l'appel a rendu `-1`. `::close(fd)` puis `::close(ep)` libèrent les deux descripteurs.
+
+En boucle réelle, on utilise un timeout (ou `-1` pour attendre indéfiniment), on parcourt `for (int i = 0; i < n; ++i) { int fd = events[i].data.fd; ... }`, et chaque lecture non bloquante boucle jusqu'à `EAGAIN` pour vider la file du socket. Un événement `EPOLLERR` ou `EPOLLHUP` doit déclencher la fermeture ou la reconnexion ; `EPOLLIN` n'est qu'une indication de lisibilité, pas une garantie qu'un datagramme complet est disponible. Pour un unique flux critique, une boucle de `recvfrom` non bloquant peut être plus simple qu'`epoll` ; pour plusieurs sockets, timers ou signaux, `epoll` évite de parcourir tous les descripteurs. `epoll_wait` retourne les descripteurs prêts dans un ordre non garanti et n'est pas un mécanisme de temps réel dur.
 
 `io_uring` permet de soumettre des opérations asynchrones (lecture, écriture, `recv`, `send`, timeouts) via des anneaux partagés et de réduire les appels système. Il est utile pour des charges mixtes, mais sa latence et sa complexité ne le rendent pas automatiquement supérieur à `epoll` ou au busy polling pour un flux unique. Vérifiez la version du noyau, les restrictions de sécurité (`io_uring_disabled`) et les politiques de l'entreprise.
 
@@ -2001,6 +3623,8 @@ Ne prenez pas un timestamp avec `gettimeofday` pour des durées ; il peut recule
 **Durée** : 5 h · **Prérequis** : modules 2, 4 et 5 · **TP associé** : TP 6.
 
 ## 7.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Il faut savoir lire les types de largeur fixe, les opérateurs bitwise, un buffer d'octets, `std::span`, les structures et les classes (modules 2, 3 et 5). Vocabulaire : *message filaire* (suite d'octets échangée sur le réseau, décrite par un format), *endianness* (ordre des octets), *parseur* (fonction qui transforme des octets en structure validée), *zéro-copie* (lire les champs sans recopier tout le message), *validation* (vérifier bornes, longueurs, valeurs avant usage), *séquence* (numéro croissant attribué par la source), *gap* (trou dans les séquences reçues), *doublon* (même séquence reçue deux fois), *réordonnancement* (buffer temporaire pour remettre dans l'ordre), *snapshot* (état complet à un instant), *carnet d'ordres* (*order book*), *niveau* (prix et quantité agrégée), *top-of-book* (meilleur bid et meilleur ask), *croisement* (bid ≥ ask), *risque pré-trade* (contrôles avant l'envoi d'un ordre), *kill switch* (interrupteur d'arrêt d'urgence) et *réconciliation* (comparer l'état local à l'état réel). Le module 6 a fourni les octets ; ce module les transforme en **état métier** : carnet, décisions et risque.
 
 Un message de marché est une structure binaire envoyée par la bourse ou un fournisseur : en-tête (type, longueur, séquence), identifiant d'instrument, prix, quantité, côté, horodatage. Les formats réels (SBE, ITCH, OUCH, FIX binaire, protocoles propriétaires) varient, mais les principes sont stables : **ne pas faire confiance à l'entrée**, lire champ par champ, valider la longueur et les plages, et traiter le message dans un budget constant.
 
@@ -2079,6 +3703,14 @@ int main() {
 
 Attention : l'exemple ci-dessus ne lit que 28 octets de charge utile alors que le buffer contient 40 octets et que la structure de charge décrite fait 4 + 8 + 4 + 8 + 4 = 28 ; vérifiez les tailles et les offsets avec des tests. En production, un parseur doit vérifier `len` avant chaque lecture, gérer les versions de protocole et rejeter proprement les messages inconnus. N'utilisez pas de cast direct sur le buffer sans garantie d'alignement.
 
+**Lecture guidée du parseur.** Les includes sont explicites : `<array>` pour le buffer de test, `<cstdint>` pour les largeurs fixes, `<span>` pour la vue d'octets, `<string_view>` et `<iostream>` pour l'affichage. `enum class ParseError { Ok, TooShort, BadLength, UnknownType, InvalidValue };` est une énumération **fortement typée** : ses valeurs ne se convertissent pas implicitement en entier, et on compare `err == ParseError::Ok`. `struct MarketUpdate` regroupe la sortie décodée ; `parse_update` la remplit par référence (`MarketUpdate& out`) et rend un `ParseError`, ce qui évite toute allocation. Les fonctions `u16be`, `u32be`, `u64be` lisent un entier **big-endian** octet par octet : `p[0]` est le poids fort, chaque `p[i]` est promu en entier non signé assez large avant décalage, puis recomposé par `|`. `i64be` convertit le motif 64 bits non signé en signé ; sur deux-complémentaire (x86-64) c'est le comportement attendu pour les prix signés, mais la conversion d'un `uint64_t` hors plage signée est en pratique la réinterprétation du motif. `parse_update` vérifie d'abord qu'il y a au moins 12 octets d'en-tête (`if (bytes.size() < 12) return TooShort`), lit `type = bytes[0]` et `len = u16be(bytes.data() + 2)`, puis vérifie que la charge utile annoncée tient dans la vue (`bytes.size() < 12 + len`) **avant** de lire le moindre octet de charge : c'est la règle d'or d'un parseur contre un flux hostile. Il vérifie ensuite `type == 1 && len == 28` : `type` inconnu ou longueur inattendue sont des erreurs distinctes ; en production on accepterait peut-être d'autres types/versions. `const std::uint8_t* p = bytes.data() + 12;` place un pointeur sur le début de la charge ; `out.seq = u64be(bytes.data() + 4)` lit la séquence dans l'en-tête, puis `out.symbol = u32be(p)`, `out.bid = i64be(p + 4)`, `out.bid_qty = u32be(p + 12)`, `out.ask = i64be(p + 16)`, `out.ask_qty = u32be(p + 24)` lisent les offsets 0, 4, 12, 16, 24 de la charge ; le commentaire sur les tailles est essentiel : les offsets sont en **octets**, pas en champs. Enfin la validation métier `bid <= 0 || ask <= 0 || bid >= ask` rejette les prix non positifs et un carnet croisé (bid ≥ ask). Dans `main`, le buffer de 40 octets contient l'en-tête (`1, 0, len=28`, séquence `7`) puis la charge (`symbol=42`, `bid=0x2710=10000`, `bid_qty=100`, `ask=0x2711=10001`, `ask_qty=200`). L'analyse réussit (`ParseError::Ok` vaut `0`), le programme affiche :
+
+```text
+0 seq=7 bid=10000 ask=10001
+```
+
+Un parseur réel doit aussi rejeter les tailles non conformes, vérifier la cohérence de la longueur avec la taille du datagramme, gérer la version et les drapeaux, refuser les messages tronqués et ne jamais lire hors de `span` (ASan/UBSan en test). Utilisez un `span<const std::uint8_t>` plutôt qu'un `const uint8_t*` + taille : vous ne pouvez pas vous tromper de longueur, et les sous-vues (`bytes.subspan(...)`) rendent les bornes visibles.
+
 ## 7.2 Séquences, gaps et réordonnancement
 
 Chaque flux possède un numéro de séquence attendu. Les cas à tester :
@@ -2136,7 +3768,13 @@ int main() {
 }
 ```
 
-Un carnet réel doit gérer les mises à jour de quantité, les suppressions, les ajouts d'ordres au même prix, les niveaux vides et les snapshots. Pour un haut débit, évitez les `std::map` et les allocations par mise à jour ; pré-allouez les niveaux et utilisez des indices/identifiants plutôt que des pointeurs. Testez toujours le croisement du carnet et les invariants (quantités non négatives, prix strictement positifs, bid < ask ou carnet croisé intentionnel).
+**Lecture guidée du carnet compact.** `struct Level` ne contient que deux champs utiles (`price` signé 64 bits, `qty` non signé 32 bits), initialisés à zéro par `{}` ; sa taille est 16 octets (8 + 4 + 4 padding final pour aligner sur 8). `class TopBook` cache `best_bid_` et `best_ask_`, deux `Level` (pas d'allocation, tout sur la pile de l'objet). `set_bid` et `set_ask` vérifient `price <= 0` et ignorent silencieusement une mise à jour invalide ; en production, il faut plutôt retourner une erreur ou compter les rejets pour ne pas masquer un flux corrompu. `best_bid_ = {price, qty};` utilise l'affectation d'un agrégat `Level` ; le second `{...}` est une liste d'initialisation. `crossed() const` vérifie que les deux côtés sont présents (`price > 0`) et que `best_bid_.price >= best_ask_.price` ; un carnet croisé est normalement impossible sur un marché sain et doit déclencher une alerte ou un mode dégradé. `const Level& bid() const noexcept` rend une référence const au niveau, sans copie ; `noexcept` garantit qu'un diagnostic ne lance pas d'exception. Dans `main`, `set_bid(10025, 300)` puis `set_ask(10050, 200)` ; `10025 < 10050`, donc `crossed()` rend `false` (`0`). Le programme affiche :
+
+```text
+bid=10025 ask=10050 croise=0
+```
+
+Ce `TopBook` est volontairement minimum : il n'y a ni profondeur, ni suppression de niveau, ni contrôle de quantité nulle, ni plusieurs instruments. Un carnet réel doit gérer les mises à jour de quantité, les suppressions, les ajouts d'ordres au même prix, les niveaux vides et les snapshots. Pour un haut débit, évitez les `std::map` et les allocations par mise à jour ; pré-allouez les niveaux et utilisez des indices/identifiants plutôt que des pointeurs. Testez toujours le croisement du carnet et les invariants (quantités non négatives, prix strictement positifs, bid < ask ou carnet croisé intentionnel).
 
 ## 7.4 Risque pré-trade, kill switch et réconciliation
 
@@ -2190,6 +3828,12 @@ int main() {
 }
 ```
 
+**Lecture guidée du portail de risque.** `enum class RiskDecision { Accept, Reject };` rend la décision explicite et typée. `struct RiskLimits` contient les limites avec des initialiseurs par défaut ; `RiskLimits limits{};` en `main` active ces valeurs (`max_position = 10000`, `max_notional_cents = 1'000'000'000`, `max_order_qty = 5000`) au lieu de les laisser indéfinies. `RiskState` porte l'état mutable (`kill_switch` faux, `position` nulle). `check_order(const RiskLimits& limits, const RiskState& state, std::uint32_t qty, std::int64_t price_cents)` reçoit les limites et l'état en **références const** (pas de copie, pas de modification), la quantité et le prix par valeur. Les contrôles s'enchaînent du plus simple au plus coûteux : d'abord `state.kill_switch` (priorité absolue), puis `qty == 0 || qty > limits.max_order_qty`, puis `price_cents <= 0`, puis le calcul du notionnel `static_cast<std::int64_t>(qty) * price_cents`. Le cast de `qty` en `int64_t` **avant** la multiplication est indispensable : sinon `qty * price_cents` mélangerait non signé 32 bits et signé 64 bits et pourrait déborder ou convertir de façon surprenante. Le contrôle de position `state.position + qty > max_position` suppose une position acheteuse positive ; un vrai portail traite les deux côtés, les positions négatives et les ordres de vente qui réduisent la position. Le code ne vérifie pas explicitement un dépassement de `position + qty`, ce qu'il faudrait garantir par des limites cohérentes ou une détection. Dans `main`, le premier appel `(qty=100, prix=15025)` donne un notionnel de `1 502 500` inférieur à `1 000 000 000`, une position résultante de `100 <= 10000`, et rend `Accept` (`true`) ; le second avec `qty=0` rend `Reject` (`false`). Comme `std::cout` affiche les `bool` sans `std::boolalpha`, la sortie est :
+
+```text
+10
+```
+
 Le kill switch doit être testé périodiquement et en conditions réelles : il doit bloquer les nouveaux ordres tout en permettant les annulations et la réconciliation. Un ordre déjà envoyé peut être en vol : le risque doit être idempotent et l'état réconcilié auprès de la bourse. Les erreurs de risque doivent être journalisées de manière bornée (compteurs, échantillonnage) sans jamais bloquer le hot path.
 
 ## 7.5 TP 6 — Parseur, carnet et portail de risque
@@ -2234,6 +3878,8 @@ Le kill switch doit être testé périodiquement et en conditions réelles : il 
 **Durée** : 3 h · **Prérequis** : modules 1 à 5 · **Lié aux TP 1, 3 et 5.**
 
 ## 8.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Il faut savoir lire un programme C++ avec `std::chrono`, un vecteur et une boucle (chapitres de bases et module 3), et comprendre ce qu'est un cache chaud/froid (module 4). Vocabulaire : *latence* (temps d'un événement à sa réponse), *débit* (*throughput*, événements par seconde), *percentile* (`p50` médiane, `p99`, `p99.9`, `max`), *histogramme* (comptage par classes de valeurs), *horloge monotone* (`steady_clock`/`CLOCK_MONOTONIC`, ne recule pas), *TSC* (*Time Stamp Counter*, compteur de cycles x86), *warm-up* (échauffement des caches, TLB et prédicteurs), *coordinated omission* (biais d'une boucle fermée qui n'émet pas d'événements pendant une pause), *PMU* (*Performance Monitoring Unit*, compteurs matériels du CPU), *échantillonnage* (`perf record`), *flamegraph* (visualisation des piles d'appels), *baseline* (référence versionnée) et *gate de régression* (seuil de performance bloquant en CI). Le module 3 a expliqué l'optimisation ; ce module explique comment **prouver** qu'elle marche, sans se mentir.
 
 Un benchmark C/C++ mesure souvent le mauvais objet : le temps de démarrage, le coût de l'horloge, l'effet du cache chaud, la fréquence turbo, le bruit du voisin, ou un travail supprimé par le compilateur. Un résultat n'est utile que si l'on sait **ce qui est mesuré**, **dans quelles conditions**, **avec quel coût d'instrumentation** et **avec quel biais**.
 
@@ -2281,6 +3927,8 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `using Clock = std::chrono::steady_clock;` crée un alias pour l'horloge monotone : elle ne recule pas si l'heure système est ajustée, ce qui est indispensable pour mesurer une durée. `maintenant_ns()` appelle `Clock::now()`, soustrait l'epoch (`time_since_epoch()`), convertit en `std::chrono::nanoseconds` avec `duration_cast` et extrait le nombre entier avec `.count()`. Dans `main`, `std::vector<std::uint64_t> latences; latences.reserve(n);` réserve la place pour `n` mesures (un million d'échantillons = 8 Mo) ; `volatile std::uint64_t somme = 0;` empêche le compilateur de supprimer l'addition mesurée. La boucle enregistre `debut = maintenant_ns()`, effectue `somme += i`, puis `fin = maintenant_ns()` ; `fin - debut` est la durée de cette itération. `if (i >= 10000) latences.push_back(...)` écarte les 10 000 premières itérations comme **warm-up** (le coût de l'horloge, du cache et du prédicteur se stabilise). `std::sort` trie les latences ; la lambda `p(q)` prend l'élément d'indice `q * (size - 1)` (définition simple du percentile par rang, sans interpolation). L'affichage donne `n=990000` et des valeurs en nanosecondes qui varient selon le CPU : ce ne sont pas des nombres universels, et une grande partie de ce qui est mesuré est le coût de `clock_gettime` + la boucle + le `push_back`, pas une fonction métier.
+
 Ce code mesure surtout le coût de l'horloge et de la boucle ; c'est volontaire pour illustrer le piège. Pour mesurer une fonction réelle, sortez l'horloge de la boucle si possible, mesurez un lot de K itérations et divisez, ou utilisez un compteur matériel. Vérifiez toujours que le compilateur n'a pas supprimé l'opération mesurée.
 
 ## 8.2 Histogrammes et percentiles
@@ -2305,6 +3953,8 @@ perf report --stdio
 perf c2c record -- ./build/hft_demo
 perf c2c report --stdio
 ```
+
+**Lecture des commandes `perf`.** `perf stat -e ... ./programme` exécute le programme et affiche les compteurs demandés : `cycles` et `instructions` donnent l'IPC (`instructions / cycles`), `branches` et `branch-misses` le taux de mauvaise prédiction, `cache-misses` et `LLC-load-misses` la pression mémoire, `page-faults` les défauts de page et `context-switches` les changements de thread. Un compteur qui n'est pas supporté par le CPU apparaît `<not supported>` ou `<not counted>` : ne l'interprétez pas comme zéro. `perf record -F 999 -g -- ./programme` échantillonne à environ 999 Hz avec les piles d'appels (`-g`) ; `perf report --stdio` agrège les échantillons par fonction. `perf c2c` sert à détecter les accès cache-to-cache (`HITM`) liés à la fausse répartition. Sur une machine virtualisée ou sans permissions (`perf_event_paranoid`), certains compteurs sont masqués : documentez-le dans le rapport.
 
 Un profil `perf` sur un programme trop court mesure le démarrage ; lancez une charge représentative ou une boucle de plusieurs secondes. Attention au **skid** et aux interruptions : un échantillonnage trop agressif modifie le comportement. En production, préférez les compteurs agrégés et un échantillonnage limité.
 
@@ -2355,6 +4005,15 @@ int main() {
 }
 ```
 
+**Lecture guidée.** `somme(const std::vector<std::int64_t>& data)` prend le vecteur par référence const pour éviter une copie et parcourt les éléments par valeur (`auto v` copie un `int64_t`). `volatile std::int64_t sink = 0;` est une variable que le compilateur doit préserver : elle reçoit le résultat des appels, ce qui empêche l'élimination du travail mesuré. La boucle externe `for (std::size_t taille : {std::size_t{1024}, std::size_t{65536}})` teste deux tailles de données : 1024 éléments tiennent dans les caches, 65536 (512 Ko) commencent à dépasser L1/L2. `std::vector<std::int64_t> data(taille, 3);` alloue et remplit le vecteur avant la mesure (hors zone chronométrée). Les 1000 appels d'échauffement remplissent les caches et le TLB. `const auto debut = Clock::now();` démarre le chronomètre ; la boucle interne répète `repetitions = 10000` fois `total += somme(data);` ; `fin` arrête. `static_cast<double>(ns) / repetitions` convertit les nanosecondes totales en moyenne par appel (attention : `repetitions` est `int`, la conversion en `double` évite une division entière). `sink = total;` empêche l'élimination de la somme. La sortie dépend du CPU et de la taille, mais le format est :
+
+```text
+n=1024 ns/appel=...
+n=65536 ns/appel=...
+```
+
+Ce harnais ne mesure qu'une moyenne : une latence de queue (p99) nécessiterait d'enregistrer chaque durée. Il ne compare pas deux variantes dans le même processus ni n'alterne A/B ; pour cela, mesurez les deux dans le même run et faites plusieurs répétitions.
+
 Ne comparez pas deux variantes dans deux processus différents si vous pouvez les mesurer dans le même run ; les fréquences, l'état du cache et le bruit système changent. Pour les mesures de latence, méfiez-vous d'un benchmark de débit seul : il mesure du débit agrégé avec une boucle interne qui peut masquer la queue ; complétez par un harnais qui enregistre chaque latence.
 
 ## 8.5 Tests de performance en CI
@@ -2377,6 +4036,8 @@ perf-regression:
     - run: ./build/hft_bench --benchmark_format=json > bench.json
     - run: python3 scripts/compare_bench.py baseline/bench.json bench.json --max-regression 0.10
 ```
+
+**Lecture du job CI.** `runs-on: [self-hosted, perf]` cible un runner dédié étiqueté `perf` (CPU et charge contrôlés), pas un runner mutualisé. Les étapes rejouent le build `Release`, lancent le binaire de benchmark en sortie JSON et le comparent à `baseline/bench.json` via un script qui applique `--max-regression 0.10` (10 %). Le seuil doit être justifié par la variabilité observée, pas choisi arbitrairement ; le JSON doit contenir le CPU, le nombre d'itérations et les percentiles. Un job de benchmark échoue s'il dépasse le seuil, mais une mise à jour explicite de la baseline dans la revue permet d'accepter un changement volontaire. Les benchmarks ne doivent pas tourner dans le même job que les tests ASan/UBSan/TSan, qui faussent les temps.
 
 Les gates doivent être révisables : une régression volontaire (changement d'algorithme, nouvelle fonctionnalité) doit pouvoir être acceptée par une mise à jour explicite de la baseline, avec justification dans la revue.
 
@@ -2409,6 +4070,8 @@ Les gates doivent être révisables : une régression volontaire (changement d'a
 **Durée** : 4 h · **Prérequis** : modules 1 à 8.
 
 ## 9.0 Comprendre les concepts
+
+**Prérequis et vocabulaire.** Il faut avoir assimilé les modules 1 à 8 : propriété, files SPSC, atomics, réseau, parsing et mesure. Vocabulaire d'architecture : *single-writer* (un seul thread modifie chaque état), *topologie* (comment les composants et threads s'enchaînent), *frontière* (interface stable entre deux composants), *file bornée* (capacité maximale explicite), *backpressure* (ralentir le producteur quand la file est pleine), *mode dégradé* (`Degraded`, fonctionnement sûr avec une capacité réduite), *kill switch* (blocage des nouveaux ordres), *idempotence* (rejouer un message ne change pas le résultat final), *réconciliation* (comparer état local et état réel), *snapshot* (copie cohérente de l'état), *rejeu* (reconstruire l'état depuis un journal d'entrées), *runbook* (procédure d'exploitation en incident), *SBOM* (*Software Bill of Materials*, inventaire des dépendances), *rollback* (retour à une version antérieure) et *canary* (déploiement progressif sur une fraction du trafic). Le module 8 a fourni les mesures ; ce module organise les composants en un **système exploitable**.
 
 Un moteur de trading à faible latence est un système distribué à l'intérieur d'une machine : réception marché, décodage, carnet, stratégie, risque, exécution, journalisation et supervision. La difficulté n'est pas seulement d'écrire une fonction rapide, mais de **contenir la complexité** : un seul thread doit posséder chaque état mutable, les échanges se font par messages bornés, les défaillances sont détectées et le système peut être arrêté ou rejoué sans ambiguïté.
 
@@ -2446,6 +4109,8 @@ Chaque flèche est un canal borné avec un producteur et un consommateur identif
 - tout message est validé et idempotent ;
 - toute décision est traçable (identifiant, séquence, horodatage, version de configuration) ;
 - le mode dégradé est un état de première classe, pas une exception.
+
+**Lecture du schéma de topologie.** Lisez chaque flèche comme un canal **borné** avec un producteur et un consommateur identifiés. La gateway réseau reçoit les flux A et B et publie des messages vers le thread market data par une file SPSC : un seul producteur (la gateway) et un seul consommateur (market data). Le thread market data **possède** le carnet ; il ne le partage avec personne. Il publie ensuite des événements vers le thread stratégie par une autre SPSC, qui publie des décisions vers le risque, qui publie des ordres validés vers l'exécution. Les commandes admin (kill switch, pause, snapshot, rechargement de configuration) ne modifient pas les états directement : elles entrent par une file dédiée et sont appliquées par le thread propriétaire de l'état concerné, ce qui évite une data race et rend l'ordre des transitions explicite. Le journal de décisions et le thread de télémétrie sont **hors du chemin critique** : ils reçoivent des copies, des compteurs ou des échantillons et ne bloquent jamais la production. Les flèches ne doivent pas former de cycle de dépendances de files (sinon un blocage ou une file pleine peut geler le système) ; prévoyez un budget de latence et une politique de rejet pour chaque flèche.
 
 ## 9.2 Machines à états et modes dégradés
 
@@ -2500,6 +4165,12 @@ int main() {
 }
 ```
 
+**Lecture guidée du code de transition.** `enum class EngineState` limite les états à six valeurs nommées ; toute valeur est comparée avec `EngineState::...`, jamais avec un entier nu. `nom(EngineState s)` convertit l'état en `std::string_view` (une vue sur une chaîne littérale, sans allocation) via un `switch` couvrant tous les cas ; le `return "?";` final n'est atteint que si un entier invalide était forcé dans l'énumération, ce qui est utile pour le diagnostic. `transition(EngineState& state, EngineState next)` reçoit l'état **par référence** (elle doit le modifier) et l'état cible par valeur ; elle rend `true` si la transition est autorisée. Dans `case EngineState::Init: return next == EngineState::Warmup && (state = next, true);`, l'opérateur `&&` court-circuite : l'assignation `state = next` n'a lieu que si `next == Warmup`, puis l'opérateur virgule évalue l'assignation, jette sa valeur et rend `true`. C'est correct mais dense : les cas suivants utilisent des `if` explicites, plus faciles à relire et à déboguer ; en production, préférez la forme `if (next == ...) { state = next; return true; } return false;`. Le code refuse les transitions non listées : `Running` accepte `Degraded` ou `Halted`, `Degraded` accepte `Running` ou `Halted`, `Halted` n'accepte que `Reconciling`, `Reconciling` accepte `Warmup` ou `Halted`. Dans `main`, la séquence `Init -> Warmup -> Running -> Halted -> Reconciling` est valide et l'état final est `Reconciling`, affiché par le programme :
+
+```text
+Reconciling
+```
+
 Les transitions doivent être testées, journalisées et exposées en métrique. Un `Degraded` peut signifier « carnet incomplet », « flux B absent », « horloge non synchronisée » ou « risque en mode conservateur » ; le mode doit nommer la cause et la condition de retour à `Running`.
 
 ## 9.3 Build, CI/CD et chaîne d'approvisionnement
@@ -2521,6 +4192,8 @@ commit → lint/format → build Release → tests → ASan/UBSan → TSan →
 benchmark (runner dédié, baseline) → SBOM → package → signature → staging →
 canary/paper trading → production avec rollback prêt
 ```
+
+**Lecture du pipeline.** Le flux se lit de gauche à droite : le `commit` déclenche `lint/format` (style, analyse statique), puis `build Release` produit l'artefact optimisé, `tests` vérifie la correction, `ASan/UBSan` et `TSan` sont des builds séparés (ils ne se cumulent pas et ne servent pas aux mesures), `benchmark` s'exécute sur un runner dédié contre une baseline, `SBOM` inventorie les dépendances du binaire, `package` l'archive, `signature` scelle le hash, `staging` puis `canary/paper trading` exposent progressivement, et `production avec rollback prêt` n'est atteinte qu'après ces gates. Un échec à n'importe quelle étape arrête le pipeline avant publication : c'est le principe de *fail fast*. Les secrets de signature ne sont accessibles qu'aux jobs de publication sur une branche protégée ; le job de PR ne peut que construire et tester.
 
 **Configuration** : traitez la configuration comme du code versionné, validée au démarrage (schéma, bornes, cohérence), avec un hash inclus dans les logs et les événements. Ne mettez jamais de secret dans le binaire ou dans un fichier world-readable ; utilisez un coffre ou un agent d'identité et chargez les secrets en mémoire verrouillée si nécessaire. Un changement de configuration doit être réversible sans reconstruire le binaire.
 
@@ -2582,6 +4255,8 @@ Un test de défaillance réussi ne doit jamais produire d'ordre non contrôlé, 
 
 ## 10.0 Comprendre les concepts
 
+**Prérequis et vocabulaire.** Ce projet intégrateur suppose les modules 1 à 9 et les TP 1 à 6 : vous devez savoir créer une cible CMake, écrire un parseur sans allocation, concevoir une file SPSC, mesurer des percentiles et rédiger un runbook. Vocabulaire de pilotage : *périmètre* (ce qui est inclus et exclu), *invariant* (propriété vraie à chaque instant, par exemple bid < ask ou position dans les limites), *ADR* (*Architecture Decision Record*, courte note qui explique une décision et ses alternatives), *budget de latence* (répartition du temps total par étage), *snapshot* et *rejeu*, *paper trading* (simulation sans ordre réel), *critère d'acceptation* (test vérifiable de réussite), *mode dégradé* et *reprise*. Lisez le projet comme un ensemble de **contrats** : chaque fonction a une précondition (ce qu'elle attend), une postcondition (ce qu'elle garantit) et un propriétaire de données.
+
 Le projet final n'est pas « un moteur de trading complet » : c'est un **système didactique crédible** qui prouve que vous savez relier décodage, carnet, décision, risque, exécution simulée, mesure, tests et exploitation. Le périmètre est volontairement réduit pour que chaque exigence soit démontrable et évaluable. Un moteur réel ajoute des dizaines de contraintes (venues, protocoles, conformité, colocation, haute disponibilité) ; les principes, eux, sont les mêmes.
 
 Le livrable est un dépôt ou un sous-répertoire `projet/` contenant : du code C++20, un build CMake reproductible, des tests, un harnais de benchmark, un flux de test synthétique, une configuration validée, un court document d'architecture (ADR), un runbook et un rapport de mesures. Le moteur doit tourner en **paper trading** uniquement : aucune connexion à une bourse réelle, aucun ordre réel.
@@ -2615,6 +4290,8 @@ Le moteur reçoit un flux binaire synthétique de market data (format du module 
 
 [Admin] → commandes validées → kill switch, snapshot, rechargement config
 ```
+
+**Lecture guidée du schéma.** Chaque flèche `SPSC` est une file bornée à producteur et consommateur uniques : `[Générateur de flux] → [Gateway] → SPSC → [MarketData/Carnet]` signifie que la gateway lit le flux binaire et publie des messages décodés ou bruts, que le thread MarketData consomme pour mettre à jour le carnet qu'il possède seul. La flèche suivante transmet une **décision** (pas le carnet entier) au thread Stratégie, puis au couple Risque + Kill switch, puis à l'Exécuteur simulé : chaque thread possède son propre état mutable et n'accède jamais à l'état d'un autre. La branche `[Journal/Compteurs]` part de l'exécuteur et des étages mais reste **hors hot path** : elle reçoit des copies ou des échantillons via une file dédiée, de sorte qu'un disque lent ne bloque jamais le traitement d'un message. La boîte `[Admin] → commandes validées` rappelle que le kill switch, le snapshot et le rechargement de configuration sont des commandes envoyées au thread propriétaire, pas des écritures directes dans sa mémoire.
 
 Votre document d'architecture doit expliquer :
 
@@ -2658,6 +4335,52 @@ projet/
     └── run_demo.sh
 ```
 
+**Lecture de l'arborescence.** `CMakeLists.txt` et `CMakePresets.json` à la racine rendent le build reproductible ; `docs/architecture.md` et `adr-001-boucles-et-threads.md` documentent les décisions (pourquoi tel propriétaire, telle file, tel budget) ; `include/hft/...` contient les en-têtes publics (types et interfaces) et `src/` les définitions séparées par domaine (`feed.cpp` parsing, `book.cpp` carnet, `strategy.cpp` décision, `risk.cpp` portail, `executor.cpp` simulation). `main.cpp` ne fait que câbler les composants et gérer les signaux/arrêt propre : gardez-le mince pour que la logique soit testable. `tests/` sépare les tests par composant et `tests/test_pipeline.cpp` vérifie l'intégration ; `bench/bench_pipeline.cpp` est un binaire séparé pour ne pas polluer les tests ; `config/paper.toml` est la configuration versionnée et validée au démarrage ; `scripts/` contient les commandes de build/démo. Cette séparation permet de compiler une bibliothèque `hft_core` sans `main` et de lier les tests et les benchmarks contre elle.
+
+Squelette minimal de `CMakeLists.txt` cohérent avec cette arborescence :
+
+```cmake
+cmake_minimum_required(VERSION 3.24)
+project(hft_engine LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(HFT_ENABLE_ASAN "Build with ASan/UBSan" OFF)
+
+add_library(hft_core STATIC
+    src/feed.cpp
+    src/book.cpp
+    src/strategy.cpp
+    src/risk.cpp
+    src/executor.cpp
+)
+target_include_directories(hft_core PUBLIC include)
+target_compile_options(hft_core PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+)
+if(HFT_ENABLE_ASAN)
+    target_compile_options(hft_core PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
+    target_link_options(hft_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(hft_demo src/main.cpp)
+target_link_libraries(hft_demo PRIVATE hft_core)
+
+enable_testing()
+add_executable(hft_tests
+    tests/test_parser.cpp
+    tests/test_book.cpp
+    tests/test_risk.cpp
+    tests/test_pipeline.cpp
+)
+target_link_libraries(hft_tests PRIVATE hft_core)
+add_test(NAME hft_tests COMMAND hft_tests)
+```
+
+**Lecture guidée du CMake.** `add_library(hft_core STATIC ...)` regroupe le cœur métier en bibliothèque statique testable indépendamment du `main`. `target_include_directories(hft_core PUBLIC include)` expose le dossier `include/` aux cibles qui lient `hft_core` (`hft_demo`, `hft_tests`), ce qui évite de répéter les chemins. `target_compile_options(... PRIVATE ...)` applique les avertissements au code du projet ; les options `PUBLIC` d'ASan se propagent aux consommateurs pour qu'ils soient compilés et liés avec le même runtime, sous peine de symboles non résolus ou d'incohérence. `add_executable(hft_demo src/main.cpp)` + `target_link_libraries` construit le binaire de démonstration ; `enable_testing()` + `add_test` enregistre le test auprès de `ctest`. Ce squelette ne compile pas les benchmarks (`bench/bench_pipeline.cpp`) : ajoutez une cible séparée pour ne pas alourdir le build principal. Les presets `CMakePresets.json` définissent `release`, `asan` et `tsan` avec des répertoires de build séparés.
+
 Le build doit produire une cible Release et une cible de tests ; utilisez les presets ou des options explicites. Les avertissements `-Wall -Wextra -Wpedantic` doivent être propres sur votre code (les dépendances tierces peuvent être isolées). Ajoutez ASan/UBSan et TSan dans des configurations CI séparées.
 
 ## 10.4 Étapes conseillées
@@ -2685,6 +4408,8 @@ Ajoutez un harnais de benchmark qui mesure chaque étage et la latence de bout e
 ### Étape 6 — Documentation et démonstration (1 h)
 
 Rédigez le README, l'architecture, l'ADR et le runbook. Préparez une démonstration reproductible : lancement du flux, état nominal, perte de flux/gap, kill switch, reprise après snapshot ou rejeu, arrêt propre. La démonstration doit afficher les métriques et les décisions, sans jamais envoyer d'ordre réel.
+
+**Lecture des étapes comme une checklist de lecture de code.** Pour chaque étape, demandez-vous quel fichier est produit et quel test le vérifie : Étape 1 → configuration validée et ADR (aucun code chaud) ; Étape 2 → `feed.cpp`/`book.cpp` + tests de messages tronqués, prix invalides, gaps et doublons ; Étape 3 → `strategy.cpp`/`risk.cpp`/`executor.cpp` + tests de limites et d'idempotence ; Étape 4 → files SPSC et `main.cpp` + test de concurrence sous TSan et arrêt propre ; Étape 5 → `bench/` + CI avec ASan/UBSan/TSan et rapport de percentiles ; Étape 6 → README, architecture, runbook et démonstration d'incident. Si une étape ne produit pas un artefact ou un test observable, elle n'est pas terminée. Lors de la relecture, vérifiez d'abord le flux de données et les propriétaires (module 9), puis les invariants (quantités/prix), puis les erreurs (codes ou exceptions), puis les tests : c'est la méthode de lecture en 7 étapes appliquée à un projet entier.
 
 ## 10.5 Exigences DevOps et critères d'acceptation
 

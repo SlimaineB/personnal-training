@@ -480,6 +480,88 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : poser un socle sécurisé : politiques réseau, référentiel CIS, exposition TLS, protection des métadonnées, vérification des binaires, Pod Security, secrets, isolation et chiffrement Pod-à-Pod.
 <strong>Prérequis</strong> : CKA, Linux, réseau Kubernetes, TLS/PKI.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : anatomie d'un cluster (apiserver, etcd, scheduler, controller-manager, kubelet, kube-proxy/CNI), Pods, Namespaces, Services, Ingress, <code>kubectl</code> et notions de TLS. Avoir déjà lu l'avant-propos CKS pour situer les domaines de l'examen.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Surface d'attaque du cluster</strong></td>
+<td>Ensemble des points d'entrée et des composants capables d'agir : API, kubelet, nœuds, CNI, admission, workloads, registres, secrets</td>
+<td>Une base durcie mais un kubelet exposé ou un Pod privilégié annule l'effort</td>
+</tr>
+<tr>
+<td><strong>Control plane / data plane</strong></td>
+<td>Control plane : API, etcd, scheduler, contrôleurs ; data plane : nœuds, Pods, CNI, stockage</td>
+<td>Compromettre un nœud donne souvent accès à ses secrets et aux identités des Pods</td>
+</tr>
+<tr>
+<td><strong>CIS Kubernetes Benchmark</strong></td>
+<td>Référentiel de contrôles de configuration pour composants et nœuds</td>
+<td>Un score kube-bench élevé ne prouve pas la segmentation réseau ni la supply chain</td>
+</tr>
+<tr>
+<td><strong>kube-bench</strong></td>
+<td>Outil qui compare la configuration (fichiers, drapeaux, permissions) au benchmark CIS</td>
+<td>Le résultat dépend de la version du benchmark et de l'environnement managé</td>
+</tr>
+<tr>
+<td><strong>NetworkPolicy</strong></td>
+<td>Filtrage L3/L4 déclaratif entre Pods et vers l'extérieur</td>
+<td>Sans CNI compatible ou sans politique par défaut, l'objet peut être accepté sans effet</td>
+</tr>
+<tr>
+<td><strong>Ingress / Gateway API</strong></td>
+<td>Exposition L7 et terminaison TLS</td>
+<td>Un Ingress sans <code>tls</code> ni <code>BackendTLSPolicy</code> peut exposer du HTTP en clair côté client ou backend</td>
+</tr>
+<tr>
+<td><strong>Pod Security Standards (PSS)</strong></td>
+<td>Profils <code>Privileged</code>, <code>Baseline</code>, <code>Restricted</code> appliqués via l'admission</td>
+<td>PSS ne couvre ni les images, ni le réseau, ni les secrets montés par des CSI</td>
+</tr>
+<tr>
+<td><strong>Admission controller</strong></td>
+<td>Webhook ou contrôle intégré qui accepte, rejette ou modifie une ressource au moment de l'écriture</td>
+<td>Un webhook en échec peut bloquer les déploiements ; l'ordre des webhooks compte</td>
+</tr>
+<tr>
+<td><strong>Chiffrement des secrets au repos</strong></td>
+<td>Chiffrement des objets Secret dans etcd via <code>EncryptionConfiguration</code></td>
+<td>La clé doit être protégée elle-même (KMS) et les écritures anciennes migrées</td>
+</tr>
+<tr>
+<td><strong>RBAC / ServiceAccount</strong></td>
+<td>Autorisation sur l'API pour des humains et des identités de Pods</td>
+<td>Un ServiceAccount avec le secret de son token monté par défaut est une cible</td>
+</tr>
+<tr>
+<td><strong>Image / digest / signature</strong></td>
+<td>Une image est identifiée par un digest ; une signature atteste de son origine</td>
+<td><code>latest</code> est mutable ; vérifier avant admission, pas seulement en CI</td>
+</tr>
+<tr>
+<td><strong>Isolation Pod-à-Pod</strong></td>
+<td>Segmentation réseau, mTLS, politiques d'autorisation</td>
+<td>Le chiffrement de nœud ne donne pas d'identité applicative ; mTLS sans AuthZ reste insuffisant</td>
+</tr>
+<tr>
+<td><strong>etcd</strong></td>
+<td>Base clé-valeur du cluster, exposant des secrets et l'état complet</td>
+<td>Un accès direct à etcd contourne l'apiserver, le RBAC et l'audit</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : le cluster est un bâtiment. Le control plane est le poste de garde (apiserver, badges RBAC, caméras d'audit) ; etcd est le coffre des registres ; les nœuds sont les bureaux ; le CNI est la plomberie entre bureaux ; PSS et admission sont les règles d'ameublement ; la supply chain est le contrôle des colis livrés.</p>
+<p><strong>Lecture pas à pas</strong> : pour chaque composant, demandez <em>qui peut l'atteindre</em>, <em>quelle identité l'authentifie</em>, <em>quelle règle l'autorise</em> et <em>quelle trace il laisse</em>. Les sections 1.1 à 1.7 reprennent cette grille et le TP 1 la met en pratique.</p>
+</blockquote>
 <p>Durcir un cluster commence par une <strong>carte de la surface d'attaque</strong> : qui peut parler à quoi, avec quelle identité, par quel chemin, et quelles données ou actions sont accessibles si un composant est compromis. Le plan de contrôle décide, les nœuds exécutent et détiennent souvent des identifiants cloud, les charges exécutent du code applicatif et la chaîne logistique alimente tout le reste. Une compromission combine généralement un accès initial, un mouvement latéral et une persistance : la surface est le produit de ces chemins, pas la simple somme des ports ouverts.</p>
 <p>Les <strong>NetworkPolicy</strong> sont une intention L3/L4 appliquée par le CNI : dès qu'une politique sélectionne un Pod dans une direction, le reste est refusé dans cette direction, et plusieurs politiques s'unionnent. Elles ne remplacent ni l'authentification, ni le chiffrement, ni l'autorisation applicative. Les <strong>Pod Security Standards</strong> (Privileged, Baseline, Restricted) imposent un profil de sécurité aux Pods via l'admission ; les secrets doivent être chiffrés au repos, limités en accès et protégés contre les montages excessifs ; le service de métadonnées cloud doit être restreint pour éviter qu'un Pod récupère les identifiants du nœud.</p>
 <p>Les <strong>binaires et images</strong> doivent venir de sources vérifiées et être épinglés par digest plutôt que par tag. La vérification d'intégrité, les signatures et l'admission empêchent qu'un artefact modifié soit exécuté. Enfin, le chiffrement Pod-à-Pod (IPsec, WireGuard, mTLS) protège le transport mais ne dit rien de l'identité ni des droits : sécurité réseau, identité et autorisation sont des couches complémentaires. Le module entraîne à raisonner par <strong>défense en profondeur</strong> et à tester chaque contrôle par un cas autorisé et un cas refusé.</p>

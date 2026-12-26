@@ -252,6 +252,12 @@ print(f"list_ms={list_ms:.1f} set_ms={set_ms:.1f} set_gagne={set_ms < list_ms}")
 
 Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la mesure : les constantes cachées (coût d'une compréhension, allocations, conversions de types, cache CPU) peuvent déplacer le seuil. Pour la mémoire, distinguez les structures de taille fixe, les conteneurs Python qui surallouent, et les données temporaires créées par les copies ou les conversions. Un générateur qui produit les éléments un par un a une empreinte `O(1)` en taille de lot, mais il ne peut être consommé qu'une fois et rend certains diagnostics plus difficiles ; une liste de 10 millions d'entiers Python occupe plusieurs centaines de mégaoctets alors qu'un tableau `array('q')` ou NumPy occupe environ 80 Mo. Utilisez `tracemalloc` avant/après pour attribuer les allocations, et `cProfile`/`pstats` pour distinguer le temps passé dans votre fonction (`tottime`) du temps des appels qu'elle déclenche (`cumtime`).
 
+> **Erreur de débutant** : concaténer une entrée dans une requête SQL ou une commande shell, appeler `eval` ou `pickle.loads` sur une source non maîtrisée, valider une URL SSRF uniquement par son texte, ou lancer `subprocess` avec `shell=True` alors qu'un argv suffit. Passez les valeurs en paramètres, utilisez `ast.literal_eval`/JSON + validation, contrôlez la résolution DNS et les redirections, et ne désactivez jamais les protections pour « faire passer un test ».
+
+> **En production / DevOps** : appliquez le moindre privilège aux jobs CI (permissions minimales, actions épinglées par SHA, pas de secrets sur les PR de fork), verrouillez les dépendances avec hashes, lancez `pip-audit` et générez un SBOM conservé avec l'artefact. Côté performance, profilez (`cProfile`, `tracemalloc`, `py-spy`) avant d'optimiser, regardez p95/p99 et la mémoire sous charge, et privilégiez d'abord l'algorithme, l'index ou le format de stockage plutôt que la micro-optimisation.
+
+> **À savoir expliquer** : pourquoi filtrer quelques chaînes interdites ne suffit pas face à une injection, pourquoi un lockfile et une signature ne garantissent pas que le code est sûr, pourquoi la provenance est un signal et pas une preuve absolue, et pourquoi la latence p99 et le coût algorithmique priment sur la moyenne d'un microbenchmark.
+
 ## 9.4 Atelier — Durcir les entrées et profiler un pipeline
 
 **Objectif** : écrire des fonctions de sécurité élémentaires, lancer une commande sans shell, masquer un secret, agréger un jeu de données et profiler l'agrégation.

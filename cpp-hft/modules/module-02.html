@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -572,6 +588,7 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : bases C/C++ · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<p><strong>Prérequis et vocabulaire.</strong> Il faut savoir lire les types de largeur fixe (<code>std::uint32_t</code>), un pointeur, un tableau, une <code>struct</code> et une ligne de compilation (<code>g++ -std=c++20</code>). Vocabulaire du module : <em>layout</em> (disposition des octets d'un objet), <em>alignement</em> (contrainte d'adresse multiple d'une puissance de deux), <em>padding</em> (octets inutilisés insérés entre ou après les champs), <em>endianness</em> (ordre des octets d'un entier en mémoire), <em>représentation filaire</em> (<em>wire format</em>, format documenté échangé sur le réseau), <em>AoS</em>/<em>SoA</em> (tableau de structures / structure de tableaux), <em>arène</em> (grand bloc pré-alloué dont on découpe des objets), <em>pool</em> (réserve de blocs de taille fixe), <em>placement new</em> (construction d'un objet dans une zone mémoire déjà allouée), <code>std::span</code>/<code>std::string_view</code> (vues non propriétaires), <em>trivially copyable</em> (type qu'on peut copier octet par octet et relire après <code>memcpy</code>), <code>std::bit_cast</code> (réinterprétation sûre entre types de même taille) et <em>alias strict</em> (<em>strict aliasing</em>, règle interdisant de lire un objet via un pointeur d'un type incompatible). Le module 1 a installé le build ; ce module installe la <strong>lecture de la mémoire</strong>.</p>
 <p>En HFT, le coût d'un accès mémoire dépasse souvent celui de l'instruction elle-même : un accès L1 coûte quelques cycles, un accès DRAM des centaines de cycles, un défaut de page ou un appel à l'allocateur des milliers de cycles avec une queue imprévisible. Le layout des données et la politique d'allocation déterminent donc directement la latence et le déterminisme.</p>
 <p>Le <strong>zéro allocation</strong> ne signifie pas « ne jamais allouer » : il signifie <strong>aucune allocation dynamique non bornée pendant le traitement d'un événement critique</strong>. On alloue au démarrage ou lors d'une phase de préparation : buffers réseau, carnets, tables d'ordres, arènes de décodage. Pendant la session, les événements réutilisent ces zones et ne dépendent ni de <code>malloc</code> ni du ramasse-miettes (C/C++ n'en a pas, mais <code>new</code> et les conteneurs peuvent allouer).</p>
 <p>Un autre principe est la <strong>séparation chaud/froid</strong> : les champs lus à chaque message (prix, quantité, identifiant, side) doivent être proches et compacts ; les champs rarement utilisés (commentaire, identifiant de session, timestamp de debug) vont dans une structure annexe ou un tableau séparé. On évite ainsi de charger des lignes de cache inutiles et de gaspiller de la bande passante mémoire.</p>
@@ -600,6 +617,7 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée du bloc.</strong> <code>#include &lt;type_traits&gt;</code> fournit <code>std::is_trivially_copyable_v&lt;T&gt;</code> : un type est trivialement copiable s'il n'a ni constructeur/destructeur virtuel ni membre non trivial, et qu'on peut le copier avec <code>memcpy</code> puis le relire sans risque. Les quatre <code>static_assert</code> sont évalués <strong>à la compilation</strong> : si l'ABI change, le build échoue immédiatement au lieu de corrompre un protocole. Dans <code>MarketUpdate</code>, les offsets attendus sur une ABI 64 bits classique sont <code>sequence=0</code>, <code>instrument_id=8</code>, <code>quantity=12</code>, <code>price_cents=16</code>, <code>timestamp_ns=24</code>, sans padding caché, soit 32 octets : les champs sont déjà rangés du plus aligné au moins aligné. <code>offsetof(Type, membre)</code> exige un type standard-layout et rend un <code>std::size_t</code> en octets. <code>std::printf("sizeof=%zu\n", ...)</code> affiche la taille ; le programme rend <code>sizeof=32</code>, sans dépendre du moment d'exécution pour les assertions.</p>
 <p>Le layout dépend de l'ABI et de la plateforme. Si un format réseau impose un ordonnancement ou un endianness précis, définissez un format filaire (<code>wire format</code>) documenté et convertissez explicitement. Sur x86-64, les entiers sont généralement little-endian, mais le code portable utilise <code>std::endian</code> et des fonctions de conversion ou une sérialisation octet par octet.</p>
 <pre><code class="language-cpp">#include &lt;bit&gt;
 #include &lt;cstdint&gt;
@@ -618,6 +636,10 @@ int main() {
                 lire_u32_be(buf), std::endian::native == std::endian::little ? &quot;little&quot; : &quot;big&quot;);
     return 0;
 }
+</code></pre>
+<p><strong>Lecture guidée.</strong> <code>lire_u32_be(const std::uint8_t* p)</code> lit un entier 32 bits <strong>big-endian</strong> : <code>p[0]</code> est l'octet de poids fort. Chaque <code>p[i]</code> a le type <code>std::uint8_t</code> (8 bits) ; on le convertit en <code>std::uint32_t</code> avant de le décaler, sinon la promotion et le décalage se feraient sur un type trop étroit. <code>(... &lt;&lt; 24) | (... &lt;&lt; 16) | (... &lt;&lt; 8) | ...</code> recompose l'entier dans l'ordre réseau. Pour le buffer <code>{0x00, 0x01, 0xE2, 0x40}</code>, la valeur est <code>0x0001E240 = 123456</code>. <code>std::endian::native == std::endian::little</code> est une constante de compilation : le programme affiche <code>little</code> sur x86-64. <code>std::printf</code> reçoit <code>lire_u32_be(buf)</code> (un <code>uint32_t</code>, affiché avec <code>%u</code>) et la chaîne <code>little</code> avec <code>%s</code>.</p>
+<p><strong>Résultat attendu sur x86-64.</strong></p>
+<pre><code class="language-text">valeur=123456 endian_native=little
 </code></pre>
 <p>N'utilisez pas <code>reinterpret_cast</code> d'un buffer <code>char*</code> vers une structure si l'alignement n'est pas garanti ou si le compilateur peut supposer l'aliasing strict. Lisez champ par champ avec <code>std::memcpy</code> ou découpez les octets, puis validez les bornes avant d'accéder.</p>
 <h2 id="22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</h2>
@@ -644,7 +666,10 @@ int main() {
     return 0;
 }
 </code></pre>
-<p>Sur une ABI 64 bits classique, <code>Mauvais</code> occupe souvent 32 octets et <code>Bon</code> 16. Pour un tableau de millions d'ordres, cela divise par deux la mémoire et les lignes de cache touchées. Utilisez <code>alignas(64)</code> sur une structure qui doit occuper une ligne de cache complète (par exemple un compteur par cœur) et vérifiez la taille avec <code>sizeof</code>.</p>
+<p><strong>Lecture guidée.</strong> Dans <code>Mauvais</code>, <code>side</code> est à l'offset 0, puis 7 octets de padding placent <code>id</code> (aligné sur 8) à l'offset 8 ; <code>venue</code> est à l'offset 16, puis 3 octets de padding placent <code>qty</code> (aligné sur 4) à l'offset 20 ; la structure est complétée à 24 octets pour que sa taille soit un multiple de son alignement (8). Dans <code>Bon</code>, <code>id</code> est à 0, <code>qty</code> à 8, <code>side</code> à 12, <code>venue</code> à 13, et 2 octets de padding final donnent 16 octets. Le programme affiche donc :</p>
+<pre><code class="language-text">mauvais=24 bon=16
+</code></pre>
+<p>Sur une ABI 64 bits classique, <code>Mauvais</code> occupe 24 octets et <code>Bon</code> 16 (et non 32 : le padding est celui calculé ci-dessus). Pour un tableau de millions d'ordres, cela divise par deux la mémoire et les lignes de cache touchées. Utilisez <code>alignas(64)</code> sur une structure qui doit occuper une ligne de cache complète (par exemple un compteur par cœur) et vérifiez la taille avec <code>sizeof</code> et <code>static_assert</code>. Attention : ajouter <code>alignas(64)</code> à un type aligne chaque instance sur 64 octets et arrondit sa taille à un multiple de 64 ; ne l'appliquez pas à un élément de tableau chaud sans mesurer le gaspillage mémoire.</p>
 <h2 id="23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</h2>
 <p>En <strong>AoS</strong> (<em>array of structures</em>), chaque élément contient tous ses champs. En <strong>SoA</strong> (<em>structure of arrays</em>), chaque champ a son propre tableau. AoS est pratique pour traiter un objet complet ; SoA est souvent meilleur quand un traitement ne lit qu'un sous-ensemble de champs ou quand on veut vectoriser.</p>
 <pre><code class="language-cpp">#include &lt;array&gt;
@@ -675,6 +700,10 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée.</strong> <code>TickAoS</code> contient les trois champs d'un tick côte à côte : <code>ts</code> (offset 0, 8 octets), <code>price</code> (offset 8, 8 octets), <code>qty</code> (offset 16, 4 octets), puis 4 octets de padding final, soit 24 octets par tick. <code>std::array&lt;TickAoS, 4&gt;</code> en stocke 4 contigus : <code>sizeof(TickAoS) * 4 = 96</code>. <code>TicksSoA</code> n'a que des <code>std::array</code> de taille 4 : <code>ts</code> occupe 32 octets, <code>price</code> 32, <code>qty</code> 16, soit 80 octets au total, et chaque tableau est contigu séparément. <code>aos[0] = {1, 10010, 50};</code> affecte un agrégat complet ; <code>soa.ts[0] = 1;</code> n'écrit qu'un champ, sans toucher les tableaux <code>price</code> ou <code>qty</code> voisins. Le programme affiche :</p>
+<pre><code class="language-text">AoS=96 SoA~=80
+</code></pre>
+<p>Le <code>~</code> rappelle que SoA n'est pas toujours plus petit : ici il évite le padding de <code>qty</code> et permet à une boucle qui ne lit que les prix de ne parcourir que 32 octets contigus. En revanche, mettre à jour un tick complet demande d'accéder à trois tableaux distincts, donc à trois flux mémoire si les tableaux sont grands ; choisissez selon le motif d'accès dominant.</p>
 <p>Pour un carnet d'ordres, on peut garder un tableau compact de niveaux de prix (prix, quantité, nombre d'ordres) et une structure séparée pour les métadonnées rares. Pour les journaux ou l'audit, stockez les événements dans un ring buffer AoS compact ; pour les calculs vectorisés, préférez SoA.</p>
 <h2 id="24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</h2>
 <p>Une <strong>arène</strong> est un grand bloc alloué une fois ; chaque allocation incrémente un pointeur et retourne une zone alignée. On ne libère pas individuellement : on réinitialise toute l'arène à la fin d'une phase ou d'un événement. Un <strong>pool</strong> gère des blocs de taille fixe avec une liste libre, utile pour des objets de même taille.</p>
@@ -730,6 +759,10 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée.</strong> Le constructeur <code>Arena(std::size_t taille)</code> réserve un bloc de <code>taille</code> octets avec <code>std::malloc</code> et stocke le pointeur sous forme <code>std::byte*</code> : <code>std::byte</code> est le type C++17 d'un octet brut, sur lequel on peut faire de l'arithmétique sans ambiguïté de type. Si l'allocation rend <code>nullptr</code>, il lance <code>std::bad_alloc</code> ; le destructeur appelle <code>std::free</code>. <code>Arena(const Arena&amp;) = delete;</code> et <code>operator=</code> supprimé interdisent la copie : deux arènes ne doivent pas posséder le même bloc et le libérer deux fois. <code>emplace&lt;T&gt;(Args&amp;&amp;... args)</code> est un template variadic : <code>Args&amp;&amp;...</code> reçoit les arguments à transmettre au constructeur de <code>T</code>, et <code>std::forward&lt;Args&gt;(args)...</code> préserve leur catégorie (lvalue/rvalue) pour éviter des copies inutiles. L'alignement se calcule par <code>(position_ + align - 1) &amp; ~(align - 1)</code> : <code>align</code> est une puissance de deux (<code>alignof(T)</code>), donc on arrondit <code>position_</code> au multiple supérieur ou égal ; le contrôle <code>offset + sizeof(T) &gt; taille_</code> refuse proprement au lieu d'écrire hors du bloc. <code>new (buffer_ + offset) T(...)</code> est un <strong>placement new</strong> : il construit un objet <code>T</code> à l'adresse exacte déjà réservée, sans appeler <code>malloc</code>. Enfin <code>position_ = offset + sizeof(T)</code> avance le curseur. <code>Order</code> contient deux <code>std::uint64_t</code>/<code>std::int64_t</code>, soit 16 octets sans padding ; 10 objets occupent 160 octets alignés. <code>arena.reset()</code> ramène <code>position_</code> à 0 sans détruire individuellement : c'est licite seulement parce que <code>Order</code> est trivialement destructible. Si <code>T</code> avait un destructeur non trivial (par exemple <code>std::string</code>), il faudrait appeler explicitement <code>objet-&gt;~T()</code> avant de réutiliser la zone.</p>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">utilise=160
+</code></pre>
 <p><code>emplace</code> utilise le <em>placement new</em> et aligne le pointeur. Les objets construits doivent être détruits avant de réutiliser la mémoire s'ils ont un destructeur non trivial (ce n'est pas le cas de <code>Order</code>). Dans une arène réelle, stockez aussi une liste de destructeurs ou limitez l'arène à des types triviaux. Pour les performances, pré-allouez avec <code>mmap</code>/<code>mlock</code>, pré-touchez les pages et surveillez les défauts de page (module 4).</p>
 <h2 id="25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</h2>
 <p><code>std::array</code> stocke ses éléments directement (pas d'allocation), <code>std::span</code> est une vue non propriétaire sur une zone contiguë, <code>std::string_view</code> est une vue sur des caractères. Utilisez-les pour les API qui ne possèdent pas les données. Attention à la durée de vie : une vue ne prolonge pas la vie du buffer sous-jacent.</p>
@@ -761,7 +794,27 @@ int main() {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture guidée.</strong> <code>struct Message</code> regroupe un en-tête (<code>type</code>, <code>length</code>) et une charge utile de 32 octets <code>std::array&lt;std::byte, 32&gt; payload{}</code> : le tableau est <strong>dans</strong> l'objet, aucune allocation séparée. <code>m.type = 7;</code> écrit l'en-tête, <code>m.payload[0] = std::byte{7};</code> écrit le premier octet de la charge. <code>std::span&lt;const std::byte&gt;{m.payload.data(), 4}</code> construit une vue non propriétaire sur les 4 premiers octets du tableau : le pointeur vient de <code>data()</code> et la taille est explicite. <code>lire_type</code> vérifie d'abord <code>octets.size() &lt; 4</code>, puis recompose un <code>uint32_t</code> little-endian (<code>octets[0]</code> en poids faible, <code>octets[3] &lt;&lt; 24</code> en poids fort) ; chaque <code>octets[i]</code> est converti explicitement en <code>std::uint32_t</code> pour que le décalage soit défini. Comme seul <code>payload[0]</code> vaut 7 et que les autres octets sont nuls, le résultat est 7. La vue ne possède rien : si <code>m</code> était détruit avant la fin de l'appel, <code>octets</code> deviendrait pendante.</p>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">type=7
+</code></pre>
 <p>Pour convertir entre représentations binaires de même taille, <code>std::bit_cast&lt;T&gt;</code> (C++20) est plus sûr que <code>memcpy</code>/<code>reinterpret_cast</code> quand le type est trivially copyable et de même taille. Vérifiez <code>sizeof</code> à la compilation.</p>
+<pre><code class="language-cpp">#include &lt;bit&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    constexpr std::uint32_t bits = 0x3F800000u; // encodage IEEE-754 de 1.0f
+    static_assert(sizeof(float) == sizeof(std::uint32_t));
+    const float valeur = std::bit_cast&lt;float&gt;(bits);
+    std::cout &lt;&lt; valeur &lt;&lt; &quot; &quot; &lt;&lt; std::bit_cast&lt;std::uint32_t&gt;(valeur) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p><strong>Lecture guidée.</strong> <code>0x3F800000u</code> est le motif binaire du flottant <code>1.0f</code> en IEEE-754 simple précision. <code>std::bit_cast&lt;float&gt;(bits)</code> copie les 32 bits tels quels dans un <code>float</code> ; le <code>static_assert</code> garantit à la compilation que les deux types ont la même taille. <code>std::bit_cast&lt;std::uint32_t&gt;(valeur)</code> fait l'opération inverse et rend <code>1065353216</code> en décimal. Contrairement à un <code>reinterpret_cast</code> sur un pointeur, <code>bit_cast</code> produit une <strong>valeur</strong> (pas de pointeur aliasant) et exige des types trivially copyable : c'est la façon lisible et sans comportement indéfini de lire un motif de bits. Utilisez-la pour des encodages documentés (IEEE-754, registres matériels), jamais pour violer les règles d'un type non trivial.</p>
+<p><strong>Résultat attendu.</strong></p>
+<pre><code class="language-text">1 1065353216
+</code></pre>
 <h2 id="26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 — Structures compactes et arène d'ordres</h2>
 <p><strong>Objectif</strong> : concevoir un modèle d'ordre compact et une arène capable de stocker un million d'ordres sans allocation pendant le traitement.</p>
 <p><strong>Étapes</strong> :</p>

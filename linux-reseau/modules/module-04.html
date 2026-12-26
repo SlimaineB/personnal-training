@@ -511,6 +511,80 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, notions d'adressage IP · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 et 2, savoir lire une adresse IPv4/IPv6, un préfixe CIDR et une adresse MAC.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interface</td>
+<td>Objet noyau portant des adresses, des routes et des compteurs (<code>eth0</code>, <code>veth</code>, <code>br0</code>).</td>
+<td><code>UP</code> ne signifie pas que le câble ou le pair est présent (<code>LOWER_UP</code>).</td>
+</tr>
+<tr>
+<td>Table de routage</td>
+<td>Ensemble de préfixes et de next hops consultés par plus long préfixe.</td>
+<td>Une route par défaut ne gagne jamais contre une route plus spécifique.</td>
+</tr>
+<tr>
+<td>Voisin (ARP/ND)</td>
+<td>Correspondance entre adresse IP et adresse MAC sur un lien local.</td>
+<td>On ne résout que le MAC du prochain saut, pas celui de la destination finale.</td>
+</tr>
+<tr>
+<td>Namespace réseau</td>
+<td>Pile réseau isolée avec ses interfaces, routes, voisins et sockets.</td>
+<td>Un namespace neuf a <code>lo</code> désactivée par défaut.</td>
+</tr>
+<tr>
+<td><code>veth</code></td>
+<td>Paire d'interfaces virtuelles formant un câble point à point.</td>
+<td>Il faut vérifier l'état et le carrier des deux extrémités.</td>
+</tr>
+<tr>
+<td>Bridge</td>
+<td>Commutateur logiciel L2 qui apprend les MAC et commute ou inonde les trames.</td>
+<td>Sans adresse IP et forwarding, il ne route pas vers d'autres réseaux.</td>
+</tr>
+<tr>
+<td><code>rp_filter</code></td>
+<td>Filtrage par chemin inverse qui rejette les sources incohérentes.</td>
+<td>Le mode strict casse le trafic asymétrique et multi-homed.</td>
+</tr>
+<tr>
+<td>MTU / MSS</td>
+<td>Taille maximale d'une unité de transmission et d'un segment TCP utile.</td>
+<td>Une MTU incohérente peut bloquer les gros paquets sans couper le handshake.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-deux-namespaces-relies-par-un-pont">Schéma : deux namespaces reliés par un pont</h3>
+<pre><code class="language-text">namespace lab-a                    hote                         namespace lab-b
++------------------+        +----------------------+        +------------------+
+| lo               |        | br0 10.10.0.1/24     |        | lo               |
+| veth-a 10.10.0.2 |&lt;------&gt;|  |                   |        | veth-b 10.10.0.3 |
+| route defaut     |  veth  |  +-- veth-a-br       |  veth  | route defaut     |
++------------------+        |  +-- veth-b-br       |&lt;------&gt;|                  |
+                            +----------------------+        +------------------+
+
+paquet -&gt; route (plus long prefixe) -&gt; voisin ARP/ND -&gt; bridge/FDB -&gt; interface
+</code></pre>
+<h3 id="lecture-pas-a-pas-suivre-un-paquet-couche-par-couche">Lecture pas à pas : suivre un paquet couche par couche</h3>
+<ol>
+<li>Relevez l'état avec <code>ip -br link</code>, <code>ip -br addr</code>, <code>ip route show table main</code> et <code>ip neigh show</code> : séparez un problème d'adresse, de route et de résolution L2.</li>
+<li>Demandez la décision réelle du noyau avec <code>ip route get &lt;destination&gt;</code> : lisez interface, source, passerelle et éventuel <code>via</code>.</li>
+<li>Créez deux namespaces, une paire <code>veth</code> et un bridge, puis vérifiez <code>ip -s link</code> aux deux extrémités : <code>TX</code> d'un côté doit correspondre à <code>RX</code> de l'autre.</li>
+<li>Activez le forwarding dans le laboratoire seulement, puis testez <code>ping</code> et une capture ciblée avec <code>tcpdump -i &lt;interface&gt; -nn icmp</code> pour voir où le paquet s'arrête.</li>
+<li>Vérifiez la MTU de bout en bout avec <code>ping -M do -s &lt;taille&gt;</code> et observez les compteurs <code>ip -s link</code> et <code>bridge fdb show</code> : un bridge sans port actif ne commute rien.</li>
+<li>Pour le TP, notez pour chaque panne la couche fautive (interface, route, voisin, forwarding, MTU, filtrage) et la commande qui l'a prouvée.</li>
+</ol>
+<p><strong>Point de contrôle</strong> : vous devez pouvoir expliquer pourquoi un conteneur ne joint pas Internet alors que son <code>veth</code> est <code>UP</code>, pourquoi un ping échoue avec <code>INCOMPLETE</code>, et comment distinguer une route absente d'un forwarding désactivé.</p>
 <p>Le réseau Linux s'organise en couches : une <strong>interface</strong> porte une adresse et des routes ; le voisinage (ARP en IPv4, NDP en IPv6) associe une adresse IP à une adresse MAC ; la table de routage choisit le prochain saut ; le forwarding transmet les paquets entre interfaces. Une route par défaut ne s'applique que si aucune route plus spécifique ne correspond ; les métriques, les tables multiples et les règles de politique permettent de router selon la source, le type de service ou l'interface.</p>
 <p>Un <strong>namespace réseau</strong> isole interfaces, routes, voisinage, sockets et règles ; une paire <strong>veth</strong> est un câble virtuel entre deux namespaces ; un <strong>bridge</strong> relie plusieurs ports en L2 et apprend les MAC. Un conteneur ou une VM repose souvent sur ces primitives : l'interface du conteneur est une extrémité du veth, l'autre est rattachée au bridge ou au datapath du CNI. Comprendre ce montage permet de lire <code>ip addr</code>, <code>ip route</code>, <code>ip neigh</code>, <code>bridge fdb</code> et <code>conntrack</code> sans mélanger les couches.</p>
 <p>Le diagnostic doit suivre le paquet : quelle interface, quelle source, quelle destination, quelle route, quelle passerelle, quel voisin, quel NAT, quel filtrage ? Une route absente, un <code>rp_filter</code> strict, un forwarding désactivé, un MTU trop grand ou un bridge sans adresse de passerelle expliquent la plupart des pannes. Le module construit un laboratoire avec network namespaces et montre comment reproduire, observer et corriger un chemin réseau de bout en bout.</p>

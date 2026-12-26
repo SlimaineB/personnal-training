@@ -499,6 +499,100 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 4, notions d'horloges · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSC</td>
+<td>Compteur de cycles du CPU, monotone mais propre à chaque cœur/socket</td>
+<td>Base de timestamps très fins, à condition de maîtriser son domaine</td>
+</tr>
+<tr>
+<td>CLOCK_REALTIME / MONOTONIC</td>
+<td>Horloge murale UTC / horloge qui ne recule pas depuis le boot</td>
+<td>Réaltime pour corréler les logs, monotonic pour mesurer une durée</td>
+</tr>
+<tr>
+<td>PHC</td>
+<td>Horloge matérielle de la carte réseau, ajustable par PTP</td>
+<td>Point de référence précis pour horodater les paquets au plus près du fil</td>
+</tr>
+<tr>
+<td>PTP (IEEE 1588)</td>
+<td>Protocole de synchronisation d'horloges sur réseau local, précision µs à ns</td>
+<td>Permet de comparer des timestamps de bout en bout entre serveurs</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>Synchronisation générale via Internet ou LAN, précision typiquement ms</td>
+<td>Suffit pour les logs, insuffisant pour mesurer une latence de trading</td>
+</tr>
+<tr>
+<td>Grandmaster (GM)</td>
+<td>Source de temps de référence élue dans un domaine PTP</td>
+<td>Si le GM ou son réseau dérive, tous les participants dérivent</td>
+</tr>
+<tr>
+<td>BMCA</td>
+<td>Algorithme qui élit le meilleur GM et construit l'arbre PTP</td>
+<td>Détermine la topologie et les chemins de temps de secours</td>
+</tr>
+<tr>
+<td>Boundary / transparent clock</td>
+<td>Switch qui retransmet PTP ou corrige le temps passé dans le switch</td>
+<td>Les switches non compatibles ajoutent résidence et asymétrie</td>
+</tr>
+<tr>
+<td>Sync / Follow_Up / Delay_Req / Delay_Resp</td>
+<td>Les quatre messages qui échangent les timestamps t1 à t4</td>
+<td>De leur exactitude dépend le calcul d'offset et de délai</td>
+</tr>
+<tr>
+<td>Offset / dérive (ppm)</td>
+<td>Écart à la référence / variation lente de cet écart</td>
+<td>Un offset constant se compense, une dérive ou un saut est un incident</td>
+</tr>
+<tr>
+<td>Jitter</td>
+<td>Variation rapide de l'offset ou de la latence</td>
+<td>Une moyenne stable peut cacher un jitter incompatible avec le budget</td>
+</tr>
+<tr>
+<td>Holdover</td>
+<td>Capacité à garder le temps quand la référence disparaît</td>
+<td>Détermine combien de temps le trading reste sûr sans PTP</td>
+</tr>
+<tr>
+<td>Timestamping HW / SW</td>
+<td>Horodatage dans la NIC / dans le kernel ou l'application</td>
+<td>Le timestamp logiciel inclut réveil, ordonnanceur et copies</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-lechange-ptp-et-le-calcul">Schéma : l'échange PTP et le calcul</h3>
+<pre><code class="language-text">Master (GM)                                   Esclave (serveur)
+    | t1 : Sync (ou timestamp matériel) -------------&gt;
+    |     Follow_Up(t1) ----------------------------&gt;
+    | &lt;----------------------------- Delay_Req (t3)
+    | t4 : Delay_Resp(t4) ---------------------------&gt;
+    |                                               t2 = réception de Sync
+
+offset ≈ ((t2 - t1) - (t4 - t3)) / 2
+délai  ≈ ((t2 - t1) + (t4 - t3)) / 2
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Chaque timestamp publié est accompagné de son domaine et de sa source (<code>PHC</code>, <code>HW</code>, <code>REALTIME</code>). Les serveurs de trading ont généralement un GM redondant, des switches PTP-compatibles, un suivi d'offset et de dérive en alerte, et une procédure de holdover. En revue d'incident, la première question est : « les deux horloges comparées venaient-elles du même domaine, synchronisées comment ? »</p>
+<p><strong>Erreur de débutant</strong> — Comparer directement un timestamp NIC et un timestamp applicatif sans conversion, ou conclure qu'un PTP est mauvais parce qu'un offset dépasse le seuil pendant une seconde lors d'un ajustement. Un offset isolé n'est pas une dérive ; regardez la tendance, le jitter et le domaine.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi le timestamping matériel réduit l'incertitude sans supprimer la synchronisation, comment on calcule un offset à partir de t1–t4, la différence entre offset, dérive en ppm et jitter, et pourquoi un switch transparent/boundary clock change la précision. Expliquez aussi le risque de comparer des mesures prises pendant un saut NTP/PTP.</p>
+</blockquote>
 <p>Le <strong>temps</strong> d'un système n'est pas unique : le TSC compte des cycles CPU, l'horloge système (<code>CLOCK_REALTIME</code>) suit NTP/PTP, la NIC possède une horloge matérielle (PHC), et l'exchange a la sienne. Comparer des timestamps de domaines différents sans conversion produit des latences négatives ou des distributions absurdes. La première question d'une mesure de latence est donc : <strong>quel timestamp, pris où, dans quel domaine, synchronisé comment ?</strong></p>
 <p>Le <strong>timestamping matériel</strong> date un paquet au plus près de la NIC, à la réception ou à l'émission. Il réduit l'incertitude liée au réveil, à l'ordonnanceur et aux copies. Le timestamping logiciel du kernel est plus disponible mais inclut davantage de chemin. <code>SO_TIMESTAMPING</code> expose plusieurs modes ; vérifiez le support avec <code>ethtool -T</code> et testez la précision réelle. Un timestamp matériel non converti vers l'horloge applicative reste inutilisable pour une latence de bout en bout.</p>
 <p><strong>PTP</strong> (<em>Precision Time Protocol</em>, IEEE 1588) synchronise des horloges sur un réseau local avec une précision de l'ordre de la sous-microseconde à la nanoseconde selon le matériel et la configuration. <strong>NTP</strong> est plus simple et convient à la synchronisation générale, mais sa précision est généralement de l'ordre de la milliseconde. PTP dépend de la topologie, des switches transparents, du grandmaster et de la qualité des timestamps ; un switch non compatible peut dégrader la précision.</p>
@@ -619,6 +713,68 @@ print(
 <li>Un saut d'offset de 2 ms est observé. Est-ce un problème de dérive ou un saut d'horloge ? Quelles vérifications ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>n=8 mean_us=3.0 max_abs_us=12 derive_ppm=-0.30 statut=OK</code>. Le seuil de 50 µs est un exemple ; adaptez-le à votre budget et à votre matériel.</p>
+<h3 id="lecture-pas-a-pas-du-tp-5-et-des-commandes">Lecture pas à pas du TP 5 et des commandes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / commande</th>
+<th>Ce qu'elle fait</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timedatectl</code></td>
+<td>Montre l'heure, le fuseau et le service de synchronisation actif</td>
+<td><code>NTP service: active</code>, horloge synchronisée</td>
+<td>Une horloge « synchronisée » ne dit pas si c'est PTP ou NTP</td>
+</tr>
+<tr>
+<td><code>chronyc tracking</code></td>
+<td>Lit l'offset, la fréquence et la référence NTP</td>
+<td>Offset faible et stable, référence joignable</td>
+<td>Un offset négatif n'est pas une erreur de signe : lisez le sens</td>
+</tr>
+<tr>
+<td><code>ethtool -T &lt;if&gt;</code></td>
+<td>Liste les capacités de timestamping de la NIC</td>
+<td><code>hardware-transmit</code>, <code>hardware-receive</code>, <code>hardware-raw-clock</code></td>
+<td>Support déclaré ≠ précision réelle mesurée</td>
+</tr>
+<tr>
+<td><code>ptp4l -m</code> / <code>pmc</code></td>
+<td>Supervise l'esclave PTP et interroge le GM</td>
+<td><code>master offset</code> proche de zéro, pas de saut brutal</td>
+<td>Un GM non redondant ou un switch non PTP dégrade tout</td>
+</tr>
+<tr>
+<td><code>phc2sys</code></td>
+<td>Recale l'horloge système sur la PHC (ou l'inverse)</td>
+<td>Convergence douce, pas de saut en production</td>
+<td>Inverser le sens de synchronisation crée une boucle</td>
+</tr>
+<tr>
+<td>Calcul d'offset par échantillon</td>
+<td>Compare timestamp local et référence</td>
+<td><code>mean_us=3.0</code>, <code>max_abs_us=12</code></td>
+<td>Un offset moyen faible peut cacher un jitter ou un saut</td>
+</tr>
+<tr>
+<td>Dérive en ppm</td>
+<td>Estime la pente de l'offset dans le temps</td>
+<td><code>derive_ppm=-0.30</code></td>
+<td>Un échantillon trop court ou un saut NTP fausse la pente</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Compare offset, dérive et jitter aux seuils</td>
+<td><code>statut=OK</code> pour le jeu de données fourni</td>
+<td>Le seuil de 50 µs est un exemple : adaptez-le au budget et au matériel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dans le TP 5, séparez toujours l'analyse en trois questions : l'offset est-il dans le budget, dérive-t-il lentement, ou saute-t-il ? Une dérive lente se corrige par l'asservissement ; un saut brutal déclenche une alerte et doit être corrélé aux événements PTP/NTP. Ne comparez jamais des timestamps de domaines différents avant conversion.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Latences négatives</strong> : timestamps de domaines différents ou ordre de capture inversé.</li>

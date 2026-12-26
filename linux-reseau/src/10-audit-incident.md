@@ -226,6 +226,22 @@ rm -f /tmp/audit-lab
 
 **Critères de réussite** : vous avez produit une chronologie avec preuves, contenu le port sans casser l'existant, supprimé uniquement ce que vous avez créé, et identifié au moins trois angles morts d'audit (journal volatile, absence de collecte distante, règles `auditd` manquantes, etc.).
 
+### Lecture pas à pas du TP 6 et de la collecte de preuves
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| Bloc de photographie initiale | Enregistre date, noyau, identité, services en échec, sockets, processus, ruleset, liens, `last`, capabilities et fichiers récents | Rapport horodaté dans `$OUT` | Écraser un fichier existant ou ne pas noter la source de temps et l'identité |
+| `systemd-run --unit=lab-listener ...` | Lance un service transitoire isolé (limite mémoire) qui écoute sur 4444 | Unité active, processus visible | Utiliser un service persistant brouille le nettoyage et l'audit |
+| `systemctl status`, `ss -ltnp`, `curl :4444` | Confirme le service suspect et son port avant collecte | PID, port 4444 en écoute, code HTTP | Supprimer le service avant d'avoir collecté ses preuves |
+| `/proc/$PID/cmdline`, `exe`, `cwd`, `fd`, `cgroup` | Relève le binaire, l'environnement d'exécution, les fichiers ouverts et le cgroup | Preuves d'exécution cohérentes avec l'unité | Certains liens `/proc` sont sensibles : à collecter et protéger, pas à afficher partout |
+| `journalctl _PID=...` / `-u lab-listener` | Extrait les journaux corrélés au processus et à l'unité | Lignes horodatées, filtre correct | Un PID réutilisé peut mélanger des événements : inclure l'heure |
+| Table `lab_incident` dédiée | Ajoute un filtrage `drop tcp dport 4444` sans modifier les tables existantes | `curl` échoue par timeout, ruleset existant intact | Utiliser `flush ruleset` ou une priorité mal choisie casse d'autres flux |
+| `auditctl -w /tmp/audit-lab -p wa -k lab` puis `ausearch -k lab` | Surveille un fichier de test et relit les événements d'audit | Événements `open`/`write`/`attr` avec la clé `lab` | `auditd` absent ou règle non chargée : le test ne prouve rien ; surveiller tout `/` sature le journal |
+| `systemctl stop lab-listener`, `nft delete table inet lab_incident`, `rm` | Nettoie uniquement les ressources créées par l'atelier | Service arrêté, table supprimée, fichier de test effacé | Supprimer une table ou un fichier préexistant par erreur |
+| Rapport d'incident | Rédige chronologie UTC/locale, preuves (commande + sortie), confinement, impact, actions, angles morts | Rapport exploitable et vérifiable | Oublier les preuves non collectées à temps ou mélanger les fuseaux |
+
+Dans le TP 6, la collecte doit précéder le nettoyage. Le confinement prouve qu'on peut arrêter un service suspect sans casser le reste du système ; l'éradication et le nettoyage viennent après la préservation des preuves. Notez aussi ce que vous n'avez pas pu voir (journal volatile, absence d'export distant, règles `auditd` manquantes) : ces angles morts sont des actions correctives.
+
 ## 10.5 Quiz
 
 1. Pourquoi faut-il contenir avant de supprimer un processus suspect ?

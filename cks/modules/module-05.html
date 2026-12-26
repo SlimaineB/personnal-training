@@ -478,6 +478,88 @@ body.drawer-open{overflow:hidden}
 <p><strong>Durée</strong> : 6 h · <strong>Objectif</strong> : réduire la surface des images, comprendre et sécuriser la chaîne CI/CD → registre → cluster, signer/vérifier les artefacts et bloquer les charges non conformes.
 <strong>Prérequis</strong> : modules 1 à 4, Docker/OCI, notions CI/CD, TLS.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : modules 1 à 4, images de conteneurs et registres, notions de hachage cryptographique (SHA-256), de signature (clé publique/privée, certificat), de CI/CD et de manifestes Kubernetes. Savoir lire un <code>Dockerfile</code> et un <code>docker inspect</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chaîne logistique logicielle</strong></td>
+<td>Source → build → dépendances → image → registre → déploiement → exécution</td>
+<td>Chaque maillon peut être injecté ; un build signé ne protège pas d'une dépendance malveillante</td>
+</tr>
+<tr>
+<td><strong>Attaque supply chain</strong></td>
+<td>Compromission d'un maillon : dépendance, mainteneur, runner CI, registre, image de base</td>
+<td>Les détections se font souvent trop tard, à l'exécution</td>
+</tr>
+<tr>
+<td><strong>Digest</strong></td>
+<td>Empreinte fixe du contenu d'une image (<code>sha256:…</code>)</td>
+<td>Un tag comme <code>v1.2</code> est mutable ; le digest est l'identité immuable</td>
+</tr>
+<tr>
+<td><strong>SBOM</strong></td>
+<td>Inventaire des composants et dépendances d'un artefact (SPDX, CycloneDX)</td>
+<td>Un SBOM incomplet ou sans correspondance avec l'image déployée n'est pas une preuve</td>
+</tr>
+<tr>
+<td><strong>SLSA</strong></td>
+<td>Cadre de niveaux de garantie sur la provenance du build</td>
+<td>SLSA n'est pas un antivirus ; il atteste du processus, pas de l'absence de faille</td>
+</tr>
+<tr>
+<td><strong>Provenance / attestation</strong></td>
+<td>Métadonnées signées décrivant qui a construit quoi, comment et à partir de quelle source</td>
+<td>Une attestation doit être vérifiée par rapport au digest et à l'identité du constructeur</td>
+</tr>
+<tr>
+<td><strong>Sigstore / Cosign / Fulcio / Rekor</strong></td>
+<td>Outils et services de signature et de transparence des artefacts</td>
+<td>La clé privée, l'identité OIDC et la transparence ont chacun leurs pièges</td>
+</tr>
+<tr>
+<td><strong>Keyless signing</strong></td>
+<td>Signature éphémère liée à une identité OIDC, tracée dans Rekor</td>
+<td>Le certificat expire : vérifiez l'identité, l'émetteur et l'époque, pas seulement la présence d'une signature</td>
+</tr>
+<tr>
+<td><strong>Trusted registry / tag immuable</strong></td>
+<td>Registre contrôlé, tags immuables, scans et contrôle d'accès</td>
+<td>Un registre « interne » n'est pas automatiquement sûr s'il accepte les pushes anonymes</td>
+</tr>
+<tr>
+<td><strong>Vérification à l'admission</strong></td>
+<td>Politique qui refuse un Pod dont l'image n'est pas signée/attestée</td>
+<td>Une admission <code>warn</code> ne bloque rien ; une politique contournable par un autre namespace ne protège pas</td>
+</tr>
+<tr>
+<td><strong>Image minimale / distroless</strong></td>
+<td>Moins de paquets, pas de shell, moins de CVE</td>
+<td>Une image minimal n'est pas une preuve de provenance ni de configuration sûre</td>
+</tr>
+<tr>
+<td><strong>Scan d'images / de dépendances</strong></td>
+<td>Détection de vulnérabilités connues (CVE), secrets, mauvaises configurations</td>
+<td>Un scan sans politique de correction ni suivi est un rapport mort</td>
+</tr>
+<tr>
+<td><strong>Lockfile / <code>--locked</code> / checksums</strong></td>
+<td>Fixe les versions et vérifie l'intégrité des dépendances</td>
+<td>Une CI qui installe sans lockfile peut tirer une version compromise</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : livrer un colis. Le digest est le sceau inviolable du carton ; l'attestation est le bordereau signé du transporteur ; le SBOM est la liste du contenu ; la signature keyless est un badge d'identité temporaire vérifié dans un registre public (Rekor) ; la politique d'admission est le contrôle à la porte du cluster.</p>
+<p><strong>Chaîne pas à pas</strong> : 1) source contrôlée et revue ; 2) build reproductible et isolé ; 3) dépendances verrouillées ; 4) SBOM + scan ; 5) image par digest ; 6) provenance SLSA ; 7) signature ; 8) push registre immuable ; 9) vérification à l'admission ; 10) audit en runtime. Si un maillon est absent, dites précisément ce qu'un attaquant peut injecter.</p>
+</blockquote>
 <p>La <strong>chaîne d'approvisionnement</strong> couvre tout ce qui entre dans un cluster : images de base, dépendances, binaires, configurations, artefacts de build et outils de CI. Une image est une pile de couches ; une couche de base vulnérable ou un outil de build compromis contamine tout ce qui en dérive. La première défense est de <strong>réduire la surface</strong> : images minimales ou distroless, pas de compilateurs ni de gestionnaires de paquets dans l'image finale, utilisateur non root, système de fichiers en lecture seule quand c'est possible, et suppression des secrets de l'image.</p>
 <p>Les artefacts doivent être <strong>identifiables et vérifiables</strong> : un digest SHA-256 fixe le contenu exact, un <strong>SBOM</strong> (SPDX/CycloneDX) liste les composants et leurs versions, une <strong>attestation de provenance</strong> (SLSA, in-toto) décrit le build, et une signature (cosign/Sigstore) permet de vérifier l'origine et l'intégrité. Un <strong>VEX</strong> documente les vulnérabilités non exploitables dans un contexte donné. Mais une signature valide ne garantit pas que le build était sain : elle prouve seulement qui a signé quoi. Si le pipeline est compromis, l'artefact est signé et malveillant.</p>
 <p>Les <strong>registres</strong> doivent être de confiance, avec authentification, scans et politiques de rétention ; l'<strong>admission</strong> (Kyverno, OPA Gatekeeper, politiques Sigstore) doit vérifier signatures, provenance, registres autorisés et absence de tags mutables. Enfin, la détection des vulnérabilités ne suffit pas : il faut gérer les exceptions, les mises à jour et la traçabilité jusqu'au déploiement. Le module construit une chaîne vérifiable de bout en bout, de la dépendance au Pod en passant par le build et la promotion.</p>

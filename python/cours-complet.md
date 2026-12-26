@@ -62,6 +62,31 @@ Le cours utilise **uv** pour l'environnement et les dépendances, **ruff** pour 
 
 Ce chapitre est volontairement autonome. Il ne remplace pas les modules avancés sur `uv`, le typage, Pydantic, les données ou l'asyncio, mais il donne les fondations nécessaires pour les lire sans sauter des lignes. Le fil rouge reste le même que dans le reste du cours : des commandes clients, des montants en centimes et des fichiers JSON à valider.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir créer un dossier, ouvrir un terminal, se déplacer dans une arborescence, lancer une commande et éditer un fichier texte. Aucune connaissance préalable de Python n'est nécessaire ; si un mot ci-dessous n'est pas clair, revenez-y au fil de la lecture.
+
+- **Interpréteur** : programme qui lit votre fichier source Python et l'exécute (le plus souvent `python3`, l'interpréteur CPython). Vous n'avez pas d'étape de compilation séparée à lancer vous-même.
+- **Script / REPL** : un script est un fichier `.py` exécuté en entier ; le REPL est la session interactive obtenue en lançant `python3` sans fichier, où chaque expression est évaluée immédiatement. Le REPL sert à explorer, le fichier à conserver.
+- **Expression / instruction / bloc** : une expression produit une valeur (`2 + 3`, `"bonjour"`) ; une instruction est une ligne d'action (`x = 10`, `if`, `for`, `import`) ; un bloc est un ensemble d'instructions regroupé par l'indentation (quatre espaces par niveau). En Python, l'indentation fait partie de la syntaxe.
+- **Variable / type** : une variable est un nom qui pointe vers une valeur ; le type appartient à la valeur, pas au nom. Les types de base sont `int`, `float`, `bool`, `str`, `None`, puis les collections `list`, `tuple`, `dict`, `set`.
+- **Fonction / argument / retour** : une fonction regroupe des instructions réutilisables ; les arguments sont les valeurs reçues, `return` renvoie un résultat. Une fonction sans `return` renvoie `None`.
+- **Module / import** : un module est un fichier `.py` (ou un paquet de fichiers) que l'on peut importer pour réutiliser ses fonctions et classes. `if __name__ == "__main__":` distingue l'exécution directe d'un script de son import.
+- **Exception / traceback** : une exception est une erreur signalée à l'exécution (`ValueError`, `TypeError`, `FileNotFoundError`) ; le traceback est la pile d'appels affichée quand elle n'est pas gérée. Lire le traceback de bas en haut permet de trouver la ligne fautive.
+- **Environnement virtuel** : dossier isolé contenant un interpréteur et ses paquets pour un projet, afin de ne pas modifier l'installation système.
+- **`None` / vérité booléenne** : `None` représente l'absence de valeur ; en condition, `False`, `0`, `""`, `[]`, `{}` et `None` sont considérés faux, les autres valeurs vraies. Cette souplesse est pratique mais peut masquer une chaîne vide ou un zéro légitime.
+- **Immutabilité / mutabilité** : un entier, une chaîne ou un tuple ne peut pas être modifié sur place (on crée une nouvelle valeur) ; une liste, un dictionnaire ou un ensemble peut être muté. Cette distinction explique les copies et les erreurs de partage.
+
+**Méthode de lecture** : pour chaque exemple, tapez-le ou copiez-le dans un fichier, exécutez-le, puis modifiez **une seule chose** à la fois (un nombre, un type, une condition) et prédisez le résultat avant de relancer. Les exercices du chapitre sont conçus pour être tapés, pas seulement lus. Quand une erreur apparaît, lisez la dernière ligne du traceback (le type et le message), puis remontez à la ligne du fichier concerné dans votre code. En cas de doute sur un type ou une valeur, `print(type(x), repr(x))` affiche les deux sans ambiguïté.
+
+```text
+ fichier .py ──▶ lecture ──▶ analyse/indentation ──▶ bytecode ──▶ exécution
+                                            │
+                                     erreur de syntaxe (SyntaxError)
+                                            │
+                                     valeurs et types ──▶ exception (TypeError, ValueError...)
+```
+
 ## P.1 Comment Python s'exécute
 
 Python est un **langage interprété** : vous écrivez un fichier `.py`, puis un interpréteur (le plus souvent CPython, lancé par la commande `python3`) le lit, le compile en bytecode et exécute ce bytecode sur une machine virtuelle. Le bytecode n'est pas le code machine du processeur ; c'est un format intermédiaire que CPython interprète. Vous n'avez donc pas d'étape de compilation séparée comme en C ou en Rust, mais le code est tout de même analysé et compilé avant de tourner.
@@ -570,6 +595,12 @@ Retenez la distinction : une classe ou une dataclass décrit un objet interne d�
 - **Code au niveau supérieur d'un module.** Un import ne doit pas déclencher un traitement, un appel réseau ou une lecture de secret. Mettez l'effet dans une fonction et utilisez `if __name__ == "__main__":`.
 - **Secrets dans le code.** Ne mettez jamais un mot de passe ou une clé dans un fichier versionné ; utilisez une variable d'environnement ou un coffre, et ne journalisez pas les valeurs sensibles.
 
+> **Erreur de débutant** : écrire `def ajouter(item, items=[])` puis s'étonner que les appels partagent la même liste, comparer des chaînes ou des entiers avec `is` au lieu de `==`, ou attraper `except Exception: pass` pour faire disparaître un traceback. Utilisez `None` puis créez la liste dans la fonction, réservez `is` à `None`/`True`/`False` et aux objets dont vous voulez tester l'identité, et laissez l'exception remonter ou traitez un type précis.
+
+> **En production / DevOps** : un script utile se comporte comme un outil : il a un point d'entrée `main()`, écrit les résultats sur `stdout` et les diagnostics sur `stderr`, retourne un code de sortie non nul en cas d'échec, valide les fichiers et le JSON à la frontière, et ne journalise jamais de secret. Utilisez `pathlib.Path` pour les chemins et des écritures atomiques (fichier temporaire puis remplacement) pour ne pas laisser de sortie tronquée.
+
+> **À savoir expliquer** : la différence entre identité (`is`) et égalité (`==`), pourquoi un défaut mutable est partagé entre les appels, comment lire un traceback de bas en haut, et pourquoi `if __name__ == "__main__":` permet à la fois d'exécuter un fichier et de l'importer dans un test.
+
 ## P.12 Exercices guidés
 
 Les exercices utilisent uniquement la bibliothèque standard. Tapez-les, exécutez-les, puis modifiez-les pour tester les cas limites.
@@ -746,6 +777,33 @@ Si vous débutez, ne sautez pas le module 1 sous prétexte que « ça marche » 
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir ouvrir un terminal, se déplacer avec `cd`, créer un dossier et lancer une commande ; connaître la notion de variable d'environnement et de fichier caché ; avoir déjà écrit un petit script Python (fonction, `import`, `if __name__ == "__main__"`) et savoir ce qu'est un dépôt Git. Aucune connaissance préalable d'`uv` n'est nécessaire.
+
+Avant de manipuler des commandes, fixez ces mots :
+
+- **Dépendance directe / transitive** : une dépendance directe est un paquet que votre code importe ou déclare (`pydantic`) ; une transitive est un paquet dont dépend une dépendance directe (`pydantic-core`, `annotated-types`). Vous ne les écrivez pas dans `pyproject.toml`, mais elles atterrissent quand même dans l'environnement.
+- **Résolution** : phase qui part des contraintes (`pydantic>=2.8,<3`) et choisit une version précise pour chaque paquet direct et transitif. Si deux contraintes sont incompatibles, la résolution échoue **avant** d'installer quoi que ce soit.
+- **Lockfile** (`uv.lock`) : résultat figé de la résolution, avec versions exactes, provenance, hashes et marqueurs de plateforme. Il permet à deux machines et à la CI d'installer le même graphe.
+- **Wheel / sdist** : une wheel (`*.whl`) est une archive précompilée prête à installer ; un sdist (`*.tar.gz`) contient les sources et exige un backend de build pour produire une wheel. Une wheel n'existe pas pour toutes les plateformes.
+- **Environnement virtuel** (`.venv`) : un dossier contenant un interpréteur lié et ses paquets isolés. Il ne décrit pas les dépendances : il les contient après synchronisation.
+- **Layout `src/`** : placer le paquet dans `src/<nom_paquet>/` plutôt qu'à la racine. Cela évite que le dossier courant masque le paquet installé et force une installation correcte pour les tests.
+- **Point d'entrée** : déclaration `[project.scripts]` qui crée une commande exécutable appelant une fonction Python, par exemple `task-cli = "task_cli.cli:main"`.
+- **CI** : serveur qui rejoue dans un environnement neuf l'installation, le lint, le typage, les tests et le build à chaque modification.
+
+**Analogie** : `pyproject.toml` est la recette et la liste des ingrédients avec leurs tolérances ; `uv.lock` est le ticket de livraison figé avec les lots exacts et leurs empreintes ; `.venv` est la cuisine préparée à partir de ce ticket ; `uv run` est le fait de cuisiner et servir dans cette cuisine précise.
+
+```text
+pyproject.toml          uv.lock
+(contraintes)  ──résolution──▶  (versions + hashes)
+      │                              │
+      └────────── uv sync ───────────┘
+                     │
+                     ▼
+                  .venv  ──uv run──▶  python / pytest / task-cli
+```
+
 Un **environnement virtuel** isole les dépendances d'un projet de celles du système et des autres projets. Sans lui, deux applications qui exigent des versions incompatibles de la même bibliothèque finissent par casser l'une ou l'autre, et `pip install` global modifie un interpréteur que d'autres outils utilisent. Un environnement virtuel n'est pas un fichier de dépendances : il contient les paquets installés, tandis que le projet doit déclarer ce qu'il attend dans un fichier versionné.
 
 Le **projet** Python moderne est décrit par `pyproject.toml` : nom, version, version de Python requise, dépendances, points d'entrée, configuration des outils et backend de build. Le **fichier de verrouillage** (`uv.lock` avec uv) enregistre les versions exactes résolues de toutes les dépendances directes et transitives. Cette séparation est essentielle : `pyproject.toml` exprime les contraintes et l'intention, `uv.lock` garantit que deux machines (et la CI) installent exactement les mêmes versions. Un build reproductible combine les deux, un cache ou un index contrôlé, et des versions de Python maîtrisées.
@@ -768,6 +826,19 @@ uv build
 ```
 
 `uv init --app` crée un projet avec `pyproject.toml`, `README.md`, un module ou un layout `src/`, un `.python-version` et, selon la configuration, un dépôt Git. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
+
+**Lecture pas à pas des commandes.** Chaque ligne modifie un état précis ; après chacune, sachez quoi vérifier :
+
+1. `uv init --app --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
+2. `cd order-pipeline` : toutes les commandes suivantes doivent partir de la racine du projet ; sinon `uv` peut créer un autre `.venv` ou ne pas trouver `pyproject.toml`.
+3. `uv add pydantic pandas pyarrow` : ajoute les trois dépendances dans `[project].dependencies`, met à jour `uv.lock` et installe dans `.venv`. Attendu : les trois paquets apparaissent dans `uv tree` et `uv.lock` est modifié.
+4. `uv add --dev pytest ruff pyright` : même mécanique, mais dans `[dependency-groups].dev`. Le piège est de confondre `--dev` (outils de développement) avec les extras (`[project.optional-dependencies]`) destinés aux utilisateurs.
+5. `uv run python -m order_pipeline` : synchronise si nécessaire, puis exécute le module avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError`, vérifiez le layout `src/` et `uv sync`.
+6. `uv run pytest` : lance les tests dans le même environnement. Pour ne rien modifier au lock, ajoutez `--frozen` ; pour détecter un lock désynchronisé, utilisez `--locked`.
+7. `uv lock --check` : ne résout rien, vérifie seulement que `uv.lock` correspond à `pyproject.toml`. Code de sortie non nul = vous avez modifié une contrainte sans relancer `uv lock` ; corrigez avec `uv lock`.
+8. `uv build` : construit `dist/*.whl` et `dist/*.tar.gz`. Attendu : des fichiers non vides dans `dist/`. Piège : un build vert ne prouve pas que le paquet installé fonctionne ; testez la wheel dans un `.venv` neuf.
+
+**Déboguer** : commencez par `uv run python -c "import sys; print(sys.executable, sys.prefix)"` pour vérifier l'interpréteur, puis `uv tree` pour l'origine des versions, et `uv sync -v` pour voir les étapes de résolution/synchronisation. Ne corrigez jamais un échec de lock en supprimant `uv.lock` sans comprendre le conflit.
 
 Un `pyproject.toml` typique d'application :
 
@@ -935,6 +1006,12 @@ En cas de conflit d'import, `python -c "import module; print(module.__file__)"` 
 
 Les métadonnées de version et de compatibilité comptent autant que le code. `requires-python = ">=3.11"` empêche `uv sync` d'installer le projet sur Python 3.10 ; une dépendance qui n'a pas de wheel pour la plateforme cible déclenche un build source, source d'échecs en CI. `version` doit être statique ou dérivée d'un fichier unique avec le plugin de version du backend, jamais recopiée à la main dans plusieurs fichiers. Pour un monorepo, chaque paquet du workspace produit sa propre wheel et ses versions doivent rester cohérentes. Enfin, vérifiez le contenu de l'artefact (`unzip -l dist/*.whl`) avant publication : un fichier `*.pyc`, un `.env` ou un secret embarqué dans le paquet ne se répare pas après publication, il faut révoquer le secret et publier une nouvelle version.
 
+> **Erreur de débutant** : lancer `pip install` directement dans le `.venv` au lieu de déclarer la dépendance avec `uv add`, supprimer `uv.lock` dès qu'une résolution échoue, ou committer `.venv/`. Le lockfile est un résultat à relire, pas un fichier à éditer à la main ; un conflit se règle en comprenant les contraintes et en relançant `uv lock`.
+
+> **En production / DevOps** : la CI installe avec `uv sync --frozen` (ou `--locked`), vérifie `uv lock --check`, met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
+
+> **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
+
 ## 1.4 TP 1 — Initialiser un projet uv et une CLI minimale
 
 **Objectif** : créer un projet `task-cli`, ajouter une commande, comprendre le lock et exécuter un premier script typé.
@@ -1003,6 +1080,13 @@ uv run pyright
 uv run task-cli "verifier le lock" --priority 2
 ```
 
+**Ce que chaque étape cherche à démontrer et ce qu'il faut observer** :
+
+- **Étape 1** : montre qu'`uv` gère à la fois le projet, l'environnement et le lock. Observez les fichiers créés (`pyproject.toml`, `src/task_cli/`, `uv.lock` après le premier `add`) et le code de sortie de `uv lock --check`. Si `uv lock --check` échoue juste après `uv init`, lisez le message : il indique généralement qu'il faut lancer `uv lock` une première fois.
+- **Étape 2** : relie le nom de commande `task-cli` au module `task_cli.cli` et à la fonction `main`. Observez que le paquet et le nom de commande diffèrent (`underscore` vs tiret) : c'est normal. Testez `uv run task-cli --help` avant de tester le code : si la commande n'existe pas, le problème est dans `[project.scripts]` ou dans le réinstallé (`uv sync`).
+- **Étape 3** : lit le code de haut en bas comme trois responsabilités séparées. `Task` décrit la donnée et reste immuable ; `build_parser()` décrit uniquement les arguments et les valeurs acceptées ; `main()` orchestre parsing → construction → validation métier → sérialisation JSON → code de sortie. Le `if __name__ == "__main__"` permet d'exécuter le script directement tout en important `main` depuis un test sans effet de bord. Piège : `title.strip()` n'est fait que dans `main`, donc `Task` pourrait contenir une chaîne vide si on l'instancie autrement ; c'est acceptable pour un exercice, mais en TP 3 l'invariant ira dans `__post_init__`.
+- **Étape 4** : observez d'abord la sortie JSON, puis les outils. `uv run ruff check .` cherche des problèmes de style/qualité ; `uv run ruff format --check .` vérifie le formatage sans modifier ; `uv run pyright` vérifie les types ; `uv run task-cli ...` vérifie le point d'entrée installé. Un résultat différent entre `python src/task_cli/cli.py` et `uv run task-cli` signale souvent un problème d'import ou d'installation, pas un bug de logique.
+
 **Résultat attendu** : `{"title": "relire le code", "priority": 1, "done": false}`, puis `{"title": "ecrire les tests", "priority": 3, "done": false}`. Vérifiez que `uv.lock` existe, que `.venv/` n'est pas versionné et que `uv lock --check` retourne 0. Si `uv run task-cli` échoue, vérifiez que `[project.scripts]` pointe vers le bon module et que le paquet est bien installé en mode éditable (`uv sync`).
 
 ### Dépannage
@@ -1036,9 +1120,32 @@ uv run task-cli "verifier le lock" --priority 2
 
 ## 2.0 Comprendre les concepts
 
-Python est **typé dynamiquement** : une variable peut contenir n'importe quel objet et l'erreur de type se manifeste à l'exécution. Les **annotations de type** (`x: int`, `def f(x: str) -> bool`) n'ont aucun effet sur l'exécution par défaut : elles documentent l'intention et alimentent les vérificateurs statiques (mypy, pyright) ainsi que les IDE. Le **typage statique** détecte avant l'exécution des erreurs comme passer une chaîne à une fonction qui attend un entier, oublier de gérer `None`, ou retourner une structure différente de celle annoncée. Il ne remplace pas les tests ni la validation des données externes : un `str` annoté peut être vide, un `int` peut être négatif, et un JSON décodé reste du `Any` tant qu'il n'est pas validé.
+### Prérequis et vocabulaire
 
-Le typage est **graduel** : on peut annoter les modules critiques sans rendre tout le dépôt strict immédiatement. La difficulté vient des frontières : une fonction qui renvoie `Any` (JSON, bibliothèque non typée, variable d'environnement) contamine tout ce qu'elle touche. La bonne pratique est de convertir les données non fiables en types précis le plus tôt possible, puis de faire circuler des types riches à l'intérieur. Pydantic (module 4) fait cette conversion à l'exécution pour les entrées externes ; les annotations statiques décrivent le reste du programme.
+**Prérequis** : module 1 complété ; savoir définir une classe, une fonction avec paramètres nommés et valeurs par défaut, importer un module, et lire une trace d'exécution (`TypeError`, `AttributeError`, `KeyError`). Vous devez aussi avoir déjà écrit un test simple ou au moins une vérification `assert` ; le module ne suppose pas que vous maîtrisez mypy ou pyright.
+
+Le vocabulaire minimal à distinguer :
+
+- **Annotation** : écriture `x: int` ou `-> bool` attachée à une variable, un paramètre ou un retour. C'est une métadonnée décrivant l'intention ; Python ne l'utilise pas pour refuser une valeur à l'exécution.
+- **Vérificateur statique** : outil (mypy, pyright) qui analyse le code sans l'exécuter et signale les incompatibilités de types. Il peut se tromper sur du code dynamique, d'où les échappatoires contrôlées.
+- **Inférence** : déduction automatique d'un type à partir de la valeur ou du flux (`x = 3` → `int`). Le vérificateur infère aussi après un test (`if x is not None`).
+- **Rétrécissement** (*narrowing*) : dans une branche, un type union devient plus précis après un test compris par l'outil (`isinstance`, `is not None`, `== "paid"` avec un littéral).
+- **Générique / `TypeVar`** : code paramétré par un type, qui préserve la relation entre entrée et sortie (`first(list[int]) -> int`).
+- **Protocole** : contrat structurel ; un objet est compatible s'il expose les méthodes attendues, sans hériter d'une classe commune. C'est le « duck typing » rendu vérifiable.
+- **Type riche / type fantôme** : type qui porte une intention métier (`OrderId`, `Status`) sans coût runtime. `NewType` est statique ; `Annotated` ajoute des métadonnées ; `Literal` limite les valeurs ; `TypedDict` décrit un dictionnaire à clés fixes.
+- **`Any` / `object`** : `Any` désactive la vérification et se propage ; `object` est sûr mais oblige à tester avant d'utiliser. **`cast` / `# type: ignore`** sont des affirmations au vérificateur, pas des contrôles.
+
+**Analogie** : l'annotation est l'étiquette sur un colis (« fragile », « liquide »), le vérificateur est le contrôleur qui compare les étiquettes le long du trajet, et le test runtime est l'ouverture du colis pour vérifier qu'il contient vraiment ce qui est annoncé. Une étiquette juste ne remplace ni un emballage correct ni un contrôle à la réception.
+
+```text
+source Python ──▶ mypy / pyright ──▶ erreurs de types avant exécution
+      │
+      └──▶ exécution réelle : types concrets, valeurs, invariants
+JSON / env / API ──▶ données non fiables (Any ou object)
+                         │ validation runtime (Pydantic ou parseur)
+                         ▼
+                  types riches internes (OrderId, Status, Order)
+```
 
 Un **contrat** est l'ensemble des promesses d'une fonction ou d'un objet : types acceptés, types retournés, invariants, erreurs possibles et effets de bord. Les annotations couvrent une partie du contrat ; les tests, les validateurs et la documentation couvrent le reste. Le but n'est pas de « plaire au vérificateur » avec des `cast` partout, mais de rendre explicites les hypothèses pour que le compilateur, l'IDE et le relecteur puissent les vérifier.
 
@@ -1076,6 +1183,15 @@ def parse_status(raw: str) -> Status:
 - **`Final`** indique qu'une variable ou un attribut ne doit pas être réassigné ; le vérificateur le contrôle.
 
 Pour les structures de données, distinguez `tuple[int, str]` (hétérogène, longueur fixe), `tuple[int, ...]` (homogène), `list[int]` (mutable) et `Sequence[int]` (interface de lecture). Préférez `Sequence`, `Iterable`, `Mapping` dans les paramètres quand vous ne modifiez pas la collection : l'appelant peut passer une liste, un tuple ou une vue, et le contrat exprime mieux l'intention.
+
+**Lecture pas à pas du premier bloc.** Lisez chaque ligne en vous demandant « quel contrat est déclaré ? » :
+
+1. `OrderId = NewType("OrderId", str)` : crée un type distinct pour le vérificateur, mais à l'exécution `OrderId("x")` est juste `"x"`. Il empêche par exemple de passer un nom de client à la place d'un identifiant, pas de passer un identifiant vide.
+2. `Cents = Annotated[int, "montant en centimes, positif"]` : le type sous-jacent reste `int`. La chaîne est une métadonnée ; elle n'est pas vérifiée par Python. Un outil comme Pydantic peut la lire, ou un commentaire/contrainte externe peut s'y appuyer.
+3. `Status = Literal["pending", "paid", "cancelled"]` : seules ces trois valeurs sont permises au niveau du type. Attention : une variable `raw: str` ne devient pas `Status` automatiquement ; il faut la valider puis retourner une valeur reconnue.
+4. `MAX_ITEMS: Final = 100` : `Final` exprime l'absence de réassignation, pas l'absence de mutation d'un objet. Pour une constante vraie, utilisez un type immuable et ne l'exposez pas comme état modifiable.
+5. `class OrderRow(TypedDict)` : décrit la forme d'un `dict` destiné au code interne. Ce n'est pas une classe instanciable avec validation ; un dictionnaire incomplet peut exister à l'exécution.
+6. `def parse_status(raw: str) -> Status:` : le retour annoncé est plus précis que le paramètre. Le `raise` couvre le cas non valide, ce qui rend le contrat total aux yeux de l'appelant. Le `# type: ignore[return-value]` n'est acceptable que si le vérificateur ne sait pas utiliser le test d'appartenance pour rétrécir ; si vous pouvez écrire une série de `if raw == "pending": return "pending"`, préférez-le, car le code n'a alors besoin d'aucune échappatoire.
 
 ### 2.1.1 Ce que le vérificateur déduit vraiment, et ce qui échappe aux annotations
 
@@ -1257,6 +1373,12 @@ Sur un dépôt existant, activer `strict = true` partout du jour au lendemain pr
 
 Les exceptions doivent être traitées comme des dettes datées : un `cast(T, value)` n'est acceptable qu'après un contrôle runtime ou auprès d'une bibliothèque dont le stub est faux, avec un commentaire qui explique l'invariant ; un `# type: ignore[code]` doit nommer le code et sa raison. Activez `warn_unused_ignores` pour supprimer les exceptions devenues inutiles, et évitez les configurations globales qui excluent tout un dossier sans plan de sortie. Mesurez aussi la qualité des annotations : un dépôt dont 40 % des fonctions sont non annotées donne une fausse sensation de sécurité, car les appels à ces fonctions retombent en `Any` implicite.
 
+> **Erreur de débutant** : croire qu'une annotation `x: int` refuse `"3"` à l'exécution, puis parsemer le code de `Any`, `cast` et `# type: ignore` pour faire taire l'outil. Une annotation est un contrat statique : les données externes (JSON, environnement, HTTP) doivent être validées par un parseur ou Pydantic, et chaque échappatoire doit être locale et justifiée par un commentaire.
+
+> **En production / DevOps** : faites progresser le typage module par module en CI (`mypy` ou `pyright` sur les nouveaux paquets, dette legacy listée), publiez `py.typed` pour vos bibliothèques et évitez `Any` dans les signatures publiques. Les types `NewType` et `Literal` clarifient le domaine sans coût runtime, mais ne remplacent jamais la validation aux frontières.
+
+> **À savoir expliquer** : la différence entre `Literal`, `NewType`, `Annotated`, `TypedDict` et `Protocol`, pourquoi `Any` est contagieux alors qu'`object` oblige à vérifier, et pourquoi le rétrécissement (`isinstance`, `is not None`) ne fonctionne que sur les tests compris par le vérificateur.
+
 ## 2.4 TP 2 — Contrats typés et protocoles
 
 **Objectif** : modéliser une commande, un statut et un dépôt avec des types précis, puis vérifier le comportement à l'exécution.
@@ -1346,6 +1468,15 @@ except ValueError as exc:
     print(f"erreur_attendue={exc}")
 ```
 
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Types et modèle** : `OrderId`, `Status` et `Order` séparent l'identité, l'énumération de statuts et l'invariant métier (`amount_cents > 0`) dans `__post_init__`. Remarquez que `Order` est gelé : une modification passe par `replace`, ce que le TP 3 approfondit.
+- **Dépôt générique** : `Repository(Protocol[T])` dit seulement « il existe `save` et `get` ». `MemoryRepository(Generic[T])` ne l'hérite pas ; il est compatible par sa forme. `repo: Repository[Order] = MemoryRepository[Order]()` est donc accepté, et vous pouvez plus tard injecter un dépôt fichier ou un double de test.
+- **Parsing défensif** : `parse_order(raw: dict[str, object])` traite l'entrée comme non fiable. Chaque champ est testé avant conversion ; le test `isinstance(raw_amount, bool)` évite le piège où `bool` est une sous-classe d'`int`. `parse_status` retourne un `Literal` seulement après avoir vérifié la valeur. Sans ces contrôles, `Order` pourrait recevoir un mauvais type ou un montant booléen.
+- **Agrégation** : `total_by_status` initialise les trois clés pour que le résultat soit stable même si un statut n'apparaît pas. `dict[Status, int]` permet au vérificateur de contrôler les clés.
+- **Exécution** : les trois commandes valides sont stockées puis relues via `get` (retour `Order | None`, d'où le filtre). La commande à `0` déclenche `ValueError` dans `Order.__post_init__`, et le message montre que le typeur ne vérifie pas que `amount_cents > 0` : seul le contrôle runtime le fait.
+- **Ce que le typeur aurait refusé** : passer une `str` là où `OrderId` est attendu, oublier de traiter `None` après `get`, ou affecter `"unknown"` à une variable `Status` dans une branche non validée. Essayez volontairement ces variantes après avoir obtenu le résultat attendu, puis lisez le diagnostic.
+
 **Travail demandé** :
 
 1. Lancez `uv run pyright` (ou mypy) : corrigez les erreurs sans utiliser `cast` ni `Any`.
@@ -1387,6 +1518,40 @@ except ValueError as exc:
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2 ; savoir écrire une classe avec `__init__`, distinguer une classe d'une instance, lire une annotation `x: int`, et comprendre la différence entre égalité (`==`) et identité (`is`). Savoir ce qu'est une exception et pourquoi on la lève (`raise ValueError`) est nécessaire pour les invariants.
+
+Vocabulaire à fixer avant d'écrire une dataclass :
+
+- **Champ** : attribut déclaré par une annotation dans le corps de la classe, par exemple `quantity: int`. Le décorateur lit les champs dans l'ordre de déclaration.
+- **Dataclass** : classe dont le décorateur génère `__init__`, `__repr__` et `__eq__` à partir des champs. Ce n'est ni un validateur ni un objet de base de données.
+- **`frozen=True`** : interdit la réaffectation d'attribut (`order.id = ...` lève `FrozenInstanceError`). Ce n'est pas une immutabilité profonde : une liste ou un objet contenu peut encore être modifié.
+- **`slots=True`** : supprime le dictionnaire `__dict__` par instance et stocke les champs dans des emplacements fixes. Gain mémoire et d'accès, au prix de l'ajout dynamique d'attributs.
+- **`kw_only=True`** : impose de passer les champs par mot-clé (`RetryPolicy(attempts=4)`), ce qui évite les inversions de paramètres et les conflits d'ordre en héritage.
+- **`replace(obj, **changes)`** : crée une nouvelle instance en recopiant les champs et en remplaçant ceux indiqués. Sur un objet gelé, c'est la façon normale de « modifier » une valeur.
+- **`field(default_factory=...)`** : produit une nouvelle valeur par défaut à chaque instance pour les valeurs mutables ; `field(default=...)` convient aux valeurs immuables.
+- **`__post_init__`** : méthode appelée par l'`__init__` généré après affectation des champs ; lieu des invariants (`quantity > 0`) et de certaines normalisations.
+- **Invariant** : propriété qui doit rester vraie pour toute instance valide (`end >= start`, pas de SKU en double). Si l'objet ne peut pas la garantir, il doit refuser de se construire.
+- **Valeur / DTO / entité** : une valeur (`Money`, `Interval`) est définie par ses champs et souvent immuable ; un DTO transporte des données entre couches ; une entité a une identité (`Order.id`) et souvent un cycle de vie. Une dataclass sert surtout les valeurs et DTO simples.
+
+**Analogie** : une dataclass est un **formulaire pré-imprimé** : le décorateur imprime les cases dans l'ordre et génère la façon de les remplir, de les afficher et de comparer deux formulaires. Il ne vérifie pas que les cases ont un sens : `__post_init__` est le contrôle qualité à la sortie du formulaire, et Pydantic est le guichet qui refuse un formulaire venu de l'extérieur avant même de le convertir.
+
+```text
+@dataclass(frozen=True, slots=True, kw_only=True)
+             │
+             ├─ lit les annotations dans l'ordre
+             ├─ génère __init__(*, champs...) / __repr__ / __eq__
+             └─ renforce frozen + supprime __dict__
+                          │
+                          ▼
+              instance construite ──▶ __post_init__ (invariants)
+                          │
+              modification ? ──▶ replace(instance, ...) ──▶ nouvelle instance
+                          │
+              sérialisation ? ──▶ fonction explicite ou modèle Pydantic dédié
+```
+
 Une **dataclass** est une classe dont le rôle principal est de porter des données : elle génère `__init__`, `__repr__`, `__eq__` (et éventuellement `__lt__`, `__hash__`) à partir des annotations de champs. Elle ne remplace pas une classe métier qui a un comportement riche, mais elle excelle pour les **valeurs**, les **DTO**, les **configurations** et les **modèles de domaine** simples. Le gain est moins de code répétitif, une meilleure lisibilité et une représentation uniforme dans les logs et le débogueur.
 
 Le point crucial est que les dataclasses **ne valident pas** les données par défaut : `OrderLine(quantity=-3, unit_price_cents=0)` se construit sans erreur. Pour un objet interne, on peut garantir les invariants dans `__post_init__` et lever `ValueError` ; pour des données externes (JSON, CSV, formulaire, API), il faut d'abord un parseur ou un modèle Pydantic qui vérifie types et contraintes. Mélanger les deux responsabilités conduit soit à des objets internes qui contiennent des valeurs incohérentes, soit à des objets de domaine lourds chargés de la sérialisation et de la validation de protocole.
@@ -1421,6 +1586,19 @@ slower = replace(policy, attempts=5, jitter=False)
 print(repr(slower))
 print([f.name for f in fields(RetryPolicy)])
 ```
+
+**Lecture pas à pas du premier bloc.** Cet exemple tient en une classe et deux lignes d'exécution :
+
+1. `@dataclass(frozen=True, slots=True, kw_only=True)` : les trois options se combinent. `kw_only` change la signature en `RetryPolicy(*, attempts=..., backoff_seconds=..., jitter=...)` ; `frozen` supprime la réaffectation ; `slots` supprime `__dict__`. Les options sont lues à la définition de la classe, pas à chaque instance.
+2. `attempts: int = 3` : un champ simple avec valeur par défaut immuable. L'ordre de déclaration détermine l'ordre de `__repr__`, d'éventuelles comparaisons et l'ordre de `fields()`.
+3. `backoff_seconds: tuple[float, ...] = field(default_factory=...)` : la lambda est appelée à chaque construction, donc chaque instance reçoit son propre tuple. Même si le tuple est immuable, `default_factory` est la forme correcte dès que la valeur est construite. Le type `tuple[...]` plutôt que `list[...]` renforce l'immuabilité.
+4. `def __post_init__(self)` : s'exécute après que `__init__` a posé `attempts`, `backoff_seconds` et `jitter`. Comme l'objet est `frozen`, il ne faut pas réaffecter `self.attempts = ...` ici ; on valide, ou on utilise `object.__setattr__` avec parcimonie si une normalisation est vraiment nécessaire.
+5. `policy = RetryPolicy(attempts=4)` : les autres champs prennent leurs valeurs par défaut ; le tuple par défaut est créé par la fabrique, et `__post_init__` vérifie `attempts >= 1` et la positivité des délais.
+6. `slower = replace(policy, attempts=5, jitter=False)` : copie les champs de `policy`, remplace les deux indiqués et construit une nouvelle instance. Les deux objets sont indépendants pour leurs attributs directs, mais un champ mutable contenu resterait partagé : `replace` n'est pas une copie profonde.
+7. `repr(slower)` : montre `RetryPolicy(attempts=5, backoff_seconds=(0.5, 1.0, 2.0), jitter=False)`. L'ordre des champs dans le `repr` suit la déclaration, pas l'ordre des arguments de `replace`.
+8. `[f.name for f in fields(RetryPolicy)]` : `fields()` lit les métadonnées de la classe ; c'est la même source d'information que le décorateur a utilisée pour générer le protocole. Utile pour un sérialiseur générique ou un débogage, pas pour valider des données externes.
+
+**À observer dans les pièges** : essayez `RetryPolicy(0)` : le `kw_only` doit produire un `TypeError` avant même l'appel ; essayez `RetryPolicy(attempts=0)` : l'erreur doit venir de `__post_init__` avec le message métier. Essayez ensuite `policy.attempts = 10` : l'erreur `FrozenInstanceError` prouve que `frozen` agit sur la réaffectation d'attribut. Enfin, essayez `RetryPolicy(attempts=2).backoff_seconds += (1.0,)` : le tuple étant immuable, l'opération crée un nouveau tuple puis la réaffectation est refusée par `frozen` ; avec une `list`, le `append` aurait été accepté malgré `frozen`.
 
 Les options principales :
 
@@ -1508,6 +1686,14 @@ except AttributeError as exc:
     print(f"attribut_dynamique_refuse={type(exc).__name__}")
 ```
 
+**Lecture pas à pas du bloc mémoire.** L'objectif n'est pas de mémoriser des tailles, mais de relier une ligne de code à une structure en mémoire :
+
+1. `class PointDict:` avec `@dataclass` sans `slots` : chaque instance contient un pointeur vers un objet `dict` (`__dict__`), qui associe `"x"` et `"y"` à deux objets `int`. `getsizeof(with_dict)` ne compte que l'enveloppe de l'instance, pas le dictionnaire séparé : c'est pourquoi le script ajoute `getsizeof(with_dict.__dict__)`.
+2. `class PointSlots:` avec `slots=True` : le décorateur ajoute `__slots__ = ("x", "y")` et des descripteurs. L'instance stocke directement les deux références ; `hasattr(with_slots, "__dict__")` vaut `False`. Il n'y a plus de table de hachage par instance à parcourir pour trouver un champ.
+3. `with_dict.z = 3` : accepté, car un dictionnaire peut recevoir une clé arbitraire. `with_slots.z = 3` : refusé (`AttributeError`), car l'ensemble des emplacements est fixé par la classe. C'est un changement de contrat : les bibliothèques qui ajoutent des attributs dynamiques ou utilisent `vars(obj)` peuvent échouer.
+4. `ratio = bytes_dict / bytes_slots` : le rapport dépend de la version de Python, du nombre de champs et des objets contenus. Le chiffre à retenir est qualitatif : l'économie est de l'ordre de quelques dizaines à quelques centaines d'octets par petite instance. Pour un objet qui contient déjà un gros `dict` ou une grosse liste, le gain relatif devient faible.
+5. `slots=True` interagit avec l'héritage : si une classe mère n'a pas de slots, l'enfant hérite malgré tout d'un `__dict__`. Testez l'héritage et les références faibles avant de généraliser. `pickle` et `copy` fonctionnent avec les slots générés, mais les champs personnalisés et les descripteurs demandent un test ciblé.
+
 Sur un million d'instances, passer de 300 à 56 octets économise environ 244 Mo, sans compter la pression sur le ramasse-miettes et la meilleure localité lors d'un parcours. Mesurez votre cas réel avec `tracemalloc` ou `sys.getsizeof` avant de généraliser, car une classe qui contient déjà de gros objets ne doit son gain qu'aux quelques dizaines d'octets de l'enveloppe.
 
 ## 3.2 Invariants, validation et comportement
@@ -1585,6 +1771,12 @@ La règle pratique : **Pydantic à l'extérieur, dataclasses à l'intérieur**. 
 Le passage de Pydantic au domaine n'est pas un simple `MyDataclass(**model.model_dump())` : cette écriture recrée les valeurs brutes sans validation et peut réintroduire des `str` à la place de `datetime`, des `dict` au lieu d'objets imbriqués ou des `None` interdits. Écrivez un convertisseur explicite, par exemple `to_domain(event: OrderEvent) -> Order`, qui construit les types riches (`OrderId`, centimes, dates UTC) et laisse `__post_init__` vérifier les invariants. Convertissez chaque enfant, une seule fois à la frontière du lot, puis travaillez avec les dataclasses.
 
 `replace` ne fait pas de copie profonde : un champ contenant une `list` resterait partagé entre l'ancienne et la nouvelle instance ; stockez des collections immuables si l'immutabilité profonde est un invariant. Pour sérialiser vers Pydantic, activez `from_attributes=True` et préférez un modèle de réponse dédié qui contrôle les champs exposés.
+
+> **Erreur de débutant** : déclarer `lignes: list[str] = []` dans une dataclass (la même liste est partagée par toutes les instances), ou croire que `frozen=True` rend une liste interne immuable. Utilisez `field(default_factory=list)` et, pour une valeur gelée, préférez un tuple ou une structure réellement immuable ; les invariants se vérifient dans `__post_init__`.
+
+> **En production / DevOps** : réservez les dataclasses au domaine interne et aux valeurs simples ; validez les JSON/CSV à la frontière avec Pydantic avant de construire l'objet métier. `frozen=True` et `slots=True` simplifient le partage entre threads et réduisent la mémoire, mais un objet gelé qui contient une liste reste mutable : documentez et testez les invariants plutôt que de supposer que le type suffit.
+
+> **À savoir expliquer** : ce que le décorateur génère (`__init__`, `__repr__`, `__eq__`), ce que `slots=True` supprime, pourquoi `frozen=True` est une immutabilité superficielle, et quand choisir `replace`, `NamedTuple`, `attrs` ou Pydantic.
 
 ## 3.4 TP 3 — Domaine commande et lignes de commande
 
@@ -1665,6 +1857,14 @@ except ValueError as exc:
     print(f"erreur_attendue={exc}")
 ```
 
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **`OrderLine`** : trois champs simples et deux invariants de valeur (`sku` non vide, `quantity > 0`, prix positif ou nul). Le total n'est pas stocké : il est calculé par une `@property`, donc il ne peut pas devenir incohérent avec `quantity * unit_price_cents`. En `frozen`, une ligne ne peut pas être modifiée après construction ; la remise ci-dessous en crée une nouvelle.
+- **`Order`** : `lines` est un `tuple[OrderLine, ...]`, pas une liste. Le tuple empêche d'ajouter une ligne après coup et rend le champ lui-même immuable. `__post_init__` vérifie que la commande a au moins une ligne et que les SKU sont uniques : c'est un invariant croisé que la dataclass ne peut pas déduire des types.
+- **`with_discount(percent)`** : valide d'abord la borne `0 <= percent <= 100` sur la nouvelle valeur, puis construit un nouveau tuple de lignes via `replace(line, ...)`, puis un nouvel `Order` via `replace(self, ...)`. `self` et ses lignes restent inchangés : c'est ce que démontre `origine_inchangee`. Le calcul `(unit_price_cents * (100 - percent) + 50) // 100` arrondit au centime le plus proche par ligne ; changer l'ordre (total d'abord, remise ensuite) change le résultat. Le coupon est un champ dérivé du contexte de remise, voilà pourquoi il change.
+- **Erreur attendue** : `OrderLine("SKU-X", 0, 100)` construit les arguments puis appelle `__post_init__`, qui lève `ValueError`. Le message est destiné à l'appelant; aucun objet invalide n'est retourné. **Piège** : si vous utilisez `OrderLine.__new__` ou `object.__new__`, vous contournez l'`__init__` et donc l'invariant ; ne le faites pas dans le code métier.
+- **Ce que le TP demande de prolonger** : `add_line` doit construire un nouveau tuple et un nouvel `Order` ; `summary` est une méthode de lecture sans effet de bord ; remplacer le calcul de remise par un objet `Discount` déplace la validation dans `Discount.__post_init__` et rend le calcul explicite selon `kind`. La validation de `coupon` commence par `min_length=1` ; `max_length=10` n'est pas une borne exprimée par défaut dans ce script, l'observable `coupon=""` suffit à guider la modification.
+
 **Travail demandé** :
 
 1. Expliquez pourquoi `order` reste inchangée après `with_discount` et pourquoi `coupon` change.
@@ -1706,7 +1906,40 @@ except ValueError as exc:
 
 ## 4.0 Comprendre les concepts
 
-Une frontière est un endroit où des données **non fiables** entrent dans le programme : requête HTTP, message de file, ligne CSV, fichier JSON, variable d'environnement, réponse d'un service tiers. Ces données ont des types incertains (`dict[str, Any]` après `json.loads`), des champs manquants, des valeurs hors plage, des noms inattendus et parfois des types incohérents (un nombre envoyé comme chaîne). Pydantic transforme ces données en **modèles typés et validés** : il convertit si la coercition est autorisée, rejette sinon, fournit des erreurs structurées et produit un schéma JSON.
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 3 ; savoir manipuler un `dict`, lire une chaîne JSON avec `json.loads`, écrire une classe avec annotations, et comprendre pourquoi une valeur `Any` ou `dict[str, Any]` ne prouve rien sur son contenu. Vous devez aussi savoir lancer une commande avec `uv run` et lire une `ValidationError` sans paniquer.
+
+Vocabulaire minimal pour ce module :
+
+- **Frontière de confiance** : point d'entrée où des données viennent de l'extérieur (HTTP, fichier, ligne CSV, message, variable d'environnement). Le type annoncé n'est pas une garantie tant que la donnée n'a pas été validée.
+- **Modèle** : classe Pydantic qui déclare des champs et des contraintes ; `model_validate(data)` ou `model_validate_json(text)` construit une instance validée ou lève `ValidationError`.
+- **Schéma / JSON Schema** : description formelle des champs, types et contraintes générée par `model_json_schema()`. Le schéma documente le contrat ; il ne remplace pas la validation runtime.
+- **Coercition** : conversion automatique d'une valeur vers le type attendu (`"12"` → `12`, `"true"` → `True`). Le mode laxiste l'autorise ; `strict=True` la refuse. Les règles exactes dépendent du type et de l'entrée Python ou JSON.
+- **Validateur `before` / `after`** : `before` reçoit la valeur brute avant conversion et peut la normaliser ; `after` reçoit la valeur déjà convertie et vérifie le métier. Un `model_validator(mode="after")` s'exécute quand tous les champs sont valides et vérifie les invariants croisés.
+- **Union discriminée** : union (`Union[A, B]`) où chaque variante possède un champ `Literal` commun (`kind`). Pydantic choisit la variante à partir de ce discriminant et produit des erreurs précises au lieu d'essayer toutes les combinaisons au hasard.
+- **`TypeAdapter`** : outil pour valider un type sans créer de classe autour (`TypeAdapter(list[Item])`, union, `Annotated`). Utile pour les types réutilisables et les schémas locaux.
+- **`model_dump` / `model_dump_json`** : sérialisation d'une instance vers un `dict` Python ou une chaîne JSON. `model_dump(mode="json")` convertit les types riches (`date`, `Decimal`) en valeurs JSON. Un modèle de réponse distinct évite d'exposer les champs internes.
+- **`SecretStr`** : emballage qui masque un secret dans `repr`, `str` et la sérialisation par défaut. Ce n'est pas un coffre : `get_secret_value()` rend la valeur en clair et les erreurs de validation peuvent contenir l'entrée.
+- **`BaseSettings` / `pydantic-settings`** : modèle de configuration qui lit l'environnement et `.env`, valide au démarrage et expose des erreurs claires. Les erreurs de configuration doivent bloquer le démarrage, pas apparaître au milieu d'une requête.
+
+**Analogie** : un modèle Pydantic est un **guichet de douane** à l'entrée du pays. Le passeport brut (JSON, CSV, variable d'environnement) est contrôlé, normalisé et refusé s'il ne correspond pas au formulaire ; à l'intérieur, les services circulent avec des objets de domaine plus légers (dataclasses) dont les invariants sont garantis. Le guichet ne doit ni appeler le réseau ni lire une base : il contrôle et oriente, il ne fait pas le travail métier.
+
+```text
+JSON / HTTP / CSV / env
+        │  (données non fiables, object/Any)
+        ▼
+ BaseModel.model_validate / model_validate_json
+        │ before : normalisation (strip, upper, alias)
+        │ type   : conversion + contraintes Field
+        │ after  : validateurs de champ et de modèle
+        ▼
+ modèle validé ──▶ conversion explicite ──▶ dataclass / valeur domaine
+        │
+        └─▶ modèle de réponse dédié ──▶ JSON (sans champs internes ni secrets)
+```
+
+`ValidationError.errors()` renvoie une liste d'entrées avec `loc` (emplacement), `type` (code stable), `msg` et `input`. Pilotez une API sur `type` et `loc`, pas sur `msg`, et ne recopiez pas `input` dans une réponse ou un journal public.
 
 Pydantic v2 est une réécriture profonde : le cœur de validation est en Rust, les performances sont nettement meilleures, et les API ont changé. Les habitudes v1 (`parse_obj`, `.dict()`, `@validator`, `class Config`) ne doivent plus être utilisées dans du code neuf. En v2, on utilise `model_validate`, `model_validate_json`, `model_dump`, `model_dump_json`, `@field_validator`, `@model_validator`, `model_config = ConfigDict(...)`, `TypeAdapter`, `Annotated` et les types `pydantic` dédiés. Vérifiez la documentation de votre version : les détails de coercition et les options de sérialisation évoluent.
 
@@ -1746,6 +1979,15 @@ class Order(BaseModel):
     status: Literal["created", "paid", "cancelled"] = "created"
     total_cents: int = Field(ge=0)
 ```
+
+**Lecture pas à pas du premier bloc de modèles.** Le code construit deux niveaux de contrat :
+
+1. `Sku = Annotated[str, StringConstraints(...)]` : le type réutilisable décrit à la fois le type de base (`str`) et les contraintes de nettoyage/longueur. `strip_whitespace=True` normalise avant la vérification de longueur ; `min_length=1` refuse alors une chaîne vide ou composée seulement d'espaces. Ce n'est pas un type runtime distinct : c'est une métadonnée lue par Pydantic.
+2. `class LineItem(BaseModel)` : un modèle imbriqué. `model_config = ConfigDict(extra="forbid")` fait échouer une ligne qui contient un champ inconnu ; c'est un choix de contrat strict, à opposer à `extra="ignore"` pour un flux évolutif. `quantity` est un entier contraint (`gt=0`, `le=100`) et `unit_price_cents` un entier positif ou nul (`ge=0`).
+3. `total_cents` en `@property` : calcul dérivé non stocké. Pydantic ne l'expose pas dans `model_dump()` par défaut ; pour l'inclure au schéma et à la sérialisation, il faudrait `@computed_field`. Le modèle reste cohérent parce que le total ne peut pas diverger des deux champs.
+4. `class Order(BaseModel)` : `event_id` et `order_id` sont des chaînes non vides ; `currency` est un `Literal` à deux valeurs ; `items` est une liste de `LineItem` avec au moins un élément ; `status` a une valeur par défaut (`"created"`). `extra="forbid"` au niveau de la commande protège contre les champs non prévus, et `extra="forbid"` sur `LineItem` protège aussi les éléments imbriqués : un parent strict ne rend pas ses enfants stricts automatiquement.
+5. **Ordre de validation** : Pydantic valide d'abord les champs simples et les éléments de la liste, puis construit `Order`. Une erreur dans `items[0].quantity` est localisée par `loc = ("items", 0, "quantity")`, pas par un simple message « commande invalide ». C'est ce qui rend les erreurs exploitables par un client ou un rapport de ligne.
+6. **À essayer** : `Order.model_validate({"event_id": "e1", "order_id": "o1", "currency": "EUR", "items": [], "total_cents": 12})`. Une liste vide viole `min_length=1`, `total_cents` est un champ inconnu et doit être refusé par `extra="forbid"`. Retirez ensuite `extra="forbid"` et observez que le champ inconnu est simplement ignoré : c'est le comportement qui fait perdre des données sans bruit.
 
 `ConfigDict` remplace la classe `Config` de v1. Options utiles : `extra="forbid"` pour refuser les champs inconnus (souvent souhaitable pour un contrat d'API), `extra="ignore"` pour tolérer des champs supplémentaires (utile pour un flux évolutif), `str_strip_whitespace=True`, `strict=True` pour désactiver la coercition implicite, `frozen=True` pour rendre l'instance immuable, `from_attributes=True` pour construire depuis un objet (ORM, dataclass), `populate_by_name=True` pour accepter noms de champs et alias, `validate_assignment=True` pour valider aussi les mutations.
 
@@ -2000,6 +2242,12 @@ except ValidationError as exc:
 
 Le dernier `print` montre que `input` contient la valeur refusée : c'est acceptable dans un log interne contrôlé avec un identifiant de corrélation, pas dans une réponse HTTP ni dans un système où les logs sont largement accessibles. Pour un message utilisateur, écrivez « mot de passe trop court (minimum 8) » sans recopier la saisie.
 
+> **Erreur de débutant** : laisser `extra="ignore"` (valeur par défaut) sur un événement externe, accepter la coercition laxiste (`"1"` devient `1`) sans le vouloir, ou recopier `error["input"]` dans un log ou une réponse HTTP. Un champ inconnu ou une valeur mal typée doit être refusé explicitement (`extra="forbid"`, mode strict ou contraintes `Field`), et les erreurs doivent exposer `loc` et `type`, pas le contenu brut du secret.
+
+> **En production / DevOps** : validez toutes les entrées à la frontière, appliquez des limites de taille et de profondeur avant `model_validate_json`, séparez le modèle de requête du modèle de réponse, et chargez la configuration au démarrage avec `pydantic-settings` pour échouer immédiatement si elle est invalide. `SecretStr` masque l'affichage, mais n'est pas un coffre : ne loguez jamais la valeur en clair et n'appelez `get_secret_value()` qu'au point d'utilisation.
+
+> **À savoir expliquer** : la différence entre un validateur `before` et `after`, pourquoi une union discriminée produit de meilleures erreurs qu'une union simple, pourquoi `model_dump(mode="json")` diffère de `model_dump()`, et pourquoi `SecretStr` ne suffit pas à protéger une clé compromise.
+
 ## 4.4 TP 4 — Valider des événements JSON
 
 **Objectif** : définir un contrat de commande, normaliser une devise, refuser les champs inconnus, produire des erreurs exploitables et valider une union discriminée.
@@ -2102,6 +2350,14 @@ print(f"evenements={type(payment).__name__},{type(refund).__name__}")
 print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}")
 ```
 
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Étape 1 — normalisation** : le payload contient `"currency": " eur "`. Le `field_validator("currency", mode="before")` s'exécute avant la contrainte `Literal` : il fait `strip().upper()` et rend `"EUR"`, qui satisfait alors le `Literal`. Si le validateur était en `mode="after"`, le `Literal` aurait déjà échoué sur `" eur "` et le `after` ne serait jamais appelé. Le résultat attendu `devise=EUR` montre que la normalisation est bien dans la phase `before`.
+- **Étape 2 — erreurs multiples** : le second payload cumule `currency="GBP"` (violation du `Literal`), `quantity=0` (violation de `Field(gt=0)`) et `extra=true` dans l'élément (violation de `extra="forbid"`). Pydantic collecte les erreurs par champ au lieu de s'arrêter à la première ; `err["loc"]` permet de reconstruire `items.0.quantity`, etc. Le nombre exact d'erreurs et l'ordre peuvent dépendre de la version, mais chaque emplacement doit pointer le bon champ et ne jamais masquer une erreur derrière un message générique.
+- **Étape 3 — union discriminée** : `adapter.validate_python(...)` choisit `PaymentEvent` ou `RefundEvent` à partir de `kind`. Sans discriminant, Pydantic essaierait les deux modèles et pourrait produire une erreur confuse ou accepter la mauvaise variante. Pour un `kind` inconnu, l'erreur doit mentionner le champ `kind` et les valeurs autorisées, pas un échec obscur dans `amount_cents`.
+- **Étape 4 — schéma** : `OrderCreated.model_json_schema()["properties"]` doit contenir les champs déclarés (et non les propriétés calculées comme `total_cents` sauf ajout de `@computed_field`). Comparez ce schéma au contrat attendu avant de l'exposer à un client ; un schéma qui contient `password` ou un champ interne est une fuite de conception.
+- **Étape 5 — parseur par lot** : `parse_orders` doit isoler chaque ligne : `model_validate_json` dans un `try/except ValidationError`, conserver le modèle valide et le stocker avec un rapport `{"line": ..., "errors": [...]}` sans recopier `input` s'il peut contenir un secret. Une ligne invalide ne doit pas annuler les autres. Testez une ligne valide, une ligne avec un champ en trop et une ligne avec un JSON mal formé (l'erreur peut alors être une `ValidationError` ou une erreur de parsing selon l'appel) : le comportement de lot doit être décidé et documenté.
+
 **Travail demandé** :
 
 1. Pourquoi `currency: " eur "` devient-il `"EUR"` ? À quel moment le validateur intervient-il par rapport à la validation `Literal` ?
@@ -2143,6 +2399,49 @@ print(f"json_schema_champs={len(OrderCreated.model_json_schema()['properties'])}
 **Durée** : 5 h · **Prérequis** : modules 2 à 4, notions de tableaux et de SQL · **TP associé** : TP 5.
 
 ## 5.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 à 4 ; savoir manipuler une liste et un dictionnaire, écrire une fonction Python, lire une requête SQL simple (`SELECT`, `WHERE`, `GROUP BY`, `JOIN`) et comprendre qu'une date stockée sans fuseau est ambiguë. Vous devez aussi avoir déjà ouvert un CSV dans un tableur ou avec `csv.DictReader` et suivi un en-tête de colonnes.
+
+Vocabulaire à fixer avant de manipuler pandas :
+
+- **DataFrame / Series / Index** : un DataFrame est un tableau à colonnes nommées et typées ; une Series est une colonne étiquetée ; l'Index identifie les lignes. Un DataFrame combine des tableaux NumPy contigus par colonne et un index aligné.
+- **Dtype** : type de stockage d'une colonne (`int64`, `float64`, `string`, `category`, `datetime64[ns, UTC]`, `object`). Il détermine la mémoire, les opérations possibles et le traitement des valeurs manquantes.
+- **`object`** : dtype fourre-tout qui stocke des pointeurs vers des objets Python. Souple mais lent et imprévisible ; à convertir en type précis dès la lecture.
+- **Type nullable** : type qui distingue une valeur d'une absence (`Int64`, `boolean`, `string` avec `pd.NA`). En `int64` classique, une valeur manquante force la colonne en `float64` et transforme les entiers en flottants.
+- **Vue / copie** : une vue partage les données avec le DataFrame parent ; une copie est indépendante. Une opération de sélection peut produire l'un ou l'autre selon le cas ; ne modifiez jamais une sous-sélection sans `.copy()` explicite ou, mieux, créez une nouvelle colonne sur la table complète.
+- **Vectorisation** : appliquer une opération à toute une colonne en code natif plutôt qu'avec une boucle Python ligne par ligne (`iterrows`). C'est le principal levier de performance.
+- **Jointure** : `merge` rapproche deux tables sur une ou plusieurs clés. Précisez `how` (`left`, `inner`, `outer`) et `validate` (`many_to_one`, `one_to_one`...). Une jointure `many_to_many` non voulue multiplie les lignes.
+- **Agrégation / granularité** : `groupby` transforme plusieurs lignes en une ligne par groupe. La granularité est la clé utilisée (`region`, `date`) ; un agrégat qui change de granularité doit expliquer les lignes perdues ou ajoutées.
+- **Quarantaine** : table ou fichier qui reçoit les lignes invalides avec un motif (champ, règle, ligne d'origine) au lieu de les supprimer silencieusement.
+- **Idempotence** : relancer le même lot sur les mêmes entrées produit le même résultat sans doubler les lignes ni corrompre les agrégats.
+- **Parquet / partition** : format colonnaire typé et compressé, capable de lire seulement les colonnes nécessaires. Une partition est un sous-dossier identifié par une valeur (`date=2026-12-01/`) ; une écriture doit passer par un fichier temporaire et un renommage atomique.
+- **UTC / fuseau local** : un instant est stocké en UTC ; une journée métier dans un fuseau comme `Europe/Paris` peut durer 23 ou 25 heures lors des changements d'heure.
+
+**Analogie** : un pipeline de données est une **chaîne de montage avec un contrôle qualité à chaque poste**. L'ingestion reçoit des pièces brutes (CSV, JSON, Parquet) ; la validation trie ce qui passe de ce qui part au rebut avec une étiquette ; la transformation assemble des tables ; le stockage emballe en Parquet ; le contrôle final compare les compteurs d'entrée et de sortie. Si le rebut disparaît sans étiquette, les totaux baissent et personne ne sait pourquoi.
+
+```text
+source brute (CSV/JSON/API)
+        │
+        ▼
+ ingestion ──▶ lignes brutes (types incertains)
+        │
+        ▼
+ validation Pydantic ──┬─▶ rejets + motif ──▶ quarantaine
+        │              │
+        ▼              └─▶ compteurs (lus, valides, rejetés)
+ normalisation (devises, dates UTC, unités, doublons)
+        │
+        ▼
+ transformation (jointures validées, groupby, agrégats)
+        │
+        ▼
+ écriture atomique Parquet (partition + manifeste)
+        │
+        ▼
+ contrôles : volumes, schéma, unicité, totaux, fraîcheur, seuil de rejet
+```
 
 Un **DataFrame** est un tableau étiqueté : lignes, colonnes nommées, types par colonne et index. pandas est la bibliothèque historique de manipulation tabulaire en Python ; Polars propose une API paresseuse et multi-thread avec des expressions explicites ; DuckDB offre du SQL analytique embarqué sur des fichiers Parquet/CSV ; PyArrow fournit le format colonnaire et le format Parquet, devenu standard pour stocker des données analytiques. Le choix dépend de la taille, de l'écosystème, des compétences et du besoin de SQL ou de streaming. Pour des tables de quelques millions de lignes, pandas reste très productif ; pour des volumes plus importants ou des pipelines paresseux, Polars ou DuckDB peuvent réduire la mémoire et accélérer les traitements.
 
@@ -2196,6 +2495,17 @@ print(enriched[["order_id", "segment", "revenue_cents"]].to_dict("records"))
 **Jointures** : précisez `how` (`left`, `inner`, `outer`), `validate` (`one_to_one`, `many_to_one`, etc.) et vérifiez le nombre de lignes avant/après. Une jointure `many_to_many` non intentionnelle multiplie les lignes et fausse les agrégats. **Valeurs manquantes** : `NaN`, `None`, `pd.NA` et `NaT` se comportent différemment selon les types ; décidez si une valeur manquante est une erreur, une valeur à imputer ou une catégorie (`"inconnu"`). **Temps** : stockez en UTC, convertissez à l'affichage, attention aux changements d'heure et aux fuseaux lors des agrégations quotidiennes. **Index** : un index par défaut `RangeIndex` est souvent préférable après lecture ; réservez l'index à des accès par étiquette ou des séries temporelles, et réinitialisez-le avant d'écrire en Parquet.
 
 **Performance** : profilez avant d'optimiser. Les gros gains viennent du choix des types, de la réduction des colonnes lues (`usecols`), du chargement par morceaux (`chunksize`), de la vectorisation, du filtrage précoce et du format Parquet au lieu de CSV. `pd.eval`/`query` peuvent aider sur de grandes expressions, mais restent moins lisibles ; mesurez. Attention à `df.copy()` massif et aux conversions `object -> string` coûteuses. Pour les données qui ne tiennent pas en mémoire, Polars en mode `scan_parquet` + `collect`, DuckDB en SQL ou un moteur distribué (Spark, Dask) sont plus adaptés.
+
+**Lecture pas à pas du bloc pandas.** Ce script construit deux petites tables puis en dérive une table enrichie :
+
+1. `orders = pd.DataFrame({...})` : chaque clé du dictionnaire devient une colonne ; les listes sont alignées par position pour créer les lignes. Les types sont inférés (`int64` pour `quantity`, `object` pour les chaînes). Sur de vraies données, ne laissez pas l'inférence décider des types financiers ou des dates.
+2. `customers = pd.DataFrame({...})` : la table de référence des clients, avec `customer_id` comme clé candidate. Elle ne contient qu'une ligne par client, ce qui permettra une jointure `many_to_one`.
+3. `orders.assign(revenue_cents=..., region=...)` : construit un **nouveau** DataFrame avec les colonnes existantes plus les colonnes calculées. La multiplication `orders["quantity"] * orders["unit_price_cents"]` est vectorisée : les deux Series sont alignées sur leur index et multipliées en bloc, pas ligne par ligne. `region` devient la version majuscule via `.str.upper()`. L'ancien `orders` n'est pas modifié, ce qui évite les vues ambiguës.
+4. `orders.groupby("region", as_index=False)` : crée un objet de regroupement ; `as_index=False` garde la région comme colonne au lieu de la mettre en index. `.agg(orders=("order_id", "nunique"), revenue_cents=("revenue_cents", "sum"))` produit une ligne par région avec deux mesures nommées. `sort_values(..., ascending=False)` trie les groupes par chiffre d'affaires décroissant.
+5. `orders.merge(customers[...], on="customer_id", how="left", validate="many_to_one")` : chaque commande conserve sa ligne et reçoit le `segment` du client. `how="left"` garantit qu'aucune commande n'est perdue si le client manque ; le segment serait alors `NaN`. `validate="many_to_one"` vérifie que la table de droite n'a pas de doublon sur `customer_id` : sinon `merge` lève une erreur au lieu de multiplier les commandes.
+6. `.to_dict("records")` : convertit uniquement les colonnes sélectionnées en liste de dictionnaires. Sur un gros DataFrame, cette conversion matérialise des objets Python ; réservez-la à l'affichage ou à un petit résultat.
+
+**À observer** : remplacez `validate="many_to_one"` par `validate="many_to_many"` et dupliquez une ligne client : le nombre de lignes augmente. Ajoutez une ligne avec `region=None` et faites un `groupby` sans `dropna=False` : sa commande disparaît du total. Ces deux essais sont le meilleur début de débogage d'un écart de chiffre d'affaires.
 
 ### 5.1.1 Pourquoi les types et les copies changent la mémoire et les résultats
 
@@ -2305,6 +2615,12 @@ print(f"automne_h={(fall_end - fall_start) / timedelta(hours=1):.0f}")
 print(f"date_utc={instant.date()} date_locale={local.date()} heure_locale={local:%H:%M}")
 ```
 
+> **Erreur de débutant** : modifier une sous-sélection pandas sans `.copy()` (`SettingWithCopyWarning`), faire un `inner join` sans vérifier qu'aucune ligne ne disparaît, stocker de l'argent en `float`, lire un CSV sans types ni dates, ou relancer un pipeline qui ajoute les mêmes lignes une seconde fois. Lisez avec des dtypes explicites, validez `how` et `validate` dans `merge`, travaillez en centimes ou `Decimal`, et rendez chaque écriture idempotente.
+
+> **En production / DevOps** : matérialisez un data contract (types, unités, clés, nullabilité), envoyez les lignes invalides en quarantaine avec leur motif, comptez les volumes avant/après chaque étape et écrivez Parquet dans un fichier temporaire puis `os.replace` pour éviter une partition tronquée. Convertissez les dates en UTC, partitionnez par date métier et vérifiez unicité, totaux et fraîcheur avant de publier une partition.
+
+> **À savoir expliquer** : la différence entre vue et copie dans pandas, pourquoi un type nullable évite de transformer un entier en flottant, pourquoi un `groupby` change la granularité, pourquoi un `inner join` peut faire baisser les totaux sans erreur, et pourquoi une écriture atomique est nécessaire dans un pipeline relancé.
+
 ## 5.3 TP 5 — ETL pandas, validation Pydantic et Parquet
 
 **Objectif** : lire un CSV de commandes, valider chaque ligne, agréger le chiffre d'affaires en euros, écrire et relire un Parquet.
@@ -2386,6 +2702,16 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"parquet_ok={parquet_path.stat().st_size > 0 and len(reloaded.columns) == len(df.columns)}")
 ```
 
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **Création du CSV** : `csv.DictWriter` écrit l'en-tête puis chaque dictionnaire. Les dates et montants sont volontairement exportés comme chaînes ; c'est la validation qui les convertira. `line_no` commence à 2 parce que la ligne 1 est l'en-tête : vérifiez cette convention avant de citer des numéros de ligne à un utilisateur.
+- **Validation ligne par ligne** : `RawOrder.model_validate(row)` applique le schéma. La ligne `o4` est rejetée sur `quantity` (`0` viole `gt=0`) ; la ligne `o5` est rejetée sur `currency` (`"GBP"` ne satisfait pas `Literal["EUR", "USD"]`). `exc.errors()[0]["loc"][0]` est le premier champ fautif ; le TP actuel perd les autres erreurs de la ligne, ce que le travail demandé invite à corriger en parcourant `errors()`. Le CSV est converti en chaînes par `DictReader`, donc Pydantic en mode laxiste convertit `"2"` en `2` et `"2026-12-01"` en `date` ; en mode strict, il faudra un parseur explicite.
+- **DataFrame et dates** : `pd.DataFrame([model.model_dump() for model in valid])` construit la table uniquement à partir des lignes valides. `pd.to_datetime(df["ordered_at"], utc=True)` transforme les dates en `datetime64[ns, UTC]` : l'instant est stocké en UTC, l'affichage local sera une conversion ultérieure.
+- **Montants et conversion** : `revenue_cents` est un entier (quantité × prix unitaire en centimes). Le taux est mappé sur `currency`, multiplié, arrondi (`.round()`) puis forcé en `int64`. L'arrondi au centime est ici appliqué **après** la conversion ; une règle métier peut vouloir un entier exact par ligne. Pour le calcul attendu : `2 × 1290 EUR = 2580`, `1 × 9900 USD × 0,92 = 9108`, `3 × 1500 USD × 0,92 = 4140`, total `15828` centimes d'euro, soit `158,28 EUR`. Pourquoi `round()` sur un flottant est ici un choix à surveiller : `9900 * 0.92 = 9108.0`, mais d'autres taux produisent des `.5` ou des erreurs binaires ; pour un système financier, utilisez `Decimal` ou des entiers et documentez l'arrondi.
+- **Agrégation** : `groupby("region")` produit une ligne par région présente parmi les lignes valides. `nunique` compte les commandes distinctes ; `sum` additionne les montants. L'ordre est rendu déterministe avec `sort_values("region")`, ce qui permet une comparaison stable dans un test. Ici `EU=11688` (`2580 + 9108`) et `US=4140`.
+- **Parquet** : `df.to_parquet(parquet_path, index=False)` écrit les colonnes avec leurs types Arrow ; `index=False` évite d'ajouter l'index de pandas comme colonne. La relecture `pd.read_parquet` vérifie que le fichier est relisible, que le nombre de colonnes correspond et que la taille est non nulle. Un Parquet valide ne prouve pas encore que les totaux sont corrects : c'est le rôle des contrôles de volume et de somme.
+- **Quarantaine et seuil** : le travail demandé 1 exige un fichier avec au moins `line_no`, `order_id` et motif ; le travail 5 exige un échec si le taux de rejet dépasse un seuil. Le choix de 10 % est un exemple : en production, fixez-le selon la tolérance métier et le taux historique, testez-le avec un lot normal et un lot volontairement dégradé, et journalisez le nombre de lignes lues/valides/rejetées.
+
 **Travail demandé** :
 
 1. Pourquoi la ligne `o4` et la ligne `o5` sont-elles rejetées ? Ajoutez un fichier de quarantaine CSV contenant l'identifiant de ligne, l'identifiant de commande et le motif d'erreur.
@@ -2427,6 +2753,47 @@ with tempfile.TemporaryDirectory() as tmp:
 **Durée** : 4 h · **Prérequis** : modules 1 à 4 · **Atelier associé** : CLI configurée et journalisée.
 
 ## 6.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 4 ; savoir créer un paquet importable, écrire une fonction qui lève une exception, lire une variable d'environnement avec `os.environ`, utiliser `argparse` au niveau débutant et comprendre ce qu'est un flux standard (`stdout`, `stderr`). Savoir aussi ce qu'est un fichier JSON/JSONL et pourquoi un secret ne doit pas être commité.
+
+Vocabulaire à fixer avant de structurer le projet :
+
+- **Couche / dépendance** : une couche regroupe des responsabilités voisines. La règle de dépendance oriente les imports vers l'intérieur : le domaine ne connaît ni la CLI ni la base ; les adaptateurs dépendent des interfaces du domaine/application. Un cycle d'import est le symptôme d'une dépendance mal orientée ou d'un type placé au mauvais endroit.
+- **Domaine / application / adaptateur / point d'entrée** : le domaine porte les valeurs et règles métier pures ; l'application orchestre un cas d'usage ; l'adaptateur traduit vers un fichier, une API ou une base ; le point d'entrée (CLI, HTTP, tâche planifiée) analyse la requête et appelle l'application.
+- **Injection de dépendances** : passer les collaborateurs en paramètres (`repository`, `logger`, `settings`) plutôt que de les instancier à l'intérieur. Cela rend les tests possibles avec un faux en mémoire et évite les singletons mutables.
+- **Exception applicative** : une hiérarchie d'erreurs avec une classe de base (`OrdersError`) et des sous-types (`ConfigError`, `InputError`). Elle permet de mapper les erreurs vers des codes de sortie et des messages utilisateur sans exposer la trace interne.
+- **Cause / contexte** : `raise NewError(...) from exc` conserve l'exception d'origine comme `__cause__` et la chaîne de diagnostic ; `from None` masque l'affichage du contexte. Un `except Exception` trop large ou un `except BaseException` casse l'annulation et l'arrêt normal.
+- **Code de sortie** : convention du processus (`0` succès, `1` erreur applicative attendue, `2` usage ou configuration invalide, etc.). Il fait partie du contrat d'automatisation et doit être documenté et testé.
+- **Configuration** : valeurs qui changent selon l'environnement (chemins, URLs, limites, timeouts, secrets). Elle est chargée et validée une fois au démarrage dans un objet typé, puis injectée ; ce n'est pas une lecture dispersée de `os.environ` dans chaque fonction.
+- **Secret** : mot de passe, jeton, clé d'API. Il ne doit apparaître ni dans le code, ni dans un log, ni dans un message d'erreur, ni dans un `repr` par défaut. `SecretStr` masque l'affichage, mais `get_secret_value()` rend la valeur en clair : ne l'appelez qu'au point d'utilisation.
+- **Log structuré** : événement journalisé sous forme de champs stables (niveau, message, identifiant de corrélation, compteurs) plutôt qu'une phrase concaténée. Les résultats machine vont sur `stdout`, les logs et erreurs sur `stderr` ; un logger transmet par défaut vers ses parents (`propagate`) et un handler par logger peut doubler les lignes.
+- **Écriture atomique** : écrire dans un fichier temporaire du même répertoire, fermer/synchroniser, puis remplacer la cible par `os.replace`. Un lecteur concurrent voit soit l'ancien fichier complet, soit le nouveau, jamais un fichier tronqué.
+- **`SIGTERM` / `BrokenPipeError`** : un processus arrêté par le système doit nettoyer ses fichiers temporaires ; une CLI dont la sortie est fermée par un lecteur (`| head`) doit gérer le tube rompu sans trace effrayante.
+
+**Analogie** : le projet est un **restaurant**. Le domaine est la recette et les règles d'hygiène ; l'application est le chef qui orchestre une commande ; les adaptateurs sont la cuisine, le fournisseur et le livreur ; la CLI est le serveur qui prend la commande et rapporte le plat. La configuration est la fiche du restaurant (adresse, horaires, stock) ; les logs sont le carnet de service ; les secrets sont les clés du coffre, jamais affichées sur le tableau du personnel.
+
+```text
+        entrypoints (cli.py, http.py, planificateur)
+                    │  arguments, requête, signal
+                    ▼
+        application (ingest.py, cas d'usage)
+           │                  │
+           ▼                  ▼
+        domain            interfaces (Protocol)
+     modèles, erreurs           ▲
+     règles pures               │ implémentent
+                                │
+                     adapters (jsonl.py, parquet.py, db.py)
+                                │
+                                ▼
+                  fichiers / réseau / base / stdout+stderr
+
+Dépendances : entrypoints → application → domain
+              adapters → domain (ou interfaces définies par application)
+Le domaine n'importe jamais l'infrastructure.
+```
 
 Un projet qui grandit devient difficile à modifier moins à cause de la syntaxe Python qu'à cause de ses **dépendances**. Si le module de validation importe la base de données, si la CLI contient la logique métier, si les erreurs sont des chaînes de caractères et si la configuration est lue par `os.environ` à trente endroits, chaque changement devient risqué. La structure, les erreurs, la configuration et les logs sont donc des choix d'architecture, pas de la décoration.
 
@@ -2653,6 +3020,12 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"contenu_final={target.read_text(encoding='utf-8')} fichiers={files}")
 ```
 
+> **Erreur de débutant** : écrire `except Exception: pass` autour d'une étape métier, afficher la configuration complète dans un log (avec le jeton), lire `os.environ` dans chaque fonction, ou mélanger résultats et diagnostics sur `stdout`. Attrapez des exceptions précises, conservez la cause avec `raise ... from exc`, masquez les secrets avec `SecretStr`, validez la configuration une fois au démarrage et réservez `stderr` aux logs et erreurs.
+
+> **En production / DevOps** : documentez et testez les codes de sortie (`0` succès, `1` erreur applicative, `2` usage/configuration), écrivez des logs structurés avec identifiant de corrélation sur `stderr`, gérez `SIGTERM` et `BrokenPipeError` sans traceback effrayant, et utilisez une écriture atomique pour les fichiers de sortie. Une configuration invalide doit faire échouer le démarrage immédiatement, pas une requête sur dix.
+
+> **À savoir expliquer** : la règle de dépendance entre `entrypoints`, `application`, `domain` et `adapters`, la différence entre `raise ... from exc` et `from None`, pourquoi les résultats machine et les logs ne partagent pas le même flux, et pourquoi un secret ne doit jamais apparaître dans un `repr`, un log ou un message d'erreur.
+
 ## 6.4 Atelier — CLI configurée, erreurs et journalisation
 
 **Objectif** : lire un fichier JSONL, valider les commandes, journaliser en JSON, retourner un résumé et un code de sortie.
@@ -2789,6 +3162,21 @@ with tempfile.TemporaryDirectory() as tmp:
     print(f"exit_absent={missing_code}")
 ```
 
+**Lecture pas à pas du bloc d'erreurs.** Le script compare deux façons de transformer une `ValueError` en `InputError` :
+
+1. `class OrdersError(Exception): code = "ORDERS_ERROR"` : la classe de base porte un code stable, pas un message. Les sous-classes (`ConfigError`, `InputError`, `InvalidOrderError`) héritent de ce contrat. Pour `InvalidOrderError`, le constructeur stocke `line_no` et `reason` en attributs en plus du message ; un appelant peut ainsi construire un rapport structuré sans reparser la chaîne.
+2. `read_amount(raw)` : `try: return int(raw)` ; sur `ValueError`, `raise InputError(...) from exc`. La nouvelle erreur est applicative et son message ne contient que le contexte utile (la valeur brute ici, ce qui serait à revoir pour un secret) ; `__cause__` pointe vers la `ValueError` d'origine, ce qui permet à un log interne de retrouver la cause exacte.
+3. `bad_read(raw)` : lève `InputError` **sans** `from`. Python renseigne quand même `__context__` avec l'exception en cours, mais `__cause__` reste `None`. C'est moins explicite et la trace affiche « During handling of the above exception... ». Utilisez toujours `from exc` quand la cause existe et est pertinente ; réservez `from None` à une cause réellement sans intérêt pour l'appelant.
+4. **À observer à l'exécution** : le premier `except` imprime `cause=ValueError contexte=ValueError`, le second `cause=None contexte=ValueError`. Un audit de logs peut ainsi distinguer une erreur traduite volontairement d'une erreur laissée remonter.
+5. **Nettoyage et limites** : `except BaseException` attraperait `KeyboardInterrupt`, `SystemExit` et `asyncio.CancelledError` ; il ne faut pas l'utiliser pour avaler une erreur. Pour fermer une ressource, préférez `with` ou `try/finally`, et laissez l'exception remonter. Ne stockez pas durablement l'objet exception : il retient ses frames et donc des variables locales.
+
+**Lecture pas à pas de l'écriture atomique.** `write_atomic(path, content)` :
+
+1. `tempfile.mkstemp(prefix=..., dir=path.parent)` crée un fichier temporaire dans le **même répertoire** que la cible. C'est essentiel : `os.replace` n'est atomique que sur un même système de fichiers ; un fichier dans `/tmp` puis déplacé vers un autre disque peut être copié partiellement.
+2. `os.fdopen(fd, "w", encoding="utf-8")` prend en charge le descripteur de fichier ; `handle.write`, `flush`, puis `os.fsync` forcent l'écriture vers le disque avant le renommage. `os.replace(temp_name, path)` remplace ensuite la cible atomiquement.
+3. Si `content` n'est pas une chaîne (`{"version": 3}`), `write` lève `TypeError` **avant** le remplacement : le fichier cible reste `{"version": 2}`, et le bloc `except BaseException` supprime le temporaire puis relance l'erreur. Le script vérifie que le dossier ne contient qu'un seul fichier final et que le contenu n'a pas été corrompu.
+4. **À observer** : le fichier temporaire commence par un point et n'est jamais visible sous le nom cible. Si le processus est tué entre l'écriture et `os.replace`, il peut rester un temporaire orphelin : prévoyez un nettoyage au démarrage ou nommez-le de façon reconnaissable. Pour un lot volumineux, préférez des partitions et un manifeste à un unique fichier réécrit.
+
 **Travail demandé** :
 
 1. Pourquoi le message JSON de succès est-il sur `stdout` tandis que les logs sont sur `stderr` ? Que se passe-t-il si on redirige `stdout` vers un fichier ?
@@ -2796,6 +3184,15 @@ with tempfile.TemporaryDirectory() as tmp:
 3. Remplacez `JsonFormatter` par un format texte lisible en développement, choisi par une variable d'environnement. Comment évitez-vous d'afficher deux fois les lignes de log ?
 4. Ajoutez une erreur `NotFoundError` distincte et faites-lui produire un code de sortie différent. Documentez les codes dans l'aide de la CLI.
 5. Écrivez un test de `ingest` avec un faux logger et un fichier temporaire ; testez le cas fichier absent, le cas vide et le cas avec lignes invalides.
+
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **Configuration au démarrage** : `main()` commence par `settings = AppSettings()`. Si `ATELIER_BATCH_SIZE=0`, `Field(gt=0)` échoue avant toute lecture de fichier ; la CLI affiche un message court et retourne `2`. Le message n'affiche volontairement pas la valeur de la variable ni sa trace. Pour diagnostiquer en interne, loggez `loc`/`type`, jamais l'entrée complète d'un champ secret.
+- **Logger** : `build_logger` fixe le niveau, un handler sur `sys.stderr`, un `JsonFormatter`, et `propagate=False` pour éviter que le logger `atelier.orders` ne soit aussi traité par un handler racine et produise des doublons. `JsonFormatter` fusionne `record.extra_fields` dans le JSON ; les clés standard de `logging` ne sont pas touchées. Les `logger.warning` et `logger.info` sortent donc sur `stderr` ; le résumé `json.dumps(summary)` sort sur `stdout`.
+- **Parsing des arguments** : `build_parser()` décrit la commande `ingest` et un chemin. `argparse` gère les erreurs d'usage avec un code `2`. `parse_args` est appelé après la configuration ; selon l'ordre voulu, une erreur d'argument peut arriver avant ou après la configuration, mais les deux codes doivent être documentés.
+- **Ingestion** : le fichier absent lève `InputError`, attrapée par `main`, journalisée avec `code`, puis transformée en message `stderr` et code `1`. Un fichier présent est lu ligne par ligne ; une ligne vide est ignorée, une ligne JSON invalide est rejetée par `ValidationError` sans arrêter le lot, et un warning est émis avec le numéro de ligne et le nombre d'erreurs. Le résumé retourne `{"rejets": 1, "valides": 2}` et le code `0` si le fichier est lisible, même avec un rejet : c'est un choix explicite, à tester et à relier à un seuil de rejet si nécessaire.
+- **Séparation des flux** : dans un terminal, stdout et stderr s'affichent ensemble et l'ordre peut sembler mélangé ; redirigez `1>resultat.json 2>journal.jsonl` pour vérifier que `stdout` ne contient que le JSON final et que `stderr` contient les lignes JSON de log. `head` sur la sortie provoque `BrokenPipeError` ; la CLI peut l'attraper et sortir proprement.
+- **Tests à écrire** : injectez un faux logger ou utilisez `caplog`/un `StringIO`, créez un fichier temporaire via `tmp_path`, testez fichier absent, fichier vide, lignes invalides et code de sortie. Ne testez pas seulement la sortie texte : vérifiez le code de retour et la séparation stdout/stderr.
 
 **Résultat attendu** : sur `stdout`, `{"rejets": 1, "valides": 2}` puis `exit=0` ; sur `stderr`, des lignes JSON `warning` et `info` avec les champs `ligne`, `erreurs`, `valides`, `rejets`. Pour le fichier absent : `erreur: fichier introuvable: ...` et `exit_absent=1`.
 
@@ -2831,6 +3228,50 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## 7.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 et 6 ; savoir écrire une fonction, utiliser une exception, comprendre ce qu'est un appel réseau ou une lecture de fichier et pourquoi une opération peut « attendre ». Aucune expérience préalable d'asyncio n'est requise, mais il faut accepter de raisonner en termes de tâches qui se suspendent et reprennent plus tard.
+
+Vocabulaire à fixer avant d'écrire `async def` :
+
+- **Concurrence / parallélisme** : la concurrence fait progresser plusieurs opérations dans la même période en alternant leur exécution ; le parallélisme les exécute réellement en même temps sur plusieurs cœurs. `asyncio` organise la concurrence des attentes I/O sur un seul thread.
+- **I/O-bound / CPU-bound** : une charge I/O-bound passe l'essentiel de son temps à attendre (réseau, disque, base) ; une charge CPU-bound consomme le processeur (calcul, chiffrement, parsing lourd). Le choix du modèle d'exécution dépend de cette distinction.
+- **GIL** : verrou global de l'interpréteur CPython qui empêche deux threads d'exécuter simultanément du bytecode Python. Les threads restent utiles pour les I/O (le GIL est relâché pendant certains appels bloquants), mais pas pour paralléliser du calcul Python pur.
+- **Coroutine** : objet créé par l'appel d'une fonction `async def` ; il ne démarre pas tant qu'il n'est pas `await`é, planifié dans un `Task`, ou passé à `asyncio.run`. Un `await` est un point de suspension où la coroutine rend la main à la boucle.
+- **Boucle d'événements / `Task` / `Future`** : la boucle exécute les tâches prêtes et attend les événements (sockets, timers, files). Un `Task` emballe une coroutine et suit son exécution ; un `Future` représente un résultat qui arrivera plus tard. Une tâche non conservée et non attendue peut être ramassée par le GC et son exception perdue.
+- **`asyncio.run` / `gather`** : `run` crée et ferme la boucle pour le programme principal ; `gather` lance plusieurs awaitables et attend leur ensemble. Avec `return_exceptions=True`, il retourne aussi les exceptions comme résultats ; avec `False`, il propage la première mais n'annule pas automatiquement les autres.
+- **Annulation coopérative** : `task.cancel()` demande l'injection d'`asyncio.CancelledError` au prochain `await`. La coroutine doit nettoyer dans `finally` puis **relancer** l'annulation ; une boucle sans `await` n'est pas interruptible immédiatement. `CancelledError` hérite de `BaseException`, donc `except Exception` ne l'attrape pas.
+- **Timeout / deadline** : `asyncio.wait_for(coro, timeout)` annule l'opération si elle dépasse le délai. Une deadline est une échéance absolue propagée aux tentatives suivantes, à distinguer d'un timeout neuf accordé à chaque essai.
+- **Sémaphore / file bornée / backpressure** : le sémaphore limite le nombre d'opérations simultanées ; une file bornée fait attendre le producteur quand le tampon est plein ; la backpressure est ce mécanisme qui ralentit ou refuse l'amont pour protéger l'aval. Sans borne, des milliers de tâches ou d'éléments en attente épuisent les connexions et la mémoire.
+- **Retry / backoff / jitter / idempotence** : on retente seulement une erreur transitoire (timeout, coupure, 429/5xx), avec un nombre borné de tentatives, un délai exponentiel et une part aléatoire (jitter). L'opération doit être idempotente ou porter une clé d'idempotence pour ne pas dupliquer un paiement ou une commande.
+- **Thread / processus / exécuteur** : un thread partage la mémoire et convient aux I/O bloquantes (`asyncio.to_thread`, `ThreadPoolExecutor`) ; un processus a sa propre mémoire et parallélise le CPU (`ProcessPoolExecutor`), au prix de la sérialisation des arguments et résultats.
+- **Loi de Little** : `concurrence moyenne = débit × latence moyenne`. Elle relie le nombre d'opérations en vol à la capacité et à la latence ; une limite trop basse plafonne le débit, une limite trop haute sature l'aval.
+- **Circuit breaker / bulkhead** : patrons de protection. Le disjoncteur cesse d'appeler un service qui échoue massivement, attend, puis teste à nouveau ; la cloison isole les pools de ressources pour qu'une dépendance lente n'épuise pas tout le service.
+
+**Analogie** : `asyncio` est un **serveur de restaurant seul en salle**. Il prend une commande, l'envoie en cuisine, puis pendant qu'elle mijote il va servir une autre table. Si un client lui demande de rester debout à côté de la table à regarder l'eau bouillir (`time.sleep`, appel bloquant), plus personne n'est servi. Le sémaphore est le nombre de plaques de cuisson disponibles ; la file bornée est le passe-plat limité ; le timeout est le temps maximal qu'un client accepte d'attendre avant de partir.
+
+```text
+                 asyncio event loop (1 thread)
+   ┌──────────────────────────────────────────────────────┐
+   │ tâches prêtes : [T1, T2, T3]                         │
+   │            │                                         │
+   │            ▼                                         │
+   │   exécute T1 jusqu'à un await ──▶ suspend T1         │
+   │            │                        (I/O / timer)   │
+   │            ├─▶ exécute T2 ...                        │
+   │            └─▶ exécute T3                            │
+   │                                          ▲           │
+   │   sélecteur d'événements (epoll/kqueue) ─┘           │
+   │   réveille les tâches dont l'await est prêt          │
+   └──────────────────────────────────────────────────────┘
+
+time ─────────────────────────────────────────────────────────▶
+T1  fetch → await réseau ─────────────▶ reprise → fin
+T2     fetch → await réseau ──────▶ reprise → fin
+T3         fetch → await réseau ───────────▶ timeout/annulation
+Les attentes se recouvrent ; un calcul long sans await bloque toutes les lignes.
+```
+
 La **concurrence** consiste à avoir plusieurs opérations en cours dans la même période ; le **parallélisme** consiste à les exécuter simultanément sur plusieurs cœurs. Pour les charges **I/O-bound** (attente réseau, disque, base), la concurrence asynchrone ou les threads réduisent le temps total passé à attendre. Pour les charges **CPU-bound** (calcul, chiffrement, compression, parsing lourd), les threads Python ne parallélisent pas le code Python à cause du **GIL** (verrou global de l'interpréteur) ; il faut des processus ou des bibliothèques qui libèrent le GIL (NumPy, certaines opérations C). Depuis Python 3.13, un mode sans GIL expérimental existe, mais il ne change pas la règle de conception : mesurez et choisissez selon la charge.
 
 `asyncio` utilise une **boucle d'événements** : une seule thread exécute des coroutines qui rendent la main à chaque `await` sur une opération non bloquante. Une coroutine qui appelle `time.sleep(5)`, `requests.get()` ou un calcul long **bloque toute la boucle** et empêche les autres tâches d'avancer. C'est l'erreur la plus fréquente : mélanger du code bloquant avec `async`. Pour les bibliothèques réseau, utilisez des clients asynchrones (`httpx.AsyncClient`, `aiohttp`) ; pour une opération bloquante ponctuelle, exécutez-la dans un thread (`asyncio.to_thread`) ou un exécuteur.
@@ -2863,6 +3304,14 @@ async def bounded(ids: list[str], limit: int) -> list[str]:
 
 print(asyncio.run(bounded(["o1", "o2", "o3"], limit=2)))
 ```
+
+**Lecture pas à pas du bloc borné.** `asyncio.run(bounded(["o1", "o2", "o3"], limit=2))` montre comment limiter des tâches et traiter un timeout :
+
+1. `semaphore = asyncio.Semaphore(limit)` : le compteur commence à 2. Chaque `async with semaphore:` en retire un jeton à l'entrée et le rend à la sortie, y compris si une exception ou une annulation survient. Au plus deux `one(...)` exécutent le corps en même temps.
+2. `async def one(order_id)` : crée une coroutine par identifiant. Le `async with semaphore` n'est exécuté que lorsque la coroutine démarre réellement, pas à sa création. `await asyncio.wait_for(fetch(order_id, 0.01), timeout=0.05)` lance `fetch`, qui dort 10 ms puis rend `ok:...` ; si le délai dépassait 50 ms, `wait_for` annulerait l'opération et lèverait un timeout.
+3. `try/except asyncio.TimeoutError` : ici, un timeout est converti en résultat `timeout:order_id` au lieu de faire échouer tout le lot. C'est un choix de contrat : un appelant peut vouloir un rapport par élément ou vouloir l'échec global. Notez qu'un timeout **n'est pas retenté** dans ce bloc minimal ; le retry est traité plus loin et relève de la politique d'erreur.
+4. `asyncio.gather(*(one(order_id) for order_id in ids))` : matérialise trois coroutines puis les lance concurremment. Comme le sémaphore est à 2, la troisième attend qu'un jeton se libère. `list(...)` collecte les résultats dans le même ordre que `ids`.
+5. **À observer** : avec `limit=1`, le temps total approche la somme des durées (environ 20 ms); avec `limit=2`, les deux premiers démarrent ensemble; avec `limit=10`, les trois démarrent. Ajoutez un `await asyncio.sleep(0.2)` dans `fetch` pour voir le timeout remplacer `ok:` par `timeout:` et vérifier que le sémaphore est bien relâché. Le `asyncio.Semaphore` ne crée pas de file d'attente visible ; les tâches attendent en interne.
 
 `async def` définit une coroutine ; elle ne s'exécute que lorsqu'elle est `await`ée ou planifiée comme tâche. `asyncio.create_task(coro)` planifie l'exécution concurrente et retourne un `Task` ; il faut le conserver et l'attendre, sinon une exception peut être perdue et la tâche peut être ramassée par le GC. `asyncio.gather` attend plusieurs awaitables et peut propager la première exception ou retourner les exceptions avec `return_exceptions=True` ; `asyncio.as_completed` permet de traiter les résultats au fur et à mesure.
 
@@ -3036,6 +3485,12 @@ print(f"pool_resultats={results}")
 
 Enfin, les processus utilisent `pickle` pour transporter fonctions, arguments et résultats : une closure, une connexion ouverte ou un gros DataFrame ne se sérialisent pas ou coûtent cher. Le processus parent doit aussi protéger le point d'entrée `if __name__ == "__main__":` avec les méthodes de démarrage `spawn` ou `forkserver`, et éviter de mélanger `fork` avec des threads ou une boucle asyncio déjà démarrée. Mesurez le temps de transfert avant de découper un calcul en processus : pour un petit calcul, le coût de sérialisation dépasse le gain.
 
+> **Erreur de débutant** : appeler `time.sleep`, `requests.get` ou un calcul long directement dans une coroutine (`async def`), lancer `asyncio.gather` sur 100 000 tâches sans sémaphore, ou réessayer une écriture non idempotente après un timeout. Utilisez `asyncio.to_thread` pour le bloquant ponctuel, un sémaphore ou une file bornée, une deadline globale et un backoff avec jitter ; ne retentez que les erreurs transitoires et les opérations idempotentes.
+
+> **En production / DevOps** : bornez toujours la concurrence, la taille des files et la durée totale d'une requête ; un timeout par tentative ne borne pas la deadline si les retries s'enchaînent. Déportez les calculs CPU vers des processus, isolez les appels bloquants avec `asyncio.to_thread`, et protégez les services externes par disjoncteur et cloisons. Instrumentez le nombre d'opérations en vol, les timeouts, les retries et la latence de queue plutôt que le seul débit moyen.
+
+> **À savoir expliquer** : la différence entre concurrence et parallélisme, pourquoi une coroutine ne démarre pas sans `await` ou `Task`, comment `task.cancel()` se propage et pourquoi `CancelledError` doit être relancée, pourquoi `gather(return_exceptions=False)` n'annule pas automatiquement les autres tâches, et ce que dit la loi de Little sur la limite de concurrence.
+
 ## 7.3 Atelier — Téléchargements concurrents bornés
 
 **Objectif** : simuler des appels réseau avec `asyncio`, limiter la concurrence, appliquer un timeout, réessayer une erreur transitoire et produire un rapport déterministe.
@@ -3096,6 +3551,17 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **Le simulateur `fetch`** : `attempts` est un `Counter` global partagé par toutes les tâches. Dans le monde réel, un compteur partagé sans protection et sans `await` entre lecture et écriture peut être modifié par une autre tâche uniquement aux points de suspension, mais ici `attempts[order_id] += 1` s'exécute sans `await` et reste atomique vis-à-vis de la boucle. Ne généralisez pas ce point : un `await` au milieu d'une lecture-modification-écriture exposerait une condition de course.
+- **`o2` échoue à la première tentative** (`ConnectionError`), `o3` dort `0.2 s` et dépasse donc le timeout de `0.05 s`, les autres réussissent après `0.005 s`. `fetch_with_retry` acquiert d'abord le sémaphore puis boucle `for attempt in range(1, 4)` : c'est la concurrence qui est limitée, pas le nombre de tentatives d'une même tâche.
+- **Timeout vs retry** : `except asyncio.TimeoutError: return None, "timeout"` sort immédiatement de la boucle. C'est conforme à l'énoncé de l'atelier mais discutable : un timeout est typiquement une erreur transitoire à retenter, avec un budget global. Le travail demandé vous fait expliciter ce choix. Notez que le sémaphore est tenu pendant tout le retry, y compris les pauses : si un service est lent, des tâches peuvent monopoliser les jetons en attendant.
+- **Retry de `o2`** : à la première tentative, `ConnectionError` est attrapée ; comme `attempt != 3`, la coroutine dort `0.001 s` puis essaie à nouveau. À la deuxième tentative, `fetch` réussit. Le résultat final compte donc `tentatives_o2=2`. Pour un backoff (travail 2), remplacez le sommeil fixe par `min(cap, base * 2 ** attempt) + random.uniform(0, jitter)` ; pour tester sans fragilité, injectez une fonction de sommeil déterministe ou un générateur de nombres aléatoires et vérifiez les bornes, pas une valeur exacte.
+- **Résultats et ordre** : `asyncio.gather` retourne les résultats dans l'ordre des coroutines fournies, même si `o3` termine plus tard. Le code trie ensuite `successes` et `failures` pour un rapport stable. Le temps total est dominé par `o3` (environ `0,05 s` au timeout), pas par la somme des durées : les attentes se chevauchent.
+- **Alternatives à observer** : remplacez le sémaphore par une `asyncio.Queue(maxsize=2)` avec un producteur qui pousse les identifiants et des consommateurs qui retirent ; quand le producteur est plus rapide que les consommateurs, `await queue.put(...)` le bloque, ce qui est la backpressure explicite. Mesurez le temps avec `limit=1`, `2`, `4` : le gain n'est pas linéaire, car le goulot se déplace vers le timeout de `o3`, la latence du service ou la limite.
+- **Piège bloquant** : si `fetch` appelle `time.sleep(0.05)` au lieu d'`await asyncio.sleep(0.05)`, la boucle entière est immobilisée pendant ce temps ; aucune autre tâche ne progresse, et les timeouts ne se déclenchent pas pendant le blocage. La correction est `await asyncio.to_thread(time.sleep, 0.05)` (ou un client véritablement asynchrone), en gardant à l'esprit que `to_thread` ne parallélise pas du CPU pur à cause du GIL et consomme un thread du pool.
+- **Gestion des tâches** : dans cet atelier, `gather` attend toutes les tâches avant de rendre la main. Dans un service, si une tâche échoue et que vous voulez arrêter les autres, conservez les références, annulez-les dans un `finally`, puis attendez-les en absorbant `CancelledError` après nettoyage. `asyncio.TaskGroup` (Python 3.11+) fait cette annulation structurée et regroupe les erreurs dans un `ExceptionGroup`.
+
 **Travail demandé** :
 
 1. Pourquoi `o3` échoue-t-il en timeout sans être retenté ? Dans quel cas un timeout doit-il être retenté ?
@@ -3137,6 +3603,43 @@ asyncio.run(main())
 **Durée** : 5 h · **Prérequis** : modules 1 à 6 · **TP associé** : TP 6.
 
 ## 8.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 6 ; savoir écrire une fonction et une classe, lire une assertion, lancer une commande dans un terminal et comprendre ce qu'est un code de sortie. Vous devez avoir déjà exécuté un test ou au moins une vérification manuelle d'une fonction ; aucune expérience de CI n'est nécessaire.
+
+Vocabulaire à fixer avant d'écrire la suite de tests :
+
+- **Test unitaire / intégration / bout en bout (E2E)** : le test unitaire isole une fonction ou un objet sans dépendance réelle ; le test d'intégration fait collaborer plusieurs composants (fichier + validation + agrégation) ; le test E2E traverse la CLI ou l'API complète. Plus le test est large, plus il est réaliste mais lent et fragile ; la pyramide rappelle cet équilibre.
+- **Fixture** : ressource préparée et nettoyée par le framework (`tmp_path`, base de données de test, faux client). Dans pytest, une fixture est une fonction décorée qui produit une valeur (souvent avec `yield`) ; dans `unittest`, `setUp`/`tearDown` jouent un rôle voisin.
+- **Paramétrage** : `@pytest.mark.parametrize` ou `subTest` exécute le même corps de test pour plusieurs entrées et rapporte chaque cas séparément, sans dupliquer le code.
+- **Mock / fake / stub / spy** : un **fake** est une implémentation simplifiée mais fonctionnelle (dépôt en mémoire, fausse horloge) ; un **stub** renvoie des réponses fixes ; un **spy** enregistre les appels ; un **mock** combine réponses et attentes d'interaction. Utilisez un fake pour remplacer une dépendance métier, un mock pour vérifier un effet de bord précis. `create_autospec` vérifie la signature des appels ; un `Mock` nu accepte n'importe quoi et laisse passer des bugs.
+- **Couverture de lignes / branches / mutation** : la couverture de lignes compte les instructions exécutées ; la couverture de branches vérifie les deux issues des conditions ; les tests de mutation modifient volontairement le code pour voir si les tests détectent l'altération. Une couverture de 100 % sans assertions utiles ne prouve rien.
+- **Test fragile (flaky)** : test qui échoue de façon non déterministe à cause de l'horloge, de l'ordre, du réseau, de l'état partagé ou d'un `sleep`. Corrigez la cause (injectez une horloge, un répertoire temporaire, un événement) plutôt que de relancer automatiquement.
+- **Lint / formatage / typage statique** : `ruff check` cherche des problèmes de qualité et de style ; `ruff format` normalise le formatage ; mypy/pyright vérifient les types. Ces contrôles sont rapides et complémentaires des tests.
+- **Pre-commit** : hooks exécutés avant chaque commit (ruff, formatage, détection de secrets). Ils doivent rester rapides ; les tests lents et la CI complète n'y ont pas leur place.
+- **CI / matrice / artefact / cache** : la CI rejoue l'installation, le lint, le typage et les tests dans un environnement neuf. Une matrice teste plusieurs versions de Python ; un artefact est un fichier produit (wheel, rapport JUnit, couverture) conservé après le job ; un cache accélère les téléchargements mais ne doit pas figer un environnement incohérent.
+- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --frozen` (ou `--locked`) refuse un environnement qui ne correspond pas au lock.
+
+**Analogie** : une suite de tests est un **filet de sécurité** avec des mailles de tailles différentes. Les tests unitaires sont les mailles fines autour des règles métier ; les tests d'intégration vérifient les coutures entre pièces ; les E2E vérifient que le produit complet tient debout. La CI est le contrôle technique qui rejoue tous les essais avant de laisser partir la voiture ; un voyant vert ne garantit pas l'absence de défaut non testé.
+
+```text
+                 pyramide de tests (équilibre, pas dogme)
+                     ┌─────────────┐
+                     │    E2E      │  lent, réaliste, peu nombreux
+                   ┌─┴─────────────┴─┐
+                   │   intégration   │  fichiers, CLI, base, contrat
+                 ┌─┴─────────────────┴─┐
+                 │     unitaires       │  rapides, nombreux, ciblés
+                 └─────────────────────┘
+
+développeur ──▶ pre-commit (ruff, format, secrets) ──▶ commit
+                                                         │
+                                                         ▼
+push / PR ──▶ CI : sync --frozen ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
+                                                         │
+                              rapports (couverture, JUnit) + artefact ──▶ revue/publication
+```
 
 Un **test** est une exécution contrôlée du code qui vérifie une attente. Les tests unitaires ciblent une fonction ou un objet isolé, les tests d'intégration vérifient la collaboration de plusieurs composants (fichier + validation + agrégation, par exemple), les tests de bout en bout traversent la CLI ou l'API complète. La pyramide des tests n'est pas une loi : elle rappelle que trop de tests E2E lents et fragiles coûtent cher, tandis que des tests unitaires bien ciblés donnent un retour rapide. Pour un pipeline de données, les tests d'intégration sur des échantillons réalistes sont souvent les plus précieux.
 
@@ -3327,6 +3830,16 @@ jobs:
       - run: uv run pytest --cov=orders --cov-report=term-missing
 ```
 
+**Lecture pas à pas de la configuration et du workflow CI.** Les deux fichiers décrivent le même contrat à deux endroits : les outils et la CI doivent lancer les mêmes commandes.
+
+1. **`[tool.ruff]` et `[tool.ruff.lint]`** : `line-length = 100` et la cible `py310` alignent le formatage et les règles sur la version minimale supportée. `select` active des familles de règles (erreurs, imports, bugs, modernisation, simplifications) ; `ignore = ["E501"]` désactive la règle de longueur de ligne, ce qui est cohérent si le formateur gère déjà les retours à la ligne. Changez une famille consciemment, pas par copier-coller.
+2. **`[tool.mypy]`** : `strict = true` active l'ensemble des vérifications strictes ; commencez sur les modules critiques si le dépôt est legacy. `warn_unused_ignores` signale les `# type: ignore` devenus inutiles.
+3. **`[tool.pytest.ini_options]`** : `testpaths = ["tests"]` limite la découverte, `addopts = "-q --strict-markers"` rend la sortie concise et fait échouer un marqueur inconnu (donc une faute de frappe dans `@pytest.mark.integation`). Le marqueur `integration` est déclaré pour que `-m "not integration"` soit fiable.
+4. **`[tool.coverage.run]` et `report`** : `branch = true` mesure les branches, `source = ["orders"]` limite la mesure au paquet, `show_missing` affiche les lignes non couvertes. Sans `source`, la couverture peut inclure les tests eux-mêmes et gonfler le chiffre.
+5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --frozen --all-groups` recrée l'environnement exact du lock. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
+6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --frozen`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
+7. **À observer côté sécurité** : les actions sont ici référencées par tag (`@v4`, `@v5`), pratique courante mais mutable ; pour un workflow sensible, épinglez par SHA. Les permissions ne sont pas explicites dans cet exemple : ajoutez `permissions: contents: read` au niveau du workflow et vérifiez qu'aucun job n'a besoin de plus.
+
 `uv sync --frozen` installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
 
 La **sécurité de la chaîne CI** compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read`), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (`pip-audit`, `uv x pip-audit` ou l'outil équivalent). Le module 9 approfondit ces aspects.
@@ -3342,6 +3855,12 @@ Les échecs doivent rester visibles : ne relancez pas automatiquement une suite 
 Le temps de CI se décompose en installation, collecte, exécution et publication des rapports. Pour 1 200 tests à 0,4 s, l'exécution série coûte 480 s ; avec quatre workers parfaits, on descend à 120 s, mais l'overhead de démarrage, de collecte et de fixtures partagées porte souvent le gain réel à 2,5–3×, pas 4×. Parallélisez en priorité les tests unitaires sans état partagé (`pytest-xdist -n auto`), isolez les tests d'intégration qui partagent une base ou un port, et évitez que chaque worker recrée une image Docker coûteuse : une fixture de session ou un service éphémère par worker avec un schéma dédié est souvent le bon compromis. Le nombre de workers doit suivre les cœurs disponibles et la mémoire : quatre workers qui chargent chacun un DataFrame de 2 Go tuent la machine plus sûrement qu'ils n'accélèrent la suite.
 
 Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécutez en pré-commit uniquement un sous-ensemble rapide et déterministe ; la CI complète tourne sur chaque pull request, et une suite lourde ou de mutation peut tourner la nuit ou sur la branche principale. Activez la randomisation de l'ordre (`pytest-randomly`) périodiquement pour détecter les dépendances d'ordre cachées, et combinez les rapports de couverture des workers (`coverage combine`) avant d'appliquer le seuil ; sinon chaque worker mesure un fragment et fait échouer un seuil global. Un test instable ne se corrige pas par un `retry` automatique systématique : mesurez sa fréquence, isolez la cause (course, horloge, port, cache) ou retirez-le du chemin bloquant avec un ticket et une date, en gardant une trace visible dans les rapports.
+
+> **Erreur de débutant** : mocker toute la chaîne au point de ne tester que le mock, viser 100 % de couverture avec des assertions faibles, ou « corriger » un test instable en ajoutant `sleep` ou un retry automatique. Préférez des fakes en mémoire, testez les comportements et les cas limites, injectez l'horloge et le système de fichiers (`tmp_path`, `monkeypatch`), et cherchez la cause d'un test flaky (ordre, réseau, état partagé) avant de le relancer.
+
+> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
+
+> **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
 
 ## 8.3 TP 6 — Suite de tests, qualité et CI
 
@@ -3442,6 +3961,16 @@ if __name__ == "__main__":
     print(f"ok={result.wasSuccessful()} tests={result.testsRun} echecs={len(result.failures) + len(result.errors)}")
 ```
 
+**Lecture pas à pas du TP et ce qu'il faut observer** :
+
+- **`OrderLine` et `apply_discount`** : ce sont les objets sous test. `OrderLine.__post_init__` vérifie SKU non vide, quantité positive, prix non négatif ; `apply_discount` vérifie le total non négatif et la borne `0 <= percent <= 100`. Les tests ne répètent pas l'implémentation : ils appellent l'API publique et observent le résultat ou l'exception.
+- **`TestOrderLine`** : `test_total_nominal` vérifie un cas simple (3 × 250 = 750). `test_quantite_negative_refusee` regroupe deux cas (0 et -1) dans un seul test ; si le premier échoue, le second n'est pas exécuté. C'est acceptable pour deux assertions très proches, mais un `subTest` ou un paramétrage produit un rapport par cas et évite de masquer le second lorsque le premier casse. `test_remise_nominale_et_bornes` couvre les valeurs 0 et 100 (cas limites) et utilise `subTest` pour -1 et 101 : le test continue après un échec de sous-cas et signale chaque pourcentage fautif.
+- **`TestFinalizeOrder` et le `Mock`** : le notifier est un effet de bord externe (envoi d'email, webhook). Ici, l'interaction **est** le contrat : on vérifie qu'il est appelé une fois avec les bons arguments, et qu'il ne l'est pas si le total est invalide. C'est un usage légitime du mock. Pour une dépendance plus riche (dépôt, client HTTP), préférez un fake en mémoire ou `create_autospec` pour contrôler la signature ; un `Mock` nu accepterait un nombre d'arguments erroné.
+- **Exécution** : le bloc `if __name__ == "__main__"` charge les deux classes, exécute la suite et imprime `ok=True tests=6 echecs=0`. Dans un projet réel, on lance `python -m unittest` ou `pytest` ; le bloc manuel sert ici à rendre le résultat visible sans installer d'outil.
+- **Limites à couvrir par le travail demandé** : `apply_discount` avec un total négatif, un très grand entier (pas de débordement en Python, mais le comportement de `percent` flottant doit être décidé : type `int` est une annotation, pas un contrôle runtime, donc `10.5` passerait et produirait un résultat inattendu). Ajoutez les tests avant de « corriger » : un test qui échoue d'abord prouve qu'il détecte le comportement.
+- **Test d'intégration** : écrivez un fichier JSONL dans un répertoire temporaire, exécutez la CLI du module 6 (idéalement via `main([...])` ou en sous-processus), vérifiez le code de sortie, le résumé sur stdout et l'absence de pollution sur stderr. Un test unitaire ne prouve pas que le câblage CLI-configuration-validation fonctionne.
+- **Seuil de couverture et CI** : pour 5 personnes, un seuil de 80–90 % sur le domaine et un seuil plus bas sur les adaptateurs est plus utile qu'un 100 % global. Gardez hors de pre-commit les tests d'intégration lents, les tests de mutation, les scans de dépendances lourds et les builds complets ; mettez-les en CI ou en tâche nocturne, avec un budget de durée et un rapport conservé.
+
 **Travail demandé** :
 
 1. Pourquoi les tests `test_quantite_negative_refusee` et `test_remise_nominale_et_bornes` regroupent-ils plusieurs assertions ? Quel est l'intérêt de `subTest` ?
@@ -3482,6 +4011,62 @@ if __name__ == "__main__":
 **Durée** : 4 h 30 · **Prérequis** : modules 1 à 8 · **Atelier associé** : durcir les dépendances et profiler un pipeline.
 
 ## 9.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 8 ; savoir lire du code Python, manipuler des fichiers et des chemins, lancer une commande en sous-processus, lire un fichier JSON/YAML et comprendre ce qu'est une dépendance dans un projet. Aucune expertise en sécurité offensive n'est requise : le module insiste sur les défenses de conception et la mesure.
+
+Vocabulaire à fixer avant de lire les attaques :
+
+- **Frontière de confiance** : endroit où des données venant de l'extérieur entrent dans le système (requête, fichier, import, variable d'environnement, dépendance). Une donnée n'est fiable qu'après validation ou parce qu'elle vient d'une source maîtrisée.
+- **Injection** : une donnée non fiable est interprétée comme du code ou une commande par un interpréteur (SQL, shell, template, expression). La défense est de passer la donnée comme valeur/paramètre, pas de la concaténer dans le code de l'interpréteur.
+- **Path traversal / zip slip** : un chemin fourni par l'utilisateur (`../../etc/passwd`, `../` dans un membre d'archive) sort du répertoire autorisé. On résout le chemin et on vérifie qu'il reste sous la racine, ou on utilise une API de fichier sûre.
+- **Désérialisation dangereuse** : charger un format qui peut reconstruire des objets et exécuter du code (`pickle`, `marshal`, certains YAML/XML). `pickle.loads` sur une source non fiable donne l'exécution de code ; préférez JSON + validation ou un format à schéma.
+- **SSRF** : faire appeler par le serveur une URL interne ou sensible (métadonnées cloud, réseau privé). La validation texte de l'URL ne suffit pas : il faut contrôler la résolution DNS, les redirections, les schémas et idéalement le réseau de sortie.
+- **Secret** : mot de passe, jeton, clé privée, chaîne de connexion. Ne pas le mettre dans le code, les logs, les arguments de commande visibles dans `ps` ou un message d'erreur ; le masquer dans les `repr` (`SecretStr`), limiter les permissions et le faire tourner s'il a fuité.
+- **Supply chain** : ensemble des dépendances directes et transitives, outils de build, actions CI et images. La confiance ne s'arrête pas au paquet direct : un paquet transitif compromis ou un script d'installation peut exécuter du code dans votre build.
+- **Lockfile / hash / provenance** : le lockfile fixe versions et hashes, ce qui garantit la reproductibilité, pas la sécurité du contenu ; la provenance (attestations de build, signatures) indique qui a construit quoi depuis quel commit. Un mainteneur compromis peut signer un artefact malveillant : la provenance est un signal, pas une preuve absolue.
+- **SBOM** : inventaire des composants et de leurs versions, utile pour répondre vite à une alerte de vulnérabilité. À produire en CI et à conserver comme artefact.
+- **Moindre privilège** : accorder au processus et à la CI seulement les droits nécessaires (secrets limités, `permissions: contents: read`, pas d'écriture depuis une PR de fork, utilisateur non root).
+- **Métrique de performance** : latence (p50, p95, p99), débit, mémoire, CPU. La moyenne seule masque les queues. Un benchmark doit être reproductible : mêmes données, même machine, échauffement, répétitions, médiane.
+- **Profilage** : mesurer où passe le temps ou la mémoire (`cProfile` CPU, `tracemalloc` mémoire, `py-spy` en production) avant d'optimiser. `tottime` est le temps propre d'une fonction, `cumtime` inclut les appels qu'elle déclenche.
+- **Complexitéalgorithmique** : coût asymptotique d'une opération (`O(n)` pour une recherche linéaire, `O(1)` en moyenne pour une recherche dans un `set`). Choisir la bonne structure (ensemble, dictionnaire, index, format colonnaire) surpasse presque toujours les micro-optimisations de boucle.
+
+**Analogie** : la défense applicative est un **bâtiment avec plusieurs portes contrôlées**. Chaque porte (SQL, shell, fichier, réseau, désérialisation) a son videur et son protocole ; on ne demande pas au visiteur de promettre qu'il est gentil. La supply chain est la chaîne des fournisseurs : vérifier l'identité et la provenance des colis ne remplace pas le contrôle à la réception, et un fournisseur compromis peut livrer un colis signé. La performance est la **mesure du trajet** avant de construire une autoroute : on mesure où se forment les embouteillages au lieu d'élargir toutes les rues.
+
+```text
+données non fiables (HTTP, fichier, env, message)
+        │
+        ▼
+ ┌──────────────── sécurité à la frontière ────────────────┐
+ │ valider type/taille/schema (Pydantic)                   │
+ │ établir une politique (chemins, hôtes, schémas)         │
+ │ utiliser l'API sûre :                                   │
+ │   SQL paramétré | argv sans shell | safe_load/YAML      │
+ │   JSON/Pydantic au lieu de pickle | resolve + racine    │
+ │   ast.literal_eval au lieu d'eval | URLs/SSRF contrôlées│
+ │ secrets : source maîtrisée, jamais loggés/affichés      │
+ └──────────────────────────┬──────────────────────────────┘
+                            ▼
+                     domaine et transformations
+                            │
+                            ▼
+          sortie encodée / fichiers atomiques / limites de ressources
+```
+
+En parallèle, la **supply chain** suit un autre flux :
+
+```text
+pyproject + lockfile ──▶ index de confiance ──▶ uv sync --frozen
+        │                                            │
+        ▼                                            ▼
+ revue des nouvelles deps                    build isolé (wheel/sdist)
+        │                                            │
+        ▼                                            ▼
+ audit (pip-audit) + SBOM                    provenance/signature + tests
+        │                                            │
+        └──────────────▶ publication / déploiement avec moindre privilège
+```
 
 La **sécurité applicative** commence par une carte des frontières de confiance : ce qui vient de l'utilisateur, du réseau, d'un fichier importé, d'une variable d'environnement ou d'une dépendance n'est pas fiable. Les attaques classiques ciblent ces frontières : injection SQL ou de commande, traversée de répertoire, désérialisation arbitraire (`pickle`), exécution de code (`eval`), SSRF, XXE, redirection ouverte, upload malveillant, déni de service par expression régulière ou boucle non bornée. La défense consiste à **valider à l'entrée**, **encoder à la sortie**, **utiliser des API sûres** et **limiter les privilèges**, pas à filtrer quelques chaînes interdites.
 
@@ -3546,6 +4131,14 @@ with tempfile.TemporaryDirectory() as tmp:
 ```
 
 Deux limites à connaître : la vérification `resolve()` puis ouverture séparée laisse une fenêtre de course (TOCTOU) si un attaquant peut modifier les liens entre les deux ; dans un contexte multi-utilisateur critique, ouvrez avec `os.open` et `O_NOFOLLOW` ou utilisez un répertoire de travail contrôlé. De même, une liste d'arguments protège de l'injection shell mais pas d'une option malveillante si le premier argument est un exécutable choisi par l'utilisateur ou si un argument commence par `-` et est interprété par le programme cible : fixez l'exécutable et utilisez `--` lorsque le programme cible le supporte. Pour les secrets, ne les passez jamais en argument de commande (visibles dans `ps`), préférez un fichier de permissions `600`, une variable d'environnement lue au démarrage ou un descripteur hérité.
+
+**Lecture pas à pas du bloc `ast.literal_eval` et chemins.** Ce script concentre deux réflexes indépendants :
+
+1. `parse_config_literal(raw)` : `ast.literal_eval(raw)` analyse la chaîne comme un littéral Python et accepte uniquement les chaînes, nombres, booléens, `None`, tuples, listes et dictionnaires. Une expression comme `__import__('os').system('id')` ou `open('/etc/passwd')` échoue avec `ValueError` ou `SyntaxError` ; le code convertit l'erreur en `ValueError("expression refusee")` avec `from exc` pour conserver la cause côté logs. **Limite** : `literal_eval` ne protège pas d'une structure gigantesque ou très profonde ; limitez la taille d'entrée avant de l'appeler.
+2. `for payload in (...)`: le script ne teste pas une charge malveillante réelle, il vérifie que deux charges classiques sont refusées. C'est un test de comportement de l'API, pas une preuve d'exhaustivité ; un parseur dédié ou un format strict (JSON + Pydantic) est préférable pour un vrai langage de configuration.
+3. `root = Path(tmp).resolve()` puis `candidate = (root / ".." / "etc" / "passwd").resolve()` : `resolve()` normalise `..` et suit les liens symboliques existants. `candidate != root and root not in candidate.parents` vérifie que le chemin reste sous la racine ; un simple `str(candidate).startswith(str(root))` accepterait `/tmp/data-other` pour racine `/tmp/data`. La condition accepte `root` lui-même, ce qui est un choix ; si vous voulez un fichier strictement enfant, testez `candidate.is_relative_to(root)` et refusez l'égalité.
+4. **Piège TOCTOU** : entre le `resolve()` et l'ouverture réelle, un attaquant pourrait remplacer un composant par un lien symbolique. Dans un contexte sensible, ouvrez avec `os.open` et `O_NOFOLLOW` ou travaillez dans un répertoire contrôlé. La validation de chemin côté application ne remplace pas les permissions du système de fichiers.
+5. **Pour les archives** : la même logique s'applique à chaque membre d'un ZIP/TAR ; vérifiez que le membre résolu reste sous la racine de destination et limitez le nombre de fichiers et la taille décompressée pour éviter une bombe zip.
 
 ### 9.1.2 Ce que `pickle` exécute réellement : démonstration sans charge malveillante
 
@@ -3650,7 +4243,21 @@ list_ms, set_ms = lookup_time(values, targets)
 print(f"list_ms={list_ms:.1f} set_ms={set_ms:.1f} set_gagne={set_ms < list_ms}")
 ```
 
+**Lecture pas à pas du bloc performance.** `lookup_time` compare deux recherches dans une collection de 10 000 entiers, pour 2 000 cibles :
+
+1. `found_list = sum(1 for target in targets if target in values)` : pour chaque cible, `target in values` parcourt la liste jusqu'à trouver la valeur, soit environ 10 000 comparaisons au pire par cible. `2 000 × 10 000` donne environ 20 millions de comparaisons Python, mesurées typiquement en dizaines de millisecondes.
+2. `value_set = set(values)` : la construction du set paie un coût unique, puis chaque recherche `target in value_set` est en moyenne `O(1)` grâce à la table de hachage. Ici, les cibles incluent tout l'intervalle, donc le set est construit avant la seconde mesure et son coût n'est pas dans `set_ms` ; en production, incluez le coût de construction si vous ne réutilisez pas le set.
+3. `assert found_list == found_set` vérifie que les deux méthodes donnent le même résultat métier ; c'est une assertion de correction, pas de performance. Un benchmark qui compare deux fonctions sans vérifier l'égalité des sorties peut « optimiser » en changeant le comportement.
+4. `print(f"... set_gagne={set_ms < list_ms}")` : sur cette machine, le set gagne presque toujours, mais une seule mesure peut être bruitée. Répétez plusieurs fois, prenez la médiane et méfiez-vous du cache CPU, des autres processus et du ramasse-miettes. Pour un vrai micro-benchmark, `timeit` gère l'échauffement et les répétitions.
+5. **Mémoire** : un set consomme plus de mémoire qu'une liste (table de hachage avec surallocation). Le gain de temps n'est pas gratuit ; choisissez selon la taille des données et le besoin de conserver l'ordre. Pour des entiers en très grand nombre, un `array('q')` ou NumPy utilise environ 8 octets par élément au lieu de plusieurs dizaines pour un objet `int` Python.
+
 Cette estimation se fait avant d'écrire le code, mais elle ne remplace pas la mesure : les constantes cachées (coût d'une compréhension, allocations, conversions de types, cache CPU) peuvent déplacer le seuil. Pour la mémoire, distinguez les structures de taille fixe, les conteneurs Python qui surallouent, et les données temporaires créées par les copies ou les conversions. Un générateur qui produit les éléments un par un a une empreinte `O(1)` en taille de lot, mais il ne peut être consommé qu'une fois et rend certains diagnostics plus difficiles ; une liste de 10 millions d'entiers Python occupe plusieurs centaines de mégaoctets alors qu'un tableau `array('q')` ou NumPy occupe environ 80 Mo. Utilisez `tracemalloc` avant/après pour attribuer les allocations, et `cProfile`/`pstats` pour distinguer le temps passé dans votre fonction (`tottime`) du temps des appels qu'elle déclenche (`cumtime`).
+
+> **Erreur de débutant** : concaténer une entrée dans une requête SQL ou une commande shell, appeler `eval` ou `pickle.loads` sur une source non maîtrisée, valider une URL SSRF uniquement par son texte, ou lancer `subprocess` avec `shell=True` alors qu'un argv suffit. Passez les valeurs en paramètres, utilisez `ast.literal_eval`/JSON + validation, contrôlez la résolution DNS et les redirections, et ne désactivez jamais les protections pour « faire passer un test ».
+
+> **En production / DevOps** : appliquez le moindre privilège aux jobs CI (permissions minimales, actions épinglées par SHA, pas de secrets sur les PR de fork), verrouillez les dépendances avec hashes, lancez `pip-audit` et générez un SBOM conservé avec l'artefact. Côté performance, profilez (`cProfile`, `tracemalloc`, `py-spy`) avant d'optimiser, regardez p95/p99 et la mémoire sous charge, et privilégiez d'abord l'algorithme, l'index ou le format de stockage plutôt que la micro-optimisation.
+
+> **À savoir expliquer** : pourquoi filtrer quelques chaînes interdites ne suffit pas face à une injection, pourquoi un lockfile et une signature ne garantissent pas que le code est sûr, pourquoi la provenance est un signal et pas une preuve absolue, et pourquoi la latence p99 et le coût algorithmique priment sur la moyenne d'un microbenchmark.
 
 ## 9.4 Atelier — Durcir les entrées et profiler un pipeline
 
@@ -3733,6 +4340,14 @@ print(f"mesure_ms={elapsed_ms:.2f}")
 print(f"profile_ok={profile_ok}")
 ```
 
+**Lecture pas à pas de l'atelier et ce qu'il faut observer** :
+
+- **`safe_join(base, user_path)`** : `root = base.resolve()` normalise la racine ; `candidate = (root / user_path).resolve()` combine puis normalise. Pour `../secret.txt`, le résultat sort de `root` ; pour `/etc/passwd`, `Path` remplace la base par le chemin absolu, puis la vérification le refuse aussi. Le test compare `candidate != root and root not in candidate.parents` : un chemin strictement sous la racine a `root` dans ses parents. **À observer** : si `root` est elle-même un lien symbolique, `resolve()` la transforme en chemin réel ; c'est généralement souhaitable, mais vérifiez que la racine attendue est bien celle-là. Rappelez-vous la fenêtre TOCTOU : la vérification protège contre une entrée naïve, pas contre un attaquant qui modifie le système de fichiers entre le test et l'ouverture.
+- **`subprocess.run([...])`** : la liste d'arguments transmet `sys.executable`, `-c` et le petit programme tels quels, sans shell intermédiaire ; `shell=False` est la valeur par défaut. `capture_output=True`, `text=True`, `timeout=2`, `check=False` rendent le comportement explicite : on récupère stdout/stderr et le code de retour, on borne la durée, et on décide de ne pas lever sur code non nul. Si vous passiez `shell=True` avec une chaîne contenant une entrée utilisateur, un point-virgule ou `$(...)` serait interprété par le shell. Même avec une liste, ne laissez pas l'utilisateur choisir l'exécutable ni ajouter des options dangereuses : fixez le programme et utilisez `--` si le programme cible le supporte.
+- **`Secret`** : la classe stocke la valeur dans `_value`, l'expose uniquement via `reveal()` et masque `repr`. Le script vérifie que la valeur n'apparaît pas dans `repr(token)`. **Limite** : `_value` reste accessible en Python, et `str(token)` utilise `__repr__` seulement si vous ne définissez pas `__str__` ; un `vars(token)` ou une sérialisation naïve peut exposer le champ. Pour un secret réel, utilisez `SecretStr`, ne loggez jamais l'objet, et ne le passez pas en argument de commande (visible dans `ps`).
+- **`aggregate(rows)`** : parcourt les lignes, additionne par région et retourne un dictionnaire. La mesure `perf_counter` autour de l'appel donne un ordre de grandeur ; `cProfile.Profile().runcall(aggregate, rows)` collecte les statistiques par fonction. `profile_ok` vérifie seulement que le profileur a enregistré des événements, pas que le résultat est correct : la ligne `egal_naif_optimise` compare l'agrégat à une somme naïve par région. En production, vérifiez toujours la correction avant de comparer les temps.
+- **`cProfile` et le reste** : `profile.getstats()` donne des entrées avec `tottime` (temps propre) et `cumtime` (temps cumulé). Pour afficher un rapport lisible, utilisez `pstats.Stats(profile).sort_stats("cumtime").print_stats(10)`. Le profilage ralentit le code ; optimisez ensuite et mesurez à nouveau sans profileur, avec plusieurs répétitions. Le travail demandé 4 (générateur/lots, `tracemalloc`) et 5 (optimisation mesurée) doivent être évalués sur la mémoire et le temps, pas sur une impression.
+
 **Travail demandé** :
 
 1. Pourquoi `safe_join` refuse-t-il à la fois `../secret.txt` et `/etc/passwd` ? Que se passe-t-il si `root` est un lien symbolique ?
@@ -3774,6 +4389,46 @@ print(f"profile_ok={profile_ok}")
 **Durée** : 5 h · **Prérequis** : modules 1 à 9 · **Atelier final** : revue complète et plan de mise en production.
 
 ## 10.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : avoir suivi les modules 1 à 9 ou savoir déjà écrire un pipeline Python validé, testé et packagé. Ce module n'introduit presque pas de nouvelle syntaxe : il relie les briques et demande de raisonner en risques, en exploitation et en maintenance.
+
+Vocabulaire à fixer pour un projet réel :
+
+- **Legacy / test de caractérisation** : le legacy est du code qui fonctionne et dont on dépend, avec des comportements implicites peu documentés. Un test de caractérisation fige le comportement **actuel** (même imparfait) sur des échantillons réalistes avant de refactorer, au lieu de tester le comportement idéal.
+- **Golden files / comparaison ancien-nouveau** : fichiers de référence produits par l'ancien système, comparés aux sorties du nouveau après normalisation (tri, fuseau UTC, arrondis, champs volatils exclus). Une différence acceptée est documentée, pas absorbée par une tolérance globale.
+- **Étrangleur / branche par abstraction / double écriture** : l'étrangleur expose une façade et migre progressivement les cas d'usage ; la branche par abstraction introduit une interface avec deux implémentations et un drapeau de choix ; la double écriture écrit dans les deux systèmes et compare la lecture avant de basculer. Toutes exigent un retour arrière testé.
+- **Canari / palier / échantillon** : déployer une fraction du trafic ou des lots sur la nouvelle version, observer erreurs, latence, rejets et fraîcheur avant d'augmenter. Un pourcentage seul ne dit rien sans taille d'échantillon : 1 % de 10 000 commandes = 100 observations, insuffisant pour détecter une divergence rare.
+- **Règle de trois / intervalle de confiance** : avec zéro événement observé sur `n`, la borne supérieure approximative à 95 % est `3/n` ; pour une proportion `p` et une marge `e`, il faut environ `z²p(1-p)/e²` observations. Ces calculs supposent des observations indépendantes et représentatives.
+- **Build once, deploy many / promotion d'artefact** : la wheel ou l'image est construite une fois en CI, testée, puis promue telle quelle entre environnements ; les environnements ne diffèrent que par la configuration injectée. Reconstruire un artefact différent par environnement rend le déploiement non reproductible.
+- **SLO / SLI / budget d'erreur** : un SLI est un indicateur mesuré (taux de succès, latence p95, fraîcheur) ; un SLO est l'objectif sur une fenêtre (« 99 % des lots en moins de 15 min sur 30 jours ») ; le budget d'erreur est la part d'échec autorisée (1 % de 30 jours = 432 minutes). Il sert à arbitrer entre vitesse de changement et fiabilité.
+- **Expand / contract** : pour un changement de schéma sans interruption, ajouter le nouveau champ, écrire les deux formats, migrer les données par lots, basculer la lecture, puis supprimer l'ancien dans une version ultérieure. Ne jamais supprimer ou rendre obligatoire avant que toutes les instances de l'ancienne version aient disparu.
+- **Healthcheck / readiness / graceful shutdown** : `/healthz` indique que le processus répond ; `/readyz` indique qu'il peut recevoir du trafic. Sur `SIGTERM`, le service cesse d'accepter de nouvelles requêtes, termine les opérations en cours jusqu'à une échéance, nettoie et sort ; sans gestionnaire, Python meurt immédiatement.
+- **Runbook / observabilité / alerte symptôme** : le runbook décrit les premiers diagnostics et la décision de rollback ; l'observabilité fournit logs corrélés, métriques et traces. Alertez sur ce que ressent l'utilisateur (erreurs, latence p95, fraîcheur) plutôt que sur chaque cause interne.
+- **ADR / dette technique** : un ADR court (contexte, décision, alternatives, conséquences) conserve la mémoire d'une décision structurante ; la dette est un choix économique nommé, priorisé et remboursé quand il augmente le risque ou ralentit l'équipe.
+
+**Analogie** : migrer un système en exploitation ressemble à **remplacer les rails d'une voie ferrée pendant que les trains circulent**. On construit une voie parallèle, on fait rouler quelques trains dessus, on compare les horaires et la sécurité, on bascule progressivement, et on garde toujours la possibilité de remettre les trains sur l'ancienne voie. On ne coupe pas la voie un vendredi soir en espérant que tout ira bien.
+
+```text
+              migration progressive (étrangleur)
+   requêtes ──▶ façade / routeur ──┬──▶ ancien système (majorité du trafic)
+                                    │
+                                    └──▶ nouveau système (canari 1 % → 10 % → 100 %)
+                                              │
+                                              ▼
+                                  comparaison normalisée (golden/diff)
+                                              │
+                                   écarts connus ? → décision / rollback
+
+cycle de vie d'un processus :
+  démarrage → config validée → dépendances prêtes → readyz=true → trafic
+      │                                                     │
+      └─ config invalide : échec immédiat                   │ SIGTERM
+                                                            ▼
+                                  readyz=false → arrêt des entrées → fin des tâches
+                                  → nettoyage → sortie (code 0) ; sinon SIGKILL après grâce
+```
 
 Un **projet réel** n'est pas seulement du code qui passe les tests : c'est un ensemble de décisions, de documents, de contrats et d'opérations qui produisent de la valeur pendant des années. Un pipeline de données doit être compréhensible par un nouvel arrivant, reproductible sur un poste et en CI, observable en production, sécurisé par défaut et réversible en cas de problème. La qualité se voit moins dans l'élégance d'un fichier que dans la capacité de l'équipe à modifier le système sans peur.
 
@@ -3832,6 +4487,14 @@ print(f"premier_ecart={diffs[0]}")
 ```
 
 Pour une migration progressive, faites tourner les deux systèmes en **double lecture** sur un échantillon (par exemple 1 % du trafic), journalisez le taux de divergence et les catégories d'écart, puis augmentez progressivement. Un taux de divergence de 0,1 % sur 100 000 commandes = 100 cas à inspecter, ce qui est gérable ; 5 % signale une différence de spécification à résoudre avant toute bascule. Ne comparez pas des systèmes qui ne voient pas le même lot au même moment : un décalage de fuseau ou de lot peut créer des faux positifs et masquer de vrais bugs. Si vous corrigez un bug historique, décidez explicitement si le nouveau système doit reproduire l'ancien comportement (compatibilité) ou s'en écarter (correction) et testez les deux catégories.
+
+**Lecture pas à pas du comparateur.** `compare(legacy, new, tolerance_cents=0)` :
+
+1. `keys = sorted(set(legacy) | set(new))` : l'union des clés garantit que les commandes présentes d'un seul côté sont vues, pas seulement les clés communes. Le tri rend l'ordre du rapport déterministe. `legacy` et `new` sont supposés contenir des totaux **uniques par clé** ; si ce n'est pas garanti, le dictionnaire ou la construction en amont doit refuser les doublons, sinon une clé dupliquée écrase silencieusement l'autre.
+2. `old = legacy.get(key, 0)`, `cur = new.get(key, 0)` : une clé absente est traitée comme un total de zéro. Cela convient pour une comparaison de totaux, mais masque la différence entre « commande absente » et « commande à 0 ». Pour un vrai comparateur, rapportez séparément les clés manquantes et les montants divergents.
+3. `if abs(old - cur) > tolerance_cents:` : la tolérance est un entier en centimes. Avec `tolerance_cents=0`, toute différence non nulle est signalée ; avec 500, l'écart de `o4` (500) est masqué. C'est exactement la démonstration : une tolérance globale peut cacher un bug ou une ligne orpheline. Utilisez une tolérance seulement pour un type de différence justifié (arrondi de change, par exemple) et préférez une comparaison exacte pour les volumes et les clés.
+4. `Diff(order_id, legacy_cents, new_cents)` : la dataclass gelée rend le rapport lisible et testable. En production, ajoutez un champ `kind` (`missing`, `value`, `duplicate`) et un seuil d'échec : le comparateur doit échouer si les écarts **non connus** dépassent zéro, pas seulement afficher un nombre.
+5. **Normalisation avant comparaison** : triez par clé métier, convertissez les dates en UTC, arrondissez à l'unité du contrat, excluez les identifiants générés et les horodatages d'exécution. Testez le comparateur avec une différence de fuseau ou d'ordre de lignes pour vérifier qu'elle ne produit pas de faux positif.
 
 ### 10.1.2 Dimensionner un canari par le risque, pas par le pourcentage
 
@@ -3943,6 +4606,14 @@ with subprocess.Popen(
     print(f"ready={ready!r} arret={rest.strip()!r} code={proc.returncode} stderr={err!r}")
 ```
 
+**Lecture pas à pas du cycle de vie et des signaux.** Le script lance un processus enfant et lui envoie `SIGTERM` :
+
+1. `child_code` définit une variable globale `stop = False` et un gestionnaire `handle(signum, frame)` qui la passe à `True`. Il installe `signal.signal(signal.SIGTERM, handle)`, imprime `ready`, puis boucle tant que `stop` est faux. Chaque `0.01 s` de sommeil rend la main au système : c'est ce qui permet au signal d'être délivré et au gestionnaire de s'exécuter.
+2. Le parent lance `subprocess.Popen([sys.executable, "-c", child_code], ...)`, lit la ligne `ready` sur stdout (preuve que le gestionnaire est installé et le processus prêt), puis appelle `proc.terminate()`, qui envoie `SIGTERM`. Il attend `communicate(timeout=5)` pour récupérer la fin de stdout/stderr et le code de retour.
+3. **Sans gestionnaire**, le processus serait tué immédiatement par le signal : code de retour `-15` (ou `143` côté shell), `arret_propre` jamais imprimé. **Avec** le gestionnaire, la boucle s'arrête, le processus imprime `arret_propre` et sort avec `code=0`. C'est la différence entre un arrêt brutal et un arrêt propre.
+4. **Limites du modèle** : le `time.sleep(0.01)` borne le délai de réaction ; un calcul long sans point de contrôle retarderait l'arrêt. Un processus bloqué dans un appel non interruptible ne peut pas s'arrêter proprement : imposez des timeouts en aval et un délai maximal. Dans un conteneur, utilisez la forme `exec` pour que votre processus soit PID 1 et reçoive `SIGTERM` ; un shell intermédiaire peut l'absorber et provoquer un `SIGKILL` après le délai de grâce.
+5. **En asyncio** : un gestionnaire de signal classique ne doit pas appeler directement des méthodes non thread-safe de la boucle ; préférez `loop.add_signal_handler(signal.SIGTERM, event.set)` et faites réagir les tâches via l'événement. Un job idempotent doit enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt.
+
 Le parent observe `code=0` parce que l'enfant a traité `SIGTERM` et terminé sa boucle ; sans gestionnaire, le même `terminate()` donnerait le code `-15` (`128+15` côté shell) et `arret_propre` ne serait jamais écrit. Les jobs idempotents doivent en outre enregistrer un curseur ou un manifeste pour reprendre sans doublon après un arrêt, et les files doivent être vidées ou acquittées selon le contrat de livraison.
 
 ## 10.3 Revue de code et gestion de la dette
@@ -3959,6 +4630,12 @@ Une checklist de revue utile :
 8. **Exploitabilité** : logs, métriques, configuration, migration, rollback, documentation.
 
 Une revue efficace pose des questions plutôt que d'imposer un style ; elle sépare les remarques bloquantes (`must`) des suggestions (`nit`). Pour les décisions structurantes, un **ADR** (Architecture Decision Record) court (contexte, décision, alternatives, conséquences) évite de rediscuter les mêmes choix tous les six mois. Pour la dette, tenez un registre avec impact, coût de remboursement et échéance indicative ; intégrez une part de remboursement dans chaque itération plutôt que d'attendre un « sprint dette » hypothétique.
+
+> **Erreur de débutant** : réécrire le legacy d'un coup sans tests de caractérisation, reconstruire un artefact différent par environnement, supprimer un ancien champ de schéma avant que tous les clients aient migré, ou ignorer `SIGTERM` en espérant que Kubernetes attende. Figez le comportement actuel, migrez par paliers avec un retour arrière testé, promouvez le même artefact et appliquez `expand/contract` pour les schémas.
+
+> **En production / DevOps** : déployez par canari en dimensionnant l'échantillon (un pourcentage seul ne dit rien), exposez `/healthz` et `/readyz`, cessez d'accepter du trafic sur `SIGTERM`, drainez dans le délai de grâce puis quittez proprement. Définissez SLI/SLO et budget d'erreur, alertez sur les symptômes utilisateur, gardez un runbook et des ADR, et vérifiez que le rollback restaure à la fois le code, la configuration et les données.
+
+> **À savoir expliquer** : pourquoi un test de caractérisation capture le comportement actuel et non le comportement idéal, pourquoi un canari de 1 % peut être statistiquement insuffisant, pourquoi il faut construire une fois et promouvoir l'artefact, pourquoi `readyz` précède l'entrée du trafic, et comment le budget d'erreur arbitre entre vitesse de changement et fiabilité.
 
 ## 10.4 Atelier final — Pipeline de bout en bout et revue
 
@@ -4056,6 +4733,16 @@ with tempfile.TemporaryDirectory() as tmp:
     print(json.dumps(first, ensure_ascii=False, sort_keys=True))
     print(f"idempotent={first == second}")
 ```
+
+**Lecture pas à pas de l'atelier final et ce qu'il faut observer** :
+
+- **Frontière de validation** : `OrderEvent` accepte exactement les champs déclarés (`extra="forbid"`), vérifie les chaînes non vides, la région, la devise et un montant strictement positif. La ligne `e4` avec `amount_cents = -10` est rejetée sans arrêter le lot ; le rejet conserve le numéro de ligne et le premier champ fautif. Pour un rapport complet, parcourez toutes les erreurs de `ValidationError` comme dans le module 4, et ne recopiez pas la valeur brute dans un log public.
+- **Conversion vers le domaine** : `to_domain(event)` transforme la devise en euros avec `round(...)`. C'est à ce point que vous devez décider de la règle d'arrondi et de l'unité. `round(9900 * 0.92) = 9108`, `round(4500 * 0.92) = 4140`, total `15828` centimes, cohérent avec le résultat attendu. Pour un système financier, remplacez le flottant par un calcul entier ou `Decimal` et testez les demi-centimes.
+- **Domaine et agrégation** : les événements valides deviennent des `Order` immuables (dataclass gelée avec slots), puis un DataFrame par `asdict`. L'écriture se fait dans `parquet_path.with_suffix(".tmp.parquet")` puis `tmp_path.replace(parquet_path)` : ce renommage est atomique sur le même système de fichiers. Le script relit ensuite le Parquet et compare le nombre de lignes au nombre d'objets valides. **Piège** : le fichier temporaire n'est pas supprimé si `to_parquet` ou `replace` échoue ; ajoutez un `try/finally` pour le nettoyer.
+- **Idempotence** : `process` est appelée deux fois sur le même fichier et le script compare les deux résumés. Le résultat est identique parce que la sortie ne contient ni horodatage ni identifiant aléatoire et que le même fichier est réécrit avec le même contenu. Attention : écraser le même Parquet n'est pas la même chose qu'ajouter un lot ; pour un vrai pipeline incrémental, partitionnez par date/batch et publiez un manifeste, sinon une relance peut doubler les lignes.
+- **Rejets et seuil** : le script retourne `rejets_detail` et n'échoue que si aucune ligne n'est valide. Le travail demandé 3 ajoute un seuil de rejet configurable ; placez-le dans un objet de configuration validé et faites-le échouer **avant** de publier le Parquet, avec un message qui donne le taux observé et le seuil. Stockez les rejets dans un fichier séparé avec un identifiant de run pour l'audit.
+- **Revue du script** : trois risques typiques sont le fichier temporaire non nettoyé en cas d'erreur, l'absence de contrôle d'unicité sur `event_id`/`order_id` et l'exposition éventuelle de données sensibles dans `rejets_detail`. Deux améliorations de structure : séparer lecture/validation, transformation/écriture et contrôle dans des fonctions ou classes distinctes, et charger les taux/limites depuis une configuration plutôt que des constantes globales. Un test manquant : un lot avec un doublon d'`event_id` et un autre avec deux événements du même `order_id`, pour vérifier la règle de priorité et l'idempotence.
+- **README et runbook** : la commande d'installation doit être reproductible (`uv sync --frozen`), la commande de lancement doit donner le format d'entrée/sortie, les variables d'environnement doivent être documentées avec leurs valeurs par défaut et leurs secrets jamais affichés. Trois métriques à surveiller : nombre de lignes valides/rejetées (taux de rejet), fraîcheur du dernier lot et durée du traitement ou latence ; ajoutez éventuellement le débit et l'usage mémoire.
 
 **Travail demandé** :
 

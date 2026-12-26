@@ -499,6 +499,107 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 7, bases sécurité Linux · <strong>Atelier associé</strong> : durcissement.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèle de menace</td>
+<td>Inventaire des actifs, attaquants, accès et scénarios redoutés</td>
+<td>Sans lui, on durcit au hasard et on oublie l'insider ou la baie</td>
+</tr>
+<tr>
+<td>Actif / surface d'attaque</td>
+<td>Ce qu'on protège / tous les points d'entrée exploitables</td>
+<td>Un port de management oublié annule le durcissement du chemin critique</td>
+</tr>
+<tr>
+<td>Frontière de confiance</td>
+<td>Séparation entre zones de niveaux de sécurité différents</td>
+<td>Détermine où authentifier, journaliser et filtrer</td>
+</tr>
+<tr>
+<td>Moindre privilège</td>
+<td>Chaque processus n'a que les droits strictement nécessaires</td>
+<td>Un service compromis ne doit pas devenir root sur tout l'hôte</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>Droits Linux granulaires (au lieu d'être root)</td>
+<td>Permet d'ouvrir un port ou une NIC sans donner tous les pouvoirs</td>
+</tr>
+<tr>
+<td>seccomp</td>
+<td>Filtre des appels système autorisés</td>
+<td>Réduit la surface d'exploitation du kernel par l'application</td>
+</tr>
+<tr>
+<td>AppArmor / SELinux</td>
+<td>Contrôle d'accès obligatoire par profil</td>
+<td>Limite ce qu'un processus peut lire/écrire même s'il est compromis</td>
+</tr>
+<tr>
+<td>Namespaces / cgroups</td>
+<td>Isolation des vues système (réseau, PID) / limites CPU et mémoire</td>
+<td>Sépare les environnements et empêche un processus d'écraser le chemin critique</td>
+</tr>
+<tr>
+<td>IOMMU / VFIO</td>
+<td>Traduction DMA et accès utilisateur contrôlé au périphérique</td>
+<td>Indispensable quand une application pilote la NIC en espace utilisateur</td>
+</tr>
+<tr>
+<td>mTLS</td>
+<td>TLS où client et serveur présentent chacun un certificat</td>
+<td>Authentifie les sessions de trading et empêche l'usurpation d'un pair</td>
+</tr>
+<tr>
+<td>Coffre / rotation</td>
+<td>Stockage chiffré des secrets / changement périodique des clés</td>
+<td>Un secret en variable d'environnement ou dans une image est un incident</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Arrêt contrôlé et indépendant des ordres</td>
+<td>Limite la perte quand l'application ou le risque dysfonctionne</td>
+</tr>
+<tr>
+<td>SBOM / provenance</td>
+<td>Inventaire des composants et preuve de leur origine</td>
+<td>Un pilote, une dépendance ou une image non tracée est une zone d'ombre</td>
+</tr>
+<tr>
+<td>Fail-closed</td>
+<td>En cas de doute, refuser l'opération plutôt que l'autoriser</td>
+<td>Pour les ordres, le mode par défaut d'un contrôle de risque est le refus</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-zones-actifs-et-controles">Schéma : zones, actifs et contrôles</h3>
+<pre><code class="language-text">Internet / exchange
+   |  mTLS, filtres, rate limit
+   v
+zone DMZ (passerelles, market data)  --[firewall/VLAN]--&gt;  zone exécution (coeur critique)
+                                                             |- NIC/VF + IOMMU
+                                                             |- app non-root + seccomp + LSM
+                                                             |- risk gateway + kill switch
+                                                             +- journaux signés/chiffrés
+zone management (accès restreint, bastion, coffre de secrets)
+   ^
+   |  aucun accès direct depuis la zone exécution ; flux contrôlés et journalisés
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — La sécurité d'une salle de marché se prouve par le contrôle des accès physiques, la séparation des réseaux, des identités par session et des secrets tournants dans un coffre. Les journaux d'audit sont horodatés, intégrés en clair dans une source de temps commune et protégés contre la modification. Le kill switch et la procédure d'arrêt doivent fonctionner même si l'application principale ou le plan de management est indisponible.</p>
+<p><strong>Erreur de débutant</strong> — Lancer l'application en root avec accès à la NIC « parce que DPDK l'exige », stocker les mots de passe FIX en variable d'environnement, ou désactiver le pare-feu et l'IOMMU pour gagner quelques microsecondes sans compensation. Un bypass qui contourne les contrôles est une régression de sécurité, pas une optimisation.</p>
+<p><strong>À savoir expliquer</strong> — Comment construire un modèle de menace pour un flux tick-to-trade, pourquoi le moindre privilège et l'IOMMU restent nécessaires avec le bypass, comment mTLS et la rotation protègent les sessions, et pourquoi le kill switch doit être indépendant. Expliquez aussi quelles traces conserver pour enquêter après un incident sans exposer les secrets.</p>
+</blockquote>
 <p>La sécurité d'un système de trading ne se résume pas à un firewall. Le modèle de menace inclut l'accès physique à la baie, le vol de credentials, l'altération du code, l'injection d'ordres, la fuite de market data, le déni de service, l'erreur de configuration et l'insider. Chaque actif a une valeur et chaque chemin a un coût. L'objectif est de réduire le risque <strong>sans créer un chemin critique plus lent ou plus fragile</strong>.</p>
 <p>L'<strong>isolation</strong> repose sur plusieurs couches : machines ou VMs dédiées, namespaces réseau, utilisateurs non privilégiés, capabilities minimales, seccomp/AppArmor/SELinux, IOMMU pour le VFIO, réseaux et VLAN dédiés, ACL, mTLS. Le kernel bypass ne doit pas contourner ces contrôles : une application DPDK qui accède à la NIC en root et ignore le firewall est un risque majeur. Documentez les exceptions et compensez par une isolation réseau et un contrôle d'accès strict.</p>
 <p>Les <strong>sessions</strong> FIX/TCP doivent être authentifiées, chiffrées si le réseau n'est pas physiquement dédié, et protégées contre le rejeu. Utilisez des identifiants par session, des secrets stockés dans un coffre (Vault, KMS, secret manager), une rotation, et des journaux d'audit. Ne mettez jamais de credentials dans un dépôt, une image ou une variable d'environnement lisible par tous. Les logs peuvent contenir des ordres et des données sensibles : chiffrez, contrôlez l'accès, fixez la rétention.</p>
@@ -930,6 +1031,68 @@ reduction_pct=71.7 constats_haut=4
 <p>Le chiffre <code>residuel_estime=27.7</code> n'est pas une mesure de sécurité : il sert à comparer des scénarios et à justifier l'ordre des travaux. Un constat « haute » ne doit pas être accepté sans compensation documentée et date de réexamen. Le kill switch, en particulier, doit être testé avec des ordres simulés, des limites bloquantes et une observation du délai entre déclenchement, arrêt effectif et confirmation ; un kill switch qui dépend de la même application défaillante n'en est pas un.</p>
 <h3 id="verification-apres-durcissement">Vérification après durcissement</h3>
 <p>Après chaque vague, rejouez le TP de latence et le test de charge : vérifiez que le p99 n'a pas dérivé, que les drops sont restés nuls, que le timestamping fonctionne, que les sessions se rétablissent et que les journaux arrivent. Contrôlez aussi que les contrôles sont réellement actifs : <code>getpcaps</code> sur le processus, <code>systemd-analyze security</code>, lecture des politiques seccomp/AppArmor, <code>ls</code> des secrets absents de l'environnement (<code>/proc/&lt;pid&gt;/environ</code>), test de connexion interdite entre zones, vérification de l'IOMMU et des groupes VFIO. Conservez les preuves avec la version du binaire et de la configuration.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-8">Lecture pas à pas de l'atelier 8</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identité et privilèges</td>
+<td>Utilisateur du service, capabilities, accès root</td>
+<td>Constat si root ou capabilities excessives</td>
+<td>Un service « non-root » qui peut <code>sudo</code> ou ouvrir <code>/dev/mem</code> reste privilégié</td>
+</tr>
+<tr>
+<td>Isolation kernel</td>
+<td>Namespaces, seccomp, LSM, cgroups</td>
+<td>Profils actifs et limites cohérentes</td>
+<td>Vérifier la configuration déclarée sans vérifier le processus réellement lancé</td>
+</tr>
+<tr>
+<td>IOMMU / VFIO</td>
+<td>Groupes IOMMU, accès périphérique, DMA</td>
+<td>IOMMU actif et liaison correcte</td>
+<td>Désactiver IOMMU pour gagner quelques µs sans mesure ni compensation</td>
+</tr>
+<tr>
+<td>Réseau et frontières</td>
+<td>VLAN, ACL, ports de management, plan séparé</td>
+<td>Aucun management exposé sur le réseau critique</td>
+<td>Un firewall sur le management ne protège pas le bypass s'il contourne la pile kernel</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Emplacement, chiffrement, rotation, accès</td>
+<td>Secrets dans un coffre, durée de vie bornée</td>
+<td>Secrets dans l'image, le dépôt, l'environnement lisible ou les logs</td>
+</tr>
+<tr>
+<td>Sessions et journaux</td>
+<td>mTLS, identité par session, audit, rétention</td>
+<td>Traçabilité et accès restreint</td>
+<td>Journaliser la charge utile des ordres sans chiffrement</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Indépendance, test réel, procédure</td>
+<td>Arrêt contrôlé même si l'app principale est HS</td>
+<td>Kill switch qui dépend du même processus ou des mêmes credentials</td>
+</tr>
+<tr>
+<td>Script d'audit</td>
+<td>Agrège et trie les constats</td>
+<td><code>sept constats</code>, dont root, IOMMU, secrets et kill switch en haute</td>
+<td>Le script est un point de départ, pas une certification</td>
+</tr>
+</tbody>
+</table></div>
+<p>Après l'atelier, transformez chaque constat en action : responsable, échéance, test de vérification et impact sur le budget de latence. Un durcissement qui ajoute un saut doit être mesuré ; un contrôle qui ne peut pas être testé en panne ne peut pas être considéré comme acquis.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Application qui ne démarre plus après durcissement</strong> : vérifiez les capabilities, les chemins autorisés par seccomp/AppArmor et les accès réseau.</li>

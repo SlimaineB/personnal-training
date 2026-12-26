@@ -368,6 +368,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
 </ul>
 </li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="lire-du-code-c-c-m-thode-et-syntaxe.html#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -571,6 +587,7 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 8 à 12 h · <strong>Prérequis</strong> : modules 1 à 9 et TP 1 à 6.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<p><strong>Prérequis et vocabulaire.</strong> Ce projet intégrateur suppose les modules 1 à 9 et les TP 1 à 6 : vous devez savoir créer une cible CMake, écrire un parseur sans allocation, concevoir une file SPSC, mesurer des percentiles et rédiger un runbook. Vocabulaire de pilotage : <em>périmètre</em> (ce qui est inclus et exclu), <em>invariant</em> (propriété vraie à chaque instant, par exemple bid &lt; ask ou position dans les limites), <em>ADR</em> (<em>Architecture Decision Record</em>, courte note qui explique une décision et ses alternatives), <em>budget de latence</em> (répartition du temps total par étage), <em>snapshot</em> et <em>rejeu</em>, <em>paper trading</em> (simulation sans ordre réel), <em>critère d'acceptation</em> (test vérifiable de réussite), <em>mode dégradé</em> et <em>reprise</em>. Lisez le projet comme un ensemble de <strong>contrats</strong> : chaque fonction a une précondition (ce qu'elle attend), une postcondition (ce qu'elle garantit) et un propriétaire de données.</p>
 <p>Le projet final n'est pas « un moteur de trading complet » : c'est un <strong>système didactique crédible</strong> qui prouve que vous savez relier décodage, carnet, décision, risque, exécution simulée, mesure, tests et exploitation. Le périmètre est volontairement réduit pour que chaque exigence soit démontrable et évaluable. Un moteur réel ajoute des dizaines de contraintes (venues, protocoles, conformité, colocation, haute disponibilité) ; les principes, eux, sont les mêmes.</p>
 <p>Le livrable est un dépôt ou un sous-répertoire <code>projet/</code> contenant : du code C++20, un build CMake reproductible, des tests, un harnais de benchmark, un flux de test synthétique, une configuration validée, un court document d'architecture (ADR), un runbook et un rapport de mesures. Le moteur doit tourner en <strong>paper trading</strong> uniquement : aucune connexion à une bourse réelle, aucun ordre réel.</p>
 <h2 id="101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</h2>
@@ -597,6 +614,7 @@ body.drawer-open{overflow:hidden}
 
 [Admin] → commandes validées → kill switch, snapshot, rechargement config
 </code></pre>
+<p><strong>Lecture guidée du schéma.</strong> Chaque flèche <code>SPSC</code> est une file bornée à producteur et consommateur uniques : <code>[Générateur de flux] → [Gateway] → SPSC → [MarketData/Carnet]</code> signifie que la gateway lit le flux binaire et publie des messages décodés ou bruts, que le thread MarketData consomme pour mettre à jour le carnet qu'il possède seul. La flèche suivante transmet une <strong>décision</strong> (pas le carnet entier) au thread Stratégie, puis au couple Risque + Kill switch, puis à l'Exécuteur simulé : chaque thread possède son propre état mutable et n'accède jamais à l'état d'un autre. La branche <code>[Journal/Compteurs]</code> part de l'exécuteur et des étages mais reste <strong>hors hot path</strong> : elle reçoit des copies ou des échantillons via une file dédiée, de sorte qu'un disque lent ne bloque jamais le traitement d'un message. La boîte <code>[Admin] → commandes validées</code> rappelle que le kill switch, le snapshot et le rechargement de configuration sont des commandes envoyées au thread propriétaire, pas des écritures directes dans sa mémoire.</p>
 <p>Votre document d'architecture doit expliquer :</p>
 <ul>
 <li>pourquoi chaque état a un seul propriétaire ;</li>
@@ -636,6 +654,47 @@ body.drawer-open{overflow:hidden}
     ├── build.sh
     └── run_demo.sh
 </code></pre>
+<p><strong>Lecture de l'arborescence.</strong> <code>CMakeLists.txt</code> et <code>CMakePresets.json</code> à la racine rendent le build reproductible ; <code>docs/architecture.md</code> et <code>adr-001-boucles-et-threads.md</code> documentent les décisions (pourquoi tel propriétaire, telle file, tel budget) ; <code>include/hft/...</code> contient les en-têtes publics (types et interfaces) et <code>src/</code> les définitions séparées par domaine (<code>feed.cpp</code> parsing, <code>book.cpp</code> carnet, <code>strategy.cpp</code> décision, <code>risk.cpp</code> portail, <code>executor.cpp</code> simulation). <code>main.cpp</code> ne fait que câbler les composants et gérer les signaux/arrêt propre : gardez-le mince pour que la logique soit testable. <code>tests/</code> sépare les tests par composant et <code>tests/test_pipeline.cpp</code> vérifie l'intégration ; <code>bench/bench_pipeline.cpp</code> est un binaire séparé pour ne pas polluer les tests ; <code>config/paper.toml</code> est la configuration versionnée et validée au démarrage ; <code>scripts/</code> contient les commandes de build/démo. Cette séparation permet de compiler une bibliothèque <code>hft_core</code> sans <code>main</code> et de lier les tests et les benchmarks contre elle.</p>
+<p>Squelette minimal de <code>CMakeLists.txt</code> cohérent avec cette arborescence :</p>
+<pre><code class="language-cmake">cmake_minimum_required(VERSION 3.24)
+project(hft_engine LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(HFT_ENABLE_ASAN &quot;Build with ASan/UBSan&quot; OFF)
+
+add_library(hft_core STATIC
+    src/feed.cpp
+    src/book.cpp
+    src/strategy.cpp
+    src/risk.cpp
+    src/executor.cpp
+)
+target_include_directories(hft_core PUBLIC include)
+target_compile_options(hft_core PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+)
+if(HFT_ENABLE_ASAN)
+    target_compile_options(hft_core PUBLIC -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
+    target_link_options(hft_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(hft_demo src/main.cpp)
+target_link_libraries(hft_demo PRIVATE hft_core)
+
+enable_testing()
+add_executable(hft_tests
+    tests/test_parser.cpp
+    tests/test_book.cpp
+    tests/test_risk.cpp
+    tests/test_pipeline.cpp
+)
+target_link_libraries(hft_tests PRIVATE hft_core)
+add_test(NAME hft_tests COMMAND hft_tests)
+</code></pre>
+<p><strong>Lecture guidée du CMake.</strong> <code>add_library(hft_core STATIC ...)</code> regroupe le cœur métier en bibliothèque statique testable indépendamment du <code>main</code>. <code>target_include_directories(hft_core PUBLIC include)</code> expose le dossier <code>include/</code> aux cibles qui lient <code>hft_core</code> (<code>hft_demo</code>, <code>hft_tests</code>), ce qui évite de répéter les chemins. <code>target_compile_options(... PRIVATE ...)</code> applique les avertissements au code du projet ; les options <code>PUBLIC</code> d'ASan se propagent aux consommateurs pour qu'ils soient compilés et liés avec le même runtime, sous peine de symboles non résolus ou d'incohérence. <code>add_executable(hft_demo src/main.cpp)</code> + <code>target_link_libraries</code> construit le binaire de démonstration ; <code>enable_testing()</code> + <code>add_test</code> enregistre le test auprès de <code>ctest</code>. Ce squelette ne compile pas les benchmarks (<code>bench/bench_pipeline.cpp</code>) : ajoutez une cible séparée pour ne pas alourdir le build principal. Les presets <code>CMakePresets.json</code> définissent <code>release</code>, <code>asan</code> et <code>tsan</code> avec des répertoires de build séparés.</p>
 <p>Le build doit produire une cible Release et une cible de tests ; utilisez les presets ou des options explicites. Les avertissements <code>-Wall -Wextra -Wpedantic</code> doivent être propres sur votre code (les dépendances tierces peuvent être isolées). Ajoutez ASan/UBSan et TSan dans des configurations CI séparées.</p>
 <h2 id="104-etapes-conseillees">10.4 Étapes conseillées</h2>
 <h3 id="etape-1-cadrage-et-configuration-1-h">Étape 1 — Cadrage et configuration (1 h)</h3>
@@ -650,6 +709,7 @@ body.drawer-open{overflow:hidden}
 <p>Ajoutez un harnais de benchmark qui mesure chaque étage et la latence de bout en bout sur un flux représentatif, avec warm-up, nombre d'échantillons et percentiles. Ajoutez une CI : format/lint, build Release, tests, ASan/UBSan, TSan, et un job de benchmark avec comparaison à une baseline ou au moins publication des résultats.</p>
 <h3 id="etape-6-documentation-et-demonstration-1-h">Étape 6 — Documentation et démonstration (1 h)</h3>
 <p>Rédigez le README, l'architecture, l'ADR et le runbook. Préparez une démonstration reproductible : lancement du flux, état nominal, perte de flux/gap, kill switch, reprise après snapshot ou rejeu, arrêt propre. La démonstration doit afficher les métriques et les décisions, sans jamais envoyer d'ordre réel.</p>
+<p><strong>Lecture des étapes comme une checklist de lecture de code.</strong> Pour chaque étape, demandez-vous quel fichier est produit et quel test le vérifie : Étape 1 → configuration validée et ADR (aucun code chaud) ; Étape 2 → <code>feed.cpp</code>/<code>book.cpp</code> + tests de messages tronqués, prix invalides, gaps et doublons ; Étape 3 → <code>strategy.cpp</code>/<code>risk.cpp</code>/<code>executor.cpp</code> + tests de limites et d'idempotence ; Étape 4 → files SPSC et <code>main.cpp</code> + test de concurrence sous TSan et arrêt propre ; Étape 5 → <code>bench/</code> + CI avec ASan/UBSan/TSan et rapport de percentiles ; Étape 6 → README, architecture, runbook et démonstration d'incident. Si une étape ne produit pas un artefact ou un test observable, elle n'est pas terminée. Lors de la relecture, vérifiez d'abord le flux de données et les propriétaires (module 9), puis les invariants (quantités/prix), puis les erreurs (codes ou exceptions), puis les tests : c'est la méthode de lecture en 7 étapes appliquée à un projet entier.</p>
 <h2 id="105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d'acceptation</h2>
 <p>Le rendu est accepté si :</p>
 <ul>

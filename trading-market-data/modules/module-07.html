@@ -500,6 +500,92 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Atelier associé</strong> : plan de déploiement.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 6, savoir lancer un service, lire un fichier de configuration et comprendre une procédure de rollback ; les notions de promotion et de cutover sont expliquées ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environnements / parité</td>
+<td>Dev, intégration, recette, production séparés avec configurations et données réalistes</td>
+<td>Une configuration validée en recette doit se retrouver à l'identique en production</td>
+</tr>
+<tr>
+<td>Configuration versionnée</td>
+<td>Paramètres dans un dépôt, typés, validés au démarrage, avec hash</td>
+<td>Évite les modifications manuelles non tracées et les dérives silencieuses</td>
+</tr>
+<tr>
+<td>Secret / coffre / rotation</td>
+<td>Mot de passe ou clé stocké chiffré et renouvelé périodiquement</td>
+<td>Un secret dans le dépôt, l'image ou les logs est une compromission</td>
+</tr>
+<tr>
+<td>CI/CD / artefact</td>
+<td>Chaîne de build testée / binaire ou image signé et reproductible</td>
+<td>Garantit que la version déployée est celle qui a été testée</td>
+</tr>
+<tr>
+<td>Readiness / liveness / startup</td>
+<td>Sondes de disponibilité, de vie et de démarrage</td>
+<td>Évite d'ouvrir le trafic avant que les carnets, sessions et horloges soient prêts</td>
+</tr>
+<tr>
+<td>Canary / shadow</td>
+<td>Petite fraction de trafic / trafic mirroir sans effet réel</td>
+<td>Limite le risque d'un changement et valide le comportement réel</td>
+</tr>
+<tr>
+<td>Fenêtre de changement / go-no-go</td>
+<td>Créneau approuvé et revue formelle avant déploiement</td>
+<td>Interdit un déploiement pendant une séance ouverte sans accord</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Retour à la version précédente / correction en avançant</td>
+<td>Le rollback doit être testé ; le roll-forward exige une migration compatible</td>
+</tr>
+<tr>
+<td>Expand/contract</td>
+<td>Ajouter un champ compatible, migrer, puis retirer l'ancien</td>
+<td>Permet de déployer sans casser les données ni les lecteurs existants</td>
+</tr>
+<tr>
+<td>Feature flag</td>
+<td>Activation conditionnelle d'une fonctionnalité</td>
+<td>Permet de désactiver un comportement sans redéployer</td>
+</tr>
+<tr>
+<td>RTO / RPO</td>
+<td>Temps de reprise cible / perte de données acceptable</td>
+<td>Dimensionne les sauvegardes, la réplication et la procédure de secours</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-promotion-et-porte-de-sortie">Schéma : promotion et porte de sortie</h3>
+<pre><code class="language-text">commit + tests -&gt; artefact signé -&gt; recette (config + données de test)
+                                          |
+                               preuves : tests, config validée, secrets, fenêtre
+                                          v
+                                     go/no-go humain
+                                    /            \
+                              canary/shadow    rollback prêt
+                                    \            /
+                                  production -&gt; santé -&gt; ouverture
+                                       |              |
+                                 surveillance     incident -&gt; retour arrière
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Un déploiement est un changement contrôlé : version d'artefact, hash de configuration, identité des secrets (sans leur valeur), fenêtre approuvée, plan de rollback et critères d'ouverture. Les secrets sont injectés par le coffre au démarrage, jamais dans l'image ni dans le dépôt. Les vérifications post-déploiement comprennent les sessions FIX, la fraîcheur du market data, les horloges, les limites de risque et le kill switch.</p>
+<p><strong>Erreur de débutant</strong> — Modifier un fichier en production à la main, déployer pendant une séance active sans fenêtre ni go/no-go, ou supposer qu'un rollback suffit alors que le schéma de données a changé. Un déploiement sans procédure de retour testée n'est pas réversible.</p>
+<p><strong>À savoir expliquer</strong> — La différence entre environnement, parité et configuration validée, pourquoi les secrets ne sont jamais dans l'artefact, à quoi servent readiness/liveness/startup, et comment expand/contract permet un rollback sûr. Expliquez aussi qui décide du go/no-go et sur quelles preuves.</p>
+</blockquote>
 <p>Le déploiement d'un système de trading est un changement à risque : il peut envoyer des ordres, perdre des données ou bloquer une stratégie. Les environnements doivent être séparés : développement, intégration, recette, production, avec des venues de test ou des sessions simulées. Une configuration validée en recette ne doit pas être modifiée à la main en production sans trace.</p>
 <p>La <strong>configuration</strong> doit être versionnée, typée et validée au démarrage : venues, sessions, symboles, limites, timeouts, tailles de files, chemins, secrets. Les valeurs sensibles ne doivent pas être dans le dépôt ni dans les images. Utilisez un coffre ou un gestionnaire de secrets, avec rotation et contrôle d'accès. Un fichier de configuration non versionné est une source d'incident et un problème d'audit.</p>
 <h3 id="environnements-parite-et-promotion">Environnements, parité et promotion</h3>
@@ -685,6 +771,68 @@ print(f&quot;verdict={'PRET' if not blocking and not warnings else 'BLOQUE' if b
 <p>Un secret de session FIX doit être tourné en pleine journée. La procédure sûre est : préparer le nouveau secret dans le coffre ; vérifier que le client et la venue acceptent deux secrets ou que la venue autorise une fenêtre de coexistence ; ouvrir une nouvelle connexion de test avec le nouveau secret sans couper l'ancienne ; basculer les nouvelles connexions ; laisser les connexions existantes terminer leurs échanges ou les drainer à un moment calme ; révoquer l'ancien secret après la fenêtre de grâce ; surveiller les rejets d'authentification, les erreurs de session et les ordres en vol ; consigner l'heure, les versions et les preuves. Si la venue ne supporte pas le double secret, planifiez un redémarrage contrôlé hors des périodes sensibles : bloquer les nouveaux ordres, attendre les accusés, réconcilier, basculer, vérifier. Ne jamais couper brutalement une session avec des ordres ouverts sans avoir vérifié leur état.</p>
 <h3 id="piege-classique-la-recette-qui-ne-voit-pas-le-carnet">Piège classique — la recette qui ne voit pas le carnet</h3>
 <p>Un déploiement peut réussir tous les contrôles techniques et échouer en production parce que la recette reçoit un flux synthétique sans gaps ni rafales. Ajoutez des tests de charge avec pertes, désordre, doublons et retards, et des tests de démarrage avec snapshot lent. Un readiness qui ne vérifie que le port TCP est vert alors que le carnet n'est pas rattrapé : la passerelle accepte des décisions sur un état incomplet. Le contrôle d'ouverture doit inclure la <strong>fraîcheur maximale</strong> et l'<strong>état de séquence</strong>, pas seulement la connectivité.</p>
+<h3 id="lecture-pas-a-pas-de-latelier-7-et-du-plan-de-deploiement">Lecture pas à pas de l'atelier 7 et du plan de déploiement</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / contrôle</th>
+<th>Ce qu'elle vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td>Schéma, types, venues, symboles, limites et timeouts</td>
+<td>Contrôle <code>OK</code></td>
+<td>Une valeur par défaut silencieuse peut ouvrir un symbole non autorisé</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Présence dans le coffre, absence du dépôt et de l'image</td>
+<td>Contrôle <code>OK</code>, jamais la valeur affichée</td>
+<td>Un log qui imprime la configuration peut exposer un mot de passe</td>
+</tr>
+<tr>
+<td>Parité d'environnement</td>
+<td>Même version d'artefact et règles entre recette et production</td>
+<td>Contrôle <code>OK</code></td>
+<td>Une variable d'environnement locale modifie le comportement sans trace</td>
+</tr>
+<tr>
+<td>Pré-vérifications</td>
+<td>Sessions, horloges, market data, risk et stockage prêts</td>
+<td>Contrôles <code>OK</code></td>
+<td>Ouvrir les ordres avant que le carnet et le risk soient synchronisés</td>
+</tr>
+<tr>
+<td>Santé et supervision</td>
+<td>Sondes, alertes SLO, tableau de bord et contacts</td>
+<td>Contrôle <code>OK</code></td>
+<td>Surveiller le processus sans surveiller la latence et les rejets</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Procédure testée, version précédente disponible, données compatibles</td>
+<td>Contrôle <code>OK</code></td>
+<td>Rollback impossible après une migration de schéma non rétrocompatible</td>
+</tr>
+<tr>
+<td>Fenêtre de changement</td>
+<td>Créneau approuvé et absent des heures critiques</td>
+<td><code>fenetre=KO</code>, <code>verdict=BLOQUE</code></td>
+<td>Déployer hors fenêtre en espérant que le contrôle soit ignoré</td>
+</tr>
+<tr>
+<td>Verdict global</td>
+<td>Agrège les preuves et bloque si une porte est rouge</td>
+<td>Dix <code>OK</code> mais verdict <code>BLOQUE</code> si la fenêtre manque</td>
+<td>Un score majoritairement vert ne doit pas masquer un contrôle bloquant</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le plan de déploiement est un contrat : chaque ligne a un responsable, une commande ou une vérification, et un critère de passage. Pour un changement de schéma, appliquez expand/contract (ajouter compatible, migrer, basculer, retirer plus tard) afin que le rollback reste possible. La fenêtre et le go/no-go sont des décisions humaines tracées, pas des cases à cocher automatiquement.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Déploiement qui passe mais session qui échoue</strong> : configuration, credentials, séquences ou horloge.</li>

@@ -171,6 +171,21 @@ curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_
 
 **Critères de réussite** : vous savez distinguer un échec DNS, un échec TCP (port fermé/filtré), un échec TLS (chaîne/SAN/date) et un échec HTTP applicatif, avec une commande et une preuve pour chaque couche.
 
+### Lecture pas à pas de l'atelier 6 et des commandes de diagnostic
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `dig +short` / `getent ahosts` | Interroge le résolveur et suit l'ordre de `nsswitch.conf` | Une ou plusieurs adresses, ou un échec explicite | `dig` et `getent` peuvent utiliser des résolveurs ou caches différents |
+| `ip route get <ip>` | Montre la route réellement choisie et l'interface de sortie | Route cohérente avec l'IP résolue | Une route absente ou via une interface `down` échoue avant TCP |
+| `curl -v --connect-timeout 3` | Déroule la séquence DNS, TCP, TLS et HTTP | Messages `Connected to`, `TLS handshake`, en-tête HTTP | Un timeout global masque la phase fautive : lisez les lignes intermédiaires |
+| `openssl req ... -addext SAN` | Crée un certificat auto-signé pour `lab.local` | Fichiers `lab.crt` et `lab.key` | Sans SAN correct, le client refuse même avec le bon CN |
+| `openssl s_server` + `curl --resolve` | Sert TLS localement et force la résolution vers `127.0.0.1` | `curl --cacert lab.crt` réussit ; sans `--cacert`, il refuse | Tester sur `127.0.0.1` sans `--resolve` casse le nom vérifié |
+| `curl -w 'dns=... tcp=... tls=... ttfb=...'` | Mesure le coût de chaque phase | Les temps montrent quelle phase domine | Un TTFB élevé peut venir du serveur ou d'un proxy, pas du réseau |
+| Scénario `Could not resolve host` | Compare `resolv.conf`, `getent`, `dig` local/public et la route | Isole cache, résolveur, zone ou pare-feu 53 | Le nom peut être en cache négatif ou bloqué par une politique DNS |
+| Critère de réussite | Produit une preuve par couche | Commande + sortie distinguant DNS, TCP, TLS et HTTP | Ne pas conclure « réseau » sans avoir éliminé les couches suivantes |
+
+Dans l'atelier, commencez par vérifier que l'horloge est correcte avant d'incriminer TLS : un certificat peut être refusé pour une date invalide. Pour un échec HTTP derrière proxy, vérifiez aussi les variables `HTTP_PROXY`/`HTTPS_PROXY` et les timeouts du proxy.
+
 ## 6.5 Quiz
 
 1. Pourquoi `getent hosts` et `dig` peuvent-ils donner des résultats différents ?

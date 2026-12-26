@@ -550,6 +550,98 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h + examen · <strong>Prérequis</strong> : l'ensemble des modules.</p>
 <h2 id="110-comprendre-les-concepts">11.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut déjà maîtriser</strong> : l'ensemble des modules, les notions de risque, de contrôle et de preuve, ainsi qu'une expérience de la mesure d'un service (SLO, incidents, dette technique).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège / confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Métrique de résultat / d'activité</strong></td>
+<td>Ce qui change réellement (temps de rétablissement, incidents) / ce qui mesure l'effort (nombre de scans, formations)</td>
+<td>Compter les scanners ne prouve pas une réduction du risque</td>
+</tr>
+<tr>
+<td><strong>Métrique avancée / retardée</strong></td>
+<td><em>Leading</em> : signaux qui prédisent (dette, dérive) / <em>lagging</em> : constats a posteriori (incidents, audits)</td>
+<td>Une métrique retardée seule ne permet pas d'agir à temps</td>
+</tr>
+<tr>
+<td><strong>DORA</strong></td>
+<td>Quatre mesures de performance de livraison : fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement</td>
+<td>Ce n'est pas une note globale ; contexte produit et fiabilité comptent</td>
+</tr>
+<tr>
+<td><strong>MTTD / MTTR</strong></td>
+<td>Temps moyen de détection / de rétablissement</td>
+<td>« Moyen » masque les extrêmes et la distribution ; regardez aussi les p95/p99 et les incidents majeurs</td>
+</tr>
+<tr>
+<td><strong>SLI / SLO / budget d'erreur</strong></td>
+<td>Indicateur mesuré / objectif sur une fenêtre / marge d'erreur autorisée</td>
+<td>Un SLO sans définition du succès ni fenêtre est inexploitable</td>
+</tr>
+<tr>
+<td><strong>Maturité</strong></td>
+<td>Niveau de capacité d'un processus : inventaire, politiques, automatisation, détection, réponse, mesure</td>
+<td>Ce n'est pas une échelle abstraite : elle se prouve par des comportements et des preuves</td>
+</tr>
+<tr>
+<td><strong>Modèle de maturité / capacité</strong></td>
+<td>Grille permettant de situer et prioriser (p. ex. CMMI, NIST CSF, DevSecOps)</td>
+<td>Un niveau affiché sans preuve ni plan d'action ne vaut rien</td>
+</tr>
+<tr>
+<td><strong>Feuille de route</strong></td>
+<td>Séquence priorisée d'améliorations avec propriétaire, échéance, mesure et critère de sortie</td>
+<td>Un catalogue de bonnes pratiques sans priorisation est inapplicable</td>
+</tr>
+<tr>
+<td><strong>Horizon court / moyen / long</strong></td>
+<td>Itérations rapides / chantiers structurants / transformations</td>
+<td>Ne mélangez pas l'horizon opérationnel et la stratégie sans arbitrage</td>
+</tr>
+<tr>
+<td><strong>Priorisation par le risque</strong></td>
+<td>Classer selon impact, exposition, probabilité, coût et délai du contrôle</td>
+<td>Le score CVSS seul ignore le contexte métier et l'exploitabilité</td>
+</tr>
+<tr>
+<td><strong>Dette de sécurité / dette technique</strong></td>
+<td>Écart accumulé entre l'état souhaité et l'état réel, avec intérêt croissant</td>
+<td>Une dette non inventoriée ne peut pas être arbitrée</td>
+</tr>
+<tr>
+<td><strong>Système socio-technique</strong></td>
+<td>Combinaison outils, processus, culture, charge de travail et responsabilités</td>
+<td>Un outil parfait échoue dans une organisation surchargée ou confuse</td>
+</tr>
+<tr>
+<td><strong>Gestion du changement</strong></td>
+<td>Accompagnement des équipes : formation, champions, feedback, itérations courtes</td>
+<td>Imposer un outil sans processus ni propriétaire crée de la résistance</td>
+</tr>
+<tr>
+<td><strong>Anti-pattern</strong></td>
+<td>Pratique courante qui donne l'illusion de la sécurité (tableau de bord vitrine, alertes massives)</td>
+<td>Mesurer l'activité pour éviter de mesurer l'effet</td>
+</tr>
+<tr>
+<td><strong>Boucle d'amélioration</strong></td>
+<td>Mesurer → décider → agir → vérifier l'effet → ajuster</td>
+<td>Sans boucle fermée, le tableau de bord devient décoratif</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : piloter la sécurité est comme piloter un service de livraison : les métriques d'activité comptent les camions partis ; les métriques de résultat comptent les colis livrés à l'heure et les incidents. DORA mesure la vitesse et la stabilité du réseau ; la maturité décrit la qualité des entrepôts, des procédures et de la formation ; la feuille de route choisit les trois chantiers qui réduiront le plus les retards.</p>
+<p><strong>Lecture pas à pas d'un tableau de bord</strong> : 1) quel risque ou décision sert-il ? 2) quelle définition exacte et quelle fenêtre ? 3) quelle source et quelle fraîcheur ? 4) quel seuil déclenche une action et qui agit ? 5) quelles données manquent ou sont peu fiables ? 6) quelle amélioration conjointe de la vitesse et de la fiabilité a été constatée ?</p>
+</blockquote>
 <p>Mesurer la sécurité d'une organisation ne consiste pas à compter les scanners installés. Les <strong>métriques de résultat</strong> (temps de détection, temps de rétablissement, incidents, vulnérabilités critiques ouvertes, couverture des contrôles) disent ce qui se passe réellement ; les <strong>métriques d'activité</strong> (nombre de scans, de tickets, de formations) décrivent l'effort mais pas l'effet. Les métriques <strong>avancées</strong> (leading) prédisent (dérive de configuration, dépendances non maintenues, dette de tests), les métriques <strong>retardées</strong> (lagging) constatent (incident, audit). Les deux sont utiles si elles sont reliées à une décision.</p>
 <p>Le modèle <strong>DORA</strong> (fréquence de déploiement, délai de livraison, taux d'échec des changements, temps de rétablissement) relie sécurité et performance de livraison : on peut être rapide et instable, ou lent et fragile. La <strong>maturité</strong> n'est pas une échelle abstraite : elle décrit des capacités (inventaire, politiques, automatisation, détection, réponse, mesure) et des comportements (revue, apprentissage, propriété). Une feuille de route doit prioriser quelques améliorations à fort effet, avec un propriétaire, une échéance et une mesure, plutôt qu'un catalogue de bonnes pratiques.</p>
 <p>Enfin, la sécurité est un <strong>système socio-technique</strong> : la culture, la charge de travail, la qualité des alertes et la clarté des responsabilités comptent autant que les outils. Le module propose de construire un tableau de bord limité, de relier les indicateurs aux risques, et de planifier des itérations courtes avec des critères de sortie vérifiables.</p>

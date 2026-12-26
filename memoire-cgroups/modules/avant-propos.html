@@ -327,8 +327,23 @@ body.drawer-open{overflow:hidden}
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="#top">Avant-propos — mode d&#x27;emploi</a>
 <ul class="toc-sub">
+<li><a href="#mode-demploi">Mode d&#x27;emploi</a></li>
 <li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
@@ -461,7 +476,8 @@ body.drawer-open{overflow:hidden}
   <main class="content chapter-page">
 <p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Avant-propos — mode d&#x27;emploi</span></p>
 <h1 id="avant-propos-mode-demploi">Avant-propos — mode d'emploi</h1>
-<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#mode-demploi">Mode d&#x27;emploi</a></li>
+<li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li></ul></details>
 <p>Ce cours s'adresse aux <strong>SRE, platform engineers, administrateurs Linux et ingénieurs Kubernetes</strong> qui veulent comprendre où va la mémoire d'un serveur, pourquoi un conteneur est tué, pourquoi le page cache « mange » la RAM affichée par <code>free</code>, et comment dimensionner et isoler des charges multi-tenant sans mauvaise surprise.</p>
 <p>Le fil rouge : <strong>la mémoire est une ressource partagée, comptée et récupérable</strong>. Chaque page a un propriétaire (processus, page cache, shmem, noyau), une politique de reclaim, et un chemin vers l'OOM. Comprendre ces chemins permet de diagnostiquer un pic de latence, une éviction de cache, un <code>OOMKilled</code> ou une fuite lente.</p>
@@ -469,7 +485,19 @@ body.drawer-open{overflow:hidden}
 <p><strong>Avertissement</strong>
 Les commandes et réglages présentés (<code>sysctl</code>, <code>echo</code> dans <code>/sys/fs/cgroup</code>, <code>drop_caches</code>, <code>swapoff</code>, <code>oom_score_adj</code>, <code>memory.max</code>) modifient le comportement d'une machine et peuvent tuer des processus ou dégrader un service. Testez toujours sur une machine ou un conteneur de test, documentez, mesurez avant/après, et ne désactivez pas les protections sans analyse de risque. Les valeurs de noyau et les chemins varient selon la distribution et la version (cgroups v2 supposé dans ce cours).</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 32 heures de contenu structuré, TP inclus (4 jours intensifs), plus 1 h 30 d'examen. <strong>Niveau</strong> : avancé. <strong>Prérequis</strong> : Linux en production, notions de processus, fichiers, virtualisation et conteneurs.</p>
+<p><strong>Durée</strong> : environ 36 heures de contenu structuré, TP inclus (dont environ 4 heures pour le chapitre de préliminaires, à adapter à votre rythme), plus 1 h 30 d'examen. <strong>Niveau</strong> : avancé. <strong>Prérequis</strong> : Linux en production, notions de processus, fichiers, virtualisation et conteneurs ; aucune connaissance préalable de l'architecture mémoire n'est supposée, le chapitre 0 reprend les bases indispensables.</p>
+<h2 id="mode-demploi">Mode d'emploi</h2>
+<p>Ce cours se lit dans l'ordre, mais il est conçu pour être repris à plusieurs niveaux :</p>
+<ol>
+<li><strong>Si vous partez de loin</strong> (vous ne savez pas ce qu'est une page, une MMU, un cgroup ou la différence entre RSS et PSS) : commencez par <code>00-bases-indispensables.md</code>. Chaque terme y est défini avant d'être utilisé, avec une analogie, un schéma ASCII et un exemple chiffré. Ne passez au module 1 qu'une fois les notions de P.1 à P.10 familières ; le glossaire de l'annexe A sert de rappel rapide.</li>
+<li><strong>Si vous avez déjà les bases</strong> : lisez rapidement le chapitre 0 pour vérifier les points sensibles (types de pages, propriétaire cgroup, lecture de <code>memory.stat</code>, <code>free</code> vs <code>MemAvailable</code>) puis suivez les modules dans l'ordre. Chaque module commence par un bloc <strong>« Prérequis et vocabulaire »</strong> qui rappelle les termes nécessaires et signale les renvois vers le chapitre 0.</li>
+<li><strong>Pour chaque module</strong> : lisez une première fois <code>N.0 Comprendre les concepts</code> sans vous arrêter sur les commandes, puis reprenez les sections avec les blocs <strong>« lecture pas à pas »</strong>. Pour les commandes et configurations, demandez-vous à chaque ligne : quel fichier est lu ou écrit, quelle est l'unité, quel est le périmètre (processus, cgroup, nœud), et qu'est-ce qui prouve l'hypothèse.</li>
+<li><strong>Pour les TP</strong> : faites-les sur une machine de test ou une VM, notez les valeurs avant/après et rédigez une phrase d'interprétation à chaque étape. Le but n'est pas d'obtenir un chiffre, mais de savoir expliquer pourquoi il a cette valeur et ce qu'il aurait été dans un autre type de page ou de limite.</li>
+<li><strong>Méthode de diagnostic à réutiliser partout</strong> : identifier d'abord le <strong>périmètre</strong> (processus, cgroup, nœud), le <strong>type de page</strong> (anon, fichier, shmem, noyau), la <strong>comptabilité</strong> (RSS/PSS/USS, <code>memory.current</code>/<code>memory.stat</code>, compteurs du nœud), puis la <strong>pression</strong> (reclaim, PSI, événements) et seulement ensuite la cause applicative. Ce réflexe évite de chercher une fuite là où il n'y a que du page cache récupérable, ou de modifier une limite alors que le coupable est un cgroup parent ou un volume tmpfs.</li>
+</ol>
+<blockquote>
+<p><strong>Fil rouge</strong> : une page a toujours un <strong>type</strong>, un <strong>propriétaire</strong> et une <strong>politique de reclaim</strong>. Avant de conclure « il manque de la RAM », demandez-vous : de quelle page parle-t-on, dans quel cgroup est-elle comptée, et le noyau a-t-il réellement essayé de la récupérer ?</p>
+</blockquote>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -480,6 +508,11 @@ Les commandes et réglages présentés (<code>sysctl</code>, <code>echo</code> d
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>0 — Préliminaires : les bases indispensables</strong></td>
+<td>Bits/octets/Kio/Mio/Gio, adresse virtuelle/physique/bus, MMU/TLB, page, VMA, tables de pages PGD→PTE, page fault (mineur, majeur, COW), types de pages, page cache, swap, RSS/PSS/USS, processus/threads, noyau vs utilisateur, cgroup v2, lecture de <code>free</code>, <code>/proc/meminfo</code>, <code>smaps_rollup</code>, <code>memory.current/stat</code></td>
+<td>Lecture active, schémas personnels et expérimentations simples sur machine de test</td>
+</tr>
 <tr>
 <td><strong>1 — Modèle mémoire et comptabilité</strong></td>
 <td>Espace virtuel, VMA, page faults, RSS/PSS/USS, anon/file/shmem, page cache, overcommit, OOM score</td>
@@ -533,7 +566,7 @@ Les commandes et réglages présentés (<code>sysctl</code>, <code>echo</code> d
 <li><strong>Le noyau et les contrôleurs de cgroups partagent la RAM.</strong> Slab, piles réseau, buffers, dentry/inode cache, comptabilité et structures de pages consomment aussi ; un conteneur n'est pas une VM.</li>
 <li><strong>Mesurez avant de dimensionner, et testez la pression.</strong> Un service ne se juge pas à vide mais sous charge, avec ses fichiers, ses caches froids et ses rafales.</li>
 </ol>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Modèle mémoire Linux et comptabilité →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html"><small>Chapitre suivant</small>Préliminaires — Les bases indispensables de la mémoire Linux →</a></nav>
   </main>
   <p class="print-hint"><strong>Mémoire Linux &amp; cgroups en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

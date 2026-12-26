@@ -499,6 +499,87 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, Linux, notions de CPU/caches · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : module 1, savoir lire <code>/proc/interrupts</code>, utiliser <code>ethtool</code> et comprendre qu'un CPU exécute du code alors que la NIC déplace des octets par DMA.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIC / MAC / PHY</td>
+<td>Carte réseau : logique trame (MAC) et émetteur physique (PHY)</td>
+<td>Point d'entrée du timestamp matériel et des drops silencieux</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>La NIC écrit/ lit la mémoire sans passer par le CPU</td>
+<td>Le paquet arrive en mémoire avant toute interruption</td>
+</tr>
+<tr>
+<td>Ring (descripteur)</td>
+<td>Anneau de cases décrivant où lire/écrire les paquets</td>
+<td>Trop petit = drops en rafale ; trop grand = latence de file</td>
+</tr>
+<tr>
+<td>IRQ / MSI-X</td>
+<td>Signal matériel qui réveille le CPU pour une file</td>
+<td>Une IRQ mal placée concentre tout le trafic sur un cœur</td>
+</tr>
+<tr>
+<td>NAPI</td>
+<td>Alternance interruption puis polling borné du ring</td>
+<td><code>time_squeeze</code> révèle un CPU qui ne vide pas le ring assez vite</td>
+</tr>
+<tr>
+<td>RSS / RPS / RFS / XPS</td>
+<td>Choix de la file et du cœur par hash matériel ou logiciel</td>
+<td>Un flux critique mal dirigé subit contention et NUMA distant</td>
+</tr>
+<tr>
+<td>Coalescing</td>
+<td>Regroupement de plusieurs paquets avant IRQ</td>
+<td>Gagne du CPU, ajoute de la latence au premier paquet</td>
+</tr>
+<tr>
+<td>Busy polling</td>
+<td>Le thread/kernel attend les descripteurs sans attendre l'IRQ</td>
+<td>Réduit le réveil mais consomme un cœur dédié</td>
+</tr>
+<tr>
+<td>NUMA / IOMMU</td>
+<td>Nœud mémoire proche du CPU / traduction DMA pour l'isolation</td>
+<td>Mémoire distante = latence ; IOMMU désactivé = risque de sécurité</td>
+</tr>
+<tr>
+<td>PCIe</td>
+<td>Lien série entre CPU et NIC, mesuré en largeur et génération</td>
+<td>Un lien saturé ou partagé avec le stockage crée du jitter</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-de-la-fibre-a-lapplication">Schéma : de la fibre à l'application</h3>
+<pre><code class="language-text">fibre -&gt; PHY/MAC -&gt; parser RSS -&gt; DMA dans ring Rx
+                                      |
+                                 MSI-X ou NAPI poll
+                                      v
+                         softirq NET_RX -&gt; pile IP/TCP/UDP -&gt; socket
+                                      |
+                                      v
+                                 application (read/recvmsg)
+
+sortie : app -&gt; send() -&gt; qdisc -&gt; ring Tx -&gt; DMA -&gt; MAC/PHY -&gt; fibre
+         (chaque étage a une file ; la plus lente fixe le p99)
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Sur un serveur de trading, on fige volontairement la topologie : NIC sur le nœud NUMA du CPU chaud, une IRQ par queue sur un cœur isolé, coalescing réduit ou désactivé sur la file critique, <code>irqbalance</code> maîtrisé. Ces réglages se versionnent et se testent sous charge, car un upgrade de pilote ou de firmware peut changer les noms de queues et les compteurs.</p>
+<p><strong>Erreur de débutant</strong> — Désactiver <code>irqbalance</code> sans distribuer les IRQ à la main, ou augmenter les rings pour masquer un CPU trop lent : on transforme un drop visible en latence de plusieurs millisecondes.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi <code>ethtool -S</code> et <code>/proc/net/softnet_stat</code> se lisent en <strong>deltas corrélés au débit</strong> : un drop isolé peut être bénin, un <code>time_squeeze</code> qui croît pendant une rafale est déjà un incident.</p>
+</blockquote>
 <p>Une carte réseau moderne est un système à part : PHY/MAC, moteur DMA, rings de descripteurs, filtres, moteur RSS, horodatage matériel et files de réception/transmission. Le paquet arrive dans un <strong>ring</strong> (buffer circulaire) ; la NIC écrit les données en mémoire par <strong>DMA</strong> sans passer par le CPU, puis signale un événement. Le kernel récupère les descripteurs, construit les <code>sk_buff</code>, traverse la pile réseau et dépose les données dans le socket. Chaque copie, chaque interruption et chaque réveil de thread ajoute de la latence et de la variance.</p>
 <p><strong>RSS</strong> (<em>Receive Side Scaling</em>) calcule un hash sur les en-têtes et distribue les flux vers plusieurs queues matérielles. Chaque queue peut être associée à une IRQ et à un cœur. <strong>RPS</strong> fait le même travail en software pour les NIC qui n'ont pas assez de queues ; <strong>RFS</strong> ajoute la localité applicative ; <strong>XPS</strong> choisit le cœur d'émission. Un mauvais mapping envoie tout le trafic sur un cœur, crée des accès NUMA distants ou fait traiter une IRQ sur un cœur occupé par l'application. Le résultat est un p99 dégradé et un CPU à 100 % sur un seul cœur.</p>
 <p>Le <strong>coalescing</strong> regroupe plusieurs paquets avant d'interrompre le CPU : il améliore le débit et réduit les interruptions, mais ajoute de la latence. Pour un flux de trading, on le réduit ou on le désactive sur les queues critiques, au prix d'un CPU plus sollicité. Le <strong>busy polling</strong> (<code>SO_BUSY_POLL</code>, polling mode driver) fait tourner un thread ou le kernel pour vérifier les descripteurs sans attendre une interruption ; il réduit la latence au prix d'un cœur dédié et d'une consommation énergétique plus élevée. Le <strong>NAPI</strong> alterne interruption et polling pour éviter une tempête d'IRQ ; ses paramètres (<code>net.core.netdev_budget</code>, <code>netdev_budget_usecs</code>) influencent la queue.</p>
@@ -755,6 +836,68 @@ print(f&quot;affinite_proposee={ {name: v['to'] for name, v in rebalance.items()
 <li>Pourquoi le coalescing peut-il améliorer le débit et dégrader le p99 ? Comment le vérifier ?</li>
 </ol>
 <p><strong>Résultat attendu</strong> : <code>total_paquets=2580000 cpus_utilises=3/8</code>, <code>par_cpu={0: 2350000, 2: 120000, 3: 110000}</code>, <code>cpu_chaud=0 desequilibre_pct=95.3</code>, <code>cible_par_cpu=322500</code>, puis une proposition d'affinité répartie. Le script est un outil d'audit ; la configuration réelle doit être testée avec un rollback.</p>
+<h3 id="lecture-pas-a-pas-des-commandes-et-du-tp-2">Lecture pas à pas des commandes et du TP 2</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande / étape</th>
+<th>Ce qu'elle montre</th>
+<th>Indicateur attendu</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ethtool -i eth0</code></td>
+<td>Pilote, firmware, bus PCI</td>
+<td>Version connue et versionnée</td>
+<td>Un pilote non listé invalide la reproductibilité</td>
+</tr>
+<tr>
+<td><code>ethtool -g eth0</code></td>
+<td>Taille actuelle et max des rings</td>
+<td>Ring suffisant pour la rafale</td>
+<td>Un grand ring masque un CPU en retard</td>
+</tr>
+<tr>
+<td><code>ethtool -l eth0</code></td>
+<td>Queues/ canaux supportés et actifs</td>
+<td>Cohérent avec le nombre de cœurs dédiés</td>
+<td>Demander plus de queues que de cœurs utiles crée de la contention</td>
+</tr>
+<tr>
+<td><code>ethtool -S eth0 \| grep ...</code></td>
+<td>Compteurs du pilote</td>
+<td>Deltas nuls sur les drops critiques</td>
+<td>Noms de compteurs variables selon le pilote/firmware</td>
+</tr>
+<tr>
+<td><code>cat /proc/interrupts \| grep eth0</code></td>
+<td>Répartition des IRQ par CPU</td>
+<td>Charge étalée sur les cœurs prévus</td>
+<td>Toutes les IRQ sur CPU 0 = goulot évident</td>
+</tr>
+<tr>
+<td><code>cat /sys/class/net/eth0/device/numa_node</code></td>
+<td>Nœud NUMA de la NIC</td>
+<td>Identique au nœud des buffers applicatifs</td>
+<td>Valeur <code>-1</code> = information non exposée, ne concluez pas</td>
+</tr>
+<tr>
+<td>Script du TP : <code>Counter</code> par CPU</td>
+<td>Somme les paquets par cœur</td>
+<td><code>cpu_chaud=0</code>, déséquilibre <code>95,3 %</code></td>
+<td>Un CPU chaud n'est pas forcément un drop : croisez <code>%soft</code> et <code>time_squeeze</code></td>
+</tr>
+<tr>
+<td><code>affinite_proposee</code></td>
+<td>Répartit les 4 queues sur 0..3</td>
+<td>Cœurs dédiés, pas de surcharge</td>
+<td>Ne changez jamais l'affinité en pleine session sans test ni rollback</td>
+</tr>
+</tbody>
+</table></div>
+<p>En incident réel, la séquence est : constater le symptôme (drops, p99, latence), localiser le CPU chaud avec <code>/proc/interrupts</code> et <code>mpstat -P ALL</code>, vérifier le ring (<code>ethtool -g</code>) et les compteurs (<code>ethtool -S</code>), puis une seule modification à la fois (ring, coalescing, affinité, canal) avec retour arrière. Le TP vous fait pratiquer l'audit de répartition : les quatre queues existent, mais si deux d'entre elles tombent sur le CPU 0, la NIC multi-queue ne sert à rien.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Toutes les IRQ sur le CPU 0</strong> : vérifiez <code>irqbalance</code>, l'affinité manuelle et la politique de la NIC.</li>

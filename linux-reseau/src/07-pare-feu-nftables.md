@@ -271,6 +271,23 @@ rm -f /tmp/http-lab.log /tmp/lab.nft
 
 **Critères de réussite** : le client joint le serveur uniquement sur le port autorisé, le serveur voit l'adresse NATée, et vous savez expliquer le rôle de `conntrack`, de `postrouting` et de la politique `forward`.
 
+### Lecture pas à pas du TP 5 et du ruleset nftables
+
+| Étape / commande | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
+|---|---|---|---|
+| `ip netns add` / `ip link add ... type veth` | Crée les trois namespaces et les deux câbles virtuels | `ns-client`, `ns-router`, `ns-server` existent | Oublier d'activer `lo` ou de placer la bonne extrémité dans le bon namespace |
+| `ip addr add` / `ip route add default via` | Configure les adresses et routes de chaque côté | Client et serveur joignent le routeur 10.10.1.1 / 10.10.2.1 | Une route manquante fait échouer avant le pare-feu |
+| `ip_forward=1` / `rp_filter=2` | Autorise le routage et tolère un retour asymétrique en lab | Le routeur peut transmettre entre les deux réseaux | Sur un hôte de production, `rp_filter=2` affaiblit la protection anti-spoofing |
+| `python3 -m http.server` | Lance un serveur de test dans `ns-server` | Écoute sur le port 8080 | Le serveur doit être lancé **dans** `ns-server`, pas dans le namespace hôte |
+| `nft -f /tmp/lab.nft` | Charge atomiquement le ruleset dans `ns-router` | Table `inet lab` chargée, politiques `drop` | Charger la table dans le mauvais namespace ne filtre rien |
+| `nft list ruleset` / `nft -a list chain` | Relit les règles réellement chargées et leurs handles | Règles et compteurs présents dans l'ordre attendu | Ne pas vérifier la relecture après chargement |
+| `ping` / `curl :8080` / `curl :9999` | Teste ICMP, le port autorisé et le port interdit | 8080 réussit, 9999 est bloqué | Un `reject` renvoie un RST/ICMP ; un `drop` laisse un timeout |
+| `/tmp/http-lab.log` | Montre l'adresse source vue par le serveur | Source = `10.10.2.1` (routeur), preuve du masquerade | Lire l'IP privée du client signifie que le NAT ne s'applique pas |
+| `wc -l /proc/net/nf_conntrack` | Vérifie que le flux est suivi | Entrées de conntrack pour le flux de test | Une table conntrack pleine casse des flux valides en production |
+| Exercice de panne | Retire `ct state established,related` sur `forward` | Le retour HTTP échoue malgré l'aller autorisé | Autoriser un seul sens sans le retour `established` est l'erreur classique |
+
+Documentez chaque verdict par une preuve : règle relue, compteur, log ou capture. En production, testez un ruleset dans un namespace ou une table séparée avant de l'appliquer, et gardez une règle d'administration explicite pour ne pas vous couper l'accès.
+
 ## 7.5 Quiz
 
 1. Pourquoi une règle `accept` dans une chaîne `input` n'empêche-t-elle pas une autre chaîne du même hook de bloquer le paquet ?

@@ -509,6 +509,94 @@ body.drawer-open{overflow:hidden}
 <p>La <strong>gouvernance</strong> d'un système d'IA n'est pas un classeur rempli une fois : c'est un ensemble de rôles, de décisions et de preuves qui rendent le système responsable et contrôlable tout au long de son cycle de vie. Il faut un <strong>inventaire</strong> des systèmes et des modèles, un propriétaire métier et technique, une finalité, des utilisateurs, des données, des fournisseurs, des dépendances et une classification de risque. Sans inventaire, on ne peut ni prioriser les contrôles ni répondre à un audit.</p>
 <p>La <strong>gestion des risques</strong> relie une menace ou un impact à un contrôle et à une preuve. Pour un système d'IA, on considère les risques pour les personnes (biais, discrimination, sécurité), pour l'organisation (fuite, fraude, réputation, coût) et pour la conformité (RGPD, AI Act, sectoriel, contractuel). Les cadres comme <strong>NIST AI RMF</strong>, <strong>ISO/IEC 42001</strong> ou l'<strong>AI Act</strong> ne remplacent pas le jugement : ils fournissent un vocabulaire et des attentes, qu'il faut traduire en contrôles concrets (validation des données, évaluation, documentation, surveillance, incident, fournisseur, rétention).</p>
 <p>Les <strong>preuves</strong> sont ce qui permet de démontrer qu'un contrôle fonctionne : résultats d'évaluation, journaux d'audit, décisions d'approbation, analyses de risque, tests d'injection, rapports d'incident, versions déployées. Elles doivent être conservées et accessibles, mais aussi protégées. Un incident sur un système d'IA exige une réponse adaptée : détecter, contenir (désactiver le modèle, bloquer un outil, retirer un index), corriger, informer et apprendre. Le module entraîne à produire un dossier de risque et à conduire un exercice d'incident.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 5 à 9, notions de gestion des risques (probabilité, gravité, contrôle), savoir lire un tableau et un script Python simple. Les références réglementaires sont des repères : la qualification exacte se valide avec le juridique et le DPO.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi il compte en exploitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gouvernance</strong></td>
+<td>Rôles, portes de décision et preuves sur tout le cycle de vie</td>
+<td>Ce n'est pas un classeur annuel ; elle doit précéder et suivre chaque changement</td>
+</tr>
+<tr>
+<td><strong>Inventaire des systèmes IA</strong></td>
+<td>Liste vivante des usages, propriétaires, données, versions et risques</td>
+<td>On ne peut pas protéger, réviser ni retirer ce qu'on ne connaît pas</td>
+</tr>
+<tr>
+<td><strong>Trois lignes</strong></td>
+<td>Équipe qui possède le risque, fonction indépendante qui challenge, audit qui vérifie</td>
+<td>Sépare l'action, le contrôle et la preuve</td>
+</tr>
+<tr>
+<td><strong>Porte de décision</strong></td>
+<td>Point où une preuve est exigée avant de continuer (cadrage, déploiement, retrait)</td>
+<td>Rend le contrôle obligatoire sans multiplier les réunions</td>
+</tr>
+<tr>
+<td><strong>Risque inhérent / résiduel</strong></td>
+<td>Risque avant contrôles / après contrôles, avec leur efficacité réelle</td>
+<td>Un contrôle déclaré mais non testé ne réduit pas le risque</td>
+</tr>
+<tr>
+<td><strong>Matrice P × G</strong></td>
+<td>Score = probabilité × gravité, évalué aussi en scénarios extrêmes</td>
+<td>Donne un langage commun, pas une vérité automatique</td>
+</tr>
+<tr>
+<td><strong>Contrôle préventif / détectif</strong></td>
+<td>Empêche l'événement / le découvre et permet d'agir</td>
+<td>Les deux sont nécessaires ; un contrôle détectif sans alerte ne sert à rien</td>
+</tr>
+<tr>
+<td><strong>Preuve</strong></td>
+<td>Artefact reproductible, daté, attribué et lié à une version</td>
+<td>Un document non testé ne prouve pas qu'un contrôle fonctionne</td>
+</tr>
+<tr>
+<td><strong>Exception</strong></td>
+<td>Dérogation explicite, limitée dans le temps, avec compensations et propriétaire</td>
+<td>Une exception sans date d'expiration est un risque oublié</td>
+</tr>
+<tr>
+<td><strong>Shadow AI</strong></td>
+<td>Usage d'IA hors inventaire et hors processus d'approbation</td>
+<td>Se détecte en comparant inventaire déclaré et usages observés</td>
+</tr>
+<tr>
+<td><strong>DPIA / AIPD</strong></td>
+<td>Analyse d'impact sur les droits et libertés</td>
+<td>Déclenchée par les données personnelles à risque élevé et certaines décisions</td>
+</tr>
+<tr>
+<td><strong>AI Act</strong></td>
+<td>Règlement européen par niveaux de risque et obligations de transparence</td>
+<td>Les qualifications et le calendrier évoluent ; vérifier le droit applicable</td>
+</tr>
+<tr>
+<td><strong>DORA / NIS2</strong></td>
+<td>Obligations sectorielles de risque TIC, tiers et incidents</td>
+<td>Un fournisseur LLM ou une plateforme d'observabilité peut être un tiers critique</td>
+</tr>
+<tr>
+<td><strong>Dossier de système (system card)</strong></td>
+<td>Documentation de finalité, limites, données, évaluations, contrôles et SLO</td>
+<td>Permet l'audit, la reprise et la réponse à incident</td>
+</tr>
+<tr>
+<td><strong>Dette de gouvernance</strong></td>
+<td>Revues en retard, exceptions expirées, systèmes orphelins</td>
+<td>Se pilote comme un risque, avec âge, propriétaire et plan de remboursement</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="101-gouvernance-des-roles-et-des-portes-pas-un-document-mort">10.1 Gouvernance : des rôles et des portes, pas un document mort</h2>
 <p>La gouvernance IA n'est pas un comité qui approuve des slides : c'est un ensemble de <strong>responsabilités</strong>, de <strong>portes de décision</strong> et de <strong>preuves</strong> tout au long du cycle de vie. Pour chaque usage, désignez :</p>
 <ul>
@@ -521,6 +609,27 @@ body.drawer-open{overflow:hidden}
 <li>un <strong>point de contact</strong> pour les utilisateurs et les réclamations.</li>
 </ul>
 <p>Tenez un <strong>inventaire des systèmes IA</strong> : nom, finalité, propriétaire, fournisseurs, données utilisées, décisions assistées, niveau de risque, environnements, version en production, date de revue, liens vers le dossier. Sans inventaire, vous ne pouvez pas savoir quels systèmes sont exposés, ni mener une revue de fin de vie. Le cycle de vie comporte des portes : cadrage et classification du risque → revue des données et de la vie privée → conception et threat model → évaluation et tests → déploiement canary → revue post-déploiement → surveillance et réévaluation → retrait (révocation des accès, suppression des index, archivage des preuves).</p>
+<pre><code class="language-text">Cadrage + classification
+        │
+        ▼
+[Porte 1] Données, finalité, DPIA et revue juridique si déclencheur
+        │
+        ▼
+[Porte 2] Conception, threat model, inventaire et propriétaire
+        │
+        ▼
+[Porte 3] Évaluations, tests sécurité, dossier de système et manifeste
+        │
+        ▼
+[Porte 4] Déploiement canary + SLO + runbook + supervision humaine
+        │
+        ▼
+Surveillance, revues périodiques, réévaluation des risques
+        │
+        ▼
+[Porte 5] Retrait : révocation, suppression des copies, archivage des preuves
+</code></pre>
+<p>Chaque porte produit une décision écrite, un propriétaire et une preuve. Un changement matériel (nouvelle donnée, nouvel outil d'écriture, nouveau fournisseur, nouvelle population) rouvre la porte concernée.</p>
 <p><strong>Documentation</strong> : un <em>system card</em> ou dossier de système décrit la finalité, les utilisateurs, les limites, les données, le modèle et sa version, l'architecture, les évaluations (avec résultats et limites), les contrôles de sécurité, les SLO, le plan d'incident, les fournisseurs, les changements et les décisions d'approbation. Pour un composant loué, le fournisseur fournit sa documentation ; vous devez quand même évaluer l'usage dans votre contexte. Pour un usage à haut risque, l'AI Act exige des éléments supplémentaires (gestion des risques, qualité des données, documentation technique, supervision humaine, robustesse, journalisation) ; vérifiez le texte applicable et faites valider la qualification.</p>
 <p><strong>Tiers et fournisseurs</strong> : évaluez la sécurité, la confidentialité, les conditions de rétention et d'entraînement sur vos données, la localisation, la disponibilité, les sous-traitants, les certificats et l'audit. Prévoyez une stratégie de sortie : où sont les données, les embeddings, les configurations, les prompts ? Peut-on basculer de modèle ou de fournisseur sans perdre l'historique ? Un fournisseur qui change silencieusement de modèle casse vos évaluations : épinglez les versions et testez les changements.</p>
 <h3 id="1011-modele-operationnel-comite-portes-et-exceptions">10.1.1 Modèle opérationnel : comité, portes et exceptions</h3>
@@ -556,6 +665,9 @@ body.drawer-open{overflow:hidden}
 <h3 id="1032-sortie-archivage-et-dette-de-gouvernance">10.3.2 Sortie, archivage et dette de gouvernance</h3>
 <p>La fin de vie est souvent oubliée. À la sortie d'un modèle, d'un agent ou d'un fournisseur : révoquez les clés, jetons et autorisations OAuth, retirez les webhooks et intégrations, exportez les données et journaux à conserver selon la politique, supprimez les index, caches, embeddings, jeux d'évaluation et copies fournisseur, clôturez les accès et mettez à jour l'inventaire. Vérifiez qu'aucune dépendance cachée ne subsiste : un fine-tuning hébergé, un snapshot de base vectorielle, un espace de travail d'observabilité ou un répertoire partagé peut encore contenir des données. Archivez le dossier de système, les décisions d'approbation et les preuves d'évaluation selon la durée légale ou contractuelle, avec un accès restreint, et documentez la date de suppression des archives. Un contrat de sortie doit prévoir le format d'export, les délais, l'assistance et la destruction certifiée ; sans cela, changer de fournisseur devient un projet de migration risqué.</p>
 <p>Entretenez enfin une <strong>dette de gouvernance</strong> : documents obsolètes, revues en retard, exceptions expirées, fournisseurs non réévalués, systèmes orphelins dont le propriétaire est parti, modèles déployés hors inventaire. Faites-en un tableau de bord trimestriel avec âge, propriétaire et plan de remboursement, et traitez les éléments de haut risque comme des incidents potentiels. La gouvernance utile est celle qui réduit le temps entre un changement et sa revue, pas celle qui produit le plus de pages. Chaque indicateur doit être relié à une décision : si un chiffre n'entraîne aucune action, supprimez-le ou remplacez-le par un indicateur actionnable.</p>
+<blockquote>
+<p><strong>En production — hedge fund</strong> : tenez un registre des fournisseurs critiques (modèle, recherche vectorielle, observabilité, courtier de données), avec localisation, sous-traitants, engagement de continuité, plan de sortie et responsable. Une clause de sortie sans format d'export testé n'est pas une stratégie de sortie ; un fournisseur qui change de modèle sans préavis doit déclencher une revue et une évaluation de non-régression.</p>
+</blockquote>
 <h2 id="104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 — Audit d'un système IA, dossier de risque et exercice d'incident</h2>
 <p><strong>Objectif</strong> : outiller un inventaire, produire un rapport préliminaire de vigilance, compléter un dossier de risque et animer un exercice d'incident de 60 minutes.</p>
 <ol>
@@ -605,7 +717,11 @@ report = &quot;\n&quot;.join(lines)
 Path(&quot;/tmp/ai_audit_report.md&quot;).write_text(report, encoding=&quot;utf-8&quot;)
 print(report)
 </code></pre>
+<p><strong>Lecture pas à pas du script</strong> : <code>INVENTORY</code> décrit deux systèmes avec des champs de risque et de contrôle ; <code>assess</code> collecte les déclencheurs de revue, liste les contrôles manquants et calcule une porte : <code>BLOCKED</code> si un contrôle manque ou si la supervision humaine est absente, sinon <code>REVIEW</code> si un déclencheur légal ou de sécurité existe, sinon <code>ACCEPT</code>. Le script produit un rapport de tri lisible, pas une décision de conformité : <code>personal_data</code>, <code>critical_infra</code> et <code>auto_action</code> exigent une qualification humaine, une DPIA ou une revue juridique. Modifiez un champ pour voir la porte changer et identifiez ce qui reste hors du modèle.</p>
 <p><strong>Résultat attendu</strong> : le rapport classe <code>assistant-runbooks</code> en <code>ACCEPT</code> (avec revue périodique et déclencheur de transparence si des utilisateurs interagissent avec l'IA) et <code>agent-remediation</code> en <code>BLOCKED</code> ; il liste les contrôles manquants. Le script est une aide de tri : la conformité, la qualification AI Act, l'appréciation du risque résiduel et l'acceptation appartiennent à des humains et, le cas échéant, au juridique.</p>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : traiter la case « revue faite » ou le rapport du script comme une preuve de conformité. Une preuve doit être datée, attribuée, reproductible et liée à une version ; un contrôle doit être testé sur son mode de défaillance, pas seulement documenté.</p>
+</blockquote>
 <p><strong>Critères de réussite</strong> : inventaire, dossier de risque complet avec preuves, plan d'action daté, exercice d'incident avec chronologie et décisions, et identification des limites du script.</p>
 <h2 id="105-quiz">10.5 Quiz</h2>
 <ol>

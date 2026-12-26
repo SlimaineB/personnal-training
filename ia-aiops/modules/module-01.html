@@ -506,6 +506,114 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 3 h 30 · <strong>Prérequis</strong> : Python, statistiques de base · <strong>Atelier associé</strong> : cadrage et baseline.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : savoir lire du Python (fonctions, listes, dictionnaires), comprendre ce qu'est une moyenne, un écart-type et un jeu de données. Aucune connaissance des réseaux de neurones n'est supposée.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi il compte ici</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IA</strong></td>
+<td>Domaine général des systèmes qui accomplissent des tâches associées à l'intelligence</td>
+<td>Un mot trop large pour décider d'une architecture</td>
+</tr>
+<tr>
+<td><strong>Machine learning (ML)</strong></td>
+<td>Algorithmes qui apprennent des régularités à partir d'exemples au lieu d'être programmés règle par règle</td>
+<td>Nécessite des données, une métrique et une propagation vers l'inconnu</td>
+</tr>
+<tr>
+<td><strong>Deep learning</strong></td>
+<td>ML à base de réseaux de neurones à nombreuses couches</td>
+<td>Adapté aux textes, images, signaux ; plus gourmand en données et calcul</td>
+</tr>
+<tr>
+<td><strong>LLM</strong></td>
+<td>Grand modèle de langage qui prédit le token suivant</td>
+<td>Génère du texte plausible, pas une base de faits vérifiée</td>
+</tr>
+<tr>
+<td><strong>Token</strong></td>
+<td>Morceau de texte (mot, sous-mot, ponctuation) manipulé par le modèle</td>
+<td>Unité de coût, de latence et de limite de contexte</td>
+</tr>
+<tr>
+<td><strong>Feature</strong></td>
+<td>Variable observée en entrée d'un modèle (CPU, latence, code HTTP, historique)</td>
+<td>Une feature mal définie ou connue après l'événement ruine le modèle</td>
+</tr>
+<tr>
+<td><strong>Label</strong></td>
+<td>Réponse attendue (panne/non panne, classe d'incident)</td>
+<td>Nécessite des données étiquetées, souvent rares et bruitées</td>
+</tr>
+<tr>
+<td><strong>Baseline</strong></td>
+<td>Solution de référence simple (règle, seuil, <code>grep</code>, humain)</td>
+<td>Un modèle ne mérite d'être déployé que s'il la bat sur un jeu représentatif</td>
+</tr>
+<tr>
+<td><strong>Entraînement / inférence</strong></td>
+<td>Apprentissage hors ligne / utilisation du modèle en production</td>
+<td>Coûts, risques et modes de panne très différents</td>
+</tr>
+<tr>
+<td><strong>Embedding</strong></td>
+<td>Vecteur de nombres représentant le sens d'un texte ou d'un objet</td>
+<td>Sert à la recherche sémantique et au RAG ; mesure une proximité, pas une vérité</td>
+</tr>
+<tr>
+<td><strong>Similarité cosinus</strong></td>
+<td>Mesure de l'angle entre deux vecteurs, de -1 à 1</td>
+<td>Compare deux embeddings ; élevée ne veut pas dire « vrai »</td>
+</tr>
+<tr>
+<td><strong>Calibration</strong></td>
+<td>Capacité d'un score à correspondre à une fréquence réelle (score 0,8 = 80 % de vrais)</td>
+<td>Sans calibration, un seuil de décision est trompeur</td>
+</tr>
+<tr>
+<td><strong>Jeu train / validation / test</strong></td>
+<td>Découpage des données pour apprendre / régler / évaluer une seule fois</td>
+<td>Éviter d'évaluer un modèle sur les données qui ont servi à le régler</td>
+</tr>
+<tr>
+<td><strong>Fuite de données</strong></td>
+<td>Information du futur ou de l'étiquette présente dans les features</td>
+<td>Donne des scores excellents en laboratoire et un échec en production</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>Génération augmentée par la récupération de documents</td>
+<td>Sera détaillé au module 5 ; retenez qu'on sépare récupération et génération</td>
+</tr>
+<tr>
+<td><strong>Agent</strong></td>
+<td>Modèle qui choisit des outils et agit en boucle jusqu'à un objectif</td>
+<td>Augmente les capacités et la surface d'action ; exige des bornes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Schéma mental du module</strong> : chaque flèche est une porte de décision, pas une étape décorative.</p>
+<pre><code class="language-text">Problème réel
+   │  « quelle décision, pour quel utilisateur, avec quel coût d'erreur ? »
+   ▼
+Décision mesurable + baseline reproductible
+   │  « que gagne-t-on à faire mieux ? »
+   ▼
+Données représentatives (train / validation / test) + features sans fuite
+   │
+   ▼
+Modèle ou LLM + seuil + coût d'erreur
+   │  « précision, rappel, latence, coût, calibration sur données non vues »
+   ▼
+Déploiement surveillé (dérive, erreurs, incidents) ──► boucle d'amélioration
+</code></pre>
 <p>Il faut distinguer plusieurs mots souvent employés comme synonymes. L'<strong>intelligence artificielle</strong> est le domaine général ; le <strong>machine learning</strong> regroupe les méthodes qui apprennent des régularités à partir de données ; le <strong>deep learning</strong> utilise des réseaux de neurones à nombreuses couches ; un <strong>LLM</strong> est un grand modèle de langage entraîné à prédire des tokens et utilisé pour générer, résumer, classer ou dialoguer. Une règle métier déterministe n'est pas de l'IA : elle est souvent plus fiable, moins chère et plus explicable pour un besoin borné.</p>
 <p>Un modèle apprend à partir d'exemples (<strong>features</strong>, <strong>labels</strong>), puis généralise à des données qu'il n'a pas vues. En exploitation, on distingue l'<strong>entraînement</strong> (coûteux, hors ligne) de l'<strong>inférence</strong> (servir le modèle en production). Pour un LLM, l'inférence passe par une tokenisation, un <strong>contexte</strong> limité et un calcul d'attention qui produit le token suivant ; c'est pour cela que le coût, la latence et la fenêtre de contexte sont des contraintes d'architecture. Un <strong>embedding</strong> transforme un texte ou un objet en vecteur pour mesurer une proximité sémantique, ce qui sert à la recherche et au RAG.</p>
 <p>L'ingénieur doit partir du problème, pas du modèle : quel décision veut-on améliorer, quel est le <strong>baseline</strong> (règle simple, recherche exacte, humain), quelle erreur est acceptable, comment mesure-t-on le succès, quelles données sont disponibles et à jour ? Un modèle qui n'améliore pas le baseline sur un jeu représentatif n'a pas de raison d'être déployé. Le module construit ce vocabulaire et cette méthode de cadrage avant d'aborder la télémétrie et les détecteurs.</p>
@@ -579,6 +687,16 @@ Contraintes : logs sans PII dans le prompt ; revue humaine avant escalade ; jour
 
 print(confusion([1, 0, 1, 1, 0, 0], [1, 1, 1, 0, 0, 0]))
 </code></pre>
+<h4 id="lecture-pas-a-pas-du-calcul-de-confusion">Lecture pas à pas du calcul de confusion</h4>
+<ul>
+<li><code>y_true</code> et <code>y_pred</code> sont deux listes alignées : pour chaque position, la vérité puis la prédiction. Ici la classe positive est <code>1</code>.</li>
+<li><code>tp</code> compte les positions où les deux valent <code>1</code> ; <code>fp</code> où la vérité vaut <code>0</code> mais la prédiction <code>1</code> ; <code>fn</code> où la vérité vaut <code>1</code> mais la prédiction <code>0</code> ; <code>tn</code> le reste.</li>
+<li><code>precision = tp / (tp + fp)</code> répond à « parmi les alertes émises, combien sont vraies ? ». <code>recall = tp / (tp + fn)</code> répond à « parmi les vrais incidents, combien sont détectés ? ». La garde <code>if ... else 0.0</code> évite une division par zéro quand un dénominateur est vide.</li>
+<li><code>cost = 10 * fn + 1 * fp</code> traduit l'asymétrie métier : manquer un vrai incident coûte dix fois plus qu'une fausse alerte.</li>
+<li><strong>Résultat attendu</strong> : <code>tp=2</code> (positions 0 et 2), <code>fp=1</code> (position 1), <code>fn=1</code> (position 3), <code>tn=2</code>, <code>precision=0.667</code>, <code>recall=0.667</code>, <code>cost=11</code>.</li>
+<li><strong>Pièges</strong> : choisir la mauvaise classe positive inverse précision et rappel ; un coût codé en dur n'est valable que pour un contexte donné ; le script suppose des prédictions déjà seuillées, il ne montre pas le réglage du seuil (sous-section suivante).</li>
+<li><strong>Lien diagnostic</strong> : un classifieur d'alertes avec <code>precision=0.667</code> peut encore manquer un P1 (<code>fn=1</code>) ; c'est le coût pondéré, pas le seul F1, qui doit guider la décision.</li>
+</ul>
 <h3 id="121-cout-derreur-seuil-et-calibration">1.2.1 Coût d'erreur, seuil et calibration</h3>
 <p>Un score n'est pas encore une décision : entre les deux, il y a un <strong>seuil</strong> et un <strong>coût</strong>. Écrivez le coût attendu <code>C = c_FN × FN + c_FP × FP + c_action × alertes</code>, où <code>c_action</code> est le temps d'enquête par alerte. Sur 10 000 alertes contenant 100 incidents, avec <code>c_FN = 100</code>, <code>c_FP = 1</code> et <code>c_action = 1</code> : au seuil 0,5, 70 vrais positifs, 30 faux négatifs et 300 faux positifs coûtent <code>30×100 + 300 = 3 300</code> ; au seuil 0,2, 95 vrais positifs, 5 faux négatifs et 1 500 faux positifs coûtent <code>500 + 1 500 = 2 000</code>. La précision chute de 0,19 à 0,06, mais le coût baisse de 40 %. Choisissez donc le seuil selon le coût total et le volume d'alertes réellement traitable.</p>
 <p>Ce calcul suppose le score interprétable : un score de 0,8 signifie « 80 % de chances d'incident » seulement si le modèle est <strong>calibré</strong> sur la population cible (parmi les alertes notées 0,8, 80 % sont vraies). Mesurez la calibration sur la validation par tranches de score et score de Brier ; corrigez-la (Platt, isotonique) sur la validation, puis vérifiez sur le test. Un seuil réglé sur quelques dizaines d'incidents doit être revu quand la population change.</p>
@@ -598,9 +716,20 @@ doc_b = [0.8, 0.2, 0.0]
 doc_c = [0.0, 0.9, 0.4]
 print(round(cosine(doc_a, doc_b), 3), round(cosine(doc_a, doc_c), 3))
 </code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>dot</code> somme les produits terme à terme ; <code>na</code> et <code>nb</code> sont les normes euclidiennes (longueurs) des vecteurs. Le quotient divise le produit scalaire par le produit des normes : il ne dépend donc que de la direction, pas de la longueur. <code>doc_a</code> et <code>doc_b</code> pointent presque dans la même direction (résultat ≈ <code>0,991</code>), alors que <code>doc_c</code> est presque orthogonal (≈ <code>0,101</code>). Les valeurs <code>[0.9, 0.1, 0.0]</code> sont un jouet à trois dimensions : un vrai embedding en compte des centaines ou milliers et des mots proches sémantiquement ont un cosinus élevé. <strong>Pièges</strong> : similarité élevée ne signifie pas que le document est correct ou à jour ; deux textes peuvent se ressembler sans contenir la preuve cherchée ; un vecteur peut mémoriser des fragments sensibles. <strong>Lien diagnostic</strong> : pour un RAG qui cite le mauvais document, regardez d'abord le classement des embeddings avant d'accuser le LLM.</p>
 <p>Un <strong>LLM</strong> prédit la distribution du token suivant à partir d'un contexte de tokens (prompt, historique, documents récupérés). Il n'a pas de base de données interne fiable ni de notion garantie de vérité ; il génère du texte plausible. Le <strong>contexte</strong> est la fenêtre maximale (entrée + sortie) ; sa taille, son coût et sa qualité déterminent l'architecture. Les paramètres de décodage (<code>temperature</code>, <code>top_p</code>, <code>max_tokens</code>) contrôlent le compromis diversité/déterminisme : pour une extraction structurée ou une classification, température basse, schéma strict et validation ; pour une brainstorm, température plus élevée.</p>
 <p>Les limites sont structurelles : <strong>hallucination</strong> (affirmation fausse mais fluide), <strong>sensibilité au prompt</strong> (ordre, formulation, langue), <strong>fuite de contexte</strong> (données présentes dans le prompt peuvent être répétées), <strong>injection</strong> (un contenu externe peut contenir une instruction), <strong>biais</strong> (données d'entraînement), <strong>coût et latence</strong> (tokens, appels réseau, GPU). D'où les patterns de production : sorties structurées validées par schéma, récupération avec citations et contrôle d'accès, outils bornés, garde-fous déterministes, évaluations reproductibles et humain dans la boucle pour les décisions sensibles.</p>
 <h3 id="131-budget-de-contexte-et-cout-dun-appel-llm">1.3.1 Budget de contexte et coût d'un appel LLM</h3>
+<p>Avant de calculer un budget, voici le <strong>mécanisme d'un appel LLM</strong> étape par étape. <strong>Analogie</strong> : un LLM ressemble à un autocomplete géant qui propose le mot suivant le plus plausible selon tout ce qu'il a lu dans le prompt, pas à un moteur de base de données qui vérifie des faits.</p>
+<ol>
+<li><strong>Tokenisation</strong> : le texte d'entrée est découpé en tokens selon le tokenizer du modèle. Un accent, une URL, un UUID ou un fragment JSON peuvent produire plusieurs tokens.</li>
+<li><strong>Projection</strong> : chaque token devient un vecteur (embedding) et une position est ajoutée ; le modèle ne « voit » que cette séquence numérique.</li>
+<li><strong>Attention</strong> : couche après couche, chaque token combine les informations des tokens précédents ; c'est ce qui permet de relier « il » à son antécédent ou une question à un extrait.</li>
+<li><strong>Logits et probabilités</strong> : en sortie, le modèle produit un score pour chaque token du vocabulaire, transformé en distribution de probabilités.</li>
+<li><strong>Décodage</strong> : <code>temperature</code> et <code>top_p</code> échantillonnent un token dans cette distribution ; <code>max_tokens</code> borne le nombre de tokens générés.</li>
+<li><strong>Détokenisation</strong> : les tokens sont recollés en texte. Le modèle n'a aucune mémoire de l'appel précédent en dehors de ce qu'on remet dans le contexte.</li>
+</ol>
+<p><strong>Erreur fréquente</strong> : croire qu'une température proche de 0 « garantit la vérité ». Elle réduit seulement la diversité du tirage ; le modèle peut répéter avec assurance une information absente ou fausse. <strong>Lien diagnostic</strong> : si la réponse est fausse, vérifiez dans l'ordre la présence de la preuve dans le contexte, la fidélité de la récupération, puis la formulation du prompt ; le modèle lui-même n'est qu'une des causes possibles.</p>
 <p>La fenêtre de contexte est un budget partagé entre l'entrée et la sortie : avec un modèle à 8 192 tokens et <code>max_tokens = 1024</code>, l'entrée est plafonnée à 7 168. Réservez ce plafond <strong>avant</strong> d'ajouter système, historique, question, extraits et sortie ; sinon le dépassement produit une erreur ou une troncature qui coupe la preuve attendue. Accents, code, UUID, JSON et ponctuation se découpent en plusieurs tokens : mesurez avec le tokenizer du modèle plutôt qu'en caractères.</p>
 <p>Le coût ne dépend pas seulement des tokens facturés : le <strong>préremplissage</strong> traite le prompt d'un coup, puis le décodage relit un cache de clés/valeurs proportionnel à sa longueur. Un contexte plus long allonge le temps jusqu'au premier token et occupe plus de mémoire GPU ; 3 000 tokens bien sélectionnés avec quatre extraits datés valent souvent mieux qu'un dump de 30 000 tokens. Le script suivant calcule la marge et le coût selon des tarifs d'entrée et de sortie distincts ; <code>max_out</code> borne le pire cas.</p>
 <pre><code class="language-python">CONTEXT_LIMIT = 8192
@@ -619,6 +748,7 @@ worst_cost = (prompt_tokens * price_in_m + max_out * price_out_m) / 1_000_000
 typical_cost = (prompt_tokens * price_in_m + 180 * price_out_m) / 1_000_000
 print(round(worst_cost, 6), round(typical_cost, 6))
 </code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>prompt_tokens</code> additionne le prompt système, l'historique, la question et les trois chunks (<code>800 + 600 + 100 + 520 + 480 + 510 = 3 010</code>). <code>reserve_sortie</code> réserve le pire cas <code>max_out = 400</code>, d'où <code>total_pire_cas = 3 410</code> et <code>marge = 8 192 - 3 410 = 4 782</code>. Le coût divise par <code>1_000_000</code> parce que les prix sont exprimés par million de tokens ; le pire cas facture 400 tokens de sortie, le cas typique 180. <strong>Résultat attendu</strong> : <code>prompt_tokens=3010</code>, <code>marge=4782</code>, <code>worst_cost=0.002305</code>, <code>typical_cost=0.001865</code>. <strong>Pièges</strong> : les octets ou caractères ne sont pas des tokens ; les instructions système réellement envoyées et les appels de retrieval/rerank s'ajoutent à la facture ; un chunk qui déborde est tronqué silencieusement si l'application ne vérifie pas la marge. <strong>Lien diagnostic</strong> : une erreur « contexte dépassé » ou une réponse tronquée vient souvent de la réservation oubliée, pas du modèle.</p>
 <p>Le prompt occupe ici 3 010 tokens, la réservation 400 et il reste 4 782 tokens de marge ; le pire cas coûte 0,002305 EUR contre 0,001865 EUR pour 180 tokens de sortie. Une <code>max_tokens</code> trop grande allonge latence et coût, une limite trop petite tronque les JSON : réglez-la au niveau de la tâche, validez le schéma, et traitez une sortie à la limite comme incomplète.</p>
 <h2 id="14-atelier-cadrer-un-cas-dusage-et-definir-une-baseline">1.4 Atelier — Cadrer un cas d'usage et définir une baseline</h2>
 <p><strong>Objectif</strong> : transformer une demande vague en expérience mesurable.</p>
@@ -630,6 +760,7 @@ print(round(worst_cost, 6), round(typical_cost, 6))
 <li>Calculez la baseline et le coût sur <code>dev</code> uniquement ; notez la métrique et l'intervalle de confiance (voir module 7). Puis testez un modèle simple ou un LLM sur <code>dev</code> et comparez. Verrouillez <code>test</code> pour la fin.</li>
 <li><strong>Livrable</strong> : fiche de cadrage, jeu de données anonymisé, résultats baseline, hypothèses de gain, risques, critère de succès et critère d'abandon (par exemple : « si le coût des faux négatifs dépasse celui de la règle, on abandonne »).</li>
 </ol>
+<p><strong>Ce que chaque étape cherche à démontrer</strong> : les étapes 1 à 3 transforment une idée floue en décision mesurable et forcent à écrire le coût d'erreur avant de coder ; l'étape 4 vérifie que le jeu contient des cas réalistes et déséquilibrés sans données sensibles ; l'étape 5 mesure la baseline et le modèle sur <code>dev</code> seulement, pour éviter de choisir la solution après avoir vu le test ; l'étape 6 rend le résultat falsifiable avec un critère d'abandon explicite. Si une étape ne produit pas de chiffre vérifiable, ce n'est pas encore un cadrage.</p>
 <p><strong>Critères de réussite</strong> : la cible est une décision mesurable, pas « utiliser l'IA » ; la baseline est reproductible ; les coûts d'erreur sont explicites ; les données de test ne sont pas utilisées pour le réglage.</p>
 <h3 id="141-choisir-la-complexite-minimale">1.4.1 Choisir la complexité minimale</h3>
 <p>Le tableau ci-dessous aide à trancher tôt entre règle, modèle classique, LLM et agent : il indique les conditions qui rendent chaque option défendable et le mode d'échec prioritaire.</p>

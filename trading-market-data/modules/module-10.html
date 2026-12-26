@@ -500,6 +500,100 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : projet final.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 9, savoir lire un dossier d'architecture, un tableau de métriques et une procédure d'exploitation ; les notions de preuve et de cutover sont définies ici.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Document versionné : flux, schémas, sessions, budgets, risques, modes de panne, décisions</td>
+<td>Permet de relire et défendre le système sans dépendre d'une personne</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td>Décision d'architecture avec contexte, options, choix et conséquences</td>
+<td>Trace pourquoi on a choisi tel protocole, telle colocation ou tel stockage</td>
+</tr>
+<tr>
+<td>Contrat / schéma</td>
+<td>Définition explicite des messages, champs, unités et versions</td>
+<td>Une incompatibilité de contrat peut produire un ordre ou un tick faux</td>
+</tr>
+<tr>
+<td>Rejeu déterministe</td>
+<td>Rejouer les mêmes données et la même version de code donne le même résultat</td>
+<td>Prouve qu'un incident peut être analysé et qu'un backtest est reproductible</td>
+</tr>
+<tr>
+<td>Données de référence</td>
+<td>Référentiels des instruments, venues, horaires, ticks sizes, calendars</td>
+<td>Un référentiel périmé rejette ou transforme mal les ordres</td>
+</tr>
+<tr>
+<td>Preuve d'acceptation</td>
+<td>Test ou mesure reproductible qui autorise le go-live</td>
+<td>Un « ça marche » verbal ne survit pas à une revue ou un incident</td>
+</tr>
+<tr>
+<td>Traçabilité</td>
+<td>Lien entre exigence, conception, test, preuve et version</td>
+<td>Permet de savoir quelle preuve couvre quel risque</td>
+</tr>
+<tr>
+<td>Runbook</td>
+<td>Procédure de démarrage, diagnostic, reconnexion, réconciliation, bascule, rollback</td>
+<td>Le système doit rester exploitable quand l'auteur n'est pas disponible</td>
+</tr>
+<tr>
+<td>Migration / cutover</td>
+<td>Passage contrôlé de l'ancien au nouveau système, avec bascule et retour</td>
+<td>Un cutover non testé peut bloquer les ordres ou perdre des exécutions</td>
+</tr>
+<tr>
+<td>Rollback / roll-forward</td>
+<td>Retour arrière / correction en avançant</td>
+<td>Exige des preuves et une procédure testée, pas une intuition</td>
+</tr>
+<tr>
+<td>Go/no-go</td>
+<td>Revue formelle des preuves et risques résiduels avant mise en production</td>
+<td>Décision nommée, horodatée et documentée</td>
+</tr>
+<tr>
+<td>TCO</td>
+<td>Coût total : matériel, réseau, baie, licences, exploitation, support</td>
+<td>Un gain de latence doit être justifié par sa valeur et son coût durable</td>
+</tr>
+<tr>
+<td>Post-mortem</td>
+<td>Analyse sans blâme et plan d'actions après incident</td>
+<td>Ferme la boucle entre exploitation et conception</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-du-marche-a-la-preuve-operationnelle">Schéma : du marché à la preuve opérationnelle</h3>
+<pre><code class="language-text">market data -&gt; carnet -&gt; décision -&gt; contrôles risk -&gt; order entry -&gt; venue -&gt; exécution
+                                                                    |
+stockage ticks + journaux d'audit + réconciliation &lt;----------------+
+         |
+         v
+rejeu déterministe -&gt; preuves (p99, gaps, rejeu, rollback, sécurité)
+         |
+         v
+revue go/no-go -&gt; cutover/canary -&gt; exploitation -&gt; runbook -&gt; post-mortem
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Le dossier de conception et le runbook sont des livrables de première classe, versionnés avec le code. Chaque preuve est liée à une version de code, de configuration et de données ; les exercices de panne (perte de session, gap, position divergente, rollback) sont chronométrés. En revue finale, on demande moins « combien de tests passent ? » que « quelle preuve couvre ce risque et comment le sait-on ? ».</p>
+<p><strong>Erreur de débutant</strong> — Livrer seulement du code, considérer qu'une démo vaut une preuve d'acceptation, ou rédiger un runbook que personne n'a exécuté. Un rejeu qui dépend d'un fichier modifié à la main ou d'une horloge locale n'est pas déterministe.</p>
+<p><strong>À savoir expliquer</strong> — Ce qui rend un rejeu déterministe, comment une exigence se relie à une preuve et à une version, ce que contient un runbook utile en incident, et comment se décide un go/no-go. Expliquez aussi pourquoi un cutover exige un plan de rollback et comment le TCO influence les choix de latence.</p>
+</blockquote>
 <p>Le projet final relie les flux : ingestion de market data, reconstruction de carnet, décision, contrôles pré-trade, envoi d'ordres, gestion des accusés et exécutions, stockage des ticks, supervision, sécurité et conformité. Le livrable n'est pas seulement du code : c'est un <strong>système exploitable</strong> avec une architecture, des contrats, des preuves et des procédures.</p>
 <p>Le <strong>dossier de conception</strong> décrit les venues, les symboles, les sessions, les flux, les schémas de messages, les séquences, les files, les budgets de latence, les limites de risque, les dépendances, les modes de défaillance et les choix. Il inclut un schéma de topologie, les identités, les secrets, les environnements et les procédures de déploiement.</p>
 <p>Le <strong>runbook</strong> contient : vérifications avant ouverture, ordre de démarrage, contrôles de santé, diagnostic par symptôme, gestion des gaps, reconnexion, réconciliation, kill switch, basculement, rollback, contacts et escalade. Les commandes et les identifiants de configuration doivent être paramétrés, pas mémorisés.</p>
@@ -664,6 +758,74 @@ print(f&quot;hypotheses=pic_x4,replicas={replicas},compression={compression},ret
 <li><strong>Coût oublié</strong> : réplicas, snapshots, rejeux, observabilité, recette et astreinte absents du budget.</li>
 <li><strong>Transition d'exploitation</strong> : pas de propriétaire, pas d'astreinte, pas de canal ni de procédure de passation.</li>
 </ul>
+<h3 id="lecture-pas-a-pas-de-latelier-10-et-du-verdict-final">Lecture pas à pas de l'atelier 10 et du verdict final</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape / preuve</th>
+<th>Ce qu'elle vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preuves fonctionnelles</td>
+<td>Cycle ordre, carnet, risk, stockage et rejeu</td>
+<td>Neuf <code>OK</code> sur le jeu fourni</td>
+<td>Une démo manuelle ne remplace pas un test reproductible</td>
+</tr>
+<tr>
+<td>Rejeu déterministe</td>
+<td>Même code, même schéma, mêmes données donnent le même résultat</td>
+<td>Résultat identique, version tracée</td>
+<td>Dépendre d'un fichier modifié, d'une horloge locale ou d'un ordre non déterministe</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>p99 tick-to-trade et tick-to-ack sous budget</td>
+<td>Mesures dans les seuils et la marge</td>
+<td>Comparer des percentiles de régimes de marché différents</td>
+</tr>
+<tr>
+<td>Résilience</td>
+<td>Perte de session, gap, ordre inconnu, rollback</td>
+<td>Procédures exécutées avec temps borné</td>
+<td>Scénario de panne non testé ou rollback jamais rejoué</td>
+</tr>
+<tr>
+<td>Sécurité / conformité</td>
+<td>Séparation des rôles, secrets, audit et preuves conservées</td>
+<td>Aucun constat bloquant</td>
+<td>Considérer un contrôle déclaré sans preuve d'exécution</td>
+</tr>
+<tr>
+<td>Coût et capacité</td>
+<td>Capacité sûre, stockage, marge et TCO</td>
+<td>Décision argumentée</td>
+<td>Retenir le maximum mesuré sans réserve pour panne ou pic</td>
+</tr>
+<tr>
+<td>Runbook et exploitation</td>
+<td>Commandes, diagnostic, contacts, bascule, kill switch</td>
+<td>Mode d'emploi testé par une autre personne</td>
+<td>Runbook non relu ou chemins non paramétrés</td>
+</tr>
+<tr>
+<td>Extension pondérée</td>
+<td>Preuves critiques pondérées, hypothèses et incertitudes</td>
+<td>Verdict robuste, pas seulement une moyenne</td>
+<td>Un score global élevé peut masquer une preuve critique manquante</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Synthèse et décision humaine</td>
+<td><code>verdict=PRET</code> pour le jeu fourni, avec revue humaine</td>
+<td>Confondre « prêt techniquement » et « autorisé à ouvrir »</td>
+</tr>
+</tbody>
+</table></div>
+<p>La méthode attendue est moins « le script affiche PRET » que « voici la preuve, sa version, son résultat, ce qu'elle ne couvre pas et qui l'a revue ». Classez les preuves par criticité (intégrité des ordres, sécurité, capacité, reprise) et refusez un go-live si une preuve bloquante est manquante, même si la moyenne pondérée est bonne.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Preuves incomplètes</strong> : tests non exécutés, logs manquants, horodatage incohérent ou environnement non représentatif.</li>

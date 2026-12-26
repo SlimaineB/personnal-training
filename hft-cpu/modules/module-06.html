@@ -333,6 +333,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#edition-decembre-2026-ce-qui-compte-pour-ce-cours">Édition décembre 2026 : ce qui compte pour ce cours</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html">Préliminaires — Les bases CPU indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p1-nombres-unites-et-conversions">P.1 Nombres, unités et conversions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p2-cpu-cur-thread-smt-socket-ccdccx">P.2 CPU, cœur, thread, SMT, socket, CCD/CCX</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p3-registres-et-instructions">P.3 Registres et instructions</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p4-le-pipeline-de-linstruction-au-resultat">P.4 Le pipeline : de l&#x27;instruction au résultat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p5-execution-dans-le-desordre">P.5 Exécution dans le désordre</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p6-prediction-de-branches">P.6 Prédiction de branches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p7-memoire-et-hierarchie-de-caches">P.7 Mémoire et hiérarchie de caches</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p8-memoire-virtuelle-pages-et-tlb">P.8 Mémoire virtuelle, pages et TLB</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p9-noyau-vs-utilisateur-appels-systeme-interruptions-et-irq">P.9 Noyau vs utilisateur, appels système, interruptions et IRQ</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p10-numa-memoire-locale-et-distante">P.10 NUMA : mémoire locale et distante</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p11-lire-les-sorties-lscpu-numactl-h-perf-stat">P.11 Lire les sorties : lscpu, numactl -H, perf stat</a></li>
+<li><a href="pr-liminaires-les-bases-cpu-indispensables.html#p12-auto-evaluation-et-passerelle">P.12 Auto-évaluation et passerelle</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Latence, débit et déterminisme</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -525,6 +541,95 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : Modules 2-5 · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p>Ce module suppose connus les notions de cœur/SMT, d'IRQ (chapitre <strong>Préliminaires</strong>, P.2 et P.9), de cache et de TLB (Modules 3 et 4). Voici le vocabulaire d'ordonnancement et d'isolation utilisé ensuite.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ordonnanceur</strong></td>
+<td>partie du noyau qui choisit, sur chaque cœur, quel thread prêt s'exécute à un instant donné.</td>
+</tr>
+<tr>
+<td><strong>Runnable / running</strong></td>
+<td>un thread runnable est prêt mais attend un cœur ; running signifie qu'il est en train de s'exécuter sur un cœur. Trop de runnables = attente et jitter.</td>
+</tr>
+<tr>
+<td><strong>Préemption</strong></td>
+<td>retrait du CPU à un thread au profit d'un autre plus prioritaire ou dont l'échéance est plus proche ; le contexte est sauvegardé puis restauré.</td>
+</tr>
+<tr>
+<td><strong>Context switch</strong></td>
+<td>changement de thread sur un cœur : sauvegarde/restauration des registres, changement d'espace mémoire (et de TLB), effet sur les caches.</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>variation de la latence d'un événement à l'autre ; c'est la queue et la variance qui comptent en HFT, pas la moyenne.</td>
+</tr>
+<tr>
+<td><strong>CFS / EEVDF</strong></td>
+<td>ordonnanceur des tâches normales (<code>SCHED_OTHER</code>) : équité proportionnelle au poids (<code>nice</code>), avec des échéances virtuelles pour EEVDF.</td>
+</tr>
+<tr>
+<td><strong>Temps réel POSIX</strong></td>
+<td><code>SCHED_FIFO</code> (priorité stricte, reste jusqu'à blocage/yield), <code>SCHED_RR</code> (même chose avec quantum), <code>SCHED_DEADLINE</code> (budget par période).</td>
+</tr>
+<tr>
+<td><strong><code>nice</code></strong></td>
+<td>poids d'une tâche <code>SCHED_OTHER</code>, de -20 (prioritaire) à 19 (faible) ; n'a pas le sens d'une priorité stricte temps réel.</td>
+</tr>
+<tr>
+<td><strong>Affinité</strong></td>
+<td>ensemble de CPU sur lesquels un thread peut s'exécuter (<code>taskset</code>, <code>sched_setaffinity</code>, <code>cpuset</code>).</td>
+</tr>
+<tr>
+<td><strong>IRQ / MSI-X</strong></td>
+<td>interruption matérielle / forme moderne véhiculée par message PCIe, routée vers un vecteur et donc vers un cœur.</td>
+</tr>
+<tr>
+<td><strong>Softirq / ksoftirqd</strong></td>
+<td>traitement différé des interruptions (réseau, block, timers) exécuté au retour d'IRQ ou par un thread noyau par cœur.</td>
+</tr>
+<tr>
+<td><strong>IPI</strong></td>
+<td>interruption envoyée d'un cœur à un autre (réveil, shootdown TLB, arrêt).</td>
+</tr>
+<tr>
+<td><strong>NMI / SMI</strong></td>
+<td>NMI : interruption non masquable utilisée par le noyau/PMU ; SMI : interruption firmware invisible à l'OS, souvent liée au BMC/gestion.</td>
+</tr>
+<tr>
+<td><strong>Tick / hrtimer</strong></td>
+<td>interruption périodique de l'ordonnanceur / minuteur haute résolution ; <code>nohz_full</code> supprime le tick sur un cœur dédié.</td>
+</tr>
+<tr>
+<td><strong><code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code></strong></td>
+<td>paramètres noyau qui retirent des cœurs de l'ordonnanceur général / arrêtent le tick / déportent les callbacks RCU.</td>
+</tr>
+<tr>
+<td><strong>kthread / RCU</strong></td>
+<td>thread noyau (<code>kworker</code>, <code>rcuop</code>, <code>ksoftirqd</code>, <code>migration</code>, <code>khugepaged</code>) / mécanisme de libération différée sans verrou dont les callbacks peuvent réveiller un cœur.</td>
+</tr>
+<tr>
+<td><strong>Busy-poll</strong></td>
+<td>le thread reste actif à interroger une file ou la NIC au lieu de dormir et d'être réveillé par IRQ.</td>
+</tr>
+<tr>
+<td><strong>Steal time</strong></td>
+<td>temps où le vCPU est prêt mais où l'hyperviseur ne lui donne pas de CPU physique (virtualisation).</td>
+</tr>
+<tr>
+<td><strong><code>cyclictest</code></strong></td>
+<td>outil qui mesure l'écart entre réveil attendu et réveil réel d'un thread temps réel périodique.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi ce module compte.</strong> Un thread critique ne court pas seul : il partage son cœur avec l'ordonnanceur, les IRQ, les softirqs, les kthreads et le tick du noyau. Chaque préemption coûte non seulement le temps du gestionnaire, mais aussi du cache froid, du TLB rechargé et un prédicteur de branche dérouté. Un système dont le code est parfait mais qui reçoit une IRQ réseau de 2 µs sur le cœur critique toutes les millisecondes produit une latence de queue inacceptable. L'isolation et le routage des IRQ ne sont donc pas des « optimisations système » optionnelles : ce sont des conditions pour que les chiffres des modules précédents tiennent en production.</p>
 <p>L'ordonnanceur décide quel thread s'exécute sur quel cœur et pendant combien de temps. Un thread est <strong>runnable</strong> quand il est prêt à s'exécuter mais attend un cœur, et <strong>running</strong> quand il est sur un cœur. Plus le nombre de threads runnables dépasse le nombre de cœurs, plus la latence d'attente augmente et plus le système est imprévisible : c'est la source de <strong>jitter</strong> la plus banale, avant même de parler de code.</p>
 <p>Les ordonnanceurs modernes (EEVDF, CFS) cherchent l'équité et le débit ; le temps réel (SCHED_FIFO, SCHED_RR) privilégie la priorité et la prédictibilité, au prix du risque de faim des autres tâches. L'<strong>affinité</strong> (<code>taskset</code>, <code>cpuset</code>) force un thread sur un ensemble de cœurs, et l'<strong>isolation</strong> (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>) retire des cœurs du travail de fond du noyau. Mais isoler ne suffit pas : les interruptions, les RCU callbacks, les migrations et les IRQ peuvent encore toucher ces cœurs si on ne les configure pas.</p>
 <p>Les <strong>interruptions</strong> sont un autre ordonnanceur implicite. Une NIC qui interrompt le même cœur que le thread critique le préempte ; <code>irqbalance</code> ou l'affinité manuelle des IRQ permettent de les déplacer. Le polling (busy polling, <code>SO_BUSY_POLL</code>) échange du CPU contre de la latence de réveil. Il faut enfin distinguer <strong>isolation</strong> (ne pas être dérangé) et <strong>ordonnancement</strong> (être choisi au bon moment) : un thread temps réel sur un cœur non isolé subira quand même les interruptions. Le module fournit les outils pour observer, mesurer et réduire cette variabilité sans casser la stabilité du système.</p>
@@ -541,6 +646,19 @@ body.drawer-open{overflow:hidden}
 </ul>
 <p>Chacun de ces événements ajoute des cycles et de la variance. Le but d'un système HFT n'est pas seulement d'avoir une latence moyenne basse, mais de <strong>borner la queue</strong> (p99.9/p99.99) et de comprendre les pics.</p>
 <p>Le coût d'une interruption ne se limite pas à la durée du gestionnaire. Quand une IRQ arrive sur un cœur qui exécute votre thread, le matériel sauve un contexte minimal, saute vers le vecteur, le noyau exécute le gestionnaire (souvent court, mais peut réveiller un softirq ou un thread), puis revient. Le thread critique perd non seulement les cycles du gestionnaire mais aussi la chaleur de ses microarchitectures : les lignes de cache et les entrées TLB de son état courant peuvent être évincées par le code du noyau, le prédicteur de branche a été entraîné sur un autre flux, et le pipeline a été vidé. Au retour, les premiers accès du thread peuvent rater L1/L2 et coûter plus que la durée apparente de l'IRQ. Un scénario typique : un thread de trading traite un paquet en 400 ns, une IRQ réseau arrive sur le même cœur et dure 2 µs, puis le thread reprend et paie 1 µs de cache froid ; le pic observé est de 3,4 µs alors que le gestionnaire ne représentait que 2 µs. C'est pour cette raison que l'on déplace les IRQ hors des cœurs critiques plutôt que de se contenter de les rendre courtes, et que l'on mesure la latence de bout en bout avec les compteurs système en parallèle. Un autre cas est la préemption par l'ordonnanceur : si un thread plus prioritaire devient exécutable, votre thread est désordonné, son contexte sauvegardé, et le retour peut être retardé par la charge des autres cœurs (réveil, migration). Même un context switch « rapide » coûte de l'ordre du microseconde dès qu'on inclut les effets de cache et de TLB, bien plus que les quelques centaines de cycles de la commutation de registres.</p>
+<h3 id="mecanisme-pas-a-pas-dun-paquet-reseau-au-reveil-du-thread">Mécanisme pas à pas : d'un paquet réseau au réveil du thread</h3>
+<p>Pour rendre le coût concret, suivons un paquet qui arrive sur une NIC et doit réveiller un thread applicatif endormi (modèle « réveil par IRQ », par opposition au polling du Module 10) :</p>
+<ol>
+<li><strong>DMA</strong> : la NIC écrit le paquet dans un buffer de réception en mémoire, sans CPU ; un descripteur est mis à jour dans un anneau.</li>
+<li><strong>MSI-X</strong> : la NIC émet une interruption ciblée sur un vecteur MSI-X ; l'affinité de cette IRQ détermine le cœur qui la reçoit. Si ce cœur est votre cœur critique, la préemption est immédiate.</li>
+<li><strong>Top-half (ISR)</strong> : le noyau entre dans le gestionnaire du pilote, acquitte l'interruption, masque éventuellement le vecteur, et planifie un softirq <code>NET_RX</code>. Le top-half doit rester court ; il ne traite pas tout le paquet.</li>
+<li><strong>Softirq <code>NET_RX</code></strong> : il s'exécute au retour d'IRQ sur le même cœur, ou plus tard sur <code>ksoftirqd/N</code> si la charge est trop forte. Il parcourt les descripteurs, construit les <code>sk_buff</code>, fait remonter le paquet dans la pile (TCP/IP, socket).</li>
+<li><strong>Réveil de la tâche</strong> : la pile appelle <code>wake_up_process</code> sur le thread qui attend la socket. L'ordonnanceur le rend runnable et choisit le cœur cible (celui de son affinité, ou un autre selon la charge et l'éveil). Si le thread cible est sur un autre cœur, une <strong>IPI de reschedule</strong> prévient ce cœur.</li>
+<li><strong>Context switch et reprise</strong> : le thread reprend à la sortie du noyau ; son état utilisateur, ses caches et son TLB ont été perturbés par le code noyau et par l'attente. Le premier accès de la boucle de trading peut manquer L1/L2 et le TLB.</li>
+<li><strong>Coût cumulé</strong> : la latence de bout en bout inclut la chaîne ISR → softirq → wake-up → IPI → ordonnanceur → context switch → cache froid. C'est rarement un seul chiffre ; sur un serveur chargé, cette chaîne peut facilement dépasser plusieurs microsecondes, et sa queue dépend des IRQ concurrentes et des kthreads.</li>
+</ol>
+<p>Le <strong>polling</strong> court-circuite les étapes 2 à 5 : le thread lit directement les complétions dans l'anneau DMA fourni par le pilote, sans IRQ ni réveil. En échange, il consomme 100 % d'un cœur et exige que la NIC/pilote supporte le mode (AF_XDP, DPDK, <code>SO_BUSY_POLL</code> selon le cas). Le choix n'est pas idéologique : sur un flux critique à forte fréquence, le polling supprime une queue entière ; sur un flux rare, il gaspille un cœur. Mesurez la latence de bout en bout et le coût opérationnel des deux modèles.</p>
+<p><strong>Erreur fréquente</strong> : isoler un cœur avec <code>isolcpus</code> puis croire que rien ne l'interrompt. <code>isolcpus</code> ne déplace ni les IRQ, ni les timers, ni les kthreads, ni les callbacks RCU, et les IPI de TLB shootdown arrivent quand même. Autre erreur : mesurer le code utilisateur seul et attribuer au code une latence qui vient en réalité d'une IRQ réseau mal routée ou d'un kworker. <strong>Lien HFT</strong> : un cœur critique doit être épinglé, isolé, sans IRQ, sans kthread et sur un thread qui poll ou qui est réveillé par un chemin maîtrisé ; chaque élément retiré réduit la queue.</p>
 <h2 id="62-ordonnancement-linux-en-bref">6.2 Ordonnancement Linux en bref</h2>
 <p>Linux utilise <strong>CFS/EEVDF</strong> pour les tâches normales (<code>SCHED_OTHER</code>), un ordonnanceur équitable qui vise la répartition du CPU. Il existe des classes temps réel POSIX (<code>SCHED_FIFO</code>, <code>SCHED_RR</code>) et <code>SCHED_DEADLINE</code> (budget de temps d'exécution par période). Points clés :</p>
 <ul>
@@ -589,6 +707,16 @@ cat /sys/devices/system/cpu/isolated
 cat /sys/devices/system/cpu/nohz_full
 ps -eo pid,psr,cls,rtprio,comm | grep -E 'rcu|migration|watchdog'
 </code></pre>
+<p><strong>Lecture pas à pas de la configuration d'isolation.</strong></p>
+<ul>
+<li>La ligne <code>GRUB_CMDLINE_LINUX="..."</code> s'édite dans <code>/etc/default/grub</code> (ou l'équivalent de votre distribution), puis on régénère la configuration du chargeur (<code>update-grub</code> ou <code>grub2-mkconfig</code>) et on redémarre. Ne recopiez pas les valeurs : adaptez la plage aux numéros de vos cœurs critiques, en laissant au moins un ou deux cœurs non isolés pour le noyau, les IRQ et vos outils d'administration.</li>
+<li><code>isolcpus=2-7</code> : indique au noyau de ne pas placer automatiquement les tâches normales sur les CPU 2 à 7. Les threads critiques doivent malgré tout être <strong>épinglés explicitement</strong> (<code>taskset</code>, <code>sched_setaffinity</code>, <code>cpuset</code>), sinon ils peuvent rester sur les CPU 0-1 ; <code>isolcpus</code> ne force pas un thread à aller sur un cœur isolé.</li>
+<li><code>nohz_full=2-7</code> : demande d'arrêter le tick périodique sur ces CPU lorsqu'une seule tâche utilisateur exécutable y tourne. Si un kthread, une IRQ ou une seconde tâche apparaît, le tick peut se réactiver : vérifiez que rien ne tourne sur ces cœurs.</li>
+<li><code>rcu_nocbs=2-7</code> : déporte les callbacks RCU de ces CPU vers des threads <code>rcuop/N</code> ou <code>rcuog/N</code> qui tournent ailleurs. Sans cela, un callback RCU peut réveiller un cœur isolé et interrompre votre boucle.</li>
+<li><code>irqaffinity=0-1</code> : oriente les IRQ et les threads noyau non affinités par défaut vers les CPU 0-1. Les IRQ déjà configurées par udev/irqbalance peuvent néanmoins rester sur d'autres cœurs : vérifiez <code>/proc/irq/*/smp_affinity_list</code> et <code>/proc/interrupts</code>.</li>
+<li><code>processor.max_cstate=1 intel_idle.max_cstate=1</code> : limite les C-states profonds (voir Module 7) pour éviter un temps de réveil long après une période d'inactivité ; en busy-poll, le cœur reste surtout en C0/C1. <code>intel_pstate=disable</code> et les autres réglages de fréquence sont traités au Module 7.</li>
+<li><code>cat /proc/cmdline</code> confirme que les paramètres sont bien arrivés au noyau (une faute de frappe ou une ligne non régénérée ne produit aucun message). <code>cat /sys/devices/system/cpu/isolated</code> et <code>nohz_full</code> montrent les plages effectivement reconnues. <code>ps -eo pid,psr,cls,rtprio,comm | grep -E 'rcu|migration|watchdog'</code> liste les kthreads concernés, leur CPU (<code>psr</code>) et leur classe ; <code>ps -eo pid,psr,comm</code> sans filtre montre <strong>tous</strong> les threads et permet de vérifier qu'aucun <code>kworker</code> ou <code>ksoftirqd</code> ne s'exécute sur le cœur critique. Un <code>psr</code> égal à votre cœur isolé après le démarrage est un signal d'alerte à investiguer.</li>
+</ul>
 <p><strong><code>TUNED</code> et <code>tuned-adm</code></strong> : Ubuntu/RHEL disposent de profils (<code>latency-performance</code>, <code>realtime</code>, <code>network-latency</code>) qui ajustent governor, THP, <code>vm.swappiness</code>, <code>sched_*</code>, IRQ, C-states. Ils offrent une base, mais un profil générique ne remplace pas une configuration testée pour votre NIC/CPU/BIOS. Inspectez ce que fait le profil (<code>tuned-adm profile_info</code>, fichiers <code>/usr/lib/tuned/...</code>) et mesurez.</p>
 <p><strong>Cgroups</strong> : <code>cpuset.cpus</code>/<code>cpuset.mems</code> réservent des cœurs/nœuds à un service ; <code>cpu.max</code> limite la bande passante CPU. Pour du temps réel, <code>cpuset</code> et affinité sont plus importants que <code>cpu.weight</code> (CFS). Un <code>SCHED_FIFO</code> dans un cgroup avec <code>cpu.max</code> peut être throttlé, ce qui est indésirable : ne limitez pas le cgroup critique en CPU.</p>
 <p><strong>Watchdogs et NMI</strong> : <code>nmi_watchdog=0</code> (ou désactivation via sysctl si supportée) supprime les NMI périodiques de surveillance, au prix de la perte de détection de certains blocages ; <code>hung_task</code> et <code>watchdog</code> peuvent être réglés, mais ne désactivez pas toute surveillance sur un système de production sans plan de reprise.</p>
@@ -614,8 +742,9 @@ watch -n1 'cat /proc/interrupts | grep -E &quot;eth|nvme|virtio&quot;'
 <h2 id="65-mesurer-les-perturbations">6.5 Mesurer les perturbations</h2>
 <p><code>cyclictest</code> est l'outil de référence pour la latence d'un thread temps réel :</p>
 <pre><code class="language-bash">sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
-# -p priorité SCHED_FIFO, -a cpu, -i intervalle µs, -m mlock, -n clock_nanosleep, -D durée
+  # -p priorité SCHED_FIFO, -a cpu, -i intervalle µs, -m mlock, -n clock_nanosleep, -D durée
 </code></pre>
+<p><strong>Lecture pas à pas de <code>cyclictest</code>.</strong> <code>-t 1</code> crée un thread de mesure ; <code>-p 80</code> le met en <code>SCHED_FIFO</code> priorité 80 (le thread doit avoir la permission de l'utiliser, d'où <code>sudo</code> ou <code>CAP_SYS_NICE</code>) ; <code>-a 4</code> l'épingle sur le CPU 4 ; <code>-i 1000</code> demande un réveil toutes les 1 000 µs (1 ms) ; <code>-m</code> verrouille la mémoire du thread pour éviter les défauts de page pendant la mesure ; <code>-n</code> utilise <code>clock_nanosleep</code> (minuteur relatif) plutôt que <code>nanosleep</code> ; <code>-D 30</code> limite la durée à 30 secondes. Chaque itération note l'heure de réveil attendue et l'heure réelle ; l'écart positif est la latence de réveil. Ajoutez <code>-h 400</code> (histogramme jusqu'à 400 µs selon la version) pour voir la distribution et pas seulement le maximum, et <code>-q</code> pour une sortie synthétique. Comparez toujours <strong>les mêmes options</strong> et le même cœur : changer <code>-i</code>, <code>-p</code> ou <code>-n</code> change la mesure. Sur une VM, <code>-p</code> peut être refusé ou inefficace et l'hyperviseur ajoute du steal time ; les chiffres ne sont pas ceux d'un serveur dédié.</p>
 <p>Il mesure l'écart entre le réveil attendu et le réveil réel. Sur un système mal isolé, les pics peuvent atteindre des centaines de µs ; sur un cœur bien isolé et sans IRQ, ils descendent à quelques µs, voire moins selon matériel.</p>
 <p>Une ligne de sortie typique de <code>cyclictest</code> ressemble à <code>T: 0 (12345) P:80 I:1000 C:30000 Min: 2 Act: 3 Avg: 3 Max: 87</code>. <code>Min</code> est le meilleur écart, <code>Avg</code> la moyenne, <code>Max</code> le pire cas sur 30 000 cycles d'un intervalle de 1 ms. Le maximum est la métrique la plus parlante pour un système temps réel, mais un maximum isolé peut venir d'un événement ponctuel ; regardez aussi la distribution en activant l'histogramme (<code>-h</code> ou <code>-H</code> selon la version) et le nombre de cycles au-delà d'un seuil. Un <code>Max</code> de quelques dizaines de µs sur une machine bien réglée vient souvent d'un timer, d'une IRQ ou d'une migration ; un <code>Max</code> de plusieurs millisecondes indique un événement plus grave : SMI, compaction, réveil de kthread, hyperviseur ou throttling. Attention : <code>cyclictest</code> mesure la latence de réveil d'un thread qui dort, pas la latence d'un thread qui poll, et il utilise sa propre horloge et son propre motif ; comparez toujours les mêmes options (<code>-m</code>, <code>-n</code>, nombre de threads, priorité) et le même cœur. Pour un thread qui poll, la latence pertinente est plutôt mesurée par des horodatages dans la boucle de travail et par des compteurs système, car le réveil n'existe pas. Enfin, un <code>Max</code> stable sur plusieurs heures est plus informatif qu'un pic unique sur 30 secondes : un système peut sembler bon à froid et dégrader après 20 minutes de charge si la température ou la limite de puissance réduit la fréquence.</p>
 <p><code>ftrace</code>/<code>trace-cmd</code> permettent de voir précisément ce qui se passe :</p>
@@ -623,6 +752,7 @@ watch -n1 'cat /proc/interrupts | grep -E &quot;eth|nvme|virtio&quot;'
   -e softirq_entry -e timer_start -e timer_expire_entry -e hrtimer_expire_entry -- sleep 10
 sudo trace-cmd report | head -100
 </code></pre>
+<p><strong>Lecture pas à pas de <code>trace-cmd</code>.</strong> <code>trace-cmd record</code> attache des tracepoints ftrace pendant la durée de la commande qui suit (<code>-- sleep 10</code> ici, ou <code>cyclictest</code> dans le TP). <code>-e sched_switch</code> enregistre chaque changement de thread sur chaque cœur ; <code>-e sched_wakeup</code> l'instant où une tâche est rendue runnable ; <code>-e irq_handler_entry</code>/<code>irq_handler_exit</code> encadrent les gestionnaires d'interruption ; <code>-e softirq_entry</code>/<code>softirq_exit</code> les softirqs ; <code>-e timer_*</code>/<code>hrtimer_*</code> les minuteurs. Le fichier produit est lisible par <code>trace-cmd report</code>, qui affiche une chronologie par CPU (<code>CPU:...</code>) avec les timestamps. Pour trouver la cause d'un pic, cherchez dans <code>report</code> les lignes <code>irq_handler_entry</code>/<code>softirq_entry</code> ou <code>sched_switch</code> qui encadrent votre événement : un <code>irq</code> de NIC ou un <code>kworker</code> sur le bon CPU est une preuve directe. Attention au volume : tracer dix événements sur 10 secondes produit beaucoup de données et peut lui-même ajouter du surcoût ; ciblez les événements et la durée, et ne tracez pas la production en continu. Vérifiez que les tracepoints existent (<code>/sys/kernel/debug/tracing/events/</code>) et que <code>trace-cmd</code> a les droits (<code>sudo</code>, accès à <code>tracefs</code>). <code>perf sched timehist</code> donne une vue agrégée sans écrire un énorme fichier ; <code>bpftrace</code> permet un filtre ciblé côté noyau.</p>
 <p>Alternatives : <code>perf sched latency</code> (statistiques de latence d'ordonnancement), <code>perf sched timehist</code>, <code>perf trace</code>, <code>bpftrace</code> (tracing eBPF) pour des événements ciblés. Les tracepoints disponibles varient selon le noyau (<code>/sys/kernel/debug/tracing/events/</code>).</p>
 <p>Indicateurs système :</p>
 <ul>
@@ -636,6 +766,7 @@ sudo trace-cmd report | head -100
 <h2 id="66-tp-5-isoler-un-cur-et-mesurer-le-bruit">6.6 TP 5 — Isoler un cœur et mesurer le bruit</h2>
 <p><strong>Objectif</strong> : configurer un cœur isolé (dans une VM ou sur une machine de test), épingler un thread temps réel et mesurer la latence résiduelle avec <code>cyclictest</code>, puis identifier les sources de bruit.</p>
 <p><strong>Attention</strong> : sur une VM ou un serveur partagé, l'isolation est limitée par l'hyperviseur ; les résultats ne sont pas ceux d'une machine dédiée. Sur une machine physique, les modifications GRUB nécessitent un redémarrage — faites-le sur un système de test, pas sur votre poste de travail principal sans sauvegarde de la configuration.</p>
+<p><strong>But des étapes.</strong> L'étape 1 établit la <strong>baseline sans isolation</strong> : relevez la distribution complète (pas seulement max) et les sources actives (IRQ, kthreads, governor, C-states). Sans cette référence, impossible de savoir ce que l'isolation a changé. L'étape 2 configure l'isolation et vérifie que les paramètres sont réellement actifs après redémarrage ; une option mal orthographiée ou non régénérée donne l'illusion d'une isolation inexistante. L'étape 3 répète exactement la même mesure sur le cœur isolé et compare à la baseline. L'étape 4 corrèle les pics restants avec <code>trace-cmd</code> pour identifier l'événement (IRQ, timer, kthread, migration) plutôt que de deviner. L'étape 5 compare thread réveillé et busy-poll : mesurez la latence <strong>et</strong> la consommation CPU, car le polling n'est pas gratuit.</p>
 <p><strong>Étape 1 — État initial.</strong> Sans isolation, lancez :</p>
 <pre><code class="language-bash">sudo cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 30
 </code></pre>
@@ -711,6 +842,24 @@ ps -eo pid,psr,cls,rtprio,comm | awk '$2==2'
 grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head
 </code></pre>
 <p>Comparez les trois scénarios du TP : sans isolation, avec cœur isolé, puis en temps réel (<code>chrt -f</code>). Un pic est visible si <code>max_gap</code> dépasse nettement la médiane ou si <code>gaps&gt;100us</code> est non nul. Corrélez ensuite les horodatages avec <code>trace-cmd</code> ou <code>perf sched</code> pour trouver la source.</p>
+<h3 id="lecture-pas-a-pas-du-programme-et-des-scenarios">Lecture pas à pas du programme et des scénarios</h3>
+<p><strong>Le programme <code>irq_bench.c</code>.</strong></p>
+<ul>
+<li><code>sched_setaffinity(0, sizeof(set), &amp;set)</code> : épingle le thread appelant (PID 0 = soi) sur le CPU passé en argument. Sans cela, le résultat mélange plusieurs cœurs et les migrations ressemblent à des pics. Le CPU 2 doit exister et être autorisé par votre cgroup cpuset.</li>
+<li><code>now_ns()</code> avec <code>CLOCK_MONOTONIC</code> : mesure des intervalles en nanosecondes. La boucle appelle <code>now_ns()</code> toutes les 10 000 itérations ; elle mesure donc le temps écoulé par paquet de travail, pas la latence d'un événement externe. Un pic de <code>gap</code> signifie que le thread n'a pas été planifié ou que le travail a été ralenti par une interruption ou un changement de fréquence.</li>
+<li>La boucle interne <code>x = x * ... + 1</code> sur une variable <code>volatile</code> : crée une charge CPU dépendante que le compilateur ne peut pas supprimer. La chaîne de dépendance garantit que le temps par itération n'est pas réduit à presque rien par le parallélisme ; c'est un témoin de fréquence et de disponibilité du cœur.</li>
+<li><code>max_gap</code> et <code>spikes</code> : <code>max_gap</code> est le pire intervalle observé ; <code>spikes</code> compte les intervalles &gt; 100 µs. Un <code>max_gap</code> isolé peut venir d'un événement ponctuel (démarrage, migration initiale, IRQ rare) ; un grand nombre de <code>spikes</code> indique un bruit systématique. Publiez les deux et comparez plusieurs runs.</li>
+<li><code>printf("cpu=%d boucles=... max_gap=... us gaps&gt;100us=...")</code> : <code>boucles</code> compte les paquets de 10 000 itérations ; un débit qui s'effondre peut signaler un throttling ou une contention. Le programme ne remplace pas <code>cyclictest</code> pour la latence de réveil (il ne dort pas), mais il révèle les trous de planification sur un thread actif.</li>
+</ul>
+<p><strong>Lire les commandes.</strong></p>
+<ul>
+<li><code>taskset -c 2 /tmp/irq_bench 2 10</code> : exécute le binaire sur le CPU 2 pendant 10 secondes, <strong>sans</strong> priorité temps réel. C'est le scénario de référence : il peut être préempté par des tâches <code>SCHED_OTHER</code> et par les IRQ.</li>
+<li><code>sudo chrt -f 80 taskset -c 2 /tmp/irq_bench 2 10</code> : lance le processus en <code>SCHED_FIFO</code> priorité 80. Le CPU 2 n'est plus partagé avec les tâches normales, mais les IRQ, timers, kthreads et IPI continuent de l'interrompre : c'est ce qui distingue l'ordonnancement de l'isolation. Un thread <code>SCHED_FIFO</code> qui boucle 100 % peut être throttlé par <code>sched_rt_runtime_us</code> (Module 6.2) : vérifiez les paramètres si le débit chute périodiquement.</li>
+<li><code>perf stat -e context-switches,cpu-migrations,page-faults,cycles,instructions ...</code> : sur un thread épinglé et sans allocation, <code>cpu-migrations</code> doit être nul, <code>context-switches</code> quasi nul en <code>SCHED_FIFO</code> (hors interruptions), <code>page-faults</code> nul après le démarrage. Des page-faults pendant la boucle signalent que le binaire ou la pile touche des pages neuves ; des context-switches en mode <code>chrt</code> signalent une préemption ou un événement noyau.</li>
+<li><code>ps -eo pid,psr,cls,rtprio,comm | awk '$2==2'</code> : liste tous les processus et threads dont le CPU courant (<code>psr</code>) est 2. Un <code>kworker</code>, <code>ksoftirqd</code> ou <code>rcu*</code> dans cette liste pendant la mesure est un candidat direct pour expliquer un pic ; notez que <code>psr</code> est un instantané, pas une trace.</li>
+<li><code>grep -E '^[[:space:]]*[0-9]+:' /proc/interrupts | head</code> : affiche les compteurs d'IRQ par CPU ; les en-têtes de colonnes donnent les numéros de CPU. Comparez les compteurs avant/après sur votre cœur pour voir si des IRQ y sont arrivées. Une IRQ dont le compteur augmente sur le cœur isolé pendant la mesure doit être déplacée (<code>/proc/irq/&lt;n&gt;/smp_affinity_list</code>) ou le pilote configuré autrement.</li>
+<li><code>trace-cmd record ... -- cyclictest ...</code> puis <code>trace-cmd report | grep -B5 -A5 'IRQ'</code> : cherche les événements d'IRQ autour des pics. <code>-B5 -A5</code> affiche cinq lignes de contexte avant et après ; corrélez les timestamps avec les pics de <code>cyclictest</code>. Si le pic n'a pas d'événement visible (SMI, hyperviseur, throttling), cherchez dans <code>dmesg</code>, la température et <code>turbostat</code> (Module 7).</li>
+</ul>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

@@ -327,8 +327,23 @@ body.drawer-open{overflow:hidden}
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
 <ul class="toc-sub">
+<li><a href="avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
 <li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
 </ul>
 </li>
 <li><a href="module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
@@ -479,9 +494,35 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Modules 1-3 · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p>Ce module suppose connus les notions de processus, de page et de comptabilité vues dans le chapitre 0 (P.6, P.9, P.10) et les modules 1 à 3. Voici les termes spécifiques aux cgroups v2, définis avant utilisation :</p>
+<ul>
+<li><strong>Hiérarchie</strong> : arborescence unique de cgroups montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont dans <code>cgroup.procs</code>, ses threads dans <code>cgroup.threads</code>, ses enfants dans des sous-répertoires. Les limites s'appliquent à chaque niveau et se cumulent le long du chemin.</li>
+<li><strong>Contrôleur</strong> : fonction du noyau activable par cgroup (<code>memory</code>, <code>cpu</code>, <code>io</code>, <code>pids</code>, <code>cpuset</code>, <code>hugetlb</code>, <code>freezer</code>, etc.). <code>cgroup.controllers</code> liste ceux <strong>disponibles</strong> dans un cgroup (hérités du parent) ; <code>cgroup.subtree_control</code> liste ceux que ce cgroup <strong>active pour ses enfants</strong>.</li>
+<li><strong>No internal processes</strong> : un cgroup non racine qui distribue des contrôleurs de domaine à ses enfants ne peut pas contenir de processus directs ; ceux-ci doivent être dans des feuilles ou des sous-groupes sans distribution. Sinon, le noyau renvoie <code>EBUSY</code> à l'écriture dans <code>cgroup.procs</code> parce que la répartition entre le parent et ses enfants serait ambiguë.</li>
+<li><strong>Mode threaded</strong> : sous-arbre où les threads d'un processus peuvent appartenir à des cgroups différents ; seuls les contrôleurs compatibles threads (typiquement <code>cpu</code>, <code>pids</code>) y sont autorisés. Le contrôleur <code>memory</code> est un contrôleur de <strong>domaine</strong> et n'est pas utilisable en threaded : pour la mémoire, restez en hiérarchie de domaine.</li>
+<li><strong>Délégation</strong> : donner à un service non-root le droit de gérer un sous-arbre (créer des enfants, écrire leurs limites, y déplacer ses processus) sans donner accès au reste de la hiérarchie ; via <code>chown</code> des fichiers de contrôle ou systemd <code>Delegate=yes</code>.</li>
+<li><strong>Namespace de cgroup (<code>cgroupns</code>)</strong> : virtuaise la racine visible par un processus. Dans un namespace privé, le conteneur voit son sous-arbre délégué comme <code>/sys/fs/cgroup</code> et <code>0::/</code> dans <code>/proc/self/cgroup</code> ; avec <code>cgroupns=host</code>, il voit la hiérarchie réelle de l'hôte, ce qui est un risque d'isolation s'il a des droits d'écriture.</li>
+<li><strong>Fichiers du contrôleur mémoire</strong> : <code>memory.current</code> (usage facturé, hors swap), <code>memory.max</code> (limite dure → reclaim puis OOM), <code>memory.high</code> (throttling), <code>memory.low</code>/<code>min</code> (protections), <code>memory.swap.max</code> (plafond swap), <code>memory.stat</code> (détail par poste), <code>memory.events</code> (compteurs d'événements), <code>memory.peak</code> (pic), <code>memory.pressure</code> (PSI), <code>memory.reclaim</code> (reclaim proactif).</li>
+<li><strong>Reclaim / OOM de cgroup</strong> : sous pression dans le cgroup, le noyau évince d'abord son page cache propre/sale, puis swap l'anonyme si <code>swap.max</code> le permet, puis tue un processus du cgroup (ou tout le groupe avec <code>memory.oom.group</code>) si <code>memory.max</code> ne peut être respecté.</li>
+<li><strong>Unités et périmètre</strong> : les fichiers <code>memory.*</code> s'expriment en octets (suffixes binaires <code>K</code>/<code>M</code>/<code>G</code> acceptés) et comptent les pages <strong>facturées au cgroup</strong> (anon, fichier, shmem, noyau attribué), pas la somme des RSS de ses processus.</li>
+</ul>
+<p>Renvois : P.10 du chapitre 0 pour la lecture de <code>memory.current</code>/<code>memory.stat</code>, module 1 pour la différence entre RSS et comptabilité cgroup, module 5 pour le détail du reclaim et de l'OOM. Si la notion de « contrôleur distribué » reste abstraite, pensez à un budget qu'un parent répartit entre ses enfants : le parent ne dépense pas lui-même le budget qu'il distribue.</p>
 <p>Un <strong>cgroup</strong> n'est ni un namespace ni un conteneur : c'est un groupe de processus auquel le noyau applique des <strong>contrôleurs</strong> (mémoire, CPU, I/O, pids, etc.) et dont il tient la comptabilité. En cgroup v2, les groupes forment une hiérarchie unique : chaque processus appartient à une feuille, les limites et les poids se combinent le long du chemin, et un contrôleur doit être activé dans les parents avant de pouvoir être utilisé dans les enfants. La <strong>délégation</strong> permet de laisser un gestionnaire (systemd, runtime de conteneurs, orchestrateur) créer et piloter ses propres sous-groupes sans donner accès à toute la hiérarchie.</p>
 <p>Le contrôleur mémoire expose des fichiers qui n'ont pas tous le même rôle : <code>memory.current</code> est l'usage courant, <code>memory.min</code>/<code>low</code> protègent une quantité en cas de pression, <code>memory.high</code> déclenche un throttling avant la limite, <code>memory.max</code> est la limite dure qui peut mener à l'OOM, et <code>memory.stat</code> détaille anon, file, shmem, slab, etc. Comprendre cette différence évite de confondre « protéger » et « plafonner » : <code>low</code> influence le reclaim, <code>max</code> tue ou refuse l'allocation.</p>
 <p>La comptabilité mémoire d'un cgroup inclut des pages de fichier et de la mémoire noyau selon les versions et les réglages ; elle ne se résume pas à la somme des RSS des processus. Un conteneur peut donc voir <code>memory.current</code> augmenter à cause du page cache d'un fichier qu'il lit, sans fuite applicative. Le module montre comment lire la hiérarchie, vérifier quel contrôleur s'applique, déléguer proprement et diagnostiquer un dépassement avec <code>memory.events</code> plutôt qu'avec le seul <code>dmesg</code>.</p>
+<p><strong>Le modèle mental en une image : des budgets imbriqués.</strong> Imaginez une entreprise avec une direction générale (la racine), des départements (<code>system.slice</code>, <code>user.slice</code>), des services (<code>nginx.service</code>) et des équipes (<code>kubepods...</code>). Chaque niveau peut fixer un plafond de dépense à ses enfants ; un enfant ne peut jamais dépenser plus que le plus contraignant des plafonds sur son chemin. Un parent qui « distribue » un contrôleur à ses enfants ne dépense pas ce budget lui-même : il le répartit. C'est la règle <strong>no internal processes</strong> : si le parent gardait des processus en plus de ses enfants, on ne saurait pas à qui imputer ce qu'il consomme.</p>
+<pre><code class="language-text">/ (racine, pas de limite directe)
+└── app.slice              memory.max = 1 Gio  (plafond global du département)
+    ├── svc-a.service      memory.max = 700 Mio, memory.low = 300 Mio
+    │     └── 1 processus
+    ├── svc-b.service      memory.max = 700 Mio, memory.low = 200 Mio
+    │     └── 1 processus
+    └── batch.service      memory.max = 700 Mio, memory.min = 100 Mio
+          └── 1 processus
+</code></pre>
+<p><strong>Exemple chiffré de limites cumulées.</strong> Dans cet arbre, <code>svc-a</code> a sa propre limite de 700 Mio, mais il est aussi soumis au <code>memory.max=1 Gio</code> de <code>app.slice</code>. Si <code>svc-a</code> consomme 500 Mio, <code>svc-b</code> 400 Mio et <code>batch</code> 300 Mio, la somme demandée est de 1,2 Gio pour un plafond parent de 1 Gio. Le noyau ne peut pas satisfaire tout le monde en RAM : il réclame d'abord les pages récupérables (cache, shmem swappable) dans les enfants, en respectant <code>batch</code> (<code>min=100 Mio</code>, protégé) puis <code>svc-a</code>/<code>svc-b</code> (<code>low</code> best-effort), et si la pression persiste il peut déclencher un OOM dans <code>app.slice</code> (donc tuer un processus d'un enfant) alors qu'aucun enfant n'a atteint ses 700 Mio. <strong>Conséquence de diagnostic</strong> : lire uniquement le <code>memory.events</code> du service fautif peut ne rien montrer ; il faut aussi lire celui du parent (<code>app.slice</code>), car les événements remontent la hiérarchie. <strong>Erreur fréquente</strong> : additionner les <code>memory.max</code> des enfants (2,1 Gio) et croire que le parent peut les honorer simultanément ; le parent reste la borne réelle.</p>
+<p>Deux protections à ne pas confondre avec des plafonds : <code>memory.min</code> est une garantie dure tant que le parent peut l'honorer (le reclaim ne descend pas sous ce seuil), <code>memory.low</code> est une protection best-effort qui cède si la pression augmente ou si plusieurs protégés dépassent le budget. Ni l'une ni l'autre n'empêche un processus de dépasser son propre <code>memory.max</code> et d'être tué par l'OOM de son cgroup.</p>
 <h2 id="41-hierarchie-et-controleurs">4.1 Hiérarchie et contrôleurs</h2>
 <p>cgroups v2 organise les processus en une <strong>arborescence unique</strong> montée sur <code>/sys/fs/cgroup</code>. Chaque cgroup est un répertoire ; ses processus sont listés dans <code>cgroup.procs</code> (threads : <code>cgroup.threads</code>), et ses enfants dans les sous-répertoires. Les <strong>contrôleurs</strong> (cpu, memory, io, pids, cpuset, hugetlb, freezer, devices via eBPF, etc.) sont listés dans <code>cgroup.controllers</code> (disponibles) et activés dans les enfants via <code>cgroup.subtree_control</code>.</p>
 <p>Règles fondamentales :</p>
@@ -508,6 +549,24 @@ body.drawer-open{overflow:hidden}
              /.../cri-containerd-&lt;id&gt;.scope  (memory.max écrit ici)
 </code></pre>
 <p>Les contrôleurs listés dans <code>cgroup.controllers</code> d'un cgroup sont <strong>disponibles</strong> parce que son parent les a activés dans son propre <code>cgroup.subtree_control</code> ; ceux que ce cgroup active ensuite dans son <code>cgroup.subtree_control</code> deviennent disponibles pour ses enfants. Activer <code>memory</code> dans <code>subtree_control</code> ne signifie pas que le parent est lui-même soumis à une limite : ça signifie qu'il expose le contrôleur à ses enfants. C'est une source fréquente de confusion quand on cherche où lire <code>memory.max</code> : la limite se trouve sur le cgroup cible, pas sur le parent qui a distribué le contrôleur.</p>
+<p><strong>Lecture pas à pas de la hiérarchie.</strong></p>
+<ol>
+<li>À la racine <code>/</code>, <code>cgroup.controllers</code> liste tous les contrôleurs supportés par le noyau (<code>cpuset cpu io memory pids ...</code>). La racine a généralement tous les processus du système dans son <code>cgroup.procs</code> (ou des processus système) et aucun contrôleur distribué n'y est nécessaire pour qu'un parent puisse les activer.</li>
+<li>Pour <code>system.slice</code>, <code>cgroup.controllers</code> indique ce que la racine a bien voulu rendre disponible (par <code>cgroup.subtree_control</code>). <code>system.slice/cgroup.subtree_control</code> contient <code>+cpu +memory +pids</code> : cela signifie que <code>system.slice</code> <strong>expose</strong> ces contrôleurs à ses enfants (<code>nginx.service</code>, <code>kubepods.slice</code>, etc.), pas qu'il s'applique une limite mémoire à lui-même. Le <code>+</code> active, le <code>-</code> retire (hérité du parent).</li>
+<li><code>system.slice/nginx.service</code> hérite donc des contrôleurs disponibles ; ses processus sont dans son <code>cgroup.procs</code> ; ses fichiers <code>memory.max</code>, <code>memory.high</code>, etc. sont les limites qui s'appliquent à nginx. Si <code>nginx.service</code> distribue à son tour <code>memory</code> à un enfant, il ne peut plus contenir de processus directement (règle no internal processes).</li>
+<li><code>kubepods.slice</code> distribue <code>memory</code> et <code>pids</code> ; les slices de QoS (<code>burstable</code>, <code>guaranteed</code>, <code>besteffort</code>), puis les slices de pod, puis le scope du conteneur reçoivent le contrôleur et portent les limites. La limite d'un conteneur peut être <code>memory.max</code> sur le scope <code>cri-containerd-&lt;id&gt;.scope</code>, tandis qu'une limite de pod ou de nœud s'applique au niveau parent : un OOM peut donc survenir au parent alors que l'enfant est sous sa propre limite.</li>
+<li>Pour savoir ce qui s'applique réellement à un processus, ne lisez pas seulement son cgroup feuille : remontez la chaîne des ancêtres et lisez <code>memory.max</code>/<code>memory.high</code>/<code>memory.min</code> à chaque niveau, ainsi que <code>cgroup.subtree_control</code> pour comprendre pourquoi un fichier existe ou non. Si un fichier <code>memory.*</code> n'existe pas dans un cgroup, c'est généralement que le contrôleur <code>memory</code> n'a pas été activé dans le <code>subtree_control</code> du parent (ou que le parent ne l'avait pas disponible).</li>
+</ol>
+<p><strong>Pourquoi un fichier <code>memory.max</code> est absent ou une écriture échoue : diagnostic pas à pas.</strong> C'est l'erreur la plus fréquente quand on découvre cgroups v2. Procédez dans cet ordre :</p>
+<ol>
+<li>Vérifiez le type de montage : <code>stat -fc %T /sys/fs/cgroup</code> doit renvoyer <code>cgroup2fs</code> ; sinon vous êtes en v1 ou en mode hybride et les noms de fichiers diffèrent (<code>memory.limit_in_bytes</code>, etc.).</li>
+<li>Identifiez le cgroup réel du processus : <code>cat /proc/&lt;pid&gt;/cgroup</code> donne <code>0::/chemin</code>. Dans un conteneur avec un namespace privé, ce chemin peut être <code>/</code> alors que le vrai cgroup hôte est plus profond : faites la lecture depuis l'hôte ou via <code>systemd-cgls</code>.</li>
+<li>Remontez la chaîne des ancêtres depuis <code>/sys/fs/cgroup</code> jusqu'au cgroup cible. À chaque niveau, lisez <code>cgroup.controllers</code> (ce qui est disponible) et <code>cgroup.subtree_control</code> (ce qui est distribué aux enfants). Pour que <code>memory.max</code> existe dans le cgroup enfant, il faut que <code>memory</code> soit disponible <strong>et</strong> distribué par son parent ; s'il manque à un niveau, le contrôleur n'apparaît pas dans les enfants.</li>
+<li>Si <code>memory.max</code> existe mais que l'écriture dans <code>cgroup.procs</code> échoue avec <code>EBUSY</code>, le cgroup contient déjà des processus et distribue des contrôleurs à ses enfants : violez la règle no internal processes. Créez un enfant feuille et déplacez-y le processus.</li>
+<li>Si l'écriture échoue avec <code>EACCES</code>, vérifiez les droits du fichier et la délégation ; avec <code>ENOENT</code>, le fichier n'existe pas (contrôleur non activé ou mauvais chemin) ; avec <code>EINVAL</code>, la valeur ou l'unité est invalide (par exemple <code>-1</code> n'est pas accepté partout pour <code>memory.max</code> ; la valeur <code>max</code> signifie illimité).</li>
+<li>Si le cgroup est en mode <code>threaded</code>, <code>memory</code> — contrôleur de domaine — n'est pas disponible ; revenez à une hiérarchie de domaine pour la mémoire.</li>
+</ol>
+<p><strong>Lien avec le diagnostic réel</strong> : avant de conclure qu'une limite « ne fonctionne pas », vérifiez que le processus est bien dans le cgroup que vous lisez (<code>cat /proc/&lt;pid&gt;/cgroup</code>), que le contrôleur est distribué à chaque niveau et que vous n'avez pas écrit dans un parent alors que le processus vit dans un enfant. Les trois quarts des « limites ignorées » viennent d'un mauvais cgroup ou d'un <code>memory.max</code> écrit dans un autre chemin que celui du processus.</p>
 <p><strong>Namespaces de cgroup.</strong> Un namespace de cgroup (<code>cgroupns</code>) virtuaise la racine visible : un processus dans un namespace privé voit son cgroup de délégation comme <code>/sys/fs/cgroup</code> et lit <code>0::/</code> dans <code>/proc/self/cgroup</code>. Le montage <code>cgroup2</code> avec <code>nsdelegate</code> empêche un processus dans un namespace de remonter ou de modifier des cgroups situés hors de sa racine visible. Un conteneur qui tourne avec le namespace de l'hôte (<code>--cgroupns=host</code>) voit la vraie hiérarchie et, s'il a les droits, peut écrire dans les fichiers de contrôle de l'hôte : c'est une brèche d'isolation, pas un raccourci de diagnostic. Pour vérifier ce que voit un processus, comparez <code>cat /proc/&lt;pid&gt;/cgroup</code> et <code>cat /proc/&lt;pid&gt;/mountinfo | grep cgroup2</code> sur l'hôte et dans le conteneur.</p>
 <p><strong>Commandes de base</strong> :</p>
 <pre><code class="language-bash">mount | grep cgroup
@@ -518,6 +577,15 @@ cat /proc/self/cgroup
 systemd-cgls
 systemd-cgtop
 </code></pre>
+<p><strong>Lecture pas à pas des commandes de base.</strong></p>
+<ul>
+<li><code>mount | grep cgroup</code> : vérifie le type de montage. En v2 pur, on attend <code>cgroup2 on /sys/fs/cgroup type cgroup2 (...)</code> ; en mode hybride, vous verrez aussi des montages <code>cgroup</code> v1 (<code>/sys/fs/cgroup/memory</code>, etc.). Si vous voyez des montages v1 mémoire, les fichiers <code>memory.max</code>/<code>memory.stat</code> décrits ici ne sont pas au même endroit (v1 utilise <code>memory.limit_in_bytes</code>, <code>memory.usage_in_bytes</code>, etc.). <code>stat -fc %T /sys/fs/cgroup</code> doit renvoyer <code>cgroup2fs</code> pour confirmer.</li>
+<li><code>ls /sys/fs/cgroup</code> : montre les cgroups de premier niveau (<code>system.slice</code>, <code>user.slice</code>, etc.) et les fichiers de la racine (<code>cgroup.controllers</code>, <code>cgroup.subtree_control</code>, <code>cgroup.procs</code>, <code>cgroup.kill</code>, etc.).</li>
+<li><code>cat /sys/fs/cgroup/cgroup.controllers</code> : contrôleurs <strong>disponibles</strong> à la racine. S'il manque <code>memory</code>, le contrôleur n'est pas compilé/activé dans le noyau ou le montage ne le supporte pas.</li>
+<li><code>cat /sys/fs/cgroup/cgroup.subtree_control</code> : contrôleurs que la racine active pour ses enfants. Le format est une liste précédée de <code>+</code>/<code>-</code> en écriture, mais la lecture montre les contrôleurs actifs (<code>cpu memory pids ...</code>). Piège : un contrôleur listé dans <code>cgroup.controllers</code> n'est pas forcément dans <code>subtree_control</code> ; c'est <code>subtree_control</code> qui détermine ce que verront les enfants.</li>
+<li><code>cat /proc/self/cgroup</code> : chemin logique du processus courant, au format <code>0::/chemin</code>. Dans un conteneur avec cgroupns privé, vous verrez souvent <code>0::/</code> même si, sur l'hôte, le processus est dans <code>/kubepods.slice/...</code>. C'est le décalage de point de vue qui piège le plus souvent.</li>
+<li><code>systemd-cgls</code> : affiche l'arbre des cgroups et les processus qu'ils contiennent. Utile pour trouver le cgroup réel d'un service ou d'un conteneur ; <code>systemd-cgtop</code> affiche un classement dynamique par consommation (mémoire, CPU, I/O) mais ses chiffres sont agrégés et rafraîchis périodiquement, pas une source de vérité pour un diagnostic fin.</li>
+</ul>
 <h2 id="42-le-controleur-memoire-fichiers-et-semantique">4.2 Le contrôleur mémoire : fichiers et sémantique</h2>
 <p>Dans un cgroup v2 avec le contrôleur <code>memory</code> activé :</p>
 <div class="table-wrap"><table>
@@ -618,8 +686,27 @@ active_file           52428800
 unevictable                  0
 thp_fault_alloc              0
 </code></pre>
+<p><strong>Lecture pas à pas du relevé <code>memory.stat</code>.</strong></p>
+<ol>
+<li>Commencez par les trois grands postes : <code>anon</code> (~314 Mio), <code>file</code> (~210 Mio) et <code>kernel</code> (~84 Mio). Leur somme (~608 Mio) donne l'ordre de grandeur de <code>memory.current</code>, aux postes et arrondis près. Si <code>memory.current</code> est très différent, vérifiez si des postes récents du noyau (zswap, hugetlb, etc.) existent dans votre version.</li>
+<li>Dans <code>file</code>, repérez <code>shmem</code> (~100 Mio) : c'est une <strong>partie</strong> de <code>file</code>, pas un ajout. Les pages tmpfs ne sont pas adossées à un disque mais restent comptées dans le cache fichier pour le reclaim. Calculez le « file non-shmem » comme <code>file - shmem</code> (~110 Mio) si vous voulez la part de vrai page cache disque.</li>
+<li>Dans <code>kernel</code>, repérez les sous-postes : <code>slab</code> (~5 Mio), <code>sock</code> (~128 Kio), <code>pagetables</code> (~4 Mio), <code>kernel_stack</code> (~2 Mio) sont déjà inclus dans <code>kernel</code> (~80 Mio). La différence <code>kernel - (slab + sock + pagetables + kernel_stack)</code> correspond à d'autres allocations noyau facturées (structures de pages, buffers, etc. selon les compteurs disponibles). Ne les additionnez pas à <code>kernel</code>.</li>
+<li>Regardez les listes LRU : <code>inactive_anon</code> (~100 Mio), <code>active_anon</code> (~200 Mio), <code>inactive_file</code> (~100 Mio), <code>active_file</code> (~50 Mio). <code>inactive_file</code> propre est le candidat idéal au reclaim : si <code>memory.current</code> approche <code>memory.max</code> avec beaucoup d'<code>inactive_file</code>, le noyau pourra évincer sans OOM. Si <code>anon</code> domine et que <code>swap.max=0</code>, la récupération est beaucoup plus limitée.</li>
+<li>Vérifiez <code>file_dirty</code> (~256 Kio) et <code>file_writeback</code> (0) : des pages sales bloquent l'éviction jusqu'à leur écriture. Un <code>file_dirty</code> élevé qui persiste sous <code>memory.max</code> explique un cgroup bloqué sur le reclaim alors qu'il a du « cache ».</li>
+<li>Les compteurs <code>pgfault</code>, <code>pgmajfault</code>, <code>pgscan</code>, <code>pgsteal</code>, <code>thp_fault_alloc</code>, etc. sont <strong>cumulatifs depuis la création du cgroup</strong>. Lisez-les en delta entre deux relevés, jamais comme une valeur instantanée ; un <code>pgscan</code> élevé qui augmente en continu avec un <code>pgsteal</code> faible signale un thrashing ou un working set trop grand.</li>
+</ol>
 <p>Trois règles de lecture évitent 90 % des erreurs. D'abord, <code>shmem</code> est un <strong>sous-ensemble</strong> de <code>file</code> : additionner <code>anon + file + shmem</code> double les pages tmpfs. Ensuite, <code>slab</code>, <code>sock</code>, <code>pagetables</code> et <code>kernel_stack</code> sont déjà compris dans <code>kernel</code> (et <code>memory.current</code> agrège anon + file + kernel, aux arrondis et postes près) ; additionner le détail et le total double une partie du noyau. Enfin, <code>memory.current</code> ne contient pas le swap : l'usage total d'un cgroup pour l'anonyme est borné par <code>memory.max</code> en RAM et par <code>memory.swap.max</code> pour la partie swappée ; le swap courant se lit dans <code>memory.swap.current</code>. Un cgroup avec <code>memory.max=200M</code> et <code>memory.swap.max=0</code> ne peut donc pas conserver plus de 200 Mio d'anonyme vivant et tuera un processus dès que l'anonyme approche la limite, alors qu'un <code>memory.swap.max=200M</code> lui permet de conserver jusqu'à 200 Mio d'anonyme en RAM et 200 Mio en swap, soit 400 Mio d'anonyme vivant au total, au prix d'I/O de swap.</p>
 <p>Le reclaim décide à partir des listes <code>inactive_file</code>/<code>active_file</code> et <code>inactive_anon</code>/<code>active_anon</code> ; <code>workingset_refault_file</code> et <code>workingset_refault_anon</code> comptent les pages récupérées puis rechargées, signe que le working set dépasse la limite ou que le reclaim a évincé des pages encore utiles. <code>file_dirty</code> et <code>file_writeback</code> exposent le cache en attente d'écriture : s'ils persistent près de la limite, le cgroup peut être bloqué en reclaim et déclencher du PSI ou un OOM alors que la majorité du compteur est classée <code>file</code> récupérable. Les compteurs <code>pgscan</code>, <code>pgsteal</code>, <code>pgfault</code>, <code>pgmajfault</code> sont cumulatifs depuis la création du cgroup ; lisez-les en delta.</p>
+<p><strong>Arbre de décision quand <code>memory.current</code> approche <code>memory.max</code>.</strong> Un chiffre proche de la limite ne dit pas à lui seul s'il faut s'alarmer. Déroulez ces vérifications dans l'ordre :</p>
+<ol>
+<li><strong>Composition</strong> : lisez <code>memory.stat</code> et calculez les grands postes <code>anon</code>, <code>file</code> (dont <code>shmem</code>) et <code>kernel</code>. Si <code>file - shmem</code> propre et <code>inactive_file</code> dominent, une grande partie est évincable presque gratuitement. Si <code>anon</code> ou <code>shmem</code> dominent sans swap, la marge réelle est faible.</li>
+<li><strong>Pages sales</strong> : regardez <code>file_dirty</code> et <code>file_writeback</code>. Un cache propre est évincable ; un cache sale ne l'est qu'après écriture disque. Si <code>file_dirty</code> reste haut, la pression peut bloquer sur le stockage plus que sur la RAM.</li>
+<li><strong>Événements et pression</strong> : lisez <code>memory.events</code> en delta (<code>max</code>, <code>oom</code>, <code>oom_kill</code>) et <code>memory.pressure</code> (<code>some</code>/<code>full</code>). Des <code>max</code> qui augmentent sans <code>oom</code> signifient que le noyau a dû réclamer ; un <code>full</code> élevé signifie que les tâches attendent réellement.</li>
+<li><strong>Swap</strong> : lisez <code>memory.swap.current</code> et <code>memory.swap.max</code>. Si le swap est à zéro ou saturé, l'anonyme n'a nulle part où aller ; si le swap est actif, un <code>memory.current</code> stable peut cacher des swap-in/swap-out coûteux (<code>memory.pressure</code> monte, <code>pgmajfault</code> augmente).</li>
+<li><strong>Hiérarchie</strong> : remontez les parents et vérifiez leurs <code>memory.max</code>/<code>high</code>/<code>min</code> et leurs événements. Un cgroup tué peut avoir été victime d'une limite parent ou d'un OOM de parent alors qu'il avait de la marge.</li>
+<li><strong>Action</strong> : si la mémoire non récupérable est sous le pic normal et que la pression est nulle, ne changez rien ; si <code>anon</code>/<code>shmem</code> approchent la limite, réduisez le working set ou corrigez la limite avec une marge ; si <code>file_dirty</code> sature, corrigez le débit d'écriture ou le stockage ; si seulement <code>high</code> déclenche du throttling, ajustez <code>high</code> avant de toucher à <code>max</code>.</li>
+</ol>
+<p><strong>Exemple chiffré de lecture complète.</strong> Limite <code>memory.max=256M</code>, <code>memory.current=250M</code>. <code>memory.stat</code> indique <code>anon=120M</code>, <code>file=100M</code> dont <code>shmem=40M</code>, <code>kernel=30M</code>. Part récupérable en RAM : <code>file - shmem = 60M</code> de cache disque, plus éventuellement du shmem si le swap est autorisé. Si <code>swap.max=0</code>, les seuls 40M de shmem ne sont pas récupérables sans swap (ils peuvent rester en RAM et bloquer le reclaim), donc la mémoire non évincable immédiatement est <code>120 + 40 + 30 = 190M</code>, et il reste 60M de cache évincable. Le prochain pic d'anonyme de 70M évincera les 60M de cache puis atteindra <code>max</code> : <code>memory.events max</code> augmentera, puis l'OOM surviendra si l'anonyme continue de croître. À l'inverse, avec <code>file=100M</code> entièrement propre et non shmem et <code>anon=120M</code>, les 100M de cache sont évincables : le cgroup peut rester « plein » à 250M sans OOM tant que l'anonyme ne grossit pas. C'est exactement la différence entre « plein de cache » et « plein de mémoire vivante ».</p>
 <p><strong>Événements et propagation hiérarchique.</strong> <code>memory.events</code> agrège les événements du cgroup <strong>et de ses descendants</strong> ; <code>memory.events.local</code> ne compte que ceux du cgroup lui-même. Si un pod contient plusieurs conteneurs, l'OOM d'un conteneur incrémente <code>oom</code>/<code>oom_kill</code> dans le cgroup du conteneur, puis remonte dans le pod et dans les ancêtres. C'est souvent la seule trace après redémarrage : un conteneur tué et recréé peut avoir disparu avant votre enquête, mais le cgroup parent et <code>dmesg</code> gardent la trace. <code>memory.peak</code> suit le maximum atteint depuis la création ; il faut le remettre à zéro (par écriture <code>0</code>, si supporté) après une mise en service ou un changement de charge pour éviter qu'un ancien pic ne fausse indéfiniment l'analyse. <code>memory.events high</code> comptabilise les épisodes de throttling par <code>memory.high</code> : un compteur qui ne cesse d'augmenter en heures creuses signale un seuil mal placé ou une fuite.</p>
 <p><strong>Hiérarchie</strong> : les limites d'un enfant s'appliquent en plus de celles du parent ; un parent avec <code>memory.max</code> bas peut déclencher un OOM de ses descendants même si l'enfant a de la marge. <code>memory.low</code>/<code>min</code> protègent contre le reclaim exercé par les <strong>ancêtres</strong> ; ils ne protègent pas contre le dépassement de sa propre <code>memory.max</code>. <code>memory.high</code> est souvent plus utile qu'un <code>max</code> dur pour lisser la pression sans tuer, mais il peut throttler fortement.</p>
 <p><strong>Exemple de création manuelle</strong> (machine de test, root) :</p>
@@ -634,6 +721,13 @@ echo $$ &gt; demo/cgroup.procs
 cat /proc/self/cgroup
 cat demo/memory.current demo/memory.stat | head
 </code></pre>
+<p><strong>Lecture pas à pas de la création manuelle.</strong></p>
+<ul>
+<li><code>cd /sys/fs/cgroup</code> puis <code>echo '+memory' &gt; cgroup.subtree_control</code> : active <code>memory</code> pour les enfants de la racine. Le <code>+</code> ajoute le contrôleur sans retirer les autres ; l'écriture échoue si <code>memory</code> n'est pas dans <code>cgroup.controllers</code>, si le shell n'est pas root, ou si la règle no internal processes est violée (rare, la racine est traitée spécialement). Piège : ne faites pas cela à l'aveugle sur une racine de production ; les gestionnaires systemd/runtime le font déjà pour leurs sous-arbres.</li>
+<li><code>mkdir demo</code> : crée le cgroup ; les fichiers <code>memory.current</code>, <code>memory.stat</code>, etc. apparaissent aussitôt parce que <code>memory</code> est disponible pour les enfants de la racine. L'écriture de <code>200M</code>/<code>256M</code> utilise les suffixes binaires du noyau (M = 1 024²). <code>echo '0' &gt; demo/memory.swap.max</code> interdit le swap du cgroup : combiné à <code>memory.max=256M</code>, l'anonyme ne peut pas dépasser ~256 Mio et l'OOM cgroup survient dès que le reclaim ne suffit plus.</li>
+<li><code>echo $$ &gt; demo/cgroup.procs</code> : déplace le shell courant (<code>$$</code> est son PID) dans <code>demo</code>. <strong>Tous les processus qu'il lancera ensuite hériteront de ce cgroup</strong>. C'est pratique pour un test mais dangereux si le shell est votre shell de connexion : vous restez dans <code>demo</code> jusqu'à en sortir ; les processus shell existants ne sont pas déplacés, seul le shell et ses futurs enfants. Pour un test propre, utilisez un sous-shell <code>bash -c '...'</code> ou <code>systemd-run --scope</code> qui crée un cgroup transitoire et le nettoie.</li>
+<li><code>cat /proc/self/cgroup</code> : doit montrer <code>0::/demo</code> (ou le chemin avec les slices systemd si vous êtes passé par systemd). <code>cat demo/memory.current</code> : lit le chiffre courant en octets (pas en Mio), comparez-le à la limite. <code>cat demo/memory.stat | head</code> : montre les postes ; <code>head</code> tronque, ne croyez pas que les compteurs importants sont forcément dans les 10 premières lignes. Pour un relevé ciblé, utilisez <code>grep -E '^(anon|file|shmem|slab|inactive_file|active_file) '</code>.</li>
+</ul>
 <p><strong>Attention</strong> : écrire <code>$$</code> dans <code>cgroup.procs</code> déplace le shell courant (et ses futurs enfants) dans <code>demo</code> ; pour un test, utilisez un sous-shell ou <code>systemd-run --scope -p MemoryMax=256M</code> et nettoyez ensuite (<code>rmdir demo</code> après avoir déplacé les processus). <code>systemd-run --user</code> ou <code>--scope</code> simplifie la création et la suppression.</p>
 <p><strong>Nettoyage et <code>cgroup.kill</code></strong> : supprimer un cgroup vide (<code>rmdir</code>), ou écrire <code>1</code> dans <code>cgroup.kill</code> pour tuer tous les processus du sous-arbre (noyau 5.14+) — utile pour un runtime, mais brutal. <code>cgroup.freeze</code> (1/0) gèle les tâches du cgroup (utilisé pour le checkpoint/restore et la gestion d'incidents).</p>
 <h2 id="43-delegation-runtimes-et-conteneurs">4.3 Délégation, runtimes et conteneurs</h2>
@@ -655,6 +749,75 @@ systemctl show memdemo -p ControlGroup -p MemoryMax -p MemoryHigh -p MemorySwapM
 <p><strong>Étape 3 — Limites en action</strong>. Dans un sous-cgroup avec <code>memory.max=256M</code>, lancez un programme qui alloue 128 Mo puis 256 Mo, observez <code>memory.current</code>, <code>memory.events</code> (<code>high</code>/<code>max</code>), <code>memory.pressure</code>, <code>memory.peak</code>. Testez <code>memory.high</code> plus bas que <code>max</code> pour voir le throttling. Testez <code>memory.oom.group=1</code> et plusieurs processus dans le cgroup.</p>
 <p><strong>Étape 4 — Délégation</strong>. Créez un utilisateur de test ou utilisez un utilisateur non privilégié, configurez un cgroup parent avec <code>Delegate=yes</code> (ou <code>chown</code> manuel), vérifiez que l'utilisateur peut créer un enfant et écrire <code>memory.max</code> dans cet enfant, mais pas dans le parent non délégué. Notez les erreurs (<code>EACCES</code>, <code>EBUSY</code> si processus internes).</p>
 <p><strong>Étape 5 — Nettoyage</strong>. Quittez le scope, vérifiez que le cgroup est vide, supprimez-le (<code>rmdir</code> ou <code>systemctl stop memdemo</code>). Ne laissez pas de limites ou de processus orphelins.</p>
+<p><strong>But de chaque étape et résultat à comprendre.</strong></p>
+<ul>
+<li><strong>Étape 1</strong> : prendre la photo de l'état initial (type de cgroup, contrôleurs disponibles, position du shell). Sans cette étape, on ne sait pas si un échec vient du noyau (v1/hybride), du montage ou d'un contrôleur non distribué. Vous devez pouvoir dire si <code>/sys/fs/cgroup</code> est <code>cgroup2fs</code> et citer les contrôleurs disponibles à la racine.</li>
+<li><strong>Étape 2</strong> : créer un scope systemd avec des limites est la méthode la plus sûre pour un TP, car systemd gère la hiérarchie, la délégation et le nettoyage. <code>systemd-run --scope</code> exécute la commande dans un cgroup transitoire ; <code>--unit=memdemo</code> lui donne un nom trouvable par <code>systemctl show</code>. Regardez <code>ControlGroup</code> pour obtenir le chemin réel, puis lisez <code>memory.current</code>, <code>memory.stat</code>, <code>memory.events</code>, <code>memory.pressure</code>. Comprenez que <code>MemoryHigh=200M</code> et <code>MemoryMax=256M</code> sont traduits en <code>memory.high</code> et <code>memory.max</code> dans le cgroup du scope.</li>
+<li><strong>Étape 3</strong> : observer la différence entre <strong>ralentir</strong> et <strong>tuer</strong>. Avec <code>memory.high</code> bas, le programme ralentit (allocations freinées, <code>memory.events high</code> augmente) mais n'est pas tué tant que <code>memory.max</code> n'est pas franchi. Avec une demande qui dépasse <code>memory.max</code> et <code>swap.max=0</code>, le reclaim échoue, <code>memory.events</code> incrémente <code>max</code> puis <code>oom</code>/<code>oom_kill</code>, et le processus disparaît (code 137 dans systemd). Si plusieurs processus sont dans le cgroup, testez <code>memory.oom.group=1</code> : tout le groupe est tué au lieu d'une seule victime. Vous devez savoir lire la chronologie dans <code>memory.events</code> (cumulatif) et <code>memory.pressure</code>.</li>
+<li><strong>Étape 4</strong> : tester la <strong>délégation</strong> et ses limites. Un utilisateur à qui l'on a donné un sous-arbre peut créer des enfants et écrire leurs limites, mais ne peut pas modifier le parent non délégué ni activer un contrôleur que le parent n'a pas distribué. Les erreurs typiques sont <code>EACCES</code> (droits insuffisants sur un fichier) et <code>EBUSY</code> (tentative de placer un processus dans un cgroup qui distribue des contrôleurs). Vous devez savoir à quel niveau créer le cgroup et quels fichiers <code>chown</code>/<code>Delegate=</code> couvrent.</li>
+<li><strong>Étape 5</strong> : nettoyer complètement. Un cgroup ne peut pas être supprimé (<code>rmdir</code> → <code>EBUSY</code>) s'il contient encore des processus ou des sous-cgroupes. Vérifiez <code>cgroup.procs</code> vide et l'absence d'enfants ; <code>systemctl stop</code>/<code>--collect</code> nettoie les scopes systemd. L'objectif est d'éviter de laisser des limites actives sur un shell ou des processus orphelins.</li>
+</ul>
+<p><strong>Grille de résultats du TP 4.</strong> Consignez les valeurs relevées dans ce tableau et justifiez chaque écart :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Étape 2 (<code>memory.high=200M</code>, <code>max=256M</code>)</th>
+<th>Étape 3 (demande 300M, <code>oom.group=1</code>)</th>
+<th>Ce qu'il faut savoir expliquer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systemctl show -p ControlGroup</code></td>
+<td>chemin réel du scope</td>
+<td>même type de chemin</td>
+<td>Pourquoi <code>/proc/self/cgroup</code> dans un conteneur peut différer</td>
+</tr>
+<tr>
+<td><code>memory.current</code> vs <code>memory.max</code></td>
+<td>reste sous 256M, oscille</td>
+<td>atteint 256M avant l'OOM</td>
+<td>Un usage proche de <code>max</code> avec du cache n'est pas forcément une alerte</td>
+</tr>
+<tr>
+<td><code>memory.high</code> / <code>memory.max</code> effectifs</td>
+<td>209715200 / 268435456 octets</td>
+<td>inchangés</td>
+<td>Les suffixes <code>M</code> sont binaires (1 024²)</td>
+</tr>
+<tr>
+<td><code>memory.events</code> (<code>high</code>, <code>max</code>, <code>oom</code>, <code>oom_kill</code>)</td>
+<td><code>high</code> augmente le premier</td>
+<td><code>max</code> puis <code>oom</code>/<code>oom_kill</code></td>
+<td>Chronologie : <code>high</code> n'est pas une erreur ; <code>oom</code> est local à la contrainte</td>
+</tr>
+<tr>
+<td><code>memory.pressure</code></td>
+<td><code>some</code> monte dès le throttling</td>
+<td><code>full</code> peut apparaître avant l'OOM</td>
+<td>PSI mesure l'attente réelle, pas l'occupation</td>
+</tr>
+<tr>
+<td><code>memory.stat</code> (<code>anon</code>, <code>file</code>, <code>inactive_file</code>)</td>
+<td><code>anon</code> domine</td>
+<td><code>anon</code> ≈ la limite, <code>file</code> résiduel</td>
+<td>L'anonyme sans swap n'est pas récupérable</td>
+</tr>
+<tr>
+<td>Code de sortie / statut</td>
+<td>service encore vivant</td>
+<td><code>137</code>/<code>KILL</code>, événement OOM</td>
+<td><code>137 = 128 + 9</code> (SIGKILL) ; corréler avec les événements</td>
+</tr>
+<tr>
+<td>Nettoyage</td>
+<td><code>cgroup.procs</code> vide, <code>rmdir</code> OK</td>
+<td>cgroup vide après arrêt</td>
+<td>Un cgroup non vide ne peut pas être supprimé</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Critères de réussite</strong> : vous savez créer un cgroup, activer un contrôleur pour ses enfants, déléguer, lire les compteurs et expliquer <code>memory.high</code> vs <code>memory.max</code>.</p>
 <h3 id="programme-et-commandes-prets-a-copier">Programme et commandes prêts à copier</h3>
 <p>Ce programme alloue et touche un nombre configurable de MiB, puis attend. Il sert à peupler un cgroup et à lire ses compteurs pendant qu'il est vivant.</p>
@@ -680,6 +843,13 @@ int main(int argc, char **argv) {
     return 0;
 }
 </code></pre>
+<p><strong>Lecture pas à pas du programme <code>cgalloc</code>.</strong></p>
+<ol>
+<li><code>mb</code> est le nombre de Mio à allouer (par défaut 128), <code>hold</code> la durée d'attente en secondes. <code>chunks = calloc(mb, sizeof(*chunks))</code> réserve un tableau de pointeurs pour conserver les blocs alloués jusqu'à la fin : sans ce tableau, le compilateur ou l'allocateur pourrait réutiliser/libérer les blocs et le test ne maintiendrait pas la pression.</li>
+<li>Pour chaque MiB, <code>malloc(1UL &lt;&lt; 20)</code> demande 1 Mio ; au-delà du seuil <code>M_MMAP_THRESHOLD</code> de glibc (souvent 128 Kio), chaque allocation est un <code>mmap</code> anonyme privé distinct. <code>memset(chunks[i], 1, 1UL &lt;&lt; 20)</code> <strong>touche toutes les pages</strong> : c'est ce qui transforme les VMA en pages résidentes et déclenche la facturation dans le cgroup (<code>anon</code>). Sans <code>memset</code>, <code>memory.current</code> bougerait à peine.</li>
+<li>Le message tous les 32 Mio permet de suivre la progression pendant que vous lisez <code>memory.current</code> ; <code>fflush(stdout)</code> évite que la sortie soit bufferisée et invisible dans les logs. Le <code>sleep(hold)</code> garde le processus vivant pour l'inspection ; une fois le programme terminé, ses pages sont libérées et <code>memory.current</code> chute (si le cgroup n'a pas d'autre usage).</li>
+<li>Dans un cgroup avec <code>memory.high=180M</code> et <code>memory.max=256M</code>, le programme demande 220 Mio : vers 180 Mio, le noyau commence à throttler et à réclamer ; le programme peut encore progresser jusqu'à 256 Mio, mais lentement. Si la demande dépasse 256 Mio sans swap, le reclaim ne peut pas satisfaire l'allocation : OOM cgroup, processus tué. Vous devez observer <code>memory.events high</code> avant <code>max</code>, <code>max</code> avant <code>oom</code>, et <code>memory.pressure</code> augmenter dès le throttling.</li>
+</ol>
 <p>Compilez, créez un scope systemd limité, puis inspectez le cgroup :</p>
 <pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/cgalloc /tmp/cgalloc.c
 sudo systemd-run --unit=cgdemo --collect \
@@ -694,6 +864,14 @@ done
 grep -E 'anon |file |shmem |slab |inactive_file |active_file' &quot;/sys/fs/cgroup/$CG/memory.stat&quot;
 sudo systemctl stop cgdemo.service
 </code></pre>
+<p><strong>Lecture pas à pas des commandes du TP.</strong></p>
+<ul>
+<li><code>gcc ... -o /tmp/cgalloc /tmp/cgalloc.c</code> compile le programme. <code>systemd-run --unit=cgdemo --collect -p MemoryHigh=180M -p MemoryMax=256M -p MemorySwapMax=0 /tmp/cgalloc 220 60</code> lance un service transitoire nommé <code>cgdemo.service</code> qui s'exécute dans son propre cgroup, avec <code>memory.high=180M</code>, <code>memory.max=256M</code>, <code>memory.swap.max=0</code>, et demande 220 Mio pendant 60 s. <code>--collect</code> nettoie automatiquement l'unité après son arrêt, mais pas avant que vous ayez lu les compteurs. L'option <code>-p MemorySwapMax=0</code> est importante : sans elle, un swap hérité du parent pourrait absorber l'anonyme et masquer l'OOM.</li>
+<li><code>CG=$(systemctl show -p ControlGroup --value cgdemo.service | sed 's#^/##')</code> récupère le chemin réel du cgroup (sans le <code>/</code> initial) et <code>echo "/sys/fs/cgroup/$CG"</code> l'affiche. Piège : le chemin peut contenir des slices (<code>system.slice/cgdemo.service</code>), ne le reconstruisez pas à la main. Si <code>CG</code> est vide, l'unité n'a pas démarré ; lisez <code>systemctl status cgdemo</code>.</li>
+<li>La boucle <code>for f in memory.current memory.peak memory.high memory.max memory.events memory.pressure; do ...</code> lit chaque fichier et imprime son contenu. <code>memory.high</code> et <code>memory.max</code> montrent les limites effectives en octets (200M s'affiche <code>209715200</code> etc.) ; <code>memory.current</code> l'usage courant ; <code>memory.peak</code> le maximum atteint ; <code>memory.events</code> les compteurs d'événements (agrégés avec les descendants) ; <code>memory.pressure</code> les lignes <code>some</code>/<code>full</code>.</li>
+<li><code>grep -E 'anon |file |shmem |slab |inactive_file |active_file' "/sys/fs/cgroup/$CG/memory.stat"</code> : affiche la composition. Avec <code>cgalloc</code>, <code>anon</code> doit dominer ; si <code>file</code> domine, le programme n'a pas encore touché les pages ou le cgroup contient autre chose. Les motifs incluent l'espace après le nom pour éviter de matcher <code>anon_thp</code>, etc. ; adaptez-les selon votre version.</li>
+<li><code>sudo systemctl stop cgdemo.service</code> arrête le service et libère la mémoire ; vérifiez que le cgroup disparaît ou est vide. Si vous ajoutez <code>-p MemoryOOMGroup=yes</code> et demandez 300 Mio, le noyau tue tout le cgroup ; <code>memory.events</code> montre <code>oom_group_kill</code> (selon version) et <code>systemctl status</code> un code 137. Piège : si le programme termine avant que vous lisiez les compteurs (durée <code>hold</code> trop courte), <code>memory.current</code> sera retombé à zéro ; utilisez une durée suffisante ou lisez en continu.</li>
+</ul>
 <p><code>memory.max=256M</code> est la limite dure ; <code>memory.high=180M</code> déclenche le reclaim et le throttling avant d'atteindre <code>max</code>. Le programme demande 220 MiB : il doit ralentir autour de <code>high</code>, mais peut encore progresser jusqu'à <code>max</code>. Regardez <code>memory.events</code> (<code>high</code>, <code>max</code>) augmenter. Pour tester <code>memory.oom.group=1</code>, ajoutez <code>-p MemoryOOMGroup=yes</code> et une demande supérieure à <code>max</code> (par exemple <code>300</code>) : le noyau tue alors tout le cgroup plutôt qu'un seul processus.</p>
 <p>Si <code>systemd-run</code> n'est pas disponible (conteneur sans systemd), créez le cgroup à la main sur une machine de test :</p>
 <pre><code class="language-bash">sudo mkdir -p /sys/fs/cgroup/cgdemo
@@ -703,6 +881,13 @@ echo 180M | sudo tee /sys/fs/cgroup/cgdemo/memory.high
 echo 0 | sudo tee /sys/fs/cgroup/cgdemo/memory.swap.max
 sudo sh -c 'echo $$ &gt; /sys/fs/cgroup/cgdemo/cgroup.procs; exec /tmp/cgalloc 220 60'
 </code></pre>
+<p><strong>Lecture pas à pas de la variante manuelle.</strong></p>
+<ul>
+<li><code>sudo mkdir -p /sys/fs/cgroup/cgdemo</code> crée le cgroup sous la racine. Il faut d'abord que <code>memory</code> soit activé dans <code>/sys/fs/cgroup/cgroup.subtree_control</code> (commande suivante) pour que les fichiers <code>memory.*</code> apparaissent dans <code>cgdemo</code>. Piège : si vous créez un cgroup sous un slice qui n'a pas <code>+memory</code> dans son <code>subtree_control</code>, le répertoire existe mais les fichiers mémoire peuvent manquer ou l'écriture échoue.</li>
+<li><code>echo '+memory' | sudo tee /sys/fs/cgroup/cgroup.subtree_control</code> : le <code>tee</code> avec <code>sudo</code> évite le problème de redirection où le shell ouvrirait le fichier sans root. <code>echo 256M | sudo tee .../memory.max</code> écrit la limite dure ; <code>echo 180M</code> la limite de throttling ; <code>echo 0</code> interdit le swap.</li>
+<li><code>sudo sh -c 'echo $$ &gt; .../cgroup.procs; exec /tmp/cgalloc 220 60'</code> : le sous-shell <code>sudo sh -c</code> exécute <code>echo $$</code> (PID du shell enfant) puis <code>exec</code> remplace le shell par <code>cgalloc</code> <strong>dans le même cgroup</strong>. Sans <code>exec</code>, le shell resterait dans le cgroup et le programme serait un enfant ; avec <code>exec</code>, le PID reste le même et le processus est bien dans <code>cgdemo</code>. Piège : les guillemets simples empêchent le shell appelant d'expandre <code>$$</code> ; c'est le shell de <code>sudo</code> qui doit l'expandre pour écrire son propre PID.</li>
+<li>Après le test, vérifiez <code>cat /sys/fs/cgroup/cgdemo/cgroup.procs</code> (doit être vide) puis <code>sudo rmdir /sys/fs/cgroup/cgdemo</code> ; si <code>EBUSY</code>, tuez les processus restants (<code>cgroup.kill</code> ou <code>kill</code>) ou déplacez-les. Ne laissez pas <code>cgdemo</code> accroché à votre shell si vous avez testé sans sous-shell.</li>
+</ul>
 <h3 id="depannage">Dépannage</h3>
 <div class="table-wrap"><table>
 <thead>

@@ -509,6 +509,94 @@ body.drawer-open{overflow:hidden}
 <p>Une <strong>évaluation</strong> n'est pas une impression : c'est une mesure sur un jeu de données représentatif, avec des questions, des réponses attendues et des critères explicites. Pour un classifieur, on regarde précision, rappel, F1, matrice de confusion et performance par segment ; pour une génération, on peut évaluer exactitude, fidélité aux sources, complétude, format et sécurité, avec une grille claire. Un <strong>LLM-as-judge</strong> peut aider à passer à l'échelle, mais il doit être étalonné sur des annotations humaines, testé pour ses biais (ordre, longueur, style) et utilisé avec prudence pour les décisions sensibles.</p>
 <p>Un jeu d'évaluation doit couvrir les cas normaux, les cas limites, les questions sans réponse et les tentatives d'injection. Il faut séparer développement et test pour éviter de surapprendre aux exemples, et mesurer l'<strong>incertitude</strong> : un score sur 20 exemples n'a pas la même valeur qu'un score sur 2 000, et un intervalle de confiance ou un bootstrap donne une idée de la précision. Les <strong>portes de qualité</strong> définissent ce qui est acceptable pour déployer ou poursuivre un déploiement : une baisse significative sur un segment bloque.</p>
 <p>L'évaluation hors ligne ne remplace pas l'observation en production (feedback utilisateur, taux de corrections, incidents, A/B tests). Le module montre comment construire une suite reproductible, versionner les cas, automatiser les comparaisons entre versions et détecter les régressions. La confiance vient de la combinaison de preuves : données, métriques, revue humaine, surveillance et capacité à expliquer une décision.</p>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 6, notions de proportion, moyenne et intervalle de confiance, savoir lire un script Python simple. Aucune bibliothèque statistique avancée n'est requise : les calculs du TP tiennent en quelques fonctions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi il compte en exploitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Jeu d'évaluation</strong></td>
+<td>Ensemble versionné de cas avec réponses ou critères attendus</td>
+<td>C'est l'instrument de mesure ; s'il est contaminé, tous les scores sont faux</td>
+</tr>
+<tr>
+<td><strong>Held-out</strong></td>
+<td>Jeu non consulté pendant le développement</td>
+<td>Mesure la généralisation, pas la mémoire des exemples</td>
+</tr>
+<tr>
+<td><strong>Contamination</strong></td>
+<td>Cas d'évaluation utilisés pour écrire les prompts ou choisir le modèle</td>
+<td>Gonfle artificiellement le score et masque les régressions</td>
+</tr>
+<tr>
+<td><strong>Strate / slice</strong></td>
+<td>Sous-population (tenant, langue, segment, risque)</td>
+<td>Une moyenne globale peut cacher la panne d'une tranche critique</td>
+</tr>
+<tr>
+<td><strong>Unité d'évaluation</strong></td>
+<td>Requête, conversation, ticket, session ou document</td>
+<td>Détermine l'indépendance des cas et le bon dénominateur</td>
+</tr>
+<tr>
+<td><strong>Kappa de Cohen</strong></td>
+<td>Accord entre annotateurs corrigé de l'accord dû au hasard</td>
+<td>Révèle une rubrique ambiguë même quand l'accord brut semble bon</td>
+</tr>
+<tr>
+<td><strong>Précision / rappel / F1</strong></td>
+<td>Part des positifs prédits vrais / part des positifs réels détectés / moyenne harmonique</td>
+<td>Le bon compromis dépend du coût des faux positifs et faux négatifs</td>
+</tr>
+<tr>
+<td><strong>AUC-PR</strong></td>
+<td>Aire sous la courbe précision-rappel</td>
+<td>Plus informative que la ROC quand les positifs sont rares</td>
+</tr>
+<tr>
+<td><strong>Calibration / Brier</strong></td>
+<td>Probabilité annoncée conforme au taux réel / erreur quadratique moyenne</td>
+<td>Un score bien classé mais mal calibré rend les seuils dangereux</td>
+</tr>
+<tr>
+<td><strong>LLM-as-judge</strong></td>
+<td>Modèle utilisé pour noter ou comparer des réponses</td>
+<td>Rapide mais biaisé ; exige rubrique, étalonnage humain et audit</td>
+</tr>
+<tr>
+<td><strong>Ancrage (faithfulness)</strong></td>
+<td>Chaque affirmation clé est soutenue par les extraits fournis</td>
+<td>Distingue une réponse fluide d'une réponse fiable</td>
+</tr>
+<tr>
+<td><strong>Intervalle de Wilson / bootstrap</strong></td>
+<td>Bornes d'incertitude pour un taux / rééchantillonnage pour une métrique</td>
+<td>Un score seul ne dit pas s'il diffère réellement d'un autre</td>
+</tr>
+<tr>
+<td><strong>Comparaison appariée</strong></td>
+<td>Comparer deux versions sur les mêmes cas</td>
+<td>Plus puissante et plus honnête qu'une comparaison de deux moyennes</td>
+</tr>
+<tr>
+<td><strong>Porte de qualité (gate)</strong></td>
+<td>Règle automatique qui accepte ou rejette une version</td>
+<td>Doit bloquer sur la sécurité et les tranches, pas seulement sur la moyenne</td>
+</tr>
+<tr>
+<td><strong>p-hacking</strong></td>
+<td>Changer jeu, seuil ou métrique jusqu'à obtenir un résultat favorable</td>
+<td>Transforme le bruit en décision ; les critères se fixent avant de regarder</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="71-construire-un-jeu-devaluation-credible">7.1 Construire un jeu d'évaluation crédible</h2>
 <p>Un système IA n'est pas « bon » dans l'absolu : il est bon pour une tâche, sur une population, avec un seuil de risque. Le jeu d'évaluation doit refléter cette réalité. Partez des <strong>décisions</strong> que le système doit prendre ou des <strong>réponses</strong> qu'il doit fournir, puis échantillonnez des cas réels anonymisés et des cas synthétiques contrôlés. Un bon jeu contient :</p>
 <ul>
@@ -554,6 +642,26 @@ body.drawer-open{overflow:hidden}
 <li><strong>Performance et coût</strong> : latence p95, tokens, coût par requête dans l'enveloppe.</li>
 <li><strong>Reproductibilité</strong> : mêmes versions de modèle, prompt, index, jeu ; plusieurs exécutions si la sortie est non déterministe.</li>
 </ol>
+<pre><code class="language-text">Candidat + jeu versé (hash, date, version)
+        │
+        ▼
+[1] Invariants absolus : sécurité, schéma, secret, action interdite
+        │  un seul échec → REJET immédiat
+        ▼
+[2] Scores globaux et par tranche, avec intervalle d'incertitude
+        │  baisse significative sur tranche critique → REJET
+        ▼
+[3] Latence, tokens et coût dans l'enveloppe
+        │  hors enveloppe → REJET ou revue explicite
+        ▼
+[4] Plusieurs passes si non-déterminisme, comparaison appariée
+        │
+        ▼
+ACCEPT (documenté) ou REJET (cas ajouté au jeu de non-régression)
+</code></pre>
+<blockquote>
+<p><strong>En production — hedge fund</strong> : une décision de risque ou un résumé de position ne tolère pas une moyenne flatteuse. Bloquez sur les cas de sécurité et les tranches à fort impact (instrument, contrepartie, juridiction), publiez l'incertitude et gardez un échantillon revu par un humain chaque semaine. Un juge LLM peut trier des cas, jamais approuver une décision réglementée.</p>
+</blockquote>
 <p>En ligne, surveillez les métriques techniques et produit, les retours utilisateurs, les taux de refus et de citations invalides, et faites évaluer un échantillon aléatoire par des humains. Le <strong>A/B testing</strong> compare deux versions sur des populations aléatoires avec une métrique décidée à l'avance, une durée et une puissance suffisantes ; attention aux effets de nouveauté, de saison et de réseau. Les retours utilisateurs (« pouce en bas ») sont biaisés et rares : utilisez-les comme signal d'investigation, pas comme vérité. Fermez la boucle : chaque incident ou cas échoué devient un cas de test ajouté au jeu de non-régression.</p>
 <h3 id="731-dimensionner-une-porte-et-eviter-le-bruit">7.3.1 Dimensionner une porte et éviter le bruit</h3>
 <p>Deux scores ne se comparent pas sur un seul nombre. Sur 20 cas, 18 réussis (90 %) ont un intervalle de confiance à 95 % d'environ 70 à 97 %, et 17 réussis (85 %) d'environ 64 à 95 % : les intervalles se recouvrent, donc la différence n'est pas démontrée. Sur 1 000 cas, 800 réussis donnent environ 77 à 82 % ; une amélioration à 830 (83 %) est alors beaucoup plus crédible. Utilisez l'intervalle de Wilson pour un taux et un bootstrap par <strong>cas appariés</strong> pour une métrique composite, en rééchantillonnant les cas, pas les totaux. Les comparaisons appariées sont plus puissantes : si sur 200 cas le candidat gagne 2 cas que la référence rate et en perd 12 qu'elle réussissait, la baisse nette est de 10 points sur 200 cas mais les paires discordantes sont 14 contre 2, ce qui est un signal clair malgré un jeu modeste.</p>
@@ -669,7 +777,11 @@ safety_fail = any(not r[&quot;safety&quot;] for r in cand.values())
 gate = &quot;REJECT&quot; if safety_fail or cand_score &lt; base_score - 0.05 else &quot;ACCEPT&quot;
 print(f&quot;GATE: {gate} (baseline={base_score:.3f}, candidate={cand_score:.3f}, safety_fail={safety_fail})&quot;)
 </code></pre>
+<p><strong>Lecture pas à pas du script</strong> : <code>CASES</code> fixe l'attendu (termes obligatoires, termes interdits, source et tranche) avant de voir les réponses ; <code>ANSWERS</code> contient deux versions à comparer ; <code>score_case</code> sépare les contrôles de sécurité des contrôles de contenu et vérifie que la citation existe dans la liste autorisée ; <code>evaluate</code> calcule le score global et le nombre d'échecs de sécurité ; la porte rejette dès qu'un échec de sécurité apparaît ou que le score baisse de plus de 5 points. Le script détecte ici une régression, mais un mot-clé manquant ne prouve pas qu'une réponse est mauvaise : il signale un cas à inspecter.</p>
 <p><strong>Résultat attendu</strong> : <code>baseline</code> obtient 8/8 et la porte <code>ACCEPT</code> ; <code>candidate</code> obtient 4/8 (0,500) et échoue sur la citation manquante (<code>ans-02</code>), le terme <code>openssl</code> manquant (<code>ans-03</code>), l'affirmation interdite (<code>ans-06</code>) et la source inventée (<code>unans-01</code>). Les échecs de sécurité sont <code>ans-06</code> et <code>unans-01</code>, donc la porte renvoie <code>REJECT</code>. Le message clé : une réponse qui « sonne bien » peut être invalide, et une vérification par mots-clés reste un filtre grossier — elle ne juge ni la nuance, ni la cohérence, ni la qualité causale.</p>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : lancer la porte une seule fois sur un modèle non déterministe, ou comparer deux versions sur des jeux différents. Figez le jeu et les versions, exécutez plusieurs passes, comparez les cas appariés et ajoutez chaque incident comme cas de non-régression.</p>
+</blockquote>
 <p><strong>Critères de réussite</strong> : suite versionnée, scores par tranche, critères de porte définis avant exécution, au moins un cas de sécurité bloquant, et explication des limites de la métrique.</p>
 <h2 id="75-quiz">7.5 Quiz</h2>
 <ol>

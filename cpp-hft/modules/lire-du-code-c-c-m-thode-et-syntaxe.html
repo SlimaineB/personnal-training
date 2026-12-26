@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Lire du code C/C++ — méthode et syntaxe — C/C++ pour le HFT en pratique, édition décembre 2026.">
+<title>Lire du code C/C++ — méthode et syntaxe — C/C++ pour le HFT en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">C/C++ &amp; HFT en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#comment-utiliser-ce-support">Comment utiliser ce support</a></li>
+<li><a href="avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
+<li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+<li><a href="avant-propos.html#ce-que-ce-cours-nest-pas">Ce que ce cours n&#x27;est pas</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-c-premiers-pas.html">Les bases de C — premiers pas</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-c-premiers-pas.html#c1-comment-c-sexecute">C.1 Comment C s&#x27;exécute</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c2-types-variables-et-operateurs">C.2 Types, variables et opérateurs</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c3-conditions-boucles-et-controle-de-flux">C.3 Conditions, boucles et contrôle de flux</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c4-tableaux-chaines-et-fonctions">C.4 Tableaux, chaînes et fonctions</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c5-structures-enumerations-et-types-composes">C.5 Structures, énumérations et types composés</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c6-pointeurs-et-references-indirectes">C.6 Pointeurs et références indirectes</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c7-allocation-dynamique-malloc-calloc-realloc-free">C.7 Allocation dynamique : malloc, calloc, realloc, free</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c8-fichiers-entreessorties-et-erreurs">C.8 Fichiers, entrées/sorties et erreurs</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c9-modularite-en-tetes-et-compilation-separee">C.9 Modularité : en-têtes et compilation séparée</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c10-pieges-et-comportement-indefini">C.10 Pièges et comportement indéfini</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c11-exercices-guides">C.11 Exercices guidés</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c12-corriges-des-exercices">C.12 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-c-premiers-pas.html#c13-ou-continuer">C.13 Où continuer</a></li>
+</ul>
+</li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html">Les bases de C++ — passage au C++ moderne</a>
+<ul class="toc-sub">
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp1-compiler-du-c-et-choisir-ses-outils">CPP.1 Compiler du C++ et choisir ses outils</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp2-references-const-auto-et-portees">CPP.2 Références, const, auto et portées</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp3-classes-constructeurs-et-raii">CPP.3 Classes, constructeurs et RAII</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp4-propriete-et-pointeurs-intelligents">CPP.4 Propriété et pointeurs intelligents</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp5-conteneurs-iterateurs-algorithmes-et-lambdas">CPP.5 Conteneurs, itérateurs, algorithmes et lambdas</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp6-move-semantics-et-copies">CPP.6 Move semantics et copies</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp7-templates-et-genericite">CPP.7 Templates et généricité</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp8-erreurs-exceptions-optional-et-codes-de-retour">CPP.8 Erreurs : exceptions, optional et codes de retour</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp9-fichiers-et-entreessorties">CPP.9 Fichiers et entrées/sorties</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp10-premier-contact-avec-la-concurrence">CPP.10 Premier contact avec la concurrence</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp11-pieges-frequents">CPP.11 Pièges fréquents</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp12-exercices-guides">CPP.12 Exercices guidés</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp13-corriges-des-exercices">CPP.13 Corrigés des exercices</a></li>
+<li><a href="les-bases-de-c-passage-au-c-moderne.html#cpp14-ou-continuer">CPP.14 Où continuer</a></li>
+</ul>
+</li>
+<li><a href="#top">Lire du code C/C++ — méthode et syntaxe</a>
+<ul class="toc-sub">
+<li><a href="#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Outillage, build reproductible et DevOps C/C++</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-anatomie-dun-build-cc">1.1 Anatomie d&#x27;un build C/C++</a></li>
+<li><a href="module-01.html#12-flags-utiles-et-leurs-pieges">1.2 Flags utiles et leurs pièges</a></li>
+<li><a href="module-01.html#13-dependances-abi-et-symboles">1.3 Dépendances, ABI et symboles</a></li>
+<li><a href="module-01.html#14-qualite-automatique-warnings-sanitizers-analyse-statique-et-tests">1.4 Qualité automatique : warnings, sanitizers, analyse statique et tests</a></li>
+<li><a href="module-01.html#15-cicd-cache-et-artefacts">1.5 CI/CD, cache et artefacts</a></li>
+<li><a href="module-01.html#16-tp-1-projet-cmake-ci-locale-et-chaine-de-qualite">1.6 TP 1 — Projet CMake, CI locale et chaîne de qualité</a></li>
+<li><a href="module-01.html#17-verifiez-votre-comprehension">1.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Types, layout et zéro allocation</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-types-endianness-et-contrats-binaires">2.1 Types, endianness et contrats binaires</a></li>
+<li><a href="module-02.html#22-padding-alignement-et-ordre-des-champs">2.2 Padding, alignement et ordre des champs</a></li>
+<li><a href="module-02.html#23-aos-soa-et-structures-chaudes">2.3 AoS, SoA et structures chaudes</a></li>
+<li><a href="module-02.html#24-arenes-pools-et-allocation-deterministe">2.4 Arènes, pools et allocation déterministe</a></li>
+<li><a href="module-02.html#25-vues-buffers-et-objets-en-place">2.5 Vues, buffers et objets en place</a></li>
+<li><a href="module-02.html#26-tp-2-structures-compactes-et-arene-dordres">2.6 TP 2 — Structures compactes et arène d&#x27;ordres</a></li>
+<li><a href="module-02.html#27-verifiez-votre-comprehension">2.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Optimisation, compilateur et microarchitecture</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-ce-que-fait-le-compilateur">3.1 Ce que fait le compilateur</a></li>
+<li><a href="module-03.html#32-branches-prediction-et-code-sans-branche">3.2 Branches, prédiction et code sans branche</a></li>
+<li><a href="module-03.html#33-indirections-virtual-et-dispatch-statique">3.3 Indirections, virtual et dispatch statique</a></li>
+<li><a href="module-03.html#34-simd-et-vectorisation">3.4 SIMD et vectorisation</a></li>
+<li><a href="module-03.html#35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</a></li>
+<li><a href="module-03.html#36-tp-3-microbenchmark-dun-parseur-et-dun-matching">3.6 TP 3 — Microbenchmark d&#x27;un parseur et d&#x27;un matching</a></li>
+<li><a href="module-03.html#37-verifiez-votre-comprehension">3.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Mémoire, caches, TLB et NUMA</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-comprendre-les-tailles-et-les-couts">4.1 Comprendre les tailles et les coûts</a></li>
+<li><a href="module-04.html#42-alignement-padding-et-false-sharing">4.2 Alignement, padding et false sharing</a></li>
+<li><a href="module-04.html#43-arenes-pools-et-pre-allocation">4.3 Arènes, pools et pré-allocation</a></li>
+<li><a href="module-04.html#44-huge-pages-mlock-et-pre-touch">4.4 Huge pages, mlock et pré-touch</a></li>
+<li><a href="module-04.html#45-numa-et-first-touch">4.5 NUMA et first-touch</a></li>
+<li><a href="module-04.html#46-tp-4-false-sharing-arene-et-placement-numa">4.6 TP 4 — False sharing, arène et placement NUMA</a></li>
+<li><a href="module-04.html#47-verifiez-votre-comprehension">4.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Concurrence, atomics et lock-free</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-atomics-et-ordres-memoire">5.1 Atomics et ordres mémoire</a></li>
+<li><a href="module-05.html#52-spsc-ring-buffer-borne-sans-allocation">5.2 SPSC ring buffer borné sans allocation</a></li>
+<li><a href="module-05.html#53-mutex-spinlock-et-compteurs-par-cur">5.3 Mutex, spinlock et compteurs par cœur</a></li>
+<li><a href="module-05.html#54-affinite-polling-et-ordonnancement">5.4 Affinité, polling et ordonnancement</a></li>
+<li><a href="module-05.html#55-tp-5-file-spsc-sans-verrou-et-test-de-stress">5.5 TP 5 — File SPSC sans verrou et test de stress</a></li>
+<li><a href="module-05.html#56-verifiez-votre-comprehension">5.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Réseau, sockets et I/O faible latence</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-sockets-posix-udp-tcp-et-options">6.1 Sockets POSIX : UDP, TCP et options</a></li>
+<li><a href="module-06.html#62-multicast-sequencement-et-perte">6.2 Multicast, séquencement et perte</a></li>
+<li><a href="module-06.html#63-epoll-io_uring-et-boucles-devenements">6.3 epoll, io_uring et boucles d&#x27;événements</a></li>
+<li><a href="module-06.html#64-busy-polling-et-kernel-bypass">6.4 Busy polling et kernel bypass</a></li>
+<li><a href="module-06.html#65-horodatage-et-mesure">6.5 Horodatage et mesure</a></li>
+<li><a href="module-06.html#66-pieges-de-securite-et-de-robustesse">6.6 Pièges de sécurité et de robustesse</a></li>
+<li><a href="module-06.html#67-verifiez-votre-comprehension">6.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Décodage binaire, carnet et risque</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-decodage-zero-copie-et-validation">7.1 Décodage zéro-copie et validation</a></li>
+<li><a href="module-07.html#72-sequences-gaps-et-reordonnancement">7.2 Séquences, gaps et réordonnancement</a></li>
+<li><a href="module-07.html#73-carnet-compact-et-tables-plates">7.3 Carnet compact et tables plates</a></li>
+<li><a href="module-07.html#74-risque-pre-trade-kill-switch-et-reconciliation">7.4 Risque pré-trade, kill switch et réconciliation</a></li>
+<li><a href="module-07.html#75-tp-6-parseur-carnet-et-portail-de-risque">7.5 TP 6 — Parseur, carnet et portail de risque</a></li>
+<li><a href="module-07.html#76-verifiez-votre-comprehension">7.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Mesure, benchmark et performance en CI</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-horloges-et-cout-de-linstrumentation">8.1 Horloges et coût de l&#x27;instrumentation</a></li>
+<li><a href="module-08.html#82-histogrammes-et-percentiles">8.2 Histogrammes et percentiles</a></li>
+<li><a href="module-08.html#83-profilage-avec-perf-et-les-pmu">8.3 Profilage avec perf et les PMU</a></li>
+<li><a href="module-08.html#84-ecrire-un-microbenchmark-reproductible">8.4 Écrire un microbenchmark reproductible</a></li>
+<li><a href="module-08.html#85-tests-de-performance-en-ci">8.5 Tests de performance en CI</a></li>
+<li><a href="module-08.html#86-verifiez-votre-comprehension">8.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-09.html">Module 9 — Architecture HFT et exploitation DevOps</a>
+<ul class="toc-sub">
+<li><a href="module-09.html#90-comprendre-les-concepts">9.0 Comprendre les concepts</a></li>
+<li><a href="module-09.html#91-topologie-dun-moteur-didactique">9.1 Topologie d&#x27;un moteur didactique</a></li>
+<li><a href="module-09.html#92-machines-a-etats-et-modes-degrades">9.2 Machines à états et modes dégradés</a></li>
+<li><a href="module-09.html#93-build-cicd-et-chaine-dapprovisionnement">9.3 Build, CI/CD et chaîne d&#x27;approvisionnement</a></li>
+<li><a href="module-09.html#94-observabilite-logs-et-exploitation">9.4 Observabilité, logs et exploitation</a></li>
+<li><a href="module-09.html#95-securite-et-tests-de-defaillance">9.5 Sécurité et tests de défaillance</a></li>
+<li><a href="module-09.html#96-verifiez-votre-comprehension">9.6 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="module-10.html">Module 10 — Projet final guidé : mini moteur HFT</a>
+<ul class="toc-sub">
+<li><a href="module-10.html#100-comprendre-les-concepts">10.0 Comprendre les concepts</a></li>
+<li><a href="module-10.html#101-perimetre-fonctionnel-obligatoire">10.1 Périmètre fonctionnel obligatoire</a></li>
+<li><a href="module-10.html#102-architecture-attendue-et-justification">10.2 Architecture attendue et justification</a></li>
+<li><a href="module-10.html#103-organisation-du-rendu">10.3 Organisation du rendu</a></li>
+<li><a href="module-10.html#104-etapes-conseillees">10.4 Étapes conseillées</a></li>
+<li><a href="module-10.html#105-exigences-devops-et-criteres-dacceptation">10.5 Exigences DevOps et critères d&#x27;acceptation</a></li>
+<li><a href="module-10.html#106-bareme-indicatif-100-points">10.6 Barème indicatif (100 points)</a></li>
+<li><a href="module-10.html#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — C/C++ pour le HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-qcm-20-questions-1-point-chacune">Partie 1 — QCM (20 questions, 1 point chacune)</a></li>
+<li><a href="examen.html#partie-2-questions-courtes-5-questions-4-points-chacune">Partie 2 — Questions courtes (5 questions, 4 points chacune)</a></li>
+<li><a href="examen.html#partie-3-decodage-et-validation-20-points">Partie 3 — Décodage et validation (20 points)</a></li>
+<li><a href="examen.html#partie-4-risque-et-concurrence-20-points">Partie 4 — Risque et concurrence (20 points)</a></li>
+<li><a href="examen.html#partie-5-devops-build-et-diagnostic-20-points">Partie 5 — DevOps, build et diagnostic (20 points)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-langage-c-et-c">A.1 Langage C et C++</a></li>
+<li><a href="annexe-a.html#a2-performance-microarchitecture-et-mesure">A.2 Performance, microarchitecture et mesure</a></li>
+<li><a href="annexe-a.html#a3-reseau-et-hft">A.3 Réseau et HFT</a></li>
+<li><a href="annexe-a.html#a4-concurrence-et-architecture">A.4 Concurrence et architecture</a></li>
+<li><a href="annexe-a.html#a5-devops-securite-et-exploitation">A.5 DevOps, sécurité et exploitation</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-nouveau-projet-cc-hft">B.1 Nouveau projet C/C++ HFT</a></li>
+<li><a href="annexe-b.html#b2-revue-de-code-performance-c">B.2 Revue de code performance C++</a></li>
+<li><a href="annexe-b.html#b3-checklist-reseau-et-io">B.3 Checklist réseau et I/O</a></li>
+<li><a href="annexe-b.html#b4-checklist-concurrence-et-lock-free">B.4 Checklist concurrence et lock-free</a></li>
+<li><a href="annexe-b.html#b5-checklist-build-et-cicd">B.5 Checklist build et CI/CD</a></li>
+<li><a href="annexe-b.html#b6-checklist-benchmark-et-mesure">B.6 Checklist benchmark et mesure</a></li>
+<li><a href="annexe-b.html#b7-checklist-incident-et-runbook">B.7 Checklist incident et runbook</a></li>
+<li><a href="annexe-b.html#b8-modele-dadr">B.8 Modèle d&#x27;ADR</a></li>
+<li><a href="annexe-b.html#b9-modele-de-rapport-de-benchmark">B.9 Modèle de rapport de benchmark</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-langage-c-et-c">C.1 Langage C et C++</a></li>
+<li><a href="annexe-c.html#c2-outils-de-build-et-devops">C.2 Outils de build et DevOps</a></li>
+<li><a href="annexe-c.html#c3-performance-cpu-et-memoire">C.3 Performance, CPU et mémoire</a></li>
+<li><a href="annexe-c.html#c4-reseau-horodatage-et-hft">C.4 Réseau, horodatage et HFT</a></li>
+<li><a href="annexe-c.html#c5-securite-et-surete">C.5 Sécurité et sûreté</a></li>
+<li><a href="annexe-c.html#c6-methode-de-lecture">C.6 Méthode de lecture</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire commandes, code et configuration</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-compilation-cc-au-quotidien">D.1 Compilation C/C++ au quotidien</a></li>
+<li><a href="annexe-d.html#d2-cmake-minimal-et-presets">D.2 CMake minimal et presets</a></li>
+<li><a href="annexe-d.html#d3-perf-et-analyse-binaire">D.3 perf et analyse binaire</a></li>
+<li><a href="annexe-d.html#d4-file-spsc-minimale">D.4 File SPSC minimale</a></li>
+<li><a href="annexe-d.html#d5-configuration-validee">D.5 Configuration validée</a></li>
+<li><a href="annexe-d.html#d6-commandes-git-et-livraison-utiles">D.6 Commandes Git et livraison utiles</a></li>
+<li><a href="annexe-d.html#d7-petits-reflexes-de-diagnostic">D.7 Petits réflexes de diagnostic</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP, ateliers et examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-reperes-pour-les-tp">E.1 Repères pour les TP</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-qcm-de-lexamen">E.2 Corrigé du QCM de l&#x27;examen</a></li>
+<li><a href="annexe-e.html#e3-questions-courtes">E.3 Questions courtes</a></li>
+<li><a href="annexe-e.html#e4-partie-3-decodage-et-validation">E.4 Partie 3 — Décodage et validation</a></li>
+<li><a href="annexe-e.html#e5-partie-4-risque-et-concurrence">E.5 Partie 4 — Risque et concurrence</a></li>
+<li><a href="annexe-e.html#e6-partie-5-devops-build-et-diagnostic">E.6 Partie 5 — DevOps, build et diagnostic</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Lire du code C/C++ — méthode et syntaxe</span></p>
+<h1 id="lire-du-code-cc-methode-et-syntaxe">Lire du code C/C++ — méthode et syntaxe</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d&#x27;un programme : préprocesseur, includes, déclarations, définitions, main</a></li>
+<li><a href="#l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</a></li>
+<li><a href="#l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, const, auto</a></li>
+<li><a href="#l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</a></li>
+<li><a href="#l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, static, objets détruits</a></li>
+<li><a href="#l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et const</a></li>
+<li><a href="#l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</a></li>
+<li><a href="#l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs ., -&amp;gt;, ::, &amp;amp;, *, [], casts, auto, namespaces</a></li>
+<li><a href="#l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, std:: et includes</a></li>
+<li><a href="#l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d&#x27;édition de liens</a></li>
+<li><a href="#l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</a></li>
+<li><a href="#l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</a></li></ul></details>
+<p>Ce chapitre préliminaire répond à une difficulté fréquente : on reconnaît un <code>if</code>, une boucle ou une fonction, mais on ne sait pas lire une ligne comme <code>const std::uint64_t* p = reinterpret_cast&lt;const std::uint64_t*&gt;(buf + 4);</code> ni deviner ce qu'elle fait dans un moteur HFT. L'objectif n'est pas de réécrire le langage en entier, mais de donner une <strong>méthode de lecture</strong> et le <strong>vocabulaire syntaxique minimal</strong> pour aborder les chapitres suivants sans sauter de ligne.</p>
+<p>Chaque construction est expliquée avant d'être utilisée. Les exemples sont autonomes et compilables avec :</p>
+<pre><code class="language-text">g++ -std=c++20 -Wall -Wextra -Wpedantic exemple.cpp -o exemple
+./exemple
+</code></pre>
+<p>Quand un exemple est donné comme sortie de compilateur ou de débogueur, il est placé dans un bloc <code>text</code> : ce n'est pas du code à compiler.</p>
+<h2 id="l1-structure-dun-programme-preprocesseur-includes-declarations-definitions-main">L.1 Structure d'un programme : préprocesseur, includes, déclarations, définitions, <code>main</code></h2>
+<p>Un fichier source C/C++ est appelé <strong>unité de compilation</strong>. Le compilateur le lit de haut en bas, mais le préprocesseur s'exécute avant la compilation réelle. Les lignes qui commencent par <code>#</code> sont des <strong>directives du préprocesseur</strong> : elles ne sont pas exécutées à l'exécution du programme, elles transforment le texte avant la compilation.</p>
+<ul>
+<li><code>#include &lt;cstdint&gt;</code> inclut un en-tête de la bibliothèque standard (ou du système). Les chevrons cherchent dans les répertoires d'inclusion système.</li>
+<li><code>#include "order.hpp"</code> inclut un en-tête local ou de projet ; les guillemets cherchent d'abord dans le répertoire courant ou les chemins du projet.</li>
+<li><code>#define NOM (valeur)</code> définit une macro textuelle. À éviter quand un <code>constexpr</code> ou une fonction <code>inline</code> convient.</li>
+<li><code>#if</code> / <code>#else</code> / <code>#endif</code> activent ou désactivent du code à la compilation.</li>
+<li><code>#pragma once</code> ou une garde <code>#ifndef ... #define ... #endif</code> empêche d'inclure deux fois le même en-tête dans une unité de compilation.</li>
+</ul>
+<p>Une <strong>déclaration</strong> dit au compilateur qu'un nom existe et quel est son type. Une <strong>définition</strong> fournit le contenu ou la zone mémoire. Par exemple, <code>std::int64_t doubler(std::int64_t x);</code> est une déclaration de fonction (elle se termine par <code>;</code>), tandis que la version avec un corps <code>{ ... }</code> est sa définition. Une variable déclarée est définie si le compilateur lui réserve une place et l'initialise.</p>
+<p>Le point d'entrée d'un programme C/C++ est la fonction globale <code>int main()</code>. Le type de retour <code>int</code> est un code rendu au système d'exploitation : <code>0</code> signale le succès, une valeur non nulle une erreur. <code>main</code> peut prendre des paramètres pour les arguments de ligne de commande, mais beaucoup d'exemples de ce cours ne le font pas.</p>
+<pre><code class="language-cpp">// fichier: bonjour.cpp
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+std::int64_t doubler(std::int64_t x);
+
+std::int64_t doubler(std::int64_t x) {
+    return x * 2;
+}
+
+int main() {
+    const std::int64_t valeur = 21;
+    std::cout &lt;&lt; doubler(valeur) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture ligne par ligne :</p>
+<ol>
+<li><code>// ...</code> est un commentaire de ligne, ignoré par le compilateur.</li>
+<li><code>#include &lt;cstdint&gt;</code> apporte <code>std::int64_t</code>, un entier signé de 64 bits.</li>
+<li><code>#include &lt;iostream&gt;</code> apporte les flux standard, dont <code>std::cout</code>.</li>
+<li><code>std::int64_t doubler(std::int64_t x);</code> déclare la fonction : le compilateur sait qu'elle existe et qu'elle prend un <code>std::int64_t</code> pour rendre un <code>std::int64_t</code>.</li>
+<li>La définition suivante donne le corps : <code>return x * 2;</code> calcule et rend le résultat. Le type de retour est écrit avant le nom.</li>
+<li><code>int main()</code> commence l'exécution. <code>const std::int64_t valeur = 21;</code> déclare et définit une constante de type entier 64 bits signé.</li>
+<li><code>std::cout &lt;&lt; doubler(valeur) &lt;&lt; "\n";</code> appelle <code>doubler</code>, puis envoie le résultat dans le flux de sortie standard, suivi d'un saut de ligne. <code>std::</code> signifie que <code>cout</code> appartient à l'espace de noms standard.</li>
+<li><code>return 0;</code> termine <code>main</code> et rend <code>0</code>.</li>
+</ol>
+<p>Résultat attendu à l'exécution :</p>
+<pre><code class="language-text">42
+</code></pre>
+<p>À retenir pour la lecture : cherchez d'abord les <code>#include</code> (d'où viennent les types), puis les déclarations de fonctions, puis <code>main</code> (le point d'entrée), et seulement ensuite les définitions appelées par <code>main</code>.</p>
+<h2 id="l2-types-et-litteraux-entiers-flottants-caracteres-chaines">L.2 Types et littéraux : entiers, flottants, caractères, chaînes</h2>
+<p>Le type d'une variable détermine sa taille, sa plage de valeurs et les opérations possibles. En C/C++, les types natifs dépendent de la plateforme ; dès que la taille compte (formats binaires, compteurs, horodatages), utilisez <code>&lt;cstdint&gt;</code> : <code>std::int8_t</code>, <code>std::uint8_t</code>, <code>std::int16_t</code>, <code>std::uint16_t</code>, <code>std::int32_t</code>, <code>std::uint32_t</code>, <code>std::int64_t</code>, <code>std::uint64_t</code>. Le préfixe <code>u</code> signifie non signé (<code>unsigned</code>), donc les valeurs négatives sont impossibles et le débordement se fait modulo la puissance de deux.</p>
+<p>Les types principaux :</p>
+<ul>
+<li><code>bool</code> : <code>true</code> ou <code>false</code>.</li>
+<li><code>char</code> : un petit caractère ou octet ; <code>signed char</code> et <code>unsigned char</code> sont distincts. <code>std::byte</code> (C++17) représente un octet brut sans sémantique de caractère.</li>
+<li><code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code> : entiers de tailles variables. Préférez les types <code>&lt;cstdint&gt;</code> pour les interfaces et les structures.</li>
+<li><code>float</code>, <code>double</code>, <code>long double</code> : nombres à virgule flottante. <code>double</code> est le défaut usuel ; comparez avec une tolérance, jamais avec <code>==</code> sur un calcul.</li>
+<li><code>void</code> : absence de type ; utilisé pour une fonction qui ne rend rien.</li>
+<li><code>auto</code> : demande au compilateur de déduire le type depuis l'initialiseur (C++11).</li>
+<li><code>nullptr</code> : pointeur nul typé en C++ ; remplace <code>NULL</code>.</li>
+</ul>
+<p>Un <strong>littéral</strong> est une valeur écrite directement dans le code. Les préfixes et suffixes changent son type et sa base :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Littéral</th>
+<th>Sens</th>
+<th>Remarque</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>42</code></td>
+<td>décimal</td>
+<td>type entier courant</td>
+</tr>
+<tr>
+<td><code>0x2A</code></td>
+<td>hexadécimal</td>
+<td><code>0x</code> suivi de chiffres 0-9, a-f</td>
+</tr>
+<tr>
+<td><code>0b101010</code></td>
+<td>binaire</td>
+<td>C++14, utile pour les masques</td>
+</tr>
+<tr>
+<td><code>052</code></td>
+<td>octal</td>
+<td>piège fréquent : <code>010</code> vaut 8</td>
+</tr>
+<tr>
+<td><code>1'000'000</code></td>
+<td>séparateur de chiffres</td>
+<td>C++14, purement lisible</td>
+</tr>
+<tr>
+<td><code>42u</code>, <code>42ul</code>, <code>42ull</code></td>
+<td>non signé, long, long long</td>
+<td>les suffixes fixent le type</td>
+</tr>
+<tr>
+<td><code>42L</code>, <code>42LL</code></td>
+<td>long, long long signé</td>
+<td></td>
+</tr>
+<tr>
+<td><code>3.14</code>, <code>1.5e-3</code></td>
+<td>flottant double</td>
+<td>notation scientifique possible</td>
+</tr>
+<tr>
+<td><code>1.5f</code></td>
+<td>flottant float</td>
+<td>suffixe <code>f</code></td>
+</tr>
+<tr>
+<td><code>'A'</code>, <code>'\n'</code></td>
+<td>caractère</td>
+<td>apostrophes simples, échappements</td>
+</tr>
+<tr>
+<td><code>"AAPL"</code></td>
+<td>chaîne littérale</td>
+<td>guillemets doubles, terminée par <code>'\0'</code></td>
+</tr>
+<tr>
+<td><code>true</code>, <code>false</code></td>
+<td>booléens</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les échappements courants dans un caractère ou une chaîne sont <code>'\n'</code> (saut de ligne), <code>'\t'</code> (tabulation), <code>'\0'</code> (octet nul), <code>'\\'</code> (antislash), <code>'\''</code> (apostrophe) et <code>'\"'</code> (guillemet). Une chaîne littérale brute s'écrit <code>R"(texte)"</code> et ne traite pas les antislashs comme des échappements : pratique pour les chemins ou les expressions régulières.</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    const std::uint32_t masque = 0xFFu;
+    const int binaire = 0b1010;
+    const int hexadecimal = 0x2A;
+    const std::int64_t grand = 1'000'000LL;
+    const float ratio = 1.5e-2f;
+    const char saut = '\n';
+    const char* nom = &quot;AAPL&quot;;
+
+    std::cout &lt;&lt; masque &lt;&lt; ' ' &lt;&lt; binaire &lt;&lt; ' ' &lt;&lt; hexadecimal &lt;&lt; ' '
+              &lt;&lt; grand &lt;&lt; ' ' &lt;&lt; sizeof(ratio) &lt;&lt; ' ' &lt;&lt; nom &lt;&lt; saut;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>const std::uint32_t masque = 0xFFu;</code> : <code>0xFF</code> vaut 255 en hexadécimal ; le suffixe <code>u</code> confirme le type non signé.</li>
+<li><code>0b1010</code> vaut 10 ; <code>0x2A</code> vaut 42.</li>
+<li><code>1'000'000LL</code> vaut un million, type <code>long long</code> signé.</li>
+<li><code>1.5e-2f</code> vaut <code>0.015</code> en <code>float</code> ; <code>1.5e-2</code> signifie <code>1.5 × 10^-2</code>.</li>
+<li><code>sizeof(ratio)</code> rend le nombre d'octets du type <code>float</code>, généralement 4 sur x86-64. <code>sizeof</code> est un opérateur, pas une fonction.</li>
+<li><code>const char* nom = "AAPL";</code> : <code>nom</code> est un pointeur vers le premier caractère de la chaîne littérale. La chaîne contient en réalité <code>'A','A','P','L','\0'</code>, soit 5 octets.</li>
+<li><code>std::cout</code> enchaîne les valeurs séparées par <code>' '</code> ; <code>saut</code> provoque le retour à la ligne.</li>
+</ul>
+<p>Résultat attendu sur une plateforme x86-64 Linux classique :</p>
+<pre><code class="language-text">255 10 42 1000000 4 AAPL
+</code></pre>
+<p>Piège de lecture : <code>sizeof</code> d'un pointeur (<code>sizeof(nom)</code>) donne la taille du pointeur (8 octets sur 64 bits), pas la longueur de la chaîne. Pour la longueur, on utilise <code>std::strlen</code> (C) ou <code>std::string</code> / <code>std::string_view</code> (C++).</p>
+<h2 id="l3-declarations-definitions-initialisation-affectation-const-auto">L.3 Déclarations, définitions, initialisation, affectation, <code>const</code>, <code>auto</code></h2>
+<p>Distinguer ces quatre notions évite la moitié des erreurs de lecture :</p>
+<ul>
+<li><strong>Déclaration</strong> : introduit un nom avec son type. <code>int x;</code> déclare <code>x</code>.</li>
+<li><strong>Définition</strong> : crée l'objet ou fournit le corps. <code>int x = 3;</code> définit <code>x</code>.</li>
+<li><strong>Initialisation</strong> : donne une valeur au moment de la création. <code>int x = 3;</code>, <code>int x{3};</code>, <code>int x(3);</code> sont des initialisations.</li>
+<li><strong>Affectation</strong> : remplace la valeur d'un objet déjà existant. <code>x = 5;</code> est une affectation.</li>
+</ul>
+<p>Une variable locale non initialisée contient une valeur indéterminée ; la lire est un comportement indéfini. Préférez l'initialisation à zéro avec <code>{}</code> : <code>int x{};</code> vaut <code>0</code>, <code>std::uint64_t total{};</code> vaut <code>0</code>, et un agrégat <code>Order o{};</code> initialise tous les champs à zéro. L'initialisation par liste <code>{}</code> interdit aussi les conversions restrictives silencieuses (par exemple <code>int x{3.5};</code> ne compile pas).</p>
+<p><code>const</code> promet qu'un objet ne sera pas modifié après son initialisation ; c'est une aide au lecteur et au compilateur. <code>constexpr</code> indique que la valeur ou la fonction peut être évaluée à la compilation. <code>auto</code> déduit le type depuis l'initialiseur : <code>auto n = std::int64_t{4};</code> donne <code>n</code> de type <code>std::int64_t</code> ; <code>auto&amp; r = x;</code> déduit une référence ; <code>const auto&amp; r = x;</code> déduit une référence const sans copie.</p>
+<p>Les conversions entre types peuvent être <strong>implicites</strong> (l'ordinateur convertit seul) ou <strong>explicites</strong> avec un cast. Préférez <code>static_cast&lt;T&gt;(v)</code> aux casts C <code>(T)v</code> : il est visible, recherchable et refuse certaines conversions dangereuses. Une division entre deux entiers donne un entier : <code>7 / 2</code> vaut <code>3</code>, pas <code>3.5</code>. Pour obtenir une division flottante, convertissez au moins un opérande en flottant avant la division.</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    int non_init;
+    (void)non_init;
+
+    int compteur{};
+    compteur = 3;
+
+    const std::int64_t prix = 15'025;
+    auto quantite = std::int64_t{4};
+    auto copie = prix;
+    const auto&amp; alias = prix;
+    const double moyenne = static_cast&lt;double&gt;(prix * quantite) / 100.0;
+
+    std::cout &lt;&lt; compteur &lt;&lt; ' ' &lt;&lt; alias &lt;&lt; ' ' &lt;&lt; copie &lt;&lt; ' '
+              &lt;&lt; moyenne &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>int non_init;</code> déclare sans initialiser. On ne la lit pas ; <code>(void)non_init;</code> dit explicitement au compilateur que l'absence d'utilisation est voulue, sans générer d'avertissement.</li>
+<li><code>int compteur{};</code> initialise à zéro ; <code>compteur = 3;</code> affecte ensuite <code>3</code>.</li>
+<li><code>const std::int64_t prix = 15'025;</code> définit une constante.</li>
+<li><code>auto quantite = std::int64_t{4};</code> : le type de droite est <code>std::int64_t</code>, donc <code>quantite</code> est <code>std::int64_t</code>.</li>
+<li><code>auto copie = prix;</code> copie la valeur. Modifier <code>copie</code> ne changerait pas <code>prix</code>.</li>
+<li><code>const auto&amp; alias = prix;</code> crée une référence const : <code>alias</code> est un autre nom pour <code>prix</code>, sans copie et sans droit de modification.</li>
+<li><code>static_cast&lt;double&gt;(prix * quantite)</code> convertit le produit (60 100) en <code>double</code> ; la division par <code>100.0</code> donne <code>601.0</code>. Sans le cast, <code>prix * quantite / 100</code> serait une division entière et donnerait <code>601</code>, ce qui est ici le même résultat numérique mais pas le même type.</li>
+<li><code>std::cout</code> affiche <code>3 15025 15025 601</code>.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">3 15025 15025 601
+</code></pre>
+<h2 id="l4-expressions-et-operateurs-arithmetique-comparaison-logique-bitwise-ternaire-priorite">L.4 Expressions et opérateurs : arithmétique, comparaison, logique, bitwise, ternaire, priorité</h2>
+<p>Une <strong>expression</strong> produit une valeur ; elle peut être lue comme une formule. Les opérateurs principaux :</p>
+<ul>
+<li>Arithmétiques : <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> (reste de division entière), <code>++</code> et <code>--</code> (incrément/décrément). <code>++i</code> incrémente puis rend la nouvelle valeur, <code>i++</code> rend l'ancienne puis incrémente.</li>
+<li>Comparaison : <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>. Le résultat est un <code>bool</code>.</li>
+<li>Logiques : <code>&amp;&amp;</code> (et), <code>||</code> (ou), <code>!</code> (non). <code>&amp;&amp;</code> et <code>||</code> évaluent paresseusement : dans <code>a &amp;&amp; b</code>, <code>b</code> n'est pas évalué si <code>a</code> est faux ; dans <code>a || b</code>, <code>b</code> n'est pas évalué si <code>a</code> est vrai. C'est utile pour <code>p != nullptr &amp;&amp; p-&gt;champ</code>.</li>
+<li>Bitwise : <code>&amp;</code> (et bit à bit), <code>|</code> (ou bit à bit), <code>^</code> (ou exclusif), <code>~</code> (complément), <code>&lt;&lt;</code> (décalage gauche), <code>&gt;&gt;</code> (décalage droit). À réserver aux entiers non signés pour les masques et les formats binaires.</li>
+<li>Affectation : <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>.</li>
+<li>Ternaire : <code>condition ? valeur_si_vrai : valeur_si_faux</code>.</li>
+<li>Virgule : <code>a, b</code> évalue <code>a</code> puis <code>b</code> et rend <code>b</code> ; à éviter hors situations très locales comme <code>for</code>.</li>
+<li>Accès : <code>.</code> membre d'objet, <code>-&gt;</code> membre via pointeur, <code>[]</code> indice, <code>::</code> portée, <code>&amp;</code> adresse, <code>*</code> déréférencement.</li>
+</ul>
+<p><strong>Priorité</strong> : en cas de doute, mettez des parenthèses. Les pièges classiques : <code>&amp;</code> bit à bit est moins prioritaire que <code>==</code>, donc <code>x &amp; 0x0F == 0</code> est lu comme <code>x &amp; (0x0F == 0)</code> ; <code>a = b = c</code> affecte de droite à gauche ; <code>*p++</code> incrémente le pointeur puis déréférence l'ancienne adresse ; <code>(*p)++</code> incrémente la valeur pointée. Une table simplifiée du plus fort au plus faible : <code>::</code>, <code>.</code>/<code>-&gt;</code>/<code>[]</code>/appels, postfixes <code>++</code>/<code>--</code>, préfixes <code>!</code>/<code>~</code>/<code>++</code>/<code>--</code>/cast/<code>*</code>/<code>&amp;</code>/<code>sizeof</code>, <code>*</code>/<code>/</code>/<code>%</code>, <code>+</code>/<code>-</code>, <code>&lt;&lt;</code>/<code>&gt;&gt;</code>, comparaisons <code>&lt;</code>/<code>&lt;=</code>/<code>&gt;</code>/<code>&gt;=</code>, <code>==</code>/<code>!=</code>, <code>&amp;</code>, <code>^</code>, <code>|</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>?:</code>, affectations, virgule.</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    const std::uint32_t a = 0b1100u;
+    const std::uint32_t b = 0b1010u;
+    const std::uint32_t et = a &amp; b;
+    const std::uint32_t ou = a | b;
+    const std::uint32_t xor_ = a ^ b;
+    const std::uint32_t decale = a &lt;&lt; 1;
+    const bool actif = (et != 0) &amp;&amp; (a &gt; b);
+    const int maximum = (a &gt; b) ? static_cast&lt;int&gt;(a) : static_cast&lt;int&gt;(b);
+
+    std::cout &lt;&lt; et &lt;&lt; ' ' &lt;&lt; ou &lt;&lt; ' ' &lt;&lt; xor_ &lt;&lt; ' ' &lt;&lt; decale &lt;&lt; ' '
+              &lt;&lt; actif &lt;&lt; ' ' &lt;&lt; maximum &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>a</code> vaut <code>1100</code> binaire soit 12 ; <code>b</code> vaut <code>1010</code> soit 10.</li>
+<li><code>a &amp; b</code> garde les bits présents des deux côtés : <code>1000</code> soit 8.</li>
+<li><code>a | b</code> réunit les bits : <code>1110</code> soit 14.</li>
+<li><code>a ^ b</code> garde les bits différents : <code>0110</code> soit 6.</li>
+<li><code>a &lt;&lt; 1</code> décale vers la gauche : <code>11000</code> soit 24. Pour un entier non signé, les décalages sont bien définis tant que le nombre de bits décalés est inférieur à la largeur du type.</li>
+<li><code>(et != 0) &amp;&amp; (a &gt; b)</code> : <code>et</code> vaut 8 donc la première condition est vraie, puis <code>12 &gt; 10</code> est vrai, résultat <code>1</code>.</li>
+<li>Le ternaire choisit <code>static_cast&lt;int&gt;(a)</code>, soit <code>12</code>. Les casts sont nécessaires ici pour que les deux branches aient le même type <code>int</code> avant l'affectation.</li>
+<li><code>std::cout</code> affiche <code>bool</code> comme <code>0</code> ou <code>1</code> par défaut.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">8 14 6 24 1 12
+</code></pre>
+<p>En HFT, les opérations bitwise servent à lire des champs binaires (<code>(v &gt;&gt; 8) &amp; 0xFF</code>), à aligner des tailles (<code>(n + 63) &amp; ~63</code>), à construire des masques et à écrire des variantes sans branche. Relisez toujours ces lignes en notant la largeur du type et la position des bits.</p>
+<h2 id="l5-portee-et-duree-de-vie-blocs-pile-tas-static-objets-detruits">L.5 Portée et durée de vie : blocs, pile, tas, <code>static</code>, objets détruits</h2>
+<p>La <strong>portée</strong> (<em>scope</em>) est la zone du texte où un nom est visible. Les accolades <code>{ ... }</code> créent une portée locale. Un nom déclaré dans un bloc interne peut <strong>masquer</strong> un nom externe du même nom : c'est légal mais souvent source de confusion. Le compilateur résout chaque nom par recherche depuis l'endroit courant vers les portées englobantes.</p>
+<p>La <strong>durée de vie</strong> est la période pendant laquelle l'objet existe réellement en mémoire :</p>
+<ul>
+<li><strong>Automatique</strong> (pile, <em>stack</em>) : objets locaux non <code>static</code>, détruits à la sortie de leur bloc. La pile est rapide mais limitée (quelques Mo par thread en général).</li>
+<li><strong>Statique</strong> : variables globales, variables <code>static</code> locales ou de portée fichier, importantes pour toute la durée du programme. Une variable <code>static</code> locale est initialisée une seule fois.</li>
+<li><strong>Dynamique</strong> (tas, <em>heap</em>) : objets créés avec <code>new</code>/<code>std::make_unique</code>/<code>malloc</code>, détruits explicitement ou par un destructeur de type propriétaire. Le tas est grand mais l'allocation est coûteuse et imprévisible.</li>
+<li><strong>De thread</strong> (<code>thread_local</code>) : un objet par thread, détruit à la fin du thread.</li>
+</ul>
+<p>Un pointeur ou une référence vers un objet détruit devient <strong>pendant</strong> (<em>dangling</em>) : le lire est un comportement indéfini. Une référence ne peut pas être nulle et ne se réassigne pas, mais elle ne prolonge pas la vie de l'objet référencé.</p>
+<p><code>std::make_unique&lt;T&gt;(args...)</code> crée un objet <code>T</code> sur le tas et rend un <code>std::unique_ptr&lt;T&gt;</code> qui le détruit automatiquement à la fin de sa portée. C'est un exemple de <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>) : la ressource est libérée par le destructeur du propriétaire, pas par un appel manuel oublié.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+static int global_vie = 1;
+
+int main() {
+    int locale = 2;
+    {
+        int locale = 3;
+        std::cout &lt;&lt; locale &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; locale &lt;&lt; ' ' &lt;&lt; global_vie &lt;&lt; ' ';
+
+    auto tas = std::make_unique&lt;int&gt;(4);
+    std::cout &lt;&lt; *tas &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>static int global_vie = 1;</code> : variable de portée fichier, durée statique, visible dans tout le fichier.</li>
+<li><code>int locale = 2;</code> : objet automatique dans <code>main</code>.</li>
+<li>Le bloc interne déclare une autre <code>locale</code> valant <code>3</code> : c'est un masquage. À la sortie du bloc, la <code>locale</code> interne est détruite et la <code>locale</code> externe redevient visible.</li>
+<li><code>std::make_unique&lt;int&gt;(4)</code> alloue un <code>int</code> initialisé à <code>4</code> sur le tas. <code>tas</code> est le propriétaire ; <code>*tas</code> déréférence le pointeur intelligent pour lire la valeur.</li>
+<li>À la fin de <code>main</code>, <code>tas</code> est détruit et libère l'entier automatiquement, puis les locales sont détruites.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">3 2 1 4
+</code></pre>
+<p>En lecture de code, demandez-vous toujours : qui possède cet objet, où commence sa vie, où finit-elle, et un pointeur ou une référence peut-il survivre au propriétaire ?</p>
+<h2 id="l6-fonctions-signature-type-de-retour-parametres-passage-par-valeur-pointeur-reference-et-const">L.6 Fonctions : signature, type de retour, paramètres, passage par valeur, pointeur, référence et <code>const</code></h2>
+<p>Une fonction se lit comme un contrat : <strong>type de retour</strong>, <strong>nom</strong>, <strong>liste de paramètres entre parenthèses</strong>, puis un corps entre accolades. La <strong>signature</strong> au sens de la surcharge comprend le nom et les types des paramètres (et la portée classe/espace de noms) ; le type de retour ne sert pas à choisir entre deux surcharges. On peut déclarer plusieurs fonctions de même nom si leurs types de paramètres diffèrent : c'est la <strong>surcharge</strong> (<em>overloading</em>).</p>
+<p>Avant toute utilisation dans une autre fonction, le compilateur doit connaître la déclaration (prototype). Le mot-clé <code>static</code> devant une fonction au niveau fichier lui donne une <strong>liaison interne</strong> : elle n'est visible que dans son unité de compilation. <code>inline</code> suggère au compilateur d'insérer le corps ; ce n'est pas une obligation. <code>noexcept</code> promet qu'une fonction ne lance pas d'exception ; si elle en lance, le programme termine.</p>
+<p>Les modes de passage des paramètres :</p>
+<ul>
+<li><strong>Par valeur</strong> <code>T x</code> : la fonction reçoit une copie. Modifier <code>x</code> ne change pas l'argument appelant. Pour un gros objet, la copie coûte cher.</li>
+<li><strong>Par pointeur</strong> <code>T* p</code> : la fonction reçoit une adresse. Elle peut modifier l'objet pointé avec <code>*p</code> ou <code>p-&gt;membre</code>. Le pointeur peut être nul : vérifiez <code>if (p)</code>.</li>
+<li><strong>Par référence</strong> <code>T&amp; r</code> : la fonction reçoit un alias de l'argument, sans copie. <code>r</code> ne peut pas être nul et toute modification affecte l'appelant. La syntaxe d'appel est la même qu'un passage par valeur : <code>f(x)</code>.</li>
+<li><strong>Par référence const</strong> <code>const T&amp; r</code> : alias non modifiable, sans copie. C'est le défaut pour lire un gros objet comme <code>std::string</code> ou <code>std::vector</code>. La fonction peut recevoir un temporaire, car <code>const T&amp;</code> prolonge sa vie pendant l'appel.</li>
+<li><strong>Par valeur pour les petits types</strong> (<code>int</code>, pointeur, petit agrégat) : la copie est souvent moins chère qu'une indirection et ne crée pas de dépendance à la durée de vie de l'argument.</li>
+</ul>
+<p>Une méthode membre <code>const</code> (par exemple <code>std::int64_t prix() const</code>) promet de ne pas modifier l'objet ; elle est appelable sur un objet const.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+static void par_valeur(int x) { x += 10; }
+static void par_pointeur(int* p) { if (p) *p += 10; }
+static void par_reference(int&amp; r) { r += 10; }
+static void par_const_ref(const std::string&amp; s) { std::cout &lt;&lt; s.size() &lt;&lt; ' '; }
+
+int main() {
+    int a = 1;
+    int b = 1;
+    int c = 1;
+    par_valeur(a);
+    par_pointeur(&amp;b);
+    par_reference(c);
+    std::cout &lt;&lt; a &lt;&lt; ' ' &lt;&lt; b &lt;&lt; ' ' &lt;&lt; c &lt;&lt; ' ';
+    par_const_ref(&quot;AAPL&quot;);
+    std::cout &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>par_valeur(a)</code> copie <code>1</code> dans <code>x</code> ; <code>x += 10</code> modifie la copie, puis la copie est détruite. <code>a</code> reste <code>1</code>.</li>
+<li><code>par_pointeur(&amp;b)</code> passe l'adresse de <code>b</code>. <code>p</code> n'est pas nul ; <code>*p += 10</code> modifie <code>b</code> à <code>11</code>.</li>
+<li><code>par_reference(c)</code> lie <code>r</code> à <code>c</code> ; <code>r += 10</code> modifie <code>c</code> à <code>11</code>.</li>
+<li><code>par_const_ref("AAPL")</code> construit un <code>std::string</code> temporaire, le passe par référence const sans le copier à l'intérieur de la fonction, affiche sa taille (<code>4</code>), puis le temporaire est détruit.</li>
+<li>L'affichage final produit <code>1 11 11 4</code>.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">1 11 11 4
+</code></pre>
+<p>Pour lire un appel comme <code>parse(buf, sizeof(buf), &amp;sortie)</code>, repérez les <code>&amp;</code> (l'appelant donne une adresse pour que la fonction écrive dans <code>sortie</code>) et les <code>*</code> dans la signature (la fonction déréférence pour écrire). Pour un appel comme <code>parse(view, sortie)</code>, vérifiez dans la signature si <code>sortie</code> est une référence, une référence const ou une copie.</p>
+<h2 id="l7-tableaux-pointeurs-decroissance-et-vues">L.7 Tableaux, pointeurs, décroissance et vues</h2>
+<p>Un tableau C de taille fixe <code>T tab[N]</code> est une zone contiguë de <code>N</code> éléments de type <code>T</code>. <code>tab[i]</code> est strictement équivalent à <code>*(tab + i)</code> : on calcule l'adresse <code>tab</code> décalée de <code>i</code> éléments (pas <code>i</code> octets), puis on déréférence. Il n'y a <strong>aucune vérification de borne</strong> : <code>tab[N]</code> compile et lit hors de la zone, ce qui est un comportement indéfini.</p>
+<p>Quand un tableau est passé à une fonction, il <strong>décroît</strong> en pointeur vers son premier élément (<code>T*</code>). La fonction ne connaît plus <code>N</code> : <code>sizeof(tab)</code> dans la fonction donnerait la taille d'un pointeur. C'est pourquoi on passe traditionnellement un couple <code>(pointeur, taille)</code> ou une vue C++ <code>std::span&lt;T&gt;</code>.</p>
+<p><code>std::array&lt;T, N&gt;</code> (C++) possède sa taille et ne décroît pas implicitement ; <code>std::span&lt;T&gt;</code> (C++20) est une <strong>vue non propriétaire</strong> sur une zone contiguë (un pointeur et une taille), qui ne copie pas les données et ne prolonge pas leur durée de vie. <code>std::string_view</code> joue le même rôle pour des caractères.</p>
+<p>Pour les pointeurs :</p>
+<ul>
+<li><code>&amp;x</code> rend l'adresse de <code>x</code> ; <code>T* p = &amp;x;</code> déclare un pointeur vers <code>T</code>.</li>
+<li><code>*p</code> lit ou écrit l'objet pointé ; <code>p-&gt;m</code> est équivalent à <code>(*p).m</code>.</li>
+<li>Un pointeur nul <code>nullptr</code> ne pointe vers rien ; le déréférencer est interdit.</li>
+<li><code>p + i</code> avance de <code>i</code> éléments ; <code>p[i]</code> lit l'élément d'indice <code>i</code> ; <code>p - q</code> donne la distance en éléments entre deux pointeurs du même tableau.</li>
+<li><code>p + N</code> (un past-the-end) est valide comme adresse mais ne doit pas être déréférencé.</li>
+</ul>
+<p>Une chaîne C est un tableau de <code>char</code> terminé par <code>'\0'</code>. <code>"AAPL"</code> est un tableau de 5 <code>char</code> dont le dernier est nul ; <code>"AAPL"[0]</code> vaut <code>'A'</code>. Ne confondez pas <code>char</code> (un caractère) et <code>char*</code> / <code>const char*</code> (adresse d'un caractère, souvent d'une chaîne).</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;span&gt;
+
+static int somme(const int* p, std::size_t n) {
+    int total = 0;
+    for (std::size_t i = 0; i &lt; n; ++i) total += p[i];
+    return total;
+}
+
+static int somme_span(std::span&lt;const int&gt; vue) {
+    int total = 0;
+    for (int v : vue) total += v;
+    return total;
+}
+
+int main() {
+    int tab[4] = {1, 2, 3, 4};
+    const std::size_t n = sizeof(tab) / sizeof(tab[0]);
+    std::cout &lt;&lt; somme(tab, n) &lt;&lt; ' ' &lt;&lt; somme_span(tab) &lt;&lt; ' '
+              &lt;&lt; *(tab + 2) &lt;&lt; ' ' &lt;&lt; &quot;AAPL&quot;[0] &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>int tab[4] = {1, 2, 3, 4};</code> crée 4 entiers contigus. Rien n'indique dans le type que la taille est 4 en dehors de cette déclaration.</li>
+<li><code>sizeof(tab) / sizeof(tab[0])</code> calcule <code>16 / 4 = 4</code> dans la portée où <code>tab</code> est encore un tableau (ici <code>main</code>). C'est l'idiome C pour obtenir le nombre d'éléments.</li>
+<li><code>somme(tab, n)</code> : <code>tab</code> décroît en <code>const int*</code> ; la boucle utilise <code>p[i]</code> avec <code>i</code> de type <code>std::size_t</code>, un entier non signé adapté aux tailles.</li>
+<li><code>somme_span(tab)</code>: <code>tab</code> se convertit implicitement en <code>std::span&lt;const int&gt;</code> pointant sur les 4 éléments ; la boucle <code>for (int v : vue)</code> copie chaque <code>int</code> par valeur, ce qui est peu coûteux.</li>
+<li><code>*(tab + 2)</code> : <code>tab + 2</code> pointe sur le troisième élément, le déréférencement donne <code>3</code>.</li>
+<li><code>"AAPL"[0]</code> lit le premier caractère de la chaîne littérale, soit <code>'A'</code>.</li>
+<li><code>std::cout</code> affiche <code>10 10 3 A</code>.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">10 10 3 A
+</code></pre>
+<p>Piège : <code>sizeof(tab) / sizeof(tab[0])</code> ne fonctionne plus si <code>tab</code> est un paramètre de fonction, car il a décroi en pointeur. Dans ce cas, <code>sizeof(tab)</code> vaut la taille du pointeur, pas celle du tableau.</p>
+<h2 id="l8-structures-classes-membres-et-operateurs-casts-auto-namespaces">L.8 Structures, classes, membres et opérateurs <code>.</code>, <code>-&gt;</code>, <code>::</code>, <code>&amp;</code>, <code>*</code>, <code>[]</code>, casts, <code>auto</code>, namespaces</h2>
+<p>Une <code>struct</code> regroupe des champs nommés (ses <strong>membres</strong>) dans un seul type. Une <code>class</code> est identique, avec un accès <code>private</code> par défaut ; dans une <code>struct</code>, l'accès par défaut est <code>public</code>. Les membres peuvent être des données ou des fonctions appelées <strong>méthodes</strong> :</p>
+<ul>
+<li><code>objet.membre</code> accède à un membre ou appelle une méthode sur un objet (ou une référence) : <code>o.prix()</code>.</li>
+<li><code>pointeur-&gt;membre</code> est l'équivalent de <code>(*pointeur).membre</code> : <code>p-&gt;prix</code>.</li>
+<li><code>Nom::membre</code> qualifie un nom dans un espace de noms, une classe ou une énumération : <code>hft::Order</code>, <code>EngineState::Running</code>, <code>hft::Order::max_id</code>.</li>
+<li><code>&amp;objet</code> prend l'adresse ; <code>*pointeur</code> déréférence ; <code>tableau[i]</code> indexe (et peut appeler un <code>operator[]</code> sur une classe).</li>
+<li><code>.</code> et <code>-&gt;</code> peuvent être surchargés par un type, mais leur lecture reste : accès à un membre.</li>
+</ul>
+<p>Un <strong>constructeur</strong> porte le nom de la classe, n'a pas de type de retour et initialise l'objet. La liste d'initialisation <code>: membre_(valeur)</code> précède le corps et initialise directement les membres ; c'est plus efficace et obligatoire pour certains membres que d'affecter dans le corps. Un <strong>destructeur</strong> s'écrit <code>~Classe()</code> et libère les ressources. Les méthodes peuvent être <code>const</code> pour promettre qu'elles ne modifient pas l'objet.</p>
+<p>Les <strong>espaces de noms</strong> (<code>namespace hft { ... }</code>) évitent les collisions de noms. En lecture, <code>std::vector</code> signifie « le type <code>vector</code> dans l'espace de noms <code>std</code> ». En pratique, on écrit rarement <code>using namespace std;</code> dans du code sérieux ; on préfère <code>std::</code> explicite ou des alias locaux.</p>
+<p>Les <strong>casts</strong> convertissent un type en un autre :</p>
+<ul>
+<li><code>static_cast&lt;T&gt;(expr)</code> : conversion vérifiable à la compilation (entier vers flottant, pointeur de base vers pointeur dérivé si la relation est connue, etc.). À préférer dans presque tous les cas.</li>
+<li><code>reinterpret_cast&lt;T&gt;(expr)</code> : réinterprète les bits d'un pointeur ou d'un entier ; très dangereux, réservé aux interfaces bas niveau et aux buffers alignés.</li>
+<li><code>const_cast&lt;T&gt;(expr)</code> : retire ou ajoute <code>const</code> ; modifier un objet réellement const via ce cast est un comportement indéfini.</li>
+<li><code>dynamic_cast&lt;T&gt;(expr)</code> : conversion polymorphe vérifiée à l'exécution ; coûteuse, à éviter sur le hot path.</li>
+</ul>
+<p><code>auto</code> déduit le type d'une variable depuis l'initialiseur. <code>auto&amp;</code> déduit une référence, <code>const auto&amp;</code> une référence const. <code>auto</code> ne remplace pas la documentation d'un type de domaine (prix, quantité, identifiant) : utilisez-le pour les itérateurs, les types longs de la STL ou les variables locales évidentes, et restez explicite pour les interfaces.</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+namespace hft {
+class Order {
+public:
+    static constexpr std::int64_t unite = 1;
+
+    Order(std::uint64_t id, std::int64_t prix) : id_(id), prix_(prix) {}
+    std::int64_t prix() const noexcept { return prix_; }
+    void appliquer(std::int64_t delta) { prix_ += delta; }
+
+private:
+    std::uint64_t id_;
+    std::int64_t prix_;
+};
+
+struct Niveau {
+    std::int64_t prix;
+    std::uint32_t quantite;
+};
+} // namespace hft
+
+int main() {
+    hft::Order o{7, 10'000};
+    o.appliquer(25);
+
+    hft::Niveau niveau{10'025, 300};
+    hft::Niveau* p = &amp;niveau;
+    const std::int64_t prix = p-&gt;prix;
+    const double arrondi = static_cast&lt;double&gt;(prix / 100);
+    const auto unite = hft::Order::unite;
+
+    std::cout &lt;&lt; o.prix() &lt;&lt; ' ' &lt;&lt; prix &lt;&lt; ' ' &lt;&lt; p-&gt;quantite &lt;&lt; ' '
+              &lt;&lt; arrondi &lt;&lt; ' ' &lt;&lt; unite &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>namespace hft { ... }</code> place <code>Order</code>, <code>Niveau</code> et <code>unite</code> dans l'espace <code>hft</code>.</li>
+<li>Dans <code>Order</code>, <code>static constexpr std::int64_t unite = 1;</code> est une constante partagée par la classe, accessible avec <code>hft::Order::unite</code> : le <code>::</code> qualifie le membre statique.</li>
+<li>Le constructeur <code>Order(std::uint64_t id, std::int64_t prix) : id_(id), prix_(prix) {}</code> initialise <code>id_</code> et <code>prix_</code> directement depuis les paramètres. Le suffixe <code>_</code> distingue les membres des paramètres.</li>
+<li><code>hft::Order o{7, 10'000};</code> construit un objet local sur la pile ; l'initialisation par accolades appelle le constructeur.</li>
+<li><code>o.appliquer(25)</code> appelle une méthode non const qui modifie <code>prix_</code> ; <code>prix_</code> vaut alors <code>10 025</code>.</li>
+<li><code>o.prix()</code> appelle une méthode <code>const noexcept</code> : elle lit sans modifier et promet de ne pas lancer d'exception.</li>
+<li><code>hft::Niveau niveau{10'025, 300};</code> agrège deux champs publics : l'agrégat est initialisé dans l'ordre des champs.</li>
+<li><code>hft::Niveau* p = &amp;niveau;</code> prend l'adresse de <code>niveau</code> ; <code>p-&gt;prix</code> lit <code>10 025</code> ; <code>p-&gt;quantite</code> lit <code>300</code>.</li>
+<li><code>prix / 100</code> est une division entière qui donne <code>100</code>, puis <code>static_cast&lt;double&gt;</code> donne <code>100.0</code> ; <code>std::cout</code> affiche <code>100</code>.</li>
+<li><code>unite</code> vaut <code>1</code>.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">10025 10025 300 100 1
+</code></pre>
+<h2 id="l9-templates-lambdas-iterateurs-et-stl-std-et-includes">L.9 Templates, lambdas, itérateurs et STL, <code>std::</code> et includes</h2>
+<p>La bibliothèque standard C++ (STL) fournit des conteneurs (<code>std::vector</code>, <code>std::array</code>, <code>std::string</code>, <code>std::map</code>, <code>std::unordered_map</code>), des algorithmes (<code>std::sort</code>, <code>std::find</code>, <code>std::accumulate</code>) et des vues (<code>std::span</code>, <code>std::string_view</code>). Chaque élément est déclaré dans un en-tête (<code>&lt;vector&gt;</code>, <code>&lt;algorithm&gt;</code>, <code>&lt;span&gt;</code>) et vit dans l'espace de noms <code>std</code>. En lecture, si vous voyez <code>std::vector</code>, cherchez <code>#include &lt;vector&gt;</code> en haut du fichier.</p>
+<p>Un <strong>template</strong> est un modèle de fonction ou de classe paramétré par un ou plusieurs types ou valeurs. La syntaxe commence par <code>template &lt;typename T&gt;</code> (ou <code>template &lt;class T&gt;</code>) juste avant la fonction ou la classe. Le compilateur génère une version concrète pour chaque type utilisé : <code>plus_grand&lt;int&gt;</code>, <code>plus_grand&lt;std::int64_t&gt;</code>, etc. L'argument de type est souvent déduit des arguments de la fonction, ou donné explicitement avec <code>plus_grand&lt;std::int64_t&gt;(a, b)</code>. Les templates servent au polymorphisme statique sans coût d'indirection à l'exécution, mais augmentent la taille du binaire et le temps de compilation.</p>
+<p>Une <strong>lambda</strong> est une fonction anonyme écrite sur place : <code>[captures](paramètres) -&gt; type_retour { corps }</code>. Le type de retour est souvent déduit. La liste de captures indique comment la lambda accède aux variables de la fonction englobante : <code>[]</code> rien, <code>[x]</code> copie de <code>x</code>, <code>[&amp;x]</code> référence vers <code>x</code>, <code>[=]</code> copie tout ce qui est utilisé, <code>[&amp;]</code> référence tout ce qui est utilisé, <code>[&amp;, x]</code> référence par défaut et copie pour <code>x</code>. Une lambda peut être appelée immédiatement (<code>[](int x){ return x + 1; }(2)</code>) ou passée à un algorithme. Attention aux captures par référence : si la lambda survit à la portée des variables capturées, les références deviennent pendantes.</p>
+<p>Les <strong>itérateurs</strong> sont des objets qui désignent une position dans un conteneur. <code>conteneur.begin()</code> désigne le premier élément, <code>conteneur.end()</code> désigne la position après le dernier ; le parcours standard est <code>for (auto it = c.begin(); it != c.end(); ++it)</code>. <code>*it</code> lit l'élément désigné. La boucle <code>for (auto v : c)</code> (range-for) est du sucre pour ce parcours ; <code>for (auto&amp; v : c)</code> évite la copie et permet de modifier, <code>for (const auto&amp; v : c)</code> évite la copie seule.</p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+static T plus_grand(const T&amp; a, const T&amp; b) {
+    return a &gt; b ? a : b;
+}
+
+int main() {
+    std::vector&lt;std::int64_t&gt; prix{150, 250, 75, 400};
+    const auto maximum = *std::max_element(prix.begin(), prix.end());
+    std::sort(prix.begin(), prix.end());
+
+    std::int64_t total = 0;
+    for (const auto&amp; p : prix) total += p;
+
+    auto double_si_grand = [](std::int64_t x) { return x &gt; 100 ? x * 2 : x; };
+
+    std::cout &lt;&lt; plus_grand(3, 7) &lt;&lt; ' ' &lt;&lt; maximum &lt;&lt; ' '
+              &lt;&lt; prix.front() &lt;&lt; ' ' &lt;&lt; total &lt;&lt; ' '
+              &lt;&lt; double_si_grand(150) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Lecture :</p>
+<ul>
+<li><code>template &lt;typename T&gt;</code> déclare le paramètre de type <code>T</code> pour la fonction suivante. <code>const T&amp; a</code> et <code>const T&amp; b</code> évitent la copie. <code>plus_grand(3, 7)</code> déduit <code>T = int</code> et rend <code>7</code>.</li>
+<li><code>std::vector&lt;std::int64_t&gt; prix{150, 250, 75, 400};</code> crée un vecteur dynamique de 4 entiers 64 bits.</li>
+<li><code>std::max_element(prix.begin(), prix.end())</code> parcourt l'intervalle <code>[begin, end)</code> et retourne un itérateur sur le plus grand élément (<code>400</code>). <code>*</code> déréférence l'itérateur pour obtenir la valeur. On copie la valeur dans <code>maximum</code> avant de trier.</li>
+<li><code>std::sort</code> trie le vecteur en place ; les éléments deviennent <code>75, 150, 250, 400</code>. <code>prix.front()</code> lit le premier élément, <code>75</code>.</li>
+<li>La boucle range-for lit chaque élément par référence const sans copie ; <code>total</code> vaut <code>75 + 150 + 250 + 400 = 875</code>.</li>
+<li><code>auto double_si_grand = [](std::int64_t x) { ... };</code> définit une lambda qui capture <code>[]</code> (rien). Pour <code>150</code>, elle rend <code>300</code>. Son type est un type unique généré par le compilateur ; on le stocke avec <code>auto</code> car on ne peut pas l'écrire facilement.</li>
+<li>Les valeurs affichées sont <code>7 400 75 875 300</code>.</li>
+</ul>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">7 400 75 875 300
+</code></pre>
+<h2 id="l10-erreurs-frequentes-de-compilation-et-dedition-de-liens">L.10 Erreurs fréquentes de compilation et d'édition de liens</h2>
+<p>Un message du compilateur se lit en trois parties : le fichier, la ligne et la colonne, puis le niveau (<code>error</code>, <code>warning</code>, <code>note</code>). Les <code>note</code> expliquent souvent une instanciation de template ou une déclaration précédente. Commencez toujours par la <strong>première erreur</strong> : les suivantes sont souvent des conséquences.</p>
+<p>Erreurs de compilation classiques :</p>
+<ul>
+<li><code>expected ';' after expression</code> : point-virgule manquant, souvent à la ligne précédente.</li>
+<li><code>'x' was not declared in this scope</code> : nom mal orthographié, portée incorrecte, en-tête manquant, ou namespace omis (<code>std::</code>).</li>
+<li><code>no matching function for call to ...</code> : mauvais nombre ou types d'arguments ; lisez les notes de candidats.</li>
+<li><code>cannot convert ... from ... to ...</code> : conversion implicite interdite ; utilisez <code>static_cast</code> si elle est voulue.</li>
+<li><code>redefinition of ...</code> : même nom défini deux fois dans la même unité, souvent un en-tête sans garde inclus deux fois.</li>
+<li><code>invalid use of incomplete type</code> : type déclaré mais pas défini ; il manque un <code>#include</code>.</li>
+<li><code>warning: unused variable</code> ou <code>-Wconversion</code> : le compilateur signale un risque ; en projet, traitez ces avertissements avec <code>-Werror</code>.</li>
+<li><code>static assertion failed</code> : un <code>static_assert</code> a échoué à la compilation, par exemple un layout de structure inattendu.</li>
+</ul>
+<p>Erreur d'<strong>édition de liens</strong> (<em>linker</em>) : la compilation a réussi, mais l'éditeur de liens ne trouve pas un symbole ou en trouve deux.</p>
+<ul>
+<li><code>undefined reference to 'fonction()'</code> : la déclaration existe, mais pas la définition ; il manque un fichier <code>.cpp</code>/<code>.c</code>, un objet <code>.o</code>, une bibliothèque (<code>-l...</code>) ou le nom est dans un mauvais namespace / sans <code>extern "C"</code>.</li>
+<li><code>multiple definition of 'variable'</code> : une variable globale est définie dans un en-tête inclus par plusieurs unités ; mettez <code>extern</code> dans l'en-tête et la définition dans un seul <code>.cpp</code>, ou utilisez <code>inline</code> (C++17).</li>
+<li><code>undefined reference to vtable for ...</code> : destructeur virtuel ou méthode virtuelle déclarée sans définition.</li>
+</ul>
+<p>Outils de diagnostic utiles :</p>
+<pre><code class="language-text">g++ -std=c++20 -Wall -Wextra -Wpedantic -c fichier.cpp -o fichier.o
+nm -C fichier.o
+objdump -d -M intel fichier.o
+g++ fichier.o autre.o -o programme
+ldd programme
+</code></pre>
+<p><code>-c</code> compile sans lier ; <code>nm -C</code> liste les symboles définis et non définis (avec démanglement des noms C++) ; <code>objdump -d</code> montre le code assembleur ; <code>ldd</code> liste les bibliothèques dynamiques requises. En lecture d'un projet, vérifiez que chaque <code>.cpp</code> est bien listé dans le build (CMake, Makefile) : un fichier oublié produit typiquement un <code>undefined reference</code>.</p>
+<h2 id="l11-methode-de-lecture-en-7-etapes">L.11 Méthode de lecture en 7 étapes</h2>
+<p>Pour lire n'importe quel extrait C/C++, appliquez la séquence suivante, même mentalement :</p>
+<ol>
+<li><strong>Point d'entrée</strong> : où commence l'exécution (<code>main</code>, un test, un callback enregistré, un constructeur de thread) ? Quelles fonctions sont appelées en premier ?</li>
+<li><strong>Types</strong> : quels types dominent (entiers de largeur fixe, pointeurs, références, classes, <code>std::span</code>, <code>std::atomic</code>) ? Quelles tailles et quelles plages ? Y a-t-il des conversions implicites ?</li>
+<li><strong>Propriétaire</strong> : qui possède chaque ressource (objet sur la pile, <code>unique_ptr</code>, <code>vector</code>, arène, descripteur de fichier, socket) ? Qui la libère et quand ?</li>
+<li><strong>Flux de données</strong> : d'où viennent les octets ou valeurs d'entrée, par quelles transformations passent-ils, où sont-ils écrits ? Repérez les copies, les vues et les buffers.</li>
+<li><strong>Invariants</strong> : que doit toujours vérifier l'état (quantité positive, séquence croissante, prix non nul, taille suffisante, alignement) ? Où sont-ils vérifiés ?</li>
+<li><strong>Erreurs</strong> : comment le code signale-t-il une entrée invalide, une allocation échouée, une erreur système (code de retour, <code>std::optional</code>, exception, <code>errno</code>) ? Les erreurs sont-elles propagées ou ignorées ?</li>
+<li><strong>Tests</strong> : quels cas limites sont testés (vide, nul, négatif, trop grand, tronqué, doublon, concurrence) ? Le code est-il testable isolément ?</li>
+</ol>
+<p>Appliquons la méthode à cet exemple :</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+struct Trade {
+    std::int64_t prix;
+    std::uint32_t qty;
+};
+
+static std::int64_t notionnel(const std::vector&lt;Trade&gt;&amp; trades) {
+    std::int64_t total = 0;
+    for (const Trade&amp; t : trades) {
+        if (t.qty == 0) continue;
+        total += static_cast&lt;std::int64_t&gt;(t.qty) * t.prix;
+    }
+    return total;
+}
+
+int main() {
+    std::vector&lt;Trade&gt; trades{{100, 2}, {150, 0}, {200, 3}};
+    std::cout &lt;&lt; notionnel(trades) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<ol>
+<li><strong>Point d'entrée</strong> : <code>main</code> construit un vecteur de trois <code>Trade</code>, puis appelle <code>notionnel</code> et affiche le résultat. <code>notionnel</code> est <code>static</code>, donc visible seulement dans ce fichier.</li>
+<li><strong>Types</strong> : <code>Trade</code> contient un prix signé 64 bits et une quantité non signée 32 bits. <code>std::vector&lt;Trade&gt;</code> est un conteneur dynamique. <code>const std::vector&lt;Trade&gt;&amp;</code> évite la copie du vecteur dans <code>notionnel</code>. La boucle utilise <code>const Trade&amp;</code>.</li>
+<li><strong>Propriétaire</strong> : <code>trades</code> est un objet local de <code>main</code>, propriétaire de son tampon interne ; il est détruit à la fin de <code>main</code>. <code>notionnel</code> ne possède rien, elle emprunte les données par référence const.</li>
+<li><strong>Flux de données</strong> : les éléments sont lus un par un ; <code>t.qty == 0</code> saute l'élément ; sinon la quantité est convertie en <code>std::int64_t</code>, multipliée par le prix, puis ajoutée à <code>total</code>. Le résultat remonte par <code>return</code> et est écrit sur <code>std::cout</code>.</li>
+<li><strong>Invariants</strong> : le code suppose implicitement que <code>prix</code> est positif ou nul et que <code>t.qty * t.prix</code> ne déborde pas <code>std::int64_t</code>. Ce n'est pas vérifié. Un prix négatif pourrait rendre le total incohérent ; un très grand produit déborderait (comportement indéfini sur signé).</li>
+<li><strong>Erreurs</strong> : aucune erreur n'est signalée pour un prix négatif, une quantité énorme ou un dépassement. Le code ne rend pas de statut ; il pourrait lever une exception ou retourner un <code>std::optional</code>/une structure d'erreur. Un <code>continue</code> ignore silencieusement les quantités nulles, ce qui est une décision métier à vérifier.</li>
+<li><strong>Tests</strong> : cas utiles : vecteur vide (attendu <code>0</code>), un seul trade à quantité nulle (<code>0</code>), trade normal (<code>100 * 2 = 200</code>), prix négatif (rejet ou valeur à définir), produit proche de la limite de <code>std::int64_t</code> pour détecter le débordement. Calcul manuel de l'exemple : <code>100*2 = 200</code>, ligne nulle ignorée, <code>200*3 = 600</code>, total <code>800</code>.</li>
+</ol>
+<p>Résultat attendu :</p>
+<pre><code class="language-text">800
+</code></pre>
+<p>Cette grille est réutilisable pour tous les modules : dès qu'un bloc de code paraît dense, écrivez ces sept lignes dans vos notes avant de lire les détails.</p>
+<h2 id="l12-verifier-une-hypothese-avec-le-compilateur-et-le-debogueur">L.12 Vérifier une hypothèse avec le compilateur et le débogueur</h2>
+<p>Ne devinez pas le comportement : vérifiez-le. Le compilateur et le débogueur sont les deux outils de lecture les plus puissants.</p>
+<p><strong>Étapes de compilation</strong> : <code>g++ -E fichier.cpp</code> s'arrête après le préprocesseur et montre le texte inclus et les macros développées ; <code>g++ -S fichier.cpp</code> produit l'assembleur ; <code>g++ -c fichier.cpp -o fichier.o</code> produit un objet ; l'édition de liens produit l'exécutable. Pour un examen rapide, demandez au compilateur les avertissements maximaux (<code>-Wall -Wextra -Wpedantic</code>) et les sanitizers en test (<code>-fsanitize=address,undefined</code>).</p>
+<p><strong>Débogueur <code>gdb</code></strong> : compilez avec <code>-g -O0</code> pour conserver les symboles et désactiver les optimisations qui compliquent le suivi. Les commandes de base :</p>
+<ul>
+<li><code>gdb -q ./programme</code> lance le débogueur.</li>
+<li><code>break main</code> ou <code>break fichier.cpp:12</code> pose un point d'arrêt.</li>
+<li><code>run</code> démarre le programme ; <code>continue</code> reprend jusqu'au point d'arrêt suivant.</li>
+<li><code>next</code> exécute la ligne suivante sans entrer dans les appels ; <code>step</code> entre dans l'appel.</li>
+<li><code>print x</code> affiche une variable ; <code>print *p</code> affiche l'objet pointé ; <code>ptype x</code> affiche le type de <code>x</code>.</li>
+<li><code>backtrace</code> (ou <code>bt</code>) affiche la pile d'appels ; <code>info locals</code> affiche les variables locales.</li>
+<li><code>quit</code> quitte.</li>
+</ul>
+<p>Prenons un programme simple :</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+static int somme(int n) {
+    int total = 0;
+    for (int i = 1; i &lt;= n; ++i) total += i;
+    return total;
+}
+
+int main() {
+    std::cout &lt;&lt; somme(5) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}
+</code></pre>
+<p>Hypothèse à vérifier : « pendant la boucle, <code>total</code> vaut la somme des entiers de 1 à <code>i</code>, puis <code>somme(5)</code> rend 15 ». Compilation et session de débogage (les chemins et adresses varient, seul le déroulé compte) :</p>
+<pre><code class="language-text">$ g++ -std=c++20 -g -O0 -Wall -Wextra -Wpedantic somme.cpp -o somme
+$ gdb -q ./somme
+(gdb) break somme
+Breakpoint 1 at 0x...: file somme.cpp, line 4.
+(gdb) run
+Breakpoint 1, somme (n=5) at somme.cpp:4
+(gdb) next
+5       int total = 0;
+(gdb) next
+6       for (int i = 1; i &lt;= n; ++i) total += i;
+(gdb) print n
+$1 = 5
+(gdb) next
+6       for (int i = 1; i &lt;= n; ++i) total += i;
+(gdb) print i
+$2 = 2
+(gdb) print total
+$3 = 1
+(gdb) continue
+15
+[Inferior 1 exited normally]
+</code></pre>
+<p>Lecture de la session : <code>break somme</code> arrête l'exécution à l'entrée de la fonction ; <code>print n</code> confirme le paramètre <code>5</code> ; après une itération, <code>i</code> vaut 2 et <code>total</code> vaut 1 (la somme de 1 à 1). <code>continue</code> laisse le programme finir et afficher <code>15</code>. Ce type de vérification est indispensable pour les pointeurs, les tailles de structures, les indices de boucle et les états d'objets.</p>
+<p>Pour vérifier un layout ou une taille sans exécuter, utilisez <code>static_assert(sizeof(Order) == 24);</code> dans le code, ou compilez un petit programme qui affiche <code>sizeof</code> et <code>offsetof</code>. Pour vérifier qu'un comportement indéfini n'est pas masqué, compilez avec <code>-fsanitize=address,undefined</code> et exécutez les tests ; pour la concurrence, utilisez <code>-fsanitize=thread</code>. Enfin, pour vérifier une hypothèse sur un algorithme, écrivez un test minimal avec assertions (<code>assert</code> ou vérification manuelle et code de retour non nul) plutôt que de regarder seulement la sortie à l'œil.</p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="les-bases-de-c-passage-au-c-moderne.html"><small>Chapitre précédent</small>← Les bases de C++ — passage au C++ moderne</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Outillage, build reproductible et DevOps C/C++ →</a></nav>
+  </main>
+  <p class="print-hint"><strong>C/C++ pour le HFT en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

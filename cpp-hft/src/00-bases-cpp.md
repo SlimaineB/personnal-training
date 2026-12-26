@@ -180,6 +180,10 @@ Un **destructeur** `~Position()` s'exécute automatiquement quand l'objet quitte
 La **règle de zéro** dit : si vos membres sont déjà des types qui gèrent leur propriété (`std::string`, `std::vector`, `std::unique_ptr`), n'écrivez ni destructeur, ni constructeur de copie, ni opérateur d'affectation manuels ; les versions par défaut sont correctes. Si vous devez écrire un destructeur, écrivez aussi ou supprimez les opérations de copie/déplacement selon la **règle de trois/cinq** (destructeur, copie, affectation de copie, déplacement, affectation de déplacement). Pour interdire une copie coûteuse ou dangereuse :
 
 ```cpp
+#include <cstdint>
+#include <string>
+#include <utility>
+
 class Position {
 public:
     explicit Position(std::string symbole, std::int64_t quantite)

@@ -253,6 +253,12 @@ Une checklist de revue utile :
 
 Une revue efficace pose des questions plutôt que d'imposer un style ; elle sépare les remarques bloquantes (`must`) des suggestions (`nit`). Pour les décisions structurantes, un **ADR** (Architecture Decision Record) court (contexte, décision, alternatives, conséquences) évite de rediscuter les mêmes choix tous les six mois. Pour la dette, tenez un registre avec impact, coût de remboursement et échéance indicative ; intégrez une part de remboursement dans chaque itération plutôt que d'attendre un « sprint dette » hypothétique.
 
+> **Erreur de débutant** : réécrire le legacy d'un coup sans tests de caractérisation, reconstruire un artefact différent par environnement, supprimer un ancien champ de schéma avant que tous les clients aient migré, ou ignorer `SIGTERM` en espérant que Kubernetes attende. Figez le comportement actuel, migrez par paliers avec un retour arrière testé, promouvez le même artefact et appliquez `expand/contract` pour les schémas.
+
+> **En production / DevOps** : déployez par canari en dimensionnant l'échantillon (un pourcentage seul ne dit rien), exposez `/healthz` et `/readyz`, cessez d'accepter du trafic sur `SIGTERM`, drainez dans le délai de grâce puis quittez proprement. Définissez SLI/SLO et budget d'erreur, alertez sur les symptômes utilisateur, gardez un runbook et des ADR, et vérifiez que le rollback restaure à la fois le code, la configuration et les données.
+
+> **À savoir expliquer** : pourquoi un test de caractérisation capture le comportement actuel et non le comportement idéal, pourquoi un canari de 1 % peut être statistiquement insuffisant, pourquoi il faut construire une fois et promouvoir l'artefact, pourquoi `readyz` précède l'entrée du trafic, et comment le budget d'erreur arbitre entre vitesse de changement et fiabilité.
+
 ## 10.4 Atelier final — Pipeline de bout en bout et revue
 
 **Objectif** : assembler validation Pydantic, domaine dataclass, agrégation pandas, stockage Parquet, gestion des rejets et test d'idempotence dans un seul script exécutable.

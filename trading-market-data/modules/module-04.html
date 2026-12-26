@@ -500,6 +500,99 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 3 · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
+<p><strong>Prérequis</strong> : modules 1 à 3, connaître le cycle d'un ordre et les messages FIX/OUCH, et savoir ce qu'est une position ; les notions d'idempotence et de contrôle pré-trade sont expliquées ci-dessous.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition simple</th>
+<th>Pourquoi c'est critique en trading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order entry / passerelle</td>
+<td>Composant qui traduit une intention en message venue et suit l'état de l'ordre</td>
+<td>Point unique où se jouent identifiants, séquences, retries et rejets</td>
+</tr>
+<tr>
+<td><code>ClOrdID</code></td>
+<td>Identifiant client unique d'une intention d'ordre</td>
+<td>Permet d'éviter les doublons et de retrouver l'ordre après reconnexion</td>
+</tr>
+<tr>
+<td><code>OrderID</code> / <code>ExecID</code></td>
+<td>Identifiant de l'ordre côté venue / identifiant d'une exécution</td>
+<td>Nécessaires à la corrélation et à la réconciliation</td>
+</tr>
+<tr>
+<td>Idempotence</td>
+<td>Rejouer la même requête ne crée pas un second effet</td>
+<td>Un retry après timeout ne doit jamais créer un deuxième ordre</td>
+</tr>
+<tr>
+<td>Accusé inconnu</td>
+<td>On ne sait pas si la venue a reçu l'ordre (timeout, coupure)</td>
+<td>Ne pas renvoyer aveuglément : interroger, réconcilier ou attendre</td>
+</tr>
+<tr>
+<td>Outbox / WAL</td>
+<td>Journal durable des intentions et des transitions avant envoi</td>
+<td>Permet de reprendre après crash sans perdre ni dupliquer un ordre</td>
+</tr>
+<tr>
+<td>Contrôle pré-trade</td>
+<td>Vérification avant envoi : quantité, notionnel, position, prix, débit, session</td>
+<td>Dernière barrière avant un ordre potentiellement dangereux</td>
+</tr>
+<tr>
+<td>Position projetée</td>
+<td>Position actuelle + ordres ouverts + nouvel ordre</td>
+<td>Un contrôle sur la position seule ignore les ordres en vol</td>
+</tr>
+<tr>
+<td>Throttle / token bucket</td>
+<td>Limitation du débit d'ordres et lissage des rafales</td>
+<td>Protège la session venue et le risk ; un rejet pour débit doit être tracé</td>
+</tr>
+<tr>
+<td>Fat finger / prix aberrant</td>
+<td>Ordre à un prix ou une taille manifestement anormal</td>
+<td>Un prix mal saisi peut traverser tout le carnet</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>Dispositif d'arrêt des nouveaux ordres, indépendant du chemin normal</td>
+<td>Limite la perte quand la logique ou le risque dysfonctionne</td>
+</tr>
+<tr>
+<td>Réconciliation</td>
+<td>Comparaison ordres/positions/exécutions internes et venue</td>
+<td>Détecte les écarts après reconnexion, rejeu ou accusé perdu</td>
+</tr>
+<tr>
+<td>Fail-closed</td>
+<td>En cas de doute ou de panne d'un contrôle, refuser l'envoi</td>
+<td>Le mode par défaut d'un contrôle de risque doit être le refus</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="schema-envoyer-sans-creer-de-doublon">Schéma : envoyer sans créer de doublon</h3>
+<pre><code class="language-text">intention interne (ClOrdID=ABC)
+   -&gt; contrôles pré-trade (position projetée, notionnel, débit, prix, kill switch)
+   -&gt; écriture WAL/outbox : PENDING
+   -&gt; envoi à la venue
+        | succès -&gt; ACK (OrderID) -&gt; états ACKNOWLEDGED -&gt; FILLED/PARTIAL/CANCELLED
+        | timeout/accusé inconnu -&gt; NE PAS RENVOYER avec un nouveau ClOrdID
+        |                          -&gt; requête d'état / reconnexion / réconciliation
+        + rejet -&gt; motif tracé, position inchangée, compteurs ajustés
+</code></pre>
+<blockquote>
+<p><strong>En production / hedge fund</strong> — Les limites pré-trade sont versionnées, revues et déployées comme du code ; toute exception est tracée et expire. Les contrôles s'exécutent dans un ordre déterministe et le motif de rejet est conservé avec l'état de la position au moment du contrôle. Le kill switch possède un chemin et une autorisation distincts, testés régulièrement, et la réconciliation tourne au démarrage, après reconnexion et à intervalle régulier.</p>
+<p><strong>Erreur de débutant</strong> — Réessayer un ordre en timeout avec un nouveau <code>ClOrdID</code>, mettre à jour la position avant l'accusé, ou vérifier le risque après avoir envoyé « pour voir ». Un contrôle qui lit une position locale non réconciliée peut laisser passer une exposition réelle.</p>
+<p><strong>À savoir expliquer</strong> — Pourquoi un <code>ClOrdID</code> stable rend l'envoi idempotent, comment on traite un accusé perdu, dans quel ordre s'enchaînent les contrôles pré-trade, et pourquoi la position projetée inclut les ordres en vol. Expliquez aussi la différence entre un rejet risk, un rejet venue et un kill switch.</p>
+</blockquote>
 <p>Une <strong>passerelle d'ordres</strong> traduit une intention interne en message venue (FIX, OUCH, API propriétaire), gère la session, les séquences, les accusés et les rejets, puis met à jour l'état de l'ordre. Elle doit être <strong>idempotente</strong> : un retry ne doit pas créer un deuxième ordre. Pour cela, un identifiant client unique (<code>ClOrdID</code>) est associé à une intention, et la passerelle conserve la correspondance avec l'identifiant venue (<code>OrderID</code>).</p>
 <p>Les <strong>types d'ordres</strong> varient : marché, limite, stop, iceberg, pegged, post-only, IOC/FOK. Chaque type a une sémantique de prix et de quantité, et des règles de rejet. Un ordre « market » sans protection peut traverser le carnet et créer une perte massive ; un ordre limite mal arrondi peut être rejeté ou mal classé. Les règles de tick size, de lot size et de prix limite sont spécifiques à la venue.</p>
 <p>Les <strong>contrôles pré-trade</strong> s'exécutent avant l'envoi : quantité maximale, notionnel maximal, position projetée, exposition par symbole, débit d'ordres, prix aberrant, instrument autorisé, session ouverte, compte autorisé, et kill switch. Ils doivent être <strong>déterministes</strong>, <strong>journalisés</strong> et <strong>testés</strong>. Un contrôle qui échoue doit rejeter avec un motif clair, pas envoyer l'ordre « pour voir ».</p>
@@ -861,6 +954,68 @@ print(f&quot;messages_envoyes_venue={len(sent_to_venue)} cles={sorted(idempotenc
 print(f&quot;statuts={ {k: v['status'] for k, v in idempotency_store.items()} }&quot;)
 </code></pre>
 <p><strong>Lecture</strong> : le troisième appel avec <code>C-100</code> est un retry après perte d'accusé : la passerelle retourne l'état existant sans renvoyer de message à la venue. Seuls deux messages atteignent la venue. En production, le magasin d'idempotence doit être <strong>durable</strong> (base ou journal), sinon un redémarrage entre l'envoi et l'accusé recrée un doublon. La clé doit être générée avant l'envoi et réutilisée strictement ; changer de clé sur un retry annule la garantie.</p>
+<h3 id="lecture-pas-a-pas-du-tp-4-et-de-la-chaine-pre-trade">Lecture pas à pas du TP 4 et de la chaîne pré-trade</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ordre / contrôle</th>
+<th>Ce qu'il vérifie</th>
+<th>Sortie attendue / indicateur</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O1</td>
+<td>Quantité, prix et position projetée dans les limites</td>
+<td>Accepté</td>
+<td>Un ordre accepté sans mise à jour de la position projetée laisse passer le suivant</td>
+</tr>
+<tr>
+<td>O2</td>
+<td>Exposition après ajout de l'ordre</td>
+<td>Rejeté pour position</td>
+<td>Vérifier la position actuelle seule au lieu de la position projetée</td>
+</tr>
+<tr>
+<td>O3</td>
+<td>Ordre suivant conforme après le rejet de O2</td>
+<td>Accepté</td>
+<td>Incrémenter la position lors d'un rejet fausse tous les contrôles suivants</td>
+</tr>
+<tr>
+<td>O4</td>
+<td>Quantité maximale par ordre</td>
+<td>Rejeté pour quantité</td>
+<td>Comparer en flottant ou oublier l'arrondi au lot</td>
+</tr>
+<tr>
+<td>O5</td>
+<td>Ordre limite dans les bandes de prix</td>
+<td>Accepté</td>
+<td>Un prix aberrant doit être rejeté avant l'envoi</td>
+</tr>
+<tr>
+<td>O6</td>
+<td>Débit d'ordres (throttle)</td>
+<td>Rejeté pour débit</td>
+<td>Le rejet doit être tracé et ne doit pas consommer la position</td>
+</tr>
+<tr>
+<td>État final</td>
+<td>Somme des seuls ordres acceptés</td>
+<td><code>position_finale=1100</code>, <code>acceptes=3</code></td>
+<td>Mettre à jour la position avant l'accusé ou sur un ordre rejeté</td>
+</tr>
+<tr>
+<td>Journal</td>
+<td>Conserve l'ordre, le motif et l'état au moment du contrôle</td>
+<td>Un enregistrement par décision</td>
+<td>Un rejet sans état de position ne permet pas l'audit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le TP 4 doit être déterministe : pour un même état initial et les mêmes ordres, l'ordre des contrôles et les motifs de rejet sont identiques. Le complément sur l'accusé perdu rappelle qu'un timeout ne prouve pas le rejet : on interroge la venue ou on réconcilie, on ne renvoie pas avec un nouveau <code>ClOrdID</code>.</p>
 <h3 id="depannage">Dépannage</h3>
 <ul>
 <li><strong>Doublons après retry</strong> : identifiant non stable, cache d'idempotence absent ou non persistant.</li>

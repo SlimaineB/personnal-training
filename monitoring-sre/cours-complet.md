@@ -59,11 +59,46 @@ Ce cours ne remplace pas la documentation officielle de chaque outil ni une form
 
 ## 1.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : savoir lire un log ou une réponse HTTP, comprendre ce qu'est un pourcentage, une moyenne et un ratio. Les notions de files et de ressources sont rappelées au module 3.
+
+| Terme | Définition | Exemple concret |
+|---|---|---|
+| **Monitoring** | Surveillance de questions connues à l'avance | « La sonde `/health` répond-elle ? » |
+| **Observabilité** | Capacité à répondre à des questions non prévues avec des données riches | « Pourquoi seules les commandes mobiles sont lentes ? » |
+| **SLI** (*Service Level Indicator*) | Mesure quantitative de l'expérience ou de la santé | Proportion de requêtes `POST /orders` réussies en < 500 ms |
+| **SLO** (*Service Level Objective*) | Cible interne sur une fenêtre | 99,9 % de succès sur 30 jours glissants |
+| **SLA** (*Service Level Agreement*) | Contrat externe avec pénalités | 99,5 % avec remise de 5 % si non atteint |
+| **Budget d'erreur** | Part d'échec autorisée par le SLO (`1 - SLO`) | 0,1 % des requêtes, ou 43,2 min par mois |
+| **Burn rate** | Vitesse de consommation du budget par rapport au rythme normal | Burn 10 = budget mensuel consommé en 3 jours |
+| **Fenêtre glissante / calendaire** | Mesure sur les N derniers jours / mois civil | Glissante lisse les incidents ; calendaire remet le budget à zéro |
+| **Golden signals** | Latence, trafic, erreurs, saturation | Vue synthétique d'un service |
+| **USE** | Utilisation, saturation, erreurs d'une ressource | CPU, mémoire, disque, pool de connexions |
+| **RED** | Rate, errors, duration d'une requête ou API | Débit, erreurs, durée d'un endpoint |
+| **MTTD / MTTA / MTTR** | Détection / acquittement / rétablissement moyens | MTTD court = monitoring utile ; MTTR court = capacité de rétablissement |
+| **Toil** | Travail manuel, répétitif, sans valeur durable | Redémarrer à la main un pod chaque matin |
+| **Alerte symptôme / cause** | Impact utilisateur / ressource qui explique l'impact | Page sur taux d'échec ; ticket sur disque à 80 % |
+
+Le reste de cette section applique ces termes ; gardez le tableau à portée de main quand un ratio vous paraît abstrait.
+
 Le **monitoring** répond à des questions connues à l'avance : le service répond-il, le disque est-il plein, le certificat expire-t-il bientôt ? L'**observabilité** est la capacité à répondre à des questions non prévues à partir de données suffisamment riches (métriques, logs, traces, profils, événements). Les deux sont nécessaires : on surveille les signaux critiques et on explore les données pour comprendre l'inconnu. Un tableau de bord ne rend pas un système observable s'il ne contient que des moyennes agrégées et que les logs utiles sont absents au moment de l'incident.
 
 Un **SLI** (*Service Level Indicator*) est une mesure quantitative de l'expérience ou de la santé d'un service : proportion de requêtes réussies, latence au p99, fraîcheur d'une donnée, taux de tickets traités correctement. Un **SLO** (*Service Level Objective*) est la cible interne que l'équipe s'engage à tenir sur une fenêtre (par exemple 99,9 % de disponibilité sur 30 jours glissants). Un **SLA** (*Service Level Agreement*) est un contrat externe avec des conséquences commerciales ; il doit être moins strict que le SLO interne pour laisser une marge de manœuvre. Le **budget d'erreur** est le complément du SLO : à 99,9 %, on peut échouer 0,1 % du temps. Il transforme la fiabilité en une ressource que l'on dépense, que l'on surveille et que l'on arbitre face à la vitesse de livraison.
 
 Les signaux se choisissent selon la question : les **golden signals** (latence, trafic, erreurs, saturation) décrivent un service ; la méthode **USE** (utilisation, saturation, erreurs) décrit une ressource ; la méthode **RED** (rate, errors, duration) décrit une requête ou une API. Le piège fréquent est d'alerter sur la cause (CPU à 90 %) sans savoir si l'utilisateur souffre, ou d'alerter sur un symptôme sans avoir les signaux de la ressource pour diagnostiquer. L'exploitation enchaîne **détecter**, **diagnostiquer**, **rétablir** et **apprendre**. Le monitoring raccourcit la détection, les logs, traces et corrélations le diagnostic, les runbooks le rétablissement, les postmortems suivis la récidive. Ajouter des dashboards n'améliore donc pas le MTTR si personne ne sait quelle décision prendre.
+
+```text
+  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+  │  Détecter    │──►│  Diagnostiquer│──►│  Rétablir    │──►│  Apprendre   │
+  │ (alertes SLO)│   │ (métriques,  │   │ (runbook,    │   │ (postmortem, │
+  │              │   │  logs, traces│   │  rollback)   │   │  tests)      │
+  └──────────────┘   └──────────────┘   └──────────────┘   └──────┬───────┘
+        ▲                                                          │
+        └────────────── amélioration du système et des alertes ─────┘
+```
+
+Chaque maillon a sa propre métrique : MTTD pour la détection, temps de diagnostic pour l'investigation, MTTR pour le rétablissement, taux de récidive et actions closes pour l'apprentissage.
 
 ## 1.1 La fiabilité se définit du point de vue de l'utilisateur
 
@@ -194,12 +229,25 @@ print(f"burn_6h={burn:.2f} consomme_budget_6h={burn * 6 / (30 * 24) * 100:.2f}%"
 print(f"decision={'GEL' if remaining_budget <= 0.05 * budget_requests or burn >= 6 else 'OK'}")
 ```
 
+**Lecture pas à pas du script** :
+
+- La boucle génère un point par minute pendant 30 jours (`MINUTES = 43 200`). `requests` varie aléatoirement de ±80 puis est multiplié par 1,4 entre 8 h et 19 h pour simuler la pointe.
+- `failure_rate` et `slow_rate` décrivent deux échecs distincts : erreur technique et lenteur. Le jour 12 entre 10 h et 12 h, un incident porte les erreurs à 4 % et les lenteurs à 25 % ; un ralentissement plus doux existe jour 20.
+- `total`, `failed` et `slow` agrègent les trois colonnes. `availability = (total - failed) / total` mesure le SLI de disponibilité sur tout le mois ; `latency_ok = (total - slow) / total` mesure le SLI de latence.
+- `budget_requests = total * 0,001` est le nombre d'échecs autorisés par le SLO 99,9 % sur le volume réel ; `remaining_budget` compare ce budget à ce qui a été consommé.
+- `window = minutes[-360:]` prend les 6 dernières heures ; `burn = taux_échec_fenêtre / 0,001` rapporte ce taux au taux autorisé. Ici `0,73` signifie « moins vite que le budget », ce n'est pas un pourcentage.
+- La décision gèle les changements si le budget restant est sous 5 % ou si le burn atteint 6 ; c'est un exemple de politique, pas une règle universelle.
+- **Pièges d'interprétation** : `slow` et `failed` sont simulés séparément et peuvent conceptuellement se recouvrir ; `latency_ok` traite une requête en échec comme « non lente », ce qui ne serait pas acceptable dans un vrai SLI où une erreur est aussi un échec. Le calcul `good` n'est pas utilisé, ce qui rappelle qu'il faut définir la conjonction des critères avant de coder.
+- **Lien diagnostic** : un mois peut afficher 99,91 % de disponibilité (SLO tenu) tout en ayant brûlé 88,5 % du budget à cause d'un incident localisé ; un tableau de bord mensuel ne doit pas masquer une alerte temps réel sur les 6 dernières heures.
+
 Exécutez le script, puis répondez par écrit :
 
 1. Quels SLI sont réellement mesurés ici, et quels SLI manquent pour couvrir le parcours utilisateur ?
 2. Le SLO de disponibilité est-il tenu sur 30 jours ? Sur les 6 dernières heures ?
 3. Le burn rate justifie-t-il un gel des changements ? Quelle politique d'erreur proposez-vous ?
 4. Quelles données faudrait-il collecter pour distinguer une erreur applicative d'un timeout réseau ou d'une panne de base ?
+
+**Ce que l'exercice cherche à démontrer** : la question 1 sépare ce que le script mesure (disponibilité et latence agrégées) de ce qu'il ignore (parcours réel, DNS/TLS, qualité métier) ; la question 2 montre qu'un SLO peut être tenu sur 30 jours tout en étant presque épuisé ; la question 3 relie le budget à une décision concrète et distingue moyenne mensuelle et alerte temps réel ; la question 4 exige de choisir des signaux de diagnostic (codes, phases de requête, erreurs de base) plutôt que de regarder un seul ratio.
 
 **Résultat attendu** : `requetes=62198283 echecs=55071 lentes=350080`, `availability=0.999115 latency_ok=0.994372`, `budget_requetes=62198.3 utilise=55071 reste=7127.3`, `burn_6h=0.73 consomme_budget_6h=0.61%`, `decision=OK`. Le SLO de disponibilité est tenu sur 30 jours, mais **88,5 % du budget a été consommé** et il ne reste que 11,5 % de marge : une politique plus prudente pourrait geler les changements dès 10 % restants. Le burn rate des 6 dernières heures (0,73) ne déclenche pas de page, ce qui illustre la différence entre un incident passé absorbé par la moyenne mensuelle et une alerte temps réel. Avec `seed(42)`, les valeurs sont déterministes.
 
@@ -233,6 +281,39 @@ Exécutez le script, puis répondez par écrit :
 **Durée** : 4 h · **Prérequis** : module 1, HTTP, notions de séries temporelles · **TP associé** : TP 2.
 
 ## 2.0 Comprendre les concepts
+
+### Prérequis et vocabulaire
+
+**Prérequis** : module 1, savoir lire une expression mathématique simple (ratio, somme) et un format clé-valeur. Aucune expérience de PromQL n'est nécessaire.
+
+| Terme | Définition | Point d'attention |
+|---|---|---|
+| **Série temporelle** | Nom de métrique + labels + suite de couples (temps, valeur) | Chaque combinaison de labels est une série distincte |
+| **Échantillon** | Une valeur à un instant donné | Un échantillon manquant crée un trou, pas un zéro |
+| **Label** | Dimension d'indexation (`service`, `status`, `route`) | Doit être borné et stable ; jamais d'identifiant unique |
+| **Cardinalité** | Nombre de séries actives | Produit des valeurs possibles des labels ; moteur du coût |
+| **Counter** | Compteur qui ne fait qu'augmenter, remis à zéro au redémarrage | Se lit avec `rate()` / `increase()`, pas avec `delta()` |
+| **Gauge** | Valeur instantanée qui monte et descend | Se lit directement ou avec `delta()` / `*_over_time` |
+| **Histogram** | Compteurs cumulatifs par borne `le` + `_sum` + `_count` | Quantiles approximatifs, coût d'une série par bucket |
+| **Summary** | Quantiles calculés par le client | Quantiles non agrégeables entre instances |
+| **Vecteur instantané / de plage** | Valeur à `t` / série d'échantillons sur `[5m]` | `rate()` exige un vecteur de plage |
+| **Lookback** | Fenêtre pendant laquelle Prometheus réutilise le dernier échantillon (5 min par défaut) | Explique les valeurs « encore présentes » après arrêt |
+| **Staleness** | Marqueur indiquant qu'une série a disparu | Évite de prolonger indéfiniment une série arrêtée |
+| **Recording rule** | Requête pré-calculée et stockée comme nouvelle métrique | Ajoute latence et cardinalité |
+| **Alerting rule** | Expression PromQL + durée `for` + labels/annotations | `for` filtre les pics ; sans runbook, alerte inactionnable |
+| **Agrégation `by` / `without`** | Regroupe ou conserve/retire des labels | À faire avant les jointures pour maîtriser les labels |
+| **`on` / `ignoring`** | Clés utilisées pour apparier deux vecteurs | Un label divergent peut donner un résultat vide |
+
+**Choisir le type de métrique** :
+
+```text
+La valeur peut-elle seulement augmenter (et repartir de zéro au redémarrage) ?
+  ├─ oui → Counter  → rate() / increase() pour le débit ou le total
+  └─ non → Gauge    → valeur, delta(), min/max_over_time()
+Cas particulier : je veux une distribution (latence, taille)
+  ├─ besoin d'agréger entre instances → Histogram + histogram_quantile()
+  └─ quantiles par instance seulement → Summary (non agrégeable)
+```
 
 Une **série temporelle** Prometheus est identifiée par un nom de métrique et un ensemble de labels : `http_requests_total{service="api",method="GET",code="200"}`. Chaque échantillon associe un horodatage et une valeur flottante. Les labels servent à filtrer et à agréger ; ils ne doivent pas contenir de valeurs à forte cardinalité (identifiant utilisateur, trace, URL brute), car chaque combinaison crée une série distincte en mémoire et sur disque. La **cardinalité** est le nombre de séries actives ; c'est le principal facteur de coût et de fragilité d'une plateforme Prometheus.
 
@@ -278,6 +359,15 @@ rate(http_requests_total{service="api"}[5m])
 sum by (service, code) (rate(http_requests_total{code=~"5.."}[5m]))
 ```
 
+**Lecture pas à pas des sélecteurs** :
+
+- Une requête sans sélecteur de plage comme `http_requests_total` renvoie **une valeur par série** au dernier instant (vecteur instantané), pas une courbe. Pour dessiner une courbe, l'interface applique un pas de temps et évalue la même expression à chaque point.
+- `{service="api",code=~"5..",method!="OPTIONS"}` : `=` est exact, `=~` est une regex **ancrée implicitement** (équivalent de `^5..$`), `!=` exclut. Les regex coûteuses ou mal ancrées augmentent le coût de sélection.
+- `[5m]` ne renvoie jamais une valeur unique utilisable telle quelle dans un graphe : c'est une matrice d'échantillons destinée à une fonction. Taper `metric[5m]` dans la barre PromQL affiche une erreur ou une liste d'échantillons, ce qui est normal.
+- `rate(http_requests_total{service="api"}[5m])` transforme chaque counter en débit moyen par seconde sur 5 min, par série restante. Si `rate` renvoie un trou, cherchez un scrape de 60 s avec une fenêtre `[1m]` (moins de deux points).
+- `sum by (service, code) (...)` agrège les débits par service et code ; le résultat est un débit (requêtes/s), pas un nombre de requêtes dans les 5 minutes. Pour un volume, utilisez `increase(...)`.
+- **Pièges** : `rate()` sur un gauge n'a pas de sens ; additionner des débits de services qui ne reçoivent pas le même trafic est utile, mais comparer un ratio de ratios ne l'est pas ; `rate` extrapole aux bords, donc une fenêtre trop courte peut produire des zéros ou des pics.
+
 Les fonctions temporelles essentielles : `rate()` calcule la pente par seconde sur un counter ; `increase()` estime l'augmentation sur la fenêtre ; `irate()` utilise les deux derniers points (réactif mais bruité) ; `delta()` s'utilise pour un gauge ; `avg_over_time()`, `max_over_time()`, `min_over_time()` résument un gauge. Choisissez la fenêtre en fonction de la résolution de scrape et de la rapidité de l'événement : une fenêtre trop courte produit des zéros et du bruit, une fenêtre trop longue masque les pics.
 
 Les agrégations `sum`, `avg`, `min`, `max`, `count`, `quantile` s'appliquent avec `by` ou `without`. Attention aux **moyennes de ratios** : il faut d'abord calculer le ratio par série, puis moyenner les ratios pondérés par le trafic, ou agréger numérateur et dénominateur séparément. Une moyenne de pourcentages n'a souvent pas de sens.
@@ -294,6 +384,14 @@ topk(5, sum by (service) (rate(http_requests_total{code=~"5.."}[5m])))
 # Absence de série attendue
 absent(up{job="api"} == 1)
 ```
+
+**Lecture pas à pas du ratio et des cas limites** :
+
+- `sum(rate(http_requests_total{code=~"5.."}[5m]))` somme d'abord les débits d'erreur de toutes les séries ; `sum(rate(http_requests_total[5m]))` fait de même pour tout le trafic. La division porte sur deux scalaires obtenus après agrégation : elle est **pondérée par le trafic**, contrairement à une moyenne de ratios par instance.
+- **Exemple chiffré** : instance A fait 100 req/s dont 1 % d'erreurs, instance B 1 req/s dont 50 % d'erreurs. Le ratio global vaut `(1 + 0,5) / (100 + 1) ≈ 1,49 %`. La moyenne naïve des ratios donnerait `25,5 %`, très loin de l'expérience utilisateur.
+- `topk(5, sum by (service) (...))` calcule d'abord un vecteur par service, puis garde les cinq plus grandes valeurs. `topk` ne trie pas les séries dans le temps et peut changer d'ensemble à chaque évaluation : utile pour explorer, dangereux pour une alerte ou un enregistrement stable.
+- `absent(up{job="api"} == 1)` renvoie une valeur seulement si **aucune** série `up{job="api"}` n'est égale à 1. C'est une alerte de disparition de cible, à utiliser avec une durée `for` pour ne pas alerter sur un instant de scrape manqué.
+- **Pièges** : `up == 1` vaut booléen après comparaison ; sans `== 1`, `up{job="api"}` renvoie aussi la valeur 0 d'une cible down, ce qui n'est pas une absence. Pour une absence relative à un trafic, préférez un ratio qui déclenche quand le dénominateur chute, ou une métrique de requêtes attendues.
 
 Les jointures (`on`, `ignoring`, `group_left`, `group_right`) servent à enrichir ou comparer des séries. Elles sont puissantes mais fragiles : si les labels ne correspondent pas exactement, le résultat est vide. Préférez des labels cohérents et testez avec `promtool` ou l'API Prometheus. Pour les histogrammes, `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` calcule un p95 approximatif. Les buckets doivent couvrir la plage utile ; un p95 calculé sur des buckets grossiers est une estimation, pas une mesure exacte.
 
@@ -325,6 +423,13 @@ groups:
       description: "Ratio actuel {{ $value | humanizePercentage }} sur 5 min."
       runbook_url: "https://runbooks.example/api/high-error-rate"
 ```
+
+**Lecture pas à pas de la règle** :
+
+- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `job` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{job="..."}`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
+- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{job="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
+- `labels` porte des informations de routage (`severity: page`, `team: payments`) ; `annotations` porte du texte pour l'humain. `{{ $value | humanizePercentage }}` est un template d'annotation évalué au moment de la notification : il produit par exemple `3.2 %`.
+- **Pièges** : le seuil 2 % est très au-dessus du SLO 99,9 % (qui autorise 0,1 %) ; une règle page sur 2 % peut laisser consumer tout le budget avant de réveiller quelqu'un. Vérifiez aussi `has()`/les labels disponibles dans `$labels` : un label absent produit une annotation vide. Une recording rule et une alerte du même groupe partagent le même cycle d'évaluation, mais l'alerte peut voir la valeur enregistrée du cycle courant ou précédent selon l'ordre et la version ; en cas de doute, calculez l'expression directement dans l'alerte ou séparez les groupes.
 
 `promtool check rules` vérifie la syntaxe, et `promtool test rules` permet d'écrire des tests avec des séries d'entrée et des résultats attendus. Toute règle d'alerte ou d'enregistrement critique devrait passer par ces tests en CI. Les règles qui dépendent d'une source de métriques non instrumentée doivent être revues régulièrement : une alerte qui ne se déclenche jamais peut être cassée, pas seulement calme.
 
@@ -389,12 +494,24 @@ print(f"error_ratio={error_ratio:.4f} burn={burn:.2f} budget_1h={budget_consumed
 print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))")
 ```
 
+**Lecture pas à pas du calcul** :
+
+- `buckets` est un dictionnaire ordonné de bornes `le` vers le **compteur cumulatif** d'observations `≤ le`. `+Inf` doit valoir le total, ici 1 000.
+- Pour un quantile `q`, le rang visé est `q × total`. Pour `q=0,95`, le rang est 950 : on cherche le premier bucket dont le compteur cumulatif atteint 950. Ici `2.0 s` a 980 observations cumulées, le bucket précédent `1.0 s` en avait 900 : les 950 observations se situent dans l'intervalle `]1,0 ; 2,0]`.
+- L'interpolation linéaire est `1,0 + (2,0 - 1,0) × (950 - 900) / (980 - 900) = 1,625 s`. Pour le p50, rang 500, l'intervalle est `]0,25 ; 0,5]` avec 300 observations : `0,25 + 0,25 × 200/300 ≈ 0,417 s`.
+- `error_ratio = (240 + 80) / 10 000 = 0,032`. Le budget autorisé sur 1 h pour un SLO 99,9 % est `0,001` ; `burn = 0,032 / 0,001 = 32`. La part du budget mensuel consommée en 1 h au rythme courant est `32 × 1 / 720 ≈ 4,44 %`.
+- **Limites** : l'interpolation suppose une répartition uniforme dans chaque bucket ; c'est faux pour une latence multimodale. Si le p95 tombe dans `+Inf`, le code retourne la dernière borne finie, signe qu'il faut ajouter des buckets couvrant la queue. **Piège** : un `summary` calcule ce quantile par instance ; faire la moyenne de p95 par instance ne donne pas le p95 global et ne se corrige pas par une simple somme.
+
 **Travail demandé** :
 
 1. Écrire les requêtes PromQL correspondantes : p95 par service, taux d'erreur 5xx par service, taux d'erreur global, top 3 des services par latence, burn rate sur 1 h et sur 6 h.
 2. Modifier les buckets pour que le p95 se situe dans un bucket plus fin (par exemple 1,5 s) et comparer le résultat.
 3. Écrire une recording rule pour le ratio d'erreur par service et une alerte sur un burn rate élevé, avec `for`, `severity`, `team` et annotations.
 4. Expliquer pourquoi `histogram_quantile` ne peut pas produire un résultat exact si les buckets sont trop larges, et pourquoi un summary ne permet pas d'agréger les p95 de plusieurs instances.
+
+**Ce que chaque question cherche à démontrer** : la question 1 vérifie que vous savez choisir le type de requête (`histogram_quantile` + `sum by (le)` pour le p95 par service, ratio de débits pour les erreurs) et distinguer « par service » de « global ». La question 2 montre que la précision d'un quantile dépend du découpage des buckets et pas seulement de la formule. La question 3 exige une règle testable (`for`, `severity`, `team`, annotation avec runbook) et un seuil cohérent avec le budget d'erreur, pas un `> 0` arbitraire. La question 4 relie le choix histogram/summary à l'agrégation entre instances et à la cardinalité.
+
+**Pistes de lecture pour les requêtes demandées** : pour le p95 par service, agrégez les buckets `sum by (service, le) (rate(...[5m]))` puis appliquez `histogram_quantile(0.95, ...)` ; pour le top 3 de latence, calculez le p95 par service avant `topk(3, ...)` ; pour le burn rate sur 6 h, divisez le ratio d'erreur sur 6 h par `(1 - SLO)`. Vérifiez toujours que le label de service existe des deux côtés d'une jointure et que `sum by (le)` conserve `le`.
 
 **Résultat attendu** : `p50=0.417s p95=1.625s`, `error_ratio=0.0320 burn=32.00 budget_1h=4.44%`. Le ratio d'erreurs de 3,2 % pour un SLO de 99,9 % donne un burn rate de 32 : au rythme actuel, le budget mensuel serait consommé en moins d'un jour. Une alerte doit se déclencher bien avant ce niveau si la fenêtre et le seuil sont correctement choisis.
 
@@ -429,6 +546,40 @@ print("promql_p95=histogram_quantile(0.95, sum by (le) (rate(http_request_durati
 
 ## 3.0 Comprendre les concepts
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 et 2 (types de métriques, PromQL), savoir lire un YAML et comprendre ce qu'est un conteneur, une adresse IP et un port.
+
+| Terme | Définition | Piège associé |
+|---|---|---|
+| **Pull / push** | Le serveur va lire `/metrics` / le client envoie vers une passerelle | Push = responsabilité de livraison et de cardinalité côté client |
+| **Scrape** | Requête HTTP périodique d'une cible par Prometheus | `scrape_timeout` doit être < `scrape_interval` |
+| **Exporter** | Composant qui expose des métriques d'un système tiers | Un exporter lent fait échouer le scrape et crée des trous |
+| **Service discovery** | Découverte dynamique des cibles (Kubernetes, DNS, fichiers) | Labels `__meta_*` temporaires à transformer |
+| **Relabeling** | Réécriture/sélection des labels avant le scrape (`relabel_configs`) | `__address__`, `__metrics_path__` sont spéciaux |
+| **Metric relabeling** | Filtrage après scrape (`metric_relabel_configs`) | Paie déjà réseau, parsing et `sample_limit` |
+| **Pushgateway** | Stocke la dernière valeur poussée par un job batch | Ne convient pas à un service permanent ; valeurs périmées |
+| **WAL** | Journal d'écriture anticipée des échantillons récents | Rejoué au redémarrage ; disque lent = démarrage lent |
+| **Bloc TSDB** | Bloc immuable de 2 h compacté ensuite | La rétention et le compactage pilotent l'espace disque |
+| **Remote write** | Envoi des échantillons vers un stockage long terme | File locale, retries et perte possible à surveiller |
+| **Déduplication** | Fusion de deux copies d'une même série (`replica`) | Se fait souvent à la requête ou chez Mimir/Thanos |
+| **Downsampling** | Agrégats moins fins pour l'historique long | Perd la résolution fine ancienne |
+| **Collecteur OTel** | Pipeline `receivers → processors → exporters` | `memory_limiter` avant les processeurs coûteux |
+| **Agent / passerelle** | Collecteur par nœud / collecteur central mutualisé | La passerelle peut devenir un point unique de panne |
+| **Séries actives** | Séries ayant reçu un échantillon récemment | Unités de base du calcul de mémoire et de disque |
+| **Budget de latence** | Somme scrape + évaluation + `for` + `group_wait` | À additionner avant de promettre un délai de page |
+
+**Comparaison pull / push** :
+
+```text
+PULL (Prometheus scrape)                 PUSH (passerelle / OTLP / Pushgateway)
+  Prometheus ──HTTP GET /metrics──► cible   application ──envoi──► passerelle ──► stockage
+  + rythme et timeout maîtrisés             + fonctionne pour batch/NAT/egress-only
+  + `up == 0` détecte la cible absente      + événements et données hors réseau
+  + débogage simple (curl endpoint)         - authenticité, débit, idempotence à gérer
+  - cible doit être joignable                - pas de `up` naturel ; file et doublons
+```
+
 Une plateforme d'observabilité est une **chaîne de traitement** : les sources produisent des signaux, des agents ou des exportateurs les exposent, des collecteurs les récupèrent ou les reçoivent, des processeurs les filtrent, les enrichissent ou les échantillonnent, un stockage les conserve, un moteur de requête les interroge, et des consommateurs (dashboards, alertes, API) les utilisent. Chaque étage a un coût, une latence et un mode de panne. Un collecteur saturé peut perdre des données sans que l'application soit en panne ; un stockage plein peut bloquer les écritures ; une requête trop large peut faire tomber le serveur de métriques au pire moment.
 
 Le choix **pull** ou **push** est structurant. En pull, le serveur Prometheus découvre les cibles et vient lire leur endpoint `/metrics` ; il contrôle le rythme, détecte naturellement les cibles absentes (`up == 0`) et simplifie le débogage. En push, l'application ou un agent envoie ses données vers une passerelle ; c'est nécessaire pour les jobs batch, les réseaux sortants uniquement, les environnements où les cibles ne sont pas joignables, ou les données d'événements. Le push transfère la responsabilité de la livraison et du contrôle de cardinalité au client : il faut prévoir authentification, limite de débit, files d'attente et idempotence.
@@ -436,6 +587,20 @@ Le choix **pull** ou **push** est structurant. En pull, le serveur Prometheus d�
 Un stockage de métriques n'est pas une base relationnelle. Prometheus stocke des séries temporelles dans des **blocs** immuables, avec un **WAL** pour les écritures récentes, puis compacte et nettoie selon la rétention. Les moteurs de longue durée (Thanos, Grafana Mimir, VictoriaMetrics) ajoutent l'object storage, la déduplication, le sharding ou la compression. Le **dimensionnement** se fait toujours à partir du nombre de séries actives, de la fréquence d'échantillonnage, de la rétention et des requêtes, pas seulement du nombre de machines.
 
 La chaîne de collecte a un **budget de latence** qu'il faut savoir additionner. Une panne survenue à `t` n'est visible dans Prometheus qu'après le prochain scrape (jusqu'à 15 s), n'est évaluée par une règle d'alerte qu'à l'intervalle du groupe (30 s), puis doit rester active pendant `for` (2 min) avant qu'Alertmanager ne groupe et n'envoie la notification (`group_wait` 30 s) : le pire cas dépasse 3 minutes. On choisit donc où gagner ce temps : `for` court sur un signal peu bruité, règle plus fréquente pour les signaux critiques, `group_wait` plus bas pour les pages.
+
+```text
+Cibles (pods, hôtes, batch, sondes)
+   │  pull : scrape /metrics                │ push : OTLP / remote write
+   ▼                                         ▼
+Prometheus local ── remote write ──► file + object storage (Mimir/Thanos/VM)
+   │  WAL, head block, blocs 2 h             │  déduplication, downsampling, rétention
+   ├──► règles d'alerte ──► Alertmanager     └──► requêtes globales multi-clusters
+   └──► Grafana / API
+
+Agents OTel (par nœud) ──► passerelle OTel ──► backends métriques/traces/logs
+```
+
+Chaque flèche a son propre tableau de bord : `up` et durée de scrape, file et erreurs remote write, mémoire/CPU du collecteur, espace et compaction TSDB, latence des requêtes.
 
 ## 3.1 Collecte : pull, push, exporters et OpenTelemetry
 
@@ -456,6 +621,14 @@ scrape_configs:
         target_label: __metrics_path__
         regex: (.+)
 ```
+
+**Lecture pas à pas de la configuration de scrape** :
+
+- `job_name: api` est le nom logique du job ; il devient le label `job` des séries collectées. `scrape_interval` et `scrape_timeout` s'appliquent à ce job et remplacent les valeurs globales ; laisser `timeout` inférieur ou égal à l'intervalle (ici 10 s pour 15 s).
+- `kubernetes_sd_configs.role: pod` demande à Prometheus de découvrir les pods et de fabriquer des labels temporaires `__meta_kubernetes_pod_*` (adresse, nom, annotations, namespace). Tant qu'ils commencent par `__`, ils sont supprimés avant stockage.
+- `relabel_configs` s'exécute sur ces labels de **cible**, avant tout scrape. La première règle ne traite que les pods portant l'annotation `prometheus.io/scrape: "true"` : `action: keep` supprime toutes les cibles dont la regex ne correspond pas. La regex est ancrée implicitement : `True`, `1` ou `true ` ne matchent pas.
+- La seconde règle lit l'annotation `prometheus.io/path` et, si elle matche `(.+)`, l'écrit dans `__metrics_path__`, le chemin HTTP que Prometheus va interroger. Sans annotation, la valeur par défaut `metrics` (ou `/metrics` selon la configuration) reste utilisée.
+- **Ce que l'exemple ne montre pas** : la transformation de l'adresse/port du pod, les annotations de port, et la gestion des labels `__meta_*` ; un exemple réel combine souvent plusieurs règles, dont une pour définir `__address__` à partir de l'IP du pod et du port de l'annotation. **Piège** : le `keep` et le remplacement de chemin portent sur les cibles, pas sur les métriques ; si une cible est gardée, toutes ses séries passent ensuite le filtre de `metric_relabel_configs` éventuel. Testez avec l'API `/-/targets` et `/-/config` avant de conclure qu'une cible absente est un problème réseau.
 
 Le **Pushgateway** n'est pas un collecteur généraliste : il sert aux jobs batch qui ne vivent pas assez longtemps pour être scrapés, et il conserve la dernière valeur envoyée. Il ne faut pas l'utiliser comme relais pour des services permanents ni comme file d'attente : une valeur obsolète peut rester exposée indéfiniment. Pour les environnements multi-clients, préférez un agent qui pousse vers un endpoint authentifié avec des mécanismes de rétention et de contrôle d'accès.
 
@@ -534,12 +707,26 @@ else:
     print("alerte=ok")
 ```
 
+**Lecture pas à pas du dimensionnement** :
+
+- `active_series = 300 × (80 + 14) + 20 000 = 48 200`. Les 14 buckets d'histogramme comptent comme 14 séries par cible en plus des 80 métriques simples ; les `EXTRA_SERIES` représentent kube-state-metrics, exporters et métriques de la plateforme. Ce nombre pilote ensuite tout le reste.
+- `samples_per_day = 48 200 × (86 400 / 15) = 277 632 000` : 5 760 échantillons par série et par jour. Passer l'intervalle à 30 s divise ce chiffre par deux.
+- `raw_bytes = échantillons/jour × 30 jours × 1,7 octet compressé` ≈ 14,16 milliards d'octets ; `disk_bytes` ajoute 25 % de marge WAL/index et donne ≈ 17,7 GB. **Limite** : les 1,7 octet et le taux de compression sont des ordres de grandeur ; des labels très variés ou des séries mortes augmentent l'index et l'espace réel.
+- `memory_bytes = 48 200 × 3 500` ≈ 168,7 MB pour le head block estime. En pratique, ajoutez le cache de requêtes, les buffers, les règles et la réplication ; « 168,7 MB » n'est pas une limite de conteneur à provisionner telle quelle.
+- `human()` divise par 1 000 (unités décimales) et affiche B/KB/MB/GB/TB. `scrape_samples_par_seconde` vaut le débit moyen d'échantillons à ingérer, utile pour comparer au débit mesuré chez Prometheus.
+- Le seuil `active_series > 1 000 000` est un garde-fou pédagogique, pas une limite universelle : la vraie alerte doit venir de `prometheus_tsdb_head_series` et de la tendance.
+- **Lien diagnostic** : si le disque réel dépasse l'estimation de 50 %, cherchez d'abord des séries inattendues (`scrape_samples_scraped` par cible), un intervalle de scrape effectif plus court, une rétention plus longue ou un index volumineux, avant d'augmenter le disque.
+
 **Travail demandé** :
 
 1. Modifiez les paramètres pour simuler 1 000 cibles et 250 séries par cible ; quel est l'impact sur le disque et la mémoire ?
 2. Écrivez un fichier `otel-collector.yaml` avec un receiver `prometheus` ou `otlp`, les processeurs `memory_limiter` et `batch`, et un exporter `prometheusremotewrite` (ou `otlp`) avec TLS et authentification par en-tête.
 3. Ajoutez une configuration Prometheus qui scrape le collecteur lui-même et alerte si `otelcol_process_runtime_heap_alloc_bytes` dépasse 80 % de la limite mémoire.
 4. Proposez une stratégie de rétention : métriques fines 15 jours, agrégats 180 jours, logs 30 jours. Où stockez-vous chaque palier ?
+
+**Ce que chaque étape cherche à démontrer** : la question 1 montre que disque, mémoire et débit évoluent ensemble, et qu'un facteur sur les cibles ne se compense pas par un réglage de rétention seul. La question 2 exige un pipeline cohérent où chaque receiver/processeur/exporter est réellement branché dans `service.pipelines`, avec garde-fous (`memory_limiter`, files, TLS, authentification). La question 3 relie la santé du collecteur à sa propre métrique interne : un collecteur qui perd ses données ne doit pas rester silencieux. La question 4 oblige à séparer résolution fine (disque rapide, requêtes d'investigation) et agrégats (stockage objet moins cher), au lieu de tout garder au même grain.
+
+**Grille de lecture attendue pour le collecteur** : vérifiez la présence d'un receiver (`otlp` ou `prometheus`), d'un processeur `memory_limiter` configuré sous la limite du conteneur et placé avant `batch`, d'un exporteur avec TLS et en-tête d'authentification (secret injecté par variable d'environnement, pas en clair dans le YAML), de files/retries bornés, et du branchement exact de chaque processeur dans le pipeline concerné. Un processeur `attributes` qui retire le mauvais attribut ou un pipeline qui oublie `metrics` est un défaut silencieux : `otelcol validate` et un test de bout en bout sont obligatoires.
 
 **Résultat attendu** (pour les paramètres initiaux) : `series_actives=48200`, `echantillons_par_jour=277632000`, `disque_30j=17.7 GB`, `memoire_estimee=168.7 MB`, `scrape_samples_par_seconde=3213`, `alerte=ok`. Ces chiffres sont des ordres de grandeur : la compression réelle, les labels, les index et les requêtes varient selon les données. En pratique, prévoyez au moins 50 % de marge et mesurez sur un environnement représentatif.
 
@@ -581,6 +768,27 @@ Les trois modes d'achat ont des économies différentes. L'**open source auto-h�
 Le **TCO** (*Total Cost of Ownership*) ne se limite pas à la facture : il inclut le stockage et l'ingestion, les licences, les ressources de calcul, le personnel d'exploitation, la formation, les intégrations, le temps de migration et le coût d'un incident causé par un outil mal configuré. Une démo montre les fonctionnalités ; un pilote mesure la cardinalité réelle, la latence de requête, la qualité des alertes, le support et la facilité de sortie. C'est cette différence que le module enseigne à évaluer.
 
 Un choix d'outil se joue rarement sur une seule fonctionnalité : il combine un **coût variable** lié au volume (ingestion, séries actives, rétention, requêtes), un **coût fixe** d'infrastructure et de licences, et un **coût humain** d'exploitation, de formation et d'intégration. Plus la plateforme est auto-hébergée, plus la part humaine devient visible et plus le coût marginal d'un ingénieur d'astreinte compte ; plus elle est managée, plus le coût marginal est proportionnel aux données et moins l'équipe maîtrise les arbitrages de stockage. Une évaluation utile commence donc par quantifier les volumes réels (séries actives, Go de logs par jour, traces par seconde, nombre d'utilisateurs), puis compare les modèles sur ces chiffres plutôt que sur des tarifs publics abstraits.
+
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire un tableau de coûts et un script Python simple, comprendre la différence entre volume ingéré et volume stocké. Aucun compte fournisseur n'est nécessaire pour le TP.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Monitoring / observabilité** | Surveiller des signaux connus / comprendre des comportements imprévus par corrélation | Un outil peut surveiller sans permettre le diagnostic |
+| **APM** | Application Performance Monitoring : traces, erreurs et dépendances applicatives | Souvent intégré à une suite, mais à évaluer fonction par fonction |
+| **RUM** | Mesures collectées depuis les navigateurs ou applications réels | Voit l'expérience réelle, avec les biais de consentement et d'échantillonnage |
+| **TSDB** | Base de données de séries temporelles | Le modèle de labels et la cardinalité déterminent coût et performance |
+| **OTLP** | Protocole standard d'export OpenTelemetry | Réduit le verrouillage à la collecte, pas sur les dashboards et règles |
+| **PromQL / LogQL** | Langages de requête pour métriques / logs | Les dashboards et alertes écrits dans ces langages restent à migrer |
+| **Auto-hébergé / SaaS / cloud natif** | Vous exploitez / le fournisseur exploite / intégré au cloud | Transfère différemment le coût, le risque et la charge d'astreinte |
+| **TCO** | Coût total sur plusieurs années : ingestion, stockage, licences, calcul, personnel, formation, migration | Une facture basse peut cacher un coût d'exploitation ou de sortie élevé |
+| **Coût fixe / variable / humain** | Abonnement ou machines / à l'usage (Go, séries, requêtes) / temps d'exploitation | Les modèles de prix réagissent différemment à la cardinalité et aux pics |
+| **Verrouillage (lock-in)** | Difficulté technique, opérationnelle ou commerciale à changer d'outil | Se mesure surtout sur les dashboards, règles, runbooks et compétences |
+| **Portabilité / sortie** | Capacité à exporter données, règles et configurations dans un format exploitable | Sans test de restauration, la stratégie de sortie reste théorique |
+| **Critère éliminatoire** | Exigence non négociable (conformité, SSO, rétention, export) | S'applique avant la notation pondérée pour éviter de masquer un risque bloquant |
+| **Pilote / POC** | Essai limité sur des données et requêtes réelles | Mesure la cardinalité, la latence et le travail réel, pas une démo |
+| **Showback / chargeback** | Information ou refacturation des coûts aux équipes | Change les incitations à réduire le gaspillage de télémétrie |
 
 ## 4.1 Les grandes familles d'outils
 
@@ -625,6 +833,25 @@ Une grille utile combine des critères **éliminatoires** et des critères **pon
 
 Méthode recommandée : partir d'un **cas d'usage prioritaire** (par exemple réduire le MTTR d'une application critique), définir des critères mesurables, faire un pilote de 4 à 6 semaines sur des données réelles anonymisées, mesurer le coût et la charge d'exploitation, puis décider. Impliquez les équipes qui seront d'astreinte : un outil que les développeurs n'utilisent pas ne réduira pas le MTTR. Documentez la décision et la date de réexamen.
 
+```text
+Cas d'usage prioritaire (ex. réduire le MTTR du paiement)
+        │
+        ▼
+Critères éliminatoires : conformité, SSO/RBAC, rétention, export, stack
+        │  un seul « non » → option écartée
+        ▼
+Volumes réels : séries actives, Go/jour, traces/s, requêtes simultanées
+        │
+        ▼
+Pilote 4–6 semaines sur données réelles + requêtes et alertes de l'équipe
+        │
+        ▼
+Matrice pondérée + test de sensibilité des poids + TCO à 3 ans
+        │
+        ▼
+Décision documentée : choix, risques résiduels, clause de sortie, date de revue
+```
+
 Une matrice pondérée n'est fiable que si ses poids sont explicités **avant** la notation et si l'on teste sa sensibilité. Faites varier les poids les plus contestés (coût, exploitation, performance) et observez si le classement s'inverse : un choix qui bascule pour cinq points de pondération n'est pas une décision robuste, c'est un arbitrage politique déguisé en calcul. Les notes doivent s'appuyer sur des preuves du pilote : nombre de séries réellement ingérées, latence p95 des requêtes de diagnostic, temps pour créer une alerte et la tester, précision des alertes, temps de migration d'un dashboard, délai de réponse du support. Un critère éliminatoire s'applique avant le calcul pondéré, sinon une bonne note de fonctionnalités masque un risque bloquant. Enfin, distinguez les critères **mesurés pendant le pilote** des critères **promis par le fournisseur** : la décision doit indiquer lesquels restent à vérifier contractuellement et quelle est la clause de sortie.
 
 ## 4.3 Coût, licences, verrouillage et migration
@@ -634,6 +861,8 @@ Les modèles de prix varient : par hôte, par série active, par GB ingéré, pa
 Les modèles de prix réagissent différemment à la densité et à la cardinalité. À titre d'illustration, 200 hôtes à 25 USD/mois coûtent 5 000 USD quel que soit le nombre de conteneurs ; 500 000 séries actives à 0,10 USD pour 100 séries coûtent 500 USD, mais 2 millions de séries coûtent 2 000 USD sans hôte supplémentaire. Un prix par siège ne bouge pas avec le volume mais limite l'accès des développeurs. Demandez un devis sur trois scénarios (nominal, pic, croissance) et vérifiez dépassement, minimums et rétention. Préparez la sortie : formats ouverts, export, schémas, restauration et coexistence par double collecte.
 
 Le **verrouillage** peut être technique (format propriétaire, API spécifique), opérationnel (runbooks et compétences) ou commercial (contrat, remise). OpenTelemetry, PromQL, OTLP et les formats ouverts réduisent le risque mais ne l'éliminent pas : les dashboards, règles d'alerte et intégrations restent souvent spécifiques. Prévoyez une stratégie de sortie : export périodique des données, documentation des schémas, tests de restauration et de migration. Pour un changement d'outil, procédez par coexistence : double collecte, comparaison des coûts et des alertes, migration progressive des dashboards, puis coupure.
+
+> **En production — hedge fund** : un incident de marché ne tolère pas un tableau de bord qui met 30 secondes à répondre ni une alerte qui arrive après la séance. Exigez du pilote des mesures de latence de requête à votre cardinalité, un test de bascule vers l'outil de secours, et une estimation explicite du coût d'une minute d'indisponibilité avant de choisir une plateforme managée ou auto-hébergée.
 
 > **Piège — comparer des prix qui ne mesurent pas la même chose**
 > Un SaaS « tout inclus » peut sembler moins cher qu'une pile open source si l'on oublie le temps d'exploitation, ou plus cher si l'on oublie les remises et l'optimisation de la cardinalité. Comparez toujours le **coût total par service et par mois**, à volume et rétention égaux, avec une hypothèse explicite sur le temps d'astreinte et d'administration.
@@ -678,6 +907,8 @@ print(f"ecart_36m={(saas_month - self_month) * MONTHS:.0f} USD")
 print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 ```
 
+**Lecture pas à pas du script** : `ACTIVE_SERIES`, `LOGS_GB_DAY` et `TRACES_GB_DAY` sont les volumes qui pilotent tout le calcul ; le coût auto-hébergé additionne une infrastructure fixe, le stockage à 3 mois de rétention et `0,25` ETP d'exploitation ; le coût SaaS additionne l'abonnement, les métriques par série, les logs et traces à l'ingestion et `0,05` ETP résiduel. La ligne de décision compare les coûts mensuels, mais le vrai enseignement est la sensibilité : doublez les séries ou les logs et observez où bascule l'arbitrage. Un prix par série ou par Go n'est pas comparable à un prix par hôte sans convertir les volumes.
+
 **Travail demandé** :
 
 1. Construisez une matrice pondérée avec au moins six critères et deux options (par exemple Prometheus/Grafana self-hosted+Mimir contre une suite SaaS). Justifiez chaque note.
@@ -686,6 +917,8 @@ print("decision=saaS" if saas_month < self_month else "decision=self_hosted")
 4. Rédigez une recommandation d'une page : contexte, critères éliminatoires, résultat du pilote, coût, risques, décision et date de réexamen.
 
 **Résultat attendu** (hypothèses ci-dessus) : `self_hosted_mensuel=4110 USD`, `saas_mensuel=1570 USD`, `self_hosted_36m=147960 USD`, `saas_36m=56520 USD`, `ecart_36m=-91440 USD`, `decision=saaS`. L'écart de 91 440 USD sur 36 mois est ici largement favorable au SaaS grâce à l'hypothèse de 25 % d'ETP d'exploitation pour l'auto-hébergé ; avec une équipe déjà dédiée, des coûts d'infrastructure plus faibles ou un volume très différent, l'équation peut s'inverser. Le but est de rendre les hypothèses visibles et contestables.
+
+> **À savoir expliquer** : pourquoi un prix par hôte devient défavorable avec les conteneurs, pourquoi l'ingestion domine souvent la facture de logs, et pourquoi la portabilité ne se limite pas à OTLP. Si vous ne pouvez pas expliquer ces trois points, la matrice de choix n'est qu'une préférence d'outil.
 
 ## 4.5 Quiz
 
@@ -720,6 +953,27 @@ Le compromis central est **fidélité contre coût**. Conserver tous les logs de
 
 La corrélation se prépare comme un schéma d'identifiants : le serveur génère ou reçoit un `trace_id` à l'entrée, le propage dans chaque appel (en-tête `traceparent`), crée un `span_id` par opération, et journalise ces deux valeurs dans les logs structurés. Les métriques d'histogramme peuvent porter un **exemplaire** contenant un `trace_id` et un `span_id` échantillonnés, ce qui relie un pic de latence à une trace réelle. Cette chaîne n'est fiable que si chaque étage respecte le même format et si l'horloge est synchronisée (NTP) : une trace dont les spans ont des horodatages incohérents produit un chemin critique faux, et un `trace_id` présent dans les logs mais tronqué ou reformaté ne permet plus la jointure. Testez la corrélation de bout en bout en recette, pas seulement l'instrumentation de chaque service isolément.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire du JSON et une requête HTTP, comprendre ce qu'est un service et un appel réseau. Aucun backend Loki, Tempo ou Elastic n'est nécessaire : le TP analyse une trace fournie.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Log structuré** | Ligne JSON ou key=value avec champs stables et horodatage UTC | Permet recherche, agrégation et corrélation fiables |
+| **Flux (stream) / label** | Ensemble indexé de lignes partageant les mêmes labels dans Loki | Un label à forte cardinalité crée un flux par identifiant et explose l'index |
+| **Index vs corps** | Champs indexés pour trouver vite / texte recherché par filtre | Mettez `trace_id` dans le corps, pas dans un label |
+| **Rétention / ILM** | Durée de conservation et cycle de vie des index | Détermine le coût et les obligations légales ou d'audit |
+| **Trace** | Arbre de spans d'une même requête | Montre le chemin complet à travers les services |
+| **Span** | Une opération avec durée, statut, attributs et événements | Un span sans attribut clé ou en erreur est souvent non instrumenté |
+| **Contexte de trace** | `trace_id`, `span_id`, `parent_span_id` propagés en en-têtes W3C | Sans propagation, les spans ne forment pas un arbre |
+| **Chemin critique** | Chaîne de spans qui détermine la durée totale | Localise le goulot plus vite qu'une moyenne agrégée |
+| **Échantillonnage tête / queue** | Décision au début / après avoir vu la trace complète | Le queue permet de garder toutes les erreurs et traces lentes |
+| **Exemplar** | Lien d'un bucket d'histogramme vers une trace échantillonnée | Relie un pic de latence à une trace représentative |
+| **Profil / flame graph** | Agrégat d'échantillons de piles d'appels | Montre où le CPU ou la mémoire est réellement consommé |
+| **Symboles** | Noms de fonctions associés aux adresses du binaire | Sans symboles, un profil est difficile à exploiter |
+| **Événement** | Déploiement, changement, expiration, bascule horodatée | Transforme une courbe en chronologie d'incident |
+| **Redaction** | Suppression ou masquage des secrets et données personnelles | À faire dès le SDK, pas seulement dans le backend |
+
 ## 5.1 Logs : structure, rétention et coût
 
 Un log exploitable est **structuré** (JSON ou key=value), écrit sur stdout/stderr pour les applications conteneurisées, avec un horodatage UTC, un niveau, un service, un environnement, un identifiant de requête et, si possible, `trace_id` et `span_id`. Évitez les messages multi-lignes non structurés et les empilements d'exceptions concaténés : les parseurs et les recherches en souffrent. Utilisez des niveaux cohérents (`DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`) et ne journalisez pas de secrets, jetons, numéros de carte ou données personnelles inutiles.
@@ -748,11 +1002,29 @@ Le pipeline de logs transforme des flux en données consultables : un agent (Flu
 
 Le dimensionnement se calcule facilement à partir du débit et de la taille moyenne. Un service à 500 requêtes par seconde qui écrit une ligne de 400 octets par requête produit `500 × 400 = 200 Ko/s`, soit environ 17,3 Go par jour avant compression ; avec un facteur de compression de 4 sur du texte structuré et redondant, cela fait environ 4,3 Go par jour, soit 60 Go sur 14 jours. Diviser la verbosité par deux ou passer les logs de debug en échantillonnage réduit la facture proportionnellement. Attention au coût caché du parsing et de l'indexation : un champ extrait dynamiquement à chaque requête consomme du CPU au moment de la recherche, et un log multi-lignes non structuré oblige à des expressions coûteuses. Préférez un format JSON stable avec des clés courtes et un niveau normalisé, et testez le temps de réponse sur une plage de 24 heures avant de promettre que les logs seront utilisables en incident.
 
+> **En production — hedge fund** : séparez les logs d'audit (qui a consulté une position, modifié un ordre, exporté une donnée) des logs opérationnels. Les premiers exigent intégrité, accès restreint et rétention conforme ; les seconds peuvent être échantillonnés et purgés plus vite. Un identifiant client ou un ordre dans un label Loki coûte cher et expose une donnée sensible dans l'index.
+
 ## 5.2 Traces : spans, contexte et échantillonnage
 
 Une **trace** est un arbre de **spans**. Chaque span décrit une opération : nom, service, début, durée, statut, attributs (par exemple `http.method`, `db.statement` expurgé, `http.status_code`) et événements. Un span enfant représente un appel ou un traitement déclenché par le parent ; le **span racine** couvre la requête entière. La propagation du contexte se fait via les en-têtes W3C Trace Context (`traceparent`, `tracestate`), et l'instrumentation automatique d'OpenTelemetry couvre de nombreux frameworks HTTP, gRPC, SQL et clients de files.
 
 Le **chemin critique** d'une trace est la chaîne de spans qui détermine la durée totale. Un service peut passer 20 ms dans son propre code et 1 800 ms en attente d'un appel aval : la trace le montre immédiatement. Cherchez les spans lents, les appels séquentiels qui pourraient être parallélisés, les boucles N+1, les retries et les attentes de verrou. Vérifiez le statut et les événements d'erreur, mais aussi les **attributs manquants** : un span sans code HTTP ni erreur est souvent un span non instrumenté.
+
+```text
+trace_id = T-7842
+frontend / POST /orders ........ 1 900 ms  [root]
+├── auth / POST /verify ............ 120 ms
+└── orders-api / create_order .... 1 720 ms  [ERROR]
+    ├── payments / authorize ..... 1 600 ms  [ERROR]  ← chemin critique
+    │   ├── payments-db / INSERT .... 300 ms
+    │   └── payments / retry ........ 900 ms  [ERROR]
+    └── orders-db / INSERT ............ 60 ms
+
+Durée propre ≈ durée du span − temps des enfants
+Chemin critique = suite d'enfants qui cumule la plus grande durée
+```
+
+Un span racine peut afficher un statut OK alors qu'un enfant est en erreur : l'erreur doit remonter ou être agrégée par le code appelant. Lisez toujours le statut des enfants le long du chemin critique, pas seulement le span racine.
 
 L'**échantillonnage** réduit le volume. L'échantillonnage en tête décide au début de la trace (par exemple 1 à 10 %) et peut rater des erreurs rares ; l'échantillonnage en queue décide après avoir vu la trace complète et permet de conserver toutes les traces en erreur ou lentes, au prix d'un buffer. Combinez les deux : un taux de base faible en tête, puis une politique en queue pour les erreurs, les durations élevées et un échantillon de requêtes normales. Ne sacrifiez pas la représentativité des SLO : les métriques restent la source de vérité pour les taux, les traces servent au diagnostic.
 
@@ -825,6 +1097,8 @@ print(f"span_le_plus_lent={slowest_non_root['op']} ({slowest_non_root['dur']}ms)
 print(f"log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id[log_line['span_id']]['service']}")
 ```
 
+**Lecture pas à pas du script** : `spans` est une liste plate avec `id`, `parent`, `start`, `dur` et `status` ; `by_parent` reconstruit les enfants et `by_id` permet de retrouver un span par identifiant ; `children_of` trie les enfants par heure de début ; `critical_path` descend récursivement dans l'enfant le plus long, ce qui suppose que la durée d'un parent couvre celle de ses enfants. Le script compte les statuts non OK et relie une ligne de log au span `retry` via `span_id`. Il ne calcule pas les chevauchements ni les enfants parallèles : sur une trace réelle, vérifiez que le chemin critique n'additionne pas des branches concurrentes.
+
 **Travail demandé** :
 
 1. Reconstruisez l'arbre et vérifiez le chemin critique. Pourquoi la durée du span `order` (1 720 ms) est-elle presque égale à celle du span `pay` (1 600 ms) ?
@@ -834,6 +1108,8 @@ print(f"log_correle={log_line['trace_id']}:{log_line['span_id']} sur {by_id[log_
 5. Rédigez une politique d'échantillonnage : 100 % des erreurs et des requêtes > 2 s, 5 % des requêtes normales, rétention 14 jours pour les traces et 30 jours pour les logs d'erreur.
 
 **Résultat attendu** : `trace_duree=1900ms spans=7 erreurs=3`, `chemin_critique=frontend/POST /orders -> orders-api/create_order -> payments/POST /authorize -> payments/POST /authorize retry`, `span_le_plus_lent=create_order (1720ms)`, `log_correle=T-7842:retry sur payments`. Les trois spans en erreur sont `create_order`, `POST /authorize` et son retry. Le diagnostic est beaucoup plus rapide qu'avec des moyennes agrégées : `create_order` (1 720 ms) englobe l'autorisation de paiement (1 600 ms) puis son retry, qui dominent la latence et portent l'erreur.
+
+> **Erreur de débutant** : tracer tous les spans sans échantillonner, ou échantillonner en tête et perdre précisément les traces en erreur. Combinez un taux de base faible avec un échantillonnage en queue qui conserve les erreurs, les requêtes lentes et un échantillon normal ; testez qu'un `trace_id` de log retrouve bien une trace.
 
 ### Dépannage
 
@@ -874,6 +1150,28 @@ Une **alerte** est une demande d'action adressée à un humain. Chaque alerte do
 
 L'**astreinte** est une organisation : rotation, passation, escalade, accès aux outils, documentation, budget de temps. La gestion d'incident définit les rôles (commandant d'incident, communication, opérations techniques), un canal unique, une chronologie et des points de situation réguliers. Le **postmortem sans blâme** analyse les causes contributives, les détections et les actions correctives ; il se juge à la qualité des actions et à leur suivi, pas à la longueur du document.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 3, savoir lire un YAML et une requête PromQL, comprendre ce qu'est un service et un SLO. Le TP simule Alertmanager en Python ; savoir lire une boucle et un dictionnaire suffit.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Dashboard de décision** | Vue qui répond à une question précise pour un public précis | Un mur de graphiques ralentit l'enquête pendant l'incident |
+| **Alerte actionnable** | Alerte avec propriétaire, sévérité, runbook, dashboard et critère de résolution | Sans action ni critère de fin, elle réveille pour rien |
+| **Symptôme / cause** | Impact utilisateur observé / ressource ou mécanisme qui l'explique | On page sur le symptôme ; la cause sert au diagnostic et à la capacité |
+| **Fatigue d'alerte** | Désensibilisation causée par trop d'alertes non actionnables | Fait manquer les vraies pages et pousse à couper les notifications |
+| **Groupement** | Regrouper les alertes partageant les mêmes labels (`group_by`) | Une panne multi-instances produit une notification, pas cinquante |
+| **Routage** | Envoi des groupes vers le bon receveur selon des matchers | Une route trop large ou mal ordonnée avale les alertes spécifiques |
+| **Inhibition** | Masquer une alerte cible quand une source plus grave est active | Évite les alertes en aval quand la cause racine est déjà notifiée |
+| **Silence** | Suppression temporaire, tracée, avec auteur, motif et expiration | Un silence permanent est une alerte supprimée que personne n'assume |
+| **`group_wait` / `group_interval` / `repeat_interval`** | Attente avant premier envoi / entre lots / rappel d'une alerte active | Réglages direct du bruit et du rappel ; à tester sur l'historique |
+| **Runbook** | Procédure de diagnostic, remédiation, rollback et escalade | Un runbook sans commandes testées est une checklist inutile |
+| **Astreinte / escalade** | Rotation de garde / passage au secondaire ou au responsable | Doit être soutenable, documentée et limitée en nombre de pages |
+| **Commandant d'incident** | Coordonne, décide et protège l'équipe ; ne débogue pas lui-même | Évite le tunnel sur une seule hypothèse en incident majeur |
+| **Scribe** | Note chronologie, décisions et pistes écartées | Fournit la matière du postmortem et évite la reconstruction romancée |
+| **Postmortem sans blâme** | Analyse système des causes contributives et actions | Sans blâme ne veut pas dire sans responsabilité de corriger |
+| **Burn rate** | Vitesse de consommation du budget d'erreur | Relie une alerte à l'impact et au temps disponible avant épuisement |
+
 ## 6.1 Concevoir un dashboard utile
 
 Les principes de conception les plus utiles :
@@ -905,6 +1203,23 @@ Une bonne alerte primaire est généralement **basée sur un symptôme** : erreu
 
 Les alertes SLO multi-fenêtres combinent un **burn rate** élevé sur une fenêtre courte (détection rapide d'une panne aiguë) et un burn rate modéré sur une fenêtre longue (détection d'une dégradation lente). Les seuils doivent être calculés à partir du budget et de la vitesse de consommation, puis testés sur l'historique. Exemple de logique : page si le burn rate dépasse un seuil élevé sur 5 min et 1 h ; ticket si le burn rate dépasse un seuil plus bas sur 6 h et 24 h. Les valeurs exactes dépendent du SLO et de la politique ; l'important est d'éviter les alertes qui se déclenchent sur un pic unique.
 
+```text
+Métriques / logs
+   │ scrape + évaluation (interval + for)
+   ▼
+Règle Prometheus : burn court ET burn long ET volume minimal
+   │ alerte active avec labels (service, severity, runbook_url)
+   ▼
+Alertmanager
+   ├─ group_by : regrouper par (alertname, service)
+   ├─ inhibit  : ServiceDown masque les symptômes du même service
+   ├─ silence  : dérogation tracée, bornée dans le temps
+   └─ route    : severity=page → astreinte ; ticket → file opérationnelle
+   │
+   ▼
+Humain réveillé → runbook + dashboard filtré → action → résolution
+```
+
 ```yaml
 route:
   receiver: default
@@ -923,6 +1238,8 @@ inhibit_rules:
     target_matchers: [severity=~"page|ticket"]
     equal: [service]
 ```
+
+**Lecture pas à pas de la configuration** : la route racine pose un receveur par défaut et un groupement par `alertname` et `service` ; `group_wait: 30s` laisse le temps à une alarme voisine de rejoindre le lot ; `group_interval: 5m` régit les lots suivants ; `repeat_interval: 4h` rappelle une alerte toujours active. Les routes enfants testent d'abord `severity="page"` puis `severity="ticket"` ; `continue: false` arrête l'évaluation dès qu'une route correspond. L'inhibition masque toute cible `page` ou `ticket` lorsque `ServiceDown` est active pour le même `service` : le label doit exister des deux côtés, sinon la règle ne s'applique pas. Testez cette configuration avec `amtool` et un webhook avant de la déployer.
 
 Les champs `group_wait`, `group_interval` et `repeat_interval` contrôlent le bruit et le rappel. Un `repeat_interval` court fatigue ; trop long, il laisse une panne sans rappel. Les **silences** doivent avoir une durée, un auteur, un motif et une date de fin ; un silence permanent est une alerte supprimée que personne n'a assumée. Les **inhibitions** évitent les tempêtes d'alertes en aval ; attention à ne pas masquer une panne réelle avec une règle trop large.
 
@@ -991,6 +1308,8 @@ La passation est un artefact court et daté : incidents ouverts, silences actifs
 
 Un bon postmortem raconte une chaîne causale système : par exemple « la nouvelle route n'émettait pas de métrique d'erreur », « l'alerte portait sur le CPU et non sur le taux d'échec », « le canary n'était pas activé sur ce parcours », « le runbook de rollback référençait un ancien nom de service ». Les actions doivent être vérifiables : ajouter un test de règle d'alerte, publier le runbook testé, activer une analyse canary, pas « être plus attentif ». Suivez le délai médian de clôture des actions, le taux d'actions en retard et la récidive des incidents ; un postmortem dont les actions dorment six mois est un document décoratif. Sans blâme ne veut pas dire sans responsabilité : la responsabilité porte sur la correction du système et le suivi des engagements, pas sur la personne qui a cliqué.
 
+> **En production — hedge fund** : pendant les heures de marché, une page doit indiquer le parcours touché, la stratégie ou le desk concerné et l'action de repli. Préparez des runbooks spécifiques (flux de prix, passerelle d'ordres, risque, règlement), testez les silences de maintenance avant l'ouverture et interdissez les déploiements non planifiés pendant les fenêtres critiques. Le postmortem doit inclure le coût de l'incident (perte, exposition, opportunité manquée) et pas seulement la durée.
+
 ## 6.4 TP 6 — Règles d'alerte et simulation d'astreinte
 
 **Objectif** : simuler le groupement, l'inhibition et le routage d'alertes, puis calculer une priorisation par burn rate.
@@ -1042,6 +1361,8 @@ for w, ratio in windows.items():
     print(f"fenetre={w} ratio={ratio:.4f} burn={burn:.1f} action={action}")
 ```
 
+**Lecture pas à pas du script** : la liste `alerts` contient les alertes brutes, avec plusieurs instances pour le même service ; `down_services` identifie les services en panne ; la boucle retire les alertes symptomatiques de ces services et les place dans `inhibited` ; `groups` regroupe les alertes restantes par `(name, service)` ; la notification choisit le canal selon la sévérité maximale du groupe. La seconde partie calcule `burn = ratio / (1 - slo_target)` et compare des fenêtres de tailles différentes : un ratio faible sur 24 h ne déclenche pas de page même s'il paraît alarmant. Modifiez le `group_by` ou la règle d'inhibition et observez le nombre de notifications.
+
 **Travail demandé** :
 
 1. Expliquez pourquoi trois instances de `HighErrorRate` pour `api` produisent une seule notification, et pourquoi `HighLatency`/`api` est inhibée.
@@ -1051,6 +1372,8 @@ for w, ratio in windows.items():
 5. Calculez les seuils de page et de ticket pour un SLO de 99,95 % sur 30 jours et discutez du compromis entre détection rapide et faux positifs.
 
 **Résultat attendu** : `groupes=[('DiskWillFillIn4Hours', 'node', 1), ('HighLatency', 'search', 1), ('ServiceDown', 'api', 1)]`, `inhibees=4 actives=3`, notifications : `#oncall-pages HighLatency/search instances=1`, `#oncall-pages ServiceDown/api instances=1`, `#ops-tickets DiskWillFillIn4Hours/node instances=1`. Les trois alertes `HighErrorRate` et l'alerte `HighLatency` du service `api` sont inhibées par `ServiceDown` ; seule la cause racine est notifiée. Burn rates : `5m=32.0 action=page`, `1h=21.0 action=page`, `6h=4.2 action=none`, `24h=2.1 action=none` (selon les seuils de l'exemple). Cet exercice montre qu'une fenêtre courte déclenche la page tandis qu'une fenêtre longue ne suffit pas à elle seule.
+
+> **Erreur de débutant** : croire qu'une alerte est bonne parce qu'elle se déclenche souvent, ou qu'un dashboard est bon parce qu'il contient beaucoup de panneaux. Mesurez la part d'alertes actionnables, le nombre de pages par astreinte et le temps pour répondre à la question « quel parcours est touché ? » sur le dashboard.
 
 ### Dépannage
 
@@ -1089,11 +1412,52 @@ La combinaison est puissante : le synthétique donne une **sonde de référence*
 
 Le raisonnement sur les **dépendances** est délicat : si un parcours dépend de cinq services à 99,95 %, le produit naïf donne 99,75 % de disponibilité, mais l'hypothèse d'indépendance est souvent fausse (les dépendances partagent des réseaux, des zones, des déploiements). Utilisez ce calcul comme ordre de grandeur pour fixer des objectifs par dépendance, pas comme prédiction exacte. La **capacité** complète le tableau : un SLO tenu à charge normale peut s'effondrer au pic ; on suit la marge (headroom), le temps de saturation et les tendances pour anticiper.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1, 2 et 5, savoir lire une requête PromQL et un schéma de dépendances, comprendre la différence entre moyenne, médiane et percentile. L'atelier se fait sur papier ou dans un tableur.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Surveillance synthétique** | Requêtes automatisées depuis des points d'émission contrôlés | Détecte une panne externe avant qu'un utilisateur ne la signale |
+| **Sonde (probe)** | Un check périodique d'un endpoint ou d'un parcours | Vérifie le contenu et les phases, pas seulement un code HTTP |
+| **Blackbox exporter** | Exporter Prometheus qui sonde HTTP, TCP, ICMP, DNS et gRPC | Expose `probe_success` et la durée par phase |
+| **Phases d'une sonde** | `resolve`, `connect`, `tls`, `processing`, `transfer` | Isole réseau, TLS, application et transfert dans une latence |
+| **RUM** | Collecte de mesures depuis les navigateurs ou applications réels | Reflète l'expérience réelle, avec les biais de consentement et d'échantillonnage |
+| **Core Web Vitals** | LCP, INP, CLS et TTFB | Mesurent rendu, interaction, stabilité et premier octet |
+| **p75 / p95** | 75e / 95e percentile de la distribution | Le p75 suit la majorité ; le p95 révèle la queue dégradée |
+| **Laboratoire / terrain** | Scénario fixe sur machine de test / mesures d'utilisateurs réels | Un bon score laboratoire ne prouve pas une bonne expérience terrain |
+| **SLO de parcours** | Cible sur un parcours utilisateur de bout en bout | Relie les équipes à une expérience, pas à une somme de composants |
+| **Source de vérité** | Source désignée pour calculer le budget d'erreur | Évite deux tableaux de bord contradictoires pendant l'incident |
+| **Dépendance en série** | Étapes dont la disponibilité se multiplie | Un parcours à cinq étapes à 99,95 % tombe à 99,75 % si elles sont indépendantes |
+| **Indépendance** | Hypothèse que deux pannes n'arrivent pas ensemble | Souvent fausse : un même déploiement ou DNS touche plusieurs services |
+| **Headroom / marge** | Écart entre charge actuelle et saturation | Un SLO tenu aujourd'hui peut échouer au prochain pic |
+| **Loi de Little** | `concurrence = débit × latence` | Explique pourquoi une hausse de latence sature un pool de connexions |
+| **Budget d'erreur** | Part d'échec autorisée par le SLO | Se répartit entre dépendances et code, avec une réserve pour l'inconnu |
+
 ### 7.0.1 Ce que chaque source peut prouver, et son biais
 
 Le synthétique prouve qu'un parcours fixe, depuis des points d'émission contrôlés, est joignable et répond dans le délai attendu. Il ne voit ni la répartition réelle des utilisateurs, ni les navigateurs lents, ni les réponses servies par un cache CDN, ni les erreurs JavaScript après chargement. Le RUM prouve ce que des navigateurs réels ont vécu, mais il est biaisé par le consentement, les bloqueurs de scripts, l'échantillonnage et les appareils qui n'envoient pas leur télémétrie. Les métriques serveur couvrent tout le trafic reçu, mais ignorent ce qui se passe avant l'entrée (DNS, TLS, réseau) et après la réponse (rendu, JavaScript). Les traces expliquent le chemin interne d'une requête échantillonnée, pas le volume global. Les métriques métier (commandes confirmées, paiements réussis) sont souvent la meilleure vérité de bout en bout, à condition d'être instrumentées et comparées à une référence.
 
 Un exemple concret montre pourquoi il faut croiser les sources : trois sondes synthétiques sont vertes, le p99 backend est à 200 ms, mais le RUM mobile mesure un LCP p75 à 4,2 s à cause d'un bundle JavaScript de 1,8 Mo et d'un script tiers qui bloque le thread principal. Le backend n'a rien à corriger ; le problème est le chargement frontend et la mise en cache. Inversement, un parcours peut sembler sain sur desktop alors qu'un fournisseur de paiement échoue pour une catégorie de cartes précise : seule la métrique de succès métier ou une sonde avec un jeu de cartes représentatif le révèle. Un SLO de parcours peut donc déclarer plusieurs sources pour le diagnostic, mais il doit désigner une source de vérité pour le calcul du budget, sinon deux tableaux de bord donneront deux vérités pendant l'incident.
+
+```text
+                    ┌─────────────────────────────┐
+                    │  Expérience utilisateur     │
+                    └──────────────┬──────────────┘
+        ┌──────────────────────────┼──────────────────────────┐
+        ▼                          ▼                          ▼
+  RUM navigateur/app        Synthétique externe        Métriques serveur
+  (réel, biaisé par         (référence contrôlée,      (tout le trafic,
+   consentement,              voit DNS/TLS/CDN,          ignore avant/après)
+   bloqueurs, mobile)         ne voit pas les cas réels)         │
+        └──────────────────────────┼──────────────────────────┘
+                                   ▼
+                             Traces + logs
+                    (diagnostic d'une requête échantillonnée)
+                                   │
+                                   ▼
+                     SLO de parcours + source de vérité unique
+```
 
 ## 7.1 Surveillance synthétique : Blackbox et sondes externes
 
@@ -1153,6 +1517,8 @@ avg by (journey) (avg_over_time(probe_success{job="blackbox-http"}[5m]))
 min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time()) < 14 * 86400
 ```
 
+**Lecture pas à pas des requêtes** : la première agrège d'abord par parcours (`avg by (journey)`) puis calcule une moyenne temporelle sur 5 minutes ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La seconde soustrait l'heure courante à la date d'expiration du certificat le plus proche et compare à 14 jours ; le résultat est un booléen filtrant, pas une durée lisible. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
+
 Deux angles morts fréquents : si le `blackbox_exporter` lui-même tombe, `probe_success` disparaît au lieu de valoir 0, ce qui peut rendre une alerte silencieuse ; alertez aussi sur `up{job="blackbox-http"} == 0` et sur `absent(probe_success)`. Ensuite, une sonde peut être conforme techniquement et inutile fonctionnellement : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide, un certificat expiré mais toléré par le client, ou une sonde IPv4 qui masque une panne IPv6. Vérifiez le corps ou un en-tête attendu, testez les deux protocoles si votre trafic l'exige, et prévoyez une sonde de contrôle pour distinguer une panne de votre infrastructure d'émission d'une panne du service. Les sondes qui écrivent des données doivent utiliser des comptes de test identifiables et nettoyer derrière elles ; sinon elles faussent les métriques métier et déclenchent des alertes de fraude.
 
 ## 7.2 RUM et Core Web Vitals
@@ -1178,6 +1544,8 @@ Le diagnostic se fait par décomposition : un LCP élevé avec un TTFB faible po
 
 Le RUM est aussi un échantillon : requêtes `sendBeacon` perdues si la page se ferme mal, scripts bloqués, consentement refusé, navigateurs anciens. Comparez le nombre de sessions RUM au nombre de requêtes serveur pour estimer la couverture, et documentez le biais plutôt que de supposer que le RUM représente tout le monde. Pour relier une interaction lente à une trace backend, le navigateur doit envoyer `traceparent` et le serveur doit l'accepter (CORS, proxy, frameworks) ; dans une SPA, instrumentez aussi les navigations et les appels fetch/XHR, pas seulement le chargement initial. Enfin, expurgez les URL et attributs avant l'envoi : un identifiant de commande, un jeton ou une adresse e-mail dans une query string se retrouve sinon dans le backend RUM, souvent avec une rétention plus longue que prévu.
 
+> **En production — hedge fund** : le RUM d'un portail client ou d'une application de trading doit être traité comme une source de données potentiellement sensible. N'envoyez ni identifiant de compte, ni ordre, ni position dans les URL ou attributs ; segmentez par région et appareil ; et ne laissez pas un script tiers bloquer le thread principal au moment d'une décision de marché.
+
 ## 7.3 SLO de bout en bout, dépendances et capacité
 
 Pour définir un SLO de parcours, partez du **parcours utilisateur** et non de l'architecture :
@@ -1200,6 +1568,8 @@ Un SLO de 99,9 % sur 30 jours laisse 43,2 minutes de budget. Si le parcours trav
 Les timeouts et les retries se paient aussi en budget. Quatre appels séquentiels avec un timeout de 800 ms peuvent cumuler 3,2 secondes avant toute réponse d'erreur ; si le SLO de latence est de 3 secondes, il faut paralléliser, réduire un timeout ou abandonner une étape non critique. Deux retries sur un service disponible à 99,9 % donnent un échec en `0,001^3` seulement si les pannes sont indépendantes et si le retry est vraiment retenté sur une autre instance ; quand le backend entier est tombé, les retries multiplient la charge et aggravent l'incident. Utilisez un budget de retries, un backoff avec jitter, un disjoncteur et un test de charge pour vérifier le comportement en surcharge.
 
 La capacité se raisonne avec la loi de Little : `concurrence = débit × latence`. À 1 000 requêtes par seconde et 200 ms de latence, il faut 200 requêtes en cours ; si la base ralentit à 1 seconde, le même débit exige 1 000 requêtes concurrentes. Si le pool de connexions ou de threads est limité à 200, les files s'allongent, la latence augmente et le système s'effondre même si le CPU n'est pas à 100 %. Mesurez la capacité au p99 du SLO, pas au débit maximal d'un test vide, et gardez une marge de 30 à 50 % au-dessus du pic. Une capacité de 1 500 rps pour un pic de 1 000 rps offre un facteur 1,5 ; avec une croissance de 10 % par mois, la saturation est à `ln(1,5) / ln(1,10) ≈ 4,3` mois. Si le provisionnement prend six semaines, le travail doit commencer avant que la marge soit nulle, et un lancement à 3× le trafic courant exige un test à 3× ou un plan de dégradation.
+
+> **Erreur de débutant** : additionner les disponibilités comme si les dépendances étaient indépendantes, ou calculer un SLO de parcours à partir d'une source technique qui ne voit pas l'expérience utilisateur. Vérifiez l'hypothèse d'indépendance, mesurez les pannes corrélées et désignez une source de vérité.
 
 ## 7.4 Atelier — Parcours utilisateur et SLO de bout en bout
 
@@ -1249,6 +1619,28 @@ La **cardinalité** est le nombre de combinaisons de labels distinctes. Elle exp
 
 Le tuning est un compromis entre **fraîcheur**, **précision**, **rétention** et **coût**. Un scrape de 15 s n'est pas nécessaire pour toutes les métriques ; une rétention de 12 mois à la seconde n'est pas nécessaire pour des dashboards de capacité ; un échantillonnage de traces à 100 % n'est pas nécessaire pour des requêtes normales. Fixez des objectifs par type de signal et mesurez l'impact de chaque changement. Toute modification de configuration doit être testée, déployée progressivement et réversible.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 2 à 6, savoir lire une requête PromQL, un YAML Prometheus/OTel et un script Python, comprendre ce qu'est une série temporelle et un label. Le TP modélise la cardinalité sans données réelles.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Série active** | Combinaison de métrique et de labels ayant reçu un échantillon récemment | Unité de base de la mémoire du head et du nombre de séries facturées |
+| **Cardinalité** | Nombre de combinaisons de labels distinctes | Explose avec un identifiant unique par requête, utilisateur ou pod |
+| **Head block** | Partie récente et mutable du TSDB en mémoire | Consomme environ 3 à 4 Ko par série active avant buffers |
+| **WAL** | Journal d'écriture anticipée des échantillons récents | Rejoué au redémarrage ; un disque lent rallonge la reprise |
+| **Bloc / compaction** | Bloc immuable de 2 h puis fusion des blocs | Détermine l'espace disque, l'IOPS et la latence des requêtes |
+| **Intervalle de scrape** | Fréquence à laquelle Prometheus lit une cible | Diviser la fréquence par 4 divise les échantillons, pas la mémoire du head |
+| **Relabeling** | Filtrage/réécriture avant ou après le scrape | `metric_relabel_configs` agit après le coût réseau et parsing |
+| **Recording rule** | Requête pré-calculée et enregistrée comme série | Accélère dashboards et alertes, au prix de séries supplémentaires |
+| **File remote write** | Tampon local des échantillons à envoyer | Une file géante retarde la détection de perte et consomme la RAM |
+| **`memory_limiter` / `batch`** | Limite mémoire et regroupement avant export OTel | À placer dans le bon ordre, avec marge sous la limite du conteneur |
+| **Échantillonnage en queue** | Décision après avoir vu la trace complète | Doit être sur une passerelle qui voit toute la trace |
+| **Downsampling** | Agrégats moins fins pour l'historique long | Perd le détail ancien mais réduit stockage et coût |
+| **`sample_limit`** | Plafond d'échantillons par scrape | Protège contre un exportateur qui explose la cardinalité |
+| **Coût d'une requête** | Séries balayées × points dans la plage | Une plage de 30 jours multiplie le travail par des milliers |
+| **Rétention** | Durée de conservation des données | À distinguer de l'ingestion et de la résolution |
+
 ### 8.0.1 Le coût d'une série, d'un échantillon et d'une requête
 
 Trois grandeurs suffisent à prévoir le coût d'une plateforme de métriques : le nombre de **séries actives** `S`, l'**intervalle de scrape** `Δ` et la **rétention** `R`. Le débit d'échantillons vaut `S / Δ`, le disque approximatif `S × (86 400 / Δ) × 1,7 octet × R`, et la mémoire du head block environ `S × 3 à 4 Ko`. Avec 500 000 séries scrapées toutes les 15 secondes, on ingère `500 000 / 15 ≈ 33 333` échantillons par seconde, soit 2,88 milliards par jour ; à 1,7 octet compressé, cela fait environ 4,9 Go par jour et 147 Go sur 30 jours, avec un head de l'ordre de 1,75 Go. Passer à un scrape de 60 secondes divise le disque et le CPU par quatre (1,22 Go par jour, 37 Go sur 30 jours), mais ne réduit pas le nombre de séries actives ni la mémoire du head. Réduire la cardinalité agit sur les trois à la fois ; allonger l'intervalle n'agit que sur les échantillons.
@@ -1277,6 +1669,19 @@ Une hausse régulière de `prometheus_tsdb_head_series` sans hausse proportionne
 Pour une lenteur de requête, distinguez le coût du moteur (`prometheus_engine_query_duration_seconds`), le nombre de requêtes concurrentes, la charge des règles (`prometheus_rule_evaluation_duration_seconds`) et la contention d'écriture ou de compaction (`prometheus_tsdb_compaction_duration_seconds`, latence du WAL sur disque). Un disque lent ne fait pas seulement ralentir les requêtes : au redémarrage, le rejeu du WAL peut prendre minutes, et pendant une panne de remote write, le WAL s'accumule même si la rétention supprime les vieux blocs. Surveillez l'espace disque et la profondeur de file autant que le CPU.
 
 Côté collecteur OTel, `otelcol_processor_refused_*` et les refus du `memory_limiter` indiquent une protection qui fonctionne mais qui perd du signal ; `otelcol_exporter_queue_size` et `otelcol_exporter_send_failed_*` indiquent que l'aval ne suit pas. Un conteneur collecteur limité en mémoire peut être tué par l'OOM avant que le `memory_limiter` n'agisse si ses seuils sont mal alignés sur la limite du conteneur. Un collecteur qui redémarre vide les files en mémoire : préférez une file persistante ou acceptez explicitement la perte, et corrigez d'abord la cause. Le bon ordre de diagnostic est toujours : symptôme, cible, collecteur, stockage et I/O, requête ; ajouter du CPU en premier masque souvent le problème sans le résoudre.
+
+```text
+Symptôme (lenteur, OOM, coût, perte de données)
+   │
+   ├─ head_series monte sans trafic ──► label identifiant / pod recréé / URL brute
+   ├─ une seule cible scrape beaucoup ──► exportateur bavard, sample_limit, filtre source
+   ├─ requête lente ──► plage, regex, cardinalité, règles concurrentes, disque WAL
+   ├─ remote write en retard ──► backend, file, débit, retries ; ne pas agrandir sans borne
+   └─ collecteur OTel saturé ──► memory_limiter, file, CPU, fichiers persistants
+                                   │
+                                   ▼
+                     corriger la source avant d'ajouter du CPU/RAM
+```
 
 ## 8.2 Réduire la cardinalité et le volume
 
@@ -1309,6 +1714,8 @@ La différence entre filtrer à la source et filtrer avec `metric_relabel_config
 La suppression d'un label peut casser une jointure sans produire d'erreur visible. Par exemple, une règle qui fait `rate(http_requests_total[5m]) * on(instance) group_left(team) service_info` renvoie un résultat vide si `instance` a été supprimé, et une alerte `sum(rate(...)) == 0` ne se déclenche pas si la série a disparu : elle ne voit pas un zéro, elle ne voit rien. Les dashboards affichent « No data » au lieu d'une erreur, ce qui peut passer pour une absence de trafic. Ajoutez des alertes sur `absent()` pour les signaux critiques, testez les règles avec `promtool test rules`, et vérifiez les dashboard et alertes qui référencent le label avant de le retirer. Rappelez-vous aussi que les anciennes séries restent en mémoire et sur disque jusqu'à leur expiration ou la rétention : une suppression à l'ingestion soulage immédiatement les nouveaux échantillons, mais met des heures ou des jours à libérer la mémoire et le disque.
 
 Le calcul de cardinalité se fait par produit, pas par intuition. Une métrique avec 3 services, 2 méthodes, 3 codes et 2 000 valeurs de `user_id` produit `3 × 2 × 3 × 2 000 = 36 000` séries ; à 3,5 Ko par série active, cela représente environ 126 Mo pour une seule métrique. Avec un million de valeurs de `user_id`, on atteint `3 × 2 × 3 × 1 000 000 = 18 millions` de séries théoriques, soit environ 63 Go de head avant même les buckets et les autres métriques : le processus meurt bien avant d'avoir tout stocké. Pour les histogrammes, un histogramme à `N` bornes expose `N + 1` séries de bucket (le `+Inf` inclus) plus `_sum` et `_count`, soit `N + 3` séries par combinaison de labels ; passer de 14 à 7 bornes fait passer 17 séries à 10, soit environ 41 % de séries en moins. Attention toutefois : modifier les bornes change les quantiles calculés et peut créer une transition visible sur les périodes qui chevauchent l'ancien et le nouveau découpage. Choisissez les bornes autour des seuils du SLO, gardez le bucket `+Inf`, et ne retirez jamais un label sans avoir vérifié ses consommateurs dans les règles, les jointures et les dashboards.
+
+> **En production — hedge fund** : une explosion de cardinalité pendant l'ouverture des marchés peut saturer le TSDB au moment où les dashboards de risque sont consultés. Plafonnez les séries par équipe et par métrique, testez les nouveaux labels en préproduction avec un volume réaliste, et gardez une alerte sur `head_series` et sur la profondeur de file remote write. Ne supprimez jamais un label de jointure sans avoir testé les règles et alertes qui l'utilisent.
 
 ## 8.3 Tuner Prometheus, le stockage et les collecteurs
 
@@ -1448,6 +1855,8 @@ print(f"series_apres_suppression_user_id={new_total}")
 print(f"reduction={(1 - new_total / total) * 100:.1f}%")
 ```
 
+**Lecture pas à pas du script** : chaque métrique est décrite par les valeurs possibles de ses labels ; `series_count` multiplie les cardinalités, car chaque combinaison crée une série ; `total` additionne les trois métriques et `rows` identifie le label dominant. `fixed` copie la définition de `http_requests_total` puis retire `user_id` : la comparaison montre le poids d'un seul label à forte cardinalité. Le script suppose que les labels sont indépendants et ne modèle pas les buckets d'histogramme ni les séries désactivées ; remplacez les listes par vos valeurs réelles ou par les résultats de `count by (__name__)`.
+
 **Travail demandé** :
 
 1. Identifiez la métrique dominante et le label responsable. Que se passe-t-il si `user_id` a 1 million de valeurs ?
@@ -1457,6 +1866,8 @@ print(f"reduction={(1 - new_total / total) * 100:.1f}%")
 5. Rédigez un plan de migration en trois étapes avec rollback et métriques de succès.
 
 **Résultat attendu** (modèle ci-dessus) : `series_totales=37684` ; `http_requests_total` domine avec 36 000 séries à cause de `user_id` (2 000 × 3 × 2 × 3), devant `container_cpu_usage_seconds_total` (1 600 séries) et `http_request_duration_seconds_bucket` (84 séries) ; après suppression de `user_id`, `series_apres_suppression_user_id=1702` et `reduction=95.5%`. Remplacez ces valeurs par vos données réelles : l'ordre de grandeur et la méthode priment.
+
+> **Erreur de débutant** : supprimer un label ou une métrique sans vérifier ses consommateurs, puis interpréter un « No data » comme une absence de trafic. Ajoutez des alertes `absent()`, testez les règles avec `promtool`, et comparez les indicateurs avant/après sur une période de référence.
 
 ### Dépannage
 
@@ -1495,11 +1906,45 @@ La **gouvernance** répond à : qui possède chaque signal, quelle est sa classi
 
 Le **FinOps de l'observabilité** applique les principes FinOps : visibilité, allocation, optimisation, prévision. On mesure le coût par service, par équipe, par tenant et par type de signal ; on compare ce coût à la valeur (MTTR réduit, incidents évités, conformité) ; on optimise par la conception (cardinalité, rétention, échantillonnage, tiering) ; on prévoit les pics et les lancements. Le fournisseur, le contrat et les remises font partie du levier, mais l'architecture détermine l'essentiel.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 3, 4 et 8, notions d'authentification, d'autorisation, de TLS et de chiffrement, savoir lire un script Python simple. Le vocabulaire juridique est présenté comme un repère d'ingénierie, pas comme un avis légal.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Actif d'observabilité** | Données, secrets, règles, silences, identités et topologie | La plateforme lit et écrit dans le système : c'est une cible critique |
+| **Authentification / autorisation** | Prouver l'identité / décider ce qu'elle peut faire | Un collecteur compromis peut injecter des métriques ou lire des logs |
+| **RBAC** | Rôles et permissions par équipe, environnement et type de donnée | Sépare lecture, écriture de règles, administration et logs sensibles |
+| **mTLS** | TLS mutuel entre collecteurs et backend | Protège la chaîne de collecte et limite l'usurpation de service |
+| **Multi-tenant** | Isolation logique ou physique entre équipes ou clients | Une requête mal filtrée peut lire les données d'un autre tenant |
+| **`X-Scope-OrgID`** | En-tête de tenant utilisé par Loki/Mimir et similaires | Doit être imposé par un proxy authentifié, jamais par le client |
+| **Redaction / DLP** | Suppression ou masquage des secrets et données personnelles | À appliquer dans le SDK, le collecteur et le backend |
+| **Donnée personnelle / PII** | Information relative à une personne identifiable | Les logs, traces et profils sont souvent des copies non maîtrisées |
+| **Catalogue de signaux** | Inventaire des signaux avec propriétaire, classification, rétention et consommateurs | Permet de supprimer sans casser et de répondre en audit |
+| **Rétention / gel légal** | Durée de conservation / obligation de conserver certaines preuves | La rétention est un arbitrage entre coût, conformité et investigation |
+| **Journal d'audit** | Trace durable de qui a fait quoi, quand et sur quelle ressource | Doit être séparé, protégé et testé, pas noyé dans les logs applicatifs |
+| **Showback / chargeback** | Informer ou refacturer les coûts par équipe | Crée l'incitation à réduire le gaspillage sans cacher la télémétrie |
+| **Coût unitaire** | Coût par transaction, requête, utilisateur ou service | Relie la facture à la valeur et détecte les dérives de cardinalité |
+| **Budget / quota** | Plafond financier ou limite d'ingestion par équipe ou tenant | Protège d'un voisin bruyant et d'un jeton compromis |
+| **SBOM / CVE** | Inventaire des composants / vulnérabilités connues | Collecteurs, exporters, Grafana et plugins ont leurs propres failles |
+
 ### 9.0.1 Menaces, actifs et chaîne de confiance
 
 Une plateforme d'observabilité cumule deux pouvoirs : elle **lit** une grande partie du système (logs applicatifs, traces, topologie, identités, parfois secrets) et elle **écrit** dans le système de décision (métriques, règles, routage, silences). Un attaquant qui obtient un jeton de collecteur peut injecter des métriques falsifiées, faire exploser la cardinalité pour saturer la plateforme, ou ajouter des logs contenant des données sensibles ; un attaquant qui atteint Grafana ou Loki peut lire les données de plusieurs équipes, voire exfiltrer les identifiants de sources de données. Un attaquant qui obtient Alertmanager peut créer un silence pour masquer une attaque, et un accès en écriture aux règles peut supprimer l'alerte qui l'aurait détectée. La plateforme doit donc être dans le modèle de menaces et dans le plan de réponse à incident, pas considérée comme un simple outillage interne.
 
 Les actifs à protéger sont les données brutes (messages de logs, attributs de traces, profils), les secrets et jetons, les configurations de règles et de routage, les silences, les identifiants et rôles, les journaux d'audit et la topologie. Les menaces combinent des acteurs externes (interface ou API exposée, CVE d'un composant, SSRF via une fonction de récupération d'URL), des acteurs internes (accès trop large, comptes partagés, exports non contrôlés), des charges compromises (application avec jeton de push), la chaîne d'approvisionnement (plugins de dashboard, collecteurs, exportateurs) et des erreurs ordinaires (log de debug avec un jeton, attribut `Authorization` dans une trace, bucket de stockage public). La chaîne de confiance va du SDK dans l'application au stockage et aux utilisateurs ; chaque maillon doit authentifier, limiter et journaliser, sinon le maillon le plus faible définit le risque global.
+
+```text
+Application / SDK ──► Agent / collecteur ──► Passerelle ──► Stockage ──► Requêtes / alertes
+      │                     │                    │              │              │
+  redaction             mTLS, jeton          mTLS, quotas   chiffrement     RBAC, OIDC
+  pas de secret         limites, file       tenant validé   rétention       audit des accès
+      │                     │                    │              │              │
+      └─────────────────────┴────────────────────┴──────────────┴──────────────┘
+                  un seul maillon sans contrôle suffit à exposer tout le pipeline
+```
+
+Les flux humains (Grafana, API, Alertmanager) et les flux machines (collecteurs, remote write, requête fédérée) doivent avoir des identités distinctes et des permissions minimales.
 
 ## 9.1 Sécuriser le pipeline
 
@@ -1518,6 +1963,8 @@ La redaction par expression régulière sur un message brut donne un faux sentim
 L'isolation multi-tenant se joue sur les en-têtes et les requêtes. Dans Loki ou Mimir, l'en-tête de tenant (`X-Scope-OrgID` ou équivalent) doit être imposé par un proxy authentifié et jamais accepté tel quel depuis le client, sinon un utilisateur choisit le tenant qu'il veut lire. Prometheus mono-instance n'offre pas de multi-tenant natif : des équipes qui partagent la même instance peuvent lire toutes les séries, et les règles d'alerte d'une équipe peuvent viser les séries d'une autre. Séparez les instances, utilisez un backend multi-tenant avec authentification par tenant, ou isolez au moins les environnements. Les limites par tenant ne sont pas seulement une question de coût : elles protègent les voisins d'une explosion de cardinalité et bornent l'impact d'un jeton compromis. Testez l'isolation avec deux comptes de deux équipes : une requête de l'un ne doit pas voir les données de l'autre, même en connaissant l'URL ou un nom de service.
 
 Une fuite de jeton de collecteur se traite comme un incident de sécurité : révoquer et faire tourner le jeton, identifier la fenêtre d'exposition, chercher les anomalies d'ingestion (nouvelles métriques, labels inattendus, pic de séries, volume de logs anormal), vérifier les accès et les exports, puis conserver les preuves. Ne stockez pas ces jetons dans un ConfigMap ou un fichier YAML versionné, même avec une variable d'environnement en apparence ; utilisez un gestionnaire de secrets, des identités de charge de travail et des rotations courtes. Pour les humains, évitez les comptes d'administration partagés : le MFA, le SSO et les rôles distincts (lecture, écriture de règles, administration, exploration de logs sensibles) permettent de savoir qui a fait quoi. Restreignez aussi l'interface Grafana (accès anonyme, mode développement, plugins non maîtrisés) et le réseau des collecteurs : une route ouverte vers le endpoint de métadonnées cloud suffit à transformer un outil d'observabilité en rebond.
+
+> **En production — hedge fund** : les logs de trading, les identifiants de contrepartie et les traces de décision peuvent révéler des positions ou des stratégies. Classez ces signaux comme restreints, masquez-les à la source, isolez les environnements de production et de recherche, et testez la révocation d'un jeton de collecteur comme un incident de sécurité. Un accès en lecture au mauvais tableau de bord peut être une fuite de données réglementée.
 
 ## 9.2 Gouvernance, conformité et cycle de vie
 
@@ -1575,9 +2022,13 @@ for _ in range(6):
 print(f"logs_mois_6={logs_gb:.0f} GB")
 ```
 
+**Lecture pas à pas du script** : `budgets` ventile la facture mensuelle par poste ; `total` et `transactions` donnent le coût unitaire par transaction ; la boucle affiche la part de chaque poste ; `logs_gb` compose une croissance de 15 % par mois sur six mois. Le script ne modélise ni paliers de remise ni changement de rétention : c'est une base de discussion, pas une prévision. Remplacez les montants par votre facture et vérifiez que l'ingestion, le stockage et les requêtes sont bien séparés.
+
 Pour allouer, utilisez des labels stables (`team`, `service`, `env`) et une règle de répartition documentée pour les coûts partagés (par exemple, la plateforme centrale répartie au prorata de l'ingestion ou des séries actives). Le **showback** informe les équipes sans les punir ; le **chargeback** impute réellement le coût et peut créer une incitation perverse à couper la télémétrie utile ou à cacher des données dans un autre compte. Quel que soit le mode, mesurez la part non attribuée : au-delà de 5 ou 10 %, les décisions d'optimisation deviennent difficiles. Rendez visible, pour chaque équipe, son top 5 des métriques par séries, des services par Go de logs et des traces par volume, avec le propriétaire et la dernière utilisation.
 
 Attention aux leviers qui ne réduisent pas ce qu'on croit. Diminuer la rétention de 30 à 7 jours ne réduit pas la facture d'ingestion, seulement la part de stockage des logs concernés ; déplacer vers le stockage froid réduit le stockage mais rallonge les requêtes d'incident. Réduire uniformément l'échantillonnage des traces économise le volume mais peut supprimer précisément les traces d'erreur : préférez un échantillonnage en queue qui conserve les erreurs et les requêtes lentes. Un double agent de collecte, un dashboard qui interroge 30 jours toutes les 10 secondes ou des index de logs non consultés coûtent sans créer de valeur ; inversement, supprimer les journaux d'audit ou les traces d'incident pour tenir un budget transfère le coût vers le risque et la conformité. Fixez des budgets prévisionnels avec alertes à 50, 80 et 100 %, des quotas pour les environnements de test, un processus d'approbation pour les nouveaux signaux à forte cardinalité, et une revue mensuelle qui vérifie à la fois la facture et les indicateurs de fiabilité (MTTR, couverture des alertes, incidents liés à un manque de visibilité).
+
+> **Erreur de débutant** : couper la rétention ou l'échantillonnage uniformément pour tenir un budget, sans vérifier ce qui disparaît. Réduisez d'abord les signaux jamais consultés et la cardinalité inutile ; puis échantillonnez les succès, jamais les erreurs, et mesurez l'effet sur le MTTR et la conformité.
 
 ## 9.4 Atelier — Sécuriser un pipeline et maîtriser les coûts
 
@@ -1625,6 +2076,28 @@ La **maturité** n'est pas un concours de tools : elle se mesure à la capacité
 
 La fiabilité est un **système socio-technique** : elle dépend du code, de l'infrastructure, des processus, des incentives et des rôles. Un budget d'erreur ignoré par le produit, une astreinte sans relève, un postmortem sans suivi, un runbook qui n'a jamais été testé : ce sont des problèmes de système, pas de personnes. Les pratiques de ce module visent à rendre ces défaillances visibles et corrigeables.
 
+### Prérequis et vocabulaire
+
+**Prérequis** : modules 1 à 9, notions de SLO, de budget d'erreur et de postmortem, savoir lire un tableau d'indicateurs. L'atelier est un exercice de rédaction et de priorisation, sans code.
+
+| Terme | Définition simple | Pourquoi il compte en exploitation |
+|---|---|---|
+| **Incident** | Situation où le service ne remplit plus son SLO ou qu'un risque significatif apparaît | Se déclare selon l'impact, pas selon le nombre d'alertes |
+| **Sévérité (SEV1–SEV4)** | Échelle d'impact et d'urgence | Déclenche les rôles, la communication et le postmortem requis |
+| **MTTD / MTTA / MTTR** | Temps de détection / de prise en charge / de rétablissement | Mesures séparées pour savoir où le processus perd du temps |
+| **Commandant d'incident** | Coordonne, décide, protège l'équipe ; ne débogue pas forcément | Évite le tunnel et les décisions contradictoires |
+| **Scribe / communication** | Note chronologie et décisions / informe les parties prenantes | Garde une trace fiable et évite les promesses intenables |
+| **Postmortem sans blâme** | Analyse système des causes contributives et actions | Sans blâme ne signifie pas sans responsabilité de corriger |
+| **Cause contributive** | Condition système qui a rendu l'incident possible ou plus grave | Remplacer « X a oublié » par le garde-fou qui manquait |
+| **Action corrective** | Changement avec propriétaire, échéance et test de vérification | Une action sans suivi est la première cause de récidive |
+| **Game day** | Exercice de réponse à incident dans un cadre contrôlé | Révèle runbooks obsolètes, alertes manquantes et dépendances cachées |
+| **Chaos engineering** | Perturbation contrôlée pour tester une hypothèse de résilience | Exige périmètre, garde-fous, bouton d'arrêt et indicateurs |
+| **Canari** | Déploiement progressif sur une petite part du trafic | Doit avoir un volume minimal et une comparaison contemporaine |
+| **Capacité / headroom** | Marge avant saturation et délai de provisionnement | Un système sain à charge nominale peut échouer à 3× |
+| **Toil** | Travail manuel, répétitif, automatisable, sans valeur durable | Se mesure en heures et se réduit par automatisation bornée |
+| **Maturité** | Capacité à détecter, rétablir, apprendre et réduire le toil | Sert à choisir le prochain maillon faible, pas à classer les équipes |
+| **Récidive** | Retour d'un incident de même cause | Meilleur indicateur de l'efficacité réelle des actions |
+
 ### 10.0.1 Boucles de décision, incentives et limites des indicateurs
 
 Le SRE fonctionne par boucles : définir un SLO, mesurer, alerter, agir, apprendre d'un incident, modifier le système, puis vérifier que le changement a amélioré la fiabilité. Une équipe qui installe Prometheus mais ne relie jamais une alerte à une action, un budget à une décision de livraison ou un postmortem à une correction reste dans le monitoring descriptif. Le budget d'erreur n'a de valeur que si la politique est connue et appliquée par le produit et la direction : sans engagement, il devient un chiffre que l'on affiche jusqu'à ce qu'une échéance commerciale le contourne. Écrivez la politique avant d'en avoir besoin, avec les exceptions (sécurité, obligation légale, correction critique) et la façon de les documenter.
@@ -1640,6 +2113,25 @@ Les rôles pendant un incident : **commandant d'incident** (coordonne, décide, 
 Le **postmortem sans blâme** décrit les faits, les causes contributives, les mécanismes de détection et de réponse, les ce-qui-a-bien-marché et les actions. Formulez les causes au niveau système : « l'alerte de latence n'a pas été configurée pour le nouveau service » plutôt que « X a oublié ». Chaque action a un propriétaire, une échéance et un critère de vérification ; les actions sans suivi sont la principale cause de répétition des incidents. Mesurez le temps entre l'incident et la clôture des actions, pas seulement le nombre de postmortems.
 
 L'**astreinte** doit être soutenable : rotation, relève, escalade, accès, documentation, compensation ou reconnaissance, et limite du nombre de pages. Une astreinte qui épuise les équipes produit des erreurs, des départs et une culture de silence. Le droit de dire « l'alerte est mauvaise » doit être explicite : toute alerte non actionnable doit être corrigée ou supprimée lors de la revue d'astreinte.
+
+```text
+Détection (MTTD) ──► Prise en charge (MTTA) ──► Rétablissement (MTTR)
+      │                      │                         │
+ alerte / client        rôles activés             rollback / bascule
+      │                      │                         │
+      └──────────────────────┴─────────────────────────┘
+                             │
+                             ▼
+              Postmortem : chronologie + causes contributives
+                             │
+                             ▼
+              Actions datées, propriétaires, preuves de clôture
+                             │
+                             ▼
+              Vérification en game day / test de non-régression
+```
+
+`MTTR` total = `MTTD + MTTA + temps de rétablissement` ; optimiser un seul terme sans mesurer les autres déplace souvent le problème. Un incident peut être clos techniquement avant la fin de la communication et du suivi des actions.
 
 ### 10.1.1 Chronologie, sévérité et qualité du postmortem
 
@@ -1666,6 +2158,8 @@ La planification de capacité se mène par goulot et pas par moyenne. À 1 000 r
 Un exercice de chaos se définit comme une expérience falsifiable : hypothèse (« si une zone tombe, le parcours paiement reste au-dessus de 99,5 % avec un p99 inférieur à 2 secondes »), périmètre (5 % du trafic, une zone, un fournisseur), indicateurs de l'état stationnaire, durée, conditions d'arrêt et retour arrière. Les garde-fous sont concrets : budget d'erreur disponible, absence de pic commercial, astreinte prévenue, bouton d'arrêt manuel testé, limite de dégâts (par exemple un seul service ou une seule zone), et surveillance du SLO du parcours. Commencez en préproduction ou sur un canari à faible trafic, puis augmentez. Un chaos mal borné peut provoquer une panne réelle : tuer des pods en boucle déclenche des retries en cascade, couper le DNS affecte le plan de contrôle, ou tester pendant une migration sature les connexions. Le chaos ne remplace pas la conception de la redondance ; il vérifie que les hypothèses de bascule et les procédures tiennent sous stress.
 
 Le canari a lui aussi une taille d'échantillon. À 100 requêtes par seconde dont 5 % envoyées au canari, soit 5 rps pendant 15 minutes, on obtient `5 × 900 = 4 500` requêtes. Avec un taux d'erreur de base de 0,1 %, on attend 4,5 erreurs ; une régression à 1 % en produit 45, détectable ; une régression à 0,2 % en produit 9, difficile à distinguer de la variance. Pour détecter une fausse route subtile, allongez la durée, augmentez la part de trafic, ou testez par paliers avec des critères de burn rate plutôt qu'un simple seuil sur un compteur. Attention à comparer le canari à une base contemporaine (même heure, même mélange de clients) et non au trafic d'hier : une panne générale ou une charge saisonnière trompe la comparaison. Un rollback automatique sur un seuil de burn rate et un nombre minimal de requêtes protège la majorité des utilisateurs ; une durée de canari qui expose 5 % du trafic à une régression coûteuse doit être un choix explicite, arbitré avec le budget d'erreur.
+
+> **En production — hedge fund** : les fenêtres de marché imposent des contraintes plus strictes que la moyenne : change freeze pendant l'ouverture, capacité testée pour les pics de volatilité, bascule vers un mode dégradé qui préserve l'exécution et le risque avant le confort. Un incident de place ou un fournisseur de données indisponible doit avoir un runbook testé, un propriétaire de la décision et un critère explicite d'arrêt des stratégies concernées.
 
 ## 10.3 Maturité, toil et feuille de route
 
@@ -1707,6 +2201,8 @@ Une feuille de route de six mois se construit à partir des preuves, pas des env
 6. Comment intégrez-vous le budget d'erreur dans la décision de déployer la semaine suivante ? Quel processus et quel arbitrage proposez-vous ?
 
 **Livrable** : postmortem, plan d'action et feuille de route sur une page chacun. **Critères de réussite** : les actions sont spécifiques, attribuées et vérifiables ; les causes ne se limitent pas à « erreur humaine » ; la feuille de route est réaliste et priorisée par impact.
+
+> **Erreur de débutant** : transformer le modèle de maturité en score à maximiser, ou automatiser une tâche avant de mesurer son volume et son risque. Un niveau supérieur qui supprime des alertes utiles, qui ignore les actions de postmortem ou qui augmente le toil de maintenance n'est pas une amélioration.
 
 ## 10.5 Quiz
 

@@ -325,8 +325,23 @@ body.drawer-open{overflow:hidden}
   <div class="drawer-body" id="drawerToc"><ol class="toc-list">
 <li><a href="modules/avant-propos.html">Avant-propos — mode d&#x27;emploi</a>
 <ul class="toc-sub">
+<li><a href="modules/avant-propos.html#mode-demploi">Mode d&#x27;emploi</a></li>
 <li><a href="modules/avant-propos.html#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="modules/avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html">Préliminaires — Les bases indispensables de la mémoire Linux</a>
+<ul class="toc-sub">
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p1-ce-que-lon-compte-bits-octets-kio-mio-et-gio">P.1 Ce que l&#x27;on compte : bits, octets, Kio, Mio et Gio</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p2-adresse-virtuelle-adresse-physique-et-bus-memoire">P.2 Adresse virtuelle, adresse physique et bus mémoire</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p3-page-cadre-de-page-et-vma">P.3 Page, cadre de page et VMA</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p4-tables-de-pages-et-hierarchie-pgdpudpmdpte">P.4 Tables de pages et hiérarchie PGD/PUD/PMD/PTE</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p5-page-fault-mineur-majeur-et-copy-on-write">P.5 Page fault : mineur, majeur et copy-on-write</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p6-types-de-pages-anonyme-fichier-shmem-noyau-et-slab">P.6 Types de pages : anonyme, fichier, shmem, noyau et slab</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p7-processus-threads-espace-dadressage-et-frontiere-noyauutilisateur">P.7 Processus, threads, espace d&#x27;adressage et frontière noyau/utilisateur</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p8-swap-reclaim-overcommit-et-pression">P.8 Swap, reclaim, overcommit et pression</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p9-comptabilite-rss-pss-uss-et-la-somme-des-parties">P.9 Comptabilité : RSS, PSS, USS et la somme des parties</a></li>
+<li><a href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html#p10-cgroup-v2-et-lire-les-outils-de-base">P.10 cgroup v2 et lire les outils de base</a></li>
 </ul>
 </li>
 <li><a href="modules/module-01.html">Module 1 — Modèle mémoire Linux et comptabilité</a>
@@ -461,7 +476,7 @@ body.drawer-open{overflow:hidden}
       <span class="eyebrow">Systèmes &amp; isolation &middot; Niveau senior</span>
       <h1 class="cover-title">Mémoire Linux<br><span>&amp; cgroups</span></h1>
       <p class="cover-sub">Du fault à l'OOM : modèle mémoire, page cache, allocateurs, cgroups v2, pression et reclaim, Kubernetes, dimensionnement et isolation multi-tenant.</p>
-      <div class="cover-chips"><span class="chip">Avant-propos + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span></div>
+      <div class="cover-chips"><span class="chip">Avant-propos + bases + 8 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final</span><span class="chip">Édition décembre 2026</span></div>
     </div>
     <div class="cover-bottom">
       <div><strong>Public</strong>SRE, platform engineers, DevOps, administrateurs Linux, ingénieurs Kubernetes</div>
@@ -473,7 +488,8 @@ body.drawer-open{overflow:hidden}
     <p class="small" style="margin-top:20px">Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
     <h2>Avant-propos et modules</h2>
 <div class="chapter-grid">
-<a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">2 sections</span></a>
+<a class="chapter-card" href="modules/avant-propos.html"><span class="card-kicker">Avant-propos</span><strong>Mode d&#x27;emploi</strong><span class="card-meta">3 sections</span></a>
+<a class="chapter-card" href="modules/pr-liminaires-les-bases-indispensables-de-la-m-moire-linux.html"><span class="card-kicker">Préliminaires</span><strong>Les bases indispensables de la mémoire Linux</strong><span class="card-meta">10 sections</span></a>
 <a class="chapter-card" href="modules/module-01.html"><span class="card-kicker">Module 1</span><strong>Modèle mémoire Linux et comptabilité</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-02.html"><span class="card-kicker">Module 2</span><strong>Page cache, mmap, writeback et swap</strong><span class="card-meta">6 sections</span></a>
 <a class="chapter-card" href="modules/module-03.html"><span class="card-kicker">Module 3</span><strong>Allocateurs, fragmentation et grandes pages</strong><span class="card-meta">6 sections</span></a>
