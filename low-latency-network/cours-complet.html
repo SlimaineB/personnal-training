@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <meta name="description" content="Cours avancé de réseau à faible latence : budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
-<title>Low-Latency Networking &amp;amp; Kernel Bypass en pratique — Édition 2026</title>
+<title>Low-Latency Networking &amp; Kernel Bypass en pratique — Édition 2026</title>
 <style>
 :root{
   --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
@@ -432,6 +432,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#101-structure-du-projet-final">10.1 Structure du projet final</a></li>
 <li><a href="#102-atelier-valider-un-dossier-et-un-runbook">10.2 Atelier — Valider un dossier et un runbook</a></li>
 <li><a href="#103-quiz">10.3 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#a-retenir-low-latency-networking-kernel-bypass">À retenir — Low-Latency Networking &amp; Kernel Bypass</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-low-latency-networking-kernel-bypass">Examen final — Low-Latency Networking &amp; Kernel Bypass</a>
@@ -5315,6 +5327,217 @@ budget_journalier_autorise=50,000 consomme_par_incident_pct=160.0
 <p><strong>À retenir</strong>
 Un système faible latence est <strong>conçu, mesuré, exploité et réversible</strong>. Le dossier de conception, le runbook, les preuves d'acceptation et le rollback font partie du livrable, pas de la décoration.</p>
 </blockquote>
+<h1 id="a-retenir-low-latency-networking-kernel-bypass">À retenir — Low-Latency Networking &amp; Kernel Bypass</h1>
+<p>Cette fiche rassemble les mécanismes et réflexes du chemin réseau d'un système de trading colocalisé. Elle sert à préparer un entretien, une revue d'architecture ou un diagnostic, sans remplacer les TP : les réglages décrits s'appliquent en laboratoire puis sous charge contrôlée. Gardez-la avant de toucher à une NIC, un <code>sysctl</code> ou un bypass.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<h3 id="1-latence-de-bout-en-bout">1. Latence de bout en bout</h3>
+<p>La latence de bout en bout est le temps total entre l'émission et la réception, et elle se décompose en étages : réseau, NIC (Network Interface Card, carte réseau), PCIe, noyau ou bypass, application et sortie. On la résume par des percentiles (p99 = délai respecté par 99 % des messages) et un budget par étage. C'est mesurer un colis de l'expéditeur au destinataire, pas seulement son passage au centre de tri. Pourquoi ça compte : en hedge fund, optimiser un maillon local sans regarder le p99 global déplace le goulot sans améliorer l'exécution.</p>
+<h3 id="2-debit-latence-et-files">2. Débit, latence et files</h3>
+<p>Le débit (en Gbit/s ou en pps, paquets par seconde) dit combien de données passent, pas en combien de temps elles arrivent. Quand une file grossit, l'attente et le jitter (variation du délai) augmentent avant que le débit ne s'effondre, comme une autoroute qui absorbe beaucoup de voitures tout en collant chaque automobiliste. Pourquoi ça compte : un lien chargé peut tenir le débit avec une queue catastrophique ; on surveille files, drops (paquets écartés) et queue de distribution, pas seulement le débit.</p>
+<h3 id="3-loi-de-little-et-bufferbloat">3. Loi de Little et bufferbloat</h3>
+<p>La loi de Little relie le nombre d'éléments en vol <code>L</code>, le débit <code>λ</code> et le temps passé <code>W</code> par <code>L = λ × W</code> ; quand l'utilisation <code>ρ</code> approche 1, l'attente explose avant la saturation théorique. Le bufferbloat vient de buffers ou rings surdimensionnés qui stockent les paquets au lieu de les écarter, comme un parking géant qui garde les voitures au lieu de les laisser circuler. Pourquoi ça compte : agrandir un ring « pour absorber » masque la congestion et transforme une rafale en pic de latence de plusieurs millisecondes.</p>
+<h3 id="4-nic-dma-rings-et-coalescing">4. NIC, DMA, rings et coalescing</h3>
+<p>La NIC (carte réseau) reçoit les trames, puis le DMA (Direct Memory Access) les écrit dans des rings en mémoire sans passer par le CPU ; PCIe, IRQ/MSI-X (interruptions matérielles), RSS (Receive Side Scaling, répartition des flux sur plusieurs queues), NAPI (traitement différé du noyau) et coalescing (regroupement des interruptions) déterminent quand le paquet devient visible. C'est un tapis roulant à plusieurs caisses dont on regroupe les appels au livreur. Pourquoi ça compte : un ring trop petit droppe en rafale, tandis qu'un ring trop grand ou un coalescing élevé ajoute des millisecondes au p99.</p>
+<h3 id="5-un-flux-un-cur-un-nud-numa">5. Un flux, un cœur, un nœud NUMA</h3>
+<p>RSS, RPS/RFS/XPS (répartition logicielle des paquets, des flux et de l'émission) et l'affinité des IRQ décident quel cœur traite un flux ; sur un serveur NUMA (Non-Uniform Memory Access, mémoire locale ou distante par socket), ce cœur et la NIC doivent être sur le même nœud. <code>irqbalance</code> peut défaire ce placement en pleine session, et RPS empile des IPI (Inter-Processor Interrupts, interruptions entre cœurs) coûteuses, comme un cuisinier qui va chercher ses ingrédients dans une autre pièce. Pourquoi ça compte : un flux critique qui change de cœur ou traverse un nœud distant voit son p99 se dégrader même si les réglages semblent corrects.</p>
+<h3 id="6-tcp-udp-et-bdp">6. TCP, UDP et BDP</h3>
+<p>TCP garantit ordre et fiabilité mais paie retransmissions et head-of-line blocking (un paquet perdu bloque les suivants) ; UDP multicast laisse l'application gérer pertes, séquence et récupération. Le BDP (Bandwidth-Delay Product, débit × délai) donne les octets en vol nécessaires, bornés par <code>cwnd</code> (fenêtre de congestion) et <code>rwnd</code> (fenêtre de réception), et <code>TCP_NODELAY</code> supprime seulement l'algorithme de Nagle (regroupement des petits paquets). C'est comparer un recommandé avec accusé de réception à une radio diffusée. Pourquoi ça compte : mal dimensionner le BDP bride le débit, et confondre fiabilité de transport avec fraîcheur applicative fait décider sur des données périmées.</p>
+<h3 id="7-kernel-bypass">7. Kernel bypass</h3>
+<p>Le kernel bypass (contournement du noyau) supprime interruptions, copies et passages dans la pile TCP/IP : DPDK (Data Plane Development Kit) pilote la NIC en espace utilisateur, AF_XDP garde un socket du noyau avec des rings, RDMA/RoCE (Remote Direct Memory Access over Converged Ethernet) lit la mémoire distante, Onload accélère TCP en gardant l'API socket et XDP (eXpress Data Path) filtre tôt dans le noyau. En échange, on perd routage, pare-feu, sockets et une partie de l'observabilité, comme une voie privée sans péage ni feux mais aussi sans secours. Pourquoi ça compte : le bypass n'est pas « automatiquement plus rapide » ; il exige hugepages, placement NUMA, sécurité IOMMU (Input-Output Memory Management Unit) / VFIO (Virtual Function I/O) et un plan de repli.</p>
+<h3 id="8-horloges-et-ptp">8. Horloges et PTP</h3>
+<p>TSC (Time Stamp Counter), horloge système, PHC (PTP Hardware Clock, horloge matérielle de la NIC) et timestamping matériel appartiennent à des domaines différents. PTP (Precision Time Protocol) mesure l'offset (écart) et la dérive, avec une marge de holdover quand la référence est perdue, comme deux montres réglées sur des fuseaux différents. Pourquoi ça compte : on ne soustrait jamais deux timestamps sans les convertir dans le même domaine, et un timestamp matériel ne dispense pas de synchroniser les horloges.</p>
+<h3 id="9-observer-par-etages-sans-casser">9. Observer par étages sans casser</h3>
+<p>On surveille en permanence les compteurs NIC et noyau (<code>ethtool -S</code>, <code>/proc/net/softnet_stat</code>), et l'on réserve captures et traces à des fenêtres courtes, filtrées, bornées et corrélées sur la même horloge. Lire des compteurs absolus sans delta ni gestion du wrap (retour à zéro d'un compteur 32 bits) mène à de fausses conclusions, comme juger un trajet sur la photo d'un compteur kilométrique sans noter le départ. Pourquoi ça compte : une capture illimitée sur un serveur déjà en souffrance aggrave l'incident ; on observe par étages avec un coût maîtrisé.</p>
+<h3 id="10-capacite-charge-ouverte-et-coordinated-omission">10. Capacité, charge ouverte et coordinated omission</h3>
+<p>Un test de capacité sérieux utilise une charge ouverte (émission à cadence imposée), un warm-up (montée en régime), une durée suffisante et publie percentiles, drops et incertitude. En charge fermée, le générateur ralentit avec le système et sous-estime la latence ; le coordinated omission omet les événements qui auraient dû partir pendant une pause, comme un embouteillage testé avec des voitures qui ralentissent dès que ça bouchonne. Pourquoi ça compte : la capacité sûre garde une marge avant le point de rupture, et un chiffre flatteur sans warm-up ni rollback testé ne prouve rien en production.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>La latence se mesure de bout en bout.</strong> Décomposez réseau, NIC, PCIe, kernel ou bypass, application et sortie, avec un budget par étage. Le piège est d'optimiser un maillon local sans mesurer le p99 global, ou de comparer des percentiles non additifs.</p>
+</li>
+<li>
+<p><strong>Le débit n'est pas la latence.</strong> Un lien peut tenir le débit avec une queue et un jitter catastrophiques, tandis qu'un lien peu chargé reste correct. Le piège est de dimensionner en Gbit/s ou en pps sans surveiller les files, les drops et la queue de distribution.</p>
+</li>
+<li>
+<p><strong>Les files transforment le service en attente.</strong> Loi de Little <code>L = λ × W</code>, utilisation <code>ρ</code> proche de 1 : l'attente explose avant la saturation nominale. Le piège est d'augmenter buffers et rings « pour absorber » et de créer du bufferbloat qui masque la congestion.</p>
+</li>
+<li>
+<p><strong>La NIC est un pipeline, pas un tuyau.</strong> DMA, rings, PCIe, RSS, IRQ/MSI-X, NAPI et coalescing déterminent quand le paquet devient visible du CPU. Le piège est un ring trop petit qui droppe en rafale, ou trop grand avec un coalescing élevé qui ajoute des millisecondes.</p>
+</li>
+<li>
+<p><strong>Une queue, un cœur, un nœud NUMA.</strong> RSS, RPS/RFS/XPS, affinité des IRQ et placement mémoire décident qui traite le flux ; le trafic critique reste sur le bon nœud. Le piège est de laisser <code>irqbalance</code> défaire le placement en session, ou d'empiler RPS dont les IPI coûtent cher.</p>
+</li>
+<li>
+<p><strong>TCP et UDP sont deux contrats différents.</strong> TCP garantit ordre et fiabilité mais paie retransmissions et head-of-line blocking ; UDP multicast laisse l'application gérer pertes, séquence et récupération. Le piège est de mal dimensionner le BDP ou <code>rwnd</code>, ou de confondre fiabilité de transport et fraîcheur applicative.</p>
+</li>
+<li>
+<p><strong>Le kernel bypass est un choix d'architecture.</strong> DPDK, AF_XDP, RDMA/RoCE, Onload et XDP suppriment des interruptions et des copies, mais retirent routage, pare-feu, sockets et observabilité. Le piège est de croire que le bypass est « automatiquement plus rapide » sans vérifier hugepages, NUMA, fallback silencieux en mode copie et capacité de diagnostic.</p>
+</li>
+<li>
+<p><strong>Le temps est une donnée de mesure et de sécurité.</strong> TSC, horloge système, PHC et timestamping matériel appartiennent à des domaines différents ; PTP donne l'offset, la dérive et le holdover. Le piège est de soustraire deux timestamps non convertis et de croire qu'un timestamp matériel dispense de synchroniser les horloges.</p>
+</li>
+<li>
+<p><strong>Observer coûte cher, donc on observe par étages.</strong> Compteurs NIC et kernel en permanence, traces courtes, captures déclenchées, filtrées, bornées et corrélées sur la même fenêtre et la même horloge. Le piège est de lancer une capture illimitée sur un serveur qui souffre déjà, ou de lire des compteurs absolus sans deltas.</p>
+</li>
+<li>
+<p><strong>Capacité et exploitation se prouvent.</strong> Un benchmark utile utilise une charge ouverte, un warm-up, une durée suffisante et publie les percentiles avec drops et incertitude ; la capacité sûre garde une marge avant le point de rupture. Le piège est de confondre point de rupture et capacité sûre, ou de livrer sans runbook de bascule et de rollback.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">                 chemin kernel                    chemin bypass
+fibre/switch -&gt; NIC -&gt; DMA -&gt; ring -&gt; IRQ/NAPI    NIC -&gt; DMA -&gt; ring -&gt; poll
+                 -&gt; softirq -&gt; IP/TCP/UDP        -&gt; batch -&gt; application
+                 -&gt; socket -&gt; réveil -&gt; app       (pas de pare-feu ni de socket kernel)
+                          |                                |
+                  copies, ordonnanceur, files     cœurs isolés, hugepages, NUMA
+                          +----------+---------------------+
+                                     v
+                         décision -&gt; TCP/UDP -&gt; qdisc -&gt; NIC Tx -&gt; venue
+
+chaque flèche contient un temps de service et une file
+horloges : NIC/PHC (ligne) -&gt; socket (kernel) -&gt; application -&gt; venue (autre domaine)
+</code></pre>
+<p>Le p99 réseau naît le plus souvent dans une file, un réveil tardif, un coalescing ou un placement CPU/NUMA, pas dans la bande passante du lien. Le bypass supprime une partie de ces files mais déplace la complexité vers l'application, l'isolation et l'observabilité.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inventorier la NIC</td>
+<td><code>ethtool -i</code>, <code>-l</code>, <code>-x</code>, <code>-g</code>, <code>-c</code>, <code>-T</code></td>
+<td>pilote, queues, RETA, rings, coalescing, timestamping</td>
+<td>supposer que les réglages persistent au reboot</td>
+</tr>
+<tr>
+<td>Chercher des drops NIC</td>
+<td><code>ethtool -S &lt;if&gt;</code></td>
+<td><code>rx_missed</code>, <code>rx_out_of_buffer</code>, <code>tx_discards</code>, pause</td>
+<td>lire des compteurs 32 bits sans delta ni wrap</td>
+</tr>
+<tr>
+<td>Voir la pression NAPI</td>
+<td><code>cat /proc/net/softnet_stat</code></td>
+<td><code>dropped</code>, <code>time_squeeze</code>, <code>cpu_collision</code></td>
+<td>ignorer un <code>time_squeeze</code> qui croît en rafale</td>
+</tr>
+<tr>
+<td>Vérifier les IRQ</td>
+<td><code>cat /proc/interrupts</code>, <code>smp_affinity_list</code></td>
+<td>IRQ par cœur, cœur hors nœud NIC</td>
+<td>désactiver <code>irqbalance</code> sans replacer les IRQ</td>
+</tr>
+<tr>
+<td>Diagnostiquer un socket</td>
+<td><code>ss -tin</code>, <code>nstat -az</code></td>
+<td><code>rtt</code>, <code>cwnd</code>, <code>rwnd</code>, <code>unacked</code>, retrans</td>
+<td>regarder un instantané unique sans série</td>
+</tr>
+<tr>
+<td>Dimensionner un lien</td>
+<td>calcul BDP = débit × RTT</td>
+<td>octets en vol, <code>window scaling</code></td>
+<td>augmenter les buffers sans borne</td>
+</tr>
+<tr>
+<td>Vérifier l'horloge</td>
+<td><code>pmc</code>, <code>ptp4l -m</code>, <code>chronyc tracking</code></td>
+<td>offset, dérive, delay, holdover</td>
+<td>comparer des domaines PTP différents</td>
+</tr>
+<tr>
+<td>Capturer sans casser</td>
+<td><code>tcpdump</code> filtré, <code>-s 128</code>, <code>-C</code>, <code>-W</code>, <code>-G</code></td>
+<td>drops de capture, disque, CPU</td>
+<td>capture <code>-w</code> illimitée pendant un pic</td>
+</tr>
+<tr>
+<td>Auditer l'isolation</td>
+<td><code>getpcaps</code>, <code>systemd-analyze</code>, <code>/proc/&lt;pid&gt;/status</code></td>
+<td>capabilities, seccomp, IOMMU/VFIO</td>
+<td>lancer l'application en root avec la NIC</td>
+</tr>
+<tr>
+<td>Mesurer la capacité</td>
+<td>générateur en charge ouverte</td>
+<td>p99 par palier, drops, point de rupture</td>
+<td>charge fermée qui flatte la latence</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comparer des gains sans budget de bout en bout</td>
+<td>goulot déplacé, p99 inchangé</td>
+<td>mesurer chaque étage et le global sur la même charge</td>
+</tr>
+<tr>
+<td>Mesurer en charge fermée</td>
+<td>latence sous-estimée quand le système ralentit</td>
+<td>charge ouverte à débit imposé, émission planifiée</td>
+</tr>
+<tr>
+<td>Oublier le coordinated omission</td>
+<td>pires latences absentes de la distribution</td>
+<td>corriger par timestamp d'émission prévu et histogrammes</td>
+</tr>
+<tr>
+<td>Surdimensionner buffers et rings</td>
+<td>bufferbloat, latence de queue, mémoire</td>
+<td>dimensionner par BDP/rafale, mesurer profondeur et drops</td>
+</tr>
+<tr>
+<td>Confondre kernel bypass et exemption de sécurité</td>
+<td>perte de pare-feu, d'isolation ou d'audit</td>
+<td>IOMMU, VFIO, flow rules, moindre privilège, chemin d'exception</td>
+</tr>
+<tr>
+<td>Mélanger des horloges</td>
+<td>latences négatives ou absurdes</td>
+<td>documenter domaine et source, convertir PHC/REALTIME/MONOTONIC</td>
+</tr>
+<tr>
+<td>Benchmark sans warm-up ni soak</td>
+<td>chiffres instables, dérive non vue</td>
+<td>warm-up, plusieurs runs, durée longue, variance publiée</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>Pourquoi la charge ouverte est-elle indispensable ?</strong> Parce qu'elle continue d'envoyer à la cadence prévue quand le système ralentit, révélant la file et la vraie queue. En charge fermée, le générateur ralentit avec le système et sous-estime la latence.</p>
+<p><strong>À quoi sert la loi de Little sur un serveur réseau ?</strong> À relier débit, éléments en vol et temps de séjour : <code>L = λ × W</code>. Un ring ou buffer plein implique une attente calculable, utile pour détecter une incohérence de mesure ou une file saturée.</p>
+<p><strong>Que se passe-t-il entre l'arrivée d'une trame et le réveil de l'application ?</strong> DMA dans un ring, MSI-X ou NAPI, softirq, pile kernel, socket, réveil de la tâche et context switch. Chaque étape ajoute service et variance ; le polling en supprime plusieurs.</p>
+<p><strong>Pourquoi <code>TCP_NODELAY</code> ne remplace-t-il pas le dimensionnement du BDP ?</strong> Parce qu'il supprime seulement Nagle pour envoyer les petits messages immédiatement. Le débit reste borné par <code>min(cwnd, rwnd) / RTT</code>, donc par les fenêtres et le BDP.</p>
+<p><strong>Différence entre DPDK, AF_XDP, RDMA et Onload ?</strong> DPDK pilote la NIC en espace utilisateur ; AF_XDP garde un socket kernel avec des rings ; RDMA accède directement à la mémoire distante ; Onload accélère TCP en conservant l'API socket. Le choix dépend du protocole, de l'observabilité et des compétences.</p>
+<p><strong>Pourquoi un timestamp matériel ne suffit-il pas à mesurer une latence de bout en bout ?</strong> Parce qu'il est dans le domaine de la PHC et doit être converti vers l'horloge applicative ou une référence commune. Sans synchronisation bornée, la différence inclut l'offset d'horloge.</p>
+<p><strong>Pourquoi la redondance réseau ne se suppose-t-elle pas ?</strong> Parce que deux liens partageant le même switch, le même rack ou la même source PTP ne forment pas deux domaines de panne. Le basculement doit être testé avec mesure de la convergence et de l'impact sur les sessions.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<p>À l'ouverture du marché, le p99 de réception d'un flux multicast passe de 80 µs à 4 ms pendant trente secondes, sans saturation apparente du lien.</p>
+<ol>
+<li><strong>Qualifier</strong> : identifier le flux, la fenêtre, les changements récents et vérifier la charge ouverte et l'horloge. Seuls certains cœurs sont touchés.</li>
+<li><strong>Collecter</strong> : relever <code>ethtool -S</code>, <code>/proc/net/softnet_stat</code>, <code>/proc/interrupts</code>, <code>ss -tin</code> et les drops sans capture complète.</li>
+<li><strong>Localiser</strong> : les drops NIC et le <code>time_squeeze</code> montent sur une queue dont l'IRQ partage le cœur avec l'application ; un ring Rx approche la saturation.</li>
+<li><strong>Tester l'hypothèse</strong> : déplacer l'IRQ et la queue sur un cœur isolé du même nœud NUMA, ajuster ring et coalescing sur cette file, puis comparer p99 et drops à charge identique.</li>
+<li><strong>Vérifier la cause profonde</strong> : RSS envoyait plusieurs flux critiques sur la même queue après collision de hash ; une règle de flow steering ou une répartition revue corrige le placement.</li>
+<li><strong>Consolider</strong> : documenter topologie, réglages, mesure avant/après et rollback, puis alerter sur <code>rx_missed</code>, <code>time_squeeze</code> et le p99 par queue.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<p>La latence réseau se conçoit comme un budget de bout en bout et se prouve en charge ouverte. Une file, un réveil ou un coalescing fabriquent la queue bien plus souvent que la bande passante. Le placement cœur, IRQ, queue et NUMA compte autant que le réglage d'un buffer. Le kernel bypass supprime des coûts mais exige isolation, observabilité et rollback. Et le temps ne se compare qu'entre horloges d'un domaine connu et synchronisé.</p>
 <h1 id="examen-final-low-latency-networking-kernel-bypass">Examen final — Low-Latency Networking &amp; Kernel Bypass</h1>
 <p><strong>Durée conseillée</strong> : 2 h · <strong>Sans documents</strong> pour la partie 1, <strong>avec documents et calculatrice</strong> pour les parties 2 et 3. Les corrigés détaillés sont en <strong>annexe E</strong>.</p>
 <p><strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.</p>

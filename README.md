@@ -29,6 +29,8 @@ Portail : https://slimaineb.github.io/personnal-training/
 
 Total : 16 cours, 142 modules, 99 TP, 16 examens finaux.
 
+Chaque cours comporte une fiche « À retenir » : un résumé autonome et explicatif des notions essentielles, avec définitions en langage clair, analogies, modèle mental, gestes réflexes, erreurs fréquentes, questions d'oral et mini-scénario.
+
 Le portail propose une recherche plein texte, des filtres par catégorie et un menu latéral groupé et recherchable. Le catalogue est exporté dans `catalog.json`.
 
 ## Structure du dépôt
@@ -38,7 +40,7 @@ Le portail propose une recherche plein texte, des filtres par catégorie et un m
 - `catalog.json` : export JSON du catalogue (généré).
 - `build.py` : génère le cours DevSecOps (`formation-devsecops.html`, `formation-devsecops.md`, `modules/`), le portail `index.html` et `catalog.json`.
 - `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`) : page d'accueil, pages par chapitre et version complète.
-- `<cours>/src/*.md` : sources Markdown, un H1 par fichier (module, examen ou annexe).
+- `<cours>/src/*.md` : sources Markdown, un H1 par fichier (avant-propos, module, fiche « À retenir », examen ou annexe).
 - `<cours>/modules/*.html` : pages générées par chapitre.
 - `<cours>/cours-complet.html` et `.md` : version complète générée.
 - `src/` : sources DevSecOps (assemblage historique, plusieurs H1 par fichier).
@@ -57,25 +59,25 @@ python3 build.py                        # reconstruit DevSecOps, le portail et c
 Sorties attendues (édition décembre 2026) :
 
 ```text
-hft-cpu: 18 chapitres + index, 82500 mots, 662 Ko (complet)
-low-latency-network: 17 chapitres + index, 52626 mots, 444 Ko (complet)
-trading-market-data: 17 chapitres + index, 51661 mots, 448 Ko (complet)
-memoire-cgroups: 16 chapitres + index, 74682 mots, 622 Ko (complet)
-linux-reseau: 17 chapitres + index, 45451 mots, 402 Ko (complet)
-ia-aiops: 17 chapitres + index, 57220 mots, 464 Ko (complet)
-monitoring-sre: 17 chapitres + index, 45679 mots, 392 Ko (complet)
-python: 18 chapitres + index, 68464 mots, 594 Ko (complet)
-rust: 16 chapitres + index, 56979 mots, 488 Ko (complet)
-cpp-hft: 20 chapitres + index, 57466 mots, 502 Ko (complet)
-ckne: 12 chapitres + index, 41012 mots, 350 Ko (complet)
-cks: 13 chapitres + index, 49019 mots, 428 Ko (complet)
-identites-pki: 15 chapitres + index, 59227 mots, 517 Ko (complet)
-securite-runtime-ebpf: 15 chapitres + index, 69912 mots, 614 Ko (complet)
-iac-policy: 15 chapitres + index, 46846 mots, 424 Ko (complet)
-PAGES: modules/ (19 chapitres + index)
+hft-cpu: 19 chapitres + index, 85019 mots, 681 Ko (complet)
+low-latency-network: 18 chapitres + index, 55198 mots, 464 Ko (complet)
+trading-market-data: 18 chapitres + index, 54123 mots, 469 Ko (complet)
+memoire-cgroups: 17 chapitres + index, 77178 mots, 642 Ko (complet)
+linux-reseau: 18 chapitres + index, 47969 mots, 423 Ko (complet)
+ia-aiops: 18 chapitres + index, 59073 mots, 479 Ko (complet)
+monitoring-sre: 18 chapitres + index, 47496 mots, 408 Ko (complet)
+python: 19 chapitres + index, 70284 mots, 611 Ko (complet)
+rust: 17 chapitres + index, 58805 mots, 504 Ko (complet)
+cpp-hft: 21 chapitres + index, 60110 mots, 523 Ko (complet)
+ckne: 13 chapitres + index, 42747 mots, 366 Ko (complet)
+cks: 14 chapitres + index, 50721 mots, 445 Ko (complet)
+identites-pki: 16 chapitres + index, 61863 mots, 537 Ko (complet)
+securite-runtime-ebpf: 16 chapitres + index, 72420 mots, 635 Ko (complet)
+iac-policy: 16 chapitres + index, 49311 mots, 445 Ko (complet)
+PAGES: modules/ (20 chapitres + index)
 PLATEFORME: index.html
-HTML : formation-devsecops.html (750 Ko)
-MD   : formation-devsecops.md (622 Ko)
+HTML : formation-devsecops.html (767 Ko)
+MD   : formation-devsecops.md (636 Ko)
 ```
 
 ## Vérifications

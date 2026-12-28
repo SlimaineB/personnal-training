@@ -428,6 +428,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#66-quiz">6.6 Quiz</a></li>
 </ul>
 </li>
+<li><a href="#a-retenir-cks-kubernetes-security-specialist">À retenir — CKS — Kubernetes Security Specialist</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
+</ul>
+</li>
 <li><a href="#examen-final-simulation-cks">Examen final — Simulation CKS</a>
 <ul class="toc-sub">
 <li><a href="#partie-1-questions-courtes-20-points-2-points-chacune">Partie 1 — Questions courtes (20 points, 2 points chacune)</a></li>
@@ -4760,6 +4772,206 @@ kubectl delete ns falco --ignore-not-found
 8. Elle bloque les écritures dans le rootfs du conteneur, mais pas les volumes inscriptibles, les réseaux, les exploits mémoire, l'élévation de privilèges, les appels autorisés par seccomp/capabilities, ni les attaques sur l'hôte. C'est une mesure parmi d'autres.
 </details>
 
+<h1 id="a-retenir-cks-kubernetes-security-specialist">À retenir — CKS — Kubernetes Security Specialist</h1>
+<p>Cette fiche résume les réflexes attendus avant l'examen CKS (<em>Certified Kubernetes Security Specialist</em>) ou un audit. Elle ne remplace pas les TP : on durcit, on teste autorisé et refusé, puis on prouve le résultat. Dans un hedge fund, un cluster compromis expose stratégies et clés d'API.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<h3 id="1-surface-dattaque-et-durcissement-de-lhote">1. Surface d'attaque et durcissement de l'hôte</h3>
+<p>Un cluster expose le <strong>plan de contrôle</strong> (<em>API server</em>, <strong>etcd</strong> le stockage clé-valeur, le scheduler), les <strong>nœuds</strong> (kubelet, runtime) et les <strong>charges</strong> (Pods). Le <strong>CIS Benchmark</strong> (<em>Center for Internet Security</em>) liste des réglages sûrs, vérifiés par <strong>kube-bench</strong>. <strong>Analogie</strong> : un immeuble avec réception, gardiens et appartements ; chaque porte mal fermée ouvre l'étage. <strong>Pourquoi ça compte</strong> : un kubelet exposé ou un Pod privilégié suffit à prendre le cluster.</p>
+<h3 id="2-rbac-serviceaccounts-et-acces-a-lapi">2. RBAC, ServiceAccounts et accès à l'API</h3>
+<p>Le <strong>RBAC</strong> (<em>Role-Based Access Control</em>) accorde des verbes sur des ressources via des <strong>Role</strong>/<strong>ClusterRole</strong> et des <strong>RoleBinding</strong>/<strong>ClusterRoleBinding</strong>. Un <strong>ServiceAccount</strong> est l'identité d'un Pod auprès de l'API ; son jeton est monté par défaut, sauf <code>automountServiceAccountToken: false</code> ou jeton projeté à durée courte. <strong>Analogie</strong> : un badge nominatif et une liste de portes ; l'authentification dit qui vous êtes, l'autorisation ce que vous pouvez faire. <strong>Pourquoi ça compte</strong> : un jeton volé avec <code>get secrets</code> ou <code>cluster-admin</code> donne le cluster ; testez avec <code>kubectl auth can-i --as</code>.</p>
+<h3 id="3-admission-et-pod-security-standards">3. Admission et Pod Security Standards</h3>
+<p>Un <strong>admission controller</strong> intercepte chaque création ou modification avant son écriture dans etcd. <strong>Pod Security Admission</strong> (PSA) applique les <strong>Pod Security Standards</strong> (PSS) <code>baseline</code> et <code>restricted</code> par labels de namespace, en modes <code>enforce</code>, <code>audit</code> ou <code>warn</code> ; Kyverno, OPA Gatekeeper et ValidatingAdmissionPolicy ajoutent des règles. <strong>Analogie</strong> : le gardien vérifie le bail avant de remettre les clés ; un namespace sans label reste en <code>privileged</code> implicite. <strong>Pourquoi ça compte</strong> : bien réglé, il bloque <code>privileged</code>, <code>hostPath</code> et <code>hostNetwork</code> ; un webhook en <code>failurePolicy: Ignore</code> peut laisser passer en cas de panne.</p>
+<h3 id="4-secrets-et-chiffrement-au-repos">4. Secrets et chiffrement au repos</h3>
+<p>Un <strong>Secret</strong> Kubernetes est stocké dans etcd ; le base64 est un encodage réversible, pas un chiffrement. <strong>EncryptionConfiguration</strong> et un <strong>KMS</strong> (<em>Key Management Service</em>) le chiffrent au repos ; restreignez aussi le RBAC, limitez les montages, faites tourner les secrets et préférez un coffre externe. <strong>Analogie</strong> : base64 est une enveloppe transparente ; le KMS est un coffre-fort, mais qui a la clé ou le droit de lire voit le contenu. <strong>Pourquoi ça compte</strong> : un snapshot etcd ou un Pod compromis peut livrer les identifiants de trading.</p>
+<h3 id="5-isolation-des-charges-et-runtimes-sandboxes">5. Isolation des charges et runtimes sandboxés</h3>
+<p>Un <strong>namespace</strong> cloisonne logiquement les objets, pas les noyaux ; les <strong>NetworkPolicy</strong> limitent les flux L3/L4, et les runtimes <strong>sandbox</strong> (<strong>gVisor</strong>, qui intercepte les appels système, ou <strong>Kata Containers</strong>, micro-VM par Pod) s'associent à une <strong>RuntimeClass</strong>. <strong>Analogie</strong> : appartements, portes coupe-feu, sas blindés. <strong>Pourquoi ça compte</strong> : une charge compromise ne doit pas atteindre ses voisines ni une autre stratégie.</p>
+<h3 id="6-apparmor-seccomp-et-capabilities">6. AppArmor, seccomp et capabilities</h3>
+<p><strong>seccomp</strong> (<em>secure computing mode</em>) filtre les appels système ; <strong>AppArmor</strong>, module de sécurité Linux (<strong>LSM</strong>), restreint fichiers, capacités et réseau selon un profil ; les <strong>capabilities</strong> découpent les privilèges root. Dans le <code>securityContext</code>, exigez <code>runAsNonRoot</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: [ALL]</code> et <code>seccompProfile: RuntimeDefault</code>. <strong>Analogie</strong> : seccomp est la liste des verbes permis, AppArmor les pièces accessibles, les capabilities les clés précises. <strong>Pourquoi ça compte</strong> : une évasion exploite justement des appels système et privilèges superflus.</p>
+<h3 id="7-chaine-logistique-images-sbom-et-signature">7. Chaîne logistique : images, SBOM et signature</h3>
+<p>Utilisez des images minimales, non-root, épinglées par <strong>digest</strong> (<code>sha256:...</code>) plutôt que par tag mutable ; scannez les <strong>CVE</strong> (<em>Common Vulnerabilities and Exposures</em>) avec Trivy et produisez un <strong>SBOM</strong> (<em>Software Bill of Materials</em>, inventaire des composants). Une attestation de provenance <strong>SLSA</strong> (<em>Supply-chain Levels for Software Artifacts</em>) décrit le build ; <strong>cosign</strong> (Sigstore) signe images et attestations, idéalement en mode <em>keyless</em> lié à une identité OIDC. <strong>Analogie</strong> : liste d'ingrédients, cachet du laboratoire, contrôle à la livraison. <strong>Pourquoi ça compte</strong> : un tag réécrit ou une image non vérifiée contourne tout le reste ; avec <code>cosign verify</code>, contrôlez identité et émetteur, pas seulement la signature.</p>
+<h3 id="8-detection-runtime-audit-et-investigation">8. Détection runtime, audit et investigation</h3>
+<p><strong>Falco</strong> observe les appels système (souvent via <strong>eBPF</strong>, programmes filtrés dans le noyau) et alerte sur un shell, une écriture sensible ou une connexion sortante ; le <strong>journal d'audit</strong> de l'API enregistre qui fait quoi et avec quel résultat. <strong>Analogie</strong> : Falco est la caméra des couloirs, l'audit le registre des visites. <strong>Pourquoi ça compte</strong> : un contrôle préventif ne voit pas une charge compromise ; préservez logs et événements, isolez sans supprimer, puis remédiez.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>Le moindre privilège commence par l'identité.</strong> RBAC et ServiceAccounts doivent être limités et testés ; le piège est un jeton monté par défaut ou un ClusterRoleBinding trop large.</p>
+</li>
+<li>
+<p><strong>Tout objet accepté n'est pas sûr.</strong> PSA, Kyverno ou Gatekeeper imposent le règlement avant etcd ; le piège est un namespace sans label ou un webhook en <code>Ignore</code>.</p>
+</li>
+<li>
+<p><strong>Le base64 ne protège rien.</strong> Chiffrez etcd avec un KMS, restreignez <code>get secrets</code>, faites tourner les valeurs ; le piège est de confondre encodage et chiffrement.</p>
+</li>
+<li>
+<p><strong>L'isolation est en couches.</strong> Namespaces, NetworkPolicy, sandbox et mTLS se complètent ; le piège est de croire qu'un namespace suffit.</p>
+</li>
+<li>
+<p><strong>Le noyau est la dernière frontière.</strong> seccomp, AppArmor et capabilities réduisent la surface ; le piège est un conteneur root avec toutes les capabilities.</p>
+</li>
+<li>
+<p><strong>Une image se prouve par son digest et sa provenance.</strong> Tags mutables, images énormes et CVE non suivies sont des portes ouvertes ; le piège est de scanner sans corriger ni épingler.</p>
+</li>
+<li>
+<p><strong>Une signature sans identité ne vaut rien.</strong> <code>cosign verify</code> doit imposer identité et émetteur, et l'admission l'exiger en <code>Enforce</code>.</p>
+</li>
+<li>
+<p><strong>Le réseau se contrôle explicitement.</strong> Deny par défaut, Egress DNS, tests positifs et négatifs ; le piège est un CNI qui n'applique pas la politique.</p>
+</li>
+<li>
+<p><strong>Détecter suppose de savoir quoi chercher.</strong> Falco et l'audit ont des angles morts ; le piège est d'ignorer les faux positifs ou de ne pas router les alertes.</p>
+</li>
+<li>
+<p><strong>L'investigation précède la suppression.</strong> Préservez les preuves, isolez le Pod, révoquez les identités, puis remédiez ; le piège est de supprimer le Pod compromis et d'effacer la piste.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">Utilisateur / Pod ── demande API ──► Authentification (qui ?)
+                                         │
+                                         ▼
+                               Autorisation RBAC (quoi ?)
+                                         │
+                                         ▼
+                     Admission : PSA + politiques (conforme ?)
+                                         │
+                                         ▼
+                                etcd (Secrets chiffrés)
+                                         │
+                    kubelet → runtime → Pod (seccomp/AppArmor)
+                                         │
+                    Falco / audit / logs ──► détection et réponse
+</code></pre>
+<p>Chaque requête traverse des contrôles distincts : identité, permission, conformité, stockage, exécution, observation. Une couche ne compense pas l'autre : un Pod <code>restricted</code> avec un jeton trop puissant reste dangereux, et l'admission ne remplace pas la détection.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RBAC trop large</td>
+<td><code>auth can-i --list</code>, <code>--as=system:serviceaccount:...</code>, <code>get clusterrolebindings</code></td>
+<td>Verbes <code>*</code>, secrets, <code>cluster-admin</code></td>
+<td>Tester son propre compte</td>
+</tr>
+<tr>
+<td>Pod refusé par PSS</td>
+<td><code>kubectl label ns ...</code>, <code>apply --dry-run=server</code>, événements</td>
+<td>Champ fautif, profil, version</td>
+<td>Dégrader tout le namespace en <code>privileged</code></td>
+</tr>
+<tr>
+<td>Secret lisible</td>
+<td><code>get secrets</code>, <code>etcdctl get /registry/secrets/...</code>, config</td>
+<td>Droits RBAC, KMS, rotation</td>
+<td>Croire que base64 chiffre</td>
+</tr>
+<tr>
+<td>Hôte à durcir</td>
+<td><code>kube-bench</code>, <code>ss -lntup</code>, <code>aa-status</code>, <code>crictl info</code></td>
+<td>Écarts CIS, ports, profils</td>
+<td>Lire le score sans corriger</td>
+</tr>
+<tr>
+<td>Image vulnérable</td>
+<td><code>trivy image</code>, <code>crictl inspect</code>, <code>jsonpath=...imageID</code></td>
+<td>CVE, digest, base</td>
+<td>Se fier à un tag mutable</td>
+</tr>
+<tr>
+<td>Signature à vérifier</td>
+<td><code>cosign verify</code> avec identité et émetteur, <code>verify-attestation</code></td>
+<td>Identité, émetteur, digest</td>
+<td>Accepter tout signataire</td>
+</tr>
+<tr>
+<td>NetworkPolicy à tester</td>
+<td><code>curl</code> d'un autre namespace, <code>hubble observe</code>, logs CNI</td>
+<td>Flux autorisé et flux refusé, DNS</td>
+<td>Oublier l'Egress du client</td>
+</tr>
+<tr>
+<td>Alerte ou compromission</td>
+<td>Falco, audit <code>jq</code>, <code>crictl inspect</code>, YAML/événements</td>
+<td>Chronologie, processus, identité</td>
+<td>Supprimer avant de préserver</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClusterRoleBinding <code>cluster-admin</code> à un ServiceAccount</td>
+<td>Compromission d'un Pod = cluster entier</td>
+<td>Role et RoleBinding limités, <code>can-i</code> comme test</td>
+</tr>
+<tr>
+<td>Activer <code>restricted</code> sans tester les charges</td>
+<td>Pannes en boucle, retour à <code>privileged</code></td>
+<td>Tester en <code>audit</code>/<code>warn</code>, corriger les Pods, puis <code>enforce</code></td>
+</tr>
+<tr>
+<td>Croire que le base64 chiffre les Secrets</td>
+<td>Fuite via etcd, snapshot ou RBAC</td>
+<td>KMS, RBAC restrictif, rotation, coffre externe</td>
+</tr>
+<tr>
+<td>Signature cosign sans contrainte d'identité</td>
+<td>N'importe quelle image signée est acceptée</td>
+<td>Vérifier identité, émetteur et digest à l'admission</td>
+</tr>
+<tr>
+<td>Webhook d'admission en <code>failurePolicy: Ignore</code></td>
+<td>Contournement pendant une panne</td>
+<td>Surveiller le webhook, exiger <code>Fail</code> sur les contrôles critiques</td>
+</tr>
+<tr>
+<td>Pod compromis supprimé trop tôt</td>
+<td>Preuves et état mémoire perdus</td>
+<td>Isoler, sauvegarder logs/manifestes, investiguer puis remédier</td>
+</tr>
+<tr>
+<td>seccomp ou AppArmor non appliqué</td>
+<td>Évasion facilitée</td>
+<td>Profils chargés sur les nœuds, référencés dans le Pod</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>RBAC, admission et PSS : quelle différence ?</strong> RBAC autorise des verbes API à une identité ; l'admission valide ou mute l'objet à l'écriture ; PSS regroupe les règles appliquées par PSA ou un autre moteur d'admission.</p>
+<p><strong>Comment protéger un Secret ?</strong> Chiffrer etcd avec un KMS, restreindre <code>get secrets</code>, éviter les variables d'environnement, utiliser un coffre externe et faire tourner les valeurs.</p>
+<p><strong>Comment prouver qu'une image est fiable ?</strong> Épingler par digest, scanner les CVE, générer SBOM et provenance, signer avec une identité, vérifier identité et émetteur, puis refuser en admission.</p>
+<p><strong>Comment fonctionne une NetworkPolicy ?</strong> Elle sélectionne des Pods et isole une direction couverte ; les règles s'additionnent. Autorisez le DNS et testez autorisé et refusé.</p>
+<p><strong>seccomp, AppArmor et capabilities ?</strong> seccomp filtre les appels système, AppArmor restreint fichiers et ressources par profil, les capabilities découpent les privilèges root ; les trois se combinent.</p>
+<p><strong>Après une alerte Falco ?</strong> Qualifier, préserver logs, audit et état du Pod, isoler sans supprimer, révoquer ses identités, puis enquêter.</p>
+<p><strong>Que voit le journal d'audit ?</strong> Les requêtes API et leur résultat, pas l'exécution dans les conteneurs, les accès SSH ni etcd en direct ; corrélez-le avec les logs runtime.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<ol>
+<li><strong>Alerte</strong> : Falco signale un shell dans un Pod et une connexion sortante vers une IP inconnue.</li>
+<li><strong>Qualifier</strong> : identifier le Pod, son namespace, son image, son ServiceAccount et le nœud ; noter l'heure pour corréler audit et logs.</li>
+<li><strong>Préserver</strong> : sauvegarder <code>describe</code>, YAML, événements, logs et audit, et inspecter le conteneur avec <code>crictl</code> sans le supprimer.</li>
+<li><strong>Contenir</strong> : appliquer une NetworkPolicy de quarantaine, retirer le Pod du Service, révoquer son jeton et cordonner le nœud si nécessaire.</li>
+<li><strong>Éradiquer</strong> : identifier le vecteur (image vulnérable, secret exposé, RBAC trop large), déployer un digest corrigé et faire tourner les secrets.</li>
+<li><strong>Apprendre</strong> : compléter la règle Falco, ajouter un test d'admission et un postmortem avec actions datées.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<p>Le moindre privilège commence par RBAC, ServiceAccounts et jetons limités, testés.</p>
+<p>Un namespace sans label PSS est implicitement <code>privileged</code> : appliquez <code>restricted</code> après test.</p>
+<p>Un Secret n'est jamais chiffré par du base64 : KMS, RBAC étroit et rotation.</p>
+<p>Une image se prouve par digest, provenance et signature vérifiée par identité.</p>
+<p>Détecter ne suffit pas : préservez les preuves, isolez sans supprimer et corrigez la cause.</p>
 <h1 id="examen-final-simulation-cks">Examen final — Simulation CKS</h1>
 <p><strong>Durée</strong> : 2 h · <strong>Barème</strong> : 100 points · <strong>Seuil de réussite</strong> : 67/100 · <strong>Type</strong> : pratique sur cluster.
 <strong>Consignes</strong> : travaillez dans un cluster de lab jetable. Pour chaque tâche, indiquez les commandes exécutées, les preuves (sorties) et les risques. Sauvegardez les manifestes avant de modifier un composant du plan de contrôle. Ne désactivez pas <code>kube-system</code> sans nécessité.</p>

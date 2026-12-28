@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <meta name="description" content="Cours IA & AIOps pour l'exploitation : données et télémétrie, anomalies, RCA, LLM/RAG/agents, MLOps, évaluation, sécurité, SLO, FinOps, gouvernance et conformité.">
-<title>IA &amp;amp; AIOps en pratique — Édition 2026</title>
+<title>IA &amp; AIOps en pratique — Édition 2026</title>
 <style>
 :root{
   --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
@@ -452,6 +452,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#103-registre-des-risques-et-preuves">10.3 Registre des risques et preuves</a></li>
 <li><a href="#104-tp-6-audit-dun-systeme-ia-dossier-de-risque-et-exercice-dincident">10.4 TP 6 — Audit d'un système IA, dossier de risque et exercice d'incident</a></li>
 <li><a href="#105-quiz">10.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#a-retenir-ia-aiops-en-pratique">À retenir — IA &amp; AIOps en pratique</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-ia-aiops-en-pratique">Examen final — IA &amp; AIOps en pratique</a>
@@ -3689,6 +3701,181 @@ print(report)
 <li><strong>La conformité ne se délègue pas à un script</strong> : classification, DPIA, AI Act et supervision humaine exigent une analyse humaine et juridique.</li>
 </ul>
 </blockquote>
+<h1 id="a-retenir-ia-aiops-en-pratique">À retenir — IA &amp; AIOps en pratique</h1>
+<p>Cette fiche résume les idées à maîtriser avant un entretien ou une revue technique sur un système d'IA en production. Elle se lit seule et définit chaque terme, mais ne remplace pas les travaux pratiques (TP). Gardez-la comme carte de révision, pas comme procédure aveugle.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<p><strong>1. Un système d'IA est un système distribué probabiliste.</strong> Il combine données, modèle, prompts, index, outils, GPU (processeurs graphiques) et API (interfaces de programmation). La même entrée peut produire des sorties différentes, plausibles mais fausses. C'est une chaîne de montage dont un poste improviserait : on contrôle tout. En hedge fund, une sortie crédible mais fausse peut déclencher une mauvaise décision.</p>
+<p><strong>2. Baseline, évaluation et portes de qualité.</strong> La baseline est la référence simple (seuil, règle, <code>grep</code>, humain) mesurée avant tout modèle. Un golden set est un jeu de cas versionné ; sa partie held-out évite la contamination qui gonfle les scores. Un LLM-as-judge note selon une rubrique mais doit être calibré humainement. Une porte de qualité bloque une version si un critère échoue, sans laisser une moyenne masquer une tranche critique (tenant, langue, risque).</p>
+<p><strong>3. Observabilité et cardinalité.</strong> Une métrique est une valeur horodatée, un log un événement structuré, une trace l'arbre des opérations d'une requête. La cardinalité est le nombre de combinaisons de labels (dimensions clé-valeur) : un label <code>user_id</code> crée des millions de séries et fait exploser mémoire, stockage et coût. C'est une boîte d'archive par facture : on ne retrouve plus rien. On garde des labels agrégés et on déplace les identifiants vers logs et traces.</p>
+<p><strong>4. Détection d'anomalies robuste.</strong> Une anomalie est un écart au comportement attendu qui mérite investigation. On utilise la médiane et le MAD (écart absolu médian) plutôt que la moyenne, plus l'EWMA (moyenne mobile exponentiellement pondérée) et la saisonnalité (motif quotidien ou hebdomadaire). C'est un thermomètre qui juge une fièvre sur plusieurs relevés. On évalue sur des épisodes avec précision et rappel, car trop de fausses alertes épuisent l'astreinte.</p>
+<p><strong>5. Corrélation, topologie et RCA.</strong> Corréler constate que deux signaux varient ensemble, sans prouver la causalité. La topologie est le graphe des services et dépendances ; la RCA (Root Cause Analysis, analyse de cause racine) croise chronologie, changement candidat, gradient d'exposition et test contrefactuel (rollback). Exemple : la latence monte à 14 h 02, un déploiement a eu lieu à 14 h 00 et seules les nouvelles instances souffrent. En hedge fund, confondre corrélation et cause coûte du temps.</p>
+<p><strong>6. LLM et RAG.</strong> Un LLM (Large Language Model, grand modèle de langage) prédit le token suivant, morceau de texte facturé et compté dans le contexte. Le RAG (Retrieval-Augmented Generation, génération augmentée par la récupération) découpe les documents en chunks, calcule des embeddings (vecteurs de sens), retrouve les passages utiles (BM25 ou recherche vectorielle), les reclasse (rerank) puis fait répondre avec citations. C'est un examen à livres ouverts : bibliothèque et index comptent autant que le rédacteur. On mesure séparément le recall@k (bon document dans les k premiers résultats) et l'ancrage (source qui soutient l'affirmation). Une ACL (liste de contrôle d'accès) mal appliquée ne se répare pas par un meilleur prompt.</p>
+<p><strong>7. Agents, outils et sécurité.</strong> Un agent boucle entre modèle, choix d'outil, exécution et observation ; le tool calling produit des arguments structurés, MCP (Model Context Protocol) standardisant la connexion aux outils. La moindre agence n'accorde que le nécessaire : un agent qui résume n'a pas besoin d'un shell. L'injection de prompt est une instruction malveillante dans une entrée, indirecte si elle vient d'un document ou d'un log. La triade létale combine données privées, contenu non fiable et capacité de sortie : il faut en casser une. Des points de décision et d'application des politiques (PDP/PEP) valident arguments et portée avant action. En hedge fund, un agent mal borné pourrait envoyer positions ou données clients : approbation humaine et kill switch.</p>
+<p><strong>8. MLOps, dérive, SLO et gouvernance.</strong> Les MLOps et LLMOps versionnent modèle, données, prompts, index et politiques dans un manifeste de release ; on teste en shadow (copie du trafic sans réponse), en canary (petite part du trafic réel avec garde-fous et rollback) ou en blue/green (deux environnements complets). La dérive vient des données (data drift), de la relation entrée-vérité (concept drift) ou d'un fournisseur qui met à jour son modèle. Un SLI (indicateur de niveau de service) mesure disponibilité, latence, validité d'un JSON (format d'échange de données), ancrage ou coût ; un SLO (objectif de niveau de service) fixe une cible, le budget d'erreur est la marge autorisée et le burn rate sa vitesse de consommation. Le FinOps relie chaque euro à une valeur via cache versionné, disjoncteur et dégradation gracieuse ; la gouvernance fournit preuves et revues sous RGPD (protection des données) et AI Act.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li><strong>Commencer par la baseline.</strong> Un modèle se justifie s'il bat une règle simple sur une métrique utile, à coût maîtrisé ; sinon, c'est un gadget.</li>
+<li><strong>Un système d'IA est une chaîne.</strong> Données, prompts, index, outils et fournisseurs dérivent : on surveille qualité, latence, coût et sécurité ensemble.</li>
+<li><strong>La télémétrie est un produit.</strong> Schémas stables, faible cardinalité et gouvernance valent mieux qu'un océan de logs.</li>
+<li><strong>Détecter, c'est arbitrer.</strong> On définit l'anomalie et son coût, puis on évalue sur des épisodes ; une alerte non actionnable détruit la confiance.</li>
+<li><strong>Corréler n'est pas prouver.</strong> Topologie, chronologie, gradient et contrefactuel transforment une hypothèse en cause probable, pas le service le plus bruyant.</li>
+<li><strong>Un LLM propose, le code décide.</strong> Schéma, citations, refus et politiques encadrent les sorties ; le prompt système n'est pas une sécurité.</li>
+<li><strong>Le RAG se juge par étage.</strong> Récupération (recall@k), classement, fidélité et citations se mesurent séparément : l'index périmé ou l'ACL explique souvent l'échec.</li>
+<li><strong>Les données non fiables sont normales.</strong> Un ticket ou un log peut contenir une injection indirecte ; on délimite les extraits et on casse la triade létale.</li>
+<li><strong>Rien sans preuve ni retour arrière.</strong> Golden set non contaminé, tranches, portes de qualité, canary et rollback complet sont le minimum.</li>
+<li><strong>Fiabilité et coût se pilotent.</strong> SLO composites, burn rate, coût unitaire, quotas, cache et dégradation gracieuse, avec des preuves gouvernées.</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">Données &amp; télémétrie (métriques, logs, traces, changements)
+        │  qualité, schéma, cardinalité, confidentialité
+        ▼
+Détection d'anomalies ──► Corrélation / topologie ──► RCA avec preuves
+        │                                                 │
+        └──────────────► LLM / RAG / agent ◄─────────────┘
+                         (contexte borné, citations)
+                                  │
+                    Garde-fous : schéma, ACL, PDP/PEP,
+                    moindre agence, approbation, kill switch
+                                  │
+                                  ▼
+                 Évaluation : golden set, recall@k, ancrage,
+                 tranches, portes de qualité, juge calibré
+                                  │
+                                  ▼
+                 MLOps : manifeste, shadow, canary, rollback,
+                 dérive, observabilité qualité/latence/coût
+                                  │
+                                  ▼
+                 SLO &amp; FinOps &amp; gouvernance : burn rate,
+                 coût unitaire, registre des risques, preuves
+</code></pre>
+<p>Lisez-le de haut en bas pour suivre les signaux, puis de bas en haut pour voir les exigences qui redescendent sur chaque étage. Un incident se diagnostique en parcourant cette chaîne, pas en rejouant le prompt au hasard.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Avant de lancer un modèle</td>
+<td>Comparer à une règle simple sur le même jeu</td>
+<td>Précision, rappel, coût, latence de la baseline</td>
+<td>Sauter la baseline et surestimer le gain</td>
+</tr>
+<tr>
+<td>Contrôler la télémétrie</td>
+<td><code>python3 /tmp/telemetry_lab.py &amp;&amp; python3 /tmp/telemetry_lab_check.py</code></td>
+<td>Schéma, doublons, valeurs manquantes, PII</td>
+<td>Laisser secrets ou données personnelles dans les logs</td>
+</tr>
+<tr>
+<td>Incident de latence ou d'erreur</td>
+<td><code>python3 /tmp/rca_lab.py</code> puis lire traces et changements</td>
+<td>Chemin critique, temps propre, précédence du déploiement</td>
+<td>Confondre corrélation et cause</td>
+</tr>
+<tr>
+<td>Réponse RAG fausse</td>
+<td><code>python3 /tmp/rag_lab.py</code> et inspecter les citations</td>
+<td>recall@k, provenance, extrait réellement fourni</td>
+<td>Blâmer le LLM alors que la récupération a échoué</td>
+</tr>
+<tr>
+<td>Nouvelle version de prompt ou modèle</td>
+<td><code>python3 /tmp/eval_gate.py</code> avant promotion</td>
+<td>Portes de qualité par tranche, sécurité, coût</td>
+<td>Se fier à la moyenne globale qui masque une tranche</td>
+</tr>
+<tr>
+<td>Coût des tokens en hausse</td>
+<td>Requêter tokens et coût par requête, regarder retries et cache</td>
+<td>Tokens entrée/sortie, taux de cache, top consommateurs</td>
+<td>Couper l'observabilité pour économiser</td>
+</tr>
+<tr>
+<td>Agent en boucle ou action anormale</td>
+<td>Activer le kill switch, révoquer les jetons, isoler</td>
+<td>Journaux d'actions, outils appelés, arguments</td>
+<td>Laisser tourner « pour voir » et aggraver l'exfiltration</td>
+</tr>
+<tr>
+<td>Fuite de données ou index pollué</td>
+<td>Isoler tenant/index, préserver les preuves, alerter sécurité</td>
+<td>Périmètre touché, ACL, horodatage, accès</td>
+<td>Supprimer les journaux et perdre les preuves</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choisir un modèle sophistiqué sans baseline</td>
+<td>Gain incertain, complexité et coût ajoutés</td>
+<td>Mesurer d'abord la règle ou le processus humain sur le même jeu</td>
+</tr>
+<tr>
+<td>Mettre <code>user_id</code> ou <code>order_id</code> en label</td>
+<td>Explosion de cardinalité, mémoire et facture</td>
+<td>Labels agrégés, identifiants dans les logs ou traces</td>
+</tr>
+<tr>
+<td>Traiter le prompt système comme une sécurité</td>
+<td>Injection, fuite ou action interdite</td>
+<td>Politique exécutable côté code (PDP/PEP), moindre agence</td>
+</tr>
+<tr>
+<td>Évaluer sur des cas utilisés pour régler le prompt</td>
+<td>Scores optimistes, fausse confiance</td>
+<td>Golden set protégé, held-out et tranches séparées</td>
+</tr>
+<tr>
+<td>Déployer sans versionner prompt, index et politiques</td>
+<td>Rollback impossible ou incomplet</td>
+<td>Manifeste de release épinglant tous les composants</td>
+</tr>
+<tr>
+<td>Alerter uniquement sur CPU ou tokens</td>
+<td>Panne de qualité invisible</td>
+<td>SLO sur disponibilité, latence, validité, ancrage, refus, coût</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>Pourquoi un système d'IA est-il probabiliste ?</strong> La même entrée peut donner des sorties différentes et plausibles sans être vraies ; il faut mesurer, valider et encadrer.</p>
+<p><strong>Quelle différence entre corrélation et causalité ?</strong> La corrélation constate une variation commune ; la causalité demande chronologie, mécanisme, gradient et test contrefactuel.</p>
+<p><strong>Comment fonctionne un RAG et où échoue-t-il ?</strong> Il récupère des chunks puis génère une réponse citée ; l'échec vient de l'ingestion, du chunking, de la recherche, du rerank ou de la génération.</p>
+<p><strong>Pourquoi le prompt système ne protège-t-il pas ?</strong> Il peut être divulgué ou contourné, et un contenu non fiable peut contenir une injection ; la sécurité repose sur du code déterministe.</p>
+<p><strong>Que mesure recall@k, et que ne mesure-t-il pas ?</strong> La part de questions où le bon document est dans les k premiers résultats ; pas la fidélité ni les citations.</p>
+<p><strong>Que contient une porte de qualité ?</strong> Des seuils sur un golden set non contaminé, des critères de sécurité bloquants, des tranches critiques et une comparaison appariée.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<ol>
+<li><strong>09 h 10 — Alerte qualité.</strong> Le burn rate du SLO « 95 % des réponses RAG citées correctement en moins de 3 s » dépasse le seuil ; latence et citations valides se dégradent.</li>
+<li><strong>09 h 12 — Déploiement suspect.</strong> Un nouvel index documentaire a été publié à 09 h 00 ; le manifeste montre un changement de version d'index et de prompt.</li>
+<li><strong>09 h 15 — Diagnostic retrieval.</strong> Les traces montrent des chunks d'une ancienne version, le recall@k chute et des citations pointent vers des documents absents.</li>
+<li><strong>09 h 20 — Confinement et preuves.</strong> Retour au snapshot d'index précédent, arrêt des actions d'écriture de l'agent, journaux conservés et ACL vérifiées ; tout le manifeste est rollbacké.</li>
+<li><strong>09 h 25 — Vérification.</strong> Les garde-fous repassent au vert, les utilisateurs sont informés, et le postmortem du lendemain ajoute une porte recall@k et ACL avant publication d'index.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<ol>
+<li><strong>Une baseline et un jeu d'évaluation crédible valent mieux qu'un modèle impressionnant sans preuve.</strong></li>
+<li><strong>Un système d'IA est une chaîne : on surveille qualité, latence, coût et sécurité ensemble.</strong></li>
+<li><strong>Le LLM propose, le code valide et décide : schéma, ACL, politiques, moindre agence et approbation humaine.</strong></li>
+<li><strong>Un RAG se mesure étage par étage, et une réponse doit être ancrée dans des sources vérifiables.</strong></li>
+<li><strong>Rien ne se déploie sans version, porte de qualité, canary, observabilité et rollback complet.</strong></li>
+</ol>
 <h1 id="examen-final-ia-aiops-en-pratique">Examen final — IA &amp; AIOps en pratique</h1>
 <p><strong>Durée conseillée</strong> : 2 h · Partie 1 sans documents ; parties 2 et 3 avec accès à une machine de test et à la documentation si possible. <strong>Corrigés détaillés en annexe E.</strong> <strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. On évalue la rigueur du raisonnement, les preuves, les garde-fous et la capacité à préserver l'existant, pas la mémorisation de noms de modèles ou de prix.</p>
 <h2 id="partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</h2>

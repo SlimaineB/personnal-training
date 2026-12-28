@@ -469,6 +469,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#105-quiz">10.5 Quiz</a></li>
 </ul>
 </li>
+<li><a href="#a-retenir-python-moderne-en-pratique">À retenir — Python moderne en pratique</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
+</ul>
+</li>
 <li><a href="#examen-final-python-moderne-en-pratique">Examen final — Python moderne en pratique</a>
 <ul class="toc-sub">
 <li><a href="#partie-1-qcm-20-questions-1-point-chacune">Partie 1 — QCM (20 questions, 1 point chacune)</a></li>
@@ -4889,6 +4901,216 @@ with tempfile.TemporaryDirectory() as tmp:
 <p><strong>À retenir</strong>
 Un projet réel combine <strong>code clair</strong>, <strong>tests</strong>, <strong>packaging reproductible</strong>, <strong>déploiement réversible</strong>, <strong>observabilité</strong> et <strong>documentation</strong>. Migrez progressivement avec des tests de caractérisation, revoyez les changements en petites unités et traitez la dette comme un investissement priorisé, pas comme une faute.</p>
 </blockquote>
+<h1 id="a-retenir-python-moderne-en-pratique">À retenir — Python moderne en pratique</h1>
+<p>Cette fiche condense les réflexes d'un projet Python moderne avant un entretien, une revue ou un incident. Elle ne remplace pas les travaux pratiques : seuls les gestes répétés ancrent la méthode.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<p><strong>Projet reproductible avec uv.</strong> <code>uv</code> gère projet, environnement et dépendances ; <code>pyproject.toml</code> déclare les contraintes, <code>uv.lock</code> fige versions et empreintes, <code>.venv</code> contient l'environnement isolé. Analogie : la recette et le ticket de livraison. En production, <code>uv sync --frozen</code> aligne CI (intégration continue) et poste ; un layout <code>src/</code> évite les imports accidentels.</p>
+<p><strong>Typage statique comme contrat.</strong> Une annotation (<code>x: int</code>) documente l'intention ; mypy ou pyright la vérifie sans exécuter le code. <code>Any</code> désactive le contrôle, <code>Protocol</code> décrit un contrat structurel, <code>NewType</code> distingue deux identifiants, <code>Literal</code> ferme une liste de valeurs. Analogie : étiquette et contrôleur. Un mode strict progressif attrape les erreurs de plomberie avant la revue.</p>
+<p><strong>Dataclasses et Pydantic.</strong> Une dataclass génère constructeur, affichage et comparaison depuis les champs ; <code>frozen=True</code> gèle, <code>slots=True</code> économise la mémoire, <code>__post_init__</code> vérifie les invariants (règles toujours vraies). Pydantic (<code>BaseModel</code>) valide et convertit les données externes. Analogie : le guichet de douane et l'objet contrôlé. On valide à l'entrée, puis on fait confiance au domaine.</p>
+<p><strong>Frontières de confiance.</strong> Ce sont les points d'entrée de données non maîtrisées : JSON, HTTP (protocole du Web), CSV (valeurs séparées par des virgules), environnement. Pydantic v2 expose <code>errors()</code> (<code>loc</code>, <code>type</code>, <code>msg</code>), refuse les champs inconnus, masque les secrets avec <code>SecretStr</code> et valide la configuration au démarrage. Analogie : formulaire refusé au guichet. On pilote sur <code>type</code> et <code>loc</code>, jamais sur le message texte.</p>
+<p><strong>Données tabulaires et contrat.</strong> Un DataFrame est un tableau à colonnes nommées ; le dtype est le type d'une colonne (<code>object</code> est lent, <code>Int64</code>/<code>string</code> gèrent l'absence, <code>datetime64[ns, UTC]</code> fixe le temps universel coordonné). Vue et copie diffèrent, <code>merge(validate="many_to_one")</code> vérifie la cardinalité. On vectorise au lieu d'<code>iterrows</code>, on met les rejets en quarantaine et on écrit en Parquet (format colonnaire) atomiquement. Analogie : chaîne de montage avec contrôle qualité.</p>
+<p><strong>Architecture, erreurs, configuration.</strong> On sépare domaine (règles pures), application (cas d'usage), adaptateurs (fichier, réseau, base) et points d'entrée (CLI, HTTP), avec injection de dépendances. Exceptions hiérarchisées, <code>raise ... from exc</code> (cause conservée) et codes de sortie documentés font partie du contrat. Configuration validée au démarrage ; journaux structurés (champs stables, corrélation), sans secrets. Analogie : le restaurant et sa recette.</p>
+<p><strong>Concurrence et asyncio.</strong> <code>asyncio</code> exécute des coroutines sur une boucle d'événements : chaque <code>await</code> rend la main, adapté aux charges d'attente (I/O-bound, entrées/sorties). Le GIL (verrou global de l'interpréteur) empêche les threads de paralléliser le calcul Python ; on utilise des processus. Sémaphore, timeout, annulation relayée et retry avec backoff/jitter bornés protègent l'aval. Analogie : serveur seul en salle. Un appel bloquant gèle toute la boucle.</p>
+<p><strong>Tests, qualité et CI.</strong> Pyramide : unitaires (rapides), intégration (plusieurs composants), bout en bout (CLI/API). Fixture prépare et nettoie, paramétrage rejoue plusieurs entrées, un faux simplifie une dépendance. La couverture compte le code exécuté, pas la qualité des assertions ; un test fragile dépend de l'horloge ou du réseau. ruff (lint et formatage), pre-commit et CI forment le filet. Analogie : contrôle technique.</p>
+<p><strong>Sécurité et chaîne d'approvisionnement.</strong> La supply chain couvre dépendances directes/transitives, build et CI. API sûres : SQL (langage de requête) paramétré, sous-processus sans shell, chemins vérifiés sous une racine, JSON/YAML sûr au lieu de <code>pickle</code> (pouvant exécuter du code), URL contrôlées contre l'SSRF (requêtes vers le réseau interne). Lockfile garantit la reproductibilité, pas l'innocuité : <code>pip-audit</code>, SBOM (inventaire des composants), moindre privilège. Analogie : portes contrôlées.</p>
+<p><strong>Projet réel et exploitation.</strong> Le legacy (code existant) se migre par tests de caractérisation, étrangleur ou canari (fraction du trafic), avec retour arrière testé. On construit l'artefact une fois, on gère les schémas en expand/contract, on suit SLI (indicateur), SLO (objectif) et budget d'erreur. Sans <code>SIGTERM</code> géré ni readiness, un déploiement coupe les requêtes. Analogie : remplacer les rails sous les trains ; ADR et dette nommée évitent l'héroïsme.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>Déclarer, verrouiller, rejouer.</strong> <code>pyproject.toml</code> exprime l'intention, <code>uv.lock</code> la fige ; sans verrou ni <code>--frozen</code>, deux machines divergent. Piège : modifier les contraintes sans relire le diff ou committer <code>.venv</code>.</p>
+</li>
+<li>
+<p><strong>Les types sont une documentation exécutable.</strong> Annoncer entrées et sorties aide l'humain, l'IDE et l'analyse statique, sans coût à l'exécution. Piège : faire taire l'outil avec <code>Any</code>, <code>cast</code> ou <code># type: ignore</code> au lieu de corriger le contrat.</p>
+</li>
+<li>
+<p><strong>Valider à la frontière.</strong> JSON, CSV et environnement sont hostiles jusqu'à preuve du contraire ; Pydantic convertit, refuse et rapporte des erreurs structurées. Piège : propager un dictionnaire non validé jusqu'au métier.</p>
+</li>
+<li>
+<p><strong>Dataclass pour les valeurs, Pydantic pour les messages.</strong> La première est légère et immuable, le second adapté au parsing et à la sérialisation. Piège : croire que <code>frozen=True</code> rend immuable une liste contenue.</p>
+</li>
+<li>
+<p><strong>Un DataFrame a un schéma.</strong> Typer dès la lecture, gérer les valeurs absentes, valider les jointures et écrire atomiquement. Piège : dtype <code>object</code>, copies involontaires et <code>merge</code> qui double les volumes.</p>
+</li>
+<li>
+<p><strong>Les erreurs font partie de l'API.</strong> Distinguer erreur attendue et inattendue, conserver la cause et mapper vers un code de sortie. Piège : <code>except Exception: pass</code>, qui masque l'incident jusqu'à la panne.</p>
+</li>
+<li>
+<p><strong>Asyncio recouvre les attentes, pas les calculs.</strong> La boucle avance plusieurs coroutines pendant l'attente réseau, mais un calcul ou appel bloquant fige tout. Piège : <code>time.sleep</code> ou client synchrone dans une coroutine.</p>
+</li>
+<li>
+<p><strong>Borner pour tenir.</strong> Timeouts, sémaphores, files bornées, retries limités et backoff avec jitter protègent mémoire et aval. Piège : retenter sans limite une opération non idempotente et créer des doublons.</p>
+</li>
+<li>
+<p><strong>Mesurer avant d'optimiser.</strong> Profilage CPU et mémoire, puis audit des dépendances, SBOM et moindre privilège. Piège : accélérer avec une structure inadaptée ou confondre verrouillage et sécurité.</p>
+</li>
+<li>
+<p><strong>Livrer, observer, revenir.</strong> Artefact unique promu entre environnements, migration progressive, arrêt propre et indicateurs utilisateur. Piège : reconstruire une image par environnement ou couper sans gérer <code>SIGTERM</code>.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">données brutes (JSON, CSV, API, env)
+        │  frontière de confiance
+        ▼
+Pydantic : valider, normaliser, refuser ──▶ erreurs structurées / quarantaine
+        │
+        ▼
+dataclasses / domaine typé ──▶ transformation (vectorisée) ──▶ contrat de données
+        │
+        ▼
+Parquet atomique ──▶ stockage / API / CLI ──▶ tests, CI, observation
+</code></pre>
+<p>Le flux sépare le contrôle à l'entrée de la logique métier. Les erreurs ne disparaissent pas : elles sont structurées et comptées. La CI rejoue le verrou et l'exploitation compare entrées et sorties.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synchroniser</td>
+<td><code>uv sync --frozen --all-groups</code></td>
+<td>verrou, <code>.venv</code>, versions</td>
+<td>committer <code>.venv</code> ou synchroniser sans verrou</td>
+</tr>
+<tr>
+<td>Ajouter une dépendance</td>
+<td><code>uv add "pydantic&gt;=2.7,&lt;3"</code></td>
+<td>diff de <code>pyproject.toml</code> et <code>uv.lock</code></td>
+<td>dépendance non revue, version flottante</td>
+</tr>
+<tr>
+<td>Vérifier le verrou</td>
+<td><code>uv lock --check</code></td>
+<td>résolution cohérente</td>
+<td>modifier les contraintes sans relock</td>
+</tr>
+<tr>
+<td>Linter et formater</td>
+<td><code>uv run ruff check .</code> ; <code>ruff format --check</code></td>
+<td>erreurs, diff de style</td>
+<td>désactiver une règle sans justification</td>
+</tr>
+<tr>
+<td>Vérifier les types</td>
+<td><code>uv run mypy src tests</code> ou <code>pyright</code></td>
+<td>erreurs de contrat</td>
+<td>multiplier <code>cast</code> et <code>Any</code></td>
+</tr>
+<tr>
+<td>Tester</td>
+<td><code>uv run pytest -q --cov=orders</code></td>
+<td>échecs, branches non couvertes</td>
+<td>se fier à 100 % de couverture</td>
+</tr>
+<tr>
+<td>Auditer</td>
+<td><code>uvx pip-audit</code> ; générer un SBOM</td>
+<td>avis, versions, provenance</td>
+<td>croire le lockfile suffisant</td>
+</tr>
+<tr>
+<td>Valider une entrée</td>
+<td><code>model_validate_json</code> ; lire <code>errors()</code></td>
+<td><code>loc</code>, <code>type</code>, compteurs</td>
+<td>journaliser l'entrée brute ou un secret</td>
+</tr>
+<tr>
+<td>Exécuter la CLI</td>
+<td><code>uv run orders ingest data.jsonl</code> ; <code>echo $?</code></td>
+<td>code de sortie, stdout/stderr</td>
+<td>secrets en argument visible</td>
+</tr>
+<tr>
+<td>Profiler</td>
+<td><code>python -m cProfile -s cumulative ...</code> ; <code>py-spy top</code></td>
+<td>fonction chaude, mémoire, latence</td>
+<td>optimiser sans mesure préalable</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installer avec <code>pip</code> dans l'interpréteur système</td>
+<td>conflits entre projets</td>
+<td>environnement <code>uv</code> et lockfile versionnés</td>
+</tr>
+<tr>
+<td><code>except Exception: pass</code></td>
+<td>erreur masquée, diagnostic impossible</td>
+<td>capturer précis, ajouter du contexte, <code>raise ... from</code></td>
+</tr>
+<tr>
+<td><code>pickle.loads</code> sur des octets externes</td>
+<td>exécution de code arbitraire</td>
+<td>JSON validé par Pydantic</td>
+</tr>
+<tr>
+<td>Boucle <code>iterrows</code> sur un gros volume</td>
+<td>pipeline lent, mémoire incontrôlée</td>
+<td>vectoriser ou utiliser Polars/DuckDB</td>
+</tr>
+<tr>
+<td>Aucun timeout réseau</td>
+<td>tâches et connexions saturées</td>
+<td>timeout, sémaphore, retry borné</td>
+</tr>
+<tr>
+<td>Secret dans un log ou une URL</td>
+<td>fuite durable dans les journaux</td>
+<td><code>SecretStr</code>, source dédiée, rotation</td>
+</tr>
+<tr>
+<td>Rejeter des lignes sans trace</td>
+<td>totaux incohérents, cause perdue</td>
+<td>quarantaine avec motif et compteurs</td>
+</tr>
+<tr>
+<td>Reconstruire l'artefact par environnement</td>
+<td>comportement non reproductible</td>
+<td>construire une fois, promouvoir le même artefact</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>Pourquoi un lockfile ne suffit-il pas à la reproductibilité ?</strong> Il fixe versions et empreintes, mais il faut aussi une version de Python maîtrisée, un index contrôlé et des options de build stables ; il ne prouve pas que le paquet est sûr.</p>
+<p><strong>Quelle différence entre annotation et validation ?</strong> L'annotation décrit l'intention pour les humains et les analyseurs statiques, sans contrôle à l'exécution. Pydantic vérifie réellement les données à la frontière et produit des erreurs structurées.</p>
+<p><strong>Quand utiliser une dataclass plutôt que Pydantic ?</strong> Pour les valeurs internes et règles métier légères, surtout immuables ; Pydantic sert au parsing, à la normalisation, à la sérialisation et aux données non fiables.</p>
+<p><strong>Pourquoi <code>asyncio</code> ne parallélise-t-il pas du calcul ?</strong> La boucle exécute les coroutines sur un seul thread et ne reprend la main qu'à un <code>await</code> ; un calcul long bloque tout. Le GIL empêche aussi les threads de paralléliser le bytecode Python.</p>
+<p><strong>Comment gérer un retry sans créer de doublons ?</strong> Réserver le retry aux erreurs transitoires, borner les essais, ajouter backoff et jitter, fixer une échéance globale et rendre l'opération idempotente avec une clé unique.</p>
+<p><strong>Que mesure la couverture ?</strong> Elle compte lignes ou branches exécutées, pas la qualité des assertions ni les cas oubliés ; couverture des branches critiques et tests de mutation sont plus instructifs.</p>
+<p><strong>Comment préparer un arrêt propre ?</strong> Sur <code>SIGTERM</code>, cesser d'accepter les requêtes, se retirer de la découverte, terminer les opérations dans une échéance, libérer les ressources et sortir.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<p>02 h 10, le pipeline nocturne double les revenus dans le tableau de bord ; la tâche a dépassé son créneau et une alerte de fraîcheur est déclenchée.</p>
+<ol>
+<li><strong>Qualifier avec les compteurs.</strong> Lire journaux structurés et compteurs lus/valides/rejetés, comparer entrées et sorties et repérer le lot. On ne relance rien avant d'avoir une photo.</li>
+<li><strong>Isoler et préserver.</strong> Désactiver la publication en aval, conserver fichiers bruts, manifeste, configuration et journal en lecture seule ; vérifier qui a déployé quel artefact.</li>
+<li><strong>Reproduire hors production.</strong> Rejouer le lot avec le même verrou et constater s'il vient d'une jointure <code>many_to_many</code>, d'un retry non idempotent ou d'une écriture non atomique.</li>
+<li><strong>Corriger la cause.</strong> Ajouter clé d'idempotence ou validation de cardinalité, écrire dans un temporaire renommé, puis test de non-régression et contrôle de volume.</li>
+<li><strong>Déployer progressivement.</strong> Promouvoir le même artefact, traiter un échantillon, comparer entrées, sorties et latence, puis élargir.</li>
+<li><strong>Prouver et apprendre.</strong> Vérifier la réconciliation des totaux, durcir l'alerte sur le taux de rejet et consigner l'incident avec une décision d'architecture.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<ul>
+<li><code>pyproject.toml</code> exprime l'intention, <code>uv.lock</code> fige la réalité : CI et poste rejouent le même verrou.</li>
+<li>Les types se vérifient avant, les données se valident à la frontière : le domaine travaille ensuite sur des valeurs sûres.</li>
+<li>Un DataFrame sans schéma est une dette : typer, valider les jointures, tracer les rejets et écrire atomiquement.</li>
+<li>Asyncio recouvre les attentes, pas les calculs : timeout, sémaphore, annulation et retries bornés sont obligatoires.</li>
+<li>Sécuriser la chaîne, mesurer avant d'optimiser, livrer par petits pas avec retour arrière.</li>
+</ul>
 <h1 id="examen-final-python-moderne-en-pratique">Examen final — Python moderne en pratique</h1>
 <p><strong>Durée</strong> : 2 heures · <strong>Matériel autorisé</strong> : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · <strong>Total</strong> : 100 points.</p>
 <p><strong>Consignes</strong> : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour le code et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en <strong>annexe E</strong>.</p>

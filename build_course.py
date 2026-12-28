@@ -2,7 +2,7 @@
 """Construit un cours autonome : page complète, chapitres éclatés et page de garde."""
 import re
 import sys
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 import markdown
@@ -63,8 +63,12 @@ def render_chunk(chunk_md):
     md = make_markdown()
     body = wrap_tables(md.convert(chunk_md))
     tokens = md.toc_tokens
-    title = tokens[0]["name"] if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
-    children = [c for c in (tokens[0].get("children", []) if tokens else []) if c["level"] == 2]
+    title = unescape(tokens[0]["name"]) if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
+    children = [
+        {**c, "name": unescape(c["name"])}
+        for c in (tokens[0].get("children", []) if tokens else [])
+        if c["level"] == 2
+    ]
     slug, category = slug_for(title)
     return {
         "title": title,
@@ -326,6 +330,7 @@ def build_course(cfg):
     if not chunks:
         raise SystemExit(f"Aucun contenu dans {src_dir}")
 
+    course_title_plain = unescape(cfg["course_title"])
     common = {
         "__BRAND__": cfg["brand"],
         "__COURSE_TITLE__": cfg["course_title"],
@@ -353,8 +358,8 @@ def build_course(cfg):
         )
         html = (MULTI_TEMPLATE
                 .replace("__CSS__", CSS + MULTI_CSS)
-                .replace("__DESCRIPTION__", escape(f'{ch["title"]} — {cfg["course_title"]}, édition décembre 2026.'))
-                .replace("__TITLE__", escape(f'{ch["title"]} — {cfg["course_title"]}'))
+                .replace("__DESCRIPTION__", escape(f'{ch["title"]} — {course_title_plain}, édition décembre 2026.'))
+                .replace("__TITLE__", escape(f'{ch["title"]} — {course_title_plain}'))
                 .replace("__DRAWER_TOC__", drawer_toc(chunks, "", ch["slug"]))
                 .replace("__BODY__", breadcrumb + "\n" + body)
                 .replace("__PAGER__", pager(chunks, index))
@@ -365,7 +370,7 @@ def build_course(cfg):
 
     landing = (LANDING_TEMPLATE
                .replace("__CSS__", CSS + MULTI_CSS)
-               .replace("__TITLE__", escape(f'{cfg["course_title"]} — Sommaire par chapitre'))
+               .replace("__TITLE__", escape(f'{course_title_plain} — Sommaire par chapitre'))
                .replace("__DRAWER_TOC__", drawer_toc(chunks, "modules/"))
                .replace("__CARDS__", cards_html(chunks, "modules/"))
                .replace("__SCRIPT__", SCRIPT))
@@ -380,7 +385,7 @@ def build_course(cfg):
     toc_md = render_toc_md(md.toc_tokens)
     full = (FULL_TEMPLATE
             .replace("__CSS__", CSS + MULTI_CSS)
-            .replace("__TITLE__", escape(f'{cfg["course_title"]} — Édition 2026'))
+            .replace("__TITLE__", escape(f'{course_title_plain} — Édition 2026'))
             .replace("__TOC__", toc_html)
             .replace("__BODY__", body)
             .replace("__PREREQS__", cfg.get("prereqs", cfg["audience"]))

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
 <meta name="description" content="Cours avancé CPU pour le HFT : latence, caches, TLB, NUMA, cgroups et politiques CPU, BIOS, mesure et conception d'un chemin critique.">
-<title>CPU &amp;amp; HFT en pratique — Édition 2026</title>
+<title>CPU &amp; HFT en pratique — Édition 2026</title>
 <style>
 :root{
   --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
@@ -483,6 +483,17 @@ body.drawer-open{overflow:hidden}
 <li><a href="#103-tp-6-audit-serveur-et-budget-tick-to-trade">10.3 TP 6 — Audit serveur et budget tick-to-trade</a></li>
 <li><a href="#104-exploitation-et-suite">10.4 Exploitation et suite</a></li>
 <li><a href="#105-verifiez-votre-comprehension">10.5 Vérifiez votre compréhension</a></li>
+</ul>
+</li>
+<li><a href="#a-retenir-cpu-hft-en-pratique">À retenir — CPU &amp; HFT en pratique</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-cpu-hft-en-pratique">Examen final — CPU &amp; HFT en pratique</a>
@@ -5480,6 +5491,221 @@ if total &gt; budget_us:
 - <strong>La correction et la reprise</strong> font partie du système ; la latence ne justifie pas de perdre des messages ou de fausser les positions.
 - <strong>Le réseau et la colocation</strong> fixent souvent le plancher ; optimisez le logiciel en connaissance de cause.</p>
 </blockquote>
+<h1 id="a-retenir-cpu-hft-en-pratique">À retenir — CPU &amp; HFT en pratique</h1>
+<p>Cette fiche condense les mécanismes et réflexes d'un serveur de trading à faible latence. Elle sert à réviser avant un entretien ou à cadrer un diagnostic, sans remplacer les TP : les chiffres dépendent de votre matériel et de votre charge. Utilisez-la pour retrouver le modèle mental, la commande et le piège associés.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<h3 id="1-latence-queue-et-jitter">1. Latence, queue et jitter</h3>
+<p>En trading haute fréquence (HFT, high-frequency trading), la latence est le délai entre un événement et sa prise en compte, et elle se lit comme une distribution. Les percentiles p99, p99.9 et p99.99 donnent le délai respecté par 99 %, 99,9 % ou 99,99 % des messages, tandis que le jitter est la variation de ce délai. Sur une autoroute, la vitesse moyenne ne dit rien des embouteillages qui bloquent quelques trajets. Pourquoi ça compte : en production, un p99.9 mauvais fait manquer des opportunités même si la médiane est excellente.</p>
+<h3 id="2-tick-to-trade-et-budget-par-etage">2. Tick-to-trade et budget par étage</h3>
+<p>Le tick-to-trade est le temps entre la réception d'un prix (un tick) et l'envoi de l'ordre ; chaque étage (réseau, carte réseau, décodage, carnet, décision, risque, émission) ajoute un temps de service et une attente dans une file. Additionner les péages et les bouchons de chaque tronçon vaut mieux que regarder la voiture la plus rapide. Pourquoi ça compte : optimiser un étage rapide ne sert à rien si la file se forme en amont ou en aval.</p>
+<h3 id="3-pipeline-cpu-branches-et-frequence">3. Pipeline CPU, branches et fréquence</h3>
+<p>Le processeur exécute les instructions dans un pipeline et devine les branches (if/else) pour gagner du temps ; l'IPC (instructions par cycle) mesure combien d'instructions sortent réellement par cycle, et à 3 GHz un cycle dure environ 0,33 ns. Une mauvaise prédiction de branche ou une dépendance coûte des dizaines de cycles, comme une chaîne de montage qui s'arrête à chaque hésitation. Pourquoi ça compte : la fréquence réelle et l'IPC sous charge fixent le coût en nanosecondes du chemin critique, bien plus que la fréquence nominale.</p>
+<h3 id="4-cache-localite-et-false-sharing">4. Cache, localité et false sharing</h3>
+<p>Les données transitent par les caches L1, L2 et LLC (Last Level Cache, dernier niveau de cache) avant la DRAM (mémoire principale), et une ligne de cache fait 64 octets. Le false sharing survient quand deux cœurs écrivent deux variables différentes situées sur la même ligne, si bien que la cohérence l'invalide en boucle. C'est comme deux personnes qui se disputent la même feuille pour écrire chacune leur colonne. Pourquoi ça compte : un false sharing non détecté crée des pics de p99 sans faute apparente dans le code ; on le traque avec <code>perf c2c</code> et on corrige par alignement.</p>
+<h3 id="5-pagination-tlb-et-huge-pages">5. Pagination, TLB et huge pages</h3>
+<p>La mémoire virtuelle est découpée en pages (souvent 4 Ko) dont le TLB (Translation Lookaside Buffer, cache de traduction d'adresses) garde les traductions ; un TLB miss déclenche un page walk de dizaines à centaines de cycles, et les pages géantes (huge pages) réduisent ces défauts. Un annuaire trop petit oblige à rechercher l'adresse à chaque appel. Pourquoi ça compte : on préalloue, on pré-touche et on utilise <code>mlock</code> (verrouillage des pages en RAM contre le swap) pour éviter défauts de page et compaction sur le chemin critique.</p>
+<h3 id="6-numa-first-touch-et-placement-memoire">6. NUMA, first-touch et placement mémoire</h3>
+<p>Sur un serveur NUMA (Non-Uniform Memory Access, accès mémoire non uniforme), chaque socket a sa mémoire locale et accéder à la DRAM d'un autre nœud est plus lent. Le first-touch attribue une page au nœud du CPU qui l'écrit en premier ; <code>mlock</code> interdit le swap mais ne choisit pas le nœud, et l'on vérifie le placement avec <code>numa_maps</code> et <code>numastat</code>. C'est un bureau dont les documents du collègue sont dans une autre pièce. Pourquoi ça compte : allouer sur un thread puis consommer sur un autre nœud dégrade le p99 sans aucun signe d'erreur.</p>
+<h3 id="7-isolation-des-curs-et-irq">7. Isolation des cœurs et IRQ</h3>
+<p>L'isolation retire les perturbations d'un cœur critique : affinité (le thread reste sur son cœur), <code>isolcpus</code>, <code>nohz_full</code> (suppression des ticks du noyau), <code>rcu_nocbs</code> (déport des callbacks RCU, Read-Copy-Update) et routage des IRQ (interruptions matérielles). Un cœur ainsi isolé peut encore recevoir des IRQ, des IPI (Inter-Processor Interrupts, interruptions entre cœurs), des timers ou des kthreads (threads du noyau), comme une salle insonorisée où le téléphone passe encore. Pourquoi ça compte : un réveil tardif ou une IRQ mal placée fabrique le p99, et seule une vérification sous charge prouve l'isolation.</p>
+<h3 id="8-frequence-energie-et-mitigations">8. Fréquence, énergie et mitigations</h3>
+<p>Les P-states (états de performance fréquence/tension), les C-states (états de repos des cœurs, avec un coût de sortie), le governor, le turbo et le SMT (Simultaneous Multithreading, deux threads par cœur physique) modifient la latence autant que le code. Le throttling réduit la fréquence quand puissance ou température sature, et les mitigations contre les failles matérielles (Meltdown, Spectre) ont aussi un coût. C'est un moteur annoncé à 300 ch mais bridé par la chaleur. Pourquoi ça compte : mesurer à froid en turbo puis subir un throttling en séance fausse les chiffres ; on lit la fréquence réelle avec <code>turbostat</code> et on documente toute mitigation désactivée.</p>
+<h3 id="9-concurrence-et-synchronisation">9. Concurrence et synchronisation</h3>
+<p>Un anneau SPSC (Single Producer Single Consumer, un producteur et un consommateur uniques) transporte des données sans verrou, et les atomics C++ <code>acquire</code>/<code>release</code> encadrent les accès mémoire alors que <code>volatile</code> n'est pas une synchronisation. Un verrou global ou un compteur partagé fait attendre tous les cœurs et réveille les lignes de cache, comme une porte unique verrouillée sur un tapis roulant. Pourquoi ça compte : une course de données ou un réordonnancement provoque des bugs rares en production et un p99 imprévisible.</p>
+<h3 id="10-mesurer-sans-creer-la-latence">10. Mesurer sans créer la latence</h3>
+<p>Une mesure fiable fixe d'abord la métrique, le point de mesure, l'horloge, la charge et la durée, puis ne change qu'un réglage à la fois face à une baseline reproductible. Les outils <code>perf</code> et eBPF (Extended BPF, sondes dynamiques dans le noyau) peuvent ajouter une surcharge si l'instrumentation est trop lourde. C'est peser un colis sans compter l'emballage. Pourquoi ça compte : sans baseline ni A/B, on confond bruit et gain, et on finit par mesurer la latence créée par l'outil.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>La latence est une distribution, pas une moyenne.</strong> En HFT, ce qui compte est la queue (p99, p99.9, p99.99) et le jitter, car quelques ordres très lents suffisent à perdre une opportunité. Le piège est de valider un système sur sa médiane ou sur un benchmark propre sans mesurer les rafales, les réveils et les événements rares.</p>
+</li>
+<li>
+<p><strong>Mesurer avant de régler.</strong> Définissez la métrique, le point de mesure, l'horloge, la charge, la durée et le percentile avant de toucher à quoi que ce soit. Un réglage non mesuré est une croyance ; un seul changement à la fois, avec baseline reproductible, évite de confondre gain réel et bruit.</p>
+</li>
+<li>
+<p><strong>Le tick-to-trade est un budget par étage.</strong> Réseau, NIC, décodage, carnet, décision, risque et émission s'additionnent, chacun avec un temps de service et une attente dans une file. Le piège est d'optimiser un étage rapide alors que la queue se forme dans une file en amont ou en aval.</p>
+</li>
+<li>
+<p><strong>Le pipeline et les branches fixent le coût en cycles.</strong> Exécution dans le désordre, prédiction de branches, IPC et fréquence déterminent le temps réel ; un cycle coûte environ 0,3 ns à 3 GHz. Le piège est de lire la fréquence nominale sans regarder les dépendances, les branches imprévisibles et la fréquence tenue sous charge.</p>
+</li>
+<li>
+<p><strong>La localité cache est reine.</strong> Une ligne de cache fait 64 octets ; L1, L2, LLC et DRAM sont séparés par des ordres de grandeur. Le piège majeur est le false sharing : deux variables différentes sur la même ligne, écrites par deux cœurs, s'invalident mutuellement et créent des pics.</p>
+</li>
+<li>
+<p><strong>La pagination est un impôt invisible.</strong> Un TLB miss et un page walk coûtent des dizaines à des centaines de cycles ; les pages de 4 Ko ne couvrent que quelques Mo de TLB. Le piège est de subir des défauts de page, de la compaction ou des shootdowns sur le chemin critique au lieu de préallouer, de pré-toucher et d'utiliser des huge pages.</p>
+</li>
+<li>
+<p><strong>NUMA détermine où vit la donnée.</strong> Sur un serveur multi-socket, la DRAM distante est plus lente et le first-touch place les pages sur le nœud du CPU qui les écrit le premier. Le piège est d'allouer depuis un thread puis de consommer ailleurs, ou de croire que <code>mlock</code> fixe le placement NUMA — il empêche seulement le swap.</p>
+</li>
+<li>
+<p><strong>L'isolation se construit par soustraction.</strong> Affinité, priorité, <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, routage des IRQ et polling retirent tour à tour migrations, ticks, callbacks et interruptions. Le piège est de croire qu'<code>isolcpus</code> suffit : les IRQ, les timers, les IPI et les kthreads peuvent encore toucher le cœur critique.</p>
+</li>
+<li>
+<p><strong>Fréquence, énergie et sécurité font partie de l'architecture.</strong> P-states, C-states, governor, turbo, uncore, SMT, BIOS et mitigations changent la latence autant que le code. Le piège est de mesurer à froid en turbo puis de subir un throttling, ou de désactiver une mitigation sans décision documentée.</p>
+</li>
+<li>
+<p><strong>La concurrence coûte cher et se mesure.</strong> Un anneau SPSC, des atomics <code>acquire</code>/<code>release</code> et un écrivain par donnée coûtent moins qu'un verrou global ou un compteur partagé. Le piège est de se fier à <code>volatile</code>, d'ignorer le réordonnancement, ou d'utiliser <code>perf</code> et eBPF avec une instrumentation si lourde qu'elle crée la latence observée.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">tick venue
+  -&gt; réseau / switch          [propagation + files de sortie]
+  -&gt; NIC : DMA, ring, IRQ     [RSS, coalescing, NAPI]
+  -&gt; PCIe / mémoire NUMA      [nœud local ou distant]
+  -&gt; kernel ou bypass         [copies, réveils, polling]
+  -&gt; application              [décodage, carnet, décision, risque]
+  -&gt; socket / NIC Tx          [qdisc, ring Tx]
+  -&gt; ordre venue
+
+horloges : TSC (cycles) | MONOTONIC (durées) | REALTIME (logs) | PHC (ligne)
+chaque étage = temps de service + attente dans une file
+p99 global ≈ somme des services + la pire file active
+</code></pre>
+<p>Le p99 ne se fabrique presque jamais dans le calcul : il vient de l'attente dans une file, d'un réveil tardif, d'une IRQ mal placée ou d'un événement mémoire. Raisonnez toujours en propriétaire de données, de cœur, de nœud NUMA et d'horloge pour chaque étage.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connaître la topologie</td>
+<td><code>lscpu -e</code>, <code>lstopo</code>, <code>numactl -H</code></td>
+<td>sockets, cœurs, SMT, nœuds, LLC</td>
+<td>se fier au nombre de vCPU d'une VM</td>
+</tr>
+<tr>
+<td>Voir les compteurs CPU</td>
+<td><code>perf stat -e cycles,instructions,branches,branch-misses,cache-misses</code></td>
+<td>IPC, misses, migrations, défauts</td>
+<td>comparer sans charge ni fréquence identiques</td>
+</tr>
+<tr>
+<td>Chercher un partage coûteux</td>
+<td><code>perf c2c record</code> puis <code>perf c2c report</code></td>
+<td>lignes chaudes, false sharing</td>
+<td>oublier de pinner les threads</td>
+</tr>
+<tr>
+<td>Voir les IRQ</td>
+<td><code>cat /proc/interrupts</code>, <code>smp_affinity_list</code></td>
+<td>IRQ par cœur, déséquilibre</td>
+<td>désactiver <code>irqbalance</code> sans replacer les IRQ</td>
+</tr>
+<tr>
+<td>Vérifier le bruit</td>
+<td><code>cyclictest -t 1 -p 80 -a 4 -i 1000 -m -n -D 60</code></td>
+<td>écart max entre réveil attendu et réel</td>
+<td>mesurer sur un cœur non isolé</td>
+</tr>
+<tr>
+<td>Vérifier le placement mémoire</td>
+<td><code>cat /proc/&lt;pid&gt;/numa_maps</code>, <code>numastat -p &lt;pid&gt;</code></td>
+<td>pages locales vs distantes</td>
+<td>changer <code>mbind</code> après allocation</td>
+</tr>
+<tr>
+<td>Vérifier les huge pages</td>
+<td><code>grep -i huge /proc/meminfo</code>, <code>/proc/vmstat</code></td>
+<td>pool, défauts, compaction</td>
+<td>réservation trop tardive ou fragmentée</td>
+</tr>
+<tr>
+<td>Vérifier la fréquence réelle</td>
+<td><code>turbostat --interval 1</code>, <code>cpupower frequency-info</code></td>
+<td>Bzy_MHz, C-states, throttling</td>
+<td>lire <code>scaling_cur_freq</code> comme vérité</td>
+</tr>
+<tr>
+<td>Vérifier les C-states</td>
+<td><code>cpupower idle-info</code>, <code>cpupower monitor</code></td>
+<td>latence de sortie, résidence</td>
+<td>laisser C6 sur un cœur critique</td>
+</tr>
+<tr>
+<td>Vérifier les mitigations</td>
+<td><code>cat /sys/devices/system/cpu/vulnerabilities/*</code></td>
+<td>atténuations actives, coût</td>
+<td>désactiver sans analyse de risque</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimiser sur la moyenne</td>
+<td>p99.9 inchangé, incidents en rafale</td>
+<td>mesurer p50/p99/p999/max et la profondeur des files</td>
+</tr>
+<tr>
+<td>Changer plusieurs réglages à la fois</td>
+<td>gain impossible à attribuer, régression cachée</td>
+<td>baseline, un changement, répétition, même charge</td>
+</tr>
+<tr>
+<td>Croire que <code>isolcpus</code> isole complètement</td>
+<td>jitter par IRQ, ticks, RCU, IPI</td>
+<td>déporter IRQ, activer <code>nohz_full</code> et <code>rcu_nocbs</code>, vérifier</td>
+</tr>
+<tr>
+<td>Laisser les allocations dans le hot path</td>
+<td>page faults, latence non bornée</td>
+<td>pools préalloués, pré-touchés, <code>mlock</code>, zéro allocation</td>
+</tr>
+<tr>
+<td>Utiliser <code>volatile</code> comme synchronisation</td>
+<td>course de données, bug rare</td>
+<td>atomics C++ avec <code>acquire</code>/<code>release</code> ou SPSC correct</td>
+</tr>
+<tr>
+<td>Allouer puis consommer sur un autre nœud</td>
+<td>accès DRAM distants, p99 dégradé</td>
+<td>first-touch local, politiques NUMA, vérification <code>numa_maps</code></td>
+</tr>
+<tr>
+<td>Mesurer avec une instrumentation lourde</td>
+<td>observer la latence créée par l'outil</td>
+<td>compteurs légers, traces échantillonnées, A/B avec/sans</td>
+</tr>
+<tr>
+<td>## Ce qu'il faut savoir expliquer à l'oral</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pourquoi la moyenne ne suffit-elle pas en HFT ?</strong> Parce que la performance dépend de la queue : un p99.9 mauvais fait manquer des opportunités même si la médiane est excellente. La latence est une distribution faite de services et d'attentes dans les files.</p>
+<p><strong>Qu'est-ce qu'un false sharing et comment le détecte-t-on ?</strong> Deux cœurs écrivent des variables différentes sur la même ligne de 64 octets, et la cohérence l'invalide en boucle. On l'identifie avec <code>perf c2c</code> et on corrige par alignement.</p>
+<p><strong>Pourquoi ne pas utiliser <code>mlock</code> pour placer la mémoire sur un nœud ?</strong> <code>mlock</code> interdit le swap mais ne change pas le nœud d'allocation. Le placement vient du first-touch et des politiques <code>mbind</code>/<code>set_mempolicy</code>.</p>
+<p><strong>Pourquoi les pages géantes réduisent-elles la latence ?</strong> Elles couvrent plus de mémoire par entrée TLB et réduisent les TLB misses et page walks. Il faut les réserver tôt et éviter la compaction sur le chemin critique.</p>
+<p><strong>Pourquoi <code>isolcpus</code> ne garantit-il pas le déterminisme ?</strong> Parce que les IRQ, softirqs, timers, RCU, NMI et IPI peuvent encore préempter le cœur. L'isolation complète demande plusieurs réglages cohérents et une vérification mesurée.</p>
+<p><strong>Comment choisir entre polling et réveil par IRQ ?</strong> Le polling supprime le réveil et une partie de la variance au prix d'un cœur dédié à 100 %. L'IRQ convient aux flux rares ; la décision dépend du budget, du taux d'arrivée et du coût opérationnel.</p>
+<p><strong>Pourquoi la fréquence réelle peut-elle différer de la fréquence demandée ?</strong> Parce que turbo, limites de puissance, température et nombre de cœurs actifs imposent le throttling. Seuls les compteurs matériels lus par <code>turbostat</code> donnent la fréquence effective.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<p>Un serveur de trading voit son p99.9 passer de 20 µs à 400 µs après trente minutes d'ouverture, alors que le CPU moyen est à 40 %.</p>
+<ol>
+<li><strong>Qualifier</strong> : noter l'heure, le flux, la charge, les changements récents et vérifier la mesure (même horloge, même point, pas de coordinated omission). Les pics sont périodiques.</li>
+<li><strong>Collecter sans perturber</strong> : relever <code>perf stat</code> court, <code>/proc/interrupts</code>, <code>turbostat</code>, <code>numastat -p</code>, <code>numamaps</code> et les page faults, sans trace lourde.</li>
+<li><strong>Former une hypothèse</strong> : <code>turbostat</code> montre une fréquence qui chute et des C-states profonds sur le cœur critique ; <code>/proc/interrupts</code> y montre une IRQ réseau.</li>
+<li><strong>Tester un changement à la fois</strong> : déplacer l'IRQ hors du cœur critique, vérifier la fréquence, puis comparer p50, p99.9, jitter et débit à charge identique.</li>
+<li><strong>Corriger la cause</strong> : compléter l'isolation avec <code>nohz_full</code>, <code>rcu_nocbs</code> et un governor stable, sans toucher aux mitigations ou au BIOS sans décision.</li>
+<li><strong>Clore</strong> : documenter baseline, réglage, gain, risques et rollback, puis alerter sur la fréquence réelle et le jitter.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<p>La latence en HFT est une distribution dont la queue décide, jamais une moyenne. Chaque étage a un budget et une file : cherchez où l'attente se forme. La donnée doit rester locale au cœur, au cache, au nœud NUMA et à la bonne page. L'isolation est un ensemble cohérent, pas un paramètre magique, et se vérifie sous charge. Aucun réglage ne vaut sans mesure reproductible, coût explicite et procédure de retour.</p>
 <h1 id="examen-final-cpu-hft-en-pratique">Examen final — CPU &amp; HFT en pratique</h1>
 <p><strong>Durée conseillée</strong> : 1 h 30 · <strong>Sans documents</strong> pour la partie 1, <strong>avec documents et calculatrice</strong> pour les parties 2 et 3. Les corrigés détaillés sont en <strong>annexe E</strong>.</p>
 <p><strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif n'est pas de mémoriser des commandes, mais de démontrer un raisonnement rigoureux : hypothèse, mesure, interprétation, décision, limites.</p>

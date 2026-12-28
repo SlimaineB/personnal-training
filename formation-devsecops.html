@@ -438,6 +438,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#117-examen-final">11.7 Examen final</a></li>
 </ul>
 </li>
+<li><a href="#a-retenir-devsecops-en-pratique">À retenir — DevSecOps en pratique</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
+</ul>
+</li>
 <li><a href="#annexe-a-glossaire">Annexe A — Glossaire</a>
 </li>
 <li><a href="#annexe-b-echeances-2026-2028-et-veille">Annexe B — Échéances 2026-2028 et veille</a>
@@ -9231,6 +9243,200 @@ a. Identify · b. Protect · c. Govern · d. Recover</p>
 - Les échecs viennent presque toujours de l'<strong>humain et de l'organisation</strong> : contournement, exceptions sans fin, absence de propriétaire.
 - L'examen valide la capacité à <strong>concevoir, prioriser et prouver</strong>, pas à mémoriser des options de ligne de commande.</p>
 </blockquote>
+<h1 id="a-retenir-devsecops-en-pratique">À retenir — DevSecOps en pratique</h1>
+<p>Cette fiche condense les principes DevSecOps à relire avant un entretien, une revue ou un audit. Elle ne remplace pas les TP : les contrôles se prouvent sur un pipeline réel. Dans un hedge fund, chaîne d'approvisionnement et identités sont des cibles de choix : un jeton CI volé ou une dépendance compromise peut atteindre la production et les données clients.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<h3 id="1-chaine-de-valeur-guardrails-et-preuves">1. Chaîne de valeur, guardrails et preuves</h3>
+<p>Le <strong>DevSecOps</strong> intègre la sécurité dans le flux de livraison avec des responsabilités partagées. La <strong>CI/CD</strong> (intégration et livraison continues) automatise build, tests et déploiement ; le <strong>shift left</strong> prévient tôt et le <strong>shift right</strong> détecte en exploitation. Les <strong>guardrails</strong> (garde-fous) rendent le chemin par défaut sûr plutôt qu'une porte bloquante. <strong>Analogie</strong> : une chaîne de fabrication avec un contrôle par poste et un carnet de preuves. <strong>Pourquoi ça compte</strong> : un pipeline compromis annule un code propre, et un hedge fund doit prouver ses contrôles.</p>
+<h3 id="2-identites-et-secrets-humains-et-machines">2. Identités et secrets : humains et machines</h3>
+<p>Les <strong>NHI</strong> (<em>Non-Human Identities</em>) sont les identités des pipelines, services, bots et agents, à inventorier comme celles des humains, avec <strong>MFA</strong> (authentification multifacteur) pour les personnes. <strong>OIDC</strong> (<em>OpenID Connect</em>) donne à la CI des identifiants cloud temporaires via une politique de confiance, sans clé statique ; le <strong>workload identity</strong> fait de même pour les charges. <strong>Analogie</strong> : un badge temporaire plutôt qu'un passe-partout. <strong>Pourquoi ça compte</strong> : une clé cloud durable est la cible idéale pour atteindre les données de trading.</p>
+<h3 id="3-code-et-dependances-prioriser-sans-bruit">3. Code et dépendances : prioriser sans bruit</h3>
+<p>Le <strong>SAST</strong> (<em>Static Application Security Testing</em>) analyse le code ; le <strong>SCA</strong> (<em>Software Composition Analysis</em>) inventorie les dépendances et leurs <strong>CVE</strong> (<em>Common Vulnerabilities and Exposures</em>). On priorise selon <strong>KEV</strong> (<em>Known Exploited Vulnerabilities</em>), <strong>EPSS</strong> (<em>Exploit Prediction Scoring System</em>, probabilité à 30 jours) et l'atteignabilité, pas seulement le <strong>CVSS</strong> (score de gravité). Verrouillez les versions (<strong>lockfile</strong>), l'intégrité et un délai d'adoption (<em>cooldown</em>). <strong>Analogie</strong> : toutes les alertes aéroportuaires n'ont pas la même urgence. <strong>Pourquoi ça compte</strong> : un scanner bruyant finit ignoré, et installer un paquet exécute du code.</p>
+<h3 id="4-cicd-la-cible-principale">4. CI/CD : la cible principale</h3>
+<p>Un workflow CI/CD exécute du code tiers (actions, dépendances, scripts) avec jetons et parfois secrets. Les risques : code d'une <em>fork</em> via <code>pull_request_target</code>, tags mutables, empoisonnement de cache, runners partagés, permissions trop larges. Remèdes : <code>permissions: {}</code> puis minimum par job, actions épinglées au <strong>SHA</strong> complet ou verrouillées (<code>actions.lock</code>), runners éphémères, aucun secret dans les PR, publication par OIDC. <strong>Analogie</strong> : séparer la dégustation des plats apportés par autrui. <strong>Pourquoi ça compte</strong> : un workflow détourné publie un artefact piégé avec une provenance valide.</p>
+<h3 id="5-sbom-vex-slsa-et-provenance">5. SBOM, VEX, SLSA et provenance</h3>
+<p>Un <strong>SBOM</strong> (<em>Software Bill of Materials</em>) est l'inventaire machine des composants (CycloneDX ou SPDX). Un <strong>VEX</strong> (<em>Vulnerability Exploitability eXchange</em>) dit si une vulnérabilité affecte réellement le produit, avec justification ; <strong>SLSA</strong> (<em>Supply-chain Levels for Software Artifacts</em>) gradue l'intégrité du build et de la source, et la <strong>provenance</strong> décrit dépôt, commit, workflow et builder. <strong>Analogie</strong> : étiquette d'ingrédients, mention d'allergène, certificat de cuisine. <strong>Pourquoi ça compte</strong> : face à une CVE critique, il faut savoir en minutes quels services sont concernés ; le CRA exige l'inventaire.</p>
+<h3 id="6-signature-et-verification-a-lusage">6. Signature et vérification à l'usage</h3>
+<p><strong>Sigstore</strong> et <strong>cosign</strong> permettent une signature <em>keyless</em> : un certificat éphémère lié à une identité OIDC est émis par Fulcio et consigné dans Rekor, journal de transparence. On signe le <strong>digest</strong> (<code>sha256:...</code>), empreinte immuable, et les attestations ; on construit une fois puis on promeut par digest. À l'admission, une politique vérifie signature, identité, émetteur et provenance, d'abord en <code>Audit</code>, puis en <code>Enforce</code>. <strong>Analogie</strong> : un colis scellé contrôlé à chaque porte. <strong>Pourquoi ça compte</strong> : une signature non vérifiée ne protège rien, et une provenance valide ne prouve pas un pipeline sain.</p>
+<h3 id="7-conteneurs-kubernetes-iac-et-politiques">7. Conteneurs, Kubernetes, IaC et politiques</h3>
+<p>Les images doivent être minimales, non-root et épinglées par digest ; les <strong>PSS</strong> (<em>Pod Security Standards</em>) et PSA limitent les Pods, les <strong>NetworkPolicy</strong> les flux, et <strong>Kyverno</strong> ou <strong>OPA</strong> (<em>Open Policy Agent</em>) appliquent les politiques d'admission. L'<strong>IaC</strong> (<em>Infrastructure as Code</em>) exige un état Terraform chiffré, verrouillé et sans secret, analysé par <strong>Checkov</strong>, <strong>Conftest</strong> ou Trivy ; un <strong>CBOM</strong> (<em>Cryptography Bill of Materials</em>) prépare la migration <strong>PQC</strong> (post-quantique). <strong>Analogie</strong> : plans contrôlés avant chantier et inspecteurs aux portes. <strong>Pourquoi ça compte</strong> : une dérive IaC ouvre un bucket public ou un rôle trop large.</p>
+<h3 id="8-detection-reponse-conformite-et-ia">8. Détection, réponse, conformité et IA</h3>
+<p><strong>Falco</strong> ou <strong>Tetragon</strong> observent le runtime via <strong>eBPF</strong> (programmes filtrés dans le noyau) et alertent sur un shell ou une exfiltration ; journaux corrélés et playbooks testés. <strong>CRA</strong> (<em>Cyber Resilience Act</em>), <strong>NIS2</strong>, <strong>DORA</strong> (<em>Digital Operational Resilience Act</em>) et RGPD imposent des délais de notification (24 h / 72 h / 14 jours pour le CRA). Côté <strong>LLM</strong> (grand modèle de langage) et agents, craignez l'injection de prompt (instruction hostile dans une donnée), les serveurs <strong>MCP</strong> (<em>Model Context Protocol</em>) et l'excès de pouvoir : moindre agence, bac à sable, pas de secrets, <strong>AI-BOM</strong>. <strong>Analogie</strong> : caméras, exercices incendie, stagiaires au badge borné. <strong>Pourquoi ça compte</strong> : un incident mal contenu devient juridique, et un agent agit vite.</p>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>La sécurité est une propriété de la chaîne.</strong> Un scanner ne compense ni un jeton trop puissant ni un workflow exécutant du code de fork.</p>
+</li>
+<li>
+<p><strong>Moindre privilège et durée courte.</strong> OIDC, workload identity et jetons éphémères remplacent les clés statiques ; le piège est un secret cloud dans la CI.</p>
+</li>
+<li>
+<p><strong>Tout code exécuté en CI est hostile par défaut.</strong> Actions, dépendances, scripts et cache peuvent être détournés ; épinglez les SHA et isolez les runners.</p>
+</li>
+<li>
+<p><strong>Séparer les fiducies.</strong> PR non fiable, build, release et production ne partagent ni secrets, ni jetons, ni caches.</p>
+</li>
+<li>
+<p><strong>Prioriser par risque réel.</strong> KEV, EPSS et atteignabilité valent mieux que le CVSS ; le piège est de bloquer sur du bruit.</p>
+</li>
+<li>
+<p><strong>Une dépendance s'installe avec méfiance.</strong> Lockfile, intégrité, cooldown et curation réduisent le risque de paquet malveillant ou de mainteneur détourné.</p>
+</li>
+<li>
+<p><strong>Prouver la composition et l'origine.</strong> SBOM, VEX, SLSA et provenance répondent à « quoi » et « comment » ; le piège est un SBOM jamais exploité.</p>
+</li>
+<li>
+<p><strong>Construire une fois, vérifier à l'usage.</strong> Promotion par digest, contrôle de signature, identité et provenance à l'admission ; signer sans vérifier est une illusion.</p>
+</li>
+<li>
+<p><strong>Appliquer les politiques par défaut.</strong> PSS, NetworkPolicy, admission et IaC scannée rendent le chemin sûr plus simple que le contournement.</p>
+</li>
+<li>
+<p><strong>Détecter et répondre comme on déploie.</strong> Logs corrélés, Falco/Tetragon, playbooks testés et notifications légales ; le piège est une alerte sans propriétaire.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">Source protégée ──► CI isolée (OIDC, permissions minimales, actions épinglées)
+                         │ build unique, hermétique si possible
+                         ▼
+              SBOM + scan + provenance SLSA + signature cosign
+                         │ artefact par digest
+                         ▼
+              Registre immuable ──► Admission (vérifie identité/digest)
+                         │
+                         ▼
+              Runtime Kubernetes (PSS, NetworkPolicy, Falco)
+                         │
+                         ▼
+              Détection → confinement → preuves → notification → postmortem
+</code></pre>
+<p>Chaque maillon a ses identités, preuves et frontières de confiance ; la sécurité repose sur des contrôles indépendants de la source à la réponse.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit d'un workflow</td>
+<td>Lire <code>permissions</code>, <code>on</code>, actions <code>@SHA</code>, <code>pull_request_target</code></td>
+<td>Secrets, écriture, fork</td>
+<td>Se fier au tag</td>
+</tr>
+<tr>
+<td>Fuite de secret</td>
+<td>Révoquer et faire tourner, puis <code>gitleaks</code></td>
+<td>Usage dans les logs, portée</td>
+<td>Nettoyer avant rotation</td>
+</tr>
+<tr>
+<td>Dépendances et CVE</td>
+<td><code>trivy</code>/<code>grype</code>, <code>osv-scanner</code>, KEV/EPSS, atteignabilité</td>
+<td>Exploitabilité, version corrigée</td>
+<td>Trier par CVSS seul</td>
+</tr>
+<tr>
+<td>Signer et vérifier</td>
+<td><code>cosign sign</code>, <code>cosign verify</code> avec identité et émetteur, attestations</td>
+<td>Digest, identité OIDC, transparence</td>
+<td>Vérifier sans contrainte d'identité</td>
+</tr>
+<tr>
+<td>Vérifier à l'admission</td>
+<td>Politique Kyverno <code>verifyImages</code>, <code>apply --dry-run=server</code></td>
+<td>Mode, échec webhook, digest</td>
+<td><code>Enforce</code> sans tests</td>
+</tr>
+<tr>
+<td>Identité CI vers cloud</td>
+<td>Politique de confiance OIDC (<code>sub</code>, <code>aud</code>)</td>
+<td><code>StringEquals</code> sur dépôt/branche</td>
+<td><code>StringLike</code> sur <code>repo:*</code></td>
+</tr>
+<tr>
+<td>IaC et état Terraform</td>
+<td><code>checkov</code>, <code>conftest</code>, <code>trivy config</code>, backend chiffré</td>
+<td>Bucket public, règle ouverte, état lisible</td>
+<td>Committer l'état</td>
+</tr>
+<tr>
+<td>Incident runtime</td>
+<td>Logs Falco, audit, <code>crictl inspect</code>, sauvegardes</td>
+<td>Chronologie, processus, gravité</td>
+<td>Supprimer avant preuves</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ajouter un scanner bloquant sans contexte</td>
+<td>Contournements, exceptions permanentes</td>
+<td>Prioriser KEV/EPSS, seuils ciblés, registre d'exceptions daté</td>
+</tr>
+<tr>
+<td>Clé cloud statique dans la CI</td>
+<td>Vol et usage durable</td>
+<td>Fédération OIDC, rôles courts et étroits</td>
+</tr>
+<tr>
+<td>Action épinglée par un tag mobile</td>
+<td>Exécution de code malveillant</td>
+<td>Épingler le SHA complet ou utiliser un lockfile</td>
+</tr>
+<tr>
+<td>Confondre provenance valide et code sûr</td>
+<td>Fausse confiance après compromission du workflow</td>
+<td>Vérifier aussi le workflow et les contrôles de source</td>
+</tr>
+<tr>
+<td>Accepter n'importe quelle signature</td>
+<td>Image non autorisée admise</td>
+<td>Contraindre identité, émetteur et digest à l'admission</td>
+</tr>
+<tr>
+<td>Lancer un agent IA avec trop de droits</td>
+<td>Action destructive ou exfiltration</td>
+<td>Moindre agence, bac à sable, approbations humaines</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>DevSecOps, une équipe ou des outils ?</strong> Une manière de livrer : sécurité intégrée, responsabilités partagées, contrôles automatisés. L'équipe sécurité fournit guardrails, champions et preuves, pas une police finale.</p>
+<p><strong>Pourquoi OIDC plutôt qu'une clé statique ?</strong> OIDC délivre des identifiants temporaires liés à une politique de confiance (dépôt, branche, environnement), sans secret durable ; une clé statique se copie et survit aux rotations.</p>
+<p><strong>SBOM, SLSA et signature : quelle différence ?</strong> Le SBOM liste les composants ; SLSA garantit le niveau du build et de la source ; la signature atteste l'auteur. Les trois se complètent.</p>
+<p><strong>Comment sécuriser une dépendance ?</strong> Verrouiller version et intégrité, imposer un délai d'adoption, suivre les mainteneurs et analyser vulnérabilités et comportements à l'installation.</p>
+<p><strong>Comment un pipeline est-il compromis ?</strong> Code de fork privilégié, action au tag réécrit, cache empoisonné, runner persistant ou jeton permissif ; séparez les fiducies et réduisez droits et durées.</p>
+<p><strong>Que faire si un secret fuite ?</strong> Révoquer et faire tourner, chercher les usages dans les journaux, puis nettoyer l'historique ; le nettoyage seul ne neutralise pas le secret.</p>
+<p><strong>Comment traiter les agents IA ?</strong> Chaque serveur MCP et outil est une dépendance et une identité : injection de prompt, sorties non fiables, moindre agence, approbations, bac à sable sans secrets.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<ol>
+<li><strong>Alerte</strong> : un runner CI contacte une IP inattendue et un paquet npm vient d'être publié avec une version inhabituelle.</li>
+<li><strong>Contenir</strong> : geler publications et déploiements, révoquer les jetons OIDC et accès cloud du runner, l'isoler et mettre en quarantaine images et versions.</li>
+<li><strong>Mesurer</strong> : le SBOM et les digests identifient services et clients exposés ; audit, workflow et registre montrent l'action initiale.</li>
+<li><strong>Préserver et qualifier</strong> : sauvegarder journaux et artefacts, nommer un incident commander, évaluer l'impact et les obligations CRA/NIS2/DORA/RGPD.</li>
+<li><strong>Éradiquer</strong> : épingler la version saine par digest, faire tourner les secrets, reconstruire depuis une source propre avec provenance et signature.</li>
+<li><strong>Vérifier et apprendre</strong> : contrôler signature et provenance à l'admission, déployer en canari, surveiller le trafic, puis corriger le playbook et la CI.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<p>La sécurité est une propriété de toute la chaîne logicielle, pas d'un scanner ajouté à la fin.</p>
+<p>Les identités éphémères et le moindre privilège remplacent les clés statiques et les jetons trop larges.</p>
+<p>Tout code exécuté en CI est hostile par défaut : séparez les fiducies, épinglez et isolez.</p>
+<p>Construisez une fois, promouvez par digest et vérifiez signature, identité et provenance à l'usage.</p>
+<p>Détecter et répondre est un produit : preuves, playbooks testés, notifications réglementaires et amélioration continue.</p>
 <h1 id="annexe-a-glossaire">Annexe A — Glossaire</h1>
 <div class="table-wrap"><table>
 <thead>

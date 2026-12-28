@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble les chapitres Markdown et génère la formation HTML imprimable + le .md complet."""
 from pathlib import Path
-from html import escape
+from html import escape, unescape
 import json
 import re
 import markdown
@@ -934,8 +934,12 @@ def render_chunk(chunk_md):
     md = make_markdown()
     body = wrap_tables(md.convert(chunk_md))
     tokens = md.toc_tokens
-    title = tokens[0]["name"] if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
-    children = [c for c in (tokens[0].get("children", []) if tokens else []) if c["level"] == 2]
+    title = unescape(tokens[0]["name"]) if tokens else chunk_md.splitlines()[0].lstrip("# ").strip()
+    children = [
+        {**c, "name": unescape(c["name"])}
+        for c in (tokens[0].get("children", []) if tokens else [])
+        if c["level"] == 2
+    ]
     slug, category = slug_for_title(title)
     return {
         "title": title,

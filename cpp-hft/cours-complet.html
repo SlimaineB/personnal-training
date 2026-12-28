@@ -522,6 +522,18 @@ body.drawer-open{overflow:hidden}
 <li><a href="#107-verifiez-votre-comprehension">10.7 Vérifiez votre compréhension</a></li>
 </ul>
 </li>
+<li><a href="#a-retenir-cc-pour-le-hft">À retenir — C/C++ pour le HFT</a>
+<ul class="toc-sub">
+<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
+<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
+<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
+<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
+<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
+<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
+<li><a href="#mini-scenario">Mini-scénario</a></li>
+<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
+</ul>
+</li>
 <li><a href="#examen-final-cc-pour-le-hft-en-pratique">Examen final — C/C++ pour le HFT en pratique</a>
 <ul class="toc-sub">
 <li><a href="#partie-1-qcm-20-questions-1-point-chacune">Partie 1 — QCM (20 questions, 1 point chacune)</a></li>
@@ -4572,6 +4584,231 @@ add_test(NAME hft_tests COMMAND hft_tests)
 <li>Que les nouveaux ordres sont refusés, que les annulations et la réconciliation restent possibles, que l'état est visible/alerté, et que la reprise exige une action explicite.</li>
 <li>Pour éviter tout risque financier, toute obligation réglementaire et toute ambiguïté sur la sécurité ; le projet doit rester en simulation et être clairement étiqueté comme pédagogique.</li>
 </ol>
+<h1 id="a-retenir-cc-pour-le-hft">À retenir — C/C++ pour le HFT</h1>
+<p>Cette fiche rassemble les principes d'ingénierie attendus sur un chemin critique de trading : correction, déterminisme mémoire, concurrence, réseau, décodage et mesure. Elle sert de révision avant un entretien ou une revue de code, mais ne remplace pas les TP : les invariants se vérifient sur du code compilé, stressé et mesuré.</p>
+<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
+<ol>
+<li>
+<p><strong>UB, sanitizers et build reproductible.</strong> L'UB (Undefined Behavior, comportement indéfini) regroupe les opérations que le standard C/C++ laisse imprévisibles, comme un débordement signé ou une lecture hors bornes ; un build reproductible compile les mêmes sources avec les mêmes options et les mêmes dépendances. Les sanitizers sont des détecteurs d'erreurs à l'exécution : ASan (AddressSanitizer) pour la mémoire, UBSan (UndefinedBehaviorSanitizer) pour l'UB et TSan (ThreadSanitizer) pour les courses de données. Analogie : vérifier les fondations avant de chronométrer la façade. Pourquoi ça compte en production : un benchmark sur du code UB, avec fuite ou data race, ne prouve rien et peut masquer un crash ou un mauvais ordre au pire moment dans un hedge fund.</p>
+</li>
+<li>
+<p><strong>Hot path sans allocation, attente ni log.</strong> Le hot path est le chemin chaud exécuté à chaque message ou ordre : il ne doit pas appeler <code>malloc</code>, acquérir un verrou non borné, bloquer sur une socket ou journaliser de façon synchrone, car ces opérations ont des latences imprévisibles. On préalloue des arènes (zones mémoire réservées une fois pour toutes), on pré-touche les pages et on déplace logs et reconnexion vers des threads froids. Exemple : un conteneur qui alloue par message provoque des défauts de page dans la boucle. Pourquoi ça compte en production : c'est ce qui borne le p99 et évite qu'un pic d'allocation retarde un ordre pendant un mouvement de marché.</p>
+</li>
+<li>
+<p><strong>Disposition mémoire : largeur, endianness, padding et AoS/SoA.</strong> La largeur d'un type, l'endianness (ordre des octets en mémoire) et le padding d'alignement décident des octets réellement occupés : <code>sizeof</code> n'est pas la somme des champs, et <code>offsetof</code>/<code>static_assert</code> vérifient le layout. On choisit entre AoS (Array of Structures, chaque objet complet contigu) et SoA (Structure of Arrays, un tableau par champ) selon les accès. Analogie : ranger les vêtements par personne ou par type de vêtement selon ce qu'on veut attraper. Pourquoi ça compte en production : un champ mal ordonné ou un <code>alignas</code> mal placé double l'empreinte et fait toucher plus de lignes de cache, ce qui coûte des cycles sur chaque tick.</p>
+</li>
+<li>
+<p><strong>Localité, TLB et NUMA.</strong> Un accès au cache L1 coûte quelques cycles, la DRAM distante plusieurs centaines, et des pages de 4 Ko multiplient les défauts de TLB (Translation Lookaside Buffer, cache des traductions d'adresses). Le first-touch (premier accès qui alloue la page) choisit le nœud NUMA (Non-Uniform Memory Access) propriétaire de la page. Exemple : pré-toucher les pages sur le bon cœur avant de lancer la boucle évite de découvrir un placement distant en production. Pourquoi ça compte en production : une optimisation sans mesure des cache misses et du placement mémoire peut ralentir le chemin critique malgré un code plus « élégant ».</p>
+</li>
+<li>
+<p><strong>False sharing et alignement des atomiques.</strong> Deux variables indépendantes placées sur la même ligne de cache (64 octets en général) et écrites par deux cœurs déclenchent un ping-pong d'invalidations : c'est le false sharing. On aligne chaque compteur par cœur (<code>alignas(64)</code>) ou on agrège des compteurs locaux avant de les fusionner. Analogie : deux personnes qui écrivent sur deux coins de la même feuille se passent sans arrêt la page. Pourquoi ça compte en production : deux <code>std::atomic</code> voisins peuvent détruire le débit d'un moteur parallèle et faire varier la latence selon le placement des threads.</p>
+</li>
+<li>
+<p><strong>Concurrence : propriété, SPSC et ordre mémoire.</strong> En single-writer, chaque état appartient à un seul thread, et une file SPSC (Single-Producer Single-Consumer) bornée à indices monotones transmet des messages sans verrou. Les ordres mémoire de <code>std::atomic</code> ont un rôle précis : <code>relaxed</code> garantit l'atomicité sans ordonner les données, <code>release</code> publie ce qui précède une écriture, <code>acquire</code> rend ces écritures visibles à la lecture correspondante, et <code>seq_cst</code> ajoute un ordre total coûteux. Exemple : écrire le buffer puis publier l'indice avec <code>release</code>, que le consommateur lit avec <code>acquire</code>. Pourquoi ça compte en production : un <code>relaxed</code> sur les données ou <code>volatile</code> comme synchronisation produit une data race et des lectures périmées, à prouver avec TSan.</p>
+</li>
+<li>
+<p><strong>Réseau basse latence : UDP multicast et TCP.</strong> Le market data arrive souvent en UDP (User Datagram Protocol) multicast avec séquences et snapshots, tandis que l'order entry passe en TCP, tous deux sur des sockets non bloquantes et des mécanismes comme <code>epoll</code> ou <code>io_uring</code>, avec <code>TCP_NODELAY</code> pour désactiver le buffering de Nagle. Les datagrammes doivent être lus dans un buffer assez grand pour ne pas être tronqués, et les timestamps se prennent aux frontières sans logger dans la boucle. Analogie : la radio diffuse en continu (UDP), le téléphone confirme chaque échange (TCP). Pourquoi ça compte en production : un <code>recv</code> bloquant ou un datagramme tronqué transforme un flux de marché en trou de séquence et en décisions fausses.</p>
+</li>
+<li>
+<p><strong>Parseur zéro-copie et carnet d'ordres.</strong> Un message se lit comme une vue <code>std::span</code> sur le tampon reçu, sans copie ni allocation, en validant longueur et offsets avant toute lecture ; les champs sont décodés en big-endian (octet de poids fort en premier) à des positions vérifiées. Le carnet d'ordres gère séquences, doublons ignorés, gaps avec buffer borné ou snapshot, et peut passer dans un état <code>incomplete</code>. Analogie : lire une lettre en vérifiant qu'elle tient dans l'enveloppe avant d'en croire le contenu. Pourquoi ça compte en production : faire confiance à une longueur annoncée ou réappliquer un doublon ouvre une lecture hors bornes ou un carnet incohérent, et un flux hostile arrive tôt ou tard.</p>
+</li>
+<li>
+<p><strong>Risque pré-trade et kill switch.</strong> Avant chaque ordre, le risque pré-trade vérifie instrument, quantité, position, notionnel (valeur de l'ordre), débit, prix et cohérence du carnet ; le kill switch bloque les nouveaux ordres tout en autorisant annulations et réconciliation. Ces deux composants doivent être testés, idempotents et sans allocation ni verrou non borné dans le chemin chaud. Analogie : le frein de secours et le disjoncteur d'une machine, qu'on essaie avant l'incident. Pourquoi ça compte en production : un risque qui dépend d'une allocation ou oublie les ordres en vol peut laisser passer un ordre fatigué ou empêcher de tout annuler quand le marché s'emballe.</p>
+</li>
+<li>
+<p><strong>Mesure de latence : distribution, charge ouverte et baseline.</strong> Une latence se juge sur une distribution (p50, p99, p99.9, max) après warm-up, pas sur une moyenne qui cache les pauses ; la charge ouverte et l'attention au coordinated omission évitent de sous-estimer la queue quand le système ralentit. <code>perf</code> et les PMU (Performance Monitoring Unit) expliquent branches et cache misses, et une baseline en CI (Continuous Integration) détecte les régressions. Analogie : regarder le temps du dernier coureur, pas seulement la moyenne du peloton. Pourquoi ça compte dans un hedge fund : une régression invisible sur la moyenne peut dégrader le p99 tick-to-trade et coûter cher avant qu'un dashboard ne la voie.</p>
+</li>
+</ol>
+<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
+<ol>
+<li>
+<p><strong>La correction d'abord, la performance ensuite.</strong> Un benchmark sur du code avec UB, fuite ou data race ne prouve rien. Le socle est un build reproductible avec warnings, sanitizers et tests ; le piège est d'optimiser avant de traiter ces erreurs.</p>
+</li>
+<li>
+<p><strong>Le hot path ne doit ni allouer, ni attendre, ni journaliser.</strong> Allocations, défauts de page, verrous et logs synchrones créent des latences non bornées. Préallouez des arènes, pré-touchez les pages et déplacez logs et reconnexion hors du chemin critique ; le piège est un conteneur qui alloue par message.</p>
+</li>
+<li>
+<p><strong>La disposition mémoire est une décision de performance.</strong> Largeur fixe, endianness, padding, alignement, compacité et AoS/SoA changent les lignes de cache touchées. Un champ mal ordonné ou un <code>alignas</code> mal placé double l'empreinte ; le piège est de croire que <code>sizeof</code> est la somme des champs.</p>
+</li>
+<li>
+<p><strong>Localité, TLB et NUMA dominent les accès mémoire.</strong> L1 coûte quelques cycles, DRAM distante plusieurs centaines, et des pages de 4 Ko multiplient les TLB misses. Le first-touch choisit le nœud des pages ; le piège est d'optimiser sans mesurer cache misses et placement.</p>
+</li>
+<li>
+<p><strong>False sharing et compteurs partagés tuent la concurrence.</strong> Deux variables sur la même ligne de cache écrites par des cœurs différents provoquent un ping-pong d'invalidations. Alignez les atomiques par cœur (<code>alignas(64)</code>) et agrégez des compteurs locaux ; le piège est de croire deux <code>std::atomic</code> indépendants.</p>
+</li>
+<li>
+<p><strong>La concurrence se raisonne en propriété et en publication.</strong> Le single-writer possède chaque état dans un thread, avec des files SPSC bornées à indices monotones. <code>relaxed</code> garantit l'atomicité sans ordonner les données ; <code>release</code>/<code>acquire</code> publient le contenu et TSan valide l'absence de course. Le piège est <code>relaxed</code> sur les données ou <code>volatile</code> comme synchronisation.</p>
+</li>
+<li>
+<p><strong>Le réseau faible latence se conçoit autour de la perte et du temps.</strong> UDP multicast porte le market data avec séquences et snapshots ; TCP sert l'order entry avec <code>TCP_NODELAY</code>, sockets non bloquantes, <code>epoll</code>/<code>io_uring</code> ou busy polling. Les timestamps se prennent aux frontières, sans logger dans la boucle ; le piège est de bloquer dans <code>recv</code> ou de tronquer un datagramme.</p>
+</li>
+<li>
+<p><strong>Un parseur et un carnet traitent une entrée hostile.</strong> Un message se lit sans copie, en validant longueur et offsets avant toute lecture. Le carnet gère séquences, doublons, gaps, réordonnancement borné et état <code>incomplete</code> ; le piège est de faire confiance à la longueur annoncée ou de réappliquer un doublon.</p>
+</li>
+<li>
+<p><strong>Risque pré-trade et kill switch sont des composants testés.</strong> Avant chaque ordre, on vérifie instrument, quantité, position, notionnel, débit, prix et cohérence du carnet. Le kill switch bloque les nouveaux ordres mais autorise annulations et réconciliation ; le piège est de dépendre d'une allocation ou d'oublier les ordres en vol.</p>
+</li>
+<li>
+<p><strong>La mesure est un test, pas une impression.</strong> Une latence se rapporte en distribution (p50, p99, p99.9, max), avec warm-up et attention au coordinated omission. <code>perf</code>/PMU expliquent branches et cache misses, et une baseline en CI détecte les régressions ; le piège est la moyenne, un seul run ou l'instrumentation dans le hot path.</p>
+</li>
+</ol>
+<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
+<pre><code class="language-text">Flux marché (UDP multicast / TCP)
+        │
+        ▼
+[Socket non bloquante] ──► tampon / datagramme
+        │
+        ▼
+[Parseur zéro-copie sur std::span] ──► validation longueur, bornes, type
+        │                              (aucune allocation, aucune copie)
+        ▼
+[Séquence] ──► doublon ? ignorer │ gap ? buffer borné / snapshot / incomplete
+        │
+        ▼
+[Carnet compact : tableaux plats] ──► top-of-book, niveaux, état cohérent
+        │
+        ▼
+[Stratégie] ──► [Risque pré-trade] ──► [Kill switch] ──► socket d'envoi
+        │
+        └── chemins froids : logs bornés, métriques, snapshot, réconciliation
+</code></pre>
+<p>Chaque étage du tick-to-trade a un coût borné et une responsabilité claire, et aucun étage chaud ne dépend d'une allocation ou d'un accès disque. Les timestamps à la réception, après décodage, à la décision et à l'émission révèlent où passe le temps ; logs et snapshots sortent du flux principal.</p>
+<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Commande / action</th>
+<th>Ce qu'on regarde</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qualité avant perf</td>
+<td><code>-Wall -Wextra -Wpedantic</code>, presets ASan/UBSan et TSan, <code>ctest</code></td>
+<td>Warnings, erreurs sanitizers, tests</td>
+<td>Combiner ASan et TSan</td>
+</tr>
+<tr>
+<td>Hot loop suspecte</td>
+<td><code>perf stat -e cycles,instructions,branch-misses,cache-misses ./app</code></td>
+<td>Cycles, branches ratées, cache misses</td>
+<td>Optimiser sans baseline</td>
+</tr>
+<tr>
+<td>Appels inattendus</td>
+<td><code>perf record -g</code>, <code>objdump -d -C</code>, <code>size</code></td>
+<td><code>malloc</code>, <code>memcpy</code>, <code>mutex</code>, divisions</td>
+<td>Lire le désassemblage sans profil</td>
+</tr>
+<tr>
+<td>Layout et allocation</td>
+<td><code>sizeof</code>, <code>offsetof</code>, <code>static_assert</code>, surchargeur de <code>new</code>, arène</td>
+<td>Padding, taille finale, <code>malloc</code> dans le hot path</td>
+<td>Croire que <code>std::string</code> courte n'alloue pas</td>
+</tr>
+<tr>
+<td>False sharing et NUMA</td>
+<td><code>perf c2c</code>, <code>alignas(64)</code>, <code>numactl -H</code>, <code>numastat -p &lt;pid&gt;</code></td>
+<td>Lignes contestées, pages par nœud</td>
+<td>Deux atomiques sur la même ligne</td>
+</tr>
+<tr>
+<td>Défauts de page</td>
+<td>Pré-toucher, <code>mlock</code>, huge pages, <code>/proc/&lt;pid&gt;/status</code></td>
+<td><code>minflt</code>/<code>majflt</code>, <code>RssAnon</code>, <code>AnonHugePages</code></td>
+<td>Découvrir un défaut majeur dans le hot path</td>
+</tr>
+<tr>
+<td>File SPSC</td>
+<td>Stress test + TSan, indices monotones, <code>alignas(64)</code></td>
+<td>Producteur/consommateur uniques, capacité</td>
+<td>Réutiliser un slot non consommé</td>
+</tr>
+<tr>
+<td>Socket réseau</td>
+<td><code>ss -tinp</code>, <code>SO_TIMESTAMPING</code>, buffers dimensionnés</td>
+<td><code>Recv-Q</code>, retrans, horodatage</td>
+<td>Bloquer dans <code>recv</code>, buffer trop petit</td>
+</tr>
+<tr>
+<td>Parseur hostile</td>
+<td>Fuzzing, messages tronqués/gaps, ASan/UBSan</td>
+<td>Bornes, séquences, erreurs</td>
+<td>Lire la charge avant de valider sa longueur</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td>Histogrammes p50/p99/p99.9, plusieurs runs, charge ouverte</td>
+<td>Queue de latence, coordinated omission</td>
+<td>Moyenne seule, warm-up absent</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Erreur</th>
+<th>Conséquence</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optimiser avant de corriger</td>
+<td>Gain illusoire sur du code UB ou buggé</td>
+<td>Tests, sanitizers, baseline, puis profil</td>
+</tr>
+<tr>
+<td>Allouer dans le hot path</td>
+<td>Pics et contention imprévisibles</td>
+<td>Arènes/pools préalloués, pré-touch, libération groupée</td>
+</tr>
+<tr>
+<td>Utiliser <code>volatile</code> comme synchronisation</td>
+<td>Data race et comportement indéfini</td>
+<td><code>std::atomic</code> avec <code>release</code>/<code>acquire</code></td>
+</tr>
+<tr>
+<td><code>relaxed</code> sur la publication des données</td>
+<td>Le consommateur lit des données périmées</td>
+<td>Écrire les données, <code>release</code> sur l'indice, <code>acquire</code> à la lecture</td>
+</tr>
+<tr>
+<td>Faire confiance à la longueur réseau</td>
+<td>Lecture hors bornes, crash, faille</td>
+<td>Vérifier taille et offsets avant chaque lecture, fuzzer</td>
+</tr>
+<tr>
+<td>Moyenne de latence seule</td>
+<td>Queue et pauses invisibles</td>
+<td>Histogrammes, percentiles, charge ouverte</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
+<p><strong>Pourquoi le hot path ne doit-il pas allouer ?</strong> Une allocation peut prendre un verrou, déclencher un défaut de page ou un appel système, avec un coût variable selon la fragmentation. Préallouer et pré-toucher déplace ce coût au démarrage.</p>
+<p><strong>Quelle différence entre <code>relaxed</code>, <code>acquire</code> et <code>release</code> ?</strong> <code>relaxed</code> garantit seulement l'atomicité ; <code>release</code> publie ce qui précède l'écriture, et <code>acquire</code> rend ces écritures visibles à la lecture correspondante. C'est le minimum pour publier un buffer via un indice, tandis que <code>seq_cst</code> ajoute un ordre total coûteux.</p>
+<p><strong>Qu'est-ce que le false sharing et comment le corriger ?</strong> C'est le partage d'une ligne de cache de 64 octets par des variables indépendantes écrites sur deux cœurs. Alignez chaque compteur (<code>alignas(64)</code>), ajoutez du padding ou agrégez des compteurs par cœur.</p>
+<p><strong>Comment écrire un parseur zéro-copie et sûr ?</strong> On reçoit une vue <code>std::span</code>, on valide l'en-tête et la longueur avant de lire la charge, puis on lit des champs fixes en big-endian à des offsets validés. Un doublon est ignoré ; un gap déclenche buffer borné ou snapshot, et le carnet peut être marqué <code>incomplete</code>.</p>
+<p><strong>Comment concevoir un kill switch utile ?</strong> Il bloque les nouveaux ordres tout en laissant passer annulations et réconciliation, et il est idempotent et testé régulièrement. Le risque reste local, borné, sans allocation ni verrou non borné ; les rejets sont comptés sans bloquer le hot path.</p>
+<p><strong>Comment mesurer une latence sans se tromper ?</strong> Horodatez aux frontières avec une horloge monotone, agrégez des histogrammes (p50, p99, p99.9, max) après warm-up, et utilisez une charge ouverte pour éviter le coordinated omission. Comparez à une baseline versionnée et complétez avec <code>perf</code>.</p>
+<h2 id="mini-scenario">Mini-scénario</h2>
+<ol>
+<li><strong>Alerte</strong> : après une livraison, le p99 tick-to-trade passe de 25 µs à 300 µs alors que la moyenne reste à 30 µs et que la charge est identique. On vérifie d'abord que le benchmark est comparable (fréquence, affinité).</li>
+<li><strong>Localiser</strong> : les timestamps montrent que réception et décodage sont stables, mais que le carnet explose en queue. <code>perf record</code> et <code>perf stat</code> révèlent cycles, cache misses et branches ratées supplémentaires sur ce segment.</li>
+<li><strong>Observer</strong> : le diff a remplacé un tableau plat par une <code>std::map</code> et ajouté un <code>std::string</code> formaté dans la boucle. Les compteurs d'allocation montrent des <code>malloc</code>/<code>free</code> dans le hot path et les défauts de page augmentent.</li>
+<li><strong>Confirmer</strong> : <code>perf c2c</code> et <code>objdump</code> montrent les accès dispersés et les appels inattendus ; TSan/ASan ne signalent pas de course, mais les histogrammes confirment une queue liée aux allocations et cache misses : la cause est le layout.</li>
+<li><strong>Corriger et valider</strong> : revenir à une table plate préallouée, supprimer la chaîne du hot path et déplacer le log vers un tampon borné consommé par un thread froid. Relancer plusieurs mesures en charge ouverte avec baseline ; le p99 revient sous 30 µs, puis on déploie en canari avec retour arrière préparé.</li>
+</ol>
+<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
+<p>La correction et un build reproductible passent avant toute optimisation : sans tests ni sanitizers, un chiffre rapide ne vaut rien.</p>
+<p>Le hot path se gagne en supprimant allocations, défauts de page, copies, verrous et logs, pas par un flag magique.</p>
+<p>La localité prime : layout compact, lignes de cache alignées, false sharing éliminé, pages pré-touchées et placement NUMA maîtrisé.</p>
+<p>En concurrence, single-writer et files SPSC bornées avec <code>release</code>/<code>acquire</code> donnent un comportement prévisible, à prouver avec TSan.</p>
+<p>Un parseur ne fait jamais confiance à l'entrée, un carnet gère gaps et doublons, et une latence se juge sur p99/p99.9 reproductible.</p>
 <h1 id="examen-final-cc-pour-le-hft-en-pratique">Examen final — C/C++ pour le HFT en pratique</h1>
 <p><strong>Durée</strong> : 2 heures · <strong>Matériel autorisé</strong> : notes personnelles d'une page, documentation officielle en cas d'examen ouvert · <strong>Total</strong> : 100 points.</p>
 <p><strong>Consignes</strong> : répondez de manière concise mais justifiée. Pour le code, la lisibilité, la sécurité mémoire et le déterminisme priment sur la longueur. Pour les calculs, indiquez la formule et l'unité. Les corrigés se trouvent en <strong>annexe E</strong>.</p>
