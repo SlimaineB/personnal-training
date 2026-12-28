@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 3 — Détection comportementale avec Falco — Sécurité runtime &amp; observabilité eBPF en pratique, édition décembre 2026.">
+<title>Module 3 — Détection comportementale avec Falco — Sécurité runtime &amp; observabilité eBPF en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Sécurité runtime &amp;amp; observabilité eBPF en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#avertissement-lab-noyau-privileges-et-donnees">Avertissement lab : noyau, privilèges et données</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="module-01.html#12-architecture-noyau-espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="module-01.html#13-hooks-ou-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="module-01.html#14-maps-et-communication-noyau-utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="module-01.html#15-btf-et-co-re-portabilite-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="module-01.html#16-verifier-privileges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="module-01.html#17-tp-1-btf-bpftool-bpftrace-mesure-de-cout-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="module-02.html#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
+<li><a href="module-02.html#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="module-02.html#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
+<li><a href="module-02.html#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
+<li><a href="module-02.html#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
+<li><a href="#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
+<li><a href="#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
+<li><a href="#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="#35-quiz">3.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-architecture-de-tetragon">4.1 Architecture de Tetragon</a></li>
+<li><a href="module-04.html#42-ecrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="module-04.html#43-actions-observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="module-04.html#44-kubernetes-awareness-limites-et-cout">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="module-04.html#45-tp-4-politiques-exec-fichier-reseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — Politiques exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="module-05.html#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="module-05.html#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="module-05.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="module-05.html#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="module-05.html#56-limites-et-pieges">5.6 Limites et pièges</a></li>
+<li><a href="module-05.html#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-mitre-attck-pour-conteneurs">6.1 MITRE ATT&amp;amp;CK pour conteneurs</a></li>
+<li><a href="module-06.html#62-scenarios-et-compositions-de-detection">6.2 Scénarios et compositions de détection</a></li>
+<li><a href="module-06.html#63-correlation-multi-sources">6.3 Corrélation multi-sources</a></li>
+<li><a href="module-06.html#64-preuves-faux-positifs-et-pieges">6.4 Preuves, faux positifs et pièges</a></li>
+<li><a href="module-06.html#65-confinement-kill-switch-chronologie-et-runbooks">6.5 Confinement, kill switch, chronologie et runbooks</a></li>
+<li><a href="module-06.html#66-tp-6-chaine-dattaque-simulee-detection-croisee-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="module-06.html#67-quiz">6.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="module-07.html#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="module-07.html#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
+<li><a href="module-07.html#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
+<li><a href="module-07.html#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
+<li><a href="module-07.html#76-quiz">7.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-architecture-multi-tenant-cilium-tetragon-falco-hubble-siem-et-opentelemetry">8.1 Architecture multi-tenant : Cilium, Tetragon, Falco, Hubble, SIEM et OpenTelemetry</a></li>
+<li><a href="module-08.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="module-08.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d&#x27;alertes</a></li>
+<li><a href="module-08.html#84-retention-couts-et-conformite">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="module-08.html#85-slo-metriques-et-exploitation">8.5 SLO, métriques et exploitation</a></li>
+<li><a href="module-08.html#86-ha-dr-et-montee-de-version">8.6 HA, DR et montée de version</a></li>
+<li><a href="module-08.html#87-menaces-angles-morts-et-limites">8.7 Menaces, angles morts et limites</a></li>
+<li><a href="module-08.html#88-preuves-daudit-pour-un-hedge-fund">8.8 Preuves d&#x27;audit pour un hedge fund</a></li>
+<li><a href="module-08.html#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="module-08.html#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final — Plateforme de détection et réponse</a></li>
+<li><a href="module-08.html#811-quiz">8.11 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Sécurité runtime &amp;amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
+<li><a href="annexe-a.html#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
+<li><a href="annexe-a.html#a3-falco">A.3 Falco</a></li>
+<li><a href="annexe-a.html#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
+<li><a href="annexe-a.html#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
+<li><a href="annexe-a.html#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
+<li><a href="annexe-a.html#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
+<li><a href="annexe-a.html#a8-index-alphabetique">A.8 Index alphabétique</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-de-prerequis-ebpf">B.1 Checklist de prérequis eBPF</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-deploiement-falco">B.2 Checklist de déploiement Falco</a></li>
+<li><a href="annexe-b.html#b3-checklist-de-deploiement-tetragon">B.3 Checklist de déploiement Tetragon</a></li>
+<li><a href="annexe-b.html#b4-checklist-de-deploiement-cilium-et-hubble">B.4 Checklist de déploiement Cilium et Hubble</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-durcissement-des-sondes">B.5 Checklist de durcissement des sondes</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-detection-et-de-reponse">B.6 Checklist de détection et de réponse</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-preuves-daudit">B.7 Checklist de preuves d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b8-modeles-yaml">B.8 Modèles YAML</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-ebpf-noyau-linux-et-outils-bas-niveau">C.1 eBPF, noyau Linux et outils bas niveau</a></li>
+<li><a href="annexe-c.html#c2-cilium-tetragon-et-hubble">C.2 Cilium, Tetragon et Hubble</a></li>
+<li><a href="annexe-c.html#c3-falco-et-reponse">C.3 Falco et réponse</a></li>
+<li><a href="annexe-c.html#c4-kubernetes-conteneurs-et-securite-de-la-plateforme">C.4 Kubernetes, conteneurs et sécurité de la plateforme</a></li>
+<li><a href="annexe-c.html#c5-menaces-conformite-et-referentiels">C.5 Menaces, conformité et référentiels</a></li>
+<li><a href="annexe-c.html#c6-sources-complementaires-utiles">C.6 Sources complémentaires utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-diagnostic-du-noyau-btf-et-des-capacites">D.1 Diagnostic du noyau, BTF et des capacités</a></li>
+<li><a href="annexe-d.html#d2-bpftool">D.2 bpftool</a></li>
+<li><a href="annexe-d.html#d3-bpftrace">D.3 bpftrace</a></li>
+<li><a href="annexe-d.html#d4-kubectl">D.4 kubectl</a></li>
+<li><a href="annexe-d.html#d5-resolution-pid-cgroup-conteneur-pod">D.5 Résolution PID / cgroup / conteneur / pod</a></li>
+<li><a href="annexe-d.html#d6-cilium-et-hubble">D.6 Cilium et Hubble</a></li>
+<li><a href="annexe-d.html#d7-falco">D.7 Falco</a></li>
+<li><a href="annexe-d.html#d8-tetragon">D.8 Tetragon</a></li>
+<li><a href="annexe-d.html#d9-collecte-de-preuves">D.9 Collecte de preuves</a></li>
+<li><a href="annexe-d.html#d10-verification-des-evenements">D.10 Vérification des événements</a></li>
+<li><a href="annexe-d.html#d11-depannage-ebpf-btf-et-agents">D.11 Dépannage eBPF, BTF et agents</a></li>
+<li><a href="annexe-d.html#d12-nettoyage-et-verification-de-sortie">D.12 Nettoyage et vérification de sortie</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-conventions-de-correction-et-bareme">E.1 Conventions de correction et barème</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-1-btf-bpftool-bpftrace-cout-et-nettoyage">E.2 Corrigé du TP 1 — BTF, bpftool, bpftrace, coût et nettoyage</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-2-observabilite-appels-systeme-cgroup-et-reseau">E.3 Corrigé du TP 2 — Observabilité, appels système, cgroup et réseau</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-3-falco-regle-exception-et-non-blocage">E.4 Corrigé du TP 3 — Falco, règle, exception et non-blocage</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-4-tetragon-observation-et-enforcement">E.5 Corrigé du TP 4 — Tetragon : observation et enforcement</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-5-cilium-hubble-l3l4-l7dns-et-wireguard">E.6 Corrigé du TP 5 — Cilium, Hubble, L3/L4, L7/DNS et WireGuard</a></li>
+<li><a href="annexe-e.html#e7-corrige-du-tp-6-chaine-dattaque-detection-croisee-confinement-et-rapport">E.7 Corrigé du TP 6 — Chaîne d&#x27;attaque, détection croisée, confinement et rapport</a></li>
+<li><a href="annexe-e.html#e8-examen-partie-1-corrige-des-questions-courtes">E.8 Examen — Partie 1 : corrigé des questions courtes</a></li>
+<li><a href="annexe-e.html#e9-examen-partie-2-corriges-des-exercices-pratiques">E.9 Examen — Partie 2 : corrigés des exercices pratiques</a></li>
+<li><a href="annexe-e.html#e10-examen-partie-3-corrige-du-cas-dincident-20-points">E.10 Examen — Partie 3 : corrigé du cas d&#x27;incident (20 points)</a></li>
+<li><a href="annexe-e.html#e11-bareme-synthetique-et-pieges-de-notation">E.11 Barème synthétique et pièges de notation</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 — Détection comportementale avec Falco</span></p>
+<h1 id="module-3-detection-comportementale-avec-falco">Module 3 — Détection comportementale avec Falco</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
+<li><a href="#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
+<li><a href="#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
+<li><a href="#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="#35-quiz">3.5 Quiz</a></li></ul></details>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong>
+Avoir compris le module 1 (hooks, maps, ring buffer, privilèges) et savoir lire un événement d'appel système. Pour le TP : <code>kind</code>, <code>kubectl</code>, <code>helm</code>, un hôte Linux avec noyau ≥ 5.8, BTF et conteneur runtime (<code>docker</code> ou <code>podman</code> pour kind). Aucune connaissance préalable de la syntaxe Falco n'est nécessaire ; les notions de règle, macro, liste et exception sont définies ci-dessous.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Falco</strong></td>
+<td>Moteur de détection comportementale runtime : capture des événements noyau, enrichissement (processus, conteneurs, Kubernetes), évaluation de règles et émission d'alertes.</td>
+<td>Falco <strong>détecte</strong> et alerte ; il ne bloque pas l'action par défaut. Le blocage demande un autre mécanisme (Talon, admission, Tetragon, politique réseau).</td>
+</tr>
+<tr>
+<td><strong>Driver / probe</strong></td>
+<td>Composant qui collecte les événements noyau : <code>modern_ebpf</code> (sonde eBPF CO-RE intégrée au binaire), <code>kmod</code> (module noyau), ou <code>auto</code> (sélection au démarrage).</td>
+<td>Le driver n'est pas la règle de détection : un mauvais driver donne des événements manquants ou un pod qui ne démarre pas, pas un faux positif de règle.</td>
+</tr>
+<tr>
+<td><strong>Sonde eBPF moderne</strong></td>
+<td>Programme eBPF compilé CO-RE, intégré à Falco, attaché aux tracepoints syscall et utilisant un ring buffer ; requiert BTF et un noyau suffisamment récent.</td>
+<td>Ce n'est pas l'ancienne sonde eBPF compilée sur l'hôte avec les en-têtes du noyau ; cette dernière a été retirée des versions récentes.</td>
+</tr>
+<tr>
+<td><strong>Règle</strong></td>
+<td>Objet YAML avec <code>rule</code>, <code>condition</code>, <code>output</code>, <code>priority</code>, <code>desc</code>, éventuellement <code>tags</code>, <code>exceptions</code>, <code>enabled</code>.</td>
+<td>Le nom de règle doit être unique ; une règle désactivée ou une exception trop large peut masquer une détection sans supprimer le risque.</td>
+</tr>
+<tr>
+<td><strong>Macro</strong></td>
+<td>Snippet de condition nommé et réutilisable, par exemple <code>spawned_process</code>, <code>container</code>, <code>open_read</code>.</td>
+<td>Les macros par défaut ne existent que si le ruleset par défaut est chargé ; une macro maison mal testée peut exclure des événements inattendus.</td>
+</tr>
+<tr>
+<td><strong>Liste</strong></td>
+<td>Ensemble nommé de valeurs (<code>items</code>) utilisable dans une condition, par exemple des binaires ou des ports.</td>
+<td>Les listes sont évaluées au chargement ; une liste trop large (<code>proc.name in (allowed_bins)</code>) affaiblit la détection.</td>
+</tr>
+<tr>
+<td><strong>Priorité</strong></td>
+<td>Niveau de sévérité de la règle : <code>emergency</code>, <code>alert</code>, <code>critical</code>, <code>error</code>, <code>warning</code>, <code>notice</code>, <code>informational</code>, <code>debug</code>.</td>
+<td>Ce n'est pas un ordre d'exécution ; c'est un niveau de criticité pour le routage et, via <code>falco.priority</code>, un seuil de chargement des règles.</td>
+</tr>
+<tr>
+<td><strong>Exception</strong></td>
+<td>Bloc structuré qui ajoute une exclusion (<code>and not (...)</code>) à la condition d'une règle, avec <code>name</code>, <code>fields</code>, <code>comps</code>, <code>values</code>.</td>
+<td>Une exception est un trou de détection documenté ; sans propriétaire, date de revue et valeurs étroites, elle devient une dette de sécurité invisible.</td>
+</tr>
+<tr>
+<td><strong>Ring buffer / drops</strong></td>
+<td>File noyau où la sonde moderne pousse les événements avant lecture par Falco ; si Falco est trop lent, des événements sont perdus.</td>
+<td>Une absence d'alerte peut venir d'un drop, pas d'une activité propre ; surveillez les métriques et journaux de drops.</td>
+</tr>
+<tr>
+<td><strong>Falcosidekick</strong></td>
+<td>Routeur d'alertes qui reçoit les événements Falco et les envoie vers Slack, PagerDuty, Elastic, Loki, webhook, etc.</td>
+<td>Ce n'est pas un moteur de détection ni un bloqueur ; il transporte et formate les alertes.</td>
+</tr>
+<tr>
+<td><strong>Falco Talon</strong></td>
+<td>Moteur de réponse qui applique des actions (labels, cordon, suppression de pod, etc.) à partir des alertes, selon des règles dédiées.</td>
+<td>Une action de réponse automatisée doit être testée et limitée ; Talon n'est pas activé par défaut et n'est pas couvert par le TP.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie.</strong> Falco est un <strong>poste de garde avec un classeur de règles</strong> : la sonde eBPF est la ronde qui observe les portes et les appels ; le moteur de règles est le gardien qui compare ce qu'il voit aux règles (« un shell interactif dans un conteneur », « lecture de <code>/etc/shadow</code> par un processus non prévu ») ; les sorties sont les alertes envoyées au PC sécurité. Le gardien décrit l'infraction et appelle du renfort, mais il ne bloque pas physiquement la porte : c'est le rôle d'un serrurier (politique d'admission, Tetragon, Talon). Les <strong>exceptions</strong> sont les laissez-passer nominatifs : plus ils sont larges, plus ils laissent passer d'intrus.</p>
+<p><strong>Enjeu hedge fund.</strong> Falco est souvent le premier capteur runtime déployé sur Kubernetes parce qu'il apporte des dizaines de règles prêtes à l'emploi et une intégration SIEM rapide. Mais un hedge fund se distingue par trois exigences : <strong>prouver</strong> que l'événement détecté est réel (test positif et négatif), <strong>maîtriser</strong> les faux positifs qui épuisent les équipes, et <strong>savoir</strong> que l'alerte n'a pas arrêté l'attaquant. Un shell dans un conteneur de production ou une lecture de secret doit déclencher une alerte fiable, sans bloquer par erreur un processus de marché légitime, et avec une trace exploitable par l'équipe d'incident.</p>
+<h2 id="31-architecture-de-falco">3.1 Architecture de Falco</h2>
+<pre><code class="language-text">  Processus / conteneurs / hôte
+        | appels système
+        v
+  +-----------------------------+        +-------------------------------+
+  | Sonde noyau                 |        | Espace utilisateur Falco      |
+  | modern_ebpf (CO-RE)         | ring   |  libscap / libsinsp           |
+  |  ou kmod (module noyau)     |-------&gt;|  - lecture des événements     |
+  |  tracepoints syscall        | buffer |  - table processus/threads    |
+  +-----------------------------+        |  - enrichissement conteneurs  |
+                                         |  - métadonnées Kubernetes     |
+                                         |  - moteur de règles YAML      |
+                                         |  - sorties (stdout, syslog,   |
+                                         |    HTTP, gRPC, fichiers)      |
+                                         +---------------+---------------+
+                                                         |
+                                                         v
+                                          Falcosidekick / SIEM / Talon
+                                          (routage, stockage, réponse)
+</code></pre>
+<p>Points structurants :</p>
+<ul>
+<li><strong>Séparation collecte / décision</strong> : la sonde eBPF remonte des événements enrichis ; Falco les confronte aux règles en espace utilisateur. Une règle lourde (beaucoup de macros, expressions complexes) consomme du CPU côté Falco, pas dans le noyau ; à l'inverse, une sonde qui capture trop de syscalls remplit le buffer.</li>
+<li><strong>Probe moderne par défaut</strong> : depuis Falco 0.38, la sonde <code>modern_ebpf</code> est le driver par défaut ; elle est compilée avec CO-RE et embarquée dans le binaire, donc pas de compilation de module ni d'en-têtes noyau à installer. Elle nécessite BTF et un noyau récent (généralement ≥ 5.8). Le driver <code>kmod</code> reste un repli de compatibilité ; la chart Helm récente propose <code>driver.kind=auto</code>, <code>modern_ebpf</code> ou <code>kmod</code>.</li>
+<li><strong>Ring buffer</strong> : la sonde moderne écrit les événements dans un buffer noyau de type ring buffer (un buffer partagé, consommé par Falco). Le module noyau historique utilise un buffer partagé différent ; les deux exposent des compteurs de pertes. Dans les deux cas, le buffer n'est pas une archive : Falco doit consommer en continu.</li>
+<li><strong>Enrichissement</strong> : Falco maintient une table des processus (PID, parent, lignes de commande, conteneur) et s'appuie sur des collecteurs pour les métadonnées de conteneurs (containerd, CRI-O, Docker, Podman) et, en option, un collecteur Kubernetes (<code>k8s-metacollector</code> + plugin <code>k8smeta</code>) pour les noms de pods, labels et namespaces. Sans ce collecteur, les champs de conteneur restent souvent disponibles, mais les champs Kubernetes riches peuvent être absents ou <code>N/A</code>.</li>
+<li><strong>Sorties</strong> : stdout, syslog, fichier, HTTP, gRPC ; Falcosidekick se charge du routage vers les systèmes d'alertes. Falco expose aussi des métriques internes (webserver sur <code>:8765</code> selon configuration) pour suivre événements, règles et pertes.</li>
+</ul>
+<blockquote>
+<p><strong>En production / hedge fund</strong>
+Le choix du driver doit être un prérequis de plateforme, pas une découverte en incident. Testez le chargement de la sonde sur chaque version de noyau de votre flotte (y compris les nœuds de trading et les clusters de gestion), documentez le driver actif et surveillez les drops. Sur un cluster kind, la sonde eBPF voit le noyau de l'hôte : le TP reproduit le mécanisme, pas les performances d'un nœud de production.</p>
+</blockquote>
+<h2 id="32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</h2>
+<p>Une règle Falco se lit comme une condition sur un événement enrichi :</p>
+<pre><code class="language-yaml">- rule: Read Sensitive File in Container Lab
+  desc: Détecte la lecture de /etc/shadow par un processus conteneurisé
+  condition: &gt;
+    evt.type in (open, openat, openat2)
+    and evt.is_open_read=true
+    and fd.name=/etc/shadow
+    and container
+  output: &gt;
+    Sensitive file read (user=%user.name process=%proc.name
+    cmdline=%proc.cmdline file=%fd.name container=%container.name
+    image=%container.image.repository)
+  priority: WARNING
+  tags: [filesystem, mitre_credential_access]
+  exceptions:
+    - name: trusted_reader
+      fields: [proc.name, container.name]
+      comps: [=, =]
+      values:
+        - [legit-cat, lab-falco]
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>rule</code> : identifiant unique, visible dans l'alerte et les filtres. Évitez les doublons avec les règles par défaut.</li>
+<li><code>condition</code> : <code>evt.type in (open, openat, openat2)</code> couvre les trois variantes d'ouverture ; <code>evt.is_open_read=true</code> ne garde que les ouvertures en lecture ; <code>fd.name=/etc/shadow</code> cible le chemin résolu ; <code>container</code> est une macro qui vérifie que l'événement appartient à un conteneur (et pas à l'hôte). Sans <code>container</code>, l'alerte se déclencherait aussi sur les lectures légitimes de l'hôte.</li>
+<li><code>output</code> : champs <code>%...</code> extraits de l'événement. <code>user.name</code> est l'utilisateur, <code>proc.name</code> le nom court du processus, <code>proc.cmdline</code> la ligne de commande, <code>container.name</code> le nom du conteneur, <code>container.image.repository</code> le dépôt d'image. Ne mettez pas de secrets dans <code>output</code> ; les lignes de commande peuvent en contenir.</li>
+<li><code>priority</code> : <code>WARNING</code> place l'alerte au-dessus de <code>NOTICE</code> ; le niveau doit refléter l'impact, pas l'envie de rendre la règle visible.</li>
+<li><code>tags</code> : utiles pour le routage et la cartographie MITRE ; ils ne filtrent pas l'événement.</li>
+<li><code>exceptions</code> : le bloc <code>trusted_reader</code> ajoute implicitement <code>and not ((proc.name=legit-cat and container.name=lab-falco))</code>. Les <code>fields</code>, <code>comps</code> et chaque tuple de <code>values</code> sont associés positionnellement. Ici l'exception est étroite : un seul couple processus/conteneur. Sans <code>values</code> dans une première définition, une autre règle locale peut les fournir via un <code>override</code> ; c'est la mécanique utilisée pour surcharger les règles par défaut sans les copier.</li>
+</ul>
+<p><strong>Macros et listes</strong> : une macro factorise une condition (<code>spawned_process</code>, <code>container</code>, <code>open_read</code>) ; une liste nomme des valeurs (<code>shell_binaries</code>, <code>sensitive_files</code>). Exemple autonome :</p>
+<pre><code class="language-yaml">- list: lab_shell_binaries
+  items: [bash, sh, dash, zsh, ksh]
+
+- macro: lab_container_shell
+  condition: container and spawned_process and proc.name in (lab_shell_binaries) and proc.tty != 0
+
+- rule: Interactive Shell in Container Lab
+  desc: Shell interactif dans un conteneur de laboratoire
+  condition: lab_container_shell
+  output: Shell in container (user=%user.name process=%proc.name cmdline=%proc.cmdline container=%container.name image=%container.image.repository)
+  priority: NOTICE
+  tags: [container, shell, mitre_execution]
+</code></pre>
+<p>La condition <code>proc.tty != 0</code> est essentielle pour distinguer un shell attaché à un terminal (<code>kubectl exec -it</code>) d'un shell lancé sans TTY par un processus applicatif. Selon les versions, le ruleset par défaut contient déjà une règle proche (« Terminal shell in container ») ; ne dupliquez pas son nom, utilisez votre nom pour le lab.</p>
+<p><strong>Priorités</strong> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Priorité</th>
+<th>Sévérité</th>
+<th>Usage typique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EMERGENCY</code></td>
+<td>Maximale</td>
+<td>Compromission active, action destructrice critique</td>
+</tr>
+<tr>
+<td><code>ALERT</code></td>
+<td>Très haute</td>
+<td>Intrusion ou exfiltration en cours</td>
+</tr>
+<tr>
+<td><code>CRITICAL</code></td>
+<td>Haute</td>
+<td>Élévation de privilèges, évasion confirmée</td>
+</tr>
+<tr>
+<td><code>ERROR</code></td>
+<td>Moyenne-haute</td>
+<td>Comportement interdit mais impact limité</td>
+</tr>
+<tr>
+<td><code>WARNING</code></td>
+<td>Moyenne</td>
+<td>Lecture de fichier sensible, changement suspect</td>
+</tr>
+<tr>
+<td><code>NOTICE</code></td>
+<td>Faible-moyenne</td>
+<td>Shell interactif, événement anormal non critique</td>
+</tr>
+<tr>
+<td><code>INFORMATIONAL</code></td>
+<td>Faible</td>
+<td>Information de contexte</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Très faible</td>
+<td>Diagnostic, à ne pas router vers une astreinte</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le réglage <code>falco.priority</code> dans <code>falco.yaml</code> fixe le <strong>niveau minimum de règle chargée</strong> : avec <code>priority: notice</code>, les règles <code>informational</code> et <code>debug</code> ne sont pas chargées. Vérifiez ce que vous perdez avant de baisser le seuil pour réduire le bruit ; il est souvent préférable de garder les règles et de filtrer/routage les alertes en aval.</p>
+<p><strong>Bonnes pratiques d'exception</strong> :</p>
+<ul>
+<li>Un nom d'exception décrit une <strong>raison</strong> (<code>backup_legit_read</code>, <code>rotation_vault</code>), pas un processus isolé (<code>not_noisy</code>).</li>
+<li>Combinez au moins deux champs stables (<code>proc.name</code>, <code>proc.pname</code>, <code>proc.cmdline</code>, <code>container.image.repository</code>, <code>fd.name</code>) ; évitez de dépendre de <code>container.id</code> ou d'un PID volatils.</li>
+<li>Préférez <code>comps: [=, =]</code> ou <code>[startswith, =]</code> à un <code>not proc.name in (...)</code> global dans la condition.</li>
+<li>Datez et attribuez chaque exception ; ajoutez un test négatif qui vérifie que l'exception ne masque pas un autre processus.</li>
+<li>Après un changement de règles, exécutez les tests avant déploiement ; selon la version, <code>falco --validate &lt;fichier&gt;</code> vérifie la syntaxe.</li>
+</ul>
+<blockquote>
+<p><strong>Erreur de débutant</strong>
+Désactiver une règle (<code>enabled: false</code>) ou ajouter <code>proc.name != cat</code> dès le premier faux positif. Vous venez de créer un angle mort permanent. Analysez d'abord le contexte (image, chemin, parent, namespace), ajoutez une exception étroite et testez qu'un processus voisin continue de déclencher. Le bruit se traite par la donnée (filtrage, agrégation, routage), pas par la suppression de la détection.</p>
+</blockquote>
+<h2 id="33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</h2>
+<p><strong>Boucle de tuning</strong> :</p>
+<ol>
+<li><strong>Collecter</strong> : activez les règles, laissez tourner sur un périmètre représentatif (lab, préproduction, un namespace de production peu critique) pendant plusieurs jours, sans astreinte.</li>
+<li><strong>Mesurer</strong> : comptez les alertes par règle, par image et par processus ; identifiez les règles qui produisent 90 % du bruit et les processus légitimes derrière.</li>
+<li><strong>Comprendre</strong> : pour chaque faux positif, observez <code>proc.pname</code> (le parent), <code>proc.cmdline</code>, <code>fd.name</code>, le conteneur et le moment. Un <code>cat</code> lancé par un script de sauvegarde n'a pas le même sens qu'un <code>cat</code> lancé par un shell interactif.</li>
+<li><strong>Réduire</strong> : affinez la condition (chemin exact, utilisateur, image) ou ajoutez une exception étroite et nommée. Si la règle est générique et inévitable, déplacez le tri vers le routage (priorité, dédoublonnage, regroupement).</li>
+<li><strong>Prouver</strong> : test positif (le comportement interdit alerte encore), test négatif (le cas légitime n'alerte plus), test voisin (un processus similaire non excepté alerte toujours).</li>
+<li><strong>Réviser</strong> : les images, chemins et processus changent ; une exception sans revue périodique devient un trou.</li>
+</ol>
+<p><strong>Coût et pertes</strong> : la sonde moderne remonte les appels système utilisés par les règles chargées ; activer toutes les règles ou <code>base_syscalls.all</code> augmente le nombre de syscalls tracés et le CPU. Surveillez les drops (<code>syscall_event_drops</code> dans la configuration et journaux/métriques de Falco). Si des drops apparaissent, réduisez le périmètre (règles, namespaces), augmentez la prudence sur les règles très fréquentes, vérifiez que Falco n'est pas étranglé en CPU ou que la sortie stdout n'est pas bloquée. Ne déployez pas Falco avec <code>stdout</code> dans un pod dont le log collecteur est lent sans mesurer les pertes.</p>
+<p><strong>Intégration</strong> : en production, activez <code>json_output: true</code> pour des événements structurés, routez via Falcosidekick vers le SIEM et l'outil d'astreinte, et utilisez <code>falco.priority</code>/règles de routage pour distinguer :
+- les alertes critiques (shell interactif en production hors maintenance, accès à <code>/etc/shadow</code>, montage de volume sensible, exécution de binaire depuis <code>/tmp</code>) → notification immédiate ;
+- les alertes de contexte → tableau de bord et revue quotidienne ;
+- les événements de conformité → stockage à rétention contrôlée, accès restreint.</p>
+<p>Points de vigilance sur les données : les lignes de commande, chemins et arguments peuvent contenir des jetons ou des données client ; minimisez les champs exportés, appliquez une rétention courte et un contrôle d'accès. <code>Falcosidekick</code> et le webhook doivent être authentifiés et ne pas devenir un point d'exfiltration.</p>
+<p><strong>Ce que Falco ne fait pas</strong> : il n'empêche pas la lecture de <code>/etc/shadow</code>, il ne supprime pas un pod, il ne bloque pas une connexion. Une alerte est une <strong>preuve d'observation</strong> ; la réponse peut être humaine (SOC) ou automatisée via Talon/Tetragon/politique réseau. Le module 4 montre l'enforcement dans le noyau avec Tetragon, et le TP 3 prouve explicitement que l'action détectée réussit malgré l'alerte.</p>
+<blockquote>
+<p><strong>À savoir expliquer</strong>
+Pourquoi une règle Falco qui alerte ne bloque pas l'action, comment distinguer une règle trop large d'une exception légitime, et comment prouver les deux avec un test positif, un test négatif et un test voisin. Savoir dire ce qui relève de la détection (Falco) et ce qui relève de l'enforcement (Talon, Tetragon, LSM, politique réseau).</p>
+</blockquote>
+<h2 id="34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</h2>
+<p><strong>Objectif</strong> : déployer Falco avec la sonde eBPF moderne sur un cluster kind, détecter un shell interactif dans un conteneur, écrire une règle personnalisée de lecture de fichier sensible, ajouter une exception légitime étroite, prouver que Falco n'a pas bloqué l'action, et nettoyer.</p>
+<p><strong>Prérequis</strong> : <code>kind</code>, <code>kubectl</code>, <code>helm</code>, <code>docker</code> ou <code>podman</code> fonctionnel, hôte Linux avec noyau ≥ 5.8 et BTF (<code>/sys/kernel/btf/vmlinux</code>), 4 Go de RAM libres pour kind + Falco. Vérifiez <code>kind --version</code>, <code>helm version</code>, <code>kubectl version --client</code>, <code>test -r /sys/kernel/btf/vmlinux &amp;&amp; echo BTF_OK</code>. Le cluster kind peut démarrer en 1 nœud (suffisant). Utilisez une chart Falco récente (par exemple 9.x pour Falco 0.45, ou la dernière disponible) ; les noms de valeurs <code>driver.kind</code>, <code>customRules</code> et <code>tty</code> sont ceux de la chart ; vérifiez avec <code>helm show values falcosecurity/falco | head -50</code>.</p>
+<h3 id="etape-1-creer-le-cluster-et-installer-falco-avec-une-regle-custom">Étape 1 — Créer le cluster et installer Falco avec une règle custom</h3>
+<pre><code class="language-bash">kind create cluster --name lab-falco
+kubectl cluster-info --context kind-lab-falco
+
+cat &gt; /tmp/lab-falco-values.yaml &lt;&lt;'YAML'
+driver:
+  kind: modern_ebpf
+tty: true
+falco:
+  json_output: false
+  priority: debug
+customRules:
+  lab-rules.yaml: |-
+    - rule: Read Sensitive File in Container Lab
+      desc: Détecte la lecture de /etc/shadow par un processus conteneurisé
+      condition: &gt;
+        evt.type in (open, openat, openat2)
+        and evt.is_open_read=true
+        and fd.name=/etc/shadow
+        and container
+      output: &gt;
+        Sensitive file read (user=%user.name process=%proc.name
+        cmdline=%proc.cmdline file=%fd.name container=%container.name
+        image=%container.image.repository)
+      priority: WARNING
+      tags: [filesystem, mitre_credential_access]
+      exceptions:
+        - name: trusted_reader
+          fields: [proc.name, container.name]
+          comps: [=, =]
+          values:
+            - [legit-cat, lab-falco]
+YAML
+
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo update
+helm install falco falcosecurity/falco -n falco --create-namespace -f /tmp/lab-falco-values.yaml
+kubectl -n falco rollout status ds/falco --timeout=180s
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>driver.kind: modern_ebpf</code> force la sonde eBPF moderne ; si le nœud kind expose BTF et un noyau récent, le pod démarre sans module noyau. Si le pod échoue avec une erreur de driver, vérifiez le noyau/BTF de l'hôte et la compatibilité de la version de Falco ; en dernier recours seulement, <code>driver.kind=auto</code> ou <code>kmod</code> avec en-têtes.</li>
+<li><code>tty: true</code> force des journaux non bufferisés pour le TP ; ce n'est pas nécessaire pour que Falco détecte.</li>
+<li><code>falco.json_output: false</code> garde des lignes lisibles ; en production, passez à <code>true</code> pour le SIEM.</li>
+<li><code>falco.priority: debug</code> charge toutes les règles (utile en lab). En production, choisissez consciemment.</li>
+<li><code>customRules</code> crée un ConfigMap monté dans <code>/etc/falco/rules.d/</code> ; Falco charge les fichiers de ce répertoire. La règle est donc chargée en plus du ruleset par défaut.</li>
+<li>Vérifiez le chargement :</li>
+</ul>
+<pre><code class="language-bash">kubectl -n falco get pods -o wide
+kubectl -n falco logs ds/falco -c falco --tail=80 | grep -iE 'modern|driver|loading rules|lab-rules' || true
+</code></pre>
+<p>Attendu : pod <code>Running</code>, mention de la sonde eBPF moderne ou du driver effectif, et chargement de <code>lab-rules.yaml</code>. Si les journaux sont déjà passés, <code>kubectl -n falco logs ds/falco -c falco | head -100</code> ou un redémarrage contrôlé du pod permet de relire le démarrage.</p>
+<h3 id="etape-2-lancer-le-flux-dalertes-dans-un-terminal">Étape 2 — Lancer le flux d'alertes dans un terminal</h3>
+<pre><code class="language-bash">kubectl -n falco logs -f -l app.kubernetes.io/name=falco -c falco
+</code></pre>
+<p>Laissez ce terminal ouvert : les alertes apparaissent en continu. Si le sélecteur de labels diffère selon la chart, récupérez le nom du pod avec <code>kubectl -n falco get pods</code> et utilisez <code>kubectl -n falco logs -f &lt;pod&gt; -c falco</code>.</p>
+<h3 id="etape-3-shell-interactif-dans-un-conteneur">Étape 3 — Shell interactif dans un conteneur</h3>
+<p>Dans un second terminal :</p>
+<pre><code class="language-bash">kubectl run lab-falco --image=debian:12-slim --restart=Never --command -- sleep 3600
+kubectl wait --for=condition=Ready pod/lab-falco --timeout=120s
+kubectl exec -it lab-falco -- /bin/sh
+# dans le shell : id; cat /etc/hostname; exit
+</code></pre>
+<ul>
+<li><code>kubectl exec -it</code> alloue un TTY ; la règle par défaut « Terminal shell in container » attend un shell avec <code>proc.tty != 0</code>. Vous devez voir une alerte de priorité <code>Notice</code> mentionnant <code>container=lab-falco</code> et le shell (<code>sh</code>).</li>
+<li>Selon la version du ruleset, le nom exact ou la condition peut varier légèrement ; repérez la règle déclenchée et notez son nom et ses champs.</li>
+<li>Test négatif associé : <code>kubectl exec lab-falco -- /bin/sh -c 'id'</code> (sans <code>-t</code>) ne doit pas déclencher cette règle, car il n'y a pas de terminal attaché. Si elle se déclenche, vérifiez la condition de la règle de votre version avant de conclure.</li>
+</ul>
+<h3 id="etape-4-regle-personnalisee-et-preuve-de-non-blocage">Étape 4 — Règle personnalisée et preuve de non-blocage</h3>
+<pre><code class="language-bash">kubectl exec lab-falco -- cat /etc/shadow
+echo &quot;exit_code=$?&quot;
+</code></pre>
+<ul>
+<li>Attendu terminal d'alertes : alerte <code>Read Sensitive File in Container Lab</code>, priorité <code>WARNING</code>, avec <code>process=cat</code>, <code>file=/etc/shadow</code>, <code>container=lab-falco</code>. Le contenu de <code>/etc/shadow</code> s'affiche et <code>exit_code=0</code> : <strong>Falco a détecté mais n'a pas bloqué</strong>. L'action a réussi, l'alerte est une preuve d'observation.</li>
+<li>Test négatif : <code>kubectl exec lab-falco -- cat /etc/hostname</code> ne doit pas déclencher la règle custom (le chemin ne correspond pas).</li>
+</ul>
+<h3 id="etape-5-exception-legitime-etroite">Étape 5 — Exception légitime étroite</h3>
+<pre><code class="language-bash">kubectl exec lab-falco -- cp /bin/cat /tmp/legit-cat
+kubectl exec lab-falco -- /tmp/legit-cat /etc/shadow &gt;/dev/null
+echo &quot;legit_exit=$?&quot;
+kubectl exec lab-falco -- cat /etc/shadow &gt;/dev/null
+</code></pre>
+<ul>
+<li>Le binaire copié s'appelle <code>legit-cat</code> ; <code>proc.name</code> vaut <code>legit-cat</code> et <code>container.name</code> vaut <code>lab-falco</code>. L'exception <code>trusted_reader</code> doit empêcher l'alerte custom lors de l'exécution de <code>/tmp/legit-cat</code>.</li>
+<li>Le <code>cat</code> standard dans le même conteneur doit <strong>toujours</strong> déclencher l'alerte : l'exception est étroite et ne masque pas le binaire habituel. C'est le test « voisin » qui prouve que l'exception n'est pas trop large.</li>
+<li>Piège : les règles par défaut peuvent aussi alerter sur <code>/etc/shadow</code> (par exemple « Read sensitive file untrusted ») ; filtrez le terminal sur <code>Read Sensitive File in Container Lab</code> pour évaluer votre règle.</li>
+</ul>
+<h3 id="etape-6-nettoyage-et-criteres-de-reussite">Étape 6 — Nettoyage et critères de réussite</h3>
+<pre><code class="language-bash">kubectl delete pod lab-falco --ignore-not-found
+helm uninstall falco -n falco
+kubectl delete namespace falco --ignore-not-found
+kind delete cluster --name lab-falco
+rm -f /tmp/lab-falco-values.yaml
+</code></pre>
+<p>Critères de réussite : Falco tourne avec la sonde eBPF moderne ; alerte de shell interactif observée et test sans TTY négatif ; alerte custom sur lecture de <code>/etc/shadow</code> observée ; commande réussie malgré l'alerte (<code>exit_code=0</code>) ; exception <code>legit-cat</code> supprime l'alerte custom sans supprimer l'alerte pour <code>cat</code> standard ; test négatif sur un fichier non sensible ; cluster et release supprimés. Si la sonde moderne ne démarre pas sur votre VM, documentez l'erreur exacte et ne considérez pas le TP comme validé avec un autre driver sans l'indiquer.</p>
+<h2 id="35-quiz">3.5 Quiz</h2>
+<ol>
+<li>Quelle est la différence entre la sonde eBPF moderne et le module noyau dans Falco, et laquelle choisir sur un noyau récent ?</li>
+<li>Pourquoi une alerte Falco ne constitue-t-elle pas un blocage, et comment le prouver dans le TP ?</li>
+<li>À quoi sert <code>evt.is_open_read=true</code> et <code>container</code> dans la règle de lecture de <code>/etc/shadow</code> ?</li>
+<li>Comment une exception doit-elle être écrite pour ne pas créer un angle mort trop large ?</li>
+<li>Que faire si aucune alerte n'apparaît alors que l'action a été exécutée ?</li>
+</ol>
+<details><summary>Réponses</summary>
+
+1. La sonde `modern_ebpf` est compilée CO-RE et intégrée au binaire Falco ; elle utilise BTF, un ring buffer et ne nécessite ni en-têtes noyau ni compilation de module. Le `kmod` est un module noyau plus compatible avec les vieux noyaux mais demande des en-têtes et une compilation/installation. Sur un noyau récent avec BTF, `modern_ebpf` (ou `auto`) est le choix par défaut et le plus simple.
+2. Falco évalue des règles en espace utilisateur et émet des alertes ; il n'intercepte pas la décision noyau pour l'annuler. Dans le TP, `cat /etc/shadow` renvoie le contenu et un code de sortie `0` tout en déclenchant l'alerte. Le blocage demande un hook d'action (LSM, XDP/tc, Tetragon `Sigkill`/`Override`) ou un mécanisme de réponse automatisé testé comme Talon.
+3. `evt.is_open_read=true` restreint aux ouvertures en lecture (pas les écritures) et `container` restreint aux processus dans un conteneur, évitant de déclencher sur les lectures légitimes de l'hôte. Le filtre `fd.name=/etc/shadow` et le type d'événement complètent le ciblage ; l'exception doit rester étroite.
+4. Elle doit avoir un nom explicite, des champs stables et combinés (par exemple `proc.name` + `container.name` + idéalement l'image ou le parent), des opérateurs précis (`=`, `startswith`), des valeurs minimales, un propriétaire et une date de revue. Il faut la tester avec un cas positif (le cas excepté ne déclenche plus) et un cas voisin (un processus similaire déclenche toujours).
+5. Vérifier dans l'ordre : que l'action correspond bien à la condition (pas de mauvaise version de syscall, chemin résolu, TTY), que la règle est chargée et active, que Falco tourne et voit les événements (driver, BTF, privilèges), que le niveau `falco.priority` ne filtre pas la règle, qu'il n'y a pas de drops ou de buffer bloqué, et que les journaux/sorties sont bien suivis (bon pod, bon conteneur, bon flux). Un test négatif et une vérification du chargement des règles éliminent la plupart des causes.
+
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 — Observabilité runtime sans agent lourd</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 — Tetragon : traçage, politiques et enforcement →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

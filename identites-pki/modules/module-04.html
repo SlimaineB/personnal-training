@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 4 — Identité de charge avec SPIFFE/SPIRE — Identités, secrets &amp; PKI en pratique, édition décembre 2026.">
+<title>Module 4 — Identité de charge avec SPIFFE/SPIRE — Identités, secrets &amp; PKI en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Identités, secrets &amp;amp; PKI en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
+<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations des identités et du contrôle d&#x27;accès</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
+<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
+<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
+<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
+<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
+<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
+<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — PKI, X.509 et mTLS</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
+<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
+<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
+<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
+<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
+<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
+<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion des secrets avec Vault</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
+<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
+<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
+<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
+<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
+<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
+<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
+<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 4 — Identité de charge avec SPIFFE/SPIRE</a>
+<ul class="toc-sub">
+<li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
+<li><a href="#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
+<li><a href="#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
+<li><a href="#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
+<li><a href="#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
+<li><a href="#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
+<li><a href="#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
+<li><a href="#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — KMS, HSM et chiffrement des clés</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
+<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
+<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
+<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
+<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
+<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
+<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — OIDC, OAuth 2.0 et validation JWT</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
+<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
+<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
+<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
+<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Exploitation, rotation, audit et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
+<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
+<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
+<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
+<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
+<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
+<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
+<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Architecture de plateforme et projet final</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
+<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
+<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
+<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
+<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
+<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Identités, secrets &amp;amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
+<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 — QCM (10 questions × 2 points = 20 points)</a></li>
+<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
+<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 — Questions courtes (5 questions × 6 points = 30 points)</a></li>
+<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)</a></li>
+<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
+<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
+<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
+<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
+<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
+<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
+<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
+<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
+<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
+<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
+<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
+<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
+<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
+<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
+<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture — grille de passage</a></li>
+<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
+<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
+<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
+<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
+<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
+<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
+<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL — certificats, TLS, mTLS, révocation</a></li>
+<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao — secrets, politiques, Transit, PKI</a></li>
+<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
+<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
+<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
+<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
+<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
+<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</a></li>
+<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
+<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</a></li>
+<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 4 — Identité de charge avec SPIFFE/SPIRE</span></p>
+<h1 id="module-4-identite-de-charge-avec-spiffespire">Module 4 — Identité de charge avec SPIFFE/SPIRE</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
+<li><a href="#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
+<li><a href="#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
+<li><a href="#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
+<li><a href="#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
+<li><a href="#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
+<li><a href="#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
+<li><a href="#48-quiz">4.8 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 4 h avec TP · <strong>Objectif</strong> : donner à chaque charge une identité cryptographique vérifiable, émise à partir de l'attestation de la plateforme, renouvelée automatiquement, et utilisable en mTLS ou en JWT sans secret statique.
+<strong>Prérequis</strong> : modules 1 à 3, notions de TLS/mTLS, Linux, conteneurs ou Kubernetes, lecture de HCL.</p>
+<h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut maîtriser avant de commencer</strong> : certificats X.509 et mTLS (module 2), politiques et TTL (module 3), principe de moindre privilège. Comprenez qu'un service a besoin d'une identité propre, distincte de l'IP et du nom d'hôte, et que cette identité doit pouvoir être prouvée à un pair sans mot de passe partagé.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SPIFFE</strong></td>
+<td>Standard ouvert (Secure Production Identity Framework For Everyone) définissant identifiants, documents d'identité et API de distribution pour les charges</td>
+<td>SPIFFE n'est pas un produit ni un annuaire ; c'est un modèle et des spécifications</td>
+</tr>
+<tr>
+<td><strong>SPIRE</strong></td>
+<td>Implémentation de référence de SPIFFE : serveur, agents, attestation de nœuds et de charges, émission de SVID, fédération</td>
+<td>SPIRE n'est pas un gestionnaire de secrets applicatifs comme Vault ; il délivre des identités, pas des mots de passe métier</td>
+</tr>
+<tr>
+<td><strong>Trust domain</strong></td>
+<td>Domaine de confiance racine, par exemple <code>hedgefund.prod</code> ; les identités d'un domaine ne sont pas acceptées par un autre sans fédération</td>
+<td>Un trust domain par environnement et par tenant est souvent nécessaire ; le partager entre production et staging annule la séparation</td>
+</tr>
+<tr>
+<td><strong>SPIFFE ID</strong></td>
+<td>URI de la forme <code>spiffe://trust-domain/path</code>, par exemple <code>spiffe://hedgefund.prod/payments/api</code></td>
+<td>Le chemin n'est pas un nom DNS ; il ne doit pas contenir d'information secrète et doit être stable, unique et lisible</td>
+</tr>
+<tr>
+<td><strong>SVID</strong></td>
+<td>Preuve d'identité SPIFFE : X.509-SVID (certificat court) ou JWT-SVID (jeton signé court)</td>
+<td>Un SVID prouve une identité de charge, pas une autorisation ; l'autorisation reste une politique (mTLS + ACL, OPA, etc.)</td>
+</tr>
+<tr>
+<td><strong>X.509-SVID</strong></td>
+<td>Certificat X.509 dont le SAN URI contient le SPIFFE ID, signé par la CA du trust domain, avec une durée courte</td>
+<td>Le CN et les SAN DNS ne sont pas l'identité SPIFFE ; ne faites pas d'autorisation sur le CN</td>
+</tr>
+<tr>
+<td><strong>JWT-SVID</strong></td>
+<td>JWT signé contenant <code>sub</code> = SPIFFE ID, <code>aud</code>, <code>exp</code>, <code>iat</code>, destiné aux appels HTTP/gRPC sans mTLS</td>
+<td>Un JWT-SVID est un jeton porteur : s'il fuit, il est rejouable jusqu'à expiration ; durée très courte et audience stricte</td>
+</tr>
+<tr>
+<td><strong>Bundle</strong></td>
+<td>Ensemble des clés publiques de confiance d'un trust domain (racines/intermédiaires X.509 et clés JWT)</td>
+<td>Un bundle qui n'est pas à jour provoque des échecs de vérification ; sa distribution est critique</td>
+</tr>
+<tr>
+<td><strong>Workload API</strong></td>
+<td>API locale (socket Unix) par laquelle l'agent SPIRE fournit SVID et bundles aux processus attestés</td>
+<td>Ce n'est pas une API réseau exposée ; l'agent doit être local et protégé, car il est la racine de confiance du nœud</td>
+</tr>
+<tr>
+<td><strong>Attestation de nœud</strong></td>
+<td>Preuve qu'un agent tourne sur une machine légitime : join token, certificat X.509, identité cloud (AWS, GCP, Azure), TPM, Kubernetes PSAT</td>
+<td>Un join token est un secret d'amorçage à usage unique ; en production, utilisez une attestation matérielle ou cloud</td>
+</tr>
+<tr>
+<td><strong>Attestation de charge</strong></td>
+<td>Preuve de l'identité d'un processus : UID/GID, chemin, label de conteneur, namespace et ServiceAccount Kubernetes, systemd</td>
+<td>Les sélecteurs sont déclaratifs et locaux au nœud : un processus malveillant avec le même UID peut usurper l'identité</td>
+</tr>
+<tr>
+<td><strong>Entrée d'enregistrement (registration entry)</strong></td>
+<td>Règle serveur qui associe des sélecteurs de charge à un SPIFFE ID, un parent, des TTL et éventuellement une fédération</td>
+<td>Une entrée avec un sélecteur trop large (<code>unix:uid:0</code>, <code>k8s:ns:*</code>) donne l'identité à trop de processus</td>
+</tr>
+<tr>
+<td><strong>Rotation</strong></td>
+<td>Renouvellement automatique des SVID et des CA avant expiration</td>
+<td>La rotation est automatique côté agent pour les charges qui utilisent la Workload API ; une application qui a copié le certificat sur disque sans renouveler échoue à l'expiration</td>
+</tr>
+<tr>
+<td><strong>Fédération</strong></td>
+<td>Relation entre deux trust domains permettant de vérifier mutuellement leurs SVID via les bundles</td>
+<td>Fédérer avec un domaine de lab ou un domaine trop large élargit la surface de confiance</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : SPIRE est un service d'état civil et de badges pour machines. Le serveur de SPIRE tient le registre (qui a droit à quelle identité), les agents sont les antennes locales qui vérifient que le demandeur est bien le processus qu'il prétend être (badge d'immatriculation du processus, pas seulement son adresse), et la Workload API est le guichet local qui remet un badge à durée courte. Le trust domain est le pays dont les badges sont reconnus ; la fédération est un accord de reconnaissance entre deux pays. Un badge valide ne donne pas accès à toutes les salles : chaque service vérifie le nom sur le badge et applique sa politique.</p>
+<p><strong>Pourquoi c'est critique pour un hedge fund</strong> : dans un environnement où les services de marché, de risque et d'exécution sont attaqués par des acteurs sophistiqués, les identités statiques (mots de passe de base, clés d'API) sont des cibles de choix. SPIRE permet d'uniformiser l'identité entre Kubernetes, machines virtuelles et multi-cloud, de réduire la durée de vie des preuves à une heure ou moins, et de fédérer des partenaires ou des environnements sans partager de secrets. C'est un pilier de la segmentation zéro confiance attendue par DORA et les revues de sécurité des contreparties.</p>
+</blockquote>
+<p>La promesse de SPIFFE est simple : <strong>chaque charge reçoit une identité cryptographique courte, dérivée de ce qu'elle est et de la plateforme où elle tourne, et cette identité est présentée par un canal standard (mTLS ou JWT)</strong>. La difficulté n'est pas la cryptographie, mais l'attestation : comment le système prouve-t-il que le processus qui demande l'identité <code>payments/api</code> est bien l'application de paiement, et non un binaire lancé par un attaquant avec le même UID ? Toute la conception SPIRE tourne autour de cette question.</p>
+<h2 id="41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu'une IP ou un compte partagé</h2>
+<p>Les approches classiques échouent en production :</p>
+<ul>
+<li><strong>Identité par IP ou nom d'hôte</strong> : une IP change avec les Pods, les autoscalers et les migrations ; un service compromis sur le même réseau peut usurper une IP ou se faire passer pour un pair. Le pare-feu par IP décrit une topologie, pas une identité.</li>
+<li><strong>Compte de service partagé</strong> : tous les services utilisent le même mot de passe de base ou la même clé d'API. Impossible de savoir qui a fait quoi, la rotation devient un grand projet, et une fuite expose tout.</li>
+<li><strong>Certificats émis manuellement</strong> : valables un an, copiés dans des images ou des volumes, oubliés lors d'une rotation, sans lien avec le processus qui les utilise.</li>
+<li><strong>Secret statique par service</strong> : mieux, mais le secret est souvent stocké dans un fichier ou une variable d'environnement, et le vol du fichier suffit à usurper l'identité.</li>
+</ul>
+<p>SPIFFE adresse ces problèmes avec trois propriétés : <strong>identité stable et lisible</strong> (le SPIFFE ID), <strong>preuve courte et renouvelable</strong> (SVID), <strong>attestation continue</strong> (le processus doit être sur le nœud et l'agent doit l'attester). L'utilisation de mTLS avec X.509-SVID supprime le besoin de mots de passe pour l'authentification mutuelle ; le JWT-SVID couvre les cas où mTLS de bout en bout n'est pas disponible (API HTTP, équilibreurs, appels sortants).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Sans SPIFFE</th>
+<th>Avec SPIFFE/SPIRE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentification service à service</td>
+<td>Mot de passe partagé, IP, réseau de confiance</td>
+<td>X.509-SVID en mTLS, autorisation sur SPIFFE ID</td>
+</tr>
+<tr>
+<td>Identité d'un Pod Kubernetes</td>
+<td>ServiceAccount et jeton statique ou monté</td>
+<td>Entrée SPIRE liée au namespace/ServiceAccount, SVID court</td>
+</tr>
+<tr>
+<td>Identité d'une VM ou d'un processus</td>
+<td>Certificat manuel, clé SSH, compte local</td>
+<td>Agent SPIRE attesté, X.509-SVID renouvelé</td>
+</tr>
+<tr>
+<td>Appel à une API externe</td>
+<td>Clé d'API statique</td>
+<td>JWT-SVID court avec audience, ou fédération OIDC</td>
+</tr>
+<tr>
+<td>Multi-cloud / hybride</td>
+<td>PKI et annuaires hétérogènes</td>
+<td>Trust domain fédéré, identité portable</td>
+</tr>
+<tr>
+<td>Révocation</td>
+<td>Suppression manuelle de fichiers</td>
+<td>Entrée supprimée, SVID court, éviction de l'agent</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À savoir expliquer</strong>
+SPIFFE ne remplace ni l'autorisation ni la gestion des secrets d'application. Il répond à « qui parle ? » avec une preuve vérifiable. La question « a-t-il le droit d'accéder à la table positions pour le desk X ? » reste décidée par une politique applicative, un maillage ou un moteur d'autorisation. Un déploiement SPIFFE sans politiques d'autorisation par identité est un mTLS décoratif.</p>
+</blockquote>
+<h2 id="42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</h2>
+<p><strong>Trust domain</strong> : un espace de noms de confiance, généralement l'inverse d'un domaine ou un nom lisible (<code>hedgefund.prod</code>, <code>hedgefund.staging</code>, <code>partner-a.hedgefund</code>). Une autorité de certification propre émet les SVID du domaine ; les bundles publics permettent aux pairs de vérifier les signatures. Par défaut, un service de <code>hedgefund.prod</code> ne fait pas confiance à <code>hedgefund.staging</code> : c'est volontaire. Pour coopérer, on fédère explicitement certains identifiants.</p>
+<p><strong>SPIFFE ID</strong> : <code>spiffe://&lt;trust-domain&gt;/&lt;path&gt;</code>. Exemples : <code>spiffe://hedgefund.prod/payments/api</code>, <code>spiffe://hedgefund.prod/risk/engine</code>, <code>spiffe://hedgefund.prod/agent/node-42</code>. Règles de conception :</p>
+<ul>
+<li>un identifiant par <strong>service</strong> et par <strong>environnement</strong> ; ne mettez pas le numéro de Pod ou l'IP dans le chemin ;</li>
+<li>n'utilisez pas d'information sensible (nom de client, identifiant de compte) dans le chemin ;</li>
+<li>le chemin doit être stable pendant la vie du service, car les politiques d'autorisation le référencent ;</li>
+<li>la hiérarchie de chemin peut refléter l'organisation (<code>/desk/equities/...</code>), mais l'autorisation doit rester explicite.</li>
+</ul>
+<p><strong>X.509-SVID</strong> : certificat X.509 émis par la CA du trust domain, avec le SPIFFE ID dans une extension SAN de type URI (<code>URI:spiffe://...</code>), une durée de vie courte (par défaut 1 h dans SPIRE ; réglable par entrée), et des usages adaptés au mTLS. Les SAN DNS peuvent être ajoutés si le service a besoin d'un nom pour TLS classique, mais l'identité SPIFFE est l'URI SAN. Le bundle contient les certificats de CA nécessaires à la vérification.</p>
+<p><strong>JWT-SVID</strong> : JWT signé par la clé JWT du trust domain. Le claim <code>sub</code> porte le SPIFFE ID, <code>aud</code> l'audience attendue, <code>exp</code> l'expiration (par défaut 5 min dans SPIRE), <code>iat</code> l'émission. Il n'est pas chiffré : ne mettez pas de données sensibles dans des claims personnalisés. Il est adapté aux appels sortants, aux proxys et aux API qui valident des JWT via JWKS/bundle, mais il ne remplace pas mTLS lorsque le canal doit être chiffré ou que le rejeu doit être impossible.</p>
+<p><strong>Bundles</strong> : un bundle X.509 contient les autorités du domaine ; un bundle JWT contient les clés publiques de signature. L'agent les récupère auprès du serveur, les met en cache et les sert aux charges via la Workload API. Les bundles peuvent être fédérés : un service de <code>hedgefund.prod</code> peut recevoir le bundle d'un partenaire et accepter ses SVID, uniquement pour les identités et entrées autorisées.</p>
+<h2 id="43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</h2>
+<pre><code class="language-text">                 +-------------------------------------------+
+                 |            SPIRE Server                    |
+                 |  registre des entrées, CA du domaine       |
+                 |  datastore (SQLite dev / Postgres prod)    |
+                 +---------------------+---------------------+
+                                       ^  (mTLS, API gRPC)
+                     attestation du    |  bundles, SVID
+                     noeud             |
+        +------------------------------+-----------------------------+
+        |                                                            |
+  +-----+------+                                              +------+-----+
+  | Agent n1   |  ...                                         | Agent nN   |
+  | Workload   |                                              | Workload   |
+  | API socket |                                              | API socket |
+  +-----+------+                                              +------+-----+
+        ^                                                           ^
+        | socket Unix local, atteste le processus                   |
+  +-----+--------+                                           +------+-------+
+  | payments/api |                                           | risk/engine  |
+  +--------------+                                           +--------------+
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Le <strong>serveur</strong> détient la CA de signature (souvent via un KeyManager HSM/KMS/Vault) et le registre des entrées. Il ne contacte pas les charges : ce sont les agents qui synchronisent les entrées autorisées et demandent des SVID.</li>
+<li>Chaque <strong>agent</strong> tourne sur un nœud (VM, nœud Kubernetes, machine bare-metal). Il s'atteste une première fois auprès du serveur, puis reçoit sa propre SVID d'agent et les bundles. Il sert la Workload API sur un socket Unix local.</li>
+<li>Une <strong>charge</strong> (processus) se connecte au socket de l'agent ; l'agent applique les attestors (par exemple <code>unix</code> pour l'UID, <code>k8s</code> pour namespace/ServiceAccount) et détermine les sélecteurs du processus. Si une entrée du serveur correspond à ces sélecteurs, l'agent délivre le SVID correspondant. Sinon, il refuse.</li>
+<li>Le serveur ne stocke pas de secrets de charges ; il stocke des règles d'identité. La clé privée du SVID est générée côté agent (ou dans un KeyManager) et ne transite pas vers le serveur.</li>
+<li><strong>Indicateur à surveiller</strong> : la synchronisation agent→serveur (<code>sync_interval</code> par défaut 5 s, backoff en cas d'échec), l'expiration des SVID d'agent, l'état des entrées et les erreurs d'attestation.</li>
+<li><strong>Piège</strong> : l'agent est une racine de confiance locale. Quiconque obtient un accès root sur le nœud ou peut se connecter au socket Workload API avec les bons sélecteurs peut obtenir l'identité d'une charge. Le socket doit être protégé par les permissions du système et le nœud doit être durci.</li>
+</ul>
+<p><strong>Types d'attestation</strong> : côté nœud, <code>join_token</code> (développement, bootstrap), <code>x509pop</code> (certificat de machine existant), <code>aws_iid</code>, <code>gcp_iit</code>, <code>azure_imds</code>/<code>azure_msi</code>, <code>k8s_psat</code> (jeton de ServiceAccount projeté pour un agent Kubernetes), <code>sshpop</code>, <code>tpm_devid</code> (matériel). En production, choisissez une attestation liée à la plateforme ou au matériel, et réservez <code>join_token</code> au démarrage contrôlé. Côté charge, <code>unix</code> (uid/gid/user/group, chemin et hash si activé), <code>k8s</code> (namespace, ServiceAccount, labels de Pod, image), <code>docker</code>, <code>systemd</code>. Les sélecteurs d'une même entrée sont combinés par <strong>ET</strong> : par exemple <code>k8s:ns:payments</code> ET <code>k8s:sa:payments-api</code> ET <code>k8s:pod-label:app:payments</code> réduit le risque d'usurpation. Un sélecteur seul (<code>k8s:sa:default</code>) est trop large.</p>
+<h2 id="44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</h2>
+<ol>
+<li><strong>Enregistrer</strong> une entrée sur le serveur : <code>spire-server entry create -parentID &lt;agent spiffe id&gt; -spiffeID &lt;workload id&gt; -selector ... -x509SVIDTTL 3600 -jwtSVIDTTL 300</code>. Le parent est l'identité de l'agent (fournie par l'attestation de nœud) ; une entrée peut aussi être rattachée à un autre parent pour des hiérarchies (agents imbriqués, downstream).</li>
+<li><strong>Attester le nœud</strong> : l'agent démarre, présente sa preuve (join token, IID cloud, certificat...), reçoit son identité et son bundle. Il s'atteste périodiquement pour renouveler sa SVID.</li>
+<li><strong>Attester la charge</strong> : au moment où un processus se connecte à la Workload API, l'agent collecte ses sélecteurs. En Kubernetes, le plugin <code>k8s</code> interroge le kubelet/API pour obtenir le Pod, le namespace et le ServiceAccount ; en Unix, il lit <code>/proc</code> pour l'UID/GID (et éventuellement le chemin binaire).</li>
+<li><strong>Émettre</strong> : le serveur (ou l'agent après autorisation) signe un X.509-SVID et/ou un JWT-SVID. L'agent les met en cache et les renouvelle avant expiration. Pour X.509, le renouvellement est déclenché à mi-vie par défaut ; pour les SVID d'agent et les CA, les règles de rotation sont contrôlées par SPIRE (la CA est renouvelée lorsqu'il reste environ un sixième de sa durée de vie, avec un plafond).</li>
+<li><strong>Utiliser</strong> : l'application récupère le SVID via la Workload API (bibliothèques <code>go-spiffe</code>, <code>spiffe-helper</code>, proxys compatibles, maillage) ou via un fichier synchronisé par un sidecar. Elle présente le certificat en mTLS ou le JWT à l'audience. Elle ne doit pas copier la clé privée dans une image, un volume partagé ou un log.</li>
+<li><strong>Révoquer</strong> : supprimer l'entrée (plus de nouveaux SVID), révoquer/évincer l'agent (<code>spire-server agent evict</code>), faire tourner les clés compromises, et attendre l'expiration des SVID déjà émis (d'où l'importance des TTL courts). Il n'y a pas de CRL globale par défaut : la révocation repose sur la courte durée, la suppression des entrées et, si nécessaire, le remplacement de la CA du trust domain.</li>
+</ol>
+<p><strong>Arithmétique des TTL</strong> : la documentation SPIRE recommande que les TTL de SVID restent inférieurs à <code>min(durée de vie de la CA / 6, 7 jours)</code> pour éviter que la rotation de la CA raccourcisse les SVID en cours. Avec une CA de 24 h (valeur par défaut), la limite est de 4 h ; un SVID de 1 h est confortable. Un JWT-SVID de 5 min réduit le rejeu mais impose que l'horloge des vérificateurs soit précise (tolérance de dérive recommandée : 60 s maximum, à documenter). Un SVID de 15 min pour des charges très sensibles est possible, mais augmente la charge sur l'agent et le serveur ; mesurez.</p>
+<blockquote>
+<p><strong>En production / hedge fund</strong>
+Placez le serveur SPIRE en haute disponibilité (plusieurs réplicas partageant une base PostgreSQL, derrière un load balancer mTLS), sauvegardez la base et les clés de CA (ou utilisez un KMS/HSM pour le KeyManager), et testez la reprise. Un agent ne peut pas fonctionner plus longtemps que la durée de son cache si le serveur est indisponible : dimensionnez <code>availability_target</code> (SPIRE récent) ou les TTL en conséquence. Pour les charges de trading, mesurez la latence d'obtention d'un SVID et évitez les appels bloquants au démarrage : préchargez le SVID et prévoyez un mode dégradé explicite.</p>
+</blockquote>
+<h2 id="45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</h2>
+<p><strong>Fédération</strong> : chaque trust domain publie un bundle endpoint (HTTPS avec profil <code>https_spiffe</code> ou <code>https_web</code>). Un serveur SPIRE peut s'abonner au bundle d'un autre domaine et autoriser des entrées à utiliser des identités fédérées (<code>-federatesWith spiffe://partner.example</code>). La fédération ne donne pas un accès global : elle permet à une charge de vérifier une identité d'un autre domaine ; l'autorisation reste locale. Exemple de configuration de bundle endpoint côté serveur :</p>
+<pre><code class="language-hcl">server {
+  trust_domain = &quot;hedgefund.prod&quot;
+  federation {
+    bundle_endpoint {
+      address = &quot;0.0.0.0&quot;
+      port = 8443
+      refresh_hint = &quot;10m&quot;
+      profile &quot;https_spiffe&quot; {}
+    }
+    federates_with &quot;partner.example&quot; {
+      bundle_endpoint_url = &quot;https://bundles.partner.example:8443&quot;
+      bundle_endpoint_profile &quot;https_spiffe&quot; {
+        endpoint_spiffe_id = &quot;spiffe://partner.example/spire/server&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>bundle_endpoint</code> expose le bundle du domaine sur le port 8443 ; le profil <code>https_spiffe</code> authentifie le serveur distant par son SVID (à comparer avec <code>https_web</code>, qui utilise un certificat public classique).</li>
+<li><code>federates_with</code> déclare le domaine partenaire et l'URL où récupérer son bundle ; le certificat du endpoint est vérifié avec l'identité SPIFFE indiquée.</li>
+<li>Une entrée de charge doit ensuite déclarer <code>-federatesWith spiffe://partner.example</code> pour que l'agent fournisse le bundle fédéré à cette charge. Sans cela, la charge ne reçoit pas le bundle et ne peut pas vérifier le partenaire.</li>
+<li><strong>Piège</strong> : l'endpoint de bundle doit être joignable et son certificat doit être valide (ou son SVID à jour) ; en cas de panne, les agents utilisent le dernier bundle connu jusqu'à expiration. Testez la rotation du bundle avant de dépendre de la fédération pour un flux critique.</li>
+<li><strong>Version</strong> : la syntaxe exacte des blocs <code>federation</code> et les options évoluent ; vérifiez la documentation de votre version avec <code>spire-server --version</code> et le fichier de configuration de référence du dépôt.</li>
+</ul>
+<p><strong>Comparaison avec les identités cloud</strong> :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>SPIFFE/SPIRE</th>
+<th>AWS IAM (IRSA, Pod Identity, Roles Anywhere)</th>
+<th>GCP Workload Identity</th>
+<th>Azure Workload Identity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portée</td>
+<td>Multi-cloud, VM, Kubernetes, legacy</td>
+<td>Principalement AWS</td>
+<td>Principalement GCP</td>
+<td>Principalement Azure</td>
+</tr>
+<tr>
+<td>Preuve</td>
+<td>X.509-SVID ou JWT-SVID courts</td>
+<td>Jeton OIDC ou credentials STS courts</td>
+<td>Jeton OIDC / metadata</td>
+<td>Jeton OIDC / MSI</td>
+</tr>
+<tr>
+<td>Autorisation</td>
+<td>Politiques applicatives / maillage / OPA</td>
+<td>Politiques IAM et resource policies</td>
+<td>IAM GCP</td>
+<td>RBAC Azure / Entra</td>
+</tr>
+<tr>
+<td>Révocation</td>
+<td>Entrées supprimées, TTL courts, éviction d'agent</td>
+<td>Rôles/sessions, révocation de sessions</td>
+<td>Comptes de service, IAM</td>
+<td>Identités managées, conditions</td>
+</tr>
+<tr>
+<td>Avantage</td>
+<td>Portable, indépendant du cloud, identité par charge</td>
+<td>Intégration native AWS, pas de composant à opérer</td>
+<td>Native GCP</td>
+<td>Native Azure</td>
+</tr>
+<tr>
+<td>Limite</td>
+<td>Composant à exploiter (serveur, agents, base, CA)</td>
+<td>Verrouillage cloud, Identités souvent par compte de service</td>
+<td>Verrouillage cloud</td>
+<td>Verrouillage cloud</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À savoir expliquer</strong>
+Pourquoi une entreprise peut combiner SPIRE et les identités cloud : SPIRE fournit une identité uniforme aux charges (y compris hors Kubernetes et sur plusieurs clouds), et des mécanismes d'échange permettent d'obtenir des credentials cloud à partir du SVID (par exemple via Vault auth JWT ou un service d'échange configuré avec le bundle JWT de SPIRE). Les identités cloud restent utiles pour les services managés qui n'accepteront qu'un rôle IAM natif. L'important est d'avoir une chaîne d'attestation claire et pas trois systèmes d'identité parallèles non inventoriés.</p>
+</blockquote>
+<h2 id="46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</h2>
+<ul>
+<li><strong>Entrées trop larges</strong> : <code>unix:uid:0</code> donne l'identité à root et à tous les processus root du nœud ; <code>k8s:sa:default</code> donne l'identité à tous les Pods utilisant le ServiceAccount par défaut. Utilisez au moins deux sélecteurs et vérifiez les entrées périodiquement (<code>spire-server entry show</code>).</li>
+<li><strong>Agent partagé entre tenants</strong> : si des charges de tenants différents partagent le même agent et le même réseau, une charge compromise peut tenter d'usurper les sélecteurs d'une autre. Séparez les nœuds/agents par tenant critique, utilisez des politiques Kubernetes strictes (interdiction de <code>hostPID</code>, <code>hostNetwork</code>, montage du socket de l'agent) et des sélecteurs fins.</li>
+<li><strong>Socket Workload API exposé</strong> : ne montez jamais le socket de l'agent dans un conteneur non fiable sans contrôle ; un conteneur qui peut s'y connecter peut obtenir une identité selon ses sélecteurs. Restreignez par UID/GID et politiques de sécurité.</li>
+<li><strong>Certificats copiés sur disque</strong> : si une application utilise <code>spiffe-helper</code> ou un sidecar pour écrire les fichiers, elle doit recharger les fichiers lors de la rotation (surveillance d'événements, SIGHUP). Un processus qui garde le certificat en mémoire au-delà de son TTL échoue.</li>
+<li><strong>Horloge</strong> : les SVID et JWT sont courts ; une dérive d'horloge de plusieurs minutes provoque des refus. Utilisez NTP/chrony et surveillez le décalage.</li>
+<li><strong>Audit</strong> : activez la journalisation d'audit SPIRE si votre version la propose (<code>audit_log_enabled = true</code> dans le bloc <code>server</code>, à vérifier) et exportez les journaux vers un collecteur. Corrélez les événements d'attestation, de création d'entrée et d'éviction.</li>
+<li><strong>Sauvegarde/DR</strong> : sauvegardez la base du serveur et les clés de CA ; sans elles, recréer un trust domain invalide tous les SVID et impose une rotation coordonnée. Testez la restauration et la reprise des agents.</li>
+</ul>
+<h2 id="47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</h2>
+<p><strong>Objectif</strong> : lancer un serveur et un agent SPIRE en local, attester l'agent avec un join token, enregistrer une charge par UID, obtenir un X.509-SVID et un JWT-SVID, vérifier l'identité, prouver qu'une autre identité n'est pas délivrée, observer la rotation, et comparer avec une identité cloud.</p>
+<p><strong>Prérequis</strong> : binaires <code>spire-server</code> et <code>spire-agent</code> installés et vérifiés (release GitHub, empreinte SHA-256 contrôlée), <code>openssl</code>, <code>jq</code>, <code>python3</code>, ports locaux libres. Durée : 45 à 60 minutes. Tout se passe sous votre UID, sans root.</p>
+<h3 id="etape-1-preparer-les-binaires-et-les-repertoires">Étape 1 — Préparer les binaires et les répertoires</h3>
+<pre><code class="language-bash">spire-server -version
+spire-agent -version
+mkdir -p ~/lab-identites-pki/tp3/spire/{data/server,data/agent,config,x509,jwt,x509-rot}
+cd ~/lab-identites-pki/tp3/spire
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Les commandes <code>-version</code> confirment que les binaires sont exécutables ; notez la version pour vérifier les options utilisées (certaines options d'audit ou de fédération sont récentes).</li>
+<li>Les répertoires séparent les données du serveur, de l'agent, les configurations et les preuves (SVID, JWT).</li>
+<li><strong>Piège</strong> : ne lancez pas deux serveurs SPIRE sur la même machine avec les mêmes sockets par défaut (<code>/tmp/spire-server/private/api.sock</code> et <code>/tmp/spire-agent/public/api.sock</code>). Vérifiez qu'aucun processus SPIRE ne tourne (<code>pgrep -a spire</code>).</li>
+</ul>
+<h3 id="etape-2-configurer-et-demarrer-le-serveur">Étape 2 — Configurer et démarrer le serveur</h3>
+<p>Créez <code>config/server.conf</code> :</p>
+<pre><code class="language-hcl">server {
+  bind_address = &quot;127.0.0.1&quot;
+  bind_port = &quot;8081&quot;
+  trust_domain = &quot;example.org&quot;
+  data_dir = &quot;./data/server&quot;
+  log_level = &quot;DEBUG&quot;
+  socket_path = &quot;/tmp/spire-server/private/api.sock&quot;
+  default_x509_svid_ttl = &quot;1h&quot;
+  default_jwt_svid_ttl = &quot;5m&quot;
+  audit_log_enabled = true
+}
+
+plugins {
+  DataStore &quot;sql&quot; {
+    plugin_data {
+      database_type = &quot;sqlite3&quot;
+      connection_string = &quot;./data/server/datastore.sqlite3&quot;
+    }
+  }
+  NodeAttestor &quot;join_token&quot; {
+    plugin_data {}
+  }
+  KeyManager &quot;disk&quot; {
+    plugin_data {
+      keys_path = &quot;./data/server/keys.json&quot;
+    }
+  }
+}
+</code></pre>
+<pre><code class="language-bash">spire-server run -config config/server.conf &gt; server.log 2&gt;&amp;1 &amp;
+echo $! &gt; server.pid
+for i in $(seq 1 30); do [ -S /tmp/spire-server/private/api.sock ] &amp;&amp; break; sleep 1; done
+spire-server bundle show -format pem &gt; bundle.crt
+head -2 bundle.crt
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>bind_address</code> reste sur loopback pour le lab ; en production, le serveur écoute sur un réseau dédié avec mTLS (le trafic agent→serveur est déjà authentifié par les SVID/attestation, mais le transport doit être protégé).</li>
+<li><code>trust_domain = "example.org"</code> est le domaine de lab ; tous les SPIFFE ID auront ce préfixe.</li>
+<li><code>DataStore "sql"</code> avec SQLite est adapté au lab ; en production, utilisez PostgreSQL (ou MySQL) pour la haute disponibilité et les sauvegardes.</li>
+<li><code>NodeAttestor "join_token"</code> accepte les jetons d'amorçage générés par le serveur ; <code>KeyManager "disk"</code> stocke les clés de signature sur disque (lab). En production, un KMS/HSM ou Vault via KeyManager est préférable.</li>
+<li><code>audit_log_enabled = true</code> active l'audit si votre version le supporte ; vérifiez avec <code>spire-server run -help</code> ou la documentation de votre version. En cas d'erreur « unknown field », retirez la ligne pour ce lab.</li>
+<li><code>spire-server bundle show</code> doit afficher un certificat PEM ; c'est le bundle initial que l'agent utilisera pour vérifier le serveur.</li>
+<li><strong>Piège</strong> : si le socket n'apparaît pas, lisez <code>server.log</code>. Les causes fréquentes sont un répertoire de données non accessible, un port occupé ou une erreur de syntaxe HCL.</li>
+</ul>
+<h3 id="etape-3-configurer-attester-et-demarrer-lagent">Étape 3 — Configurer, attester et démarrer l'agent</h3>
+<p>Créez <code>config/agent.conf</code> :</p>
+<pre><code class="language-hcl">agent {
+  data_dir = &quot;./data/agent&quot;
+  log_level = &quot;DEBUG&quot;
+  server_address = &quot;127.0.0.1&quot;
+  server_port = &quot;8081&quot;
+  socket_path = &quot;/tmp/spire-agent/public/api.sock&quot;
+  trust_bundle_path = &quot;./bundle.crt&quot;
+  trust_domain = &quot;example.org&quot;
+}
+
+plugins {
+  NodeAttestor &quot;join_token&quot; {
+    plugin_data {}
+  }
+  KeyManager &quot;disk&quot; {
+    plugin_data {
+      directory = &quot;./data/agent&quot;
+    }
+  }
+  WorkloadAttestor &quot;unix&quot; {
+    plugin_data {}
+  }
+}
+</code></pre>
+<pre><code class="language-bash">TOKEN=$(spire-server token generate -ttl 600 | awk '/Token:/{print $2}')
+test -n &quot;$TOKEN&quot; || { echo &quot;Token vide&quot;; exit 1; }
+spire-agent run -config config/agent.conf -joinToken &quot;$TOKEN&quot; &gt; agent.log 2&gt;&amp;1 &amp;
+echo $! &gt; agent.pid
+for i in $(seq 1 30); do [ -S /tmp/spire-agent/public/api.sock ] &amp;&amp; break; sleep 1; done
+spire-server agent list
+AGENT_ID=$(spire-server agent list | awk '/spiffe:\/\//{print $1; exit}')
+echo &quot;AGENT_ID=$AGENT_ID&quot;
+test -n &quot;$AGENT_ID&quot; || { echo &quot;Agent non attesté&quot;; exit 1; }
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>trust_bundle_path</code> donne à l'agent le bundle initial pour vérifier le serveur ; sans lui, l'agent ne peut pas s'attester de manière sûre (l'option <code>insecure_bootstrap</code> est réservée au développement).</li>
+<li>Le join token est à usage unique et expire après 600 s ; l'agent le présente au serveur et obtient son identité d'agent (<code>spiffe://example.org/spire/agent/join_token/&lt;...&gt;</code>).</li>
+<li><code>spire-server agent list</code> doit montrer l'agent attesté ; <code>AGENT_ID</code> récupère son SPIFFE ID réel, qui servira de <code>parentID</code> aux entrées de charge. Ne codez pas en dur l'identifiant du join token : le serveur en génère un.</li>
+<li><strong>Piège</strong> : un token déjà utilisé ou expiré fait échouer l'attestation. Consultez <code>agent.log</code> et <code>server.log</code>. En production, un join token ne doit jamais être réutilisé et l'attestation doit reposer sur la plateforme (IID cloud, TPM, PSAT Kubernetes).</li>
+</ul>
+<h3 id="etape-4-enregistrer-la-charge-et-obtenir-un-x509-svid">Étape 4 — Enregistrer la charge et obtenir un X.509-SVID</h3>
+<pre><code class="language-bash">spire-server entry create \
+  -parentID &quot;$AGENT_ID&quot; \
+  -spiffeID spiffe://example.org/workload/payments \
+  -selector &quot;unix:uid:$(id -u)&quot; \
+  -dns payments.lab.internal \
+  -x509SVIDTTL 120 -jwtSVIDTTL 300
+
+spire-server entry create \
+  -parentID &quot;$AGENT_ID&quot; \
+  -spiffeID spiffe://example.org/workload/other \
+  -selector &quot;unix:uid:424242&quot; \
+  -x509SVIDTTL 120
+
+spire-server entry show
+spire-agent api fetch x509 -write ./x509
+ls -l x509
+openssl x509 -in x509/svid.0.pem -noout -subject -issuer -dates -serial \
+  -ext subjectAltName,extendedKeyUsage
+openssl verify -CAfile x509/bundle.0.pem x509/svid.0.pem
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>La première entrée associe le SPIFFE ID <code>payments</code> à tout processus de votre UID sur ce nœud (sélecteur <code>unix:uid:&lt;votre uid&gt;</code>), avec TTL X.509 de 120 s pour observer la rotation et TTL JWT de 300 s. <code>-dns</code> ajoute un SAN DNS en plus de l'URI SPIFFE.</li>
+<li>La seconde entrée <code>other</code> utilise un UID fictif 424242 : aucun processus de votre session ne doit l'obtenir. Elle sert de test négatif et d'exemple d'isolation.</li>
+<li><code>api fetch x509 -write ./x509</code> écrit <code>svid.0.pem</code>, <code>svid.0.key</code> et <code>bundle.0.pem</code> pour la ou les identités autorisées. Avec une seule entrée correspondante, seul <code>svid.0.*</code> apparaît.</li>
+<li><code>openssl x509</code> doit montrer <code>URI:spiffe://example.org/workload/payments</code> dans les SAN ; c'est l'identité à utiliser pour l'autorisation. La vérification avec le bundle doit renvoyer <code>OK</code>.</li>
+<li><strong>Piège</strong> : l'identité est dans l'URI SAN, pas dans le CN. Si votre application extrait le CN pour autoriser, elle n'utilise pas SPIFFE correctement. Vérifiez aussi que la clé privée <code>x509/svid.0.key</code> a des permissions restrictives (<code>chmod 600</code> si nécessaire ; SPIRE les crée normalement en 0600).</li>
+</ul>
+<h3 id="etape-5-jwt-svid-validation-et-test-negatif">Étape 5 — JWT-SVID, validation et test négatif</h3>
+<pre><code class="language-bash">spire-agent api fetch jwt -audience payments.lab.internal &gt; jwt/jwt.txt
+cat jwt/jwt.txt
+JWT=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' jwt/jwt.txt | head -1)
+test -n &quot;$JWT&quot; || { echo &quot;JWT vide&quot;; exit 1; }
+python3 - &quot;$JWT&quot; &lt;&lt;'PY'
+import base64, json, sys
+p = sys.argv[1].split('.')[1]
+p += '=' * (-len(p) % 4)
+print(json.dumps(json.loads(base64.urlsafe_b64decode(p)), indent=2))
+PY
+spire-agent api validate jwt -audience payments.lab.internal -svid &quot;$JWT&quot;
+spire-agent api validate jwt -audience evil.lab.internal -svid &quot;$JWT&quot; || true
+spire-agent api fetch jwt -spiffeID spiffe://example.org/workload/other \
+  -audience payments.lab.internal || true
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>api fetch jwt</code> demande un JWT pour l'audience indiquée ; le JWT est signé par la clé JWT du trust domain et contient <code>sub</code> = SPIFFE ID, <code>aud</code>, <code>exp</code>, <code>iat</code>.</li>
+<li>Le script Python décode le payload sans le vérifier (lecture pédagogique) : vérifiez <code>sub</code>, <code>aud</code> et la durée. Le décodage ne remplace pas la validation cryptographique.</li>
+<li><code>api validate jwt</code> valide le jeton via la Workload API de l'agent (signature, audience, expiration) : la première commande doit réussir, la seconde (mauvaise audience) doit échouer. Le refus attendu pour <code>evil.lab.internal</code> est une erreur d'audience invalide.</li>
+<li>La dernière commande demande un JWT pour l'identité <code>other</code> que votre processus n'est pas autorisé à obtenir : elle doit échouer (<code>no identity issued</code> ou refus équivalent). C'est la preuve que l'attestation et les entrées limitent l'émission.</li>
+<li><strong>Piège</strong> : un JWT-SVID est un jeton porteur. Ne le loguez pas, ne le mettez pas dans une URL, et utilisez des audiences distinctes par service destinataire. En production, préférez mTLS lorsque c'est possible et gardez des TTL de quelques minutes.</li>
+</ul>
+<h3 id="etape-6-observer-la-rotation-et-tester-leviction">Étape 6 — Observer la rotation et tester l'éviction</h3>
+<pre><code class="language-bash">SERIAL1=$(openssl x509 -in x509/svid.0.pem -noout -serial)
+echo &quot;SERIAL1=$SERIAL1&quot;
+sleep 70
+spire-agent api fetch x509 -write ./x509-rot
+SERIAL2=$(openssl x509 -in x509-rot/svid.0.pem -noout -serial)
+echo &quot;SERIAL2=$SERIAL2&quot;
+test &quot;$SERIAL1&quot; != &quot;$SERIAL2&quot; &amp;&amp; echo &quot;ROTATION OK&quot; || echo &quot;Attendre encore (rotation a mi-vie)&quot;
+openssl x509 -in x509-rot/svid.0.pem -noout -dates -serial
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Avec un TTL de 120 s, SPIRE renouvelle le SVID à mi-vie (environ 60 s) ; après 70 s, un nouveau SVID doit avoir un numéro de série différent. Selon la version et le cache de l'agent, un délai supplémentaire peut être nécessaire ; la sortie vous indique s'il faut attendre encore.</li>
+<li>Les dates <code>notBefore</code>/<code>notAfter</code> montrent la nouvelle fenêtre de validité ; le numéro de série change à chaque émission.</li>
+<li><strong>Test négatif de révocation</strong> : après avoir noté les identifiants, vous pouvez évincer l'agent avec <code>spire-server agent evict -spiffeID "$AGENT_ID"</code>. L'agent ne peut plus obtenir de nouveaux SVID ; les SVID déjà émis restent valides jusqu'à leur expiration (120 s ici), ce qui illustre pourquoi les TTL courts sont essentiels. Après éviction, un nouveau <code>spire-agent run</code> avec un nouveau join token serait nécessaire (ne le faites qu'en fin de TP, ou dans un second terminal, car l'agent existant s'arrêtera de synchroniser).</li>
+<li><strong>Piège</strong> : la rotation n'est pas instantanée pour les applications qui ont copié le certificat ; elles doivent recharger le fichier ou utiliser la Workload API en continu.</li>
+</ul>
+<h3 id="etape-7-comparer-avec-une-identite-cloud-exercice-guide">Étape 7 — Comparer avec une identité cloud (exercice guidé)</h3>
+<p>Sans créer de ressources cloud, rédigez un tableau comparatif pour un service <code>payments</code> déployé sur EKS, GKE et Azure Kubernetes Service :</p>
+<ol>
+<li>Quel mécanisme atteste le Pod auprès du fournisseur (IRSA/Pod Identity, Workload Identity, Azure Workload Identity) ?</li>
+<li>Quelle est la durée de vie du jeton ou des credentials, et comment sont-ils renouvelés ?</li>
+<li>Comment le service obtient-il un secret applicatif (Vault, KMS, secret manager) et comment Vault vérifie-t-il l'identité cloud ?</li>
+<li>Quels sont les points de panne (metadata service, IMDS, contrôleur, webhook) et comment les détecter ?</li>
+<li>Pourquoi SPIRE faciliterait-il une migration multi-cloud ou un retour à un datacenter ?</li>
+</ol>
+<p><strong>Attendu</strong> : un tableau où chaque cloud a une preuve d'identité native courte, un point d'échange vers les secrets, et une limite de portabilité. La conclusion doit être que l'identité cloud est excellente dans son cloud, mais que SPIRE fournit un plan de contrôle d'identité homogène, avec des échanges explicites vers les IAM cloud, et que les deux doivent être inventoriés et fédérés plutôt que juxtaposés sans contrôle.</p>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Le serveur SPIRE démarre avec SQLite, le bundle est affiché et l'agent est attesté par join token.</li>
+<li>[ ] L'agent apparaît dans <code>spire-server agent list</code> et <code>AGENT_ID</code> est récupéré dynamiquement.</li>
+<li>[ ] L'entrée <code>payments</code> correspond à votre UID et possède les TTL 120 s / 300 s.</li>
+<li>[ ] <code>spire-agent api fetch x509</code> produit un SVID avec URI SAN <code>spiffe://example.org/workload/payments</code> et un bundle valide.</li>
+<li>[ ] <code>openssl verify</code> renvoie <code>OK</code> pour le SVID avec le bundle.</li>
+<li>[ ] Le JWT-SVID est décodé, <code>sub</code> correspond au SPIFFE ID, et la validation réussit pour la bonne audience et échoue pour une mauvaise audience.</li>
+<li>[ ] La demande de JWT pour <code>other</code> échoue (preuve de refus).</li>
+<li>[ ] La rotation produit un numéro de série différent après le délai de mi-vie.</li>
+<li>[ ] Les fichiers de clés sont en permissions restrictives et les journaux ne contiennent pas de clé privée.</li>
+<li>[ ] Les processus de lab sont arrêtés et les répertoires de lab supprimés.</li>
+</ul>
+<h3 id="nettoyage">Nettoyage</h3>
+<pre><code class="language-bash">kill &quot;$(cat agent.pid)&quot; &quot;$(cat server.pid)&quot; 2&gt;/dev/null || true
+cd ~
+rm -rf ~/lab-identites-pki/tp3
+# Si aucun autre SPIRE ne tourne sur la machine :
+rm -rf /tmp/spire-agent /tmp/spire-server
+</code></pre>
+<blockquote>
+<p><strong>Erreur de débutant</strong>
+Démarrer l'agent avec <code>insecure_bootstrap = true</code> en croyant que cela simplifie la production, ou réutiliser le même join token pour plusieurs agents. L'agent ne vérifie alors pas le serveur et un homme du milieu peut prendre le contrôle de l'identité. En production, utilisez une attestation de nœud forte et un bootstrap contrôlé ; en lab, le join token est acceptable parce que le risque est limité au poste jetable.</p>
+</blockquote>
+<h2 id="48-quiz">4.8 Quiz</h2>
+<ol>
+<li>Quelle est la différence entre un X.509-SVID et un JWT-SVID ? Dans quels cas utilisez-vous l'un plutôt que l'autre ?</li>
+<li>Pourquoi un sélecteur <code>unix:uid:$(id -u)</code> seul peut-il être dangereux sur un serveur multi-utilisateurs ? Comment le renforcer ?</li>
+<li>Que se passe-t-il pour les SVID déjà émis lorsqu'on supprime une entrée ou qu'on évince un agent ? Pourquoi les TTL courts sont-ils critiques ?</li>
+<li>Pourquoi la fédération entre trust domains ne suffit-elle pas à autoriser un partenaire ? Quel mécanisme faut-il en plus ?</li>
+<li>Comparez SPIRE et AWS IRSA pour l'identification d'un Pod. Quels critères vous feraient choisir SPIRE, IRSA, ou les deux ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. L'X.509-SVID est un certificat court avec le SPIFFE ID dans l'URI SAN, utilisé en mTLS (authentification mutuelle, chiffrement, liaison de canal). Le JWT-SVID est un jeton signé court, porteur, adapté aux appels HTTP/gRPC sans mTLS ou aux API qui valident des JWT. On préfère X.509-SVID quand les deux extrémités peuvent faire mTLS et que l'on veut une identité liée au canal ; on utilise JWT-SVID pour traverser des proxys/L7, appeler une API qui n'accepte que des JWT, ou avec une audience explicite, en sachant qu'il est rejouable jusqu'à expiration.
+
+2. Parce que tous les processus du même UID (par exemple root ou un compte de service partagé) obtiennent alors la même identité ; un processus compromis peut usurper le service. Renforcez avec des sélecteurs supplémentaires (groupe, chemin binaire et hash si activé, label de conteneur, namespace et ServiceAccount Kubernetes), des UID dédiés par service, un agent par nœud/tenant, et des contrôles d'accès sur le socket Workload API.
+
+3. La suppression d'une entrée empêche l'émission de nouveaux SVID pour cette identité ; l'éviction de l'agent empêche l'agent de se resynchroniser et d'obtenir de nouveaux SVID. Les SVID déjà émis restent vérifiables jusqu'à leur expiration (et les pairs peuvent continuer à les accepter s'ils n'ont pas d'autre source de révocation). Les TTL courts limitent cette fenêtre ; c'est pourquoi on combine TTL courts, suppression d'entrée/éviction, et rotation des clés de CA en cas de compromission grave.
+
+4. La fédération permet à un domaine de vérifier les bundles/SVID d'un autre domaine, mais elle n'accorde aucun droit automatique. Il faut en plus : une entrée de charge avec `-federatesWith` pour recevoir le bundle fédéré, et une politique d'autorisation côté service qui accepte explicitement certaines SPIFFE ID fédérées pour certaines actions. Sans politique, le service refuse (ou accepte tout, ce qui serait une erreur).
+
+5. IRSA est natif AWS, simple à opérer dans AWS, et intègre les rôles IAM ; il ne fonctionne pas hors AWS et reste lié au modèle IAM. SPIRE est portable (AWS, GCP, Azure, datacenter, Kubernetes, VM), fournit X.509 et JWT, et permet une identité homogène et fédérée, au prix d'exploiter serveur, agents, base et CA. Choisissez IRSA seul si tout est dans AWS et que les besoins sont couverts ; SPIRE si vous avez du multi-cloud/hybride, des charges hors cloud, ou un besoin d'identité uniforme et de fédération. Souvent, les deux coexistent : SPIRE pour l'identité de charge et l'échange vers des rôles IAM via des mécanismes fédérés.
+
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-03.html"><small>Chapitre précédent</small>← Module 3 — Gestion des secrets avec Vault</a><a class="next" href="module-05.html"><small>Chapitre suivant</small>Module 5 — KMS, HSM et chiffrement des clés →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Identités, secrets & PKI en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 7 — Exploitation, rotation, audit et réponse à incident — Identités, secrets &amp; PKI en pratique, édition décembre 2026.">
+<title>Module 7 — Exploitation, rotation, audit et réponse à incident — Identités, secrets &amp; PKI en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Identités, secrets &amp;amp; PKI en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
+<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations des identités et du contrôle d&#x27;accès</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
+<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
+<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
+<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
+<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
+<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
+<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — PKI, X.509 et mTLS</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
+<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
+<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
+<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
+<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
+<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
+<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion des secrets avec Vault</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
+<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
+<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
+<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
+<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
+<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
+<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
+<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Identité de charge avec SPIFFE/SPIRE</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
+<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
+<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
+<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
+<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
+<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
+<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — KMS, HSM et chiffrement des clés</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
+<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
+<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
+<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
+<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
+<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
+<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — OIDC, OAuth 2.0 et validation JWT</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
+<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
+<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
+<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
+<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 7 — Exploitation, rotation, audit et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
+<li><a href="#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
+<li><a href="#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
+<li><a href="#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
+<li><a href="#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
+<li><a href="#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
+<li><a href="#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
+<li><a href="#78-quiz">7.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Architecture de plateforme et projet final</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
+<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
+<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
+<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
+<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
+<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Identités, secrets &amp;amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
+<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 — QCM (10 questions × 2 points = 20 points)</a></li>
+<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
+<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 — Questions courtes (5 questions × 6 points = 30 points)</a></li>
+<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)</a></li>
+<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
+<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
+<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
+<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
+<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
+<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
+<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
+<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
+<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
+<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
+<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
+<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
+<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
+<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
+<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture — grille de passage</a></li>
+<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
+<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
+<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
+<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
+<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
+<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
+<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL — certificats, TLS, mTLS, révocation</a></li>
+<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao — secrets, politiques, Transit, PKI</a></li>
+<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
+<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
+<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
+<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
+<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
+<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</a></li>
+<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
+<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</a></li>
+<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 7 — Exploitation, rotation, audit et réponse à incident</span></p>
+<h1 id="module-7-exploitation-rotation-audit-et-reponse-a-incident">Module 7 — Exploitation, rotation, audit et réponse à incident</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
+<li><a href="#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
+<li><a href="#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
+<li><a href="#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
+<li><a href="#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
+<li><a href="#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
+<li><a href="#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
+<li><a href="#78-quiz">7.8 Quiz</a></li></ul></details>
+<h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong>
+- <strong>Sujets à maîtriser</strong> : modules 2 (PKI/TLS), 3 (Vault), 4 (SPIFFE/SPIRE), 5 (KMS/HSM), 6 (OIDC/JWT).
+- <strong>Objectif</strong> : exploiter dans la durée les identités et les secrets : inventaire, rotation sans coupure, journalisation exploitable, réponse à incident, exercices de crise et preuves d'audit pour un environnement financier.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle de vie</td>
+<td>Émission → distribution → utilisation → rotation → révocation → destruction, avec propriétaire et durée de vie documentés.</td>
+<td>Croire qu'un secret créé et déployé est terminé ; sans propriétaire ni date d'expiration, il devient dette technique et risque.</td>
+</tr>
+<tr>
+<td>Rotation</td>
+<td>Remplacement d'un secret ou d'une clé par une nouvelle valeur, avec transition contrôlée des consommateurs.</td>
+<td>« Rotation » n'est pas « suppression » : si tous les clients ne rechargent pas, la rotation coupe le service.</td>
+</tr>
+<tr>
+<td>Rekey / rewrap</td>
+<td>Rechiffrer des données ou des clés encapsulées avec une nouvelle clé sans changer les données en clair.</td>
+<td>Rechiffrer la KEK ne change pas les DEK ; il faut <code>rewrap</code> les enveloppes ou faire tourner la KEK cible.</td>
+</tr>
+<tr>
+<td>Révocation</td>
+<td>Invalidation explicite d'un secret, d'un certificat ou d'un jeton avant sa date d'expiration.</td>
+<td>Révoquer dans Vault ne met pas à jour la CRL d'une CA, et révoquer un refresh token n'annule pas les access tokens JWT déjà émis.</td>
+</tr>
+<tr>
+<td>Crypto-shredding</td>
+<td>Destruction de la clé de déchiffrement pour rendre les données chiffrées inexploitables.</td>
+<td>Ne détruit pas les sauvegardes ou répliques qui contiennent encore la clé ; la preuve de destruction doit couvrir tous les supports.</td>
+</tr>
+<tr>
+<td>Break-glass</td>
+<td>Procédure d'accès d'urgence, exceptionnelle, tracée et révocable après usage.</td>
+<td>Compte partagé permanent, mot de passe dans un wiki ou root token Vault sans double contrôle : ce n'est pas du break-glass.</td>
+</tr>
+<tr>
+<td>Double contrôle / séparation des duties</td>
+<td>Deux personnes ou deux rôles doivent coopérer pour une opération critique ; personne ne cumule demande et validation.</td>
+<td>« Deux regards » sans trace ni impossibilité technique de contournement n'est qu'une convention sociale.</td>
+</tr>
+<tr>
+<td>Cérémonie de clés</td>
+<td>Procédure formalisée de génération, sauvegarde et activation de clés critiques (CA racine, HSM, root token) en présence de témoins.</td>
+<td>Improviser la cérémonie en visio sans script, sans quorum et sans journal des opérations rend la preuve d'audit inutilisable.</td>
+</tr>
+<tr>
+<td>Journal d'audit</td>
+<td>Trace horodatée, attribuable et idéalement infalsifiable des événements de sécurité.</td>
+<td>Un journal local modifiable par l'attaquant, sans NTP ni centralisation, ne vaut presque rien en incident.</td>
+</tr>
+<tr>
+<td>SIEM / détection</td>
+<td>Collecte, corrélation et alerte sur les événements ; règles et seuils testés.</td>
+<td>Tout journaliser sans alerter n'est pas de la détection ; alerter sans procédure de tri n'est pas une réponse.</td>
+</tr>
+<tr>
+<td>MTTD / MTTR</td>
+<td>Temps moyen de détection / de remédiation.</td>
+<td>Optimiser le MTTR en supprimant les preuves ou en rotatant à l'aveugle sans comprendre l'accès initial.</td>
+</tr>
+<tr>
+<td>Blast radius</td>
+<td>Ensemble des systèmes, données et identités impactés par la compromission d'un secret.</td>
+<td>Un jeton très privilégié avec durée longue transforme une fuite mineure en compromission complète.</td>
+</tr>
+<tr>
+<td>Agilité cryptographique</td>
+<td>Capacité à changer d'algorithme, de taille de clé, de fournisseur sans réécrire les applications.</td>
+<td>Attendre la dépréciation d'un algorithme pour découvrir que la clé est codée en dur dans dix services.</td>
+</tr>
+<tr>
+<td>RPO / RTO</td>
+<td>Perte de données maximale acceptable / temps de restauration cible.</td>
+<td>Sauvegarder un Vault scellé ou un HSM sans avoir testé la restauration ne garantit ni RPO ni RTO.</td>
+</tr>
+<tr>
+<td>DORA / NIS2 / ISO 27001</td>
+<td>Cadres européens/réglementaires et normatifs de gestion des risques TIC, incidents, continuité, tiers.</td>
+<td>La conformité documentaire n'est pas la sécurité opérationnelle : un runbook jamais testé ne protège personne.</td>
+</tr>
+<tr>
+<td>Tabletop</td>
+<td>Exercice de simulation sur table d'un scénario de crise, sans impact sur la production.</td>
+<td>Exercice qui se limite à « on appelle le RSSI » sans chronologie, décisions, preuves ni actions correctives.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie.</strong> Exploiter des identités et des clés, c'est entretenir le réseau électrique d'une salle de marché : les câbles (certificats, jetons, clés) ont une durée de vie, des disjoncteurs (rotations, révocations), des compteurs (audit) et des procédures de coupure d'urgence (break-glass). On ne change pas un transformateur en pleine séance sans plan de bascule ; on ne découvre pas le plan de secours le jour de la panne. Le journal d'audit est la boîte noire : il doit survivre à l'accident et permettre de comprendre ce qui s'est passé.</p>
+<p><strong>Criticité hedge fund.</strong> Une compromission d'identité peut mener à des ordres non autorisés, une exfiltration de positions ou de données clients, un mouvement de fonds, ou une altération de référentiels de risque. Les régulateurs attendent une gouvernance des risques TIC, une classification et une notification des incidents majeurs, une continuité testée et une gestion des tiers. La différence entre un incident contenu et une crise systémique tient souvent à quelques heures : savoir quel jeton a fuité, quelles API il pouvait appeler, comment le révoquer et comment le prouver.</p>
+<h2 id="71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</h2>
+<p>Un secret sans inventaire est un secret sans contrôle. Pour chaque actif, documentez :</p>
+<ul>
+<li><strong>Identité/secret</strong> : certificat, clé privée, mot de passe, token, clé API, DEK/KEK, identité SPIFFE, client OIDC.</li>
+<li><strong>Propriétaire métier et technique</strong> : qui répond en cas de compromission, qui valide la rotation.</li>
+<li><strong>Emplacement</strong> : coffre, HSM, KMS, Kubernetes Secret, CI/CD, poste de travail, variable d'environnement, code.</li>
+<li><strong>Consommateurs</strong> : quels services, quels environnements, quelles machines ; nombre d'instances et mécanisme de rechargement.</li>
+<li><strong>Criticité et données protégées</strong> : trading, règlement, reporting réglementaire, RH, lab.</li>
+<li><strong>Durée de vie et politique de rotation</strong> : 24 h pour un secret dynamique, 90 jours pour un certificat interne, 1 an pour un certificat public, etc.</li>
+<li><strong>Procédure de révocation</strong> : commande exacte, délai de propagation, dépendances (CRL, JWKS, cache, sessions).</li>
+<li><strong>Sauvegarde/restauration</strong> : où sont les clés de sauvegarde, qui peut les restaurer, dernier test de restauration.</li>
+</ul>
+<p><strong>Indicateurs utiles</strong> : pourcentage de secrets sous gestion centralisée, âge médian et âge maximal des clés, taux de rotation automatique réussie, nombre de secrets détectés hors coffre, temps médian de révocation, nombre de certificats expirant sous 30 jours, nombre d'accès break-glass et durée de vie des exceptions.</p>
+<p><strong>Découverte</strong> : scannez les dépôts et images pour les secrets accidentellement commités, les fichiers de configuration et les variables d'environnement ; inventoriez les certificats via les points de terminaison TLS et les journaux de transparence lorsque c'est pertinent ; interrogez les API des coffres, des clusters et des fournisseurs cloud. Un secret trouvé dans Git est compromis : le retirer de l'historique ne suffit pas, il faut le révoquer et le remplacer.</p>
+<h2 id="72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</h2>
+<h3 id="patterns-de-rotation">Patterns de rotation</h3>
+<ol>
+<li><strong>Rotation à double clé / période de recouvrement</strong> : émettre la nouvelle clé, la distribuer, vérifier que tous les consommateurs l'utilisent, puis révoquer l'ancienne après la fenêtre de transition. Pour les secrets symétriques (clés API), accepter temporairement les deux valeurs côté serveur.</li>
+<li><strong>Identités éphémères</strong> : préférer des identités courtes (SVID SPIRE, tokens Vault dynamiques, ServiceAccount tokens projetés, clés de courte durée) plutôt qu'une rotation manuelle. La meilleure rotation est celle qui est automatique et fréquente.</li>
+<li><strong>Rotation côté client et côté serveur</strong> : pour un certificat, le serveur présente le nouveau certificat et la chaîne ; les clients doivent faire confiance à la nouvelle chaîne et ne pas épingler une feuille ou une clé privée.</li>
+<li><strong>Rotation KEK/DEK</strong> : faire tourner la KEK, ré-envelopper les DEK (<code>rewrap</code>), puis faire tourner les DEK et rechiffrer progressivement les données si nécessaire. Conservez les anciennes versions le temps de la migration.</li>
+<li><strong>Rotation des secrets de signature OIDC/JWT</strong> : publier la nouvelle clé dans le JWKS avant de signer avec, accepter les anciennes clés pendant la durée de vie maximale des jetons, puis retirer les anciennes clés.</li>
+<li><strong>Rotation des accès humains</strong> : mot de passe + MFA, clés SSH, tokens d'API personnels, sessions IdP. La rotation d'un mot de passe ne révoque pas toujours les sessions existantes : prévoir la révocation des sessions et des refresh tokens.</li>
+</ol>
+<h3 id="runbook-a-rotation-dun-certificat-tls-serveur">Runbook A — Rotation d'un certificat TLS serveur</h3>
+<pre><code class="language-text">1. Vérifier l'échéance et l'empreinte du certificat en service :
+   openssl s_client -connect api.interne:443 -servername api.interne &lt;/dev/null 2&gt;/dev/null \
+     | openssl x509 -noout -subject -issuer -dates -fingerprint -sha256
+2. Émettre le nouveau certificat avec la même identité (SAN, usages) et la même chaîne de confiance.
+3. Déployer sur une instance pilote, recharger le service (ex. nginx -s reload, systemctl reload).
+4. Vérifier localement et à distance :
+   openssl s_client -connect api.interne:443 -servername api.interne -verify_return_error &lt;/dev/null
+   echo | openssl s_client -connect api.interne:443 -servername api.interne 2&gt;/dev/null \
+     | openssl x509 -noout -dates -fingerprint -sha256
+5. Déployer progressivement sur le reste du parc ; surveiller les erreurs TLS et les logs clients.
+6. Après la fenêtre de recouvrement, révoquer l'ancien certificat si la politique l'exige, mettre à jour la CRL/OCSP.
+7. Vérifier que les clients qui épinglaient l'ancien certificat ont été migrés ; sinon, décider d'un plan de sortie.
+</code></pre>
+<p><code>-verify_return_error</code> transforme une alerte de vérification en échec explicite : c'est le bon réflexe pour un test de reconnaissance. Ne testez pas seulement le numéro de série ou la date : vérifiez SAN, chaîne, usage et révocation.</p>
+<h3 id="runbook-b-rotation-dun-secret-ou-dune-cle-dans-un-kmsvault">Runbook B — Rotation d'un secret ou d'une clé dans un KMS/Vault</h3>
+<pre><code class="language-text">1. Identifier le secret, ses versions, ses consommateurs et la politique d'accès.
+2. Créer une nouvelle version ou une nouvelle clé nommée (ne pas écraser sans période de recouvrement).
+3. Mettre à jour les consommateurs ou recharger leurs identités ; tester en lecture et en écriture.
+4. Pour un chiffrement enveloppe : re-envelopper les DEK avec transit/rewrap, puis vérifier un déchiffrement témoin.
+5. Révoquer ou désactiver l'ancienne version après la fenêtre de recouvrement ; alerter sur toute utilisation résiduelle.
+6. Mettre à jour l'inventaire (date, version, propriétaire) et journaliser l'opération.
+</code></pre>
+<p>Commandes utiles (adaptions selon votre moteur, Vault ou OpenBao) :</p>
+<pre><code class="language-bash"># Inspection des versions et métadonnées d'une clé Transit
+vault read transit/keys/envelope
+
+# Ré-enveloppement d'une DEK existante avec la KEK courante
+vault write -field=ciphertext transit/rewrap/envelope ciphertext=&quot;$OLD_WRAPPED&quot;
+
+# Révocation d'un lease dynamique (identifiant fourni par la lecture du rôle)
+vault lease revoke &quot;$LEASE_ID&quot;
+
+# Vérification de la configuration d'audit
+vault audit list
+</code></pre>
+<p><strong>Erreur classique</strong> : faire tourner la clé mais oublier les sauvegardes, les caches, les files d'attente ou les jobs planifiés qui détiennent encore l'ancienne valeur. La rotation doit être testée de bout en bout sur un environnement de recette, avec un plan de retour arrière pour la période de transition (pas pour ressusciter une clé compromise).</p>
+<h3 id="revocation-en-urgence">Révocation en urgence</h3>
+<p>En cas de fuite avérée ou fortement suspectée :</p>
+<ol>
+<li><strong>Confirmer le périmètre</strong> : quel secret, quelle version, quelles permissions, quelle date d'émission, quels journaux d'utilisation.</li>
+<li><strong>Révoquer d'abord, préserver les preuves ensuite</strong> : désactiver le secret dans le coffre, révoquer les sessions/refresh tokens, retirer la clé de confiance, publier une CRL, invalider les identités compromises. Si une investigation forensique est nécessaire, copiez les journaux et snapshots avant qu'ils ne soient écrasés.</li>
+<li><strong>Faire tourner ce qui a été exposé</strong>, y compris les secrets dérivés (un jeton d'accès volé peut avoir permis de créer d'autres secrets).</li>
+<li><strong>Chercher l'usage malveillant</strong> : appels inhabituels, nouvelles clés, nouveaux clients OIDC, modifications de politiques, accès aux sauvegardes.</li>
+<li><strong>Durcir et vérifier</strong> : la nouvelle valeur fonctionne, l'ancienne est refusée, la révocation est effective sur tous les consommateurs, l'incident est documenté.</li>
+</ol>
+<blockquote>
+<p><strong>En production / hedge fund</strong> : pour les clés racine, les clés HSM et les accès administrateur de coffre, appliquez le principe des deux personnes, des fenêtres d'accès courtes, des approbations hors bande et une journalisation infalsifiable. Testez la révocation d'urgence au moins une fois par an ; une procédure non testée sera découverte trop tard.</p>
+</blockquote>
+<h2 id="73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</h2>
+<h3 id="ce-quil-faut-journaliser">Ce qu'il faut journaliser</h3>
+<ul>
+<li><strong>Émission et cycle de vie</strong> : création, activation, rotation, révocation, désactivation, expiration imminente, modification de politique ou de rôle.</li>
+<li><strong>Authentification et autorisation</strong> : succès/échec, facteur MFA utilisé, <code>sub</code>/<code>client_id</code>, source réseau, resource et action, décision d'autorisation, motif de refus.</li>
+<li><strong>Opérations sensibles</strong> : déchiffrement, signature, lecture de secrets, modification de clés, changement de politique, scellement/déscellement, utilisation de break-glass, création de jetons admin.</li>
+<li><strong>Système</strong> : redémarrages, sauvegardes, échecs de réplication, dérive d'horloge, health checks, saturation.</li>
+</ul>
+<p><strong>Ne journalisez jamais</strong> : mots de passe en clair, clés privées, tokens complets, codes d'autorisation, numéros de carte ou données clients sensibles. Un identifiant de jeton tronqué ou un <code>jti</code> peut suffire pour la corrélation.</p>
+<h3 id="proprietes-dun-journal-exploitable">Propriétés d'un journal exploitable</h3>
+<ul>
+<li><strong>Horodatage fiable</strong> via NTP et fuseau UTC.</li>
+<li><strong>Attribution</strong> : utilisateur, service, IP, identifiant de requête, version du secret.</li>
+<li><strong>Centralisation</strong> en écriture quasi temps réel vers un stockage que l'attaquant ne peut pas modifier avec les mêmes droits ; idéalement WORM/immutable et chiffré.</li>
+<li><strong>Rétention</strong> alignée sur les obligations légales et la politique interne : souvent plusieurs mois en ligne pour la détection, plusieurs années en archive pour les enquêtes ; vérifiez DORA, NIS2, les règles locales et les exigences de conservation.</li>
+<li><strong>Contrôle d'accès</strong> : les administrateurs de la plateforme ne doivent pas pouvoir supprimer leurs propres traces sans laisser de trace ni nécessiter une approbation.</li>
+<li><strong>Qualité</strong> : pas de secrets, pas de doublons massifs, format stable, corrélation par identifiant de requête.</li>
+</ul>
+<h3 id="detections-recommandees">Détections recommandées</h3>
+<ul>
+<li>Pic de refus d'accès (403) sur des secrets ou des rôles, ou échecs de validation JWT par audience/émetteur.</li>
+<li>Utilisation d'un secret depuis une source réseau ou un compte de service inattendu.</li>
+<li>Création de nouveaux tokens admin, de nouvelles clés de signature, de nouveaux clients OIDC ou de nouvelles entrées SPIRE.</li>
+<li>Accès à des sauvegardes de coffre, lecture d'un grand nombre de secrets, volume de déchiffrement anormal.</li>
+<li>Break-glass hors fenêtre annoncée, absence d'approbation secondaire, révocation oubliée après incident.</li>
+<li>Certificats expirant sous 30 jours sans rotation planifiée, erreurs TLS en hausse, rotation en échec répétée.</li>
+<li>Enrichissez les alertes avec le propriétaire de l'actif et un lien vers le runbook ; une alerte sans actionnable ni propriétaire est du bruit.</li>
+</ul>
+<h3 id="exemple-devenement-daudit-vaultopenbao">Exemple d'événement d'audit Vault/OpenBao</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;response&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-28T09:15:02Z&quot;,
+  &quot;auth&quot;: {&quot;client_token&quot;: &quot;hmac:...&quot;, &quot;accessor&quot;: &quot;hmac:...&quot;, &quot;display_name&quot;: &quot;app-payments&quot;, &quot;policies&quot;: [&quot;payments-enc&quot;]},
+  &quot;request&quot;: {&quot;method&quot;: &quot;POST&quot;, &quot;path&quot;: &quot;transit/encrypt/envelope&quot;, &quot;remote_address&quot;: &quot;10.20.0.15&quot;},
+  &quot;response&quot;: {&quot;status&quot;: 403, &quot;error&quot;: &quot;permission denied&quot;}
+}
+</code></pre>
+<p>Lecture pas à pas : le jeton est remplacé par un HMAC, pas exposé ; le chemin, la méthode, l'adresse et le statut permettent de détecter une tentative d'accès hors politique. Un 403 isolé est peut-être une erreur de configuration ; une série depuis une source inconnue est un signal d'alerte.</p>
+<h2 id="74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</h2>
+<h3 id="phases-operationnelles">Phases opérationnelles</h3>
+<ol>
+<li><strong>Préparation</strong> : inventaire, runbooks, contacts, canaux de crise hors bande, accès de secours testés, sauvegardes restaurables, définitions de sévérité et obligations de notification.</li>
+<li><strong>Détection et qualification</strong> : que s'est-il passé, quel actif, quelle preuve, est-ce confirmé ou suspecté, quelles données/opérations sont à risque, faut-il notifier ? Déclenchez la cellule de crise selon les seuils et les obligations réglementaires (par exemple DORA) sans improviser les délais : ils doivent être dans le runbook et validés avec la conformité.</li>
+<li><strong>Confinement</strong> : révoquer les identités compromises, isoler les systèmes, bloquer les sources, désactiver les clients OIDC/entrées SPIRE, retirer les clés de confiance, couper les accès de secours si nécessaire. Préservez les preuves (logs, snapshots, images) avant les opérations destructrices.</li>
+<li><strong>Éradication</strong> : corriger la cause (secret codé en dur, politique trop large, image vulnérable, poste compromis), faire tourner tous les secrets exposés ou dérivés, patcher, nettoyer les persistances (clés ajoutées, comptes créés, webhooks, tokens).</li>
+<li><strong>Rétablissement</strong> : restaurer les services avec des identités neuves, vérifier l'intégrité, surveiller une période renforcée, confirmer que les anciennes valeurs sont refusées.</li>
+<li><strong>Leçons</strong> : chronologie, décisions, preuves, coûts, actions correctives avec responsable et échéance ; mise à jour des runbooks, des détections et des tests. Un post-mortem sans action suivie n'améliore rien.</li>
+</ol>
+<h3 id="triage-rapide-les-cinq-questions">Triage rapide : les cinq questions</h3>
+<ol>
+<li><strong>Quel secret/identité ?</strong> Type, version, propriétaire, date de création et d'expiration.</li>
+<li><strong>Quel pouvoir ?</strong> Scopes, rôles, politiques, données accessibles, capacité à créer d'autres secrets ou à élever ses privilèges.</li>
+<li><strong>Où a-t-il fuité et pendant combien de temps ?</strong> Dépôt public, logs, poste, image, ticket, email, tiers.</li>
+<li><strong>Quel usage depuis l'émission ?</strong> Journaux du coffre, de l'IdP, de l'API, du cloud, du SIEM ; recherchez aussi les créations de ressources.</li>
+<li><strong>Quelles dépendances et quels délais ?</strong> Qui doit être prévenu, quelles obligations réglementaires, quel plan de bascule, quel risque de coupure.</li>
+</ol>
+<h3 id="mini-cas">Mini-cas</h3>
+<ul>
+<li><strong>Clé privée de certificat serveur exposée</strong> : révoquer le certificat, publier la CRL, émettre un nouveau couple, redéployer, vérifier que les clients ne font pas de pinning de l'ancienne clé, rechercher des connexions avec l'ancien certificat.</li>
+<li><strong>Access token volé</strong> : réduire la durée de vie ne suffit pas pour le jeton déjà émis ; révoquer la session/refresh token, ajouter le <code>jti</code> à une liste de révocation si l'architecture le permet, faire tourner le secret d'origine s'il a été obtenu par ce biais, analyser les appels API.</li>
+<li><strong>Root token Vault exposé</strong> : considérer tout le coffre comme compromis ; révoquer le root token, examiner l'audit, faire tourner les clés critiques et les secrets qui auraient pu être lus, vérifier les politiques et les devices d'audit, restaurer depuis une sauvegarde saine si la malveillance est avérée. Le root token ne doit pas exister en usage courant.</li>
+<li><strong>Dépôt Git public contenant des secrets</strong> : révoquer immédiatement tous les secrets concernés (même supprimés de l'historique), identifier les usages, nettoyer l'historique si nécessaire, ajouter un scan pré-commit/CI, sensibiliser.</li>
+<li><strong>Compromission de l'IdP</strong> : révoquer les sessions, faire tourner les clés de signature, examiner les clients et mapper ajoutés, réinitialiser les admins, activer des contrôles renforcés, vérifier les fédérations et webhooks.</li>
+</ul>
+<blockquote>
+<p><strong>Erreur de débutant</strong> : supprimer les journaux ou redémarrer les services avant d'avoir copié les preuves, ou faire tourner les clés sans chercher les persistances créées par l'attaquant. Le confinement doit précéder la remédiation, mais la préservation des preuves doit précéder l'écrasement.</p>
+</blockquote>
+<h2 id="75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</h2>
+<ul>
+<li><strong>Accès d'urgence</strong> : comptes nominatifs, activation sur approbation (idéalement deux personnes), durée courte, journalisation renforcée, revue systématique après usage. Les mots de passe et clés de secours sont conservés dans un coffre hors bande ou un HSM, avec procédure de scellement et de descellement.</li>
+<li><strong>Cérémonies de clés</strong> : scriptées, avec rôles définis, témoins, enregistrement des numéros de série et des empreintes, quorum pour la restauration. Pour les clés HSM, testez la restauration sur un HSM de secours ou un environnement isolé ; ne stockez pas les parts de quorum au même endroit.</li>
+<li><strong>Root token / comptes de secours</strong> : ne pas conserver de root token actif. Utilisez des tokens admin à durée courte, des politiques minimales et un mécanisme de récupération documenté (par exemple parts de descellement). Vérifiez que la perte de deux administrateurs ne bloque pas la production.</li>
+<li><strong>Sauvegardes</strong> : chiffrées, isolées, immuables, testées par restauration. Pour Vault, sauvegardez le stockage et les clés de descellement/recovery keys séparément ; sauvegarder un seul fichier ne suffit pas à restaurer un cluster.</li>
+<li><strong>Continuité</strong> : identifiez les dépendances critiques (IdP, Vault, CA interne, DNS, SIEM, NTP). Définissez RTO/RPO, modes dégradés et procédures de bascule. Un mode dégradé sans MFA doit être exceptionnel, limité dans le temps et compensé par une surveillance humaine.</li>
+</ul>
+<h2 id="76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</h2>
+<p>Les exercices suivants se font sur table, avec les équipes sécurité, plateforme, trading/back-office et conformité. Désignez un animateur, un garde-temps et un scribe ; notez les décisions et les écarts.</p>
+<h3 id="scenario-1-fuite-dune-cle-api-de-paiement-dans-un-depot-public">Scénario 1 — Fuite d'une clé API de paiement dans un dépôt public</h3>
+<p><strong>Contexte</strong> : à 09:10, un scanner externe alerte qu'un fichier <code>.env</code> a été poussé sur un dépôt public il y a 40 minutes. Il contient une clé API de l'API de paiement, un jeton OIDC de service et l'URL interne du coffre.</p>
+<p><strong>Questions</strong> : quelles hypothèses de compromission posez-vous ? Quelles preuves demandez-vous en premier ? Quelles actions dans les 15 premières minutes ? Comment vérifier si la clé a été utilisée ? Qui prévenir (interne, tiers, régulateur) et sur quelle base ? Quel est le risque de coupure si vous révoquez immédiatement la clé ? Quelles mesures empêchent la récidive ?</p>
+<p><strong>Points attendus</strong> : révocation/rotation immédiate des deux secrets, recherche d'usage dans les logs API et du fournisseur, vérification des créations de bénéficiaires ou d'ordres, préservation des preuves, communication via canal hors bande, évaluation des obligations de notification, scan de secrets en CI, politique de propriété des dépôts. Erreur fréquente à discuter : se contenter de supprimer le commit.</p>
+<h3 id="scenario-2-certificat-serveur-expire-pendant-une-seance-de-marche">Scénario 2 — Certificat serveur expiré pendant une séance de marché</h3>
+<p><strong>Contexte</strong> : le certificat d'un portail de reporting réglementaire expire à 08:30 ; le renouvellement automatique a échoué la veille à cause d'un quota ACME, mais personne n'a lu l'alerte.</p>
+<p><strong>Questions</strong> : quel est l'impact immédiat ? Quelle est la procédure de secours pour émettre un certificat en urgence (CA interne, certificat de secours, bascule vers une autre région) ? Comment vérifier la chaîne et la révocation ? Comment communiquer aux utilisateurs et au régulateur si le reporting est retardé ? Comment rendre les alertes exploitables et tester le renouvellement ? Quelles métriques auraient détecté le problème 24 h avant ?</p>
+<p><strong>Points attendus</strong> : bascule vers un certificat de secours pré-provisionné ou une CA de secours, validation TLS complète, surveillance des échéances à J-30/J-7/J-1, test synthétique de renouvellement, alerte avec propriétaire et runbook, post-mortem sans blâme individuel, correction du quota et de la capacité de secours. À discuter : l'urgence ne justifie pas de désactiver la vérification TLS ni de déployer une clé privée dans un canal non sécurisé.</p>
+<h3 id="scenario-3-compromission-suspectee-du-coffre-de-secrets">Scénario 3 — Compromission suspectée du coffre de secrets</h3>
+<p><strong>Contexte</strong> : à 02:20, une alerte SIEM montre un volume anormal de lectures de secrets par le compte de service <code>ci-runner</code>, et une création de token admin. Le compte de service utilise normalement un jeton courte durée depuis un pod ; le pod a été recréé avec une image non signée.</p>
+<p><strong>Questions</strong> : comment qualifier la compromission ? Quelles preuves collecter avant rotation ? Quels secrets considérer comme exposés ? Comment contenir sans casser la CI ni les déploiements en cours ? Faut-il révoquer le root token et les clés du coffre ? Comment restaurer la confiance ? Quelles notifications et quels délais ?</p>
+<p><strong>Points attendus</strong> : isoler le pod et le compte de service, préserver logs/audit/snapshots, révoquer les tokens et leases émis, examiner toutes les lectures et écritures de politiques, faire tourner les secrets lus, vérifier les devices d'audit et les sauvegardes, renforcer l'admission Kubernetes (images signées, politiques réseau), révoquer les accès de secours si nécessaire. Discuter du risque de rotation en aveugle : on peut casser la production sans avoir compris la persistance.</p>
+<p><strong>Débrief commun</strong> : pour chaque scénario, listez ce qui a bien fonctionné, les informations manquantes, les décisions prises trop tard, les runbooks à mettre à jour et les actions avec propriétaire et date. Un tabletop réussi produit au moins une amélioration concrète et testée.</p>
+<h2 id="77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</h2>
+<p>Un programme identités/secrets mature se mesure moins au nombre d'outils qu'à la capacité à répondre à ces questions :</p>
+<ul>
+<li><strong>Sait-on où sont tous les secrets et qui les possède ?</strong> Si non, prioriser la découverte et l'inventaire.</li>
+<li><strong>Peut-on révoquer ou faire tourner un secret en moins d'une heure, sans coupure, un dimanche ?</strong> Si non, automatiser et tester.</li>
+<li><strong>Peut-on prouver qui a accédé à quoi et quand ?</strong> Si non, améliorer l'audit, l'horodatage et la centralisation.</li>
+<li><strong>A-t-on testé la restauration et la crise récemment ?</strong> Si non, planifier un exercice et corriger les écarts.</li>
+<li><strong>Les exceptions ont-elles une date d'expiration et un propriétaire ?</strong> Si non, les secrets statiques et les accès permanents prolifèrent.</li>
+<li><strong>Sait-on détecter une utilisation anormale en moins de 24 h ?</strong> Si non, définir des cas d'usage, des seuils et une astreinte.</li>
+</ul>
+<blockquote>
+<p><strong>À savoir expliquer</strong> : la différence entre rotation et révocation, entre journalisation et détection, entre conformité documentaire et capacité réelle de réponse. Un auditeur ou un régulateur ne demande pas seulement une politique signée : il veut voir la preuve d'application, les journaux, les tests de restauration, les exercices et les actions correctives suivies.</p>
+</blockquote>
+<h2 id="78-quiz">7.8 Quiz</h2>
+<ol>
+<li>
+<p><strong>Pourquoi la révocation d'un refresh token ne suffit-elle pas à invalider immédiatement un access token JWT déjà émis ?</strong>
+   - A. Parce qu'un access token JWT est autoporteur et vérifié hors ligne jusqu'à son expiration, sauf mécanisme de révocation/introspection.
+   - B. Parce que les JWT ne sont jamais signés.
+   - C. Parce que le refresh token est plus récent.
+   - D. Parce que Keycloak ne gère pas la révocation.</p>
+</li>
+<li>
+<p><strong>Quelle est la bonne séquence pour une fuite confirmée de secret ?</strong>
+   - A. Supprimer les logs, faire tourner le secret, communiquer.
+   - B. Attendre la fin du trimestre pour changer le secret.
+   - C. Confirmer le périmètre, préserver les preuves utiles, révoquer/faire tourner, chercher les usages malveillants et persistances, vérifier puis documenter.
+   - D. Révoquer le secret uniquement, car la fuite est déjà publique.</p>
+</li>
+<li>
+<p><strong>Pourquoi une rotation KEK nécessite-t-elle souvent un <code>rewrap</code> des DEK ?</strong>
+   - A. Parce que les données chiffrées ne peuvent plus être lues.
+   - B. Parce que <code>rewrap</code> change les données en clair.
+   - C. Parce que la nouvelle KEK doit être stockée dans Git.
+   - D. Parce que les DEK sont enveloppées avec la KEK : changer la KEK sans ré-envelopper laisse les enveloppes liées à l'ancienne KEK.</p>
+</li>
+<li>
+<p><strong>Quel contrôle est le plus pertinent pour un accès break-glass ?</strong>
+   - A. Un compte administrateur partagé avec mot de passe dans un wiki.
+   - B. Une activation temporaire, approuvée par deux personnes, nominative, journalisée et revue après usage.
+   - C. Un root token permanent stocké dans un fichier <code>.env</code>.
+   - D. Un token sans expiration mais avec un nom explicite.</p>
+</li>
+<li>
+<p><strong>Un journal d'audit local est modifiable par l'administrateur de la plateforme. Quel est le problème principal ?</strong>
+   - A. Il consomme trop de disque.
+   - B. Il n'est pas lisible par les applications.
+   - C. En cas de compromission du compte admin, l'attaquant peut effacer ou altérer ses traces, ce qui détruit la valeur d'enquête et de preuve.
+   - D. Il ne contient pas les secrets en clair.</p>
+</li>
+</ol>
+<details><summary>Réponses</summary>
+
+1. **A.** Le JWT d'accès est validé localement par l'API jusqu'à son `exp`. Pour une invalidation immédiate, il faut une liste de révocation, une introspection, des durées très courtes ou une liaison au client ; la révocation du refresh token empêche seulement d'obtenir de nouveaux jetons.
+2. **C.** On qualifie et on préserve les preuves avant qu'elles ne disparaissent, puis on révoque/rotat, on chasse les usages malveillants et persistances, et on rétablit avec des identités neuves. Supprimer les logs ou attendre aggrave l'incident.
+3. **D.** Une enveloppe chiffrée contient une DEK protégée par la KEK. Si la KEK change, il faut ré-envelopper les DEK avec la nouvelle KEK (`rewrap`), sinon les anciennes enveloppes restent dépendantes de l'ancienne KEK. Les données en clair ne sont pas modifiées par le rewrap.
+4. **B.** Le break-glass doit être exceptionnel, nominatif, temporaire, à double contrôle, tracé et révocable/revu. Un compte partagé permanent ou un root token stocké en clair contredit le principe.
+5. **C.** Une journalisation sans intégrité ni séparation des rôles peut être altérée ou effacée par l'attaquant, en particulier s'il obtient les droits d'administration. La centralisation immuable et l'horodatage fiable sont des exigences de preuve, pas un luxe.
+
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-06.html"><small>Chapitre précédent</small>← Module 6 — OIDC, OAuth 2.0 et validation JWT</a><a class="next" href="module-08.html"><small>Chapitre suivant</small>Module 8 — Architecture de plateforme et projet final →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Identités, secrets & PKI en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

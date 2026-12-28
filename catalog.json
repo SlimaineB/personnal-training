@@ -380,6 +380,92 @@
       "href": "cks/index.html",
       "full_href": "cks/cours-complet.html",
       "search": "cks — kubernetes security specialist cks — kubernetes security specialist certification avancé sécurité & chaîne logicielle kubernetes cks sécurité rbac pod security supply chain runtime durcissement du cluster et des hôtes, rbac et serviceaccounts, pod security standards, isolation, secrets, chiffrement pod-à-pod, chaîne logistique logicielle, audit, runtime et réponse à incident pour préparer l'examen cks. cours avancé de sécurité kubernetes et préparation à la certification cks : durcissement, rbac, pod security, isolation, secrets, chaîne logistique, runtime et audit. cks"
+    },
+    {
+      "key": "identites-pki",
+      "kind": "Cours",
+      "title": "Identités, secrets & PKI en pratique",
+      "short_title": "Identités & PKI",
+      "category": "securite",
+      "category_label": "Sécurité & chaîne logicielle",
+      "level": "Senior",
+      "tags": [
+        "Identité",
+        "PKI",
+        "mTLS",
+        "Vault",
+        "SPIFFE",
+        "SPIRE",
+        "OIDC",
+        "KMS",
+        "HSM",
+        "Secrets"
+      ],
+      "summary": "Authentification et autorisation, PKI et mTLS, Vault et secrets dynamiques, identité de charge SPIFFE/SPIRE, KMS/HSM et chiffrement d'enveloppe, OIDC/OAuth 2.0/JWT, rotation, audit et réponse à incident.",
+      "stats": [
+        "8 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "identites-pki/index.html",
+      "full_href": "identites-pki/cours-complet.html",
+      "search": "identités, secrets & pki en pratique identités & pki cours senior sécurité & chaîne logicielle identité pki mtls vault spiffe spire oidc kms hsm secrets authentification et autorisation, pki et mtls, vault et secrets dynamiques, identité de charge spiffe/spire, kms/hsm et chiffrement d'enveloppe, oidc/oauth 2.0/jwt, rotation, audit et réponse à incident. cours avancé d'identités, secrets et pki pour plateformes critiques : pki/mtls, vault, spiffe/spire, kms/hsm, oidc/jwt, rotation et réponse à incident. identites-pki"
+    },
+    {
+      "key": "securite-runtime-ebpf",
+      "kind": "Cours",
+      "title": "Sécurité runtime & observabilité eBPF en pratique",
+      "short_title": "Sécurité runtime & eBPF",
+      "category": "securite",
+      "category_label": "Sécurité & chaîne logicielle",
+      "level": "Senior",
+      "tags": [
+        "eBPF",
+        "Falco",
+        "Tetragon",
+        "Cilium",
+        "Hubble",
+        "Runtime",
+        "Kubernetes",
+        "Détection"
+      ],
+      "summary": "Fondations eBPF, observabilité runtime, Falco, Tetragon, Cilium/Hubble, détection comportementale, forensique, réponse à incident, performance, faible latence et plateforme multi-tenant.",
+      "stats": [
+        "8 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "securite-runtime-ebpf/index.html",
+      "full_href": "securite-runtime-ebpf/cours-complet.html",
+      "search": "sécurité runtime & observabilité ebpf en pratique sécurité runtime & ebpf cours senior sécurité & chaîne logicielle ebpf falco tetragon cilium hubble runtime kubernetes détection fondations ebpf, observabilité runtime, falco, tetragon, cilium/hubble, détection comportementale, forensique, réponse à incident, performance, faible latence et plateforme multi-tenant. cours avancé de sécurité runtime et d'observabilité ebpf : fondations, bpftrace/hubble, falco, tetragon, cilium, détection, forensique, performance et réponse à incident. securite-runtime-ebpf"
+    },
+    {
+      "key": "iac-policy",
+      "kind": "Cours",
+      "title": "IaC & Policy as Code en pratique",
+      "short_title": "IaC & Policy as Code",
+      "category": "infrastructure",
+      "category_label": "Linux & réseau",
+      "level": "Senior",
+      "tags": [
+        "OpenTofu",
+        "Terraform",
+        "IaC",
+        "OPA",
+        "Rego",
+        "Gatekeeper",
+        "Kyverno",
+        "Policy as Code"
+      ],
+      "summary": "Fondations IaC, OpenTofu/Terraform, modules et state, sécurité de la chaîne, OPA/Rego, Gatekeeper, Kyverno, GitOps, tests, drift et exploitation des politiques en production.",
+      "stats": [
+        "8 modules",
+        "6 TP",
+        "Examen 2 h"
+      ],
+      "href": "iac-policy/index.html",
+      "full_href": "iac-policy/cours-complet.html",
+      "search": "iac & policy as code en pratique iac & policy as code cours senior linux & réseau opentofu terraform iac opa rego gatekeeper kyverno policy as code fondations iac, opentofu/terraform, modules et state, sécurité de la chaîne, opa/rego, gatekeeper, kyverno, gitops, tests, drift et exploitation des politiques en production. cours avancé d'infrastructure as code et de policy as code : opentofu/terraform, sécurité de l'état et de la ci, opa/rego, gatekeeper, kyverno, tests et exploitation. iac-policy"
     }
   ]
 }

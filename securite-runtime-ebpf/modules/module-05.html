@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 5 — Cilium : réseau, politiques et visibilité eBPF — Sécurité runtime &amp; observabilité eBPF en pratique, édition décembre 2026.">
+<title>Module 5 — Cilium : réseau, politiques et visibilité eBPF — Sécurité runtime &amp; observabilité eBPF en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Sécurité runtime &amp;amp; observabilité eBPF en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#avertissement-lab-noyau-privileges-et-donnees">Avertissement lab : noyau, privilèges et données</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="module-01.html#12-architecture-noyau-espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="module-01.html#13-hooks-ou-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="module-01.html#14-maps-et-communication-noyau-utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="module-01.html#15-btf-et-co-re-portabilite-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="module-01.html#16-verifier-privileges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="module-01.html#17-tp-1-btf-bpftool-bpftrace-mesure-de-cout-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="module-02.html#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
+<li><a href="module-02.html#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="module-02.html#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
+<li><a href="module-02.html#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
+<li><a href="module-02.html#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
+<li><a href="module-03.html#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
+<li><a href="module-03.html#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
+<li><a href="module-03.html#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-architecture-de-tetragon">4.1 Architecture de Tetragon</a></li>
+<li><a href="module-04.html#42-ecrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="module-04.html#43-actions-observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="module-04.html#44-kubernetes-awareness-limites-et-cout">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="module-04.html#45-tp-4-politiques-exec-fichier-reseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — Politiques exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="#56-limites-et-pieges">5.6 Limites et pièges</a></li>
+<li><a href="#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-mitre-attck-pour-conteneurs">6.1 MITRE ATT&amp;amp;CK pour conteneurs</a></li>
+<li><a href="module-06.html#62-scenarios-et-compositions-de-detection">6.2 Scénarios et compositions de détection</a></li>
+<li><a href="module-06.html#63-correlation-multi-sources">6.3 Corrélation multi-sources</a></li>
+<li><a href="module-06.html#64-preuves-faux-positifs-et-pieges">6.4 Preuves, faux positifs et pièges</a></li>
+<li><a href="module-06.html#65-confinement-kill-switch-chronologie-et-runbooks">6.5 Confinement, kill switch, chronologie et runbooks</a></li>
+<li><a href="module-06.html#66-tp-6-chaine-dattaque-simulee-detection-croisee-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="module-06.html#67-quiz">6.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="module-07.html#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="module-07.html#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
+<li><a href="module-07.html#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
+<li><a href="module-07.html#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
+<li><a href="module-07.html#76-quiz">7.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-architecture-multi-tenant-cilium-tetragon-falco-hubble-siem-et-opentelemetry">8.1 Architecture multi-tenant : Cilium, Tetragon, Falco, Hubble, SIEM et OpenTelemetry</a></li>
+<li><a href="module-08.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="module-08.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d&#x27;alertes</a></li>
+<li><a href="module-08.html#84-retention-couts-et-conformite">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="module-08.html#85-slo-metriques-et-exploitation">8.5 SLO, métriques et exploitation</a></li>
+<li><a href="module-08.html#86-ha-dr-et-montee-de-version">8.6 HA, DR et montée de version</a></li>
+<li><a href="module-08.html#87-menaces-angles-morts-et-limites">8.7 Menaces, angles morts et limites</a></li>
+<li><a href="module-08.html#88-preuves-daudit-pour-un-hedge-fund">8.8 Preuves d&#x27;audit pour un hedge fund</a></li>
+<li><a href="module-08.html#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="module-08.html#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final — Plateforme de détection et réponse</a></li>
+<li><a href="module-08.html#811-quiz">8.11 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Sécurité runtime &amp;amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
+<li><a href="annexe-a.html#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
+<li><a href="annexe-a.html#a3-falco">A.3 Falco</a></li>
+<li><a href="annexe-a.html#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
+<li><a href="annexe-a.html#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
+<li><a href="annexe-a.html#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
+<li><a href="annexe-a.html#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
+<li><a href="annexe-a.html#a8-index-alphabetique">A.8 Index alphabétique</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-de-prerequis-ebpf">B.1 Checklist de prérequis eBPF</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-deploiement-falco">B.2 Checklist de déploiement Falco</a></li>
+<li><a href="annexe-b.html#b3-checklist-de-deploiement-tetragon">B.3 Checklist de déploiement Tetragon</a></li>
+<li><a href="annexe-b.html#b4-checklist-de-deploiement-cilium-et-hubble">B.4 Checklist de déploiement Cilium et Hubble</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-durcissement-des-sondes">B.5 Checklist de durcissement des sondes</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-detection-et-de-reponse">B.6 Checklist de détection et de réponse</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-preuves-daudit">B.7 Checklist de preuves d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b8-modeles-yaml">B.8 Modèles YAML</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-ebpf-noyau-linux-et-outils-bas-niveau">C.1 eBPF, noyau Linux et outils bas niveau</a></li>
+<li><a href="annexe-c.html#c2-cilium-tetragon-et-hubble">C.2 Cilium, Tetragon et Hubble</a></li>
+<li><a href="annexe-c.html#c3-falco-et-reponse">C.3 Falco et réponse</a></li>
+<li><a href="annexe-c.html#c4-kubernetes-conteneurs-et-securite-de-la-plateforme">C.4 Kubernetes, conteneurs et sécurité de la plateforme</a></li>
+<li><a href="annexe-c.html#c5-menaces-conformite-et-referentiels">C.5 Menaces, conformité et référentiels</a></li>
+<li><a href="annexe-c.html#c6-sources-complementaires-utiles">C.6 Sources complémentaires utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-diagnostic-du-noyau-btf-et-des-capacites">D.1 Diagnostic du noyau, BTF et des capacités</a></li>
+<li><a href="annexe-d.html#d2-bpftool">D.2 bpftool</a></li>
+<li><a href="annexe-d.html#d3-bpftrace">D.3 bpftrace</a></li>
+<li><a href="annexe-d.html#d4-kubectl">D.4 kubectl</a></li>
+<li><a href="annexe-d.html#d5-resolution-pid-cgroup-conteneur-pod">D.5 Résolution PID / cgroup / conteneur / pod</a></li>
+<li><a href="annexe-d.html#d6-cilium-et-hubble">D.6 Cilium et Hubble</a></li>
+<li><a href="annexe-d.html#d7-falco">D.7 Falco</a></li>
+<li><a href="annexe-d.html#d8-tetragon">D.8 Tetragon</a></li>
+<li><a href="annexe-d.html#d9-collecte-de-preuves">D.9 Collecte de preuves</a></li>
+<li><a href="annexe-d.html#d10-verification-des-evenements">D.10 Vérification des événements</a></li>
+<li><a href="annexe-d.html#d11-depannage-ebpf-btf-et-agents">D.11 Dépannage eBPF, BTF et agents</a></li>
+<li><a href="annexe-d.html#d12-nettoyage-et-verification-de-sortie">D.12 Nettoyage et vérification de sortie</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-conventions-de-correction-et-bareme">E.1 Conventions de correction et barème</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-1-btf-bpftool-bpftrace-cout-et-nettoyage">E.2 Corrigé du TP 1 — BTF, bpftool, bpftrace, coût et nettoyage</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-2-observabilite-appels-systeme-cgroup-et-reseau">E.3 Corrigé du TP 2 — Observabilité, appels système, cgroup et réseau</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-3-falco-regle-exception-et-non-blocage">E.4 Corrigé du TP 3 — Falco, règle, exception et non-blocage</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-4-tetragon-observation-et-enforcement">E.5 Corrigé du TP 4 — Tetragon : observation et enforcement</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-5-cilium-hubble-l3l4-l7dns-et-wireguard">E.6 Corrigé du TP 5 — Cilium, Hubble, L3/L4, L7/DNS et WireGuard</a></li>
+<li><a href="annexe-e.html#e7-corrige-du-tp-6-chaine-dattaque-detection-croisee-confinement-et-rapport">E.7 Corrigé du TP 6 — Chaîne d&#x27;attaque, détection croisée, confinement et rapport</a></li>
+<li><a href="annexe-e.html#e8-examen-partie-1-corrige-des-questions-courtes">E.8 Examen — Partie 1 : corrigé des questions courtes</a></li>
+<li><a href="annexe-e.html#e9-examen-partie-2-corriges-des-exercices-pratiques">E.9 Examen — Partie 2 : corrigés des exercices pratiques</a></li>
+<li><a href="annexe-e.html#e10-examen-partie-3-corrige-du-cas-dincident-20-points">E.10 Examen — Partie 3 : corrigé du cas d&#x27;incident (20 points)</a></li>
+<li><a href="annexe-e.html#e11-bareme-synthetique-et-pieges-de-notation">E.11 Barème synthétique et pièges de notation</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 5 — Cilium : réseau, politiques et visibilité eBPF</span></p>
+<h1 id="module-5-cilium-reseau-politiques-et-visibilite-ebpf">Module 5 — Cilium : réseau, politiques et visibilité eBPF</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="#56-limites-et-pieges">5.6 Limites et pièges</a></li>
+<li><a href="#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="#58-quiz">5.8 Quiz</a></li></ul></details>
+<h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong>
+Modules 1, 2 et 4 lus ; labels, Services, DNS, HTTP. TP : <code>kind</code>, <code>helm</code>, <code>kubectl</code>, CLI <code>cilium</code>, Docker/Podman, 8 Go de RAM, 2 nœuds kind.</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cilium</strong></td>
+<td>CNI Kubernetes piloté par eBPF : datapath (tc/XDP, sockets), agent, politiques, Hubble.</td>
+<td>Remplace aussi kube-proxy ; pas qu'un pare-feu de pods.</td>
+</tr>
+<tr>
+<td><strong>Datapath</strong></td>
+<td>Chemin des paquets (veth, <code>tc</code>, routage/LB, interface) où Cilium attache ses programmes.</td>
+<td>L3/L4 est filtré dans le noyau ; L7 n'est activé que sur les ports avec règles L7.</td>
+</tr>
+<tr>
+<td><strong>Identité</strong></td>
+<td>Entier dérivé des labels d'un endpoint, utilisé par les politiques.</td>
+<td>Pas une IP ; label modifié = nouvelle identité.</td>
+</tr>
+<tr>
+<td><strong>CiliumNetworkPolicy</strong></td>
+<td>Objet namespacé <code>cilium.io/v1alpha2</code>, allow-list L3/L4/L7/DNS/FQDN ; CCNP cluster-scoped.</td>
+<td>Sélectionner un endpoint sans règle dans une direction refuse cette direction par défaut ; CCNP trop large = panne globale.</td>
+</tr>
+<tr>
+<td><strong>L7 / FQDN</strong></td>
+<td>HTTP/DNS/Kafka via proxy ; <code>toFQDNs</code> autorise des noms via cache DNS.</td>
+<td>TLS non terminé illisible ; cache TTL vide ou trop large.</td>
+</tr>
+<tr>
+<td><strong>Cluster Mesh</strong></td>
+<td>Fédération de clusters : identités, Services globaux, k/v store.</td>
+<td>Identités partagées, politiques non ; latence réelle.</td>
+</tr>
+<tr>
+<td><strong>Hubble</strong></td>
+<td>Flux du datapath : verdicts, identités, DNS, L7, métriques.</td>
+<td>Ne voit ni fichiers ni processus.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie.</strong> Cilium est un <strong>bâtiment dont chaque porte vérifie un badge, pas une adresse postale</strong>. Le badge est l'identité dérivée des labels ; les portes sont les politiques. Le videur contrôle badge et port (L3/L4), ou lit le formulaire pour n'accepter que <code>GET /api</code> (L7). Hubble est la caméra des portes : passages et refus, pas les fichiers ou processus.</p>
+<p><strong>Enjeu hedge fund.</strong> Une politique erronée coupe un moteur d'ordres ; une sortie trop large laisse fuiter jetons ou données. Exigences : identités stables, allow-lists testées positif/négatif, sorties contrôlées, chiffrement inter-nœuds, preuves Hubble exportées, rollback testé. L7 et chiffrement coûtent en latence : mesurez.</p>
+<h2 id="51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</h2>
+<pre><code class="language-text">  Pod A (identité 12345)                         Pod B (identité 67890)
+   | veth                                            | veth
+   v                                                 v
++---------------------------------------------------------------+  nœud N1
+| tc ingress/egress eBPF -&gt; routage / LB -&gt; chiffrement ?       |
+|   politique L3/L4/L7 -&gt; verdict ALLOW/DROPPED                 |
+|   comptage flux -&gt; ring buffer Hubble                         |
++-----------------------------+---------------------------------+
+                              v réseau / autre nœud
+</code></pre>
+<ul>
+<li><strong>Agent et maps</strong> : l'agent charge les programmes, remplit les maps (endpoints, identités, Services) et applique les politiques dans le noyau, au plus près du paquet.</li>
+<li><strong>Remplacement de kube-proxy</strong> : avec <code>kubeProxyReplacement=true</code>, Services résolus dans eBPF et socket load-balancer local sans aller-retour. Fournissez <code>k8sServiceHost</code>/<code>k8sServicePort</code>, sinon les pods ne joignent plus l'API.</li>
+<li><strong>Identités</strong> : les labels deviennent un entier ; un pod recréé avec les mêmes labels garde la même identité.</li>
+<li><strong>Datapath</strong> : tunnel VXLAN/Geneve (simple, MTU réduit), routage natif, XDP optionnel ; tunnel et chiffrement cumulés réduisent le MTU.</li>
+</ul>
+<pre><code class="language-bash">cilium status
+cilium config view | grep -Ei 'kube-proxy|tunnel|encryption|hubble'
+kubectl get ciliumendpoints -A | head
+</code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>cilium status</code> doit montrer <code>Cilium</code>, <code>Operator</code> et <code>Hubble</code> à <code>OK</code>, plus l'encryption si active ; un <code>KO</code> sur <code>KubeProxyReplacement</code> vient souvent de <code>k8sServiceHost</code> ou d'un kube-proxy résiduel. <code>cilium config view</code> donne les options effectives. <code>kubectl get ciliumendpoints -A</code> vérifie IP, identité et état <code>ready</code> ; un endpoint non prêt signale IPAM, route ou agent. Piège : un pod <code>Running</code> ne prouve pas un datapath sain.</p>
+<h2 id="52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</h2>
+<p>Le modèle est une <strong>allow-list</strong> : sans politique ciblant un endpoint, tout passe ; dès qu'une politique le sélectionne en ingress, tout ingress non autorisé est refusé. Les règles de plusieurs politiques se cumulent (union) ; les règles <code>deny</code> prévalent mais compliquent le raisonnement.</p>
+<pre><code class="language-yaml">apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-allow-client
+  namespace: lab
+spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+</code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>endpointSelector: app=api</code> cible les endpoints du namespace <code>lab</code> portant ce label, pas les autres namespaces. <code>ingress</code> bloque tout ingress de <code>api</code> sauf la règle ; l'egress reste libre sans règle <code>egress</code> explicite. <code>fromEndpoints: app=client</code> autorise par identité ; pour un namespace entier, ajoutez <code>"k8s:io.kubernetes.pod.namespace": lab</code> (labels de namespace : préfixe <code>k8s:io.cilium.k8s.namespace.labels.</code>). <code>toPorts</code> n'autorise que 80/TCP : 443 ou 8080 restent refusés. La règle cible l'endpoint destination, pas le Service.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sélecteur</th>
+<th>Cible</th>
+<th>Piège</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fromEndpoints</code> / <code>toEndpoints</code></td>
+<td>Pairs par labels</td>
+<td>Confondre labels de pods et de namespaces</td>
+</tr>
+<tr>
+<td><code>fromCIDR</code> / <code>toCIDR</code></td>
+<td>Plages IP</td>
+<td>Ne suit pas les changements d'IP</td>
+</tr>
+<tr>
+<td><code>entities</code></td>
+<td><code>world</code>, <code>cluster</code>, <code>host</code></td>
+<td><code>world</code> ouvre tout l'extérieur</td>
+</tr>
+<tr>
+<td><code>policyAuditMode</code></td>
+<td>Journalise sans bloquer</td>
+<td>Transition, jamais permanent</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Erreur de débutant</strong>
+Appliquer une politique sans vérifier le label (<code>kubectl get pods -n lab --show-labels</code>), puis conclure qu'elle ne marche pas. Autre piège : sélectionner le client en egress DNS et oublier d'autoriser <code>api</code>.</p>
+</blockquote>
+<h2 id="53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</h2>
+<p>Une règle L7 fait passer le trafic par un proxy Cilium (Envoy) qui lit la requête et rend un verdict applicatif.</p>
+<pre><code class="language-yaml">spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: &quot;/api/.*&quot;
+</code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>rules.http</code> n'autorise que <code>GET</code> sur <code>/api/...</code> ; le reste reçoit un 403 du proxy et un verdict <code>DROPPED</code> dans Hubble. Le port passe par le proxy (surcoût latence/mémoire). Sur 443 sans terminaison, le TLS est illisible : une règle sur le chemin est inopérante ; Cilium voit au mieux le SNI. Ne confondez pas visibilité L7 et contrôle du chiffré.</p>
+<p><strong>DNS et FQDN.</strong> Le proxy DNS intercepte les requêtes vers les serveurs autorisés et filtre les noms via <code>rules.dns.matchPattern</code> ; une règle DNS n'autorise jamais TCP, il faut ajouter une règle L3. <code>toFQDNs</code> autorise les IP résolues pour un nom, avec un cache suivant les TTL. La politique DNS complète est mise en oeuvre au TP. Pièges : TTL courts ou résolutions multiples donnent des refus transitoires ou des fenêtres trop larges ; <code>toFQDNs</code> exige une résolution après application ; autoriser <code>*.</code> ou tous les types DNS ouvre un canal d'exfiltration. Pour une contrepartie stable, préférez CIDR documenté ou egress gateway.</p>
+<blockquote>
+<p><strong>En production / hedge fund</strong>
+Activez L7 seulement sur les API utiles et journalisez les refus, pas tous les en-têtes. Un flux L7 contient URL, hôtes et parfois jetons : journal sensible. Pour les sorties courtiers, documentez l'IP de sortie (egress gateway), la politique et la preuve Hubble.</p>
+</blockquote>
+<h2 id="54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th>WireGuard</th>
+<th>IPsec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mise en place</td>
+<td>Simple, clés gérées par Cilium, interface <code>cilium_wg0</code></td>
+<td>XFRM, clés externes possibles selon mode</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Bonne, chiffrement léger</td>
+<td>Bonne, offload matériel possible</td>
+</tr>
+<tr>
+<td>Conformité</td>
+<td>Valider avec les exigences cryptographiques/FIPS</td>
+<td>Souvent attendu en environnement régulé, à valider</td>
+</tr>
+<tr>
+<td>Dépannage</td>
+<td><code>cilium status</code>, état WireGuard</td>
+<td><code>ip xfrm state</code>, compteurs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les deux chiffrent pod-à-pod entre nœuds, pas à l'intérieur d'un nœud ni à la place de TLS applicatif ; testez MTU et latence. <strong>Cluster Mesh</strong> fédère plusieurs clusters via un k/v store (endpoints, identités, Services globaux). Usages : production/recherche, DR, proximité des données, migration. Pièges : version skew, latence, labels identiques entre environnements, dépendance au k/v store, politiques à écrire dans les deux sens. <strong>mTLS applicatif</strong> : identités de workload (SPIFFE) et mTLS selon édition/version ; vérifiez la disponibilité et ne confondez pas chiffrement de lien et authentification mutuelle.</p>
+<h2 id="55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</h2>
+<pre><code class="language-bash">cilium hubble port-forward &amp;
+hubble status
+hubble observe --namespace lab --last 20
+hubble observe --namespace lab --verdict DROPPED --last 50
+hubble observe --namespace lab --protocol DNS --last 30
+hubble observe --namespace lab --type l7 --last 30
+hubble observe --namespace lab -o json --last 5 | jq .
+</code></pre>
+<p><strong>Lecture pas à pas</strong> : <code>port-forward</code> expose le relay (4245 par défaut) ; sans relay, chaque agent n'expose que son nœud. <code>hubble status</code> vérifie relay et pairs : un flux vide peut venir d'une déconnexion. <code>--verdict DROPPED</code> est la preuve négative ; <code>--protocol DNS</code> et <code>--type l7</code> n'affichent du détail que si la visibilité est active. <code>--follow</code> sert au test en direct ; <code>-o json</code> s'exporte vers un SIEM. Normalisez les champs à l'ingestion, ils évoluent entre versions.</p>
+<p>Exportez métriques (flux, paquets TCP, DNS/HTTP, drops) et flux utiles : échantillonnez le volume, conservez plus longtemps drops et segments sensibles, restreignez l'accès aux métadonnées L7. Buffer fini : surveillez les pertes ; Hubble n'est pas une archive.</p>
+<h2 id="56-limites-et-pieges">5.6 Limites et pièges</h2>
+<ul>
+<li><strong>Lock-in CNI</strong> : changer de CNI en production est un projet ; documentez datapath, options et version cible.</li>
+<li><strong>Policy sans effet</strong> : label absent, mauvais namespace, clé <code>k8s:</code> mal écrite ou audit encore actif ; vérifiez avec <code>cilium endpoint get</code> et Hubble.</li>
+<li><strong>DNS et coût</strong> : proxy DNS et CoreDNS sont critiques ; L7 ajoute latence/mémoire, le chiffrement CPU et réduit le MTU ; mesurez p50/p99.</li>
+<li><strong>L7 partiel et mesh</strong> : TLS non terminé invisible, DNS ne bloque pas l'accès par IP ; testez coupure inter-cluster, version skew et rollback.</li>
+</ul>
+<blockquote>
+<p><strong>À savoir expliquer</strong>
+Pourquoi une politique qui sélectionne un endpoint en ingress refuse le reste ; pourquoi l'identité est préférable à l'IP ; comment DNS proxy et cache FQDN suivent les TTL ; pourquoi Hubble ne voit ni fichiers ni processus ; et pourquoi chiffrement de transport et mTLS applicatif sont distincts.</p>
+</blockquote>
+<h2 id="57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</h2>
+<p><strong>Objectif</strong> : Cilium et Hubble sur kind (2 nœuds), politiques L3/L4 puis L7/DNS, preuves positives/négatives Hubble, option WireGuard, nettoyage.</p>
+<p><strong>Prérequis</strong> : <code>kind</code>, <code>kubectl</code>, <code>helm</code>, CLI <code>cilium</code>, <code>jq</code>, Docker/Podman, 8 Go de RAM, images <code>nginx:alpine</code> et <code>nicolaka/netshoot</code>.</p>
+<h3 id="etape-1-cluster-sans-cni-par-defaut-et-installation">Étape 1 — Cluster sans CNI par défaut et installation</h3>
+<pre><code class="language-bash">cat &gt; /tmp/lab-cilium-kind.yaml &lt;&lt;'YAML'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: &quot;none&quot;
+  podSubnet: &quot;10.244.0.0/16&quot;
+nodes:
+  - role: control-plane
+  - role: worker
+YAML
+kind create cluster --name lab-cilium --config /tmp/lab-cilium-kind.yaml
+helm repo add cilium https://helm.cilium.io/ &amp;&amp; helm repo update
+helm install cilium cilium/cilium -n kube-system \
+  --set kubeProxyReplacement=true \
+  --set k8sServiceHost=lab-cilium-control-plane \
+  --set k8sServicePort=6443 \
+  --set ipam.mode=kubernetes \
+  --set hubble.enabled=true \
+  --set hubble.relay.enabled=true
+cilium status --wait
+</code></pre>
+<ul>
+<li><code>disableDefaultCNI</code> et <code>kubeProxyMode: none</code> évitent deux datapaths concurrents ; <code>k8sServiceHost</code> permet aux pods de joindre l'API sans kube-proxy (si le nom ne résout pas, utilisez l'IP du conteneur control-plane via <code>docker inspect</code>).</li>
+<li>Attendu : <code>Cilium: OK</code>, <code>Operator: OK</code>, <code>Hubble: OK</code>. En <code>CrashLoopBackOff</code>, lisez <code>kubectl -n kube-system logs ds/cilium -c cilium-agent --tail=100</code>.</li>
+</ul>
+<h3 id="etape-2-deployer-client-api-et-verifier-le-trafic-initial">Étape 2 — Déployer client, API et vérifier le trafic initial</h3>
+<pre><code class="language-bash">kubectl create namespace lab
+kubectl -n lab run api --image=nginx:alpine --labels app=api --port=80
+kubectl -n lab expose pod api --name=api --port=80 --target-port=80
+kubectl -n lab run client --image=nicolaka/netshoot --labels app=client -- sleep 3600
+kubectl -n lab wait --for=condition=Ready pod/api pod/client --timeout=120s
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'avant=%{http_code}\n' http://api/
+</code></pre>
+<ul>
+<li>Attendu : <code>avant=200</code>. Si <code>curl</code> échoue, vérifiez <code>cilium status</code>, les endpoints et l'IPAM avant d'accuser la politique.</li>
+</ul>
+<h3 id="etape-3-l3l4-autoriser-le-client-refuser-lintrus-et-le-prouver">Étape 3 — L3/L4 : autoriser le client, refuser l'intrus et le prouver</h3>
+<pre><code class="language-bash">kubectl -n lab apply -f - &lt;&lt;'YAML'
+apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-allow-client
+spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+YAML
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'client=%{http_code}\n' http://api/
+kubectl -n lab run intruder --image=nicolaka/netshoot --labels app=intruder -- sleep 3600
+kubectl -n lab wait --for=condition=Ready pod/intruder --timeout=120s
+kubectl -n lab exec intruder -- curl -s -m 5 http://api/ || echo &quot;intrus bloque (code=$?)&quot;
+cilium hubble port-forward &amp;
+hubble observe --namespace lab --verdict DROPPED --last 20
+</code></pre>
+<ul>
+<li>Attendu : <code>client=200</code> ; l'intrus échoue et un flux <code>DROPPED</code> <code>intruder -&gt; api</code> apparaît dans Hubble (preuve négative). La politique cible l'identité <code>app=api</code>, pas le nom du pod.</li>
+</ul>
+<h3 id="etape-4-l7-http-puis-dns">Étape 4 — L7 HTTP puis DNS</h3>
+<pre><code class="language-bash">kubectl -n lab apply -f - &lt;&lt;'YAML'
+apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-allow-get-root
+spec:
+  endpointSelector:
+    matchLabels:
+      app: api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: client
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: &quot;/&quot;
+YAML
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'GET_root=%{http_code}\n' http://api/
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'GET_admin=%{http_code}\n' http://api/admin
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'POST_root=%{http_code}\n' -X POST http://api/
+hubble observe --namespace lab --type l7 --last 20
+</code></pre>
+<ul>
+<li>Attendu : <code>GET_root=200</code>, <code>GET_admin=403</code>, <code>POST_root=403</code>. Un <code>404</code> sur <code>/admin</code> (réponse nginx) signifie que la règle L7 n'est pas active. Les politiques L3/L4 et L7 se cumulent.</li>
+</ul>
+<p>Ajoutez l'egress DNS filtré puis testez :</p>
+<pre><code class="language-bash">kubectl -n lab apply -f - &lt;&lt;'YAML'
+apiVersion: cilium.io/v1alpha2
+kind: CiliumNetworkPolicy
+metadata:
+  name: client-egress-dns
+spec:
+  endpointSelector:
+    matchLabels:
+      app: client
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            &quot;k8s:io.kubernetes.pod.namespace&quot;: kube-system
+            &quot;k8s-app&quot;: kube-dns
+      toPorts:
+        - ports:
+            - port: &quot;53&quot;
+              protocol: UDP
+          rules:
+            dns:
+              - matchPattern: &quot;*.lab.svc.cluster.local.&quot;
+    - toEndpoints:
+        - matchLabels:
+            app: api
+      toPorts:
+        - ports:
+            - port: &quot;80&quot;
+              protocol: TCP
+YAML
+kubectl -n lab exec client -- nslookup api.lab.svc.cluster.local
+kubectl -n lab exec client -- nslookup example.com || echo &quot;DNS externe refuse (code=$?)&quot;
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'apres_dns=%{http_code}\n' http://api/
+hubble observe --namespace lab --protocol DNS --last 20
+hubble observe --namespace lab --verdict DROPPED --last 30
+</code></pre>
+<ul>
+<li>Attendu : <code>api.lab.svc.cluster.local</code> résout ; <code>example.com</code> est refusé ; <code>apres_dns=200</code> car la seconde règle autorise l'egress vers <code>api</code>. Hubble montre la requête autorisée et le refus. Testez avec un nom jamais résolu avant la politique : un cache masquerait le refus.</li>
+</ul>
+<h3 id="etape-5-option-chiffrement-wireguard">Étape 5 — Option chiffrement WireGuard</h3>
+<pre><code class="language-bash">helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
+  --set encryption.enabled=true --set encryption.type=wireguard
+kubectl -n kube-system rollout status ds/cilium --timeout=180s
+cilium status | grep -i -E 'encryption|wireguard|ipsec'
+docker exec lab-cilium-worker ip -d link show cilium_wg0
+kubectl -n lab exec client -- curl -s -o /dev/null -w 'chiffre=%{http_code}\n' http://api/
+</code></pre>
+<ul>
+<li>Attendu : <code>Encryption: Wireguard</code>, interface <code>cilium_wg0</code> sur le worker, <code>chiffre=200</code>.</li>
+<li>Si WireGuard manque, l'option reste inactive ou l'agent échoue : lisez les logs. Alternative <code>encryption.type=ipsec</code> (<code>ip xfrm state</code>). Le chiffrement réduit le MTU et ajoute du CPU : testez les deux.</li>
+</ul>
+<h3 id="etape-6-nettoyage-et-criteres-de-reussite">Étape 6 — Nettoyage et critères de réussite</h3>
+<pre><code class="language-bash">kubectl delete namespace lab --ignore-not-found
+helm uninstall cilium -n kube-system
+kill %1 2&gt;/dev/null || true
+kind delete cluster --name lab-cilium
+rm -f /tmp/lab-cilium-kind.yaml
+</code></pre>
+<p>Critères : Cilium/Hubble prêts sur 2 nœuds ; client autorisé, intrus refusé avec preuve Hubble <code>DROPPED</code> ; L7 <code>GET /</code> 200, <code>GET /admin</code> et <code>POST /</code> 403 ; DNS interne autorisé, externe refusé avec preuve Hubble ; WireGuard actif et trafic fonctionnel ; cluster supprimé et port-forward arrêté.</p>
+<h2 id="58-quiz">5.8 Quiz</h2>
+<ol>
+<li>Pourquoi une politique Cilium qui sélectionne un endpoint en ingress refuse-t-elle le trafic non listé, alors que sans politique tout passe ?</li>
+<li>Un pod est recréé avec une nouvelle IP mais les mêmes labels. Que devient son identité et pourquoi est-ce utile ?</li>
+<li>Que voit et que ne voit pas Hubble, et pourquoi ne remplace-t-il pas Tetragon ou Falco ?</li>
+<li>Quelles conditions permettent à une règle L7 HTTP de lire méthode et chemin, et quel est le piège avec TLS ?</li>
+<li>Comparez WireGuard et IPsec dans Cilium, avec deux pièges de mise en production.</li>
+</ol>
+<details><summary>Réponses</summary>
+
+1. Dès qu'un endpoint est sélectionné dans une direction, Cilium y applique une allow-list : toute règle absente est refusée. Sans politique, l'endpoint n'est pas isolé. L'isolement vient du ciblage ; l'autre direction reste ouverte sauf règle d'egress.
+2. L'identité dérive des labels : mêmes labels = même identité, les politiques s'appliquent sans mise à jour de CIDR. Recréations et déplacements ne cassent pas les règles ; un changement de label ou de namespace peut créer une nouvelle identité.
+3. Hubble voit les flux du datapath Cilium : identités, IP, ports, protocole, verdicts, DNS et L7 si activé. Il ne voit ni fichiers, ni processus, ni appels système, ni trafic hors datapath. Falco/Tetragon couvrent la détection comportementale et l'enforcement de processus.
+4. Il faut dévier le trafic vers le proxy L7 et rendre le contenu lisible (HTTP clair ou TLS terminé). Sur TLS non terminé, le proxy ne voit pas la requête (au mieux le SNI) : une règle méthode/chemin est inopérante. Une règle L7 sur 443 ne contrôle pas l'URL sans terminaison ni mTLS.
+5. WireGuard : simple, géré par Cilium, interface dédiée. IPsec : XFRM, clés externes, offload, souvent attendu en conformité. Pièges : baisse du MTU ; FIPS/gestion des clés à valider ; diagnostic différent (`cilium status` vs `ip xfrm state`).
+
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-04.html"><small>Chapitre précédent</small>← Module 4 — Tetragon : traçage, politiques et enforcement</a><a class="next" href="module-06.html"><small>Chapitre suivant</small>Module 6 — Détection, investigation et réponse à incident →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

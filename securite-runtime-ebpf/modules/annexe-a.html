@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe A — Glossaire — Sécurité runtime &amp; observabilité eBPF en pratique, édition décembre 2026.">
+<title>Annexe A — Glossaire — Sécurité runtime &amp; observabilité eBPF en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Sécurité runtime &amp; observabilité eBPF <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Sécurité runtime &amp;amp; observabilité eBPF en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#objectifs-pedagogiques">Objectifs pédagogiques</a></li>
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#avertissement-lab-noyau-privileges-et-donnees">Avertissement lab : noyau, privilèges et données</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#comment-lire-ce-cours">Comment lire ce cours</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-pourquoi-ebpf-pour-la-securite-et-lobservabilite">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="module-01.html#12-architecture-noyau-espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="module-01.html#13-hooks-ou-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="module-01.html#14-maps-et-communication-noyau-utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="module-01.html#15-btf-et-co-re-portabilite-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="module-01.html#16-verifier-privileges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="module-01.html#17-tp-1-btf-bpftool-bpftrace-mesure-de-cout-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="module-02.html#22-outils-bpftrace-bcc-et-au-dela">2.2 Outils : bpftrace, BCC et au-delà</a></li>
+<li><a href="module-02.html#23-hubble-et-cilium-la-visibilite-reseau-par-le-datapath">2.3 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="module-02.html#24-cout-choix-des-hooks-et-budget-de-performance">2.4 Coût, choix des hooks et budget de performance</a></li>
+<li><a href="module-02.html#25-correlation-relier-noyau-conteneur-et-application">2.5 Corrélation : relier noyau, conteneur et application</a></li>
+<li><a href="module-02.html#26-tp-2-observabilite-latence-appels-systeme-et-flux-reseau">2.6 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="module-02.html#27-quiz">2.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-architecture-de-falco">3.1 Architecture de Falco</a></li>
+<li><a href="module-03.html#32-regles-macros-listes-priorites-et-exceptions">3.2 Règles, macros, listes, priorités et exceptions</a></li>
+<li><a href="module-03.html#33-tuning-faux-positifs-et-integration-des-alertes">3.3 Tuning, faux positifs et intégration des alertes</a></li>
+<li><a href="module-03.html#34-tp-3-falco-sur-kind-shell-dans-un-conteneur-regle-et-exception">3.4 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="module-03.html#35-quiz">3.5 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-architecture-de-tetragon">4.1 Architecture de Tetragon</a></li>
+<li><a href="module-04.html#42-ecrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="module-04.html#43-actions-observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="module-04.html#44-kubernetes-awareness-limites-et-cout">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="module-04.html#45-tp-4-politiques-exec-fichier-reseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — Politiques exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="module-04.html#46-quiz">4.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="module-05.html#52-identites-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="module-05.html#53-l7-dns-et-sorties-maitrisees">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="module-05.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="module-05.html#55-hubble-voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="module-05.html#56-limites-et-pieges">5.6 Limites et pièges</a></li>
+<li><a href="module-05.html#57-tp-5-cilium-sur-kind-l3l4-l7dns-refus-prouve-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-mitre-attck-pour-conteneurs">6.1 MITRE ATT&amp;amp;CK pour conteneurs</a></li>
+<li><a href="module-06.html#62-scenarios-et-compositions-de-detection">6.2 Scénarios et compositions de détection</a></li>
+<li><a href="module-06.html#63-correlation-multi-sources">6.3 Corrélation multi-sources</a></li>
+<li><a href="module-06.html#64-preuves-faux-positifs-et-pieges">6.4 Preuves, faux positifs et pièges</a></li>
+<li><a href="module-06.html#65-confinement-kill-switch-chronologie-et-runbooks">6.5 Confinement, kill switch, chronologie et runbooks</a></li>
+<li><a href="module-06.html#66-tp-6-chaine-dattaque-simulee-detection-croisee-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="module-06.html#67-quiz">6.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-ou-part-le-cout-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="module-07.html#72-ring-buffer-pertes-devenements-et-dimensionnement">7.2 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="module-07.html#73-cpu-par-cur-pinning-et-isolation">7.3 CPU par cœur, pinning et isolation</a></li>
+<li><a href="module-07.html#74-tuning-des-hooks-des-filtres-et-des-regles">7.4 Tuning des hooks, des filtres et des règles</a></li>
+<li><a href="module-07.html#75-deploiement-progressif-slo-et-cout">7.5 Déploiement progressif, SLO et coût</a></li>
+<li><a href="module-07.html#76-quiz">7.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-architecture-multi-tenant-cilium-tetragon-falco-hubble-siem-et-opentelemetry">8.1 Architecture multi-tenant : Cilium, Tetragon, Falco, Hubble, SIEM et OpenTelemetry</a></li>
+<li><a href="module-08.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="module-08.html#83-pipeline-de-collecte-normalisation-et-correlation-dalertes">8.3 Pipeline de collecte, normalisation et corrélation d&#x27;alertes</a></li>
+<li><a href="module-08.html#84-retention-couts-et-conformite">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="module-08.html#85-slo-metriques-et-exploitation">8.5 SLO, métriques et exploitation</a></li>
+<li><a href="module-08.html#86-ha-dr-et-montee-de-version">8.6 HA, DR et montée de version</a></li>
+<li><a href="module-08.html#87-menaces-angles-morts-et-limites">8.7 Menaces, angles morts et limites</a></li>
+<li><a href="module-08.html#88-preuves-daudit-pour-un-hedge-fund">8.8 Preuves d&#x27;audit pour un hedge fund</a></li>
+<li><a href="module-08.html#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="module-08.html#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final — Plateforme de détection et réponse</a></li>
+<li><a href="module-08.html#811-quiz">8.11 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Sécurité runtime &amp;amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="examen.html#partie-1-questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="examen.html#partie-2-exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="examen.html#partie-3-cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
+<li><a href="#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
+<li><a href="#a3-falco">A.3 Falco</a></li>
+<li><a href="#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
+<li><a href="#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
+<li><a href="#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
+<li><a href="#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
+<li><a href="#a8-index-alphabetique">A.8 Index alphabétique</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-checklist-de-prerequis-ebpf">B.1 Checklist de prérequis eBPF</a></li>
+<li><a href="annexe-b.html#b2-checklist-de-deploiement-falco">B.2 Checklist de déploiement Falco</a></li>
+<li><a href="annexe-b.html#b3-checklist-de-deploiement-tetragon">B.3 Checklist de déploiement Tetragon</a></li>
+<li><a href="annexe-b.html#b4-checklist-de-deploiement-cilium-et-hubble">B.4 Checklist de déploiement Cilium et Hubble</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-durcissement-des-sondes">B.5 Checklist de durcissement des sondes</a></li>
+<li><a href="annexe-b.html#b6-checklist-de-detection-et-de-reponse">B.6 Checklist de détection et de réponse</a></li>
+<li><a href="annexe-b.html#b7-checklist-de-preuves-daudit">B.7 Checklist de preuves d&#x27;audit</a></li>
+<li><a href="annexe-b.html#b8-modeles-yaml">B.8 Modèles YAML</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-ebpf-noyau-linux-et-outils-bas-niveau">C.1 eBPF, noyau Linux et outils bas niveau</a></li>
+<li><a href="annexe-c.html#c2-cilium-tetragon-et-hubble">C.2 Cilium, Tetragon et Hubble</a></li>
+<li><a href="annexe-c.html#c3-falco-et-reponse">C.3 Falco et réponse</a></li>
+<li><a href="annexe-c.html#c4-kubernetes-conteneurs-et-securite-de-la-plateforme">C.4 Kubernetes, conteneurs et sécurité de la plateforme</a></li>
+<li><a href="annexe-c.html#c5-menaces-conformite-et-referentiels">C.5 Menaces, conformité et référentiels</a></li>
+<li><a href="annexe-c.html#c6-sources-complementaires-utiles">C.6 Sources complémentaires utiles</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-diagnostic-du-noyau-btf-et-des-capacites">D.1 Diagnostic du noyau, BTF et des capacités</a></li>
+<li><a href="annexe-d.html#d2-bpftool">D.2 bpftool</a></li>
+<li><a href="annexe-d.html#d3-bpftrace">D.3 bpftrace</a></li>
+<li><a href="annexe-d.html#d4-kubectl">D.4 kubectl</a></li>
+<li><a href="annexe-d.html#d5-resolution-pid-cgroup-conteneur-pod">D.5 Résolution PID / cgroup / conteneur / pod</a></li>
+<li><a href="annexe-d.html#d6-cilium-et-hubble">D.6 Cilium et Hubble</a></li>
+<li><a href="annexe-d.html#d7-falco">D.7 Falco</a></li>
+<li><a href="annexe-d.html#d8-tetragon">D.8 Tetragon</a></li>
+<li><a href="annexe-d.html#d9-collecte-de-preuves">D.9 Collecte de preuves</a></li>
+<li><a href="annexe-d.html#d10-verification-des-evenements">D.10 Vérification des événements</a></li>
+<li><a href="annexe-d.html#d11-depannage-ebpf-btf-et-agents">D.11 Dépannage eBPF, BTF et agents</a></li>
+<li><a href="annexe-d.html#d12-nettoyage-et-verification-de-sortie">D.12 Nettoyage et vérification de sortie</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-conventions-de-correction-et-bareme">E.1 Conventions de correction et barème</a></li>
+<li><a href="annexe-e.html#e2-corrige-du-tp-1-btf-bpftool-bpftrace-cout-et-nettoyage">E.2 Corrigé du TP 1 — BTF, bpftool, bpftrace, coût et nettoyage</a></li>
+<li><a href="annexe-e.html#e3-corrige-du-tp-2-observabilite-appels-systeme-cgroup-et-reseau">E.3 Corrigé du TP 2 — Observabilité, appels système, cgroup et réseau</a></li>
+<li><a href="annexe-e.html#e4-corrige-du-tp-3-falco-regle-exception-et-non-blocage">E.4 Corrigé du TP 3 — Falco, règle, exception et non-blocage</a></li>
+<li><a href="annexe-e.html#e5-corrige-du-tp-4-tetragon-observation-et-enforcement">E.5 Corrigé du TP 4 — Tetragon : observation et enforcement</a></li>
+<li><a href="annexe-e.html#e6-corrige-du-tp-5-cilium-hubble-l3l4-l7dns-et-wireguard">E.6 Corrigé du TP 5 — Cilium, Hubble, L3/L4, L7/DNS et WireGuard</a></li>
+<li><a href="annexe-e.html#e7-corrige-du-tp-6-chaine-dattaque-detection-croisee-confinement-et-rapport">E.7 Corrigé du TP 6 — Chaîne d&#x27;attaque, détection croisée, confinement et rapport</a></li>
+<li><a href="annexe-e.html#e8-examen-partie-1-corrige-des-questions-courtes">E.8 Examen — Partie 1 : corrigé des questions courtes</a></li>
+<li><a href="annexe-e.html#e9-examen-partie-2-corriges-des-exercices-pratiques">E.9 Examen — Partie 2 : corrigés des exercices pratiques</a></li>
+<li><a href="annexe-e.html#e10-examen-partie-3-corrige-du-cas-dincident-20-points">E.10 Examen — Partie 3 : corrigé du cas d&#x27;incident (20 points)</a></li>
+<li><a href="annexe-e.html#e11-bareme-synthetique-et-pieges-de-notation">E.11 Barème synthétique et pièges de notation</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe A — Glossaire</span></p>
+<h1 id="annexe-a-glossaire">Annexe A — Glossaire</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</a></li>
+<li><a href="#a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d&#x27;observation</a></li>
+<li><a href="#a3-falco">A.3 Falco</a></li>
+<li><a href="#a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</a></li>
+<li><a href="#a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</a></li>
+<li><a href="#a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</a></li>
+<li><a href="#a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</a></li>
+<li><a href="#a8-index-alphabetique">A.8 Index alphabétique</a></li></ul></details>
+<p>Ce glossaire reprend les termes employés dans les modules 00 à 09 et les complète par les notions nécessaires à la lecture des TP, de l'examen et des annexes. Les définitions décrivent le comportement attendu dans le cadre du cours ; les noms d'options, de champs et de hooks évoluent selon les versions du noyau, des distributions et des outils : vérifiez toujours la documentation de la version installée.</p>
+<blockquote>
+<p><strong>Mode d'emploi</strong>
+Chaque ligne oppose une définition précise à un <strong>piège ou une confusion fréquente</strong>. En revue de risque comme en entretien, savoir nommer le piège vaut souvent plus que réciter la définition. Les termes sont regroupés par thème, puis un index alphabétique renvoie aux notions clés.</p>
+</blockquote>
+<h2 id="a1-fondations-ebpf-et-noyau">A.1 Fondations eBPF et noyau</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>eBPF</strong></td>
+<td>Modèle d'exécution de programmes 64 bits chargés dans le noyau Linux, vérifiés avant exécution, éventuellement JIT-compilés et attachés à un hook. Un programme lit le contexte, appelle des helpers autorisés, manipule des maps et peut, selon le type, modifier un paquet ou une décision.</td>
+<td>Ce n'est ni un langage source unique ni un module noyau classique : le code doit respecter les contraintes du verifier et les helpers du type de programme. « eBPF est gratuit » est faux : le coût dépend du hook et de la fréquence.</td>
+</tr>
+<tr>
+<td><strong>Mode noyau / mode utilisateur</strong></td>
+<td>Le programme eBPF s'exécute dans le noyau, au point du hook ; l'agent en espace utilisateur charge, attache, configure, consomme les événements et décide de l'export.</td>
+<td>Un agent arrêté ne signifie pas qu'un programme épinglé a disparu ; inversement, un programme non épinglé est détaché quand plus aucun descripteur ne le référence.</td>
+</tr>
+<tr>
+<td><strong>Helper BPF</strong></td>
+<td>Fonction noyau exposée aux programmes eBPF (lecture de contexte, map, temps, aléa, envoi dans un ring buffer, etc.), autorisée selon le type de programme et la version du noyau.</td>
+<td>Tous les helpers ne sont pas disponibles partout : un helper valide sur un kprobe peut être refusé sur un autre type de programme.</td>
+</tr>
+<tr>
+<td><strong>Verifier</strong></td>
+<td>Analyse statique du noyau au chargement qui prouve la sûreté mémoire, les bornes de boucles, la validité des pointeurs, les accès aux maps et la conformité aux helpers. Il rejette le programme en cas de doute.</td>
+<td>Il garantit la sûreté d'exécution du programme, pas la justesse de la règle de détection, ni l'absence de faux positifs, ni un coût acceptable. Un rejet du verifier n'est pas un bug de sécurité mais un refus de chargement.</td>
+</tr>
+<tr>
+<td><strong>JIT</strong></td>
+<td><em>Just-In-Time</em> : traduction du bytecode eBPF en code machine natif exécuté dans le noyau.</td>
+<td>Le JIT réduit le coût d'exécution du programme, mais n'annule ni le coût du hook, ni celui du transport vers l'utilisateur, ni la contention sur les maps.</td>
+</tr>
+<tr>
+<td><strong>BTF</strong></td>
+<td><em>BPF Type Format</em> : format compact décrivant les types du noyau, exposé sous <code>/sys/kernel/btf/vmlinux</code> quand le noyau est compilé avec <code>CONFIG_DEBUG_INFO_BTF</code>. Il sert à CO-RE, à <code>bpftool btf</code> et à certains probes modernes.</td>
+<td>BTF n'est pas un jeu complet de symboles ni du DWARF ; son absence bloque CO-RE, <code>fentry</code>/<code>fexit</code> et la sonde <code>modern_ebpf</code> de Falco. Un BTF présent ne garantit pas la présence d'un hook donné.</td>
+</tr>
+<tr>
+<td><strong>CO-RE</strong></td>
+<td><em>Compile Once, Run Everywhere</em> : compilation avec des relocations d'accès aux types ; libbpf résout les offsets réels au chargement à partir du BTF de la machine cible.</td>
+<td>CO-RE adapte les offsets de structures, pas l'existence d'un symbole, la signature d'une fonction, les helpers disponibles ou la sémantique d'un hook. Un kprobe sur une fonction supprimée ou inlinée échoue même avec CO-RE.</td>
+</tr>
+<tr>
+<td><strong>vmlinux.h</strong></td>
+<td>En-tête C généré depuis le BTF (<code>bpftool btf dump file /sys/kernel/btf/vmlinux format c</code>) décrivant les types du noyau pour compiler un programme CO-RE.</td>
+<td>Ne le versionnez pas comme un en-tête portable universel : régénérez-le pour le noyau de build et testez le chargement sur chaque noyau cible.</td>
+</tr>
+<tr>
+<td><strong>libbpf</strong></td>
+<td>Bibliothèque C de référence pour charger, relocaliser, attacher et manipuler les objets eBPF et leurs maps.</td>
+<td>Ce n'est pas un framework de règles : c'est une brique de chargement et d'API. Les erreurs de chargement CO-RE ou de verifier remontent souvent par ses journaux.</td>
+</tr>
+<tr>
+<td><strong>bpftool</strong></td>
+<td>Outil de diagnostic et d'administration en ligne de commande : programmes, maps, liens, BTF, features, cgroup, réseau.</td>
+<td>Ses commandes de suppression sont dangereuses : <code>bpftool prog list</code> peut afficher les programmes de Cilium, Falco, Tetragon ou du réseau de l'hôte. Ne supprimez que ce que vous avez chargé.</td>
+</tr>
+<tr>
+<td><strong>Map</strong></td>
+<td>Structure de données partagée entre le noyau et l'utilisateur, ou entre programmes : <code>ARRAY</code>, <code>HASH</code>, <code>PERCPU_*</code>, <code>LRU_HASH</code>, <code>RINGBUF</code>, <code>PERF_EVENT_ARRAY</code>, <code>PROG_ARRAY</code>, maps de maps, etc.</td>
+<td>Une map n'est pas une base de données persistante : sa durée de vie suit ses références ou son épingle dans <code>bpffs</code> (<code>/sys/fs/bpf</code>). Une map non bornée ou à clés uniques croît et consomme la mémoire noyau.</td>
+</tr>
+<tr>
+<td><strong>Map per-CPU</strong></td>
+<td>Map dont chaque CPU possède sa propre copie logique (<code>PERCPU_ARRAY</code>, <code>PERCPU_HASH</code>), ce qui réduit la contention en écriture.</td>
+<td>L'agent doit agréger les valeurs de tous les CPU ; une lecture d'une seule entrée par CPU ne donne pas le total.</td>
+</tr>
+<tr>
+<td><strong>Map LRU</strong></td>
+<td>Map à éviction du moins récemment utilisé (<code>LRU_HASH</code>), utile pour suivre des flux ou des sockets.</td>
+<td>L'éviction est silencieuse : une entrée ancienne peut disparaître avant sa fin ; ne l'utilisez pas comme journal d'audit.</td>
+</tr>
+<tr>
+<td><strong>Map ring buffer</strong></td>
+<td>Map <code>BPF_MAP_TYPE_RINGBUF</code> (noyau 5.8+) : file circulaire partagée multi-producteurs, consommée en espace utilisateur par <code>mmap</code>.</td>
+<td>Sa taille doit être une puissance de 2 ; elle n'est pas infinie. Si le producteur va plus vite que le consommateur, des événements sont perdus sans rejeu.</td>
+</tr>
+<tr>
+<td><strong>Perf buffer</strong></td>
+<td><code>BPF_MAP_TYPE_PERF_EVENT_ARRAY</code> : ancien mécanisme de transport d'événements par buffer et par CPU, consommé via perf events.</td>
+<td>Contrairement au ring buffer partagé, il implique des copies et réveils par CPU ; il reste présent dans des outils historiques et des versions anciennes.</td>
+</tr>
+<tr>
+<td><strong>Événement perdu (drops)</strong></td>
+<td>Écart entre événements produits dans le noyau et événements reçus par l'agent, quand le buffer est plein, l'agent trop lent ou le CPU saturé.</td>
+<td>Une alerte absente ne prouve pas une activité absente : vérifiez les compteurs de pertes et la santé de l'agent avant de conclure.</td>
+</tr>
+<tr>
+<td><strong>Pile BPF</strong></td>
+<td>Espace de pile limité (512 octets par programme) pour les variables locales d'un programme eBPF.</td>
+<td>Les grosses structures doivent résider dans des maps ou être lues champ par champ ; dépasser la pile fait rejeter le programme.</td>
+</tr>
+<tr>
+<td><strong>Boucle bornée</strong></td>
+<td>Boucle dont le verifier peut prouver la borne supérieure ; autorisée depuis Linux 5.3.</td>
+<td>Une borne dépendant d'une donnée utilisateur ou non vérifiable fait échouer le chargement ; avant 5.3, il fallait dérouler la boucle.</td>
+</tr>
+<tr>
+<td><strong>Tail call</strong></td>
+<td>Chaînage de programmes eBPF via une <code>PROG_ARRAY</code> pour dépasser la taille d'un programme.</td>
+<td>Profondeur limitée et coût de chaînage ; un tail call ne simplifie pas la logique de filtrage et peut compliquer le débogage.</td>
+</tr>
+<tr>
+<td><strong>BPF token</strong></td>
+<td>Mécanisme (noyau 6.9+) permettant à un démon de déléguer un droit de chargement eBPF contrôlé à un conteneur, avec un périmètre de programmes et de maps.</td>
+<td>Ce n'est pas une suppression des privilèges : le démon délégant reste une composante critique et le token doit être restreint et audité.</td>
+</tr>
+<tr>
+<td><strong><code>unprivileged_bpf_disabled</code></strong></td>
+<td>Sysctl <code>/proc/sys/kernel/unprivileged_bpf_disabled</code> : <code>0</code> autorise eBPF non privilégié, <code>1</code> l'interdit, <code>2</code> l'interdit définitivement jusqu'au redémarrage.</td>
+<td>Sur un hôte durci, <code>2</code> est attendu. Un <code>0</code> augmente la surface d'attaque de bugs du verifier et du noyau ; ce n'est pas un simple réglage de performance.</td>
+</tr>
+<tr>
+<td><strong>Capacités (<code>CAP_*</code>)</strong></td>
+<td>Unités de privilège noyau : <code>CAP_BPF</code> pour le chargement et les maps (noyau 5.8+), <code>CAP_PERFMON</code> pour de nombreuses sondes et événements, <code>CAP_NET_ADMIN</code> pour XDP/tc et certaines opérations réseau, <code>CAP_SYS_ADMIN</code> pour l'ancien régime et de nombreux cas résiduels.</td>
+<td>Ces capacités ne sont pas interchangeables selon la version du noyau ; un conteneur avec <code>CAP_SYS_ADMIN</code> ou <code>CAP_BPF</code>+<code>CAP_NET_ADMIN</code> est un composant de confiance de l'hôte.</td>
+</tr>
+<tr>
+<td><strong>Cgroup v2</strong></td>
+<td>Hiérarchie unique de contrôle de processus (CPU, mémoire, I/O, etc.) utilisée par les hooks eBPF cgroup et par Kubernetes pour rattacher les conteneurs.</td>
+<td>Un kprobe classique voit tout l'hôte : le rattachement cgroup ne filtre que si le programme ou le hook l'implémente explicitement.</td>
+</tr>
+<tr>
+<td><strong>Cgroup ID</strong></td>
+<td>Identifiant du cgroup v2 (numéro d'inode) retourné par <code>bpf_get_current_cgroup_id()</code>.</td>
+<td>Il n'est pas lisible directement comme un nom de pod ; il faut le résoudre via <code>/proc/&lt;pid&gt;/cgroup</code>, le runtime ou Kubernetes, et un cgroup recréé change d'identifiant.</td>
+</tr>
+<tr>
+<td><strong>PID / TID / TGID</strong></td>
+<td>PID : identifiant du processus (thread group) dans le namespace courant ; TID : identifiant de thread ; TGID : groupe de threads. <code>bpf_get_current_pid_tgid()</code> renvoie les deux.</td>
+<td>Le PID dans un namespace de conteneur n'est pas le PID hôte ; un PID peut être réutilisé après la mort du processus. Utilisez aussi l'heure de démarrage ou un <code>exec_id</code>.</td>
+</tr>
+<tr>
+<td><strong>Comm</strong></td>
+<td>Nom court du processus (15 caractères) stocké dans la tâche noyau.</td>
+<td>Tronqué à 15 caractères, modifiable par l'utilisateur et pas nécessairement le binaire exécuté ; au moment de <code>sys_enter_execve</code>, <code>comm</code> est encore souvent celui du shell parent.</td>
+</tr>
+<tr>
+<td><strong>LSM</strong></td>
+<td><em>Linux Security Module</em> : framework de hooks de contrôle d'accès du noyau (<code>file_open</code>, <code>bprm_check_security</code>, etc.), utilisable en eBPF si <code>CONFIG_BPF_LSM</code> et <code>lsm=...,bpf</code> sont actifs.</td>
+<td>Tous les hooks LSM ne sont pas disponibles en eBPF ni tous en <code>fmod_ret</code> pour refuser une opération ; la sémantique de retour diffère d'un kprobe.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a2-hooks-sondes-et-outils-dobservation">A.2 Hooks, sondes et outils d'observation</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hook</strong></td>
+<td>Point d'insertion du noyau (ou d'un binaire utilisateur pour uprobe) où le programme eBPF s'exécute : tracepoint, kprobe, uprobe, fentry/fexit, LSM, cgroup, XDP, tc, perf event, etc.</td>
+<td>Le choix du hook est la première décision de coût et de stabilité : un tracepoint stable n'a pas la même précision qu'un kprobe, et un hook chaud s'exécute à chaque occurrence même si le filtre rejette.</td>
+</tr>
+<tr>
+<td><strong>Tracepoint</strong></td>
+<td>Point de trace déclaré par le noyau, avec un format stable exposé dans tracefs (par exemple <code>sched:sched_process_exec</code>, <code>syscalls:sys_enter_openat</code>, <code>sock:inet_sock_set_state</code>).</td>
+<td>Plus stable qu'un kprobe mais moins riche : seuls les champs du tracepoint sont exposés ; le nom du tracepoint et ses champs peuvent évoluer entre versions.</td>
+</tr>
+<tr>
+<td><strong>Raw tracepoint</strong></td>
+<td>Type de programme <code>BPF_PROG_TYPE_RAW_TRACEPOINT</code> donnant accès aux arguments bruts d'un tracepoint noyau.</td>
+<td>Le format des arguments est lié au noyau et moins lisible qu'un tracepoint classique.</td>
+</tr>
+<tr>
+<td><strong>Kprobe / kretprobe</strong></td>
+<td>Sonde dynamique sur l'entrée (<code>kprobe</code>) ou le retour (<code>kretprobe</code>) d'une fonction noyau identifiée par son symbole (<code>tcp_connect</code>, <code>security_file_permission</code>, etc.).</td>
+<td>Symbole privé, potentiellement inliné, renommé ou absent selon l'architecture et la version ; coût plus élevé qu'un tracepoint ; <code>kallsyms</code> peut être restreint.</td>
+</tr>
+<tr>
+<td><strong>Fentry / fexit</strong></td>
+<td>Programme <code>BPF_PROG_TYPE_TRACING</code> attaché à l'entrée ou à la sortie d'une fonction noyau via BTF (noyau 5.5+), alternative moderne aux kprobes.</td>
+<td>Nécessite BTF et les options noyau adaptées ; ne remplace pas un hook sur une fonction absente ou sur une sémantique qui n'existe pas dans le BTF.</td>
+</tr>
+<tr>
+<td><strong>Uprobe / uretprobe</strong></td>
+<td>Sonde sur l'entrée ou le retour d'une fonction d'espace utilisateur, dans un binaire ou une bibliothèque partagée.</td>
+<td>Il faut le bon binaire, le bon symbole ou offset ; les symboles supprimés, les binaires statiques et les runtimes JIT (JVM, Node, V8) compliquent le ciblage.</td>
+</tr>
+<tr>
+<td><strong>XDP</strong></td>
+<td><em>eXpress Data Path</em> : programme eBPF exécuté très tôt sur le paquet, avant l'allocation du <code>skb</code> complet, pour filtrage, délestage ou redirection.</td>
+<td>Mode natif rapide mais dépendant du pilote ; le mode générique est plus lent. Peu adapté à l'audit applicatif, car il ne voit pas les processus ni les fichiers.</td>
+</tr>
+<tr>
+<td><strong>TC / TCX</strong></td>
+<td><em>Traffic Control</em> : attachement eBPF sur ingress/egress d'une interface, pour politique réseau, comptage ou mirroring.</td>
+<td>Nécessite <code>CAP_NET_ADMIN</code> ; périmètre par interface et par direction ; ne remplace pas une politique L7.</td>
+</tr>
+<tr>
+<td><strong>Cgroup (hooks)</strong></td>
+<td>Types de programmes <code>CGROUP_*</code> attachés à un cgroup v2 pour filtrer ou observer sockets, connexions, créations de sockets, etc., avec une portée par hiérarchie.</td>
+<td>La portée cgroup ne s'applique qu'aux hooks compatibles ; un kprobe classique au même endroit voit tout l'hôte.</td>
+</tr>
+<tr>
+<td><strong>Perf event</strong></td>
+<td>Type de programme <code>BPF_PROG_TYPE_PERF_EVENT</code> déclenché par un événement perf (échantillonnage CPU, compteur, etc.).</td>
+<td>La fréquence d'échantillonnage et le biais d'échantillonnage déterminent ce que l'on voit ; ce n'est pas un traçage exhaustif de tous les événements.</td>
+</tr>
+<tr>
+<td><strong>Traçage vs détection</strong></td>
+<td>Le traçage collecte des événements ou des mesures ; la détection applique une règle ou un sélecteur pour qualifier un comportement et décider d'alerter.</td>
+<td>Un événement brut n'est pas une alerte ; une règle Falco n'est pas un blocage ; une politique Tetragon <code>Post</code> n'est pas un enforcement.</td>
+</tr>
+<tr>
+<td><strong><code>bpftrace</code></strong></td>
+<td>Langage de scripts à sondes eBPF pour l'exploration, les compteurs et les histogrammes, avec syntaxe <code>probe /filtre/ { action }</code>, variables intégrées (<code>pid</code>, <code>comm</code>, <code>args</code>) et maps <code>@</code>.</td>
+<td>Syntaxe et helpers dépendent de la version ; son coût de démarrage n'est pas le coût en régime établi ; un <code>printf</code> par événement mesure surtout le transport et le terminal.</td>
+</tr>
+<tr>
+<td><strong>BCC</strong></td>
+<td><em>BPF Compiler Collection</em> : bibliothèque et collection d'outils prêts à l'emploi (<code>execsnoop</code>, <code>opensnoop</code>, <code>runqlat</code>, <code>tcpconnect</code>, <code>tcplife</code>, etc.), souvent sous <code>/usr/share/bcc/tools</code>.</td>
+<td>Les outils et chemins d'installation varient selon la distribution ; certains outils ne voient pas le loopback ou nécessitent des symboles ; un outil BCC non filtré peut être très bruyant.</td>
+</tr>
+<tr>
+<td><strong>Cardinalité</strong></td>
+<td>Nombre de combinaisons distinctes de labels d'une métrique ou de clés d'agrégation.</td>
+<td>Mettre <code>pid</code>, <code>fd.name</code> ou une adresse IP en label Prometheus fait exploser le stockage et les requêtes ; agrégez par service, conteneur, code retour ou chemin normalisé.</td>
+</tr>
+<tr>
+<td><strong>Sampling</strong></td>
+<td>Ne traiter qu'un échantillon des événements ou des appels pour réduire le coût.</td>
+<td>Acceptable pour des événements fréquents et non critiques ; dangereux pour un événement rare de sécurité (exécution d'un binaire interdit, lecture de jeton) où l'échantillon peut rater l'unique occurrence.</td>
+</tr>
+<tr>
+<td><strong>Histogramme / percentiles</strong></td>
+<td>Agrégation par tranches ou calcul de p50/p99/p99.9 pour représenter une distribution de latence.</td>
+<td>Une moyenne masque la queue ; un p99 dégradé peut être invisible sur un tableau de bord moyenne alors qu'il touche les ordres.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a3-falco">A.3 Falco</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Falco</strong></td>
+<td>Moteur de détection comportementale runtime : sonde noyau pour les événements, enrichissement processus/conteneur/Kubernetes, évaluation de règles YAML et émission d'alertes.</td>
+<td>Falco <strong>détecte et alerte</strong> ; il ne bloque pas l'action par défaut. Le blocage exige un autre mécanisme (Talon, Tetragon, LSM, politique réseau, admission).</td>
+</tr>
+<tr>
+<td><strong>Driver / probe Falco</strong></td>
+<td>Composant qui collecte les événements noyau : <code>modern_ebpf</code> (sonde eBPF CO-RE intégrée au binaire), <code>kmod</code> (module noyau) ou <code>auto</code>.</td>
+<td>Le driver n'est pas la règle : un mauvais driver donne des événements manquants ou un pod qui ne démarre pas, pas un faux positif de règle.</td>
+</tr>
+<tr>
+<td><strong><code>modern_ebpf</code></strong></td>
+<td>Sonde eBPF moderne compilée CO-RE et embarquée dans Falco, attachée aux tracepoints syscall et utilisant un ring buffer ; nécessite BTF et un noyau récent (généralement ≥ 5.8).</td>
+<td>Ce n'est pas l'ancienne sonde eBPF compilée sur l'hôte avec les en-têtes du noyau, retirée des versions récentes ; vérifiez la compatibilité de version avec votre noyau.</td>
+</tr>
+<tr>
+<td><strong><code>kmod</code></strong></td>
+<td>Driver module noyau de Falco, plus compatible avec d'anciens noyaux mais nécessitant en-têtes et compilation/installation du module.</td>
+<td>Il reste un repli de compatibilité ; ne l'imposez pas sur un noyau récent avec BTF sans raison documentée.</td>
+</tr>
+<tr>
+<td><strong>Règle Falco</strong></td>
+<td>Objet YAML avec <code>rule</code>, <code>condition</code>, <code>output</code>, <code>priority</code>, <code>desc</code>, et éventuellement <code>tags</code>, <code>exceptions</code>, <code>enabled</code>.</td>
+<td>Le nom doit être unique ; désactiver une règle ou élargir une exception crée un angle mort. Une condition syntaxiquement valide peut être fonctionnellement trop large.</td>
+</tr>
+<tr>
+<td><strong>Macro</strong></td>
+<td>Condition nommée réutilisable (<code>spawned_process</code>, <code>container</code>, <code>open_read</code>, etc.), définie dans le ruleset ou localement.</td>
+<td>Les macros par défaut n'existent que si le ruleset par défaut est chargé ; une macro maison mal testée peut exclure des événements inattendus.</td>
+</tr>
+<tr>
+<td><strong>Liste</strong></td>
+<td>Ensemble nommé de valeurs (<code>items</code>) utilisable dans une condition, par exemple des binaires ou des chemins.</td>
+<td>Les listes sont évaluées au chargement ; une liste trop large (<code>proc.name in (allowed_bins)</code>) affaiblit la détection.</td>
+</tr>
+<tr>
+<td><strong>Priorité Falco</strong></td>
+<td>Niveau de sévérité : <code>emergency</code>, <code>alert</code>, <code>critical</code>, <code>error</code>, <code>warning</code>, <code>notice</code>, <code>informational</code>, <code>debug</code>.</td>
+<td>Ce n'est pas un ordre d'exécution ; via <code>falco.priority</code>, c'est un seuil de chargement des règles. Baisser le seuil pour réduire le bruit peut supprimer des règles utiles.</td>
+</tr>
+<tr>
+<td><strong>Exception Falco</strong></td>
+<td>Bloc structuré (<code>name</code>, <code>fields</code>, <code>comps</code>, <code>values</code>) ajoutant implicitement <code>and not (...)</code> à la condition d'une règle.</td>
+<td>Une exception est un trou de détection documenté. Sans nom explicite, champs stables, valeurs étroites, propriétaire, date de revue et test voisin, elle devient une dette de sécurité invisible.</td>
+</tr>
+<tr>
+<td><strong><code>falco.priority</code></strong></td>
+<td>Réglage de <code>falco.yaml</code> fixant le niveau minimum de règle chargée.</td>
+<td>Avec <code>priority: notice</code>, les règles <code>informational</code> et <code>debug</code> ne sont pas chargées ; vérifiez ce que vous perdez avant de l'utiliser pour réduire le bruit.</td>
+</tr>
+<tr>
+<td><strong>Falcosidekick</strong></td>
+<td>Routeur d'alertes qui reçoit les événements Falco et les envoie vers Slack, PagerDuty, Elastic, Loki, webhook, etc.</td>
+<td>Ce n'est ni un moteur de détection ni un bloqueur ; il transporte et formate. Un webhook non authentifié devient un point d'exfiltration.</td>
+</tr>
+<tr>
+<td><strong>Falco Talon</strong></td>
+<td>Moteur de réponse qui applique des actions (labels, cordon, suppression de pod, etc.) à partir des alertes, selon des règles dédiées.</td>
+<td>Il n'est pas activé par défaut et n'est pas couvert par le TP ; toute action automatisée doit être testée, limitée et réversible.</td>
+</tr>
+<tr>
+<td><strong><code>syscall_event_drops</code></strong></td>
+<td>Mécanisme et compteurs de pertes d'événements de la sonde Falco (buffer plein, agent trop lent).</td>
+<td>Un compteur à zéro sur un nœud ne prouve pas l'absence de perte sur les autres nœuds ni sur toutes les sources ; surveillez les pertes par nœud et la santé de l'export.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a4-tetragon-et-enforcement">A.4 Tetragon et enforcement</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tetragon</strong></td>
+<td>Agent eBPF de Cilium pour l'observabilité et l'enforcement runtime : il attache des programmes à des hooks noyau et les pilote par des objets Kubernetes.</td>
+<td>Ce n'est pas un moteur de règles textuel comme Falco : la logique de sélection est déclarée dans des CRD et exécutée dans le noyau.</td>
+</tr>
+<tr>
+<td><strong>Agent Tetragon</strong></td>
+<td>DaemonSet dans <code>kube-system</code> contenant le démon <code>tetragon</code>, qui charge les politiques, collecte et enrichit les événements, et les expose via gRPC, journaux et métriques.</td>
+<td>Un agent privilégié sur chaque nœud : une politique trop large peut affecter tout l'hôte, pas seulement un pod.</td>
+</tr>
+<tr>
+<td><strong>TracingPolicy</strong></td>
+<td>CRD <code>cilium.io/v1alpha1</code> décrivant des hooks (kprobes, tracepoints, LSM, uprobes), des filtres et des actions.</td>
+<td>Cluster-scoped par défaut : une politique sans sélecteur voit tous les processus de l'hôte ; une politique d'enforcement mal ciblée peut tuer un processus critique.</td>
+</tr>
+<tr>
+<td><strong>TracingPolicyNamespaced</strong></td>
+<td>Variante limitée à un namespace Kubernetes : l'agent n'applique la politique qu'aux workloads de ce namespace.</td>
+<td>Ne cible pas un pod unique sans <code>podSelector</code>/<code>matchWorkloads</code>, ne couvre pas les processus hôte hors namespace, et un pod recréé change d'identité.</td>
+</tr>
+<tr>
+<td><strong>Sélecteur Tetragon</strong></td>
+<td>Bloc de filtrage : <code>matchArgs</code>, <code>matchBinaries</code>, <code>matchParentBinaries</code>, <code>matchPIDs</code>, <code>matchNamespaces</code>, <code>matchCapabilities</code>, <code>matchWorkloads</code>, <code>podSelector</code>, <code>hostSelector</code>, <code>containerSelector</code>, etc.</td>
+<td>Plusieurs sélecteurs d'un même hook sont des OR court-circuités ; à l'intérieur d'un sélecteur, les filtres sont des AND. Un sélecteur sans filtre matche tout.</td>
+</tr>
+<tr>
+<td><strong>Action Tetragon</strong></td>
+<td>Effet appliqué quand le sélecteur matche : <code>Post</code>, <code>NoPost</code>, <code>Sigkill</code>, <code>Signal</code>, <code>Override</code>.</td>
+<td><code>Post</code> observe sans bloquer ; <code>Sigkill</code>/<code>Signal</code> n'annulent pas une opération déjà commencée ; <code>Override</code> dépend du hook et de la configuration noyau.</td>
+</tr>
+<tr>
+<td><strong><code>Post</code></strong></td>
+<td>Émet un événement sans modifier l'opération.</td>
+<td>C'est le mode d'observation à privilégier avant tout enforcement ; sans action explicite, c'est aussi l'action par défaut.</td>
+</tr>
+<tr>
+<td><strong><code>NoPost</code></strong></td>
+<td>Filtre sans émettre d'événement.</td>
+<td>Ne bloque rien ; utile pour une exclusion ou une combinaison d'actions, pas pour une preuve d'audit.</td>
+</tr>
+<tr>
+<td><strong><code>Sigkill</code></strong></td>
+<td>Envoie <code>SIGKILL</code> au processus courant de manière synchrone au moment du hook.</td>
+<td>Termine le processus mais peut intervenir après un effet partiel ; ne remplace pas un refus LSM/<code>Override</code> quand il faut empêcher l'opération.</td>
+</tr>
+<tr>
+<td><strong><code>Signal</code></strong></td>
+<td>Envoie un signal choisi au processus courant (<code>argSig</code>, par exemple <code>15</code> pour SIGTERM ou <code>9</code> pour SIGKILL).</td>
+<td><code>SIGTERM</code> peut être intercepté ou ignoré ; <code>argSig: 9</code> équivaut à <code>Sigkill</code>. Le code de sortie observé peut être <code>143</code> (SIGTERM) ou <code>137</code> (SIGKILL).</td>
+</tr>
+<tr>
+<td><strong><code>Override</code></strong></td>
+<td>Remplace la valeur de retour de la fonction ou du hook (<code>argError</code>).</td>
+<td>Nécessite un hook compatible : sur kprobe, <code>CONFIG_BPF_KPROBE_OVERRIDE</code> et fonctions injectables ; sur LSM <code>fmod_ret</code>, <code>argError</code> doit être non nul. Ne tue pas le processus et ne s'applique pas partout.</td>
+</tr>
+<tr>
+<td><strong><code>exec_id</code></strong></td>
+<td>Identifiant d'exécution attribué par Tetragon à un processus, plus stable qu'un PID pour corréler des événements.</td>
+<td>Ce n'est pas un identifiant Kubernetes ; il reste local à l'agent et varie selon les versions et les redémarrages.</td>
+</tr>
+<tr>
+<td><strong>Événement Tetragon</strong></td>
+<td>Message structuré (<code>process_exec</code>, <code>process_exit</code>, <code>process_kprobe</code>, <code>process_lsm</code>, <code>process_tracepoint</code>, etc.) avec processus, parent, arguments, pod et horodatage.</td>
+<td>Un événement n'est pas une alerte de politique : lisez <code>function</code>, <code>args</code> et <code>action</code>. Le format évolue selon la version.</td>
+</tr>
+<tr>
+<td><strong><code>tetra</code></strong></td>
+<td>CLI de lecture des événements et d'administration des politiques, souvent exécutée dans le conteneur <code>tetragon</code> ou depuis le poste.</td>
+<td><code>tetra getevents</code> lit le flux du démon local ; ce n'est pas une base de données historique.</td>
+</tr>
+<tr>
+<td><strong>Kubernetes awareness (Tetragon)</strong></td>
+<td>Enrichissement des événements avec namespace, pod, conteneur, labels ; filtrage par <code>podSelector</code>/<code>matchWorkloads</code> ; politiques par namespace.</td>
+<td>Dépend du runtime, du cgroup et de la visibilité conteneur ; un processus hôte n'a pas de pod et un pod recréé change d'identité.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a5-cilium-hubble-et-reseau">A.5 Cilium, Hubble et réseau</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cilium</strong></td>
+<td>CNI Kubernetes piloté par eBPF : datapath (tc/XDP, sockets), agent, politiques, identités, Hubble, option de remplacement de kube-proxy.</td>
+<td>Ce n'est pas qu'un pare-feu de pods ni un simple remplacement de kube-proxy ; le CNI porte aussi l'identité, le service et une partie de la sécurité réseau.</td>
+</tr>
+<tr>
+<td><strong>Datapath</strong></td>
+<td>Chemin des paquets dans le nœud (veth, <code>tc</code>, routage/LB, interface) où Cilium attache ses programmes eBPF.</td>
+<td>L3/L4 est filtré dans le noyau ; L7 n'est activé que sur les ports avec règles L7 et fait passer le trafic par un proxy.</td>
+</tr>
+<tr>
+<td><strong>Identité Cilium</strong></td>
+<td>Entier dérivé des labels d'un endpoint, utilisé comme principal de politique à la place de l'adresse IP.</td>
+<td>Ce n'est pas une IP ; un label modifié crée une nouvelle identité, et deux pods avec les mêmes labels partagent la même identité.</td>
+</tr>
+<tr>
+<td><strong>Endpoint Cilium</strong></td>
+<td>Représentation d'un pod ou d'un processus géré par Cilium, avec IP, identité et état de politique.</td>
+<td>Un pod <code>Running</code> n'a pas forcément un endpoint prêt ; vérifiez <code>kubectl get ciliumendpoints -A</code>.</td>
+</tr>
+<tr>
+<td><strong>CiliumNetworkPolicy (CNP)</strong></td>
+<td>Objet namespacé <code>cilium.io/v1alpha2</code> : allow-list L3/L4/L7/DNS/FQDN pour les endpoints d'un namespace.</td>
+<td>Dès qu'un endpoint est sélectionné dans une direction, cette direction est en allow-list ; une règle absente est refusée. Les règles de plusieurs politiques se cumulent (union).</td>
+</tr>
+<tr>
+<td><strong>CiliumClusterwideNetworkPolicy (CCNP)</strong></td>
+<td>Variante cluster-scoped de CNP pour des règles transverses.</td>
+<td>Une CCNP trop large peut couper tout le cluster ; réservez-la aux règles revues et limitées.</td>
+</tr>
+<tr>
+<td><strong>Allow-list</strong></td>
+<td>Modèle où seuls les flux explicitement autorisés passent ; sans sélection, un endpoint n'est pas isolé.</td>
+<td>L'isolement vient du ciblage de l'endpoint et de la direction ; une politique qui sélectionne l'ingress ne restreint pas l'egress.</td>
+</tr>
+<tr>
+<td><strong>Politique réseau Kubernetes (<code>NetworkPolicy</code>)</strong></td>
+<td>Objet Kubernetes standard de filtrage L3/L4 par pods et namespaces, implémenté par le CNI.</td>
+<td>Moins riche que CNP (pas d'identité Cilium, pas de L7/DNS natif) ; l'effet dépend du CNI et de la présence de politiques dans les deux directions ; <code>kubectl get networkpolicy</code> ne prouve pas l'application.</td>
+</tr>
+<tr>
+<td><strong>L7 / FQDN</strong></td>
+<td>Inspection applicative via proxy (HTTP, DNS, Kafka, etc.) et autorisation de noms via cache DNS (<code>toFQDNs</code>).</td>
+<td>Nécessite que le trafic soit lisible (HTTP clair ou TLS terminé) et dévié par le proxy ; sur TLS non terminé, au mieux le SNI est visible. Le cache DNS suit les TTL : les refus peuvent être transitoires ou les fenêtres trop larges.</td>
+</tr>
+<tr>
+<td><strong>Proxy DNS Cilium</strong></td>
+<td>Intercepte les requêtes DNS vers les serveurs autorisés et applique <code>rules.dns.matchPattern</code>.</td>
+<td>Une règle DNS n'autorise pas le trafic TCP vers l'IP résolue : il faut aussi une règle L3. Autoriser <code>*.</code> ou tous les types DNS ouvre un canal d'exfiltration.</td>
+</tr>
+<tr>
+<td><strong><code>kubeProxyReplacement</code></strong></td>
+<td>Option Cilium remplaçant kube-proxy par un load-balancing Services en eBPF.</td>
+<td>Nécessite de fournir <code>k8sServiceHost</code>/<code>k8sServicePort</code> (sinon les pods ne joignent plus l'API) et de vérifier qu'aucun kube-proxy résiduel ne crée un double datapath.</td>
+</tr>
+<tr>
+<td><strong>Chiffrement Cilium</strong></td>
+<td>Chiffrement des flux pod-à-pod entre nœuds via WireGuard (interface <code>cilium_wg0</code>) ou IPsec (XFRM).</td>
+<td>Ne chiffre pas à l'intérieur d'un nœud ni à la place de TLS applicatif ; réduit le MTU et ajoute du CPU ; WireGuard et IPsec ont des exigences de conformité et de diagnostic différentes.</td>
+</tr>
+<tr>
+<td><strong>Cluster Mesh</strong></td>
+<td>Fédération de clusters Cilium via un k/v store partagé : identités, Services globaux, politiques inter-clusters.</td>
+<td>Les identités sont partagées mais les politiques restent à écrire dans les deux sens ; pièges de version, de latence et de labels identiques entre environnements.</td>
+</tr>
+<tr>
+<td><strong>mTLS / SPIFFE</strong></td>
+<td>Authentification mutuelle et identité de workload (SPIFFE/SVID) pour les services.</td>
+<td>Distinct du chiffrement de lien WireGuard/IPsec : le chiffrement de transport ne prouve pas l'identité applicative ; vérifiez la disponibilité et l'édition de Cilium.</td>
+</tr>
+<tr>
+<td><strong>Hubble</strong></td>
+<td>Couche d'observabilité réseau de Cilium exposant les flux du datapath : identités, IP, ports, verdicts, DNS et L7 selon configuration.</td>
+<td>Ne voit ni fichiers, ni processus, ni appels système, ni trafic hors datapath Cilium ; un flux vide peut venir d'un relay déconnecté, pas d'une absence de trafic.</td>
+</tr>
+<tr>
+<td><strong>Hubble Relay</strong></td>
+<td>Composant qui agrège les flux des agents Cilium de tous les nœuds et expose l'API/CLI Hubble.</td>
+<td>Sans relay joignable, <code>hubble observe</code> peut ne voir qu'un nœud ou rien ; vérifiez <code>hubble status</code> et le port-forward.</td>
+</tr>
+<tr>
+<td><strong>Verdict Hubble</strong></td>
+<td>Décision observée sur un flux : <code>ALLOWED</code>, <code>DROPPED</code>, etc.</td>
+<td><code>DROPPED</code> est la preuve négative attendue d'une politique ; un <code>ALLOWED</code> ne prouve pas que l'application a répondu, seulement que le datapath a laissé passer le flux.</td>
+</tr>
+<tr>
+<td><strong>Buffer Hubble</strong></td>
+<td>Buffer fini de flux côté agent/relay.</td>
+<td>En rafale, des flux peuvent être perdus ; Hubble n'est pas une archive. Échantillonnez le volume, conservez les drops et les segments sensibles, exportez vers un stockage à accès restreint.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a6-conteneurs-kubernetes-et-identite">A.6 Conteneurs, Kubernetes et identité</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OCI</strong></td>
+<td><em>Open Container Initiative</em> : spécifications ouvertes pour les images (<code>image-spec</code>) et l'exécution des conteneurs (<code>runtime-spec</code>), utilisées par containerd, CRI-O, Docker, etc.</td>
+<td>Une image OCI ne définit pas la politique de sécurité runtime ; le runtime, les capacités, seccomp et Kubernetes déterminent les privilèges effectifs.</td>
+</tr>
+<tr>
+<td><strong>Runtime de conteneur</strong></td>
+<td>Composant qui exécute les conteneurs à partir d'images OCI (containerd, CRI-O, etc.) et expose l'API CRI à kubelet.</td>
+<td>Le runtime est une source d'identité (conteneur, cgroup) et de journaux ; un pod supprimé détruit la couche inscriptible et souvent les journaux locaux.</td>
+</tr>
+<tr>
+<td><strong>CRI / crictl</strong></td>
+<td><em>Container Runtime Interface</em> : API entre kubelet et le runtime ; <code>crictl</code> permet d'inspecter pods, conteneurs, images et journaux via CRI.</td>
+<td><code>crictl</code> doit pointer vers le bon endpoint de runtime ; sur kind, il faut souvent l'exécuter dans le nœud ou via <code>docker exec</code>.</td>
+</tr>
+<tr>
+<td><strong>containerd / <code>ctr</code></strong></td>
+<td>Runtime de conteneurs et son CLI bas niveau <code>ctr</code>, utilisée avec un namespace (<code>-n k8s.io</code> pour Kubernetes).</td>
+<td><code>ctr</code> ne connaît pas les pods Kubernetes comme <code>crictl</code> ; utiliser le bon namespace et ne pas confondre les vues.</td>
+</tr>
+<tr>
+<td><strong>Namespace Linux</strong></td>
+<td>Cloisonnement noyau des PID, réseau, montage, utilisateur, IPC, etc.</td>
+<td>Un namespace n'est pas une frontière de sécurité complète : les privilèges noyau, les nœuds et les DaemonSets restent partagés.</td>
+</tr>
+<tr>
+<td><strong>Cgroup Kubernetes</strong></td>
+<td>Chemin cgroup v2 d'un pod/conteneur (souvent <code>kubepods.slice/.../cri-containerd-&lt;id&gt;.scope</code>), exploitable pour corréler un événement noyau à un pod.</td>
+<td>Le nom du pod n'est pas directement dans le cgroup ; il faut résoudre l'ID de conteneur via le runtime ou l'API Kubernetes. Un cgroup recréé change d'identifiant.</td>
+</tr>
+<tr>
+<td><strong>Pod UID</strong></td>
+<td>Identifiant unique et immuable d'un pod pendant sa vie, stocké dans <code>metadata.uid</code>.</td>
+<td>Contrairement au nom du pod, il n'est pas recyclé lors d'une recréation ; c'est une meilleure clé de corrélation, à conserver avec l'horodatage.</td>
+</tr>
+<tr>
+<td><strong>ServiceAccount</strong></td>
+<td>Compte de service Kubernetes utilisé par les pods pour s'authentifier auprès de l'API ; un jeton est généralement projeté sous <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code>.</td>
+<td>Un jeton volé donne les droits du ServiceAccount ; un jeton de longue durée ou trop privilégié est une cible majeure. Ne le journalisez jamais en clair.</td>
+</tr>
+<tr>
+<td><strong>RBAC</strong></td>
+<td><em>Role-Based Access Control</em> Kubernetes : Roles/ClusterRoles et RoleBindings/ClusterRoleBindings définissant les verbes autorisés sur les ressources.</td>
+<td>Un ServiceAccount avec <code>get secrets</code> ou des droits larges transforme une compromission de pod en compromission de données ; vérifiez les bindings effectifs, pas seulement le nom du rôle.</td>
+</tr>
+<tr>
+<td><strong>Admission</strong></td>
+<td>Contrôleur qui accepte, modifie ou refuse une ressource avant son enregistrement dans l'API Kubernetes (Pod Security, politiques, webhooks).</td>
+<td>L'admission empêche certaines configurations mais ne remplace pas la détection runtime : un pod conforme peut être compromis après démarrage.</td>
+</tr>
+<tr>
+<td><strong>Pod Security Standards</strong></td>
+<td>Profils Kubernetes <code>privileged</code>, <code>baseline</code>, <code>restricted</code> appliqués par labels de namespace ou admission.</td>
+<td><code>restricted</code> réduit fortement les privilèges mais ne bloque pas toutes les attaques applicatives ; un namespace sans label enforce n'est pas protégé.</td>
+</tr>
+<tr>
+<td><strong>Seccomp</strong></td>
+<td>Filtre d'appels système Linux (mode <code>filter</code> avec profils ou <code>RuntimeDefault</code>) restreignant les syscalls disponibles pour un processus.</td>
+<td>eBPF et seccomp sont complémentaires : seccomp réduit la surface d'attaques, eBPF observe et peut détecter/enforcer ; un profil seccomp mal écrit casse l'application.</td>
+</tr>
+<tr>
+<td><strong>Capacités (<code>capabilities</code> Kubernetes)</strong></td>
+<td>Privilèges Linux accordés à un conteneur, exprimés en <code>securityContext.capabilities</code>.</td>
+<td>Ajouter <code>SYS_ADMIN</code>, <code>BPF</code>, <code>NET_ADMIN</code> ou <code>SYS_PTRACE</code> rapproche le conteneur d'un accès hôte ; <code>privileged: true</code> donne presque tout. Un conteneur qui charge eBPF est un composant de confiance de l'hôte.</td>
+</tr>
+<tr>
+<td><strong>SVID</strong></td>
+<td><em>SPIFFE Verifiable Identity Document</em> : document d'identité signé pour un workload (souvent un certificat X.509 ou JWT) délivré par SPIFFE/SPIRE.</td>
+<td>Un SVID identifie un workload pour mTLS/autorisation ; il ne remplace pas la politique réseau ni la détection runtime, et sa rotation/confiance doit être gérée.</td>
+</tr>
+<tr>
+<td><strong>SPIFFE / SPIRE</strong></td>
+<td>Standard d'identité de workload (SPIFFE) et implémentation de référence (SPIRE) pour délivrer et faire tourner des SVID.</td>
+<td>Identité cryptographique ≠ identité réseau : un pod compromis peut utiliser son SVID légitime ; corrélez avec le comportement runtime.</td>
+</tr>
+<tr>
+<td><strong>Audit Kubernetes</strong></td>
+<td>Journal des appels API (utilisateur, verbe, ressource, code, source IP), configurable par politique d'audit.</td>
+<td>Volume élevé et risque de secrets dans les objets ; sans politique d'audit couvrant <code>exec</code>, <code>secrets</code> et changements de specs, les angles morts persistent.</td>
+</tr>
+<tr>
+<td><strong>Événement Kubernetes</strong></td>
+<td>Objet <code>Event</code> décrivant un changement d'état (démarrage, échec, éviction, etc.), avec une rétention courte.</td>
+<td>Ne contient pas nécessairement les actions applicatives ou les appels API sensibles ; ce n'est pas un journal d'audit complet.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a7-detection-preuve-incident-et-exploitation">A.7 Détection, preuve, incident et exploitation</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MITRE ATT&amp;CK</strong></td>
+<td>Base de tactiques et techniques adverses, incluant une matrice pour les conteneurs.</td>
+<td>Une technique n'est pas une règle ni une preuve : plusieurs signaux ou aucun peuvent la couvrir. Utilisez-la pour cartographier la couverture et les angles morts, pas pour cocher une conformité.</td>
+</tr>
+<tr>
+<td><strong>TTP</strong></td>
+<td><em>Tactics, Techniques and Procedures</em> : mode opératoire d'un attaquant (objectif, technique, procédure concrète).</td>
+<td>Les TTP sont plus stables que les outils, mais évoluent aussi ; une détection uniquement fondée sur un nom de binaire est fragile.</td>
+</tr>
+<tr>
+<td><strong>IoC</strong></td>
+<td><em>Indicator of Compromise</em> : artefact observable (hash, IP, domaine, nom de fichier).</td>
+<td>Se périme vite dès que l'attaquant recycle son outil ; un blocage IoC ne détecte pas un binaire renommé ni un nouveau domaine.</td>
+</tr>
+<tr>
+<td><strong>IoA</strong></td>
+<td><em>Indicator of Attack</em> : comportement suspect (lecture de jeton, exec inhabituel, sortie anormalement volumineuse).</td>
+<td>Plus robuste face au changement d'outil mais génère plus de faux positifs ; exige une ligne de base et des exceptions étroites.</td>
+</tr>
+<tr>
+<td><strong>Triage</strong></td>
+<td>Qualification rapide : vrai/faux positif, gravité, périmètre, priorité et action.</td>
+<td>« Alerte reçue » n'est pas « incident confirmé » ; inversement, une alerte unique peut cacher une chaîne. Documentez la décision et les incertitudes.</td>
+</tr>
+<tr>
+<td><strong>Chaîne de preuve</strong></td>
+<td>Ensemble d'artefacts horodatés UTC, sourcés, hashés, à accès restreint et à provenance traçable, du prélèvement à la restitution.</td>
+<td>Un journal copié sans source, sans heure UTC ni hash est contestable ; une capture d'écran n'est pas une preuve complète.</td>
+</tr>
+<tr>
+<td><strong>Preuve d'audit</strong></td>
+<td>Artefact démontrant qu'un contrôle a fonctionné sur un périmètre et une période (configuration, règle, test, alerte, hash, accès).</td>
+<td>Une preuve sans période, sans propriétaire ni test de restauration reste une affirmation ; la conformité ne se déduit pas de la présence d'un outil.</td>
+</tr>
+<tr>
+<td><strong>Confinement</strong></td>
+<td>Ensemble d'actions graduées isolant un workload sans nécessairement le détruire : quarantaine réseau, révocation d'identité, neutralisation ciblée, coupure du workload/nœud.</td>
+<td>Supprimer le pod détruit la preuve et peut déclencher une recréation ; un confinement trop large coupe des flux légitimes.</td>
+</tr>
+<tr>
+<td><strong>Kill switch</strong></td>
+<td>Arrêt d'urgence testé et réversible (quarantaine, <code>Sigkill</code> ciblé, coupure de namespace) avec portée, autorisation et journal de décision.</td>
+<td>Non testé, ce n'est qu'une intention ; non limité, il peut couper un moteur de trading ; mal documenté, il ne résiste pas à un audit.</td>
+</tr>
+<tr>
+<td><strong>Runbook</strong></td>
+<td>Procédure versionnée : déclencheur, rôles, étapes, critères de sortie, rollback et communication.</td>
+<td>Un runbook non rejoué en exercice se révèle inutilisable à 3 h du matin ; il doit citer les commandes et les preuves attendues.</td>
+</tr>
+<tr>
+<td><strong>Chronologie UTC</strong></td>
+<td>Suite d'événements horodatés en temps universel coordonné, avec source, acteur, action, niveau de confiance et preuve.</td>
+<td>Mélanger heures locales, logs applicatifs et alertes sans normalisation casse la corrélation ; un écart d'horloge doit être mesuré, corrigé et signalé.</td>
+</tr>
+<tr>
+<td><strong>NTP / chrony</strong></td>
+<td>Protocoles de synchronisation d'horloges ; condition d'une corrélation fiable entre nœuds et sources.</td>
+<td>Une dérive de quelques secondes suffit à casser une fenêtre de corrélation serrée ; surveillez l'écart et forcez UTC dans les exports.</td>
+</tr>
+<tr>
+<td><strong>Corrélation</strong></td>
+<td>Rapprochement de signaux de sources différentes par clés stables et fenêtre temporelle pour produire une alerte de plus haute confiance.</td>
+<td>Corréler uniquement par timestamp, IP ou nom de pod est fragile ; deux capteurs qui voient la même action ne font pas deux faits indépendants.</td>
+</tr>
+<tr>
+<td><strong>Déduplication</strong></td>
+<td>Fusion d'événements ou d'alertes représentant le même fait, en conservant les sources comme preuves.</td>
+<td>Dédupliquer ne signifie pas supprimer les événements bruts ; conservez la trace de chaque source et une clé de déduplication stable.</td>
+</tr>
+<tr>
+<td><strong>Normalisation</strong></td>
+<td>Mise au format commun (UTC, tenant, cluster, namespace, pod UID, conteneur, source, sévérité, règle, référence brute) avant corrélation et stockage.</td>
+<td>Un schéma non testé à chaque montée de version produit des champs vides ou des faux rapprochements.</td>
+</tr>
+<tr>
+<td><strong>Multi-tenant</strong></td>
+<td>Partage de la plateforme entre plusieurs équipes, entités ou stratégies avec isolation des identités, réseaux, données et accès.</td>
+<td>Un namespace seul n'est pas une frontière de sécurité complète ; les nœuds, agents et buffers restent partagés.</td>
+</tr>
+<tr>
+<td><strong>Plan de contrôle sécurité</strong></td>
+<td>Ensemble versionné des politiques, règles, configurations, exceptions et tests qui pilote les capteurs.</td>
+<td>Un <code>kubectl apply</code> manuel hors dépôt crée une dérive non auditée ; un correctif d'urgence doit être journalisé puis régularisé.</td>
+</tr>
+<tr>
+<td><strong>GitOps</strong></td>
+<td>Le dépôt Git est la source de vérité ; un contrôleur réconcilie l'état du cluster avec les commits approuvés.</td>
+<td>Un <code>sync</code> automatique sans tests ni approbation peut propager une erreur à tous les tenants ; <code>selfHeal</code> peut masquer une modification malveillante.</td>
+</tr>
+<tr>
+<td><strong>Policy as code</strong></td>
+<td>Politiques Cilium, <code>TracingPolicy</code>, règles Falco, RBAC et admission exprimées comme du code testé et revu.</td>
+<td>Une politique syntaxiquement valide peut être fonctionnellement dangereuse (sélecteur trop large) ; les tests négatifs sont indispensables.</td>
+</tr>
+<tr>
+<td><strong>SIEM</strong></td>
+<td><em>Security Information and Event Management</em> : centralisation, corrélation, détection, cas et rétention des événements de sécurité.</td>
+<td>Le SIEM n'est pas une sauvegarde ; sans plan de restauration, une corruption efface la preuve. Une alerte sans propriétaire n'existe pas.</td>
+</tr>
+<tr>
+<td><strong>Lac de données (data lake)</strong></td>
+<td>Stockage central d'événements bruts ou normalisés pour l'investigation et le rejeu.</td>
+<td>Le coût d'ingestion et de requête peut exploser sans filtrage, classes de rétention et accès par tenant.</td>
+</tr>
+<tr>
+<td><strong>OpenTelemetry (OTel)</strong></td>
+<td>Standard et SDK/collecteur pour collecter, transformer et exporter métriques, traces et logs.</td>
+<td>Les logs runtime ne sont pas des traces applicatives ; un collecteur qui échoue peut accumuler une file locale et donner l'illusion que les données sont dans le SIEM.</td>
+</tr>
+<tr>
+<td><strong>Rétention</strong></td>
+<td>Durée de conservation par classe de données, avec stockage chaud/froid et accès associés.</td>
+<td>Une rétention illimitée coûte cher ; une rétention trop courte peut détruire une preuve avant l'audit ou l'investigation. Décidez par classe de données et obligations.</td>
+</tr>
+<tr>
+<td><strong>SLO / SLI / budget d'erreur</strong></td>
+<td>SLI : mesure ; SLO : objectif sur une fenêtre ; budget d'erreur : marge acceptable avant action.</td>
+<td>Un SLO sans source de mesure, fenêtre, propriétaire ni action en cas de dépassement n'est pas un SLO. Un SLO de disponibilité ne remplace pas un SLO de perte d'événements.</td>
+</tr>
+<tr>
+<td><strong>RPO / RTO</strong></td>
+<td>RPO : perte de données maximale admissible ; RTO : durée maximale de reprise après sinistre.</td>
+<td>Un RPO de 5 minutes exige une réplication testée, pas seulement une sauvegarde nocturne ; un RTO non chronométré n'est pas une preuve.</td>
+</tr>
+<tr>
+<td><strong>WORM / stockage immuable</strong></td>
+<td>Stockage en écriture unique et lecture multiple (ou versionné) protégeant les preuves contre la modification ou la suppression.</td>
+<td>Un stockage immuable mal sauvegardé ou mal restauré reste une hypothèse ; testez la restauration et vérifiez les hashes.</td>
+</tr>
+<tr>
+<td><strong>Surcoût eBPF</strong></td>
+<td>CPU et latence ajoutés par le hook, le programme, le filtrage, le transport et le traitement utilisateur.</td>
+<td>Dépend d'abord de la fréquence du hook et du chemin ; une moyenne faible peut cacher une queue p99 dégradée. Mesurez avant/après sur une charge représentative.</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>Variation de la latence autour d'une médiane.</td>
+<td>Quelques centaines de microsecondes sont négligeables pour un batch mais importantes pour un moteur de trading ; regardez la distribution, pas seulement la moyenne.</td>
+</tr>
+<tr>
+<td><strong>Canari</strong></td>
+<td>Sous-ensemble (nœud, namespace, pod) recevant d'abord une version ou une politique.</td>
+<td>Sans critères de sortie, métriques et rollback testé, ce n'est qu'un déploiement lent.</td>
+</tr>
+<tr>
+<td><strong>Chemin critique</strong></td>
+<td>Ensemble des opérations entre un événement de marché et l'émission d'un ordre.</td>
+<td>Un agent de sécurité qui partage ce cœur ou y ajoute une variance peut coûter plus cher que l'incident évité ; isolez les cœurs et mesurez p99.</td>
+</tr>
+<tr>
+<td><strong>Pinning / housekeeping / NUMA</strong></td>
+<td>Affinité CPU (<code>taskset</code>, cpuset), cœurs réservés au système/IRQ/agents, et placement mémoire par nœud NUMA.</td>
+<td>Un cœur logique « libre » peut partager un cœur physique via l'hyperthreading ; déplacer un agent sans déplacer ses IRQ ou son cpuset cgroup est souvent insuffisant.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a8-index-alphabetique">A.8 Index alphabétique</h2>
+<p><code>ATT&amp;CK</code> (A.7), <code>BCC</code> (A.2), <code>BPF token</code> (A.1), <code>bpftool</code> (A.1), <code>bpftrace</code> (A.2), <code>BTF</code> (A.1), <code>canari</code> (A.7), <code>CAP_*</code> (A.1), <code>cardinalité</code> (A.2), <code>cgroup</code> (A.1, A.6), <code>Cilium</code> (A.5), <code>CiliumNetworkPolicy</code> (A.5), <code>Cluster Mesh</code> (A.5), <code>CO-RE</code> (A.1), <code>comm</code> (A.1), <code>confinement</code> (A.7), <code>corrélation</code> (A.7), <code>CRI / crictl</code> (A.6), <code>déduplication</code> (A.7), <code>drops</code> (A.1, A.3), <code>eBPF</code> (A.1), <code>exec_id</code> (A.4), <code>Falco</code> (A.3), <code>Falcosidekick</code> (A.3), <code>Falco Talon</code> (A.3), <code>fentry/fexit</code> (A.2), <code>GitOps</code> (A.7), <code>helper</code> (A.1), <code>Hook</code> (A.2), <code>Hubble</code> (A.5), <code>identité</code> (A.5), <code>IoA</code> / <code>IoC</code> (A.7), <code>JIT</code> (A.1), <code>kprobe</code> / <code>kretprobe</code> (A.2), <code>kill switch</code> (A.7), <code>kmod</code> (A.3), <code>L7 / FQDN</code> (A.5), <code>libbpf</code> (A.1), <code>LSM</code> (A.1), <code>map</code> (A.1), <code>MITRE ATT&amp;CK</code> (A.7), <code>modern_ebpf</code> (A.3), <code>mTLS</code> (A.5), <code>multi-tenant</code> (A.7), <code>namespace</code> (A.6), <code>NetworkPolicy</code> (A.5), <code>NTP</code> (A.7), <code>OCI</code> (A.6), <code>OpenTelemetry</code> (A.7), <code>Override</code> (A.4), <code>perf buffer</code> (A.1), <code>PID / TID / TGID</code> (A.1), <code>Post</code> (A.4), <code>preuve d'audit</code> (A.7), <code>RBAC</code> (A.6), <code>ring buffer</code> (A.1), <code>RPO / RTO</code> (A.7), <code>runbook</code> (A.7), <code>sampling</code> (A.2), <code>seccomp</code> (A.6), <code>sélecteur Tetragon</code> (A.4), <code>ServiceAccount</code> (A.6), <code>SIEM</code> (A.7), <code>Sigkill</code> (A.4), <code>Signal</code> (A.4), <code>SLO</code> (A.7), <code>SPIFFE / SVID</code> (A.6), <code>surcoût</code> (A.7), <code>tail call</code> (A.1), <code>TC / TCX</code> (A.2), <code>Tetragon</code> (A.4), <code>TracingPolicy</code> (A.4), <code>TracingPolicyNamespaced</code> (A.4), <code>tracepoint</code> (A.2), <code>TTP</code> (A.7), <code>unprivileged_bpf_disabled</code> (A.1), <code>uprobe / uretprobe</code> (A.2), <code>verifier</code> (A.1), <code>vmlinux.h</code> (A.1), <code>XDP</code> (A.2).</p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="examen.html"><small>Chapitre précédent</small>← Examen final — Sécurité runtime &amp;amp; observabilité eBPF</a><a class="next" href="annexe-b.html"><small>Chapitre suivant</small>Annexe B — Checklists et modèles →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime & observabilité eBPF en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

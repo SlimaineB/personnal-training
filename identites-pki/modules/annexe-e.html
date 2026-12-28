@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Annexe E — Corrigés des TP et de l&#x27;examen — Identités, secrets &amp; PKI en pratique, édition décembre 2026.">
+<title>Annexe E — Corrigés des TP et de l&#x27;examen — Identités, secrets &amp; PKI en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Identités, secrets &amp;amp; PKI en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
+<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations des identités et du contrôle d&#x27;accès</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
+<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
+<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
+<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
+<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
+<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
+<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — PKI, X.509 et mTLS</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
+<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
+<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
+<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
+<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
+<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
+<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-03.html">Module 3 — Gestion des secrets avec Vault</a>
+<ul class="toc-sub">
+<li><a href="module-03.html#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="module-03.html#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
+<li><a href="module-03.html#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
+<li><a href="module-03.html#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
+<li><a href="module-03.html#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
+<li><a href="module-03.html#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
+<li><a href="module-03.html#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
+<li><a href="module-03.html#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
+<li><a href="module-03.html#38-quiz">3.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Identité de charge avec SPIFFE/SPIRE</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
+<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
+<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
+<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
+<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
+<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
+<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — KMS, HSM et chiffrement des clés</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
+<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
+<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
+<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
+<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
+<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
+<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — OIDC, OAuth 2.0 et validation JWT</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
+<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
+<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
+<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
+<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Exploitation, rotation, audit et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
+<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
+<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
+<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
+<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
+<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
+<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
+<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Architecture de plateforme et projet final</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
+<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
+<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
+<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
+<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
+<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Identités, secrets &amp;amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
+<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 — QCM (10 questions × 2 points = 20 points)</a></li>
+<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
+<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 — Questions courtes (5 questions × 6 points = 30 points)</a></li>
+<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)</a></li>
+<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
+<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
+<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
+<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
+<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
+<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
+<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
+<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
+<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
+<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
+<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
+<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
+<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
+<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
+<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture — grille de passage</a></li>
+<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
+<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
+<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
+<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
+<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
+<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
+<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL — certificats, TLS, mTLS, révocation</a></li>
+<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao — secrets, politiques, Transit, PKI</a></li>
+<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
+<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
+<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
+<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
+<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+</ul>
+</li>
+<li><a href="#top">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
+<li><a href="#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</a></li>
+<li><a href="#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
+<li><a href="#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</a></li>
+<li><a href="#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Annexe E — Corrigés des TP et de l&#x27;examen</span></p>
+<h1 id="annexe-e-corriges-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l'examen</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
+<li><a href="#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</a></li>
+<li><a href="#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
+<li><a href="#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</a></li>
+<li><a href="#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li></ul></details>
+<p>Cette annexe fournit les résultats attendus, les points de contrôle et les corrigés détaillés. Les sorties exactes peuvent varier selon les versions de logiciels et les noms d'utilisateurs ; ce qui compte est le comportement de sécurité démontré. Les corrigés d'examen proposent une réponse complète ; toute réponse équivalente correctement justifiée doit être acceptée.</p>
+<h2 id="e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</h2>
+<h3 id="resultats-attendus-par-etape">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Racine</td>
+<td><code>root/root.crt</code> auto-signé, <code>CA:TRUE</code>, <code>pathlen:0</code> ou contrainte adaptée, <code>keyUsage</code> incluant <code>keyCertSign, cRLSign</code>.</td>
+<td><code>openssl x509 -in root/root.crt -noout -text</code> montre <code>CA:TRUE</code> et les usages. La clé racine reste hors ligne.</td>
+</tr>
+<tr>
+<td>2. Intermédiaire</td>
+<td>CSR signé par la racine avec <code>basicConstraints=critical,CA:TRUE,pathlen:0</code> et <code>keyUsage=critical,keyCertSign,cRLSign</code>.</td>
+<td><code>openssl verify -CAfile root/root.crt intermediate/intermediate.crt</code> retourne <code>OK</code>. L'intermédiaire est envoyé par le serveur avec le certificat feuille.</td>
+</tr>
+<tr>
+<td>3. Serveur</td>
+<td>Certificat serveur signé par l'intermédiaire, <code>CA:FALSE</code>, EKU <code>serverAuth</code>, SAN <code>DNS:payments.lab.internal</code> (et éventuellement IP).</td>
+<td><code>openssl x509 -ext subjectAltName</code> affiche le SAN ; <code>openssl verify -CAfile root/root.crt -untrusted intermediate/intermediate.crt server/server.crt</code> retourne <code>OK</code>.</td>
+</tr>
+<tr>
+<td>4. Client</td>
+<td>Certificat client signé via <code>openssl ca</code> avec <code>clientAuth</code>, sujet <code>alice.payments.lab.internal</code> ; base <code>index.txt</code> mise à jour, numéro de série <code>1000</code>.</td>
+<td><code>openssl x509 -in client/alice.crt -noout -subject -issuer -ext extendedKeyUsage</code> ; <code>openssl verify ... client/alice.crt</code> OK.</td>
+</tr>
+<tr>
+<td>5. Vérifications</td>
+<td>Chaîne OK avec racine + intermédiaire ; échec si l'intermédiaire est omis (<code>unable to get local issuer certificate</code>), si le nom vérifié diffère (<code>Hostname mismatch</code>), si le certificat est expiré ou si le SAN manque.</td>
+<td>Les tests positifs et négatifs produisent les codes attendus.</td>
+</tr>
+<tr>
+<td>6. mTLS</td>
+<td><code>s_server</code> avec <code>-Verify</code> et <code>s_client</code> avec <code>-cert/-key</code> : <code>Verify return code: 0 (ok)</code>, sujet client visible côté serveur. Sans certificat client, le handshake échoue (<code>peer did not return a certificate</code> ou alerte).</td>
+<td>Le serveur ne doit pas accepter un client anonyme.</td>
+</tr>
+<tr>
+<td>7. Révocation</td>
+<td><code>openssl ca -revoke</code> incremente la CRL et passe le certificat en <code>R</code>. <code>openssl verify -crl_check -CRLfile intermediate/intermediate.crl</code> retourne <code>error 23 ... certificate revoked</code>.</td>
+<td>Après relance de <code>s_server</code> avec <code>-CRL ... -crl_check</code>, le client révoqué est refusé.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige">Points de vigilance du corrigé</h3>
+<ul>
+<li><strong>Ordre de la chaîne</strong> : le fichier envoyé par le serveur doit contenir feuille puis intermédiaire (racine optionnelle mais utile pour diagnostic). <code>openssl verify</code> hors ligne exige <code>-untrusted intermediate.crt</code> si l'intermédiaire n'est pas dans le fichier de confiance.</li>
+<li><strong>SAN vs CN</strong> : un certificat avec seulement <code>CN=payments.lab.internal</code> peut être refusé par les clients modernes ; le SAN est obligatoire. Le nom testé doit correspondre exactement (DNS, IP, <code>localhost</code>).</li>
+<li><strong>Usages</strong> : un certificat serveur sans <code>serverAuth</code> ou un certificat client sans <code>clientAuth</code> échoue selon le client ; ne mettez pas <code>CA:TRUE</code> sur une feuille.</li>
+<li><strong>CRL</strong> : la CRL doit être signée par l'émetteur du certificat révoqué et à jour. Une CRL expirée ou un contrôle non activé ne révoque rien. Selon la version d'OpenSSL, <code>s_server</code>/<code>s_client</code> attendent <code>-CRL &lt;fichier&gt; -crl_check</code> ; <code>openssl verify</code> utilise <code>-CRLfile</code>. Vérifiez l'aide de votre version.</li>
+<li><strong>Erreurs fréquentes</strong> : <code>openssl ca</code> échoue si <code>index.txt</code>, <code>serial</code> ou <code>crlnumber</code> manquent ou si le CSR a déjà été signé (<code>TXT_DB error number 2</code>). Vérifiez la section <code>[ca]</code> et <code>default_ca</code> du fichier de config.</li>
+</ul>
+<h3 id="nettoyage-et-preuve">Nettoyage et preuve</h3>
+<p><code>docker</code> n'est pas requis pour ce TP ; supprimez le répertoire de travail (<code>rm -rf ~/lab-identites-pki/tp1</code>) à la fin. Conservez éventuellement les sorties expurgées des tests négatifs pour votre portfolio, jamais les clés privées.</p>
+<h2 id="e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</h2>
+<h3 id="resultats-attendus-par-etape_1">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Démarrage</td>
+<td>Conteneur <code>vault-tp2</code> en cours d'exécution, <code>Initialized false</code>, <code>Sealed true</code>.</td>
+<td><code>docker ps</code>, <code>vault_tp2 status</code> (code de sortie 2 possible quand scellé).</td>
+</tr>
+<tr>
+<td>2. Initialisation</td>
+<td><code>operator init</code> produit 3 parts de descellement (seuil 2), <code>init.json</code> en <code>chmod 600</code>. Après 2 parts : <code>Sealed false</code>.</td>
+<td><code>status</code> affiche <code>Seal Type shamir</code>, <code>Threshold 2</code>, <code>Shares 3</code>. Le root token n'est utilisé que pour l'administration.</td>
+</tr>
+<tr>
+<td>3. KV et politiques</td>
+<td><code>kv/payments/db</code> et <code>kv/treasury/fx</code> créés ; <code>payments-read</code> donne <code>read</code> sur <code>kv/data/payments/*</code> et les métadonnées associées ; <code>payments-transit</code> donne <code>update</code> sur <code>transit/encrypt/payments</code> et <code>transit/decrypt/payments</code>.</td>
+<td><code>kv get</code> du root OK ; <code>policy list</code> montre <code>default</code>, <code>payments-read</code>, <code>payments-transit</code>.</td>
+</tr>
+<tr>
+<td>4. AppRole</td>
+<td>Rôle <code>payments-role</code> avec politiques <code>payments-read,payments-transit</code>, TTL 15 min, <code>secret_id</code> à usage unique. Login sans root token.</td>
+<td><code>token lookup</code> du jeton applicatif montre les politiques et un TTL cohérent. Un second login avec le même <code>secret_id</code> échoue (<code>invalid secret id</code>).</td>
+</tr>
+<tr>
+<td>5. Accès et refus</td>
+<td>Avec le jeton applicatif : lecture <code>kv/payments/db</code> OK ; lecture <code>kv/treasury/fx</code> → 403 ; écriture sur <code>kv/payments/db</code> → 403.</td>
+<td>Les erreurs sont <code>Code: 403</code> / <code>permission denied</code>.</td>
+</tr>
+<tr>
+<td>5 bis. Transit</td>
+<td>Chiffrement avec jeton applicatif → <code>vault:v1:...</code> ; déchiffrement restitue <code>card=4111111111111111</code>. <code>transit/keys/payments/rotate</code> avec jeton applicatif → 403. Rotation root → nouveau chiffrement en <code>vault:v2:</code> ; l'ancien ciphertext reste déchiffrable.</td>
+<td>Vérifier les préfixes de version ; ne jamais utiliser le root token pour les tests applicatifs.</td>
+</tr>
+<tr>
+<td>5 ter. PKI</td>
+<td>Certificat <code>api.payments.lab.internal</code> émis pour 15 min, SAN présent, signé par <code>Lab Vault Root CA</code>, vérifié par <code>openssl verify</code>.</td>
+<td><code>openssl x509 -dates -ext subjectAltName</code> ; <code>pki-issue.json</code> supprimé après usage car il contient la clé privée.</td>
+</tr>
+<tr>
+<td>6. Audit</td>
+<td><code>audit list</code> montre le device fichier ; le journal contient la requête refusée sur <code>kv/data/treasury/fx</code> avec <code>permission denied</code> et les politiques. Les jetons sont des HMAC.</td>
+<td><code>jq</code> filtre sur le chemin API exact (<code>kv/data/...</code>, pas <code>kv/...</code>).</td>
+</tr>
+<tr>
+<td>7. Scellement</td>
+<td><code>operator seal</code> → <code>Sealed true</code> ; toute lecture avec jeton applicatif échoue (503). Deux parts de descellement → <code>Sealed false</code> ; lecture OK.</td>
+<td>Le jeton applicatif peut expirer après 15 min : refaire un login AppRole si nécessaire.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige_1">Points de vigilance du corrigé</h3>
+<ul>
+<li>Les politiques Vault visent les chemins <strong>API</strong> (<code>kv/data/...</code>, <code>kv/metadata/...</code>), pas les chemins CLI <code>kv/...</code>.</li>
+<li><code>transit/encrypt</code> et <code>transit/decrypt</code> exigent <code>update</code>, pas <code>read</code> ; <code>transit/keys/.../rotate</code> exige <code>update</code> sur le chemin de rotation.</li>
+<li>Le root token ne doit pas rester exporté dans le shell pendant les tests applicatifs : <code>VAULT_TOKEN="$APP_TOKEN"</code> ou <code>VAULT_TOKEN= vault_tp2 ...</code>.</li>
+<li><code>init.json</code> contient les parts de descellement et le root token : en production, ne jamais les stocker ensemble. Ici, c'est un artefact de lab à supprimer.</li>
+<li>Le device d'audit doit être activé avant les opérations à prouver ; un audit activé après coup ne contient pas le passé.</li>
+<li>Erreurs fréquentes : <code>VAULT_TOKEN</code> root encore défini, <code>secret_id</code> rejoué, volume <code>data</code> réutilisé d'un ancien TP, ou attente d'un <code>404</code> au lieu d'un <code>403</code> pour un refus de politique.</li>
+</ul>
+<h2 id="e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</h2>
+<h3 id="resultats-attendus-par-etape_2">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Binaires</td>
+<td><code>spire-server -version</code> et <code>spire-agent -version</code> répondent ; répertoires de config et sockets propres.</td>
+<td>Aucun autre processus SPIRE (<code>pgrep -a spire</code>) ; ports/sockets libres.</td>
+</tr>
+<tr>
+<td>2. Serveur</td>
+<td>Socket serveur créé, <code>spire-server bundle show -format pem &gt; bundle.crt</code> produit un certificat PEM.</td>
+<td><code>bundle.crt</code> est un certificat valide de trust domain <code>example.org</code> (ou celui de votre config).</td>
+</tr>
+<tr>
+<td>3. Agent</td>
+<td>Join token généré, agent attesté, socket agent créé, <code>spire-server agent list</code> montre l'agent.</td>
+<td><code>AGENT_ID</code> récupéré dynamiquement depuis <code>agent list</code> ; ne pas coder en dur l'identifiant du join token.</td>
+</tr>
+<tr>
+<td>4. Entrée</td>
+<td>Entrée créée avec <code>-parentID "$AGENT_ID"</code>, <code>-spiffeID spiffe://example.org/workload/payments</code>, sélecteur UID, TTL X.509 3600 s, JWT 300 s.</td>
+<td><code>spire-server entry show</code> affiche l'entrée et les sélecteurs.</td>
+</tr>
+<tr>
+<td>4 bis. SVID X.509</td>
+<td><code>spire-agent api fetch x509 -write ./x509</code> crée <code>svid.0.pem</code>, <code>svid.0.key</code>, <code>bundle.0.pem</code> ; le SAN URI du certificat est le SPIFFE ID attendu.</td>
+<td><code>openssl x509 -in x509/svid.0.pem -noout -ext subjectAltName</code> ; vérification avec <code>bundle.0.pem</code>.</td>
+</tr>
+<tr>
+<td>5. JWT-SVID</td>
+<td><code>spire-agent api fetch jwt -audience payments.lab.internal</code> retourne un JWT ; <code>spire-agent api validate jwt</code> avec la bonne audience réussit.</td>
+<td>Test négatif : audience <code>evil.lab.internal</code> échoue ; demande pour une autre identité (<code>-spiffeID .../other</code>) refusée.</td>
+</tr>
+<tr>
+<td>6. Rotation</td>
+<td>Un second <code>fetch x509</code> après le TTL ou attente montre un nouveau certificat (empreinte/numéro de série différent). Éviction de l'agent : plus de nouveaux SVID, mais les SVID déjà émis restent valides jusqu'à leur expiration.</td>
+<td>Comparer les empreintes avant/après ; l'éviction ne révoque pas instantanément les SVID émis, d'où l'importance des TTL courts.</td>
+</tr>
+<tr>
+<td>7. Cloud</td>
+<td>Exercice guidé : comparer avec un token ServiceAccount projeté / Workload Identity (audience, durée, fédération).</td>
+<td>Réponse structurée, pas de commande cloud obligatoire.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige_2">Points de vigilance du corrigé</h3>
+<ul>
+<li>Un sélecteur trop large (<code>unix:uid:0</code>) donne l'identité à tous les processus root ; utilisez au moins deux sélecteurs discriminants et vérifiez les entrées.</li>
+<li><code>api fetch jwt</code> n'a pas d'option <code>-write</code> dans les versions courantes : redirigez vers un fichier. Les noms de fichiers X.509 générés sont <code>svid.0.pem</code>, <code>svid.0.key</code>, <code>bundle.0.pem</code>.</li>
+<li>Un JWT-SVID sans audience ou avec une mauvaise audience doit être refusé ; l'audience est le contrôle central.</li>
+<li>La révocation SPIRE repose sur la suppression d'entrée, l'éviction d'agent, la rotation de CA et les TTL courts ; il n'y a pas de CRL globale par défaut. Ne promettez pas une révocation instantanée des SVID déjà émis.</li>
+<li>Erreurs fréquentes : agent non attesté (join token expiré, config serveur/agent incohérente), socket déjà utilisé, <code>parentID</code> incorrect, sélecteur UID ne correspondant pas à l'utilisateur qui lance <code>spire-agent api fetch</code>.</li>
+</ul>
+<h3 id="nettoyage">Nettoyage</h3>
+<p>Arrêter les processus SPIRE (<code>kill</code> des PID lancés en arrière-plan), supprimer <code>/tmp/spire-server</code> et <code>/tmp/spire-agent</code> ainsi que les répertoires de lab. Vérifier qu'aucun processus ne subsiste.</p>
+<h2 id="e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</h2>
+<h3 id="resultats-attendus-par-etape_3">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. OpenBao</td>
+<td>Conteneur <code>openbao-tp4</code> en mode dev, <code>bao version</code> répond, Transit activé, clé <code>envelope</code> AES-256-GCM version 1.</td>
+<td><code>bao read transit/keys/envelope</code> affiche <code>type: aes256-gcm96</code>, <code>latest_version: 1</code>.</td>
+</tr>
+<tr>
+<td>2. Politiques</td>
+<td><code>envelope-encrypt</code> autorise uniquement <code>transit/encrypt/envelope</code> ; <code>envelope-decrypt</code> uniquement <code>transit/decrypt/envelope</code> ; jetons distincts TTL 30 min.</td>
+<td><code>bao policy read</code> ; jetons non affichés et <code>tokens.txt</code> en <code>chmod 600</code>.</td>
+</tr>
+<tr>
+<td>3. Enveloppe</td>
+<td>DEK AES 256 bits générée localement, données chiffrées en AES-256-GCM avec AAD, DEK enveloppée par Transit (<code>vault:v1:...</code>/<code>bao:v1:...</code>), <code>dek.bin</code> détruit (<code>shred -u</code>), données + DEK enveloppée + nonce + AAD stockées dans <code>positions.enc.json</code>.</td>
+<td>Le déchiffrement local avec la DEK fonctionne ; la DEK en clair n'existe plus sur disque.</td>
+</tr>
+<tr>
+<td>4. Refus</td>
+<td>Jeton encrypt : déchiffrement → 403 ; rotation → 403. Jeton decrypt : chiffrement → 403.</td>
+<td>Les trois commandes échouent avec refus de permission.</td>
+</tr>
+<tr>
+<td>5. Restauration</td>
+<td>Dé-envelopper la DEK avec le jeton decrypt, puis déchiffrer les données ; le ciphertext altéré et une AAD différente échouent (tag invalide).</td>
+<td><code>InvalidTag</code>/erreur d'authentification attendue ; ne pas confondre avec une erreur de clé.</td>
+</tr>
+<tr>
+<td>6. Rotation</td>
+<td>Rotation admin de la KEK (<code>latest_version: 2</code>), nouveau chiffrement en version 2, ancien ciphertext toujours déchiffrable ; <code>rewrap</code> d'une DEK enveloppée la passe en version 2 ; le déchiffrement reste possible.</td>
+<td>Comparer les préfixes de version et le champ <code>latest_version</code>.</td>
+</tr>
+<tr>
+<td>7. SoftHSM</td>
+<td>Token initialisé, clé AES 32 octets générée dans SoftHSM via PKCS#11, <code>--list-objects</code> montre la clé ; une tentative d'export de clé privée non extractible échoue ou la clé n'est pas lisible en clair.</td>
+<td>La clé reste dans le module ; les sauvegardes/restauration doivent être prévues.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige_3">Points de vigilance du corrigé</h3>
+<ul>
+<li>Une DEK ne doit jamais être réutilisée avec le même nonce pour AES-GCM ; un nouveau nonce aléatoire de 12 octets par chiffrement est indispensable.</li>
+<li>L'AAD lie le ciphertext à un contexte ; la modifier ou déplacer le ciphertext vers un autre contexte doit échouer.</li>
+<li><code>rewrap</code> change l'enveloppe de la DEK, pas les données métier ; la rotation de la KEK ne nécessite pas de rechiffrer toutes les données, mais les anciennes versions de KEK doivent rester disponibles le temps de la transition.</li>
+<li><code>shred</code> n'est pas une garantie absolue sur tous les supports (SSD, COW, snapshots) ; c'est une démonstration de bonne pratique. En production, la destruction doit couvrir les sauvegardes et répliques.</li>
+<li>SoftHSM est un HSM logiciel de test ; il ne remplace pas un HSM matériel certifié pour les clés critiques.</li>
+</ul>
+<h2 id="e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</h2>
+<h3 id="resultats-attendus-par-etape_4">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Keycloak</td>
+<td>Endpoint de découverte du realm <code>master</code> répond 200.</td>
+<td><code>docker logs keycloak-tp5</code> sans erreur fatale ; port 8080 accessible.</td>
+</tr>
+<tr>
+<td>2. Realm et clients</td>
+<td>Realm <code>lab</code> créé ; <code>payments-cli</code> public, PKCE <code>S256</code>, redirection <code>http://localhost:8081/callback</code> ; <code>payments-api</code> confidentiel ; utilisateur <code>alice</code> ; mapper d'audience <code>payments-api</code> sur l'access token.</td>
+<td><code>kcadm get clients</code> ; mapper visible avec <code>included.client.audience=payments-api</code>.</td>
+</tr>
+<tr>
+<td>3. PKCE</td>
+<td><code>VERIFIER</code> long (43–128 caractères), <code>CHALLENGE</code> base64url SHA-256, <code>state</code> et <code>nonce</code> aléatoires.</td>
+<td>Les valeurs ne sont pas prévisibles ; le <code>code_challenge_method</code> est <code>S256</code>.</td>
+</tr>
+<tr>
+<td>4. Échange</td>
+<td>Token endpoint retourne <code>token_type: Bearer</code>, <code>expires_in</code> (souvent 300), access token, ID token, refresh token.</td>
+<td><code>jq</code> sur <code>tokens.json</code> ; absence de champ <code>error</code>.</td>
+</tr>
+<tr>
+<td>5. Validation</td>
+<td>Access token VALID pour <code>payments-api</code> ; ID token VALID pour <code>payments-cli</code> et le <code>nonce</code> ; signature RS256 via JWKS.</td>
+<td><code>aud</code> de l'access token contient <code>payments-api</code> (et éventuellement <code>account</code>) ; <code>kid</code> présent dans le JWKS.</td>
+</tr>
+<tr>
+<td>6. Tests négatifs</td>
+<td>Mauvaise audience → <code>InvalidAudienceError</code> ; jeton altéré → <code>InvalidSignatureError</code> ; <code>alg:none</code> → <code>InvalidAlgorithmError</code> (jamais VALID) ; mauvais <code>nonce</code> → <code>InvalidTokenError</code> ; mauvais <code>code_verifier</code> → HTTP 400 <code>invalid_grant</code> ; code rejoué → échec.</td>
+<td>Chaque test est exécuté avec un jeton/code distinct et le résultat est consigné.</td>
+</tr>
+<tr>
+<td>7. Rotation/K8s</td>
+<td>JWKS liste <code>kid</code>, <code>alg</code>, <code>use</code>, <code>kty</code> ; après rotation, nouveau <code>kid</code> ; <code>k8s-oidc.yaml</code> est un <code>AuthenticationConfiguration</code> cohérent.</td>
+<td>Ne pas supprimer l'ancienne clé avant expiration des jetons ; le fichier YAML est relu/validé.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige_4">Points de vigilance du corrigé</h3>
+<ul>
+<li>L'ID token se valide avec <code>aud</code> = <code>client_id</code> et le <code>nonce</code> ; l'access token avec <code>aud</code> = API cible. Ne pas échanger les deux.</li>
+<li>Le <code>state</code> est vérifié avant l'échange ; le code est à usage unique et courte durée.</li>
+<li>La mauvaise audience de l'access token est le piège le plus fréquent avec Keycloak : l'audience par défaut est souvent <code>account</code>, d'où le mapper explicite.</li>
+<li>Une erreur <code>invalid_grant</code> sur l'échange peut venir d'un <code>redirect_uri</code> différent de celui enregistré, d'un code expiré/rejoué ou d'un mauvais <code>code_verifier</code>.</li>
+<li>Un jeton décodé sans vérification n'est pas validé ; <code>algorithms=["RS256"]</code> et la liste blanche d'algorithmes sont indispensables.</li>
+<li><code>PyJWT</code> peut lever des exceptions différentes selon la version pour <code>alg:none</code> ; l'important est que le résultat ne soit jamais <code>VALID</code>.</li>
+</ul>
+<h2 id="e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</h2>
+<h3 id="resultats-attendus-par-etape_5">Résultats attendus par étape</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Résultat attendu</th>
+<th>Point de contrôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. PKI et Transit</td>
+<td>Racine et rôles <code>gateway</code>, <code>api</code>, <code>other</code> avec URI SAN distincts ; certificats émis (1 h) et chaînes complètes ; clé Transit <code>positions</code> ; audit fichier activé.</td>
+<td><code>openssl x509 -ext subjectAltName</code> pour chaque certificat ; <code>bao audit list</code>.</td>
+</tr>
+<tr>
+<td>2. Enveloppe</td>
+<td>Jeton Transit limité à <code>transit/decrypt/positions</code> ; <code>positions.enc.json</code> contient ciphertext AES-GCM, nonce, AAD, DEK enveloppée ; <code>dek.bin</code> supprimé.</td>
+<td>Tentative d'encrypt avec le jeton API → 403 ; aucun fichier <code>dek.bin</code> résiduel.</td>
+</tr>
+<tr>
+<td>3. Keycloak</td>
+<td>Realm <code>capstone</code>, client public <code>positions-spa</code> avec PKCE, client <code>positions-api</code>, utilisateur <code>bob</code>, mapper d'audience <code>positions-api</code> ; <code>user.jwt</code> obtenu par Authorization Code + PKCE.</td>
+<td><code>jq</code> sur <code>tokens.json</code> ; l'access token contient <code>aud</code> avec <code>positions-api</code>.</td>
+</tr>
+<tr>
+<td>4. API</td>
+<td><code>positions_api.py</code> écoute en TLS 1.3 sur 8443, exige un certificat client signé par la CA interne, vérifie l'URI SAN <code>market-gateway</code>, valide le JWT (RS256, <code>iss</code>, <code>aud</code>, <code>exp</code>), déchiffre l'enveloppe via OpenBao.</td>
+<td><code>api.log</code> affiche l'écoute ; l'appel nominal retourne 200.</td>
+</tr>
+<tr>
+<td>5. Nominal</td>
+<td>HTTP 200 avec <code>user: bob</code>, <code>workload: spiffe://hedgefund.lab/ns/trading/sa/market-gateway</code>, deux positions.</td>
+<td>Réponse JSON conforme ; aucune donnée en clair sur disque hors réponse.</td>
+</tr>
+<tr>
+<td>5 bis. Refus</td>
+<td>Sans certificat : échec TLS. Certificat <code>other</code> : 403 <code>workload_identity_not_allowed</code>. Sans Bearer : 401 <code>missing_bearer</code>. Jeton altéré : 401 <code>invalid_token</code>. Mauvaise audience attendue : 401 <code>invalid_token</code>.</td>
+<td>Chaque refus laisse une trace dans <code>api.log</code> et/ou l'audit OpenBao.</td>
+</tr>
+<tr>
+<td>6. Rotation</td>
+<td>Rotation de la clé <code>positions</code> (version 2) ; l'ancienne enveloppe reste déchiffrable ; <code>rewrap</code> passe l'enveloppe en version 2 ; l'API répond toujours.</td>
+<td><code>bao read transit/keys/positions</code> montre <code>latest_version: 2</code> ; audit contient décryptages et refus.</td>
+</tr>
+<tr>
+<td>7. Livrables</td>
+<td><code>architecture.md</code> et <code>incident-runbook.md</code> présents, cohérents avec les choix techniques et les tests.</td>
+<td>Revue croisée : un lecteur comprend flux, frontières, identités, menaces, réponse à incident.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="points-de-vigilance-du-corrige_5">Points de vigilance du corrigé</h3>
+<ul>
+<li>Le certificat de charge doit être émis par la CA que l'API charge dans son truststore ; une chaîne incomplète ou un fichier <code>fullchain</code> mal ordonné provoque un échec TLS.</li>
+<li>Le serveur Python exige <code>ctx.verify_mode = ssl.CERT_REQUIRED</code> et <code>load_verify_locations(pki-ca.pem)</code> ; sans cela, un client anonyme serait accepté ou la vérification échouerait.</li>
+<li>L'extraction de l'URI SAN se fait depuis le certificat DER du pair ; ne faites pas confiance au CN ni à un en-tête HTTP.</li>
+<li>Le jeton Transit de l'API ne doit permettre que <code>decrypt</code> ; en production, ne le stockez pas dans un fichier durable mais injectez-le via une auth de charge.</li>
+<li>L'audit de l'API et l'audit OpenBao sont complémentaires : l'un prouve la décision applicative (utilisateur, workload), l'autre l'opération cryptographique.</li>
+<li>Le lab ne teste pas la révocation X.509 en ligne ni la rotation d'identité de charge ; le dossier d'architecture doit l'identifier comme risque résiduel et décrire le contrôle cible (SPIRE, CRL/OCSP, courte durée, révocation d'entrée).</li>
+</ul>
+<h2 id="e7-corrige-de-lexamen-final">E.7 Corrigé de l'examen final</h2>
+<h3 id="partie-1-qcm-20-points">Partie 1 — QCM (20 points)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Question</th>
+<th>Réponse</th>
+<th>Explication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>B</strong></td>
+<td>La racine est auto-signée et idéalement hors ligne ; l'intermédiaire est signé par la racine et signe les entités.</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>C</strong></td>
+<td>Le nom est vérifié dans le SAN ; une chaîne valide ne compense pas un SAN absent ou un nom testé différent.</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>A</strong></td>
+<td><code>update</code> sur <code>transit/encrypt/positions</code> permet l'opération de chiffrement, pas la lecture de clé ni la rotation.</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>D</strong></td>
+<td>L'agent s'authentifie auprès du serveur et sert les SVID aux charges selon les sélecteurs ; les SVID ont un TTL.</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><strong>B</strong></td>
+<td>Le payload JWT est lisible en base64url ; la signature n'est pas du chiffrement.</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><strong>C</strong></td>
+<td>L'API doit vérifier que son audience est présente dans <code>aud</code> ; c'est la protection contre la confusion de destinataire.</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><strong>D</strong></td>
+<td>Les enveloppes restent liées à l'ancienne KEK ; <code>rewrap</code> migre vers la nouvelle version sans rechiffrer les données.</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><strong>A</strong></td>
+<td>Un <code>redirect_uri</code> trop permissif permet de détourner le code d'autorisation vers un domaine attaquant.</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><strong>B</strong></td>
+<td>Le jeton valide mais sans capacité <code>update</code> sur <code>transit/keys/positions/rotate</code> reçoit 403.</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><strong>D</strong></td>
+<td>La preuve est un test daté montrant le nouveau certificat en service, la continuité légitime et le retrait de l'ancien.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Barème : 2 points par réponse correcte, 0 sinon. Pas de point négatif.</p>
+<h3 id="partie-2-vraifaux-justifie-20-points">Partie 2 — Vrai/faux justifié (20 points)</h3>
+<ol>
+<li><strong>Faux.</strong> Un certificat client valide prouve l'identité de la charge et éventuellement son droit d'appeler l'API, mais pas le droit de lire les positions d'un utilisateur donné. Il faut aussi un jeton utilisateur valide avec la bonne audience et des autorisations métier (rôles/scopes, tenant, contrôle d'accès). Un certificat partagé ou trop large ne doit pas donner accès aux données de tous les utilisateurs.</li>
+<li><strong>Faux.</strong> PKCE protège l'échange du code d'autorisation ; il ne remplace ni la vérification de l'audience, ni de l'émetteur, ni de la signature. Un jeton émis par un autre émetteur ou destiné à une autre API doit être refusé par l'API.</li>
+<li><strong>Faux.</strong> Supprimer un secret dans le coffre n'invalide pas automatiquement les copies en cache, les sessions, les access tokens JWT déjà émis, les en-têtes de processus, les sauvegardes ou les consommateurs oubliés. Il faut révoquer/désactiver, faire tourner, propager (CRL, JWKS, sessions), vérifier les usages et nettoyer les persistances.</li>
+<li><strong>Faux.</strong> La KEK ne chiffre que la DEK (enveloppe) ; la rotation de KEK nécessite un <code>rewrap</code> des DEK, pas un rechiffrement de toutes les données métier. On conserve les anciennes versions de KEK le temps de la migration.</li>
+<li><strong>Vrai.</strong> Une preuve de maîtrise repose sur un test réel, daté, avec des journaux et des actions correctives suivies ; une politique annuelle non testée ne démontre pas que la rotation fonctionne ni que le service reste disponible. La fréquence doit être justifiée par le risque et l'automatisation.</li>
+</ol>
+<p>Barème : 4 points par item (1 point pour le Vrai/Faux correct, 3 points pour une justification complète et exacte ; justification partielle : 1 à 2 points).</p>
+<h3 id="partie-3-questions-courtes-30-points">Partie 3 — Questions courtes (30 points)</h3>
+<p><strong>1. Chaîne de confiance et certificat TLS (6 points).</strong>
+La racine est l'ancre de confiance auto-signée, protégée hors ligne/HSM, avec <code>basicConstraints: CA:TRUE</code> et <code>keyUsage: keyCertSign, cRLSign</code>. L'intermédiaire est signé par la racine, avec <code>CA:TRUE</code>, <code>pathlen</code> adapté (souvent 0) et les mêmes usages de signature ; il signe les certificats d'entité. Le certificat serveur a <code>CA:FALSE</code>, <code>keyUsage</code> (digitalSignature/keyEncipherment selon l'algorithme), <code>extendedKeyUsage=serverAuth</code> et un SAN contenant les noms DNS/IP réellement utilisés. Le client vérifie la chaîne jusqu'à une racine approuvée, les dates, les usages, le nom (SAN) et éventuellement la révocation. Mauvaise configuration : feuille avec <code>CA:TRUE</code> ou SAN absent ; impact : émission de certificats frauduleux ou refus de connexion/erreur de nom ; ou absence de contrôle CRL : un certificat volé reste accepté. (Barème : 4 points pour les rôles/contraintes, 2 pour l'exemple et l'impact.)</p>
+<p><strong>2. Politique Vault/OpenBao minimale (6 points).</strong></p>
+<pre><code class="language-hcl">path &quot;transit/encrypt/positions&quot; {
+  capabilities = [&quot;update&quot;]
+}
+path &quot;transit/decrypt/positions&quot; {
+  capabilities = [&quot;update&quot;]
+}
+</code></pre>
+<p><code>update</code> est requis pour les opérations d'encrypt/decrypt Transit. La politique n'inclut pas <code>transit/keys/positions</code> en lecture (métadonnées et versions de clé non nécessaires au service), ni <code>transit/keys/positions/rotate</code> (la rotation est une opération d'administration qui doit être séparée et auditée), ni <code>transit/rewrap/positions</code> (le service n'a pas à ré-envelopper des DEK ; cela élargit inutilement ses capacités et peut permettre de manipuler des enveloppes). En pratique, on peut séparer les services d'écriture et de lecture en deux politiques et deux jetons, et réserver rotation/rewrap à un rôle admin avec double contrôle. (Barème : 2 pour HCL correct, 4 pour les justifications.)</p>
+<p><strong>3. Identité de charge (6 points).</strong>
+- <strong>Certificat X.509 classique</strong> : mature, compatible mTLS partout ; limite : gestion du cycle de vie, risque de longue durée, révocation à organiser ; préférable pour des flux mTLS stables entre systèmes ou avec des partenaires, avec automatisation.
+- <strong>SVID SPIRE</strong> : émis dynamiquement après attestation, TTL courts, pas de secret statique, identité par attributs et API Workload ; limite : nécessite SPIRE/agents, sélecteurs bien configurés, apprentissage et exploitation ; préférable pour les charges dynamiques (Kubernetes, VMs, conteneurs) et le zéro confiance.
+- <strong>Jeton ServiceAccount Kubernetes</strong> : natif, projeté, courte durée, audience contrôlée, adapté à l'API Kubernetes et à la fédération cloud ; limite : lié au cluster et à Kubernetes, pas idéal pour du mTLS généraliste hors cluster (usage de JWT-SVID ou certificats préférable) ; préférable pour l'authentification auprès de l'API server/cloud via Workload Identity.
+Un certificat unique partagé par tous les services détruit l'attribution et le moindre privilège : un service compromis peut usurper tous les autres, la révocation impacte tout le monde, les journaux ne distinguent pas les appelants et une politique par service devient impossible. (Barème : 4 points pour la comparaison, 2 pour le certificat partagé.)</p>
+<p><strong>4. OIDC Authorization Code + PKCE et validation JWT (6 points).</strong>
+Le client génère un <code>code_verifier</code> aléatoire, calcule <code>code_challenge = BASE64URL(SHA256(verifier))</code>, choisit <code>state</code> et <code>nonce</code>, puis redirige l'utilisateur vers l'endpoint d'autorisation avec <code>client_id</code>, <code>response_type=code</code>, <code>redirect_uri</code>, <code>scope</code>, <code>state</code>, <code>nonce</code>, <code>code_challenge</code>, <code>code_challenge_method=S256</code>. L'IdP authentifie l'utilisateur (MFA), applique ses politiques et redirige vers l'URI exacte avec <code>code</code> et <code>state</code>. Le client vérifie <code>state</code>, échange le code au token endpoint avec <code>code_verifier</code> (et son secret s'il est confidentiel), reçoit les jetons. <code>state</code> protège contre le CSRF de callback ; <code>nonce</code> lie l'ID token à la requête et empêche le rejeu ; PKCE empêche l'utilisation d'un code intercepté par un autre client. Côté API : récupérer le JWKS via l'émetteur de confiance, lire l'en-tête, imposer une liste blanche d'algorithmes (ex. RS256/ES256), refuser <code>none</code>/HS256 avec clé publique, sélectionner la clé par <code>kid</code>, vérifier la signature, <code>iss</code> exact, <code>aud</code> contenant l'API, <code>exp</code>/<code>nbf</code>/<code>iat</code> avec une tolérance faible, puis les rôles/scopes. Si <code>kid</code> est inconnu, rafraîchir le JWKS au plus une fois avec limitation de débit ; si toujours inconnu, rejeter. (Barème : 3 pour le flux/state/nonce/PKCE, 3 pour la validation JWT et le cas <code>kid</code>.)</p>
+<p><strong>5. Incident jeton d'accès utilisé depuis une IP inconnue (6 points).</strong>
+1. Qualifier et préserver : identifier le jeton (service, <code>jti</code>, émission, permissions), copier les journaux API/IdP/coffre/SIEM et snapshots avant écrasement, ouvrir un canal de crise hors bande.
+2. Confiner : révoquer le jeton/la session/le refresh token et les leases associés, désactiver le compte de service ou l'identité compromise, bloquer l'IP si pertinent sans bloquer les utilisateurs légitimes, isoler le système source si compromis.
+3. Rechercher l'usage malveillant : requêtes API avec l'IP inconnue, données lues, actions d'écriture, création d'autres secrets/tokens/clés, modifications de politiques, accès aux sauvegardes ; considérer tous les secrets dérivés comme exposés.
+4. Faire tourner et remédier : nouveau secret/jeton, corriger la cause (secret codé en dur, poste compromis, jeton exfiltré), patcher, nettoyer les persistances, vérifier les refus de l'ancien jeton.
+5. Notifier et documenter : sécurité, métier, conformité (DORA/NIS2 selon le cas), chronologie, actions correctives et surveillance renforcée.
+À ne pas faire : supprimer les journaux, révoquer avant d'avoir copié les preuves quand c'est possible, attendre l'expiration naturelle, se contenter de bloquer l'IP, ou communiquer sur le canal potentiellement compromis. (Barème : 1,2 point par action correctement ordonnée et justifiée, jusqu'à 6.)</p>
+<h3 id="partie-4-cas-pratiques-30-points">Partie 4 — Cas pratiques (30 points)</h3>
+<h4 id="cas-1-certificat-expire-pendant-la-seance-15-points">Cas 1 — Certificat expiré pendant la séance (15 points)</h4>
+<p><strong>a. Trois défauts (6 points).</strong>
+1. <strong>Supervision/alerte défaillante</strong> : l'échec du renouvellement vendredi n'a pas été escaladé ni traité avant l'expiration ; pas de contrôle synthétique ni d'alerte avec propriétaire.
+2. <strong>Automatisation fragile</strong> : le job de renouvellement a échoué avec <code>403 permission denied</code> sur <code>pki/issue/gateway</code> (politique/rôle ou jeton expiré/mal configuré), sans retry ni alerte ni mécanisme de secours ; la PKI n'accorde pas au job le droit minimal nécessaire ou le job utilise une identité inadéquate.
+3. <strong>Absence de plan de secours et de test</strong> : pas de certificat de secours pré-provisionné ni de procédure d'émission d'urgence testée, pas de marge de renouvellement suffisante ; dépendance unique à un job et à un rôle. On peut aussi citer l'absence de prévention de coupure (déploiement blue/green, canary renouvellement) et le manque de culture d'exploitation des alertes.</p>
+<p><strong>b. Rétablissement immédiat (5 points).</strong>
+Ne pas désactiver TLS. 1) Qualifier l'échec 403 : corriger le rôle/politique ou l'identité du job (token court, AppRole avec droit <code>pki/issue/gateway</code> uniquement, ou intervention admin approuvée). 2) Émettre un nouveau certificat avec le bon CN/SAN/EKU et TTL court via OpenBao PKI ; vérifier la chaîne (<code>openssl verify -CAfile root -untrusted intermediate new.crt</code>), les dates, le SAN et l'usage. 3) Déployer la clé privée avec permissions <code>600</code> sur la passerelle, recharger/redémarrer le service (<code>systemctl reload</code>, <code>kubectl rollout restart</code>). 4) Vérifier en mTLS réel avec la nouvelle identité, tester un appel métier et surveiller les logs TLS/authentification ; vérifier que l'ancien certificat expiré est refusé et que l'API n'est pas contournée. 5) Si la CA est aussi indisponible, activer la procédure de secours (CA de secours/certificat pré-provisionné), jamais <code>curl -k</code> ni <code>InsecureSkipVerify</code>. 6) Confirmer l'élimination de l'incident et mettre à jour le runbook.</p>
+<p><strong>c. Améliorations durables et indicateurs (4 points).</strong>
+- Surveillance des expirations à J-30/J-14/J-7/J-1 et sonde synthétique de renouvellement ; indicateur : nombre de certificats dans la fenêtre critique avec alerte acquittée, délai d'alerte.
+- Job de renouvellement avec identité courte et privilège minimal, retry/backoff, fallback et test en CI ; indicateur : taux de succès des renouvellements, MTTD d'un échec de job.
+- Certificat de secours/plan B et test de rotation sans coupure (game day) ; indicateur : MTTR de rétablissement, test trimestriel réussi.
+- Marge de renouvellement (par exemple 1/3 de la durée de vie) et rotation progressive/blue-green ; indicateur : temps restant minimal avant expiration.
+- Alerte sur les 403 de la PKI et revue post-incident ; indicateur : actions correctives soldées à échéance.</p>
+<h4 id="cas-2-fuite-de-configuration-oidc-15-points">Cas 2 — Fuite de configuration OIDC (15 points)</h4>
+<p><strong>a. Classement des éléments (5 points).</strong>
+- <strong>Client secret <code>trading-api</code></strong> : risque critique. Secret confidentiel exposé 6 h → révoquer/faire tourner immédiatement, examiner les tokens et appels émis avec ce client, vérifier les logs d'audience et créations éventuelles.
+- <strong>Clé privée de signature JWT de test</strong> : risque élevé à critique selon son usage réel. Même « de test », elle doit être considérée compromise : la retirer, arrêter tout usage, générer une nouvelle clé, vérifier si elle a servi en production ou pour signer des jetons acceptés. Si elle signait des jetons en prod, révoquer les jetons/clés de confiance et investiguer.
+- <strong><code>client_id</code> public <code>trading-web</code></strong> : risque faible à moyen. Le <code>client_id</code> n'est pas un secret, mais il facilite le phishing/attaques sur le flux ; vérifier les <code>redirect_uri</code> enregistrées, l'absence de wildcard, la présence de PKCE, et surveiller les tentatives d'autorisation.
+- <strong>URL de l'IdP et URL du coffre</strong> : risque faible à moyen (divulgation d'information, cartographie de l'infrastructure, ciblage). Vérifier qu'elles ne sont pas accessibles publiquement sans contrôle, revoir les règles WAF/rate limiting, surveiller les connexions externes. Si le coffre ou l'IdP est exposé sans protection adaptée, traiter comme un risque élevé.</p>
+<p><strong>b. Plan 30 minutes / 24 heures (6 points).</strong>
+<em>0–30 minutes</em> : ouvrir un canal de crise et nommer un incident commander ; préserver les preuves (clone du dépôt avant suppression, historique Git, logs d'accès du dépôt, horodatage) ; rendre le dépôt privé ou restreindre l'accès sans effacer les preuves ; révoquer/faire tourner le secret <code>trading-api</code> et la clé JWT ; invalider sessions/tokens liés au client ; vérifier les logs IdP (création de clients, mappers, redirect URIs, rôles, tokens) et les logs du coffre pour toute source inhabituelle ; bloquer les sources malveillantes si identifiées ; alerter sécurité, conformité et propriétaires d'applications ; ne pas utiliser le dépôt ou les secrets exposés pour communiquer.
+<em>Jusqu'à 24 heures</em> : rechercher tout usage des secrets exposés (appels API, émissions de jetons, accès au coffre, créations de ressources), faire tourner les secrets dérivés et les clés éventuellement accessibles depuis le coffre, vérifier l'intégrité des configurations OIDC (clients, redirects, clés, mappers), scanner l'organisation et l'historique Git pour d'autres secrets, décider des obligations de notification (données personnelles, incident majeur DORA/NIS2, clients/tiers) avec le juridique/conformité, documenter la chronologie et préparer un post-mortem. Vérifier que l'incident est clos (ancien secret refusé, service légitime opérationnel, pas de persistance).</p>
+<p><strong>c. Prévention (4 points).</strong>
+- Scan de secrets pré-commit et en CI (push protection, détection d'historique) avec blocage du pipeline ; sensibilisation des développeurs.
+- Ne jamais stocker de secret dans <code>application.yaml</code>/Git : utiliser le coffre avec identité de charge (AppRole, Kubernetes auth, Workload Identity), secrets courts et injection à l'exécution ; pour le développement, secrets factices uniquement.
+- Séparer strictement les clés/secrets de test et de production ; ne jamais committer de clé privée, même de test, dans un format réutilisable.
+- Repos privés par défaut, revue de code, politiques de branche, détection de sortie (DLP/egress), rotation planifiée et procédure de réponse à fuite testée.
+- Journalisation et alertes sur les dépôts publics/scan externe, revue périodique des clients OIDC et des redirects.</p>
+<h3 id="bareme-de-lexamen-et-seuil">Barème de l'examen et seuil</h3>
+<p>Le barème détaillé par partie est indiqué dans l'énoncé et rappelé ci-dessus. Les réponses aux cas pratiques sont évaluées sur la justesse technique, l'ordre des actions, la préservation des preuves, le moindre privilège, la prise en compte de la continuité et l'absence de pratiques dangereuses. Une note globale supérieure ou égale à 70/100 avec au moins 40 % dans chaque partie peut valoir validation ; les critères exacts de certification doivent être fixés par le formateur ou l'organisation.</p>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="annexe-d.html"><small>Chapitre précédent</small>← Annexe D — Aide-mémoire des commandes</a><a class="next" href="../index.html"><small>Fin du cours</small>Retour au sommaire</a></nav>
+  </main>
+  <p class="print-hint"><strong>Identités, secrets & PKI en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>

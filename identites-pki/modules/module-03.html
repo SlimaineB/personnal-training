@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Module 3 — Gestion des secrets avec Vault — Identités, secrets &amp; PKI en pratique, édition décembre 2026.">
+<title>Module 3 — Gestion des secrets avec Vault — Identités, secrets &amp; PKI en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="../../index.html">Identités, secrets &amp; PKI en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../cours-complet.html">Version complète</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Sommaire du cours</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="avant-propos.html">Avant-propos — Identités, secrets &amp;amp; PKI en pratique</a>
+<ul class="toc-sub">
+<li><a href="avant-propos.html#public-et-prerequis">Public et prérequis</a></li>
+<li><a href="avant-propos.html#parcours-des-8-modules-et-6-tp">Parcours des 8 modules et 6 TP</a></li>
+<li><a href="avant-propos.html#competences-visees">Compétences visées</a></li>
+<li><a href="avant-propos.html#comment-lire-les-encadres">Comment lire les encadrés</a></li>
+<li><a href="avant-propos.html#sources-de-reference">Sources de référence</a></li>
+</ul>
+</li>
+<li><a href="module-01.html">Module 1 — Fondations des identités et du contrôle d&#x27;accès</a>
+<ul class="toc-sub">
+<li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
+<li><a href="module-01.html#11-les-quatre-fonctions-de-securite-authn-authz-audit-administration">1.1 Les quatre fonctions de sécurité : AuthN, AuthZ, Audit, Administration</a></li>
+<li><a href="module-01.html#12-identites-humaines-mfa-sessions-pam-et-acces-durgence">1.2 Identités humaines : MFA, sessions, PAM et accès d&#x27;urgence</a></li>
+<li><a href="module-01.html#13-identites-non-humaines-nhi-le-vrai-centre-de-gravite">1.3 Identités non humaines (NHI) : le vrai centre de gravité</a></li>
+<li><a href="module-01.html#14-modeles-dautorisation-et-moindre-privilege">1.4 Modèles d&#x27;autorisation et moindre privilège</a></li>
+<li><a href="module-01.html#15-secrets-cles-certificats-jetons-ne-pas-melanger-les-objets">1.5 Secrets, clés, certificats, jetons : ne pas mélanger les objets</a></li>
+<li><a href="module-01.html#16-modeliser-la-menace-actifs-frontieres-chemins">1.6 Modéliser la menace : actifs, frontières, chemins</a></li>
+<li><a href="module-01.html#17-gouvernance-conformite-et-inventaire-pour-un-hedge-fund">1.7 Gouvernance, conformité et inventaire pour un hedge fund</a></li>
+<li><a href="module-01.html#18-quiz">1.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-02.html">Module 2 — PKI, X.509 et mTLS</a>
+<ul class="toc-sub">
+<li><a href="module-02.html#20-comprendre-les-concepts">2.0 Comprendre les concepts</a></li>
+<li><a href="module-02.html#21-concevoir-une-hierarchie-de-ca-et-le-cycle-de-vie">2.1 Concevoir une hiérarchie de CA et le cycle de vie</a></li>
+<li><a href="module-02.html#22-anatomie-dun-certificat-x509-v3">2.2 Anatomie d&#x27;un certificat X.509 v3</a></li>
+<li><a href="module-02.html#23-tls-12-et-tls-13-ce-que-le-handshake-prouve">2.3 TLS 1.2 et TLS 1.3 : ce que le handshake prouve</a></li>
+<li><a href="module-02.html#24-mtls-authentifier-le-client-sans-se-tromper">2.4 mTLS : authentifier le client sans se tromper</a></li>
+<li><a href="module-02.html#25-revocation-expiration-et-rotation">2.5 Révocation, expiration et rotation</a></li>
+<li><a href="module-02.html#26-diagnostiquer-une-panne-pkitls">2.6 Diagnostiquer une panne PKI/TLS</a></li>
+<li><a href="module-02.html#27-tp-1-ca-locale-certificats-mtls-et-revocation">2.7 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="module-02.html#28-quiz">2.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 3 — Gestion des secrets avec Vault</a>
+<ul class="toc-sub">
+<li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
+<li><a href="#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
+<li><a href="#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
+<li><a href="#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
+<li><a href="#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
+<li><a href="#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
+<li><a href="#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
+<li><a href="#38-quiz">3.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-04.html">Module 4 — Identité de charge avec SPIFFE/SPIRE</a>
+<ul class="toc-sub">
+<li><a href="module-04.html#40-comprendre-les-concepts">4.0 Comprendre les concepts</a></li>
+<li><a href="module-04.html#41-pourquoi-une-identite-de-charge-plutot-quune-ip-ou-un-compte-partage">4.1 Pourquoi une identité de charge plutôt qu&#x27;une IP ou un compte partagé</a></li>
+<li><a href="module-04.html#42-spiffe-trust-domains-identifiants-svid-et-bundles">4.2 SPIFFE : trust domains, identifiants, SVID et bundles</a></li>
+<li><a href="module-04.html#43-architecture-spire-serveur-agents-attestation-entrees">4.3 Architecture SPIRE : serveur, agents, attestation, entrées</a></li>
+<li><a href="module-04.html#44-cycle-de-vie-enregistrement-emission-rotation-revocation">4.4 Cycle de vie : enregistrement, émission, rotation, révocation</a></li>
+<li><a href="module-04.html#45-federation-et-comparaison-avec-les-identites-cloud">4.5 Fédération et comparaison avec les identités cloud</a></li>
+<li><a href="module-04.html#46-pieges-operationnels-et-securite">4.6 Pièges opérationnels et sécurité</a></li>
+<li><a href="module-04.html#47-tp-3-spire-en-local-entrees-x509-svid-jwt-svid-refus-et-rotation">4.7 TP 3 — SPIRE en local : entrées, X.509-SVID, JWT-SVID, refus et rotation</a></li>
+<li><a href="module-04.html#48-quiz">4.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-05.html">Module 5 — KMS, HSM et chiffrement des clés</a>
+<ul class="toc-sub">
+<li><a href="module-05.html#50-comprendre-les-concepts">5.0 Comprendre les concepts</a></li>
+<li><a href="module-05.html#51-objectifs-de-securite-et-separation-kekdek">5.1 Objectifs de sécurité et séparation KEK/DEK</a></li>
+<li><a href="module-05.html#52-mecanique-du-chiffrement-denveloppe-avec-aes-gcm">5.2 Mécanique du chiffrement d&#x27;enveloppe avec AES-GCM</a></li>
+<li><a href="module-05.html#53-kms-hsm-transit-pkcs11-kmip-choisir-et-combiner">5.3 KMS, HSM, Transit, PKCS#11, KMIP : choisir et combiner</a></li>
+<li><a href="module-05.html#54-pkcs11-hsm-et-controle-dacces">5.4 PKCS#11, HSM et contrôle d&#x27;accès</a></li>
+<li><a href="module-05.html#55-rotation-sauvegarde-restauration-et-audit">5.5 Rotation, sauvegarde, restauration et audit</a></li>
+<li><a href="module-05.html#56-agilite-cryptographique-et-preparation-post-quantique">5.6 Agilité cryptographique et préparation post-quantique</a></li>
+<li><a href="module-05.html#57-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2-rotation-et-restauration">5.7 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2, rotation et restauration</a></li>
+<li><a href="module-05.html#58-quiz">5.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-06.html">Module 6 — OIDC, OAuth 2.0 et validation JWT</a>
+<ul class="toc-sub">
+<li><a href="module-06.html#60-comprendre-les-concepts">6.0 Comprendre les concepts</a></li>
+<li><a href="module-06.html#61-oauth-20-roles-flux-et-choix">6.1 OAuth 2.0 : rôles, flux et choix</a></li>
+<li><a href="module-06.html#62-authorization-code-pkce-pas-a-pas">6.2 Authorization Code + PKCE pas à pas</a></li>
+<li><a href="module-06.html#63-valider-un-jwt-et-un-id-token-correctement">6.3 Valider un JWT et un ID token correctement</a></li>
+<li><a href="module-06.html#64-journalisation-erreurs-et-exploitation">6.4 Journalisation, erreurs et exploitation</a></li>
+<li><a href="module-06.html#65-tp-5-flux-oidc-authorization-code-pkce-avec-keycloak-et-validation-jwt">6.5 TP 5 — Flux OIDC Authorization Code + PKCE avec Keycloak et validation JWT</a></li>
+<li><a href="module-06.html#66-quiz">6.6 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-07.html">Module 7 — Exploitation, rotation, audit et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="module-07.html#70-comprendre-les-concepts">7.0 Comprendre les concepts</a></li>
+<li><a href="module-07.html#71-cycle-de-vie-et-inventaire">7.1 Cycle de vie et inventaire</a></li>
+<li><a href="module-07.html#72-rotation-sans-coupure-et-revocation">7.2 Rotation sans coupure et révocation</a></li>
+<li><a href="module-07.html#73-audit-journalisation-et-detection">7.3 Audit, journalisation et détection</a></li>
+<li><a href="module-07.html#74-reponse-a-incident-identite-et-secrets">7.4 Réponse à incident identité et secrets</a></li>
+<li><a href="module-07.html#75-break-glass-double-controle-et-continuite">7.5 Break-glass, double contrôle et continuité</a></li>
+<li><a href="module-07.html#76-tabletop-exercices-sans-impact-production">7.6 Tabletop : exercices sans impact production</a></li>
+<li><a href="module-07.html#77-maturite-controle-et-preuve">7.7 Maturité, contrôle et preuve</a></li>
+<li><a href="module-07.html#78-quiz">7.8 Quiz</a></li>
+</ul>
+</li>
+<li><a href="module-08.html">Module 8 — Architecture de plateforme et projet final</a>
+<ul class="toc-sub">
+<li><a href="module-08.html#80-comprendre-les-concepts">8.0 Comprendre les concepts</a></li>
+<li><a href="module-08.html#81-principes-darchitecture">8.1 Principes d&#x27;architecture</a></li>
+<li><a href="module-08.html#82-architecture-de-reference-pour-une-plateforme-de-marche">8.2 Architecture de référence pour une plateforme de marché</a></li>
+<li><a href="module-08.html#83-frontieres-de-confiance-et-modele-de-menaces">8.3 Frontières de confiance et modèle de menaces</a></li>
+<li><a href="module-08.html#84-blueprint-kubernetes-en-production">8.4 Blueprint Kubernetes en production</a></li>
+<li><a href="module-08.html#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="module-08.html#86-revue-darchitecture-et-passage-en-production">8.6 Revue d&#x27;architecture et passage en production</a></li>
+<li><a href="module-08.html#87-quiz">8.7 Quiz</a></li>
+</ul>
+</li>
+<li><a href="examen.html">Examen final — Identités, secrets &amp;amp; PKI</a>
+<ul class="toc-sub">
+<li><a href="examen.html#consignes-et-pieges-denonce">Consignes et pièges d&#x27;énoncé</a></li>
+<li><a href="examen.html#partie-1-qcm-10-questions-2-points-20-points">Partie 1 — QCM (10 questions × 2 points = 20 points)</a></li>
+<li><a href="examen.html#partie-2-vrai-ou-faux-justifie-5-affirmations-4-points-20-points">Partie 2 — Vrai ou faux justifié (5 affirmations × 4 points = 20 points)</a></li>
+<li><a href="examen.html#partie-3-questions-courtes-5-questions-6-points-30-points">Partie 3 — Questions courtes (5 questions × 6 points = 30 points)</a></li>
+<li><a href="examen.html#partie-4-cas-pratiques-2-cas-15-points-30-points">Partie 4 — Cas pratiques (2 cas × 15 points = 30 points)</a></li>
+<li><a href="examen.html#bareme-recapitulatif">Barème récapitulatif</a></li>
+</ul>
+</li>
+<li><a href="annexe-a.html">Annexe A — Glossaire</a>
+<ul class="toc-sub">
+<li><a href="annexe-a.html#a1-identites-acces-et-gouvernance">A.1 Identités, accès et gouvernance</a></li>
+<li><a href="annexe-a.html#a2-cryptographie-et-pki">A.2 Cryptographie et PKI</a></li>
+<li><a href="annexe-a.html#a3-gestion-des-secrets-et-chiffrement">A.3 Gestion des secrets et chiffrement</a></li>
+<li><a href="annexe-a.html#a4-identites-de-charge-et-spire">A.4 Identités de charge et SPIRE</a></li>
+<li><a href="annexe-a.html#a5-oauth-20-oidc-et-jetons">A.5 OAuth 2.0, OIDC et jetons</a></li>
+<li><a href="annexe-a.html#a6-exploitation-audit-et-incident">A.6 Exploitation, audit et incident</a></li>
+<li><a href="annexe-a.html#a7-architecture-et-exploitation-kubernetes">A.7 Architecture et exploitation Kubernetes</a></li>
+</ul>
+</li>
+<li><a href="annexe-b.html">Annexe B — Checklists et modèles</a>
+<ul class="toc-sub">
+<li><a href="annexe-b.html#b1-baseline-pki-et-certificats">B.1 Baseline PKI et certificats</a></li>
+<li><a href="annexe-b.html#b2-gestion-des-secrets-et-des-cles">B.2 Gestion des secrets et des clés</a></li>
+<li><a href="annexe-b.html#b3-revue-de-configuration-oidc-oauth-20">B.3 Revue de configuration OIDC / OAuth 2.0</a></li>
+<li><a href="annexe-b.html#b4-kubernetes-et-identites-de-charge">B.4 Kubernetes et identités de charge</a></li>
+<li><a href="annexe-b.html#b5-checklist-de-rotation">B.5 Checklist de rotation</a></li>
+<li><a href="annexe-b.html#b6-modele-de-runbook-dincident-identitesecrets">B.6 Modèle de runbook d&#x27;incident identité/secrets</a></li>
+<li><a href="annexe-b.html#b7-break-glass-et-ceremonie-de-cles">B.7 Break-glass et cérémonie de clés</a></li>
+<li><a href="annexe-b.html#b8-audit-et-detection">B.8 Audit et détection</a></li>
+<li><a href="annexe-b.html#b9-modele-de-menace-simplifie">B.9 Modèle de menace simplifié</a></li>
+<li><a href="annexe-b.html#b10-revue-darchitecture-grille-de-passage">B.10 Revue d&#x27;architecture — grille de passage</a></li>
+<li><a href="annexe-b.html#b11-grille-de-debrief-de-tabletop">B.11 Grille de débrief de tabletop</a></li>
+</ul>
+</li>
+<li><a href="annexe-c.html">Annexe C — Bibliographie et sources primaires</a>
+<ul class="toc-sub">
+<li><a href="annexe-c.html#c1-normes-et-specifications-internet-ietf">C.1 Normes et spécifications Internet (IETF)</a></li>
+<li><a href="annexe-c.html#c2-nist-et-referentiels-cryptographiques">C.2 NIST et référentiels cryptographiques</a></li>
+<li><a href="annexe-c.html#c3-identite-de-charge-spiffe-et-spire">C.3 Identité de charge, SPIFFE et SPIRE</a></li>
+<li><a href="annexe-c.html#c4-outils-et-documentations-officielles">C.4 Outils et documentations officielles</a></li>
+<li><a href="annexe-c.html#c5-reglementation-normes-de-management-et-resilience">C.5 Réglementation, normes de management et résilience</a></li>
+<li><a href="annexe-c.html#c6-ouvrages-et-lectures-recommandees">C.6 Ouvrages et lectures recommandées</a></li>
+<li><a href="annexe-c.html#c7-comment-utiliser-ces-sources">C.7 Comment utiliser ces sources</a></li>
+</ul>
+</li>
+<li><a href="annexe-d.html">Annexe D — Aide-mémoire des commandes</a>
+<ul class="toc-sub">
+<li><a href="annexe-d.html#d1-openssl-certificats-tls-mtls-revocation">D.1 OpenSSL — certificats, TLS, mTLS, révocation</a></li>
+<li><a href="annexe-d.html#d2-vault-openbao-secrets-politiques-transit-pki">D.2 Vault / OpenBao — secrets, politiques, Transit, PKI</a></li>
+<li><a href="annexe-d.html#d3-spire-spiffe">D.3 SPIRE / SPIFFE</a></li>
+<li><a href="annexe-d.html#d4-keycloak-oidc-et-validation-jwt">D.4 Keycloak, OIDC et validation JWT</a></li>
+<li><a href="annexe-d.html#d5-kms-hsm-et-softhsm">D.5 KMS, HSM et SoftHSM</a></li>
+<li><a href="annexe-d.html#d6-kubernetes-cert-manager-et-verifications">D.6 Kubernetes, cert-manager et vérifications</a></li>
+<li><a href="annexe-d.html#d7-diagnostics-et-nettoyage">D.7 Diagnostics et nettoyage</a></li>
+</ul>
+</li>
+<li><a href="annexe-e.html">Annexe E — Corrigés des TP et de l&#x27;examen</a>
+<ul class="toc-sub">
+<li><a href="annexe-e.html#e1-tp-1-ca-locale-certificats-mtls-et-revocation">E.1 TP 1 — CA locale, certificats, mTLS et révocation</a></li>
+<li><a href="annexe-e.html#e2-tp-2-vault-en-lab-kv-v2-approle-transit-pki-audit-scellement">E.2 TP 2 — Vault en lab : KV v2, AppRole, Transit, PKI, audit, scellement</a></li>
+<li><a href="annexe-e.html#e3-tp-3-spire-local-entrees-svid-refus-et-rotation">E.3 TP 3 — SPIRE local : entrées, SVID, refus et rotation</a></li>
+<li><a href="annexe-e.html#e4-tp-4-enveloppe-kekdek-avec-openbao-transit-et-softhsm2">E.4 TP 4 — Enveloppe KEK/DEK avec OpenBao Transit et SoftHSM2</a></li>
+<li><a href="annexe-e.html#e5-tp-5-oidc-authorization-code-pkce-avec-keycloak">E.5 TP 5 — OIDC Authorization Code + PKCE avec Keycloak</a></li>
+<li><a href="annexe-e.html#e6-tp-6-projet-final-plateforme-de-donnees-de-marche">E.6 TP 6 — Projet final : plateforme de données de marché</a></li>
+<li><a href="annexe-e.html#e7-corrige-de-lexamen-final">E.7 Corrigé de l&#x27;examen final</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page">
+  <main class="content chapter-page">
+<p class="breadcrumb no-print"><a href="../index.html">Sommaire du cours</a> &rsaquo; <span>Module 3 — Gestion des secrets avec Vault</span></p>
+<h1 id="module-3-gestion-des-secrets-avec-vault">Module 3 — Gestion des secrets avec Vault</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#30-comprendre-les-concepts">3.0 Comprendre les concepts</a></li>
+<li><a href="#31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu&#x27;il ne doit pas porter)</a></li>
+<li><a href="#32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</a></li>
+<li><a href="#33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</a></li>
+<li><a href="#34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</a></li>
+<li><a href="#35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</a></li>
+<li><a href="#36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</a></li>
+<li><a href="#37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</a></li>
+<li><a href="#38-quiz">3.8 Quiz</a></li></ul></details>
+<p><strong>Durée</strong> : 4 h avec TP · <strong>Objectif</strong> : comprendre l'architecture de Vault/OpenBao, modéliser ses usages (KV, dynamique, Transit, PKI), écrire des politiques de moindre privilège, authentifier des charges, auditer et exploiter le scellement/déscellement.
+<strong>Prérequis</strong> : modules 1 et 2, Docker ou binaire Vault/OpenBao, <code>jq</code>, notions de base de données et de TLS.</p>
+<h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<blockquote>
+<p><strong>Prérequis et vocabulaire</strong></p>
+<p><strong>Ce qu'il faut maîtriser avant de commencer</strong> : la différence entre identité et secret, la lecture d'un fichier HCL ou JSON, le principe du moindre privilège, les notions de TTL et de rotation, et le cycle de vie d'une clé (module 1). Aucune connaissance préalable de Vault n'est requise, mais sachez ce qu'est une API HTTP et un jeton.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition précise</th>
+<th>Piège ou confusion fréquente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vault / OpenBao</strong></td>
+<td>Système de gestion de secrets et d'identités par API, avec stockage chiffré, politiques, authentification et audit. OpenBao est le fork open source (MPL 2.0) de Vault (licence BUSL 1.1)</td>
+<td>Les deux sont très proches mais les versions, modules et fonctionnalités entreprise diffèrent : testez et épinglez une version</td>
+</tr>
+<tr>
+<td><strong>Barrier</strong></td>
+<td>Couche de chiffrement qui protège les données au repos dans le backend de stockage</td>
+<td>Le backend (fichier, Raft, Consul) ne voit que des données chiffrées ; le protéger ne remplace pas le contrôle d'accès</td>
+</tr>
+<tr>
+<td><strong>Scellé / déscellé (sealed/unsealed)</strong></td>
+<td>État où la clé maîtresse n'est pas disponible : Vault refuse les opérations. Le déscellement fournit les parts de clé ou la clé KMS</td>
+<td>Un Vault scellé est indisponible ; un Vault non scellé mais root token fuité est tout aussi dangereux</td>
+</tr>
+<tr>
+<td><strong>Shamir</strong></td>
+<td>Partage de la clé de déchiffrement en N parts avec un seuil K : il faut K parts pour désceller</td>
+<td>Les parts ne doivent pas être stockées ensemble sur le même serveur ; en production, préférez l'auto-unseal KMS/HSM</td>
+</tr>
+<tr>
+<td><strong>Auto-unseal</strong></td>
+<td>Délégation du déscellement à un KMS/HSM (clé de scellement externe)</td>
+<td>Facilite la disponibilité mais déplace le secret critique vers le KMS : protégez ses politiques et son accès</td>
+</tr>
+<tr>
+<td><strong>Méthode d'authentification (auth method)</strong></td>
+<td>Mécanisme qui authentifie un humain ou une charge et émet un jeton Vault avec des politiques</td>
+<td>Une auth method activée n'accorde rien tant qu'un rôle/politique ne le permet pas ; un rôle trop large annule le bénéfice</td>
+</tr>
+<tr>
+<td><strong>Politique (policy)</strong></td>
+<td>Ensemble de règles HCL sur des chemins et des capacités (read, update, delete, list, sudo, deny)</td>
+<td>Par défaut tout est refusé, mais une règle <code>kv/*</code> ne donne pas accès à <code>kv/data/...</code> : le chemin réel compte</td>
+</tr>
+<tr>
+<td><strong>Jeton (token)</strong></td>
+<td>Preuve d'accès Vault, avec politiques, TTL, accès à des parents éventuels</td>
+<td>Un jeton est porteur : s'il fuit, il agit jusqu'à expiration/révocation ; le root token ne doit jamais être utilisé au quotidien</td>
+</tr>
+<tr>
+<td><strong>TTL / lease</strong></td>
+<td>Durée de vie d'un jeton, d'un secret dynamique ou d'un bail, renouvelable ou non</td>
+<td>Un bail expiré invalide le secret ; les clients doivent renouveler ou redemander, pas mettre en cache indéfiniment</td>
+</tr>
+<tr>
+<td><strong>KV v2</strong></td>
+<td>Moteur clé-valeur versionné : données, métadonnées, suppression logique et destruction</td>
+<td>Les chemins API sont <code>kv/data/...</code> et <code>kv/metadata/...</code> ; confondre les deux est l'erreur de politique la plus fréquente</td>
+</tr>
+<tr>
+<td><strong>Secret dynamique</strong></td>
+<td>Identifiant généré à la demande pour une ressource (base de données, certificat, cloud) avec TTL et révocation</td>
+<td>Un secret dynamique n'est pas magique : la base doit être configurée, et la révocation doit être testée</td>
+</tr>
+<tr>
+<td><strong>Transit</strong></td>
+<td>Moteur de chiffrement/signature « encryption as a service » : la clé reste dans Vault</td>
+<td>Utilisez-le pour des données modestes ou comme KEK (enveloppe) ; ne faites pas transiter de grands volumes sans dimensionner</td>
+</tr>
+<tr>
+<td><strong>PKI (moteur)</strong></td>
+<td>Moteur qui émet des certificats à la demande depuis une CA gérée par Vault</td>
+<td>Le moteur PKI ne remplace pas une CA racine hors ligne si vous avez besoin d'une séparation forte ; il peut être une intermédiaire</td>
+</tr>
+<tr>
+<td><strong>Audit device</strong></td>
+<td>Destination des journaux d'audit (fichier, syslog, socket) ; les champs sensibles sont hachés (HMAC)</td>
+<td>Si un audit device échoue, Vault peut refuser les requêtes ; surveillez l'espace disque et la rotation</td>
+</tr>
+<tr>
+<td><strong>Response wrapping</strong></td>
+<td>Emballage d'une réponse sensible dans un jeton à usage unique et courte durée</td>
+<td>Le wrapping token est aussi un secret ; ne le livrez pas par un canal non authentifié</td>
+</tr>
+<tr>
+<td><strong>Raft / HA</strong></td>
+<td>Stockage intégré répliqué et mode actif/passif pour la haute disponibilité</td>
+<td>Trois nœuds minimum pour survivre à une panne ; sauvegardes par snapshot à tester</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Analogie de départ</strong> : Vault est un coffre-fort dans une banque. Le barrier est la paroi blindée qui rend le contenu illisible pour le gardien des locaux (le backend de stockage). Le déscellement est la combinaison à plusieurs mains : il faut deux employés sur trois pour ouvrir le coffre. Les politiques sont les autorisations de retrait par coffret ; les identités (auth methods) sont les badges ; les secrets dynamiques sont des clés de chambre d'hôtel qui expirent et que la réception peut désactiver ; l'audit est le registre des ouvertures. Le root token est la clé du directeur : elle ouvre tout, ne doit pas dormir dans un tiroir, et son usage est exceptionnel.</p>
+<p><strong>Pourquoi c'est critique pour un hedge fund</strong> : les secrets de trading (clés API de courtiers, identifiants de bases de positions, clés de signature de paiements, certificats de passerelles) ont une valeur directe. Un dépôt Git qui fuit une clé de courtier permet des opérations non autorisées ; une base de secrets sans audit empêche de démontrer l'absence d'accès illégitime ; une indisponibilité de Vault peut bloquer le démarrage des services ou le renouvellement de certificats. DORA exige la maîtrise des accès, la résilience et la traçabilité ; Un gestionnaire de secrets centralisé est un composant critique à traiter comme tel.</p>
+</blockquote>
+<p>Vault résout trois problèmes à la fois : <strong>stockage chiffré</strong>, <strong>contrôle d'accès centralisé</strong> et <strong>émission de secrets à durée de vie limitée</strong>. Il ne résout pas tout : il ne sécurise pas une application qui écrit ses secrets dans ses logs, il ne remplace pas une gestion saine des identités humaines, et il ne rend pas automatiquement une architecture conforme. Un Vault mal administré (root token partagé, politiques <code>*</code>, audit désactivé) peut donner l'illusion de la sécurité tout en augmentant le rayon d'explosion : un attaquant qui y accède obtient tous les secrets d'un coup.</p>
+<h2 id="31-decider-ce-que-vault-doit-porter-et-ce-quil-ne-doit-pas-porter">3.1 Décider ce que Vault doit porter (et ce qu'il ne doit pas porter)</h2>
+<p>Tous les secrets ne se valent pas. La première étape est un inventaire et un choix d'architecture :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type de secret</th>
+<th>Bonne cible</th>
+<th>Remarques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clé API de courtier, de marché</td>
+<td>Vault KV v2 ou secret dynamique si le fournisseur le permet ; rotation 30-90 jours</td>
+<td>Associer un propriétaire, une alerte d'expiration, une restriction IP si possible</td>
+</tr>
+<tr>
+<td>Mot de passe de base de données</td>
+<td>Vault Database engine (secret dynamique, TTL 1 h à 24 h)</td>
+<td>La base doit créer/révoquer les utilisateurs ; éviter les comptes partagés</td>
+</tr>
+<tr>
+<td>Certificat TLS interne</td>
+<td>Vault PKI, cert-manager, SPIRE</td>
+<td>Certificats courts, automatisation, révocation</td>
+</tr>
+<tr>
+<td>Clé de chiffrement de données</td>
+<td>KMS/HSM ou Transit ; enveloppe</td>
+<td>Jamais en clair dans une base de secrets ou un dépôt</td>
+</tr>
+<tr>
+<td>Secret d'amorçage d'une charge</td>
+<td>Identité de plateforme (ServiceAccount, IAM, SPIRE, AppRole contraint)</td>
+<td>C'est le secret zero : à protéger par la plateforme, pas par un fichier</td>
+</tr>
+<tr>
+<td>Jeton d'API d'un SaaS</td>
+<td>Vault KV avec rotation, ou OIDC/Workload Identity si disponible</td>
+<td>Vérifier les scopes et la révocation côté SaaS</td>
+</tr>
+<tr>
+<td>Mot de passe humain</td>
+<td>Annuaire/SSO avec MFA, pas Vault</td>
+<td>Vault sert aux secrets applicatifs et machine ; les humains passent par l'IdP</td>
+</tr>
+<tr>
+<td>Clé privée de CA racine</td>
+<td>HSM hors ligne, pas Vault en production</td>
+<td>Vault PKI peut gérer des intermédiaires</td>
+</tr>
+</tbody>
+</table></div>
+<p>Trois questions avant de mettre un secret dans Vault : <strong>qui doit le lire ?</strong>, <strong>qui doit le faire tourner ?</strong>, <strong>comment prouve-t-on qu'il a été révoqué ?</strong>. Si vous ne pouvez pas répondre, le problème n'est pas l'outil.</p>
+<h2 id="32-architecture-scellement-et-haute-disponibilite">3.2 Architecture, scellement et haute disponibilité</h2>
+<p>Vault chiffre ses données avant de les écrire dans le backend de stockage. La <strong>clé de chiffrement de la barrière</strong> (barrier key) est elle-même chiffrée par une <strong>clé maîtresse</strong> (master key), elle-même protégée par les parts Shamir ou par une clé KMS d'auto-unseal. Sans la clé maîtresse, le backend est un tas d'octets inutiles : c'est le principe du chiffrement au repos.</p>
+<pre><code class="language-text">           Humain / CI / Charge
+                   |  HTTPS + auth (AppRole, K8s, OIDC, ...)
+                   v
+        +-----------------------+
+        |       Vault           |
+        |  auth -&gt; policy -&gt;    |
+        |  secrets engines      |
+        |  audit (HMAC)         |
+        +----------+------------+
+                   | chiffre via barrier
+                   v
+     +-----------------------------+
+     | Stockage (Raft/Consul/file) |
+     +-----------------------------+
+            ^
+            | unseal: 2 parts Shamir sur 3
+            | ou clé KMS/HSM (auto-unseal)
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Toute requête passe par le listener TLS, puis l'authentification, puis l'évaluation de la politique sur le chemin et l'opération, puis le moteur de secrets, puis l'audit.</li>
+<li>Le backend de stockage ne contient que des données chiffrées ; le voler ne suffit pas sans les clés de scellement.</li>
+<li>Les parts Shamir protègent la clé maîtresse : un seuil de 2 sur 3 ou 3 sur 5 est courant. En production, l'auto-unseal via KMS/HSM est préféré pour la reprise automatique, avec une politique KMS strictement limitée au chiffrement/déchiffrement de la clé de scellement.</li>
+<li><strong>Indicateur à surveiller</strong> : <code>vault status</code> doit montrer <code>Initialized true</code>, <code>Sealed false</code>, et la version attendue ; une alerte doit se déclencher si <code>Sealed true</code> ou si le nombre de nœuds actifs est inférieur au quorum.</li>
+<li><strong>Piège</strong> : redémarrer un nœud Vault ne le déscelle pas automatiquement sans auto-unseal. Sans procédure documentée, un redémarrage planifié devient une panne prolongée.</li>
+</ul>
+<p>Configuration minimale d'un serveur de lab avec Raft (fichier <code>vault.hcl</code>) :</p>
+<pre><code class="language-hcl">ui = true
+disable_mlock = true
+api_addr = &quot;http://127.0.0.1:8200&quot;
+cluster_addr = &quot;http://127.0.0.1:8201&quot;
+
+storage &quot;raft&quot; {
+  path = &quot;/vault/data&quot;
+  node_id = &quot;tp2-node-1&quot;
+}
+
+listener &quot;tcp&quot; {
+  address = &quot;0.0.0.0:8200&quot;
+  tls_disable = true
+}
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>ui = true</code> active l'interface web ; en production, placez-la derrière un proxy authentifié et n'exposez pas l'API publiquement.</li>
+<li><code>disable_mlock = true</code> est nécessaire dans un conteneur sans privilèges ou pour un lab ; en production, laissez <code>mlock</code> actif pour éviter que les clés soient paginées sur disque.</li>
+<li><code>api_addr</code> est l'adresse que Vault annonce aux clients et aux nœuds ; <code>cluster_addr</code> sert à la réplication Raft. Derrière un load balancer, <code>api_addr</code> doit être l'URL publique du service.</li>
+<li><code>storage "raft"</code> crée un stockage intégré répliqué ; pour un cluster de production, ajoutez <code>retry_join</code> avec les autres nœuds et utilisez un nombre impair de nœuds (3 ou 5).</li>
+<li><code>listener</code> avec <code>tls_disable = true</code> est réservé au lab : en production, fournissez <code>tls_cert_file</code>, <code>tls_key_file</code> et un réseau restrictif.</li>
+<li><strong>Piège</strong> : un seul nœud Raft n'est pas haut disponible ; une sauvegarde <code>raft snapshot</code> n'est pas testée tant que vous n'avez pas restauré sur un cluster isolé.</li>
+</ul>
+<p><strong>Haute disponibilité et reprise</strong> : en mode Raft HA, un nœud est actif et les autres sont en veille ; un load balancer sonde <code>/v1/sys/health</code> (avec les paramètres <code>standbyok=true&amp;perfstandbyok=true</code> selon votre topologie) et redirige vers l'actif. Prévoyez :</p>
+<ul>
+<li>3 nœuds répartis sur 3 zones de disponibilité, disques persistants chiffrés, sauvegardes Raft fréquentes et test de restauration trimestriel ;</li>
+<li>un objectif de temps de reprise (RTO) et de perte de données (RPO) documentés : par exemple RPO 15 minutes pour les secrets, RTO 30 minutes ;</li>
+<li>une procédure de <strong>déscellement d'urgence</strong> avec les parts Shamir dans des coffres distincts ou, mieux, l'auto-unseal KMS avec un mécanisme de break-glass ;</li>
+<li>la séparation des environnements (Vault de production distinct du staging, aucune clé partagée) ;</li>
+<li>une limitation des accès au backend de stockage et aux snapshots, qui contiennent certes des données chiffrées mais dont la restauration peut réintroduire des secrets révoqués.</li>
+</ul>
+<blockquote>
+<p><strong>En production / hedge fund</strong>
+Un Vault de production est un système de niveau 0 : il doit être supervisé comme une passerelle de trading. Surveillez le scellement, la latence des requêtes, les erreurs 5xx, l'espace disque d'audit, l'âge des snapshots, l'expiration des baux et les tentatives refusées. Testez le scellement/déscellement et la restauration dans un environnement de crise, pas pour la première fois pendant un incident.</p>
+</blockquote>
+<h2 id="33-authentifier-les-humains-et-les-charges">3.3 Authentifier les humains et les charges</h2>
+<p>Vault n'accorde aucun droit sans authentification. Chaque méthode a son cas d'usage et ses pièges :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Cible</th>
+<th>Fonctionnement</th>
+<th>Pièges / limites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Token</strong></td>
+<td>Administration, cas particuliers</td>
+<td>Jeton émis par Vault, porteur de politiques</td>
+<td>Ne jamais distribuer le root token ; TTL court ; révocable</td>
+</tr>
+<tr>
+<td><strong>AppRole</strong></td>
+<td>Charges hors Kubernetes, CI, VM</td>
+<td><code>role_id</code> (identifiant) + <code>secret_id</code> (secret) → jeton</td>
+<td>Le <code>secret_id</code> doit être livré de façon sûre, à usage unique, TTL court ; pas adapté à des milliers de charges sans orchestration</td>
+</tr>
+<tr>
+<td><strong>Kubernetes</strong></td>
+<td>Pods</td>
+<td>Le Pod présente son ServiceAccount JWT ; Vault appelle la <code>TokenReview</code> de l'API Kubernetes</td>
+<td>Configurer l'URL de l'API, le CA, l'audience ; un role lié à un namespace/SA ; attention aux SA par défaut</td>
+</tr>
+<tr>
+<td><strong>JWT/OIDC</strong></td>
+<td>Charges cloud, humains, CI</td>
+<td>Vault valide un JWT (issuer, audience, claims) via JWKS</td>
+<td>Vérifier strictement <code>iss</code>, <code>aud</code>, <code>bound_claims</code> ; les jetons OIDC humains nécessitent un flux navigateur et une callback</td>
+</tr>
+<tr>
+<td><strong>AWS / GCP / Azure</strong></td>
+<td>Charges cloud</td>
+<td>Vault vérifie l'identité de la plateforme (STS, metadata)</td>
+<td>La confiance dans la metadata cloud doit être limitée (IMDSv2, Workload Identity)</td>
+</tr>
+<tr>
+<td><strong>TLS cert</strong></td>
+<td>Machines, services</td>
+<td>Certificat client signé par une CA de confiance</td>
+<td>Mapping certificat → politique ; révocation difficile si certificats longs</td>
+</tr>
+<tr>
+<td><strong>LDAP / OIDC</strong></td>
+<td>Humains</td>
+<td>Annuaire ou IdP fédéré</td>
+<td>MFA et groupes gérés par l'IdP ; ne pas dupliquer les comptes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exemple de configuration Kubernetes (à adapter à votre version et à votre cluster) :</p>
+<pre><code class="language-bash">vault auth enable kubernetes
+vault write auth/kubernetes/config \
+  kubernetes_host=&quot;https://kubernetes.default.svc:443&quot; \
+  kubernetes_ca_cert=@/var/run/secrets/kubernetes.io/serviceaccount/ca.crt \
+  issuer=&quot;https://kubernetes.default.svc.cluster.local&quot;
+vault write auth/kubernetes/role/payments \
+  bound_service_account_names=&quot;payments-api&quot; \
+  bound_service_account_namespaces=&quot;payments&quot; \
+  token_policies=&quot;payments-app&quot; \
+  token_ttl=15m token_max_ttl=1h
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>auth enable kubernetes</code> active la méthode ; <code>config</code> indique à Vault comment vérifier les jetons de ServiceAccount auprès de l'API.</li>
+<li><code>issuer</code> doit correspondre à l'émetteur des jetons projetés du cluster ; un mauvais issuer fait échouer toutes les <code>TokenReview</code> ou, pire, peut accepter un jeton d'un autre cluster.</li>
+<li><code>bound_service_account_names</code> et <code>bound_service_account_namespaces</code> restreignent l'identité : seuls les Pods du namespace <code>payments</code> avec le ServiceAccount <code>payments-api</code> obtiennent le rôle.</li>
+<li>Le jeton Vault obtenu a un TTL de 15 minutes et ne peut dépasser 1 heure : la charge doit renouveler ou redemander.</li>
+<li><strong>Piège</strong> : un rôle avec <code>bound_service_account_names="*"</code> et <code>namespaces="*"</code> transforme tout Pod du cluster en client Vault. Un Pod compromis dans un namespace non lié pourrait alors lire les secrets de paiement.</li>
+</ul>
+<p><strong>AppRole et livraison du secret</strong> : le <code>role_id</code> n'est pas secret (c'est un identifiant), le <code>secret_id</code> l'est. En production, un orchestrateur limité (politique <code>update</code> sur <code>auth/approle/role/&lt;role&gt;/secret-id</code>) génère un <code>secret_id</code> à usage unique, TTL 60 à 600 secondes, éventuellement enveloppé dans un <strong>response wrapping token</strong> de courte durée. Le secret d'amorçage reste ainsi à usage unique et traçable. Ne mettez jamais de <code>role_id</code>/<code>secret_id</code> dans une image Docker ou un dépôt Git.</p>
+<p><strong>Jetons et renouvellement</strong> : un jeton Vault a un TTL, un éventuel <code>max_ttl</code>, des politiques et un accessor. <code>vault token lookup</code> affiche <code>ttl</code>, <code>policies</code>, <code>renewable</code>. Un jeton orphelin (sans parent) survit à la révocation de son parent : évitez-le sauf besoin. <code>vault token renew</code> prolonge dans la limite du <code>max_ttl</code> ; <code>vault token revoke</code> ou <code>vault lease revoke</code> coupe l'accès. En cas d'incident, révoquez par <strong>accessor</strong> si vous ne voulez pas exposer le jeton : <code>vault token revoke -accessor &lt;accessor&gt;</code>.</p>
+<h2 id="34-ecrire-des-politiques-de-moindre-privilege">3.4 Écrire des politiques de moindre privilège</h2>
+<p>Une politique Vault est un ensemble de blocs HCL. Par défaut, tout est refusé. Les capacités principales sont <code>create</code>, <code>read</code>, <code>update</code>, <code>patch</code>, <code>delete</code>, <code>list</code>, <code>sudo</code>, <code>deny</code>. <code>update</code> couvre souvent la création et la modification ; <code>patch</code> permet une mise à jour partielle de KV v2 ; <code>sudo</code> donne accès à des endpoints privilégiés (<code>sys/...</code>) et doit être exceptionnel.</p>
+<p>Exemple de politique pour une application de paiement :</p>
+<pre><code class="language-hcl"># Lire les secrets applicatifs uniquement
+path &quot;kv/data/payments/*&quot; {
+  capabilities = [&quot;read&quot;]
+}
+
+# Lister les versions et les clés (pas les valeurs)
+path &quot;kv/metadata/payments/*&quot; {
+  capabilities = [&quot;read&quot;, &quot;list&quot;]
+}
+path &quot;kv/metadata/payments&quot; {
+  capabilities = [&quot;list&quot;]
+}
+
+# Utiliser la clé Transit sans jamais la lire ni la faire tourner
+path &quot;transit/encrypt/payments&quot; {
+  capabilities = [&quot;update&quot;]
+}
+path &quot;transit/decrypt/payments&quot; {
+  capabilities = [&quot;update&quot;]
+}
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>kv/data/payments/*</code> correspond aux opérations de lecture/écriture des valeurs dans KV v2. Sans cette règle, <code>vault kv get kv/payments/db</code> renvoie <code>403 permission denied</code>, même si <code>kv/*</code> est accordé.</li>
+<li><code>kv/metadata/...</code> ne donne pas accès aux valeurs mais aux métadonnées (versions, dates, nombre de versions). Le <code>list</code> sur <code>kv/metadata/payments</code> est nécessaire pour <code>vault kv list kv/payments</code> ; le motif <code>payments/*</code> couvre les sous-chemins profonds.</li>
+<li>Pour Transit, <code>update</code> sur <code>transit/encrypt/payments</code> et <code>transit/decrypt/payments</code> suffit à chiffrer/déchiffrer ; il n'y a pas de capacité <code>encrypt</code>. La clé n'est jamais exposée, et l'absence de règle sur <code>transit/keys/payments/rotate</code> empêche la rotation par l'application.</li>
+<li><strong>Piège</strong> : écrire <code>path "kv/payments/*"</code> ne correspond à rien en KV v2 (le chemin API contient <code>/data/</code>). Utilisez <code>vault token capabilities -self &lt;chemin API&gt;</code> pour vérifier une politique avant de la livrer.</li>
+<li><strong>Indicateur à surveiller</strong> : toute règle avec <code>*</code> en préfixe large (<code>kv/*</code>, <code>sys/*</code>), <code>sudo</code>, ou <code>capabilities = ["read", "list", "create", "update", "delete"]</code> sur un même chemin doit être justifiée par un cas d'usage et revue.</li>
+</ul>
+<p>Pour tester une politique sans utiliser l'application, créez un jeton enfant limité ou utilisez l'AppRole de lab :</p>
+<pre><code class="language-bash">vault token capabilities -self kv/data/payments/db
+vault token capabilities -self kv/data/treasury/fx
+vault policy fmt payments-read.hcl
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>-self</code> évalue les capacités du jeton courant (pas d'un autre jeton) ; la sortie attendue est <code>read</code> pour le premier chemin et <code>deny</code> pour le second.</li>
+<li><code>vault policy fmt</code> reformate le fichier HCL ; il ne valide pas la sémantique des chemins. La seule preuve fiable reste un appel réel avec un jeton de test et un test négatif.</li>
+<li><strong>Piège</strong> : tester avec le root token donne toujours <code>root</code> ou <code>sudo</code> ; ne validez jamais une politique avec un jeton d'administration. Créez un jeton de test ou passez par l'AppRole.</li>
+</ul>
+<p>Autres règles utiles : les <strong>politiques templatées</strong> (Vault Enterprise) permettent d'utiliser l'identité (<code>{{identity.entity.name}}</code>) pour isoler des locataires ; les <strong>namespaces</strong> (Enterprise) isolent des espaces de noms complets ; en open source, l'isolation se fait par chemins, montages et politiques. Les <strong>exceptions</strong> doivent être datées, justifiées et accompagnées d'un ticket, pas ajoutées silencieusement à une politique partagée.</p>
+<blockquote>
+<p><strong>Erreur de débutant</strong>
+Donner <code>capabilities = ["read"]</code> sur <code>kv/data/*</code> à toutes les applications « parce qu'elles ont besoin de secrets ». Une seule application compromise exfiltre alors tous les secrets du montage. Isolez par application et par environnement (<code>kv/data/payments/prod/*</code>, <code>kv/data/payments/staging/*</code>), et utilisez des montages distincts si les frontières de risque sont fortes.</p>
+</blockquote>
+<h2 id="35-moteurs-de-secrets-kv-v2-dynamique-transit-pki">3.5 Moteurs de secrets : KV v2, dynamique, Transit, PKI</h2>
+<h3 id="kv-v2-versionnement-et-cycle-de-vie">KV v2 : versionnement et cycle de vie</h3>
+<p>KV v2 conserve plusieurs versions d'une clé, avec des métadonnées. Les opérations courantes :</p>
+<pre><code class="language-bash">vault kv put kv/payments/db username=payments_app password='Lab-Only-Password-1'
+vault kv get kv/payments/db
+vault kv get -version=1 kv/payments/db
+vault kv metadata get kv/payments/db
+vault kv put -cas=1 kv/payments/db username=payments_app password='Lab-Only-Password-2'
+vault kv delete kv/payments/db
+vault kv undelete -versions=2 kv/payments/db
+vault kv destroy -versions=1 kv/payments/db
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Chaque <code>put</code> crée une version ; <code>-cas=1</code> impose que la version courante soit 1 avant d'écrire, ce qui évite les écrasements concurrents.</li>
+<li><code>delete</code> fait une suppression logique (la version est marquée supprimée mais récupérable) ; <code>destroy</code> efface réellement les données de la version. <code>undelete</code> restaure une version supprimée logiquement.</li>
+<li><code>metadata</code> montre le nombre de versions, la version courante, les dates et la durée de conservation configurable (<code>delete_version_after</code>).</li>
+<li><strong>Piège</strong> : les politiques doivent couvrir <code>kv/delete/...</code>, <code>kv/destroy/...</code> et <code>kv/undelete/...</code> séparément si vous voulez autoriser ces opérations. Une application ne doit généralement pas pouvoir détruire l'historique.</li>
+<li><strong>Limite</strong> : KV n'est pas un coffre transactionnel ; ne stockez pas de gros binaires (utilisez un stockage objet chiffré ou Transit/enveloppe). Pour les secrets très sensibles, envisagez des secrets dynamiques plutôt que des valeurs statiques.</li>
+</ul>
+<h3 id="secrets-dynamiques-le-cas-de-la-base-de-donnees">Secrets dynamiques : le cas de la base de données</h3>
+<p>Le moteur <code>database</code> génère des utilisateurs à durée de vie limitée. Exemple PostgreSQL (schéma simplifié) :</p>
+<pre><code class="language-bash">vault secrets enable database
+vault write database/config/payments-db \
+  plugin_name=postgresql-database-plugin \
+  allowed_roles=&quot;payments-rw&quot; \
+  connection_url=&quot;postgresql://{{username}}:{{password}}@db.payments:5432/payments?sslmode=verify-full&quot; \
+  username=&quot;vault_admin&quot; password=&quot;$VAULT_ADMIN_PASSWORD&quot;
+vault write database/roles/payments-rw \
+  db_name=payments-db \
+  creation_statements=&quot;CREATE ROLE \&quot;{{name}}\&quot; WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO \&quot;{{name}}\&quot;;&quot; \
+  default_ttl=&quot;1h&quot; max_ttl=&quot;24h&quot;
+vault read database/creds/payments-rw
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>connection_url</code> utilise les placeholders <code>{{username}}</code>/<code>{{password}}</code> pour que Vault puisse créer des utilisateurs ; <code>sslmode=verify-full</code> impose TLS et la vérification du serveur.</li>
+<li><code>creation_statements</code> définit les droits du compte éphémère ; limitez les tables et les verbes, et prévoyez une <code>revocation_statements</code> pour supprimer le rôle à l'expiration.</li>
+<li><code>vault read database/creds/payments-rw</code> renvoie <code>username</code>, <code>password</code> et <code>lease_id</code> avec <code>lease_duration</code> (ici 1 h). Le client doit renouveler ou redemander avant expiration ; la révocation libère immédiatement le compte.</li>
+<li><strong>Piège</strong> : un <code>connection_url</code> avec <code>sslmode=require</code> ne vérifie pas le certificat du serveur ; un attaquant sur le réseau peut intercepter les identifiants générés. Utilisez <code>verify-full</code> avec un CA bundle.</li>
+<li><strong>Indicateur à surveiller</strong> : les échecs de révocation (base indisponible), les baux expirés non nettoyés et les rôles créés dans la base. Testez la révocation en coupant l'accès ou en révoquant le bail.</li>
+</ul>
+<h3 id="transit-chiffrement-sans-exposition-de-cle">Transit : chiffrement sans exposition de clé</h3>
+<pre><code class="language-bash">vault secrets enable transit
+vault write -f transit/keys/payments type=aes256-gcm96
+PLAINTEXT_B64=$(printf 'card=4111111111111111' | base64 -w0)
+vault write -field=ciphertext transit/encrypt/payments plaintext=&quot;$PLAINTEXT_B64&quot; &gt; cipher.txt
+vault write -field=plaintext transit/decrypt/payments ciphertext=&quot;$(cat cipher.txt)&quot; | base64 -d
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>aes256-gcm96</code> est un chiffrement authentifié (AES-256-GCM) ; la clé est créée et conservée dans le barrier de Vault.</li>
+<li>Le plaintext doit être encodé en Base64 ; le ciphertext renvoyé commence par <code>vault:v1:</code> (version de la clé). Ne décodez pas ce préfixe : il indique la version à utiliser pour le déchiffrement.</li>
+<li><code>decrypt</code> exige la capacité <code>update</code> sur <code>transit/decrypt/payments</code> et renvoie le Base64 du plaintext ; <code>base64 -d</code> restitue les octets.</li>
+<li><strong>Piège</strong> : les arguments <code>plaintext=...</code> sont visibles dans l'historique du shell et la table des processus. En production, utilisez l'API HTTP avec un corps JSON lu depuis un fichier ou un flux, et ne mettez jamais de secret dans une ligne de commande.</li>
+<li><strong>Limite</strong> : Transit n'est pas un KMS généraliste pour de gros volumes ; pour des données volumineuses, chiffrez localement avec une DEK AES-GCM et utilisez Transit pour envelopper la DEK (module 5). La rotation <code>vault write -f transit/keys/payments/rotate</code> crée une nouvelle version ; les anciens ciphertexts restent déchiffrables tant que <code>min_decryption_version</code> le permet, et <code>rewrap</code> permet de les migrer sans exposer le plaintext.</li>
+</ul>
+<h3 id="pki-emission-de-certificats-courts">PKI : émission de certificats courts</h3>
+<pre><code class="language-bash">vault secrets enable pki
+vault secrets tune -max-lease-ttl=8760h pki
+vault write -field=certificate pki/root/generate/internal \
+  common_name=&quot;Lab Vault Root CA&quot; ttl=8760h key_bits=2048 &gt; pki-root.crt
+vault write pki/roles/payments-web \
+  allowed_domains=payments.lab.internal allow_subdomains=true \
+  allow_ip_sans=false key_type=ec key_bits=256 \
+  server_flag=true client_flag=false max_ttl=1h ttl=15m
+vault write -format=json pki/issue/payments-web \
+  common_name=api.payments.lab.internal alt_names=api.payments.lab.internal ttl=15m &gt; pki-issue.json
+jq -r '.data.certificate' pki-issue.json &gt; issued.crt
+jq -r '.data.issuing_ca' pki-issue.json &gt; pki-root.crt
+openssl x509 -in issued.crt -noout -subject -issuer -dates -ext subjectAltName
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>root/generate/internal</code> crée une CA et renvoie le certificat ; la clé privée reste dans Vault. En production, préférez une racine hors ligne et une intermédiaire gérée par Vault.</li>
+<li>Le rôle restreint les noms (<code>allowed_domains</code>), les types de clés, les usages (<code>server_flag</code>, <code>client_flag</code>) et les durées (<code>ttl=15m</code>, <code>max_ttl=1h</code>). Un rôle trop permissif (<code>allow_any_name=true</code>, <code>allow_bare_domains=true</code>) peut émettre des certificats pour n'importe quel domaine.</li>
+<li><code>issue</code> génère une clé privée et un certificat à la demande ; l'appelant reçoit la clé privée dans la réponse (à traiter comme un secret) et le certificat. Le bail correspond à la durée de vie du certificat.</li>
+<li><strong>Piège</strong> : un certificat de 15 minutes impose une horloge synchronisée (NTP) et un renouvellement automatique fiable. Testez l'échec de renouvellement : une application qui garde l'ancien certificat en mémoire ne se renouvelle pas toute seule.</li>
+</ul>
+<h2 id="36-audit-scellement-sauvegarde-et-reponse-a-incident">3.6 Audit, scellement, sauvegarde et réponse à incident</h2>
+<p><strong>Audit</strong> : activez au moins deux destinations (par exemple fichier local + syslog ou socket vers un collecteur) pour ne pas dépendre d'un seul point. Vault hache les valeurs sensibles dans les journaux (jetons, mots de passe) avec un HMAC ; les métadonnées (chemin, opération, identité, horodatage) restent lisibles. <code>log_raw = true</code> désactive ce hachage : à n'utiliser que pour un diagnostic temporaire, jamais en production.</p>
+<pre><code class="language-bash">vault audit enable file file_path=/vault/logs/audit.log
+vault audit list -detailed
+jq -c 'select(.request.path==&quot;kv/data/treasury/fx&quot;) |
+  {type, op:.request.operation, err:.error, policies:.auth.policies}' /vault/logs/audit.log
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>audit enable file</code> ajoute un device ; le chemin doit être accessible en écriture par le processus Vault et protégé en permissions (0600).</li>
+<li>Chaque requête produit deux entrées corrélées (<code>request</code> puis <code>response</code>) avec le même identifiant ; la requête refusée a <code>type: "response"</code> et un champ <code>error</code> non vide (<code>permission denied</code>).</li>
+<li><code>auth.policies</code> montre les politiques du jeton utilisé ; <code>request.path</code> montre le chemin API exact (<code>kv/data/...</code>, pas <code>kv/...</code>).</li>
+<li><strong>Piège</strong> : si le disque de l'audit device est plein ou si le device est indisponible, Vault peut refuser les requêtes (fail-closed) : une panne d'audit devient une panne de service. Surveillez l'espace disque, la rotation et la santé des devices ; testez la rotation (<code>SIGHUP</code> ou collecteur externe) sans perdre d'entrées.</li>
+</ul>
+<p><strong>Sauvegarde et restauration</strong> : le backend Raft se sauvegarde par snapshot. Un snapshot contient les données chiffrées et les métadonnées ; sa restauration sans les clés de scellement ne restitue rien, mais avec les clés elle réintroduit aussi des secrets potentiellement révoqués. La procédure doit être documentée : qui déclenche, où est stocké le snapshot (chiffré, hors du compte), qui détient les clés, comment on vérifie après restauration que les versions sont les bonnes, et comment on révoque ce qui a été compromis entre-temps.</p>
+<pre><code class="language-bash">vault operator raft snapshot save /vault/data/tp2-$(date +%Y%m%d-%H%M).snap
+vault operator raft snapshot restore /vault/data/tp2-YYYYMMDD-HHMM.snap
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>snapshot save</code> crée une archive cohérente du Raft ; stockez-la dans un stockage objet chiffré avec une rétention et un contrôle d'accès distinct de Vault.</li>
+<li><code>snapshot restore</code> remplace l'état du cluster ; ne le faites jamais à chaud sur le seul cluster de production sans procédure testée. Vérifiez les options avec <code>vault operator raft snapshot restore -help</code> (certaines versions exigent <code>-force</code> sur un nœud non leader ou un cluster non vide).</li>
+<li><strong>Piège</strong> : une sauvegarde non restaurée n'est pas une sauvegarde. Planifiez un test de restauration dans un cluster isolé et mesurez le RTO réel.</li>
+<li><strong>Astuce</strong> : le snapshot ne remplace pas la sauvegarde des <strong>clés de scellement</strong> (ou de la politique KMS d'auto-unseal). Sans elles, le snapshot est inutilisable ; conservez-les séparément, avec un contrôle de double possession.</li>
+</ul>
+<p><strong>Scellement en incident</strong> : si vous suspectez un accès non autorisé à Vault, <code>vault operator seal</code> coupe immédiatement l'accès aux secrets (y compris pour les applications), ce qui peut arrêter le trading. C'est une décision de crise qui doit être prise avec les responsables métier et la sécurité, en pesant l'impact opérationnel. Prévoyez aussi la révocation sélective : révoquer les jetons/baux concernés, supprimer les rôles AppRole compromis, faire tourner les secrets exposés, révoquer les certificats émis, puis rouvrir. Le scellement n'est pas une remédiation : il achète du temps.</p>
+<blockquote>
+<p><strong>À savoir expliquer</strong>
+Pourquoi le root token ne doit jamais être utilisé pour l'exploitation courante : il viole le moindre privilège, rend l'audit inattribuable (toutes les actions se ressemblent) et ne peut pas être révoqué sans perdre l'administration. Créez des jetons d'administration nominatifs à durée courte, une politique d'administration distincte, et conservez le root token scellé ou mieux, générez-le uniquement pour l'initialisation et révoquez-le immédiatement après création des admins.</p>
+</blockquote>
+<h2 id="37-tp-2-vault-en-lab-kv-v2-approle-moindre-privilege-transit-audit-scellement">3.7 TP 2 — Vault en lab : KV v2, AppRole, moindre privilège, Transit, audit, scellement</h2>
+<p><strong>Objectif</strong> : déployer un Vault non-dev en conteneur, l'initialiser, le désceller avec Shamir, activer KV v2, créer une politique minimale, authentifier une charge par AppRole, émettre un secret via Transit et un certificat PKI, prouver un accès refusé, lire l'audit, sceller et désceller.</p>
+<p><strong>Prérequis</strong> : Docker en fonctionnement, <code>jq</code>, <code>curl</code>, ports 8200 libres. Durée : 60 à 75 minutes. Les secrets créés sont factices. Adaptez <code>VAULT_VERSION</code> à la version que vous avez vérifiée (<code>docker run --rm hashicorp/vault:${VAULT_VERSION} version</code>).</p>
+<h3 id="etape-1-demarrer-vault-en-mode-serveur">Étape 1 — Démarrer Vault en mode serveur</h3>
+<pre><code class="language-bash">mkdir -p ~/lab-identites-pki/tp2/{config,data,logs}
+cd ~/lab-identites-pki/tp2
+cat &gt; config/vault.hcl &lt;&lt;'EOF'
+ui = true
+disable_mlock = true
+api_addr = &quot;http://127.0.0.1:8200&quot;
+cluster_addr = &quot;http://127.0.0.1:8201&quot;
+
+storage &quot;raft&quot; {
+  path = &quot;/vault/data&quot;
+  node_id = &quot;tp2-node-1&quot;
+}
+
+listener &quot;tcp&quot; {
+  address = &quot;0.0.0.0:8200&quot;
+  tls_disable = true
+}
+EOF
+
+export VAULT_VERSION=1.20
+docker run -d --name vault-tp2 \
+  --user &quot;$(id -u):$(id -g)&quot; \
+  -p 127.0.0.1:8200:8200 \
+  -v &quot;$PWD/config:/vault/config:ro&quot; \
+  -v &quot;$PWD/data:/vault/data&quot; \
+  -v &quot;$PWD/logs:/vault/logs&quot; \
+  hashicorp/vault:${VAULT_VERSION} server -config=/vault/config/vault.hcl
+
+vault_tp2() {
+  local args=(-i -e VAULT_ADDR=http://127.0.0.1:8200)
+  [ -n &quot;${VAULT_TOKEN:-}&quot; ] &amp;&amp; args+=(-e &quot;VAULT_TOKEN=$VAULT_TOKEN&quot;)
+  docker exec &quot;${args[@]}&quot; vault-tp2 vault &quot;$@&quot;
+}
+sleep 5
+docker ps --filter name=vault-tp2 --format '{{.Status}}'
+vault_tp2 status
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Le conteneur tourne avec votre UID/GID pour que les volumes <code>data</code> et <code>logs</code> soient accessibles sans root ; <code>disable_mlock</code> est nécessaire dans ce mode.</li>
+<li>Le port n'est publié que sur <code>127.0.0.1</code> : aucun accès externe. En production, le listener serait en TLS avec un nom et un certificat.</li>
+<li><code>vault_tp2</code> encapsule <code>docker exec</code> pour utiliser le CLI Vault présent dans l'image ; si vous avez un CLI local, remplacez <code>vault_tp2</code> par <code>vault</code> et exportez <code>VAULT_ADDR=http://127.0.0.1:8200</code>.</li>
+<li><code>vault_tp2 status</code> doit afficher <code>Initialized false</code> et <code>Sealed true</code> (le code de sortie peut être 2, ce n'est pas une erreur). Si la sortie est une erreur de connexion, inspectez <code>docker logs vault-tp2</code>.</li>
+<li><strong>Piège</strong> : ne réutilisez pas un volume <code>data</code> d'un TP précédent ; supprimez-le ou changez de répertoire.</li>
+</ul>
+<h3 id="etape-2-initialiser-et-scellerdesceller-shamir-23">Étape 2 — Initialiser et sceller/désceller (Shamir 2/3)</h3>
+<pre><code class="language-bash">vault_tp2 operator init -format=json -key-shares=3 -key-threshold=2 &gt; init.json
+chmod 600 init.json
+export VAULT_TOKEN=$(jq -r '.root_token' init.json)
+vault_tp2 operator unseal &quot;$(jq -r '.unseal_keys_b64[0]' init.json)&quot;
+vault_tp2 operator unseal &quot;$(jq -r '.unseal_keys_b64[1]' init.json)&quot;
+vault_tp2 status
+vault_tp2 token lookup
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>operator init</code> génère la clé maîtresse, 3 parts de déscellement et le root token ; <code>init.json</code> les contient tous les trois. En production, ces éléments ne seraient jamais sur le même disque.</li>
+<li>Le premier <code>unseal</code> affiche <code>Unseal Progress 1/2</code> ; le second achève le déscellement (<code>Sealed false</code>). Le seuil est ici 2 sur 3.</li>
+<li><code>token lookup</code> avec le root token confirme <code>policies: [root]</code> et un TTL. Ce jeton est à usage strictement administratif dans le lab.</li>
+<li><strong>Piège</strong> : si vous perdez les parts de déscellement, les données sont irrécupérables ; si vous les stockez ensemble, le seuil ne protège plus rien. Testez la perte d'une part (il reste 2 parts) et la perte de deux parts (irrécupérable) sur un lab jetable.</li>
+</ul>
+<h3 id="etape-3-kv-v2-secrets-politique-minimale">Étape 3 — KV v2, secrets, politique minimale</h3>
+<pre><code class="language-bash">vault_tp2 secrets enable -path=kv kv-v2
+vault_tp2 kv put kv/payments/db username=payments_app password='Lab-Only-Password-1'
+vault_tp2 kv put kv/treasury/fx rate=1.0872
+vault_tp2 kv get kv/payments/db
+vault_tp2 kv metadata get kv/payments/db
+</code></pre>
+<p>Créez <code>payments-read.hcl</code>, <code>payments-transit.hcl</code>, puis appliquez-les :</p>
+<pre><code class="language-hcl">path &quot;kv/data/payments/*&quot; {
+  capabilities = [&quot;read&quot;]
+}
+path &quot;kv/metadata/payments/*&quot; {
+  capabilities = [&quot;read&quot;, &quot;list&quot;]
+}
+path &quot;kv/metadata/payments&quot; {
+  capabilities = [&quot;list&quot;]
+}
+</code></pre>
+<pre><code class="language-hcl">path &quot;transit/encrypt/payments&quot; {
+  capabilities = [&quot;update&quot;]
+}
+path &quot;transit/decrypt/payments&quot; {
+  capabilities = [&quot;update&quot;]
+}
+</code></pre>
+<pre><code class="language-bash">vault_tp2 policy write payments-read payments-read.hcl
+vault_tp2 policy write payments-transit payments-transit.hcl
+vault_tp2 policy list
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>secrets enable -path=kv kv-v2</code> monte un KV versionné à un chemin dédié ; évitez le chemin par défaut pour ne pas dépendre de l'état initial.</li>
+<li><code>kv put</code>/<code>kv get</code> utilisent le chemin CLI <code>kv/payments/db</code>, qui correspond à l'API <code>kv/data/payments/db</code> ; les politiques doivent viser le chemin API.</li>
+<li>Les politiques sont séparées : la lecture KV et les opérations Transit, toutes deux sans droit d'administration. <code>policy list</code> doit afficher <code>default</code> et vos deux politiques.</li>
+<li><strong>Piège</strong> : un <code>kv get</code> avec <code>-field=password</code> renvoie le secret dans le terminal et potentiellement dans l'historique ; pour le TP, c'est acceptable, en production utilisez un canal contrôlé.</li>
+</ul>
+<h3 id="etape-4-approle-et-preuve-dacces-refuse">Étape 4 — AppRole et preuve d'accès refusé</h3>
+<pre><code class="language-bash">vault_tp2 auth enable approle
+vault_tp2 write auth/approle/role/payments-role \
+  token_policies=&quot;payments-read,payments-transit&quot; \
+  token_ttl=15m token_max_ttl=1h \
+  secret_id_ttl=10m secret_id_num_uses=1 bind_secret_id=true
+ROLE_ID=$(vault_tp2 read -field=role_id auth/approle/role/payments-role/role-id)
+SECRET_ID=$(vault_tp2 write -f -field=secret_id auth/approle/role/payments-role/secret-id)
+VAULT_TOKEN= vault_tp2 write -field=token auth/approle/login \
+  role_id=&quot;$ROLE_ID&quot; secret_id=&quot;$SECRET_ID&quot; &gt; app.token
+chmod 600 app.token
+APP_TOKEN=$(cat app.token)
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 token lookup
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li><code>secret_id_ttl=10m</code> et <code>secret_id_num_uses=1</code> limitent la livraison ; le <code>secret_id</code> est consommé au premier login.</li>
+<li><code>VAULT_TOKEN=</code> vide la variable pour l'appel de login : le point d'entrée AppRole n'a pas besoin du root token, et on évite de mélanger les contextes.</li>
+<li>Le jeton obtenu doit avoir <code>policies: [default payments-read payments-transit]</code> et un TTL d'environ 15 minutes.</li>
+<li><strong>Test négatif 1</strong> : <code>VAULT_TOKEN="$APP_TOKEN" vault_tp2 kv get kv/payments/db</code> doit réussir ; <code>VAULT_TOKEN="$APP_TOKEN" vault_tp2 kv get kv/treasury/fx</code> doit échouer avec <code>Code: 403</code> et <code>permission denied</code>. Vérifiez aussi que le jeton ne peut pas écrire : <code>vault_tp2 kv put kv/payments/db username=x</code> renvoie 403.</li>
+<li><strong>Test négatif 2</strong> : rejouez le login avec le même <code>SECRET_ID</code> : il doit échouer (<code>invalid secret id</code>), prouvant l'usage unique.</li>
+<li><strong>Piège</strong> : si <code>ROLE_ID</code> ou <code>SECRET_ID</code> sont vides, la commande précédente a échoué ; inspectez la sortie avant de continuer. Le <code>role_id</code> n'est pas un secret, mais le <code>secret_id</code> en est un.</li>
+</ul>
+<h3 id="etape-5-transit-et-pki-secret-ephemere-et-certificat-court">Étape 5 — Transit et PKI : secret éphémère et certificat court</h3>
+<pre><code class="language-bash">vault_tp2 secrets enable transit
+vault_tp2 write -f transit/keys/payments type=aes256-gcm96
+PLAINTEXT_B64=$(printf 'card=4111111111111111' | base64 -w0)
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 write -field=ciphertext \
+  transit/encrypt/payments plaintext=&quot;$PLAINTEXT_B64&quot; &gt; cipher.txt
+cat cipher.txt
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 write -field=plaintext \
+  transit/decrypt/payments ciphertext=&quot;$(cat cipher.txt)&quot; | base64 -d; echo
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 write -f transit/keys/payments/rotate || true
+</code></pre>
+<p>Attendu : le ciphertext commence par <code>vault:v1:</code>, le déchiffrement restitue <code>card=4111111111111111</code>, et la tentative de rotation par le jeton applicatif renvoie <code>403</code> (seul un administrateur peut faire tourner la clé). La rotation administrative se vérifie avec le root token : <code>vault_tp2 write -f transit/keys/payments/rotate</code>, puis un nouveau chiffrement commence par <code>vault:v2:</code> et l'ancien ciphertext reste déchiffrable.</p>
+<p>Puis le certificat court :</p>
+<pre><code class="language-bash">vault_tp2 secrets enable pki
+vault_tp2 secrets tune -max-lease-ttl=8760h pki
+vault_tp2 write -field=certificate pki/root/generate/internal \
+  common_name=&quot;Lab Vault Root CA&quot; ttl=8760h key_bits=2048 &gt; pki-root.crt
+vault_tp2 write pki/roles/payments-web \
+  allowed_domains=payments.lab.internal allow_subdomains=true \
+  allow_ip_sans=false key_type=ec key_bits=256 \
+  server_flag=true client_flag=false max_ttl=1h ttl=15m
+vault_tp2 write -format=json pki/issue/payments-web \
+  common_name=api.payments.lab.internal alt_names=api.payments.lab.internal ttl=15m &gt; pki-issue.json
+jq -r '.data.certificate' pki-issue.json &gt; issued.crt
+jq -r '.data.private_key' pki-issue.json &gt; issued.key
+jq -r '.data.issuing_ca' pki-issue.json &gt; pki-root.crt
+chmod 600 issued.key pki-issue.json
+openssl x509 -in issued.crt -noout -subject -issuer -dates -ext subjectAltName
+openssl verify -CAfile pki-root.crt issued.crt
+</code></pre>
+<p><strong>Lecture pas à pas</strong> :</p>
+<ul>
+<li>Le certificat a une durée de 15 minutes et un SAN <code>api.payments.lab.internal</code> ; la clé privée est dans <code>pki-issue.json</code> et doit être protégée ou supprimée après usage.</li>
+<li>La vérification par <code>openssl verify</code> doit retourner <code>issued.crt: OK</code> ; l'émetteur est <code>Lab Vault Root CA</code>.</li>
+<li><strong>Piège</strong> : <code>pki-issue.json</code> contient la clé privée en clair. Après le TP, supprimez-le ; en production, ne stockez jamais la réponse d'émission dans un fichier partagé ou un log.</li>
+</ul>
+<h3 id="etape-6-audit-et-preuve-de-refus">Étape 6 — Audit et preuve de refus</h3>
+<pre><code class="language-bash">vault_tp2 audit enable file file_path=/vault/logs/audit.log || true
+vault_tp2 audit list -detailed
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 kv get kv/treasury/fx || true
+jq -c 'select(.request.path==&quot;kv/data/treasury/fx&quot;) |
+  {type, op:.request.operation, err:.error, policies:.auth.policies}' \
+  logs/audit.log | tail -6
+</code></pre>
+<p>Attendu : au moins une entrée de type <code>response</code> avec <code>"err":"permission denied"</code> et <code>policies</code> contenant <code>payments-read</code>/<code>payments-transit</code>. Les jetons dans les champs <code>client_token</code> sont des HMAC, pas les jetons en clair. Vérifiez aussi qu'une lecture autorisée apparaît avec <code>kv/data/payments/db</code> et <code>err</code> vide.</p>
+<h3 id="etape-7-sceller-verifier-le-refus-desceller">Étape 7 — Sceller, vérifier le refus, désceller</h3>
+<pre><code class="language-bash">vault_tp2 operator seal
+vault_tp2 status || true
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 kv get kv/payments/db || true
+</code></pre>
+<p>Attendu : <code>Sealed true</code> et une erreur indiquant que Vault est scellé (HTTP 503). Un Vault scellé refuse même les jetons valides. Puis :</p>
+<pre><code class="language-bash">unset VAULT_TOKEN
+vault_tp2 operator unseal &quot;$(jq -r '.unseal_keys_b64[0]' init.json)&quot;
+vault_tp2 operator unseal &quot;$(jq -r '.unseal_keys_b64[1]' init.json)&quot;
+export VAULT_TOKEN=$(jq -r '.root_token' init.json)
+vault_tp2 status
+VAULT_TOKEN=&quot;$APP_TOKEN&quot; vault_tp2 kv get kv/payments/db
+</code></pre>
+<p>Attendu : <code>Sealed false</code> après la deuxième part, puis lecture de <code>kv/payments/db</code> avec le jeton applicatif. Si le jeton applicatif a expiré (TTL 15 min), refaites un login AppRole avec de nouveaux <code>ROLE_ID</code>/<code>SECRET_ID</code>.</p>
+<h3 id="criteres-de-reussite">Critères de réussite</h3>
+<ul>
+<li>[ ] Vault est initialisé, déscellé avec 2 parts sur 3, et le root token n'est utilisé que pour l'administration.</li>
+<li>[ ] KV v2 contient <code>payments/db</code> et <code>treasury/fx</code>, avec au moins deux versions possibles.</li>
+<li>[ ] La politique <code>payments-read</code> autorise uniquement <code>kv/data/payments/*</code> en lecture et les métadonnées associées.</li>
+<li>[ ] L'AppRole émet un jeton de 15 min avec les politiques attendues ; le <code>secret_id</code> est à usage unique.</li>
+<li>[ ] La lecture de <code>kv/treasury/fx</code> et l'écriture sur <code>kv/payments/db</code> sont refusées avec 403.</li>
+<li>[ ] Transit chiffre/déchiffre et la rotation est refusée au jeton applicatif ; la rotation admin crée <code>vault:v2:</code>.</li>
+<li>[ ] PKI émet un certificat valide 15 min avec SAN, vérifié par <code>openssl verify</code>.</li>
+<li>[ ] L'audit contient la requête refusée avec le chemin API exact et des jetons hachés.</li>
+<li>[ ] Le scellement bloque l'accès, le déscellement le rétablit.</li>
+<li>[ ] <code>init.json</code>, <code>app.token</code>, <code>issued.key</code> et <code>pki-issue.json</code> sont supprimés en fin de TP.</li>
+</ul>
+<h3 id="nettoyage">Nettoyage</h3>
+<pre><code class="language-bash">docker rm -f vault-tp2
+rm -rf ~/lab-identites-pki/tp2
+</code></pre>
+<blockquote>
+<p><strong>Erreur de débutant</strong>
+Tester la politique avec le root token, ou laisser <code>VAULT_TOKEN</code> exporté au root pendant les tests applicatifs. Vous validez alors un accès que l'application n'a pas et vous ne détectez pas le 403. Utilisez systématiquement un jeton de test distinct et vérifiez les deux chemins : autorisé et refusé.</p>
+</blockquote>
+<h2 id="38-quiz">3.8 Quiz</h2>
+<ol>
+<li>Pourquoi un backend de stockage chiffré ne dispense-t-il pas de protéger les parts Shamir ou la clé d'auto-unseal ?</li>
+<li>Un service doit lire <code>kv/data/payments/db</code> mais la politique accorde <code>path "kv/payments/*" { capabilities = ["read"] }</code>. Que se passe-t-il et pourquoi ?</li>
+<li>Quelle est la différence entre <code>vault kv delete</code> et <code>vault kv destroy</code> ? Quel droit faut-il pour chacun ?</li>
+<li>Pourquoi un <code>secret_id</code> AppRole à usage unique et TTL court est-il préférable à un mot de passe statique dans une variable d'environnement ? Quelles limites subsistent ?</li>
+<li>Que se passe-t-il si tous les audit devices échouent ? Quelles mesures de surveillance et d'exploitation prenez-vous ?</li>
+</ol>
+<details>
+<summary>Réponses</summary>
+
+1. Le backend ne contient que des données chiffrées par le barrier, dont la clé est protégée par la clé maîtresse. Sans les parts Shamir (ou la clé KMS d'auto-unseal), le backend volé est inutilisable ; inversement, si un attaquant obtient le backend et les parts de déscellement, il peut déchiffrer. Les deux doivent donc être protégés séparément, avec des contrôles d'accès distincts et des sauvegardes testées.
+
+2. La requête échoue avec `403 permission denied`. En KV v2, les données sont à l'API `kv/data/payments/db` ; la règle `kv/payments/*` ne correspond pas à ce chemin. Il faut `path "kv/data/payments/*" { capabilities = ["read"] }` (et éventuellement `kv/metadata/...` pour lister). Le test doit se faire avec un jeton non-root via `vault token capabilities -self kv/data/payments/db`.
+
+3. `delete` effectue une suppression logique : la version est marquée supprimée, mais récupérable par `undelete` et toujours présente dans les métadonnées jusqu'à destruction/purge. `destroy` efface définitivement les données de la version. Les droits correspondants sont sur `kv/delete/...` et `kv/destroy/...` (et `kv/undelete/...` pour restaurer) ; une application ne devrait généralement pas avoir `destroy`.
+
+4. Parce que le `secret_id` est éphémère, à usage unique et limité par TTL : sa fuite a une fenêtre d'exploitation courte, et chaque livraison est traçable. Un mot de passe statique en variable d'environnement peut fuiter dans les logs, les dumps de processus, les images ou les sauvegardes et rester valide indéfiniment. Limites : il faut un canal de livraison sûr pour le `secret_id` (orchestrateur, wrapping), l'identité de la charge reste dépendante de la sécurité de l'orchestrateur et du secret zero, et un jeton Vault volé reste utilisable jusqu'à son TTL sauf révocation.
+
+5. Si tous les audit devices échouent, Vault refuse les requêtes (fail-closed) pour ne pas laisser des actions non journalisées : c'est une panne de service. Mesures : au moins deux devices sur des supports/serveurs distincts, surveillance de l'espace disque et de la santé, rotation testée, collecte externe (syslog/socket) avec buffer, alertes sur échec d'écriture, procédure de dégradation documentée et testée. On ne désactive pas l'audit pour « rétablir le service » sans décision explicite et tracée.
+
+</details>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="module-02.html"><small>Chapitre précédent</small>← Module 2 — PKI, X.509 et mTLS</a><a class="next" href="module-04.html"><small>Chapitre suivant</small>Module 4 — Identité de charge avec SPIFFE/SPIRE →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Identités, secrets & PKI en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+</body>
+</html>
