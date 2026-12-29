@@ -639,4 +639,3 @@ Quelques automatismes à acquérir avant de se considérer prêt : créer un pro
 9. **Chaque frontière a une API sûre** : requêtes paramétrées, listes d'arguments sans shell, `yaml.safe_load`, JSON validé au lieu de `pickle`, chemins résolus sous une racine, contrôle DNS et des redirections pour les URL, secrets jamais loggés ni passés en arguments. Un lockfile et un SBOM documentent et tracent, ils ne prouvent pas l'innocuité.
 
 10. **Mesurez, livrez petit, préparez le retour** : profilez avant d'optimiser, privilégiez algorithme, I/O et structures ; migrez par caractérisation et paliers, construisez une fois l'artefact avant de le promouvoir, `readyz` avant le trafic, `SIGTERM` pour un arrêt propre, `expand/contract` pour les schémas, SLI/SLO et budget d'erreur pour arbitrer, runbook et rollback testé pour réagir.
-

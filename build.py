@@ -416,7 +416,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="formation-devsecops-condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="formation-devsecops-condense.html">parcours essentiel en 2 à 4 heures</a> ; version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       __TOC__
@@ -553,7 +553,7 @@ MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
-    <a class="btn" href="../formation-devsecops-condense.html">Version condensée (5 min)</a>
+    <a class="btn" href="../formation-devsecops-condense.html">Version condensée (2-4 h)</a>
     <a class="btn" href="../formation-devsecops.html">Version complète (une page)</a>
   </div>
 </nav>
@@ -582,11 +582,11 @@ MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
     <div class="cover-bottom">
       <div><strong>Public</strong>DevOps, SRE, platform &amp; security engineers seniors, tech leads, architectes</div>
       <div><strong>Format</strong>6 jours en présentiel ou auto-rythmé &middot; ~46 h</div>
-      <div><strong>Versions</strong><a href="../formation-devsecops-condense.html" style="color:#8fe4ec">Condensée (5 min)</a> &middot; <a href="../formation-devsecops.html" style="color:#8fe4ec">Complète (une page)</a></div>
+      <div><strong>Versions</strong><a href="../formation-devsecops-condense.html" style="color:#8fe4ec">Condensée (2-4 h)</a> &middot; <a href="../formation-devsecops.html" style="color:#8fe4ec">Complète (une page)</a></div>
     </div>
   </header>
   <section>
-    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="../formation-devsecops-condense.html">version condensée</a> : chaque idée renvoie à la section correspondante du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
+    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="../formation-devsecops-condense.html">version condensée</a> : chaque chapitre renvoie aux sections correspondantes du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
     __CARDS__
   </section>
 </div>
@@ -621,7 +621,7 @@ CONDENSED_TEMPLATE = """<!DOCTYPE html>
   <main class="content chapter-page">
 __BODY__
   </main>
-  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Version condensée : chaque idée renvoie à la section correspondante du cours complet.</p>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Version condensée : chaque chapitre renvoie aux sections correspondantes du cours complet.</p>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>
@@ -818,7 +818,7 @@ def render_catalog_cards():
             f'<p>{escape(course["summary"])}</p>'
             f'<div class="course-tags">{stats}</div>'
             f'<div class="course-actions">'
-            f'<a class="primary" href="{escape_attr(course["condensed_href"])}">Version condensée (5 min)</a>'
+            f'<a class="primary" href="{escape_attr(course["condensed_href"])}">Version condensée (2-4 h)</a>'
             f'<a href="{escape_attr(course["href"])}">Ouvrir le sommaire</a>'
             f'<a href="{escape_attr(course["full_href"])}">Cours complet (une page)</a>'
             f'</div></article>'

@@ -674,7 +674,7 @@ Pour réviser efficacement, suivez quatre passes. **Première passe, les mécani
 
 Une fiche de révision utile tient sur une page par thème : définitions (µop, ROB, IPC, MESI, RFO, TLB, page walk, THP, NUMA, first-touch, P-state, C-state, release/acquire, SPSC, coordinated omission), ordres de grandeur (cycle à 3 GHz, L1/L2/LLC/DRAM, page walk, ping-pong intra-socket, coût d'un page fault, latence C6), commandes réflexes et pièges. Entraînez-vous à convertir cycles et nanosecondes, à décoder une adresse virtuelle en indices de tables de pages, et à calculer l'effet d'un gain de fréquence ou d'un défaut de localité sur un chemin de 1 000 cycles.
 
-[Approfondir : l'essentiel en 10 idées →](cours-complet.html#lessentiel-en-10-idees)
+[Approfondir : vérification de compréhension du module 10 →](cours-complet.html#105-verifiez-votre-comprehension)
 
 ## Si vous ne retenez que dix choses
 

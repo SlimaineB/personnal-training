@@ -2,7 +2,7 @@
 
 Site : https://slimaineb.github.io/personnal-training/
 
-Seize cours approfondis en français, chacun disponible en version condensée (lecture 5 minutes), en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
+Seize cours approfondis en français, chacun disponible en version condensée (parcours essentiel de 2 à 4 heures), en version complète imprimable (une page) et en version éclatée par chapitre, avec TP guidés, examen final et annexes. Le portail s'appuie sur un catalogue unique, catégorisé et recherchable, conçu pour accueillir des centaines de contenus.
 
 ## Cours disponibles
 
@@ -29,7 +29,7 @@ Portail : https://slimaineb.github.io/personnal-training/
 
 Total : 16 cours, 142 modules, 99 TP, 16 examens finaux.
 
-Chaque cours comporte une version condensée d'environ 700 à 850 mots : concepts expliqués simplement, pièges et cinq points essentiels. Chaque idée de la version condensée renvoie directement à la section correspondante du cours complet (`cours-complet.html#ancre` ou `formation-devsecops.html#ancre`).
+Chaque cours comporte une version condensée pensée comme un parcours essentiel de 2 à 4 heures (environ 12 000 à 25 000 mots selon le cours) : un chapitre par module, avec notions expliquées progressivement, définitions, exemples chiffrés, pièges et points à retenir, puis un parcours de révision. Chaque chapitre renvoie directement aux sections correspondantes du cours complet (`cours-complet.html#ancre` ou `formation-devsecops.html#ancre`) pour approfondir.
 
 Le portail propose une recherche plein texte, des filtres par catégorie et un menu latéral groupé et recherchable. Le catalogue est exporté dans `catalog.json`.
 
@@ -66,9 +66,9 @@ hft-cpu: 18 chapitres + index, 82500 mots, 662 Ko (complet)
 low-latency-network: 17 chapitres + index, 52626 mots, 444 Ko (complet)
 trading-market-data: 17 chapitres + index, 51661 mots, 448 Ko (complet)
 memoire-cgroups: 16 chapitres + index, 74682 mots, 622 Ko (complet)
-linux-reseau: 17 chapitres + index, 45451 mots, 423 Ko (complet)
+linux-reseau: 17 chapitres + index, 45451 mots, 403 Ko (complet)
 ia-aiops: 17 chapitres + index, 57220 mots, 464 Ko (complet)
-monitoring-sre: 17 chapitres + index, 45679 mots, 408 Ko (complet)
+monitoring-sre: 17 chapitres + index, 45679 mots, 393 Ko (complet)
 python: 18 chapitres + index, 68464 mots, 594 Ko (complet)
 rust: 16 chapitres + index, 56979 mots, 488 Ko (complet)
 cpp-hft: 20 chapitres + index, 57466 mots, 502 Ko (complet)
