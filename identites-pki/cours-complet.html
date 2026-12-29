@@ -3896,13 +3896,16 @@ python3 verify_oidc.py id.jwt payments-cli &quot;$NONCE&quot;
 <p>Attendu : <code>INVALID: InvalidAudienceError: Invalid audience</code>. C'est le contrôle qui empêche un jeton émis pour le portail de lecture d'être accepté par l'API de paiement.</p>
 <p><strong>6b. Signature altérée.</strong></p>
 <pre><code class="language-bash">python3 - &lt;&lt;'PY'
+import base64
 parts = open(&quot;access.jwt&quot;, encoding=&quot;utf-8&quot;).read().strip().split(&quot;.&quot;)
-parts[1] = parts[1][:-1] + (&quot;A&quot; if parts[1][-1] != &quot;A&quot; else &quot;B&quot;)
+sig = bytearray(base64.urlsafe_b64decode(parts[2] + &quot;=&quot; * (-len(parts[2]) % 4)))
+sig[0] ^= 0x01
+parts[2] = base64.urlsafe_b64encode(bytes(sig)).rstrip(b&quot;=&quot;).decode()
 open(&quot;access.tampered.jwt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(&quot;.&quot;.join(parts))
 PY
 python3 verify_oidc.py access.tampered.jwt payments-api || true
 </code></pre>
-<p>Attendu : <code>INVALID: InvalidSignatureError: Signature verification failed</code>. Même si le payload reste lisible et semble inchangé, la signature ne couvre plus les mêmes octets.</p>
+<p>Attendu : <code>INVALID: InvalidSignatureError: Signature verification failed</code>. Le payload n'est pas modifié et reste lisible, mais un octet de la signature a changé : la vérification RSA échoue.</p>
 <p><strong>6c. Algorithme <code>none</code>.</strong></p>
 <pre><code class="language-bash">python3 - &lt;&lt;'PY'
 import base64, json
@@ -6454,7 +6457,7 @@ spire-server entry create \
   -parentID &quot;$AGENT_ID&quot; \
   -spiffeID &quot;spiffe://example.org/workload/payments&quot; \
   -selector &quot;unix:uid:$(id -u)&quot; \
-  -x509SVIDTTL 3600 -jwtSVIDTTL 300
+  -x509SVIDTTL 120 -jwtSVIDTTL 300
 spire-server entry show
 spire-server entry update -entryID &quot;$ENTRY_ID&quot; ...
 spire-server entry delete -entryID &quot;$ENTRY_ID&quot;
@@ -6644,7 +6647,7 @@ rm -rf .venv-tp5 .venv-tp6 tokens.json access.jwt id.jwt api.log
 <tr>
 <td>4. Client</td>
 <td>Certificat client signé via <code>openssl ca</code> avec <code>clientAuth</code>, sujet <code>alice.payments.lab.internal</code> ; base <code>index.txt</code> mise à jour, numéro de série <code>1000</code>.</td>
-<td><code>openssl x509 -in client/alice.crt -noout -subject -issuer -ext extendedKeyUsage</code> ; <code>openssl verify ... client/alice.crt</code> OK.</td>
+<td><code>openssl x509 -in client/client.crt -noout -subject -issuer -ext extendedKeyUsage</code> ; <code>openssl verify ... client/client.crt</code> OK.</td>
 </tr>
 <tr>
 <td>5. Vérifications</td>
@@ -6768,7 +6771,7 @@ rm -rf .venv-tp5 .venv-tp6 tokens.json access.jwt id.jwt api.log
 </tr>
 <tr>
 <td>4. Entrée</td>
-<td>Entrée créée avec <code>-parentID "$AGENT_ID"</code>, <code>-spiffeID spiffe://example.org/workload/payments</code>, sélecteur UID, TTL X.509 3600 s, JWT 300 s.</td>
+<td>Entrée créée avec <code>-parentID "$AGENT_ID"</code>, <code>-spiffeID spiffe://example.org/workload/payments</code>, sélecteur UID, TTL X.509 120 s, JWT 300 s.</td>
 <td><code>spire-server entry show</code> affiche l'entrée et les sélecteurs.</td>
 </tr>
 <tr>
@@ -6826,7 +6829,7 @@ rm -rf .venv-tp5 .venv-tp6 tokens.json access.jwt id.jwt api.log
 </tr>
 <tr>
 <td>3. Enveloppe</td>
-<td>DEK AES 256 bits générée localement, données chiffrées en AES-256-GCM avec AAD, DEK enveloppée par Transit (<code>vault:v1:...</code>/<code>bao:v1:...</code>), <code>dek.bin</code> détruit (<code>shred -u</code>), données + DEK enveloppée + nonce + AAD stockées dans <code>positions.enc.json</code>.</td>
+<td>DEK AES 256 bits générée localement, données chiffrées en AES-256-GCM avec AAD dans <code>payload.bin</code> (nonce + ciphertext + tag), DEK enveloppée par Transit (<code>vault:v1:...</code>/<code>bao:v1:...</code>) dans <code>dek.wrapped</code>, <code>dek.bin</code> détruit (<code>shred -u</code>) ; l'AAD n'est pas stockée dans les fichiers.</td>
 <td>Le déchiffrement local avec la DEK fonctionne ; la DEK en clair n'existe plus sur disque.</td>
 </tr>
 <tr>

@@ -3571,7 +3571,7 @@ Pour un TP hors ligne ou un registre privé, remplacez `keyless` par une clé pu
 
 ### Vérification à la création du Pod
 
-Le contrôleur d'admission reçoit le Pod **après** que le kubelet l'a planifié et **avant** son exécution. Pour la signature, le webhook récupère l'image (ou ses référents OCI) depuis le registre et vérifie la signature, le certificat, l'identité et éventuellement les attestations. Points d'attention :
+Le contrôleur d'admission reçoit le Pod **avant** son enregistrement dans etcd, donc **avant** la planification par le scheduler et **avant** l'exécution par le kubelet. Pour la signature, le webhook peut inspecter le manifeste (digest) et, selon sa configuration, interroger le registre pour vérifier la signature, le certificat, l'identité et éventuellement les attestations ; le pull effectif de l'image reste ensuite réalisé par le kubelet sur le nœud choisi. Points d'attention :
 
 - **Le webhook doit avoir accès au registre** (réseau, authentification, TLS). Un registre privé inaccessible transforme chaque création de Pod en échec si `failurePolicy: Fail` ; isolez les namespaces système.
 - **Vérifiez le digest, pas le tag** : l'image peut être résolue par tag au moment de la vérification puis changer avant le pull. Le policy-controller/Kyverno doit résoudre le digest et l'épingler, ou exiger un digest dans le manifeste.
@@ -6409,38 +6409,63 @@ jobs:
       id-token: write        # OIDC pour cosign et l'attestation
       attestations: write
       packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
     steps:
       - uses: actions/checkout@<sha-epingle>
         with:
           persist-credentials: false
 
-      - name: Build de l'image (sans push)
-        run: |
-          docker build -t "$IMAGE@sha256:$DIGEST" .
-        env:
-          IMAGE: ghcr.io/${{ github.repository }}
+      - name: Installer Syft
+        uses: anchore/sbom-action/download-syft@<sha-epingle>
+
+      - name: Installer Trivy
+        uses: aquasecurity/setup-trivy@<sha-epingle>
+
+      - name: Installer cosign
+        uses: sigstore/cosign-installer@<sha-epingle>
+
+      - name: Build local
+        run: docker build -t "$IMAGE:local" .
 
       - name: SBOM et scan
         run: |
           syft "$IMAGE:local" -o cyclonedx-json=sbom.cdx.json
           trivy image --exit-code 1 --severity CRITICAL,HIGH "$IMAGE:local"
 
-      - name: Attestation de provenance et signature
-        uses: actions/attest@<sha-epingle>
+      - name: Connexion à GHCR
+        uses: docker/login-action@<sha-epingle>
         with:
-          subject-name: ghcr.io/${{ github.repository }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push et capture du digest
+        id: push
+        run: |
+          docker tag "$IMAGE:local" "$IMAGE:${GITHUB_SHA}"
+          docker push "$IMAGE:${GITHUB_SHA}"
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:${GITHUB_SHA}" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@<sha-epingle>
+        with:
+          subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
-          predicate-type: https://slsa.dev/provenance/v1
-          predicate-path: provenance.json
+
+      - name: Signature keyless
+        run: cosign sign --yes "$IMAGE@${{ steps.push.outputs.digest }}"
 
       - name: Vérification (exemple)
         run: |
-          cosign verify ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }} \
-            --certificate-identity-regexp="https://github.com/${{ github.repository }}/.github/workflows/.+@refs/heads/main" \
+          cosign verify "$IMAGE@${{ steps.push.outputs.digest }}" \
+            --certificate-identity-regexp="^https://github.com/${{ github.repository }}/.github/workflows/.+@refs/heads/main$" \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com"
+          gh attestation verify "oci://$IMAGE@${{ steps.push.outputs.digest }}" --repo "$GITHUB_REPOSITORY"
 ```
 
-Remarques : remplacez `<sha-epingle>` par un commit complet, extrayez le digest de la poussée dans une étape `push` distincte avec les permissions `packages: write`, et n'exécutez jamais ce workflow sur du code de fork avec des secrets.
+Remarques : remplacez chaque `<sha-epingle>` par un commit complet, y compris pour les actions d'installation et de connexion. Le digest est capturé après le push puis utilisé pour l'attestation, la signature et la vérification ; n'exécutez jamais ce workflow sur du code de fork avec des secrets.
 
 ## D.2 Politique Kyverno — vérification d'image keyless
 
@@ -6473,21 +6498,24 @@ spec:
 ## D.3 Politique Conftest (Rego v1)
 
 ```rego
-package main
+package terraform.authz
 
 deny contains msg if {
-	input.resource.type == "aws_s3_bucket"
-	not input.resource.values.versioning[0].enabled
-	msg := "Le versioning S3 doit être activé"
+	some rc in input.resource_changes
+	rc.type == "aws_s3_bucket"
+	not rc.change.after.versioning[0].enabled
+	msg := sprintf("Le versioning S3 doit être activé sur %s", [rc.address])
 }
 
 deny contains msg if {
-	input.resource.type == "aws_security_group_rule"
-	input.resource.values.type == "ingress"
-	input.resource.values.cidr_blocks[_] == "0.0.0.0/0"
-	input.resource.values.from_port <= 22
-	input.resource.values.to_port >= 22
-	msg := "SSH ouvert sur Internet"
+	some rc in input.resource_changes
+	rc.type == "aws_security_group_rule"
+	rc.change.after.type == "ingress"
+	some cidr in rc.change.after.cidr_blocks
+	cidr == "0.0.0.0/0"
+	rc.change.after.from_port <= 22
+	rc.change.after.to_port >= 22
+	msg := sprintf("SSH ouvert sur Internet : %s", [rc.address])
 }
 ```
 
@@ -6495,15 +6523,16 @@ deny contains msg if {
 
 ```hcl
 terraform {
-  required_version = ">= 1.8"
+  required_version = ">= 1.10"
   backend "s3" {
-    bucket         = "acme-tfstate-prod"
-    key            = "platform/network/terraform.tfstate"
-    region         = "eu-west-3"
-    encrypt        = true
-    kms_key_id     = "arn:aws:kms:eu-west-3:111122223333:key/<id>"
-    use_lockfile   = true
-    dynamodb_table = "acme-tfstate-lock" # conservez-le si votre version ne gère pas use_lockfile
+    bucket       = "acme-tfstate-prod"
+    key          = "platform/network/terraform.tfstate"
+    region       = "eu-west-3"
+    encrypt      = true
+    kms_key_id   = "arn:aws:kms:eu-west-3:111122223333:key/<id>"
+    use_lockfile = true
+    # Alternative pour Terraform < 1.10 : remplacez use_lockfile par
+    # dynamodb_table = "acme-tfstate-lock" (ne configurez pas les deux).
   }
 }
 ```
@@ -6513,7 +6542,7 @@ terraform {
 ```text
 Contact: mailto:security@acme.example
 Contact: https://acme.example/security/report
-Expires: 2027-12-31T23:59:59Z
+Expires: 2027-06-30T23:59:59Z
 Encryption: https://acme.example/security/pgp-key.txt
 Preferred-Languages: fr, en
 Canonical: https://acme.example/.well-known/security.txt

@@ -535,13 +535,13 @@ body.drawer-open{overflow:hidden}
 <h2 id="b1-nouveau-projet-python">B.1 Nouveau projet Python</h2>
 <ul>
 <li>[ ] Python cible et version minimale définis dans <code>pyproject.toml</code> (<code>requires-python</code>) et <code>.python-version</code>.</li>
-<li>[ ] Projet initialisé avec <code>uv init --app</code> ou <code>uv init --lib</code>, layout <code>src</code> pour une bibliothèque ou une CLI publiable.</li>
+<li>[ ] Projet initialisé avec <code>uv init --app</code> (application non empaquetée) ou <code>uv init --package</code>/<code>--lib</code> (paquet avec layout <code>src/</code>, <code>[build-system]</code> et <code>[project.scripts]</code> pour une CLI publiable).</li>
 <li>[ ] <code>.gitignore</code> exclut <code>.venv/</code>, <code>__pycache__/</code>, <code>.pytest_cache/</code>, <code>.mypy_cache/</code>, <code>.ruff_cache/</code>, <code>dist/</code>, <code>.env</code>.</li>
 <li>[ ] <code>uv.lock</code> versionné ; les dépendances sont ajoutées avec <code>uv add</code> et <code>uv add --dev</code>, pas à la main.</li>
 <li>[ ] <code>pyproject.toml</code> configure ruff, mypy/pyright, pytest et la couverture.</li>
 <li>[ ] Entry point déclaré dans <code>[project.scripts]</code> et testé via <code>uv run &lt;commande&gt;</code>.</li>
 <li>[ ] README avec installation, commandes, configuration, format d'entrée/sortie et procédure de rollback.</li>
-<li>[ ] Tests minimaux et CI qui exécute <code>uv sync --frozen</code>, lint, typage et tests.</li>
+<li>[ ] Tests minimaux et CI qui exécute <code>uv sync --locked</code>, lint, typage et tests.</li>
 <li>[ ] Aucun secret, token ou fichier <code>.env</code> réel dans le dépôt.</li>
 <li>[ ] <code>uv build</code> produit une wheel testée dans un environnement neuf.</li>
 </ul>
@@ -588,7 +588,7 @@ Ingère des commandes JSONL, valide les données, écrit des fichiers Parquet et
 
 ## Installation
 Prérequis : uv &gt;= 0.7 et Python &gt;= 3.11.
-  uv sync --frozen
+  uv sync --locked
   uv run orders --help
 
 ## Utilisation
@@ -637,7 +637,7 @@ Métriques surveillées, logs, runbook d'incident, procédure de rollback et con
 <li>[ ] <code>yaml.safe_load</code> et <code>json.loads</code> ; <code>pickle</code> interdit sur les données non fiables ; pas d'<code>eval</code>/<code>exec</code>.</li>
 <li>[ ] TLS vérifié ; URLs sortantes filtrées contre la SSRF ; timeouts sur tous les clients.</li>
 <li>[ ] Dépendances verrouillées, index de confiance, audit (<code>pip-audit</code>) et revue des nouvelles dépendances.</li>
-<li>[ ] <code>uv sync --frozen</code> en CI ; actions tierces épinglées par SHA ; permissions CI minimales.</li>
+<li>[ ] <code>uv sync --locked</code> en CI ; actions tierces épinglées par SHA ; permissions CI minimales.</li>
 <li>[ ] SBOM généré et archivé pour les artefacts publiés.</li>
 <li>[ ] Rotation des secrets documentée et testée ; journaux sans données personnelles ni secrets.</li>
 </ul>
@@ -721,7 +721,7 @@ Négatives : conversion explicite entre les deux couches ; former les développe
 <ul>
 <li>[ ] Déclenchement sur <code>push</code> et <code>pull_request</code>, permissions minimales (<code>contents: read</code>).</li>
 <li>[ ] Actions tierces épinglées par SHA ; secrets absents des jobs de PR non fiables.</li>
-<li>[ ] Installation avec <code>uv sync --frozen --all-groups</code> ; cache activé sans masquer un lock périmé.</li>
+<li>[ ] Installation avec <code>uv sync --locked --all-groups</code> ; cache activé sans masquer un lock périmé.</li>
 <li>[ ] <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy</code>/<code>pyright</code>, <code>pytest</code> avec couverture.</li>
 <li>[ ] Matrice Python alignée sur <code>requires-python</code> et les versions supportées.</li>
 <li>[ ] Tests d'intégration séparés ou marqués, avec services éphémères si nécessaire.</li>

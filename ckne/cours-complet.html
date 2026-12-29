@@ -885,12 +885,15 @@ sudo jq . /etc/cni/net.d/*.conflist 2&gt;/dev/null | head -80
 ls -l /opt/cni/bin/
 # Tester un plugin seul dans un namespace jetable (exemple bridge)
 sudo ip netns add demo
+sudo jq '.plugins[0] + {cniVersion: .cniVersion, name: .name}' \
+  /etc/cni/net.d/10-lab.conflist &gt; /tmp/bridge-only.conflist
 sudo CNI_COMMAND=ADD CNI_CONTAINERID=demo1 CNI_NETNS=/var/run/netns/demo \
   CNI_IFNAME=eth0 CNI_PATH=/opt/cni/bin \
-  /opt/cni/bin/bridge &lt; /etc/cni/net.d/10-lab.conflist
+  /opt/cni/bin/bridge &lt; /tmp/bridge-only.conflist
 sudo ip netns del demo
+rm -f /tmp/bridge-only.conflist
 </code></pre>
-<p><strong>Lecture pas à pas de ce test manuel</strong> : <code>ip netns add demo</code> crée un namespace vide ; <code>CNI_NETNS=/var/run/netns/demo</code> est le chemin que le plugin ouvrira pour y placer <code>eth0</code> ; <code>CNI_COMMAND=ADD</code> est le contrat (pas une option) ; le JSON arrive sur stdin. La sortie JSON du plugin contient <code>ips[0].address</code> et <code>interfaces</code>. <strong>Erreur fréquente</strong> : tester un <code>conflist</code> avec <code>bridge</code> seul échoue si le fichier contient <code>portmap</code> en second, car le binaire <code>bridge</code> ne chaîne pas les plugins — il faut un vrai runtime CNI (ou tester chaque plugin séparément). <strong>Comment vérifier</strong> : <code>sudo ip netns exec demo ip -br addr</code> puis <code>ip netns delete demo</code> ; un échec doit être lu avec le code retour du binaire et les logs du runtime.</p>
+<p><strong>Lecture pas à pas de ce test manuel</strong> : <code>ip netns add demo</code> crée un namespace vide ; <code>CNI_NETNS=/var/run/netns/demo</code> est le chemin que le plugin ouvrira pour y placer <code>eth0</code> ; <code>CNI_COMMAND=ADD</code> est le contrat (pas une option) ; le JSON arrive sur stdin. La sortie JSON du plugin contient <code>ips[0].address</code> et <code>interfaces</code>. <strong>Erreur fréquente</strong> : passer tout le <code>conflist</code> à <code>bridge</code> seul échoue si le fichier contient <code>portmap</code> en second, car le binaire <code>bridge</code> ne chaîne pas les plugins ; l'exemple extrait donc <code>.plugins[0]</code> avec <code>jq</code> en réinjectant <code>cniVersion</code> et <code>name</code>. Pour tester la chaîne complète, il faut un vrai runtime CNI. <strong>Comment vérifier</strong> : <code>sudo ip netns exec demo ip -br addr</code> puis <code>ip netns delete demo</code> ; un échec doit être lu avec le code retour du binaire et les logs du runtime.</p>
 <p>L'écriture d'un <code>conflist</code> manuel est un excellent TP, mais en production on installe le manifeste du CNI (DaemonSet + CRD + ConfigMap) ou un chart Helm, puis on vérifie les pods du namespace <code>kube-system</code> et les fichiers réellement déposés.</p>
 <h3 id="ou-trouver-les-journaux-cni">Où trouver les journaux CNI</h3>
 <div class="table-wrap"><table>
@@ -1368,7 +1371,7 @@ En entretien DevSecOps, la question est souvent : « comment prouvez-vous qu'un 
 4. Non, sauf si la NAD est marquée comme réseau global ou si une NAD est créée/référencée dans le namespace du Pod ; Multus résout la référence par nom et namespace. En pratique, créez la NAD dans le même namespace ou utilisez un nom qualifié autorisé par la configuration Multus.
 5. macvlan crée des interfaces avec des MAC enfants sur la même carte parente ; l'hôte et le parent ne voient pas toujours les échanges internes. `ipvlan` (mode L3/L2) ou un bridge Linux avec veth évite cette limitation ; vérifiez toutefois le support du switch.
 6. EndpointSlice du Service et ports, règles kube-proxy/conntrack, écoute du serveur (`ss -lntp`), politique réseau, tables de routage et `tcpdump` des deux côtés.
-7. /18 pour 40 Pods : /18 offre 16 382 adresses, largement 400 nœuds dans un /16 (256 blocs /24 = 400 insuffisant). Choisir un Pod CIDR plus grand, par exemple /14, avec des blocs /24 (1 024 nœuds) ; vérifier le chevauchement et la compatibilité CNI.
+7. 400 nœuds × 40 Pods = 16 000 Pods : un /18 ne suffit pas dès qu'on aligne les blocs par nœud. Avec un /24 par nœud (256 adresses), il faut 400 blocs /24 : un /16 n'en contient que 256, donc prévoir au moins un /15 (512 blocs /24) ou, avec marge, un /14 (1 024 blocs /24). Avec un /26 par nœud (64 adresses, suffisant pour 40 Pods), il faut 400 blocs /26 : un /17 en contient 512, alors qu'un /18 n'en contient que 256. Choisir un Pod CIDR plus grand que /18 (par exemple /14 en /24 par nœud, ou /17 en /26 par nœud), vérifier le chevauchement et la compatibilité CNI.
 </details>
 
 <h1 id="module-2-service-networking-dns-et-gateway-api">Module 2 — Service Networking, DNS et Gateway API</h1>
@@ -1578,7 +1581,7 @@ kubectl -n demo get pod -l app=web --show-labels
 Des EndpointSlices existantes ne garantissent pas que le Service fonctionne : elles peuvent être <code>not ready</code>, pointer sur un mauvais port, ou être bloquées par une NetworkPolicy. Vérifiez les deux extrémités avec <code>curl</code> depuis un Pod et <code>kubectl exec</code> vers le Pod backend.</p>
 </blockquote>
 <h3 id="service-headless-et-statefulset">Service headless et StatefulSet</h3>
-<p><code>clusterIP: None</code> crée un Service <strong>headless</strong> : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (<code>pod-0.svc.ns.svc.cluster.local</code>). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez <code>publishNotReadyAddresses</code> si vous voulez joindre les Pods non prêts.</p>
+<p><code>clusterIP: None</code> crée un Service <strong>headless</strong> : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (<code>web-0.web.demo.svc.cluster.local</code> pour le Pod 0 du StatefulSet <code>web</code> dans le namespace <code>demo</code>). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez <code>publishNotReadyAddresses</code> si vous voulez joindre les Pods non prêts.</p>
 <p>Un client qui résout un Service headless reçoit plusieurs adresses et choisit lui-même un backend, souvent en essayant la première puis en basculant ; il n'y a pas de DNAT ni de répartition par kube-proxy. C'est à la fois la force (le client voit les instances, peut cibler une réplique précise ou implémenter sa propre logique) et la limite (pas de retrait automatique côté datapath, comportement dépendant du client et du cache DNS). Pour un StatefulSet, le Service headless donne un nom par Pod (<code>pod-0</code>, <code>pod-1</code>), ce qui permet aux membres d'un cluster applicatif de se découvrir individuellement ; le Service headless global permet, lui, d'obtenir la liste des réplicas. Le TTL DNS et la mise en cache comptent : après un scale-down, un client peut encore résoudre une IP disparue pendant quelques secondes.</p>
 <h3 id="externaltrafficpolicy-sessionaffinity-topology"><code>externalTrafficPolicy</code>, <code>sessionAffinity</code>, <code>topology</code></h3>
 <div class="table-wrap"><table>
@@ -2306,9 +2309,9 @@ kubectl -n kube-system logs ds/calico-node -c calico-node --tail=100 | grep -i b
 sudo calicoctl node status 2&gt;/dev/null || true
 </code></pre>
 <h3 id="cilium-bgp">Cilium BGP</h3>
-<p>Cilium dispose d'un contrôleur BGP (souvent <code>BGPClusterConfig</code>, <code>BGPPeerConfig</code>, <code>BGPAdvertisement</code>, <code>BGPPeer</code> selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode <code>bgpControlPlane</code> et les ressources.</p>
+<p>Cilium dispose d'un contrôleur BGP (souvent <code>CiliumBGPClusterConfig</code>, <code>CiliumBGPPeerConfig</code>, <code>CiliumBGPAdvertisement</code>, ou l'ancien <code>CiliumBGPPeeringPolicy</code> selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode <code>bgpControlPlane</code> et les ressources.</p>
 <pre><code class="language-bash">kubectl get crd | grep cilium.io | grep -i bgp
-kubectl get bgpclusterconfigs.cilium.io,bgpAdvertisements.cilium.io 2&gt;/dev/null
+kubectl get ciliumbgpclusterconfigs.cilium.io,ciliumbgpadvertisements.cilium.io,ciliumbgppeerconfigs.cilium.io 2&gt;/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp peers 2&gt;/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp routes advertised 2&gt;/dev/null | head
 </code></pre>

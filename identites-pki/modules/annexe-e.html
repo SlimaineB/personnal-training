@@ -548,7 +548,7 @@ body.drawer-open{overflow:hidden}
 <tr>
 <td>4. Client</td>
 <td>Certificat client signé via <code>openssl ca</code> avec <code>clientAuth</code>, sujet <code>alice.payments.lab.internal</code> ; base <code>index.txt</code> mise à jour, numéro de série <code>1000</code>.</td>
-<td><code>openssl x509 -in client/alice.crt -noout -subject -issuer -ext extendedKeyUsage</code> ; <code>openssl verify ... client/alice.crt</code> OK.</td>
+<td><code>openssl x509 -in client/client.crt -noout -subject -issuer -ext extendedKeyUsage</code> ; <code>openssl verify ... client/client.crt</code> OK.</td>
 </tr>
 <tr>
 <td>5. Vérifications</td>
@@ -672,7 +672,7 @@ body.drawer-open{overflow:hidden}
 </tr>
 <tr>
 <td>4. Entrée</td>
-<td>Entrée créée avec <code>-parentID "$AGENT_ID"</code>, <code>-spiffeID spiffe://example.org/workload/payments</code>, sélecteur UID, TTL X.509 3600 s, JWT 300 s.</td>
+<td>Entrée créée avec <code>-parentID "$AGENT_ID"</code>, <code>-spiffeID spiffe://example.org/workload/payments</code>, sélecteur UID, TTL X.509 120 s, JWT 300 s.</td>
 <td><code>spire-server entry show</code> affiche l'entrée et les sélecteurs.</td>
 </tr>
 <tr>
@@ -730,7 +730,7 @@ body.drawer-open{overflow:hidden}
 </tr>
 <tr>
 <td>3. Enveloppe</td>
-<td>DEK AES 256 bits générée localement, données chiffrées en AES-256-GCM avec AAD, DEK enveloppée par Transit (<code>vault:v1:...</code>/<code>bao:v1:...</code>), <code>dek.bin</code> détruit (<code>shred -u</code>), données + DEK enveloppée + nonce + AAD stockées dans <code>positions.enc.json</code>.</td>
+<td>DEK AES 256 bits générée localement, données chiffrées en AES-256-GCM avec AAD dans <code>payload.bin</code> (nonce + ciphertext + tag), DEK enveloppée par Transit (<code>vault:v1:...</code>/<code>bao:v1:...</code>) dans <code>dek.wrapped</code>, <code>dek.bin</code> détruit (<code>shred -u</code>) ; l'AAD n'est pas stockée dans les fichiers.</td>
 <td>Le déchiffrement local avec la DEK fonctionne ; la DEK en clair n'existe plus sur disque.</td>
 </tr>
 <tr>

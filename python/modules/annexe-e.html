@@ -544,7 +544,7 @@ body.drawer-open{overflow:hidden}
 <p><strong>Points clés</strong> :</p>
 <ol>
 <li>
-<p><code>uv init --app --python 3.12 task-cli</code> crée le projet, <code>pyproject.toml</code>, <code>.python-version</code> et un module d'exemple.</p>
+<p><code>uv init --package --python 3.12 task-cli</code> crée le paquet <code>src/task_cli/</code>, <code>pyproject.toml</code>, <code>.python-version</code>, un <code>[build-system]</code> et un script d'exemple.</p>
 <ul>
 <li><code>uv add --dev ruff pyright pytest</code> met à jour <code>pyproject.toml</code>, <code>uv.lock</code> et l'environnement.</li>
 </ul>
@@ -994,7 +994,7 @@ idempotent=True
 <tr>
 <td>2</td>
 <td>C</td>
-<td><code>--frozen</code> installe le lock tel quel et échoue s'il est périmé.</td>
+<td><code>--locked</code> installe le lock et échoue s'il ne correspond plus à <code>pyproject.toml</code> ; <code>--frozen</code> ne vérifie pas sa fraîcheur.</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1091,7 +1091,7 @@ idempotent=True
 <h3 id="partie-2-exercice-1-20-points">Partie 2 — Exercice 1 (20 points)</h3>
 <ol>
 <li>
-<p>Commandes : <code>uv init --app --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>.</p>
+<p>Commandes : <code>uv init --package --python 3.12 orders</code>, <code>uv add "pydantic&gt;=2.7,&lt;3"</code>, <code>uv add --dev pytest ruff mypy</code>, <code>uv lock</code>, <code>uv run orders --help</code>, <code>uv build</code>.</p>
 <ul>
 <li>Le script <code>[project.scripts] orders = "orders.cli:main"</code> est déclaré dans <code>pyproject.toml</code>.</li>
 <li>(5 pts)</li>
@@ -1249,7 +1249,7 @@ idempotent=True
 </ul>
 </li>
 <li>
-<p>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --frozen --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf.</p>
+<p>CI : checkout, installation d'uv, <code>uv python install</code>, <code>uv sync --locked --all-groups</code>, <code>ruff check</code>, <code>ruff format --check</code>, <code>mypy src tests</code>, <code>pytest --cov</code>, <code>uv build</code> et test de la wheel dans un venv neuf.</p>
 <ul>
 <li>Reproductibilité : lockfile figé et matrice de versions</li>
 <li>Moindre exposition : permissions <code>contents: read</code>, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks.</li>

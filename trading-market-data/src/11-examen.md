@@ -34,14 +34,14 @@ La session dure 6,5 h. Un facteur de pic de 4 est appliqué pour le dimensionnem
 
 1. **(4 pts)** Calculez le débit total en messages/s et en Mbit/s (moyenne).
 2. **(4 pts)** Calculez le stockage quotidien moyen en Go, puis avec le facteur de pic de 4.
-3. **(4 pts)** Ajoutez deux réplicas et une compression de 2,5. Quel stockage quotidien retenez-vous ? Quelles hypothèses documentez-vous ?
+3. **(4 pts)** Ajoutez deux réplicas (soit trois copies au total) et une compression de 2,5. Quel stockage quotidien retenez-vous ? Quelles hypothèses documentez-vous ?
 
 ### Exercice 2.2 — Carnet et risk (10 points)
 
-Un carnet contient les niveaux suivants : bids `100,10 × 200`, `100,00 × 300` ; asks `100,30 × 150`, `100,40 × 250`. Un ordre d'achat limite de 100 unités à 100,30 arrive. La position actuelle est de 1 000 et la limite de position est de 1 100.
+Un carnet contient les niveaux suivants : bids `100,10 × 200`, `100,00 × 300` ; asks `100,30 × 60`, `100,40 × 250`. Un ordre d'achat limite de 100 unités à 100,40 arrive. La position actuelle est de 1 000 et la limite de position est de 1 100.
 
 1. **(3 pts)** Quel est le best bid, le best ask et le spread ?
-2. **(4 pts)** L'ordre est-il acceptable du point de vue de la position projetée ? Que se passe-t-il s'il est exécuté partiellement à 100,30 puis à 100,40 ?
+2. **(4 pts)** L'ordre est-il acceptable du point de vue de la position projetée ? Que se passe-t-il s'il est exécuté en deux temps, 60 unités à 100,30 puis 40 unités à 100,40 ?
 3. **(3 pts)** Quels autres contrôles pré-trade devez-vous appliquer avant l'envoi ?
 
 ### Exercice 2.3 — Latence et horloges (8 points)
@@ -115,7 +115,7 @@ Chaque question vaut 3 points. La correction attend un mécanisme, une conséque
 ### Exercice 2.2 — Carnet et risk (10 points)
 
 1. Best bid 100,10 ; best ask 100,30 ; spread 0,20 : 3 points (1 par valeur, avec unité).
-2. Position projetée 1 100, donc à la limite : 2 points. Exécution partielle 100 @ 100,30 puis 100 @ 100,40 : 2 points pour la nouvelle position 1 100 et le contrôle du reliquat ; bloquer toute quantité supplémentaire. Si l'étudiant considère que l'ordre de 100 unités s'exécute entièrement à 100,30, accorder les points si le principe de limite et de quantité résiduelle est correctement discuté.
+2. Position projetée 1 100, donc à la limite : 2 points. L'ordre limite à 100,40 peut balayer le premier niveau (`60 × 100,30`) puis le second (`40 × 100,40`) : 2 points pour la nouvelle position 1 100 et le contrôle du reliquat (0) ; bloquer toute quantité supplémentaire au-delà de la limite de position.
 3. Autres contrôles : 3 points, au moins quatre contrôles pertinents parmi notionnel, prix/tick, lot, session, instrument, compte, débit, kill switch, pouvoir d'achat, auto-trader.
 
 ### Exercice 2.3 — Latence et horloges (8 points)

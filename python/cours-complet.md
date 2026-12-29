@@ -815,25 +815,25 @@ Le **projet** Python moderne est décrit par `pyproject.toml` : nom, version, ve
 Créer un projet applicatif :
 
 ```bash
-uv init --app --python 3.12 order-pipeline
+uv init --package --python 3.12 order-pipeline
 cd order-pipeline
 uv add pydantic pandas pyarrow
 uv add --dev pytest ruff pyright
-uv run python -m order_pipeline
+uv run order-pipeline
 uv run pytest
 uv lock --check
 uv build
 ```
 
-`uv init --app` crée un projet avec `pyproject.toml`, `README.md`, un module ou un layout `src/`, un `.python-version` et, selon la configuration, un dépôt Git. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
+`uv init --package` crée un projet empaquetable avec `pyproject.toml`, `README.md`, un layout `src/order_pipeline/`, un `.python-version`, `[project.scripts]` et un `[build-system]` (hatchling) ; `uv init --app` crée seulement une application non empaquetée (`main.py` à la racine, sans `[build-system]`), insuffisante pour `uv build` ou pour une commande `[project.scripts]`. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
 
 **Lecture pas à pas des commandes.** Chaque ligne modifie un état précis ; après chacune, sachez quoi vérifier :
 
-1. `uv init --app --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
+1. `uv init --package --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`, `[project.scripts]` et `[build-system]`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
 2. `cd order-pipeline` : toutes les commandes suivantes doivent partir de la racine du projet ; sinon `uv` peut créer un autre `.venv` ou ne pas trouver `pyproject.toml`.
 3. `uv add pydantic pandas pyarrow` : ajoute les trois dépendances dans `[project].dependencies`, met à jour `uv.lock` et installe dans `.venv`. Attendu : les trois paquets apparaissent dans `uv tree` et `uv.lock` est modifié.
 4. `uv add --dev pytest ruff pyright` : même mécanique, mais dans `[dependency-groups].dev`. Le piège est de confondre `--dev` (outils de développement) avec les extras (`[project.optional-dependencies]`) destinés aux utilisateurs.
-5. `uv run python -m order_pipeline` : synchronise si nécessaire, puis exécute le module avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError`, vérifiez le layout `src/` et `uv sync`.
+5. `uv run order-pipeline` : synchronise si nécessaire, puis exécute le point d'entrée `[project.scripts]` avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError` ou `command not found`, vérifiez le layout `src/`, le nom déclaré et `uv sync`.
 6. `uv run pytest` : lance les tests dans le même environnement. Pour ne rien modifier au lock, ajoutez `--frozen` ; pour détecter un lock désynchronisé, utilisez `--locked`.
 7. `uv lock --check` : ne résout rien, vérifie seulement que `uv.lock` correspond à `pyproject.toml`. Code de sortie non nul = vous avez modifié une contrainte sans relancer `uv lock` ; corrigez avec `uv lock`.
 8. `uv build` : construit `dist/*.whl` et `dist/*.tar.gz`. Attendu : des fichiers non vides dans `dist/`. Piège : un build vert ne prouve pas que le paquet installé fonctionne ; testez la wheel dans un `.venv` neuf.
@@ -888,7 +888,7 @@ Quelques commandes utiles à connaître :
 |---|---|
 | `uv python install 3.12` | Installe un interpréteur Python géré par uv |
 | `uv venv` | Crée un environnement virtuel dans `.venv` |
-| `uv sync --frozen` | Synchronise sans modifier le lock (mode CI) |
+| `uv sync --frozen` | Synchronise avec le lock tel quel, sans vérifier sa fraîcheur |
 | `uv lock --check` | Vérifie que le lock correspond au `pyproject.toml` |
 | `uv run --frozen pytest` | Exécute une commande sans mettre à jour le lock |
 | `uv add --group docs mkdocs` | Ajoute une dépendance dans un groupe nommé |
@@ -937,7 +937,7 @@ Attention aux pièges classiques : installer un paquet avec `pip` dans le `.venv
 Pour la CI, une séquence robuste :
 
 ```bash
-uv sync --frozen
+uv sync --locked
 uv run ruff check .
 uv run ruff format --check .
 uv run pyright
@@ -945,7 +945,7 @@ uv run pytest
 uv build
 ```
 
-En Docker, copiez d'abord `pyproject.toml` et `uv.lock`, installez uv, exécutez `uv sync --frozen --no-install-project`, copiez le code, puis `uv sync --frozen`. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (`--no-group dev`, `--no-editable`, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.
+En Docker, copiez d'abord `pyproject.toml` et `uv.lock`, installez uv, exécutez `uv sync --locked --no-install-project`, copiez le code, puis `uv sync --locked`. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (`--no-group dev`, `--no-editable`, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.
 
 ### 1.2.1 Pourquoi les wheels et les hashes rendent le build reproductible
 
@@ -1008,7 +1008,7 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 
 > **Erreur de débutant** : lancer `pip install` directement dans le `.venv` au lieu de déclarer la dépendance avec `uv add`, supprimer `uv.lock` dès qu'une résolution échoue, ou committer `.venv/`. Le lockfile est un résultat à relire, pas un fichier à éditer à la main ; un conflit se règle en comprenant les contraintes et en relançant `uv lock`.
 
-> **En production / DevOps** : la CI installe avec `uv sync --frozen` (ou `--locked`), vérifie `uv lock --check`, met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
+> **En production / DevOps** : la CI installe avec `uv sync --locked` (ou `--frozen` si `uv lock --check` a déjà validé le lock), met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
 
 > **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
 
@@ -1019,14 +1019,14 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 **Étape 1 — commandes** :
 
 ```bash
-uv init --app --python 3.12 task-cli
+uv init --package --python 3.12 task-cli
 cd task-cli
 uv add --dev ruff pyright pytest
 uv lock --check
 uv run python -c "import sys; print(sys.version)"
 ```
 
-**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/__init__.py` et `src/task_cli/cli.py`.
+**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
 
 **Étape 3 — script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
 
@@ -1098,7 +1098,7 @@ uv run task-cli "verifier le lock" --priority 2
 ## 1.5 Quiz
 
 1. Quelle différence entre `pyproject.toml` et `uv.lock` ?
-2. Pourquoi `uv sync --frozen` est-il préférable en CI ?
+2. Pourquoi `uv sync --locked` est-il préférable en CI ?
 3. À quoi servent les groupes de dépendances par rapport aux extras ?
 4. Pourquoi éviter `pip install` dans un projet géré par uv ?
 5. Que doit contenir une fonction `main()` de CLI et que ne doit-elle pas contenir ?
@@ -3619,7 +3619,7 @@ Vocabulaire à fixer avant d'écrire la suite de tests :
 - **Lint / formatage / typage statique** : `ruff check` cherche des problèmes de qualité et de style ; `ruff format` normalise le formatage ; mypy/pyright vérifient les types. Ces contrôles sont rapides et complémentaires des tests.
 - **Pre-commit** : hooks exécutés avant chaque commit (ruff, formatage, détection de secrets). Ils doivent rester rapides ; les tests lents et la CI complète n'y ont pas leur place.
 - **CI / matrice / artefact / cache** : la CI rejoue l'installation, le lint, le typage et les tests dans un environnement neuf. Une matrice teste plusieurs versions de Python ; un artefact est un fichier produit (wheel, rapport JUnit, couverture) conservé après le job ; un cache accélère les téléchargements mais ne doit pas figer un environnement incohérent.
-- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --frozen` (ou `--locked`) refuse un environnement qui ne correspond pas au lock.
+- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --locked` refuse un lock incohérent, tandis que `--frozen` installe le lock tel quel sans vérifier sa fraîcheur.
 
 **Analogie** : une suite de tests est un **filet de sécurité** avec des mailles de tailles différentes. Les tests unitaires sont les mailles fines autour des règles métier ; les tests d'intégration vérifient les coutures entre pièces ; les E2E vérifient que le produit complet tient debout. La CI est le contrôle technique qui rejoue tous les essais avant de laisser partir la voiture ; un voyant vert ne garantit pas l'absence de défaut non testé.
 
@@ -3636,7 +3636,7 @@ Vocabulaire à fixer avant d'écrire la suite de tests :
 développeur ──▶ pre-commit (ruff, format, secrets) ──▶ commit
                                                          │
                                                          ▼
-push / PR ──▶ CI : sync --frozen ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
+push / PR ──▶ CI : sync --locked ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
                                                          │
                               rapports (couverture, JUnit) + artefact ──▶ revue/publication
 ```
@@ -3823,7 +3823,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install ${{ matrix.python }}
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --locked --all-groups
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src tests
@@ -3836,11 +3836,11 @@ jobs:
 2. **`[tool.mypy]`** : `strict = true` active l'ensemble des vérifications strictes ; commencez sur les modules critiques si le dépôt est legacy. `warn_unused_ignores` signale les `# type: ignore` devenus inutiles.
 3. **`[tool.pytest.ini_options]`** : `testpaths = ["tests"]` limite la découverte, `addopts = "-q --strict-markers"` rend la sortie concise et fait échouer un marqueur inconnu (donc une faute de frappe dans `@pytest.mark.integation`). Le marqueur `integration` est déclaré pour que `-m "not integration"` soit fiable.
 4. **`[tool.coverage.run]` et `report`** : `branch = true` mesure les branches, `source = ["orders"]` limite la mesure au paquet, `show_missing` affiche les lignes non couvertes. Sans `source`, la couverture peut inclure les tests eux-mêmes et gonfler le chiffre.
-5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --frozen --all-groups` recrée l'environnement exact du lock. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
-6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --frozen`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
+5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --locked --all-groups` recrée l'environnement exact du lock et échoue si le lock est désynchronisé. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
+6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --locked`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
 7. **À observer côté sécurité** : les actions sont ici référencées par tag (`@v4`, `@v5`), pratique courante mais mutable ; pour un workflow sensible, épinglez par SHA. Les permissions ne sont pas explicites dans cet exemple : ajoutez `permissions: contents: read` au niveau du workflow et vérifiez qu'aucun job n'a besoin de plus.
 
-`uv sync --frozen` installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
+`uv sync --locked` installe exactement les versions du lockfile et échoue si celui-ci ne correspond plus à `pyproject.toml` ; `--frozen` utilise le lock tel quel sans vérifier sa fraîcheur. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
 
 La **sécurité de la chaîne CI** compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read`), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (`pip-audit`, `uv x pip-audit` ou l'outil équivalent). Le module 9 approfondit ces aspects.
 
@@ -3858,7 +3858,7 @@ Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécut
 
 > **Erreur de débutant** : mocker toute la chaîne au point de ne tester que le mock, viser 100 % de couverture avec des assertions faibles, ou « corriger » un test instable en ajoutant `sleep` ou un retry automatique. Préférez des fakes en mémoire, testez les comportements et les cas limites, injectez l'horloge et le système de fichiers (`tmp_path`, `monkeypatch`), et cherchez la cause d'un test flaky (ordre, réseau, état partagé) avant de le relancer.
 
-> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
+> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --locked`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
 
 > **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
 
@@ -3993,7 +3993,7 @@ if __name__ == "__main__":
 1. Quelle différence entre test unitaire, d'intégration et de bout en bout ?
 2. Pourquoi un mock ne doit-il pas remplacer la logique métier testée ?
 3. Que mesure la couverture de code, et que ne mesure-t-elle pas ?
-4. Pourquoi `uv sync --frozen` est-il préférable en CI ?
+4. Pourquoi `uv sync --locked` est-il préférable en CI ?
 5. Comment rendre déterministes les tests dépendant du temps, du hasard ou de fichiers ?
 
 > **À retenir**
@@ -4057,7 +4057,7 @@ données non fiables (HTTP, fichier, env, message)
 En parallèle, la **supply chain** suit un autre flux :
 
 ```text
-pyproject + lockfile ──▶ index de confiance ──▶ uv sync --frozen
+pyproject + lockfile ──▶ index de confiance ──▶ uv sync --locked
         │                                            │
         ▼                                            ▼
  revue des nouvelles deps                    build isolé (wheel/sdist)
@@ -4190,7 +4190,7 @@ for raw in samples:
 
 ## 9.2 Supply chain et CI sécurisée
 
-Le fichier `uv.lock` fixe les versions et les hashes des dépendances ; la CI doit utiliser `uv sync --frozen` pour refuser un environnement non verrouillé. Avant d'ajouter une dépendance, vérifiez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface d'attaque : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Utilisez un index de confiance, configurez les sources privées avec authentification et évitez les noms proches de paquets populaires (typosquatting).
+Le fichier `uv.lock` fixe les versions et les hashes des dépendances ; la CI doit utiliser `uv sync --locked` pour refuser un lock désynchronisé ; `--frozen` installe le lock tel quel sans vérifier sa fraîcheur. Avant d'ajouter une dépendance, vérifiez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface d'attaque : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Utilisez un index de confiance, configurez les sources privées avec authentification et évitez les noms proches de paquets populaires (typosquatting).
 
 Les audits automatisés complètent la revue : `pip-audit` (ou `uv x pip-audit`) compare les dépendances aux bases de vulnérabilités, `safety` est une alternative, et les outils de SBOM (`syft`, `cyclonedx-py`) produisent un inventaire des composants. Un SBOM est utile pour répondre rapidement à une alerte « telle version de bibliothèque est compromise ». Les mises à jour doivent être régulières et testées ; Renovate ou Dependabot peuvent ouvrir des PR, mais la CI et la revue restent la barrière.
 
@@ -4742,7 +4742,7 @@ with tempfile.TemporaryDirectory() as tmp:
 - **Idempotence** : `process` est appelée deux fois sur le même fichier et le script compare les deux résumés. Le résultat est identique parce que la sortie ne contient ni horodatage ni identifiant aléatoire et que le même fichier est réécrit avec le même contenu. Attention : écraser le même Parquet n'est pas la même chose qu'ajouter un lot ; pour un vrai pipeline incrémental, partitionnez par date/batch et publiez un manifeste, sinon une relance peut doubler les lignes.
 - **Rejets et seuil** : le script retourne `rejets_detail` et n'échoue que si aucune ligne n'est valide. Le travail demandé 3 ajoute un seuil de rejet configurable ; placez-le dans un objet de configuration validé et faites-le échouer **avant** de publier le Parquet, avec un message qui donne le taux observé et le seuil. Stockez les rejets dans un fichier séparé avec un identifiant de run pour l'audit.
 - **Revue du script** : trois risques typiques sont le fichier temporaire non nettoyé en cas d'erreur, l'absence de contrôle d'unicité sur `event_id`/`order_id` et l'exposition éventuelle de données sensibles dans `rejets_detail`. Deux améliorations de structure : séparer lecture/validation, transformation/écriture et contrôle dans des fonctions ou classes distinctes, et charger les taux/limites depuis une configuration plutôt que des constantes globales. Un test manquant : un lot avec un doublon d'`event_id` et un autre avec deux événements du même `order_id`, pour vérifier la règle de priorité et l'idempotence.
-- **README et runbook** : la commande d'installation doit être reproductible (`uv sync --frozen`), la commande de lancement doit donner le format d'entrée/sortie, les variables d'environnement doivent être documentées avec leurs valeurs par défaut et leurs secrets jamais affichés. Trois métriques à surveiller : nombre de lignes valides/rejetées (taux de rejet), fraîcheur du dernier lot et durée du traitement ou latence ; ajoutez éventuellement le débit et l'usage mémoire.
+- **README et runbook** : la commande d'installation doit être reproductible (`uv sync --locked`), la commande de lancement doit donner le format d'entrée/sortie, les variables d'environnement doivent être documentées avec leurs valeurs par défaut et leurs secrets jamais affichés. Trois métriques à surveiller : nombre de lignes valides/rejetées (taux de rejet), fraîcheur du dernier lot et durée du traitement ou latence ; ajoutez éventuellement le débit et l'usage mémoire.
 
 **Travail demandé** :
 
@@ -4788,7 +4788,7 @@ Pour chaque question, une seule réponse est correcte.
    - C. À formater le code Python
    - D. À exécuter les tests en parallèle
 
-2. Que fait `uv sync --frozen` en CI ?
+2. Que fait `uv sync --locked` en CI ?
    - A. Met à jour toutes les dépendances vers leurs dernières versions
    - B. Ignore le lockfile et installe les versions les plus récentes
    - C. Installe exactement le lockfile et échoue s'il n'est pas à jour
@@ -5070,13 +5070,13 @@ Une CLI ingère chaque nuit des fichiers JSONL fournis par un partenaire via HTT
 ## B.1 Nouveau projet Python
 
 - [ ] Python cible et version minimale définis dans `pyproject.toml` (`requires-python`) et `.python-version`.
-- [ ] Projet initialisé avec `uv init --app` ou `uv init --lib`, layout `src` pour une bibliothèque ou une CLI publiable.
+- [ ] Projet initialisé avec `uv init --app` (application non empaquetée) ou `uv init --package`/`--lib` (paquet avec layout `src/`, `[build-system]` et `[project.scripts]` pour une CLI publiable).
 - [ ] `.gitignore` exclut `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `dist/`, `.env`.
 - [ ] `uv.lock` versionné ; les dépendances sont ajoutées avec `uv add` et `uv add --dev`, pas à la main.
 - [ ] `pyproject.toml` configure ruff, mypy/pyright, pytest et la couverture.
 - [ ] Entry point déclaré dans `[project.scripts]` et testé via `uv run <commande>`.
 - [ ] README avec installation, commandes, configuration, format d'entrée/sortie et procédure de rollback.
-- [ ] Tests minimaux et CI qui exécute `uv sync --frozen`, lint, typage et tests.
+- [ ] Tests minimaux et CI qui exécute `uv sync --locked`, lint, typage et tests.
 - [ ] Aucun secret, token ou fichier `.env` réel dans le dépôt.
 - [ ] `uv build` produit une wheel testée dans un environnement neuf.
 
@@ -5129,7 +5129,7 @@ Ingère des commandes JSONL, valide les données, écrit des fichiers Parquet et
 
 ## Installation
 Prérequis : uv >= 0.7 et Python >= 3.11.
-  uv sync --frozen
+  uv sync --locked
   uv run orders --help
 
 ## Utilisation
@@ -5179,7 +5179,7 @@ Métriques surveillées, logs, runbook d'incident, procédure de rollback et con
 - [ ] `yaml.safe_load` et `json.loads` ; `pickle` interdit sur les données non fiables ; pas d'`eval`/`exec`.
 - [ ] TLS vérifié ; URLs sortantes filtrées contre la SSRF ; timeouts sur tous les clients.
 - [ ] Dépendances verrouillées, index de confiance, audit (`pip-audit`) et revue des nouvelles dépendances.
-- [ ] `uv sync --frozen` en CI ; actions tierces épinglées par SHA ; permissions CI minimales.
+- [ ] `uv sync --locked` en CI ; actions tierces épinglées par SHA ; permissions CI minimales.
 - [ ] SBOM généré et archivé pour les artefacts publiés.
 - [ ] Rotation des secrets documentée et testée ; journaux sans données personnelles ni secrets.
 
@@ -5269,7 +5269,7 @@ Négatives : conversion explicite entre les deux couches ; former les développe
 
 - [ ] Déclenchement sur `push` et `pull_request`, permissions minimales (`contents: read`).
 - [ ] Actions tierces épinglées par SHA ; secrets absents des jobs de PR non fiables.
-- [ ] Installation avec `uv sync --frozen --all-groups` ; cache activé sans masquer un lock périmé.
+- [ ] Installation avec `uv sync --locked --all-groups` ; cache activé sans masquer un lock périmé.
 - [ ] `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest` avec couverture.
 - [ ] Matrice Python alignée sur `requires-python` et les versions supportées.
 - [ ] Tests d'intégration séparés ou marqués, avec services éphémères si nécessaire.
@@ -5384,8 +5384,8 @@ Les sources ci-dessous sont les documentations officielles et ouvrages de réfé
 ## D.1 uv au quotidien
 
 ```bash
-# Créer un projet application ou une bibliothèque
-uv init --app --python 3.12 orders
+# Créer un paquet exécutable ou une bibliothèque
+uv init --package --python 3.12 orders
 uv init --lib --python 3.12 orders-lib
 
 # Gérer les dépendances et le lockfile
@@ -5395,7 +5395,7 @@ uv remove pandas
 uv lock
 uv lock --check
 uv sync
-uv sync --frozen --all-groups
+uv sync --locked --all-groups
 uv tree
 
 # Exécuter et construire
@@ -5414,7 +5414,7 @@ uvx ruff check .
 uvx pip-audit
 ```
 
-`uv run` synchronise l'environnement avant d'exécuter ; en CI, préférez `uv sync --frozen` puis `uv run --no-sync` si vous voulez garantir qu'aucune résolution n'a lieu. Ne versionnez jamais `.venv/` ; versionnez `pyproject.toml` et `uv.lock`.
+`uv run` synchronise l'environnement avant d'exécuter ; en CI, préférez `uv sync --locked` (qui vérifie la cohérence du lock) puis `uv run --no-sync` si vous voulez garantir qu'aucune résolution n'a lieu ; `--frozen` installe le lock tel quel sans le vérifier. Ne versionnez jamais `.venv/` ; versionnez `pyproject.toml` et `uv.lock`.
 
 ## D.2 Configuration des outils
 
@@ -5733,7 +5733,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install ${{ matrix.python }}
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --locked --all-groups
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src tests
@@ -5823,7 +5823,7 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
 **Points clés** :
 
-1. `uv init --app --python 3.12 task-cli` crée le projet, `pyproject.toml`, `.python-version` et un module d'exemple.
+1. `uv init --package --python 3.12 task-cli` crée le paquet `src/task_cli/`, `pyproject.toml`, `.python-version`, un `[build-system]` et un script d'exemple.
     - `uv add --dev ruff pyright pytest` met à jour `pyproject.toml`, `uv.lock` et l'environnement.
 
 2. `[project.scripts] task-cli = "task_cli.cli:main"` expose la commande :
@@ -6151,7 +6151,7 @@ idempotent=True
 | Question | Réponse | Justification courte |
 |---|---|---|
 | 1 | B | Le lockfile fige versions et hashes pour la reproductibilité. |
-| 2 | C | `--frozen` installe le lock tel quel et échoue s'il est périmé. |
+| 2 | C | `--locked` installe le lock et échoue s'il ne correspond plus à `pyproject.toml` ; `--frozen` ne vérifie pas sa fraîcheur. |
 | 3 | D | Les annotations sont différées et stockées comme chaînes. |
 | 4 | C | `Protocol` définit un contrat structurel sans héritage explicite. |
 | 5 | D | `frozen` interdit la réaffectation, pas la mutation d'une liste contenue. |
@@ -6173,7 +6173,7 @@ idempotent=True
 
 ### Partie 2 — Exercice 1 (20 points)
 
-1. Commandes : `uv init --app --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
+1. Commandes : `uv init --package --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
     - Le script `[project.scripts] orders = "orders.cli:main"` est déclaré dans `pyproject.toml`.
     - (5 pts)
 
@@ -6277,7 +6277,7 @@ idempotent=True
     - Supply chain → lockfile, `pip-audit`, actions épinglées.
     - (4 pts)
 
-4. CI : checkout, installation d'uv, `uv python install`, `uv sync --frozen --all-groups`, `ruff check`, `ruff format --check`, `mypy src tests`, `pytest --cov`, `uv build` et test de la wheel dans un venv neuf.
+4. CI : checkout, installation d'uv, `uv python install`, `uv sync --locked --all-groups`, `ruff check`, `ruff format --check`, `mypy src tests`, `pytest --cov`, `uv build` et test de la wheel dans un venv neuf.
     - Reproductibilité : lockfile figé et matrice de versions
     - Moindre exposition : permissions `contents: read`, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks.
     - (4 pts)

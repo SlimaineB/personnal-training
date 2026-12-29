@@ -2189,23 +2189,29 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(HFT_ENABLE_SANITIZERS "Build with ASan and UBSan" OFF)
 option(HFT_ENABLE_TSAN "Build with ThreadSanitizer" OFF)
 
-add_library(hft_core STATIC src/core.cpp)
-target_include_directories(hft_core PUBLIC include)
-
-add_executable(hft_demo src/main.cpp)
-target_link_libraries(hft_demo PRIVATE hft_core)
-target_compile_options(hft_demo PRIVATE
+add_library(hft_options INTERFACE)
+target_compile_options(hft_options INTERFACE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     $<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>
 )
+target_link_options(hft_options INTERFACE
+    $<$<CONFIG:Release>:-flto>
+)
 if(HFT_ENABLE_SANITIZERS)
-    target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
-    target_link_options(hft_demo PRIVATE -fsanitize=address,undefined)
+    target_compile_options(hft_options INTERFACE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
+    target_link_options(hft_options INTERFACE -fsanitize=address,undefined)
 endif()
 if(HFT_ENABLE_TSAN)
-    target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=thread)
-    target_link_options(hft_demo PRIVATE -fsanitize=thread)
+    target_compile_options(hft_options INTERFACE -O1 -g -fno-omit-frame-pointer -fsanitize=thread)
+    target_link_options(hft_options INTERFACE -fsanitize=thread)
 endif()
+
+add_library(hft_core STATIC src/core.cpp)
+target_include_directories(hft_core PUBLIC include)
+target_link_libraries(hft_core PUBLIC hft_options)
+
+add_executable(hft_demo src/main.cpp)
+target_link_libraries(hft_demo PRIVATE hft_core)
 
 enable_testing()
 add_executable(hft_demo_tests tests/demo_test.cpp)
@@ -2218,11 +2224,13 @@ add_test(NAME demo COMMAND hft_demo_tests)
 - `cmake_minimum_required(VERSION 3.24)` et `project(cpp_hft LANGUAGES CXX)` fixent la version minimale de CMake et déclarent un projet C++ seul ; `LANGUAGES CXX` évite de chercher un compilateur C inutile.
 - `set(CMAKE_CXX_STANDARD 20)` et `set(CMAKE_CXX_STANDARD_REQUIRED ON)` imposent C++20 ; `CMAKE_CXX_EXTENSIONS OFF` demande `-std=c++20` au lieu de `-std=gnu++20`, donc pas d'extensions GNU implicites.
 - `option(HFT_ENABLE_SANITIZERS "..." OFF)` crée une variable booléenne modifiable par `-DHFT_ENABLE_SANITIZERS=ON` ; sa valeur par défaut est sûre (désactivée).
-- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`).
-- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque (les en-têtes `PUBLIC` de `hft_core` deviennent visibles pour `main.cpp`). `PRIVATE` signifie que cette dépendance ne se propage pas aux cibles qui lieraient `hft_demo`.
-- `target_compile_options(hft_demo PRIVATE -Wall ...)` applique les avertissements à cette cible seulement. Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces trois options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
-- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables.
+- `add_library(hft_options INTERFACE)` crée une cible sans source qui transporte des options de compilation et de liaison. `target_compile_options(hft_options INTERFACE ...)` et `target_link_options(hft_options INTERFACE ...)` définissent ces options une seule fois pour tous les consommateurs : avertissements, `-O3 -DNDEBUG -flto` en `Release` (y compris `-flto` à l'édition de liens, nécessaire pour activer réellement le LTO), et sanitizers.
+- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`). `target_link_libraries(hft_core PUBLIC hft_options)` applique les options à la bibliothèque et les propage aux exécutables qui la lient.
+- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque et lui transmet les options de `hft_options` (les en-têtes `PUBLIC` de `hft_core` deviennent aussi visibles pour `main.cpp`). `PRIVATE` signifie que la dépendance `hft_demo -> hft_core` ne se propage pas aux cibles qui lieraient `hft_demo`.
+- Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
+- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables ; en `Release`, `-O1` est placé après `-O3` et l'emporte.
 - Le bloc `if(HFT_ENABLE_TSAN)` fait de même avec `-fsanitize=thread` ; TSan et ASan ne se combinent pas dans un même binaire, d'où deux options distinctes.
+- Comme les options sont portées par `hft_options` et liées `PUBLIC` à `hft_core`, la bibliothèque, la démo et les tests sont compilés et liés avec les mêmes réglages ; sinon les tests pourraient manquer les sanitizers ou le LTO.
 - `enable_testing()`, `add_executable(hft_demo_tests ...)`, `add_test(NAME demo COMMAND hft_demo_tests)` enregistrent le test auprès de CTest ; `ctest` le lance et renvoie un code non nul en cas d'échec.
 
 Commandes usuelles :
@@ -2887,7 +2895,6 @@ Avec `-O3 -march=x86-64-v3`, cette boucle peut utiliser AVX2. Pour écrire des i
 
 __attribute__((target("avx2")))
 static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
-#if defined(__AVX2__)
     __m256i acc = _mm256_setzero_si256();
     std::size_t i = 0;
     for (; i + 8 <= n; i += 8) {
@@ -2899,28 +2906,37 @@ static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
     for (int j = 0; j < 8; ++j) total += tmp[j];
     for (; i < n; ++i) total += p[i];
     return total;
-#else
+}
+
+static std::int32_t somme_scalaire(const std::int32_t* p, std::size_t n) {
     std::int32_t total = 0;
     for (std::size_t i = 0; i < n; ++i) total += p[i];
     return total;
-#endif
+}
+
+static std::int32_t somme(const std::int32_t* p, std::size_t n) {
+    if (__builtin_cpu_supports("avx2")) {
+        return somme_avx2(p, n);
+    }
+    return somme_scalaire(p, n);
 }
 
 int main() {
+    __builtin_cpu_init();
     std::int32_t data[16];
     for (int i = 0; i < 16; ++i) data[i] = i;
-    std::cout << somme_avx2(data, 16) << "\n";
+    std::cout << somme(data, 16) << "\n";
     return 0;
 }
 ```
 
-**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans `-mavx2` ; c'est la contrepartie de ne pas supprimer le `#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction `target("avx2")` doit être appelée seulement après vérification `__builtin_cpu_supports("avx2")`, sinon `SIGILL` sur un CPU plus ancien. `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
+**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans `somme_avx2` même si l'unité est compilée sans `-mavx2` ; il ne faut donc pas entourer le corps d'un `#if defined(__AVX2__)`, car cette macro n'est pas définie sans option globale et le code AVX2 serait silencieusement retiré. À la place, `somme()` teste `__builtin_cpu_supports("avx2")` à l'exécution et appelle `somme_avx2` ou le repli `somme_scalaire` : appeler directement une fonction `target("avx2")` sur un CPU plus ancien provoquerait `SIGILL`. `__builtin_cpu_init()` initialise la détection CPU avant l'appel (utile surtout dans les constructeurs/ifunc, sans danger dans `main`). `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
 
 ```text
 120
 ```
 
-La fonction utilise `target("avx2")` et un fallback si la macro n'est pas définie ; en pratique, compilez avec `-mavx2` pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).
+La fonction utilise `target("avx2")` et un dispatch runtime `__builtin_cpu_supports` avec fallback scalaire ; vous pouvez aussi compiler une unité dédiée avec `-mavx2` si vous acceptez un binaire réservé aux CPU AVX2. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).
 
 ## 3.5 Boucles, cache et désassemblage
 
@@ -4602,7 +4618,7 @@ On considère un message binaire big-endian de 20 octets :
 offset  taille  champ
 0       1       type (1 = mise a jour de carnet)
 1       1       flags
-2       2       longueur de charge utile (doit valoir 14)
+2       2       longueur de charge utile (doit valoir 12)
 4       4       sequence (entier non signe)
 8       4       symbole (entier non signe)
 12      4       prix (entier signe, en centimes)
@@ -5232,7 +5248,7 @@ static std::uint32_t read_u32be(const std::uint8_t* p) {
 ParseError parse_update(std::span<const std::uint8_t> bytes, Update& out) {
     if (bytes.size() < 20) return ParseError::TropCourt;
     if (bytes[0] != 1) return ParseError::TypeInconnu;
-    if (read_u16be(bytes.data() + 2) != 14) return ParseError::LongueurInvalide;
+    if (read_u16be(bytes.data() + 2) != 12) return ParseError::LongueurInvalide;
     out.seq = read_u32be(bytes.data() + 4);
     out.symbol = read_u32be(bytes.data() + 8);
     out.price = static_cast<std::int32_t>(read_u32be(bytes.data() + 12));
@@ -5244,7 +5260,7 @@ ParseError parse_update(std::span<const std::uint8_t> bytes, Update& out) {
 }
 
 int main() {
-    const std::uint8_t ok[20] = {1, 0, 0, 14, 0, 0, 0, 7, 0, 0, 0, 42,
+    const std::uint8_t ok[20] = {1, 0, 0, 12, 0, 0, 0, 7, 0, 0, 0, 42,
                                  0, 0, 0x27, 0x10, 0, 0, 0, 5};
     Update u{};
     std::cout << static_cast<int>(parse_update(ok, u)) << " " << u.symbol << "\n";
@@ -5255,7 +5271,7 @@ int main() {
 ### 27. Valeurs invalides
 
 - **Type** : différent de 1 → `TypeInconnu` (message non géré).
-- **Longueur** : différente de 14 → `LongueurInvalide` (incohérence en-tête/charge).
+- **Longueur** : différente de 12 → `LongueurInvalide` (incohérence en-tête/charge : 20 octets au total moins 8 octets d'en-tête).
 - **Taille du buffer** : inférieure à 20 → `TropCourt` avant toute lecture.
 - **Symbole** : 0 → invalide (identifiant réservé/absent).
 - **Prix** : négatif ou nul → invalide (un prix de marché doit être strictement positif ; adapter selon le protocole).
@@ -5265,9 +5281,9 @@ Justification : ces règles empêchent les accès hors bornes, les divisions ou 
 
 ### 28. Cas de test
 
-1. **Valide** : tableau de 20 octets conforme (type 1, longueur 14, symbole 42, prix 10000, quantité 5) → `Ok`, champs corrects.
+1. **Valide** : tableau de 20 octets conforme (type 1, longueur 12, symbole 42, prix 10000, quantité 5) → `Ok`, champs corrects.
 2. **Tronqué** : tableau de 19 octets → `TropCourt`, aucune lecture des champs.
-3. **Longueur incohérente** : 20 octets avec longueur déclarée 15 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
+3. **Longueur incohérente** : 20 octets avec longueur déclarée 13 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
 
 ## E.5 Partie 4 — Risque et concurrence
 

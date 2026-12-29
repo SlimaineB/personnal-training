@@ -557,37 +557,62 @@ jobs:
       id-token: write        # OIDC pour cosign et l'attestation
       attestations: write
       packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
     steps:
       - uses: actions/checkout@&lt;sha-epingle&gt;
         with:
           persist-credentials: false
 
-      - name: Build de l'image (sans push)
-        run: |
-          docker build -t &quot;$IMAGE@sha256:$DIGEST&quot; .
-        env:
-          IMAGE: ghcr.io/${{ github.repository }}
+      - name: Installer Syft
+        uses: anchore/sbom-action/download-syft@&lt;sha-epingle&gt;
+
+      - name: Installer Trivy
+        uses: aquasecurity/setup-trivy@&lt;sha-epingle&gt;
+
+      - name: Installer cosign
+        uses: sigstore/cosign-installer@&lt;sha-epingle&gt;
+
+      - name: Build local
+        run: docker build -t &quot;$IMAGE:local&quot; .
 
       - name: SBOM et scan
         run: |
           syft &quot;$IMAGE:local&quot; -o cyclonedx-json=sbom.cdx.json
           trivy image --exit-code 1 --severity CRITICAL,HIGH &quot;$IMAGE:local&quot;
 
-      - name: Attestation de provenance et signature
-        uses: actions/attest@&lt;sha-epingle&gt;
+      - name: Connexion à GHCR
+        uses: docker/login-action@&lt;sha-epingle&gt;
         with:
-          subject-name: ghcr.io/${{ github.repository }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push et capture du digest
+        id: push
+        run: |
+          docker tag &quot;$IMAGE:local&quot; &quot;$IMAGE:${GITHUB_SHA}&quot;
+          docker push &quot;$IMAGE:${GITHUB_SHA}&quot;
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' &quot;$IMAGE:${GITHUB_SHA}&quot; | cut -d@ -f2)
+          echo &quot;digest=$digest&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+      - name: Attestation de provenance
+        uses: actions/attest-build-provenance@&lt;sha-epingle&gt;
+        with:
+          subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
-          predicate-type: https://slsa.dev/provenance/v1
-          predicate-path: provenance.json
+
+      - name: Signature keyless
+        run: cosign sign --yes &quot;$IMAGE@${{ steps.push.outputs.digest }}&quot;
 
       - name: Vérification (exemple)
         run: |
-          cosign verify ghcr.io/${{ github.repository }}@${{ steps.push.outputs.digest }} \
-            --certificate-identity-regexp=&quot;https://github.com/${{ github.repository }}/.github/workflows/.+@refs/heads/main&quot; \
+          cosign verify &quot;$IMAGE@${{ steps.push.outputs.digest }}&quot; \
+            --certificate-identity-regexp=&quot;^https://github.com/${{ github.repository }}/.github/workflows/.+@refs/heads/main$&quot; \
             --certificate-oidc-issuer=&quot;https://token.actions.githubusercontent.com&quot;
+          gh attestation verify &quot;oci://$IMAGE@${{ steps.push.outputs.digest }}&quot; --repo &quot;$GITHUB_REPOSITORY&quot;
 </code></pre>
-<p>Remarques : remplacez <code>&lt;sha-epingle&gt;</code> par un commit complet, extrayez le digest de la poussée dans une étape <code>push</code> distincte avec les permissions <code>packages: write</code>, et n'exécutez jamais ce workflow sur du code de fork avec des secrets.</p>
+<p>Remarques : remplacez chaque <code>&lt;sha-epingle&gt;</code> par un commit complet, y compris pour les actions d'installation et de connexion. Le digest est capturé après le push puis utilisé pour l'attestation, la signature et la vérification ; n'exécutez jamais ce workflow sur du code de fork avec des secrets.</p>
 <h2 id="d2-politique-kyverno-verification-dimage-keyless">D.2 Politique Kyverno — vérification d'image keyless</h2>
 <pre><code class="language-yaml">apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -614,41 +639,45 @@ spec:
                       url: https://rekor.sigstore.dev
 </code></pre>
 <h2 id="d3-politique-conftest-rego-v1">D.3 Politique Conftest (Rego v1)</h2>
-<pre><code class="language-rego">package main
+<pre><code class="language-rego">package terraform.authz
 
 deny contains msg if {
-    input.resource.type == &quot;aws_s3_bucket&quot;
-    not input.resource.values.versioning[0].enabled
-    msg := &quot;Le versioning S3 doit être activé&quot;
+    some rc in input.resource_changes
+    rc.type == &quot;aws_s3_bucket&quot;
+    not rc.change.after.versioning[0].enabled
+    msg := sprintf(&quot;Le versioning S3 doit être activé sur %s&quot;, [rc.address])
 }
 
 deny contains msg if {
-    input.resource.type == &quot;aws_security_group_rule&quot;
-    input.resource.values.type == &quot;ingress&quot;
-    input.resource.values.cidr_blocks[_] == &quot;0.0.0.0/0&quot;
-    input.resource.values.from_port &lt;= 22
-    input.resource.values.to_port &gt;= 22
-    msg := &quot;SSH ouvert sur Internet&quot;
+    some rc in input.resource_changes
+    rc.type == &quot;aws_security_group_rule&quot;
+    rc.change.after.type == &quot;ingress&quot;
+    some cidr in rc.change.after.cidr_blocks
+    cidr == &quot;0.0.0.0/0&quot;
+    rc.change.after.from_port &lt;= 22
+    rc.change.after.to_port &gt;= 22
+    msg := sprintf(&quot;SSH ouvert sur Internet : %s&quot;, [rc.address])
 }
 </code></pre>
 <h2 id="d4-socle-terraform-backend-chiffre-et-verrouille">D.4 Socle Terraform — backend chiffré et verrouillé</h2>
 <pre><code class="language-hcl">terraform {
-  required_version = &quot;&gt;= 1.8&quot;
+  required_version = &quot;&gt;= 1.10&quot;
   backend &quot;s3&quot; {
-    bucket         = &quot;acme-tfstate-prod&quot;
-    key            = &quot;platform/network/terraform.tfstate&quot;
-    region         = &quot;eu-west-3&quot;
-    encrypt        = true
-    kms_key_id     = &quot;arn:aws:kms:eu-west-3:111122223333:key/&lt;id&gt;&quot;
-    use_lockfile   = true
-    dynamodb_table = &quot;acme-tfstate-lock&quot; # conservez-le si votre version ne gère pas use_lockfile
+    bucket       = &quot;acme-tfstate-prod&quot;
+    key          = &quot;platform/network/terraform.tfstate&quot;
+    region       = &quot;eu-west-3&quot;
+    encrypt      = true
+    kms_key_id   = &quot;arn:aws:kms:eu-west-3:111122223333:key/&lt;id&gt;&quot;
+    use_lockfile = true
+    # Alternative pour Terraform &lt; 1.10 : remplacez use_lockfile par
+    # dynamodb_table = &quot;acme-tfstate-lock&quot; (ne configurez pas les deux).
   }
 }
 </code></pre>
 <h2 id="d5-fichier-securitytxt-rfc-9116">D.5 Fichier <code>security.txt</code> (RFC 9116)</h2>
 <pre><code class="language-text">Contact: mailto:security@acme.example
 Contact: https://acme.example/security/report
-Expires: 2027-12-31T23:59:59Z
+Expires: 2027-06-30T23:59:59Z
 Encryption: https://acme.example/security/pgp-key.txt
 Preferred-Languages: fr, en
 Canonical: https://acme.example/.well-known/security.txt

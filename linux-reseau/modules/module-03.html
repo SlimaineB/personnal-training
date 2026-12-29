@@ -670,7 +670,7 @@ lsblk &quot;$LOOP&quot;
 <li>Créez une table de partitions et une partition ext4. Avec <code>parted</code> (non interactif) ou <code>sfdisk</code> :</li>
 </ol>
 <pre><code class="language-bash">echo 'label: dos
-,1,L' | sudo sfdisk &quot;$LOOP&quot;
+,,L' | sudo sfdisk &quot;$LOOP&quot;
 sudo partprobe &quot;$LOOP&quot; 2&gt;/dev/null || true
 sudo mkfs.ext4 -L labdata &quot;${LOOP}p1&quot;
 </code></pre>
@@ -687,7 +687,7 @@ sudo touch /srv/labdata/hello &amp;&amp; df -h /srv/labdata &amp;&amp; df -i /sr
 </code></pre>
 <ol start="4">
 <li>
-<p>Rendez le montage persistant dans <code>/etc/fstab</code> avec <code>nofail</code> et l'UUID, puis testez <code>sudo mount -a</code> et <code>findmnt</code>. Attention : au redémarrage, le loop device créé à la main disparaît ; pour un TP persistant, créez une unité <code>systemd</code> ou documentez que ce montage est volontairement temporaire. Expliquez pourquoi <code>nofail</code> est utile sur un serveur mais peut masquer une panne.</p>
+<p>Rendez le montage persistant dans <code>/etc/fstab</code> avec <code>nofail</code> et l'UUID, puis testez <code>sudo mount -a</code> et <code>findmnt</code>. Attention : au redémarrage, le loop device créé à la main disparaît ; pour un TP persistant, créez une unité <code>systemd</code> ou documentez que ce montage est volontairement temporaire. Expliquez pourquoi <code>nofail</code> est utile sur un serveur mais peut masquer une panne. Retirez l'entrée <code>/etc/fstab</code> à l'étape 7 avant le démontage.</p>
 </li>
 <li>
 <p>Testez l'espace, les inodes et les sparse files :</p>
@@ -708,7 +708,8 @@ sudo rm -f /srv/labdata/test.bin
 <ol start="7">
 <li>Démontez et nettoyez proprement :</li>
 </ol>
-<pre><code class="language-bash">sudo umount /srv/labdata
+<pre><code class="language-bash">sudo sed -i '\| /srv/labdata |d' /etc/fstab
+sudo umount /srv/labdata
 sudo losetup -d &quot;$LOOP&quot;
 rm -f /tmp/linux-lab.img
 </code></pre>

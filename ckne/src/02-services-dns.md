@@ -117,7 +117,7 @@ Derrière ces commandes, le contrôleur d'EndpointSlice observe les Pods et le s
 
 ### Service headless et StatefulSet
 
-`clusterIP: None` crée un Service **headless** : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (`pod-0.svc.ns.svc.cluster.local`). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez `publishNotReadyAddresses` si vous voulez joindre les Pods non prêts.
+`clusterIP: None` crée un Service **headless** : pas d'IP virtuelle, DNS renvoie directement les IP des Pods. Indispensable pour les StatefulSets qui ont besoin de noms stables (`web-0.web.demo.svc.cluster.local` pour le Pod 0 du StatefulSet `web` dans le namespace `demo`). Les enregistrements A/AAAA sont publiés pour les Pods prêts ; vérifiez `publishNotReadyAddresses` si vous voulez joindre les Pods non prêts.
 
 Un client qui résout un Service headless reçoit plusieurs adresses et choisit lui-même un backend, souvent en essayant la première puis en basculant ; il n'y a pas de DNAT ni de répartition par kube-proxy. C'est à la fois la force (le client voit les instances, peut cibler une réplique précise ou implémenter sa propre logique) et la limite (pas de retrait automatique côté datapath, comportement dépendant du client et du cache DNS). Pour un StatefulSet, le Service headless donne un nom par Pod (`pod-0`, `pod-1`), ce qui permet aux membres d'un cluster applicatif de se découvrir individuellement ; le Service headless global permet, lui, d'obtenir la liste des réplicas. Le TTL DNS et la mise en cache comptent : après un scale-down, un client peut encore résoudre une IP disparue pendant quelques secondes.
 

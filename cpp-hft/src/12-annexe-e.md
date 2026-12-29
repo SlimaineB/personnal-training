@@ -130,7 +130,7 @@ static std::uint32_t read_u32be(const std::uint8_t* p) {
 ParseError parse_update(std::span<const std::uint8_t> bytes, Update& out) {
     if (bytes.size() < 20) return ParseError::TropCourt;
     if (bytes[0] != 1) return ParseError::TypeInconnu;
-    if (read_u16be(bytes.data() + 2) != 14) return ParseError::LongueurInvalide;
+    if (read_u16be(bytes.data() + 2) != 12) return ParseError::LongueurInvalide;
     out.seq = read_u32be(bytes.data() + 4);
     out.symbol = read_u32be(bytes.data() + 8);
     out.price = static_cast<std::int32_t>(read_u32be(bytes.data() + 12));
@@ -142,7 +142,7 @@ ParseError parse_update(std::span<const std::uint8_t> bytes, Update& out) {
 }
 
 int main() {
-    const std::uint8_t ok[20] = {1, 0, 0, 14, 0, 0, 0, 7, 0, 0, 0, 42,
+    const std::uint8_t ok[20] = {1, 0, 0, 12, 0, 0, 0, 7, 0, 0, 0, 42,
                                  0, 0, 0x27, 0x10, 0, 0, 0, 5};
     Update u{};
     std::cout << static_cast<int>(parse_update(ok, u)) << " " << u.symbol << "\n";
@@ -153,7 +153,7 @@ int main() {
 ### 27. Valeurs invalides
 
 - **Type** : différent de 1 → `TypeInconnu` (message non géré).
-- **Longueur** : différente de 14 → `LongueurInvalide` (incohérence en-tête/charge).
+- **Longueur** : différente de 12 → `LongueurInvalide` (incohérence en-tête/charge : 20 octets au total moins 8 octets d'en-tête).
 - **Taille du buffer** : inférieure à 20 → `TropCourt` avant toute lecture.
 - **Symbole** : 0 → invalide (identifiant réservé/absent).
 - **Prix** : négatif ou nul → invalide (un prix de marché doit être strictement positif ; adapter selon le protocole).
@@ -163,9 +163,9 @@ Justification : ces règles empêchent les accès hors bornes, les divisions ou 
 
 ### 28. Cas de test
 
-1. **Valide** : tableau de 20 octets conforme (type 1, longueur 14, symbole 42, prix 10000, quantité 5) → `Ok`, champs corrects.
+1. **Valide** : tableau de 20 octets conforme (type 1, longueur 12, symbole 42, prix 10000, quantité 5) → `Ok`, champs corrects.
 2. **Tronqué** : tableau de 19 octets → `TropCourt`, aucune lecture des champs.
-3. **Longueur incohérente** : 20 octets avec longueur déclarée 15 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
+3. **Longueur incohérente** : 20 octets avec longueur déclarée 13 → `LongueurInvalide`. On peut ajouter un test type inconnu et un test prix négatif → `TypeInconnu`/`ValeurInvalide`.
 
 ## E.5 Partie 4 — Risque et concurrence
 

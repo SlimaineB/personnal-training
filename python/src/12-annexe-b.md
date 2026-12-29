@@ -3,13 +3,13 @@
 ## B.1 Nouveau projet Python
 
 - [ ] Python cible et version minimale définis dans `pyproject.toml` (`requires-python`) et `.python-version`.
-- [ ] Projet initialisé avec `uv init --app` ou `uv init --lib`, layout `src` pour une bibliothèque ou une CLI publiable.
+- [ ] Projet initialisé avec `uv init --app` (application non empaquetée) ou `uv init --package`/`--lib` (paquet avec layout `src/`, `[build-system]` et `[project.scripts]` pour une CLI publiable).
 - [ ] `.gitignore` exclut `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `dist/`, `.env`.
 - [ ] `uv.lock` versionné ; les dépendances sont ajoutées avec `uv add` et `uv add --dev`, pas à la main.
 - [ ] `pyproject.toml` configure ruff, mypy/pyright, pytest et la couverture.
 - [ ] Entry point déclaré dans `[project.scripts]` et testé via `uv run <commande>`.
 - [ ] README avec installation, commandes, configuration, format d'entrée/sortie et procédure de rollback.
-- [ ] Tests minimaux et CI qui exécute `uv sync --frozen`, lint, typage et tests.
+- [ ] Tests minimaux et CI qui exécute `uv sync --locked`, lint, typage et tests.
 - [ ] Aucun secret, token ou fichier `.env` réel dans le dépôt.
 - [ ] `uv build` produit une wheel testée dans un environnement neuf.
 
@@ -62,7 +62,7 @@ Ingère des commandes JSONL, valide les données, écrit des fichiers Parquet et
 
 ## Installation
 Prérequis : uv >= 0.7 et Python >= 3.11.
-  uv sync --frozen
+  uv sync --locked
   uv run orders --help
 
 ## Utilisation
@@ -112,7 +112,7 @@ Métriques surveillées, logs, runbook d'incident, procédure de rollback et con
 - [ ] `yaml.safe_load` et `json.loads` ; `pickle` interdit sur les données non fiables ; pas d'`eval`/`exec`.
 - [ ] TLS vérifié ; URLs sortantes filtrées contre la SSRF ; timeouts sur tous les clients.
 - [ ] Dépendances verrouillées, index de confiance, audit (`pip-audit`) et revue des nouvelles dépendances.
-- [ ] `uv sync --frozen` en CI ; actions tierces épinglées par SHA ; permissions CI minimales.
+- [ ] `uv sync --locked` en CI ; actions tierces épinglées par SHA ; permissions CI minimales.
 - [ ] SBOM généré et archivé pour les artefacts publiés.
 - [ ] Rotation des secrets documentée et testée ; journaux sans données personnelles ni secrets.
 
@@ -202,7 +202,7 @@ Négatives : conversion explicite entre les deux couches ; former les développe
 
 - [ ] Déclenchement sur `push` et `pull_request`, permissions minimales (`contents: read`).
 - [ ] Actions tierces épinglées par SHA ; secrets absents des jobs de PR non fiables.
-- [ ] Installation avec `uv sync --frozen --all-groups` ; cache activé sans masquer un lock périmé.
+- [ ] Installation avec `uv sync --locked --all-groups` ; cache activé sans masquer un lock périmé.
 - [ ] `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest` avec couverture.
 - [ ] Matrice Python alignée sur `requires-python` et les versions supportées.
 - [ ] Tests d'intégration séparés ou marqués, avec services éphémères si nécessaire.

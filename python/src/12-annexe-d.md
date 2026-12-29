@@ -3,8 +3,8 @@
 ## D.1 uv au quotidien
 
 ```bash
-# Créer un projet application ou une bibliothèque
-uv init --app --python 3.12 orders
+# Créer un paquet exécutable ou une bibliothèque
+uv init --package --python 3.12 orders
 uv init --lib --python 3.12 orders-lib
 
 # Gérer les dépendances et le lockfile
@@ -14,7 +14,7 @@ uv remove pandas
 uv lock
 uv lock --check
 uv sync
-uv sync --frozen --all-groups
+uv sync --locked --all-groups
 uv tree
 
 # Exécuter et construire
@@ -33,7 +33,7 @@ uvx ruff check .
 uvx pip-audit
 ```
 
-`uv run` synchronise l'environnement avant d'exécuter ; en CI, préférez `uv sync --frozen` puis `uv run --no-sync` si vous voulez garantir qu'aucune résolution n'a lieu. Ne versionnez jamais `.venv/` ; versionnez `pyproject.toml` et `uv.lock`.
+`uv run` synchronise l'environnement avant d'exécuter ; en CI, préférez `uv sync --locked` (qui vérifie la cohérence du lock) puis `uv run --no-sync` si vous voulez garantir qu'aucune résolution n'a lieu ; `--frozen` installe le lock tel quel sans le vérifier. Ne versionnez jamais `.venv/` ; versionnez `pyproject.toml` et `uv.lock`.
 
 ## D.2 Configuration des outils
 
@@ -352,7 +352,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install ${{ matrix.python }}
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --locked --all-groups
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src tests

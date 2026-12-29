@@ -16,7 +16,7 @@ Les corrigés donnent les résultats attendus et les points clés d'analyse.
 
 **Points clés** :
 
-1. `uv init --app --python 3.12 task-cli` crée le projet, `pyproject.toml`, `.python-version` et un module d'exemple.
+1. `uv init --package --python 3.12 task-cli` crée le paquet `src/task_cli/`, `pyproject.toml`, `.python-version`, un `[build-system]` et un script d'exemple.
     - `uv add --dev ruff pyright pytest` met à jour `pyproject.toml`, `uv.lock` et l'environnement.
 
 2. `[project.scripts] task-cli = "task_cli.cli:main"` expose la commande :
@@ -344,7 +344,7 @@ idempotent=True
 | Question | Réponse | Justification courte |
 |---|---|---|
 | 1 | B | Le lockfile fige versions et hashes pour la reproductibilité. |
-| 2 | C | `--frozen` installe le lock tel quel et échoue s'il est périmé. |
+| 2 | C | `--locked` installe le lock et échoue s'il ne correspond plus à `pyproject.toml` ; `--frozen` ne vérifie pas sa fraîcheur. |
 | 3 | D | Les annotations sont différées et stockées comme chaînes. |
 | 4 | C | `Protocol` définit un contrat structurel sans héritage explicite. |
 | 5 | D | `frozen` interdit la réaffectation, pas la mutation d'une liste contenue. |
@@ -366,7 +366,7 @@ idempotent=True
 
 ### Partie 2 — Exercice 1 (20 points)
 
-1. Commandes : `uv init --app --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
+1. Commandes : `uv init --package --python 3.12 orders`, `uv add "pydantic>=2.7,<3"`, `uv add --dev pytest ruff mypy`, `uv lock`, `uv run orders --help`, `uv build`.
     - Le script `[project.scripts] orders = "orders.cli:main"` est déclaré dans `pyproject.toml`.
     - (5 pts)
 
@@ -470,7 +470,7 @@ idempotent=True
     - Supply chain → lockfile, `pip-audit`, actions épinglées.
     - (4 pts)
 
-4. CI : checkout, installation d'uv, `uv python install`, `uv sync --frozen --all-groups`, `ruff check`, `ruff format --check`, `mypy src tests`, `pytest --cov`, `uv build` et test de la wheel dans un venv neuf.
+4. CI : checkout, installation d'uv, `uv python install`, `uv sync --locked --all-groups`, `ruff check`, `ruff format --check`, `mypy src tests`, `pytest --cov`, `uv build` et test de la wheel dans un venv neuf.
     - Reproductibilité : lockfile figé et matrice de versions
     - Moindre exposition : permissions `contents: read`, actions épinglées par SHA, secrets réservés aux jobs de publication/déploiement, pas de secrets sur les PR de forks.
     - (4 pts)

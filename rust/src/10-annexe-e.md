@@ -103,7 +103,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - Serveur Tokio avec framing ligne limité (4 Ko), `Semaphore` de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.
 
 
-- **Lecture** : `BufReader::read_until(b'\n', &mut buf)` avec borne ; ne pas utiliser `lines()` sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer `\r\n`/`\n` proprement ; gérer UTF-8 invalide (octets) selon le protocole.
+- **Lecture** : imposer la borne explicitement (par exemple `LinesCodec::new_with_max_length(4096)`, `AsyncReadExt::take(limite + 1)` ou une boucle `fill_buf`/`consume` avec compteur) ; `BufReader::read_until(b'\n', &mut buf)` seul peut accumuler une ligne arbitrairement longue. Ne pas utiliser `lines()` sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer `\r\n`/`\n` proprement ; gérer UTF-8 invalide (octets) selon le protocole.
 - **Écriture** : `write_all` sous `timeout` ; un client qui ne lit pas remplit le buffer TCP puis bloque l'écriture → le timeout libère le worker/la tâche. Limiter le budget par connexion et la taille des réponses.
 - **Connexions** : `Semaphore` avec `acquire_owned().await` avant de traiter ; décider si l'acceptation attend un permis (backpressure) ou ferme ; compter actifs/refusés. `JoinSet`/liste de handles pour attendre les tâches au shutdown.
 - **Arrêt** : `tokio::signal::ctrl_c()`/`unix::signal(SignalKind::terminate())`, `CancellationToken` ; arrêter d'accepter, annuler les tâches en cours ou les laisser finir avec un délai (`timeout`), joindre, journaliser le nombre restant.
@@ -172,8 +172,8 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
     - Le compilateur émet un avertissement `unused_must_use` (le type `impl Future` est `#[must_use]`)
     - Avec `let _ = f;`, l'avertissement peut disparaître mais rien n'est exécuté.
 
-5. **Annulation** : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources :
-    - `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans `.await` continue).
+5. **Annulation** : dropper un futur l'arrête immédiatement (il ne sera plus pollé et ses destructeurs s'exécutent) ; `JoinHandle::abort` est différent :
+    - `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain point de suspension (pas préemptif : un calcul long sans `.await` continue).
     - Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger
     - Il faut idempotence, framing, transaction ou terminaison explicite.
 
@@ -249,7 +249,7 @@ pub fn parse_rs(s: &str) -> Result<ResultStruct, ParseError> {
 }
 ```
 
-Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec la longueur appropriée (naissance inclut `\0`)
+Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec une longueur qui inclut le `\0` si l'API C attend la taille du buffer.
 - Si C peut échouer après avoir partiellement écrit, ne pas lire `out`.
 - Documenter `parse` (C ne retient pas `s`, n'écrit que sur succès, etc.).
 - Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire `out`), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind
@@ -310,16 +310,17 @@ Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreu
 - (e) `build.rs` télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.
 
 
-**Refonte** : préférer un constructeur sûr en Rust (`FastBuf::from_vec(Vec<u8>)`, `from_boxed`) et une API FFI explicite :
+**Refonte** : séparer les deux propriétaires. Pour un buffer possédé par Rust, préférez `Vec<u8>`/`Box<[u8]>` et une conversion explicite ; pour un buffer alloué par C, encapsulez-le dans un type dédié dont le constructeur `unsafe` documente l'allocateur et le `Drop` appelle le libérateur correspondant (`free` pour `malloc`, jamais pour un `Vec`). Exemple pour le cas C :
 
 ```rust
 #[repr(C)]
-pub struct FastBuf { ptr: NonNull<u8>, len: usize, cap: usize, /* allocateur identifié */ }
+pub struct FastBuf { ptr: NonNull<u8>, len: usize, cap: usize } // propriété C : libéré par libc::free
 
 impl FastBuf {
     /// # Safety
     /// `ptr` doit provenir de `malloc`/`calloc` avec une allocation de `cap` octets encore valide,
     /// `len <= cap`, et l'appelant transfère la propriété (ne libère plus le pointeur).
+    /// N'utilisez pas ce type pour un buffer alloué par `Vec` : le `Drop` ci-dessous appelle `free`.
     pub unsafe fn from_malloc(ptr: *mut u8, len: usize, cap: usize) -> Result<Self, Error> {
         let ptr = NonNull::new(ptr).ok_or(Error::Null)?;
         if len > cap { return Err(Error::InvalidLen); }

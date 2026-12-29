@@ -455,7 +455,7 @@ Les politiques mémoire Linux principales :
 
 `mbind` s'applique à une plage d'adresses, `set_mempolicy` à la politique par défaut du thread. Un cgroup `cpuset` restreint à la fois les CPU (`cpuset.cpus`) et les nœuds mémoire (`cpuset.mems`). Le **NUMA balancing** du noyau (`kernel.numa_balancing`) tente de déplacer pages et threads vers leur nœud d'usage, mais il introduit des défauts de page et des migrations : sur un serveur HFT, on préfère généralement le désactiver et gérer le placement explicitement.
 
-**Erreur fréquente** : `mlock` n'empêche pas le swap mais **ne choisit pas le nœud** ; un buffer verrouillé peut parfaitement être sur le nœud distant. De même, agrandir les pages géantes ne rapproche pas la mémoire. **Lien HFT** : allouer, toucher, verrouiller et utiliser chaque buffer sur le nœud de son thread ; placer les IRQ et les files NIC du même côté ; vérifier avec `numactl -H`, `numastat` et `/proc/<pid>/numa_maps` (Modules 5 et 6).
+**Erreur fréquente** : `mlock` empêche le swap et l'éviction des pages verrouillées, mais **ne choisit pas le nœud** ; un buffer verrouillé peut parfaitement être sur le nœud distant. De même, agrandir les pages géantes ne rapproche pas la mémoire. **Lien HFT** : allouer, toucher, verrouiller et utiliser chaque buffer sur le nœud de son thread ; placer les IRQ et les files NIC du même côté ; vérifier avec `numactl -H`, `numastat` et `/proc/<pid>/numa_maps` (Modules 5 et 6).
 
 ## P.11 Lire les sorties : `lscpu`, `numactl -H`, `perf stat`
 

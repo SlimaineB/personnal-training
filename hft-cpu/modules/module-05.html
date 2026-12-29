@@ -768,28 +768,40 @@ numactl --interleave=all ./app
 <h2 id="56-tp-4-numa-first-touch-et-politiques-memoire">5.6 TP 4 — NUMA, first-touch et politiques mémoire</h2>
 <p><strong>Objectif</strong> : reproduire un problème de first-touch, le corriger avec une politique mémoire, et mesurer l'effet des accès distants.</p>
 <p><strong>Prérequis</strong> : machine avec au moins deux nœuds NUMA (ou accepter la variante mono-nœud pour les politiques sans accès distant).</p>
-<p><strong>But des étapes.</strong> L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 reproduit le bug classique : allocation sur le nœud 0, travail sur le nœud 1, puis vérification du placement dans <code>numastat</code>. L'étape 3 corrige par le first-touch local : chaque thread alloue et initialise ce qu'il utilise, et l'on compare les deux scénarios à charge identique. L'étape 4 remplace le hasard du first-touch par une politique explicite (<code>mbind</code>/<code>MPOL_BIND</code>), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que <code>numa_balancing</code> ajoute ou non de la variabilité.</p>
+<p><strong>But des étapes.</strong> L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 force un first-touch distant avec <code>--membind=1</code> depuis un CPU du nœud 0 et vérifie le placement dans <code>numastat -p</code>/<code>numa_maps</code>. L'étape 3 corrige par un first-touch local (<code>--membind=0</code>) : le thread alloue et initialise sur son propre nœud, puis l'on compare les deux scénarios à charge identique. L'étape 4 remplace le choix de <code>numactl</code> par une politique explicite (<code>mbind</code>/<code>MPOL_BIND</code>), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que <code>numa_balancing</code> ajoute ou non de la variabilité.</p>
 <p><strong>Étape 1 — Topologie.</strong> Relevez les nœuds, les distances et les CPU.</p>
 <pre><code class="language-bash">numactl -H
 lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 </code></pre>
-<p><strong>Étape 2 — First-touch naïf.</strong> Écrivez un programme qui alloue un tableau de 256 Mo et l'initialise entièrement depuis le thread principal épinglé sur le nœud 0, puis lance un thread travailleur épinglé sur le nœud 1 qui lit le tableau. Mesurez la latence moyenne et p99 avec <code>perf stat</code> (LLC/DRAM) et un compteur de temps simple.</p>
-<pre><code class="language-bash">taskset -c &lt;cpu_n0&gt; ./first_touch --allocate-on=0 --work-on=1
-numastat -p $!
+<p><strong>Étape 2 — First-touch distant.</strong> Enregistrez d'abord le programme <code>/tmp/numa_touch.c</code> fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai <code>30</code> (secondes) et lancez-le en arrière-plan.</p>
+<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
+numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256 30 &amp;
+PID=$!
+numastat -p &quot;$PID&quot;
+grep -H . /proc/&quot;$PID&quot;/numa_maps 2&gt;/dev/null | head
+perf stat -e cycles,instructions,page-faults,minor-faults \
+  numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256
+wait &quot;$PID&quot;
 </code></pre>
-<p><strong>Étape 3 — Correction par first-touch local.</strong> Faites l'inverse : chaque thread alloue et initialise son propre buffer. Vérifiez <code>numastat -p</code> : la mémoire du thread 1 doit être sur le nœud 1. Comparez latence et compteurs.</p>
-<p><strong>Étape 4 — Politique explicite.</strong> Écrivez une variante avec <code>mbind(ptr, len, MPOL_BIND, mask_n0, ...)</code> avant le toucher, et une variante <code>MPOL_BIND</code> sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si <code>MPOL_BIND</code> pointe vers un nœud sans mémoire disponible ou avec <code>MPOL_MF_STRICT</code> ?</p>
+<p><strong>Étape 3 — Correction par first-touch local.</strong> Relancez le même programme avec <code>--membind=0</code> (ou, si le nœud 1 a des CPU, <code>--cpunodebind=1 --membind=1</code>). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par <code>numastat -p</code> et <code>numa_maps</code> : <code>N0=65536 N1=0</code> pour 256 MiB sur le nœud 0.</p>
+<pre><code class="language-bash">numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256 30 &amp;
+PID=$!
+numastat -p &quot;$PID&quot;
+wait &quot;$PID&quot;
+</code></pre>
+<p><strong>Étape 4 — Politique explicite.</strong> Écrivez une variante du programme avec <code>mbind(ptr, len, MPOL_BIND, mask_n0, ...)</code> avant le toucher, et une variante <code>MPOL_BIND</code> sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si <code>MPOL_BIND</code> pointe vers un nœud sans mémoire disponible ou avec <code>MPOL_MF_STRICT</code> ?</p>
 <p><strong>Étape 5 — Huge pages et NUMA.</strong> Réservez des pages 2 Mo sur chaque nœud (<code>/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages</code>), mappez sur le nœud local et mesurez. Vérifiez <code>numastat -m</code> et <code>smaps_rollup</code>. Testez <code>numa_balancing</code> activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs <code>numa_*</code> dans <code>/proc/vmstat</code>.</p>
 <p><strong>Résultat attendu</strong> : un accès distant est plus lent et moins prévisible ; le first-touch local ou un <code>mbind</code> bien placé rétablit la latence ; les politiques strictes peuvent échouer si le nœud cible est plein, ce qui est préférable à une allocation silencieuse sur le mauvais nœud dans un système HFT.</p>
 <p><strong>Critères de réussite</strong> : vous avez identifié le placement des pages avant/après correction, mesuré le surcoût distant, et savez choisir entre first-touch, <code>mbind</code>, <code>MPOL_BIND</code>, <code>MPOL_PREFERRED</code> et <code>cpuset</code>.</p>
 <h3 id="programme-complet-pret-a-copier">Programme complet prêt à copier</h3>
-<p>Ce programme mappe et touche un tableau de 256 MiB. Lancé avec <code>numactl</code>, il compare le placement local et distant sans modifier le code.</p>
+<p>Enregistrez ce programme dans <code>/tmp/numa_touch.c</code>. Il mappe et pré-touche un tableau de 256 MiB, avec un délai optionnel en secondes pour pouvoir l'inspecter. Lancé avec <code>numactl</code>, il compare le placement local et distant sans modifier le code.</p>
 <pre><code class="language-c">#define _GNU_SOURCE
 #include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;sys/mman.h&gt;
 #include &lt;time.h&gt;
+#include &lt;unistd.h&gt;
 
 static double now(void) {
     struct timespec ts;
@@ -799,6 +811,7 @@ static double now(void) {
 
 int main(int argc, char **argv) {
     size_t mb = argc &gt; 1 ? strtoul(argv[1], NULL, 10) : 256;
+    unsigned delay = argc &gt; 2 ? (unsigned)strtoul(argv[2], NULL, 10) : 0;
     size_t bytes = mb &lt;&lt; 20;
     char *p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -813,11 +826,13 @@ int main(int argc, char **argv) {
     double elapsed = now() - t0;
     printf(&quot;%zu MiB touchés en %.4f s (%.1f Mo/s) sum=%llu\n&quot;,
            mb, elapsed, mb / elapsed, (unsigned long long)sum);
+    if (delay) sleep(delay);
     return 0;
 }
 </code></pre>
 <p>Compilez et comparez les placements :</p>
-<pre><code class="language-bash">gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
+<pre><code class="language-bash"># Enregistrez d'abord le programme ci-dessus dans /tmp/numa_touch.c
+gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
 numactl -H
 numastat -m
 numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
@@ -826,7 +841,7 @@ numactl --cpunodebind=0 --preferred=0 /tmp/numa_touch 256
 perf stat -e cycles,instructions,page-faults,minor-faults \
   numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
 </code></pre>
-<p>Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les pages depuis l'autre socket : le débit de first-touch baisse et <code>numastat</code>/<code>perf</code> montrent l'activité distante. Pour inspecter le placement après coup, ajoutez <code>sleep(30)</code> avant la fin, puis utilisez <code>numastat -p &lt;pid&gt;</code> et <code>grep -H hugepages /sys/devices/system/node/node*/meminfo</code>.</p>
+<p>Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les pages depuis l'autre socket : le débit de first-touch baisse et <code>numastat</code>/<code>perf</code> montrent l'activité distante. Pour inspecter le placement pendant l'exécution, passez l'argument de délai (<code>30</code>) et lancez le programme en arrière-plan, puis utilisez <code>numastat -p &lt;pid&gt;</code> et <code>grep -H hugepages /sys/devices/system/node/node*/meminfo</code>.</p>
 <h3 id="lecture-pas-a-pas-du-programme-et-des-commandes">Lecture pas à pas du programme et des commandes</h3>
 <p><strong>Le programme <code>numa_touch.c</code>.</strong></p>
 <ul>
@@ -834,16 +849,17 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
 <li><code>mmap(NULL, bytes, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)</code> : réserve la plage virtuelle. Aucune page physique n'est encore choisie ; le nœud dépendra du thread qui touchera chaque page et de sa politique au moment du défaut de page.</li>
 <li><code>clock_gettime(CLOCK_MONOTONIC, ...)</code> et <code>now()</code> : chronomètre monotone, non affecté par les changements d'heure ; il mesure la durée du <strong>premier toucher</strong> (allocation + mapping), pas une lecture chaude. La précision est suffisante pour comparer des runs de plusieurs dizaines de millisecondes.</li>
 <li><code>for (size_t i = 0; i &lt; bytes; i += 4096) { p[i] = ...; sum += p[i]; }</code> : écrit un octet par page puis le relit. C'est le <strong>pré-touch</strong> explicite : chaque itération provoque un défaut de page mineur (allocation d'un cadre et mise à jour du PTE), puis l'écriture matérialise la page sur le nœud courant. Le pas de 4 096 doit correspondre à la taille de page de la plateforme ; avec des pages géantes, cette boucle ne pré-touche qu'un octet par page de 4 Kio et ne crée pas de THP à elle seule (il faut <code>madvise</code> ou le pool).</li>
+<li><code>if (delay) sleep(delay);</code> : maintient le processus vivant après le pré-touch pour permettre l'inspection avec <code>numastat -p</code> et <code>/proc/&lt;pid&gt;/numa_maps</code> ; il ne fait pas partie de la mesure.</li>
 <li><code>printf("%zu MiB touchés en %.4f s (%.1f Mo/s)...", mb, elapsed, mb / elapsed, ...)</code> : le débit affiché est le nombre de MiB pré-touchés par seconde. Un débit plus faible en accès distant qu'en local est le symptôme attendu, mais il dépend aussi du coût des défauts de page et de la bande passante mémoire : ce n'est pas une mesure de latence d'accès chaude. Pour la latence chaude, utilisez le programme du TP 3 (parcours aléatoire) ou une boucle de lecture après pré-touch.</li>
 </ul>
 <p><strong>Lire les commandes.</strong></p>
 <ul>
 <li><code>gcc -O2 -Wall -Wextra ...</code> : compile sans supprimer la boucle de pré-touch (elle a un effet observable et <code>sum</code> est utilisé). Vérifiez qu'aucun avertissement ne signale une conversion de taille ou un type tronqué.</li>
-<li><code>numactl -H</code> et <code>numastat -m</code> : relevez la carte et l'état <strong>avant</strong> l'expérience. <code>numastat -m</code> agrège par nœud les compteurs <code>Numa_Hit</code>/<code>Numa_Miss</code>, <code>MemTotal</code>/<code>MemFree</code> ; notez la consommation initiale pour distinguer vos allocations de celles des autres services.</li>
+<li><code>numactl -H</code> et <code>numastat -m</code> : relevez la carte et l'état <strong>avant</strong> l'expérience. <code>numastat -m</code> agrège par nœud les statistiques mémoire (<code>MemTotal</code>, <code>MemFree</code>, <code>Active</code>, <code>Shmem</code>, etc.), pas les compteurs <code>Numa_Hit</code>/<code>Numa_Miss</code> ; pour ces derniers, utilisez <code>numastat</code> sans <code>-m</code> (compteurs globaux depuis le démarrage). Notez la consommation initiale pour distinguer vos allocations de celles des autres services.</li>
 <li><code>numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256</code> : exécute le thread sur un CPU du nœud 0 et impose que ses allocations soient sur le nœud 0 ; c'est le cas « local » de référence. <code>--membind=1</code> avec le même <code>--cpunodebind=0</code> force le thread du nœud 0 à allouer/toucher sur le nœud 1 : le débit de pré-touch baisse, et le premier toucher paie le chemin inter-sockets à chaque défaut.</li>
 <li><code>--preferred=0</code> : compare la politique préférentielle ; sur une machine où le nœud 0 a de la mémoire libre, le résultat doit ressembler au local, mais la garantie de localité n'est pas stricte si le nœud se remplit.</li>
 <li><code>perf stat -e cycles,instructions,page-faults,minor-faults numactl ...</code>: <code>page-faults</code> et <code>minor-faults</code> doivent être du même ordre que le nombre de pages touchées (environ 65 536 pour 256 MiB), ce qui vérifie que le pré-touch fait bien un défaut par page. Un écart important (par exemple beaucoup plus de fautes) signale des THP, des migrations ou une fragmentation ; un écart plus faible peut venir d'un compteur qui ne voit qu'une partie des fautes selon l'environnement.</li>
-<li>Pour observer <code>numastat -p &lt;pid&gt;</code> et <code>numa_maps</code>, le programme doit rester vivant : ajoutez un <code>sleep(30)</code> avant la sortie ou lancez-le en arrière-plan (<code>&amp;</code>), puis lisez <code>/proc/&lt;pid&gt;/numa_maps</code>. Dans <code>numastat -p</code>, la colonne <code>Numa_Miss</code> élevée sur le nœud du thread signale des accès distants ; dans <code>numa_maps</code>, la ligne du mapping affiche la politique et le nombre de pages par nœud (<code>N0=65536 N1=0</code> par exemple). Si vous voyez <code>N0=0 N1=65536</code> alors que le thread est sur le nœud 0, la politique ou le thread d'allocation n'est pas celui attendu.</li>
+<li>Pour observer <code>numastat -p &lt;pid&gt;</code> et <code>numa_maps</code>, le programme doit rester vivant : passez l'argument de délai (<code>30</code>) et lancez-le en arrière-plan (<code>&amp;</code>), puis lisez <code>numastat -p &lt;pid&gt;</code> et <code>/proc/&lt;pid&gt;/numa_maps</code>. <code>numastat -p</code> montre la mémoire du processus par nœud (<code>Total</code>, <code>Heap</code>, <code>Stack</code>, etc.) ; dans <code>numa_maps</code>, la ligne du mapping affiche la politique et le nombre de pages par nœud (<code>N0=65536 N1=0</code> par exemple). Si vous voyez <code>N0=0 N1=65536</code> alors que le thread est sur le nœud 0, la politique ou le thread d'allocation n'est pas celui attendu. Les compteurs <code>numa_miss</code> de <code>numastat</code>/<code>/proc/vmstat</code> ne comptent pas les lectures distantes : ils signalent qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud. Pour quantifier les accès distants, utilisez <code>perf</code> (événements mémoire/uncore selon le matériel) ou comparez les débits locaux et distants.</li>
 <li>Enfin, ne comparez que des runs avec la même charge, le même nombre de pages et le même état de fragmentation. Un premier run après démarrage peut être plus rapide qu'un run après plusieurs expériences parce que la mémoire fraîche est plus facile à allouer.</li>
 </ul>
 <h3 id="depannage">Dépannage</h3>

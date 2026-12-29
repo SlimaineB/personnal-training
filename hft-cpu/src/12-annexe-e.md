@@ -123,8 +123,9 @@
 
 - Le thread principal sur le nœud 0 alloue et initialise
 - Toutes les pages sont sur le nœud 0.
-- Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite et compteurs NUMA `numa_hit`/`numa_miss` (ou `numastat`) côté nœud 1.
-- `numastat -p <pid>` le confirme.
+- Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite.
+- `numastat -p <pid>` confirme que les pages du processus sont sur le nœud 0 et `/proc/<pid>/numa_maps` affiche par exemple `N0=65536 N1=0`.
+- Les compteurs `numa_hit`/`numa_miss` ne mesurent pas les lectures distantes : `numa_miss` signale seulement qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud.
 
 
 **Correction par first-touch local**
@@ -303,7 +304,7 @@
 
 1. Les percentiles ne s'additionnent pas : le p99.9 du total n'est pas la somme des p99.9 de chaque étage, car les événements qui atteignent la queue de plusieurs étages ne sont pas les mêmes.
     - La somme des p99 donne une borne pessimiste (inégalité de Boole) : la probabilité qu'un étage au moins dépasse son p99.9 est au plus la somme des probabilités (ici quelques 0,1 % × 6), mais les dépassements peuvent être corrélés (un pic réseau peut aussi ralentir l'émission).
-    - Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et inférieur à la somme des p99.9 (121 µs — ici égal par coïncidence), ce qui illustre qu'il faut mesurer le total de bout en bout.
+    - Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et égal à la somme des p99.9 (121 µs) dans cet exemple, ce qui illustre qu'il faut mesurer le total de bout en bout.
 
 
 2. Hypothèse : l'émission attend une entrée dans le TX ring ou une complétion, ce qui dépend de la congestion réseau, du débit d'émission, de la taille du ring ou d'un backpressure du venue.

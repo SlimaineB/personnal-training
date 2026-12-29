@@ -62,25 +62,25 @@ python3 build.py                        # reconstruit DevSecOps, le portail et c
 Sorties attendues (édition décembre 2026) :
 
 ```text
-hft-cpu: 18 chapitres + index, 82500 mots, 662 Ko (complet)
-low-latency-network: 17 chapitres + index, 52626 mots, 444 Ko (complet)
-trading-market-data: 17 chapitres + index, 51661 mots, 448 Ko (complet)
-memoire-cgroups: 16 chapitres + index, 74682 mots, 622 Ko (complet)
-linux-reseau: 17 chapitres + index, 45451 mots, 403 Ko (complet)
-ia-aiops: 17 chapitres + index, 57220 mots, 464 Ko (complet)
-monitoring-sre: 17 chapitres + index, 45679 mots, 393 Ko (complet)
-python: 18 chapitres + index, 68464 mots, 594 Ko (complet)
-rust: 16 chapitres + index, 56979 mots, 488 Ko (complet)
-cpp-hft: 20 chapitres + index, 57466 mots, 502 Ko (complet)
-ckne: 12 chapitres + index, 41012 mots, 350 Ko (complet)
+hft-cpu: 18 chapitres + index, 82825 mots, 664 Ko (complet)
+low-latency-network: 17 chapitres + index, 52639 mots, 444 Ko (complet)
+trading-market-data: 17 chapitres + index, 51718 mots, 449 Ko (complet)
+memoire-cgroups: 16 chapitres + index, 74800 mots, 623 Ko (complet)
+linux-reseau: 17 chapitres + index, 45468 mots, 403 Ko (complet)
+ia-aiops: 17 chapitres + index, 57223 mots, 464 Ko (complet)
+monitoring-sre: 17 chapitres + index, 45802 mots, 394 Ko (complet)
+python: 18 chapitres + index, 68572 mots, 595 Ko (complet)
+rust: 16 chapitres + index, 57100 mots, 489 Ko (complet)
+cpp-hft: 20 chapitres + index, 57663 mots, 503 Ko (complet)
+ckne: 12 chapitres + index, 41129 mots, 351 Ko (complet)
 cks: 13 chapitres + index, 49019 mots, 428 Ko (complet)
-identites-pki: 15 chapitres + index, 59227 mots, 517 Ko (complet)
-securite-runtime-ebpf: 15 chapitres + index, 69912 mots, 614 Ko (complet)
-iac-policy: 15 chapitres + index, 46846 mots, 424 Ko (complet)
+identites-pki: 15 chapitres + index, 59245 mots, 517 Ko (complet)
+securite-runtime-ebpf: 15 chapitres + index, 70016 mots, 615 Ko (complet)
+iac-policy: 15 chapitres + index, 46901 mots, 424 Ko (complet)
 PAGES: modules/ (19 chapitres + index)
 PLATEFORME: index.html
-HTML : formation-devsecops.html (750 Ko)
-MD   : formation-devsecops.md (622 Ko)
+HTML : formation-devsecops.html (751 Ko)
+MD   : formation-devsecops.md (623 Ko)
 ```
 
 ## Vérifications

@@ -352,14 +352,17 @@ Attendu : `INVALID: InvalidAudienceError: Invalid audience`. C'est le contrôle 
 
 ```bash
 python3 - <<'PY'
+import base64
 parts = open("access.jwt", encoding="utf-8").read().strip().split(".")
-parts[1] = parts[1][:-1] + ("A" if parts[1][-1] != "A" else "B")
+sig = bytearray(base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4)))
+sig[0] ^= 0x01
+parts[2] = base64.urlsafe_b64encode(bytes(sig)).rstrip(b"=").decode()
 open("access.tampered.jwt", "w", encoding="utf-8").write(".".join(parts))
 PY
 python3 verify_oidc.py access.tampered.jwt payments-api || true
 ```
 
-Attendu : `INVALID: InvalidSignatureError: Signature verification failed`. Même si le payload reste lisible et semble inchangé, la signature ne couvre plus les mêmes octets.
+Attendu : `INVALID: InvalidSignatureError: Signature verification failed`. Le payload n'est pas modifié et reste lisible, mais un octet de la signature a changé : la vérification RSA échoue.
 
 **6c. Algorithme `none`.**
 

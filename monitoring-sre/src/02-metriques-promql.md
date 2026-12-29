@@ -139,11 +139,11 @@ groups:
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+      sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job="api"} > 0.02
+    expr: job:http_error_ratio:rate5m{service="api"} > 0.02
     for: 2m
     labels:
       severity: page
@@ -156,8 +156,8 @@ groups:
 
 **Lecture pas à pas de la règle** :
 
-- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `job` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{job="..."}`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
-- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{job="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
+- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `service` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{service="..."}`. Le nom de la règle conserve le préfixe `job:` par convention, mais le label effectivement exporté est `service`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
+- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{service="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
 - `labels` porte des informations de routage (`severity: page`, `team: payments`) ; `annotations` porte du texte pour l'humain. `{{ $value | humanizePercentage }}` est un template d'annotation évalué au moment de la notification : il produit par exemple `3.2 %`.
 - **Pièges** : le seuil 2 % est très au-dessus du SLO 99,9 % (qui autorise 0,1 %) ; une règle page sur 2 % peut laisser consumer tout le budget avant de réveiller quelqu'un. Vérifiez aussi `has()`/les labels disponibles dans `$labels` : un label absent produit une annotation vide. Une recording rule et une alerte du même groupe partagent le même cycle d'évaluation, mais l'alerte peut voir la valeur enregistrée du cycle courant ou précédent selon l'ordre et la version ; en cas de doute, calculez l'expression directement dans l'alerte ou séparez les groupes.
 

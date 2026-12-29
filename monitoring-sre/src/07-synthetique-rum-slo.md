@@ -119,11 +119,14 @@ Le volume de sondes se chiffre : une sonde toutes les 60 secondes depuis 3 régi
 # Taux de succès par parcours sur 5 minutes (moyenne des sondes)
 avg by (journey) (avg_over_time(probe_success{job="blackbox-http"}[5m]))
 
-# Expiration de certificat la plus proche, en secondes
+# Délai avant expiration du certificat le plus proche, en secondes
+min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time())
+
+# Alerte booléenne si ce délai est inférieur à 14 jours
 min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time()) < 14 * 86400
 ```
 
-**Lecture pas à pas des requêtes** : la première agrège d'abord par parcours (`avg by (journey)`) puis calcule une moyenne temporelle sur 5 minutes ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La seconde soustrait l'heure courante à la date d'expiration du certificat le plus proche et compare à 14 jours ; le résultat est un booléen filtrant, pas une durée lisible. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
+**Lecture pas à pas des requêtes** : la première calcule d'abord la moyenne temporelle sur 5 minutes avec `avg_over_time(probe_success[5m])`, puis agrège ces moyennes par parcours avec `avg by (journey)` ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La deuxième soustrait l'heure courante à la date d'expiration du certificat le plus proche et renvoie une durée en secondes ; la troisième ajoute la comparaison `< 14 * 86400`, qui produit un booléen filtrant. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
 
 Deux angles morts fréquents : si le `blackbox_exporter` lui-même tombe, `probe_success` disparaît au lieu de valoir 0, ce qui peut rendre une alerte silencieuse ; alertez aussi sur `up{job="blackbox-http"} == 0` et sur `absent(probe_success)`. Ensuite, une sonde peut être conforme techniquement et inutile fonctionnellement : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide, un certificat expiré mais toléré par le client, ou une sonde IPv4 qui masque une panne IPv6. Vérifiez le corps ou un en-tête attendu, testez les deux protocoles si votre trafic l'exige, et prévoyez une sonde de contrôle pour distinguer une panne de votre infrastructure d'émission d'une panne du service. Les sondes qui écrivent des données doivent utiliser des comptes de test identifiables et nettoyer derrière elles ; sinon elles faussent les métriques métier et déclenchent des alertes de fraude.
 

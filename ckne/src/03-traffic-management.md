@@ -209,11 +209,11 @@ sudo calicoctl node status 2>/dev/null || true
 
 ### Cilium BGP
 
-Cilium dispose d'un contrôleur BGP (souvent `BGPClusterConfig`, `BGPPeerConfig`, `BGPAdvertisement`, `BGPPeer` selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode `bgpControlPlane` et les ressources.
+Cilium dispose d'un contrôleur BGP (souvent `CiliumBGPClusterConfig`, `CiliumBGPPeerConfig`, `CiliumBGPAdvertisement`, ou l'ancien `CiliumBGPPeeringPolicy` selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode `bgpControlPlane` et les ressources.
 
 ```bash
 kubectl get crd | grep cilium.io | grep -i bgp
-kubectl get bgpclusterconfigs.cilium.io,bgpAdvertisements.cilium.io 2>/dev/null
+kubectl get ciliumbgpclusterconfigs.cilium.io,ciliumbgpadvertisements.cilium.io,ciliumbgppeerconfigs.cilium.io 2>/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp peers 2>/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp routes advertised 2>/dev/null | head
 ```

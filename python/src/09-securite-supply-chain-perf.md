@@ -56,7 +56,7 @@ données non fiables (HTTP, fichier, env, message)
 En parallèle, la **supply chain** suit un autre flux :
 
 ```text
-pyproject + lockfile ──▶ index de confiance ──▶ uv sync --frozen
+pyproject + lockfile ──▶ index de confiance ──▶ uv sync --locked
         │                                            │
         ▼                                            ▼
  revue des nouvelles deps                    build isolé (wheel/sdist)
@@ -189,7 +189,7 @@ for raw in samples:
 
 ## 9.2 Supply chain et CI sécurisée
 
-Le fichier `uv.lock` fixe les versions et les hashes des dépendances ; la CI doit utiliser `uv sync --frozen` pour refuser un environnement non verrouillé. Avant d'ajouter une dépendance, vérifiez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface d'attaque : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Utilisez un index de confiance, configurez les sources privées avec authentification et évitez les noms proches de paquets populaires (typosquatting).
+Le fichier `uv.lock` fixe les versions et les hashes des dépendances ; la CI doit utiliser `uv sync --locked` pour refuser un lock désynchronisé ; `--frozen` installe le lock tel quel sans vérifier sa fraîcheur. Avant d'ajouter une dépendance, vérifiez son mainteneur, son activité, ses licences, ses dépendances transitives et sa surface d'attaque : une bibliothèque de 2 000 lignes avec 40 dépendances pour parser une date est un mauvais compromis. Utilisez un index de confiance, configurez les sources privées avec authentification et évitez les noms proches de paquets populaires (typosquatting).
 
 Les audits automatisés complètent la revue : `pip-audit` (ou `uv x pip-audit`) compare les dépendances aux bases de vulnérabilités, `safety` est une alternative, et les outils de SBOM (`syft`, `cyclonedx-py`) produisent un inventaire des composants. Un SBOM est utile pour répondre rapidement à une alerte « telle version de bibliothèque est compromise ». Les mises à jour doivent être régulières et testées ; Renovate ou Dependabot peuvent ouvrir des PR, mais la CI et la revue restent la barrière.
 

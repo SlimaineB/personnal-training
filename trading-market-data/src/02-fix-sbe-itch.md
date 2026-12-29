@@ -209,7 +209,7 @@ fields = [
     "44=150.25",
 ]
 body = "|".join(fields)
-prefix = f"8=FIX.4.4|9={len(body)}|"
+prefix = f"8=FIX.4.4|9={len(body) + 1}|"
 checksum = sum((prefix + body + "|").encode("ascii")) % 256
 message = f"{prefix}{body}|10={checksum:03d}"
 

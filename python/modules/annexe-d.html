@@ -531,8 +531,8 @@ body.drawer-open{overflow:hidden}
 <li><a href="#d7-ci-et-pre-commit">D.7 CI et pre-commit</a></li>
 <li><a href="#d8-securite-audit-et-profilage">D.8 Sécurité, audit et profilage</a></li></ul></details>
 <h2 id="d1-uv-au-quotidien">D.1 uv au quotidien</h2>
-<pre><code class="language-bash"># Créer un projet application ou une bibliothèque
-uv init --app --python 3.12 orders
+<pre><code class="language-bash"># Créer un paquet exécutable ou une bibliothèque
+uv init --package --python 3.12 orders
 uv init --lib --python 3.12 orders-lib
 
 # Gérer les dépendances et le lockfile
@@ -542,7 +542,7 @@ uv remove pandas
 uv lock
 uv lock --check
 uv sync
-uv sync --frozen --all-groups
+uv sync --locked --all-groups
 uv tree
 
 # Exécuter et construire
@@ -560,7 +560,7 @@ uv python install 3.12
 uvx ruff check .
 uvx pip-audit
 </code></pre>
-<p><code>uv run</code> synchronise l'environnement avant d'exécuter ; en CI, préférez <code>uv sync --frozen</code> puis <code>uv run --no-sync</code> si vous voulez garantir qu'aucune résolution n'a lieu. Ne versionnez jamais <code>.venv/</code> ; versionnez <code>pyproject.toml</code> et <code>uv.lock</code>.</p>
+<p><code>uv run</code> synchronise l'environnement avant d'exécuter ; en CI, préférez <code>uv sync --locked</code> (qui vérifie la cohérence du lock) puis <code>uv run --no-sync</code> si vous voulez garantir qu'aucune résolution n'a lieu ; <code>--frozen</code> installe le lock tel quel sans le vérifier. Ne versionnez jamais <code>.venv/</code> ; versionnez <code>pyproject.toml</code> et <code>uv.lock</code>.</p>
 <h2 id="d2-configuration-des-outils">D.2 Configuration des outils</h2>
 <pre><code class="language-toml">[project]
 name = &quot;orders&quot;
@@ -850,7 +850,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install ${{ matrix.python }}
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --locked --all-groups
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src tests

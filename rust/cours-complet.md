@@ -1823,7 +1823,7 @@ Le profilage doit précéder l'optimisation : temps CPU vs temps d'attente, allo
 
 ### 5.1.1 Coût réel de la croissance et du layout
 
-La croissance d'un `Vec` double généralement la capacité à chaque réallocation (politique `RawVec`). Partir de zéro et pousser 1 000 000 d'éléments provoque une vingtaine de réallocations (capacités 4, 8, 16, …, 1 048 576) et recopie au total environ 2 millions d'éléments, soit deux fois le contenu final ; avec `Vec::with_capacity(1_000_000)`, il n'y a qu'une allocation et aucune recopie. Le coût est réel quand l'élément est gros (une structure de 128 octets : environ 256 Mio copiés inutilement) ou quand la collection est construite dans une boucle chaude. À l'inverse, réserver une capacité surestimée gaspille de la mémoire : un vecteur de 100 éléments réservé à 1 million occupe 8 Mio (ou plus selon la taille d'élément) jusqu'à sa libération. Estimez la taille finale, ou utilisez `size_hint` d'un itérateur (par exemple `iter.collect::<Vec<_>>()` s'en sert pour une partie de la réservation).
+La croissance d'un `Vec` double généralement la capacité à chaque réallocation (politique `RawVec`). Partir de zéro et pousser 1 000 000 d'éléments provoque une vingtaine de réallocations (capacités 4, 8, 16, …, 1 048 576) et recopie au total environ 1,05 million d'éléments, soit à peu près le contenu final ; avec `Vec::with_capacity(1_000_000)`, il n'y a qu'une allocation et aucune recopie. Le coût est réel quand l'élément est gros (une structure de 128 octets : environ 128 Mio copiés inutilement) ou quand la collection est construite dans une boucle chaude. À l'inverse, réserver une capacité surestimée gaspille de la mémoire : un vecteur de 100 éléments réservé à 1 million occupe 8 Mio (ou plus selon la taille d'élément) jusqu'à sa libération. Estimez la taille finale, ou utilisez `size_hint` d'un itérateur (par exemple `iter.collect::<Vec<_>>()` s'en sert pour une partie de la réservation).
 
 Le layout des éléments compte autant que le nombre d'allocations. Un `Vec<Enregistrement>` parcouru pour lire un seul champ charge en cache tous les autres ; un layout `SoA` (plusieurs `Vec` parallèles) ou un tableau d'indices améliore la localité. Une structure `u8, u64, u8` occupe 16 octets en `repr(Rust)` réordonné contre 24 en `repr(C)` : sur 10 millions d'entrées, l'écart représente 80 Mo. Mesurez les défauts de cache (`perf stat -e cache-misses,LLC-load-misses`) avant de réorganiser : un gain de 30 % sur la mémoire se traduit directement quand le traitement est limité par la bande passante.
 
@@ -1871,7 +1871,7 @@ static A: Compteur = Compteur;
 
 fn main() {
     let avant = ALLOCS.load(Ordering::Relaxed);
-    let mut sortie = String::with_capacity(64);
+    let mut sortie = String::with_capacity(8_192);
     for i in 0..1000 {
         use std::fmt::Write;
         let _ = write!(sortie, "{i},");
@@ -1882,7 +1882,7 @@ fn main() {
 }
 ```
 
-**Lecture pas à pas du compteur.** `Compteur` implémente `GlobalAlloc` en déléguant à `System` : chaque `alloc` incrémente d'abord les deux compteurs atomiques avec `Relaxed`, puis appelle l'allocateur système. `#[global_allocator]` installe cette implémentation pour tout le binaire. Dans `main`, `let avant` capture le compteur juste avant la boucle ; `String::with_capacity(64)` réserve un buffer, puis `write!(sortie, "{i},")` utilise `std::fmt::Write` pour ajouter les nombres sans créer de `String` temporaire par itération. `apres - avant` doit rester petit (souvent zéro allocation dans la boucle) ; si vous remplacez `write!` par `format!`, le compteur augmente à chaque tour. Le `println!` final alloue lui-même après la mesure, ce qui ne fausse pas la différence.
+**Lecture pas à pas du compteur.** `Compteur` implémente `GlobalAlloc` en déléguant à `System` : chaque `alloc` incrémente d'abord les deux compteurs atomiques avec `Relaxed`, puis appelle l'allocateur système. `#[global_allocator]` installe cette implémentation pour tout le binaire. Dans `main`, `let avant` capture le compteur juste avant la boucle ; `String::with_capacity(64)` réserve un buffer, puis `write!(sortie, "{i},")` utilise `std::fmt::Write` pour ajouter les nombres sans créer de `String` temporaire par itération. `apres - avant` doit valoir zéro avec une capacité suffisante (`8 192` ici pour environ 4 Kio de sortie) ; si vous remplacez `write!` par `format!`, le compteur augmente à chaque tour. Le `println!` final alloue lui-même après la mesure, ce qui ne fausse pas la différence.
 
 Ce compteur mesure les appels à l'allocateur global, pas la mémoire résidente réelle : il ignore les `mmap` directs, la fragmentation et les allocations faites par le système avant `main`, et il ajoute lui-même un coût atomique qui peut fausser un benchmark très court. Il est néanmoins excellent pour comparer deux versions d'un parseur (par exemple `Vec<String>` contre `Vec<&str>`), car il rend visible chaque `to_string()`, `format!` ou `collect()` dans une boucle. Pour un benchmark de temps, utilisez `std::hint::black_box` autour de l'entrée et du résultat, faites un warm-up, mesurez plusieurs itérations et comparez des médianes ; pour une mesure de mémoire, `heaptrack` ou `valgrind --tool=massif` donnent une vue des allocations et des pics. Rappelez-vous que le compilateur peut supprimer un calcul dont le résultat n'est pas utilisé : `black_box` empêche cette optimisation, mais ne remplace pas une charge réaliste.
 
@@ -2079,10 +2079,10 @@ fn main() {
 
 ## 6.2 `Pin`, `Unpin` et auto-référence
 
-`Pin<P>` garantit que la cible d'un pointeur ne bouge pas (sa veille) tant que le pin existe. Pourquoi ? Certains futurs (`async`) peuvent contenir des références vers leur propre contenu (générateurs auto-référencés) ; déplacer un tel futur invaliderait ces références. `Pin` empêche de déplacer la valeur (via les API immobilières) pour les types qui ne sont pas `Unpin`.
+`Pin<P>` garantit que la cible d'un pointeur ne bouge pas (adresse stable) tant que le pin existe. Pourquoi ? Certains futurs (`async`) peuvent contenir des références vers leur propre contenu (générateurs auto-référencés) ; déplacer un tel futur invaliderait ces références. `Pin` empêche de déplacer la valeur (via les API immobilières) pour les types qui ne sont pas `Unpin`.
 
 - **`Unpin`** : la plupart des types ordinaires (sans auto-référence) l'implémentent automatiquement ; pour ceux-là, `Pin<&mut T>` ne restreint pas réellement les opérations (`T: Unpin` permet `Pin::into_inner`). Les futurs `async` générés peuvent ne pas être `Unpin` ; `Box::pin(future)` ou `tokio::spawn` gèrent cela.
-- **API** : `Pin::new(&mut x)` exige `P: DerefMut, P::Target: Unpin` ; pour un conteneur `Pin<Box<T>>`, vous pouvez `Box::pin(x)` sans exiger `Unpin`. Utilisez `pin!` (macro) ou `Box::pin`, et `Pin::as_mut()` pour repiner.
+- **API** : `Pin::new(&mut x)` exige `P: DerefMut, P::Target: Unpin` ; pour un conteneur `Pin<Box<T>>`, vous pouvez `Box::pin(x)` sans exiger `Unpin`. Utilisez `pin!` (macro) ou `Box::pin`, et `Pin::as_mut()` pour réemprunter un pin existant sans en changer la garantie.
 - **`Future::poll`** prend `Pin<&mut Self>` ; une implémentation manuelle doit faire attention à ne pas déplacer les champs auto-référencés. Avec `async`/`await`, le compilateur gère la majeure partie ; vous rencontrez `Pin` en écrivant des futurs/combinators/streams bas niveau ou des structures auto-référencées. Les `unsafe` liés à `Pin` (projection) sont délicats : utilisez des crates (`pin-project`, `pin-project-lite`) plutôt que de réimplémenter la projection.
 
 **Contrat de `Pin` et projection.** `Pin<P>` ne protège pas magiquement n'importe quel type : il interdit le déplacement à travers un `Pin` seulement parce que les API qui créent un `Pin` exigent `T: Unpin` (cas sûr, où le déplacement est sans conséquence) ou sont `unsafe` (`Pin::new_unchecked`, avec pour contrat que la valeur ne bougera plus). `Pin::into_inner` exige `T: Unpin` ; `Pin::get_mut` aussi ; pour accéder à un champ d'un type épinglé non `Unpin`, il faut une **projection** qui préserve l'épinglage. La faire à la main avec `Pin::new_unchecked` est délicat car il faut garantir que les champs épinglés ne sont jamais déplacés, même lors d'un `Drop` ou d'un remplacement partiel du parent ; les crates `pin-project`/`pin-project-lite` génèrent cette projection et vérifient les conditions à la compilation. En pratique, on n'écrit de code `Pin` manuel que pour des primitives de runtime ou des wrappers FFI qui exposent une adresse stable à du code C ; dans tout autre cas, `Box::pin` et les macros de projection suffisent. Le prix de cette garantie est une contrainte d'API : `tokio::spawn` demande `Send + 'static`, et un futur qui emprunte des données locales ne peut pas être envoyé sur une tâche ainsi ; `thread::scope` n'a pas d'équivalent async, il faut soit posséder les données (`Arc`), soit rester dans la tâche parente avec `join!`.
@@ -2091,11 +2091,11 @@ fn main() {
 
 ## 6.3 Interopérabilité C
 
-**ABI et types** : `extern "C"` pour les fonctions appelées depuis/depuis C ; `#[no_mangle] pub extern "C" fn ...` pour exporter. Les types FFI doivent être `#[repr(C)]` (ou `#[repr(transparent)]`) et ne pas contenir de types Rust non FFI (String, Vec, références avec lifetimes, enums sans repr). Utilisez les types C exacts (`c_int`, `c_char`, `size_t` via `std::ffi`/`core::ffi`, `libc`/`nix`), et vérifiez tailles/alignements sur les plateformes cibles.
+**ABI et types** : `extern "C"` pour les fonctions appelées depuis C ou exportées vers C ; `#[no_mangle] pub extern "C" fn ...` pour exporter. Les types FFI doivent être `#[repr(C)]` (ou `#[repr(transparent)]`) et ne pas contenir de types Rust non FFI (String, Vec, références avec lifetimes, enums sans repr). Utilisez les types C exacts (`c_int`, `c_char`, `size_t` via `std::ffi`/`core::ffi`, `libc`/`nix`), et vérifiez tailles/alignements sur les plateformes cibles.
 
 **Chaînes** : `CString`/`CStr` pour les chaînes C (NUL-terminées) ; attention à l'UTF-8 et aux octets invalides ; `String` n'est pas NUL-terminé ; `&str` n'est pas compatible tel quel avec `char*` sans conversion et sans garantir la durée de vie. `CString::new` peut échouer si le contenu contient un octet nul ; ne perdez pas le propriétaire avant l'appel.
 
-**Mémoire et propriété** : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par `drop` de Rust, sauf API explicite (par exemple `foo_free`). Si Rust allocates pour C (`Box::into_raw`, `CString::into_raw`), la libération doit correspondre (reprendre le `Box`/`CString` via `from_raw` et drop). Ne mélangez pas les allocateurs (`malloc`/`free` vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.
+**Mémoire et propriété** : définissez clairement qui alloue et qui libère. Un pointeur retourné par une bibliothèque C doit être libéré par la fonction de libération correspondante, jamais par `drop` de Rust, sauf API explicite (par exemple `foo_free`). Si Rust alloue pour C (`Box::into_raw`, `CString::into_raw`), la libération doit correspondre (reprendre le `Box`/`CString` via `from_raw` et drop). Ne mélangez pas les allocateurs (`malloc`/`free` vs allocateur Rust) sans garanties. Fournissez des fonctions de destruction pour les ressources opaques.
 
 **Callbacks** : `extern "C" fn` (pas de closure capturante) ; passer un pointeur `void*`/`user_data` et convertir en pointeur typé dans le callback avec les bonnes précautions. Les paniques à travers une frontière `extern "C"` sont UB (ou abort selon Rust) : ne laissez jamais une panique traverser ; enveloppez dans `catch_unwind`, ou utilisez `extern "C-unwind"` seulement si l'ABI C le supporte et que vous comprenez les conséquences. Les locks (`Mutex`) et le runtime async ne doivent pas être traversés par des callbacks C sans précaution (réentrance, threads).
 
@@ -3037,9 +3037,9 @@ Une crate `fastbuf` expose `pub unsafe fn from_parts(ptr: *mut u8, len: usize) -
 | **Miri** | Interpréteur Rust qui détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées) dans le code exécuté par les tests ; ne couvre pas la FFI C. |
 | **Monomorphisation** | Génération de code spécialisé par type pour les génériques/traits (dispatch statique) ; zéro coût d'indirection mais augmente la taille du binaire et le temps de compilation. |
 | **`MaybeUninit`** | Type représentant une valeur potentiellement non initialisée ; ne jamais lire avant initialisation ; utilisé pour FFI/buffers et `Vec::set_len`. |
-| **NPO / Niche optimization** | Optimisation de layout où une valeur invalide d'un type (référence nulle, `NonZero`) représente une variante, par exemple `Option<&T>` fait la taille d'un pointeur. |
+| **Niche optimization** | Optimisation de layout où une valeur invalide d'un type (référence nulle, `NonZero`) représente une variante, par exemple `Option<&T>` fait la taille d'un pointeur. |
 | **Ownership** | Propriété unique d'une valeur ; transférée par move ou empruntée (référence) ; à la fin de la vie du propriétaire, la valeur est droppée. |
-| **Panic / unwind** | Erreur non récupérable qui déroule la pile (par défaut) ou abortit ; ne doit pas traverser une frontière `extern "C"` ; `catch_unwind` pour rattraper. |
+| **Panic / unwind** | Erreur qui déroule la pile (par défaut) ou termine le processus (`abort`) ; ne doit pas traverser une frontière `extern "C"` ; `catch_unwind` pour rattraper. |
 | **`Pin` / `Unpin`** | `Pin` empêche de déplacer une valeur pointée pour les types non-`Unpin` (auto-référencés, futurs) ; `Unpin` marque les types que l'on peut déplacer sans risque. |
 | **`poll` / waker** | Un `Future` est avancé par `poll` ; `Poll::Pending` est accompagné d'un waker qui notifie le runtime quand réessayer. |
 | **`repr(C)` / `repr(transparent)`** | Contrôle du layout pour l'ABI/FFI (`repr(C)`) ou newtype sans surcoût (`repr(transparent)`). |
@@ -3200,7 +3200,7 @@ Les sources primaires (documentation officielle, Rust Reference, manuels de séc
 
 ## Sécurité et supply chain
 
-- **OWASP** : Top 10 (en particulier A03 Injection, A04 Insecure Design, A08 Software and Data Integrity, A06 Vulnerable Components), **OWASP ASVS** pour les exigences de vérification ; **OWASP Cheat Sheet Series** (secrets, crypto, logging, désérialisation).
+- **OWASP** : Top 10 2025 (en particulier A03 Software Supply Chain Failures, A05 Injection, A06 Insecure Design, A08 Software or Data Integrity Failures), **OWASP ASVS** pour les exigences de vérification ; **OWASP Cheat Sheet Series** (secrets, crypto, logging, désérialisation).
 - **NIST** : SSDF (SP 800-218) pour le développement sécurisé, **NIST SP 800-190** (sécurité des conteneurs), guides de gestion des vulnérabilités et de réponse à incident.
 - **SLSA** (Supply-chain Levels for Software Artifacts), **Sigstore/cosign**, **in-toto**, **SPDX/CycloneDX** (SBOM), **VEX** : provenance, signature, inventaire et exploitabilité des composants.
 - **RustSec** : avis de vulnérabilités des crates ; **crates.io** : politiques de sécurité et de publication ; **Rust Security Response WG**.
@@ -3286,7 +3286,7 @@ Vérifiez avec `size_of`/`align_of` et `cargo asm`/`-Z print-type-sizes` (nightl
 | Parseur zéro-copie | `nom`, `winnow`, `memchr`, `&str`/`&[u8]`, `Bytes` |
 | Désérialisation bornée | `serde` + lecteur borné, `#[serde(deny_unknown_fields)]` ; `StreamDeserializer` |
 | Secrets | `secrecy`, `zeroize`, newtype redacted, sources externes |
-| Aléa crypto | `getrandom`, `rand` avec `OsRng` (pas le générateur par défaut) |
+| Aléa crypto | `getrandom` ou `rand_core::OsRng` (pas le générateur par défaut) |
 | Crypto haut niveau | `rustls`, `ring`, `RustCrypto`, `sodiumoxide` (selon usage) |
 | Unsafe contrôlé | `NonNull`, `MaybeUninit`, `ManuallyDrop`, `ptr::addr_of!`, `bytemuck` |
 | Benchmark | `criterion`, `black_box`, `perf`, `flamegraph`, `heaptrack` |
@@ -3443,7 +3443,7 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
 - Serveur Tokio avec framing ligne limité (4 Ko), `Semaphore` de connexions (par exemple 100), timeouts de lecture (inactivité 30 s) et d'écriture (2 s), compteurs, arrêt SIGTERM propre.
 
 
-- **Lecture** : `BufReader::read_until(b'\n', &mut buf)` avec borne ; ne pas utiliser `lines()` sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer `\r\n`/`\n` proprement ; gérer UTF-8 invalide (octets) selon le protocole.
+- **Lecture** : imposer la borne explicitement (par exemple `LinesCodec::new_with_max_length(4096)`, `AsyncReadExt::take(limite + 1)` ou une boucle `fill_buf`/`consume` avec compteur) ; `BufReader::read_until(b'\n', &mut buf)` seul peut accumuler une ligne arbitrairement longue. Ne pas utiliser `lines()` sans vérifier la taille max. Si la ligne dépasse la limite : répondre une erreur ou fermer, sans accumuler. Supprimer `\r\n`/`\n` proprement ; gérer UTF-8 invalide (octets) selon le protocole.
 - **Écriture** : `write_all` sous `timeout` ; un client qui ne lit pas remplit le buffer TCP puis bloque l'écriture → le timeout libère le worker/la tâche. Limiter le budget par connexion et la taille des réponses.
 - **Connexions** : `Semaphore` avec `acquire_owned().await` avant de traiter ; décider si l'acceptation attend un permis (backpressure) ou ferme ; compter actifs/refusés. `JoinSet`/liste de handles pour attendre les tâches au shutdown.
 - **Arrêt** : `tokio::signal::ctrl_c()`/`unix::signal(SignalKind::terminate())`, `CancellationToken` ; arrêter d'accepter, annuler les tâches en cours ou les laisser finir avec un délai (`timeout`), joindre, journaliser le nombre restant.
@@ -3512,8 +3512,8 @@ pub struct Pool { tx: std::sync::mpsc::SyncSender<Job>, handles: Vec<std::thread
     - Le compilateur émet un avertissement `unused_must_use` (le type `impl Future` est `#[must_use]`)
     - Avec `let _ = f;`, l'avertissement peut disparaître mais rien n'est exécuté.
 
-5. **Annulation** : dropper un futur l'arrête au prochain point d'attente (coopératif) et libère ses ressources :
-    - `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain rendement/point de suspension (pas préemptif : un calcul long sans `.await` continue).
+5. **Annulation** : dropper un futur l'arrête immédiatement (il ne sera plus pollé et ses destructeurs s'exécutent) ; `JoinHandle::abort` est différent :
+    - `JoinHandle::abort` demande l'annulation d'une tâche spawnée, effective au prochain point de suspension (pas préemptif : un calcul long sans `.await` continue).
     - Une écriture partielle peut avoir déjà émis des octets : annuler laisse le pair dans un état incertain, un retry peut dupliquer/mélanger
     - Il faut idempotence, framing, transaction ou terminaison explicite.
 
@@ -3589,7 +3589,7 @@ pub fn parse_rs(s: &str) -> Result<ResultStruct, ParseError> {
 }
 ```
 
-Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec la longueur appropriée (naissance inclut `\0`)
+Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreur d'octet NUL) et passer `cstr.as_ptr()` avec une longueur qui inclut le `\0` si l'API C attend la taille du buffer.
 - Si C peut échouer après avoir partiellement écrit, ne pas lire `out`.
 - Documenter `parse` (C ne retient pas `s`, n'écrit que sur succès, etc.).
 - Tests : entrée vide, NUL interne, max+1, retour d'erreur (ne pas lire `out`), succès, tests d'intégration en C (test binaire ou harnais C compilé), ASan/UBSan/Valgrind
@@ -3650,16 +3650,17 @@ Si C exige une chaîne NUL-terminée, utiliser `CString::new(s)` (gérer l'erreu
 - (e) `build.rs` télécharge sans hash → exécution de code arbitraire à la compilation, supply chain compromise, build non reproductible.
 
 
-**Refonte** : préférer un constructeur sûr en Rust (`FastBuf::from_vec(Vec<u8>)`, `from_boxed`) et une API FFI explicite :
+**Refonte** : séparer les deux propriétaires. Pour un buffer possédé par Rust, préférez `Vec<u8>`/`Box<[u8]>` et une conversion explicite ; pour un buffer alloué par C, encapsulez-le dans un type dédié dont le constructeur `unsafe` documente l'allocateur et le `Drop` appelle le libérateur correspondant (`free` pour `malloc`, jamais pour un `Vec`). Exemple pour le cas C :
 
 ```rust
 #[repr(C)]
-pub struct FastBuf { ptr: NonNull<u8>, len: usize, cap: usize, /* allocateur identifié */ }
+pub struct FastBuf { ptr: NonNull<u8>, len: usize, cap: usize } // propriété C : libéré par libc::free
 
 impl FastBuf {
     /// # Safety
     /// `ptr` doit provenir de `malloc`/`calloc` avec une allocation de `cap` octets encore valide,
     /// `len <= cap`, et l'appelant transfère la propriété (ne libère plus le pointeur).
+    /// N'utilisez pas ce type pour un buffer alloué par `Vec` : le `Drop` ci-dessous appelle `free`.
     pub unsafe fn from_malloc(ptr: *mut u8, len: usize, cap: usize) -> Result<Self, Error> {
         let ptr = NonNull::new(ptr).ok_or(Error::Null)?;
         if len > cap { return Err(Error::InvalidLen); }

@@ -144,7 +144,7 @@ On considère un message binaire big-endian de 20 octets :
 offset  taille  champ
 0       1       type (1 = mise a jour de carnet)
 1       1       flags
-2       2       longueur de charge utile (doit valoir 14)
+2       2       longueur de charge utile (doit valoir 12)
 4       4       sequence (entier non signe)
 8       4       symbole (entier non signe)
 12      4       prix (entier signe, en centimes)

@@ -27,7 +27,7 @@ Vocabulaire à fixer avant d'écrire la suite de tests :
 - **Lint / formatage / typage statique** : `ruff check` cherche des problèmes de qualité et de style ; `ruff format` normalise le formatage ; mypy/pyright vérifient les types. Ces contrôles sont rapides et complémentaires des tests.
 - **Pre-commit** : hooks exécutés avant chaque commit (ruff, formatage, détection de secrets). Ils doivent rester rapides ; les tests lents et la CI complète n'y ont pas leur place.
 - **CI / matrice / artefact / cache** : la CI rejoue l'installation, le lint, le typage et les tests dans un environnement neuf. Une matrice teste plusieurs versions de Python ; un artefact est un fichier produit (wheel, rapport JUnit, couverture) conservé après le job ; un cache accélère les téléchargements mais ne doit pas figer un environnement incohérent.
-- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --frozen` (ou `--locked`) refuse un environnement qui ne correspond pas au lock.
+- **Verrouillage** : `uv.lock` fixe les versions et hashes ; en CI, `uv sync --locked` refuse un lock incohérent, tandis que `--frozen` installe le lock tel quel sans vérifier sa fraîcheur.
 
 **Analogie** : une suite de tests est un **filet de sécurité** avec des mailles de tailles différentes. Les tests unitaires sont les mailles fines autour des règles métier ; les tests d'intégration vérifient les coutures entre pièces ; les E2E vérifient que le produit complet tient debout. La CI est le contrôle technique qui rejoue tous les essais avant de laisser partir la voiture ; un voyant vert ne garantit pas l'absence de défaut non testé.
 
@@ -44,7 +44,7 @@ Vocabulaire à fixer avant d'écrire la suite de tests :
 développeur ──▶ pre-commit (ruff, format, secrets) ──▶ commit
                                                          │
                                                          ▼
-push / PR ──▶ CI : sync --frozen ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
+push / PR ──▶ CI : sync --locked ─▶ lint ─▶ typecheck ─▶ tests ─▶ build wheel
                                                          │
                               rapports (couverture, JUnit) + artefact ──▶ revue/publication
 ```
@@ -231,7 +231,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv python install ${{ matrix.python }}
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --locked --all-groups
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src tests
@@ -244,11 +244,11 @@ jobs:
 2. **`[tool.mypy]`** : `strict = true` active l'ensemble des vérifications strictes ; commencez sur les modules critiques si le dépôt est legacy. `warn_unused_ignores` signale les `# type: ignore` devenus inutiles.
 3. **`[tool.pytest.ini_options]`** : `testpaths = ["tests"]` limite la découverte, `addopts = "-q --strict-markers"` rend la sortie concise et fait échouer un marqueur inconnu (donc une faute de frappe dans `@pytest.mark.integation`). Le marqueur `integration` est déclaré pour que `-m "not integration"` soit fiable.
 4. **`[tool.coverage.run]` et `report`** : `branch = true` mesure les branches, `source = ["orders"]` limite la mesure au paquet, `show_missing` affiche les lignes non couvertes. Sans `source`, la couverture peut inclure les tests eux-mêmes et gonfler le chiffre.
-5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --frozen --all-groups` recrée l'environnement exact du lock. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
-6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --frozen`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
+5. **Workflow CI** : `on: [push, pull_request]` déclenche à chaque poussée et PR ; `matrix.python` teste plusieurs versions ; `actions/checkout` récupère le dépôt ; `setup-uv` installe uv ; `uv python install` installe la version demandée ; `uv sync --locked --all-groups` recrée l'environnement exact du lock et échoue si le lock est désynchronisé. Ensuite chaque étape est indépendante et doit échouer si elle échoue : lint, format check, typage, tests avec couverture.
+6. **À observer** : la CI n'utilise jamais `uv run` avant `uv sync --locked`, ce qui garantit que l'environnement est construit à partir du lock et non mis à jour implicitement. `ruff format --check` ne modifie pas les fichiers : il échoue s'ils ne sont pas formatés, contrairement à `ruff format`. Ajoutez `--cov-report=xml` et un seuil pour voir comment un échec de couverture apparaît dans les logs, puis rendez le seuil volontairement absurde (100 %) pour vérifier qu'il échoue réellement.
 7. **À observer côté sécurité** : les actions sont ici référencées par tag (`@v4`, `@v5`), pratique courante mais mutable ; pour un workflow sensible, épinglez par SHA. Les permissions ne sont pas explicites dans cet exemple : ajoutez `permissions: contents: read` au niveau du workflow et vérifiez qu'aucun job n'a besoin de plus.
 
-`uv sync --frozen` installe exactement les versions du lockfile et échoue si le lockfile n'est pas à jour ; c'est ce que l'on veut en CI. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
+`uv sync --locked` installe exactement les versions du lockfile et échoue si celui-ci ne correspond plus à `pyproject.toml` ; `--frozen` utilise le lock tel quel sans vérifier sa fraîcheur. En local, `uv lock` met à jour le lockfile après un changement de dépendances, et `uv run` synchronise l'environnement avant d'exécuter la commande. Pour la **publication**, `uv build` produit wheel et sdist, `uv publish` envoie sur PyPI avec un token stocké dans les secrets CI ; ne publiez jamais depuis un poste avec des identifiants en clair.
 
 La **sécurité de la chaîne CI** compte : épinglez les actions par SHA pour les workflows sensibles, limitez les permissions (`permissions: contents: read`), n'exécutez pas de code de PR non fiable avec des secrets, et auditez les dépendances (`pip-audit`, `uv x pip-audit` ou l'outil équivalent). Le module 9 approfondit ces aspects.
 
@@ -266,7 +266,7 @@ Séparez les suites par **marqueurs** (`unit`, `integration`, `slow`) et exécut
 
 > **Erreur de débutant** : mocker toute la chaîne au point de ne tester que le mock, viser 100 % de couverture avec des assertions faibles, ou « corriger » un test instable en ajoutant `sleep` ou un retry automatique. Préférez des fakes en mémoire, testez les comportements et les cas limites, injectez l'horloge et le système de fichiers (`tmp_path`, `monkeypatch`), et cherchez la cause d'un test flaky (ordre, réseau, état partagé) avant de le relancer.
 
-> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
+> **En production / DevOps** : la CI doit rejouer exactement les commandes locales : `uv sync --locked`, `ruff check`, `ruff format --check`, `mypy`/`pyright`, `pytest`, puis build. Utilisez une matrice pour les versions Python supportées, une clé de cache qui inclut `uv.lock`, des artefacts pour les rapports, des permissions minimales (souvent `contents: read`) et un épinglage des actions par SHA. Aucun secret dans les jobs de PR ; un test qui dépend du réseau va dans une suite dédiée et marquée.
 
 > **À savoir expliquer** : ce que mesure réellement la couverture et ce qu'elle ne prouve pas, la différence entre fake, stub, spy et mock, pourquoi un test dépendant de l'ordre ou de l'horloge devient fragile, et pourquoi la CI doit utiliser le lockfile et un environnement neuf.
 
@@ -401,7 +401,7 @@ if __name__ == "__main__":
 1. Quelle différence entre test unitaire, d'intégration et de bout en bout ?
 2. Pourquoi un mock ne doit-il pas remplacer la logique métier testée ?
 3. Que mesure la couverture de code, et que ne mesure-t-elle pas ?
-4. Pourquoi `uv sync --frozen` est-il préférable en CI ?
+4. Pourquoi `uv sync --locked` est-il préférable en CI ?
 5. Comment rendre déterministes les tests dépendant du temps, du hasard ou de fichiers ?
 
 > **À retenir**

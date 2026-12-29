@@ -50,7 +50,7 @@ Vérifiez avec `size_of`/`align_of` et `cargo asm`/`-Z print-type-sizes` (nightl
 | Parseur zéro-copie | `nom`, `winnow`, `memchr`, `&str`/`&[u8]`, `Bytes` |
 | Désérialisation bornée | `serde` + lecteur borné, `#[serde(deny_unknown_fields)]` ; `StreamDeserializer` |
 | Secrets | `secrecy`, `zeroize`, newtype redacted, sources externes |
-| Aléa crypto | `getrandom`, `rand` avec `OsRng` (pas le générateur par défaut) |
+| Aléa crypto | `getrandom` ou `rand_core::OsRng` (pas le générateur par défaut) |
 | Crypto haut niveau | `rustls`, `ring`, `RustCrypto`, `sodiumoxide` (selon usage) |
 | Unsafe contrôlé | `NonNull`, `MaybeUninit`, `ManuallyDrop`, `ptr::addr_of!`, `bytemuck` |
 | Benchmark | `criterion`, `black_box`, `perf`, `flamegraph`, `heaptrack` |

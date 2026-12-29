@@ -687,7 +687,7 @@ oom_score_adj:0
 <li><strong>Étape 5</strong> : transformer les observations en <strong>chronologie</strong> et en <strong>dimensionnement</strong> justifié (working set anon 120 Mio, pic 180 Mio, 200 Mio de fichiers lus) ; c'est l'objectif pédagogique final : décider d'un <code>high</code>, d'un <code>max</code>, d'un <code>swap.max</code> et d'un <code>oom.group</code> avec des marges.</li>
 </ul>
 <p><strong>Étape 1</strong>. Créez un cgroup/scope avec <code>memory.max=200M</code>, <code>memory.swap.max=0</code>, <code>memory.oom.group=1</code>. Lancez un programme qui alloue des pages anonymes par blocs de 1 Mo toutes les 100 ms et les touche, jusqu'à atteindre 300 Mo, en affichant l'usage toutes les secondes (ou lisez <code>memory.current</code> en parallèle). Observez <code>memory.current</code>, <code>memory.events</code>, <code>memory.pressure</code>, <code>memory.stat</code>, <code>memory.peak</code> pendant l'expérience. Notez le moment où l'OOM survient et le processus tué.</p>
-<p><strong>Étape 2</strong>. Refaites avec <code>memory.high=150M</code> et <code>memory.max=200M</code> (ou pas de max) : observez le throttling, <code>memory.events high</code>, la latence des allocations (mesurez le temps par pas de 1 Mo). Combien de temps le programme met-il à dépasser 150 Mo ? Que se passe-t-il sans <code>max</code> ?</p>
+<p><strong>Étape 2</strong>. Refaites avec <code>memory.high=150M</code> et sans <code>memory.max</code> (ou avec un <code>max</code> nettement plus haut, par exemple <code>1G</code>) : observez le throttling, <code>memory.events high</code>, la latence des allocations (mesurez le temps par pas de 1 Mo). Combien de temps le programme met-il à dépasser 150 Mo ? Que se passe-t-il sans <code>max</code> ?</p>
 <p><strong>Étape 3</strong>. Ajoutez du page cache : lisez un fichier de 300 Mo dans le même cgroup (ou mappez-le) en même temps que l'allocation anonyme. Observez la composition <code>anon</code>/<code>file</code> et le reclaim. Puis testez avec <code>memory.min</code>/<code>low</code> sur un cgroup protégé et un cgroup « agresseur » sous pression : lequel est récupéré ?</p>
 <p><strong>Étape 4</strong>. Testez <code>memory.reclaim</code> : écrivez par exemple <code>50M</code> dans <code>memory.reclaim</code> après avoir rempli du page cache ; observez <code>file</code> diminuer et <code>memory.events</code>/<code>memory.pressure</code>. Que se passe-t-il si vous demandez plus que la mémoire récupérable ?</p>
 <p><strong>Étape 5</strong>. Rédigez une chronologie : événements, compteurs, processus tués, latence observée. Proposez un dimensionnement (<code>high</code>, <code>max</code>, <code>swap.max</code>, <code>oom.group</code>) pour un service dont le working set anon est de 120 Mo, le pic à 180 Mo, et qui lit 200 Mo de fichiers.</p>
@@ -696,8 +696,8 @@ oom_score_adj:0
 <thead>
 <tr>
 <th>Mesure</th>
-<th>Étape 1 (<code>high=150M</code>, <code>max=200M</code>)</th>
-<th>Étape 2 (<code>max</code> retiré ou plus haut)</th>
+<th>Étape 1 (<code>max=200M</code>, sans <code>high</code>)</th>
+<th>Étape 2 (<code>high=150M</code>, <code>max</code> retiré ou plus haut)</th>
 <th>Étape 3 (avec cache)</th>
 <th>Ce qu'il faut savoir expliquer</th>
 </tr>
@@ -719,7 +719,7 @@ oom_score_adj:0
 </tr>
 <tr>
 <td><code>memory.events</code> <code>high</code></td>
-<td>augmente avant l'OOM</td>
+<td>0 (pas de <code>high</code> configuré)</td>
 <td>augmente fortement, sans <code>oom</code></td>
 <td>peut rester bas si <code>max</code> seul</td>
 <td><code>high</code> = throttling, pas de mort</td>

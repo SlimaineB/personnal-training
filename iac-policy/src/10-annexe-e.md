@@ -235,16 +235,65 @@ test_s3_unencrypted_denied if {
 **B1.2 (4 pts)** Conditions possibles (une par contrôle, 1 pt chacune) :
 
 ```rego
+allowed_regions := {"eu-west-3", "eu-west-1"}
+
+valid_tag(tags, t) if {
+  is_string(tags[t])
+  trim_space(tags[t]) != ""
+}
+
+zone_allowed(az) if {
+  is_string(az)
+  some region in allowed_regions
+  startswith(az, region)
+}
+
 # Chiffrement EBS : refuser si le champ n'est pas vrai
-deny contains "EBS non chiffré" if { rc := input.resource_changes[_]; rc.type == "aws_ebs_volume"; some a in rc.change.actions; a in {"create","update"}; object.get(rc.change.after, "encrypted", false) != true }
+deny contains "EBS non chiffré" if {
+  rc := input.resource_changes[_]
+  rc.type == "aws_ebs_volume"
+  some a in rc.change.actions
+  a in {"create", "update"}
+  object.get(rc.change.after, "encrypted", false) != true
+}
+
 # Tags : refuser si env ou owner absent/vide sur une ressource aws_*
-deny contains "tags manquants" if { rc := input.resource_changes[_]; startswith(rc.type, "aws_"); some a in rc.change.actions; a in {"create","update"}; tags := object.get(rc.change.after, "tags", {}); some t in {"env","owner"}; not (is_string(tags[t]) && trim_space(tags[t]) != "") }
+deny contains "tags manquants" if {
+  rc := input.resource_changes[_]
+  startswith(rc.type, "aws_")
+  some a in rc.change.actions
+  a in {"create", "update"}
+  tags := object.get(rc.change.after, "tags", {})
+  some t in {"env", "owner"}
+  not valid_tag(tags, t)
+}
+
 # Région : zone EBS hors eu-west-3/eu-west-1
-deny contains "région interdite" if { rc := input.resource_changes[_]; rc.type == "aws_ebs_volume"; some a in rc.change.actions; a in {"create","update"}; az := rc.change.after.availability_zone; not az_autorisee(az) }
+deny contains "région interdite" if {
+  rc := input.resource_changes[_]
+  rc.type == "aws_ebs_volume"
+  some a in rc.change.actions
+  a in {"create", "update"}
+  az := rc.change.after.availability_zone
+  not zone_allowed(az)
+}
+
 # Exposition : bucket public
-deny contains "bucket public" if { rc := input.resource_changes[_]; rc.type == "aws_s3_bucket"; some a in rc.change.actions; a in {"create","update"}; object.get(rc.change.after, "acl", "") in {"public-read","public-read-write","authenticated-read"} }
+deny contains "bucket public" if {
+  rc := input.resource_changes[_]
+  rc.type == "aws_s3_bucket"
+  some a in rc.change.actions
+  a in {"create", "update"}
+  object.get(rc.change.after, "acl", "") in {"public-read", "public-read-write", "authenticated-read"}
+}
+
 # Remplacement : refuser tout remplacement d'une ressource critique sans approbation explicite
-deny contains "remplacement interdit" if { rc := input.resource_changes[_]; rc.type in {"aws_db_instance","aws_ebs_volume"}; count([x | x := rc.change.actions[_]; x == "delete"]) > 0; count([x | x := rc.change.actions[_]; x == "create"]) > 0 }
+deny contains "remplacement interdit" if {
+  rc := input.resource_changes[_]
+  rc.type in {"aws_db_instance", "aws_ebs_volume"}
+  count([x | x := rc.change.actions[_]; x == "delete"]) > 0
+  count([x | x := rc.change.actions[_]; x == "create"]) > 0
+}
 ```
 
 Les points peuvent aussi être formulés en CEL ; l'essentiel est que la condition échoue sur le plan et soit testée. 4 pts : chiffrement, tags, région/exposition, remplacement correctement ciblés.

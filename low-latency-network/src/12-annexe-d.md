@@ -61,7 +61,7 @@ def bdp_bytes(bandwidth_gbps: float, rtt_us: float) -> int:
 
 def wait_p99_us(service_us: float, rho: float) -> float:
     mu = 1_000_000 / service_us
-    return math.log(100 * rho) / (mu - rho * mu)
+    return math.log(100 * rho) / (mu - rho * mu) * 1_000_000
 
 
 print(percentile([10, 20, 30, 40], 95))

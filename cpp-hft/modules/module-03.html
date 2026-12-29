@@ -719,7 +719,6 @@ int main() {
 
 __attribute__((target(&quot;avx2&quot;)))
 static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
-#if defined(__AVX2__)
     __m256i acc = _mm256_setzero_si256();
     std::size_t i = 0;
     for (; i + 8 &lt;= n; i += 8) {
@@ -731,24 +730,33 @@ static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
     for (int j = 0; j &lt; 8; ++j) total += tmp[j];
     for (; i &lt; n; ++i) total += p[i];
     return total;
-#else
+}
+
+static std::int32_t somme_scalaire(const std::int32_t* p, std::size_t n) {
     std::int32_t total = 0;
     for (std::size_t i = 0; i &lt; n; ++i) total += p[i];
     return total;
-#endif
+}
+
+static std::int32_t somme(const std::int32_t* p, std::size_t n) {
+    if (__builtin_cpu_supports(&quot;avx2&quot;)) {
+        return somme_avx2(p, n);
+    }
+    return somme_scalaire(p, n);
 }
 
 int main() {
+    __builtin_cpu_init();
     std::int32_t data[16];
     for (int i = 0; i &lt; 16; ++i) data[i] = i;
-    std::cout &lt;&lt; somme_avx2(data, 16) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; somme(data, 16) &lt;&lt; &quot;\n&quot;;
     return 0;
 }
 </code></pre>
-<p><strong>Lecture guidée du bloc AVX2.</strong> <code>#include &lt;immintrin.h&gt;</code> apporte les intrinsics x86 (et les types <code>__m256i</code>). <code>__attribute__((target("avx2")))</code> autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans <code>-mavx2</code> ; c'est la contrepartie de ne pas supprimer le <code>#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction</code>target("avx2")<code>doit être appelée seulement après vérification</code>__builtin_cpu_supports("avx2")<code>, sinon</code>SIGILL<code>sur un CPU plus ancien.</code>_mm256_setzero_si256()<code>crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (</code>i += 8<code>), charge 8 entiers non alignés avec</code>_mm256_loadu_si256<code>(le</code>u<code>signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans</code>acc<code>avec</code>_mm256_add_epi32<code>.</code>alignas(32) std::int32_t tmp[8];<code>garantit l'alignement nécessaire au store</code>_mm256_store_si256<code>; sans</code>alignas(32)<code>, le store aligné serait un comportement indéfini. La boucle finale</code>for (; i &lt; n; ++i)<code>traite les éléments restants (queue), indispensable si</code>n<code>n'est pas multiple de 8. Pour</code>data[i] = i<code>sur 16 éléments, la somme vaut</code>0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :</p>
+<p><strong>Lecture guidée du bloc AVX2.</strong> <code>#include &lt;immintrin.h&gt;</code> apporte les intrinsics x86 (et les types <code>__m256i</code>). <code>__attribute__((target("avx2")))</code> autorise le compilateur à générer des instructions AVX2 dans <code>somme_avx2</code> même si l'unité est compilée sans <code>-mavx2</code> ; il ne faut donc pas entourer le corps d'un <code>#if defined(__AVX2__)</code>, car cette macro n'est pas définie sans option globale et le code AVX2 serait silencieusement retiré. À la place, <code>somme()</code> teste <code>__builtin_cpu_supports("avx2")</code> à l'exécution et appelle <code>somme_avx2</code> ou le repli <code>somme_scalaire</code> : appeler directement une fonction <code>target("avx2")</code> sur un CPU plus ancien provoquerait <code>SIGILL</code>. <code>__builtin_cpu_init()</code> initialise la détection CPU avant l'appel (utile surtout dans les constructeurs/ifunc, sans danger dans <code>main</code>). <code>_mm256_setzero_si256()</code> crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (<code>i += 8</code>), charge 8 entiers non alignés avec <code>_mm256_loadu_si256</code> (le <code>u</code> signifie <em>unaligned</em> : pas d'exigence d'alignement 32 octets), additionne dans <code>acc</code> avec <code>_mm256_add_epi32</code>. <code>alignas(32) std::int32_t tmp[8];</code> garantit l'alignement nécessaire au store <code>_mm256_store_si256</code> ; sans <code>alignas(32)</code>, le store aligné serait un comportement indéfini. La boucle finale <code>for (; i &lt; n; ++i)</code> traite les éléments restants (queue), indispensable si <code>n</code> n'est pas multiple de 8. Pour <code>data[i] = i</code> sur 16 éléments, la somme vaut <code>0+1+...+15 = 120</code>, que la version AVX2 ou le repli affiche :</p>
 <pre><code class="language-text">120
 </code></pre>
-<p>La fonction utilise <code>target("avx2")</code> et un fallback si la macro n'est pas définie ; en pratique, compilez avec <code>-mavx2</code> pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (<code>loadu</code> accepte les accès non alignés, <code>load_si256</code> exige 32 octets).</p>
+<p>La fonction utilise <code>target("avx2")</code> et un dispatch runtime <code>__builtin_cpu_supports</code> avec fallback scalaire ; vous pouvez aussi compiler une unité dédiée avec <code>-mavx2</code> si vous acceptez un binaire réservé aux CPU AVX2. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (<code>loadu</code> accepte les accès non alignés, <code>load_si256</code> exige 32 octets).</p>
 <h2 id="35-boucles-cache-et-desassemblage">3.5 Boucles, cache et désassemblage</h2>
 <p>Avant de vectoriser, réduisez les accès mémoire : parcourez les données séquentiellement, bloquez les boucles (tiling) pour rester dans le cache, évitez les dépendances de données et les écritures dans des tableaux lointains. Le <strong>prefetch</strong> logiciel (<code>__builtin_prefetch</code>) peut masquer une latence quand l'adresse future est connue d'avance, mais il peut aussi polluer le cache ou coûter des instructions inutiles. Mesurez.</p>
 <p><code>perf stat -e cycles,instructions,branches,branch-misses,cache-references,cache-misses</code> et <code>perf record -g</code> donnent une vue matérielle. Pour un microbenchmark, fixez le CPU (<code>taskset -c</code>), chauffez le cache et répétez. Un <code>perf stat</code> sur un programme de 1 ms est dominé par le démarrage ; mesurez une boucle de plusieurs centaines de milliers d'itérations et vérifiez la fréquence réelle.</p>

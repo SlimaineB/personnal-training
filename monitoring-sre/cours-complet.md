@@ -409,11 +409,11 @@ groups:
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+      sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job="api"} > 0.02
+    expr: job:http_error_ratio:rate5m{service="api"} > 0.02
     for: 2m
     labels:
       severity: page
@@ -426,8 +426,8 @@ groups:
 
 **Lecture pas à pas de la règle** :
 
-- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `job` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{job="..."}`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
-- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{job="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
+- `groups` contient un groupe nommé `api-slo`, évalué à intervalle fixe. La **recording rule** `job:http_error_ratio:rate5m` calcule un ratio par `service` : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le `group` produit une série nommée `job:http_error_ratio:rate5m{service="..."}`. Le nom de la règle conserve le préfixe `job:` par convention, mais le label effectivement exporté est `service`. La convention de nommage `niveau:nom:fenêtre` n'est pas obligatoire mais facilite la lecture.
+- L'**alerting rule** réutilise cette série : `job:http_error_ratio:rate5m{service="api"} > 0.02` compare chaque valeur au seuil de 2 %. Sans `for`, elle entrerait en `firing` au premier échantillon au-dessus du seuil ; `for: 2m` exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.
 - `labels` porte des informations de routage (`severity: page`, `team: payments`) ; `annotations` porte du texte pour l'humain. `{{ $value | humanizePercentage }}` est un template d'annotation évalué au moment de la notification : il produit par exemple `3.2 %`.
 - **Pièges** : le seuil 2 % est très au-dessus du SLO 99,9 % (qui autorise 0,1 %) ; une règle page sur 2 % peut laisser consumer tout le budget avant de réveiller quelqu'un. Vérifiez aussi `has()`/les labels disponibles dans `$labels` : un label absent produit une annotation vide. Une recording rule et une alerte du même groupe partagent le même cycle d'évaluation, mais l'alerte peut voir la valeur enregistrée du cycle courant ou précédent selon l'ordre et la version ; en cas de doute, calculez l'expression directement dans l'alerte ou séparez les groupes.
 
@@ -1513,11 +1513,14 @@ Le volume de sondes se chiffre : une sonde toutes les 60 secondes depuis 3 régi
 # Taux de succès par parcours sur 5 minutes (moyenne des sondes)
 avg by (journey) (avg_over_time(probe_success{job="blackbox-http"}[5m]))
 
-# Expiration de certificat la plus proche, en secondes
+# Délai avant expiration du certificat le plus proche, en secondes
+min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time())
+
+# Alerte booléenne si ce délai est inférieur à 14 jours
 min by (journey) (probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time()) < 14 * 86400
 ```
 
-**Lecture pas à pas des requêtes** : la première agrège d'abord par parcours (`avg by (journey)`) puis calcule une moyenne temporelle sur 5 minutes ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La seconde soustrait l'heure courante à la date d'expiration du certificat le plus proche et compare à 14 jours ; le résultat est un booléen filtrant, pas une durée lisible. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
+**Lecture pas à pas des requêtes** : la première calcule d'abord la moyenne temporelle sur 5 minutes avec `avg_over_time(probe_success[5m])`, puis agrège ces moyennes par parcours avec `avg by (journey)` ; `avg_over_time(probe_success[5m])` donne la proportion de checks réussis, pas le nombre de checks. La deuxième soustrait l'heure courante à la date d'expiration du certificat le plus proche et renvoie une durée en secondes ; la troisième ajoute la comparaison `< 14 * 86400`, qui produit un booléen filtrant. Pour diagnostiquer, décomposez plutôt par `phase` avec `probe_http_duration_seconds` et vérifiez `probe_success` et `up` de l'exporter, sinon une panne de la sonde ressemble à une panne du service.
 
 Deux angles morts fréquents : si le `blackbox_exporter` lui-même tombe, `probe_success` disparaît au lieu de valoir 0, ce qui peut rendre une alerte silencieuse ; alertez aussi sur `up{job="blackbox-http"} == 0` et sur `absent(probe_success)`. Ensuite, une sonde peut être conforme techniquement et inutile fonctionnellement : un 200 sur une page de maintenance, un CAPTCHA, un contenu vide, un certificat expiré mais toléré par le client, ou une sonde IPv4 qui masque une panne IPv6. Vérifiez le corps ou un en-tête attendu, testez les deux protocoles si votre trafic l'exige, et prévoyez une sonde de contrôle pour distinguer une panne de votre infrastructure d'émission d'une panne du service. Les sondes qui écrivent des données doivent utiliser des comptes de test identifiables et nettoyer derrière elles ; sinon elles faussent les métriques métier et déclenchent des alertes de fraude.
 
@@ -2710,8 +2713,11 @@ topk(10, count by (user_id) (http_requests_total))
 http_requests_total @ 1700000000
 http_requests_total offset 1h
 
-# Comparaison avec seuil, en conservant les valeurs
-http_request_duration_seconds_bucket > 0.5
+# Comparaison avec seuil sur un débit (compteur via rate)
+rate(http_requests_total[5m]) > 0.5
+
+# Comparaison d'une durée issue d'un histogramme
+histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
 ```
 
 Règles de fenêtre : avec un scrape de 15 s, utilisez au moins `[1m]` pour un `rate`, souvent `[5m]` pour des alertes stables. Pour un SLO de 30 jours, une fenêtre brute `[30d]` coûte cher : préférez des recording rules agrégées.
@@ -3215,11 +3221,11 @@ groups:
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+      sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job="api"} > 0.02
+    expr: job:http_error_ratio:rate5m{service="api"} > 0.02
     for: 2m
     labels:
       severity: page
@@ -3230,9 +3236,9 @@ groups:
       runbook_url: "https://runbooks.example/api/high-error-rate"
 ```
 
-5. Erreur : `avg` moyenne des ratios par série sans pondération par le trafic :
-    - Une instance à faible trafic pèse autant qu'une instance à fort trafic.
-    - Calculer d'abord `sum(rate(errors)) / sum(rate(total))`, éventuellement `by (service)`, puis agréger si nécessaire.
+5. Erreur : sans agrégation ni `ignoring(code)`, le numérateur et le dénominateur matchent les mêmes séries (même `service`, `method` et `code`), donc le ratio vaut `1` pour chaque série 5xx et la moyenne vaut `1` : l'expression ne mesure pas du tout le taux d'erreur.
+    - Corriger en agrégeant séparément numérateur et dénominateur : `sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))`, éventuellement `by (service)`, puis agréger si nécessaire.
+    - Attention aussi à la moyenne non pondérée : une instance à faible trafic ne doit pas peser autant qu'une instance à fort trafic.
 
 
 ### Exercice 3

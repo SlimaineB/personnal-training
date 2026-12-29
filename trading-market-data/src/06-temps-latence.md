@@ -240,7 +240,7 @@ print(
 
 ### Extension du TP — horodatage matériel et correction de queue
 
-Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel `hw` (même domaine que `arrival`) et un timestamp de venue `venue_ts` dans un domaine distinct avec un offset connu. Calculez `rx_to_hw = hw - arrival` comme latence locale d'ingestion, et `venue_to_hw = hw - venue_ts - offset` uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés `scheduled` pour corriger le coordinated omission : la latence corrigée est `sent - scheduled`, pas `sent - arrival` quand `arrival` a été retardé par la file.
+Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel `hw` (même domaine que `arrival`) et un timestamp de venue `venue_ts` dans un domaine distinct avec un offset connu. Calculez `rx_to_hw = arrival - hw` comme latence locale d'ingestion (du timestamp matériel à la réception logicielle), et `venue_to_hw = hw - venue_ts - offset` uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés `scheduled` pour corriger le coordinated omission : la latence corrigée est `sent - scheduled`, pas `sent - arrival` quand `arrival` a été retardé par la file.
 
 ```python
 from __future__ import annotations

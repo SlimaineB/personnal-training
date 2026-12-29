@@ -905,11 +905,11 @@ topk(3, histogram_quantile(0.95,
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
+      sum by (service) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job=&quot;api&quot;} &gt; 0.02
+    expr: job:http_error_ratio:rate5m{service=&quot;api&quot;} &gt; 0.02
     for: 2m
     labels:
       severity: page
@@ -920,9 +920,9 @@ topk(3, histogram_quantile(0.95,
       runbook_url: &quot;https://runbooks.example/api/high-error-rate&quot;
 </code></pre>
 <ol start="5">
-<li>Erreur : <code>avg</code> moyenne des ratios par série sans pondération par le trafic :<ul>
-<li>Une instance à faible trafic pèse autant qu'une instance à fort trafic.</li>
-<li>Calculer d'abord <code>sum(rate(errors)) / sum(rate(total))</code>, éventuellement <code>by (service)</code>, puis agréger si nécessaire.</li>
+<li>Erreur : sans agrégation ni <code>ignoring(code)</code>, le numérateur et le dénominateur matchent les mêmes séries (même <code>service</code>, <code>method</code> et <code>code</code>), donc le ratio vaut <code>1</code> pour chaque série 5xx et la moyenne vaut <code>1</code> : l'expression ne mesure pas du tout le taux d'erreur.<ul>
+<li>Corriger en agrégeant séparément numérateur et dénominateur : <code>sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))</code>, éventuellement <code>by (service)</code>, puis agréger si nécessaire.</li>
+<li>Attention aussi à la moyenne non pondérée : une instance à faible trafic ne doit pas peser autant qu'une instance à fort trafic.</li>
 </ul>
 </li>
 </ol>

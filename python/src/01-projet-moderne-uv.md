@@ -50,25 +50,25 @@ Le **projet** Python moderne est décrit par `pyproject.toml` : nom, version, ve
 Créer un projet applicatif :
 
 ```bash
-uv init --app --python 3.12 order-pipeline
+uv init --package --python 3.12 order-pipeline
 cd order-pipeline
 uv add pydantic pandas pyarrow
 uv add --dev pytest ruff pyright
-uv run python -m order_pipeline
+uv run order-pipeline
 uv run pytest
 uv lock --check
 uv build
 ```
 
-`uv init --app` crée un projet avec `pyproject.toml`, `README.md`, un module ou un layout `src/`, un `.python-version` et, selon la configuration, un dépôt Git. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
+`uv init --package` crée un projet empaquetable avec `pyproject.toml`, `README.md`, un layout `src/order_pipeline/`, un `.python-version`, `[project.scripts]` et un `[build-system]` (hatchling) ; `uv init --app` crée seulement une application non empaquetée (`main.py` à la racine, sans `[build-system]`), insuffisante pour `uv build` ou pour une commande `[project.scripts]`. `uv add` résout et ajoute les dépendances, met à jour `pyproject.toml` et `uv.lock`, puis synchronise l'environnement. `uv add --dev` place les outils de développement dans le groupe `dev` (par défaut avec les versions récentes) ; `uv remove` retire une dépendance et met à jour le lock. `uv sync` recrée l'environnement à partir du lock ; `uv run` exécute une commande dans l'environnement du projet en synchronisant si nécessaire. `uv build` produit une wheel et une archive source dans `dist/`.
 
 **Lecture pas à pas des commandes.** Chaque ligne modifie un état précis ; après chacune, sachez quoi vérifier :
 
-1. `uv init --app --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
+1. `uv init --package --python 3.12 order-pipeline` : crée le dossier et les fichiers de base. Attendu : `pyproject.toml`, `README.md`, `src/order_pipeline/__init__.py`, `.python-version`, `[project.scripts]` et `[build-system]`. Piège : le nom du projet avec tirets devient `order_pipeline` (underscores) pour le module Python.
 2. `cd order-pipeline` : toutes les commandes suivantes doivent partir de la racine du projet ; sinon `uv` peut créer un autre `.venv` ou ne pas trouver `pyproject.toml`.
 3. `uv add pydantic pandas pyarrow` : ajoute les trois dépendances dans `[project].dependencies`, met à jour `uv.lock` et installe dans `.venv`. Attendu : les trois paquets apparaissent dans `uv tree` et `uv.lock` est modifié.
 4. `uv add --dev pytest ruff pyright` : même mécanique, mais dans `[dependency-groups].dev`. Le piège est de confondre `--dev` (outils de développement) avec les extras (`[project.optional-dependencies]`) destinés aux utilisateurs.
-5. `uv run python -m order_pipeline` : synchronise si nécessaire, puis exécute le module avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError`, vérifiez le layout `src/` et `uv sync`.
+5. `uv run order-pipeline` : synchronise si nécessaire, puis exécute le point d'entrée `[project.scripts]` avec l'interpréteur du `.venv`. Si vous voyez un `ModuleNotFoundError` ou `command not found`, vérifiez le layout `src/`, le nom déclaré et `uv sync`.
 6. `uv run pytest` : lance les tests dans le même environnement. Pour ne rien modifier au lock, ajoutez `--frozen` ; pour détecter un lock désynchronisé, utilisez `--locked`.
 7. `uv lock --check` : ne résout rien, vérifie seulement que `uv.lock` correspond à `pyproject.toml`. Code de sortie non nul = vous avez modifié une contrainte sans relancer `uv lock` ; corrigez avec `uv lock`.
 8. `uv build` : construit `dist/*.whl` et `dist/*.tar.gz`. Attendu : des fichiers non vides dans `dist/`. Piège : un build vert ne prouve pas que le paquet installé fonctionne ; testez la wheel dans un `.venv` neuf.
@@ -123,7 +123,7 @@ Quelques commandes utiles à connaître :
 |---|---|
 | `uv python install 3.12` | Installe un interpréteur Python géré par uv |
 | `uv venv` | Crée un environnement virtuel dans `.venv` |
-| `uv sync --frozen` | Synchronise sans modifier le lock (mode CI) |
+| `uv sync --frozen` | Synchronise avec le lock tel quel, sans vérifier sa fraîcheur |
 | `uv lock --check` | Vérifie que le lock correspond au `pyproject.toml` |
 | `uv run --frozen pytest` | Exécute une commande sans mettre à jour le lock |
 | `uv add --group docs mkdocs` | Ajoute une dépendance dans un groupe nommé |
@@ -172,7 +172,7 @@ Attention aux pièges classiques : installer un paquet avec `pip` dans le `.venv
 Pour la CI, une séquence robuste :
 
 ```bash
-uv sync --frozen
+uv sync --locked
 uv run ruff check .
 uv run ruff format --check .
 uv run pyright
@@ -180,7 +180,7 @@ uv run pytest
 uv build
 ```
 
-En Docker, copiez d'abord `pyproject.toml` et `uv.lock`, installez uv, exécutez `uv sync --frozen --no-install-project`, copiez le code, puis `uv sync --frozen`. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (`--no-group dev`, `--no-editable`, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.
+En Docker, copiez d'abord `pyproject.toml` et `uv.lock`, installez uv, exécutez `uv sync --locked --no-install-project`, copiez le code, puis `uv sync --locked`. Cette séparation exploite le cache de couches et garantit que les dépendances ne changent pas entre deux builds. Adaptez les options (`--no-group dev`, `--no-editable`, utilisateur non root, image distroless ou slim) à votre base et vérifiez que l'image ne contient ni secrets ni outils de développement inutiles.
 
 ### 1.2.1 Pourquoi les wheels et les hashes rendent le build reproductible
 
@@ -243,7 +243,7 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 
 > **Erreur de débutant** : lancer `pip install` directement dans le `.venv` au lieu de déclarer la dépendance avec `uv add`, supprimer `uv.lock` dès qu'une résolution échoue, ou committer `.venv/`. Le lockfile est un résultat à relire, pas un fichier à éditer à la main ; un conflit se règle en comprenant les contraintes et en relançant `uv lock`.
 
-> **En production / DevOps** : la CI installe avec `uv sync --frozen` (ou `--locked`), vérifie `uv lock --check`, met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
+> **En production / DevOps** : la CI installe avec `uv sync --locked` (ou `--frozen` si `uv lock --check` a déjà validé le lock), met en cache le répertoire uv avec une clé qui inclut `uv.lock`, puis construit la wheel une seule fois avant de la promouvoir. Les commandes locales et la CI doivent être identiques ; ne mettez aucun secret dans `pyproject.toml`, les tests ou les caches.
 
 > **À savoir expliquer** : ce que décrivent respectivement `pyproject.toml`, `uv.lock` et `.venv`, pourquoi `uv lock --check` échoue après une modification de contrainte, et pourquoi il faut tester la wheel dans un environnement neuf plutôt que de se contenter d'un build vert.
 
@@ -254,14 +254,14 @@ Les métadonnées de version et de compatibilité comptent autant que le code. `
 **Étape 1 — commandes** :
 
 ```bash
-uv init --app --python 3.12 task-cli
+uv init --package --python 3.12 task-cli
 cd task-cli
 uv add --dev ruff pyright pytest
 uv lock --check
 uv run python -c "import sys; print(sys.version)"
 ```
 
-**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/__init__.py` et `src/task_cli/cli.py`.
+**Étape 2 — configuration** : ajoutez dans `pyproject.toml` un script `task-cli = "task_cli.cli:main"`, activez ruff et pyright, puis créez `src/task_cli/cli.py` (le dossier et `__init__.py` sont déjà créés par `uv init --package`).
 
 **Étape 3 — script minimal** : le code suivant crée une tâche immuable, la sérialise en JSON et illustre le parsing d'arguments. Dans un vrai projet, `main()` lit `sys.argv` ; ici, une démo par défaut s'exécute si aucun argument n'est fourni.
 
@@ -333,7 +333,7 @@ uv run task-cli "verifier le lock" --priority 2
 ## 1.5 Quiz
 
 1. Quelle différence entre `pyproject.toml` et `uv.lock` ?
-2. Pourquoi `uv sync --frozen` est-il préférable en CI ?
+2. Pourquoi `uv sync --locked` est-il préférable en CI ?
 3. À quoi servent les groupes de dépendances par rapport aux extras ?
 4. Pourquoi éviter `pip install` dans un projet géré par uv ?
 5. Que doit contenir une fonction `main()` de CLI et que ne doit-elle pas contenir ?

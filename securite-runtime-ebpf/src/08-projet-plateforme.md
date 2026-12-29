@@ -107,7 +107,6 @@ spec:
             tenant: fonds-a
     - toEntities:
         - kube-apiserver
-        - cluster
 ```
 
 - `pod-security.kubernetes.io/enforce: restricted` bloque les pods privilégiés ; ce n'est pas suffisant seul, mais c'est une barrière d'admission peu coûteuse.

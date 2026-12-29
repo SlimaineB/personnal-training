@@ -2575,9 +2575,11 @@ grep -n 'change_id' infra/terraform.tfvars
 grep 'change=' infra/generated-release.txt
 # Pour appliquer CHG-9999 : refaites plan.sh, faites réapprouver le nouveau hash, puis apply.sh.
 </code></pre>
-<p><strong>Lecture pas à pas</strong> : le premier cas échoue avant tout appel à <code>apply</code> ; le second aussi. Le troisième montre que <code>terraform.tfvars</code> contient désormais <code>CHG-9999</code> alors que le plan approuvé et le fichier de release contiennent <code>CHG-1042</code> : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites <code>plan.sh</code>, faites réapprouver le nouveau hash, puis appliquez. Remettez ensuite <code>CHG-1042</code> ou gardez <code>CHG-9999</code> de façon cohérente pour la suite du TP. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en <code>0600</code>.</p>
+<p><strong>Lecture pas à pas</strong> : le premier cas échoue avant tout appel à <code>apply</code> ; le second aussi. Le troisième montre que <code>terraform.tfvars</code> contient désormais <code>CHG-9999</code> alors que le plan approuvé et le fichier de release contiennent <code>CHG-1042</code> : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites <code>plan.sh</code>, faites réapprouver le nouveau hash, puis appliquez. Remettez <code>CHG-1042</code> dans <code>infra/terraform.tfvars</code> avant l'étape 4 ; si vous gardez <code>CHG-9999</code>, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en <code>0600</code>.</p>
 <h3 id="etape-4-drift-et-audit">Étape 4 — Drift et audit</h3>
-<pre><code class="language-bash">./scripts/drift.sh; echo &quot;code=$?&quot;
+<pre><code class="language-bash"># Restaure le ticket nominal après le cas négatif 3
+sed -i 's/CHG-9999/CHG-1042/' infra/terraform.tfvars
+./scripts/drift.sh; echo &quot;code=$?&quot;
 
 cat &gt; scripts/audit.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash
@@ -5811,16 +5813,65 @@ allowed_registries := {&quot;registry.hf.internal/&quot;, &quot;ghcr.io/acme-hed
 </ul>
 <p>4 points : au moins trois risques correctement classés et expliqués, dont RDS/S3/EBS ; 2 points si classement partiel ou sans conséquence.</p>
 <p><strong>B1.2 (4 pts)</strong> Conditions possibles (une par contrôle, 1 pt chacune) :</p>
-<pre><code class="language-rego"># Chiffrement EBS : refuser si le champ n'est pas vrai
-deny contains &quot;EBS non chiffré&quot; if { rc := input.resource_changes[_]; rc.type == &quot;aws_ebs_volume&quot;; some a in rc.change.actions; a in {&quot;create&quot;,&quot;update&quot;}; object.get(rc.change.after, &quot;encrypted&quot;, false) != true }
+<pre><code class="language-rego">allowed_regions := {&quot;eu-west-3&quot;, &quot;eu-west-1&quot;}
+
+valid_tag(tags, t) if {
+  is_string(tags[t])
+  trim_space(tags[t]) != &quot;&quot;
+}
+
+zone_allowed(az) if {
+  is_string(az)
+  some region in allowed_regions
+  startswith(az, region)
+}
+
+# Chiffrement EBS : refuser si le champ n'est pas vrai
+deny contains &quot;EBS non chiffré&quot; if {
+  rc := input.resource_changes[_]
+  rc.type == &quot;aws_ebs_volume&quot;
+  some a in rc.change.actions
+  a in {&quot;create&quot;, &quot;update&quot;}
+  object.get(rc.change.after, &quot;encrypted&quot;, false) != true
+}
+
 # Tags : refuser si env ou owner absent/vide sur une ressource aws_*
-deny contains &quot;tags manquants&quot; if { rc := input.resource_changes[_]; startswith(rc.type, &quot;aws_&quot;); some a in rc.change.actions; a in {&quot;create&quot;,&quot;update&quot;}; tags := object.get(rc.change.after, &quot;tags&quot;, {}); some t in {&quot;env&quot;,&quot;owner&quot;}; not (is_string(tags[t]) &amp;&amp; trim_space(tags[t]) != &quot;&quot;) }
+deny contains &quot;tags manquants&quot; if {
+  rc := input.resource_changes[_]
+  startswith(rc.type, &quot;aws_&quot;)
+  some a in rc.change.actions
+  a in {&quot;create&quot;, &quot;update&quot;}
+  tags := object.get(rc.change.after, &quot;tags&quot;, {})
+  some t in {&quot;env&quot;, &quot;owner&quot;}
+  not valid_tag(tags, t)
+}
+
 # Région : zone EBS hors eu-west-3/eu-west-1
-deny contains &quot;région interdite&quot; if { rc := input.resource_changes[_]; rc.type == &quot;aws_ebs_volume&quot;; some a in rc.change.actions; a in {&quot;create&quot;,&quot;update&quot;}; az := rc.change.after.availability_zone; not az_autorisee(az) }
+deny contains &quot;région interdite&quot; if {
+  rc := input.resource_changes[_]
+  rc.type == &quot;aws_ebs_volume&quot;
+  some a in rc.change.actions
+  a in {&quot;create&quot;, &quot;update&quot;}
+  az := rc.change.after.availability_zone
+  not zone_allowed(az)
+}
+
 # Exposition : bucket public
-deny contains &quot;bucket public&quot; if { rc := input.resource_changes[_]; rc.type == &quot;aws_s3_bucket&quot;; some a in rc.change.actions; a in {&quot;create&quot;,&quot;update&quot;}; object.get(rc.change.after, &quot;acl&quot;, &quot;&quot;) in {&quot;public-read&quot;,&quot;public-read-write&quot;,&quot;authenticated-read&quot;} }
+deny contains &quot;bucket public&quot; if {
+  rc := input.resource_changes[_]
+  rc.type == &quot;aws_s3_bucket&quot;
+  some a in rc.change.actions
+  a in {&quot;create&quot;, &quot;update&quot;}
+  object.get(rc.change.after, &quot;acl&quot;, &quot;&quot;) in {&quot;public-read&quot;, &quot;public-read-write&quot;, &quot;authenticated-read&quot;}
+}
+
 # Remplacement : refuser tout remplacement d'une ressource critique sans approbation explicite
-deny contains &quot;remplacement interdit&quot; if { rc := input.resource_changes[_]; rc.type in {&quot;aws_db_instance&quot;,&quot;aws_ebs_volume&quot;}; count([x | x := rc.change.actions[_]; x == &quot;delete&quot;]) &gt; 0; count([x | x := rc.change.actions[_]; x == &quot;create&quot;]) &gt; 0 }
+deny contains &quot;remplacement interdit&quot; if {
+  rc := input.resource_changes[_]
+  rc.type in {&quot;aws_db_instance&quot;, &quot;aws_ebs_volume&quot;}
+  count([x | x := rc.change.actions[_]; x == &quot;delete&quot;]) &gt; 0
+  count([x | x := rc.change.actions[_]; x == &quot;create&quot;]) &gt; 0
+}
 </code></pre>
 <p>Les points peuvent aussi être formulés en CEL ; l'essentiel est que la condition échoue sur le plan et soit testée. 4 pts : chiffrement, tags, région/exposition, remplacement correctement ciblés.</p>
 <p><strong>B1.3 (4 pts)</strong> Causes probables : (1) une entrée du module ou une variable a changé (région, chiffrement, tags, <code>replicas</code>, <code>env</code>) ou une valeur par défaut a été modifiée ; (2) les entrées de <code>random_password</code> (longueur, caractères spéciaux, <code>keepers</code>) ou un mécanisme de rotation/taint ont changé, ce qui recrée le mot de passe et le fichier sensible qui en dépend ; (3) mise à jour de provider/module ou changement de code non visible dans le résumé, ou dérive/état incohérent. Détection : <code>git diff</code> et historique ; comparer les variables/inputs du module ; lire le plan détaillé (<code>tofu show</code>/JSON) pour les <code>replace_paths</code> et causes ; vérifier <code>keepers</code>/lifecycle ; exécuter <code>tofu plan</code> avec les mêmes variables/lock ; ajouter <code>lifecycle { prevent_destroy = true }</code> sur les ressources critiques et des politiques qui refusent les remplacements non approuvés. 2 pts causes, 2 pts détection/prévention.</p>

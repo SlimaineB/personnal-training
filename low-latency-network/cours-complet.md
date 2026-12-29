@@ -946,7 +946,7 @@ La capacité se raisonne en **pps** et en **Gbit/s**, et les deux ne sont pas in
 | 25 Gbit/s | 37,20 | 11,33 | 2,06 | 7,01 |
 | 100 Gbit/s | 148,81 | 45,32 | 8,23 | 28,05 |
 
-Un profil « 14 Mpps » avec des paquets de 1 500 octets correspond à 17 Gbit/s, pas à 10 Gbit/s : documentez toujours la taille moyenne, la distribution et le sens du trafic. À l'inverse, 100 Gbit/s de petits paquets demande ~149 Mpps, ce qui exige une capacité CPU et PCIe très supérieure au chiffre « 100 G » marketing.
+Un profil « 14 Mpps » avec des paquets de 1 500 octets correspond à environ `14 × 10^6 × (1 500 + 20) × 8 ≈ 170 Gbit/s`, pas à 10 Gbit/s : documentez toujours la taille moyenne, la distribution et le sens du trafic. À l'inverse, 100 Gbit/s de petits paquets demande ~149 Mpps, ce qui exige une capacité CPU et PCIe très supérieure au chiffre « 100 G » marketing.
 
 Autre limite souvent oubliée : **un flux TCP ou UDP atterrit sur une seule file RSS**, donc sur un seul lcore. Même si 8 cœurs offrent 8 × 17,78 = 142 Mpps théoriques, un flux unique ne peut pas dépasser la capacité d'un cœur (~11–17 Mpps selon le profil). Pour aller au-delà, il faut plusieurs flux, un hash plus fin (si disponible), ou un découpage applicatif. Le script du TP donne une utilisation « flotte » de 9,8 % pour DPDK (8 cœurs), mais le cœur réellement utilisé par le flux est à 14 / 17,78 ≈ 79 % : avec une marge de 30 %, il faut 2 cœurs et une file dédiée, pas un seul. Ce genre d'écart entre moyenne globale et saturation d'un cœur est la cause classique d'une sous-estimation de capacité.
 
@@ -1025,7 +1025,7 @@ for name, cycles_per_packet in profiles.items():
 | Étape / calcul | Ce qu'elle fait | Sortie attendue / indicateur | Piège |
 |---|---|---|---|
 | Taille réelle du paquet | Additionne en-têtes L1/L2/L3/L4, charge utile et éventuel overhead d'encapsulation | Base du calcul en octets, pas en « taille de message » | Oublier l'overhead Ethernet/VLAN/VXLAN ou compter deux fois le FCS |
-| `pps_par_coeur` | Divise le débit cible par le nombre de cœurs disponibles | Profil kernel : `2.67M` pps/cœur | Capacité mesurée sur un CPU différent ou avec un batch irréaliste |
+| `pps_par_coeur` | Divise la fréquence par le nombre de cycles par paquet (capacité maximale d'un cœur) | Profil kernel : `2.67M` pps/cœur | Capacité mesurée sur un CPU différent ou avec un batch irréaliste |
 | `coeurs_necessaires` | Arrondit au supérieur le débit total divisé par la capacité par cœur | Kernel : `6`, AF_XDP : `2`, DPDK : `1` | Ne pas compter les cœurs de management, IRQ et supervision |
 | `utilisation` | Compare le débit demandé à la capacité installée | Kernel : `65.6 %`, AF_XDP : `19.1 %`, DPDK : `9.8 %` | 100 % d'utilisation n'est jamais une capacité sûre : pas de marge pour un pic |
 | Lecture du résultat | Identifie le profil qui respecte le budget avec marge | Les trois profils sont théoriquement possibles ici ; le coût et la complexité départagent | Un modèle linéaire ignore les drops, le PCIe, la mémoire et la variance |
@@ -1549,7 +1549,7 @@ etage_dominant=traitement
 capture_mb_par_s=48.0 capture_60s_go=2.88
 ```
 
-Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale **par paquet**, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.
+Ici le p99 de bout en bout (54 µs) est égal à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale **par paquet**, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.
 
 ### Lecture pas à pas des commandes de capture et du diagnostic
 
@@ -3303,7 +3303,7 @@ def bdp_bytes(bandwidth_gbps: float, rtt_us: float) -> int:
 
 def wait_p99_us(service_us: float, rho: float) -> float:
     mu = 1_000_000 / service_us
-    return math.log(100 * rho) / (mu - rho * mu)
+    return math.log(100 * rho) / (mu - rho * mu) * 1_000_000
 
 
 print(percentile([10, 20, 30, 40], 95))

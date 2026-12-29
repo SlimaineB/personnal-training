@@ -526,7 +526,7 @@ vmtouch /some/dir 2&gt;/dev/null || true
 <p><strong>Lecture pas à pas des outils de lecture.</strong></p>
 <ul>
 <li><code>free -h</code> : <code>buff/cache</code> donne une vue globale du cache, mais il mélange <code>Buffers</code>, <code>Cached</code> (dont <code>Shmem</code>) et <code>SReclaimable</code>. Ne l'utilisez pas seul pour juger si un fichier est en cache : regardez les champs détaillés.</li>
-<li><code>grep -E 'Buffers|Cached|SwapCached|Dirty|Writeback|Shmem|MemAvailable' /proc/meminfo</code> : <code>Buffers</code> = métadonnées de blocs (aujourd'hui souvent faible) ; <code>Cached</code> = page cache fichier (incluant généralement <code>Shmem</code>) ; <code>SwapCached</code> = pages de swap encore référencées en RAM ; <code>Dirty</code> = pages modifiées non encore écrites ; <code>Writeback</code> = pages en cours d'écriture ; <code>Shmem</code> = tmpfs/shmem déjà dans <code>Cached</code> ; <code>MemAvailable</code> = marge mobilisable sans swapper. Piège : <code>Dirty</code> + <code>Writeback</code> ne sont pas deux populations disjointes à la lecture (une page en cours de writeback a été comptée dans <code>Dirty</code> au moment de l'écriture) ; lisez les tendances sur une fenêtre.</li>
+<li><code>grep -E 'Buffers|Cached|SwapCached|Dirty|Writeback|Shmem|MemAvailable' /proc/meminfo</code> : <code>Buffers</code> = métadonnées de blocs (aujourd'hui souvent faible) ; <code>Cached</code> = page cache fichier (incluant <code>Shmem</code>) ; <code>SwapCached</code> = pages de swap encore référencées en RAM ; <code>Dirty</code> = pages modifiées non encore écrites ; <code>Writeback</code> = pages en cours d'écriture ; <code>Shmem</code> = tmpfs/shmem déjà dans <code>Cached</code> ; <code>MemAvailable</code> = marge mobilisable sans swapper. Piège : <code>Dirty</code> (pages en attente d'écriture) et <code>Writeback</code> (pages en cours d'écriture) sont deux populations distinctes ; une page qui passe en writeback quitte la file <code>Dirty</code> et ne doit pas être comptée deux fois comme un stock indépendant. Lisez les tendances sur une fenêtre.</li>
 <li><code>cat /proc/sys/vm/dirty_ratio /proc/sys/vm/dirty_background_ratio</code> : <code>dirty_background_ratio</code> est le seuil (% de la RAM) au-delà duquel le writeback asynchrone démarre ; <code>dirty_ratio</code> est le seuil au-delà duquel les processus écrivains sont bloqués/ralentis dans <code>balance_dirty_pages()</code> jusqu'à ce que le stockage rattrape. Piège : ces valeurs sont des pourcentages de la mémoire du <strong>nœud</strong> (ou du cgroup selon le contexte) et les variantes <code>dirty_bytes</code>/<code>dirty_background_bytes</code> les remplacent si définies.</li>
 <li><code>cat /proc/vmstat | grep ...</code> : <code>pgpgin</code>/<code>pgpgout</code> comptent les pages lues/écrites depuis/vers le stockage (cumulatif, en pages de 4 Kio, pas en octets) ; <code>nr_dirty</code>/<code>nr_writeback</code>/<code>nr_file_pages</code> sont des <strong>jauges</strong> instantanées ; <code>pgscan</code>/<code>pgsteal</code> comptent le scan et le vol de pages par le reclaim ; <code>pgmajfault</code> les défauts majeurs (I/O). Piège : les cumulatifs doivent être lus en delta ; une jauge peut être élevée ponctuellement sans anomalie.</li>
 <li><code>vmtouch /some/dir</code> : outil externe qui interroge <code>mincore()</code> pour afficher quelles pages d'un fichier sont résidentes dans le page cache. S'il n'est pas installé, <code>|| true</code> masque l'échec ; utilisez <code>mincore()</code> dans un petit programme (comme le TP) ou <code>fincore</code>/<code>vmtouch</code> si disponible. Piège : la résidence peut changer immédiatement après la mesure sous pression.</li>
@@ -796,9 +796,9 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 <tr>
 <td><code>read</code> séquentiel, cache froid</td>
 <td>faible</td>
-<td>élevé au début puis amorti</td>
+<td>0 (l'I/O est faite par le noyau dans le page cache)</td>
 <td><code>Cached</code> monte, <code>pgpgin</code> progresse</td>
-<td>Readahead par blocs de 1 Mio</td>
+<td>Readahead par blocs de 1 Mio ; <code>read()</code> ne crée pas de défaut majeur imputé au processus</td>
 </tr>
 <tr>
 <td><code>mmap</code> séquentiel, cache chaud</td>
@@ -824,7 +824,7 @@ full avg10=3.10  avg60=1.20 avg300=0.30 total=41200000
 <tr>
 <td>Lecture 1 Gio en boucle dans un cgroup 512 Mio</td>
 <td>0</td>
-<td>boucle de défauts</td>
+<td>0 avec <code>read()</code>, défauts avec <code>mmap</code></td>
 <td><code>file</code>/<code>inactive_file</code> oscillent, <code>pgscan</code>/<code>pgsteal</code> montent</td>
 <td>Working set &gt; limite : reclaim continu, pas de fuite</td>
 </tr>

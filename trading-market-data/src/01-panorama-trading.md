@@ -223,12 +223,13 @@ for feed in feeds:
     )
 
 service_pps = total_peak_pps / target_utilization
-queue_delay_ms = 1_000 / (service_pps - total_peak_pps)
-print(f"peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f}")
+rho = total_peak_pps / service_pps
+queue_delay_ms = rho / (service_pps - total_peak_pps) * 1_000
+print(f"peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f} rho={rho:.2f}")
 print(f"attente_file_moyenne_ms={queue_delay_ms:.3f}")
 ```
 
-**Lecture** : avec un facteur de pic de 4, le débit de pointe atteint `540 000` messages/s et le stockage quotidien est divisé par environ 6 après réplication/compression. La file `1 / (μ - λ)` explose quand la marge de service se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.
+**Lecture** : avec un facteur de pic de 4, le débit de pointe atteint `540 000` messages/s. Le stockage quotidien avec pic est de `943,49 Go/jour` bruts, puis `628,99 Go/jour` après deux réplicas et compression de 3 (`943,49 × 2 / 3`), soit un facteur net de `2/3` et non une division par 6. Le temps d'attente moyen en file M/M/1 vaut `ρ / (μ - λ)` et explose quand la marge de service `μ - λ` se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.
 
 ## 1.2 TP 1 — Modèle de flux et budget
 

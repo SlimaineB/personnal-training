@@ -42,23 +42,29 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(HFT_ENABLE_SANITIZERS "Build with ASan and UBSan" OFF)
 option(HFT_ENABLE_TSAN "Build with ThreadSanitizer" OFF)
 
-add_library(hft_core STATIC src/core.cpp)
-target_include_directories(hft_core PUBLIC include)
-
-add_executable(hft_demo src/main.cpp)
-target_link_libraries(hft_demo PRIVATE hft_core)
-target_compile_options(hft_demo PRIVATE
+add_library(hft_options INTERFACE)
+target_compile_options(hft_options INTERFACE
     -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     $<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>
 )
+target_link_options(hft_options INTERFACE
+    $<$<CONFIG:Release>:-flto>
+)
 if(HFT_ENABLE_SANITIZERS)
-    target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
-    target_link_options(hft_demo PRIVATE -fsanitize=address,undefined)
+    target_compile_options(hft_options INTERFACE -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined)
+    target_link_options(hft_options INTERFACE -fsanitize=address,undefined)
 endif()
 if(HFT_ENABLE_TSAN)
-    target_compile_options(hft_demo PRIVATE -O1 -g -fno-omit-frame-pointer -fsanitize=thread)
-    target_link_options(hft_demo PRIVATE -fsanitize=thread)
+    target_compile_options(hft_options INTERFACE -O1 -g -fno-omit-frame-pointer -fsanitize=thread)
+    target_link_options(hft_options INTERFACE -fsanitize=thread)
 endif()
+
+add_library(hft_core STATIC src/core.cpp)
+target_include_directories(hft_core PUBLIC include)
+target_link_libraries(hft_core PUBLIC hft_options)
+
+add_executable(hft_demo src/main.cpp)
+target_link_libraries(hft_demo PRIVATE hft_core)
 
 enable_testing()
 add_executable(hft_demo_tests tests/demo_test.cpp)
@@ -71,11 +77,13 @@ add_test(NAME demo COMMAND hft_demo_tests)
 - `cmake_minimum_required(VERSION 3.24)` et `project(cpp_hft LANGUAGES CXX)` fixent la version minimale de CMake et déclarent un projet C++ seul ; `LANGUAGES CXX` évite de chercher un compilateur C inutile.
 - `set(CMAKE_CXX_STANDARD 20)` et `set(CMAKE_CXX_STANDARD_REQUIRED ON)` imposent C++20 ; `CMAKE_CXX_EXTENSIONS OFF` demande `-std=c++20` au lieu de `-std=gnu++20`, donc pas d'extensions GNU implicites.
 - `option(HFT_ENABLE_SANITIZERS "..." OFF)` crée une variable booléenne modifiable par `-DHFT_ENABLE_SANITIZERS=ON` ; sa valeur par défaut est sûre (désactivée).
-- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`).
-- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque (les en-têtes `PUBLIC` de `hft_core` deviennent visibles pour `main.cpp`). `PRIVATE` signifie que cette dépendance ne se propage pas aux cibles qui lieraient `hft_demo`.
-- `target_compile_options(hft_demo PRIVATE -Wall ...)` applique les avertissements à cette cible seulement. Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces trois options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
-- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables.
+- `add_library(hft_options INTERFACE)` crée une cible sans source qui transporte des options de compilation et de liaison. `target_compile_options(hft_options INTERFACE ...)` et `target_link_options(hft_options INTERFACE ...)` définissent ces options une seule fois pour tous les consommateurs : avertissements, `-O3 -DNDEBUG -flto` en `Release` (y compris `-flto` à l'édition de liens, nécessaire pour activer réellement le LTO), et sanitizers.
+- `add_library(hft_core STATIC src/core.cpp)` crée une cible bibliothèque statique nommée `hft_core` ; `target_include_directories(hft_core PUBLIC include)` met `include/` dans les chemins d'inclusion des consommateurs de la cible (`PUBLIC`), pas seulement de ses propres sources (`PRIVATE`). `target_link_libraries(hft_core PUBLIC hft_options)` applique les options à la bibliothèque et les propage aux exécutables qui la lient.
+- `add_executable(hft_demo src/main.cpp)` crée l'exécutable ; `target_link_libraries(hft_demo PRIVATE hft_core)` le lie à la bibliothèque et lui transmet les options de `hft_options` (les en-têtes `PUBLIC` de `hft_core` deviennent aussi visibles pour `main.cpp`). `PRIVATE` signifie que la dépendance `hft_demo -> hft_core` ne se propage pas aux cibles qui lieraient `hft_demo`.
+- Le générateur d'expressions `$<$<CONFIG:Release>:-O3;-DNDEBUG;-flto>` ajoute ces options uniquement quand le type de build vaut `Release` ; les points-virgules séparent les options dans la liste CMake.
+- Le bloc `if(HFT_ENABLE_SANITIZERS)` ajoute à la fois les options de **compilation** et de **liaison** (`target_link_options`) : oublier la liaison laisse des symboles `__asan_*` non résolus. ASan/UBSan forcent `-O1 -g -fno-omit-frame-pointer` pour des piles exploitables ; en `Release`, `-O1` est placé après `-O3` et l'emporte.
 - Le bloc `if(HFT_ENABLE_TSAN)` fait de même avec `-fsanitize=thread` ; TSan et ASan ne se combinent pas dans un même binaire, d'où deux options distinctes.
+- Comme les options sont portées par `hft_options` et liées `PUBLIC` à `hft_core`, la bibliothèque, la démo et les tests sont compilés et liés avec les mêmes réglages ; sinon les tests pourraient manquer les sanitizers ou le LTO.
 - `enable_testing()`, `add_executable(hft_demo_tests ...)`, `add_test(NAME demo COMMAND hft_demo_tests)` enregistrent le test auprès de CTest ; `ctest` le lance et renvoie un code non nul en cas d'échec.
 
 Commandes usuelles :

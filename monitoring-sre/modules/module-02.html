@@ -719,11 +719,11 @@ absent(up{job=&quot;api&quot;} == 1)
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
+      sum by (service) (rate(http_requests_total{code=~&quot;5..&quot;}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job=&quot;api&quot;} &gt; 0.02
+    expr: job:http_error_ratio:rate5m{service=&quot;api&quot;} &gt; 0.02
     for: 2m
     labels:
       severity: page
@@ -735,8 +735,8 @@ absent(up{job=&quot;api&quot;} == 1)
 </code></pre>
 <p><strong>Lecture pas à pas de la règle</strong> :</p>
 <ul>
-<li><code>groups</code> contient un groupe nommé <code>api-slo</code>, évalué à intervalle fixe. La <strong>recording rule</strong> <code>job:http_error_ratio:rate5m</code> calcule un ratio par <code>job</code> : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le <code>group</code> produit une série nommée <code>job:http_error_ratio:rate5m{job="..."}</code>. La convention de nommage <code>niveau:nom:fenêtre</code> n'est pas obligatoire mais facilite la lecture.</li>
-<li>L'<strong>alerting rule</strong> réutilise cette série : <code>job:http_error_ratio:rate5m{job="api"} &gt; 0.02</code> compare chaque valeur au seuil de 2 %. Sans <code>for</code>, elle entrerait en <code>firing</code> au premier échantillon au-dessus du seuil ; <code>for: 2m</code> exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.</li>
+<li><code>groups</code> contient un groupe nommé <code>api-slo</code>, évalué à intervalle fixe. La <strong>recording rule</strong> <code>job:http_error_ratio:rate5m</code> calcule un ratio par <code>service</code> : chaque branche agrège d'abord séparément numérateur et dénominateur, puis le <code>group</code> produit une série nommée <code>job:http_error_ratio:rate5m{service="..."}</code>. Le nom de la règle conserve le préfixe <code>job:</code> par convention, mais le label effectivement exporté est <code>service</code>. La convention de nommage <code>niveau:nom:fenêtre</code> n'est pas obligatoire mais facilite la lecture.</li>
+<li>L'<strong>alerting rule</strong> réutilise cette série : <code>job:http_error_ratio:rate5m{service="api"} &gt; 0.02</code> compare chaque valeur au seuil de 2 %. Sans <code>for</code>, elle entrerait en <code>firing</code> au premier échantillon au-dessus du seuil ; <code>for: 2m</code> exige que la condition reste vraie à chaque évaluation du groupe pendant 2 minutes.</li>
 <li><code>labels</code> porte des informations de routage (<code>severity: page</code>, <code>team: payments</code>) ; <code>annotations</code> porte du texte pour l'humain. <code>{{ $value | humanizePercentage }}</code> est un template d'annotation évalué au moment de la notification : il produit par exemple <code>3.2 %</code>.</li>
 <li><strong>Pièges</strong> : le seuil 2 % est très au-dessus du SLO 99,9 % (qui autorise 0,1 %) ; une règle page sur 2 % peut laisser consumer tout le budget avant de réveiller quelqu'un. Vérifiez aussi <code>has()</code>/les labels disponibles dans <code>$labels</code> : un label absent produit une annotation vide. Une recording rule et une alerte du même groupe partagent le même cycle d'évaluation, mais l'alerte peut voir la valeur enregistrée du cycle courant ou précédent selon l'ordre et la version ; en cas de doute, calculez l'expression directement dans l'alerte ou séparez les groupes.</li>
 </ul>

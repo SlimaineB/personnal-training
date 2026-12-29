@@ -36,8 +36,11 @@ topk(10, count by (user_id) (http_requests_total))
 http_requests_total @ 1700000000
 http_requests_total offset 1h
 
-# Comparaison avec seuil, en conservant les valeurs
-http_request_duration_seconds_bucket > 0.5
+# Comparaison avec seuil sur un débit (compteur via rate)
+rate(http_requests_total[5m]) > 0.5
+
+# Comparaison d'une durée issue d'un histogramme
+histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
 ```
 
 Règles de fenêtre : avec un scrape de 15 s, utilisez au moins `[1m]` pour un `rate`, souvent `[5m]` pour des alertes stables. Pour un SLO de 30 jours, une fenêtre brute `[30d]` coûte cher : préférez des recording rules agrégées.

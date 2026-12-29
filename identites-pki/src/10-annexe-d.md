@@ -161,7 +161,7 @@ spire-server entry create \
   -parentID "$AGENT_ID" \
   -spiffeID "spiffe://example.org/workload/payments" \
   -selector "unix:uid:$(id -u)" \
-  -x509SVIDTTL 3600 -jwtSVIDTTL 300
+  -x509SVIDTTL 120 -jwtSVIDTTL 300
 spire-server entry show
 spire-server entry update -entryID "$ENTRY_ID" ...
 spire-server entry delete -entryID "$ENTRY_ID"

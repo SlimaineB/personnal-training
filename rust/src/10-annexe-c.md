@@ -16,7 +16,7 @@ Les sources primaires (documentation officielle, Rust Reference, manuels de séc
 
 ## Sécurité et supply chain
 
-- **OWASP** : Top 10 (en particulier A03 Injection, A04 Insecure Design, A08 Software and Data Integrity, A06 Vulnerable Components), **OWASP ASVS** pour les exigences de vérification ; **OWASP Cheat Sheet Series** (secrets, crypto, logging, désérialisation).
+- **OWASP** : Top 10 2025 (en particulier A03 Software Supply Chain Failures, A05 Injection, A06 Insecure Design, A08 Software or Data Integrity Failures), **OWASP ASVS** pour les exigences de vérification ; **OWASP Cheat Sheet Series** (secrets, crypto, logging, désérialisation).
 - **NIST** : SSDF (SP 800-218) pour le développement sécurisé, **NIST SP 800-190** (sécurité des conteneurs), guides de gestion des vulnérabilités et de réponse à incident.
 - **SLSA** (Supply-chain Levels for Software Artifacts), **Sigstore/cosign**, **in-toto**, **SPDX/CycloneDX** (SBOM), **VEX** : provenance, signature, inventaire et exploitabilité des composants.
 - **RustSec** : avis de vulnérabilités des crates ; **crates.io** : politiques de sécurité et de publication ; **Rust Security Response WG**.

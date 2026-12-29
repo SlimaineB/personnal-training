@@ -181,7 +181,6 @@ Avec `-O3 -march=x86-64-v3`, cette boucle peut utiliser AVX2. Pour écrire des i
 
 __attribute__((target("avx2")))
 static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
-#if defined(__AVX2__)
     __m256i acc = _mm256_setzero_si256();
     std::size_t i = 0;
     for (; i + 8 <= n; i += 8) {
@@ -193,28 +192,37 @@ static std::int32_t somme_avx2(const std::int32_t* p, std::size_t n) {
     for (int j = 0; j < 8; ++j) total += tmp[j];
     for (; i < n; ++i) total += p[i];
     return total;
-#else
+}
+
+static std::int32_t somme_scalaire(const std::int32_t* p, std::size_t n) {
     std::int32_t total = 0;
     for (std::size_t i = 0; i < n; ++i) total += p[i];
     return total;
-#endif
+}
+
+static std::int32_t somme(const std::int32_t* p, std::size_t n) {
+    if (__builtin_cpu_supports("avx2")) {
+        return somme_avx2(p, n);
+    }
+    return somme_scalaire(p, n);
 }
 
 int main() {
+    __builtin_cpu_init();
     std::int32_t data[16];
     for (int i = 0; i < 16; ++i) data[i] = i;
-    std::cout << somme_avx2(data, 16) << "\n";
+    std::cout << somme(data, 16) << "\n";
     return 0;
 }
 ```
 
-**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans cette fonction même si l'unité est compilée sans `-mavx2` ; c'est la contrepartie de ne pas supprimer le `#if defined(__AVX2__) : si la macro n'est pas définie par la compilation globale, le code intrinsics est retiré et seul le repli scalaire reste. En production, une fonction `target("avx2")` doit être appelée seulement après vérification `__builtin_cpu_supports("avx2")`, sinon `SIGILL` sur un CPU plus ancien. `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
+**Lecture guidée du bloc AVX2.** `#include <immintrin.h>` apporte les intrinsics x86 (et les types `__m256i`). `__attribute__((target("avx2")))` autorise le compilateur à générer des instructions AVX2 dans `somme_avx2` même si l'unité est compilée sans `-mavx2` ; il ne faut donc pas entourer le corps d'un `#if defined(__AVX2__)`, car cette macro n'est pas définie sans option globale et le code AVX2 serait silencieusement retiré. À la place, `somme()` teste `__builtin_cpu_supports("avx2")` à l'exécution et appelle `somme_avx2` ou le repli `somme_scalaire` : appeler directement une fonction `target("avx2")` sur un CPU plus ancien provoquerait `SIGILL`. `__builtin_cpu_init()` initialise la détection CPU avant l'appel (utile surtout dans les constructeurs/ifunc, sans danger dans `main`). `_mm256_setzero_si256()` crée un registre de 8 entiers 32 bits à zéro. La boucle principale avance de 8 éléments (`i += 8`), charge 8 entiers non alignés avec `_mm256_loadu_si256` (le `u` signifie *unaligned* : pas d'exigence d'alignement 32 octets), additionne dans `acc` avec `_mm256_add_epi32`. `alignas(32) std::int32_t tmp[8];` garantit l'alignement nécessaire au store `_mm256_store_si256` ; sans `alignas(32)`, le store aligné serait un comportement indéfini. La boucle finale `for (; i < n; ++i)` traite les éléments restants (queue), indispensable si `n` n'est pas multiple de 8. Pour `data[i] = i` sur 16 éléments, la somme vaut `0+1+...+15 = 120`, que la version AVX2 ou le repli affiche :
 
 ```text
 120
 ```
 
-La fonction utilise `target("avx2")` et un fallback si la macro n'est pas définie ; en pratique, compilez avec `-mavx2` pour tester ou fournissez une unité de compilation dédiée. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).
+La fonction utilise `target("avx2")` et un dispatch runtime `__builtin_cpu_supports` avec fallback scalaire ; vous pouvez aussi compiler une unité dédiée avec `-mavx2` si vous acceptez un binaire réservé aux CPU AVX2. Ne mélangez pas intrinsics et accès non alignés sans vérifier les contraintes d'alignement (`loadu` accepte les accès non alignés, `load_si256` exige 32 octets).
 
 ## 3.5 Boucles, cache et désassemblage
 

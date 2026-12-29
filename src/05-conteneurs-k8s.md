@@ -360,7 +360,7 @@ Pour un TP hors ligne ou un registre privé, remplacez `keyless` par une clé pu
 
 ### Vérification à la création du Pod
 
-Le contrôleur d'admission reçoit le Pod **après** que le kubelet l'a planifié et **avant** son exécution. Pour la signature, le webhook récupère l'image (ou ses référents OCI) depuis le registre et vérifie la signature, le certificat, l'identité et éventuellement les attestations. Points d'attention :
+Le contrôleur d'admission reçoit le Pod **avant** son enregistrement dans etcd, donc **avant** la planification par le scheduler et **avant** l'exécution par le kubelet. Pour la signature, le webhook peut inspecter le manifeste (digest) et, selon sa configuration, interroger le registre pour vérifier la signature, le certificat, l'identité et éventuellement les attestations ; le pull effectif de l'image reste ensuite réalisé par le kubelet sur le nœud choisi. Points d'attention :
 
 - **Le webhook doit avoir accès au registre** (réseau, authentification, TLS). Un registre privé inaccessible transforme chaque création de Pod en échec si `failurePolicy: Fail` ; isolez les namespaces système.
 - **Vérifiez le digest, pas le tag** : l'image peut être résolue par tag au moment de la vérification puis changer avant le pull. Le policy-controller/Kyverno doit résoudre le digest et l'épingler, ou exiger un digest dans le manifeste.

@@ -735,7 +735,7 @@ lsblk "$LOOP"
 
 ```bash
 echo 'label: dos
-,1,L' | sudo sfdisk "$LOOP"
+,,L' | sudo sfdisk "$LOOP"
 sudo partprobe "$LOOP" 2>/dev/null || true
 sudo mkfs.ext4 -L labdata "${LOOP}p1"
 ```
@@ -753,7 +753,7 @@ findmnt /srv/labdata
 sudo touch /srv/labdata/hello && df -h /srv/labdata && df -i /srv/labdata
 ```
 
-4. Rendez le montage persistant dans `/etc/fstab` avec `nofail` et l'UUID, puis testez `sudo mount -a` et `findmnt`. Attention : au redémarrage, le loop device créé à la main disparaît ; pour un TP persistant, créez une unité `systemd` ou documentez que ce montage est volontairement temporaire. Expliquez pourquoi `nofail` est utile sur un serveur mais peut masquer une panne.
+4. Rendez le montage persistant dans `/etc/fstab` avec `nofail` et l'UUID, puis testez `sudo mount -a` et `findmnt`. Attention : au redémarrage, le loop device créé à la main disparaît ; pour un TP persistant, créez une unité `systemd` ou documentez que ce montage est volontairement temporaire. Expliquez pourquoi `nofail` est utile sur un serveur mais peut masquer une panne. Retirez l'entrée `/etc/fstab` à l'étape 7 avant le démontage.
 
 5. Testez l'espace, les inodes et les sparse files :
 
@@ -775,6 +775,7 @@ sudo rm -f /srv/labdata/test.bin
 7. Démontez et nettoyez proprement :
 
 ```bash
+sudo sed -i '\| /srv/labdata |d' /etc/fstab
 sudo umount /srv/labdata
 sudo losetup -d "$LOOP"
 rm -f /tmp/linux-lab.img

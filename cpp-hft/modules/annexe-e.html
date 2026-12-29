@@ -779,7 +779,7 @@ static std::uint32_t read_u32be(const std::uint8_t* p) {
 ParseError parse_update(std::span&lt;const std::uint8_t&gt; bytes, Update&amp; out) {
     if (bytes.size() &lt; 20) return ParseError::TropCourt;
     if (bytes[0] != 1) return ParseError::TypeInconnu;
-    if (read_u16be(bytes.data() + 2) != 14) return ParseError::LongueurInvalide;
+    if (read_u16be(bytes.data() + 2) != 12) return ParseError::LongueurInvalide;
     out.seq = read_u32be(bytes.data() + 4);
     out.symbol = read_u32be(bytes.data() + 8);
     out.price = static_cast&lt;std::int32_t&gt;(read_u32be(bytes.data() + 12));
@@ -791,7 +791,7 @@ ParseError parse_update(std::span&lt;const std::uint8_t&gt; bytes, Update&amp; o
 }
 
 int main() {
-    const std::uint8_t ok[20] = {1, 0, 0, 14, 0, 0, 0, 7, 0, 0, 0, 42,
+    const std::uint8_t ok[20] = {1, 0, 0, 12, 0, 0, 0, 7, 0, 0, 0, 42,
                                  0, 0, 0x27, 0x10, 0, 0, 0, 5};
     Update u{};
     std::cout &lt;&lt; static_cast&lt;int&gt;(parse_update(ok, u)) &lt;&lt; &quot; &quot; &lt;&lt; u.symbol &lt;&lt; &quot;\n&quot;;
@@ -801,7 +801,7 @@ int main() {
 <h3 id="27-valeurs-invalides">27. Valeurs invalides</h3>
 <ul>
 <li><strong>Type</strong> : différent de 1 → <code>TypeInconnu</code> (message non géré).</li>
-<li><strong>Longueur</strong> : différente de 14 → <code>LongueurInvalide</code> (incohérence en-tête/charge).</li>
+<li><strong>Longueur</strong> : différente de 12 → <code>LongueurInvalide</code> (incohérence en-tête/charge : 20 octets au total moins 8 octets d'en-tête).</li>
 <li><strong>Taille du buffer</strong> : inférieure à 20 → <code>TropCourt</code> avant toute lecture.</li>
 <li><strong>Symbole</strong> : 0 → invalide (identifiant réservé/absent).</li>
 <li><strong>Prix</strong> : négatif ou nul → invalide (un prix de marché doit être strictement positif ; adapter selon le protocole).</li>
@@ -810,9 +810,9 @@ int main() {
 <p>Justification : ces règles empêchent les accès hors bornes, les divisions ou multiplications absurdes et les mises à jour d'état corrompues. Les bornes doivent être documentées et testées ; un message de suppression peut légitimement avoir une quantité nulle, d'où l'importance de définir le contrat par type.</p>
 <h3 id="28-cas-de-test">28. Cas de test</h3>
 <ol>
-<li><strong>Valide</strong> : tableau de 20 octets conforme (type 1, longueur 14, symbole 42, prix 10000, quantité 5) → <code>Ok</code>, champs corrects.</li>
+<li><strong>Valide</strong> : tableau de 20 octets conforme (type 1, longueur 12, symbole 42, prix 10000, quantité 5) → <code>Ok</code>, champs corrects.</li>
 <li><strong>Tronqué</strong> : tableau de 19 octets → <code>TropCourt</code>, aucune lecture des champs.</li>
-<li><strong>Longueur incohérente</strong> : 20 octets avec longueur déclarée 15 → <code>LongueurInvalide</code>. On peut ajouter un test type inconnu et un test prix négatif → <code>TypeInconnu</code>/<code>ValeurInvalide</code>.</li>
+<li><strong>Longueur incohérente</strong> : 20 octets avec longueur déclarée 13 → <code>LongueurInvalide</code>. On peut ajouter un test type inconnu et un test prix négatif → <code>TypeInconnu</code>/<code>ValeurInvalide</code>.</li>
 </ol>
 <h2 id="e5-partie-4-risque-et-concurrence">E.5 Partie 4 — Risque et concurrence</h2>
 <h3 id="29-portail-de-risque">29. Portail de risque</h3>

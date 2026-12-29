@@ -737,9 +737,9 @@ kubectl -n kube-system logs ds/calico-node -c calico-node --tail=100 | grep -i b
 sudo calicoctl node status 2&gt;/dev/null || true
 </code></pre>
 <h3 id="cilium-bgp">Cilium BGP</h3>
-<p>Cilium dispose d'un contrôleur BGP (souvent <code>BGPClusterConfig</code>, <code>BGPPeerConfig</code>, <code>BGPAdvertisement</code>, <code>BGPPeer</code> selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode <code>bgpControlPlane</code> et les ressources.</p>
+<p>Cilium dispose d'un contrôleur BGP (souvent <code>CiliumBGPClusterConfig</code>, <code>CiliumBGPPeerConfig</code>, <code>CiliumBGPAdvertisement</code>, ou l'ancien <code>CiliumBGPPeeringPolicy</code> selon version). Il peut annoncer des Services LoadBalancer, des PodCIDR et des IP de Gateway. Vérifiez le mode <code>bgpControlPlane</code> et les ressources.</p>
 <pre><code class="language-bash">kubectl get crd | grep cilium.io | grep -i bgp
-kubectl get bgpclusterconfigs.cilium.io,bgpAdvertisements.cilium.io 2&gt;/dev/null
+kubectl get ciliumbgpclusterconfigs.cilium.io,ciliumbgpadvertisements.cilium.io,ciliumbgppeerconfigs.cilium.io 2&gt;/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp peers 2&gt;/dev/null
 kubectl -n kube-system exec ds/cilium -- cilium bgp routes advertised 2&gt;/dev/null | head
 </code></pre>

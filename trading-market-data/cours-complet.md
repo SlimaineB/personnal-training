@@ -266,12 +266,13 @@ for feed in feeds:
     )
 
 service_pps = total_peak_pps / target_utilization
-queue_delay_ms = 1_000 / (service_pps - total_peak_pps)
-print(f"peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f}")
+rho = total_peak_pps / service_pps
+queue_delay_ms = rho / (service_pps - total_peak_pps) * 1_000
+print(f"peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f} rho={rho:.2f}")
 print(f"attente_file_moyenne_ms={queue_delay_ms:.3f}")
 ```
 
-**Lecture** : avec un facteur de pic de 4, le débit de pointe atteint `540 000` messages/s et le stockage quotidien est divisé par environ 6 après réplication/compression. La file `1 / (μ - λ)` explose quand la marge de service se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.
+**Lecture** : avec un facteur de pic de 4, le débit de pointe atteint `540 000` messages/s. Le stockage quotidien avec pic est de `943,49 Go/jour` bruts, puis `628,99 Go/jour` après deux réplicas et compression de 3 (`943,49 × 2 / 3`), soit un facteur net de `2/3` et non une division par 6. Le temps d'attente moyen en file M/M/1 vaut `ρ / (μ - λ)` et explose quand la marge de service `μ - λ` se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.
 
 ## 1.2 TP 1 — Modèle de flux et budget
 
@@ -557,7 +558,7 @@ fields = [
     "44=150.25",
 ]
 body = "|".join(fields)
-prefix = f"8=FIX.4.4|9={len(body)}|"
+prefix = f"8=FIX.4.4|9={len(body) + 1}|"
 checksum = sum((prefix + body + "|").encode("ascii")) % 256
 message = f"{prefix}{body}|10={checksum:03d}"
 
@@ -1845,7 +1846,7 @@ print(
 
 ### Extension du TP — horodatage matériel et correction de queue
 
-Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel `hw` (même domaine que `arrival`) et un timestamp de venue `venue_ts` dans un domaine distinct avec un offset connu. Calculez `rx_to_hw = hw - arrival` comme latence locale d'ingestion, et `venue_to_hw = hw - venue_ts - offset` uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés `scheduled` pour corriger le coordinated omission : la latence corrigée est `sent - scheduled`, pas `sent - arrival` quand `arrival` a été retardé par la file.
+Pour relier les événements du TP à une mesure réaliste, ajoutez un timestamp matériel `hw` (même domaine que `arrival`) et un timestamp de venue `venue_ts` dans un domaine distinct avec un offset connu. Calculez `rx_to_hw = arrival - hw` comme latence locale d'ingestion (du timestamp matériel à la réception logicielle), et `venue_to_hw = hw - venue_ts - offset` uniquement si l'offset est borné. Ajoutez ensuite des événements planifiés `scheduled` pour corriger le coordinated omission : la latence corrigée est `sent - scheduled`, pas `sent - arrival` quand `arrival` a été retardé par la file.
 
 ```python
 from __future__ import annotations
@@ -3016,14 +3017,14 @@ La session dure 6,5 h. Un facteur de pic de 4 est appliqué pour le dimensionnem
 
 1. **(4 pts)** Calculez le débit total en messages/s et en Mbit/s (moyenne).
 2. **(4 pts)** Calculez le stockage quotidien moyen en Go, puis avec le facteur de pic de 4.
-3. **(4 pts)** Ajoutez deux réplicas et une compression de 2,5. Quel stockage quotidien retenez-vous ? Quelles hypothèses documentez-vous ?
+3. **(4 pts)** Ajoutez deux réplicas (soit trois copies au total) et une compression de 2,5. Quel stockage quotidien retenez-vous ? Quelles hypothèses documentez-vous ?
 
 ### Exercice 2.2 — Carnet et risk (10 points)
 
-Un carnet contient les niveaux suivants : bids `100,10 × 200`, `100,00 × 300` ; asks `100,30 × 150`, `100,40 × 250`. Un ordre d'achat limite de 100 unités à 100,30 arrive. La position actuelle est de 1 000 et la limite de position est de 1 100.
+Un carnet contient les niveaux suivants : bids `100,10 × 200`, `100,00 × 300` ; asks `100,30 × 60`, `100,40 × 250`. Un ordre d'achat limite de 100 unités à 100,40 arrive. La position actuelle est de 1 000 et la limite de position est de 1 100.
 
 1. **(3 pts)** Quel est le best bid, le best ask et le spread ?
-2. **(4 pts)** L'ordre est-il acceptable du point de vue de la position projetée ? Que se passe-t-il s'il est exécuté partiellement à 100,30 puis à 100,40 ?
+2. **(4 pts)** L'ordre est-il acceptable du point de vue de la position projetée ? Que se passe-t-il s'il est exécuté en deux temps, 60 unités à 100,30 puis 40 unités à 100,40 ?
 3. **(3 pts)** Quels autres contrôles pré-trade devez-vous appliquer avant l'envoi ?
 
 ### Exercice 2.3 — Latence et horloges (8 points)
@@ -3097,7 +3098,7 @@ Chaque question vaut 3 points. La correction attend un mécanisme, une conséque
 ### Exercice 2.2 — Carnet et risk (10 points)
 
 1. Best bid 100,10 ; best ask 100,30 ; spread 0,20 : 3 points (1 par valeur, avec unité).
-2. Position projetée 1 100, donc à la limite : 2 points. Exécution partielle 100 @ 100,30 puis 100 @ 100,40 : 2 points pour la nouvelle position 1 100 et le contrôle du reliquat ; bloquer toute quantité supplémentaire. Si l'étudiant considère que l'ordre de 100 unités s'exécute entièrement à 100,30, accorder les points si le principe de limite et de quantité résiduelle est correctement discuté.
+2. Position projetée 1 100, donc à la limite : 2 points. L'ordre limite à 100,40 peut balayer le premier niveau (`60 × 100,30`) puis le second (`40 × 100,40`) : 2 points pour la nouvelle position 1 100 et le contrôle du reliquat (0) ; bloquer toute quantité supplémentaire au-delà de la limite de position.
 3. Autres contrôles : 3 points, au moins quatre contrôles pertinents parmi notionnel, prix/tick, lot, session, instrument, compte, débit, kill switch, pouvoir d'achat, auto-trader.
 
 ### Exercice 2.3 — Latence et horloges (8 points)
@@ -3770,7 +3771,7 @@ Un verdict automatique ne remplace pas une revue humaine, un plan de communicati
 
 **2.1** XA : `60 000 × 90 = 5 400 000` o/s = 43,2 Mbit/s ; XB : `25 000 × 70 = 1 750 000` o/s = 14 Mbit/s. Total : 85 000 msg/s et 57,2 Mbit/s. Stockage moyen : XA `5,4e6 × 23 400 / 1e9 = 126,36 Go` ; XB `1,75e6 × 23 400 / 1e9 = 40,95 Go` ; total 167,31 Go/jour. Avec pic ×4 : 669,24 Go/jour. Avec 3 copies et compression 2,5 : `167,31 × 3 / 2,5 = 200,77 Go/jour` en moyenne, ou `669,24 × 3 / 2,5 = 803,09 Go/jour` si l'on applique le pic. Documentez le choix.
 
-**2.2** Best bid 100,10 ; best ask 100,30 ; spread 0,20. Position projetée `1 000 + 100 = 1 100`, donc acceptable à la limite. Une exécution partielle à 100,30 puis 100,40 porte la position à 1 100 si la quantité totale est 100 ; toute quantité supplémentaire doit être bloquée. Contrôles : notionnel, prix/tick, lot, session, instrument, débit, kill switch, pouvoir d'achat.
+**2.2** Best bid 100,10 ; best ask 100,30 ; spread 0,20. Position projetée `1 000 + 100 = 1 100`, donc acceptable à la limite. L'ordre limite à 100,40 exécute `60` unités à `100,30` puis `40` unités à `100,40` : position finale 1 100, reliquat 0 ; toute quantité supplémentaire doit être bloquée. Contrôles : notionnel, prix/tick, lot, session, instrument, débit, kill switch, pouvoir d'achat.
 
 **2.3** Latences : `[60, 70, 65, 130, 80]` µs ; moyenne `405/5 = 81` µs. Tri : `[60, 65, 70, 80, 130]` ; p50 = 70 µs (index 2), p99 = 130 µs (index 4). Un timestamp venue supérieur au local peut venir d'un offset d'horloge, d'une unité/timezone erronée, d'un timestamp futur ou d'un domaine différent. Vérifiez PTP/NTP, l'unité, la timezone et le point de capture ; ne traitez pas une latence négative comme réelle.
 

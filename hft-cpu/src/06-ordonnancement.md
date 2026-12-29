@@ -83,7 +83,7 @@ Le **polling** court-circuite les étapes 2 à 5 : le thread lit directement les
 
 Linux utilise **CFS/EEVDF** pour les tâches normales (`SCHED_OTHER`), un ordonnanceur équitable qui vise la répartition du CPU. Il existe des classes temps réel POSIX (`SCHED_FIFO`, `SCHED_RR`) et `SCHED_DEADLINE` (budget de temps d'exécution par période). Points clés :
 
-- **Priorités** : `nice` (-20..19) pour `SCHED_OTHER` ; priorités 1..99 pour `SCHED_FIFO`/`SCHED_RR`, 1..99 aussi pour `SCHED_DEADLINE` (avec `sched_runtime`/`sched_deadline`/`sched_period`).
+- **Priorités** : `nice` (-20..19) pour `SCHED_OTHER` ; priorités 1..99 pour `SCHED_FIFO`/`SCHED_RR` ; `SCHED_DEADLINE` ignore la priorité (`sched_priority` doit valoir `0`) et se règle avec `sched_runtime`/`sched_deadline`/`sched_period`.
 - **Préemption** : un thread `SCHED_FIFO` de priorité plus haute préempte les tâches normales. Un `SCHED_FIFO` peut affamer le système s'il ne dort jamais ; un thread `SCHED_FIFO` qui appelle `sched_yield` ne cède qu'à une priorité égale ou supérieure.
 - **Migration** : le scheduler peut déplacer un thread sur un autre cœur pour équilibrer la charge, sauf si son affinité le restreint.
 - **Wake-up latency** : un thread qui dort est réveillé par une IRQ ou un timer ; le réveil peut être placé sur un autre CPU, avec un coût de migration et de cache. Un thread qui **poll** (busy-wait) élimine le coût de réveil mais consomme un cœur.

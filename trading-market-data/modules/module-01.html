@@ -941,11 +941,12 @@ for feed in feeds:
     )
 
 service_pps = total_peak_pps / target_utilization
-queue_delay_ms = 1_000 / (service_pps - total_peak_pps)
-print(f&quot;peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f}&quot;)
+rho = total_peak_pps / service_pps
+queue_delay_ms = rho / (service_pps - total_peak_pps) * 1_000
+print(f&quot;peak_pps_total={total_peak_pps:,} service_pps_cible={service_pps:,.0f} rho={rho:.2f}&quot;)
 print(f&quot;attente_file_moyenne_ms={queue_delay_ms:.3f}&quot;)
 </code></pre>
-<p><strong>Lecture</strong> : avec un facteur de pic de 4, le débit de pointe atteint <code>540 000</code> messages/s et le stockage quotidien est divisé par environ 6 après réplication/compression. La file <code>1 / (μ - λ)</code> explose quand la marge de service se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.</p>
+<p><strong>Lecture</strong> : avec un facteur de pic de 4, le débit de pointe atteint <code>540 000</code> messages/s. Le stockage quotidien avec pic est de <code>943,49 Go/jour</code> bruts, puis <code>628,99 Go/jour</code> après deux réplicas et compression de 3 (<code>943,49 × 2 / 3</code>), soit un facteur net de <code>2/3</code> et non une division par 6. Le temps d'attente moyen en file M/M/1 vaut <code>ρ / (μ - λ)</code> et explose quand la marge de service <code>μ - λ</code> se réduit : dimensionnez les consommateurs et le replay, pas une promesse de latence.</p>
 <h2 id="12-tp-1-modele-de-flux-et-budget">1.2 TP 1 — Modèle de flux et budget</h2>
 <p><strong>Objectif</strong> : calculer le débit, la bande passante, le stockage quotidien et vérifier un budget de latence.</p>
 <pre><code class="language-python">from __future__ import annotations

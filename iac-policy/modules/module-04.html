@@ -933,9 +933,11 @@ grep -n 'change_id' infra/terraform.tfvars
 grep 'change=' infra/generated-release.txt
 # Pour appliquer CHG-9999 : refaites plan.sh, faites réapprouver le nouveau hash, puis apply.sh.
 </code></pre>
-<p><strong>Lecture pas à pas</strong> : le premier cas échoue avant tout appel à <code>apply</code> ; le second aussi. Le troisième montre que <code>terraform.tfvars</code> contient désormais <code>CHG-9999</code> alors que le plan approuvé et le fichier de release contiennent <code>CHG-1042</code> : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites <code>plan.sh</code>, faites réapprouver le nouveau hash, puis appliquez. Remettez ensuite <code>CHG-1042</code> ou gardez <code>CHG-9999</code> de façon cohérente pour la suite du TP. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en <code>0600</code>.</p>
+<p><strong>Lecture pas à pas</strong> : le premier cas échoue avant tout appel à <code>apply</code> ; le second aussi. Le troisième montre que <code>terraform.tfvars</code> contient désormais <code>CHG-9999</code> alors que le plan approuvé et le fichier de release contiennent <code>CHG-1042</code> : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites <code>plan.sh</code>, faites réapprouver le nouveau hash, puis appliquez. Remettez <code>CHG-1042</code> dans <code>infra/terraform.tfvars</code> avant l'étape 4 ; si vous gardez <code>CHG-9999</code>, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en <code>0600</code>.</p>
 <h3 id="etape-4-drift-et-audit">Étape 4 — Drift et audit</h3>
-<pre><code class="language-bash">./scripts/drift.sh; echo &quot;code=$?&quot;
+<pre><code class="language-bash"># Restaure le ticket nominal après le cas négatif 3
+sed -i 's/CHG-9999/CHG-1042/' infra/terraform.tfvars
+./scripts/drift.sh; echo &quot;code=$?&quot;
 
 cat &gt; scripts/audit.sh &lt;&lt;'EOF'
 #!/usr/bin/env bash

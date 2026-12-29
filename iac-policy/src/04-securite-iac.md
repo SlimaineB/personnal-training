@@ -407,11 +407,13 @@ grep 'change=' infra/generated-release.txt
 # Pour appliquer CHG-9999 : refaites plan.sh, faites réapprouver le nouveau hash, puis apply.sh.
 ```
 
-**Lecture pas à pas** : le premier cas échoue avant tout appel à `apply` ; le second aussi. Le troisième montre que `terraform.tfvars` contient désormais `CHG-9999` alors que le plan approuvé et le fichier de release contiennent `CHG-1042` : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites `plan.sh`, faites réapprouver le nouveau hash, puis appliquez. Remettez ensuite `CHG-1042` ou gardez `CHG-9999` de façon cohérente pour la suite du TP. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en `0600`.
+**Lecture pas à pas** : le premier cas échoue avant tout appel à `apply` ; le second aussi. Le troisième montre que `terraform.tfvars` contient désormais `CHG-9999` alors que le plan approuvé et le fichier de release contiennent `CHG-1042` : le plan est une photo. Ne rejouez pas l'ancien plan pour un nouveau ticket ; refaites `plan.sh`, faites réapprouver le nouveau hash, puis appliquez. Remettez `CHG-1042` dans `infra/terraform.tfvars` avant l'étape 4 ; si vous gardez `CHG-9999`, refaites d'abord plan + approbation + apply pour que l'état et le fichier de release soient cohérents. Vérifiez que les fichiers de sortie ne contiennent pas de secret dans les logs : le jeton est dans un fichier séparé en `0600`.
 
 ### Étape 4 — Drift et audit
 
 ```bash
+# Restaure le ticket nominal après le cas négatif 3
+sed -i 's/CHG-9999/CHG-1042/' infra/terraform.tfvars
 ./scripts/drift.sh; echo "code=$?"
 
 cat > scripts/audit.sh <<'EOF'

@@ -667,7 +667,7 @@ NIC -&gt; DMA -&gt; ring -&gt; IRQ/NAPI                NIC -&gt; DMA -&gt; ring 
 </tr>
 </tbody>
 </table></div>
-<p>Un profil « 14 Mpps » avec des paquets de 1 500 octets correspond à 17 Gbit/s, pas à 10 Gbit/s : documentez toujours la taille moyenne, la distribution et le sens du trafic. À l'inverse, 100 Gbit/s de petits paquets demande ~149 Mpps, ce qui exige une capacité CPU et PCIe très supérieure au chiffre « 100 G » marketing.</p>
+<p>Un profil « 14 Mpps » avec des paquets de 1 500 octets correspond à environ <code>14 × 10^6 × (1 500 + 20) × 8 ≈ 170 Gbit/s</code>, pas à 10 Gbit/s : documentez toujours la taille moyenne, la distribution et le sens du trafic. À l'inverse, 100 Gbit/s de petits paquets demande ~149 Mpps, ce qui exige une capacité CPU et PCIe très supérieure au chiffre « 100 G » marketing.</p>
 <p>Autre limite souvent oubliée : <strong>un flux TCP ou UDP atterrit sur une seule file RSS</strong>, donc sur un seul lcore. Même si 8 cœurs offrent 8 × 17,78 = 142 Mpps théoriques, un flux unique ne peut pas dépasser la capacité d'un cœur (~11–17 Mpps selon le profil). Pour aller au-delà, il faut plusieurs flux, un hash plus fin (si disponible), ou un découpage applicatif. Le script du TP donne une utilisation « flotte » de 9,8 % pour DPDK (8 cœurs), mais le cœur réellement utilisé par le flux est à 14 / 17,78 ≈ 79 % : avec une marge de 30 %, il faut 2 cœurs et une file dédiée, pas un seul. Ce genre d'écart entre moyenne globale et saturation d'un cœur est la cause classique d'une sous-estimation de capacité.</p>
 <h3 id="412-matrice-de-selection">4.1.2 Matrice de sélection</h3>
 <div class="table-wrap"><table>
@@ -811,7 +811,7 @@ for name, cycles_per_packet in profiles.items():
 </tr>
 <tr>
 <td><code>pps_par_coeur</code></td>
-<td>Divise le débit cible par le nombre de cœurs disponibles</td>
+<td>Divise la fréquence par le nombre de cycles par paquet (capacité maximale d'un cœur)</td>
 <td>Profil kernel : <code>2.67M</code> pps/cœur</td>
 <td>Capacité mesurée sur un CPU différent ou avec un batch irréaliste</td>
 </tr>

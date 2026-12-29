@@ -325,11 +325,11 @@ groups:
   rules:
   - record: job:http_error_ratio:rate5m
     expr: |
-      sum by (job) (rate(http_requests_total{code=~"5.."}[5m]))
+      sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
       /
-      sum by (job) (rate(http_requests_total[5m]))
+      sum by (service) (rate(http_requests_total[5m]))
   - alert: APIHighErrorRate
-    expr: job:http_error_ratio:rate5m{job="api"} > 0.02
+    expr: job:http_error_ratio:rate5m{service="api"} > 0.02
     for: 2m
     labels:
       severity: page
@@ -340,9 +340,9 @@ groups:
       runbook_url: "https://runbooks.example/api/high-error-rate"
 ```
 
-5. Erreur : `avg` moyenne des ratios par série sans pondération par le trafic :
-    - Une instance à faible trafic pèse autant qu'une instance à fort trafic.
-    - Calculer d'abord `sum(rate(errors)) / sum(rate(total))`, éventuellement `by (service)`, puis agréger si nécessaire.
+5. Erreur : sans agrégation ni `ignoring(code)`, le numérateur et le dénominateur matchent les mêmes séries (même `service`, `method` et `code`), donc le ratio vaut `1` pour chaque série 5xx et la moyenne vaut `1` : l'expression ne mesure pas du tout le taux d'erreur.
+    - Corriger en agrégeant séparément numérateur et dénominateur : `sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))`, éventuellement `by (service)`, puis agréger si nécessaire.
+    - Attention aussi à la moyenne non pondérée : une instance à faible trafic ne doit pas peser autant qu'une instance à fort trafic.
 
 
 ### Exercice 3

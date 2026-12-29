@@ -570,7 +570,7 @@ body.drawer-open{overflow:hidden}
 <td>Type représentant une valeur potentiellement non initialisée ; ne jamais lire avant initialisation ; utilisé pour FFI/buffers et <code>Vec::set_len</code>.</td>
 </tr>
 <tr>
-<td><strong>NPO / Niche optimization</strong></td>
+<td><strong>Niche optimization</strong></td>
 <td>Optimisation de layout où une valeur invalide d'un type (référence nulle, <code>NonZero</code>) représente une variante, par exemple <code>Option&lt;&amp;T&gt;</code> fait la taille d'un pointeur.</td>
 </tr>
 <tr>
@@ -579,7 +579,7 @@ body.drawer-open{overflow:hidden}
 </tr>
 <tr>
 <td><strong>Panic / unwind</strong></td>
-<td>Erreur non récupérable qui déroule la pile (par défaut) ou abortit ; ne doit pas traverser une frontière <code>extern "C"</code> ; <code>catch_unwind</code> pour rattraper.</td>
+<td>Erreur qui déroule la pile (par défaut) ou termine le processus (<code>abort</code>) ; ne doit pas traverser une frontière <code>extern "C"</code> ; <code>catch_unwind</code> pour rattraper.</td>
 </tr>
 <tr>
 <td><strong><code>Pin</code> / <code>Unpin</code></strong></td>

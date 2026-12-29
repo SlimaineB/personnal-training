@@ -14,7 +14,7 @@ Pour chaque question, une seule réponse est correcte.
    - C. À formater le code Python
    - D. À exécuter les tests en parallèle
 
-2. Que fait `uv sync --frozen` en CI ?
+2. Que fait `uv sync --locked` en CI ?
    - A. Met à jour toutes les dépendances vers leurs dernières versions
    - B. Ignore le lockfile et installe les versions les plus récentes
    - C. Installe exactement le lockfile et échoue s'il n'est pas à jour

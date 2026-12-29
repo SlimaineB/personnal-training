@@ -523,7 +523,7 @@ Les politiques mémoire Linux principales :
 
 `mbind` s'applique à une plage d'adresses, `set_mempolicy` à la politique par défaut du thread. Un cgroup `cpuset` restreint à la fois les CPU (`cpuset.cpus`) et les nœuds mémoire (`cpuset.mems`). Le **NUMA balancing** du noyau (`kernel.numa_balancing`) tente de déplacer pages et threads vers leur nœud d'usage, mais il introduit des défauts de page et des migrations : sur un serveur HFT, on préfère généralement le désactiver et gérer le placement explicitement.
 
-**Erreur fréquente** : `mlock` n'empêche pas le swap mais **ne choisit pas le nœud** ; un buffer verrouillé peut parfaitement être sur le nœud distant. De même, agrandir les pages géantes ne rapproche pas la mémoire. **Lien HFT** : allouer, toucher, verrouiller et utiliser chaque buffer sur le nœud de son thread ; placer les IRQ et les files NIC du même côté ; vérifier avec `numactl -H`, `numastat` et `/proc/<pid>/numa_maps` (Modules 5 et 6).
+**Erreur fréquente** : `mlock` empêche le swap et l'éviction des pages verrouillées, mais **ne choisit pas le nœud** ; un buffer verrouillé peut parfaitement être sur le nœud distant. De même, agrandir les pages géantes ne rapproche pas la mémoire. **Lien HFT** : allouer, toucher, verrouiller et utiliser chaque buffer sur le nœud de son thread ; placer les IRQ et les files NIC du même côté ; vérifier avec `numactl -H`, `numastat` et `/proc/<pid>/numa_maps` (Modules 5 et 6).
 
 ## P.11 Lire les sorties : `lscpu`, `numactl -H`, `perf stat`
 
@@ -1829,7 +1829,7 @@ Sur x86-64 à 4 niveaux (48 bits d'adresses virtuelles utiles), une adresse virt
 
 Avec **5 niveaux** (LA57, bits 56..0), un niveau supplémentaire (PML5) est ajouté au-dessus de PML4. Les systèmes modernes peuvent l'activer ("la57") pour dépasser 128 To d'espace virtuel ; cela ajoute un niveau de parcours en cas de TLB miss. Vérifiez `lscpu | grep la57` et `/proc/cpuinfo` ; pour les applications HFT, l'espace virtuel est rarement le facteur limitant, mais le coût d'un page walk à 5 niveaux est un argument de plus pour éviter les TLB misses.
 
-Un exemple de traduction permet de fixer les ordres de grandeur. Soit une adresse virtuelle `0x00007f2a3c4d5e6f`. En 4 niveaux, l'index PML4 est obtenu par `(adresse >> 39) & 0x1ff`, l'index PDPT par `(adresse >> 30) & 0x1ff`, l'index PD par `(adresse >> 21) & 0x1ff`, l'index PT par `(adresse >> 12) & 0x1ff`, et l'offset par `adresse & 0xfff`. Le registre `CR3` pointe vers la table PML4 du processus ; chaque table contient 512 entrées de 8 octets, soit 4 Ko. Pour une page de 4 Ko, il faut donc lire quatre entrées (PML4, PDPTE, PDE, PTE) avant de connaître l'adresse physique, puis lire la donnée : sans TLB ni caches de tables, un accès peut nécessiter jusqu'à cinq accès mémoire. Une table PML4 de 4 Ko couvre 512 × 512 × 512 × 4 Ko = 512 Go d'espace virtuel avec des pages de 4 Ko. Si une entrée PDE a le bit `PS` activé pour une page de 2 Mo, le niveau PTE n'est pas lu et l'offset utilise 21 bits ; le page walk s'arrête un niveau plus tôt, et une seule entrée TLB couvre alors 2 Mo. Pour une page de 1 Go, l'entrée PUD (PDPTE) a le bit `PS` et l'offset utilise 30 bits : le page walk s'arrête au niveau PUD sans lire le PD ni le PT, et la couverture par entrée TLB devient énorme. Le revers est la granularité : allouer une page de 1 Go exige 1 Go de mémoire physique contiguë, ce qui est difficile à obtenir après un démarrage prolongé sans réservation préalable.
+Un exemple de traduction permet de fixer les ordres de grandeur. Soit une adresse virtuelle `0x00007f2a3c4d5e6f`. En 4 niveaux, l'index PML4 est obtenu par `(adresse >> 39) & 0x1ff`, l'index PDPT par `(adresse >> 30) & 0x1ff`, l'index PD par `(adresse >> 21) & 0x1ff`, l'index PT par `(adresse >> 12) & 0x1ff`, et l'offset par `adresse & 0xfff`. Le registre `CR3` pointe vers la table PML4 du processus ; chaque table contient 512 entrées de 8 octets, soit 4 Ko. Pour une page de 4 Ko, il faut donc lire quatre entrées (PML4, PDPTE, PDE, PTE) avant de connaître l'adresse physique, puis lire la donnée : sans TLB ni caches de tables, un accès peut nécessiter jusqu'à cinq accès mémoire. Une entrée PML4 couvre 512 × 512 × 512 × 4 Ko = 512 Go d'espace virtuel avec des pages de 4 Ko ; une table PML4 complète (512 entrées) couvre donc 512 × 512 Go = 256 To. Si une entrée PDE a le bit `PS` activé pour une page de 2 Mo, le niveau PTE n'est pas lu et l'offset utilise 21 bits ; le page walk s'arrête un niveau plus tôt, et une seule entrée TLB couvre alors 2 Mo. Pour une page de 1 Go, l'entrée PUD (PDPTE) a le bit `PS` et l'offset utilise 30 bits : le page walk s'arrête au niveau PUD sans lire le PD ni le PT, et la couverture par entrée TLB devient énorme. Le revers est la granularité : allouer une page de 1 Go exige 1 Go de mémoire physique contiguë, ce qui est difficile à obtenir après un démarrage prolongé sans réservation préalable.
 
 **Décodage chiffré de l'adresse `0x00007f2a3c4d5e6f`.** Appliquons les formules du paragraphe précédent pour vérifier qu'on sait lire une adresse de bout en bout :
 
@@ -2381,7 +2381,7 @@ Pour des fichiers critiques (paramètres, carnets de référence, tables), préc
 
 **Prérequis** : machine avec au moins deux nœuds NUMA (ou accepter la variante mono-nœud pour les politiques sans accès distant).
 
-**But des étapes.** L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 reproduit le bug classique : allocation sur le nœud 0, travail sur le nœud 1, puis vérification du placement dans `numastat`. L'étape 3 corrige par le first-touch local : chaque thread alloue et initialise ce qu'il utilise, et l'on compare les deux scénarios à charge identique. L'étape 4 remplace le hasard du first-touch par une politique explicite (`mbind`/`MPOL_BIND`), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que `numa_balancing` ajoute ou non de la variabilité.
+**But des étapes.** L'étape 1 établit la carte réelle (nœuds, CPU, distances) sans laquelle on ne peut pas interpréter les mesures. L'étape 2 force un first-touch distant avec `--membind=1` depuis un CPU du nœud 0 et vérifie le placement dans `numastat -p`/`numa_maps`. L'étape 3 corrige par un first-touch local (`--membind=0`) : le thread alloue et initialise sur son propre nœud, puis l'on compare les deux scénarios à charge identique. L'étape 4 remplace le choix de `numactl` par une politique explicite (`mbind`/`MPOL_BIND`), y compris le cas volontairement défavorable d'un thread sur le nœud 1 lisant un buffer lié au nœud 0, et observe les échecs quand la politique est impossible. L'étape 5 combine pages géantes et NUMA pour vérifier que la taille de page ne corrige pas un mauvais placement, et que `numa_balancing` ajoute ou non de la variabilité.
 
 **Étape 1 — Topologie.** Relevez les nœuds, les distances et les CPU.
 
@@ -2390,16 +2390,29 @@ numactl -H
 lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE
 ```
 
-**Étape 2 — First-touch naïf.** Écrivez un programme qui alloue un tableau de 256 Mo et l'initialise entièrement depuis le thread principal épinglé sur le nœud 0, puis lance un thread travailleur épinglé sur le nœud 1 qui lit le tableau. Mesurez la latence moyenne et p99 avec `perf stat` (LLC/DRAM) et un compteur de temps simple.
+**Étape 2 — First-touch distant.** Enregistrez d'abord le programme `/tmp/numa_touch.c` fourni à la section « Programme complet », compilez-le, puis forcez son allocation et son pré-touch sur le nœud 1 depuis un CPU du nœud 0. Chaque défaut de page passe alors par le chemin inter-sockets, ce qui dégrade le débit de pré-touch. Pour observer le placement pendant que le processus vit, passez l'argument de délai `30` (secondes) et lancez-le en arrière-plan.
 
 ```bash
-taskset -c <cpu_n0> ./first_touch --allocate-on=0 --work-on=1
-numastat -p $!
+gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
+numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256 30 &
+PID=$!
+numastat -p "$PID"
+grep -H . /proc/"$PID"/numa_maps 2>/dev/null | head
+perf stat -e cycles,instructions,page-faults,minor-faults \
+  numactl --cpunodebind=0 --membind=1 /tmp/numa_touch 256
+wait "$PID"
 ```
 
-**Étape 3 — Correction par first-touch local.** Faites l'inverse : chaque thread alloue et initialise son propre buffer. Vérifiez `numastat -p` : la mémoire du thread 1 doit être sur le nœud 1. Comparez latence et compteurs.
+**Étape 3 — Correction par first-touch local.** Relancez le même programme avec `--membind=0` (ou, si le nœud 1 a des CPU, `--cpunodebind=1 --membind=1`). Les pages sont allouées et touchées sur le nœud du CPU qui les utilise. Comparez le débit, les défauts de page et le placement affiché par `numastat -p` et `numa_maps` : `N0=65536 N1=0` pour 256 MiB sur le nœud 0.
 
-**Étape 4 — Politique explicite.** Écrivez une variante avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
+```bash
+numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256 30 &
+PID=$!
+numastat -p "$PID"
+wait "$PID"
+```
+
+**Étape 4 — Politique explicite.** Écrivez une variante du programme avec `mbind(ptr, len, MPOL_BIND, mask_n0, ...)` avant le toucher, et une variante `MPOL_BIND` sur le nœud 0 alors que le thread tourne sur le nœud 1 (accès distant forcé). Mesurez les deux. Que se passe-t-il si `MPOL_BIND` pointe vers un nœud sans mémoire disponible ou avec `MPOL_MF_STRICT` ?
 
 **Étape 5 — Huge pages et NUMA.** Réservez des pages 2 Mo sur chaque nœud (`/sys/devices/system/node/node*/hugepages/hugepages-2048kB/nr_hugepages`), mappez sur le nœud local et mesurez. Vérifiez `numastat -m` et `smaps_rollup`. Testez `numa_balancing` activé/désactivé si votre machine le permet (redémarrage ou sysctl), et observez les compteurs `numa_*` dans `/proc/vmstat`.
 
@@ -2409,7 +2422,7 @@ numastat -p $!
 
 ### Programme complet prêt à copier
 
-Ce programme mappe et touche un tableau de 256 MiB. Lancé avec `numactl`, il compare le placement local et distant sans modifier le code.
+Enregistrez ce programme dans `/tmp/numa_touch.c`. Il mappe et pré-touche un tableau de 256 MiB, avec un délai optionnel en secondes pour pouvoir l'inspecter. Lancé avec `numactl`, il compare le placement local et distant sans modifier le code.
 
 ```c
 #define _GNU_SOURCE
@@ -2418,6 +2431,7 @@ Ce programme mappe et touche un tableau de 256 MiB. Lancé avec `numactl`, il co
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <time.h>
+#include <unistd.h>
 
 static double now(void) {
     struct timespec ts;
@@ -2427,6 +2441,7 @@ static double now(void) {
 
 int main(int argc, char **argv) {
     size_t mb = argc > 1 ? strtoul(argv[1], NULL, 10) : 256;
+    unsigned delay = argc > 2 ? (unsigned)strtoul(argv[2], NULL, 10) : 0;
     size_t bytes = mb << 20;
     char *p = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -2441,6 +2456,7 @@ int main(int argc, char **argv) {
     double elapsed = now() - t0;
     printf("%zu MiB touchés en %.4f s (%.1f Mo/s) sum=%llu\n",
            mb, elapsed, mb / elapsed, (unsigned long long)sum);
+    if (delay) sleep(delay);
     return 0;
 }
 ```
@@ -2448,6 +2464,7 @@ int main(int argc, char **argv) {
 Compilez et comparez les placements :
 
 ```bash
+# Enregistrez d'abord le programme ci-dessus dans /tmp/numa_touch.c
 gcc -O2 -Wall -Wextra -o /tmp/numa_touch /tmp/numa_touch.c
 numactl -H
 numastat -m
@@ -2458,7 +2475,7 @@ perf stat -e cycles,instructions,page-faults,minor-faults \
   numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256
 ```
 
-Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les pages depuis l'autre socket : le débit de first-touch baisse et `numastat`/`perf` montrent l'activité distante. Pour inspecter le placement après coup, ajoutez `sleep(30)` avant la fin, puis utilisez `numastat -p <pid>` et `grep -H hugepages /sys/devices/system/node/node*/meminfo`.
+Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les pages depuis l'autre socket : le débit de first-touch baisse et `numastat`/`perf` montrent l'activité distante. Pour inspecter le placement pendant l'exécution, passez l'argument de délai (`30`) et lancez le programme en arrière-plan, puis utilisez `numastat -p <pid>` et `grep -H hugepages /sys/devices/system/node/node*/meminfo`.
 
 ### Lecture pas à pas du programme et des commandes
 
@@ -2468,16 +2485,17 @@ Adaptez les nœuds à votre topologie. Le placement distant alloue et touche les
 - `mmap(NULL, bytes, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)` : réserve la plage virtuelle. Aucune page physique n'est encore choisie ; le nœud dépendra du thread qui touchera chaque page et de sa politique au moment du défaut de page.
 - `clock_gettime(CLOCK_MONOTONIC, ...)` et `now()` : chronomètre monotone, non affecté par les changements d'heure ; il mesure la durée du **premier toucher** (allocation + mapping), pas une lecture chaude. La précision est suffisante pour comparer des runs de plusieurs dizaines de millisecondes.
 - `for (size_t i = 0; i < bytes; i += 4096) { p[i] = ...; sum += p[i]; }` : écrit un octet par page puis le relit. C'est le **pré-touch** explicite : chaque itération provoque un défaut de page mineur (allocation d'un cadre et mise à jour du PTE), puis l'écriture matérialise la page sur le nœud courant. Le pas de 4 096 doit correspondre à la taille de page de la plateforme ; avec des pages géantes, cette boucle ne pré-touche qu'un octet par page de 4 Kio et ne crée pas de THP à elle seule (il faut `madvise` ou le pool).
+- `if (delay) sleep(delay);` : maintient le processus vivant après le pré-touch pour permettre l'inspection avec `numastat -p` et `/proc/<pid>/numa_maps` ; il ne fait pas partie de la mesure.
 - `printf("%zu MiB touchés en %.4f s (%.1f Mo/s)...", mb, elapsed, mb / elapsed, ...)` : le débit affiché est le nombre de MiB pré-touchés par seconde. Un débit plus faible en accès distant qu'en local est le symptôme attendu, mais il dépend aussi du coût des défauts de page et de la bande passante mémoire : ce n'est pas une mesure de latence d'accès chaude. Pour la latence chaude, utilisez le programme du TP 3 (parcours aléatoire) ou une boucle de lecture après pré-touch.
 
 **Lire les commandes.**
 
 - `gcc -O2 -Wall -Wextra ...` : compile sans supprimer la boucle de pré-touch (elle a un effet observable et `sum` est utilisé). Vérifiez qu'aucun avertissement ne signale une conversion de taille ou un type tronqué.
-- `numactl -H` et `numastat -m` : relevez la carte et l'état **avant** l'expérience. `numastat -m` agrège par nœud les compteurs `Numa_Hit`/`Numa_Miss`, `MemTotal`/`MemFree` ; notez la consommation initiale pour distinguer vos allocations de celles des autres services.
+- `numactl -H` et `numastat -m` : relevez la carte et l'état **avant** l'expérience. `numastat -m` agrège par nœud les statistiques mémoire (`MemTotal`, `MemFree`, `Active`, `Shmem`, etc.), pas les compteurs `Numa_Hit`/`Numa_Miss` ; pour ces derniers, utilisez `numastat` sans `-m` (compteurs globaux depuis le démarrage). Notez la consommation initiale pour distinguer vos allocations de celles des autres services.
 - `numactl --cpunodebind=0 --membind=0 /tmp/numa_touch 256` : exécute le thread sur un CPU du nœud 0 et impose que ses allocations soient sur le nœud 0 ; c'est le cas « local » de référence. `--membind=1` avec le même `--cpunodebind=0` force le thread du nœud 0 à allouer/toucher sur le nœud 1 : le débit de pré-touch baisse, et le premier toucher paie le chemin inter-sockets à chaque défaut.
 - `--preferred=0` : compare la politique préférentielle ; sur une machine où le nœud 0 a de la mémoire libre, le résultat doit ressembler au local, mais la garantie de localité n'est pas stricte si le nœud se remplit.
 - `perf stat -e cycles,instructions,page-faults,minor-faults numactl ...`: `page-faults` et `minor-faults` doivent être du même ordre que le nombre de pages touchées (environ 65 536 pour 256 MiB), ce qui vérifie que le pré-touch fait bien un défaut par page. Un écart important (par exemple beaucoup plus de fautes) signale des THP, des migrations ou une fragmentation ; un écart plus faible peut venir d'un compteur qui ne voit qu'une partie des fautes selon l'environnement.
-- Pour observer `numastat -p <pid>` et `numa_maps`, le programme doit rester vivant : ajoutez un `sleep(30)` avant la sortie ou lancez-le en arrière-plan (`&`), puis lisez `/proc/<pid>/numa_maps`. Dans `numastat -p`, la colonne `Numa_Miss` élevée sur le nœud du thread signale des accès distants ; dans `numa_maps`, la ligne du mapping affiche la politique et le nombre de pages par nœud (`N0=65536 N1=0` par exemple). Si vous voyez `N0=0 N1=65536` alors que le thread est sur le nœud 0, la politique ou le thread d'allocation n'est pas celui attendu.
+- Pour observer `numastat -p <pid>` et `numa_maps`, le programme doit rester vivant : passez l'argument de délai (`30`) et lancez-le en arrière-plan (`&`), puis lisez `numastat -p <pid>` et `/proc/<pid>/numa_maps`. `numastat -p` montre la mémoire du processus par nœud (`Total`, `Heap`, `Stack`, etc.) ; dans `numa_maps`, la ligne du mapping affiche la politique et le nombre de pages par nœud (`N0=65536 N1=0` par exemple). Si vous voyez `N0=0 N1=65536` alors que le thread est sur le nœud 0, la politique ou le thread d'allocation n'est pas celui attendu. Les compteurs `numa_miss` de `numastat`/`/proc/vmstat` ne comptent pas les lectures distantes : ils signalent qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud. Pour quantifier les accès distants, utilisez `perf` (événements mémoire/uncore selon le matériel) ou comparez les débits locaux et distants.
 - Enfin, ne comparez que des runs avec la même charge, le même nombre de pages et le même état de fragmentation. Un premier run après démarrage peut être plus rapide qu'un run après plusieurs expériences parce que la mémoire fraîche est plus facile à allouer.
 
 ### Dépannage
@@ -2610,7 +2628,7 @@ Le **polling** court-circuite les étapes 2 à 5 : le thread lit directement les
 
 Linux utilise **CFS/EEVDF** pour les tâches normales (`SCHED_OTHER`), un ordonnanceur équitable qui vise la répartition du CPU. Il existe des classes temps réel POSIX (`SCHED_FIFO`, `SCHED_RR`) et `SCHED_DEADLINE` (budget de temps d'exécution par période). Points clés :
 
-- **Priorités** : `nice` (-20..19) pour `SCHED_OTHER` ; priorités 1..99 pour `SCHED_FIFO`/`SCHED_RR`, 1..99 aussi pour `SCHED_DEADLINE` (avec `sched_runtime`/`sched_deadline`/`sched_period`).
+- **Priorités** : `nice` (-20..19) pour `SCHED_OTHER` ; priorités 1..99 pour `SCHED_FIFO`/`SCHED_RR` ; `SCHED_DEADLINE` ignore la priorité (`sched_priority` doit valoir `0`) et se règle avec `sched_runtime`/`sched_deadline`/`sched_period`.
 - **Préemption** : un thread `SCHED_FIFO` de priorité plus haute préempte les tâches normales. Un `SCHED_FIFO` peut affamer le système s'il ne dort jamais ; un thread `SCHED_FIFO` qui appelle `sched_yield` ne cède qu'à une priorité égale ou supérieure.
 - **Migration** : le scheduler peut déplacer un thread sur un autre cœur pour équilibrer la charge, sauf si son affinité le restreint.
 - **Wake-up latency** : un thread qui dort est réveillé par une IRQ ou un timer ; le réveil peut être placé sur un autre CPU, avec un coût de migration et de cache. Un thread qui **poll** (busy-wait) élimine le coût de réveil mais consomme un cœur.
@@ -4715,8 +4733,9 @@ journalctl -k --since '1 hour ago'
 
 - Le thread principal sur le nœud 0 alloue et initialise
 - Toutes les pages sont sur le nœud 0.
-- Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite et compteurs NUMA `numa_hit`/`numa_miss` (ou `numastat`) côté nœud 1.
-- `numastat -p <pid>` le confirme.
+- Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite.
+- `numastat -p <pid>` confirme que les pages du processus sont sur le nœud 0 et `/proc/<pid>/numa_maps` affiche par exemple `N0=65536 N1=0`.
+- Les compteurs `numa_hit`/`numa_miss` ne mesurent pas les lectures distantes : `numa_miss` signale seulement qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud.
 
 
 **Correction par first-touch local**
@@ -4895,7 +4914,7 @@ journalctl -k --since '1 hour ago'
 
 1. Les percentiles ne s'additionnent pas : le p99.9 du total n'est pas la somme des p99.9 de chaque étage, car les événements qui atteignent la queue de plusieurs étages ne sont pas les mêmes.
     - La somme des p99 donne une borne pessimiste (inégalité de Boole) : la probabilité qu'un étage au moins dépasse son p99.9 est au plus la somme des probabilités (ici quelques 0,1 % × 6), mais les dépassements peuvent être corrélés (un pic réseau peut aussi ralentir l'émission).
-    - Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et inférieur à la somme des p99.9 (121 µs — ici égal par coïncidence), ce qui illustre qu'il faut mesurer le total de bout en bout.
+    - Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et égal à la somme des p99.9 (121 µs) dans cet exemple, ce qui illustre qu'il faut mesurer le total de bout en bout.
 
 
 2. Hypothèse : l'émission attend une entrée dans le TX ring ou une complétion, ce qui dépend de la congestion réseau, du débit d'émission, de la taille du ring ou d'un backpressure du venue.

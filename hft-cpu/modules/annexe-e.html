@@ -638,8 +638,9 @@ body.drawer-open{overflow:hidden}
 <ul>
 <li>Le thread principal sur le nœud 0 alloue et initialise</li>
 <li>Toutes les pages sont sur le nœud 0.</li>
-<li>Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite et compteurs NUMA <code>numa_hit</code>/<code>numa_miss</code> (ou <code>numastat</code>) côté nœud 1.</li>
-<li><code>numastat -p &lt;pid&gt;</code> le confirme.</li>
+<li>Le thread du nœud 1 lit des pages distantes : latence plus élevée, bande passante réduite.</li>
+<li><code>numastat -p &lt;pid&gt;</code> confirme que les pages du processus sont sur le nœud 0 et <code>/proc/&lt;pid&gt;/numa_maps</code> affiche par exemple <code>N0=65536 N1=0</code>.</li>
+<li>Les compteurs <code>numa_hit</code>/<code>numa_miss</code> ne mesurent pas les lectures distantes : <code>numa_miss</code> signale seulement qu'une allocation contrainte vers un nœud n'a pas pu être satisfaite sur ce nœud.</li>
 </ul>
 <p><strong>Correction par first-touch local</strong></p>
 <ul>
@@ -826,7 +827,7 @@ body.drawer-open{overflow:hidden}
 <p>Les percentiles ne s'additionnent pas : le p99.9 du total n'est pas la somme des p99.9 de chaque étage, car les événements qui atteignent la queue de plusieurs étages ne sont pas les mêmes.</p>
 <ul>
 <li>La somme des p99 donne une borne pessimiste (inégalité de Boole) : la probabilité qu'un étage au moins dépasse son p99.9 est au plus la somme des probabilités (ici quelques 0,1 % × 6), mais les dépassements peuvent être corrélés (un pic réseau peut aussi ralentir l'émission).</li>
-<li>Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et inférieur à la somme des p99.9 (121 µs — ici égal par coïncidence), ce qui illustre qu'il faut mesurer le total de bout en bout.</li>
+<li>Le total mesuré (121 µs) est supérieur à la somme des p99 (63 µs) et égal à la somme des p99.9 (121 µs) dans cet exemple, ce qui illustre qu'il faut mesurer le total de bout en bout.</li>
 </ul>
 </li>
 <li>

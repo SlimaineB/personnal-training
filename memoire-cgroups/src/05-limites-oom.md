@@ -195,7 +195,7 @@ Enfin, le noyau possède un **`oom_reaper`** : après avoir envoyé `SIGKILL`, u
 
 **Étape 1**. Créez un cgroup/scope avec `memory.max=200M`, `memory.swap.max=0`, `memory.oom.group=1`. Lancez un programme qui alloue des pages anonymes par blocs de 1 Mo toutes les 100 ms et les touche, jusqu'à atteindre 300 Mo, en affichant l'usage toutes les secondes (ou lisez `memory.current` en parallèle). Observez `memory.current`, `memory.events`, `memory.pressure`, `memory.stat`, `memory.peak` pendant l'expérience. Notez le moment où l'OOM survient et le processus tué.
 
-**Étape 2**. Refaites avec `memory.high=150M` et `memory.max=200M` (ou pas de max) : observez le throttling, `memory.events high`, la latence des allocations (mesurez le temps par pas de 1 Mo). Combien de temps le programme met-il à dépasser 150 Mo ? Que se passe-t-il sans `max` ?
+**Étape 2**. Refaites avec `memory.high=150M` et sans `memory.max` (ou avec un `max` nettement plus haut, par exemple `1G`) : observez le throttling, `memory.events high`, la latence des allocations (mesurez le temps par pas de 1 Mo). Combien de temps le programme met-il à dépasser 150 Mo ? Que se passe-t-il sans `max` ?
 
 **Étape 3**. Ajoutez du page cache : lisez un fichier de 300 Mo dans le même cgroup (ou mappez-le) en même temps que l'allocation anonyme. Observez la composition `anon`/`file` et le reclaim. Puis testez avec `memory.min`/`low` sur un cgroup protégé et un cgroup « agresseur » sous pression : lequel est récupéré ?
 
@@ -205,11 +205,11 @@ Enfin, le noyau possède un **`oom_reaper`** : après avoir envoyé `SIGKILL`, u
 
 **Grille de résultats à consigner.** Remplissez ce tableau pendant les étapes, puis écrivez une phrase de diagnostic par ligne :
 
-| Mesure | Étape 1 (`high=150M`, `max=200M`) | Étape 2 (`max` retiré ou plus haut) | Étape 3 (avec cache) | Ce qu'il faut savoir expliquer |
+| Mesure | Étape 1 (`max=200M`, sans `high`) | Étape 2 (`high=150M`, `max` retiré ou plus haut) | Étape 3 (avec cache) | Ce qu'il faut savoir expliquer |
 |---|---|---|---|---|
 | `memory.current` max observé | ≈ 200 Mio au plus haut | reste sous la nouvelle limite, oscille autour de `high` | ≈ `max` avec cache, `anon` stable | Le cache comble la limite sans être de la mémoire vivante |
 | `memory.peak` | ≈ limite (200 Mio) | dépend de la nouvelle limite | ≈ limite | Le pic est un maxima jamais décroissant depuis la création |
-| `memory.events` `high` | augmente avant l'OOM | augmente fortement, sans `oom` | peut rester bas si `max` seul | `high` = throttling, pas de mort |
+| `memory.events` `high` | 0 (pas de `high` configuré) | augmente fortement, sans `oom` | peut rester bas si `max` seul | `high` = throttling, pas de mort |
 | `memory.events` `max` | augmente avant l'OOM | 0 ou faible selon limite | augmente quand le cache pousse à la limite | `max` = limite atteinte et reclaim tenté |
 | `memory.events` `oom` / `oom_kill` | > 0 à la fin | 0 | 0 si cache récupérable, > 0 sinon | L'OOM survient quand l'anonyme non swappable sature |
 | `memory.pressure` (`some`/`full`) | `some` monte, `full` possible avant l'OOM | `some` élevé, `full` faible ou nul | `some` modéré pendant le scan de cache | Le PSI mesure l'attente, pas seulement l'occupation |

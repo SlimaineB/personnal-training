@@ -960,7 +960,7 @@ wire_to_app_p99_us=17 processing_p99_us=23 tx_p99_us=14
 etage_dominant=traitement
 capture_mb_par_s=48.0 capture_60s_go=2.88
 </code></pre>
-<p>Ici le p99 de bout en bout (54 µs) est supérieur à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale <strong>par paquet</strong>, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.</p>
+<p>Ici le p99 de bout en bout (54 µs) est égal à la somme des p99 par étage (17 + 23 + 14 = 54) par coïncidence sur cet échantillon ; en général la somme des p99 par étage surestime le p99 global car les paquets lents ne sont pas les mêmes à chaque étage. Pour interpréter, calculez toujours le percentile sur la latence totale <strong>par paquet</strong>, puis regardez la contribution des étages sur les paquets du dernier centile. La capture coûte 48 Mo/s, soit 2,88 Go en une minute : sans rotation ni disque dédié, elle peut saturer le stockage et fausser l'incident.</p>
 <h3 id="lecture-pas-a-pas-des-commandes-de-capture-et-du-diagnostic">Lecture pas à pas des commandes de capture et du diagnostic</h3>
 <div class="table-wrap"><table>
 <thead>

@@ -21,9 +21,9 @@
 | **Miri** | Interpréteur Rust qui détecte une partie des comportements indéfinis (aliasing, OOB, données non initialisées) dans le code exécuté par les tests ; ne couvre pas la FFI C. |
 | **Monomorphisation** | Génération de code spécialisé par type pour les génériques/traits (dispatch statique) ; zéro coût d'indirection mais augmente la taille du binaire et le temps de compilation. |
 | **`MaybeUninit`** | Type représentant une valeur potentiellement non initialisée ; ne jamais lire avant initialisation ; utilisé pour FFI/buffers et `Vec::set_len`. |
-| **NPO / Niche optimization** | Optimisation de layout où une valeur invalide d'un type (référence nulle, `NonZero`) représente une variante, par exemple `Option<&T>` fait la taille d'un pointeur. |
+| **Niche optimization** | Optimisation de layout où une valeur invalide d'un type (référence nulle, `NonZero`) représente une variante, par exemple `Option<&T>` fait la taille d'un pointeur. |
 | **Ownership** | Propriété unique d'une valeur ; transférée par move ou empruntée (référence) ; à la fin de la vie du propriétaire, la valeur est droppée. |
-| **Panic / unwind** | Erreur non récupérable qui déroule la pile (par défaut) ou abortit ; ne doit pas traverser une frontière `extern "C"` ; `catch_unwind` pour rattraper. |
+| **Panic / unwind** | Erreur qui déroule la pile (par défaut) ou termine le processus (`abort`) ; ne doit pas traverser une frontière `extern "C"` ; `catch_unwind` pour rattraper. |
 | **`Pin` / `Unpin`** | `Pin` empêche de déplacer une valeur pointée pour les types non-`Unpin` (auto-référencés, futurs) ; `Unpin` marque les types que l'on peut déplacer sans risque. |
 | **`poll` / waker** | Un `Future` est avancé par `poll` ; `Poll::Pending` est accompagné d'un waker qui notifie le runtime quand réessayer. |
 | **`repr(C)` / `repr(transparent)`** | Contrôle du layout pour l'ABI/FFI (`repr(C)`) ou newtype sans surcoût (`repr(transparent)`). |
