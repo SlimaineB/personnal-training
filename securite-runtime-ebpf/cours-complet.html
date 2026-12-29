@@ -314,6 +314,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -343,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -453,18 +454,6 @@ body.drawer-open{overflow:hidden}
 <li><a href="#89-plan-de-deploiement-rollout-et-rollback">8.9 Plan de déploiement, rollout et rollback</a></li>
 <li><a href="#810-enonce-du-projet-final-plateforme-de-detection-et-reponse">8.10 Énoncé du projet final — Plateforme de détection et réponse</a></li>
 <li><a href="#811-quiz">8.11 Quiz</a></li>
-</ul>
-</li>
-<li><a href="#a-retenir-securite-runtime-observabilite-ebpf">À retenir — Sécurité runtime &amp; observabilité eBPF</a>
-<ul class="toc-sub">
-<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
-<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
-<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
-<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
-<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
-<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
-<li><a href="#mini-scenario">Mini-scénario</a></li>
-<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-securite-runtime-observabilite-ebpf">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
@@ -4704,240 +4693,6 @@ Planifiez les changements hors séance ou dans une fenêtre validée par le trad
 
 </details>
 
-<h1 id="a-retenir-securite-runtime-observabilite-ebpf">À retenir — Sécurité runtime &amp; observabilité eBPF</h1>
-<p>Cette fiche condense les mécanismes du cours pour réviser avant un entretien, une revue de risque ou un incident runtime. Elle relie chaque outil à ce qu'il voit, à son coût et à sa preuve. Elle ne remplace pas les TP : charger une sonde, mesurer un coût et rater un test négatif installent la méthode.</p>
-<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
-<h3 id="1-ebpf">1. eBPF</h3>
-<p>eBPF (extended Berkeley Packet Filter) est un mécanisme du noyau Linux qui permet d'exécuter des programmes vérifiés, puis JIT-compilés (compilés à la volée en code natif), à des points précis du noyau. Au lieu de fouiller les journaux après coup, on installe un capteur programmable sur un événement comme l'exécution d'un processus ou l'ouverture d'un fichier. <strong>Pourquoi ça compte en production/hedge fund :</strong> un seul agent noyau peut observer processus, fichiers, réseau et appels système, mais le coût réel dépend du hook choisi et de sa fréquence, pas d'une magie « gratuite ».</p>
-<h3 id="2-hooks-ebpf">2. Hooks eBPF</h3>
-<p>Un hook est le point d'ancrage où le programme eBPF s'exécute : tracepoint (événement stable), kprobe (appel noyau précis mais fragile), fentry/fexit (via BTF), uprobe (fonction utilisateur), LSM (Linux Security Module, pour refuser une action) ou cgroup/XDP/tc (réseau et conteneurs). C'est choisir entre une caméra fixe bien placée et une caméra collée sur un fil qui peut bouger à chaque mise à jour du noyau. <strong>Pourquoi ça compte en production/hedge fund :</strong> un hook chaud s'exécute à chaque occurrence même quand le filtre rejette, donc le mauvais choix crée du CPU, du jitter et des pertes d'événements invisibles.</p>
-<h3 id="3-btf-co-re-et-verifier">3. BTF, CO-RE et verifier</h3>
-<p>BTF (BPF Type Format) décrit les types du noyau, CO-RE (Compile Once, Run Everywhere) réécrit les offsets pour que le même programme s'adapte à plusieurs noyaux, et le verifier est le contrôleur du noyau qui garantit la sûreté mémoire avant chargement. CO-RE est un adaptateur universel de prise, pas une garantie que la prise existe encore ni que la règle est juste. <strong>Pourquoi ça compte en production/hedge fund :</strong> le verifier n'empêche ni les faux positifs ni un coût excessif, et il faut tester le chargement sur le noyau réel de chaque serveur.</p>
-<h3 id="4-maps-ring-buffer-et-pertes-silencieuses">4. Maps, ring buffer et pertes silencieuses</h3>
-<p>Les maps sont des tables en mémoire partagées entre le noyau et l'espace utilisateur ; le ring buffer est un tampon circulaire qui transporte les événements vers l'agent, et les maps per-CPU ou LRU réduisent les conflits mais peuvent évincer des entrées. Imaginez un entonnoir : si l'agent exporte plus lentement que le noyau ne produit, le trop-plein disparaît sans crier. <strong>Pourquoi ça compte en production/hedge fund :</strong> une alerte absente ne prouve pas une activité absente ; surveiller les compteurs de drops et privilégier les compteurs agrégés au <code>printf</code> par événement est vital.</p>
-<h3 id="5-identifiants-stables-et-cardinalite">5. Identifiants stables et cardinalité</h3>
-<p>Un PID (Process Identifier) dépend du namespace et peut être recyclé, <code>comm</code> est tronqué et modifiable, tandis que le cgroup, le pod UID et la fenêtre temporelle sont des identifiants plus fiables. C'est la différence entre reconnaître quelqu'un par son prénom (ambigu) et par son matricule (unique). <strong>Pourquoi ça compte en production/hedge fund :</strong> corréler par PID seul pointe le mauvais processus ou le mauvais pod ; mesurer les percentiles (dont le p99) et agréger par service évite aussi une explosion de cardinalité.</p>
-<h3 id="6-falco">6. Falco</h3>
-<p>Falco est un agent de détection runtime qui évalue des règles YAML sur des événements noyau (fichiers, syscalls, processus) et alerte sans bloquer ; le module <code>modern_ebpf</code> exige BTF et un noyau récent. Une règle, une macro, une liste et une exception s'apprennent comme des règles d'incendie : une exception est un trou de détection documenté, à garder étroite, nommée et testée avec un cas voisin. <strong>Pourquoi ça compte en production/hedge fund :</strong> désactiver une règle au premier faux positif crée un angle mort permanent, et Falco ne remplace pas un mécanisme de blocage.</p>
-<h3 id="7-tetragon">7. Tetragon</h3>
-<p>Tetragon observe puis peut agir dans le noyau via une <code>TracingPolicy</code>, qui associe des hooks, des sélecteurs et une action <code>Post</code> (observer), <code>Sigkill</code>, <code>Signal</code> ou <code>Override</code>. Plusieurs sélecteurs se combinent en OR et les filtres d'un même sélecteur en AND, comme une liste d'invités où chaque ligne est un groupe et chaque condition un critère. <strong>Pourquoi ça compte en production/hedge fund :</strong> <code>Post</code> n'arrête rien et <code>Sigkill</code> n'annule pas une opération déjà commencée ; on commence donc en observation avec un ciblage étroit avant de bloquer.</p>
-<h3 id="8-cilium-identites-et-politiques-reseau">8. Cilium, identités et politiques réseau</h3>
-<p>Cilium fait du réseau Kubernetes un contrôle par identité issue des labels plutôt que de l'IP, et une politique qui sélectionne un endpoint en ingress ou egress bascule cette direction en allow-list. Un contrôleur de politique réseau (CNP, CiliumNetworkPolicy) fonctionne comme un portier qui ne laisse passer que les personnes et les destinations listées, et les politiques se cumulent en union. DNS, L7 (couche applicative), chiffrement WireGuard/IPsec et mTLS applicatif restent des couches distinctes. <strong>Pourquoi ça compte en production/hedge fund :</strong> une règle DNS n'autorise pas l'IP résolue, des labels absents peuvent rendre une politique inopérante, et un flux vide ne prouve pas l'absence de trafic.</p>
-<h3 id="9-correlation-et-preuve">9. Corrélation et preuve</h3>
-<p>Aucun capteur ne voit tout : Falco voit fichiers et syscalls, Tetragon processus et actions, Hubble réseau, et l'audit Kubernetes l'API. La détection utile vient de la corrélation de ces sources autour d'une identité stable, normalisée en UTC, sans effacer les sources originales, et d'artefacts hachés. <strong>Pourquoi ça compte en production/hedge fund :</strong> collecter avant de supprimer un pod et conserver la chronologie permet de reconstruire une attaque sur une stratégie ou un portefeuille, et de fournir des preuves exploitables.</p>
-<h3 id="10-cout-slo-et-multi-tenant">10. Coût, SLO et multi-tenant</h3>
-<p>Le coût eBPF se démontre avec des chiffres : nombre de hooks, fréquence, filtres, buffers et volume d'export, mesurés avant/après sur une charge représentative avec un SLO (Service Level Objective, objectif de niveau de service) dédié aux pertes. Un namespace Kubernetes seul n'est pas une frontière de sécurité multi-tenant, et un capteur installé sur un hôte compromis ne peut pas être l'unique preuve. <strong>Pourquoi ça compte en production/hedge fund :</strong> sur des charges de marché sensibles au jitter, versionner les politiques, déployer en canari et prouver la rétention sont aussi importants que la détection elle-même.</p>
-<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
-<ol>
-<li>
-<p><strong>eBPF transforme le noyau en capteur programmable.</strong> Un programme vérifié, JIT-compilé et attaché à un hook lit le contexte, filtre et agrège avant l'espace utilisateur. Ce n'est ni un module noyau ni une sécurité gratuite : le coût dépend du hook, de la fréquence et du volume remonté.</p>
-</li>
-<li>
-<p><strong>Le choix du hook est la première décision de coût et de stabilité.</strong> Tracepoint stable, kprobe précis mais fragile, fentry/fexit via BTF, uprobe utilisateur, LSM pour refuser, cgroup/XDP/tc pour le réseau. Un hook chaud s'exécute à chaque occurrence même si le filtre rejette.</p>
-</li>
-<li>
-<p><strong>BTF et CO-RE améliorent la portabilité, pas la vérité.</strong> CO-RE adapte les offsets des types, pas l'existence d'un symbole, les helpers ni la sémantique d'un hook. Le verifier garantit la sûreté mémoire, pas la justesse de la règle ; testez le chargement sur le noyau cible.</p>
-</li>
-<li>
-<p><strong>Maps et buffers sont finis ; les pertes sont silencieuses.</strong> Ring buffer, maps per-CPU, LRU qui évince sans prévenir : un producteur plus rapide que l'agent perd des événements. Une alerte absente ne prouve pas une activité absente ; surveillez les drops et préférez les compteurs agrégés au <code>printf</code> par événement.</p>
-</li>
-<li>
-<p><strong>Corrélez par identifiants stables, pas par nom.</strong> Le PID dépend du namespace et est recyclé, <code>comm</code> est tronqué et modifiable ; utilisez cgroup, pod UID et fenêtre temporelle. Mesurez les percentiles et agrégez par service pour éviter la cardinalité.</p>
-</li>
-<li>
-<p><strong>Falco détecte et alerte, il ne bloque pas.</strong> <code>modern_ebpf</code> exige BTF et un noyau récent ; règles, macros, listes et exceptions doivent être testées. Une exception est un trou de détection documenté : étroite, nommée, testée avec un cas voisin ; désactiver une règle crée un angle mort.</p>
-</li>
-<li>
-<p><strong>Tetragon observe puis applique des actions dans le noyau.</strong> Une <code>TracingPolicy</code> associe hooks, sélecteurs et action <code>Post</code>, <code>Sigkill</code>, <code>Signal</code> ou <code>Override</code>. Plusieurs sélecteurs sont des OR, les filtres d'un sélecteur sont des AND ; <code>Post</code> n'arrête rien et <code>Sigkill</code> n'annule pas une opération commencée. Commencez en observation, avec un ciblage étroit.</p>
-</li>
-<li>
-<p><strong>Cilium fait du réseau un contrôle par identité.</strong> L'identité vient des labels, pas de l'IP ; une politique qui sélectionne un endpoint en ingress ou egress bascule cette direction en allow-list. DNS, L7, chiffrement WireGuard/IPsec et mTLS applicatif sont des couches distinctes ; les politiques se cumulent en union.</p>
-</li>
-<li>
-<p><strong>La détection utile vient de la corrélation et de la preuve.</strong> Falco voit fichiers et syscalls, Tetragon processus et actions, Hubble réseau, l'audit Kubernetes l'API : aucun ne voit tout. Normalisez en UTC, dédupliquez sans effacer les sources, collectez avant de supprimer un pod et hachez les artefacts ; le kill switch reste gradué, testé et réversible.</p>
-</li>
-<li>
-<p><strong>Le coût et la conformité se démontrent avec des chiffres.</strong> Additionnez hooks, filtres, buffers et export ; mesurez avant/après sur une charge représentative et surveillez les pertes avec un SLO dédié. Un namespace ne suffit pas au multi-tenant, et un capteur sur hôte compromis ne peut être la seule preuve ; versionnez politiques, canari et rétention.</p>
-</li>
-</ol>
-<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
-<pre><code class="language-text">Processus / syscalls / réseau / API Kubernetes
-        │
-        ▼
-Hook eBPF (tracepoint, kprobe, fentry, LSM, cgroup, tc/XDP)
-        │  filtre + agrégation dans le noyau
-        ▼
-Maps + ring buffer ──► agent (Falco, Tetragon, Cilium/Hubble, OTel)
-                             │
-              ┌──────────────┴──────────────┐
-              ▼                             ▼
-        détection / SIEM            enforcement (Tetragon, LSM, CNP)
-</code></pre>
-<p>Le schéma sépare le chemin d'observation du chemin d'action : une alerte n'arrête rien sans mécanisme d'enforcement. Les pertes se produisent entre le hook, le buffer et l'export ; la corrélation relie plusieurs capteurs autour d'une identité stable.</p>
-<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
-<th>Commande / action</th>
-<th>Ce qu'on regarde</th>
-<th>Piège</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Vérifier les prérequis</td>
-<td><code>uname -r</code> ; <code>test -r /sys/kernel/btf/vmlinux</code> ; <code>cat /proc/sys/kernel/unprivileged_bpf_disabled</code></td>
-<td>BTF, capacités, cgroup v2</td>
-<td>croire que root suffit</td>
-</tr>
-<tr>
-<td>Explorer un hook</td>
-<td><code>bpftrace -l 'tracepoint:syscalls:*exec*'</code></td>
-<td>disponibilité, format des champs</td>
-<td>choisir un kprobe fragile</td>
-</tr>
-<tr>
-<td>Mesurer une fréquence</td>
-<td><code>bpftrace -e 'tracepoint:... { @ = count(); }'</code></td>
-<td>compteur agrégé</td>
-<td><code>printf</code> par événement chaud</td>
-</tr>
-<tr>
-<td>Voir les programmes chargés</td>
-<td><code>bpftool prog list</code> ; <code>bpftool link list</code></td>
-<td>agents, hooks, maps</td>
-<td>supprimer un programme inconnu</td>
-</tr>
-<tr>
-<td>Diagnostiquer un rejet</td>
-<td><code>dmesg</code> ou <code>journalctl -k</code> puis filtrer <code>bpf</code></td>
-<td>verifier, helper, symbole</td>
-<td>accuser la règle plutôt que le chargement</td>
-</tr>
-<tr>
-<td>Santé Falco</td>
-<td><code>kubectl -n falco logs ds/falco -c falco --tail=120</code></td>
-<td>driver, règles chargées, drops</td>
-<td>baisser <code>priority</code> sans mesurer</td>
-</tr>
-<tr>
-<td>Tester une règle Falco</td>
-<td>déclenchement contrôlé, puis cas voisin</td>
-<td>alerte attendue, non-blocage</td>
-<td>désactiver la règle au premier faux positif</td>
-</tr>
-<tr>
-<td>Observer avec Tetragon</td>
-<td><code>tetra getevents -o compact --pods &lt;pod&gt;</code></td>
-<td><code>process_exec</code>, arguments, action</td>
-<td>passer directement en <code>Sigkill</code></td>
-</tr>
-<tr>
-<td>Appliquer avec Tetragon</td>
-<td><code>TracingPolicyNamespaced</code>, <code>podSelector</code>, chemin unique</td>
-<td>processus tué (<code>137</code>/<code>143</code>), portée</td>
-<td>sélecteur sans filtre ou cluster-scoped</td>
-</tr>
-<tr>
-<td>Prouver un refus réseau</td>
-<td><code>hubble observe --verdict DROPPED</code> ; <code>cilium policy get</code></td>
-<td>identité, union, verdict</td>
-<td>labels absents ; flux vide ≠ absence</td>
-</tr>
-<tr>
-<td>Collecter les preuves</td>
-<td><code>date -u</code> ; <code>kubectl get pod -o yaml</code> ; logs ; <code>sha256sum</code></td>
-<td>source, heure UTC, hash</td>
-<td>supprimer le pod avant collecte</td>
-</tr>
-<tr>
-<td>Résoudre un PID</td>
-<td><code>/proc/&lt;pid&gt;/cgroup</code> ; <code>crictl inspect</code></td>
-<td>cgroup, container ID, pod UID</td>
-<td>PID namespace, nom recyclé</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Erreur</th>
-<th>Conséquence</th>
-<th>Correction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Kprobe global sur <code>vfs_read</code></td>
-<td>CPU et volume d'événements explosent</td>
-<td>tracepoint ciblé, filtre cgroup/PID ou LSM</td>
-</tr>
-<tr>
-<td>Croire eBPF gratuit</td>
-<td>jitter et pertes invisibles</td>
-<td>mesurer hook, fréquence, p99 et drops</td>
-</tr>
-<tr>
-<td>Confondre Falco et blocage</td>
-<td>action malveillante déjà exécutée</td>
-<td>Tetragon, LSM, politique réseau ou Talon</td>
-</tr>
-<tr>
-<td>Désactiver une règle ou exception large</td>
-<td>angle mort permanent</td>
-<td>exception étroite testée avec un voisin</td>
-</tr>
-<tr>
-<td><code>Sigkill</code> cluster-wide sans ciblage</td>
-<td>processus critiques tués</td>
-<td><code>Post</code> d'abord, namespaced, chemin unique</td>
-</tr>
-<tr>
-<td>Corréler par PID seul</td>
-<td>mauvaise cible, pod recyclé</td>
-<td>cgroup, container ID, pod UID, UTC</td>
-</tr>
-<tr>
-<td>Supprimer le pod avant les preuves</td>
-<td>preuve détruite</td>
-<td>quarantaine, collecte et hash préalables</td>
-</tr>
-<tr>
-<td>Namespace seul comme isolation</td>
-<td>fuite entre tenants</td>
-<td>RBAC, admission, filtrage pipeline et SIEM</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
-<p><strong>Pourquoi eBPF plutôt qu'un agent <code>ptrace</code> ?</strong> Le programme s'exécute dans le noyau, au point d'événement, sans arrêter le processus cible. Le filtrage et l'agrégation précèdent l'espace utilisateur, avec un agent unique pour processus, fichiers, réseau et syscalls.</p>
-<p><strong>CO-RE suffit-il pour être portable ?</strong> Non : il adapte les offsets des types du BTF, pas l'existence d'un symbole, les helpers autorisés ou la sémantique d'un hook. Testez le chargement sur chaque noyau cible.</p>
-<p><strong>Que garantit exactement le verifier ?</strong> La sûreté mémoire, les bornes de boucles, la validité des pointeurs et l'usage des helpers. Il ne garantit ni la justesse de la règle, ni l'absence de faux positifs, ni un coût acceptable.</p>
-<p><strong>Quelle différence entre Falco et Tetragon ?</strong> Falco évalue des règles YAML et alerte sans bloquer ; Tetragon déclare des hooks et peut agir dans le noyau. On détecte avec l'un, on applique avec l'autre après observation.</p>
-<p><strong>Pourquoi des événements disparaissent-ils sans erreur ?</strong> Parce que le ring buffer ou l'agent est plein, ou que l'export ralentit. Sans compteur de drops et SLO dédié, une alerte absente est interprétée à tort comme une absence d'activité.</p>
-<p><strong>Comment fonctionne une allow-list Cilium ?</strong> Dès qu'une politique sélectionne un endpoint dans une direction, seuls les flux autorisés passent dans cette direction ; les politiques s'unionnent. Une règle DNS n'autorise pas l'IP résolue, et une ancienne politique peut autoriser ce que l'on croit bloquer.</p>
-<p><strong>Comment relier un événement noyau à un pod ?</strong> On combine PID hôte, cgroup v2, identifiant de conteneur et pod UID via l'API Kubernetes. Le PID seul ne suffit pas : il change de namespace et peut être recyclé.</p>
-<p><strong>Comment prouver le coût et l'isolation ?</strong> On mesure avant/après sur une charge représentative, la distribution et les drops, puis on démontre le multi-tenant par RBAC, admission, filtrage et SIEM séparés. Un namespace seul n'est pas une frontière.</p>
-<h2 id="mini-scenario">Mini-scénario</h2>
-<p>03 h 05, Falco alerte sur un shell lancé dans un conteneur de pricing ; Hubble montre en parallèle des requêtes DNS inhabituelles.</p>
-<ol>
-<li><strong>Qualifier l'alerte.</strong> Vérifiez pod UID, cgroup, image et processus parent, puis les compteurs de drops et un test voisin. On distingue un shell interactif d'un faux positif légitime avant d'agir.</li>
-<li><strong>Préserver les preuves.</strong> Copiez événements Falco, Tetragon, Hubble, audit Kubernetes, YAML du pod et journaux en UTC, puis hashez. Ne supprimez pas le pod : sa couche inscriptible est une preuve.</li>
-<li><strong>Confiner progressivement.</strong> Appliquez une politique Cilium d'egress limitée, révoquez le jeton du ServiceAccount et isolez le workload. Le confinement précède la remédiation et reste réversible.</li>
-<li><strong>Reconstruire la chronologie.</strong> Corrélez <code>execve</code>, lectures sensibles, connexions sortantes et appels API par pod UID. Cherchez processus enfants, persistances et autres pods portant la même image.</li>
-<li><strong>Éradiquer et restaurer.</strong> Remplacez l'image compromise, déployez un pod sain, faites tourner les identifiants et vérifiez le refus de l'ancien jeton. Prouvez détection et blocage par tests positif et négatif.</li>
-<li><strong>Améliorer et documenter.</strong> Mettez à jour règles et exceptions, ajoutez un SLO de perte d'événements et un canari. Consignez chronologie, preuves et actions correctives pour DORA/NIS2.</li>
-</ol>
-<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
-<ul>
-<li>eBPF est un capteur noyau programmable, pas une sécurité gratuite : le coût dépend du hook et de la fréquence.</li>
-<li>Une alerte absente ne prouve rien sans mesure des drops et de la santé de l'agent.</li>
-<li>Falco détecte, Tetragon et LSM appliquent, Cilium contrôle le réseau.</li>
-<li>Une politique ou exception se teste par cas positif, cas négatif et cas voisin.</li>
-<li>On préserve avant de supprimer, on confine avant de remédier et on corrèle par identité stable.</li>
-</ul>
 <h1 id="examen-final-securite-runtime-observabilite-ebpf">Examen final — Sécurité runtime &amp; observabilité eBPF</h1>
 <p><strong>Durée : 2 heures. Barème : 100 points. Seuil de réussite : 67/100.</strong></p>
 <p>Cet examen blanc couvre l'ensemble du cours : fondations eBPF et observabilité, Falco, Tetragon, Cilium/Hubble, détection et réponse à incident, ainsi que les notions d'exploitation vues dans les modules 7 et 8. Les trois parties sont obligatoires. Les questions courtes se traitent sans outil ; les exercices pratiques se réalisent sur le cluster de laboratoire fourni ; le cas d'incident se traite sur documents.</p>

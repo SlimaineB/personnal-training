@@ -314,6 +314,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -343,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -448,18 +449,6 @@ body.drawer-open{overflow:hidden}
 <li><a href="#83-reseau-concurrence-et-observabilite">8.3 Réseau, concurrence et observabilité</a></li>
 <li><a href="#84-tests-revue-et-audit">8.4 Tests, revue et audit</a></li>
 <li><a href="#85-verifiez-votre-comprehension">8.5 Vérifiez votre compréhension</a></li>
-</ul>
-</li>
-<li><a href="#a-retenir-rust-en-pratique-pour-ingenieurs-systemes">À retenir — Rust en pratique pour ingénieurs systèmes</a>
-<ul class="toc-sub">
-<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
-<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
-<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
-<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
-<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
-<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
-<li><a href="#mini-scenario">Mini-scénario</a></li>
-<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-rust-en-pratique">Examen final — Rust en pratique</a>
@@ -3216,215 +3205,6 @@ cargo test --quiet
 - <strong>Observabilité structurée et sans secrets</strong> : logs, métriques, traces, corrélation.
 - <strong>Tests différentiels + propriétés + fuzzing</strong> pour les parseurs ; Miri/sanitizers pour l'<code>unsafe</code> ; audit outillé ET revue manuelle.</p>
 </blockquote>
-<h1 id="a-retenir-rust-en-pratique-pour-ingenieurs-systemes">À retenir — Rust en pratique pour ingénieurs systèmes</h1>
-<p>Cette fiche réunit les idées structurantes du cours Rust avant un entretien, une revue ou un incident. Elle ne remplace pas les TP.</p>
-<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
-<p><strong>Ownership, move et destruction.</strong> Chaque valeur a un propriétaire unique ; à sa sortie de portée, <code>Drop</code> (destructeur automatique, libération à la sortie de portée) libère la ressource. Une affectation déplace la propriété, sauf pour <code>Copy</code> ; <code>clone()</code> copie explicitement. Analogie : un livre prêté à un seul détenteur. En production, pas de double libération.</p>
-<p><strong>Emprunts et lifetimes.</strong> <code>&amp;T</code> autorise plusieurs lecteurs, <code>&amp;mut T</code> un seul écrivain sans autre accès ; le borrow checker les refuse dans les combinaisons dangereuses. Une lifetime (<code>'a</code>) est une contrainte de compilation reliant une référence à sa donnée, pas une durée mesurée ; <code>&amp;str</code> et <code>&amp;[T]</code> sont des vues (adresse et longueur). Analogie : plusieurs lecteurs ou un seul annotateur, avec date de retour ; un conflit révèle une responsabilité mal placée.</p>
-<p><strong>Traits, génériques et dispatch.</strong> Un trait est un contrat de comportements ; un générique est spécialisé par type à la compilation (monomorphisation), d'où des appels directs, tandis que <code>dyn Trait</code> passe par une vtable (table de pointeurs de fonctions) pour l'hétérogène. Un <code>enum</code> fermé avec <code>match</code> exhaustif évite les deux coûts. Analogie : un menu sans la recette. Choisissez selon le chemin critique et le binaire.</p>
-<p><strong>Erreurs, <code>Result</code> et contexte.</strong> <code>Result&lt;T, E&gt;</code> et <code>Option&lt;T&gt;</code> rendent échec et absence visibles dans le type ; <code>?</code> propage en convertissant via <code>From</code>. <code>panic!</code> est réservé aux invariants cassés et ne doit pas traverser une frontière C. <code>thiserror</code> type les erreurs de bibliothèque, <code>anyhow</code> ajoute du contexte dans les binaires, <code>Error::source()</code> garde la cause. Analogie : colis renvoyé avec motif. En production, ces catégories diffèrent.</p>
-<p><strong>Concurrence.</strong> Une data race (accès concurrent dont un écrit sans synchronisation) est interdite en Rust sûr ; une race condition (résultat dépendant de l'ordre) relève de la conception. <code>Send</code> permet le transfert entre threads, <code>Sync</code> le partage par référence. Un canal borné bloque le producteur s'il est plein (backpressure). <code>Mutex</code> protège une section critique (empoisonnée après panique sous verrou), <code>RwLock</code> accepte plusieurs lecteurs ou un écrivain, les atomiques exigent un ordre mémoire précis. Analogie : convoyeur borné et salle à clé unique. Mesurez la contention ; ne verrouillez pas pendant une E/S.</p>
-<p><strong>Async, futures et runtime.</strong> Un <code>Future</code> est une machine à états paresseuse : il n'avance que lorsqu'un runtime l'appelle via <code>poll</code> et enregistre un waker. <code>async</code>/<code>await</code> suspend la tâche ; Tokio fournit ordonnanceur, timers et entrées/sorties non bloquantes. <code>tokio::spawn</code> crée une tâche détachée (<code>Send + 'static</code>), <code>spawn_blocking</code> sort un appel bloquant des workers, l'annulation abandonne le future. Analogie : recettes avancées au comptoir. Un appel bloquant gèle le worker ; bornez concurrence, files et échéances.</p>
-<p><strong>Mémoire et performance.</strong> Taille et alignement déterminent les octets déplacés ; <code>Vec</code> et <code>String</code> ont longueur et capacité, dépasser la capacité réalloue et copie. <code>Box</code> possède sur le tas, <code>Cow</code> emprunte puis clone si modification, les itérateurs sont paresseux et <code>collect()</code> matérialise ; la zéro-copie produit des vues sur le buffer. On mesure (<code>criterion</code>, <code>black_box</code>, <code>perf</code>, flamegraph, <code>heaptrack</code>) avant d'optimiser. Analogie : étagère extensible ; la bonne structure prime sur les micro-optimisations.</p>
-<p><strong>Unsafe, FFI et invariants.</strong> <code>unsafe</code> autorise des opérations non vérifiables (pointeurs bruts, <code>transmute</code>, FFI) sans désactiver le borrow checker ; l'UB (comportement indéfini) n'a plus de sémantique garantie et ses symptômes apparaissent loin de la faute. Chaque bloc porte un commentaire <code>SAFETY</code>, chaque fonction <code>unsafe</code> une section <code># Safety</code>. La FFI (interface de fonctions étrangères) exige une ABI (interface binaire) : <code>#[repr(C)]</code>, <code>CString</code>/<code>CStr</code>, propriété des allocations, paniques confinées. <code>Pin</code> bloque le déplacement des valeurs auto-référencées ; Miri, sanitizers et fuzzing sont des preuves partielles. Analogie : douane signée ; encapsulez derrière une API sûre.</p>
-<p><strong>Sécurité et chaîne d'approvisionnement.</strong> <code>Cargo.lock</code> fige les versions et <code>--locked</code> échoue si Cargo doit le modifier. <code>cargo audit</code> compare aux avis RustSec (vulnérabilités), <code>cargo deny</code> applique licences/sources/doublons, <code>cargo vet</code> documente une revue. <code>build.rs</code> et macros procédurales s'exécutent à la compilation avec les droits du runner : surface d'attaque. Le typosquatting vise un nom proche d'un crate (paquet Rust) ; une version yankée n'est plus proposée ; les features sont additives. On produit SBOM (inventaire des composants) et provenance. Verrouillez, auditez, protégez les secrets (<code>zeroize</code>, <code>secrecy</code>) et n'utilisez jamais deux fois un nonce (nombre à usage unique).</p>
-<p><strong>Service réel.</strong> On sépare domaine (règles sans entrées/sorties), adaptateurs (réseau, stockage, CLI, FFI) et composition dans <code>main</code>, erreurs traduites aux frontières. Sur TCP (transport orienté flux), le framing délimite les messages et gère les lectures partielles ; files et sémaphores bornés appliquent la backpressure et la loi de Little relie opérations en vol, débit et latence. Observabilité (journaux structurés, métriques, traces), SLO (objectif) et budget d'erreur guident l'exploitation. Analogie : aéroport et salle d'embarquement. Tests différentiels, propriétés, fuzzing, Miri, Loom et mutation prouvent des propriétés complémentaires.</p>
-<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
-<ol>
-<li>
-<p><strong>L'ownership est une conception.</strong> Qui possède une donnée et pour combien de temps détermine l'API et la sûreté ; un conflit révèle une responsabilité mal placée. Piège : multiplier les <code>clone()</code>.</p>
-</li>
-<li>
-<p><strong>Emprunter par défaut.</strong> Slices et <code>&amp;str</code> évitent les copies ; l'appelant conserve le buffer aussi longtemps que les vues vivent. Piège : référence vers une variable locale.</p>
-</li>
-<li>
-<p><strong>Le dispatch est un coût.</strong> Génériques pour les chemins critiques, <code>dyn Trait</code> pour l'hétérogène, <code>enum</code> pour un ensemble fermé. Piège : croire le statique toujours meilleur.</p>
-</li>
-<li>
-<p><strong>Les erreurs récupérables se retournent.</strong> <code>Result</code>, <code>?</code> et <code>From</code> rendent la propagation lisible ; <code>panic!</code> reste un bug. Piège : <code>unwrap()</code> sur une entrée utilisateur ou panique traversant une frontière C.</p>
-</li>
-<li>
-<p><strong>Rust interdit les data races, pas les races logiques.</strong> <code>Send</code>/<code>Sync</code> protègent le partage ; la cohérence d'une séquence reste à concevoir. Piège : croire qu'un <code>Mutex</code> rend atomique une opération composée.</p>
-</li>
-<li>
-<p><strong>Les canaux bornés sont une conception.</strong> Une file non bornée transforme un pic en épuisement mémoire. Piège : tâches et messages sans limite, latence jugée en moyenne.</p>
-</li>
-<li>
-<p><strong>Un future ne tourne pas tout seul.</strong> Il progresse quand le runtime le poll ; l'abandon l'annule, donc une opération partielle doit être idempotente. Piège : appel bloquant ou <code>JoinHandle</code> ignoré.</p>
-</li>
-<li>
-<p><strong><code>unsafe</code> est un contrat local.</strong> Le commentaire <code>SAFETY</code> énonce les invariants (pointeur valide, initialisé, aligné, vivant, sans aliasing). Piège : croire qu'<code>unsafe</code> désactive les vérifications.</p>
-</li>
-<li>
-<p><strong>La chaîne de build fait partie du produit.</strong> <code>Cargo.lock</code> commité, <code>--locked</code> en CI, audit, <code>cargo deny</code>, attention à <code>build.rs</code> et aux macros. Piège : confondre verrouillage et innocuité.</p>
-</li>
-<li>
-<p><strong>Mesurer, borner, observer.</strong> Benchmarks, profilage, backpressure, timeouts, métriques et SLO pilotent les décisions. Piège : optimiser sans profil, déployer sans canari, journaliser des secrets.</p>
-</li>
-</ol>
-<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
-<pre><code class="language-text">entrées (réseau, fichier, CLI, FFI)
-        │  frontière de confiance : framing, limites, validation
-        ▼
-adaptateurs (erreurs traduites, allocation contrôlée)
-        │
-        ▼
-domaine : types, enums, invariants ──▶ décision métier
-        │
-        ▼
-sorties / stockage / réponse ──▶ logs, métriques, traces
-</code></pre>
-<p>Les données non fiables descendent vers des types qui rendent les états invalides difficiles à représenter ; les adaptateurs bornent et le domaine reste pur.</p>
-<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
-<th>Commande / action</th>
-<th>Ce qu'on regarde</th>
-<th>Piège</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Construire</td>
-<td><code>cargo build --release --locked</code></td>
-<td><code>Cargo.lock</code>, versions, features</td>
-<td>Cargo modifie le verrou en CI</td>
-</tr>
-<tr>
-<td>Doublons</td>
-<td><code>cargo tree -d</code></td>
-<td>versions multiples, features</td>
-<td>ignorer un doublon actif</td>
-</tr>
-<tr>
-<td>Auditer</td>
-<td><code>cargo audit</code> ; <code>cargo deny check</code></td>
-<td>avis RustSec, licences, sources</td>
-<td>croire qu'un audit suffit</td>
-</tr>
-<tr>
-<td>Format et lint</td>
-<td><code>cargo fmt --check</code> ; <code>cargo clippy --all-targets -- -D warnings</code></td>
-<td>avertissements</td>
-<td>tolérer un avertissement</td>
-</tr>
-<tr>
-<td>Tester</td>
-<td><code>cargo test --all-features</code> ; <code>cargo nextest run</code></td>
-<td>échecs, ignorés</td>
-<td>pas d'intégration</td>
-</tr>
-<tr>
-<td>Vérifier l'<code>unsafe</code></td>
-<td><code>cargo +nightly miri test</code> ; sanitizers ; chercher <code>SAFETY</code></td>
-<td>UB, alias</td>
-<td>Miri ne couvre pas la FFI</td>
-</tr>
-<tr>
-<td>Fuzzer</td>
-<td><code>cargo +nightly fuzz run parse_input</code></td>
-<td>crashs, invariants</td>
-<td>fuzzer sans corpus</td>
-</tr>
-<tr>
-<td>Mesurer</td>
-<td><code>cargo bench</code> ; <code>perf stat</code> ; flamegraph</td>
-<td>cycles, cache, allocations</td>
-<td>comparer une seule moyenne</td>
-</tr>
-<tr>
-<td>Diagnostiquer</td>
-<td><code>ps -o pid,rss,cmd -p &lt;pid&gt;</code> ; <code>/proc/&lt;pid&gt;/status</code></td>
-<td>mémoire résidente (RSS), threads</td>
-<td>tuer avant de collecter</td>
-</tr>
-<tr>
-<td>Relire la concurrence</td>
-<td>canaux, verrous, <code>spawn_blocking</code>, <code>JoinSet</code></td>
-<td>files bornées, I/O sous verrou</td>
-<td>spawn non supervisé, file infinie</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Erreur</th>
-<th>Conséquence</th>
-<th>Correction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Cloner pour satisfaire le compilateur</td>
-<td>copies inutiles</td>
-<td>emprunter, <code>&amp;str</code>/slices ou <code>Cow</code></td>
-</tr>
-<tr>
-<td>Garder un verrou pendant une entrée/sortie</td>
-<td>contention, latence en cascade</td>
-<td>section critique courte, verrou par clé</td>
-</tr>
-<tr>
-<td><code>unwrap()</code> sur une entrée externe</td>
-<td>panique du service</td>
-<td><code>Result</code> et contexte</td>
-</tr>
-<tr>
-<td>Retourner une référence locale</td>
-<td>erreur de compilation, sinon fuite</td>
-<td>retourner une valeur possédée ou lier la lifetime</td>
-</tr>
-<tr>
-<td>Appel bloquant dans une tâche async</td>
-<td>worker gelé, tout ralentit</td>
-<td><code>spawn_blocking</code> ou pool dédié</td>
-</tr>
-<tr>
-<td>Canal ou nombre de tâches non borné</td>
-<td>mémoire et latence explosent</td>
-<td>canal borné, sémaphore, timeout, rejet précoce</td>
-</tr>
-<tr>
-<td><code>unsafe</code> sans commentaire ni test</td>
-<td>UB invisible</td>
-<td>wrapper sûr, <code>SAFETY</code>, Miri, sanitizers, fuzzing</td>
-</tr>
-<tr>
-<td>Dépendance non verrouillée</td>
-<td>build non reproductible</td>
-<td><code>Cargo.lock</code> commité, <code>--locked</code>, audit et revue</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
-<p><strong>Pourquoi Rust n'a-t-il pas de ramasse-miettes ?</strong> Chaque valeur a un propriétaire unique, détruite à la sortie de portée ; les emprunts sont vérifiés à la compilation.</p>
-<p><strong>Générique, <code>dyn Trait</code> ou <code>enum</code> ?</strong> Le générique spécialise à la compilation (rapide, binaire plus gros) ; <code>dyn Trait</code> accepte l'hétérogène via une vtable ; l'<code>enum</code> est fermé et donne un <code>match</code> exhaustif.</p>
-<p><strong>Quand et pourquoi <code>unsafe</code> ?</strong> Quand le compilateur ne peut pas vérifier (FFI, pointeur brut). On documente les invariants dans <code>SAFETY</code>, on encapsule dans une API sûre et on teste avec Miri et fuzzing.</p>
-<p><strong>Data race ou race condition ?</strong> La data race est un accès concurrent non synchronisé dont au moins un écrit : Rust l'interdit en code sûr. La race condition est un résultat dépendant de l'ordre, même protégé.</p>
-<p><strong>Pourquoi un future est-il paresseux ?</strong> Il ne fait rien avant d'être poll par un runtime ; il enregistre un waker et rend la main quand il attend. Non attendu ni spawné, il ne s'exécute pas.</p>
-<p><strong>Pourquoi <code>build.rs</code> est-il une surface d'attaque ?</strong> Il s'exécute à la compilation avec les droits du runner CI et peut lire fichiers ou réseau. On le relit, on limite les crates concernés et on verrouille les dépendances.</p>
-<h2 id="mini-scenario">Mini-scénario</h2>
-<p>14 h 20, le p99 (99e percentile) d'un service de messages dépasse le SLO ; les files croissent et les timeouts se multiplient.</p>
-<ol>
-<li><strong>Constater sans casser.</strong> Lire latence, saturation et files, corréler au dernier déploiement, conserver journaux, traces et profil.</li>
-<li><strong>Qualifier le goulot.</strong> Vérifier canaux bornés, verrous tenus pendant des E/S, tâches <code>spawn</code> non supervisées, appel bloquant sur worker Tokio ; <code>perf</code> confirme.</li>
-<li><strong>Reproduire en charge contrôlée.</strong> Rejouer un trafic représentatif, observer files, allocations et latence de queue ; chercher une régression.</li>
-<li><strong>Corriger à la source.</strong> Borner canal et concurrence, ajouter timeout et échéance, déporter le blocage dans <code>spawn_blocking</code>, réduire la section sous verrou.</li>
-<li><strong>Déployer par palier.</strong> Promouvoir le même binaire, envoyer une petite fraction, comparer p99, erreurs et débit, puis élargir avec retour arrière.</li>
-<li><strong>Capitaliser.</strong> Consigner chronologie, cause et actions, mettre à jour runbook et alertes, vérifier que le test de charge aurait détecté la régression.</li>
-</ol>
-<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
-<ul>
-<li>Ownership et emprunts rendent propriété et durée de vie explicites.</li>
-<li><code>Result</code> et <code>Option</code> placent l'échec dans le type ; <code>panic!</code> est un bug, <code>unsafe</code> un contrat.</li>
-<li>Rust interdit les data races ; le reste exige files bornées et verrous courts.</li>
-<li>Un future ne progresse que poll par un runtime : jamais de blocage.</li>
-<li>Mesurez avant d'optimiser, auditez Cargo, exploitez avec SLO et retour arrière.</li>
-</ul>
 <h1 id="examen-final-rust-en-pratique">Examen final — Rust en pratique</h1>
 <p><strong>Durée conseillée</strong> : 1 h 30 · Partie 1 sans documents ; parties 2 et 3 avec la documentation standard et l'accès à une machine si possible. <strong>Corrigés en annexe E.</strong> <strong>Barème indicatif</strong> : partie 1 : 30 points ; partie 2 : 30 points ; partie 3 : 40 points. Seuil de réussite suggéré : 70/100. L'objectif est de raisonner en termes d'invariants, de propriété, de coûts et de risques, pas de réciter une syntaxe.</p>
 <h2 id="partie-1-questions-de-comprehension-30-points">Partie 1 — Questions de compréhension (30 points)</h2>

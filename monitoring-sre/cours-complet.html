@@ -314,6 +314,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -343,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -454,18 +455,6 @@ body.drawer-open{overflow:hidden}
 <li><a href="#103-maturite-toil-et-feuille-de-route">10.3 Maturité, toil et feuille de route</a></li>
 <li><a href="#104-atelier-retour-dincident-et-plan-de-maturite">10.4 Atelier — Retour d'incident et plan de maturité</a></li>
 <li><a href="#105-quiz">10.5 Quiz</a></li>
-</ul>
-</li>
-<li><a href="#a-retenir-monitoring-sre-en-pratique">À retenir — Monitoring &amp; SRE en pratique</a>
-<ul class="toc-sub">
-<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
-<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
-<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
-<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
-<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
-<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
-<li><a href="#mini-scenario">Mini-scénario</a></li>
-<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-monitoring-sre-en-pratique">Examen final — Monitoring &amp; SRE en pratique</a>
@@ -3388,184 +3377,6 @@ Une plateforme d'observabilité est à la fois un <strong>actif critique</strong
 <p><strong>À retenir</strong>
 La maturité SRE se reconnaît à la capacité à <strong>détecter vite, rétablir vite, apprendre et réduire le toil</strong>. Les outils comptent, mais ce sont les boucles de décision — SLO, budget d'erreur, postmortem, revue d'astreinte, capacité, changement progressif — qui transforment une plateforme de monitoring en pratique de fiabilité durable.</p>
 </blockquote>
-<h1 id="a-retenir-monitoring-sre-en-pratique">À retenir — Monitoring &amp; SRE en pratique</h1>
-<p>Cette fiche condense les notions à savoir expliquer avant un entretien ou une revue de fiabilité sur une plateforme de monitoring et de SRE (Site Reliability Engineering, ingénierie de fiabilité). Elle se lit seule et définit chaque terme, mais ne remplace pas les travaux pratiques (TP). Utilisez-la comme carte de révision.</p>
-<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
-<p><strong>1. Monitoring et observabilité.</strong> Le monitoring surveille des questions connues : le service répond-il, quel taux d'erreur ? L'observabilité répond à des questions imprévues en corrélant métriques, logs, traces et changements. C'est le compteur de vitesse face aux capteurs d'un avion : le second explique une panne inédite. Des graphiques connus seuls ne diagnostiquent pas l'imprévu.</p>
-<p><strong>2. SLI, SLO, SLA et budget d'erreur.</strong> Un SLI (Service Level Indicator, indicateur de niveau de service) mesure l'expérience : succès, latence, fraîcheur. Un SLO (Service Level Objective, objectif de niveau de service) fixe une cible interne sur une fenêtre, par exemple 99,9 % sur 30 jours ; un SLA (Service Level Agreement) est un contrat externe avec pénalités. Le budget d'erreur est la marge autorisée (≈43 minutes sur 30 jours à 99,9 %), le burn rate sa vitesse de consommation. C'est le réservoir restant : une politique d'erreur écrite dit quoi faire quand il est vide.</p>
-<p><strong>3. Golden signals, RED et USE.</strong> Les golden signals sont latence, trafic, erreurs et saturation. RED (Rate, Errors, Duration) décline côté requêtes : débit, erreurs, durée. USE (Utilization, Saturation, Errors) décline côté ressources : utilisation, saturation, erreurs. Exemple : RED demande « le client souffre-t-il ? », USE « quelle ressource va lâcher ? ». On alerte sur les symptômes, on garde les ressources pour le diagnostic et la capacité.</p>
-<p><strong>4. Métriques, PromQL et cardinalité.</strong> Une métrique est une série temporelle nommée et étiquetée par des labels (dimensions clé-valeur) : counter (compteur monotone), gauge (valeur instantanée), histogram (bornes <code>le</code> pour quantiles agrégés), summary (quantiles côté client). PromQL est le langage de Prometheus (<code>rate()</code>, <code>histogram_quantile()</code>). La cardinalité est le nombre de combinaisons de labels : un <code>user_id</code> crée des millions de séries et coûte cher. Comme un classeur par visiteur : le meuble explose. On garde des labels agrégés et on déplace les identifiants vers logs et traces.</p>
-<p><strong>5. Collecte, stockage et rétention.</strong> Prometheus lit périodiquement <code>/metrics</code> sur chaque cible : c'est le scrape (pull). Un exporter expose les métriques d'un tiers ; le Pushgateway stocke la dernière valeur d'un job batch. OpenTelemetry (OTel) est un standard : son collecteur enchaîne receivers, processors (filtrage, confidentialité) et exporters. Les métriques vivent dans une TSDB (Time Series Database, base de séries temporelles) avec un WAL (Write-Ahead Log, journal d'écriture anticipée) ; remote write et haute disponibilité (HA) complètent. La rétention est la durée ou le volume conservé : le WAL est le brouillon, la rétention décide combien de cahiers restent au grenier. Un mauvais dimensionnement sature disque et mémoire.</p>
-<p><strong>6. Logs, traces, profils et externe.</strong> Un log structuré encode un événement en champs (souvent JSON). Une trace est l'arbre des spans d'une requête ; un span a durée, statut, attributs et parent, et le contexte W3C (<code>traceparent</code>) propage les identifiants. L'échantillonnage garde certaines traces en tête (avant le début) ou en queue (après la complète) ; un exemplar relie une métrique à une trace. Le profiling continu produit un flame graph du temps CPU. La surveillance synthétique (Blackbox) simule un utilisateur externe ; le RUM (Real User Monitoring) mesure les vrais utilisateurs via les Core Web Vitals (LCP affichage, INP réactivité, CLS stabilité). Une trace montre où la requête ralentit, les logs la requête SQL : sans corrélation, on perd du temps.</p>
-<p><strong>7. Dashboards, alerting et astreinte.</strong> Un dashboard répond à une question précise : synthèse (SLO, golden signals), diagnostic, ressources. Une alerte actionnable a propriétaire, sévérité, runbook (procédure), lien dashboard et critère de résolution. On alerte sur les symptômes avec durée <code>for</code> et fenêtres multiples. Alertmanager groupe par labels, route vers page ou ticket, inhibe les symptômes dérivés d'une cause plus grave et gère des silences tracés. La fatigue d'alerte se mesure : trop de pages non actionnables épuisent l'astreinte. Le postmortem sans blâme produit des actions suivies.</p>
-<p><strong>8. Tuning, sécurité, coût et maturité.</strong> Le tuning commence par diagnostiquer : cardinalité, intervalle de scrape, relabeling (<code>relabel_configs</code> avant scrape, <code>metric_relabel_configs</code> après), recording rules, downsampling et <code>sample_limit</code>. Le head block est la partie récente mutable de la TSDB ; une requête coûte selon les séries balayées et les points de la plage. La plateforme contient des données sensibles (PII) : RBAC (contrôle d'accès par rôles), TLS/mTLS, isolation multi-tenant, rédaction et audit. Le FinOps pilote le coût par la valeur via showback ou chargeback ; le TCO (Total Cost of Ownership) inclut licences, infrastructure et migration. Le toil (travail manuel répétitif) s'automatise ; MTTD, MTTA et MTTR mesurent détection, acquittement et rétablissement, testés par game days et chaos engineering.</p>
-<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
-<ol>
-<li><strong>Un monitoring n'existe que s'il aide à décider.</strong> Chaque métrique, dashboard ou alerte répond à une question et désigne un acteur.</li>
-<li><strong>La fiabilité se définit du point de vue de l'utilisateur.</strong> Un SLO d'expérience vaut mieux qu'un SLO machine.</li>
-<li><strong>Le budget d'erreur arbitre livraison et fiabilité.</strong> Écrit, il devient une politique ; sinon, il reste un chiffre ignoré.</li>
-<li><strong>Alerter sur les symptômes, diagnostiquer avec les causes.</strong> Les ressources servent au diagnostic et à la capacité.</li>
-<li><strong>Chaque alerte a un propriétaire et une action.</strong> Sans runbook ni critère, elle fatigue et finit silencée.</li>
-<li><strong>La cardinalité se réduit à la source.</strong> On déplace les identifiants vers logs et traces sans perdre l'observabilité.</li>
-<li><strong>Métriques, logs et traces se corrèlent.</strong> Un exemplar relie un pic à une opération ; sinon chaque signal reste une énigme.</li>
-<li><strong>Séparer la facture du diagnostic.</strong> Assez de détails pour comprendre, pas tous pour toujours : échantillonnage et rétention par palier.</li>
-<li><strong>La plateforme est un système à sécuriser.</strong> Authentification, RBAC, TLS, isolation, rédaction PII et audit font partie du service.</li>
-<li><strong>L'astreinte et les incidents s'améliorent par la boucle.</strong> Runbooks testés, game days et postmortems sans blâme produisent des actions suivies.</li>
-</ol>
-<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
-<pre><code class="language-text">Cibles (services, nœuds, bases, jobs batch, navigateurs, sondes externes)
-        │  expose /metrics, logs, traces, profils
-        ▼
-Collecte : Prometheus (pull / scrape), exporters, Pushgateway,
-           OTel Collector (receivers → processors → exporters)
-        │
-        ▼
-Stockage : TSDB (head block, WAL, blocs), remote write,
-           rétention, downsampling, Loki/Tempo
-        │
-        ├──► Requêtes PromQL / LogQL / TraceQL ──► dashboards de décision
-        │
-        └──► Règles d'alerte (seuil, multi-fenêtres, burn rate)
-                    │
-                    ▼
-              Alertmanager : groupement, routage, inhibition, silence
-                    │
-                    ▼
-              Astreinte : page ou ticket ──► runbook + dashboard
-                    │
-                    ▼
-              Diagnostic : métriques, logs, traces, changements
-                    │
-                    ▼
-              Résolution, postmortem, actions ──► retour aux SLO
-</code></pre>
-<p>Les données naissent chez la cible, traversent un pipeline qui peut les filtrer ou les perdre, puis servent à observer ou agir. Chaque flèche est un point de panne et de coût ; on remonte depuis le symptôme.</p>
-<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
-<th>Commande / action</th>
-<th>Ce qu'on regarde</th>
-<th>Piège</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Service dégradé</td>
-<td>Dashboard de service et calcul du taux d'erreur</td>
-<td>SLO, golden signals, déploiements récents</td>
-<td>Regarder le CPU avant l'impact utilisateur</td>
-</tr>
-<tr>
-<td>Cible injoignable</td>
-<td><code>up{job="api"} == 0</code> et <code>absent(up{job="api"} == 1)</code></td>
-<td>Cibles manquantes distinctes des cibles en échec</td>
-<td>Oublier que <code>absent()</code> couvre l'absence totale de série</td>
-</tr>
-<tr>
-<td>Nouvelle règle d'alerte</td>
-<td><code>promtool check rules rules.yml</code> et <code>promtool test rules tests.yml</code></td>
-<td>Syntaxe, seuils, durée <code>for</code>, labels</td>
-<td>Déployer une règle non testée sur des cas historiques</td>
-</tr>
-<tr>
-<td>Alerte trop bruyante</td>
-<td><code>amtool alert query</code> puis revoir <code>group_by</code>, inhibition et routes</td>
-<td>Groupement, alertes redondantes, <code>repeat_interval</code></td>
-<td>Poser un silence permanent sans auteur ni expiration</td>
-</tr>
-<tr>
-<td>Audit de cardinalité</td>
-<td><code>topk(10, count by (__name__) ({__name__=~".+"}))</code></td>
-<td>Métriques et labels qui créent le plus de séries</td>
-<td>Supprimer la métrique entière au lieu du mauvais label</td>
-</tr>
-<tr>
-<td>Latence p95 élevée</td>
-<td><code>histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))</code></td>
-<td>Buckets, agrégation par <code>le</code>, plage temporelle</td>
-<td>Calculer une moyenne de quantiles ou oublier le <code>rate</code></td>
-</tr>
-<tr>
-<td>Trace lente</td>
-<td>Suivre l'exemplar ou le <code>trace_id</code> vers la trace complète</td>
-<td>Chemin critique, temps propre des spans, dépendance lente</td>
-<td>Désigner le premier span ou le service le plus bruyant</td>
-</tr>
-<tr>
-<td>Accès ou données sensibles</td>
-<td>Vérifier RBAC, TLS/mTLS, rédaction PII et journaux d'audit</td>
-<td>Qui lit quoi, champs masqués, secrets exposés</td>
-<td>Exporter des métriques ou logs en clair vers un tiers</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Erreur</th>
-<th>Conséquence</th>
-<th>Correction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Alerter sur toutes les ressources</td>
-<td>Fatigue d'alerte et vrai incident manqué</td>
-<td>Page sur symptômes et burn rate, ressources en diagnostic ou ticket</td>
-</tr>
-<tr>
-<td>Mettre <code>user_id</code> ou l'URL brute dans un label</td>
-<td>Cardinalité et coût explosifs, requêtes lentes</td>
-<td>Labels agrégés, identifiants déplacés vers logs ou traces</td>
-</tr>
-<tr>
-<td>Diviser deux taux avant de les agréger</td>
-<td>Ratio faux quand les séries ne s'apparient pas</td>
-<td>Agréger numérateur et dénominateur avec le même <code>by</code>, puis diviser</td>
-</tr>
-<tr>
-<td>Seuil unique sans <code>for</code> ni hystérésis</td>
-<td>Alertes qui clignotent et bruitent</td>
-<td>Durée <code>for</code>, fenêtres multiples, hystérésis et tests historiques</td>
-</tr>
-<tr>
-<td>Silence manuel oublié</td>
-<td>Alerte désactivée sans que personne ne le sache</td>
-<td>Silence borné, tracé avec auteur, motif et expiration</td>
-</tr>
-<tr>
-<td>Tout conserver à 100 % pour toujours</td>
-<td>Facture insoutenable et stockage saturé</td>
-<td>Rétention par palier, échantillonnage, downsampling et recording rules</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
-<p><strong>Quelle différence entre SLI, SLO et SLA ?</strong> Le SLI mesure, le SLO fixe une cible interne, le SLA est un contrat externe avec pénalités.</p>
-<p><strong>À quoi sert le budget d'erreur ?</strong> C'est la marge d'échec du SLO ; il arbitre livraison et fiabilité et déclenche une politique écrite quand il se consume trop vite.</p>
-<p><strong>Pourquoi réduire la cardinalité plutôt qu'ajouter des serveurs ?</strong> La cardinalité augmente mémoire, disque et coût des requêtes ; ajouter du CPU masque une conception inefficace.</p>
-<p><strong>Quelle différence entre counter, gauge et histogramme ?</strong> Le counter ne fait qu'augmenter (débit via <code>rate</code>), le gauge monte et descend, l'histogramme compte par bucket pour calculer des quantiles.</p>
-<p><strong>Pull ou push, et quand utiliser Pushgateway ?</strong> Prometheus fait surtout du pull ; Pushgateway sert aux jobs batch non scrapables, pas aux services longs.</p>
-<p><strong>Pourquoi alerter sur les symptômes ?</strong> L'utilisateur subit la latence ou les erreurs, pas le CPU ; les causes servent au diagnostic, sauf panne imminente.</p>
-<h2 id="mini-scenario">Mini-scénario</h2>
-<ol>
-<li><strong>14 h 02 — Page d'astreinte.</strong> Le burn rate du SLO du parcours « ajout au panier » dépasse le seuil sur deux fenêtres ; l'astreinte reçoit dashboard et runbook.</li>
-<li><strong>14 h 04 — Confirmation.</strong> Le dashboard montre des erreurs 5xx et une latence p95 en hausse sur le service panier, avec un déploiement à 13 h 58.</li>
-<li><strong>14 h 07 — Diagnostic aval.</strong> Les traces désignent le service de stock ; les logs corrélés par <code>trace_id</code> révèlent des timeouts vers une base, et <code>up</code> confirme que les cibles sont scrapées.</li>
-<li><strong>14 h 10 — Remédiation.</strong> Seules les instances de la nouvelle version souffrent et le pool sature ; le pipeline déclenche le rollback et les erreurs baissent.</li>
-<li><strong>14 h 18 — Vérification et apprentissage.</strong> Le burn rate repasse sous le seuil ; le postmortem identifie le pool mal réglé et ajoute un test de charge et une alerte précoce.</li>
-</ol>
-<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
-<ol>
-<li><strong>Un monitoring n'existe que s'il aide à décider : SLI, SLO et alertes actionnables d'abord.</strong></li>
-<li><strong>On alerte sur les symptômes utilisateur et le burn rate, pas sur chaque ressource.</strong></li>
-<li><strong>La cardinalité et le volume se maîtrisent à la source : labels agrégés, identifiants dans logs et traces.</strong></li>
-<li><strong>Métriques, logs et traces se corrèlent pour diagnostiquer ; sans contexte, chaque signal ment à moitié.</strong></li>
-<li><strong>La fiabilité est une boucle : runbooks, astreinte soutenable, postmortems sans blâme et actions vérifiées.</strong></li>
-</ol>
 <h1 id="examen-final-monitoring-sre-en-pratique">Examen final — Monitoring &amp; SRE en pratique</h1>
 <p><strong>Durée</strong> : 2 heures · <strong>Matériel autorisé</strong> : calculatrice, notes personnelles d'une page, documentation officielle en ligne en cas d'examen ouvert · <strong>Total</strong> : 100 points.</p>
 <p><strong>Consignes</strong> : répondez de manière concise mais justifiée. Pour les calculs, indiquez la formule et l'unité. Pour les requêtes PromQL et les configurations, la lisibilité et la justesse priment sur la longueur. Les corrigés se trouvent en <strong>annexe E</strong>.</p>

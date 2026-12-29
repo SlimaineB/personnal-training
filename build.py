@@ -380,6 +380,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="index.html">Tous les cours</a>
+    <a class="btn" href="formation-devsecops-condense.html">Version condensée</a>
     <a class="btn" href="modules/index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -415,7 +416,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="formation-devsecops-condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="modules/index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       __TOC__
@@ -508,6 +509,8 @@ MULTI_TEMPLATE = """<!DOCTYPE html>
   <a class="topbar-brand" href="../index.html">DevSecOps en pratique <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="../formation-devsecops-condense.html">Version condensée</a>
     <a class="btn" href="../formation-devsecops.html">Version complète</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -549,6 +552,8 @@ MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
   <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="../formation-devsecops-condense.html">Version condensée (5 min)</a>
     <a class="btn" href="../formation-devsecops.html">Version complète (une page)</a>
   </div>
 </nav>
@@ -565,7 +570,7 @@ MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
     <div>
       <span class="eyebrow">Formation technique &middot; Niveau senior</span>
       <h1 class="cover-title">DevSecOps<br><span>en pratique</span></h1>
-      <p class="cover-sub">Sécuriser la chaîne de valeur logicielle, du commit à la production &mdash; et au-delà. Choisissez un chapitre ci-dessous ou parcourez la version complète en une seule page.</p>
+      <p class="cover-sub">Sécuriser la chaîne de valeur logicielle, du commit à la production &mdash; et au-delà. Commencez par la version condensée, choisissez un chapitre ci-dessous, ou parcourez la version complète en une seule page.</p>
       <div class="cover-chips">
         <span class="chip">11 modules</span>
         <span class="chip">10 travaux pratiques</span>
@@ -577,16 +582,48 @@ MULTI_LANDING_TEMPLATE = """<!DOCTYPE html>
     <div class="cover-bottom">
       <div><strong>Public</strong>DevOps, SRE, platform &amp; security engineers seniors, tech leads, architectes</div>
       <div><strong>Format</strong>6 jours en présentiel ou auto-rythmé &middot; ~46 h</div>
-      <div><strong>Version complète</strong><a href="../formation-devsecops.html" style="color:#8fe4ec">Une seule page, imprimable A4</a></div>
+      <div><strong>Versions</strong><a href="../formation-devsecops-condense.html" style="color:#8fe4ec">Condensée (5 min)</a> &middot; <a href="../formation-devsecops.html" style="color:#8fe4ec">Complète (une page)</a></div>
     </div>
   </header>
   <section>
-    <p class="small" style="margin-top:20px">Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
+    <p class="small" style="margin-top:20px">Pour une première lecture, commencez par la <a href="../formation-devsecops-condense.html">version condensée</a> : chaque idée renvoie à la section correspondante du cours complet. Un chapitre par page, avec navigation précédent/suivant et sommaire complet dans le tiroir. Pour imprimer l'ensemble, utilisez la version complète.</p>
     __CARDS__
   </section>
 </div>
 <a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 __SCRIPT__
+</body>
+</html>
+"""
+
+
+CONDENSED_TEMPLATE = """<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="__DESCRIPTION__">
+<title>__TITLE__</title>
+<style>__CSS__</style>
+</head>
+<body id="top" class="multi">
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">DevSecOps en pratique <small>édition 2026</small></a>
+  <div class="topbar-actions">
+    <a class="btn" href="index.html">Tous les cours</a>
+    <a class="btn" href="modules/index.html">Par chapitre</a>
+    <a class="btn" href="formation-devsecops.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="page">
+  <main class="content chapter-page">
+__BODY__
+  </main>
+  <p class="print-hint"><strong>Formation DevSecOps Senior &mdash; édition décembre 2026.</strong> Version condensée : chaque idée renvoie à la section correspondante du cours complet.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
 </body>
 </html>
 """
@@ -781,7 +818,8 @@ def render_catalog_cards():
             f'<p>{escape(course["summary"])}</p>'
             f'<div class="course-tags">{stats}</div>'
             f'<div class="course-actions">'
-            f'<a class="primary" href="{escape_attr(course["href"])}">Ouvrir le sommaire</a>'
+            f'<a class="primary" href="{escape_attr(course["condensed_href"])}">Version condensée (5 min)</a>'
+            f'<a href="{escape_attr(course["href"])}">Ouvrir le sommaire</a>'
             f'<a href="{escape_attr(course["full_href"])}">Cours complet (une page)</a>'
             f'</div></article>'
         )
@@ -1035,6 +1073,20 @@ def render_cards(chunks):
     return "\n".join(out)
 
 
+def build_condensed():
+    path = ROOT / "condense.md"
+    if not path.exists():
+        return
+    md = make_markdown()
+    body = wrap_tables(md.convert(path.read_text(encoding="utf-8").strip()))
+    html = (CONDENSED_TEMPLATE
+            .replace("__CSS__", CSS + MULTI_CSS)
+            .replace("__DESCRIPTION__", escape("Version condensée de la formation DevSecOps, édition décembre 2026."))
+            .replace("__TITLE__", escape("Version condensée — DevSecOps en pratique"))
+            .replace("__BODY__", body))
+    (ROOT / "formation-devsecops-condense.html").write_text(html, encoding="utf-8")
+
+
 def build_multipage():
     chunks = [render_chunk(text) for text in split_h1_chunks()]
     OUT_DIR.mkdir(exist_ok=True)
@@ -1099,6 +1151,7 @@ def main():
     OUT_MD.write_text(md_out, encoding="utf-8")
 
     chunks = build_multipage()
+    build_condensed()
     build_platform()
     print(f"PAGES: {OUT_DIR}/ ({len(chunks)} chapitres + index)")
     print(f"PLATEFORME: {OUT_INDEX}")

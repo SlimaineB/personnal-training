@@ -390,6 +390,14 @@ CATALOG = [
     },
 ]
 
+for _course in CATALOG:
+    _course.setdefault(
+        "condensed_href",
+        "formation-devsecops-condense.html"
+        if _course["key"] == "devsecops"
+        else f'{_course["key"]}/condense.html',
+    )
+
 COURSES = {c["key"]: c for c in CATALOG if c.get("builder") == "course"}
 
 
@@ -434,6 +442,7 @@ def catalog_json():
             "summary": c["summary"],
             "stats": c["stats"],
             "href": c["href"],
+            "condensed_href": c["condensed_href"],
             "full_href": c["full_href"],
             "search": search_text(c),
         }

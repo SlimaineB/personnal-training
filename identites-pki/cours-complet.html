@@ -314,6 +314,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -343,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -455,18 +456,6 @@ body.drawer-open{overflow:hidden}
 <li><a href="#85-tp-6-projet-final-plateforme-de-donnees-de-marche">8.5 TP 6 — Projet final : plateforme de données de marché</a></li>
 <li><a href="#86-revue-darchitecture-et-passage-en-production">8.6 Revue d'architecture et passage en production</a></li>
 <li><a href="#87-quiz">8.7 Quiz</a></li>
-</ul>
-</li>
-<li><a href="#a-retenir-identites-secrets-pki">À retenir — Identités, secrets &amp; PKI</a>
-<ul class="toc-sub">
-<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
-<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
-<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
-<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
-<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
-<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
-<li><a href="#mini-scenario">Mini-scénario</a></li>
-<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-identites-secrets-pki">Examen final — Identités, secrets &amp; PKI</a>
@@ -5076,226 +5065,6 @@ docker rm -f openbao-tp6 keycloak-tp6
 
 </details>
 
-<h1 id="a-retenir-identites-secrets-pki">À retenir — Identités, secrets &amp; PKI</h1>
-<p>Cette fiche condense le fil rouge du cours pour réviser avant un entretien, une revue d'architecture, un audit ou un incident. Elle ne remplace pas les TP : seuls les certificats manipulés, les politiques testées et les refus observés installent les réflexes.</p>
-<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
-<h3 id="1-identite-authentification-autorisation-et-audit">1. Identité, authentification, autorisation et audit</h3>
-<p>Une identité est la représentation vérifiable d'un humain, d'un service ou d'une machine ; l'authentification prouve cette identité, l'autorisation décide de ce qu'elle peut faire, et l'audit trace qui a fait quoi. Pensez au badge d'entrée d'un immeuble : le badge prouve qui vous êtes, mais chaque porte a sa propre liste d'accès et un registre des passages. <strong>Pourquoi ça compte en production/hedge fund :</strong> confondre un jeton valide avec un droit sur une table de positions expose directement les données de trading.</p>
-<h3 id="2-identite-non-humaine">2. Identité non humaine</h3>
-<p>Une identité non humaine (ou workload identity) est celle portée par un service, un pod ou une machine plutôt que par une personne. Un moteur de stratégie qui se connecte à la base de prix est comme un livreur avec sa propre clé, pas la clé universelle de l'immeuble. <strong>Pourquoi ça compte en production/hedge fund :</strong> ces identités ont souvent plus de droits et vivent plus longtemps que les comptes humains, donc comptes partagés, jetons permanents et clés en dur sont les premiers risques à réduire.</p>
-<h3 id="3-pki-racine-intermediaire-san-et-eku">3. PKI, racine, intermédiaire, SAN et EKU</h3>
-<p>La PKI (Public Key Infrastructure, infrastructure à clés publiques) est le système qui émet et révoque des certificats ; une autorité de certification (CA) racine signe des CA intermédiaires qui délivrent les certificats feuilles. Le SAN (Subject Alternative Name) liste les noms DNS ou IP pour lesquels un certificat est valide, tandis que l'EKU (Extended Key Usage) précise son usage (serveur, client) et le KeyUsage ses opérations cryptographiques autorisées. C'est une chaîne de délégation : la racine reste hors ligne comme le sceau de l'entreprise, les intermédiaires signent au quotidien, et un certificat sans SAN est refusé par les navigateurs, curl, Go et Java. <strong>Pourquoi ça compte en production/hedge fund :</strong> une PKI courte et automatisée évite les dizaines de certificats auto-signés impossibles à révoquer.</p>
-<h3 id="4-mtls">4. mTLS</h3>
-<p>mTLS (mutual TLS, TLS mutuel) est une poignée de main TLS où le client et le serveur présentent chacun un certificat et vérifient la chaîne, le nom, l'usage, la date et la révocation de l'autre. C'est un contrôle d'accès à double badge : les deux parties prouvent qui elles sont avant d'échanger. <strong>Pourquoi ça compte en production/hedge fund :</strong> mTLS prouve seulement l'appelant, pas ce qu'il a le droit de lire ; l'autorisation métier doit rester une décision séparée, idéalement basée sur un URI SAN ou un SPIFFE ID.</p>
-<h3 id="5-coffre-politique-et-bail">5. Coffre, politique et bail</h3>
-<p>Un coffre de secrets comme Vault ou OpenBao chiffre et audite les secrets, et n'est censé être administré qu'avec des jetons nominatifs et des politiques par chemin. Le root token ne sert qu'à l'initialisation, puis on lui préfère des jetons courts limités à l'application et à l'environnement, comme des clés de chambre nominatives plutôt qu'un passe-partout. Chaque lecture de secret crée un bail (lease) avec un TTL (Time To Live, durée de vie) révocable. <strong>Pourquoi ça compte en production/hedge fund :</strong> tester le refus (<code>403</code>) et surveiller scellement, audit et sauvegardes compte autant que l'accès accordé.</p>
-<h3 id="6-secrets-dynamiques-et-secret-zero">6. Secrets dynamiques et secret zéro</h3>
-<p>Un secret dynamique est un identifiant généré à la demande par le coffre (par exemple un compte de base de données) et lié à un bail révocable, au lieu d'un mot de passe statique partagé. C'est une clé d'hôtel jetable qui expire à la fin du séjour, plutôt qu'une clé gravée pour toujours. Le secret zéro (bootstrap) qui permet d'obtenir le premier secret doit venir d'une identité de charge ou d'une attestation, jamais d'un mot de passe codé en dur. <strong>Pourquoi ça compte en production/hedge fund :</strong> cela réduit fortement la valeur d'une fuite et permet une révocation ciblée sans casser toutes les applications.</p>
-<h3 id="7-spiffespire-et-svid">7. SPIFFE/SPIRE et SVID</h3>
-<p>SPIFFE (Secure Production Identity Framework for Everyone) définit un espace de noms d'identités de charges appelé trust domain, et SPIRE est son implémentation qui émet un SPIFFE ID et un SVID (X.509 ou JWT) via une API locale. Un agent SPIRE attesté remet ce certificat à chaque charge, comme un hôtel qui vérifie votre réservation avant de vous remettre une carte de chambre temporaire. Attention : supprimer une entrée SPIRE n'invalide pas un SVID déjà émis, donc on combine TTL courts et révocation. <strong>Pourquoi ça compte en production/hedge fund :</strong> cela fournit une identité cryptographique aux charges sans secret pré-partagé, utilisable pour le mTLS et les décisions d'autorisation.</p>
-<h3 id="8-chiffrement-denveloppe-kek-dek-et-aad">8. Chiffrement d'enveloppe, KEK, DEK et AAD</h3>
-<p>Le chiffrement d'enveloppe sépare une KEK (Key Encryption Key, clé maîtresse) stockée dans un KMS (Key Management Service) ou HSM (Hardware Security Module) d'une DEK (Data Encryption Key) qui chiffre réellement les données. La KEK emballe la DEK comme le coffre-fort protège la clé de votre tiroir ; le <code>rewrap</code> fait tourner la KEK sans rechiffrer les données, et supprimer la KEK réalise un crypto-shredding. En AES-GCM, il faut un nonce (nombre à usage unique) par chiffrement et une AAD (Additional Authenticated Data) liée au contexte (tenant, objet) pour empêcher de déplacer un chiffré d'un contexte à l'autre. <strong>Pourquoi ça compte en production/hedge fund :</strong> on peut effacer les données d'un client ou d'un mandat en détruisant sa clé, et faire tourner la KEK sans immobiliser les données.</p>
-<h3 id="9-oauth-oidc-pkce-et-jwt">9. OAuth, OIDC, PKCE et JWT</h3>
-<p>OAuth 2.0 est un protocole d'autorisation (déléguer l'accès à une API), OIDC (OpenID Connect) ajoute l'authentification en renvoyant un ID token, et PKCE (Proof Key for Code Exchange) protège l'échange du code d'autorisation contre l'interception. Avec un client public, le navigateur reçoit un code temporaire puis l'échange contre un jeton, comme un ticket de vestiaire à usage unique. Un JWT (JSON Web Token) est un jeton signé que l'API valide via JWKS (JSON Web Key Set) sur la signature, l'émetteur (<code>iss</code>), l'audience (<code>aud</code>), l'expiration (<code>exp</code>) et l'algorithme (<code>alg</code>). <strong>Pourquoi ça compte en production/hedge fund :</strong> un JWT volé reste utilisable jusqu'à son expiration et un ID token accepté comme access token ouvre une brèche majeure, donc on utilise Authorization Code + PKCE et on garde l'ID token côté client.</p>
-<h3 id="10-rotation-revocation-et-break-glass">10. Rotation, révocation et break-glass</h3>
-<p>La rotation remplace un secret ou une clé de façon planifiée et sans coupure (chevauchement), tandis que la révocation l'invalide immédiatement après un incident. Le break-glass est un accès d'urgence exceptionnel, à double contrôle et journalisé, comme la hache dans une vitrine de secours. <strong>Pourquoi ça compte en production/hedge fund :</strong> on prouve par des tests que l'ancien jeton et le certificat révoqué sont bien refusés, et on conserve les preuves pour DORA et NIS2.</p>
-<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
-<ol>
-<li>
-<p><strong>Une identité est une chaîne de preuves.</strong> Authentification, autorisation, audit et administration sont distincts. Une identité n'est utile que vérifiable, limitée dans le temps, révocable, journalisée et restaurable ; une réponse sans révocation ni restauration est incomplète.</p>
-</li>
-<li>
-<p><strong>Les identités non humaines sont le centre de gravité.</strong> Services et machines portent souvent des droits plus larges et plus durables que les humains. Réduisez comptes partagés, jetons permanents et clés en dur au profit d'identités de charge courtes et renouvelées.</p>
-</li>
-<li>
-<p><strong>La PKI repose sur une hiérarchie et des usages explicites.</strong> Racine hors ligne, intermédiaires pour émettre, SAN (les navigateurs ignorent le CN), EKU et KeyUsage adaptés. Préférez des certificats courts et automatisés plutôt que des dizaines de racines auto-signées impossibles à révoquer.</p>
-</li>
-<li>
-<p><strong>mTLS prouve qui appelle, pas ce qu'il peut faire.</strong> Le client et le serveur vérifient chaîne, nom, usage, date et révocation. L'autorisation métier reste séparée, idéalement décidée à partir d'un URI SAN ou d'un SPIFFE ID ; tout certificat valide n'ouvre pas toutes les données.</p>
-</li>
-<li>
-<p><strong>Un coffre s'exploite avec des politiques, pas avec le root token.</strong> Vault/OpenBao auditent et chiffrent, mais le root ne sert qu'à l'initialisation ; ensuite viennent les jetons nominatifs courts et les chemins isolés par application et environnement. Testez le refus autant que l'accès et surveillez scellement, audit et sauvegardes.</p>
-</li>
-<li>
-<p><strong>Les secrets dynamiques réduisent la valeur d'une fuite.</strong> Les identifiants sont générés à la demande et liés à un bail révocable ; le statique reste l'exception et doit tourner. L'amorçage (« secret zéro ») vient d'une authentification de charge ou d'une attestation, jamais d'un secret codé en dur.</p>
-</li>
-<li>
-<p><strong>SPIFFE/SPIRE donne une identité cryptographique aux charges.</strong> Un trust domain borne l'émission ; chaque charge obtient un SPIFFE ID et un SVID X.509 ou JWT via la Workload API locale, sans secret pré-partagé. Sélecteurs et attestation décident, et supprimer une entrée n'invalide pas un SVID déjà émis : TTL courts et révocation.</p>
-</li>
-<li>
-<p><strong>Le chiffrement d'enveloppe sépare KEK et DEK.</strong> La KEK vit dans un KMS/HSM et protège des DEK par tenant ou objet ; AES-GCM impose un nonce unique et une AAD liée au contexte. Le <code>rewrap</code> fait tourner la KEK sans rechiffrer les données, et supprimer la clé permet le crypto-shredding.</p>
-</li>
-<li>
-<p><strong>OAuth autorise, OIDC authentifie, PKCE protège l'échange.</strong> Utilisez Authorization Code + PKCE même pour un client confidentiel, réservez <code>client_credentials</code> aux services et gardez l'ID token côté client. L'API valide signature JWKS, émetteur, audience, expiration et algorithme ; un JWT volé reste utilisable jusqu'à son expiration.</p>
-</li>
-<li>
-<p><strong>Opérer, c'est prouver.</strong> Rotation sans coupure par chevauchement, révocation d'urgence, break-glass à double contrôle, tabletop et tests de restauration comptent autant que l'émission initiale. DORA et NIS2 exigent journaux, détection et preuves ; ne confondez pas rotation et révocation et ne détruisez pas les preuves.</p>
-</li>
-</ol>
-<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
-<pre><code class="language-text">Humain                      Charge / pod                    Données
-  │ MFA + OIDC               │ attestation SPIRE              │
-  ▼                          ▼                                │
-[IdP / Keycloak]         [Agent SPIRE] -- SVID/mTLS          │
-  │ access token / ID token  │ SPIFFE ID                     │
-  └──────────────►  [API / service] ── autorisation      [DEK chiffre]
-                          │  (mTLS + rôles/claims)           │
-                          ▼                                   ▼
-                    [Vault / OpenBao] ── secret / bail   [KEK dans KMS/HSM]
-</code></pre>
-<p>L'identité humaine ouvre l'accès à l'API ; la charge s'authentifie séparément en mTLS ou JWT ; le service emprunte ensuite des secrets ou déchiffre des données. Chaque flèche doit avoir un émetteur, une durée de vie, une politique de refus et une trace d'audit.</p>
-<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
-<th>Commande / action</th>
-<th>Ce qu'on regarde</th>
-<th>Piège</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Certificat serveur suspect</td>
-<td><code>openssl s_client -connect hote:443 -servername hote -showcerts</code></td>
-<td>chaîne, dates, SAN, émetteur</td>
-<td>oublier <code>-servername</code> avec SNI</td>
-</tr>
-<tr>
-<td>Vérifier un certificat local</td>
-<td><code>openssl verify -CAfile root.crt -untrusted interm.crt leaf.crt</code></td>
-<td>chaîne, EKU, date</td>
-<td>désactiver la vérification pour passer</td>
-</tr>
-<tr>
-<td>Tester mTLS client</td>
-<td><code>openssl s_client -cert client.crt -key client.key -CAfile root.crt</code></td>
-<td>certificat demandé, poignée de main</td>
-<td>mauvais EKU <code>clientAuth</code></td>
-</tr>
-<tr>
-<td>Révoquer un certificat</td>
-<td><code>openssl ca -revoke leaf.crt</code> puis <code>openssl ca -gencrl</code></td>
-<td>série, CRL publiée et fraîche</td>
-<td>supposer que le client vérifie la CRL</td>
-</tr>
-<tr>
-<td>Vault scellé</td>
-<td><code>vault status</code> puis déschiffrement avec les parts</td>
-<td>Sealed/Unsealed, HA, stockage</td>
-<td>parts réunies au même endroit</td>
-</tr>
-<tr>
-<td>Tester une politique</td>
-<td>jeton de test sur un chemin autorisé puis interdit</td>
-<td><code>200</code> attendu, <code>403</code> sur l'interdit</td>
-<td>tester avec le root token</td>
-</tr>
-<tr>
-<td>Obtenir un secret dynamique</td>
-<td><code>vault read database/creds/app</code> puis <code>lease revoke</code></td>
-<td>bail, TTL, identifiants créés</td>
-<td>oublier de révoquer le bail</td>
-</tr>
-<tr>
-<td>Vérifier un SVID</td>
-<td><code>spire-agent api fetch x509 -write ./x509</code></td>
-<td>SVID, bundle, expiration</td>
-<td>join token partagé ou <code>insecure_bootstrap</code></td>
-</tr>
-<tr>
-<td>Faire tourner une KEK</td>
-<td><code>vault write -f transit/keys/positions/rotate</code> puis <code>rewrap</code></td>
-<td>version de clé, nouvelles enveloppes</td>
-<td>rechiffrer toutes les données</td>
-</tr>
-<tr>
-<td>Diagnostiquer un JWT</td>
-<td>décoder sans vérifier puis valider via JWKS</td>
-<td><code>iss</code>, <code>aud</code>, <code>exp</code>, <code>alg</code>, <code>kid</code></td>
-<td>confondre décodage et validation</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Erreur</th>
-<th>Conséquence</th>
-<th>Correction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Croire qu'un Secret Kubernetes est un coffre</td>
-<td>base64 dans etcd, lisible avec <code>get secrets</code></td>
-<td>chiffrement etcd, RBAC strict, External Secrets</td>
-</tr>
-<tr>
-<td>Certificat avec CN seul, sans SAN</td>
-<td>refus par curl, Go, Java et navigateurs</td>
-<td>SAN DNS/IP, EKU et KeyUsage explicites</td>
-</tr>
-<tr>
-<td>Auto-signer un certificat par service</td>
-<td>racines multiples, révocation ingérable</td>
-<td>racine hors ligne, intermédiaire, émission automatisée</td>
-</tr>
-<tr>
-<td>Utiliser le root token au quotidien</td>
-<td>audit non attribuable, moindre privilège violé</td>
-<td>jetons nominatifs courts, root scellé après init</td>
-</tr>
-<tr>
-<td>Politique <code>read</code> sur <code>kv/data/*</code></td>
-<td>une application compromise lit tous les secrets</td>
-<td>chemins par application et environnement, refus testé</td>
-</tr>
-<tr>
-<td>Réutiliser un join token SPIRE</td>
-<td>usurpation d'agent, homme du milieu</td>
-<td>attestation de nœud forte, jetons uniques</td>
-</tr>
-<tr>
-<td>Confondre mTLS et autorisation</td>
-<td>tout certificat valide obtient tous les droits</td>
-<td>autorisation par SPIFFE ID, audience et politique</td>
-</tr>
-<tr>
-<td>Une seule clé pour toutes les données</td>
-<td>pas de crypto-shredding par tenant</td>
-<td>KEK/DEK par tenant et objet, AAD liée au contexte</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
-<p><strong>Authentification et autorisation, quelle différence ?</strong> L'authentification vérifie une identité avec un ou plusieurs facteurs ; l'autorisation décide d'une action sur une ressource. Les confondre mène à croire qu'un jeton valide donne tous les droits.</p>
-<p><strong>Pourquoi vérifier toute la chaîne d'un certificat ?</strong> Une feuille valide ne prouve rien si son intermédiaire ou sa racine ne sont pas de confiance, ou si nom, usage ou date sont faux. Chaque contrôle répond à un échec : chaîne incomplète, erreur de nom, usage détourné, expiration.</p>
-<p><strong>mTLS suffit-il à sécuriser un service ?</strong> Non : il authentifie le client mais ne dit pas s'il peut lire telle table. Il faut une autorisation par identité de charge, une segmentation et un audit des décisions.</p>
-<p><strong>Pourquoi ne jamais utiliser le root token Vault ?</strong> Il viole le moindre privilège, rend les actions indistinguables dans l'audit et ne peut être révoqué sans perdre l'administration. On l'utilise à l'initialisation, puis on crée des administrateurs nominatifs courts.</p>
-<p><strong>Quel est l'intérêt des secrets dynamiques ?</strong> Un identifiant généré à la demande et lié à un bail limite la durée d'une fuite et permet une révocation ciblée. Le statique reste l'exception, réduit et faire tourner.</p>
-<p><strong>Que résout SPIFFE/SPIRE ?</strong> Il fournit aux charges une identité cryptographique vérifiable, sans secret pré-partagé, via une API locale et une attestation. Il ne remplace pas l'autorisation ; il donne un URI stable pour les décisions et le mTLS.</p>
-<p><strong>Comment fonctionne le chiffrement d'enveloppe ?</strong> La DEK chiffre les données et la KEK, conservée dans un KMS ou HSM, chiffre la DEK. Faire tourner la KEK n'exige qu'un <code>rewrap</code>, et l'AAD lie le chiffré à son contexte.</p>
-<p><strong>Que valide-t-on dans un JWT ?</strong> La signature avec la bonne clé du JWKS, l'algorithme, l'émetteur, l'audience, l'expiration et les claims requis. Un jeton décodé n'est pas validé, et un ID token ne doit pas être accepté comme access token.</p>
-<h2 id="mini-scenario">Mini-scénario</h2>
-<p>02 h 10, une alerte révèle qu'un jeton de service de trading lit des secrets hors de son namespace ; une clé de charge a peut-être fuité dans un journal de CI.</p>
-<ol>
-<li><strong>Préserver et qualifier.</strong> Copiez journaux Vault, IdP, Kubernetes et API en UTC, notez le <code>sub</code>, l'audience, la série du certificat et le pod. On ne redémarre ni ne supprime rien avant la copie.</li>
-<li><strong>Délimiter identité et périmètre.</strong> Reliez le jeton à une charge via SPIFFE ID, cgroup et pod UID, puis listez secrets et baux lus. On cherche la fenêtre réelle de compromission, pas seulement la première alerte.</li>
-<li><strong>Confiner sans détruire.</strong> Révoquez jetons et baux Vault, coupez le flux réseau et désactivez compte ou session. On garde le pod en quarantaine plutôt que de le supprimer, pour conserver la preuve.</li>
-<li><strong>Révoquer les secrets exposés.</strong> Faites tourner le secret statique et la clé, révoquez les certificats et vérifiez que les clients appliquent la révocation. Supprimer l'entrée SPIRE n'invalide pas le SVID en cours : le TTL court prend le relais.</li>
-<li><strong>Chercher la persistance.</strong> Inspectez entrées et politiques modifiées, jetons créés, cronjobs et secrets copiés ailleurs. L'attaquant a pu créer une seconde identité pendant la fenêtre.</li>
-<li><strong>Restaurer, durcir et prouver.</strong> Remettez une charge saine, testez le refus du vieux jeton et du certificat révoqué, réduisez les TTL et ajoutez la détection. Conservez preuves et chronologie, mettez à jour le runbook et rejouez le scénario.</li>
-</ol>
-<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
-<ul>
-<li>Une identité ne vaut que si elle est vérifiable, courte, révocable, journalisée et restaurable.</li>
-<li>mTLS prouve l'appelant ; l'autorisation métier reste séparée.</li>
-<li>Root token et secrets statiques restent l'exception, pas le mode de fonctionnement.</li>
-<li>KEK et DEK séparées et AAD liée : la KEK tourne sans rechiffrer les données.</li>
-<li>En incident, on préserve, on confine, on révoque, puis on corrige et on prouve.</li>
-</ul>
 <h1 id="examen-final-identites-secrets-pki">Examen final — Identités, secrets &amp; PKI</h1>
 <p><strong>Durée</strong> : 2 heures · <strong>Barème</strong> : 100 points · <strong>Documents autorisés</strong> : aucun (sauf l'aide-mémoire des commandes si votre formateur l'autorise explicitement) · <strong>Matériel</strong> : calculatrice inutile.</p>
 <p>Cet examen couvre l'ensemble des modules 1 à 8. Les réponses doivent être rédigées en français, de façon structurée et justifiée. Pour les QCM, une seule réponse est correcte sauf mention contraire ; aucune justification n'est demandée pour les QCM. Pour les autres parties, une réponse sans justification ne rapporte que la moitié des points. Les corrigés détaillés et le barème par question figurent en <strong>Annexe E</strong>.</p>

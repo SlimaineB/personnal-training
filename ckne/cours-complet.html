@@ -314,6 +314,7 @@ body.drawer-open{overflow:hidden}
   <div class="topbar-actions">
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
     <a class="btn" href="../index.html">Tous les cours</a>
+    <a class="btn" href="condense.html">Version condensée</a>
     <a class="btn" href="index.html">Par chapitre</a>
     <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
   </div>
@@ -343,7 +344,7 @@ body.drawer-open{overflow:hidden}
 
   <section class="toc-page">
     <div class="toc-title">Sommaire</div>
-    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
+    <p class="toc-intro">Les liens sont cliquables à l'écran comme dans le PDF exporté. Sur mobile, le bouton «&nbsp;Sommaire&nbsp;» ouvre le plan en tiroir. Pour imprimer : format A4, marges par défaut, cocher «&nbsp;Imprimer les arrière-plans&nbsp;» (Chrome/Edge) ou activer les couleurs d'arrière-plan (Firefox). Version condensée : <a href="condense.html">l'essentiel en 5 minutes</a> ; version éclatée par chapitre : <a href="index.html">sommaire par module</a>.</p>
     <details class="toc-box" open>
       <summary>Sommaire complet</summary>
       <ol class="toc-list">
@@ -414,18 +415,6 @@ body.drawer-open{overflow:hidden}
 <li><a href="#55-methode-de-diagnostic-dincident">5.5 Méthode de diagnostic d'incident</a></li>
 <li><a href="#56-tp-5-incidents-reseau-et-postmortem">5.6 TP 5 — Incidents réseau et postmortem</a></li>
 <li><a href="#57-quiz">5.7 Quiz</a></li>
-</ul>
-</li>
-<li><a href="#a-retenir-kubernetes-networking-preparation-ckne">À retenir — Kubernetes Networking (préparation CKNE)</a>
-<ul class="toc-sub">
-<li><a href="#les-notions-expliquees-simplement">Les notions expliquées simplement</a></li>
-<li><a href="#lessentiel-en-10-idees">L'essentiel en 10 idées</a></li>
-<li><a href="#le-modele-mental-en-une-page">Le modèle mental en une page</a></li>
-<li><a href="#gestes-et-commandes-reflexes">Gestes et commandes réflexes</a></li>
-<li><a href="#erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</a></li>
-<li><a href="#ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</a></li>
-<li><a href="#mini-scenario">Mini-scénario</a></li>
-<li><a href="#si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</a></li>
 </ul>
 </li>
 <li><a href="#examen-final-simulation-ckne">Examen final — Simulation CKNE</a>
@@ -3414,194 +3403,6 @@ kubectl get networkpolicies -n app
 7. Par exemple : alerte/test synthétique sur le Service, revue de changement des politiques/certificats, documentation et runbook, formation, postmortem sans blâme, contrôle automatisé (CI) des manifestes réseau.
 </details>
 
-<h1 id="a-retenir-kubernetes-networking-preparation-ckne">À retenir — Kubernetes Networking (préparation CKNE)</h1>
-<p>Cette fiche résume l'essentiel avant l'examen CKNE (<em>Certified Kubernetes Network Engineer</em>), un entretien ou une revue. Elle ne remplace pas les TP : on vérifie un chemin réseau en manipulant CNI, Services, politiques et captures. Dans un hedge fund, une coupure de flux marché coûte cher : on diagnostique par preuves observables.</p>
-<h2 id="les-notions-expliquees-simplement">Les notions expliquées simplement</h2>
-<h3 id="1-cni-ipam-et-briques-linux">1. CNI, IPAM et briques Linux</h3>
-<p>Un <strong>CNI</strong> (<em>Container Network Interface</em>) est le contrat par lequel le kubelet, l'agent de nœud, appelle un plugin pour brancher chaque Pod ; l'<strong>IPAM</strong> (<em>IP Address Management</em>) attribue les adresses du <strong>Pod CIDR</strong>, sans NAT (traduction d'adresses) entre Pods. Dessous, un <strong>namespace réseau</strong> isole les interfaces du conteneur, une <strong>veth</strong> (<em>virtual Ethernet</em>) est une paire d'interfaces virtuelles reliée comme un câble à un bridge ou à l'hôte, et le noyau route selon sa table. <strong>Analogie</strong> : appartement, câble vers le couloir, plan de l'immeuble. <strong>Pourquoi ça compte</strong> : <code>nsenter</code>, <code>ip route</code> et <code>tcpdump</code> montrent le vrai chemin ; un pool épuisé coupe la connectivité.</p>
-<h3 id="2-service-kube-proxy-et-datapath">2. Service, kube-proxy et datapath</h3>
-<p>Un <strong>Service</strong> offre une adresse virtuelle stable, la <strong>ClusterIP</strong>, et un nom DNS, mais aucun processus n'écoute dessus. <strong>kube-proxy</strong> programme les règles de chaque nœud dans <strong>iptables</strong>/<strong>nftables</strong> ou <strong>IPVS</strong> (<em>IP Virtual Server</em>), ou un CNI à base d'<strong>eBPF</strong> (programmes filtrés exécutés dans le noyau) prend le relais : un <strong>DNAT</strong> réécrit la destination vers un Pod, et <strong>conntrack</strong> mémorise la traduction. <strong>Analogie</strong> : un standard et son annuaire, l'<strong>EndpointSlice</strong> des postes prêts. <strong>Pourquoi ça compte</strong> : un endpoint non prêt, un <code>targetPort</code> faux ou des règles désynchronisées créent des timeouts intermittents.</p>
-<h3 id="3-dns-et-coredns">3. DNS et CoreDNS</h3>
-<p><strong>CoreDNS</strong> est le serveur DNS (<em>Domain Name System</em>) du cluster et résout Services et Pods. Le fichier <code>/etc/resolv.conf</code> des Pods contient les suffixes <code>search</code> et <code>ndots:5</code>, qui dictent l'ordre d'essai des noms. <strong>Analogie</strong> : un annuaire avec ses règles de recherche. <strong>Pourquoi ça compte</strong> : beaucoup de « Services tombés » sont des pannes DNS, et un <code>default-deny</code> sans UDP ni TCP 53 vers CoreDNS casse tout dès que le cache expire.</p>
-<h3 id="4-gateway-api-et-tls">4. Gateway API et TLS</h3>
-<p>La <strong>Gateway API</strong> expose en <strong>L4</strong> (transport TCP/UDP) et <strong>L7</strong> (application HTTP/gRPC) via <strong>GatewayClass</strong>, <strong>Gateway</strong> (écouteur) et <strong>HTTPRoute</strong> (règles). <strong>TLS</strong> (<em>Transport Layer Security</em>) est soit terminé par le proxy qui lit la requête, soit passé en transparence ; un <strong>ReferenceGrant</strong> autorise une route à viser un backend d'un autre namespace. <strong>Analogie</strong> : réception, panneau d'orientation, badge. <strong>Pourquoi ça compte</strong> : <code>Accepted</code> ne prouve pas que le trafic passe ; un mauvais <strong>SAN</strong> (nom couvert) ou une route orpheline cassent l'exposition.</p>
-<h3 id="5-trafic-llm-et-streaming">5. Trafic LLM et streaming</h3>
-<p>Un <strong>LLM</strong> (grand modèle de langage) répond souvent en flux continu (<strong>SSE</strong>, <em>Server-Sent Events</em>) pendant plusieurs minutes. On mesure le <strong>TTFT</strong> (<em>Time To First Token</em>, délai avant le premier token) et le <strong>TPOT</strong> (<em>Time Per Output Token</em>, rythme entre tokens), que le <strong>KV cache</strong> (cache des préfixes) influence ; la <strong>backpressure</strong> ralentit quand le backend sature. <strong>Analogie</strong> : prefill prépare les ingrédients, decode sert les plats un par un. <strong>Pourquoi ça compte</strong> : buffering, timeout court ou retries automatiques dégradent le signal et peuvent doubler la facture GPU.</p>
-<h3 id="6-bgp-egress-et-multi-cluster">6. BGP, egress et multi-cluster</h3>
-<p><strong>BGP</strong> (<em>Border Gateway Protocol</em>) échange des routes entre <strong>AS</strong> (<em>Autonomous Systems</em>, domaines de routage) et annonce les préfixes de Pods ou Services au réseau physique ; <strong>MetalLB</strong> fournit des IP de LoadBalancer, et un <strong>egress gateway</strong> impose une IP source stable. Les <strong>MCS</strong> (<em>Multicluster Services</em>) exposent un Service entre clusters via <code>ServiceExport</code>/<code>ServiceImport</code>, tandis que <strong>Cluster Mesh</strong> et <strong>Submariner</strong> relient les clusters par tunnels. <strong>Analogie</strong> : panneaux routiers, portail unique, annuaire partagé. <strong>Pourquoi ça compte</strong> : un partenaire peut exiger une IP en liste blanche, et un préfixe non accepté rend le failover inopérant.</p>
-<h3 id="7-networkpolicy-et-adminnetworkpolicy">7. NetworkPolicy et AdminNetworkPolicy</h3>
-<p>Une <strong>NetworkPolicy</strong> sélectionne des Pods par labels et autorise des flux en L3/L4. Dès qu'elle couvre une direction (entrée ou sortie), le reste est refusé dans cette direction ; les politiques s'additionnent, avec un ET dans un bloc et un OU entre éléments d'une liste. Une <strong>AdminNetworkPolicy</strong> impose des règles cluster-wide avant les politiques applicatives. <strong>Analogie</strong> : chaque porte a sa liste d'invités, le videur (le CNI) applique le contrôle. <strong>Pourquoi ça compte</strong> : un oubli d'Egress DNS ou un CNI qui ignore la politique donne une fausse sécurité ; testez aussi un flux voisin refusé.</p>
-<h3 id="8-chiffrement-identite-et-observabilite">8. Chiffrement, identité et observabilité</h3>
-<p><strong>WireGuard</strong> ou <strong>IPsec</strong> chiffre le transport entre nœuds sans prouver l'identité applicative ; <strong>mTLS</strong> (<em>TLS mutuel</em>) et <strong>SPIFFE/SPIRE</strong> (<em>Secure Production Identity Framework for Everyone</em>, certificats <strong>SVID</strong>) authentifient les charges, puis une politique autorise ou refuse. L'observabilité combine métriques (<strong>PromQL</strong>, langage de requête Prometheus), traces (OpenTelemetry, spans) et logs ou flux (Hubble). <strong>Analogie</strong> : un tunnel, un badge, des caméras. <strong>Pourquoi ça compte</strong> : chiffrer n'empêche pas un Pod compromis de parler à ses voisins ; sans traces, le client découvre la panne avant vous.</p>
-<h2 id="lessentiel-en-10-idees">L'essentiel en 10 idées</h2>
-<ol>
-<li>
-<p><strong>Chaque Pod a une IP joignable directement.</strong> CNI et IPAM réalisent cette promesse ; le piège est de raisonner en NAT ou d'ignorer l'épuisement.</p>
-</li>
-<li>
-<p><strong>Le réseau Kubernetes reste un réseau Linux.</strong> Namespaces, veth, routes et conntrack sont la réalité ; le piège est d'accuser Kubernetes sans inspecter le noyau.</p>
-</li>
-<li>
-<p><strong>Un Service n'est pas un serveur.</strong> La ClusterIP est une règle de traduction ; un <code>ping</code> dessus ne prouve rien. Vérifiez l'EndpointSlice et le datapath.</p>
-</li>
-<li>
-<p><strong>Un Service sain a des endpoints prêts.</strong> Un selector ou un <code>targetPort</code> faux retire les backends sans message ; testez le nom, la ClusterIP, puis le Pod.</p>
-</li>
-<li>
-<p><strong>Le DNS est le premier suspect.</strong> <code>ndots</code> et <code>search</code> multiplient les requêtes ; autorisez UDP et TCP 53 vers CoreDNS en Egress.</p>
-</li>
-<li>
-<p><strong>La politique est une intention, pas une garantie.</strong> Le CNI doit l'implémenter ; un objet accepté peut ne rien filtrer. Testez l'autorisé et le refusé.</p>
-</li>
-<li>
-<p><strong>Chiffrement, identité et autorisation sont séparés.</strong> WireGuard protège le lien, mTLS/SPIFFE prouve l'identité, la politique décide de l'accès.</p>
-</li>
-<li>
-<p><strong>Gateway API sépare l'infrastructure de la route.</strong> Lisez les statuts du Gateway et de l'HTTPRoute, le SAN et le ReferenceGrant avant de conclure.</p>
-</li>
-<li>
-<p><strong>Le streaming LLM a son propre budget de latence.</strong> Sans buffering, avec timeouts longs, retries bornés et routage conscient du KV cache, TTFT et TPOT tiennent.</p>
-</li>
-<li>
-<p><strong>BGP et multi-cluster se vérifient de bout en bout.</strong> Session établie ne veut pas dire préfixe accepté ; contrôlez l'IP source réelle et l'absence de chevauchement de CIDR.</p>
-</li>
-</ol>
-<h2 id="le-modele-mental-en-une-page">Le modèle mental en une page</h2>
-<pre><code class="language-text">Client (Pod A) ── nom DNS → CoreDNS → ClusterIP
-   ▼
-kube-proxy / eBPF : backend ready (EndpointSlice) + DNAT
-   ▼
-CNI : veth → bridge/overlay → nœud distant (WireGuard/IPsec)
-   ▼
-Pod B (targetPort) → retour via conntrack
-
-Transverse : NetworkPolicy, mTLS/SPIFFE, métriques, traces, flow logs
-</code></pre>
-<p>Lisez le flux du nom vers le Pod avec un signal par étage : DNS, EndpointSlice, règles, route, capture. Politiques et identité encadrent le trajet ; métriques, traces et logs disent où le paquet s'est perdu.</p>
-<h2 id="gestes-et-commandes-reflexes">Gestes et commandes réflexes</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Situation</th>
-<th>Commande / action</th>
-<th>Ce qu'on regarde</th>
-<th>Piège</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pod sans connectivité</td>
-<td><code>kubectl describe pod</code>, événements, <code>/etc/cni/net.d/</code></td>
-<td>Erreurs CNI, IP</td>
-<td>Lire sans les événements</td>
-</tr>
-<tr>
-<td>Échec DNS</td>
-<td><code>netshoot</code> : <code>dig</code>, <code>getent hosts</code>, <code>/etc/resolv.conf</code></td>
-<td><code>NXDOMAIN</code>/<code>SERVFAIL</code>, <code>ndots</code></td>
-<td>Oublier TCP 53 ou le cache</td>
-</tr>
-<tr>
-<td>Service muet</td>
-<td><code>get svc</code>, <code>get endpointslice -o yaml</code>, <code>curl</code> nom puis IP</td>
-<td>Endpoints <code>ready</code>, <code>targetPort</code></td>
-<td>Conclure depuis un <code>ping</code></td>
-</tr>
-<tr>
-<td>Flux refusé</td>
-<td>Toutes les politiques, logs CNI, <code>hubble observe</code></td>
-<td>Politique qui sélectionne le Pod, DROP</td>
-<td>Ne lire que la politique créée</td>
-</tr>
-<tr>
-<td>Paquet perdu</td>
-<td><code>tcpdump -ni any</code>, <code>nsenter -t &lt;pid&gt; -n</code></td>
-<td>Interface, MTU, retrans</td>
-<td>Capturer dans le mauvais namespace</td>
-</tr>
-<tr>
-<td>Exposition Gateway</td>
-<td><code>get gateway,httproute -o yaml</code>, <code>openssl s_client</code></td>
-<td>Conditions, SAN, ReferenceGrant</td>
-<td>Lire seulement <code>Accepted</code></td>
-</tr>
-<tr>
-<td>BGP ou egress</td>
-<td><code>cilium bgp peers</code>, <code>ip route</code>, service d'écho</td>
-<td>Préfixe accepté, IP source réelle</td>
-<td>Session BGP up mais route absente</td>
-</tr>
-<tr>
-<td>Latence LLM</td>
-<td>Métriques TTFT/TPOT, logs proxy, <code>ss -tin</code></td>
-<td>Buffering, timeouts, retries, files</td>
-<td>Retry automatique sur surcharge</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="erreurs-frequentes-et-corrections">Erreurs fréquentes et corrections</h2>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Erreur</th>
-<th>Conséquence</th>
-<th>Correction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Croire qu'une NetworkPolicy s'applique</td>
-<td>Fausse assurance, trafic non filtré</td>
-<td>Vérifier le support du CNI, tester autorisé et refusé</td>
-</tr>
-<tr>
-<td><code>policyTypes: [Egress]</code> sans règle DNS</td>
-<td>Résolution cassée après quelques secondes</td>
-<td>Autoriser UDP et TCP 53 vers CoreDNS</td>
-</tr>
-<tr>
-<td>Confondre ET et OU dans les sélecteurs</td>
-<td>Namespace ou Pod ouvert trop largement</td>
-<td>Relire chaque bloc, tester par labels</td>
-</tr>
-<tr>
-<td>Diagnostiquer un Service au <code>ping</code></td>
-<td>Conclusion erronée</td>
-<td>Tester en TCP par nom puis IP</td>
-</tr>
-<tr>
-<td>Certificat valide mais mauvais SAN</td>
-<td>Échec TLS</td>
-<td>Vérifier SAN et chaîne avec <code>openssl</code></td>
-</tr>
-<tr>
-<td>Proxy qui bufferise un flux LLM</td>
-<td>TTFT catastrophique</td>
-<td>Désactiver le buffering, allonger les timeouts</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="ce-quil-faut-savoir-expliquer-a-loral">Ce qu'il faut savoir expliquer à l'oral</h2>
-<p><strong>Comment un paquet atteint-il un Service ?</strong> CoreDNS donne la ClusterIP ; les règles du nœud choisissent un backend prêt, appliquent un DNAT, et conntrack réécrit le retour.</p>
-<p><strong>Quelle différence entre Ingress et Egress ?</strong> L'Ingress contrôle l'entrée vers le Pod, l'Egress la sortie ; dès qu'une politique couvre une direction, le reste y est refusé et les politiques s'additionnent.</p>
-<p><strong>Pourquoi un Service sans endpoints ?</strong> Le selector ne matche aucun Pod, la readiness échoue ou le <code>targetPort</code> est faux ; <code>ready</code> vaut <code>false</code> ou pointe vers un mauvais port.</p>
-<p><strong>Chiffrement de nœud, mTLS et SPIFFE : quelle différence ?</strong> WireGuard/IPsec protège le transport ; mTLS authentifie mutuellement les services ; SPIFFE/SPIRE fournit une identité de charge rotative, à combiner avec une autorisation.</p>
-<p><strong>Comment diagnostiquer une latence LLM ?</strong> Distinguer file, prefill et réseau, lire TTFT et TPOT, vérifier buffering, timeouts, retries et cache hit.</p>
-<p><strong>Comment vérifier une exposition Gateway ?</strong> Lire les conditions du Gateway et de l'HTTPRoute, le SAN et le ReferenceGrant, puis tester avec <code>curl --resolve</code> ou <code>openssl s_client</code>.</p>
-<h2 id="mini-scenario">Mini-scénario</h2>
-<ol>
-<li><strong>Alerte</strong> : après un durcissement, le moteur de risque subit des timeouts vers un service de prix ; le p99 passe de 20 ms à 2 s.</li>
-<li><strong>Constater</strong> : les endpoints sont prêts et le Pod répond en direct ; <code>curl</code> par nom échoue parfois, par IP de Pod il fonctionne.</li>
-<li><strong>Confirmer</strong> : un <code>default-deny</code> sélectionne le client en Egress ; le flux applicatif est autorisé mais DNS manque ; les logs CNI montrent des drops UDP 53.</li>
-<li><strong>Corriger</strong> : ajouter l'Egress UDP et TCP 53 vers CoreDNS, valider par <code>getent hosts</code> et <code>curl</code>, et vérifier qu'un flux voisin reste refusé.</li>
-<li><strong>Vérifier et apprendre</strong> : le p99 revient à 20 ms ; on ajoute un test DNS à la checklist.</li>
-</ol>
-<h2 id="si-vous-ne-retenez-que-cinq-choses">Si vous ne retenez que cinq choses</h2>
-<p>Le réseau Kubernetes est du Linux : namespaces, veth, routes et conntrack sont vos premières preuves.</p>
-<p>Un Service traduit vers des endpoints prêts ; ce n'est jamais un serveur sur la ClusterIP.</p>
-<p>Une politique réseau est une intention additive appliquée par le CNI : <code>default-deny</code>, DNS explicite, tests positif et négatif.</p>
-<p>Chiffrer, authentifier et autoriser sont trois contrôles distincts : tunnel, mTLS/SPIFFE, puis politique.</p>
-<p>On prouve un chemin par DNS, EndpointSlice, datapath et capture, et on mesure le streaming LLM en TTFT et TPOT.</p>
 <h1 id="examen-final-simulation-ckne">Examen final — Simulation CKNE</h1>
 <p><strong>Durée</strong> : 2 h · <strong>Barème</strong> : 100 points · <strong>Seuil de réussite</strong> : 67/100 · <strong>Documents autorisés</strong> : documentation Kubernetes et CNI officielle uniquement, si votre contexte d'entraînement le permet ; en conditions réelles, vérifiez les règles de l'examen CKNE avant de vous y présenter.
 <strong>Consignes</strong> : répondez dans un fichier <code>reponses.md</code> ou directement dans votre terminal pour les exercices pratiques. Pour chaque tâche, indiquez les commandes exécutées, les observations et la conclusion. Ne modifiez pas les composants <code>kube-system</code> sans nécessité et sauvegardez les objets avant de les modifier.</p>
