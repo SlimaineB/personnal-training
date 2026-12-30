@@ -332,6 +332,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires — Les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Fondations et budget de latence</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -500,6 +516,29 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, Linux, notions de CPU/caches · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details">En clair, avant les détails</h3>
+<p>Vous avez déjà lu « le paquet arrive, le noyau le traite ». En réalité, la carte réseau est un <strong>pipeline autonome</strong> qui fait une grande partie du travail avant que le CPU ne soit réveillé. Reprenez l'image de l'entrepôt :</p>
+<pre><code class="language-text">  fibre ──► quai (PHY/MAC) ──► chariots DMA ──► casiers (buffers)
+                                                    ▲
+                                                    │ fiches de dépôt (descripteurs)
+                                                    ▼
+  CPU ◄── sonnette (IRQ) ou agent qui surveille ◄── tapis (ring)
+  CPU ──► pilote + NAPI ──► pile IP/TCP ──► socket ──► application
+</code></pre>
+<p>Chaque terme du module correspond à un objet de cet entrepôt :</p>
+<ul>
+<li><strong>DMA</strong> : le chariot qui range le paquet directement en mémoire sans l'employé (le CPU).</li>
+<li><strong>Ring + descripteurs</strong> : le tapis et les fiches qui disent « ce casier contient un paquet prêt ».</li>
+<li><strong>IRQ MSI-X</strong> : la sonnette d'une file précise ; chaque file peut avoir la sienne.</li>
+<li><strong>NAPI</strong> : l'agent qui, après la première sonnette, coupe la sonnette et vide le tapis en boucle.</li>
+<li><strong>Coalescing</strong> : attendre quelques colis avant de sonner ; moins de sonnettes, mais le premier colis attend.</li>
+<li><strong>Busy polling</strong> : l'agent regarde le tapis en continu, sans attendre la sonnette.</li>
+<li><strong>RSS</strong> : le répartiteur qui envoie chaque flux vers un tapis selon un hash ; un flux unique reste sur un seul tapis.</li>
+<li><strong>RPS/RFS/XPS</strong> : des répartiteurs logiciels (ou d'émission) quand le matériel ne suffit pas ou pour coller au cache de l'application.</li>
+<li><strong>NUMA</strong> : la carte et la mémoire sont sur un même « côté » du serveur ; un accès distant traverse un couloir plus long.</li>
+<li><strong>IOMMU</strong> : le gardien qui vérifie que le chariot DMA a le droit d'écrire à cette adresse.</li>
+</ul>
+<p>La question à vous poser devant tout réglage de ce module : <strong>qui doit traiter ce flux, sur quel cœur, avec quelle file, sur quel nœud NUMA, et comment le saurai-je si ça dérape ?</strong></p>
 <h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : module 1, savoir lire <code>/proc/interrupts</code>, utiliser <code>ethtool</code> et comprendre qu'un CPU exécute du code alors que la NIC déplace des octets par DMA.</p>
 <div class="table-wrap"><table>

@@ -11,6 +11,28 @@
 
 ## 9.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Un chiffre de capacité sans protocole est un slogan. Pour qu'un benchmark prouve quelque chose, il faut savoir **combien on envoie**, **comment on l'envoie**, **sur quelle topologie**, **pendant combien de temps** et **quel percentile on regarde**.
+
+L'image du restaurant aide : la capacité d'une cuisine n'est pas « 500 clients » si les clients arrivent tous à 20 h. Il faut distinguer :
+
+- la **charge moyenne** (clients par heure) ;
+- le **pic** (clients simultanés) ;
+- la **file** (temps d'attente avant d'être servi) ;
+- la **marge** (capacité gardée libre pour un imprévu).
+
+```text
+  charge ouverte :  | | | | | | | | | |   arrivent à cadence fixe
+                    même si le service ralentit → la file se voit
+
+  charge fermée :   | -> réponse -> | -> réponse -> |   le client attend
+                    quand le service ralentit, les envois ralentissent
+                    → la latence mesurée reste artificiellement basse
+```
+
+Deux notions à retenir : la **capacité sûre** est la charge maximale qui respecte le budget avec une marge, pas le débit maximal observé ; et un **point de rupture** doit être connu avant la panne pour que la saturation se traduise par un rejet contrôlé et tracé, pas par un effondrement.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 8, savoir calculer une moyenne, un percentile et un ratio ; les notions de file d'attente et de charge sont introduites ici.

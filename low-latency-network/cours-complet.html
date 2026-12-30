@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="description" content="Cours avancé de réseau à faible latence : budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
+<meta name="description" content="Cours avancé de réseau à faible latence : bases réseau et kernel, budget, NIC/PCIe, IRQ, TCP/UDP, kernel bypass, PTP, capture, architecture, sécurité, capacité et runbook pour le trading.">
 <title>Low-Latency Networking &amp; Kernel Bypass en pratique — Édition 2026</title>
 <style>
 :root{
@@ -333,12 +333,12 @@ body.drawer-open{overflow:hidden}
       <span class="eyebrow">Systèmes &amp; réseau &middot; Niveau senior</span>
       <h1 class="cover-title">Low-Latency Networking<br><span>&amp; kernel bypass</span></h1>
       <p class="cover-sub">Du paquet à l'ordre : budget de latence, NIC et IRQ, TCP/UDP, DPDK/AF_XDP/RDMA, PTP, diagnostic, architecture, sécurité et capacité d'un chemin réseau critique.</p>
-      <div class="cover-chips"><span class="chip">Avant-propos + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
+      <div class="cover-chips"><span class="chip">Avant-propos + bases + 10 modules</span><span class="chip">6 TP guidés</span><span class="chip">Examen final 2 h</span><span class="chip">Édition décembre 2026</span></div>
     </div>
     <div class="cover-bottom">
       <div><strong>Public</strong>Ingénieurs systèmes et réseau, SRE, platform engineers, quant dev et équipes HFT</div>
-      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 40 h + examen blanc 2 h &middot; par chapitre ou une page</div>
-      <div><strong>Prérequis</strong>Linux, TCP/IP, ligne de commande, notions de CPU, caches et programmation Python</div>
+      <div><strong>Format</strong>Auto-rythmé ou session intensive &middot; 41 h + examen blanc 2 h &middot; par chapitre ou une page</div>
+      <div><strong>Prérequis</strong>Linux, TCP/IP, ligne de commande, notions de CPU et de Python (bases matérielles fournies au chapitre 0)</div>
     </div>
   </header>
 
@@ -352,6 +352,22 @@ body.drawer-open{overflow:hidden}
 <ul class="toc-sub">
 <li><a href="#parcours-et-travaux-pratiques">Parcours et travaux pratiques</a></li>
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
+</ul>
+</li>
+<li><a href="#preliminaires-les-bases-reseau-et-kernel-indispensables">Préliminaires — Les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d'un paquet, vu de l'extérieur</a></li>
+<li><a href="#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
+<li><a href="#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
+<li><a href="#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
+<li><a href="#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
+<li><a href="#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
+<li><a href="#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
+<li><a href="#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
+<li><a href="#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
+<li><a href="#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
+<li><a href="#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
+<li><a href="#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
 </ul>
 </li>
 <li><a href="#module-1-fondations-et-budget-de-latence">Module 1 — Fondations et budget de latence</a>
@@ -513,7 +529,8 @@ body.drawer-open{overflow:hidden}
 <p><strong>Avertissement</strong>
 Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO et les optimisations bas niveau peuvent couper l'accès au serveur ou exposer des paquets à des composants non fiables. Travaillez sur une machine de laboratoire, avec accès console, sauvegarde de configuration et fenêtre de rollback. Ne désactivez jamais les mécanismes de sécurité d'un poste de production sans analyse de risque.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 40 heures, TP inclus, plus 2 heures d'examen blanc. <strong>Niveau</strong> : intermédiaire à avancé. <strong>Prérequis</strong> : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python.</p>
+<p><strong>Durée</strong> : environ 40 heures, TP inclus, plus 2 heures d'examen blanc, dont un chapitre de préliminaires de 1 h 30 à 2 h. <strong>Niveau</strong> : intermédiaire à avancé, avec une passerelle pour les profils non spécialistes du matériel. <strong>Prérequis</strong> : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python. Aucune connaissance préalable de DMA, de rings, de RSS, de NAPI, de PTP ou de DPDK n'est supposée : le chapitre <strong>0 — Préliminaires</strong> explique ces notions avec des schémas et des mots simples.</p>
+<p><strong>Si vous n'êtes pas spécialiste du matériel réseau</strong>, commencez par le chapitre 0 en entier, puis gardez-le ouvert comme référence. Si vous connaissez déjà NIC, DMA, IRQ et kernel bypass, parcourez son auto-évaluation (P.11) et passez directement au Module 1.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -524,6 +541,11 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>0 — Préliminaires : les bases réseau et kernel indispensables</strong></td>
+<td>Trajet d'un paquet, vocabulaire, unités et pps, NIC/DMA/PCIe, rings, RSS et IRQ, NAPI, kernel et copies, pages/TLB/hugepages, NUMA, IOMMU, idée du kernel bypass, outils</td>
+<td>30 min de manipulations guidées (P.10)</td>
+</tr>
 <tr>
 <td><strong>1 — Fondations et budget de latence</strong></td>
 <td>Latence, débit, jitter, queues, tail latency, mesure, décomposition du chemin</td>
@@ -577,6 +599,10 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </tbody>
 </table></div>
 <p>Les corrigés des TP, ateliers et de l'examen sont en <strong>annexe E</strong>. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un aide-mémoire de commandes et de code (D).</p>
+<blockquote>
+<p><strong>Comment lire les modules</strong>
+Chaque module commence par un encadré « En clair, avant les détails » : une image et un schéma pour comprendre l'idée avant le vocabulaire. Vient ensuite le tableau « Prérequis et vocabulaire », puis le mécanisme détaillé, les chiffres, le TP et le quiz. Si un paragraphe vous perd, revenez à l'encadré « En clair » et au schéma : le reste du module n'est qu'une précision de cette image.</p>
+</blockquote>
 <h2 id="les-principes-directeurs">Les principes directeurs</h2>
 <ol>
 <li><strong>La latence se mesure de bout en bout.</strong> Une optimisation locale peut déplacer le goulot sans améliorer le p99 ; mesurez au point d'entrée et au point de sortie, avec la même horloge ou une horloge synchronisée.</li>
@@ -591,6 +617,925 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 <li><strong>Un runbook vaut mieux qu'un héros.</strong> Documentez les diagnostics, les seuils, le rollback et les contacts avant l'incident.</li>
 </ol>
 <p>À la fin du cours, vous devez être capable de décomposer une latence réseau, dimensionner des queues et des buffers, choisir un modèle kernel/bypass, vérifier une synchronisation PTP, concevoir un chemin critique redondé et sécurisé, et préparer un runbook de production.</p>
+<h1 id="preliminaires-les-bases-reseau-et-kernel-indispensables">Préliminaires — Les bases réseau et kernel indispensables</h1>
+<p>Ce chapitre est une <strong>passerelle</strong> entre ce que vous connaissez déjà — Linux, les processus, les sockets, TCP/IP, le code — et le vocabulaire matériel du reste du cours : NIC, DMA, ring, MSI-X, RSS, NAPI, NUMA, IOMMU, poll mode, AF_XDP, DPDK, RDMA. Il ne suppose aucune connaissance de microarchitecture réseau. Il ne répète pas non plus les bases : chaque notion est reliée à ce que vous faites déjà au quotidien, puis expliquée par un schéma, un ordre de grandeur et une erreur fréquente.</p>
+<p><strong>Durée conseillée : 1 h 30 à 2 h</strong>, plus 30 min pour les manipulations de la section P.10. Lisez-le une première fois sans chercher à tout retenir, puis revenez-y dès qu'un sigle du cours vous échappe. Les chiffres sont des ordres de grandeur : votre matériel, votre noyau et votre trafic les déplacent.</p>
+<blockquote>
+<p><strong>Comment lire ce chapitre</strong>
+- Une notion suit toujours le même ordre : ce que vous connaissez déjà, ce qui se passe réellement, un schéma, un exemple chiffré, l'erreur fréquente et le lien avec le trading.
+- Les schémas sont volontairement simplifiés : ils montrent le trajet et les files d'attente, pas un plan à l'échelle.
+- Les commandes sont à exécuter sur une machine de test. Lisez la sortie avant de conclure.</p>
+</blockquote>
+<h2 id="p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d'un paquet, vu de l'extérieur</h2>
+<h3 id="ce-que-vous-connaissez-deja">Ce que vous connaissez déjà</h3>
+<p>Côté programme, tout paraît simple : vous avez un socket, vous appelez <code>recv()</code> et vous recevez des octets. Côté réseau, vous savez qu'un paquet traverse des routeurs et des switches. Entre les deux, il y a une zone que beaucoup d'ingénieurs traitent comme une boîte noire : la carte réseau, le bus PCIe, la mémoire, les interruptions et le noyau.</p>
+<h3 id="ce-qui-se-passe-reellement">Ce qui se passe réellement</h3>
+<p>Suivons <strong>un seul paquet</strong> depuis la fibre jusqu'à votre variable C ou Python.</p>
+<pre><code class="language-text"> CÔTÉ MATÉRIEL                                                   CÔTÉ LOGICIEL
+ ─────────────                                                   ────────────
+ fibre
+   │  signal optique / électrique
+   ▼
+ [PHY] désérialise les bits, corrige les erreurs (FEC)
+   │
+   ▼
+ [MAC] reconnaît la trame, vérifie le CRC, applique les filtres
+   │   calcule un hash (RSS) et choisit une file de réception
+   ▼
+ [moteur DMA] écrit la trame dans un buffer en RAM
+   │   puis met à jour un descripteur dans le ring Rx
+   ▼
+ ┌─────────────────────────────────────────────┐
+ │ RAM : ring Rx + buffers (créés par le pilote)│
+ └──────────────────────┬──────────────────────┘
+                        │ la NIC signale « travail disponible »
+                        │ soit par MSI-X (interruption), soit par polling
+                        ▼
+                [pilote + NAPI] (softirq)
+                        │  dépile les descripteurs, construit un sk_buff
+                        ▼
+                [pile IP / UDP ou TCP]
+                        │  vérifie en-têtes, routage, éventuellement ACK/retransmission
+                        ▼
+                [socket buffer de votre socket]
+                        │  votre processus est réveillé (ou déjà en train de poller)
+                        ▼
+                [ votre application : recv() ]
+
+ Émission : le chemin inverse.
+ app -&gt; send() -&gt; socket -&gt; pile TCP/IP -&gt; qdisc -&gt; ring Tx -&gt; DMA -&gt; NIC -&gt; fibre
+</code></pre>
+<h3 id="ce-que-le-schema-raconte">Ce que le schéma raconte</h3>
+<p>Trois idées à retenir, et elles reviennent dans tous les modules :</p>
+<ol>
+<li><strong>Le paquet est en mémoire avant que le CPU ne le sache.</strong> La NIC écrit par DMA, sans passer par le processeur. Tout ce qui se passe avant l'interruption ou la découverte par polling fait déjà partie de la latence.</li>
+<li><strong>Chaque flèche est un endroit où le paquet peut attendre.</strong> Un ring plein, un softirq qui ne suit pas, un socket buffer gonflé, un processus pas réveillé : autant de files d'attente. Le p99 raconte souvent ces attentes, pas le temps de calcul.</li>
+<li><strong>Le chemin n'est pas symétrique.</strong> À l'émission, vous contrôlez le moment où vous appelez <code>send()</code> ; à la réception, c'est le matériel et le noyau qui décident quand votre application voit le paquet.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Qui travaille</th>
+<th>Ce qui peut y attendre</th>
+<th>Ordre de grandeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traversée de la fibre / du switch</td>
+<td>matériel réseau</td>
+<td>files de sortie du switch, contention</td>
+<td>centaines de ns à qq µs (colocation)</td>
+</tr>
+<tr>
+<td>PHY + MAC + filtres</td>
+<td>NIC</td>
+<td>rien de contrôlable, sauf débit</td>
+<td>dizaines à centaines de ns</td>
+</tr>
+<tr>
+<td>DMA + écriture du descripteur</td>
+<td>NIC + PCIe</td>
+<td>saturation PCIe, crédits</td>
+<td>centaines de ns à qq µs</td>
+</tr>
+<tr>
+<td>Signalement (IRQ ou poll)</td>
+<td>NIC → CPU</td>
+<td>coalescing, IRQ sur un mauvais cœur</td>
+<td>ns si poll, µs si IRQ</td>
+</tr>
+<tr>
+<td>Pilote + NAPI + pile IP/TCP</td>
+<td>kernel</td>
+<td><code>time_squeeze</code>, budget NAPI, copies</td>
+<td>qq µs à dizaines de µs</td>
+</tr>
+<tr>
+<td>Réveil de l'application</td>
+<td>ordonnanceur</td>
+<td>migration, réveil tardif, priorité</td>
+<td>µs à ms</td>
+</tr>
+<tr>
+<td>Traitement applicatif</td>
+<td>votre code</td>
+<td>vos propres files, allocations</td>
+<td>dépend du code</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Le réflexe à acquérir</strong>
+Avant de dire « le réseau est lent », demandez-vous : <strong>où</strong> le paquet attend, <strong>qui</strong> le retient, et <strong>combien de copies</strong> il subit. Le reste du cours est une méthode pour répondre à ces trois questions avec des mesures.</p>
+</blockquote>
+<h2 id="p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</h2>
+<p>Vous n'avez pas besoin de connaître tous ces termes avant de commencer. Servez-vous de ce tableau comme d'un dictionnaire, sans le lire d'un bloc.</p>
+<h3 id="reseau-et-mesures">Réseau et mesures</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Image simple</th>
+<th>Définition précise</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Débit</strong></td>
+<td>nombre de voitures par heure</td>
+<td>événements ou octets traités par seconde</td>
+<td>croire que débit élevé = latence faible</td>
+</tr>
+<tr>
+<td><strong>Latence</strong></td>
+<td>durée d'un trajet</td>
+<td>temps entre un événement et son effet</td>
+<td>ne pas dire <em>quelle</em> latence on mesure</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>irrégularité du trajet</td>
+<td>variation rapide de la latence</td>
+<td>une moyenne stable peut cacher un gros jitter</td>
+</tr>
+<tr>
+<td><strong>p99 / p99.9</strong></td>
+<td>« le pire 1 % / 0,1 % »</td>
+<td>seuil sous lequel tombent 99 % / 99,9 % des mesures</td>
+<td>calculer un p99.9 sur 500 échantillons</td>
+</tr>
+<tr>
+<td><strong>Trame</strong></td>
+<td>le colis vu par Ethernet</td>
+<td>unité de niveau 2 (L2), avec MAC, EtherType, FCS</td>
+<td>confondre trame et paquet</td>
+</tr>
+<tr>
+<td><strong>Paquet</strong></td>
+<td>le colis vu par IP</td>
+<td>unité de niveau 3 (L3)</td>
+<td>oublier l'en-tête Ethernet dans les calculs</td>
+</tr>
+<tr>
+<td><strong>MTU</strong></td>
+<td>taille maximale du colis</td>
+<td>taille maximale d'une unité de transmission</td>
+<td>MTU 1 500 donne des trames de 1 518 octets (1 538 sur le fil avec préambule et IFG)</td>
+</tr>
+<tr>
+<td><strong>socket</strong></td>
+<td>la boîte aux lettres de l'application</td>
+<td>couple d'adresses et de ports identifiant une extrémité</td>
+<td>croire qu'un socket est un objet matériel</td>
+</tr>
+<tr>
+<td><strong>TCP</strong></td>
+<td>recommandé avec accusé de réception</td>
+<td>flux fiable, ordonné, avec congestion et retransmission</td>
+<td>croire que TCP est « gratuit » ou toujours adapté</td>
+</tr>
+<tr>
+<td><strong>UDP</strong></td>
+<td>carte postale</td>
+<td>datagramme sans garantie ni ordre</td>
+<td>oublier que l'application doit gérer pertes et séquences</td>
+</tr>
+<tr>
+<td><strong>BDP</strong></td>
+<td>nombre de colis à faire tenir sur la route</td>
+<td><code>débit × RTT</code></td>
+<td>dimensionner un buffer sans regarder le BDP</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="materiel-et-noyau">Matériel et noyau</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Image simple</th>
+<th>Définition précise</th>
+<th>Piège fréquent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NIC</strong></td>
+<td>le quai de déchargement</td>
+<td>carte réseau : PHY, MAC, DMA, queues, filtres, horloge</td>
+<td>croire qu'une NIC est un simple convertisseur électrique</td>
+</tr>
+<tr>
+<td><strong>PHY / MAC</strong></td>
+<td>l'émetteur / le contrôleur de colis</td>
+<td>PHY : signaux ; MAC : trames, CRC, filtres</td>
+<td>confondre les deux couches</td>
+</tr>
+<tr>
+<td><strong>DMA</strong></td>
+<td>chariot autonome vers la RAM</td>
+<td>accès mémoire direct sans le CPU</td>
+<td>oublier que le CPU ne voit pas l'écriture sans synchronisation</td>
+</tr>
+<tr>
+<td><strong>Descripteur</strong></td>
+<td>fiche de dépôt</td>
+<td>petite structure (16–32 octets) décrivant un buffer</td>
+<td>« buffer » et « descripteur » sont deux mémoires distinctes</td>
+</tr>
+<tr>
+<td><strong>Ring</strong></td>
+<td>tapis roulant circulaire</td>
+<td>tableau circulaire de descripteurs avec producteur et consommateur</td>
+<td>croire que sa taille = sa latence</td>
+</tr>
+<tr>
+<td><strong>IRQ / MSI-X</strong></td>
+<td>sonnette associée à une file</td>
+<td>signal matériel qui réveille un cœur, vecteur par queue avec MSI-X</td>
+<td>toutes les IRQ sur le CPU 0</td>
+</tr>
+<tr>
+<td><strong>NAPI</strong></td>
+<td>agent qui vide le tapis en boucle</td>
+<td>après la première IRQ, le pilote désactive l'IRQ et vide le ring par polling borné</td>
+<td>ignorer <code>time_squeeze</code></td>
+</tr>
+<tr>
+<td><strong>Coalescing</strong></td>
+<td>attendre quelques colis avant d'appeler</td>
+<td>la NIC diffère son interruption pour en regrouper plusieurs</td>
+<td>activer le coalescing sur un flux critique</td>
+</tr>
+<tr>
+<td><strong>RSS</strong></td>
+<td>répartiteur par hash</td>
+<td>la NIC choisit la file d'un flux via un hash des en-têtes</td>
+<td>croire qu'un flux unique utilise plusieurs cœurs</td>
+</tr>
+<tr>
+<td><strong>RETA</strong></td>
+<td>tableau d'affectation</td>
+<td>table hash → numéro de file, configurée dans la NIC</td>
+<td>une table biaisée concentre les flux</td>
+</tr>
+<tr>
+<td><strong>poll mode</strong></td>
+<td>guetter le tapis en continu</td>
+<td>le thread regarde les descripteurs sans attendre d'IRQ</td>
+<td>oublier dédier le cœur et prévoir la supervision</td>
+</tr>
+<tr>
+<td><strong>NUMA</strong></td>
+<td>deux entrepôts séparés</td>
+<td>mémoire locale à un socket ou distante via l'interconnexion</td>
+<td>placer la NIC et les buffers sur des nœuds différents</td>
+</tr>
+<tr>
+<td><strong>IOMMU</strong></td>
+<td>gardien des accès DMA</td>
+<td>traduit et protège les adresses utilisées par la DMA</td>
+<td>le désactiver « pour gagner » sans analyse de sécurité</td>
+</tr>
+<tr>
+<td><strong>Hugepages</strong></td>
+<td>pages de cahier plus grandes</td>
+<td>pages mémoire de 2 Mo ou 1 Go au lieu de 4 Ko</td>
+<td>oublier de réserver au démarrage et de vérifier la NUMA</td>
+</tr>
+<tr>
+<td><strong>Kernel bypass</strong></td>
+<td>livrer en direct sans passer par le centre de tri</td>
+<td>traiter les paquets en espace utilisateur sans traverser la pile réseau</td>
+<td>oublier la perte de routage, pare-feu et observabilité</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ce-que-vous-savez-deja-traduit-en-bas-niveau">Ce que vous savez déjà, traduit en bas niveau</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ce que vous faites</th>
+<th>Ce qui se passe en réalité</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recv()</code> dans votre programme</td>
+<td>lecture dans un buffer de socket que le noyau a déjà rempli ; réveil du processus s'il dormait</td>
+</tr>
+<tr>
+<td><code>send()</code></td>
+<td>copie dans le buffer du socket, file <code>qdisc</code>, pilote, descripteur Tx, porte (<em>doorbell</em>), puis DMA par la NIC</td>
+</tr>
+<tr>
+<td>« le paquet est arrivé »</td>
+<td>la NIC a écrit la trame en RAM et mis à jour un descripteur ; le noyau ne le sait pas encore</td>
+</tr>
+<tr>
+<td>« une interruption réseau »</td>
+<td>un signal MSI-X envoyé au cœur associé à la file ; il déclenche le pilote et un softirq</td>
+</tr>
+<tr>
+<td>« mon processus a été réveillé »</td>
+<td>l'ordonnanceur a choisi un CPU et changé de contexte : cette décision coûte du temps et pollue caches et TLB</td>
+</tr>
+<tr>
+<td><code>malloc()</code></td>
+<td>allocation dans une page mémoire ; si la page n'a jamais été touchée, un défaut de page s'ajoute au chemin</td>
+</tr>
+<tr>
+<td>« j'ai lu les données »</td>
+<td>elles étaient peut-être dans le cache du CPU, dans la LLC, dans une autre tuile du socket, ou en DRAM locale ou distante</td>
+</tr>
+<tr>
+<td>« le flux est réparti sur 8 cœurs »</td>
+<td>vrai pour 8 flux ; un flux unique reste sur une seule file RSS, donc un seul cœur</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</h2>
+<h3 id="les-unites-qui-piegent-tout-le-monde">Les unités qui piègent tout le monde</h3>
+<p>En réseau, on compte en <strong>bits</strong> ; en mémoire, en <strong>octets</strong> (1 octet = 8 bits). Un lien « 10 Gbit/s » transporte <code>10 / 8 = 1,25 Go/s</code> utiles au maximum. Un lien 25 Gbit/s : <code>3,125 Go/s</code>. Un lien 100 Gbit/s : <code>12,5 Go/s</code>. Quand un benchmark affiche « 14 Mpps », c'est <strong>des paquets par seconde</strong>, pas des bits : sans la taille moyenne, ce chiffre ne dit rien.</p>
+<p>Le coût d'un paquet sur le fil ne se résume pas à sa charge utile :</p>
+<pre><code class="language-text">trame Ethernet = en-tête L2 (14) + charge utile (46 à 1500) + FCS (4)
+sur le fil     = préambule/SFD (8) + trame + IFG (12)
+               = trame + 20 octets de surcoût « fil »
+
+petit paquet : charge utile 46 (trame 64)  -&gt; 84 octets sur le fil
+MTU 1500     : charge utile 1500 (trame 1518) -&gt; 1538 octets sur le fil
+</code></pre>
+<p>D'où la formule de débit en paquets, avec la <strong>taille de trame</strong> (en-tête L2 + charge utile + FCS) :</p>
+<pre><code class="language-text">pps ≈ débit_en_bits_par_seconde / (8 × (taille_trame + 20))
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lien</th>
+<th style="text-align: right;">Trame 64 octets (Mpps)</th>
+<th style="text-align: right;">Trame 256 octets (Mpps)</th>
+<th style="text-align: right;">Trame 1 500 octets (Mpps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 Gbit/s</td>
+<td style="text-align: right;">14,88</td>
+<td style="text-align: right;">4,53</td>
+<td style="text-align: right;">0,81</td>
+</tr>
+<tr>
+<td>25 Gbit/s</td>
+<td style="text-align: right;">37,20</td>
+<td style="text-align: right;">11,33</td>
+<td style="text-align: right;">2,03</td>
+</tr>
+<tr>
+<td>100 Gbit/s</td>
+<td style="text-align: right;">148,81</td>
+<td style="text-align: right;">45,32</td>
+<td style="text-align: right;">8,13</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exercice mental :</strong> 14 Mpps de trames de 1 500 octets (soit 1 482 octets de charge utile), ce n'est pas « 14 Mpps sur un lien 10 G ». C'est environ <code>14 × 10^6 × 1520 × 8 ≈ 170 Gbit/s</code> sur le fil, soit un peu moins de 170 Gbit/s de charge utile. En revanche, 100 Gbit/s en petits paquets de 64 octets demande près de 149 Mpps : le <strong>débit en paquets</strong> est souvent le vrai plafond, pas le « 100 G » du marketing.</p>
+<h3 id="le-bdp-tenir-la-route">Le BDP : tenir la route</h3>
+<p>Sur un jeu de construction, le débit n'est pas la vitesse d'un colis mais le nombre de colis qui peuvent être « en vol » en même temps. Cette quantité s'appelle le <strong>BDP</strong> (<em>Bandwidth-Delay Product</em>) :</p>
+<pre><code class="language-text">BDP = débit × aller-retour (RTT)
+exemple : 10 Gbit/s × 80 µs = 100 000 octets ≈ 70 segments de 1 448 octets
+</code></pre>
+<p>Si la fenêtre TCP est plus petite que le BDP, le débit plafonne même si le lien est libre. Si les buffers sont beaucoup plus grands que le BDP, les paquets s'accumulent et la latence monte : c'est le <em>bufferbloat</em>. Le Module 3 revient sur le réglage des buffers avec ce calcul.</p>
+<h3 id="lechelle-des-temps-du-nanometre-au-millieme">L'échelle des temps, du nanomètre au millième</h3>
+<p>Ces ordres de grandeur reviennent dans tout le cours. Ils servent à <strong>comparer</strong> un budget, pas à prédire votre machine.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Événement</th>
+<th>Ordre de grandeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un cycle CPU à 3 GHz</td>
+<td>0,33 ns</td>
+</tr>
+<tr>
+<td>Temps d'un paquet de 64 octets sur 10 Gbit/s</td>
+<td>~67 ns</td>
+</tr>
+<tr>
+<td>Traversée d'un switch en colocation</td>
+<td>centaines de ns à qq µs</td>
+</tr>
+<tr>
+<td>DMA d'un paquet + écriture du descripteur</td>
+<td>centaines de ns à qq µs</td>
+</tr>
+<tr>
+<td>Appel système <code>recv()</code>/<code>send()</code></td>
+<td>~0,1 à 1 µs</td>
+</tr>
+<tr>
+<td>IRQ + softirq + pile réseau</td>
+<td>qq µs à dizaines de µs</td>
+</tr>
+<tr>
+<td>Réveil d'un processus + changement de contexte</td>
+<td>qq µs à ms selon la charge</td>
+</tr>
+<tr>
+<td>Retransmission TCP sur timeout</td>
+<td>au moins ~200 ms sous Linux (RTO min)</td>
+</tr>
+<tr>
+<td>Nagle + ACK différé mal combinés</td>
+<td>jusqu'à ~40 ms</td>
+</tr>
+<tr>
+<td>Précision d'une synchronisation PTP matérielle</td>
+<td>dizaines de ns à qq µs</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir</strong>
+Un budget en microsecondes se compare toujours à des <strong>nanosecondes matérielles</strong>. Une optimisation de code qui gagne 1 µs peut être annulée par une seule retransmission TCP, un réveil tardif ou une page mémoire non touchée.</p>
+</blockquote>
+<h2 id="p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</h2>
+<h3 id="la-nic-nest-pas-une-prise-cest-un-pipeline">La NIC n'est pas une prise : c'est un pipeline</h3>
+<p>Imaginez un entrepôt. Le <strong>PHY</strong> est le quai qui transforme le camion en colis ; le <strong>MAC</strong> est le contrôleur qui vérifie l'étiquette et la marchandise (CRC, adresse MAC, filtres) ; le <strong>moteur RSS</strong> est le répartiteur qui décide vers quel tapis envoyer chaque colis ; le <strong>DMA</strong> est un chariot autonome qui range le colis directement dans l'entrepôt (la RAM) sans que l'employé (le CPU) porte quoi que ce soit ; le <strong>ring</strong> est le tapis où chaque emplacement porte une fiche de dépôt (le descripteur) qui dit « le colis est là, il fait tant d'octets, il est prêt ».</p>
+<pre><code class="language-text"> ring Rx (créé par le pilote, en RAM)
+ index « tête » (NIC)                               index « queue » (CPU/pilote)
+        │                                                    │
+        ▼                                                    ▼
+ ┌────────┬────────┬────────┬────────┬────────┬────────┐
+ │ desc 0 │ desc 1 │ desc 2 │ desc 3 │  ...   │ desc N │
+ └───┬────┴───┬────┴───┬────┴───┬────┴────────┴────────┘
+     │        │        │        │
+     ▼        ▼        ▼        ▼
+  buffer   buffer   buffer   buffer     chaque buffer ≈ 2 Ko (une page)
+</code></pre>
+<p><strong>Comment lire ce schéma :</strong></p>
+<ol>
+<li>Le pilote a préparé des buffers vides et rempli les descripteurs ; il a donné ces buffers à la NIC.</li>
+<li>La NIC, à la réception d'une trame, l'écrit par DMA dans le prochain buffer disponible, puis met à jour le descripteur (longueur, statut) et avance l'index « tête ».</li>
+<li>Le CPU, après une IRQ ou en polling, lit les descripteurs jusqu'à l'index « tête », traite les paquets et rend les descripteurs au côté NIC (<em>refill</em>).</li>
+<li>Si le CPU ne rend pas les descripteurs assez vite, le ring se remplit et la NIC <strong>jette</strong> les paquets suivants : c'est un drop matériel, souvent invisible pour l'application.</li>
+</ol>
+<p><strong>Deux tailles différentes, deux rôles différents :</strong></p>
+<ul>
+<li>le <strong>ring de descripteurs</strong> contient N fiches de 16–32 octets, soit par exemple 64–128 Ko pour 4 096 entrées ;</li>
+<li>les <strong>buffers</strong> contiennent les données, par exemple 4 096 × 2 Ko = 8 Mo. Un ring « de 4 096 » ne veut pas dire 4 096 octets : demandez toujours de quoi on parle.</li>
+</ul>
+<p><strong>Le compromis du dimensionnement :</strong> un petit ring (512–1 024) garde peu de paquets en attente et favorise la latence, mais supporte mal les rafales ; un grand ring (4 096) absorbe les rafales mais transforme un drop visible en plusieurs millisecondes de latence cachée. Le Module 2 chiffre ce compromis.</p>
+<h3 id="pcie-le-couloir-entre-la-nic-et-la-ram">PCIe : le couloir entre la NIC et la RAM</h3>
+<p>La NIC n'est pas collée au CPU : elle est branchée sur un bus <strong>PCIe</strong> (<em>Peripheral Component Interconnect Express</em>). Ce bus est un ensemble de « voies » (<em>lanes</em>) série, chacune transporte des bits dans les deux sens. Le débit utile dépend de la génération et du nombre de voies :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lien PCIe</th>
+<th>Débit utile approximatif par direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gen3 x8</td>
+<td>~7,9 Go/s</td>
+</tr>
+<tr>
+<td>Gen4 x8</td>
+<td>~15,8 Go/s</td>
+</tr>
+<tr>
+<td>Gen4 x16</td>
+<td>~31,5 Go/s</td>
+</tr>
+<tr>
+<td>Gen5 x4</td>
+<td>~15,8 Go/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un lien 100 Gbit/s demande 12,5 Go/s par direction : il faut donc au moins du Gen4 x8 ou du Gen5 x4, et le trafic des descripteurs, des <em>writebacks</em> et des autres périphériques s'ajoute. Vérifiez la vitesse <strong>réellement négociée</strong> (<code>LnkSta</code> dans <code>lspci -vv</code>), pas la capacité théorique du connecteur. Un GPU ou un stockage bavard partageant le même contrôleur PCIe peut ajouter du jitter.</p>
+<h3 id="numa-la-nic-est-attachee-a-un-cote-du-serveur">NUMA : la NIC est attachée à un côté du serveur</h3>
+<p>Sur un serveur à deux sockets, chaque socket a ses propres canaux mémoire. La NIC est branchée sur un contrôleur PCIe rattaché à <strong>un</strong> socket : elle est donc plus proche de la mémoire de ce nœud. Pour connaître ce nœud :</p>
+<pre><code class="language-bash">cat /sys/class/net/eth0/device/numa_node
+numactl -H
+lstopo --of console
+</code></pre>
+<p>Si la NIC est sur le nœud 0 et que votre application ou ses buffers sont sur le nœud 1, chaque accès mémoire traverse l'interconnexion entre sockets : quelques dizaines de nanosecondes de plus par accès, et surtout de la bande passante consommée pour rien. Le Module 7 en fait une règle de conception : <strong>une file, un cœur, un nœud</strong>.</p>
+<h3 id="iommu-le-gardien-des-acces-dma">IOMMU : le gardien des accès DMA</h3>
+<p>La DMA écrit en mémoire sans passer par le CPU. Sans protection, un pilote ou un processus malveillant pourrait faire écrire la NIC n'importe où. L'<strong>IOMMU</strong> (<em>Input-Output Memory Management Unit</em>) joue le rôle de la MMU pour les périphériques : il traduit les adresses fournies par la NIC vers les vraies adresses physiques et vérifie les droits. Il apporte deux choses :</p>
+<ul>
+<li>de la <strong>sécurité</strong> : un périphérique ne peut pas lire ou écrire hors de la zone autorisée ;</li>
+<li>la possibilité de donner un périphérique à un processus utilisateur (<strong>VFIO</strong>), ce qui est la base du kernel bypass.</li>
+</ul>
+<p>Le prix est une traduction supplémentaire (cache <strong>IOTLB</strong>) et parfois un surcoût mesurable. Le mode <code>iommu=pt</code> réduit ce coût mais retire une partie de la protection : ce n'est pas un réglage anodin. Une faute IOMMU dans <code>dmesg</code> est un bug de mapping ou une attaque, jamais « un détail de performance ».</p>
+<h2 id="p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</h2>
+<h3 id="limage-du-supermarche">L'image du supermarché</h3>
+<p>Une NIC moderne a plusieurs <strong>queues</strong> de réception (parfois 64, 128…). Chaque queue a sa propre sonnette : une <strong>IRQ MSI-X</strong>. Le système d'exploitation associe chaque IRQ à un cœur. Pour répartir les flux, la NIC calcule un <strong>hash</strong> sur les en-têtes du paquet — typiquement le quadruplet source/destination IP et source/destination port — et utilise une table, la <strong>RETA</strong>, pour transformer ce hash en numéro de file.</p>
+<pre><code class="language-text"> paquet entrant
+      │
+      ▼
+ [ hash(IP src, IP dst, port src, port dst, protocole) ]
+      │   même résultat pour tous les paquets d'un même flux
+      ▼
+ [ RETA : hash → numéro de file ]   (table dans la NIC, lisible avec ethtool -x)
+      │
+      ├──► file 0 ──► IRQ 37 ──► cœur 0
+      ├──► file 1 ──► IRQ 38 ──► cœur 1
+      ├──► file 2 ──► IRQ 39 ──► cœur 2
+      └──► file 3 ──► IRQ 40 ──► cœur 3
+</code></pre>
+<p><strong>Conséquence capitale, souvent mal comprise :</strong> RSS répartit des <strong>flux</strong>, pas des paquets d'un même flux. Un flux TCP ou UDP unique (même quadruplet) reste sur la même file tant que la RETA ne change pas, donc sur le même cœur. Huit queues ne donnent pas huit cœurs à un flux : elles donnent huit cœurs à huit flux. Pour aller plus vite sur un flux unique, il faut augmenter la capacité d'un cœur, réduire le travail par paquet, ou changer d'architecture (plusieurs flux, traitement spécialisé, etc.).</p>
+<h3 id="les-roles-des-sigles-voisins">Les rôles des sigles voisins</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mécanisme</th>
+<th>Où il agit</th>
+<th>En une phrase</th>
+<th>Quand s'en servir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RSS</strong></td>
+<td>NIC, matériel</td>
+<td>hash matériel et table RETA vers les files</td>
+<td>par défaut sur NIC multi-queues</td>
+</tr>
+<tr>
+<td><strong>RPS</strong></td>
+<td>noyau, logiciel</td>
+<td>répartit les paquets d'une file vers d'autres cœurs</td>
+<td>quand la NIC a trop peu de queues ; coûte un passage entre cœurs</td>
+</tr>
+<tr>
+<td><strong>RFS</strong></td>
+<td>noyau</td>
+<td>envoie le flux vers le cœur qui l'a traité récemment</td>
+<td>localité cache pour beaucoup de flux</td>
+</tr>
+<tr>
+<td><strong>XPS</strong></td>
+<td>émission</td>
+<td>choisit la file Tx et le cœur selon le socket émetteur</td>
+<td>aligner émission et nœud NUMA</td>
+</tr>
+<tr>
+<td><strong>aRFS</strong></td>
+<td>NIC + noyau</td>
+<td>version matérielle de RFS</td>
+<td>si la NIC et le pilote le supportent</td>
+</tr>
+<tr>
+<td><strong>NAPI</strong></td>
+<td>pilote/noyau</td>
+<td>après la première IRQ, vide le ring par polling borné</td>
+<td>toujours, pour éviter la tempête d'IRQ</td>
+</tr>
+<tr>
+<td><strong>coalescing</strong></td>
+<td>NIC</td>
+<td>attend un délai ou N paquets avant l'IRQ</td>
+<td>débit bulk ; à réduire sur un flux critique</td>
+</tr>
+<tr>
+<td><strong>busy poll</strong></td>
+<td>socket/noyau</td>
+<td>le thread attend les paquets sans dormir</td>
+<td>cœur dédié, latence critique</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lire-la-repartition-des-irq">Lire la répartition des IRQ</h3>
+<pre><code class="language-text">$ grep eth0 /proc/interrupts
+           CPU0       CPU1       CPU2       CPU3
+ 37:  1 200 000          0          0          0   PCI-MSI-edge  eth0-TxRx-0
+ 38:          0    150 000          0          0   PCI-MSI-edge  eth0-TxRx-1
+ 39:          0          0    120 000          0   PCI-MSI-edge  eth0-TxRx-2
+ 40:          0          0          0    110 000   PCI-MSI-edge  eth0-TxRx-3
+</code></pre>
+<p>Ici, la file 0 concentre 1,2 million de paquets sur le CPU 0 alors que les autres files sont presque vides. La NIC a bien quatre files, mais le <strong>répartiteur amont</strong> (RSS/RETA ou le switch qui envoie tout sur un seul flux) et l'<strong>affinité des IRQ</strong> font que le travail s'accumule sur un cœur. Le Module 2 apprend à diagnostiquer et corriger cela.</p>
+<blockquote>
+<p><strong>Piège classique</strong> : <code>irqbalance</code> déplace périodiquement les IRQ pour équilibrer la charge. Sur un cœur critique, il peut défaire un placement soigneux au milieu d'une session. Désactivez-le pour les IRQ concernées ou exilez-les explicitement.</p>
+</blockquote>
+<h3 id="napi-coalescing-et-busy-polling-expliques-en-trois-images">NAPI, coalescing et busy polling, expliqués en trois images</h3>
+<ul>
+<li><strong>Sans NAPI</strong>, chaque paquet sonne à la porte : beaucoup d'IRQ, beaucoup de réveils, un CPU saturé pour rien.</li>
+<li><strong>Avec NAPI</strong>, la première sonnette fait entrer l'agent ; il coupe la sonnette et vide le tapis en boucle jusqu'à un budget (<code>net.core.netdev_budget</code>, ~300 paquets par passage) puis rend la sonnette. Si le tapis n'est pas vide quand le budget est épuisé, le compteur <code>time_squeeze</code> augmente : c'est le signe que le CPU ne suit pas.</li>
+<li><strong>Le coalescing</strong> fait attendre la NIC avant de sonner : « je sonne quand j'ai 8 paquets ou après 50 µs ». Le débit et le CPU y gagnent, mais le premier paquet attend.</li>
+<li><strong>Le busy polling</strong> supprime la sonnette : le thread regarde lui-même le tapis en boucle pendant un temps borné. Latence excellente, mais un cœur est occupé même sans trafic.</li>
+</ul>
+<h2 id="p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</h2>
+<h3 id="ce-que-le-noyau-fait-pour-vous">Ce que le noyau fait pour vous</h3>
+<p>Quand vous utilisez un socket classique, le noyau enchaîne pour chaque paquet une série d'opérations : valider les en-têtes, chercher la route, appliquer les règles de pare-feu, tenir la connexion TCP (numéros de séquence, ACK, fenêtre, retransmission), copier les données dans le bon buffer, réveiller le processus. C'est un service énorme — et c'est précisément ce que le kernel bypass retire.</p>
+<pre><code class="language-text"> chemin classique : plusieurs copies et plusieurs réveils
+
+ NIC ──DMA──► buffer Rx ──copie──► sk_buff ──traitement IP/TCP──► socket buffer
+                                                                        │
+                                                                        │ copie
+                                                                        ▼
+                                                                buffer applicatif
+</code></pre>
+<p>Chaque copie coûte de la bande passante mémoire et du temps CPU ; chaque changement de contexte coûte des caches froids et un TLB à recharger. Sur un paquet de 64 octets, le coût du chemin noyau peut dépasser plusieurs fois le temps passé sur le fil.</p>
+<h3 id="les-appels-systeme-et-les-reveils">Les appels système et les réveils</h3>
+<ul>
+<li><code>recv()</code> sur un socket bloquant : si aucune donnée n'est prête, le processus s'endort ; quand un paquet arrive, le noyau le réveille. Ce réveil passe par l'ordonnanceur : il peut être retardé par une autre tâche, une IRQ ou une migration.</li>
+<li><code>recv()</code> avec <code>SO_BUSY_POLL</code> : le processus tourne dans le noyau en interrogeant la file pendant un temps borné, sans s'endormir.</li>
+<li><code>send()</code> : copie dans le buffer du socket, passage par la discipline de file (<code>qdisc</code>) et le pilote, puis DMA. Sur un flux TCP, le noyau peut aussi attendre un ACK, segmenter selon MSS, ou retarder l'envoi à cause de Nagle.</li>
+</ul>
+<h3 id="tcp-et-udp-sans-mythologie">TCP et UDP, sans mythologie</h3>
+<ul>
+<li><strong>TCP</strong> est un contrat de fiabilité : ordre, accusés de réception, retransmission en cas de perte, contrôle de congestion et de flux. Ce confort se paie en état par connexion, en ACK, en fenêtres et en délais de récupération. Pour un ordre de trading, on le garde souvent, mais on prépare les connexions à l'avance et on désactive Nagle (<code>TCP_NODELAY</code>).</li>
+<li><strong>UDP</strong> est une carte postale : pas de connexion, pas de garantie, pas d'ordre. C'est parfait pour un flux de market data multicast où l'application sait détecter un trou de séquence et récupérer un snapshot. Ce n'est pas « plus rapide » par magie : c'est <strong>moins de travail garanti par le transport</strong>.</li>
+</ul>
+<h3 id="pourquoi-le-kernel-bypass-existe">Pourquoi le kernel bypass existe</h3>
+<p>Si le noyau coûte cher, pourquoi ne pas s'en passer ? Parce qu'il rend aussi des services : routage, pare-feu, TCP, sockets, comptabilité, sécurité, outils de diagnostic. Le kernel bypass est donc un <strong>choix d'architecture</strong> : on gagne des microsecondes en échange de la responsabilité de ces services. Le Module 4 détaille ce compromis ; la section P.8 donne l'intuition avant les outils.</p>
+<h2 id="p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</h2>
+<p>Vos buffers, vos rings et les paquets eux-mêmes vivent dans une mémoire virtuelle traduite en mémoire physique. Cette traduction a un coût, et ce coût se voit quand le chemin critique alloue ou touche de nouvelles pages.</p>
+<pre><code class="language-text"> adresse virtuelle                      table de pages                     adresse physique
+ 0x7f3a...  ──► [MMU] ──► PML4 → PUD → PMD → PTE ──►  DRAM (nœud 0 ou 1)
+                  ▲
+                  │
+               [ TLB : cache des traductions récentes ]
+</code></pre>
+<ul>
+<li>Une <strong>page</strong> standard fait 4 Ko. Une <strong>page géante</strong> (<em>hugepage</em>) fait 2 Mo ou 1 Go.</li>
+<li>Le <strong>TLB</strong> est un petit cache de traductions. Avec 512 entrées de 4 Ko, il couvre 2 Mo ; avec 512 entrées de 2 Mo, il couvre 1 Go ; avec 512 entrées de 1 Go, il couvre 512 Go. Un pool de plusieurs centaines de Mo en pages de 4 Ko provoque donc des milliers de traductions manquées (<em>page walks</em>).</li>
+<li><strong>First-touch</strong> : une page physique est attribuée au nœud NUMA du cœur qui la touche <strong>la première fois</strong>. Un buffer alloué par le thread principal sur le nœud 0 puis utilisé par un thread du nœud 1 sera distant. Allouez et touchez les buffers depuis le thread qui les utilisera.</li>
+<li><code>mlock</code> / <code>mlockall</code> empêchent le swap et le reclaim, mais ne choisissent pas le nœud NUMA.</li>
+<li><strong>Hugepages</strong> : à réserver tôt (au démarrage ou avec <code>vm.nr_hugepages</code>), puis vérifier <code>/proc/meminfo</code> (<code>HugePages_Total</code>, <code>HugePages_Free</code>) et la répartition par nœud. Une réservation tardive échoue souvent à cause de la fragmentation.</li>
+</ul>
+<blockquote>
+<p><strong>Lien avec le reste du cours</strong> : un défaut de page ou un <em>page walk</em> sur le chemin critique coûte des centaines à des milliers de cycles. C'est la raison des hugepages, de la préallocation et du first-touch dans les Modules 2 et 4.</p>
+</blockquote>
+<h2 id="p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</h2>
+<h3 id="limage-de-depart">L'image de départ</h3>
+<p>Le chemin classique ressemble à un colis qui passe par un centre de tri national : il est sûr, suivi, assuré, mais il traverse des quais, des camions et des formulaires. Le kernel bypass ressemble à un coursier dédié qui récupère le colis directement sur le quai et le livre à votre porte, sans passer par le centre. C'est plus rapide, mais vous devez organiser vous-même la sécurité, le suivi et les imprévus.</p>
+<pre><code class="language-text"> chemin kernel (simple, observable, sécurisé)     chemin bypass (rapide, à construire)
+ ───────────────────────────────────────────     ──────────────────────────────────
+ NIC ─► DMA ─► ring ─► IRQ/NAPI                   NIC ─► DMA ─► ring ─► polling
+   ─► softirq ─► IP/UDP/TCP ─► socket               ─► application (votre boucle)
+   ─► réveil ─► application                         (pas de routage, pas de pare-feu,
+   (routage, pare-feu, TCP, outils inclus)           pas de TCP : à vous de le gérer)
+</code></pre>
+<h3 id="ce-quon-supprime-ce-quon-perd">Ce qu'on supprime, ce qu'on perd</h3>
+<p>On supprime : les interruptions par paquet, les changements de contexte, plusieurs copies mémoire, une partie de l'ordonnancement. On perd : la pile TCP toute prête, le routage et le pare-feu du noyau, <code>tcpdump</code> et les compteurs <code>ip</code>/<code>ss</code> sur le trafic concerné, l'isolation fournie par les sockets et parfois la facilité de mise à jour des pilotes. Un bypass sans plan d'observabilité et de sécurité crée une <strong>boîte noire rapide</strong> : redoutable en incident.</p>
+<h3 id="les-familles-doutils-expliquees-simplement">Les familles d'outils, expliquées simplement</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approche</th>
+<th>Image</th>
+<th>Reste-t-il dans le kernel ?</th>
+<th>TCP fourni ?</th>
+<th>Effort</th>
+<th>Quand y penser</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AF_XDP</strong></td>
+<td>un guichet spécial du kernel avec des rings partagés</td>
+<td>oui, via un socket et un programme XDP</td>
+<td>non (UDP/IP ou à vous)</td>
+<td>moyen</td>
+<td>compromis performance/intégration</td>
+</tr>
+<tr>
+<td><strong>DPDK</strong></td>
+<td>vous devenez le chauffeur : pilote poll-mode en espace utilisateur</td>
+<td>non</td>
+<td>non (pile à écrire)</td>
+<td>très fort</td>
+<td>débit et latence maximaux, équipe dédiée</td>
+</tr>
+<tr>
+<td><strong>RDMA / RoCE</strong></td>
+<td>écrire directement dans la mémoire d'une autre machine</td>
+<td>non (matériel dédié)</td>
+<td>non (verbs)</td>
+<td>très fort</td>
+<td>cluster maîtrisé, réseau dédié</td>
+</tr>
+<tr>
+<td><strong>Onload</strong></td>
+<td>une bibliothèque qui imite les sockets et court-circuite le kernel</td>
+<td>partiellement</td>
+<td>oui (API socket)</td>
+<td>moyen</td>
+<td>application déjà en sockets</td>
+</tr>
+<tr>
+<td><strong>eBPF / XDP</strong></td>
+<td>un videur programmable à l'entrée</td>
+<td>oui, très tôt dans le chemin</td>
+<td>non</td>
+<td>moyen</td>
+<td>filtrage, politique, redirection, observabilité</td>
+</tr>
+<tr>
+<td><strong>io_uring</strong></td>
+<td>un guichet plus rapide, mais toujours dans le kernel</td>
+<td>oui</td>
+<td>oui</td>
+<td>faible à moyen</td>
+<td>I/O et requêtes, rarement un paquet critique</td>
+</tr>
+<tr>
+<td><strong>VFIO</strong></td>
+<td>donner les clés de la NIC à un processus, sous la garde de l'IOMMU</td>
+<td>non</td>
+<td>non</td>
+<td>fort</td>
+<td>base technique de DPDK ou d'une VM passthrough</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Le poll mode</strong>, commun à DPDK et à certaines configurations AF_XDP, consiste à ne plus attendre d'interruption : un cœur dédié vérifie en boucle les descripteurs. On gagne la latence de réveil, on paie un cœur consommé en permanence et de la chaleur. Le nombre de cœurs, la fréquence et les cycles par paquet déterminent la capacité ; le Module 4 donne les calculs.</p>
+<blockquote>
+<p><strong>Ce qu'un ingénieur expérimenté doit retenir ici</strong>
+Le kernel bypass n'est pas « le réseau sans le noyau » : c'est un <strong>déplacement de responsabilités</strong> vers votre application. La bonne question n'est jamais « quel framework est le plus rapide ? » mais « quel budget de latence je dois tenir, avec quelles compétences, quelle observabilité et quel plan de secours ? ».</p>
+</blockquote>
+<h2 id="p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</h2>
+<p>Voici les commandes qui reviennent tout au long du cours, avec la question à laquelle chacune répond. Aucune n'est à lancer en production sans comprendre son effet.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Question à laquelle elle répond</th>
+<th>Ce qu'il faut regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip -br link</code></td>
+<td>quelles interfaces, quel état ?</td>
+<td>UP/DOWN, vitesse</td>
+</tr>
+<tr>
+<td><code>ip -s link</code></td>
+<td>combien d'erreurs et de drops ?</td>
+<td>deltas de <code>RX/TX errors</code>, <code>dropped</code></td>
+</tr>
+<tr>
+<td><code>ethtool eth0</code></td>
+<td>vitesse, duplex, état du lien ?</td>
+<td><code>Speed</code>, <code>Duplex</code>, <code>Link detected</code></td>
+</tr>
+<tr>
+<td><code>ethtool -i eth0</code></td>
+<td>quel pilote et quel firmware ?</td>
+<td>version à archiver</td>
+</tr>
+<tr>
+<td><code>ethtool -l eth0</code></td>
+<td>combien de queues ?</td>
+<td><code>Combined</code> actuel vs max</td>
+</tr>
+<tr>
+<td><code>ethtool -x eth0</code></td>
+<td>comment le hash est-il réparti ?</td>
+<td>RETA, taille des files</td>
+</tr>
+<tr>
+<td><code>ethtool -g eth0</code></td>
+<td>quelle taille de ring ?</td>
+<td>actuel vs max</td>
+</tr>
+<tr>
+<td><code>ethtool -c eth0</code></td>
+<td>quel coalescing ?</td>
+<td><code>rx-usecs</code>, <code>adaptive-rx</code></td>
+</tr>
+<tr>
+<td><code>ethtool -S eth0</code></td>
+<td>compteurs du pilote</td>
+<td><strong>deltas</strong> de drops, misses, erreurs</td>
+</tr>
+<tr>
+<td><code>grep eth0 /proc/interrupts</code></td>
+<td>quelle file sur quel cœur ?</td>
+<td>déséquilibre évident</td>
+</tr>
+<tr>
+<td><code>cat /proc/net/softnet_stat</code></td>
+<td>le noyau suit-il le débit ?</td>
+<td>colonne <code>dropped</code>, <code>time_squeeze</code> (hexadécimal)</td>
+</tr>
+<tr>
+<td><code>ss -tin</code></td>
+<td>état des sockets TCP</td>
+<td><code>cwnd</code>, <code>rtt</code>, <code>retrans</code>, <code>unacked</code></td>
+</tr>
+<tr>
+<td><code>numactl -H</code></td>
+<td>topologie NUMA</td>
+<td>nœuds, distances, mémoire libre</td>
+</tr>
+<tr>
+<td><code>cat /sys/class/net/eth0/device/numa_node</code></td>
+<td>nœud de la NIC</td>
+<td>doit correspondre à vos buffers</td>
+</tr>
+<tr>
+<td><code>perf stat -e cycles,instructions,cache-misses</code></td>
+<td>où passe le CPU ?</td>
+<td>ratios (IPC, misses), pas valeurs brutes</td>
+</tr>
+<tr>
+<td><code>tcpdump -i eth0 -c 100</code></td>
+<td>quels paquets circulent ?</td>
+<td>aveugle sur un chemin bypass : il ne voit pas les paquets qui contournent le noyau</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deux réflexes de lecture :</p>
+<ol>
+<li><strong>Lisez des deltas, pas des valeurs absolues.</strong> Un compteur de drops qui vaut 12 depuis le démarrage est bénin ; un compteur qui passe de 12 à 12 500 en une minute est un incident.</li>
+<li><strong>Corrélez toujours un compteur avec le débit et le CPU au même instant.</strong> Un drop sans débit ne dit rien ; un <code>time_squeeze</code> qui augmente pendant une rafale désigne un CPU qui ne vide pas le ring assez vite.</li>
+</ol>
+<h2 id="p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</h2>
+<p>Sur une machine Linux de test (VM ou machine dédiée, pas votre poste de production), exécutez ces commandes et notez les réponses. Si une commande n'est pas disponible, notez-le : c'est déjà une information sur l'environnement.</p>
+<pre><code class="language-bash">IF=eth0   # remplacez par le nom de votre interface (voir `ip -br link`)
+
+# 1. Topologie matérielle
+lscpu | head -30
+lstopo --of console 2&gt;/dev/null || echo &quot;lstopo absent&quot;
+numactl -H
+cat &quot;/sys/class/net/$IF/device/numa_node&quot; 2&gt;/dev/null
+
+# 2. Interface et pilote
+ip -br link
+ip -s link
+ethtool &quot;$IF&quot; 2&gt;/dev/null | head -20
+ethtool -i &quot;$IF&quot; 2&gt;/dev/null
+ethtool -l &quot;$IF&quot; 2&gt;/dev/null
+ethtool -g &quot;$IF&quot; 2&gt;/dev/null
+ethtool -c &quot;$IF&quot; 2&gt;/dev/null
+ethtool -x &quot;$IF&quot; 2&gt;/dev/null | head -20
+
+# 3. Interruptions et noyau
+grep -E &quot;$IF|eth|mlx|ixgbe|ice&quot; /proc/interrupts
+cat /proc/net/softnet_stat
+ss -tin state established | head -20
+
+# 4. CPU et mémoire
+cat /proc/meminfo | grep -i huge
+cat /proc/cpuinfo | grep -m1 -E 'model name|flags' | cut -c1-160
+</code></pre>
+<p><strong>Questions à vous poser après la manipulation :</strong></p>
+<ol>
+<li>Combien de queues la NIC expose-t-elle, et combien de cœurs ?</li>
+<li>Sur quel cœur tombent les IRQ de l'interface ? Y a-t-il un déséquilibre ?</li>
+<li>La NIC est-elle sur le même nœud NUMA que la mémoire que vous comptez utiliser ?</li>
+<li>Le ring actuel est-il loin du maximum ? Le coalescing est-il activé ?</li>
+<li>Les hugepages sont-elles réservées ? Combien, et sur quel nœud ?</li>
+<li>Si vous deviez isoler un flux critique, quels cœurs réserveriez-vous à l'IRQ, au polling, à l'application et au système ?</li>
+</ol>
+<h2 id="p11-auto-evaluation">P.11 Auto-évaluation</h2>
+<p>Répondez sans regarder, puis vérifiez les éléments de réponse en P.12.</p>
+<ol>
+<li>Pourquoi un paquet est-il déjà en mémoire avant que le noyau ne le sache ?</li>
+<li>Quelle est la différence entre un descripteur et un buffer dans un ring ?</li>
+<li>Que se passe-t-il si le CPU ne rend pas les descripteurs assez vite ?</li>
+<li>Pourquoi un flux TCP unique n'utilise-t-il qu'un seul cœur même avec RSS ?</li>
+<li>Que signifie <code>time_squeeze</code> dans <code>/proc/net/softnet_stat</code> ?</li>
+<li>Pourquoi le coalescing peut-il améliorer le débit et dégrader le p99 ?</li>
+<li>Combien d'octets utiles par seconde transporte un lien 25 Gbit/s ?</li>
+<li>Combien de paquets par seconde de 64 octets tient un lien 10 Gbit/s ?</li>
+<li>Que calcule le BDP, et pourquoi un buffer trop petit plafonne-t-il le débit TCP ?</li>
+<li>Pourquoi le first-touch détermine-t-il le placement NUMA d'une page ?</li>
+<li>Que supprime et que fait perdre un kernel bypass ?</li>
+<li>Pourquoi l'IOMMU est-il indispensable au VFIO ?</li>
+</ol>
+<h2 id="p12-elements-de-reponse">P.12 Éléments de réponse</h2>
+<ol>
+<li>La NIC écrit la trame dans un buffer par <strong>DMA</strong>, puis met à jour un descripteur et avance l'index ; le noyau ne l'apprend qu'à l'IRQ suivante ou lors de son polling.</li>
+<li>Le <strong>descripteur</strong> est une petite fiche (16–32 octets) qui décrit le buffer ; le <strong>buffer</strong> est la zone mémoire où la trame est réellement écrite (souvent 2 Ko).</li>
+<li>Le ring se remplit ; la NIC n'a plus de buffer libre et <strong>jette</strong> les paquets suivants (drops matériels : <code>rx_missed_errors</code>, <code>rx_no_buffer_count</code>, etc.).</li>
+<li>Le hash RSS se calcule sur le quadruplet du flux ; tous les paquets d'un même flux ont le même hash, donc la même file et le même cœur tant que la RETA ne change pas.</li>
+<li>Le pilote a atteint son budget de polling (<code>netdev_budget</code>) sans vider le ring : le CPU n'absorbe pas le débit ou les rafales.</li>
+<li>Le coalescing regroupe les interruptions (débit et CPU), mais il retarde la notification du <strong>premier</strong> paquet du groupe, ce qui augmente la latence et le p99 sur un flux peu dense.</li>
+<li><code>25 / 8 = 3,125 Go/s</code>, soit 3 125 000 000 octets utiles par seconde au maximum.</li>
+<li><code>10^10 / (8 × 84) ≈ 14,88 Mpps</code> (84 = 64 octets de trame + 20 octets de surcoût sur le fil).</li>
+<li>Le BDP = débit × RTT, la quantité d'octets « en vol » nécessaire pour remplir le lien. Si la fenêtre est plus petite que le BDP, l'émetteur attend les ACK et le débit est plafonné.</li>
+<li>La première écriture dans une page virtuelle déclenche l'attribution d'une page physique sur le nœud NUMA du cœur qui fait ce premier accès ; les accès suivants héritent de ce placement.</li>
+<li>Il supprime interruptions, changements de contexte et copies mémoire ; il fait perdre la pile TCP du noyau, le routage, le pare-feu, <code>tcpdump</code> et les compteurs standards, et déplace l'exploitation et la sécurité vers l'application.</li>
+<li>Parce que sans traduction IOMMU, un processus utilisateur qui pilote la NIC par DMA peut lire et écrire n'importe quelle adresse physique : ce serait un accès équivalent à root.</li>
+</ol>
+<blockquote>
+<p><strong>À retenir</strong>
+- Un paquet est écrit en RAM par la NIC <strong>avant</strong> toute intervention du CPU ; le trajet est une succession de files, et le p99 est souvent la somme de leurs attentes.
+- RSS répartit des <strong>flux</strong> entre des files et des cœurs ; un flux unique reste sur un cœur, avec une IRQ, un ring et un nœud NUMA.
+- Le noyau fournit des services coûteux (copies, réveils, TCP, routage, sécurité) ; le kernel bypass les échange contre de la latence, à condition de les reconstruire et de les superviser.
+- Au-delà du vocabulaire, retenez trois questions : <strong>où le paquet attend-il, qui le retient, et combien de fois est-il copié ?</strong></p>
+</blockquote>
 <h1 id="module-1-fondations-et-budget-de-latence">Module 1 — Fondations et budget de latence</h1>
 <blockquote>
 <p><strong>Objectifs</strong></p>
@@ -603,6 +1548,21 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, TCP/IP, notions de CPU et de statistiques · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details">En clair, avant les détails</h3>
+<p>Vous savez déjà mesurer un temps d'exécution : vous lancez un chronomètre et vous regardez une moyenne. En réseau à faible latence, ce réflexe devient trompeur pour une raison simple : <strong>un paquet ne subit pas seulement un temps de traitement, il passe aussi du temps dans des files d'attente</strong>. Imaginez un service de livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attendra des heures. La « moyenne de préparation » ne dit rien de ce que vit le client.</p>
+<p>Deux images à garder en tête :</p>
+<ul>
+<li><strong>Le service</strong> : le temps où l'on travaille réellement sur votre paquet (décoder, mettre à jour un carnet, décider).</li>
+<li><strong>L'attente</strong> : le temps où le paquet est assis dans une file (ring, socket, buffer applicatif) en attendant son tour.</li>
+</ul>
+<p>La latence totale est la somme des services <strong>et</strong> des attentes tout au long du chemin. C'est pour cela que le <strong>p99</strong> compte plus que la moyenne : il décrit les moments où une file s'est formée.</p>
+<pre><code class="language-text">   service        attente        service        attente        service
+ [ traitement ] [ dans le ring ] [ décodage ] [ file applicative ] [ décision ]
+      ↑               ↑               ↑                 ↑              ↑
+   quelques ns     µs à ms          qq µs           µs à ms          qq µs
+   l'addition de plusieurs petites attentes domine souvent le total
+</code></pre>
+<p>Retenez enfin qu'un système est un ensemble de <strong>files en cascade</strong> : ring de la NIC, file du noyau, socket buffer, file applicative. Le p99 final reflète souvent <strong>la première file qui sature</strong>, pas le code que vous avez optimisé.</p>
 <h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : Linux de base (processus, fichiers, <code>top</code>), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.</p>
 <div class="table-wrap"><table>
@@ -1035,6 +1995,29 @@ La latence est une <strong>distribution</strong> dominée par les files et les c
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : module 1, Linux, notions de CPU/caches · <strong>TP associé</strong> : TP 2.</p>
 <h2 id="20-comprendre-les-concepts">2.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_1">En clair, avant les détails</h3>
+<p>Vous avez déjà lu « le paquet arrive, le noyau le traite ». En réalité, la carte réseau est un <strong>pipeline autonome</strong> qui fait une grande partie du travail avant que le CPU ne soit réveillé. Reprenez l'image de l'entrepôt :</p>
+<pre><code class="language-text">  fibre ──► quai (PHY/MAC) ──► chariots DMA ──► casiers (buffers)
+                                                    ▲
+                                                    │ fiches de dépôt (descripteurs)
+                                                    ▼
+  CPU ◄── sonnette (IRQ) ou agent qui surveille ◄── tapis (ring)
+  CPU ──► pilote + NAPI ──► pile IP/TCP ──► socket ──► application
+</code></pre>
+<p>Chaque terme du module correspond à un objet de cet entrepôt :</p>
+<ul>
+<li><strong>DMA</strong> : le chariot qui range le paquet directement en mémoire sans l'employé (le CPU).</li>
+<li><strong>Ring + descripteurs</strong> : le tapis et les fiches qui disent « ce casier contient un paquet prêt ».</li>
+<li><strong>IRQ MSI-X</strong> : la sonnette d'une file précise ; chaque file peut avoir la sienne.</li>
+<li><strong>NAPI</strong> : l'agent qui, après la première sonnette, coupe la sonnette et vide le tapis en boucle.</li>
+<li><strong>Coalescing</strong> : attendre quelques colis avant de sonner ; moins de sonnettes, mais le premier colis attend.</li>
+<li><strong>Busy polling</strong> : l'agent regarde le tapis en continu, sans attendre la sonnette.</li>
+<li><strong>RSS</strong> : le répartiteur qui envoie chaque flux vers un tapis selon un hash ; un flux unique reste sur un seul tapis.</li>
+<li><strong>RPS/RFS/XPS</strong> : des répartiteurs logiciels (ou d'émission) quand le matériel ne suffit pas ou pour coller au cache de l'application.</li>
+<li><strong>NUMA</strong> : la carte et la mémoire sont sur un même « côté » du serveur ; un accès distant traverse un couloir plus long.</li>
+<li><strong>IOMMU</strong> : le gardien qui vérifie que le chariot DMA a le droit d'écrire à cette adresse.</li>
+</ul>
+<p>La question à vous poser devant tout réglage de ce module : <strong>qui doit traiter ce flux, sur quel cœur, avec quelle file, sur quel nœud NUMA, et comment le saurai-je si ça dérape ?</strong></p>
 <h3 id="prerequis-et-vocabulaire_1">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : module 1, savoir lire <code>/proc/interrupts</code>, utiliser <code>ethtool</code> et comprendre qu'un CPU exécute du code alors que la NIC déplace des octets par DMA.</p>
 <div class="table-wrap"><table>
@@ -1464,6 +2447,21 @@ Le chemin NIC est un pipeline de <strong>rings, DMA, IRQ et queues</strong>. Le 
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 et 2, TCP/IP · <strong>TP associé</strong> : TP 3.</p>
 <h2 id="30-comprendre-les-concepts">3.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_2">En clair, avant les détails</h3>
+<p>Vous connaissez TCP et UDP comme des protocoles abstraits. Ici, regardez-les comme des <strong>contrats de transport</strong>, chacun avec un coût de service :</p>
+<ul>
+<li><strong>TCP</strong> = recommandé avec accusé de réception. L'émetteur garde une copie jusqu'au <code>ACK</code>, réémet si nécessaire et adapte son débit. Pour un ordre, cette fiabilité est souvent indispensable ; pour un flux de prix, une retransmission bloque les messages suivants (<em>head-of-line blocking</em>).</li>
+<li><strong>UDP</strong> = carte postale. Pas d'<code>ACK</code>, pas de retransmission, pas d'ordre. Pour le market data multicast, c'est la norme : l'application détecte les trous de séquence et récupère un snapshot.</li>
+</ul>
+<p>Trois mécanismes sont responsables de la plupart des « lenteurs inexpliquées » :</p>
+<pre><code class="language-text">  Nagle        : « j'attends que le camion soit plein » (regroupe les petits envois)
+  ACK différé  : « je réponds quand j'ai le temps » (attend un second segment ou ~40 ms)
+  ensemble     : petit message + ACK différé = jusqu'à ~40 ms d'attente
+
+  BDP          : la route doit contenir assez de colis en vol
+  débit × RTT  = 10 Gbit/s × 80 µs = 100 000 octets à garder « en transit »
+</code></pre>
+<p>Le <strong>BDP</strong> explique pourquoi « le lien est 10 G mais le débit plafonne » : si la fenêtre TCP (<code>cwnd</code>/<code>rwnd</code>) est plus petite que le BDP, l'émetteur attend un <code>ACK</code> avant d'envoyer la suite. Ce module apprend à dimensionner cette fenêtre et à distinguer un problème de fenêtre, de perte, de Nagle ou de buffer.</p>
 <h3 id="prerequis-et-vocabulaire_2">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 et 2, savoir lire <code>ss -tin</code>, un en-tête TCP (ports, séquence, ACK, flags) et un débit en Gbit/s.</p>
 <div class="table-wrap"><table>
@@ -1889,6 +2887,23 @@ Le tuning socket est un compromis entre <strong>latence, débit, mémoire et CPU
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 3, Linux bas niveau · <strong>TP associé</strong> : TP 4.</p>
 <h2 id="40-comprendre-les-concepts">4.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_3">En clair, avant les détails</h3>
+<p>Le noyau est un excellent chef d'orchestre : il route, filtre, garantit TCP, surveille et protège. Mais ce service a un prix : pour chaque paquet, il faut une interruption ou un polling, des copies, un réveil et un passage dans plusieurs couches. À l'échelle d'un budget en microsecondes, ce prix est énorme.</p>
+<p>Le kernel bypass consiste à <strong>ne plus passer par le chef d'orchestre pour les paquets critiques</strong> : votre programme (ou une bibliothèque) pilote directement la carte réseau et traite les paquets en espace utilisateur. L'image du courrier :</p>
+<pre><code class="language-text"> chemin classique : votre lettre -&gt; boîte -&gt; centre de tri -&gt; camion -&gt; facteur -&gt; destinataire
+                     (sûr, tracé, mais beaucoup d'étapes)
+
+ kernel bypass    : un coursier dédié récupère la lettre au quai et la remet en main propre
+                     (rapide, mais vous organisez la sécurité, le suivi et les imprévus)
+</code></pre>
+<p>Ce qu'on gagne : moins d'interruptions, moins de copies, moins de changements de contexte. Ce qu'on perd : le routage, le pare-feu, la pile TCP prête à l'emploi, les compteurs <code>ip</code>/<code>ss</code>, <code>tcpdump</code>, et une partie de l'isolation. C'est pour cela qu'un bypass se justifie <strong>par un budget de latence chiffré</strong>, jamais par la mode.</p>
+<p>Avant de choisir un outil, retenez les trois questions du module :</p>
+<ol>
+<li><strong>De combien de budget ai-je besoin ?</strong> (nanosecondes, microsecondes ?)</li>
+<li><strong>Qui fournit TCP, le routage, la sécurité et l'observabilité après le bypass ?</strong></li>
+<li><strong>Que se passe-t-il en cas de panne ou de mise à jour ?</strong> (plan de repli vers le chemin kernel)</li>
+</ol>
+<p>Les sections suivantes détaillent chaque famille : AF_XDP, DPDK, RDMA, Onload, io_uring, eBPF/XDP et VFIO. Lisez d'abord le tableau de vocabulaire et les trois questions ci-dessus ; le détail technique de chaque framework vient après.</p>
 <h3 id="prerequis-et-vocabulaire_3">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 3, savoir lire un débit en Mpps ou Gbit/s et distinguer une interruption d'une boucle de polling ; aucune connaissance de DPDK n'est supposée.</p>
 <div class="table-wrap"><table>
@@ -1971,19 +2986,20 @@ NIC -&gt; DMA -&gt; ring -&gt; IRQ/NAPI                NIC -&gt; DMA -&gt; ring 
 <p><strong>À savoir expliquer</strong> — La différence entre <strong>AF_XDP</strong> (reste intégré au kernel via un socket et des rings), <strong>DPDK</strong> (pilote poll-mode entièrement en espace utilisateur), <strong>RDMA</strong> (accès mémoire distant) et <strong>Onload</strong> (compatibilité sockets). Expliquez aussi pourquoi le bypass complique le pare-feu, le routage, l'observabilité et l'isolation : ces services ne doivent pas disparaître sans compensation.</p>
 </blockquote>
 <p>Le <strong>kernel bypass</strong> consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.</p>
-<p>Les grandes familles :</p>
+<p>Les grandes familles, en une phrase chacune :</p>
 <ul>
-<li><strong>AF_XDP</strong> : socket kernel récent qui expose des rings de paquets à l'utilisateur avec un pilote compatible ; bon compromis entre performance et intégration kernel, mais support matériel/pilote à vérifier.</li>
-<li><strong>DPDK</strong> : ensemble de pilotes poll-mode en espace utilisateur, très performant, avec gestion mémoire, hugepages, VFIO et outils propres ; l'application gère tout le cycle de vie.</li>
-<li><strong>RDMA/RoCE</strong> : accès mémoire direct entre machines, faible latence et faible CPU, mais configuration réseau (PFC/ECN), sécurité et complexité opérationnelle.</li>
-<li><strong>Onload/Solarflare</strong> : accélération TCP avec API socket, souvent transparente ; dépend du matériel et de la licence.</li>
-<li><strong>io_uring</strong> : file de soumission/complétion asynchrone pour les I/O ; utile pour le disque et certains chemins réseau, mais ce n'est pas un bypass de la pile TCP.</li>
-<li><strong>eBPF/XDP</strong> : traitement programmable très tôt dans le chemin, filtrage et redirection ; excellent pour la politique et l'observabilité, mais pas pour remplacer une application TCP complète.</li>
-<li><strong>VFIO</strong> : accès direct au périphérique depuis l'utilisateur, avec IOMMU ; puissant et dangereux sans isolation.</li>
+<li><strong>AF_XDP</strong> : un « guichet spécial » du noyau qui partage des rings de paquets avec votre processus ; bon compromis entre performance et intégration kernel, mais le support du pilote et le mode zero-copy/copy sont à vérifier.</li>
+<li><strong>DPDK</strong> : vous devenez le chauffeur de la carte réseau — pilotes poll-mode, mémoire et cycle de vie des paquets entièrement en espace utilisateur ; très performant, mais tout est à construire.</li>
+<li><strong>RDMA/RoCE</strong> : la carte réseau d'une machine écrit directement dans la mémoire d'une autre ; latence et CPU très faibles, mais réseau dédié, configuration PFC/ECN et exploitation exigeante.</li>
+<li><strong>Onload/Solarflare</strong> : une bibliothèque qui imite l'API socket et accélère TCP en espace utilisateur ; peu intrusif pour une application existante, dépend du matériel et d'une licence.</li>
+<li><strong>io_uring</strong> : un guichet plus rapide pour les entrées-sorties asynchrones ; utile pour le disque et certains chemins réseau, mais <strong>ne contourne pas</strong> la pile TCP.</li>
+<li><strong>eBPF/XDP</strong> : un programme vérifié qui s'exécute très tôt dans la réception pour filtrer, compter ou rediriger ; excellent pour la politique et l'observabilité, pas pour remplacer une application TCP complète.</li>
+<li><strong>VFIO</strong> : donner à un processus utilisateur l'accès direct à un périphérique PCIe, sous la garde de l'IOMMU ; puissant et dangereux sans isolation.</li>
 </ul>
 <p>Le <strong>poll-mode</strong> dédie un ou plusieurs cœurs à la vérification continue des descripteurs. Il supprime la latence de réveil mais consomme du CPU même sans trafic. Le nombre de cœurs, la fréquence, les cycles par paquet et la taille des batches déterminent la capacité. Les <strong>hugepages</strong> réduisent les défauts de page et la pression TLB ; réservez-les au démarrage et vérifiez la NUMA. Le <strong>CPU isolation</strong> (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>) évite que l'ordonnanceur ou les interruptions perturbent le polling.</p>
 <p>Les compromis à documenter : performance mesurée, complexité de build et de déploiement, support des pilotes/firmwares, observabilité (compteurs, captures), sécurité (IOMMU, capabilities, root), compétences, coût matériel et capacité de rollback. Un bypass qui gagne 20 µs mais empêche de diagnostiquer une panne ou de patcher un pilote n'est pas un bon investissement.</p>
 <h3 id="401-anatomie-technique-des-frameworks">4.0.1 Anatomie technique des frameworks</h3>
+<p>Maintenant que l'image d'ensemble est posée, voici le fonctionnement réel de chaque outil, avec les mots exacts que vous rencontrerez dans la documentation, les pilotes et les revues d'architecture.</p>
 <ul>
 <li><strong>AF_XDP</strong> : socket kernel exposant des rings en espace utilisateur : RX, TX, FILL (buffers fournis au kernel) et COMPLETION (buffers rendus). L'utilisateur enregistre une zone mémoire <code>UMEM</code> découpée en frames (souvent 2 Ko ou 4 Ko), attache un programme XDP qui redirige (<code>XDP_REDIRECT</code>) les paquets vers la socket, et poll les rings. En mode <strong>zero-copy</strong>, la NIC DMA directement dans l'UMEM ; en mode <strong>copy</strong>, le kernel copie depuis le <code>sk_buff</code>, ce qui reste souvent plus rapide qu'un socket classique mais garde le coût du chemin. Le pilote doit supporter <code>XDP_ZEROCOPY</code> (souvent exposé via <code>xdp_attachment</code>/features) ; vérifiez le mode réellement actif, car un fallback silencieux en copy change la latence. AF_XDP ne fournit pas TCP : l'application gère le protocole ou s'en tient à UDP/IP brut. <code>XDP_PASS</code> conserve un chemin kernel pour le contrôle.</li>
 <li><strong>DPDK</strong> : pilotes poll-mode en espace utilisateur avec EAL (lcores, mémoire, PCI), PMD par NIC, mempool de <code>mbuf</code>, <code>rx_burst</code>/<code>tx_burst</code>, <code>rte_flow</code> et chemin d'exception pour le management. Les NIC de datacenter (mlx5, i40e/ice) ont des pilotes matures ; les pilotes « bifurcated » gardent le contrôle dans le kernel avec des contraintes de version firmware/driver. DPDK n'est pas clé en main : vous fournissez parsing, buffers, ordonnancement, télémétrie et cycle de vie.</li>
@@ -2255,6 +3271,22 @@ Le kernel bypass supprime des coûts mais déplace la complexité vers l'applica
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 4, notions d'horloges · <strong>TP associé</strong> : TP 5.</p>
 <h2 id="50-comprendre-les-concepts">5.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_4">En clair, avant les détails</h3>
+<p>Synchroniser des horloges, c'est faire en sorte que deux personnes qui comptent les secondes dans deux pièces différentes comptent <strong>le même chiffre au même moment</strong>. Trois problèmes distincts se cachent derrière :</p>
+<ul>
+<li><strong>l'offset</strong> : votre montre est en retard de deux secondes (écart constant) ;</li>
+<li><strong>la dérive</strong> (<em>drift</em>) : elle retarde de plus en plus (écart qui grandit, exprimé en ppm) ;</li>
+<li><strong>le jitter</strong> : elle tremble autour de l'heure (variation rapide).</li>
+</ul>
+<p>Le <strong>PTP</strong> (<em>Precision Time Protocol</em>) résout ces problèmes en échangeant des messages horodatés entre une horloge de référence (<em>Grandmaster</em>) et les machines. L'idée est simple : je vous envoie l'heure de départ, vous notez l'heure d'arrivée, puis vous m'envoyez l'heure de retour et je note la réception.</p>
+<pre><code class="language-text">  A (référence)                                   B (votre serveur)
+  t1 : envoi ──────────────────────────────────► t2 : réception
+  t4 : réception ◄────────────────────────────── t3 : envoi
+
+  décalage des horloges = ((t2 - t1) - (t4 - t3)) / 2
+  délai aller-retour    = ((t2 - t1) + (t4 - t3)) / 2
+</code></pre>
+<p>La formule suppose que le chemin aller et le chemin retour sont symétriques : d'où l'importance des switches compatibles PTP et de l'asymétrie du réseau. Ce module distingue aussi <strong>horodatage logiciel</strong> (dans le noyau ou l'application, qui inclut réveil et copies) et <strong>horodatage matériel</strong> (dans la NIC, au plus près du fil). Sans conversion entre l'horloge de la NIC (PHC) et celle de l'application, les timestamps des deux domaines ne se comparent pas.</p>
 <h3 id="prerequis-et-vocabulaire_4">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.</p>
 <div class="table-wrap"><table>
@@ -2561,6 +3593,28 @@ Une mesure de latence n'est fiable que si les <strong>horloges</strong> le sont.
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 5 · <strong>Atelier associé</strong> : analyse de traces.</p>
 <h2 id="60-comprendre-les-concepts">6.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_5">En clair, avant les détails</h3>
+<p>Diagnostiquer une latence, c'est un travail de <strong>détective</strong> : on a un symptôme (« le p99 monte »), plusieurs suspects (ring, IRQ, pile TCP, application, switch, horloge) et des instruments qui, chacun, éclairent un étage différent sans voir les autres.</p>
+<p>Deux principes simples avant tout outil :</p>
+<ol>
+<li><strong>Le symptôme n'est pas la cause.</strong> Un <code>drop</code> compté sur la NIC, une latence applicative et un retard de timestamp peuvent décrire le même incident à trois endroits différents. Il faut relier les mesures par une <strong>horloge commune</strong> et un même instant.</li>
+<li><strong>Observer change le système.</strong> <code>tcpdump</code>, <code>perf</code> et eBPF consomment du CPU, des buffers et de la bande passante. Une capture complète pendant un pic peut créer la latence que vous cherchez. Préférez des fenêtres courtes, des filtres, des compteurs et des captures déclenchées.</li>
+</ol>
+<pre><code class="language-text"> symptôme (p99, drop, retransmission, latence applicative)
+      │
+      ▼
+ [ compteurs NIC ]  →  drop matériel, erreur physique, ring plein ?
+      │
+      ▼
+ [ noyau ]          →  softirq en retard, time_squeeze, retransmissions, socket bloqué ?
+      │
+      ▼
+ [ application ]    →  file applicative, allocation, GC, verrou, réveil tardif ?
+      │
+      ▼
+ [ réseau/externe ] →  switch, bourse, PTP, perte de lien ?
+</code></pre>
+<p>Ce module fournit les outils de chaque étage (compteurs, <code>ss</code>, eBPF, <code>perf</code>, captures) et un playbook pour partir du symptôme sans se perdre.</p>
 <h3 id="prerequis-et-vocabulaire_5">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 5, savoir lire un en-tête UDP/TCP (ports, séquence, ACK), utiliser <code>tcpdump</code> et <code>ss</code> de base, et interpréter un percentile.</p>
 <div class="table-wrap"><table>
@@ -3119,6 +4173,20 @@ Diagnostiquez du <strong>symptôme vers la mesure</strong> : compteurs, queues, 
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 6 · <strong>Atelier associé</strong> : conception.</p>
 <h2 id="70-comprendre-les-concepts">7.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_6">En clair, avant les détails</h3>
+<p>Concevoir un chemin critique, c'est tracer <strong>un itinéraire</strong> sur une carte : entre l'endroit où naît le signal et l'endroit où arrive votre ordre, chaque composant est un carrefour avec sa propre latence, ses files et ses pannes possibles. Un bon itinéraire n'est pas seulement le plus court ; il doit aussi rester praticable si un pont est fermé.</p>
+<pre><code class="language-text">  bourse ──► fibre ──► switch A ──► NIC A ──► ring ──► cœur isolé ──► application
+                          │                                  │
+                          │ (domaine de panne distinct)      ├──► contrôle de risque
+                          ▼                                  │
+                        switch B (secours)                   └──► émission ordre
+</code></pre>
+<p>Trois idées à garder en tête :</p>
+<ul>
+<li><strong>Un maillon partagé est un point de panne commun.</strong> Deux liens qui passent par le même switch ne sont pas deux chemins indépendants.</li>
+<li><strong>Chaque étage ajoute une file.</strong> Ajouter un proxy, un sidecar ou une encapsulation VXLAN ajoute de la latence, du jitter et une surface d'attaque.</li>
+<li><strong>La redondance se teste.</strong> Deux chemins ne valent que si le basculement est mesuré, documenté et répété.</li>
+</ul>
 <h3 id="prerequis-et-vocabulaire_6">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 6, bases de routage/commutation, savoir ce qu'est une adresse IP, un port, un VLAN et un flux TCP/UDP ; multicast, BGP et VXLAN sont définis ci-dessous.</p>
 <div class="table-wrap"><table>
@@ -3656,6 +4724,27 @@ Une architecture faible latence est un <strong>chemin court, déterministe et ob
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : modules 1 à 7, bases sécurité Linux · <strong>Atelier associé</strong> : durcissement.</p>
 <h2 id="80-comprendre-les-concepts">8.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_7">En clair, avant les détails</h3>
+<p>La sécurité d'un système de trading se pense comme un <strong>château fort</strong> : des zones (le réseau public, la DMZ, la zone d'exécution, le management), des portes contrôlées, et surtout une règle : <strong>personne ne doit pouvoir faire plus que ce que son rôle exige</strong>. Le kernel bypass renforce ce besoin, parce qu'une application qui pilote une carte réseau en espace utilisateur contourne précisément les garde-fous du noyau.</p>
+<pre><code class="language-text">  extérieur / bourse
+        │  mTLS, filtres, rate limit
+        ▼
+  DMZ (passerelles, market data)
+        │  firewall / VLAN
+        ▼
+  zone d'exécution : NIC/VF + IOMMU, processus non-root
+                     + seccomp/LSM, kill switch, secrets dans un coffre
+        ▲
+        │  accès restreint et journalisé
+  zone de management (bastion, coffre, journaux)
+</code></pre>
+<p>Quatre questions structurent le module :</p>
+<ol>
+<li><strong>Quels actifs protège-t-on ?</strong> (ordres, clés, positions, journaux, disponibilité)</li>
+<li><strong>Qui peut les approcher, par où ?</strong> (réseau, fichiers, mémoire, périphériques, humains)</li>
+<li><strong>Quel contrôle s'applique à cette frontière ?</strong> (authentification, autorisation, audit)</li>
+<li><strong>Que se passe-t-il si le contrôle tombe ?</strong> (<em>fail-closed</em> pour les ordres, mode dégradé documenté pour le reste)</li>
+</ol>
 <h3 id="prerequis-et-vocabulaire_7">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.</p>
 <div class="table-wrap"><table>
@@ -4285,6 +5374,23 @@ La sécurité à faible latence est une <strong>isolation par couches</strong> a
 </blockquote>
 <p><strong>Durée</strong> : 4 h 30 · <strong>Prérequis</strong> : modules 1 à 8 · <strong>TP associé</strong> : TP 6.</p>
 <h2 id="90-comprendre-les-concepts">9.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_8">En clair, avant les détails</h3>
+<p>Un chiffre de capacité sans protocole est un slogan. Pour qu'un benchmark prouve quelque chose, il faut savoir <strong>combien on envoie</strong>, <strong>comment on l'envoie</strong>, <strong>sur quelle topologie</strong>, <strong>pendant combien de temps</strong> et <strong>quel percentile on regarde</strong>.</p>
+<p>L'image du restaurant aide : la capacité d'une cuisine n'est pas « 500 clients » si les clients arrivent tous à 20 h. Il faut distinguer :</p>
+<ul>
+<li>la <strong>charge moyenne</strong> (clients par heure) ;</li>
+<li>le <strong>pic</strong> (clients simultanés) ;</li>
+<li>la <strong>file</strong> (temps d'attente avant d'être servi) ;</li>
+<li>la <strong>marge</strong> (capacité gardée libre pour un imprévu).</li>
+</ul>
+<pre><code class="language-text">  charge ouverte :  | | | | | | | | | |   arrivent à cadence fixe
+                    même si le service ralentit → la file se voit
+
+  charge fermée :   | -&gt; réponse -&gt; | -&gt; réponse -&gt; |   le client attend
+                    quand le service ralentit, les envois ralentissent
+                    → la latence mesurée reste artificiellement basse
+</code></pre>
+<p>Deux notions à retenir : la <strong>capacité sûre</strong> est la charge maximale qui respecte le budget avec une marge, pas le débit maximal observé ; et un <strong>point de rupture</strong> doit être connu avant la panne pour que la saturation se traduise par un rejet contrôlé et tracé, pas par un effondrement.</p>
 <h3 id="prerequis-et-vocabulaire_8">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 8, savoir calculer une moyenne, un percentile et un ratio ; les notions de file d'attente et de charge sont introduites ici.</p>
 <div class="table-wrap"><table>
@@ -4732,6 +5838,21 @@ Un benchmark est une <strong>expérience contrôlée</strong>, pas une capture d
 </blockquote>
 <p><strong>Durée</strong> : 5 h · <strong>Prérequis</strong> : modules 1 à 9 · <strong>Atelier associé</strong> : projet final.</p>
 <h2 id="100-comprendre-les-concepts">10.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details_9">En clair, avant les détails</h3>
+<p>Un système à faible latence n'est pas livré quand le benchmark est vert : il est livré quand une personne de garde, réveillée à 3 h du matin, peut comprendre ce qui se passe, diagnostiquer, décider et revenir à un état sain. Le runbook est la <strong>checklist de l'équipage d'avion</strong> : on l'écrit à froid, on la teste à blanc, et on la suit sous stress.</p>
+<pre><code class="language-text">  conception -&gt; preuves techniques (p99, drops, PTP, bascule, sécurité, rollback)
+        │
+        ▼
+  revue go/no-go ──► mise en production progressive (canary / shadow)
+        │
+        ▼
+  exploitation : métriques SLI -&gt; SLO -&gt; alertes
+        │
+        ├── situation normale : capacité, revues, mises à jour
+        └── incident : détecter -&gt; décider (bascule, rollback, kill switch)
+                       -&gt; post-mortem sans blâme -&gt; actions datées
+</code></pre>
+<p>Trois distinctions à maîtriser : <strong>rollback</strong> (revenir à l'état précédent, testé) et <strong>roll-forward</strong> (corriger en avançant) ; <strong>RTO</strong> (temps de reprise acceptable) et <strong>RPO</strong> (données que l'on accepte de perdre) ; <strong>SLI</strong> (ce qu'on mesure) et <strong>SLO</strong> (ce qu'on se promet).</p>
 <h3 id="prerequis-et-vocabulaire_9">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : modules 1 à 9, savoir rédiger une procédure vérifiable et lire un tableau de bord ; les notions d'exploitation et d'incident sont définies ci-dessous.</p>
 <div class="table-wrap"><table>

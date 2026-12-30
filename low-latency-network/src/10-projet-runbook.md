@@ -11,6 +11,26 @@
 
 ## 10.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Un système à faible latence n'est pas livré quand le benchmark est vert : il est livré quand une personne de garde, réveillée à 3 h du matin, peut comprendre ce qui se passe, diagnostiquer, décider et revenir à un état sain. Le runbook est la **checklist de l'équipage d'avion** : on l'écrit à froid, on la teste à blanc, et on la suit sous stress.
+
+```text
+  conception -> preuves techniques (p99, drops, PTP, bascule, sécurité, rollback)
+        │
+        ▼
+  revue go/no-go ──► mise en production progressive (canary / shadow)
+        │
+        ▼
+  exploitation : métriques SLI -> SLO -> alertes
+        │
+        ├── situation normale : capacité, revues, mises à jour
+        └── incident : détecter -> décider (bascule, rollback, kill switch)
+                       -> post-mortem sans blâme -> actions datées
+```
+
+Trois distinctions à maîtriser : **rollback** (revenir à l'état précédent, testé) et **roll-forward** (corriger en avançant) ; **RTO** (temps de reprise acceptable) et **RPO** (données que l'on accepte de perdre) ; **SLI** (ce qu'on mesure) et **SLO** (ce qu'on se promet).
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 9, savoir rédiger une procédure vérifiable et lire un tableau de bord ; les notions d'exploitation et d'incident sont définies ci-dessous.

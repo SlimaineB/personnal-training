@@ -7,12 +7,15 @@ Le fil rouge est une plateforme de trading colocalisée : flux de market data mu
 > **Avertissement**
 > Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO et les optimisations bas niveau peuvent couper l'accès au serveur ou exposer des paquets à des composants non fiables. Travaillez sur une machine de laboratoire, avec accès console, sauvegarde de configuration et fenêtre de rollback. Ne désactivez jamais les mécanismes de sécurité d'un poste de production sans analyse de risque.
 
-**Durée** : environ 40 heures, TP inclus, plus 2 heures d'examen blanc. **Niveau** : intermédiaire à avancé. **Prérequis** : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python.
+**Durée** : environ 40 heures, TP inclus, plus 2 heures d'examen blanc, dont un chapitre de préliminaires de 1 h 30 à 2 h. **Niveau** : intermédiaire à avancé, avec une passerelle pour les profils non spécialistes du matériel. **Prérequis** : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python. Aucune connaissance préalable de DMA, de rings, de RSS, de NAPI, de PTP ou de DPDK n'est supposée : le chapitre **0 — Préliminaires** explique ces notions avec des schémas et des mots simples.
+
+**Si vous n'êtes pas spécialiste du matériel réseau**, commencez par le chapitre 0 en entier, puis gardez-le ouvert comme référence. Si vous connaissez déjà NIC, DMA, IRQ et kernel bypass, parcourez son auto-évaluation (P.11) et passez directement au Module 1.
 
 ## Parcours et travaux pratiques
 
 | Module | Contenu | TP / atelier |
 |---|---|---|
+| **0 — Préliminaires : les bases réseau et kernel indispensables** | Trajet d'un paquet, vocabulaire, unités et pps, NIC/DMA/PCIe, rings, RSS et IRQ, NAPI, kernel et copies, pages/TLB/hugepages, NUMA, IOMMU, idée du kernel bypass, outils | 30 min de manipulations guidées (P.10) |
 | **1 — Fondations et budget de latence** | Latence, débit, jitter, queues, tail latency, mesure, décomposition du chemin | TP 1 : budget et percentiles |
 | **2 — NIC, PCIe, DMA, queues et IRQ** | Rings, RSS, RPS/RFS/XPS, affinity, NUMA, IOMMU, coalescing, NAPI, busy poll | TP 2 : audit RSS/IRQ |
 | **3 — TCP/UDP et tuning socket** | `TCP_NODELAY`, buffers, BDP, `SO_BUSY_POLL`, timestamping, pacing, zerocopy, GRO/GSO | TP 3 : dimensionnement BDP |
@@ -25,6 +28,9 @@ Le fil rouge est une plateforme de trading colocalisée : flux de market data mu
 | **10 — Projet réel et runbook** | Migration, validation, observabilité, incident, rollback, revue | Atelier final |
 
 Les corrigés des TP, ateliers et de l'examen sont en **annexe E**. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un aide-mémoire de commandes et de code (D).
+
+> **Comment lire les modules**
+> Chaque module commence par un encadré « En clair, avant les détails » : une image et un schéma pour comprendre l'idée avant le vocabulaire. Vient ensuite le tableau « Prérequis et vocabulaire », puis le mécanisme détaillé, les chiffres, le TP et le quiz. Si un paragraphe vous perd, revenez à l'encadré « En clair » et au schéma : le reste du module n'est qu'une précision de cette image.
 
 ## Les principes directeurs
 

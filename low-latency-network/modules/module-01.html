@@ -332,6 +332,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="avant-propos.html#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires — Les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+</ul>
+</li>
 <li><a href="#top">Module 1 — Fondations et budget de latence</a>
 <ul class="toc-sub">
 <li><a href="#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -501,6 +517,21 @@ body.drawer-open{overflow:hidden}
 </blockquote>
 <p><strong>Durée</strong> : 4 h · <strong>Prérequis</strong> : Linux, TCP/IP, notions de CPU et de statistiques · <strong>TP associé</strong> : TP 1.</p>
 <h2 id="10-comprendre-les-concepts">1.0 Comprendre les concepts</h2>
+<h3 id="en-clair-avant-les-details">En clair, avant les détails</h3>
+<p>Vous savez déjà mesurer un temps d'exécution : vous lancez un chronomètre et vous regardez une moyenne. En réseau à faible latence, ce réflexe devient trompeur pour une raison simple : <strong>un paquet ne subit pas seulement un temps de traitement, il passe aussi du temps dans des files d'attente</strong>. Imaginez un service de livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attendra des heures. La « moyenne de préparation » ne dit rien de ce que vit le client.</p>
+<p>Deux images à garder en tête :</p>
+<ul>
+<li><strong>Le service</strong> : le temps où l'on travaille réellement sur votre paquet (décoder, mettre à jour un carnet, décider).</li>
+<li><strong>L'attente</strong> : le temps où le paquet est assis dans une file (ring, socket, buffer applicatif) en attendant son tour.</li>
+</ul>
+<p>La latence totale est la somme des services <strong>et</strong> des attentes tout au long du chemin. C'est pour cela que le <strong>p99</strong> compte plus que la moyenne : il décrit les moments où une file s'est formée.</p>
+<pre><code class="language-text">   service        attente        service        attente        service
+ [ traitement ] [ dans le ring ] [ décodage ] [ file applicative ] [ décision ]
+      ↑               ↑               ↑                 ↑              ↑
+   quelques ns     µs à ms          qq µs           µs à ms          qq µs
+   l'addition de plusieurs petites attentes domine souvent le total
+</code></pre>
+<p>Retenez enfin qu'un système est un ensemble de <strong>files en cascade</strong> : ring de la NIC, file du noyau, socket buffer, file applicative. Le p99 final reflète souvent <strong>la première file qui sature</strong>, pas le code que vous avez optimisé.</p>
 <h3 id="prerequis-et-vocabulaire">Prérequis et vocabulaire</h3>
 <p><strong>Prérequis</strong> : Linux de base (processus, fichiers, <code>top</code>), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.</p>
 <div class="table-wrap"><table>
@@ -921,7 +952,7 @@ print(f&quot;verdict={'OK' if p99 &lt;= budget_us else 'DEPASSEMENT'}&quot;)
 <p><strong>À retenir</strong>
 La latence est une <strong>distribution</strong> dominée par les files et les chemins chauds. Décomposez-la par composant, mesurez les queues et les percentiles, et utilisez un budget versionné pour arbitrer les optimisations.</p>
 </blockquote>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="avant-propos.html"><small>Chapitre précédent</small>← Avant-propos — mode d&#x27;emploi</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — NIC, PCIe, DMA, queues et interruptions →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html"><small>Chapitre précédent</small>← Préliminaires — Les bases réseau et kernel indispensables</a><a class="next" href="module-02.html"><small>Chapitre suivant</small>Module 2 — NIC, PCIe, DMA, queues et interruptions →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

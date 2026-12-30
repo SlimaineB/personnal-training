@@ -11,6 +11,24 @@
 
 ## 7.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Concevoir un chemin critique, c'est tracer **un itinéraire** sur une carte : entre l'endroit où naît le signal et l'endroit où arrive votre ordre, chaque composant est un carrefour avec sa propre latence, ses files et ses pannes possibles. Un bon itinéraire n'est pas seulement le plus court ; il doit aussi rester praticable si un pont est fermé.
+
+```text
+  bourse ──► fibre ──► switch A ──► NIC A ──► ring ──► cœur isolé ──► application
+                          │                                  │
+                          │ (domaine de panne distinct)      ├──► contrôle de risque
+                          ▼                                  │
+                        switch B (secours)                   └──► émission ordre
+```
+
+Trois idées à garder en tête :
+
+- **Un maillon partagé est un point de panne commun.** Deux liens qui passent par le même switch ne sont pas deux chemins indépendants.
+- **Chaque étage ajoute une file.** Ajouter un proxy, un sidecar ou une encapsulation VXLAN ajoute de la latence, du jitter et une surface d'attaque.
+- **La redondance se teste.** Deux chemins ne valent que si le basculement est mesuré, documenté et répété.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 6, bases de routage/commutation, savoir ce qu'est une adresse IP, un port, un VLAN et un flux TCP/UDP ; multicast, BGP et VXLAN sont définis ci-dessous.

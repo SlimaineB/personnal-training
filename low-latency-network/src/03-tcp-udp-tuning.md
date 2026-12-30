@@ -11,6 +11,26 @@
 
 ## 3.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Vous connaissez TCP et UDP comme des protocoles abstraits. Ici, regardez-les comme des **contrats de transport**, chacun avec un coût de service :
+
+- **TCP** = recommandé avec accusé de réception. L'émetteur garde une copie jusqu'au `ACK`, réémet si nécessaire et adapte son débit. Pour un ordre, cette fiabilité est souvent indispensable ; pour un flux de prix, une retransmission bloque les messages suivants (*head-of-line blocking*).
+- **UDP** = carte postale. Pas d'`ACK`, pas de retransmission, pas d'ordre. Pour le market data multicast, c'est la norme : l'application détecte les trous de séquence et récupère un snapshot.
+
+Trois mécanismes sont responsables de la plupart des « lenteurs inexpliquées » :
+
+```text
+  Nagle        : « j'attends que le camion soit plein » (regroupe les petits envois)
+  ACK différé  : « je réponds quand j'ai le temps » (attend un second segment ou ~40 ms)
+  ensemble     : petit message + ACK différé = jusqu'à ~40 ms d'attente
+
+  BDP          : la route doit contenir assez de colis en vol
+  débit × RTT  = 10 Gbit/s × 80 µs = 100 000 octets à garder « en transit »
+```
+
+Le **BDP** explique pourquoi « le lien est 10 G mais le débit plafonne » : si la fenêtre TCP (`cwnd`/`rwnd`) est plus petite que le BDP, l'émetteur attend un `ACK` avant d'envoyer la suite. Ce module apprend à dimensionner cette fenêtre et à distinguer un problème de fenêtre, de perte, de Nagle ou de buffer.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 et 2, savoir lire `ss -tin`, un en-tête TCP (ports, séquence, ACK, flags) et un débit en Gbit/s.

@@ -11,6 +11,34 @@
 
 ## 2.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Vous avez déjà lu « le paquet arrive, le noyau le traite ». En réalité, la carte réseau est un **pipeline autonome** qui fait une grande partie du travail avant que le CPU ne soit réveillé. Reprenez l'image de l'entrepôt :
+
+```text
+  fibre ──► quai (PHY/MAC) ──► chariots DMA ──► casiers (buffers)
+                                                    ▲
+                                                    │ fiches de dépôt (descripteurs)
+                                                    ▼
+  CPU ◄── sonnette (IRQ) ou agent qui surveille ◄── tapis (ring)
+  CPU ──► pilote + NAPI ──► pile IP/TCP ──► socket ──► application
+```
+
+Chaque terme du module correspond à un objet de cet entrepôt :
+
+- **DMA** : le chariot qui range le paquet directement en mémoire sans l'employé (le CPU).
+- **Ring + descripteurs** : le tapis et les fiches qui disent « ce casier contient un paquet prêt ».
+- **IRQ MSI-X** : la sonnette d'une file précise ; chaque file peut avoir la sienne.
+- **NAPI** : l'agent qui, après la première sonnette, coupe la sonnette et vide le tapis en boucle.
+- **Coalescing** : attendre quelques colis avant de sonner ; moins de sonnettes, mais le premier colis attend.
+- **Busy polling** : l'agent regarde le tapis en continu, sans attendre la sonnette.
+- **RSS** : le répartiteur qui envoie chaque flux vers un tapis selon un hash ; un flux unique reste sur un seul tapis.
+- **RPS/RFS/XPS** : des répartiteurs logiciels (ou d'émission) quand le matériel ne suffit pas ou pour coller au cache de l'application.
+- **NUMA** : la carte et la mémoire sont sur un même « côté » du serveur ; un accès distant traverse un couloir plus long.
+- **IOMMU** : le gardien qui vérifie que le chariot DMA a le droit d'écrire à cette adresse.
+
+La question à vous poser devant tout réglage de ce module : **qui doit traiter ce flux, sur quel cœur, avec quelle file, sur quel nœud NUMA, et comment le saurai-je si ça dérape ?**
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : module 1, savoir lire `/proc/interrupts`, utiliser `ethtool` et comprendre qu'un CPU exécute du code alors que la NIC déplace des octets par DMA.

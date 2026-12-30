@@ -11,6 +11,31 @@
 
 ## 8.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+La sécurité d'un système de trading se pense comme un **château fort** : des zones (le réseau public, la DMZ, la zone d'exécution, le management), des portes contrôlées, et surtout une règle : **personne ne doit pouvoir faire plus que ce que son rôle exige**. Le kernel bypass renforce ce besoin, parce qu'une application qui pilote une carte réseau en espace utilisateur contourne précisément les garde-fous du noyau.
+
+```text
+  extérieur / bourse
+        │  mTLS, filtres, rate limit
+        ▼
+  DMZ (passerelles, market data)
+        │  firewall / VLAN
+        ▼
+  zone d'exécution : NIC/VF + IOMMU, processus non-root
+                     + seccomp/LSM, kill switch, secrets dans un coffre
+        ▲
+        │  accès restreint et journalisé
+  zone de management (bastion, coffre, journaux)
+```
+
+Quatre questions structurent le module :
+
+1. **Quels actifs protège-t-on ?** (ordres, clés, positions, journaux, disponibilité)
+2. **Qui peut les approcher, par où ?** (réseau, fichiers, mémoire, périphériques, humains)
+3. **Quel contrôle s'applique à cette frontière ?** (authentification, autorisation, audit)
+4. **Que se passe-t-il si le contrôle tombe ?** (*fail-closed* pour les ordres, mode dégradé documenté pour le reste)
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 7, bases Linux (utilisateurs, droits, processus, réseau), et savoir ce qu'est un certificat TLS ; les mécanismes de durcissement sont expliqués ci-dessous.

@@ -11,6 +11,27 @@
 
 ## 5.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Synchroniser des horloges, c'est faire en sorte que deux personnes qui comptent les secondes dans deux pièces différentes comptent **le même chiffre au même moment**. Trois problèmes distincts se cachent derrière :
+
+- **l'offset** : votre montre est en retard de deux secondes (écart constant) ;
+- **la dérive** (*drift*) : elle retarde de plus en plus (écart qui grandit, exprimé en ppm) ;
+- **le jitter** : elle tremble autour de l'heure (variation rapide).
+
+Le **PTP** (*Precision Time Protocol*) résout ces problèmes en échangeant des messages horodatés entre une horloge de référence (*Grandmaster*) et les machines. L'idée est simple : je vous envoie l'heure de départ, vous notez l'heure d'arrivée, puis vous m'envoyez l'heure de retour et je note la réception.
+
+```text
+  A (référence)                                   B (votre serveur)
+  t1 : envoi ──────────────────────────────────► t2 : réception
+  t4 : réception ◄────────────────────────────── t3 : envoi
+
+  décalage des horloges = ((t2 - t1) - (t4 - t3)) / 2
+  délai aller-retour    = ((t2 - t1) + (t4 - t3)) / 2
+```
+
+La formule suppose que le chemin aller et le chemin retour sont symétriques : d'où l'importance des switches compatibles PTP et de l'asymétrie du réseau. Ce module distingue aussi **horodatage logiciel** (dans le noyau ou l'application, qui inclut réveil et copies) et **horodatage matériel** (dans la NIC, au plus près du fil). Sans conversion entre l'horloge de la NIC (PHC) et celle de l'application, les timestamps des deux domaines ne se comparent pas.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 4, savoir convertir µs/ns et ppm, lire une date UTC et comprendre qu'une horloge peut dériver ; les messages PTP sont expliqués ci-dessous.

@@ -9,7 +9,7 @@ Seize cours approfondis en français, chacun disponible en version condensée (p
 | Cours | Version condensée | Par chapitre | Version complète | Contenu |
 |---|---|---|---|---|
 | **CPU & HFT en pratique** | https://slimaineb.github.io/personnal-training/hft-cpu/condense.html | https://slimaineb.github.io/personnal-training/hft-cpu/index.html | https://slimaineb.github.io/personnal-training/hft-cpu/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen |
-| **Low-Latency Networking & Kernel Bypass en pratique** | https://slimaineb.github.io/personnal-training/low-latency-network/condense.html | https://slimaineb.github.io/personnal-training/low-latency-network/index.html | https://slimaineb.github.io/personnal-training/low-latency-network/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
+| **Low-Latency Networking & Kernel Bypass en pratique** | https://slimaineb.github.io/personnal-training/low-latency-network/condense.html | https://slimaineb.github.io/personnal-training/low-latency-network/index.html | https://slimaineb.github.io/personnal-training/low-latency-network/cours-complet.html | Avant-propos + bases + 10 modules, 6 TP, examen 2 h |
 | **Trading & Market Data Infrastructure en pratique** | https://slimaineb.github.io/personnal-training/trading-market-data/condense.html | https://slimaineb.github.io/personnal-training/trading-market-data/index.html | https://slimaineb.github.io/personnal-training/trading-market-data/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen 2 h |
 | **Mémoire Linux & cgroups en pratique** | https://slimaineb.github.io/personnal-training/memoire-cgroups/condense.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/index.html | https://slimaineb.github.io/personnal-training/memoire-cgroups/cours-complet.html | Avant-propos + bases + 8 modules, 6 TP, examen |
 | **Linux & réseau en pratique** | https://slimaineb.github.io/personnal-training/linux-reseau/condense.html | https://slimaineb.github.io/personnal-training/linux-reseau/index.html | https://slimaineb.github.io/personnal-training/linux-reseau/cours-complet.html | Avant-propos + 10 modules, 6 TP, examen |
@@ -63,7 +63,7 @@ Sorties attendues (édition décembre 2026) :
 
 ```text
 hft-cpu: 18 chapitres + index, 82825 mots, 664 Ko (complet)
-low-latency-network: 17 chapitres + index, 52639 mots, 444 Ko (complet)
+low-latency-network: 18 chapitres + index, 60964 mots, 511 Ko (complet)
 trading-market-data: 17 chapitres + index, 51718 mots, 449 Ko (complet)
 memoire-cgroups: 16 chapitres + index, 74800 mots, 623 Ko (complet)
 linux-reseau: 17 chapitres + index, 45468 mots, 403 Ko (complet)

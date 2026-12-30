@@ -11,6 +11,30 @@
 
 ## 4.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Le noyau est un excellent chef d'orchestre : il route, filtre, garantit TCP, surveille et protège. Mais ce service a un prix : pour chaque paquet, il faut une interruption ou un polling, des copies, un réveil et un passage dans plusieurs couches. À l'échelle d'un budget en microsecondes, ce prix est énorme.
+
+Le kernel bypass consiste à **ne plus passer par le chef d'orchestre pour les paquets critiques** : votre programme (ou une bibliothèque) pilote directement la carte réseau et traite les paquets en espace utilisateur. L'image du courrier :
+
+```text
+ chemin classique : votre lettre -> boîte -> centre de tri -> camion -> facteur -> destinataire
+                     (sûr, tracé, mais beaucoup d'étapes)
+
+ kernel bypass    : un coursier dédié récupère la lettre au quai et la remet en main propre
+                     (rapide, mais vous organisez la sécurité, le suivi et les imprévus)
+```
+
+Ce qu'on gagne : moins d'interruptions, moins de copies, moins de changements de contexte. Ce qu'on perd : le routage, le pare-feu, la pile TCP prête à l'emploi, les compteurs `ip`/`ss`, `tcpdump`, et une partie de l'isolation. C'est pour cela qu'un bypass se justifie **par un budget de latence chiffré**, jamais par la mode.
+
+Avant de choisir un outil, retenez les trois questions du module :
+
+1. **De combien de budget ai-je besoin ?** (nanosecondes, microsecondes ?)
+2. **Qui fournit TCP, le routage, la sécurité et l'observabilité après le bypass ?**
+3. **Que se passe-t-il en cas de panne ou de mise à jour ?** (plan de repli vers le chemin kernel)
+
+Les sections suivantes détaillent chaque famille : AF_XDP, DPDK, RDMA, Onload, io_uring, eBPF/XDP et VFIO. Lisez d'abord le tableau de vocabulaire et les trois questions ci-dessus ; le détail technique de chaque framework vient après.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 3, savoir lire un débit en Mpps ou Gbit/s et distinguer une interruption d'une boucle de polling ; aucune connaissance de DPDK n'est supposée.
@@ -48,21 +72,23 @@ NIC -> DMA -> ring -> IRQ/NAPI                NIC -> DMA -> ring -> application
 
 Le **kernel bypass** consiste à faire traiter les paquets par une application ou un pilote en espace utilisateur, sans traverser la pile réseau du kernel. On supprime des interruptions, des copies et des changements de contexte, mais on perd les services du kernel : routage, pare-feu, TCP, socket API, outils de diagnostic et isolation. C'est un choix d'architecture, pas un réglage. Un bypass mal isolé peut aussi contourner des politiques de sécurité et rendre l'observabilité difficile.
 
-Les grandes familles :
+Les grandes familles, en une phrase chacune :
 
-- **AF_XDP** : socket kernel récent qui expose des rings de paquets à l'utilisateur avec un pilote compatible ; bon compromis entre performance et intégration kernel, mais support matériel/pilote à vérifier.
-- **DPDK** : ensemble de pilotes poll-mode en espace utilisateur, très performant, avec gestion mémoire, hugepages, VFIO et outils propres ; l'application gère tout le cycle de vie.
-- **RDMA/RoCE** : accès mémoire direct entre machines, faible latence et faible CPU, mais configuration réseau (PFC/ECN), sécurité et complexité opérationnelle.
-- **Onload/Solarflare** : accélération TCP avec API socket, souvent transparente ; dépend du matériel et de la licence.
-- **io_uring** : file de soumission/complétion asynchrone pour les I/O ; utile pour le disque et certains chemins réseau, mais ce n'est pas un bypass de la pile TCP.
-- **eBPF/XDP** : traitement programmable très tôt dans le chemin, filtrage et redirection ; excellent pour la politique et l'observabilité, mais pas pour remplacer une application TCP complète.
-- **VFIO** : accès direct au périphérique depuis l'utilisateur, avec IOMMU ; puissant et dangereux sans isolation.
+- **AF_XDP** : un « guichet spécial » du noyau qui partage des rings de paquets avec votre processus ; bon compromis entre performance et intégration kernel, mais le support du pilote et le mode zero-copy/copy sont à vérifier.
+- **DPDK** : vous devenez le chauffeur de la carte réseau — pilotes poll-mode, mémoire et cycle de vie des paquets entièrement en espace utilisateur ; très performant, mais tout est à construire.
+- **RDMA/RoCE** : la carte réseau d'une machine écrit directement dans la mémoire d'une autre ; latence et CPU très faibles, mais réseau dédié, configuration PFC/ECN et exploitation exigeante.
+- **Onload/Solarflare** : une bibliothèque qui imite l'API socket et accélère TCP en espace utilisateur ; peu intrusif pour une application existante, dépend du matériel et d'une licence.
+- **io_uring** : un guichet plus rapide pour les entrées-sorties asynchrones ; utile pour le disque et certains chemins réseau, mais **ne contourne pas** la pile TCP.
+- **eBPF/XDP** : un programme vérifié qui s'exécute très tôt dans la réception pour filtrer, compter ou rediriger ; excellent pour la politique et l'observabilité, pas pour remplacer une application TCP complète.
+- **VFIO** : donner à un processus utilisateur l'accès direct à un périphérique PCIe, sous la garde de l'IOMMU ; puissant et dangereux sans isolation.
 
 Le **poll-mode** dédie un ou plusieurs cœurs à la vérification continue des descripteurs. Il supprime la latence de réveil mais consomme du CPU même sans trafic. Le nombre de cœurs, la fréquence, les cycles par paquet et la taille des batches déterminent la capacité. Les **hugepages** réduisent les défauts de page et la pression TLB ; réservez-les au démarrage et vérifiez la NUMA. Le **CPU isolation** (`isolcpus`, `nohz_full`, `rcu_nocbs`) évite que l'ordonnanceur ou les interruptions perturbent le polling.
 
 Les compromis à documenter : performance mesurée, complexité de build et de déploiement, support des pilotes/firmwares, observabilité (compteurs, captures), sécurité (IOMMU, capabilities, root), compétences, coût matériel et capacité de rollback. Un bypass qui gagne 20 µs mais empêche de diagnostiquer une panne ou de patcher un pilote n'est pas un bon investissement.
 
 ### 4.0.1 Anatomie technique des frameworks
+
+Maintenant que l'image d'ensemble est posée, voici le fonctionnement réel de chaque outil, avec les mots exacts que vous rencontrerez dans la documentation, les pilotes et les revues d'architecture.
 
 - **AF_XDP** : socket kernel exposant des rings en espace utilisateur : RX, TX, FILL (buffers fournis au kernel) et COMPLETION (buffers rendus). L'utilisateur enregistre une zone mémoire `UMEM` découpée en frames (souvent 2 Ko ou 4 Ko), attache un programme XDP qui redirige (`XDP_REDIRECT`) les paquets vers la socket, et poll les rings. En mode **zero-copy**, la NIC DMA directement dans l'UMEM ; en mode **copy**, le kernel copie depuis le `sk_buff`, ce qui reste souvent plus rapide qu'un socket classique mais garde le coût du chemin. Le pilote doit supporter `XDP_ZEROCOPY` (souvent exposé via `xdp_attachment`/features) ; vérifiez le mode réellement actif, car un fallback silencieux en copy change la latence. AF_XDP ne fournit pas TCP : l'application gère le protocole ou s'en tient à UDP/IP brut. `XDP_PASS` conserve un chemin kernel pour le contrôle.
 - **DPDK** : pilotes poll-mode en espace utilisateur avec EAL (lcores, mémoire, PCI), PMD par NIC, mempool de `mbuf`, `rx_burst`/`tx_burst`, `rte_flow` et chemin d'exception pour le management. Les NIC de datacenter (mlx5, i40e/ice) ont des pilotes matures ; les pilotes « bifurcated » gardent le contrôle dans le kernel avec des contraintes de version firmware/driver. DPDK n'est pas clé en main : vous fournissez parsing, buffers, ordonnancement, télémétrie et cycle de vie.

@@ -332,6 +332,22 @@ body.drawer-open{overflow:hidden}
 <li><a href="#les-principes-directeurs">Les principes directeurs</a></li>
 </ul>
 </li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html">Préliminaires — Les bases réseau et kernel indispensables</a>
+<ul class="toc-sub">
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p1-le-trajet-dun-paquet-vu-de-lexterieur">P.1 Le trajet d&#x27;un paquet, vu de l&#x27;extérieur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p2-le-vocabulaire-explique-comme-en-cours">P.2 Le vocabulaire, expliqué comme en cours</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p3-compter-comme-un-reseau-debits-tailles-pps-et-latence">P.3 Compter comme un réseau : débits, tailles, pps et latence</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p4-la-carte-reseau-le-dma-et-le-bus-pcie">P.4 La carte réseau, le DMA et le bus PCIe</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p5-queues-rss-et-irq-pourquoi-votre-flux-atterrit-sur-un-seul-cur">P.5 Queues, RSS et IRQ : pourquoi votre flux atterrit sur un seul cœur</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p6-le-noyau-la-douane-et-le-centre-de-tri">P.6 Le noyau : la douane et le centre de tri</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p7-memoire-pages-tlb-hugepages-et-numa">P.7 Mémoire : pages, TLB, hugepages et NUMA</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p8-le-kernel-bypass-en-une-page">P.8 Le kernel bypass en une page</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p9-lire-les-outils-sans-etre-expert">P.9 Lire les outils sans être expert</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p10-manipulation-guidee-30-minutes">P.10 Manipulation guidée (30 minutes)</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p11-auto-evaluation">P.11 Auto-évaluation</a></li>
+<li><a href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html#p12-elements-de-reponse">P.12 Éléments de réponse</a></li>
+</ul>
+</li>
 <li><a href="module-01.html">Module 1 — Fondations et budget de latence</a>
 <ul class="toc-sub">
 <li><a href="module-01.html#10-comprendre-les-concepts">1.0 Comprendre les concepts</a></li>
@@ -493,7 +509,8 @@ body.drawer-open{overflow:hidden}
 <p><strong>Avertissement</strong>
 Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO et les optimisations bas niveau peuvent couper l'accès au serveur ou exposer des paquets à des composants non fiables. Travaillez sur une machine de laboratoire, avec accès console, sauvegarde de configuration et fenêtre de rollback. Ne désactivez jamais les mécanismes de sécurité d'un poste de production sans analyse de risque.</p>
 </blockquote>
-<p><strong>Durée</strong> : environ 40 heures, TP inclus, plus 2 heures d'examen blanc. <strong>Niveau</strong> : intermédiaire à avancé. <strong>Prérequis</strong> : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python.</p>
+<p><strong>Durée</strong> : environ 40 heures, TP inclus, plus 2 heures d'examen blanc, dont un chapitre de préliminaires de 1 h 30 à 2 h. <strong>Niveau</strong> : intermédiaire à avancé, avec une passerelle pour les profils non spécialistes du matériel. <strong>Prérequis</strong> : Linux, TCP/IP, ligne de commande, notions de CPU/caches et de programmation Python. Aucune connaissance préalable de DMA, de rings, de RSS, de NAPI, de PTP ou de DPDK n'est supposée : le chapitre <strong>0 — Préliminaires</strong> explique ces notions avec des schémas et des mots simples.</p>
+<p><strong>Si vous n'êtes pas spécialiste du matériel réseau</strong>, commencez par le chapitre 0 en entier, puis gardez-le ouvert comme référence. Si vous connaissez déjà NIC, DMA, IRQ et kernel bypass, parcourez son auto-évaluation (P.11) et passez directement au Module 1.</p>
 <h2 id="parcours-et-travaux-pratiques">Parcours et travaux pratiques</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -504,6 +521,11 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>0 — Préliminaires : les bases réseau et kernel indispensables</strong></td>
+<td>Trajet d'un paquet, vocabulaire, unités et pps, NIC/DMA/PCIe, rings, RSS et IRQ, NAPI, kernel et copies, pages/TLB/hugepages, NUMA, IOMMU, idée du kernel bypass, outils</td>
+<td>30 min de manipulations guidées (P.10)</td>
+</tr>
 <tr>
 <td><strong>1 — Fondations et budget de latence</strong></td>
 <td>Latence, débit, jitter, queues, tail latency, mesure, décomposition du chemin</td>
@@ -557,6 +579,10 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 </tbody>
 </table></div>
 <p>Les corrigés des TP, ateliers et de l'examen sont en <strong>annexe E</strong>. Les annexes comprennent un glossaire (A), des checklists et modèles (B), une bibliographie (C) et un aide-mémoire de commandes et de code (D).</p>
+<blockquote>
+<p><strong>Comment lire les modules</strong>
+Chaque module commence par un encadré « En clair, avant les détails » : une image et un schéma pour comprendre l'idée avant le vocabulaire. Vient ensuite le tableau « Prérequis et vocabulaire », puis le mécanisme détaillé, les chiffres, le TP et le quiz. Si un paragraphe vous perd, revenez à l'encadré « En clair » et au schéma : le reste du module n'est qu'une précision de cette image.</p>
+</blockquote>
 <h2 id="les-principes-directeurs">Les principes directeurs</h2>
 <ol>
 <li><strong>La latence se mesure de bout en bout.</strong> Une optimisation locale peut déplacer le goulot sans améliorer le p99 ; mesurez au point d'entrée et au point de sortie, avec la même horloge ou une horloge synchronisée.</li>
@@ -571,7 +597,7 @@ Les manipulations réseau, les changements de pilote, le kernel bypass, le VFIO 
 <li><strong>Un runbook vaut mieux qu'un héros.</strong> Documentez les diagnostics, les seuils, le rollback et les contacts avant l'incident.</li>
 </ol>
 <p>À la fin du cours, vous devez être capable de décomposer une latence réseau, dimensionner des queues et des buffers, choisir un modèle kernel/bypass, vérifier une synchronisation PTP, concevoir un chemin critique redondé et sécurisé, et préparer un runbook de production.</p>
-<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="module-01.html"><small>Chapitre suivant</small>Module 1 — Fondations et budget de latence →</a></nav>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="../index.html"><small>Sommaire</small>← Tous les chapitres</a><a class="next" href="pr-liminaires-les-bases-r-seau-et-kernel-indispensables.html"><small>Chapitre suivant</small>Préliminaires — Les bases réseau et kernel indispensables →</a></nav>
   </main>
   <p class="print-hint"><strong>Low-Latency Networking &amp; Kernel Bypass en pratique &mdash; édition décembre 2026.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
 </div>

@@ -11,6 +11,33 @@
 
 ## 6.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Diagnostiquer une latence, c'est un travail de **détective** : on a un symptôme (« le p99 monte »), plusieurs suspects (ring, IRQ, pile TCP, application, switch, horloge) et des instruments qui, chacun, éclairent un étage différent sans voir les autres.
+
+Deux principes simples avant tout outil :
+
+1. **Le symptôme n'est pas la cause.** Un `drop` compté sur la NIC, une latence applicative et un retard de timestamp peuvent décrire le même incident à trois endroits différents. Il faut relier les mesures par une **horloge commune** et un même instant.
+2. **Observer change le système.** `tcpdump`, `perf` et eBPF consomment du CPU, des buffers et de la bande passante. Une capture complète pendant un pic peut créer la latence que vous cherchez. Préférez des fenêtres courtes, des filtres, des compteurs et des captures déclenchées.
+
+```text
+ symptôme (p99, drop, retransmission, latence applicative)
+      │
+      ▼
+ [ compteurs NIC ]  →  drop matériel, erreur physique, ring plein ?
+      │
+      ▼
+ [ noyau ]          →  softirq en retard, time_squeeze, retransmissions, socket bloqué ?
+      │
+      ▼
+ [ application ]    →  file applicative, allocation, GC, verrou, réveil tardif ?
+      │
+      ▼
+ [ réseau/externe ] →  switch, bourse, PTP, perte de lien ?
+```
+
+Ce module fournit les outils de chaque étage (compteurs, `ss`, eBPF, `perf`, captures) et un playbook pour partir du symptôme sans se perdre.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : modules 1 à 5, savoir lire un en-tête UDP/TCP (ports, séquence, ACK), utiliser `tcpdump` et `ss` de base, et interpréter un percentile.

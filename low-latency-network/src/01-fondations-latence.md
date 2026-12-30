@@ -11,6 +11,27 @@
 
 ## 1.0 Comprendre les concepts
 
+### En clair, avant les détails
+
+Vous savez déjà mesurer un temps d'exécution : vous lancez un chronomètre et vous regardez une moyenne. En réseau à faible latence, ce réflexe devient trompeur pour une raison simple : **un paquet ne subit pas seulement un temps de traitement, il passe aussi du temps dans des files d'attente**. Imaginez un service de livraison : préparer un colis prend cinq minutes, mais si deux cents colis attendent devant l'ouvrier, le client attendra des heures. La « moyenne de préparation » ne dit rien de ce que vit le client.
+
+Deux images à garder en tête :
+
+- **Le service** : le temps où l'on travaille réellement sur votre paquet (décoder, mettre à jour un carnet, décider).
+- **L'attente** : le temps où le paquet est assis dans une file (ring, socket, buffer applicatif) en attendant son tour.
+
+La latence totale est la somme des services **et** des attentes tout au long du chemin. C'est pour cela que le **p99** compte plus que la moyenne : il décrit les moments où une file s'est formée.
+
+```text
+   service        attente        service        attente        service
+ [ traitement ] [ dans le ring ] [ décodage ] [ file applicative ] [ décision ]
+      ↑               ↑               ↑                 ↑              ↑
+   quelques ns     µs à ms          qq µs           µs à ms          qq µs
+   l'addition de plusieurs petites attentes domine souvent le total
+```
+
+Retenez enfin qu'un système est un ensemble de **files en cascade** : ring de la NIC, file du noyau, socket buffer, file applicative. Le p99 final reflète souvent **la première file qui sature**, pas le code que vous avez optimisé.
+
 ### Prérequis et vocabulaire
 
 **Prérequis** : Linux de base (processus, fichiers, `top`), notions TCP/IP (paquet, port, RTT), savoir lire une moyenne et un pourcentage. Aucun calcul de files d'attente n'est supposé connu : les formules utiles sont rappelées ci-dessous.

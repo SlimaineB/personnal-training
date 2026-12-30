@@ -73,7 +73,7 @@
         "PTP",
         "HFT"
       ],
-      "summary": "Budget de latence, NIC/PCIe/DMA, RSS/IRQ, tuning TCP/UDP, kernel bypass (DPDK, AF_XDP, RDMA), horodatage PTP, capture et diagnostic, architecture du chemin critique, sécurité, capacité et runbook.",
+      "summary": "Bases réseau et kernel (trajet d'un paquet, NIC/DMA/PCIe, rings, RSS/IRQ, NAPI, hugepages, NUMA, IOMMU), budget de latence, tuning TCP/UDP, kernel bypass (DPDK, AF_XDP, RDMA), horodatage PTP, capture et diagnostic, architecture, sécurité, capacité et runbook.",
       "stats": [
         "10 modules",
         "6 TP",
@@ -82,7 +82,7 @@
       "href": "low-latency-network/index.html",
       "condensed_href": "low-latency-network/condense.html",
       "full_href": "low-latency-network/cours-complet.html",
-      "search": "low-latency networking & kernel bypass en pratique low-latency networking cours senior systèmes & performance réseau latence linux dpdk af_xdp ptp hft budget de latence, nic/pcie/dma, rss/irq, tuning tcp/udp, kernel bypass (dpdk, af_xdp, rdma), horodatage ptp, capture et diagnostic, architecture du chemin critique, sécurité, capacité et runbook. cours avancé de réseau à faible latence : budget, nic/pcie, irq, tcp/udp, kernel bypass, ptp, capture, architecture, sécurité, capacité et runbook pour le trading. low-latency-network"
+      "search": "low-latency networking & kernel bypass en pratique low-latency networking cours senior systèmes & performance réseau latence linux dpdk af_xdp ptp hft bases réseau et kernel (trajet d'un paquet, nic/dma/pcie, rings, rss/irq, napi, hugepages, numa, iommu), budget de latence, tuning tcp/udp, kernel bypass (dpdk, af_xdp, rdma), horodatage ptp, capture et diagnostic, architecture, sécurité, capacité et runbook. cours avancé de réseau à faible latence : bases réseau et kernel, budget, nic/pcie, irq, tcp/udp, kernel bypass, ptp, capture, architecture, sécurité, capacité et runbook pour le trading. low-latency-network"
     },
     {
       "key": "trading-market-data",
