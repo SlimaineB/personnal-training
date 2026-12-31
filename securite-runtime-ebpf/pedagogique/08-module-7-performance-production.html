@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Cours avancé de sécurité runtime et d&#x27;observabilité eBPF : fondations, bpftrace/Hubble, Falco, Tetragon, Cilium, détection, forensique, performance et réponse à incident.">
+<title>Module 7 — Performance, faible latence et exploitation en production — Formation pédagogique Sécurité runtime &amp; observabilité eBPF en pratique</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy-2:#14375f; --teal:#0e7c86; --teal-d:#0a5b62;
+  --teal-l:#eef8f8; --amber:#9a5b06; --amber-l:#fff7e8; --red:#a4261b;
+  --ink:#172033; --muted:#596579; --line:#d9e0ea; --bg:#edf1f6; --code:#f4f7fb;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:10.8pt;line-height:1.55}
+.page{max-width:1060px;margin:0 auto;background:#fff;padding:44px 58px 70px;
+  box-shadow:0 12px 44px rgba(10,25,50,.14)}
+a{color:var(--teal-d);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:.55em 0}
+strong{color:#0c1b30}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  font-size:.86em;background:#eef2f8;color:#8a1c2c;padding:1px 4px;border-radius:3px;
+  overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--navy-2);
+  border-radius:6px;padding:11px 14px;margin:12px 0;overflow:auto;line-height:1.42}
+pre code{background:none;color:#111d33;padding:0;font-size:8.7pt;white-space:pre;
+  overflow-wrap:normal;word-break:normal}
+kbd{font-family:inherit;font-size:.82em;border:1px solid #b8c2d2;border-bottom-width:2px;
+  border-radius:4px;padding:1px 5px;background:#f7f9fc}
+hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* Couverture */
+.cover{position:relative;overflow:hidden;border-radius:14px;color:#fff;
+  background:linear-gradient(140deg,#07162b 0%,#0b2547 48%,#0b5a66 100%);
+  padding:58px 54px 42px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover:before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;
+  border-radius:50%;background:radial-gradient(circle,rgba(38,198,208,.42),rgba(38,198,208,0) 68%)}
+.cover:after{content:"";position:absolute;left:-80px;bottom:-160px;width:380px;height:380px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,184,77,.20),rgba(255,184,77,0) 70%)}
+.cover>*{position:relative;z-index:1}
+.eyebrow{display:inline-block;font-size:8.6pt;letter-spacing:.18em;text-transform:uppercase;
+  color:#9fe6ec;border:1px solid rgba(159,230,236,.45);border-radius:999px;padding:5px 12px}
+.cover-title{font-size:40pt;line-height:1.02;margin:26px 0 0;font-weight:800;letter-spacing:-.02em;
+  break-before:auto !important;background:none;border:none;padding:0;color:#fff;text-transform:none}
+.cover-title span{color:#7fe0e8}
+.cover-sub{font-size:14pt;line-height:1.35;color:#d7e6f3;max-width:680px;margin:16px 0 0;font-weight:400}
+.cover-chips{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0}
+.chip{font-size:8.8pt;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 11px;color:#eaf4fb}
+.cover-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  border-top:1px solid rgba(255,255,255,.22);padding-top:18px;font-size:9pt;color:#d9e7f2}
+.cover-bottom strong{display:block;color:#8fe4ec;text-transform:uppercase;letter-spacing:.08em;
+  font-size:7.6pt;margin-bottom:3px}
+
+/* Titres */
+h1{font-size:23pt;line-height:1.16;color:#fff;margin:0 0 20px;padding:20px 24px;
+  border-radius:10px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 62%,#0d6a76 100%);
+  letter-spacing:-.01em}
+h1 .mod{display:block;font-size:8.4pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#93e2e9;font-weight:600;margin-bottom:6px}
+h2{font-size:15pt;color:var(--navy);margin:26px 0 10px;padding-bottom:5px;
+  border-bottom:2px solid #dbe5ef}
+h3{font-size:11.8pt;color:var(--teal-d);margin:18px 0 6px}
+h4{font-size:10.4pt;color:var(--navy-2);margin:14px 0 4px}
+
+/* Sommaire */
+.toc-page{padding-bottom:12px}
+.toc-title{font-size:25pt;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:0 0 6px}
+.toc-intro{color:var(--muted);font-size:9.6pt;margin:0 0 18px}
+.toc-list{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc-list>li{padding:9px 0 8px;border-bottom:1px solid #e7edf4}
+.toc-list>li>a{font-weight:700;font-size:11.4pt;color:var(--navy)}
+.toc-sub{list-style:none;margin:5px 0 0;padding:0 0 0 2px;columns:2;column-gap:30px}
+.toc-sub li{font-size:9.3pt;padding:1.5px 0;break-inside:avoid}
+.toc-sub a{color:#36506c}
+.toc-num{display:inline-block;min-width:1.6em;color:var(--teal);font-weight:700}
+
+/* Encadrés (blockquotes) */
+blockquote{margin:14px 0;padding:9px 14px 10px;background:var(--teal-l);
+  border-left:4px solid var(--teal);border-radius:0 6px 6px 0;font-size:9.9pt}
+blockquote p{margin:.35em 0}
+blockquote ul,blockquote ol{margin:.35em 0 .35em 0;padding-left:1.25em}
+blockquote strong:first-child{display:inline-block;color:var(--teal-d);text-transform:uppercase;
+  font-size:8.2pt;letter-spacing:.09em;margin-bottom:2px}
+blockquote em{color:#2c4159}
+
+/* Tableaux */
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:9pt;line-height:1.42}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600;
+  font-size:8.5pt;letter-spacing:.02em}
+td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+td code{font-size:8.1pt}
+
+/* Listes */
+li{margin:.22em 0}
+ol,ul{padding-left:1.35em}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:0}
+
+/* Divers */
+.small{font-size:9pt;color:var(--muted)}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--teal-d);background:#e3f3f4;border-radius:4px;padding:1px 6px}
+.tp{border:1px solid #cfe0e4;background:#f7fbfb;border-radius:8px;padding:2px 16px 8px;margin:16px 0}
+.print-hint{font-size:8.6pt;color:var(--muted);border-top:1px solid var(--line);
+  margin-top:26px;padding-top:10px}
+.footer-note{font-size:8.4pt;color:var(--muted)}
+
+/* Impression */
+@page{size:A4;margin:14mm 13mm 15mm 13mm}
+@media print{
+  body{background:#fff;font-size:9.9pt}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .no-print{display:none!important}
+  .cover{min-height:262mm;border-radius:0;padding:46px 40px 34px;break-after:page;page-break-after:always}
+  .cover-title{font-size:38pt}
+  h1{break-before:page;page-break-before:always;font-size:21pt;padding:15px 18px;margin-bottom:14px}
+  h2,h3,h4{break-after:avoid;page-break-after:avoid}
+  h2{font-size:13.5pt;margin-top:20px}
+  h3{font-size:11pt}
+  table,figure,blockquote{break-inside:avoid;page-break-inside:avoid}
+  pre{break-inside:auto;page-break-inside:auto;font-size:8pt}
+  pre code{font-size:8pt}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  table{font-size:8.5pt}
+  .toc-sub{columns:2}
+  a{color:inherit;text-decoration:none}
+  .tp{break-inside:auto}
+}
+@media screen and (max-width:760px){
+  .page{padding:22px 18px 40px}
+  .cover{padding:34px 24px;min-height:auto}
+  .cover-title{font-size:29pt}
+  .cover-bottom{grid-template-columns:1fr}
+  .toc-sub{columns:1}
+  h1{font-size:19pt;padding:15px 16px}
+}
+
+/* En-tête collant, tiroir de sommaire, confort mobile */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[id]{scroll-margin-top:72px}
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:8px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);font-size:9.4pt}
+.topbar-brand{font-weight:800;color:var(--navy);letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.topbar-brand small{font-weight:500;color:var(--muted);margin-left:6px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar button,.topbar a.btn{font:inherit;font-size:9pt;border:1px solid var(--line);
+  background:#fff;color:var(--navy);border-radius:7px;padding:6px 10px;cursor:pointer;
+  text-decoration:none;white-space:nowrap}
+.topbar button:hover,.topbar a.btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.menu-btn{display:none}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;
+  background:linear-gradient(90deg,var(--teal),#26c6d0);transform:scaleX(0);transform-origin:0 50%}
+.toc-box{border:1px solid var(--line);border-radius:10px;padding:8px 16px 12px;background:#fbfdff}
+.toc-box>summary{cursor:pointer;font-weight:700;color:var(--navy);padding:8px 0;
+  font-size:11pt;list-style-position:inside}
+.toc-box[open]>summary{border-bottom:1px solid #e7edf4;margin-bottom:8px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border-radius:4px}
+.table-wrap>table{margin:0}
+.back-top{position:fixed;right:14px;bottom:16px;z-index:55;display:grid;place-items:center;
+  width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;
+  font-size:17px;text-decoration:none;box-shadow:0 6px 18px rgba(10,25,50,.28);
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(7,22,43,.45);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.toc-drawer{position:fixed;top:0;left:0;bottom:0;width:min(88vw,380px);z-index:90;
+  background:#fff;box-shadow:0 0 40px rgba(7,22,43,.3);transform:translateX(-102%);
+  transition:transform .22s ease;display:flex;flex-direction:column}
+.toc-drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--navy);color:#fff}
+.drawer-head strong{font-size:11pt}
+.drawer-head button{font:inherit;font-size:16px;line-height:1;background:rgba(255,255,255,.12);
+  color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 10px;cursor:pointer}
+.drawer-body{overflow-y:auto;padding:8px 16px 28px;overscroll-behavior:contain}
+.drawer-body .toc-list>li{padding:6px 0}
+.drawer-body .toc-list>li>a{font-size:10pt;display:block;padding:4px 0}
+.drawer-body .toc-sub{display:block;columns:1;margin-top:2px}
+.drawer-body .toc-sub li{font-size:9pt;padding:3px 0}
+.drawer-body a{color:var(--navy)}
+.drawer-body .toc-sub a{color:#36506c}
+body.drawer-open{overflow:hidden}
+
+@media screen and (max-width:900px){
+  body{font-size:16px;line-height:1.62}
+  .page{padding:18px 16px 56px;box-shadow:none}
+  .topbar{padding:8px 12px}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+  .toc-page{padding-bottom:4px}
+  .toc-sub{display:none}
+  h1{font-size:24px;line-height:1.2;padding:16px 16px;margin-bottom:16px;border-radius:8px}
+  h2{font-size:20px;line-height:1.25;margin:30px 0 10px}
+  h3{font-size:17px;line-height:1.3;margin:22px 0 8px}
+  h4{font-size:16px}
+  p{margin:.75em 0}
+  ul,ol{padding-left:1.25em}
+  li{margin:.35em 0}
+  blockquote{padding:12px 14px;margin:16px 0;font-size:15.5px}
+  blockquote strong:first-child{font-size:11px}
+  code{font-size:.88em;padding:2px 4px}
+  pre{padding:12px;border-radius:6px}
+  pre code{font-size:12.5px;line-height:1.5}
+  .table-wrap{margin:14px -4px 18px;padding-bottom:4px}
+  .table-wrap>table{min-width:560px;font-size:13px;line-height:1.45}
+  thead th{padding:8px 9px;font-size:12px}
+  td{padding:8px 9px}
+  td code{font-size:12px}
+  .cover{min-height:auto;padding:36px 22px 28px;border-radius:10px}
+  .cover-title{font-size:34px}
+  .cover-sub{font-size:15px}
+  .cover-chips{gap:6px;margin:22px 0}
+  .chip{font-size:12px;padding:5px 10px}
+  .cover-bottom{grid-template-columns:1fr;gap:12px;font-size:13px}
+  .toc-title{font-size:26px}
+  .toc-box{padding:6px 14px 8px}
+  .toc-box>summary{font-size:17px;padding:12px 0}
+  .back-top{width:46px;height:46px;right:12px;bottom:14px;font-size:19px}
+  a.btn{display:none}
+}
+@media screen and (max-width:900px) and (min-width:561px){
+  .table-wrap>table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .topbar,.toc-drawer,.drawer-overlay,.back-top,.progress{display:none!important}
+  pre code{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .table-wrap{overflow:visible}
+  .toc-box{border:none;padding:0;background:none}
+  .toc-box>summary{display:none}
+  .toc-sub{display:block}
+  [id]{scroll-margin-top:0}
+}
+
+/* Version éclatée par chapitre */
+.topbar-brand{text-decoration:none}
+.home-hero{min-height:auto;padding:44px 44px 34px}
+.home-hero .cover-title{font-size:34pt}
+.home-hero .cover-sub{font-size:12.5pt}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+.chapter-card{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;color:var(--ink);transition:border-color .15s,box-shadow .15s,transform .15s}
+.chapter-card:hover{border-color:var(--teal);box-shadow:0 6px 18px rgba(10,25,50,.08);text-decoration:none;transform:translateY(-1px)}
+.card-kicker{font-size:8.2pt;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-d);font-weight:700}
+.chapter-card strong{font-size:11.5pt;line-height:1.3;color:var(--navy)}
+.card-meta{font-size:8.8pt;color:var(--muted)}
+.breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.breadcrumb a{color:var(--teal-d)}
+.chapter-toc{margin:0 0 20px}
+.chapter-toc-list{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.chapter-toc-list li{font-size:9.2pt;padding:2px 0;break-inside:avoid}
+.chapter-toc-list a{color:#36506c}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;border-top:1px solid var(--line);padding-top:16px}
+.pager a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fbfdff;max-width:48%;font-weight:700;color:var(--navy);font-size:10pt}
+.pager a:hover{border-color:var(--teal);text-decoration:none;background:var(--teal-l)}
+.pager small{font-weight:500;color:var(--muted);font-size:8pt;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right;margin-left:auto}
+@media screen and (max-width:760px){
+  .chapter-grid{grid-template-columns:1fr}
+  .chapter-toc-list{columns:1}
+  .pager{flex-direction:column}
+  .pager a{max-width:none}
+  .pager .next{text-align:left}
+}
+@media screen and (max-width:900px){
+  .home-hero{padding:32px 22px 26px}
+  .home-hero .cover-title{font-size:30pt}
+  .home-hero .cover-sub{font-size:15px}
+  .chapter-card strong{font-size:16px}
+  .card-kicker{font-size:11px}
+  .card-meta{font-size:12.5px}
+  .breadcrumb{font-size:13px}
+  .chapter-toc-list li{font-size:14.5px}
+  .pager a{font-size:15px}
+  .pager small{font-size:11px}
+}
+@media print{
+  .home-hero,.chapter-grid,.pager,.breadcrumb,.chapter-toc{display:none!important}
+  body.multi h1{break-before:auto;page-break-before:auto}
+}
+.course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 26px}
+.course-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:20px 20px 18px;background:#fbfdff}
+.course-card h3{margin:0;font-size:15pt;color:var(--navy);line-height:1.25}
+.course-card p{margin:0;color:#33445c;font-size:9.8pt}
+.course-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.course-tag{font-size:8.2pt;background:var(--teal-l);color:var(--teal-d);border:1px solid #cfe0e4;border-radius:999px;padding:3px 9px;font-weight:600}
+.course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.course-actions a{font-size:9.4pt;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--navy);font-weight:700}
+.course-actions a:hover{border-color:var(--teal);background:var(--teal-l);text-decoration:none}
+.course-actions a.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.course-actions a.primary:hover{background:var(--navy-2)}
+.course-note{font-size:9pt;color:var(--muted);margin-top:4px}
+@media screen and (max-width:760px){.course-grid{grid-template-columns:1fr}}
+@media screen and (max-width:900px){.course-card h3{font-size:20px}.course-card p{font-size:15.5px}.course-tag{font-size:12px}.course-actions a{font-size:14px;padding:9px 13px}.course-note{font-size:14px}}
+
+/* Formation pédagogique */
+.pedago-breadcrumb{font-size:9pt;color:var(--muted);margin:0 0 14px}
+.pedago-breadcrumb a{color:var(--teal-d)}
+.content img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;margin:12px 0}
+.content details.answer{margin:8px 0 16px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:8px 12px 8px 12px;background:var(--amber-l)}
+.content details.answer>summary{cursor:pointer;font-weight:700;color:var(--amber)}
+.content details.answer[open]>summary{margin-bottom:6px}
+.content details.answer p{margin:.35em 0}
+.content details.answer p:last-child{margin-bottom:.15em}
+.content pre.mermaid{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:8px;padding:14px;margin:16px 0;overflow-x:auto;text-align:center;white-space:pre-wrap}
+.content pre.mermaid svg{max-width:100%;height:auto}
+.pedago-index .content>h1{font-size:22pt}
+@media screen and (max-width:900px){
+  .pedago-breadcrumb{font-size:13px}
+  .content img{padding:4px;border-radius:6px}
+  .content pre.mermaid{padding:10px}
+}
+@media print{
+  .pedago-breadcrumb{display:none!important}
+  .content pre.mermaid{break-inside:avoid;page-break-inside:avoid}
+  .content details.answer{break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top" class="multi">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<nav class="topbar no-print" aria-label="Navigation du support">
+  <a class="topbar-brand" href="index.html">Sécurité runtime &amp; observabilité eBPF <small>formation pédagogique</small></a>
+  <div class="topbar-actions">
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="tocDrawer" aria-expanded="false">☰ Sommaire</button>
+    <a class="btn" href="../../index.html">Tous les cours</a>
+    <a class="btn" href="../index.html">Par chapitre</a>
+    <a class="btn" href="../condense.html">Version condensée</a>
+    <a class="btn" href="../cours-complet.html">Cours complet</a>
+    <a class="btn" href="#" onclick="window.print();return false;">Imprimer</a>
+  </div>
+</nav>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="toc-drawer no-print" id="tocDrawer" aria-label="Sommaire de la formation pédagogique" aria-hidden="true">
+  <div class="drawer-head">
+    <strong>Formation pédagogique</strong>
+    <button type="button" id="closeDrawer" aria-label="Fermer le sommaire">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerToc"><ol class="toc-list">
+<li><a href="index.html">Présentation</a>
+<ul class="toc-sub">
+<li><a href="index.html#-le-fil-rouge-du-cours">🧵 Le fil rouge du cours</a></li>
+<li><a href="index.html#-contenu-du-dossier">📂 Contenu du dossier</a></li>
+<li><a href="index.html#-comment-voir-les-illustrations-">🖼️ Comment voir les illustrations ?</a></li>
+<li><a href="index.html#-par-où-commencer-">🗺️ Par où commencer ?</a></li>
+<li><a href="index.html#-avertissement-lab-et-sécurité">⚠️ Avertissement lab et sécurité</a></li>
+</ul>
+</li>
+<li><a href="01-preliminaires.html">Chapitre 0 — Les bases indispensables de l&#x27;observabilité et de la sécurité eBPF</a>
+<ul class="toc-sub">
+<li><a href="01-preliminaires.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="01-preliminaires.html#-lanalogie-du-prof--lusine-et-ses-capteurs">🏭 L&#x27;analogie du prof : l&#x27;usine et ses capteurs</a></li>
+<li><a href="01-preliminaires.html#01-espace-utilisateur-noyau-et-appels-système">0.1 Espace utilisateur, noyau et appels système</a></li>
+<li><a href="01-preliminaires.html#02-programme-ebpf-hook-verifier-et-jit">0.2 Programme eBPF, hook, verifier et JIT</a></li>
+<li><a href="01-preliminaires.html#03-maps-et-ring-buffer--comment-le-noyau-te-parle">0.3 Maps et ring buffer : comment le noyau te parle</a></li>
+<li><a href="01-preliminaires.html#04-btf-et-co-re--le-même-capteur-plusieurs-bâtiments">0.4 BTF et CO-RE : le même capteur, plusieurs bâtiments</a></li>
+<li><a href="01-preliminaires.html#05-privilèges-et-capacités--qui-a-le-droit-de-toucher-au-noyau">0.5 Privilèges et capacités : qui a le droit de toucher au noyau</a></li>
+<li><a href="01-preliminaires.html#06-ebpf-face-à-auditd-strace-et-perf">0.6 eBPF face à auditd, strace et perf</a></li>
+<li><a href="01-preliminaires.html#07-ce-quebpf-voit-et-ce-quil-ne-voit-pas">0.7 Ce qu&#x27;eBPF voit… et ce qu&#x27;il ne voit pas</a></li>
+<li><a href="01-preliminaires.html#08-limites-à-connaître-et-sécurité-du-lab">0.8 Limites à connaître et sécurité du lab</a></li>
+<li><a href="01-preliminaires.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="01-preliminaires.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="02-module-1-fondations-ebpf.html">Module 1 — Fondations eBPF pour la sécurité et l&#x27;observabilité</a>
+<ul class="toc-sub">
+<li><a href="02-module-1-fondations-ebpf.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-lanalogie-du-prof--les-capteurs-dans-les-murs-de-lusine">🏭 L&#x27;analogie du prof : les capteurs dans les murs de l&#x27;usine</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#11-pourquoi-ebpf-pour-la-sécurité-et-lobservabilité">1.1 Pourquoi eBPF pour la sécurité et l&#x27;observabilité</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#12-architecture-noyau--espace-utilisateur">1.2 Architecture noyau / espace utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#13-hooks--où-brancher-avec-quel-compromis">1.3 Hooks : où brancher, avec quel compromis</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#14-maps-et-communication-noyau--utilisateur">1.4 Maps et communication noyau → utilisateur</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#15-btf-et-co-re--portabilité-des-programmes">1.5 BTF et CO-RE : portabilité des programmes</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#16-verifier-privilèges-et-limites">1.6 Verifier, privilèges et limites</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#17-tp-1--btf-bpftool-bpftrace-mesure-de-coût-et-nettoyage">1.7 TP 1 — BTF, bpftool, bpftrace, mesure de coût et nettoyage</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="02-module-1-fondations-ebpf.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="03-module-2-observabilite-runtime.html">Module 2 — Observabilité runtime sans agent lourd</a>
+<ul class="toc-sub">
+<li><a href="03-module-2-observabilite-runtime.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-lanalogie-du-prof--les-portes-et-les-caméras">🏠 L&#x27;analogie du prof : les portes et les caméras</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#21-les-trois-piliers-vus-depuis-le-noyau">2.1 Les trois piliers vus depuis le noyau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#22-ce-quebpf-apporte-face-à-un-agent-lourd">2.2 Ce qu&#x27;eBPF apporte face à un agent lourd</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#23-boîte-à-outils--bpftrace-bcc-et-bpftool">2.3 Boîte à outils : bpftrace, BCC et bpftool</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#24-hubble-et-cilium--la-visibilité-réseau-par-le-datapath">2.4 Hubble et Cilium : la visibilité réseau par le datapath</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#25-choisir-ses-hooks-et-tenir-un-budget-de-performance">2.5 Choisir ses hooks et tenir un budget de performance</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#26-corrélation--du-pid-au-pod-et-au-service">2.6 Corrélation : du PID au pod et au service</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#27-tp-2--observabilité-latence-appels-système-et-flux-réseau">2.7 TP 2 — Observabilité latence, appels système et flux réseau</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="03-module-2-observabilite-runtime.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="04-module-3-falco.html">Module 3 — Détection comportementale avec Falco</a>
+<ul class="toc-sub">
+<li><a href="04-module-3-falco.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="04-module-3-falco.html#-lanalogie-du-prof--le-poste-de-garde-et-le-classeur">🏠 L&#x27;analogie du prof : le poste de garde et le classeur</a></li>
+<li><a href="04-module-3-falco.html#31-pourquoi-falco">3.1 Pourquoi Falco</a></li>
+<li><a href="04-module-3-falco.html#32-architecture-de-falco">3.2 Architecture de Falco</a></li>
+<li><a href="04-module-3-falco.html#33-règles-macros-listes-et-priorités">3.3 Règles, macros, listes et priorités</a></li>
+<li><a href="04-module-3-falco.html#34-exceptions-faux-positifs-tuning-et-alertes">3.4 Exceptions, faux positifs, tuning et alertes</a></li>
+<li><a href="04-module-3-falco.html#35-tp-3--falco-sur-kind-shell-dans-un-conteneur-règle-et-exception">3.5 TP 3 — Falco sur kind, shell dans un conteneur, règle et exception</a></li>
+<li><a href="04-module-3-falco.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="04-module-3-falco.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="05-module-4-tetragon.html">Module 4 — Tetragon : traçage, politiques et enforcement</a>
+<ul class="toc-sub">
+<li><a href="05-module-4-tetragon.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="05-module-4-tetragon.html#-lanalogie-du-prof--le-poste-de-contrôle-aux-serrures-intérieures">🏠 L&#x27;analogie du prof : le poste de contrôle aux serrures intérieures</a></li>
+<li><a href="05-module-4-tetragon.html#41-architecture--de-la-crd-au-ring-buffer">4.1 Architecture : de la CRD au ring buffer</a></li>
+<li><a href="05-module-4-tetragon.html#42-écrire-une-tracingpolicy">4.2 Écrire une TracingPolicy</a></li>
+<li><a href="05-module-4-tetragon.html#43-actions--observer-tuer-signaler-remplacer">4.3 Actions : observer, tuer, signaler, remplacer</a></li>
+<li><a href="05-module-4-tetragon.html#44-kubernetes-awareness-limites-et-coût">4.4 Kubernetes awareness, limites et coût</a></li>
+<li><a href="05-module-4-tetragon.html#45-tp-4--exec-fichier-réseau-et-enforcement-sur-un-processus-de-test">4.5 TP 4 — exec, fichier, réseau et enforcement sur un processus de test</a></li>
+<li><a href="05-module-4-tetragon.html#46-pièges-de-production">4.6 Pièges de production</a></li>
+<li><a href="05-module-4-tetragon.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="05-module-4-tetragon.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="06-module-5-cilium-securite.html">Module 5 — Cilium : réseau, politiques et visibilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="06-module-5-cilium-securite.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="06-module-5-cilium-securite.html#-lanalogie-du-prof--le-bâtiment-à-badges">🏠 L&#x27;analogie du prof : le bâtiment à badges</a></li>
+<li><a href="06-module-5-cilium-securite.html#51-du-cni-classique-au-datapath-ebpf">5.1 Du CNI classique au datapath eBPF</a></li>
+<li><a href="06-module-5-cilium-securite.html#52-identités-et-politiques-l3l4">5.2 Identités et politiques L3/L4</a></li>
+<li><a href="06-module-5-cilium-securite.html#53-l7-dns-et-sorties-maîtrisées">5.3 L7, DNS et sorties maîtrisées</a></li>
+<li><a href="06-module-5-cilium-securite.html#54-chiffrement-et-cluster-mesh">5.4 Chiffrement et Cluster Mesh</a></li>
+<li><a href="06-module-5-cilium-securite.html#55-hubble--voir-prouver-exporter">5.5 Hubble : voir, prouver, exporter</a></li>
+<li><a href="06-module-5-cilium-securite.html#56-limites-et-pièges">5.6 Limites et pièges</a></li>
+<li><a href="06-module-5-cilium-securite.html#57-tp-5--cilium-sur-kind--l3l4-l7dns-refus-prouvé-chiffrement">5.7 TP 5 — Cilium sur kind : L3/L4, L7/DNS, refus prouvé, chiffrement</a></li>
+<li><a href="06-module-5-cilium-securite.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="06-module-5-cilium-securite.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="07-module-6-detection-reponse.html">Module 6 — Détection, investigation et réponse à incident</a>
+<ul class="toc-sub">
+<li><a href="07-module-6-detection-reponse.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="07-module-6-detection-reponse.html#-lanalogie-du-prof--lenquête-sur-une-scène-de-crime-jetable">🏠 L&#x27;analogie du prof : l&#x27;enquête sur une scène de crime jetable</a></li>
+<li><a href="07-module-6-detection-reponse.html#61-mitre-attck-pour-conteneurs--la-carte-des-tactiques">6.1 MITRE ATT&amp;CK pour conteneurs : la carte des tactiques</a></li>
+<li><a href="07-module-6-detection-reponse.html#62-scénarios-et-compositions-de-détection-multi-signaux">6.2 Scénarios et compositions de détection multi-signaux</a></li>
+<li><a href="07-module-6-detection-reponse.html#63-corrélation-multi-sources--une-horloge-des-clés-zéro-double-comptage">6.3 Corrélation multi-sources : une horloge, des clés, zéro double comptage</a></li>
+<li><a href="07-module-6-detection-reponse.html#64-preuves-chaîne-de-conservation-faux-positifs-et-pièges">6.4 Preuves, chaîne de conservation, faux positifs et pièges</a></li>
+<li><a href="07-module-6-detection-reponse.html#65-confinement-gradué-kill-switch-chronologie-et-runbooks">6.5 Confinement gradué, kill switch, chronologie et runbooks</a></li>
+<li><a href="07-module-6-detection-reponse.html#66-tp-6--chaîne-dattaque-simulée-détection-croisée-confinement-et-rapport">6.6 TP 6 — Chaîne d&#x27;attaque simulée, détection croisée, confinement et rapport</a></li>
+<li><a href="07-module-6-detection-reponse.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="07-module-6-detection-reponse.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="#top">Module 7 — Performance, faible latence et exploitation en production</a>
+<ul class="toc-sub">
+<li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="09-module-8-projet-plateforme.html">Module 8 — Projet : plateforme de détection et réponse</a>
+<ul class="toc-sub">
+<li><a href="09-module-8-projet-plateforme.html#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-lanalogie-du-prof--laéroport-à-plusieurs-terminaux">🏭 L&#x27;analogie du prof : l&#x27;aéroport à plusieurs terminaux</a></li>
+<li><a href="09-module-8-projet-plateforme.html#81-architecture-multi-tenant-et-frontières-de-confiance">8.1 Architecture multi-tenant et frontières de confiance</a></li>
+<li><a href="09-module-8-projet-plateforme.html#82-politiques-as-code-et-gitops">8.2 Politiques as code et GitOps</a></li>
+<li><a href="09-module-8-projet-plateforme.html#83-pipeline-de-collecte-normalisation-et-corrélation">8.3 Pipeline de collecte, normalisation et corrélation</a></li>
+<li><a href="09-module-8-projet-plateforme.html#84-rétention-coûts-et-conformité">8.4 Rétention, coûts et conformité</a></li>
+<li><a href="09-module-8-projet-plateforme.html#85-slo-métriques-et-santé-des-capteurs">8.5 SLO, métriques et santé des capteurs</a></li>
+<li><a href="09-module-8-projet-plateforme.html#86-ha-dr-et-montées-de-version">8.6 HA, DR et montées de version</a></li>
+<li><a href="09-module-8-projet-plateforme.html#87-menaces-angles-morts-et-preuves-daudit">8.7 Menaces, angles morts et preuves d&#x27;audit</a></li>
+<li><a href="09-module-8-projet-plateforme.html#88-plan-de-déploiement-rollout-et-rollback">8.8 Plan de déploiement, rollout et rollback</a></li>
+<li><a href="09-module-8-projet-plateforme.html#89-le-projet-final--énoncé-livrables-scénarios-et-barème">8.9 Le projet final : énoncé, livrables, scénarios et barème</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="09-module-8-projet-plateforme.html#-synthèse">✅ Synthèse</a></li>
+</ul>
+</li>
+<li><a href="10-examen-final.html">Examen final — Sécurité runtime &amp; observabilité eBPF</a>
+<ul class="toc-sub">
+<li><a href="10-examen-final.html#-mode-demploi">🎓 Mode d&#x27;emploi</a></li>
+<li><a href="10-examen-final.html#partie-1--questions-courtes-20-points">Partie 1 — Questions courtes (20 points)</a></li>
+<li><a href="10-examen-final.html#partie-2--exercices-pratiques-sur-clusterlab-60-points">Partie 2 — Exercices pratiques sur cluster/lab (60 points)</a></li>
+<li><a href="10-examen-final.html#partie-3--cas-dincident-20-points">Partie 3 — Cas d&#x27;incident (20 points)</a></li>
+<li><a href="10-examen-final.html#grille-dauto-évaluation">Grille d&#x27;auto-évaluation</a></li>
+<li><a href="10-examen-final.html#-synthèse--ce-que-lexamen-évalue">✅ Synthèse — ce que l&#x27;examen évalue</a></li>
+</ul>
+</li>
+<li><a href="11-annexes.html">Annexes — Glossaire, checklists, aide-mémoire et corrigés</a>
+<ul class="toc-sub">
+<li><a href="11-annexes.html#-comment-utiliser-ces-annexes">📖 Comment utiliser ces annexes</a></li>
+<li><a href="11-annexes.html#annexe-a--glossaire">Annexe A — Glossaire</a></li>
+<li><a href="11-annexes.html#annexe-b--checklists-et-modèles">Annexe B — Checklists et modèles</a></li>
+<li><a href="11-annexes.html#annexe-c--sources-primaires">Annexe C — Sources primaires</a></li>
+<li><a href="11-annexes.html#annexe-d--aide-mémoire-des-commandes">Annexe D — Aide-mémoire des commandes</a></li>
+<li><a href="11-annexes.html#annexe-e--corrigés-des-tp-et-de-lexamen">Annexe E — Corrigés des TP et de l&#x27;examen</a></li>
+<li><a href="11-annexes.html#-formulaire-de-poche">🧾 Formulaire de poche</a></li>
+</ul>
+</li>
+</ol></div>
+</aside>
+<div class="page pedago-chapter">
+  <main class="content chapter-page">
+<p class="breadcrumb pedago-breadcrumb no-print"><a href="../index.html">Cours</a> › <a href="index.html">Formation pédagogique</a> › <span>Module 7 — Performance, faible latence et exploitation en production</span></p>
+<h1 id="module-7--performance-faible-latence-et-exploitation-en-production">Module 7 — Performance, faible latence et exploitation en production</h1>
+<details class="toc-box chapter-toc" open><summary>Dans ce chapitre</summary><ul class="chapter-toc-list"><li><a href="#-leçon-du-jour">📖 Leçon du jour</a></li>
+<li><a href="#-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L&#x27;analogie du prof : des capteurs sur un avion en vol</a></li>
+<li><a href="#71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d&#x27;une instrumentation eBPF</a></li>
+<li><a href="#72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</a></li>
+<li><a href="#73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d&#x27;événements et dimensionnement</a></li>
+<li><a href="#74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</a></li>
+<li><a href="#75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</a></li>
+<li><a href="#76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</a></li>
+<li><a href="#77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</a></li>
+<li><a href="#-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</a></li>
+<li><a href="#-synthèse">✅ Synthèse</a></li></ul></details>
+<blockquote>
+<p><a href="07-module-6-detection-reponse.html">← Module 6</a> · <a href="index.html">Index</a> · <a href="09-module-8-projet-plateforme.html">Module 8 →</a></p>
+</blockquote>
+<h2 id="-leçon-du-jour">📖 Leçon du jour</h2>
+<p>eBPF n'est pas gratuit. Tu vas apprendre <strong>où part le coût</strong> (hook chaud, copies, maps, ring buffer, vérificateur, JIT), comment le <strong>mesurer</strong> avec p50/p99/p99.9 et jitter, dimensionner buffer et CPU, filtrer au plus tôt, puis déployer en canari avec un budget signé jusqu'au SIEM. La règle : mesurer chaque couche, chiffrer le compromis, garder un rollback testé.</p>
+<p><strong>Durée</strong> : 4 h · <strong>Atelier associé</strong> : atelier 7 (exercice chiffré original, sans cluster dédié) · <strong>Prérequis</strong> : modules 1 à 4 (hooks, maps, ring buffer, coût, Falco/Tetragon/Cilium), savoir lire <code>top</code>/<code>pidstat</code>, <code>perf</code>, les percentiles et Kubernetes. Prévois une VM de test pour toute validation réelle.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Terme</th>
+<th>Définition</th>
+<th>Piège ou confusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Surcoût eBPF</strong></td>
+<td>CPU et latence ajoutés par hook, programme, filtrage, transport</td>
+<td>dépend de la fréquence et du chemin ; une moyenne faible cache une queue p99</td>
+</tr>
+<tr>
+<td><strong>Chemin critique</strong></td>
+<td>de l'événement de marché à l'émission d'un ordre</td>
+<td>1 % de CPU peut causer plusieurs ms de jitter sur le bon cœur</td>
+</tr>
+<tr>
+<td><strong>Ring buffer / pertes</strong></td>
+<td>file noyau→utilisateur de taille fixe ; saturation = abandons</td>
+<td>pertes souvent silencieuses : compteurs et alerte obligatoires</td>
+</tr>
+<tr>
+<td><strong>p50 / p99 / p99.9</strong></td>
+<td>percentiles ; p99 : 1 % des requêtes dépasse la valeur</td>
+<td>la moyenne masque la queue qui touche les ordres (slippage)</td>
+</tr>
+<tr>
+<td><strong>Jitter</strong></td>
+<td>variation de latence autour d'une médiane</td>
+<td>200 µs est énorme pour un moteur, insignifiant pour un batch</td>
+</tr>
+<tr>
+<td><strong>CPU pinning / cpuset</strong></td>
+<td>restreindre un processus ou pod à des cœurs donnés</td>
+<td>pinner le collecteur sur les cœurs du trading crée la contention</td>
+</tr>
+<tr>
+<td><strong>IRQ affinity / housekeeping</strong></td>
+<td>cœurs réservés aux interruptions et tâches système</td>
+<td>une IRQ réseau sur le cœur de la stratégie crée des pics invisibles</td>
+</tr>
+<tr>
+<td><strong>Canari</strong></td>
+<td>sous-ensemble (nœud, namespace) recevant d'abord une version</td>
+<td>sans critères de sortie ni rollback, c'est un déploiement lent</td>
+</tr>
+<tr>
+<td><strong>SLO / budget d'erreur</strong></td>
+<td>objectif mesurable (latence, perte) et marge acceptable</td>
+<td>sans fenêtre, mesure ni propriétaire, ce n'est pas un SLO</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="-lanalogie-du-prof--des-capteurs-sur-un-avion-en-vol">🏭 L'analogie du prof : des capteurs sur un avion en vol</h2>
+<p>Instrumenter un moteur de trading avec eBPF revient à <strong>poser des capteurs sur un avion en vol</strong> : légers, bien placés, sans saturer la boîte noire ni gêner la combustion. Un capteur bavard transforme l'observation en panne : il consomme du CPU, remplit la boîte noire et retarde le pilote. On mesure la surchauffe avant d'ajouter le capteur suivant, et on accepte de ne pas tout enregistrer.</p>
+<p><strong>Enjeu hedge fund.</strong> La latence se paie en slippage, la variance en risque opérationnel. Une politique qui ajoute 100 µs p99 sur les ordres peut coûter plus que l'incident évité ; une sonde qui perd 20 % des événements donne une fausse assurance. Il faut <strong>chiffrer le compromis</strong> : surcoût mesuré, pertes mesurées, portée limitée, preuve et rollback.</p>
+<h2 id="71-où-part-le-coût-dune-instrumentation-ebpf">7.1 Où part le coût d'une instrumentation eBPF</h2>
+<p>Le coût se cumule du hook noyau jusqu'au stockage :</p>
+<pre><code class="language-text">événement noyau
+   -&gt; hook (tracepoint/kprobe/LSM/cgroup/tc)   coût d'entrée + fréquence
+   -&gt; programme eBPF (filtre, map lookups)     complexité, instructions, verifier
+   -&gt; map/agrégation (per-CPU, LRU, hash)      mémoire, contention
+   -&gt; ring buffer / perf buffer                copies, réveil utilisateur, pertes
+   -&gt; agent (Falco/Tetragon/Cilium)            parsing, enrichissement, export
+   -&gt; SIEM / stockage                          réseau, ingestion, rétention
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Facteur de coût</th>
+<th>Ordre de grandeur indicatif</th>
+<th>À mesurer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hook</td>
+<td>fréquence de la fonction</td>
+<td><code>execve</code> rare vs <code>openat</code>/<code>read</code> très chaud</td>
+<td>appels/s sur la charge réelle</td>
+</tr>
+<tr>
+<td>Programme</td>
+<td>instructions, branches, maps</td>
+<td>microsecondes par événement, cumulées</td>
+<td>cycles/événement, CPU de l'agent</td>
+</tr>
+<tr>
+<td>Filtre</td>
+<td>où il s'applique</td>
+<td>filtrer dans le noyau réduit le transport, pas le hook</td>
+<td>volume avant/après filtre</td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td>taille, débit, nombre de consommateurs</td>
+<td>saturation en rafale</td>
+<td>drops, occupation, latence de vidage</td>
+</tr>
+<tr>
+<td>L7 / chiffrement</td>
+<td>proxy, inspection, crypto</td>
+<td>latence et mémoire additionnelles</td>
+<td>p50/p99, CPU/nœud, MTU</td>
+</tr>
+<tr>
+<td>Enrichissement</td>
+<td>lookup K8s, labels, DNS</td>
+<td>pic quand l'API ou le cache est lent</td>
+<td>latence d'export, backlog</td>
+</tr>
+</tbody>
+</table></div>
+<p>Deux coûts sont oubliés. Le <strong>vérificateur</strong> valide le programme au chargement : il pèse sur les démarrages et les rollouts, pas sur chaque événement, et impose des programmes bornés. Le <strong>JIT</strong> compile le bytecode en code natif : c'est lui qui rend le coût par appel faible, et <code>bpftool prog show</code> inventorie les programmes chargés et leur type. Tout ce qui est copié vers l'utilisateur (ring buffer ou perf buffer) se paie en copies et en réveils d'agent : filtre et agrège avant.</p>
+<pre class="mermaid">flowchart LR
+    E[&quot;Événement noyau&quot;] --&gt; H[&quot;Hook&lt;br/&gt;fréquence : execve rare, openat très chaud&quot;]
+    H --&gt; P[&quot;Programme eBPF&lt;br/&gt;instructions, branches, maps, JIT&quot;]
+    P --&gt; F{&quot;Filtre noyau&lt;br/&gt;l&#x27;événement passe ?&quot;}
+    F -- &quot;non&quot; --&gt; X[&quot;Écarté tôt&lt;br/&gt;hook payé, pas le transport&quot;]
+    F -- &quot;oui&quot; --&gt; R[&quot;Ring buffer&lt;br/&gt;copie, réveil de l&#x27;agent&quot;]
+    R --&gt; A[&quot;Agent&lt;br/&gt;parsing, enrichissement K8s/DNS&quot;]
+    A --&gt; S[&quot;SIEM et stockage&lt;br/&gt;volume x rétention&quot;]
+    V[&quot;Verifier&lt;br/&gt;coût unique au chargement&quot;] -.-&gt; P</pre>
+<p>📐 <strong><a href="diagrams/cout-performance.svg">Schéma : budget de coût de l'événement noyau jusqu'au SIEM</a></strong></p>
+<blockquote>
+<p>⚠️ <strong>Erreur de débutant</strong> : activer toutes les politiques Tetragon, toutes les règles Falco et la visibilité L7 Hubble « pour voir », puis conclure qu'eBPF est lent. Le coût vient rarement d'eBPF seul : il vient du cumul de hooks chauds, de règles redondantes, d'un buffer saturé et d'un export qui bloque. Mesure chaque couche séparément avant de blâmer le noyau.</p>
+</blockquote>
+<h2 id="72-mesurer-avant-de-supposer--charge-de-référence-et-budget">7.2 Mesurer avant de supposer : charge de référence et budget</h2>
+<p><strong>Mesurer, pas supposer.</strong> Compare une charge de référence <strong>avec et sans instrumentation</strong>, sur le même noyau, la même charge et les mêmes réglages CPU. Utilise un générateur de charge synthétique proche du profil de trading (rafales, faible latence, multicœur), puis <code>pidstat -w -u -t</code>, <code>perf stat</code>, <code>bpftrace</code> et tes métriques applicatives p50/p99/p99.9. Un écart de moyenne peut être faible alors que la queue p99 explose.</p>
+<pre><code class="language-bash">lscpu | grep -E 'CPU\(s\)|Thread|Core|NUMA|Model name'
+pidstat -w -u -t -p &quot;$(pgrep -f falco | head -1)&quot; 1 10
+bpftool prog show | head
+</code></pre>
+<p><strong>Lecture pas à pas.</strong> <code>lscpu</code> donne les CPU logiques, les cœurs physiques, l'hyperthreading et les nœuds NUMA, indispensables pour choisir les cœurs à réserver. <code>pidstat -w -u -t</code> montre CPU et changements de contexte par thread ; une hausse des commutations pendant la charge signale une contention avec les threads applicatifs. <code>bpftool prog show</code> inventorie les programmes chargés et leur type ; un excès de programmes sur un même hook ou un pic de <code>memlock</code> mérite enquête.</p>
+<blockquote>
+<p>⚠️ <strong>Piège de mesure</strong> : mesurer sur une machine de bureau ou avec une charge inactive ne prédit pas le comportement d'un serveur de marché saturé. Ce qui compte est le surcoût sur le <strong>chemin critique</strong> (queue p99 et jitter), pas seulement le CPU moyen du nœud.</p>
+</blockquote>
+<p><strong>Construis un budget</strong> avant d'ajouter une règle : surcoût p99 toléré (quelques dizaines de µs, ou 1 % convenu avec les traders), CPU de l'agent, pertes (zéro sur les sources critiques), volume SIEM. Une règle hors budget passe en revue ou est désactivée ; le budget est validé par la plateforme, la sécurité et le trading.</p>
+<h2 id="73-ring-buffer-pertes-dévénements-et-dimensionnement">7.3 Ring buffer, pertes d'événements et dimensionnement</h2>
+<p>Un ring buffer est une <strong>file circulaire partagée</strong> entre les programmes noyau et l'agent utilisateur. Si le producteur écrit plus vite que le consommateur ne lit, des événements sont abandonnés. Le classeur n'est pas une garantie : les événements perdus ne sont pas rejoués.</p>
+<p><strong>Dimensionnement de base</strong> : débit = événements/s × taille moyenne d'événement. Si une sonde produit 20 000 événements/s de 250 octets, cela fait 5 Mo/s ; un buffer de 64 Mo offre environ 12 secondes de marge à débit constant. Mais une rafale ×10 consomme la marge en ~1,2 s. Ajoute le nombre de consommateurs, la latence de parsing/enrichissement et le temps de réveil de l'agent. Préfère <strong>filtre noyau + agrégation</strong> à un buffer géant : la mémoire eBPF est limitée et coûteuse.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Vérification</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compteurs de drops &gt; 0</td>
+<td>agent trop lent, buffer trop petit, rafale</td>
+<td>métriques agent, logs de perte</td>
+<td>filtrer au hook, augmenter le buffer avec mesure, paralléliser/optimiser l'agent</td>
+</tr>
+<tr>
+<td>CPU agent élevé, drops nuls</td>
+<td>filtres trop larges, hooks trop chauds</td>
+<td><code>pidstat</code>, volume par règle</td>
+<td>réduire la portée, échantillonner, supprimer les doublons</td>
+</tr>
+<tr>
+<td>Latence applicative en dents de scie</td>
+<td>contention scheduler, IRQ, cache</td>
+<td>p99, <code>perf</code>, IRQ affinity</td>
+<td>isoler les cœurs, déplacer agent/IRQ, réduire la fréquence</td>
+</tr>
+<tr>
+<td>Enrichissement K8s lent</td>
+<td>API lente, cache inefficace</td>
+<td>latence d'export, logs client API</td>
+<td>cache local, files de secours, rate limiting</td>
+</tr>
+<tr>
+<td>Mémoire noyau en hausse</td>
+<td>maps non bornées, clés uniques</td>
+<td><code>bpftool map show</code>, métriques</td>
+<td>maps LRU, agrégation, clés bornées</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Preuve de perte.</strong> Ne te contente pas d'un dashboard « OK » : injecte une rafale contrôlée, compare le nombre d'événements émis par un compteur de référence et le nombre reçu côté agent pendant que l'agent est chargé, puis documente le taux de perte et la latence d'export. En production, alerte sur <strong>toute perte non nulle</strong> pour les sources critiques (lecture de jeton, exec, refus réseau) et accepte un échantillonnage <strong>explicite</strong> pour les sources de volume.</p>
+<h2 id="74-cpu-par-cœur-pinning-et-isolation">7.4 CPU par cœur, pinning et isolation</h2>
+<p>La latence d'un moteur de trading dépend de la <strong>stabilité du cœur</strong> qui exécute le thread critique : interruptions réseau, <code>ksoftirqd</code>, migrations, hyperthreads voisins et agents de sécurité créent du jitter. Or eBPF s'exécute dans le contexte du processus ou du noyau au moment du hook : sur un chemin chaud, il s'ajoute directement à ce thread. Les programmes de collecte et les agents tournent sur les cœurs choisis ; s'ils partagent un cœur avec la stratégie, la contention revient.</p>
+<ul>
+<li><strong>Séparer les rôles</strong> : réserve des cœurs « housekeeping » pour le système, les IRQ, les agents et la collecte ; isole les cœurs applicatifs avec <code>isolcpus</code>/<code>nohz_full</code>/<code>rcu_nocbs</code> ou des cpusets, selon ta plateforme.</li>
+<li><strong>Pinner les agents</strong> : place le collecteur et les DaemonSets de sécurité sur une plage dédiée ; évite <code>Guaranteed</code> sans contrôle du CPU ou throttling sur les nœuds de trading.</li>
+<li><strong>IRQ et hyperthreads</strong> : vérifie où arrivent les IRQ réseau et si le SMT active des voisins de cœur. Un cœur logique « libre » peut partager un cœur physique avec la stratégie.</li>
+<li><strong>NUMA</strong> : garde l'agent et ses buffers près de la mémoire du nœud ; une migration NUMA ajoute des accès distants et de la latence.</li>
+<li><strong>Priorité</strong> : n'utilise pas <code>SCHED_FIFO</code> pour un agent de collecte sur un cœur critique ; une boucle temps réel mal bornée peut affamer le moteur. Préfère l'isolation et des cœurs dédiés.</li>
+</ul>
+<pre><code class="language-bash">taskset -pc &quot;$(pgrep -f tetragon | head -1)&quot;
+cat /proc/$(pgrep -f tetragon | head -1)/status | grep -E 'Cpus_allowed_list|Mems_allowed_list'
+ps -eo pid,psr,pcpu,comm --sort=-pcpu | head
+</code></pre>
+<p><strong>Lecture pas à pas.</strong> <code>taskset -pc</code> montre l'affinité actuelle : vérifie qu'elle ne chevauche pas les cœurs de ta charge de marché. <code>Cpus_allowed_list</code> et <code>Mems_allowed_list</code> confirment le cpuset et le nœud NUMA. <code>ps -eo ... psr</code> indique sur quel cœur tournent les processus les plus gourmands ; un croisement avec les cœurs isolés est un signal d'alerte. <strong>Piège</strong> : déplacer un agent est inefficace si ses IRQ ou ses threads de collecte restent sur les cœurs critiques ; vérifie aussi le throttling cgroup et les quotas Kubernetes.</p>
+<h2 id="75-tuning-des-hooks-filtres-et-règles--supprimer-filtrer-agréger-mesurer">7.5 Tuning des hooks, filtres et règles : supprimer, filtrer, agréger, mesurer</h2>
+<p>Le meilleur événement est celui qui n'est jamais produit. Tune dans cet ordre : <strong>supprimer</strong> la règle inutile, <strong>filtrer</strong> dans le noyau, <strong>agréger</strong> avant transport, <strong>exporter</strong> seulement ce qui est nécessaire, puis <strong>mesurer</strong> le résidu.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mauvais réflexe</th>
+<th>Meilleure approche</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hook sur <code>sys_enter</code> universel</td>
+<td>tracepoint stable ou hook ciblé, filtre par cgroup/pod</td>
+<td><code>sys_enter</code> est très fréquent et générique</td>
+</tr>
+<tr>
+<td>Règle sur tous les namespaces</td>
+<td><code>podSelector</code>/namespace, labels, <code>matchBinaries</code></td>
+<td>réduit le bruit et la surface d'impact</td>
+</tr>
+<tr>
+<td>Tout en L7</td>
+<td>L7 sur les API à haut risque seulement</td>
+<td>le proxy coûte latence et mémoire</td>
+</tr>
+<tr>
+<td>Plusieurs agents sur le même hook</td>
+<td>arbitrer les sources, corréler sans dupliquer</td>
+<td>coût et volume cumulés</td>
+</tr>
+<tr>
+<td>Événements un par un vers le SIEM</td>
+<td>agrégats, échantillonnage, batch</td>
+<td>maîtrise du débit et du stockage</td>
+</tr>
+<tr>
+<td>Buffer énorme pour « ne rien perdre »</td>
+<td>buffer dimensionné + filtres + alerte de perte</td>
+<td>la mémoire ne remplace pas la capacité de traitement</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Échantillonnage vs exhaustivité.</strong> Ce choix se fait <strong>par source</strong>. Les sources critiques (lecture de jeton, exec, refus réseau) restent exhaustives, avec alerte à la première perte. Les sources de volume (flux L7, <code>openat</code> massif) peuvent être filtrées au noyau, agrégées ou échantillonnées, à condition de documenter l'angle mort et de garder le test négatif. Pour Falco, réduis la portée des règles par conteneur, namespace et binaires, et supprime les doublons ; pour Tetragon, cible hooks et sélecteurs (<code>matchBinaries</code>, <code>podSelector</code>, namespace) et préfère <code>Post</code> à <code>Sigkill</code> avant tout enforcement ; pour Cilium/Hubble, réserve L7 aux API à haut risque et dimensionne les buffers de flux. Surveille aussi la compatibilité noyau/CO-RE, le nombre de programmes par hook, <code>memlock</code>, les map lookups par événement et la fréquence de <code>bpf_trace_printk</code>, <strong>à proscrire en production</strong>. En cas de doute, mesure l'impact d'une seule règle sur une charge synthétique avant de l'ajouter au ruleset.</p>
+<h2 id="76-déploiement-progressif-slo-et-coût">7.6 Déploiement progressif, SLO et coût</h2>
+<p>Un rollout eBPF/sécurité se conduit comme un changement de production :</p>
+<pre class="mermaid">flowchart TD
+    L[&quot;1. Laboratoire&lt;br/&gt;tests positifs/negatifs, noyau et runtime cibles&quot;] --&gt; C[&quot;2. Canari&lt;br/&gt;1 noeud ou 1 namespace, Post ou log seul&quot;]
+    C --&gt; G{&quot;Criteres de sortie&lt;br/&gt;p99, CPU, pertes, faux positifs ?&quot;}
+    G -- &quot;non&quot; --&gt; RB[&quot;Rollback&lt;br/&gt;helm rollback ou desactivation&quot;]
+    RB --&gt; L
+    G -- &quot;oui&quot; --&gt; E[&quot;3. Elargissement&lt;br/&gt;plusieurs noeuds, revue des faux positifs&quot;]
+    E --&gt; G2{&quot;Budget et SLO&lt;br/&gt;toujours tenus ?&quot;}
+    G2 -- &quot;non&quot; --&gt; RB
+    G2 -- &quot;oui&quot; --&gt; EF[&quot;4. Enforcement&lt;br/&gt;palier par palier, politique reversible&quot;]
+    EF --&gt; O[&quot;5. Optimisation&lt;br/&gt;regles redondantes, filtres, revue mensuelle&quot;]
+    O --&gt; L</pre>
+<ol>
+<li><strong>Laboratoire</strong> : validation fonctionnelle, tests positifs/négatifs, noyau et runtime cibles.</li>
+<li><strong>Canari</strong> : un nœud ou un namespace pilote, en observation seule (<code>Post</code>, audit, Falco en log seul), avec métriques de coût et de pertes.</li>
+<li><strong>Élargissement</strong> : plusieurs nœuds/namespaces, comparaison avec la ligne de base, revue des faux positifs.</li>
+<li><strong>Enforcement</strong> : seulement après les critères de sortie ; activation par palier, politique réversible, plan de rollback testé.</li>
+<li><strong>Optimisation</strong> : suppression des règles redondantes, ajustement des filtres, revue mensuelle du budget CPU et du volume SIEM.</li>
+</ol>
+<p><strong>Critères de sortie</strong> : dérive p99 dans le seuil convenu avec les traders (par exemple 1 % ou quelques dizaines de µs), CPU agent sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, rollback testé. <strong>Métriques de santé</strong> : CPU/mémoire par agent et par nœud, événements/s, drops, buffer, latence d'export, retard de collecte, erreurs de chargement BPF, âge de la dernière politique, saturation SIEM.</p>
+<pre><code class="language-bash">helm history falco -n falco
+kubectl -n falco rollout status ds/falco --timeout=120s
+kubectl -n falco get pods -o wide
+# Métriques (adaptez le service et le port à votre installation)
+kubectl -n falco port-forward svc/falco-falcosidekick 2801:2801 &amp;
+curl -s localhost:2801/metrics | grep -Ei 'falco|event|drop' | head
+</code></pre>
+<p><strong>Lecture pas à pas.</strong> <code>helm history</code> date les révisions et permet <code>helm rollback</code> ; <code>rollout status</code> confirme un redémarrage sans boucle ; <code>get pods -o wide</code> vérifie la couverture par nœud. <code>curl /metrics</code> donne événements et drops selon la configuration ; les noms de métriques varient selon le chart. <strong>Piège</strong> : un rollout « vert » ne dit rien du coût ; croise-le avec <code>pidstat</code>, les percentiles applicatifs et les pertes.</p>
+<p><strong>Capacité et coût.</strong> Estime par nœud le CPU des agents (<strong>0,2 à 1 vCPU</strong> selon la charge), la mémoire des buffers, le débit SIEM (événements/s × taille), le stockage chaud/froid et la rétention. À <strong>1 Ko et 1 000 événements/s, compte ~86 Go/jour brut</strong>. Arbitre avec la valeur de détection : une règle à 50 alertes/jour pour 0 vrai positif coûte plus qu'elle ne protège. Côté conformité DORA/NIS2 : maîtrise des changements, journalisation, preuve de surveillance, incidents, tiers ; documente rétention (validée par la conformité), UTC/NTP, accès, intégrité et tests de restauration.</p>
+<blockquote>
+<p>🏦 <strong>En production / hedge fund</strong> : définis un budget de performance par charge, par exemple « sur les nœuds de trading, le surcoût p99 de l'instrumentation reste sous X µs et les pertes sont nulles sur les sources critiques ». Fais-le signer par la plateforme, la sécurité et le trading. Toute règle hors budget passe en revue ou est désactivée. Un tableau de bord unique montre coût, pertes, couverture et SLO ; il est revu en comité de risque.</p>
+</blockquote>
+<h2 id="77-atelier-7--tenir-un-budget-de-performance-exercice-chiffré">7.7 Atelier 7 — Tenir un budget de performance (exercice chiffré)</h2>
+<blockquote>
+<p>🧪 <strong>Atelier original</strong> : le cours source n'a pas de TP dédié à ce module ; cet exercice chiffré reprend ses ordres de grandeur et sa méthode. Aucun cluster n'est nécessaire ; pour rejouer des mesures réelles, utilise une VM de test, jamais un nœud de production.</p>
+</blockquote>
+<p><strong>Contexte.</strong> Un nœud de trading possède 8 CPU logiques (SMT actif). La stratégie tourne sur les cœurs 2 et 3 ; l'agent de sécurité sur le cœur logique 4, frère SMT du cœur 2. Sans instrumentation : 1 500 ordres/s, p50 80 µs, p99 250 µs. Deux versions sont mesurées :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mesure</th>
+<th>Version A (tout activé)</th>
+<th>Version B (filtrée, replacée)</th>
+<th>Budget signé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p99</td>
+<td>410 µs</td>
+<td>285 µs</td>
+<td>surcoût ≤ 50 µs</td>
+</tr>
+<tr>
+<td>CPU agent</td>
+<td>0,9 vCPU/nœud</td>
+<td>0,45 vCPU/nœud</td>
+<td>≤ 0,5 vCPU/nœud</td>
+</tr>
+<tr>
+<td>Drops</td>
+<td>0,8 % sur <code>exec</code></td>
+<td>0</td>
+<td>0 sur les sources critiques</td>
+</tr>
+<tr>
+<td>Débit brut des sondes</td>
+<td><code>openat</code> 50 000 ev/s, <code>exec</code> 100 ev/s, L7 2 000 ev/s</td>
+<td><code>openat</code> filtré à 100 ev/s, <code>exec</code> 100 ev/s, L7 2 000 ev/s</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Export SIEM après agrégation</td>
+<td>tout, 1 Ko/événement</td>
+<td>400 ev/s, 1 Ko/événement</td>
+<td>à chiffrer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Taille moyenne d'événement : 300 octets. Buffer : 64 Mo.</p>
+<p><strong>Questions.</strong></p>
+<ol>
+<li>Calcule le débit des sondes et la marge du buffer de 64 Mo avant/après filtrage, à débit constant puis en rafale ×10. Que conclus-tu ?</li>
+<li>Estime le volume SIEM par jour à 1 Ko/événement avant filtrage, puis pour les 400 ev/s exportés en version B. Quel levier activer pour la rétention ?</li>
+<li>La version A respecte-t-elle le budget ? Quelles actions avant tout élargissement ?</li>
+<li>Pourquoi l'agent sur le cœur logique 4 dégrade-t-il la stratégie des cœurs 2-3 ? Que vérifier d'autre que l'affinité ?</li>
+<li>Rédige les critères de passage du canari à l'enforcement pour la version B.</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol>
+<li>
+<p><strong>Version A</strong> : 50 000 + 100 + 2 000 = 52 100 ev/s × 300 o ≈ 15,6 Mo/s. 64 Mo / 15,6 Mo/s ≈ 4,1 s de marge ; en rafale ×10 (156 Mo/s), environ 0,4 s. <strong>Version B</strong> : 100 + 100 + 2 000 = 2 200 ev/s × 300 o = 0,66 Mo/s ; 64 Mo / 0,66 ≈ 97 s ; en rafale ×10, environ 9,7 s. Conclusion : à buffer constant, c'est le filtre noyau qui achète la marge ; en version A, une rafale sature en moins d'une seconde et provoque des pertes silencieuses.</p>
+</li>
+<li>
+<p><strong>Version A</strong> : 52 100 ev/s × 1 Ko × 86 400 s ≈ 4,5 To/jour. <strong>Version B</strong> : 400 ev/s × 1 Ko × 86 400 s ≈ 34 Go/jour (cohérent avec le cours : 1 000 ev/s ≈ 86 Go/jour). Leviers : filtrage noyau, agrégation, échantillonnage explicite des sources de volume, puis rétention chaude/froide validée par la conformité. Les sources critiques restent exhaustives.</p>
+</li>
+<li>
+<p>Non : surcoût p99 = 410 − 250 = +160 µs (budget 50 µs), CPU 0,9 vCPU (budget 0,5) et 0,8 % de pertes sur <code>exec</code>, source critique. Actions : filtrer et agréger au noyau, supprimer les règles redondantes, réduire la portée des politiques, déplacer l'agent et les IRQ sur des cœurs housekeeping, puis re-mesurer p99, drops et CPU. Aucun élargissement tant que les trois critères ne sont pas tenus.</p>
+</li>
+<li>
+<p>Le cœur logique 4 est le frère SMT du cœur 2 : il partage le cœur physique avec la stratégie, donc cache, unités d'exécution et cycles se disputent. Au-delà de <code>taskset -pc</code>, vérifie <code>Cpus_allowed_list</code>/<code>Mems_allowed_list</code>, l'IRQ affinity des cartes réseau, les migrations NUMA, le throttling cgroup et les quotas Kubernetes, ainsi que les threads de collecte de l'agent.</p>
+</li>
+<li>
+<p>Version B conforme (p99 +35 µs ≤ 50 µs, 0,45 vCPU ≤ 0,5, drops nuls sur les sources critiques), tests positifs/négatifs/non-régression réussis, faux positifs maîtrisés, rollback testé. Passage par paliers : canari sur un nœud ou un namespace en observation (<code>Post</code>/log seul), élargissement progressif avec comparaison à la ligne de base, puis enforcement réversible ; métriques de santé et coût SIEM revus à chaque palier.</p>
+</li>
+</ol>
+</details>
+<h2 id="-vérifie-ta-compréhension">🧠 Vérifie ta compréhension</h2>
+<ol>
+<li>Pourquoi un programme eBPF sur <code>openat</code> coûte-t-il beaucoup plus qu'un programme sur <code>execve</code>, même avec un code identique ?</li>
+<li>Un dashboard affiche un CPU agent à 2 % et pourtant des événements manquent. Quelles causes et quels indicateurs vérifies-tu ?</li>
+<li>Pourquoi la moyenne de latence ne suffit-elle pas pour un moteur de trading, et quels percentiles et réglages système regardes-tu ?</li>
+<li>Décris trois leviers pour réduire le coût d'une détection sans perdre la couverture, et leurs limites.</li>
+<li>Quels critères de sortie et quelles métriques conditionnent le passage d'un canari à l'enforcement ?</li>
+<li>Quelle est la différence entre le coût du vérificateur et celui du JIT ? Où interviennent-ils ?</li>
+<li>Un ring buffer de 64 Mo reçoit 20 000 événements/s de 250 octets. Quelle est sa marge à débit constant et en rafale ×10 ? Que fais-tu pour l'allonger sans doubler la mémoire ?</li>
+</ol>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol>
+<li>Le coût dépend d'abord de la <strong>fréquence</strong> : <code>openat</code> est appelé des milliers à millions de fois par seconde, <code>execve</code> beaucoup moins. Chaque appel paie l'entrée du hook, le filtre et les accès aux maps ; le transport s'ajoute si l'événement passe. On mesure en appels/s × cycles par appel.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="2">
+<li>Un CPU bas peut cacher un buffer saturé, un agent bloqué sur l'export, une rafale, un throttle cgroup ou une perte noyau silencieuse. Vérifie les drops Falco/Tetragon/Hubble, l'occupation du buffer, la latence d'export, le backlog, les throttles cgroup, la charge de l'API/cache K8s et les événements/s avant/après filtre. Un CPU moyen bas n'exclut pas une queue p99 élevée.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="3">
+<li>La moyenne masque la queue : quelques requêtes lentes sont noyées dans beaucoup de requêtes rapides. Regarde p99/p99.9 et le jitter sur le chemin des ordres ; côté système, CPU, IRQ affinity, hyperthreads, migrations, NUMA, throttles et réseau. Compare avec et sans instrumentation sur la même charge.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="4">
+<li>Filtrer dans le noyau et supprimer les règles inutiles réduit le transport, mais pas le coût du hook ; agréger, échantillonner ou limiter L7 réduit le débit mais crée des angles morts à documenter ; déplacer l'agent et les IRQ sur des cœurs housekeeping et supprimer les doublons réduit la contention, mais exige un plan de capacité et un contrôle des hyperthreads. Chaque levier se valide par des tests positif/négatif et une mesure p99.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="5">
+<li>Critères : p99/p99.9 dans le budget convenu avec le trading, CPU/mémoire des agents sous budget, pertes nulles sur les sources critiques, faux positifs maîtrisés, tests positifs/négatifs/non-régression réussis, rollback testé. Métriques : latence et jitter, CPU par nœud, événements/s, drops, buffer, latence d'export, erreurs de chargement BPF, SLO et coût SIEM.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="6">
+<li>Le vérificateur s'exécute au <strong>chargement</strong> du programme : il valide bornes, accès mémoire et complexité ; son coût pèse sur les démarrages et les rollouts, pas sur chaque événement. Le JIT compile le bytecode en code natif et intervient à l'exécution : c'est lui qui maintient un coût par appel faible. Un programme trop complexe peut échouer au chargement ou allonger le rollout ; <code>bpftool prog show</code> aide à inventorier les programmes et leur type.</li>
+</ol>
+</details>
+<details class="answer"><summary>Voir la réponse</summary>
+<ol start="7">
+<li>Débit : 20 000 × 250 o = 5 Mo/s ; 64 Mo / 5 Mo/s ≈ 12 s de marge à débit constant. En rafale ×10 (50 Mo/s), la marge tombe à ~1,2 s. Pour l'allonger sans doubler la mémoire : filtrer dans le noyau et agréger avant transport, supprimer les événements inutiles, réduire la taille des événements, puis augmenter le buffer seulement avec une mesure ; un buffer géant ne remplace pas la capacité de traitement et la mémoire eBPF est limitée et coûteuse.</li>
+</ol>
+</details>
+<h2 id="-synthèse">✅ Synthèse</h2>
+<ul>
+<li>Le coût d'eBPF est <strong>cumulatif</strong> : fréquence du hook, instructions et maps, filtre, copies vers le ring buffer, enrichissement de l'agent, puis ingestion et rétention SIEM.</li>
+<li><code>execve</code> est rare, <code>openat</code>/<code>read</code> sont très chauds : à code égal, la fréquence décide de la facture. Mesure en appels/s × cycles par appel.</li>
+<li>Le vérificateur coûte au chargement (démarrage, rollout) ; le JIT compile en natif et pèse sur le coût par événement. <code>bpftool prog show</code> inventorie les programmes chargés.</li>
+<li>On mesure <strong>avec et sans instrumentation</strong>, sur le même noyau, la même charge et les mêmes réglages CPU, en regardant p50/p99/p99.9 et le jitter, pas la moyenne.</li>
+<li>Un ring buffer saturé perd des événements <strong>silencieusement</strong> : 20 000 ev/s × 250 o = 5 Mo/s, soit ~12 s de marge pour 64 Mo, et ~1,2 s en rafale ×10. Filtre noyau + agrégation avant buffer géant.</li>
+<li>Pertes nulles et alerte à la première perte sur les sources critiques (jeton, exec, refus réseau) ; échantillonnage explicite et documenté pour les sources de volume.</li>
+<li>Sépare les rôles CPU : cœurs housekeeping pour le système, les IRQ et les agents ; cœurs applicatifs isolés. Attention aux hyperthreads, au NUMA, au throttling cgroup et à <code>SCHED_FIFO</code>.</li>
+<li>Tune dans l'ordre : supprimer, filtrer au noyau, agréger, exporter, mesurer le résidu ; <code>bpf_trace_printk</code> est proscrit en production.</li>
+<li>Rollout en cinq temps : labo, canari en observation, élargissement, enforcement réversible, optimisation. Capacité : 0,2 à 1 vCPU d'agent par nœud ; à 1 Ko et 1 000 ev/s, ~86 Go/jour brut.</li>
+</ul>
+<blockquote>
+<p><strong>À retenir</strong> : le coût d'eBPF dépend du <strong>hook et de la fréquence</strong> plus que du langage ; un buffer plein perd sans le dire ; la moyenne ment sur la queue p99 ; et le pinning, les IRQ et l'hyperthreading comptent autant que le nombre de cœurs. Instrumente peu, mesure beaucoup, chiffre le budget et garde le rollback prêt.</p>
+<p><a href="07-module-6-detection-reponse.html">← Module 6</a> · <a href="index.html">Index</a> · <a href="09-module-8-projet-plateforme.html">Module 8 →</a></p>
+</blockquote>
+<nav class="pager no-print" aria-label="Navigation entre chapitres"><a class="prev" href="07-module-6-detection-reponse.html"><small>Chapitre précédent</small>← Module 6 — Détection, investigation et réponse à incident</a><a class="next" href="09-module-8-projet-plateforme.html"><small>Chapitre suivant</small>Module 8 — Projet : plateforme de détection et réponse →</a></nav>
+  </main>
+  <p class="print-hint"><strong>Sécurité runtime &amp; observabilité eBPF en pratique — Formation pédagogique.</strong> Support pédagogique : vérifiez les versions, mesures et sources primaires avant toute utilisation en production.</p>
+</div>
+<a class="back-top no-print" id="toTop" href="#top" aria-label="Retour en haut de page">↑</a>
+<script>
+(function () {
+  var doc = document.documentElement;
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll() {
+    var max = doc.scrollHeight - doc.clientHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    if (toTop) toTop.classList.toggle('show', doc.scrollTop > 650);
+  }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+
+  var box = document.querySelector('.toc-box');
+  if (box && window.matchMedia('(max-width: 900px)').matches) box.open = false;
+
+  var btn = document.getElementById('menuBtn');
+  var drawer = document.getElementById('tocDrawer');
+  var overlay = document.getElementById('drawerOverlay');
+  var closeBtn = document.getElementById('closeDrawer');
+  var target = document.getElementById('drawerToc');
+  var src = document.querySelector('.toc-box .toc-list');
+  if (src && target && !target.children.length) target.appendChild(src.cloneNode(true));
+
+  function openDrawer() {
+    if (!drawer) return;
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) overlay.classList.add('show');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+  }
+  function closeDrawer() {
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (overlay) overlay.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+  if (target) target.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 900) closeDrawer();
+  });
+})();
+</script>
+<script src="../../assets/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      primaryColor: '#eef8f8',
+      primaryTextColor: '#172033',
+      primaryBorderColor: '#0e7c86',
+      lineColor: '#596579',
+      secondaryColor: '#fff7e8',
+      tertiaryColor: '#f7f9fc',
+      fontFamily: 'Segoe UI, Roboto, Arial, sans-serif',
+      fontSize: '14px'
+    }
+  });
+  mermaid.run({ querySelector: 'pre.mermaid' }).catch(function (err) {
+    console.error('Mermaid', err);
+  });
+})();
+</script>
+</body>
+</html>

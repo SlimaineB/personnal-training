@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b97a16"/>
+    </marker>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0b1f3a"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="700" fill="#f7f9fc"/>
+
+  <!-- Titre -->
+  <text x="600" y="44" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Anatomie d'un programme eBPF — de l'utilisateur au noyau</text>
+  <text x="600" y="72" text-anchor="middle" font-size="15" fill="#596579">L'agent charge un bytecode vérifié ; le noyau l'exécute sur des hooks et renvoie les événements par cartes et ring buffer.</text>
+
+  <!-- Panneaux -->
+  <rect x="28" y="94" width="352" height="476" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="482" y="94" width="690" height="476" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <rect x="388" y="94" width="86" height="476" rx="10" fill="#0b1f3a"/>
+
+  <!-- ================= ESPACE UTILISATEUR ================= -->
+  <text x="46" y="126" font-size="16" font-weight="700" fill="#0b5b66" letter-spacing="1">ESPACE UTILISATEUR</text>
+
+  <!-- Agents -->
+  <rect x="44" y="140" width="320" height="140" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="60" y="167" font-size="17" font-weight="700" fill="#0b1f3a">Agents &amp; loaders eBPF</text>
+
+  <rect x="52" y="180" width="80" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="92" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">bpftrace</text>
+  <rect x="140" y="180" width="58" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="169" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">Falco</text>
+  <rect x="206" y="180" width="78" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="245" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">Tetragon</text>
+  <rect x="292" y="180" width="58" height="30" rx="15" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="321" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5b66">Cilium</text>
+
+  <rect x="52" y="218" width="62" height="30" rx="15" fill="#f1f5f9" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="83" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">libbpf</text>
+  <rect x="122" y="218" width="64" height="30" rx="15" fill="#f1f5f9" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="154" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">bpftool</text>
+  <rect x="194" y="218" width="112" height="30" rx="15" fill="#f1f5f9" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="250" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">Go · Rust · C</text>
+
+  <text x="60" y="267" font-size="14" fill="#596579">compile, charge, attache via libbpf</text>
+
+  <!-- Flèche remontée vers agent -->
+  <line x1="180" y1="414" x2="180" y2="288" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+  <text x="196" y="338" font-size="15" font-weight="700" fill="#0b5b66">L'agent consomme</text>
+  <text x="196" y="359" font-size="14" fill="#596579">et corrèle les événements</text>
+
+  <!-- Cartes côté utilisateur -->
+  <rect x="44" y="414" width="320" height="134" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="60" y="442" font-size="16" font-weight="700" fill="#0b5b66">Cartes &amp; ring buffer (côté user)</text>
+  <text x="60" y="468" font-size="15" font-weight="700" fill="#0b1f3a">hash · array · LRU · ringbuf</text>
+  <text x="60" y="492" font-size="14" fill="#596579">bpf_map_lookup_elem · mmap</text>
+  <text x="60" y="515" font-size="14" fill="#596579">les événements sont prêts à lire</text>
+
+  <!-- ================= FRONTIÈRE bpf(2) ================= -->
+  <g transform="rotate(-90 431 330)">
+    <text x="431" y="311" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">frontière bpf(2)</text>
+    <text x="431" y="349" text-anchor="middle" font-size="14" fill="#c9d6e5">BPF_PROG_LOAD · BPF_MAP_*</text>
+  </g>
+
+  <!-- Flèche 1 : charger -->
+  <line x1="364" y1="190" x2="494" y2="190" stroke="#b97a16" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+  <circle cx="431" cy="190" r="14" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="431" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#0b1f3a">1</text>
+  <text x="431" y="219" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">charger</text>
+
+  <!-- Flèche 6 : événements -->
+  <line x1="498" y1="494" x2="370" y2="494" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <circle cx="431" cy="494" r="14" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="431" y="500" text-anchor="middle" font-size="17" font-weight="700" fill="#0b1f3a">6</text>
+
+  <!-- ================= NOYAU ================= -->
+  <text x="500" y="126" font-size="16" font-weight="700" fill="#0b5b66" letter-spacing="1">NOYAU (KERNEL)</text>
+
+  <!-- Vérificateur -->
+  <rect x="498" y="140" width="186" height="92" rx="12" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="591" y="168" text-anchor="middle" font-size="18" font-weight="700" fill="#0b1f3a">Vérificateur</text>
+  <text x="591" y="190" text-anchor="middle" font-size="14" fill="#0b5b66">sûreté statique</text>
+  <text x="591" y="212" text-anchor="middle" font-size="14" fill="#596579">bornes · terminaison</text>
+
+  <!-- Flèche 2 -->
+  <line x1="684" y1="186" x2="710" y2="186" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <circle cx="697" cy="186" r="13" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="697" y="192" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">2</text>
+
+  <!-- JIT -->
+  <rect x="712" y="140" width="158" height="92" rx="12" fill="#f1f5f9" stroke="#596579" stroke-width="1.5"/>
+  <text x="791" y="168" text-anchor="middle" font-size="19" font-weight="700" fill="#0b1f3a">JIT</text>
+  <text x="791" y="190" text-anchor="middle" font-size="14" fill="#596579">code natif</text>
+  <text x="791" y="212" text-anchor="middle" font-size="14" fill="#596579">x86-64 · arm64</text>
+
+  <!-- Flèche 3 -->
+  <line x1="870" y1="186" x2="896" y2="186" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <circle cx="884" cy="186" r="13" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="884" y="192" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">3</text>
+
+  <!-- Programme eBPF -->
+  <rect x="900" y="140" width="256" height="92" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="1028" y="168" text-anchor="middle" font-size="18" font-weight="700" fill="#0b1f3a">Programme eBPF</text>
+  <text x="1028" y="190" text-anchor="middle" font-size="14" fill="#596579">vérifié, compilé, prêt</text>
+  <text x="1028" y="212" text-anchor="middle" font-size="14" fill="#0b5b66">attaché par bpf_link</text>
+
+  <!-- BTF / CO-RE -->
+  <rect x="498" y="248" width="436" height="56" rx="10" fill="#f7f9fc" stroke="#0b5b66" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="512" y="272" font-size="15" font-weight="700" fill="#0b5b66">BTF &amp; CO-RE — le plan de types</text>
+  <text x="512" y="292" font-size="14" fill="#0b1f3a">décrit les structs ; un bytecode lit le bon offset partout</text>
+
+  <!-- Flèche 4 : attacher -->
+  <line x1="1088" y1="232" x2="1088" y2="316" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <circle cx="1088" cy="258" r="14" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="1088" y="264" text-anchor="middle" font-size="17" font-weight="700" fill="#0b1f3a">4</text>
+  <text x="1068" y="264" text-anchor="end" font-size="15" font-weight="700" fill="#0b5b66">attacher</text>
+
+  <!-- Hooks -->
+  <rect x="498" y="320" width="122" height="84" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="559" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">tracepoint</text>
+  <text x="559" y="378" text-anchor="middle" font-size="14" fill="#596579">sched_switch</text>
+
+  <rect x="631" y="320" width="122" height="84" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="692" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">kprobe</text>
+  <text x="692" y="378" text-anchor="middle" font-size="14" fill="#596579">do_sys_open</text>
+
+  <rect x="764" y="320" width="122" height="84" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="825" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">LSM</text>
+  <text x="825" y="378" text-anchor="middle" font-size="14" fill="#596579">file_open</text>
+
+  <rect x="897" y="320" width="122" height="84" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="958" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">XDP</text>
+  <text x="958" y="378" text-anchor="middle" font-size="14" fill="#596579">paquet NIC</text>
+
+  <rect x="1030" y="320" width="122" height="84" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="1091" y="350" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">tc</text>
+  <text x="1091" y="378" text-anchor="middle" font-size="14" fill="#596579">qdisc</text>
+
+  <!-- Collecte des hooks vers le buffer -->
+  <line x1="559" y1="404" x2="559" y2="420" stroke="#0b5b66" stroke-width="1.6"/>
+  <line x1="692" y1="404" x2="692" y2="420" stroke="#0b5b66" stroke-width="1.6"/>
+  <line x1="825" y1="404" x2="825" y2="420" stroke="#0b5b66" stroke-width="1.6"/>
+  <line x1="958" y1="404" x2="958" y2="420" stroke="#0b5b66" stroke-width="1.6"/>
+  <line x1="1091" y1="404" x2="1091" y2="420" stroke="#0b5b66" stroke-width="1.6"/>
+  <line x1="559" y1="420" x2="1084" y2="420" stroke="#0b5b66" stroke-width="1.8"/>
+  <line x1="825" y1="420" x2="825" y2="433" stroke="#0b5b66" stroke-width="2.5" marker-end="url(#arrTeal)"/>
+  <circle cx="862" cy="420" r="13" fill="#f2b24c" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="862" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">5</text>
+
+  <!-- Maps & buffer noyau -->
+  <rect x="498" y="436" width="658" height="116" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="514" y="462" font-size="16" font-weight="700" fill="#0b5b66">Maps partagées &amp; ring buffer par CPU</text>
+
+  <rect x="512" y="474" width="310" height="64" rx="8" fill="#f7f9fc" stroke="#c9d6e5" stroke-width="1"/>
+  <text x="524" y="498" font-size="15" font-weight="700" fill="#0b1f3a">maps : hash, array, LRU, ringbuf</text>
+  <text x="524" y="520" font-size="14" fill="#596579">persistantes tant que le lien existe</text>
+
+  <rect x="834" y="474" width="308" height="64" rx="8" fill="#e6f2f3" stroke="#0b5b66" stroke-width="1"/>
+  <text x="846" y="498" font-size="15" font-weight="700" fill="#0b5b66">ring / perf buffer par CPU</text>
+  <text x="846" y="520" font-size="14" fill="#0b1f3a">les événements attendent l'agent</text>
+
+  <!-- ================= LÉGENDE ================= -->
+  <rect x="28" y="582" width="1144" height="106" rx="14" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="46" y="606" font-size="14" font-weight="700" fill="#0b5b66" letter-spacing="1.5">LES 6 ÉTAPES</text>
+
+  <circle cx="58" cy="630" r="11" fill="#f2b24c"/>
+  <text x="58" y="635" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">1</text>
+  <text x="78" y="635" font-size="14" fill="#0b1f3a">Charger — BPF_PROG_LOAD : bytecode + BTF</text>
+
+  <circle cx="438" cy="630" r="11" fill="#f2b24c"/>
+  <text x="438" y="635" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">2</text>
+  <text x="458" y="635" font-size="14" fill="#0b1f3a">Vérifier — accès bornés, pas de boucle infinie</text>
+
+  <circle cx="818" cy="630" r="11" fill="#f2b24c"/>
+  <text x="818" y="635" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">3</text>
+  <text x="838" y="635" font-size="14" fill="#0b1f3a">JIT — code natif pour x86-64 et arm64</text>
+
+  <circle cx="58" cy="660" r="11" fill="#f2b24c"/>
+  <text x="58" y="665" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">4</text>
+  <text x="78" y="665" font-size="14" fill="#0b1f3a">Attacher — bpf_link fixe le programme au hook</text>
+
+  <circle cx="438" cy="660" r="11" fill="#f2b24c"/>
+  <text x="438" y="665" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">5</text>
+  <text x="458" y="665" font-size="14" fill="#0b1f3a">Événements — maps et ring buffer reçoivent</text>
+
+  <circle cx="818" cy="660" r="11" fill="#f2b24c"/>
+  <text x="818" y="665" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">6</text>
+  <text x="838" y="665" font-size="14" fill="#0b1f3a">Agent — lit, corrèle (PID, pod) et exporte</text>
+</svg>

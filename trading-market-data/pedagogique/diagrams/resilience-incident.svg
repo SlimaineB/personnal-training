@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrGrey" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#596579"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="40" y="46" font-size="30" font-weight="700" fill="#0b1f3a">Incident de trading — la boucle qui protège le capital et la preuve</text>
+  <text x="40" y="76" font-size="16" fill="#596579">Détecter vite, qualifier l'inconnu, réconcilier avant d'agir, puis conserver une chaîne de preuves intacte.</text>
+
+  <!-- 1. Défaillance -->
+  <rect x="39" y="98" width="264" height="172" rx="12" fill="#fff1ef" stroke="#a4261b" stroke-width="1.8"/>
+  <text x="55" y="130" font-size="16" font-weight="700" fill="#a4261b">1 · DÉFAILLANCE</text>
+  <text x="55" y="160" font-size="14" fill="#0b1f3a">Réseau, venue, session,</text>
+  <text x="55" y="183" font-size="14" fill="#0b1f3a">gap de séquence, risk,</text>
+  <text x="55" y="206" font-size="14" fill="#0b1f3a">stockage — ou plusieurs</text>
+  <text x="55" y="229" font-size="14" fill="#0b1f3a">maillons à la fois.</text>
+  <text x="55" y="254" font-size="14" font-style="italic" fill="#596579">Un seul maillon suffit à alerter.</text>
+
+  <line x1="305" y1="184" x2="322" y2="184" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <!-- 2. Détection -->
+  <rect x="325" y="98" width="264" height="172" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.6"/>
+  <text x="341" y="130" font-size="16" font-weight="700" fill="#0b5b66">2 · DÉTECTION</text>
+  <text x="341" y="160" font-size="14" fill="#0b1f3a">Heartbeat, gap de séquence,</text>
+  <text x="341" y="183" font-size="14" fill="#0b1f3a">latence anormale, rejet</text>
+  <text x="341" y="206" font-size="14" fill="#0b1f3a">risk, erreur disque :</text>
+  <text x="341" y="229" font-size="14" fill="#0b1f3a">alerte + horodatage.</text>
+  <text x="341" y="254" font-size="14" font-style="italic" fill="#596579">Détecter vite, qualifier précis.</text>
+
+  <line x1="591" y1="184" x2="608" y2="184" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <!-- 3. Ordre inconnu -->
+  <rect x="611" y="98" width="264" height="172" rx="12" fill="#fff4e0" stroke="#f2b24c" stroke-width="1.8"/>
+  <text x="627" y="130" font-size="16" font-weight="700" fill="#a86a12">3 · ORDRE INCONNU</text>
+  <text x="627" y="160" font-size="14" fill="#0b1f3a">Un ordre est-il parti ?</text>
+  <text x="627" y="183" font-size="14" font-weight="700" fill="#0b1f3a">Statut = INCONNU.</text>
+  <text x="627" y="206" font-size="14" fill="#0b1f3a">Ne pas rejouer à l'aveugle :</text>
+  <text x="627" y="229" font-size="14" fill="#0b1f3a">qualifier avant d'agir.</text>
+  <text x="627" y="254" font-size="14" font-style="italic" fill="#596579">Client order ID + statut venue.</text>
+
+  <line x1="877" y1="184" x2="894" y2="184" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <!-- 4. Reconnexion / resync -->
+  <rect x="897" y="98" width="264" height="172" rx="12" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="913" y="130" font-size="16" font-weight="700" fill="#0b5b66">4 · RECONNEXION / RESYNC</text>
+  <text x="913" y="160" font-size="14" fill="#0b1f3a">Nouvelle session, nouveaux</text>
+  <text x="913" y="183" font-size="14" fill="#0b1f3a">numéros de séquence.</text>
+  <text x="913" y="206" font-size="14" fill="#0b1f3a">Snapshot carnet + rejeu</text>
+  <text x="913" y="229" font-size="14" fill="#0b1f3a">des messages tamponnés.</text>
+  <text x="913" y="254" font-size="14" font-style="italic" fill="#596579">Reprendre sans trou ni doublon.</text>
+
+  <!-- Flux descendant 4 -> 5 -->
+  <line x1="1029" y1="270" x2="1029" y2="417" stroke="#0b5b66" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <!-- Callout fill gagne -->
+  <rect x="220" y="286" width="350" height="110" rx="12" fill="#0b1f3a"/>
+  <text x="238" y="311" font-size="16" font-weight="700" fill="#f2b24c">LE FILL GAGNE</text>
+  <text x="238" y="332" font-size="14" fill="#ffffff">La venue est la source de vérité.</text>
+  <text x="238" y="351" font-size="14" fill="#eef2f7">Un fill confirmé prime sur l'état</text>
+  <text x="238" y="370" font-size="14" fill="#eef2f7">local optimiste ; positions et cash</text>
+  <text x="238" y="389" font-size="14" fill="#eef2f7">sont réconciliés sur cette base.</text>
+
+  <!-- Callout décision bornée -->
+  <rect x="590" y="286" width="390" height="110" rx="12" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="606" y="311" font-size="16" font-weight="700" fill="#0b5b66">DÉCISION BORNÉE &amp; CONFINEMENT</text>
+  <text x="606" y="332" font-size="14" fill="#0b1f3a">Cancel / kill switch : geler les ordres, réduire</text>
+  <text x="606" y="351" font-size="14" fill="#0b1f3a">les limites, annuler ce qui peut l'être.</text>
+  <text x="606" y="370" font-size="14" fill="#0b1f3a">Chaque action est bornée, tracée, réversible.</text>
+  <text x="606" y="389" font-size="14" fill="#0b1f3a">Si le doute persiste : confiner, pas improviser.</text>
+
+  <!-- 5. Réconciliation -->
+  <rect x="897" y="422" width="264" height="172" rx="12" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="913" y="454" font-size="16" font-weight="700" fill="#0b5b66">5 · RÉCONCILIATION</text>
+  <text x="913" y="484" font-size="14" fill="#0b1f3a">Locale vs venue : ordres,</text>
+  <text x="913" y="507" font-size="14" fill="#0b1f3a">fills, positions, cash, P&amp;L.</text>
+  <text x="913" y="530" font-size="14" fill="#0b1f3a">Écart → enquête, pas de patch.</text>
+  <text x="913" y="553" font-size="14" fill="#0b1f3a">Le fill confirmé fait foi.</text>
+  <text x="913" y="578" font-size="14" font-style="italic" fill="#596579">Comparer avant de corriger.</text>
+
+  <line x1="895" y1="508" x2="878" y2="508" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <!-- 6. Décision bornée -->
+  <rect x="611" y="422" width="264" height="172" rx="12" fill="#fff4e0" stroke="#f2b24c" stroke-width="1.8"/>
+  <text x="627" y="454" font-size="16" font-weight="700" fill="#a86a12">6 · DÉCISION BORNÉE</text>
+  <text x="627" y="484" font-size="14" fill="#0b1f3a">Cancel / kill switch,</text>
+  <text x="627" y="507" font-size="14" fill="#0b1f3a">confinement, baisse</text>
+  <text x="627" y="530" font-size="14" fill="#0b1f3a">des limites. Périmètre</text>
+  <text x="627" y="553" font-size="14" fill="#0b1f3a">et durée explicites.</text>
+  <text x="627" y="578" font-size="14" font-style="italic" fill="#596579">Agir petit, décider vite.</text>
+
+  <line x1="609" y1="508" x2="592" y2="508" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <!-- 7. Preuves & chronologie -->
+  <rect x="325" y="422" width="264" height="172" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.6"/>
+  <text x="341" y="454" font-size="16" font-weight="700" fill="#0b5b66">7 · PREUVES &amp; CHRONOLOGIE</text>
+  <text x="341" y="484" font-size="14" fill="#0b1f3a">Horodater chaque fait,</text>
+  <text x="341" y="507" font-size="14" fill="#0b1f3a">collecter logs et snapshots,</text>
+  <text x="341" y="530" font-size="14" fill="#0b1f3a">sans modifier les sources.</text>
+  <text x="341" y="553" font-size="14" fill="#0b1f3a">Chaîne de possession.</text>
+  <text x="341" y="578" font-size="14" font-style="italic" fill="#596579">Qui, quoi, quand, où, hash.</text>
+
+  <line x1="323" y1="508" x2="306" y2="508" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <!-- 8. Post-mortem -->
+  <rect x="39" y="422" width="264" height="172" rx="12" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.6"/>
+  <text x="55" y="454" font-size="16" font-weight="700" fill="#0b1f3a">8 · POST-MORTEM</text>
+  <text x="55" y="484" font-size="14" fill="#0b1f3a">Sans blâme, avec preuves :</text>
+  <text x="55" y="507" font-size="14" fill="#0b1f3a">cause racine, impact,</text>
+  <text x="55" y="530" font-size="14" fill="#0b1f3a">délai de détection, correctifs,</text>
+  <text x="55" y="553" font-size="14" fill="#0b1f3a">tests de non-régression.</text>
+  <text x="55" y="578" font-size="14" font-style="italic" fill="#596579">Boucler : mettre à jour les runbooks.</text>
+
+  <!-- Boucle 8 -> 1 -->
+  <line x1="171" y1="422" x2="171" y2="274" stroke="#0b5b66" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <!-- Chaîne de conservation des preuves -->
+  <rect x="39" y="608" width="1122" height="108" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="57" y="632" font-size="15" font-weight="700" fill="#0b5b66">CHAÎNE DE CONSERVATION DES PREUVES — horodatée, hashée, en lecture seule</text>
+
+  <rect x="75" y="642" width="160" height="54" rx="9" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.3"/>
+  <text x="155" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">1 · Journal brut</text>
+  <text x="155" y="684" text-anchor="middle" font-size="14" fill="#596579">FIX, ordres, fills</text>
+  <line x1="236" y1="669" x2="250" y2="669" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <rect x="253" y="642" width="160" height="54" rx="9" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="333" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">2 · Horloge fiable</text>
+  <text x="333" y="684" text-anchor="middle" font-size="14" fill="#596579">PTP + séquence</text>
+  <line x1="414" y1="669" x2="428" y2="669" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <rect x="431" y="642" width="160" height="54" rx="9" fill="#fff4e0" stroke="#a86a12" stroke-width="1.3"/>
+  <text x="511" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">3 · Copie WORM</text>
+  <text x="511" y="684" text-anchor="middle" font-size="14" fill="#596579">append-only, scellée</text>
+  <line x1="592" y1="669" x2="606" y2="669" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <rect x="609" y="642" width="160" height="54" rx="9" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="689" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">4 · Empreinte</text>
+  <text x="689" y="684" text-anchor="middle" font-size="14" fill="#596579">hash + signature</text>
+  <line x1="770" y1="669" x2="784" y2="669" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <rect x="787" y="642" width="160" height="54" rx="9" fill="#eef2f7" stroke="#0b1f3a" stroke-width="1.3"/>
+  <text x="867" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">5 · Lecture seule</text>
+  <text x="867" y="684" text-anchor="middle" font-size="14" fill="#596579">accès audité</text>
+  <line x1="948" y1="669" x2="962" y2="669" stroke="#596579" stroke-width="2" marker-end="url(#arrGrey)"/>
+
+  <rect x="965" y="642" width="160" height="54" rx="9" fill="#e6f4f4" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="1045" y="664" text-anchor="middle" font-size="14" font-weight="700" fill="#0b1f3a">6 · Restitution</text>
+  <text x="1045" y="684" text-anchor="middle" font-size="14" fill="#596579">timeline + preuves</text>
+
+  <text x="40" y="740" font-size="15" fill="#596579" font-style="italic">À retenir : dans le doute, on qualifie, on resynchronise, on réconcilie ; le fill de la venue gagne et la preuve reste intacte.</text>
+</svg>

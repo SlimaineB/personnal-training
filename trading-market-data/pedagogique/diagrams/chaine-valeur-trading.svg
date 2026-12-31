@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+    <marker id="arrBlue" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#14375f"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Chaîne de valeur du trading : du marché à la décision, et retour</text>
+  <text x="600" y="62" text-anchor="middle" font-size="15" fill="#596579">Deux flux opposés : le market data descend vers la décision, l'ordre remonte vers la venue puis redescend en position et en preuve.</text>
+
+  <!-- Légende des chemins -->
+  <rect x="40" y="76" width="330" height="24" rx="12" fill="#e6f4f5" stroke="#0b5b66"/>
+  <line x1="54" y1="88" x2="86" y2="88" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="96" y="93" font-size="14" font-weight="600" fill="#0b1f3a">Flux market data (descendant)</text>
+
+  <rect x="385" y="76" width="350" height="24" rx="12" fill="#fff7e8" stroke="#9a5b06"/>
+  <line x1="399" y1="88" x2="431" y2="88" stroke="#9a5b06" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+  <text x="441" y="93" font-size="14" font-weight="600" fill="#0b1f3a">Order entry (montant, point à point)</text>
+
+  <rect x="750" y="76" width="410" height="24" rx="12" fill="#eef4fb" stroke="#14375f"/>
+  <line x1="764" y1="88" x2="796" y2="88" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="806" y="93" font-size="14" font-weight="600" fill="#0b1f3a">Post-trade : position, réconciliation, audit, TCA</text>
+
+  <!-- ================= RANGÉE 1 : MARKET DATA ================= -->
+  <rect x="40" y="114" width="250" height="42" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="165" y="141" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Venues / bourses</text>
+
+  <rect x="40" y="164" width="250" height="42" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="165" y="191" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Fournisseurs de market data</text>
+
+  <line x1="290" y1="135" x2="322" y2="142" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <line x1="290" y1="185" x2="322" y2="178" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+
+  <rect x="330" y="114" width="250" height="92" rx="12" fill="#0b5b66" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="455" y="147" text-anchor="middle" font-size="16.5" font-weight="700" fill="#ffffff">① Flux multicast</text>
+  <text x="455" y="171" text-anchor="middle" font-size="13.5" fill="#d7f1f3">snapshot + incréments numérotés</text>
+  <text x="455" y="190" text-anchor="middle" font-size="13.5" fill="#d7f1f3">un émetteur → plusieurs abonnés</text>
+
+  <line x1="580" y1="160" x2="612" y2="160" stroke="#0b5b66" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <rect x="620" y="114" width="250" height="92" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="745" y="147" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">② Normalisation &amp; carnet</text>
+  <text x="745" y="171" text-anchor="middle" font-size="13.5" fill="#0b1f3a">décodage, contrôle de séquence,</text>
+  <text x="745" y="190" text-anchor="middle" font-size="13.5" fill="#0b1f3a">prix en ticks entiers, carnet sain</text>
+
+  <line x1="870" y1="160" x2="902" y2="160" stroke="#0b5b66" stroke-width="2.4" marker-end="url(#arrTeal)"/>
+
+  <rect x="910" y="114" width="250" height="92" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="1035" y="147" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">③ Moteur de décision</text>
+  <text x="1035" y="171" text-anchor="middle" font-size="13.5" fill="#0b1f3a">signal, prix, quantité, urgence</text>
+  <text x="1035" y="190" text-anchor="middle" font-size="13.5" fill="#0b1f3a">ne lit qu'un carnet valide et frais</text>
+
+  <!-- Notes dans l'espace intermédiaire -->
+  <text x="40" y="244" font-size="14" font-weight="600" fill="#0b5b66">Market data : un flux descendant, publié une fois pour tous.</text>
+  <text x="40" y="264" font-size="14" font-weight="600" fill="#9a5b06">Order entry : un flux remontant, point à point, une session par venue.</text>
+
+  <!-- Flèche décision → contrôles -->
+  <line x1="1035" y1="206" x2="1035" y2="294" stroke="#9a5b06" stroke-width="2.6" marker-end="url(#arrAmber)"/>
+  <text x="1020" y="242" text-anchor="end" font-size="14" font-weight="700" fill="#9a5b06">signal d'ordre</text>
+  <text x="1020" y="261" text-anchor="end" font-size="13.5" fill="#9a5b06">contrôlé avant tout envoi</text>
+
+  <!-- ================= RANGÉE 2 : ORDER ENTRY (de droite à gauche) ================= -->
+  <rect x="910" y="302" width="250" height="92" rx="12" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="1035" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">④ Contrôles pré-trade</text>
+  <text x="1035" y="358" text-anchor="middle" font-size="13.5" fill="#0b1f3a">prix, taille, position projetée,</text>
+  <text x="1035" y="377" text-anchor="middle" font-size="13.5" fill="#0b1f3a">crédit, marge, kill switch</text>
+
+  <line x1="910" y1="348" x2="878" y2="348" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+
+  <rect x="620" y="302" width="250" height="92" rx="12" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="745" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑤ Passerelle d'ordres</text>
+  <text x="745" y="358" text-anchor="middle" font-size="13.5" fill="#0b1f3a">session FIX, NewOrderSingle,</text>
+  <text x="745" y="377" text-anchor="middle" font-size="13.5" fill="#0b1f3a">ClOrdID persistant, accusés</text>
+
+  <line x1="620" y1="348" x2="588" y2="348" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+
+  <rect x="330" y="302" width="250" height="92" rx="12" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="455" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑥ Venue (matching)</text>
+  <text x="455" y="358" text-anchor="middle" font-size="13.5" fill="#0b1f3a">priorité prix-temps, règles</text>
+  <text x="455" y="377" text-anchor="middle" font-size="13.5" fill="#0b1f3a">de marché, OrderID, ExecID</text>
+
+  <line x1="330" y1="348" x2="298" y2="348" stroke="#9a5b06" stroke-width="2.4" marker-end="url(#arrAmber)"/>
+
+  <rect x="40" y="302" width="250" height="92" rx="12" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8"/>
+  <text x="165" y="334" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑦ Exécutions / accusés</text>
+  <text x="165" y="358" text-anchor="middle" font-size="13.5" fill="#0b1f3a">ExecutionReport, fills,</text>
+  <text x="165" y="377" text-anchor="middle" font-size="13.5" fill="#0b1f3a">New, Partial, Filled, Reject</text>
+
+  <!-- Flèche exécutions → position -->
+  <line x1="165" y1="394" x2="165" y2="474" stroke="#14375f" stroke-width="2.6" marker-end="url(#arrBlue)"/>
+  <text x="182" y="430" font-size="14" font-weight="700" fill="#14375f">fills confirmés</text>
+  <text x="182" y="449" font-size="13.5" fill="#14375f">→ position et PnL</text>
+
+  <text x="360" y="432" font-size="14" font-style="italic" fill="#596579">Boucle de contrôle : la réconciliation compare ordres, fills et positions à la venue ;</text>
+  <text x="360" y="452" font-size="14" font-style="italic" fill="#596579">tout écart remonte au risk et à la passerelle avant toute nouvelle décision.</text>
+
+  <!-- ================= RANGÉE 3 : POST-TRADE ================= -->
+  <rect x="40" y="482" width="250" height="88" rx="12" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="165" y="514" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑧ Position &amp; PnL</text>
+  <text x="165" y="538" text-anchor="middle" font-size="13.5" fill="#0b1f3a">position réelle + ordres en vol,</text>
+  <text x="165" y="556" text-anchor="middle" font-size="13.5" fill="#0b1f3a">PnL réalisé et latent</text>
+
+  <line x1="290" y1="526" x2="322" y2="526" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="330" y="482" width="250" height="88" rx="12" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="455" y="514" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑨ Réconciliation</text>
+  <text x="455" y="538" text-anchor="middle" font-size="13.5" fill="#0b1f3a">ordres, fills, positions, soldes</text>
+  <text x="455" y="556" text-anchor="middle" font-size="13.5" fill="#0b1f3a">comparés à la venue</text>
+
+  <line x1="580" y1="526" x2="612" y2="526" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="620" y="482" width="250" height="88" rx="12" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="745" y="514" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑩ Stockage &amp; audit</text>
+  <text x="745" y="538" text-anchor="middle" font-size="13.5" fill="#0b1f3a">WAL, journal d'ordres, ExecID,</text>
+  <text x="745" y="556" text-anchor="middle" font-size="13.5" fill="#0b1f3a">horodatage, rétention</text>
+
+  <line x1="870" y1="526" x2="902" y2="526" stroke="#14375f" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+
+  <rect x="910" y="482" width="250" height="88" rx="12" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="1035" y="514" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">⑪ TCA</text>
+  <text x="1035" y="538" text-anchor="middle" font-size="13.5" fill="#0b1f3a">coûts, slippage, impact,</text>
+  <text x="1035" y="556" text-anchor="middle" font-size="13.5" fill="#0b1f3a">qualité d'exécution</text>
+
+  <!-- ================= BANDEAU ACTEURS ================= -->
+  <rect x="40" y="588" width="1120" height="92" rx="12" fill="#0b1f3a"/>
+  <text x="60" y="612" font-size="13" font-weight="700" fill="#f2b24c">LES ACTEURS DE LA CHAÎNE</text>
+
+  <text x="60" y="636" font-size="16" font-weight="700" fill="#ffffff">Market maker</text>
+  <text x="60" y="656" font-size="13.5" fill="#dbe6f2">cote en continu, capture le spread,</text>
+  <text x="60" y="672" font-size="13.5" fill="#dbe6f2">très sensible à la latence et à l'inventaire</text>
+
+  <line x1="410" y1="622" x2="410" y2="668" stroke="#2c4a6e" stroke-width="1.5"/>
+  <text x="432" y="636" font-size="16" font-weight="700" fill="#ffffff">Hedge fund / asset manager</text>
+  <text x="432" y="656" font-size="13.5" fill="#dbe6f2">alpha et exécution de flux,</text>
+  <text x="432" y="672" font-size="13.5" fill="#dbe6f2">TCA, impact de marché, meilleure exécution</text>
+
+  <line x1="795" y1="622" x2="795" y2="668" stroke="#2c4a6e" stroke-width="1.5"/>
+  <text x="817" y="636" font-size="16" font-weight="700" fill="#ffffff">Broker</text>
+  <text x="817" y="656" font-size="13.5" fill="#dbe6f2">exécute pour le client, meilleure exécution,</text>
+  <text x="817" y="672" font-size="13.5" fill="#dbe6f2">ségrégation des comptes, audit trail</text>
+
+  <text x="600" y="706" text-anchor="middle" font-size="13.5" font-style="italic" fill="#596579">À retenir : le market data descend du marché ; l'ordre remonte vers la venue, toujours contrôlé, tracé et rapproché.</text>
+</svg>

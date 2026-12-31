@@ -113,8 +113,8 @@
       "href": "trading-market-data/index.html",
       "condensed_href": "trading-market-data/condense.html",
       "full_href": "trading-market-data/cours-complet.html",
-      "pedagogique_href": null,
-      "search": "trading & market data infrastructure en pratique trading & market data cours senior systèmes & performance trading market data fix sbe itch parquet kafka risque panorama trading, fix/fixt/sbe/itch/ouch, market data et carnets, order entry et risk, ticks parquet/kafka, latence tick-to-trade, déploiement, résilience, conformité et sécurité. cours d'infrastructure de trading : protocoles fix/sbe/itch/ouch, market data, carnets, ordres, risk, stockage parquet/kafka, latence, résilience, conformité et sécurité. trading-market-data"
+      "pedagogique_href": "trading-market-data/pedagogique/index.html",
+      "search": "trading & market data infrastructure en pratique trading & market data cours senior systèmes & performance trading market data fix sbe itch parquet kafka risque panorama trading, fix/fixt/sbe/itch/ouch, market data et carnets, order entry et risk, ticks parquet/kafka, latence tick-to-trade, déploiement, résilience, conformité et sécurité. cours d'infrastructure de trading : protocoles fix/sbe/itch/ouch, market data, carnets, ordres, risk, stockage parquet/kafka, latence, résilience, conformité et sécurité. trading-market-data formation pédagogique"
     },
     {
       "key": "memoire-cgroups",
@@ -466,8 +466,8 @@
       "href": "securite-runtime-ebpf/index.html",
       "condensed_href": "securite-runtime-ebpf/condense.html",
       "full_href": "securite-runtime-ebpf/cours-complet.html",
-      "pedagogique_href": null,
-      "search": "sécurité runtime & observabilité ebpf en pratique sécurité runtime & ebpf cours senior sécurité & chaîne logicielle ebpf falco tetragon cilium hubble runtime kubernetes détection fondations ebpf, observabilité runtime, falco, tetragon, cilium/hubble, détection comportementale, forensique, réponse à incident, performance, faible latence et plateforme multi-tenant. cours avancé de sécurité runtime et d'observabilité ebpf : fondations, bpftrace/hubble, falco, tetragon, cilium, détection, forensique, performance et réponse à incident. securite-runtime-ebpf"
+      "pedagogique_href": "securite-runtime-ebpf/pedagogique/index.html",
+      "search": "sécurité runtime & observabilité ebpf en pratique sécurité runtime & ebpf cours senior sécurité & chaîne logicielle ebpf falco tetragon cilium hubble runtime kubernetes détection fondations ebpf, observabilité runtime, falco, tetragon, cilium/hubble, détection comportementale, forensique, réponse à incident, performance, faible latence et plateforme multi-tenant. cours avancé de sécurité runtime et d'observabilité ebpf : fondations, bpftrace/hubble, falco, tetragon, cilium, détection, forensique, performance et réponse à incident. securite-runtime-ebpf formation pédagogique"
     },
     {
       "key": "iac-policy",

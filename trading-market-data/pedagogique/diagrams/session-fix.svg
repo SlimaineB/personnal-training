@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#14375f"/>
+    </marker>
+    <marker id="arrTeal" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#b42318"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <text x="600" y="36" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Session FIX : Logon, échange applicatif, gap et rejeu</text>
+  <text x="600" y="60" text-anchor="middle" font-size="14.5" fill="#596579">Chaque sens possède son propre compteur MsgSeqNum (34=). Un numéro sauté ne se devine pas : il se réclame.</text>
+
+  <!-- En-têtes des colonnes de séquence -->
+  <text x="30" y="86" font-size="13" font-weight="700" fill="#14375f">SORTANT client → venue (34=)</text>
+  <text x="1170" y="86" text-anchor="end" font-size="13" font-weight="700" fill="#0b5b66">ENTRANT client ← venue (34=)</text>
+  <text x="600" y="86" text-anchor="middle" font-size="13" fill="#596579">FIX 4.4 — HeartBtInt = 30 s — séparateur SOH noté « | »</text>
+
+  <!-- Bandes de phases -->
+  <rect x="244" y="146" width="712" height="56" rx="8" fill="#eef3f9"/>
+  <rect x="244" y="212" width="712" height="56" rx="8" fill="#eef3f9"/>
+  <rect x="244" y="278" width="712" height="86" rx="8" fill="#eef3f9"/>
+  <rect x="244" y="374" width="712" height="154" rx="8" fill="#eef3f9"/>
+  <rect x="244" y="534" width="712" height="54" rx="8" fill="#eef3f9"/>
+
+  <text x="252" y="159" font-size="10.5" font-weight="700" fill="#596579">LOGON</text>
+  <text x="252" y="225" font-size="10.5" font-weight="700" fill="#596579">APPLICATIF</text>
+  <text x="252" y="291" font-size="10.5" font-weight="700" fill="#596579">HEARTBEAT</text>
+  <text x="252" y="387" font-size="10.5" font-weight="700" fill="#596579">GAP + REJEU</text>
+  <text x="252" y="547" font-size="10.5" font-weight="700" fill="#596579">LOGOUT</text>
+
+  <!-- Acteurs -->
+  <rect x="250" y="94" width="200" height="42" rx="12" fill="#14375f"/>
+  <text x="350" y="121" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">Client / passerelle</text>
+  <rect x="750" y="94" width="200" height="42" rx="12" fill="#0b5b66"/>
+  <text x="850" y="121" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">Venue / contrepartie</text>
+
+  <!-- Lignes de vie -->
+  <line x1="350" y1="136" x2="350" y2="590" stroke="#9fb3c8" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="850" y1="136" x2="850" y2="590" stroke="#9fb3c8" stroke-width="2" stroke-dasharray="6 5"/>
+
+  <!-- Guides des colonnes de séquence -->
+  <line x1="133" y1="166" x2="133" y2="576" stroke="#c9d6e5" stroke-width="2"/>
+  <line x1="1067" y1="166" x2="1067" y2="576" stroke="#c9d6e5" stroke-width="2"/>
+
+  <!-- Points sur les lignes de séquence (lignes sans message) -->
+  <circle cx="133" cy="188" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="254" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="290" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="350" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="386" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="416" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="446" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="506" r="3.5" fill="#c9d6e5"/>
+  <circle cx="133" cy="576" r="3.5" fill="#c9d6e5"/>
+
+  <circle cx="1067" cy="158" r="3.5" fill="#c9d6e5"/>
+  <circle cx="1067" cy="224" r="3.5" fill="#c9d6e5"/>
+  <circle cx="1067" cy="320" r="3.5" fill="#c9d6e5"/>
+  <circle cx="1067" cy="476" r="3.5" fill="#c9d6e5"/>
+  <circle cx="1067" cy="546" r="3.5" fill="#c9d6e5"/>
+
+  <!-- Pills SORTANT (client) -->
+  <rect x="30" y="148" width="206" height="20" rx="10" fill="#eef4fb" stroke="#14375f" stroke-width="1.3"/>
+  <text x="42" y="163" font-size="12.5" font-weight="600" fill="#0b1f3a">34=1 Logon</text>
+
+  <rect x="30" y="214" width="206" height="20" rx="10" fill="#eef4fb" stroke="#14375f" stroke-width="1.3"/>
+  <text x="42" y="229" font-size="12.5" font-weight="600" fill="#0b1f3a">34=2 NewOrderSingle</text>
+
+  <rect x="30" y="310" width="206" height="20" rx="10" fill="#eef4fb" stroke="#14375f" stroke-width="1.3"/>
+  <text x="42" y="325" font-size="12.5" font-weight="600" fill="#0b1f3a">34=3 TestRequest</text>
+
+  <rect x="30" y="466" width="206" height="20" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="42" y="481" font-size="12.5" font-weight="700" fill="#0b1f3a">34=4 ResendRequest</text>
+
+  <rect x="30" y="536" width="206" height="20" rx="10" fill="#eef4fb" stroke="#14375f" stroke-width="1.3"/>
+  <text x="42" y="551" font-size="12.5" font-weight="600" fill="#0b1f3a">34=5 Logout</text>
+
+  <!-- Pills ENTRANT (venue) -->
+  <rect x="964" y="178" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="193" font-size="12.3" font-weight="600" fill="#0b1f3a">34=1 Logon</text>
+
+  <rect x="964" y="244" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="259" font-size="12.3" font-weight="600" fill="#0b1f3a">34=2 ExecutionReport(New)</text>
+
+  <rect x="964" y="280" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="295" font-size="12.3" font-weight="600" fill="#0b1f3a">34=3 Heartbeat</text>
+
+  <rect x="964" y="340" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="355" font-size="12.3" font-weight="600" fill="#0b1f3a">34=4 Heartbeat · 112=TEST-7</text>
+
+  <rect x="964" y="376" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="391" font-size="12.3" font-weight="600" fill="#0b1f3a">34=5 ExecutionReport(Fill)</text>
+
+  <rect x="964" y="406" width="206" height="20" rx="10" fill="#fdf1f0" stroke="#b42318" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="976" y="421" font-size="12.3" font-weight="700" fill="#b42318">34=6 ExecutionReport (perdu)</text>
+
+  <rect x="964" y="436" width="206" height="20" rx="10" fill="#fdf1f0" stroke="#b42318" stroke-width="1.5"/>
+  <text x="976" y="451" font-size="12.3" font-weight="700" fill="#b42318">34=7 ExecutionReport</text>
+
+  <rect x="964" y="496" width="206" height="20" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="976" y="511" font-size="12.3" font-weight="700" fill="#0b1f3a">34=6 rejoué (43=Y, 122=)</text>
+
+  <rect x="964" y="566" width="206" height="20" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="976" y="581" font-size="12.3" font-weight="600" fill="#0b1f3a">34=8 Logout</text>
+
+  <!-- ================= ROW 1 : LOGON ================= -->
+  <line x1="358" y1="158" x2="842" y2="158" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="600" y="151" text-anchor="middle" font-size="13" fill="#0b1f3a">Logon : 49=CLIENT · 56=VENUE · 98=0 · 108=30</text>
+
+  <line x1="842" y1="188" x2="358" y2="188" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="181" text-anchor="middle" font-size="13" fill="#0b1f3a">Logon accepté : 49=VENUE · 56=CLIENT · 98=0 · 108=30</text>
+
+  <!-- ================= ROWS 3-4 : APPLICATIF ================= -->
+  <line x1="358" y1="224" x2="842" y2="224" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="600" y="217" text-anchor="middle" font-size="12.5" fill="#0b1f3a">NewOrderSingle : 11=CLORD-42 · 55=ACME · 54=1 · 38=100 · 44=12.50</text>
+
+  <line x1="842" y1="254" x2="358" y2="254" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="247" text-anchor="middle" font-size="12.5" fill="#0b1f3a">ExecutionReport : 150=0 (New) · 39=0 · 37=ORD-9 · 17=EXEC-1</text>
+
+  <!-- ================= ROWS 5-7 : HEARTBEAT / TESTREQUEST ================= -->
+  <line x1="842" y1="290" x2="358" y2="290" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="283" text-anchor="middle" font-size="13" fill="#0b1f3a">Heartbeat : 35=0 (silence depuis HeartBtInt = 30 s)</text>
+
+  <line x1="358" y1="320" x2="842" y2="320" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="600" y="313" text-anchor="middle" font-size="13" fill="#0b1f3a">TestRequest : 35=1 · 112=TEST-7 (le client relance la venue)</text>
+
+  <line x1="842" y1="350" x2="358" y2="350" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="343" text-anchor="middle" font-size="13" fill="#0b1f3a">Heartbeat : 35=0 · 112=TEST-7 (réponse au TestRequest)</text>
+
+  <!-- ================= ROW 8 : FILL ================= -->
+  <line x1="842" y1="386" x2="358" y2="386" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="379" text-anchor="middle" font-size="12.5" fill="#0b1f3a">ExecutionReport : 150=F (Fill) · 39=2 · 17=EXEC-2 · 31=12.50</text>
+
+  <!-- ================= ROW 9 : MESSAGE 34=6 PERDU ================= -->
+  <line x1="842" y1="416" x2="652" y2="416" stroke="#b42318" stroke-width="2.2" stroke-dasharray="5 4"/>
+  <line x1="638" y1="410" x2="650" y2="422" stroke="#b42318" stroke-width="2.6"/>
+  <line x1="638" y1="422" x2="650" y2="410" stroke="#b42318" stroke-width="2.6"/>
+  <text x="600" y="409" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b42318">ExecutionReport : 34=6 · 17=EXEC-3 — perdu, jamais reçu (coupure, crash, reset)</text>
+
+  <!-- ================= ROW 10 : GAP ================= -->
+  <line x1="842" y1="446" x2="358" y2="446" stroke="#b42318" stroke-width="2.2" marker-end="url(#arrRed)"/>
+  <text x="600" y="439" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b42318">ExecutionReport : 34=7 → 7 ≠ 6 attendu : GAP détecté, message bufferisé</text>
+
+  <rect x="248" y="434" width="94" height="22" rx="6" fill="#fdf1f0" stroke="#b42318" stroke-width="1.2"/>
+  <text x="295" y="449" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b42318">6 manquant</text>
+
+  <!-- ================= ROW 11 : RESENDREQUEST ================= -->
+  <line x1="358" y1="476" x2="842" y2="476" stroke="#9a5b06" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+  <text x="600" y="469" text-anchor="middle" font-size="13" fill="#0b1f3a">ResendRequest : 35=2 · 7=6 · 16=0 (rejouer depuis la séquence 6)</text>
+
+  <!-- ================= ROW 12 : REJEU POSS DUP ================= -->
+  <line x1="842" y1="506" x2="358" y2="506" stroke="#9a5b06" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrAmber)"/>
+  <text x="600" y="499" text-anchor="middle" font-size="12" fill="#0b1f3a">ExecutionReport rejoué : 34=6 · 43=Y · 122=OrigSendingTime · 17=EXEC-3</text>
+  <text x="600" y="523" text-anchor="middle" font-size="12.3" font-weight="600" fill="#0b5b66">6 appliqué, puis 7 rejoué du buffer → prochaine séquence attendue : 8</text>
+
+  <!-- ================= ROWS 13-14 : LOGOUT ================= -->
+  <line x1="358" y1="546" x2="842" y2="546" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <text x="600" y="539" text-anchor="middle" font-size="13" fill="#0b1f3a">Logout : 35=5 · « fin de séance »</text>
+
+  <line x1="842" y1="576" x2="358" y2="576" stroke="#0b5b66" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+  <text x="600" y="569" text-anchor="middle" font-size="13" fill="#0b1f3a">Logout confirmé : 35=5, puis fermeture propre de la session TCP</text>
+
+  <!-- ================= ENCADREMENTS BAS ================= -->
+  <rect x="30" y="596" width="410" height="96" rx="8" fill="#fff7e8" stroke="#f2b24c" stroke-width="1.8"/>
+  <text x="46" y="616" font-size="12.5" font-weight="700" fill="#9a5b06">SÉQUENCE ≠ HORODATAGE</text>
+  <text x="46" y="635" font-size="12.5" fill="#0b1f3a">• 34= (MsgSeqNum) : compteur de session, un par sens.</text>
+  <text x="46" y="650" font-size="12.5" fill="#0b1f3a">• 52= (SendingTime) : heure UTC pour l'audit et la latence.</text>
+  <text x="46" y="665" font-size="12.5" fill="#0b1f3a">• Rejeu 43=Y : même 34= d'origine, 122= = heure d'origine.</text>
+  <text x="46" y="680" font-size="12.5" fill="#0b1f3a">• Le seul 34= ne dit rien de l'ordre chronologique réel.</text>
+
+  <rect x="455" y="596" width="340" height="96" rx="8" fill="#eef4fb" stroke="#14375f" stroke-width="1.8"/>
+  <text x="471" y="616" font-size="12.5" font-weight="700" fill="#14375f">RÉCUPÉRATION DU GAP</text>
+  <text x="471" y="635" font-size="12.5" fill="#0b1f3a">• 7=6, 16=0 : rejouer depuis la séquence 6.</text>
+  <text x="471" y="650" font-size="12.5" fill="#0b1f3a">• Récepteur : bufferiser 7, appliquer 6 puis 7.</text>
+  <text x="471" y="665" font-size="12.5" fill="#0b1f3a">• 43=Y + 122= : dédupliquer par ExecID / ClOrdID.</text>
+  <text x="471" y="680" font-size="12.5" fill="#0b1f3a">• Écart énorme : relogin avec reset négocié.</text>
+
+  <rect x="810" y="596" width="360" height="96" rx="8" fill="#0b1f3a"/>
+  <text x="828" y="616" font-size="12.5" font-weight="700" fill="#f2b24c">À RETENIR</text>
+  <text x="828" y="635" font-size="12.5" fill="#ffffff">Chaque message émis consomme un 34=, y compris</text>
+  <text x="828" y="650" font-size="12.5" fill="#ffffff">Logon, Heartbeat, TestRequest et ResendRequest.</text>
+  <text x="828" y="665" font-size="12.5" fill="#dbe6f2">Un gap se répare dans la session ; une dérive de</text>
+  <text x="828" y="680" font-size="12.5" fill="#dbe6f2">compteur se traite par un Logon et un reset négociés.</text>
+
+  <text x="600" y="711" text-anchor="middle" font-size="12.5" font-style="italic" fill="#596579">FIX 4.4 : le séparateur réel est SOH (octet 0x01) ; les « | » des exemples pédagogiques ne sont qu'une convention de lecture.</text>
+</svg>

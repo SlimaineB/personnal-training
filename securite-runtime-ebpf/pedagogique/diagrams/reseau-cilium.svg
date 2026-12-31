@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrG" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#047857"/>
+    </marker>
+    <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrO" markerWidth="9" markerHeight="9" refX="7" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L8,2.5 z" fill="#9a5b06"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" fill="#f7f9fc"/>
+
+  <text x="600" y="40" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Datapath Cilium — du pod client à la décision de politique eBPF</text>
+  <text x="600" y="66" text-anchor="middle" font-size="15" fill="#596579">Chaque paquet traverse les programmes eBPF tc du nœud : identité de sécurité, politique L3/L4/L7/DNS, puis livraison ou refus explicite.</text>
+
+  <!-- Pod client -->
+  <rect x="20" y="140" width="140" height="120" rx="10" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="90" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Pod client</text>
+  <text x="90" y="196" text-anchor="middle" font-size="13" fill="#0b5b66">labels: app=api</text>
+  <text x="90" y="216" text-anchor="middle" font-size="13" fill="#172033">ns: front</text>
+  <text x="90" y="238" text-anchor="middle" font-size="13" fill="#596579">10.0.1.12</text>
+
+  <line x1="160" y1="200" x2="180" y2="200" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- veth -->
+  <rect x="184" y="158" width="128" height="84" rx="9" fill="#e8f1fb" stroke="#3b6ea5" stroke-width="1.5"/>
+  <text x="248" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">veth pair</text>
+  <text x="248" y="205" text-anchor="middle" font-size="12.5" fill="#172033">eth0 ↔ lxc12</text>
+  <text x="248" y="224" text-anchor="middle" font-size="12" fill="#596579">côté pod ↔ hôte</text>
+
+  <line x1="312" y1="200" x2="348" y2="200" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Node -->
+  <rect x="336" y="100" width="456" height="350" rx="12" fill="#ffffff" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="352" y="126" font-size="13" font-weight="700" fill="#0b5b66">NŒUD LINUX — PLAN DONNÉES CILIUM (eBPF tc)</text>
+  <line x1="352" y1="134" x2="776" y2="134" stroke="#c9d6e5" stroke-width="1"/>
+
+  <!-- A tc ingress -->
+  <rect x="350" y="150" width="198" height="96" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="364" y="175" font-size="15" font-weight="700" fill="#0b5b66">tc ingress · from-pod</text>
+  <text x="364" y="198" font-size="13" fill="#172033">programme eBPF Cilium</text>
+  <text x="364" y="218" font-size="13" fill="#172033">identité source + contexte</text>
+  <text x="364" y="238" font-size="13" fill="#172033">politique egress</text>
+
+  <!-- B identité -->
+  <rect x="350" y="272" width="198" height="88" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="364" y="297" font-size="15" font-weight="700" fill="#0b5b66">Identité de sécurité</text>
+  <text x="364" y="319" font-size="13" fill="#172033">IPcache : IP → identité</text>
+  <text x="364" y="338" font-size="13" fill="#172033">labels → ID numérique</text>
+  <text x="364" y="353" font-size="12.5" fill="#172033">ClusterMesh : IDs globaux</text>
+
+  <!-- C décision -->
+  <rect x="578" y="272" width="196" height="88" rx="9" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="592" y="297" font-size="15" font-weight="700" fill="#9a5b06">Décision de politique</text>
+  <text x="592" y="319" font-size="13" fill="#172033">L3 · L4 · L7 · DNS</text>
+  <text x="592" y="338" font-size="13" fill="#172033">allow ou deny explicite</text>
+  <text x="592" y="353" font-size="12.5" fill="#172033">trace exportée à Hubble</text>
+
+  <!-- D tc egress -->
+  <rect x="578" y="150" width="196" height="96" rx="9" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="592" y="175" font-size="15" font-weight="700" fill="#0b5b66">tc egress · to-pod</text>
+  <text x="592" y="198" font-size="13" fill="#172033">programme eBPF Cilium</text>
+  <text x="592" y="218" font-size="13" fill="#172033">applique le verdict</text>
+  <text x="592" y="238" font-size="13" fill="#172033">redirect veth ou drop</text>
+
+  <!-- Drop chip -->
+  <rect x="578" y="380" width="196" height="42" rx="8" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="676" y="406" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">deny → drop tracé (pas muet)</text>
+
+  <text x="352" y="442" font-size="12" fill="#596579">Maps eBPF (identités, IPcache, politiques) mises à jour par l'agent Cilium.</text>
+
+  <!-- arrows inside node -->
+  <line x1="449" y1="246" x2="449" y2="270" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="548" y1="316" x2="576" y2="316" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="676" y1="272" x2="676" y2="248" stroke="#047857" stroke-width="2.2" marker-end="url(#arrG)"/>
+  <text x="686" y="266" font-size="13.5" font-weight="700" fill="#047857">allow</text>
+  <line x1="676" y1="360" x2="676" y2="378" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrR)"/>
+  <text x="666" y="374" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">deny</text>
+
+  <!-- WireGuard -->
+  <rect x="804" y="150" width="160" height="100" rx="9" fill="#fef3dc" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="884" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">WireGuard</text>
+  <text x="884" y="196" text-anchor="middle" font-size="12" fill="#172033">chiffrement inter-nœuds</text>
+  <text x="884" y="214" text-anchor="middle" font-size="12" fill="#172033">transparent pour la</text>
+  <text x="884" y="232" text-anchor="middle" font-size="12" fill="#172033">politique eBPF</text>
+
+  <!-- Pod destination -->
+  <rect x="986" y="140" width="180" height="120" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+  <text x="1076" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3a">Pod destination</text>
+  <text x="1076" y="196" text-anchor="middle" font-size="13" fill="#047857">labels: app=db</text>
+  <text x="1076" y="216" text-anchor="middle" font-size="13" fill="#172033">ns: back</text>
+  <text x="1076" y="238" text-anchor="middle" font-size="13" fill="#596579">10.0.2.20</text>
+
+  <line x1="774" y1="200" x2="802" y2="200" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="964" y1="200" x2="984" y2="200" stroke="#0b5b66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Hubble export dashed -->
+  <line x1="676" y1="450" x2="676" y2="478" stroke="#0b5b66" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <text x="660" y="470" text-anchor="end" font-size="12.5" fill="#0b5b66">traces, verdicts, métriques de flux</text>
+
+  <!-- Hubble panel -->
+  <rect x="30" y="480" width="660" height="160" rx="11" fill="#ffffff" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="46" y="504" font-size="13" font-weight="700" fill="#0b5b66">HUBBLE — OBSERVATEUR DU DATAPATH (LECTURE SEULE)</text>
+
+  <rect x="46" y="514" width="160" height="100" rx="8" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="126" y="540" text-anchor="middle" font-size="15" font-weight="700" fill="#0b1f3a">Hubble Relay</text>
+  <text x="126" y="563" text-anchor="middle" font-size="12.5" fill="#172033">fédère les agents</text>
+  <text x="126" y="581" text-anchor="middle" font-size="12.5" fill="#172033">des nœuds</text>
+  <text x="126" y="599" text-anchor="middle" font-size="12.5" fill="#172033">API de flux</text>
+
+  <line x1="206" y1="540" x2="254" y2="540" stroke="#0b5b66" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="206" y1="588" x2="254" y2="588" stroke="#0b5b66" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="258" y="516" width="190" height="48" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="353" y="536" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">Hubble UI</text>
+  <text x="353" y="553" text-anchor="middle" font-size="11.5" fill="#172033">carte des flux et refus</text>
+
+  <rect x="258" y="572" width="190" height="48" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="353" y="592" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">CLI : hubble observe</text>
+  <text x="353" y="609" text-anchor="middle" font-size="11.5" fill="#172033">filtres pod, verdict, DNS</text>
+
+  <text x="466" y="532" font-size="12" font-weight="700" fill="#0b5b66">À LIRE DANS HUBBLE</text>
+  <text x="466" y="552" font-size="12.5" fill="#172033">• flux autorisés et refusés</text>
+  <text x="466" y="570" font-size="12.5" fill="#172033">• identité source → destination</text>
+  <text x="466" y="588" font-size="12.5" fill="#172033">• port, verdict, requête DNS, L7</text>
+  <text x="466" y="606" font-size="12.5" fill="#172033">• pertes signalées par les agents</text>
+
+  <!-- Refus callout -->
+  <rect x="710" y="480" width="460" height="72" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="726" y="504" font-size="14" font-weight="700" fill="#b91c1c">Refus explicite, jamais silencieux</text>
+  <text x="726" y="524" font-size="12.5" fill="#172033">Verdict deny → paquet jeté (drop), trace exportée à Hubble,</text>
+  <text x="726" y="542" font-size="12.5" fill="#172033">compteur et journal : tu sais qui a été refusé, par quelle règle.</text>
+
+  <!-- Légende -->
+  <rect x="710" y="562" width="460" height="78" rx="10" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.4"/>
+  <text x="726" y="583" font-size="11.5" font-weight="700" fill="#0b5b66">LÉGENDE</text>
+
+  <line x1="726" y1="601" x2="758" y2="601" stroke="#047857" stroke-width="2.2" marker-end="url(#arrG)"/>
+  <text x="766" y="605" font-size="12.5" fill="#172033">allow (autorisé)</text>
+
+  <line x1="872" y1="601" x2="904" y2="601" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrR)"/>
+  <text x="912" y="605" font-size="12.5" fill="#172033">deny (refusé)</text>
+
+  <line x1="1010" y1="601" x2="1042" y2="601" stroke="#0b5b66" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <text x="1050" y="605" font-size="12.5" fill="#172033">Hubble</text>
+
+  <rect x="726" y="617" width="22" height="14" rx="3" fill="#e8f7f1" stroke="#0b5b66" stroke-width="1.3"/>
+  <text x="756" y="629" font-size="12.5" fill="#172033">programme eBPF tc</text>
+
+  <rect x="892" y="617" width="22" height="14" rx="3" fill="#fef3dc" stroke="#9a5b06" stroke-width="1.3"/>
+  <text x="922" y="629" font-size="12.5" fill="#172033">option / chiffrement</text>
+
+  <text x="600" y="668" text-anchor="middle" font-size="12.5" fill="#596579">Le plan de contrôle distribue identités et politiques ; le datapath les applique localement — un contrôleur injoignable ne vide pas les politiques déjà chargées.</text>
+  <text x="600" y="690" text-anchor="middle" font-size="12" font-style="italic" fill="#596579">Deny-by-default une fois une politique sélectionnant le pod en place : vérifier que les flux de service essentiels (DNS, métriques) restent autorisés.</text>
+</svg>

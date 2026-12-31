@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrTeal" markerWidth="8" markerHeight="8" refX="6.5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L7,2.5 z" fill="#0b5b66"/>
+    </marker>
+    <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6.5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L7,2.5 z" fill="#14375f"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="8" markerHeight="8" refX="6.5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L7,2.5 z" fill="#9a5b06"/>
+    </marker>
+    <marker id="arrRed" markerWidth="8" markerHeight="8" refX="6.5" refY="2.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,5 L7,2.5 z" fill="#b42318"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f9fc"/>
+
+  <text x="600" y="38" text-anchor="middle" font-size="30" font-weight="700" fill="#0b1f3a">Market data et carnet : numéroter, détecter le trou, reconstruire</text>
+  <text x="600" y="62" text-anchor="middle" font-size="14.5" fill="#596579">Un carnet reconstruit sur un flux incomplet est faux : pendant un gap non résolu, le symbole passe indisponible et la décision est bloquée.</text>
+
+  <!-- ================= PANNEAU GAUCHE : FLUX MULTICAST ================= -->
+  <rect x="30" y="84" width="770" height="386" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="48" y="108" font-size="13" font-weight="700" fill="#0b5b66">① FLUX MULTICAST (UDP/IP) : SNAPSHOT + INCRÉMENTS NUMÉROTÉS</text>
+
+  <!-- Messages -->
+  <rect x="48" y="126" width="70" height="60" rx="8" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="83" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Snapshot</text>
+  <text x="83" y="170" text-anchor="middle" font-size="12.5" fill="#0b5b66">seq 100</text>
+
+  <line x1="118" y1="156" x2="136" y2="156" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="140" y="126" width="70" height="60" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="175" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Inc 101</text>
+  <text x="175" y="170" text-anchor="middle" font-size="12" fill="#596579">ajout</text>
+
+  <line x1="210" y1="156" x2="228" y2="156" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="232" y="126" width="70" height="60" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="267" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Inc 102</text>
+  <text x="267" y="170" text-anchor="middle" font-size="12" fill="#596579">modif</text>
+
+  <line x1="302" y1="156" x2="320" y2="156" stroke="#b42318" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrRed)"/>
+
+  <rect x="324" y="126" width="70" height="60" rx="8" fill="#fdf1f0" stroke="#b42318" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="359" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#b42318">103</text>
+  <text x="359" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#b42318">PERDU</text>
+
+  <line x1="394" y1="156" x2="412" y2="156" stroke="#b42318" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrRed)"/>
+
+  <rect x="416" y="126" width="70" height="60" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="451" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Inc 104</text>
+  <text x="451" y="170" text-anchor="middle" font-size="12" fill="#596579">buffer</text>
+
+  <line x1="486" y1="156" x2="504" y2="156" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="508" y="126" width="70" height="60" rx="8" fill="#ffffff" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="543" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Inc 105</text>
+  <text x="543" y="170" text-anchor="middle" font-size="12" fill="#596579">buffer</text>
+
+  <line x1="578" y1="156" x2="596" y2="156" stroke="#9a5b06" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrAmber)"/>
+
+  <rect x="600" y="126" width="70" height="60" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="635" y="151" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b1f3a">Rejeu 103</text>
+  <text x="635" y="170" text-anchor="middle" font-size="11.5" fill="#9a5b06">ou snapshot</text>
+
+  <line x1="670" y1="156" x2="688" y2="156" stroke="#0b5b66" stroke-width="2" marker-end="url(#arrTeal)"/>
+
+  <rect x="692" y="126" width="78" height="60" rx="8" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.8"/>
+  <text x="731" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1f3a">Inc 106</text>
+  <text x="731" y="170" text-anchor="middle" font-size="12" fill="#0b5b66">appliqué</text>
+
+  <!-- États de santé du carnet -->
+  <rect x="48" y="196" width="262" height="42" rx="8" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="179" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0b5b66">CARNET VALIDE</text>
+  <text x="179" y="230" text-anchor="middle" font-size="12.5" fill="#0b1f3a">décisions autorisées</text>
+
+  <rect x="324" y="196" width="254" height="42" rx="8" fill="#fdf1f0" stroke="#b42318" stroke-width="1.8"/>
+  <rect x="324" y="196" width="6" height="42" rx="3" fill="#b42318"/>
+  <text x="455" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b42318">GAP 103 → INCOMPLET</text>
+  <text x="455" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#b42318">décision interdite (fail-closed)</text>
+
+  <rect x="600" y="196" width="170" height="42" rx="8" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="685" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5b66">CARNET VALIDE</text>
+  <text x="685" y="230" text-anchor="middle" font-size="12" fill="#0b1f3a">reconstruit, santé ok</text>
+
+  <!-- Chaîne de réaction -->
+  <rect x="48" y="262" width="170" height="74" rx="10" fill="#fdf1f0" stroke="#b42318" stroke-width="1.6"/>
+  <text x="133" y="284" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">1. Détection</text>
+  <text x="133" y="303" text-anchor="middle" font-size="12" fill="#0b1f3a">104 reçu, 103 attendu</text>
+  <text x="133" y="320" text-anchor="middle" font-size="12" fill="#0b1f3a">bufferiser + alerter</text>
+
+  <line x1="218" y1="299" x2="244" y2="299" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+
+  <rect x="250" y="262" width="170" height="74" rx="10" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.6"/>
+  <text x="335" y="284" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">2. Récupération</text>
+  <text x="335" y="303" text-anchor="middle" font-size="12" fill="#0b1f3a">snapshot seq ≥ 103</text>
+  <text x="335" y="320" text-anchor="middle" font-size="12" fill="#0b1f3a">ou rejeu du 103</text>
+
+  <line x1="420" y1="299" x2="446" y2="299" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+
+  <rect x="452" y="262" width="160" height="74" rx="10" fill="#eef4fb" stroke="#14375f" stroke-width="1.6"/>
+  <text x="532" y="284" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">3. Reconstruction</text>
+  <text x="532" y="303" text-anchor="middle" font-size="12" fill="#0b1f3a">snapshot + incréments</text>
+  <text x="532" y="320" text-anchor="middle" font-size="12" fill="#0b1f3a">de séquence &gt; snapshot</text>
+
+  <line x1="612" y1="299" x2="628" y2="299" stroke="#14375f" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+
+  <rect x="634" y="262" width="148" height="74" rx="10" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.6"/>
+  <text x="708" y="284" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b1f3a">4. Validation</text>
+  <text x="708" y="303" text-anchor="middle" font-size="12" fill="#0b1f3a">santé = ok,</text>
+  <text x="708" y="320" text-anchor="middle" font-size="12" fill="#0b1f3a">décision reprise</text>
+
+  <!-- Options de récupération -->
+  <rect x="48" y="350" width="354" height="106" rx="8" fill="#eef4fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="64" y="370" font-size="12.5" font-weight="700" fill="#14375f">OPTION A — SNAPSHOT FRAIS</text>
+  <text x="64" y="389" font-size="12.5" fill="#0b1f3a">• Demander un snapshot (souvent seq ≥ 103).</text>
+  <text x="64" y="405" font-size="12.5" fill="#0b1f3a">• Bufferiser les incréments reçus pendant l'attente.</text>
+  <text x="64" y="421" font-size="12.5" fill="#0b1f3a">• Appliquer seulement ceux dont la séquence est</text>
+  <text x="64" y="437" font-size="12.5" fill="#0b1f3a">  strictement supérieure à celle du snapshot.</text>
+
+  <rect x="416" y="350" width="366" height="106" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="432" y="370" font-size="12.5" font-weight="700" fill="#9a5b06">OPTION B — REPLAY OU SECONDE SOURCE</text>
+  <text x="432" y="389" font-size="12.5" fill="#0b1f3a">• Rejouer les manquants via le canal de replay (TCP).</text>
+  <text x="432" y="405" font-size="12.5" fill="#0b1f3a">• Dédupliquer par numéro de séquence.</text>
+  <text x="432" y="421" font-size="12.5" fill="#0b1f3a">• Timeout ou échec → basculer sur la source B</text>
+  <text x="432" y="437" font-size="12.5" fill="#0b1f3a">  ou marquer le carnet indisponible.</text>
+
+  <!-- ================= PANNEAU DROIT : CARNET AGRÉGÉ ================= -->
+  <rect x="820" y="84" width="350" height="386" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="838" y="110" font-size="13" font-weight="700" fill="#0b5b66">② CARNET AGRÉGÉ — ACME (MBP)</text>
+  <rect x="1078" y="94" width="74" height="22" rx="11" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.4"/>
+  <text x="1115" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5b66">OK</text>
+
+  <text x="838" y="130" font-size="11.5" font-weight="700" fill="#0b5b66">BID qté</text>
+  <text x="988" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#596579">PRIX (ticks)</text>
+  <text x="1152" y="130" text-anchor="end" font-size="11.5" font-weight="700" fill="#9a5b06">ASK qté</text>
+
+  <!-- ASK rows (top = worst ask, bottom = best ask) -->
+  <rect x="1036" y="136" width="100" height="18" rx="3" fill="#fbe3bd"/>
+  <text x="988" y="150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">10050</text>
+  <text x="1144" y="150" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">200</text>
+
+  <rect x="1036" y="156" width="75" height="18" rx="3" fill="#fbe3bd"/>
+  <text x="988" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">10040</text>
+  <text x="1144" y="170" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">150</text>
+
+  <rect x="1036" y="176" width="40" height="18" rx="3" fill="#fbe3bd"/>
+  <text x="988" y="190" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">10030</text>
+  <text x="1144" y="190" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">80</text>
+
+  <rect x="1036" y="196" width="20" height="18" rx="3" fill="#fbe3bd"/>
+  <text x="988" y="210" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">10020</text>
+  <text x="1144" y="210" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">40</text>
+
+  <rect x="1036" y="216" width="13" height="18" rx="3" fill="#fbe3bd"/>
+  <rect x="946" y="216" width="84" height="18" rx="4" fill="#fff7e8" stroke="#f2b24c" stroke-width="1.2"/>
+  <text x="988" y="230" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5b06">10010</text>
+  <text x="1144" y="230" text-anchor="end" font-size="13" font-weight="700" fill="#0b1f3a">25</text>
+
+  <!-- Spread -->
+  <rect x="836" y="238" width="316" height="20" rx="6" fill="#fff7e8" stroke="#f2b24c" stroke-width="1.5"/>
+  <text x="994" y="252" text-anchor="middle" font-size="12.5" font-weight="700" fill="#9a5b06">SPREAD = 10010 − 10000 = 10 ticks</text>
+
+  <!-- BID rows (best bid first) -->
+  <rect x="912" y="262" width="29" height="18" rx="3" fill="#cfe8ea"/>
+  <rect x="946" y="262" width="84" height="18" rx="4" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.2"/>
+  <text x="934" y="276" text-anchor="end" font-size="13" font-weight="700" fill="#0b1f3a">60</text>
+  <text x="988" y="276" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b5b66">10000</text>
+
+  <rect x="882" y="282" width="58" height="18" rx="3" fill="#cfe8ea"/>
+  <text x="934" y="296" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">120</text>
+  <text x="988" y="296" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b5b66">9990</text>
+
+  <rect x="897" y="302" width="43" height="18" rx="3" fill="#cfe8ea"/>
+  <text x="934" y="316" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">90</text>
+  <text x="988" y="316" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b5b66">9980</text>
+
+  <rect x="839" y="322" width="101" height="18" rx="3" fill="#cfe8ea"/>
+  <text x="934" y="336" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">210</text>
+  <text x="988" y="336" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b5b66">9970</text>
+
+  <rect x="868" y="342" width="72" height="18" rx="3" fill="#cfe8ea"/>
+  <text x="934" y="356" text-anchor="end" font-size="13" font-weight="600" fill="#0b1f3a">150</text>
+  <text x="988" y="356" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0b5b66">9960</text>
+
+  <!-- Résumé du carnet -->
+  <line x1="838" y1="366" x2="1152" y2="366" stroke="#c9d6e5" stroke-width="1.2"/>
+  <text x="838" y="384" font-size="12.5" font-weight="600" fill="#0b1f3a">Meilleur bid 10000 · meilleur ask 10010</text>
+  <text x="838" y="402" font-size="12.5" fill="#0b1f3a">Spread 10 ticks · milieu 10005 · 5 niveaux</text>
+  <text x="838" y="420" font-size="12.5" fill="#0b1f3a">Profondeur : bid 630 lots / ask 495 lots</text>
+  <text x="838" y="438" font-size="12.5" fill="#0b1f3a">Prix en ticks entiers (int64) : 10000 = 100,00</text>
+  <text x="838" y="456" font-size="12.5" font-style="italic" fill="#596579">Barres = profondeur relative ; zéro flottant.</text>
+
+  <!-- ================= PANNEAU BAS : CONTRÔLES QUALITÉ ================= -->
+  <rect x="30" y="482" width="1140" height="212" rx="12" fill="#ffffff" stroke="#c9d6e5" stroke-width="1.5"/>
+  <text x="48" y="506" font-size="13" font-weight="700" fill="#0b5b66">③ CONTRÔLES QUALITÉ — le carnet porte un statut de santé : ok, buffering, recovering, unavailable</text>
+
+  <rect x="48" y="520" width="267" height="104" rx="8" fill="#e6f4f5" stroke="#0b5b66" stroke-width="1.5"/>
+  <text x="62" y="541" font-size="12.5" font-weight="700" fill="#0b5b66">SÉQUENCE</text>
+  <text x="62" y="560" font-size="12.5" fill="#0b1f3a">• attendu n+1 exact ; doublon ignoré</text>
+  <text x="62" y="576" font-size="12.5" fill="#0b1f3a">• trou → buffer, jamais d'application</text>
+  <text x="62" y="592" font-size="12.5" fill="#0b1f3a">  hors ordre</text>
+  <text x="62" y="610" font-size="12.5" fill="#0b1f3a">• séquence qui recule → reset suspect</text>
+
+  <rect x="327" y="520" width="267" height="104" rx="8" fill="#fdf1f0" stroke="#b42318" stroke-width="1.5"/>
+  <text x="341" y="541" font-size="12.5" font-weight="700" fill="#b42318">CARNET CROISÉ</text>
+  <text x="341" y="560" font-size="12.5" fill="#0b1f3a">• meilleur bid ≥ meilleur ask, ou</text>
+  <text x="341" y="576" font-size="12.5" fill="#0b1f3a">  spread négatif : état incohérent</text>
+  <text x="341" y="592" font-size="12.5" fill="#0b1f3a">• geler le symbole et alerter</text>
+  <text x="341" y="610" font-size="12.5" fill="#0b1f3a">• ne pas coter ni arbitrer dessus</text>
+
+  <rect x="606" y="520" width="267" height="104" rx="8" fill="#fff7e8" stroke="#9a5b06" stroke-width="1.5"/>
+  <text x="620" y="541" font-size="12.5" font-weight="700" fill="#9a5b06">FRAÎCHEUR (STALE)</text>
+  <text x="620" y="560" font-size="12.5" fill="#0b1f3a">• âge = maintenant − horodatage venue</text>
+  <text x="620" y="576" font-size="12.5" fill="#0b1f3a">• seuil par symbole et par régime</text>
+  <text x="620" y="592" font-size="12.5" fill="#0b1f3a">• âge &gt; seuil → carnet périmé</text>
+  <text x="620" y="610" font-size="12.5" fill="#0b1f3a">• retirer le symbole de la décision</text>
+
+  <rect x="885" y="520" width="267" height="104" rx="8" fill="#eef4fb" stroke="#14375f" stroke-width="1.5"/>
+  <text x="899" y="541" font-size="12.5" font-weight="700" fill="#14375f">INCOHÉRENCE QUANTITÉ</text>
+  <text x="899" y="560" font-size="12.5" fill="#0b1f3a">• qté ≤ 0, niveau négatif, profondeur</text>
+  <text x="899" y="576" font-size="12.5" fill="#0b1f3a">  aberrante, ordre orphelin</text>
+  <text x="899" y="592" font-size="12.5" fill="#0b1f3a">• écart cumul/delta : rejeter le message</text>
+  <text x="899" y="610" font-size="12.5" fill="#0b1f3a">• marquer le carnet suspect, tracer</text>
+
+  <!-- Alerte gap non résolu -->
+  <rect x="48" y="636" width="1104" height="48" rx="8" fill="#fdf1f0" stroke="#b42318" stroke-width="1.8"/>
+  <rect x="48" y="636" width="7" height="48" rx="3" fill="#b42318"/>
+  <text x="68" y="656" font-size="13.5" font-weight="700" fill="#b42318">GAP NON RÉSOLU = CARNET INDISPONIBLE (statut buffering / recovering / unavailable)</text>
+  <text x="68" y="675" font-size="13" fill="#0b1f3a">Le carnet est exclu de la décision : le risk et l'exécution refusent d'envoyer tant que la reconstruction n'est pas validée.</text>
+
+  <!-- ================= BANDEAU ================= -->
+  <rect x="30" y="704" width="1140" height="42" rx="10" fill="#0b1f3a"/>
+  <text x="600" y="731" text-anchor="middle" font-size="14.5" font-weight="700" fill="#ffffff">Snapshot + incréments forment un tout : on ne comble jamais un trou avec le prix du voisin.</text>
+</svg>

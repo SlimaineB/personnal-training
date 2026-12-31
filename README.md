@@ -37,7 +37,9 @@ Formations pédagogiques disponibles pour l'instant (les autres cours seront mig
 
 - [CPU & HFT — formation pédagogique](https://slimaineb.github.io/personnal-training/hft-cpu/pedagogique/index.html)
 - [Low-Latency Networking & Kernel Bypass — formation pédagogique](https://slimaineb.github.io/personnal-training/low-latency-network/pedagogique/index.html)
+- [Trading & Market Data Infrastructure — formation pédagogique](https://slimaineb.github.io/personnal-training/trading-market-data/pedagogique/index.html)
 - [Mémoire Linux & cgroups — formation pédagogique](https://slimaineb.github.io/personnal-training/memoire-cgroups/pedagogique/index.html)
+- [Sécurité runtime & observabilité eBPF — formation pédagogique](https://slimaineb.github.io/personnal-training/securite-runtime-ebpf/pedagogique/index.html)
 
 ## Structure du dépôt
 
@@ -47,7 +49,7 @@ Formations pédagogiques disponibles pour l'instant (les autres cours seront mig
 - `build.py` : génère le cours DevSecOps (`formation-devsecops.html`, `formation-devsecops-condense.html`, `formation-devsecops.md`, `modules/`), le portail `index.html` et `catalog.json`.
 - `build_course.py` : génère les cours multi-chapitres déclarés dans `catalog.py` (`hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups`, `linux-reseau`, `ia-aiops`, `monitoring-sre`, `python`, `rust`, `cpp-hft`, `ckne`, `cks`, `identites-pki`, `securite-runtime-ebpf`, `iac-policy`) : page d'accueil, version condensée, pages par chapitre et version complète.
 - `build_pedagogique.py` : génère les pages HTML des formations pédagogiques à partir des sources `<cours>/pedagogique/*.md` (diagrammes Mermaid rendus côté navigateur avec `assets/mermaid.min.js`, liens SVG relatifs, encadrés d'exercices).
-- `<cours>/pedagogique/` : sources Markdown, SVG (`diagrams/`) et pages HTML générées de la formation pédagogique (présente pour `hft-cpu`, `low-latency-network` et `memoire-cgroups` ; le champ `pedagogique_href` de `catalog.py` active le bouton sur les cartes et dans les pages du cours).
+- `<cours>/pedagogique/` : sources Markdown, SVG (`diagrams/`) et pages HTML générées de la formation pédagogique (présente pour `hft-cpu`, `low-latency-network`, `trading-market-data`, `memoire-cgroups` et `securite-runtime-ebpf` ; le champ `pedagogique_href` de `catalog.py` active le bouton sur les cartes et dans les pages du cours).
 - `<cours>/src/*.md` : sources Markdown, un H1 par fichier (avant-propos, module, examen ou annexe).
 - `<cours>/condense.md` : source Markdown de la version condensée ; les liens pointent vers les ancres de `cours-complet.html`.
 - `<cours>/condense.html` : version condensée générée.
